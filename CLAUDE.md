@@ -1,0 +1,45 @@
+# Knockout Day (in `stadium/`)
+
+A darkly comic, adult British football-hooligan sandbox for phones (portrait iPhone first, mobile browser).
+You are Grozz: fat, bald, late forties, exceptionally stupid, morally bankrupt. Two objectives, always:
+**1. Get into the stadium. 2. Make England win.** Everything else is an opportunity, never an obligation.
+
+**Principle: simple actions, elaborate consequences, spectacular payoffs.** Complexity lives in what happens,
+not in buttons, menus or steps. Satire of hooliganism, violent games and media, and institutions that take
+the absurd seriously (Brass Eye, The Day Today, GTA, Hitman, Wallace and Gromit). Do not sanitise it: the
+swearing, grotesque cartoon violence and gore stay. Never whimsical, never cute.
+
+## Read first, in this order
+1. `stadium/docs/PROJECT_HANDOVER.md` : where work stopped and what to do next.
+2. `stadium/docs/DEVELOPMENT_ROADMAP.md` : work packages, status, which model does what.
+3. Only what your package needs from: `GAME_DESIGN_BIBLE.md`, `TECHNICAL_ARCHITECTURE.md`,
+   `ASSET_AND_AUDIO_GUIDE.md`, `TOOL_INTEGRATIONS.md`, `DECISION_LOG.md`, `CRITIC_LOG.md` (all in `stadium/docs/`).
+The owner's original briefs are in `stadium/docs/briefs/` as text. Do not reread them unless the bible is unclear.
+
+## Hard rules
+- Work on branch `claude/determined-lamport-hhdywr` only. No pull requests unless asked. Never push `wip-*`.
+- The owner plays on a real iPhone. A feature is not done until it has been played and looked at on a
+  phone-sized screen (scripted session with screenshots), not merely unit-tested. Say plainly what was and
+  was not seen. Emulated is not real-device.
+- Stability is priority zero. Do not grow a system that is unstable.
+- Loop: implement, play, observe, critique, revise, retest, validate. The builder is never the only judge.
+- No visual or audio noise: one piece of writing in the world at a time; no jingles; no repeated lines.
+- Every action says what it does before you press it (`outcomes.ts`).
+- Football is autonomous. Plans write states (`fstates.ts`); nothing scripts a result. England can still lose.
+- The four shared world rules (custody, obligation, attraction, attention) are frozen. No new global rules.
+- No paid generation beyond what TOOL_INTEGRATIONS.md records as approved. No secrets in the repository.
+- ElevenLabs: stock or library voices only. No model names in code, commits (beyond the attribution line) or assets.
+- After every work package: update PROJECT_HANDOVER.md and the roadmap, commit, push.
+
+## Commands (run in `stadium/`)
+- Type-check `npx tsc --noEmit -p .`   Build `node build.mjs`   One test file `npx tsx --test test/<file>.test.ts`
+- `test/stadium.test.ts` and `test/new.test.ts` are slow (tens of minutes): use `--test-name-pattern`.
+- Play it on a phone-sized screen: `node tools/qa/session.cjs tools/qa/scenarios/<name>.json --3d` (frames in `qa-out/`).
+- Play it as text: `npx tsx tools/qa/textplay.ts --seed s --cmds file.txt`
+- Deploy (after tests): see PROJECT_HANDOVER.md. Live at https://krelworld.github.io/Glory-Quest/
+
+## Names (canonical)
+Grozz; Shezleigh (wife, East End Cockney, the intro voice is definitive); Robson (his dog; code and recordings
+still say Ronson, see handover); Lenny the Lion (mascot); Scronson Flabbergast (England manager, thick Yorkshire);
+Spliff Ricky (dealer); Lionel (Cash Kings); Krunch News. Quarter-final v Portugal, semi-final Jungle Stadium v
+Brazil, final Future Stadium v Argentina.

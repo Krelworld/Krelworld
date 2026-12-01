@@ -1,0 +1,43 @@
+# Tools and integrations
+
+Verified from the development environment on 1 Dec 2026 unless marked otherwise. No secrets in this file
+or anywhere in the repository; keys are injected by the environment's proxy (use a dummy key in requests).
+
+## Connected and working
+
+| Tool | How | State on 1 Dec | Approved use |
+|---|---|---|---|
+| **Meshy** (3D models, rigging, animation) | REST at `api.meshy.ai/openapi/v1`, proxy-injected key. The MCP server is not needed. | 394 credits, monthly reset 14 Dec. Owner will upgrade the tier when asked. | Benchmark of about 250 credits approved 1 Dec. Bulk generation needs a new yes. |
+| **PixelLab** (pixel art) | REST at `api.pixellab.ai`, proxy-injected key. Scripts `tools/pl_*.py`. | $15.13 balance. | Existing workflow. |
+| **ElevenLabs** (voices, sound effects) | REST at `api.elevenlabs.io`, proxy-injected key. | Pro tier. Owner added credits 1 Dec (was 952,092 of 977,981 characters used; resets 13 Dec). Check `GET /v1/user/subscription` before a big batch. | Stock or library voices only. |
+| **Playwright** | Installed (1.63), Chromium only. `tools/qa/session.cjs`. Do not reinstall. | Working. | Free. |
+| **Sentry CLI** | `~/.local/bin/sentry` 0.51.0, installed 1 Dec from the owner's handoff. | **Not signed in:** the one-time code had expired (they last five minutes). Needs a fresh code from the owner, used at once: `SENTRY_HANDOFF=<code> bash <installer>` or follow https://sentry.io/agent-handoff.md again. | Free plan. |
+
+Meshy prices (its documentation, 1 Dec): textured model 30 credits; rigging 5 (humanoids and four-legged
+animals; must be textured; under 380,000 triangles); animation 3 per action from its library; text-to-motion
+3 or 10; remesh 5; retexture 10. A rigged character with eight motions is about 60.
+
+## Approved, not yet installed
+
+- **Blender** (free): the Python build `bpy` 5.3.0 resolves for this Python (3.13) in a dry run. Approved
+  1 Dec. Rendering untested. No EGL library seen, so plan on the CPU renderer. Alternative needing no
+  install: render sprite sheets with Three.js in headless Chromium at the game's own camera.
+
+## Considered and not recommended (do not reopen without a new reason)
+
+| Tool | Why not |
+|---|---|
+| Tripo, Hyper3D (Rodin) | Overlap with Meshy, which is already paid for. Revisit only if Meshy fails the building test in the benchmark. |
+| Scenario | Overlaps PixelLab and Meshy's image models. Its API host did not resolve from here. |
+| Mixamo | No API; needs an Adobe login by hand. Meshy rigs and animates. |
+| Cascadeur, Rokoko, Spine, Aseprite | Desktop applications or hardware; nothing here can drive them. Sprite packing is done in Python. |
+| DeepMotion | Possible later for bespoke motions if Meshy's library and text-to-motion fall short. |
+| BrowserStack | Real-iPhone automation at about $200 a month. Only if Sentry plus the owner's phone cannot find the freezes. |
+| Runtime language-model commentary | Owner rejected; commentary is authored and pre-recorded. |
+
+## Helpers and models
+
+The helper tool accepts a model (Opus, Sonnet, Haiku or Fable) and an effort level per helper, so a Fable
+session can run Opus helpers without the owner switching. Only Fable helpers have been run so far. Four
+parallel helpers exhausted the weekly allowance on 28 Nov: run at most two at a time, with narrow briefs,
+and have each commit as it goes. Remaining usage cannot be read from inside a session.

@@ -1,0 +1,617 @@
+Knockout Day – Consolidated Development
+Roadmap and Creative Redesign
+This document synthesises all existing research, directives and feedback into an authoritative phased
+implementation plan for Knockout Day. It preserves the game’s core identity — an interactive British
+absurdist comedy about Grozz, a dim-witted middle-aged English football hooligan whose only goals are
+“get into the stadium” and “make England win.” The gameplay should emphasise simple actions →
+elaborate consequences → spectacular payoffs, with football as the comedic focal point and Grozz
+remaining comically incompetent. The absurd humour comes from grotesque incongruity, institutional
+absurdity, misplaced seriousness and exaggerated consequences – not from gentle whimsy or family-
+friendly fantasy.
+Each of the eleven phases below summarises the combined requirements, suggested changes and
+dependencies. Recommendations explicitly approved, rejected or deferred by the user/developer have
+been noted. Where information conflicts or is unclear, task markers indicate that Claude Code must
+verify implementation status or design decisions in the existing repository. Any worthwhile idea
+from earlier docs is preserved unless explicitly dismissed.
+Citations to external sources are provided only where general best practices are referenced; most
+content derives from the project’s own design briefs and creative guidelines. The writing uses British
+English as requested.
+PHASE 1 – Stability and Crash Fixes
+Goal: Eliminate all existing crashes, especially those occurring during pursuits, alerts, hiding and
+capture. Establish measurable performance targets on target mobile devices (e.g. 30 FPS on iPad Air 4,
+Galaxy A50). Prevent any regression as new features are added.
+• Bug Reproduction & Diagnosis: Systematically reproduce the freezing/crashing scenarios
+reported (high-speed chases, NPC pursuit etc.). Instrument the code to trace failures. Focus on:
+• NPC pathfinding: Ensure no infinite loops or unreachable targets causing stack overflows.
+• Event triggering: Avoid recursive or duplicated event calls during alert states.
+• State transitions: Check that NPCs or police transitions (idle → chase → arrest) do not conflict.
+• Memory leaks: Profile memory and audio resource usage to catch leaks during long play or
+chained actions.
+• Concurrency limits: Confirm mobile Safari or WebView constraints (e.g. background tasks) are
+respected.
+• Rendering and physics: Ensure no corrupted physics shapes or missing assets cause errors on
+level transitions.
+• Crowd vs football simulation: Test toggling crowd updates during match events (see Phase 5).
+• Asset loading: Use lazy-loading or pooling to avoid spikes.
+• Existing Stability Checks: Verify any stability notes in Option F Improvement Brief and Jungle
+Stadium docs (the repo may have TODOs like // FIXME crash to address).
+• NPC Density: Evaluate the number of active, fully-simulated NPCs. Earlier feedback found too
+many wandering extras. Reduce crowd count unless needed for critical interactions. Implement
+distance-based LOD or deactivation: nearby NPCs have full AI, distant ones become static or
+absent. This preserves fun with fewer, more memorable characters (e.g. the circus announcer,
+drayman, pickpocket, etc.)2L1-L9.
+• Companion NPCs: Test Bronson and horse. If they contribute to instability (e.g. Bronson stuck in
+loops), simplify their behaviour temporarily.
+• Collision and Physics: Rigorously test every large-scale physics sequence (falling objects,
+moving machinery) for stability.
+• Acceptance Criteria: Define stability tests:
+• Chase Test: Grozz flees police on foot and horse in a densely populated area, for >5 minutes.
+Pass if no crash/freezing, within 5% of target FPS.
+• Alert Test: Trigger multiple simultaneous alerts (gunfire, bear release, fire). Pass if no deadlocks
+or unhandled null refs.
+• Role Transition Test: Change Grozz’s disguise status (e.g. stealing uniform then caught)
+repeatedly. Pass if NPC states reset correctly and no error.
+• Stress Test: Spawn maximum realistic NPCs and active objects; record memory and frame-rate.
+Target: Stable performance (no drops below ~20 FPS).
+• Deliverables: Fix all crashes, document test procedures, baseline performance metrics. Do not
+proceed to Phase 2 until acceptance criteria are met. (Dependency: none beyond existing build.)
+PHASE 2 – Grozz Controls and Immediate Fun
+Goal: Ensure that simply controlling Grozz is pleasant and comic. Movement, animations and feedback
+should be robust, responsive and humorous. Implement the full combat/weapon system and cash
+pickups as core entertainment elements.
+• Movement & Animation: Polish Grozz’s locomotion:
+• Walking/Running: Tweak acceleration/turning so controls feel snappy but weighty (reflect his
+size). Add stumbling or overbalancing animations if he changes direction sharply.
+• Sprinting: Allow limited sprint with stamina or beer meter; add panting audio or stagger when
+exhausted.
+• Physical Comedy: Add idle belly flop, burp or scratch animations to reinforce his absurd
+physique when idle.
+• Climbing & Ladders: Ensure Grozz climbs ladders and ropes fluidly (no jitter). Add strain/
+grunting sounds.
+• Rooftop Jumping: Improve collision accuracy on ledges so Grozz doesn’t get stuck. Potential
+small “boing” animation if he bounces off an invisible wall.
+• Horse Riding: Verify smooth mounting/dismounting and movement on Bronson. Combine
+horse gallop animation frames logically.
+• Bronson Companion: If enabled, Bronson the gorilla should follow Grozz sensibly or gallop.
+Limit Bronson’s AI to avoid collisions. (If Bronson causes early instability, defer his AI to basic
+following and attacks on command.)
+• Combat and Weapons: Design an arcade-style melee/shooting system with distinctive style for
+each weapon. The tone is cartoonish gore (exaggerated knocks, flying limbs, etc.), not realistic
+violent imagery.
+• Weapons to implement:
+◦ Fists/Kicks: Grozz’s basic attack with punch/kick animations. These should be quick jab,
+haymaker, low kick, tackle, etc.
+◦ Claw Hammer: Provide both overhead smash and side swipe animations. On hit, a brief
+shake effect and a clang. Enemies briefly bounce back.
+◦ Katana: Fast slashes (horizontal, vertical). Add a brief motion blur effect or slash arc
+sprite. Enemies drop with a dramatic flourish.
+◦ Handgun: Grozz holds it one- or two-handed. Cocking animation, firing with muzzle flash
+(pixel-art style), and reload. NPC reactions should be dramatic (falling down).
+◦ Shotgun: Wide blast effect, heavy recoil frame. Possibly knock-back effect on hit. Slow
+reload with multiple shells.
+◦ Machine Gun: Rapid fire recoil. Continuous fire sound. Possibly overheat mechanic (Grozz
+needs beer break after prolonged use).
+• Animations: For each weapon: equip/holster animation, idle holding stance, attack swings/
+shots, reload if applicable. Include stylised muzzle effects and bullet trails.
+◦ High-level note: These should be designed in the pixel-art pipeline. See the Animation
+Addendum for art style guidelines.
+◦ Ensure combat is fun, not menu-driven. Likely introduce a dedicated “attack” control (e.g.
+tap weapon icon or hold target button) that auto-targets nearest enemy in range.
+◦ Allow dropping/weilding weapons via context or inventory (see Phase 4).
+◦ Consider disabling repeated button prompts: if the player holds attack, Grozz should
+swing continuously (unless out of ammo).
+• NPC Reactions: NPCs and animals hit by weapons should have unique ragdoll or drop
+animations (double over, arms flail, faint, scream). Over-the-top gore (e.g. heads popping like
+balloons) is acceptable. Avoid realistic gore textures; keep it comical blood spurts or cartoon
+splats.
+• Cash Pickup: Implement visible money pickups on NPC death:
+• Mechanic: When an NPC dies (by any cause), spawn coin/notes sprite(s) at their position. When
+Grozz or allies walk over these, automatically add value to Grozz’s cash counter.
+• Design: Use bright coloured pixel sprites (pound coins, notes). Add a coin-clink sound on pickup.
+Avoid menus: auto-collect as Grozz passes over items12 .
+• Balance: Ensure not every NPC drop trivial amounts; vary by NPC type (e.g. businessmen drop
+more than hooligans). But avoid greed grind; these pickups are mainly flavour and small bonus.
+• Testing: Verify no duplication glitches (e.g. dropping money through walls or off map). Confirm
+pickups despawn if out-of-range long enough to avoid memory build-up.
+• NPC Reactions System: Develop a simple reaction AI state:
+• Reactions: If Grozz causes gunshot, explosion, or killing within sight, NPCs perform context
+animations – cower, flee, call police, laugh in horror, etc.
+• Personality: Different NPC types should have a limited set of canned responses. For instance, a
+police officer will chase/shout, a fan may faint or cheer, a security guard radio for backup.
+• Bounded: Avoid recursive triggers. Limit chain reactions (e.g. an explosion only causes each NPC
+to react once).
+• Implementation: Likely event-based (OnEnemyDeathNearby, OnGunfireHeard). Use simple
+flags to avoid repetition.
+• Dependencies: Phase 1 must be completed first to ensure stability. Phase 2 requires the input
+system and animation rig to be set up (or add if missing).
+• Acceptance: Immediate playtest joy. Criteria:
+• Grozz moves and fights responsively (no noticeable lag frames).
+• All listed weapons can be collected and used, each with distinct feel.
+• NPCs drop money reliably and it is collected on foot.
+• No UI or menu blocking combat (except inventory we refine later).
+• Achieve at least 3 rounds of user testing ensuring “feels good” with movement and combat.
+• Maintain >30 FPS in an empty scene with combat (target hardware).
+PHASE 3 – Quarter-Final Structure & World Audit
+Goal: Restructure the quarter-final (England vs Portugal stage) into clear, authored gameplay
+pathways rather than a confusing open world. Define distinct player choices and objectives, with
+interconnected consequences. Audit and repurpose or prune existing environments and systems.
+• Gameplay Pathways: Design ~4-6 parallel, self-contained strategies that Grozz can pursue. Each
+should have:
+• A clear initiation trigger (e.g. talking to a character, finding an item).
+• A small goal or puzzle.
+• Escalation (things get more chaotic as he progresses).
+• A payoff affecting either entry to stadium or match outcome.
+• Points where the player can switch tactics or combine approaches.
+Potential categories (from docs and brainstorming):
+• Ordinary Spectator: Buy a ticket legitimately (possibly through bribery or trading). Payoff: enter
+without fuss but minimal influence on game.
+• Disguises & Authority: Use disguises (e.g. waiter outfit, security guard uniform) to bypass
+checks. Involves interacting with fake uniforms, badges, requiring puzzle steps. Payoff: free
+roam inside stadium and possibly altering officials (see Phase 5).
+• Preparation & Machinery: Use prep zones (labs, factories) to build gadgets (like novelty ball,
+booby-trapped trophies). Involves mini-labs (like a t-shirt cannon lab, a pyrotechnics machine,
+the weather lab entry not yet in quarter). Payoff: directly alter match events.
+• Exploration & Discovery: Find hidden secrets (e.g. sewers, side tunnels) that lead to entrances
+or sabotage points. Payoff: stunt direct sabotage or surprising attendance (freebies like horses).
+• Financial & Social: Exploit social networks (bribe people, win pub fights for bets). Perhaps fix
+bets so he profits as England wins (money for upgrades). Payoff: increased starting funds or
+morale effect on players.
+• Direct Football Participation: Try to influence the match physically (e.g. become a player,
+referee, or mascot). Requires going through stadium and changing roles. Payoff: direct impact
+on goals scored.
+Note: These are not missions with fixed steps. The world should suggest them through environment
+and NPCs. The player may jump between paths freely. Do not make a linear checklist; allow
+abandonment.
+• World Audit: Review every location/feature in the quarter-final zone:
+• Pubs: Keep them as social hubs. They should house key NPCs (e.g. Shezleigh hears gossip, small
+jobs like “weird news” leads). Remove extraneous objects or puzzles (e.g. the old keg puzzle was
+deemed unfun, so remove any related items). Possibly add mini-tasks like waking up a drunk for
+information.
+• Hotels: These should be short, contained setpieces. E.g. stealth sequence through hotel
+corridors (already in game). Ensure each hotel’s floor plan is intentional, not a confusing maze.
+Perhaps use hotels for lodging (check-in counter, pay for rest to restore health or save).
+• Shops: Simplify inventory. Each shop sells unique items (e.g. sports kit store sells disguises/balls,
+hardware store sells weapons/explosives, pharmacy sells medicinal and minor boosts). Remove
+any shop with no clear role.
+• Ticket Offices: Should be clearly marked. Opportunities: bribery option (pay to skip line) vs
+robbery (steal tickets), vs sneak in. Must work reliably. If the old “keg puzzle” was to access
+something in tickets area, scrap it.
+• Police/Detention: Keep police station and jailrooms, but define them as either obstacles or
+mini-challenges. Detention should not be an instant game over; see 3B. Possibly allow escape.
+• Preparation Centres & Labs: These are crucial for the “Preparation & Machinery” path. If they
+exist, define them. If missing, Phase 7 will populate with six signature mechanics (e.g. tactics
+printer). Ensure entry points and gadget flows make sense.
+• Factories: Any factory interiors can be reused for thematic variety. For example, a t-shirt printing
+plant could be re-skinned as “kit printing factory” in Brazil level (Phase 10).
+• Vehicles (Buses, vans): If used (e.g. the beer truck from Option F), keep and create interactions
+(buy beer, bribe driver). Remove any extraneous vehicles. The beer truck and drayman
+interaction was approved, so retain and polish.
+• Ladders and Rooftops: Retain ladders where they lead to unique areas (e.g. the broadcast roof).
+Add climb points only if they reward exploration (hideouts, vantage for throwing objects).
+• Referee Facilities: Ensure a path to become or influence the referee or VAR. If there’s a locker or
+control room, highlight it.
+• Money System: Money remains currency. Ensure it is needed (for bribing, buying items).
+Implement more ways to spend or earn it (betting parlour, stock exchange in final, see Phase 11).
+• Pickpocketing & Stealth: If pickpocket skill exists, define where it can be useful (steal keys,
+passwords). Possibly leave for secondary tasks.
+• Horses and Bronson: Keep both as comic traversal. Horses for distant travel (e.g. airport to
+stadium?), Bronson as combat sidekick. But ensure each has a purpose per path (e.g. horse to
+chase manager, Bronson to break into stadium).
+• Detention and Failure (3B): Revise failure states:
+• Arrested by Police: Instead of instant game over, send Grozz to holding cell with a mini-game or
+timed escape (breaking bars by drinking gallon of beer, or bribing a guard). Reward cunning
+escapes (sawing bars with an opportunity).
+• Trapped in Stadium Entrances: If caught by stewards or thrown out, Grozz might get a chance
+to find a loophole (e.g. slip in through a broadcast van).
+• Multiple Lives: Consider letting the player respawn at the road outside stadium with penalties
+(lost money, reputation drop) rather than quitting.
+• Tests: Play through quarter-final checkpoints (trigger disguise fail, police chase, stadium refusal)
+to ensure each has a handled outcome.
+• Dependencies: Requires Phases 1 and 2 stable. Also depends on deciding which existing prep
+mechanics (Phase 7) are available here.
+• Acceptance:
+• Clarity: New players should easily spot multiple distinct strategies (e.g. NPC hint “tactics room”,
+signposts to secret tunnels).
+• Engagement: Each pathway yields an obvious change in match state or entry status (entry,
+advantage, sabotage).
+• Coherence: The world map should make sense (e.g. stadium next to pubs; labs on outskirts;
+roads).
+• No confusion: Remove red herrings (old puzzles that do nothing).
+• If possible, script one playtest walkthrough to success in each path.
+PHASE 4 – Simplified Interactions, Inventory and HUD
+Goal: Streamline the UI/UX so actions are intuitive and HUD is uncluttered. Ensure players can quickly
+use items, switch weapons, and track goals without fiddling.
+• Interaction Model: Aim for context-sensitive controls. Replace repetitive “open menu to attack”
+with direct controls (as in Phase 2).
+• Picking up Items: If Grozz walks over a usable object (weapon on ground, disguise), auto-pick it
+up or show a quick “Press X” prompt.
+• Using Items: Rather than open inventory to use, introduce radial menu or quick slots (like a
+phone app grid) for gadgets (sprays, potions).
+• Disguises: Simplify disguising: dragging uniform onto Grozz in inventory, or wearing mask by
+picking it up. No long dialogues needed.
+• Inventory: Reduce complexity:
+• Limit to, say, 6 quick-access slots. Excess items can be left on ground, sold, or stored (depending
+on context).
+• Only carry essentials: weapons, one disguise, one gadget. Selling (or dropping) items should be
+straightforward.
+• Remove or hide less-used items (e.g. if “wedding cake” etc. were present, either use in puzzle or
+scrap them if irrelevant).
+• HUD and On-Screen Info:
+• Cash Display: Keep money in HUD, easy to see.
+• Health/Beer Meter: A small icon showing Grozz’s stamina or drunkenness, regenerates slowly
+(maybe by drinking beer in pubs).
+• Objective Hints: Minimal markers. Instead, use NPC dialogue and environment signage to
+guide.
+• Notifications: Pop-up messages or icons for key events (e.g. “Police Alert Level: High”, “Goal!
+England scored!”) to track consequences.
+• ADS-style Indicators: If police are aware of you, a colored bar or icon shows pursuit level.
+• Avoid HUD clutter: Only permanent elements are cash and beer meter (and match clock during
+game). Others should fade or appear contextually.
+• Dialogue/UI Design:
+• Use short text or icons. Large pop-ups for big events (Goal, Red Card, etc.).
+• When speaking to NPCs, present dialogue as quick text bubbles. No long RPG-style text dumps.
+• Phones: If phones/calls exist, simplify menu. Possibly trigger calls automatically (e.g. Ricky calls
+at key junctures).
+• Dependencies: Stable combat/inventory code from Phase 2. Phase 4 should not be done until
+Phase 3 clarifies what items/world roles exist (e.g. if the disguise system changes, implement
+accordingly).
+• Acceptance:
+• Intuitiveness: New testers should understand how to equip and use an item within 30 seconds.
+No testing needed.
+• Clarity: HUD shows only critical info. Confirm minimal overlap on small screens.
+• No hindrance: Using inventory should not pause or slow game noticeably.
+PHASE 5 – Football Simulation & Multiple Realities
+Goal: Perfect the autonomous football match system and the multi-layered “reality” mechanics. Confirm
+that physical events, official rulings, and media commentary can diverge, creating absurd contradictions
+that drive the comedy.
+• Autonomous Football:
+• Ensure the core football simulation is stable (players move, pass, shoot without player input).
+Check team behaviours (all-out attack vs park-the-bus defence).
+• Extend ability to influence game via player actions and preparations:
+◦ Drifting the ball off course (wind, animals, moving equipment).
+◦ NPC players’ performance reacts to morale, injury or absurd equipment (Phase 7 will add)
+• Players and Referee: Guarantee consistent state updates. If Grozz enters as player/ref, see
+direct triggers in simulation code.
+• Three Realities:
+• Implement a system tracking Physical Reality, Official Reality (rules/VAR), and Media Reality:
+1. Physical Reality: Actual events on the pitch (goals, fouls).
+2. Official Reality: What referees, linesmen and VAR register. E.g., a goal may be disallowed
+for absurd rule (like ball is protected species).
+3. Media Reality: Commentary narrative (via dynamic commentary) and news headlines.
+• Synchronisation: At every significant event (goal, card, substitution), evaluate:
+◦ Was it technically allowed by current rule set? If not, Official Reality does something
+(disallow, penalty, etc.).
+◦ What did commentators see/tell? Media Reality might exaggerate or misinterpret
+(commentary can lie or be confused for comedy).
+• Implementation: Could tag each game event with “official acceptance” flags or conditions.
+Maintain a log of events to feed into commentary (see Phase 6).
+• Comedy: Use the contradictions for jokes: e.g. a geologist vs referee debate, official interruption
+calls sponsor ad, commentators disputing VAR logic.
+• Direct Participation:
+• Provide clear mechanisms for Grozz to enter the game:
+◦ Enter field as an unauthorised player (with horse? weirder).
+◦ Become referee (disguised kit, enter via dugout).
+◦ Hijack mascot (e.g. mascots can be fielded; maybe Grozz sub for Mascot).
+◦ Changing kits: allow quick switch to team jerseys.
+• Each should tie into football logic: e.g. if Grozz plays, his stats are absurd (zero skill but maybe he
+trips defenders).
+• Dependencies: Phase 3 must define pathways that reach the pitch (players, referee, etc.). Phase
+2’s combat stable (for tackling), Phase 4 UI stable. The match clock/ticker should already exist.
+• Acceptance:
+• Event consistency: In a test match, create a scenario where Physical, Official and Media realities
+diverge (e.g. Grozz scores by kicking cow, official awards penalty instead of goal, commentator
+rants). Ensure no game crash.
+• Score Effects: At least one preparation (defined in Phase 7) should demonstrably alter the
+scoreboard via physical action (e.g. 3rd-party goal).
+• Replayability: Test both default FIFA and a modified rule (to verify official reality branching
+works).
+• Press Tests: Check that if Grozz acts as ref and disallows a goal for absurd reason, scoreboard
+and announcer adjust accordingly.
+PHASE 6 – Dynamic Voiced British Commentary
+Goal: Integrate a dynamic commentary system with distinct British commentators (ideally voice-acted).
+The commentary should respond adaptively to the match and Grozz’s antics, reinforcing the absurd
+humor.
+• Voice Casting: Confirm hiring or sourcing of two British commentators (as per creative brief).
+They should have comedic chemistry (one straight-laced, one sarcastic).
+• Audio System: Implement an event-driven commentary pipeline:
+• Pre-record voice lines covering general football events (goals, fouls, half-time) and many specific
+triggers (e.g. “What on earth is he doing?”).
+• Trigger lines based on game state logs from Phase 5 (physical and official).
+• Ensure lines don’t overlap incorrectly (introduce cooldown per commentator).
+• Handle branching scripts: e.g., Goal by Grozz triggers unique line like “I don’t believe it, the
+worthless bloke scored!”
+• Technical: Use Unity’s audio manager or equivalent. Preload all clips or stream from asset
+bundles. If performance is an issue, limit simultaneous voice channels to 2.
+• Content: Define priority events:
+• Match Moments: goals, saves, corners, red cards, final whistle.
+• Grozz Moments: any unsanctioned on-field action (bowling a turkey, releasing animals onto
+pitch, using gadget).
+• Industrial/Modern Events: If machines fail, referees confused by tech, commentate on it (“Well
+that was certainly… something.”).
+• Consistency: Ensure voice lines match Shezleigh’s accent and world tone (remember, everything
+has a dry, deadpan delivery).
+• Non-Interrupting Domestic Scenes: Commentator audio should only run during the match
+(stadium scenes) or replay montages, not in home interludes.
+• Quality: Use lip-sync rig or subtitle the commentary. Audio must not clip or drop out.
+• Dependencies: Requires core match events from Phase 5. Also triggers from preparations
+(Phase 7) to call commentary functions.
+• Acceptance:
+• Variability: In at least 10 diverse test match scenarios, hear appropriate, non-repeating lines.
+Commentary should never go silent on obvious events.
+• Timing: Lines should not overlap improperly. A goal line should finish before next major event’s
+line plays.
+• Tone: Test for comedic effect. Ensure no line is unintentionally serious.
+• Performance: Audio playback should not cause stutter (especially on mobile).
+PHASE 7 – Six Signature Preparation Mechanics
+Goal: Implement six exceptional, interrelated preparation systems (mini-games or interactive
+machines) that can be mixed in creative ways before each match. These mechanics were explicitly
+approved or requested by the user:
+1. Spring-Loaded Boots: A ridiculous soccer boot that launches Grozz into the stands or onto the
+pitch.
+2. Use: Grozz equips boots via inventory, then can launch himself or kick ball with excessive power.
+3. Consequence: Ball can be fired like a rocket, players can be knocked flying. Score potential direct
+goals (if ball sails into net).
+4. Design: Visual charge-up meter (higher jump/power), comedic landing animations.
+5. Sponsored Novelty Football: A giant novelty ball emblazoned with a sponsor logo (like “Happy
+Horse Lube”).
+6. Use: Replace match ball with this; it has unpredictable behaviour (bouncy, sticky, magnetic to
+certain players?).
+7. Consequence: Affects physics dramatically (bounces off heads, travels absurd paths). May even be
+“concerned of extinction” requiring special handling (callback to institutional reality joke).
+8. Design: Balloon or inflatable texture, perhaps it deflates if shot too hard, causing commentators
+to panic.
+9. Tactics Printer: A device that prints out absurd new tactics sheets (copying the real one).
+10. Use: Grozz inserts England’s tactical plan; output is randomly modified tactic (e.g. players must
+rotate continuously or only speak in chants).
+11. Consequence: NPC player AI temporarily follows these new rules. Could drastically alter gameplay
+(e.g., passing always back to goalie, or every tackle has required choreographed celebration).
+12. Design: Show a printer machine with football printouts. Provide several toggleable templates
+(each a different chaos).
+13. Goal Celebration Programme: A rigged scoreboard that plays animations after goals.
+14. Use: When England scores, triggers custom animation (like fireworks, marching band with bears).
+Grozz can hack it pre-match.
+15. Consequence: If manipulated, celebrations could accidentally alter scoreboard (loop counting
+goals or switching teams), or even disable after one goal.
+16. Design: Add a subroutine that on “goal scored” event, plays a short sprite animation; allow Grozz
+to choose which one (lampoon sponsor’s logo or chain).
+17. VAR Bureaucracy: A mock “Video Assistant Referee” console.
+18. Use: Grozz can jam or reprogram it. Each VAR review introduces a new ridiculous rule (works like
+Phase 11’s rule factory but limited to tech errors).
+19. Consequence: Could call back results (disallow a certain number of goals, randomly overturn or
+approve events).
+20. Design: Provide a visible switchboard with cables. Extra screws cause loops – e.g. one event
+undone up to 3 times, or phantom fouls appear.
+21. “Wrong Team” Motivational Speech: A sound system rig where Grozz can hijack the PA at
+halftime.
+22. Use: Instead of a motivational speech by the actual manager, Grozz selects a prepackaged rant
+from a list (with comedic effect).
+23. Consequence: The speeches influence players: maybe England players all turn left-footed, or
+Argentina voluntarily concede to be polite. (Effects should be temporary, just for second half).
+24. Design: Microphone and speaker icon. Each speech has a distinct effect (wildcards – let each
+speech be discovered through experimentation).
+Note: The user did not want ChatGPT to invent the actual rules or lines, so the system should allow
+plug-in of creative content. We provide architecture (e.g. a data table of possible speeches/effects,
+printer outputs, VAR rules) but content can be written by the writing team. The pipeline should support
+adding new entries without code changes.
+• Combinability: All these systems can be used independently or together. For example, print a
+nutty tactic and also release a dancing bear. Ensure there are no unintended game-breaking
+combos (e.g. infinite loops).
+• Integration: Each mech should feed into the match state and commentary (Phase 6). For
+instance, using the tactics printer should immediately log “England starts doing the Conga” for
+commentators to pick up.
+• Balance: These are comedic options, not mandatory. Only some should be needed to win easily.
+Some can even backfire (e.g. boots send Grozz into own goal if mis-aimed).
+• Dependencies: Requires stable inventory (Phase 4) and match logic (Phase 5). Also needs unique
+animations and assets (from pipeline).
+• Acceptance:
+• Each preparation machine can be found and used in the quarter-final.
+• Using any machine before kickoff results in visible effect during match (test one use each in a
+dummy match).
+• Document control instructions for each.
+• Verify no machine lock-ups (e.g. printer stuck or VAR blocked permanently).
+PHASE 8 – Match Presentation, Victory and Failure
+Goal: Polish the presentation of each match, and clearly define win/lose conditions. Create satisfying
+victory/failure sequences with comedic payoff that reflect Grozz’s absurd influence on the result.
+• Match Flow: Improve camera cuts, replays and transitions:
+• Show quick replay of key moments (goal, card) with static sprite overlays if possible.
+• Play crowd noise audio cues (cheering, booing, goal horns) from assets when events happen.
+• Victory Conditions: Default is England winning. But incorporate branching depending on
+Grozz’s actions:
+• If Grozz fulfilled his objective (England wins in some form), play UK-themed victory scene
+(Shezleigh elated, tabloids with ridiculous headline).
+• If Grozz fails (England loses or match ignored), show commiseration (Shezleigh crying, Grozz
+drunk and unconscious on sofa).
+• Also consider alternative “funny victories”: e.g. if Grozz becomes referee and declares draw final
+(Narrows), still triggering some comedic sequence.
+• Failure Handling: Ensure the game doesn’t just abruptly quit if match not won; instead branch
+to comic epilogue (e.g. tabloid, "England’s bottom striker’s aunt fuming").
+• Possibly negative consequences (financial penalty, Shezleigh dumps Grozz).
+• Repeatability: The final scenes should reflect which prep items were used. Eg. if the bear ran on
+field, newspapers mention “Criminal Petting Zoo”.
+• Dependencies: Commentary (Phase 6) and narrative interludes (Phase 9) will trigger on win/loss.
+• Acceptance:
+• Play through until final whistle. Check the correct ending triggers.
+• Verify victory/failure animations or cutscenes function (e.g. scoreboard transitions).
+• Confirm dynamic newspaper headlines (see next section) match events.
+PHASE 9 – Branching Domestic Narrative
+Goal: Refine Grozz’s home life interludes (coach travel, home environment, Shezleigh and kids). Use
+them for pacing and character, not just filler. The narrative should branch based on earlier choices (e.g.
+budgets, conspiracies hinted).
+• Structure: Keep pre-match (on coach) and post-match cutscenes. Branch on:
+• Family interactions: Husband Shezleigh and their children. Show mundane complaints (bills,
+nails, etc.) interspersed with shock at global events (i.e. how the TV news reports Grozz’s chaos).
+• Coach Scenes: These should foreshadow upcoming level themes (e.g. mention climate-
+controlled stadium or suspect tech).
+• Branching Outcomes: If Grozz earned/spent money differently or gained reputation, these
+affect dialogues (wife congratulating vs complaining).
+• Conspiracy Ambiguity: Include subtle hints of the wider conspiracy (e.g. code name on a USB
+drive, mysterious calls from Ricky). Keep it unexplained to maintain intrigue.
+• Recurrence: Domestic scenes link the stadiums and give contrast. Return to house after each
+match.
+• Dialogues: Ensure Shezleigh and Grozz voices match (should sound same actress/actor). If asset
+exists, confirm reuse of voice lines across scenes for consistency.
+• User Role: At interludes, the player can choose actions: reading tabloid versus ignoring family,
+calling Ricky or not. Each choice slightly alters mood/reputation. But keep outcomes comedic
+and not too branching to avoid complexity explosion.
+• Dependencies: Needs stable in-game economy (Phase 2 pickups), narrative assets (voices, art).
+• Acceptance:
+• All domestic scenes play with no input for ~30 secs, then present a choice to the player (s)
+decides how to spend time.
+• Branching paths tested: e.g. if Grozz won, Shezleigh praises; if lost, she scolds (impact on tone).
+• Continuity: Confirm references carry over (e.g. a domestically placed gadget remains).
+• Conspiracy: Ensure ambiguous clues appear without breaking immersion.
+PHASE 10 – Jungle Stadium (Semi-Final England vs Brazil)
+Goal: Build the Jungle Stadium level with a coherent satirical theme: an eco-stadium extravaganza of
+nature vs football, not a cute jungle adventure. Incorporate the user’s “funny but dark” ideas like a
+depressed dancing bear exhibit, but keep tone macabre.
+• Theme: This stadium was an eco-initiative gone wrong. Satirise corporate greenwashing. The
+environment is overgrown, damp, industrially repurposed nature.
+• Key Attractions (to include):
+• Dancing Bear Exhibition: A grimy, small cage with a sad bear (dancing for tourists).
+Interaction: The player can free bears (lets the bear run into crowd or pitch). If freed, trigger
+police/killer drone response. Symbolises animal exploitation.
+• Other Sights:
+◦ Snake Pit VIP Lounge: High-society terrace with caged snakes (poisonous drinks?).
+◦ Eco-Friendly Tourists: Show overpriced tiki drinks at the bar.
+◦ Bioluminescent Fields: Strange mushrooms or vines creeping onto pitch edges.
+• Preparations (weather, wildlife, machines):
+◦ Retain Weather Lab (replacing one preparation machine from Phase 7 if needed): Grozz
+can select forecasts. However, make it a visible system not a flat menu:
+◦ A large contraption of fans, boilers, rain cannons in the level. The player turns dials/
+presses levers to change weather.
+◦ The environment simulates wind, rain, storms appropriately (players slip, ball floats, etc.).
+◦ Reaction: Stadium’s “weather presenter” NPC tries desperately to stick to forecast with
+witty lines (voice lines from dynamic commentary system or NPC chitchat).
+◦ Environmental Effects: Natural growth can affect play. Implement:
+◦ Pitch Growth: Toggleable modes like “overgrown grass,” “giant mushrooms,”
+“carnivorous flowers” (from earlier idea). These can be done via the weather lab or a
+separate botanical console.
+◦ Wildlife: Release exotic animals into stands/pitch (monkeys stealing items, a giant
+anaconda among spectators).
+◦ Optional Infection: If the “brain-eating curse” (explained in Option F) is implemented,
+make it an easter egg that can spread (but test carefully for performance). Perhaps as
+one of the weather options, “rain of spores” that can zombify stadium NPCs. Mark it
+optional and restricted to secret mode.
+• Stadium Logic:
+• Goals may be eaten by bears, or trees grow across field (official reality must react – e.g. declare
+invasive species penalty).
+• Weather variables (wind direction, rain intensity) should affect ball physics. (Plug into football
+sim code as factors.)
+• Dependencies: Weather system from Phase 7 (if used) and match logic (Phase 5). Possibly reuse
+Spring Boots (e.g. launching a bear?) for new gags.
+• Performance: Watch NPC count. Jungle fauna should not all be AI. Limit to scripted sequences
+or simple behavior.
+• Acceptance:
+• Atmosphere: The stadium feels humid and chaotic. At least 3 environmental events (wildfire,
+flood, giant plant) should visually occur in one playthrough.
+• Bear Interaction: Freely test freeing and catching of bear. Check official reality handles it (goal
+e.g. because bear touched ball).
+• Weather Lab: Changing forecast actually changes conditions on field (test by toggling weather
+on and off).
+• NPCs: At least 10 unique NPC types (bear cub vendor, jungle tour guide, another sponsor exec).
+Confirm comedic dialogue present.
+• Coherence: Ensure attractions (bear, animals) have dark twist (e.g. bear not singing happily).
+PHASE 11 – Futuristic Final (England vs Argentina)
+Goal: Construct the final industrial/corporate dystopia stadium, satirising football commodification and
+automation. All user preferences apply: focus on absurd assembly-line football, with living machines,
+rule factories, and the player as sabotage agent.
+• Stadium Concept: A huge factory-like complex where football is mass-produced. Inspired by
+Brazil, RoboCop and Brazil. Neon pipes, moving conveyer belts, robotic arms passing balls.
+• Key Mechanics (merge earlier ideas):
+• Footballer Production Line: Conveyor with mannequins turned to players:
+◦ The player can interfere (scramble “stats dials”).
+◦ If Grozz messes, e.g. players emerge with two heads or identical clones.
+◦ This ties in with the Duplication Machine (similar to earlier idea): Possibly duplication
+already covered by this line. E.g. multiple copies of striker appear.
+• Footballer Duplication: If not covered above: a separate booth with cloning tech causing one
+player to clone mid-game (players with same name argue red card).
+• Rules Factory: (Approved) A visible department pumping out printed rulebooks:
+◦ Grozz can change which rule sheet is being printed each minute.
+◦ Provide a modular rule system under the hood: Each new rule toggles flags in the match
+logic (e.g. “backwards football on/off”, “mandatory spiels”).
+◦ BUT do not hardcode all rules now. Instead, build a simple rule-engine UI:
+◦ A console listing categories (Movement, Offense, Etiquette, Commercial) where new rules
+can be toggled on/off.
+◦ Provide an editor or selection but leave actual rule content to designers. Perhaps include
+1-2 example rules (like “players must apologize after tackle”) to test system.
+• Financial Exchange:
+◦ Build a stock-ticker display showing player values.
+◦ Implement a simple simulation: If England (or target team) score, England player stock
+up, Argentina down.
+◦ Grozz can “invest” via UI (maybe mobile phone or a booth). Track money based on match
+events.
+◦ Add random corporate news tickers (e.g. club takeover bids) for flavour.
+• Advertising Obligations:
+◦ Place giant ad boards around pitch that light up. When the ball touches certain ads, play a
+30s ad (game freeze with animation).
+◦ Grozz can sabotage (wire-cross the ad controller so wrong ads play, delaying game).
+◦ The referee should respect (or riot about) the ads. This is half-field sabotage, half official
+reality fun.
+• Stadium as Playable:
+◦ Allow limited direct control of parts of stadium: e.g. rotating stands that cover pitch,
+retractable roof, movable goals.
+◦ Perhaps tie some Pre-match tasks (e.g. a lever to move goal posts slightly forward to own
+goal).
+◦ Cinematically, maybe one sequence has Grozz controlling a crane or scoreboard.
+• Dependencies: Uses all match-altering code (Phase 5), commentary (Phase 6), code for
+spectators (Phase 1). The rule system must integrate with officiating code (Phase 5).
+• Performance: Industrial machinery might be heavy; optimize by pre-animating large machines if
+possible.
+• Acceptance:
+• Stadium Tour: Player can access at least 3 factory areas (production, trading floor, rules office).
+• Final Match: In a test, use the rule system to drastically alter play. Ensure commentator
+responds (“They’ve changed the rules again!”).
+• Comic Payoff: The final scoreboard and news reflects Grozz’s chaos (e.g. both teams score 100
+goals due to weird rules).
+• Resource Check: Confirm machine animations loop smoothly. No new crashes.
+Development Dependencies and Ledger
+Each phase builds on the last. Claude Code must verify existing implementations and avoid
+duplication:
+• Verification: For each feature, check the repository first:
+• Is there existing code for, say, NPC reactions? Comment it if working, extend if needed, rather
+than rewriting.
+• If doc says “lab has 10 disasters”, confirm how the weather lab is implemented now (search code
+for “weatherLab”).
+• Dependencies: As above, do not start Phase N+1 until Phase N is stable, unless a lower phase
+feature is a dependency (e.g. commentary needs match events from Phase 5).
+• Technical Ledger Template: Maintain a development log, for example a Markdown table or
+structured ticket list. Columns could include:
+| Phase | Feature/Task | Status | Owner/Note | Dependencies |
+|-------|--------------|--------|------------|--------------|
+| 1 | Fix NPC pursuit crash | In progress | See profiling logs | N/
+A |
+| 2 | Add machine gun animations | Pending | Asset pipeline |
+Character anims |
+This ensures track of progress and decisions. Include any repo pointers or script names.
+Testing & Acceptance
+• Use automated tests where possible (unit tests on rule logic, UI flows). Supplement with manual
+QA on actual devices.
+• For each bullet above, create at least one test scenario. Eg. a “quarter-final route checklist” for
+Phase 3, or a “weather override test” for Phase 10.
+• Acceptance gates are documented per phase above. Only proceed if these are passed by QA.
+Handoff to Claude Code
+Claude Code should:
+1. Review this specification along with all original documents and the existing code.
+2. Verify actual state: Determine which features in each phase are already done, partially done or
+missing.
+3. Refine implementation plan: Adjust tasks as needed (e.g. if half of the weather system exists,
+plan to extend rather than build anew).
+4. Reuse and refactor: Any stable system (NPC AI, football sim, etc.) should be reused. Avoid
+rewriting working code unless necessary.
+5. Maintain internal docs: Update codebase comments and create tasks in the project tracker
+under these phase headings.
+6. Test-driven: For each feature, write tests before final push.
+7. Coding Style: Keep British style / humour in any text or voice lines. No feature should
+inadvertently turn Grozz too heroic or smart.
+The development ledger (template above) should be started immediately and updated as phases are
+completed. It will serve as a living document of progress.
+Key Creative Reminders: Knockout Day is British absurdist comedy with football. Keep Grozz idiotic,
+crude and mundane amidst escalating bizarre events. Do not soften the violence – but use it for humour
+(a guy whose club head explodes, only to be sued by his accountant). Keep the satire biting (e.g.
+sponsors in final, nature exploitation in semi). Ensure all mechanics and characters serve the joke or
+gameplay – remove or refactor anything turgid or pointless (the “keg puzzle” is out, original mascot bits
+are out). Focus on consequences that surprise and delight.
+This roadmap consolidates all research and user feedback into a clear, phased development plan. Each
+feature should be built, tested and polished in the given order, with an eye on reuse and maintaining
+the game’s unique comedic identity.
+Good luck, Claude – the fate of English football’s most incompetent hero is in your code.

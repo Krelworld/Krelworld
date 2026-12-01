@@ -1,0 +1,198 @@
+{
+ "name": "stress-alert",
+ "seed": "qa-stress-alert",
+ "about": "Alerts. A steward is punched three times in the concourse; security comes. Part-way through, sound decoding stalls. A call comes in and is answered (its lines have no sound and must still move on); the plans, bag and phone sheets are opened and closed while the alert is on.",
+ "everyMs": 8000,
+ "maxShots": 40,
+ "audioHang": "later",
+ "diag": true,
+ "stress": {
+  "maxStill": 20,
+  "expect": [
+   "audio"
+  ]
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; return g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "alert"
+  },
+  {
+   "do": "eval",
+   "js": "window.__hang=true; return 'decoding stalled from here'",
+   "ms": 500
+  },
+  {
+   "do": "hold",
+   "keys": "WA",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openPlans(); return 'plans open, '+sc.speed",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "plans-in-alert"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "hold",
+   "keys": "D",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; return 'security stood down'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "void sc.incomingCall('kev','Kev','kev',[['g','What?','v_ph_gwhat'],['r','Kev here. Half-time. Word is their keeper likes a bet.','v_in_kev_keeper'],['g','Nice one, Kev.','v_ph_gnice']],''); return 'Kev rings'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "ringing"
+  },
+  {
+   "do": "click",
+   "sel": ".call .ans .yes"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "answered"
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "after-call"
+  },
+  {
+   "do": "eval",
+   "js": "sc.openBag(); return 'bag'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "sc.openPhone(); return 'phone'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "hold",
+   "keys": "S",
+   "s": 4
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "end-alert"
+  }
+ ]
+}

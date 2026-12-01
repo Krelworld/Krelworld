@@ -1,0 +1,194 @@
+{
+ "name": "stress-capture",
+ "seed": "qa-stress-capture",
+ "about": "Capture. He punches a steward and stands there until they take him: caught, held, warned or thrown out or locked up, then play goes on. Twice over, the second time at the fast-forward speed the custody screen offers.",
+ "everyMs": 8000,
+ "maxShots": 40,
+ "sound": true,
+ "diag": true,
+ "stress": {
+  "maxStill": 12,
+  "expect": []
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; return g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hit"
+  },
+  {
+   "do": "until",
+   "event": "caught",
+   "max": 60
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "caught"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "dealt-with"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; return 'again: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "until",
+   "event": "caught",
+   "max": 60
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "caught-again"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "click",
+   "sel": "#custody button"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "custody"
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "hold",
+   "keys": "D",
+   "s": 4
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "carried-on"
+  }
+ ]
+}

@@ -4,7 +4,17 @@
 // screen, where everyone was, the input recording, and a contact sheet. Critics and metrics work from this
 // folder, never from the code.
 //
-//   node tools/qa/session.cjs tools/qa/scenarios/yard.json [--3d] [--landscape] [--out DIR] [--url URL]
+//   node tools/qa/session.cjs tools/qa/scenarios/yard.json [--3d] [--landscape] [--out DIR] [--url URL] [--sound] [--audio-hang]
+//
+// Stress scenarios (a "stress" block in the scenario) are judged, and the exit code says pass or fail:
+//   "stress": { "maxStill": 12, "expect": ["audio"], "allowErrors": false }
+//   maxStill  the longest the game clock may stand still, in seconds of real time (a phone call or a sheet
+//             is allowed to hold it for a while; nothing may hold it for longer than this)
+//   expect    kinds of fault report (health.ts) that this scenario sets off on purpose and must see;
+//             any other kind of report fails the run ("expect3d": the same, for --3d runs only)
+// "sound": true plays with the sound on (the scripted sessions are otherwise muted, which skips every path
+// that waits on audio). "audioHang": true makes sound decoding never answer, as an iPhone's can: from the
+// start, or from the moment a step sets window.__hang = true if "audioHang" is "later".
 //
 // Needs a built game served somewhere (default: it serves dist/stadium itself on a free port).
 // A scenario is { name, seed, steps: [...] }. Steps:
@@ -62,7 +72,14 @@ function serve(dir) {
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
   await p.addInitScript(() => { try { localStorage.clear(); } catch {} window.__audioLog = []; });
-  const url = `${base}?noopening&mute&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}`;
+  const sound = flag("--sound") || !!scen.sound || !!scen.audioHang, hang = flag("--audio-hang") ? true : scen.audioHang;
+  if (hang) await p.addInitScript((fromStart) => {
+    window.__hang = fromStart;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const real = AC.prototype.decodeAudioData;
+    AC.prototype.decodeAudioData = function (...a) { if (window.__hang) return new Promise(() => {}); return real.apply(this, a); };
+  }, hang !== "later");
+  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}`;
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
   await p.click("#start");
@@ -71,6 +88,15 @@ function serve(dir) {
   await p.evaluate((quiet) => {
     const sc = window.__scene, Q = new Set(quiet);
     window.__qa = { events: [], samples: [], npcs: [] };
+    // Does the game keep moving? The longest the clock stood still while play was on and the page showing.
+    { const st = (window.__qa.still = { max: 0, at: 0, why: "", tick: sc.s.tick, since: performance.now() });
+      setInterval(() => {
+        const now = performance.now(), playing = sc.started && !sc.s.stadium.ending && !document.hidden;
+        if (!playing || sc.s.tick !== st.tick) { st.tick = sc.s.tick; st.since = now; st.cur = ""; return; }
+        // (Why it stood still is noted a second in, while it is still standing, not at the moment it moves again.)
+        if (!st.cur && now - st.since > 1000) st.cur = `speed ${sc.speed}, ${sc.pausers ? sc.pausers().join("+") || "nothing on screen" : "?"}`;
+        if (now - st.since > st.max) { st.max = now - st.since; st.at = sc.s.tick; st.why = st.cur || ""; }
+      }, 250); }
     const small = (e) => { const o = {}; for (const k in e) { const v = e[k]; if (v === null || ["string", "number", "boolean"].includes(typeof v)) o[k] = typeof v === "string" ? v.slice(0, 120) : v; else if (Array.isArray(v) && v.length < 12 && v.every((x) => typeof x !== "object")) o[k] = v; } return o; };
     sc.w.bus.on((e) => { if (!Q.has(e.type)) window.__qa.events.push(small(e)); });
     const vis = (id) => { const el = document.getElementById(id); return !!el && !el.hidden && getComputedStyle(el).display !== "none" && el.offsetParent !== null && (el.textContent ?? "").trim().length > 0; };
@@ -159,6 +185,26 @@ function serve(dir) {
     fs.appendFileSync(path.join(OUT, "steps.log"), `${JSON.stringify(st)} ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);
   }
   await shot("end");
+  // The verdict for a stress scenario: did it keep moving, and did the health watch see only what was meant?
+  let verdict = null;
+  {
+    const t0 = await tick(); await run(3000); const t1 = await tick();
+    const h = await p.evaluate(() => ({ still: window.__qa.still, reports: window.__health ? window.__health.reports().map((r) => ({ kind: r.kind, msg: r.msg, n: r.n, tick: r.tick, state: r.state, stack: r.stack })) : null, state: window.__health ? window.__health.state() : null, ending: !!window.__scene.s.stadium.ending, endingShown: !document.getElementById("ending").hidden }));
+    const cfg = scen.stress, fails = [];
+    if (cfg) {
+      const expect = new Set([...(cfg.expect ?? []), ...(flag("--3d") ? cfg.expect3d ?? [] : [])]), seen = new Set((h.reports ?? []).map((r) => r.kind));
+      if (!h.reports) fails.push("this build has no health watch");
+      if (h.still.max > (cfg.maxStill ?? 12) * 1000) fails.push(`the clock stood still for ${(h.still.max / 1000).toFixed(1)} s at tick ${h.still.at} (${h.still.why}); limit ${cfg.maxStill ?? 12} s`);
+      for (const r of h.reports ?? []) if (!expect.has(r.kind)) fails.push(`unexpected ${r.kind} report: ${r.msg}`);
+      for (const k of expect) if (!seen.has(k)) fails.push(`expected a ${k} report and saw none`);
+      if (errors.length && !cfg.allowErrors) fails.push(`${errors.length} uncaught page error(s): ${errors[0]}`);
+      if (h.ending && !h.endingShown) fails.push("the day has ended and the ending is not on screen");
+      if (!h.ending && t1 <= t0 && !(h.state?.pausers ?? []).length) fails.push(`not moving at the end (tick ${t1}, speed ${h.state?.speed})`);
+      verdict = { pass: fails.length === 0, fails };
+    }
+    fs.writeFileSync(path.join(OUT, "health.json"), JSON.stringify({ verdict, longestStillMs: Math.round(h.still.max), stillAtTick: h.still.at, stillWhy: h.still.why, movedAtEnd: t1 > t0, reports: h.reports, state: h.state, pageErrors: errors }, null, 1));
+    console.log(`health: longest still ${(h.still.max / 1000).toFixed(1)} s (${h.still.why || "-"}), ${h.reports ? h.reports.length : "no"} report(s)${h.reports?.length ? ": " + h.reports.map((r) => `${r.kind}${r.n > 1 ? " x" + r.n : ""}`).join(", ") : ""}`);
+  }
   // Everything the critics and the metrics need.
   const dump = await p.evaluate(() => { const st = window.__scene.s.stadium; return { qa: window.__qa, causes: (st.causes ?? []).map((c) => ({ ...c, onscreen: window.__qa.onscreen?.[c.id] ?? null })), chainBest: st.chainBest ?? null, rec: window.__recording ? window.__recording() : null, fp: window.__fingerprint ? window.__fingerprint() : null, tick: window.__scene.s.tick, schemes: st.schemes ?? {}, info: window.__three?.renderer?.info?.render ?? null }; });
   fs.writeFileSync(path.join(OUT, "events.jsonl"), dump.qa.events.map((e) => JSON.stringify(e)).join("\n"));
@@ -174,4 +220,5 @@ function serve(dir) {
   try { execFileSync("python3", [path.join(__dirname, "sheet.py"), OUT], { stdio: "inherit" }); } catch (e) { console.error("contact sheet failed", e.message); }
   try { execFileSync("npx", ["tsx", path.join(__dirname, "metrics.ts"), OUT], { stdio: "inherit", cwd: ROOT }); } catch (e) { console.error("metrics failed", e.message); }
   console.log(`${OUT}  (${shots} frames, ${dump.qa.events.length} events, ${errors.length} page errors)`);
+  if (verdict) { console.log(verdict.pass ? `PASS ${tag}` : `FAIL ${tag}\n  ${verdict.fails.join("\n  ")}`); if (!verdict.pass) process.exitCode = 1; }
 })();

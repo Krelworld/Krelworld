@@ -1,0 +1,165 @@
+{
+ "name": "stress-hide",
+ "seed": "qa-stress-hide",
+ "about": "Hiding. The dog goes for a steward, he legs it out of sight and the hide countdown runs; then he climbs into the back of the lorry and out again. Sound on, decoding stalled from the start.",
+ "everyMs": 8000,
+ "maxShots": 40,
+ "audioHang": true,
+ "diag": true,
+ "stress": {
+  "maxStill": 12,
+  "expect": [
+   "audio"
+  ]
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.callTriggers({type:'incident',by:sc.s.stadium.pc,severity:3,seen:3}); return 'wife will ring'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "trouble"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'legged it to the pub'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "out-of-sight"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "countdown"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, pc=sc.pc; const it=Object.values(s.items).find(i=>['lorry_hold','bus_hold','laundry','kit_hamper'].includes(i.def)&&i.loc.k==='ground'); if(!it) return 'nothing to hide in'; pc.x=it.loc.x+0.5; pc.y=it.loc.y; window.__hide=it.id; return 'beside '+it.def",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "if(!window.__hide) return 'skipped'; sc.run({label:'Hide',priority:1,action:{verb:'hide',actor:sc.pc.id,target:{k:'item',id:window.__hide}}}); return 'hidden in '+sc.pc.hiddenIn",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hidden"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "option",
+   "match": "Climb out"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "out-again"
+  },
+  {
+   "do": "hold",
+   "keys": "D",
+   "s": 4
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  }
+ ]
+}

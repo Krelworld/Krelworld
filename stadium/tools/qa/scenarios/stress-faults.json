@@ -1,0 +1,221 @@
+{
+ "name": "stress-faults",
+ "seed": "qa-stress-faults",
+ "about": "Faults set off on purpose, one at a time: something thrown in the drawing every frame for a while, something thrown inside the sim's event handling, the clock left at 0 with nothing on screen, the frames stopped dead, the step clock poisoned, a call that never moves on, a cutscene left switched on, a whole frame thrown away, a picture made late in the frame from a sheet the 3D world keeps no copy of. After each, the game must be moving again by itself.",
+ "everyMs": 8000,
+ "maxShots": 40,
+ "stress": {
+  "maxStill": 19,
+  "expect": [
+   "error",
+   "pause",
+   "loop",
+   "sim",
+   "call",
+   "scene"
+  ],
+  "expect3d": [
+   "gfx"
+  ],
+  "allowErrors": true
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.drawHud; let n=0; sc.drawHud=function(){ if(n++<40) throw new Error('fault test: drawing'); sc.drawHud=o; return o.apply(sc,arguments); }; return 'drawing throws for 40 frames'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.reactTo; let n=0; sc.reactTo=function(){ if(n++<5) throw new Error('fault test: event handler'); sc.reactTo=o; return o.apply(sc,arguments); }; return 'event handling throws 5 times'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.setSpeed(0); return 'clock left at 0, nothing on screen'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "after-stranded-pause"
+  },
+  {
+   "do": "eval",
+   "js": "sc.game.loop.raf.stop(); return 'frames stopped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.stepper.acc=NaN; return 'step clock poisoned'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const el=sc.codec('Kev','kev','incoming'); el.querySelector('.st').textContent='is calling...'; return 'a call that never moves on'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "dead-call"
+  },
+  {
+   "do": "wait",
+   "s": 18
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "after-dead-call"
+  },
+  {
+   "do": "eval",
+   "js": "sc.sceneOn=true; sc.cine=null; return 'cutscene left on'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.update; sc.update=function(){ sc.update=o; throw new Error('fault test: whole frame'); }; return 'one frame throws outright'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.drawHud; sc.drawHud=function(){ sc.drawHud=o; const src=sc.spritePool.get(sc.pc.id); window.__late=sc.add.image(src.x,src.y-40,src.texture.key,src.frame.name).setDepth(1e5); return o.apply(sc,arguments); }; return 'a picture of Grozz made late in the frame (in 3D his sheet has no copy on the graphics card: the freeze in the owner report)'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "sel": "[data-diag]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "diagnostics"
+  },
+  {
+   "do": "click",
+   "sel": "#diag [data-d=close]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  }
+ ]
+}

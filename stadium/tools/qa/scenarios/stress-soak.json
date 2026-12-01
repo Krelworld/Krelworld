@@ -1,0 +1,711 @@
+{
+ "name": "stress-soak",
+ "seed": "qa-stress-soak",
+ "about": "A long run: eight rounds of trouble, about five minutes. Each round the dog or his fists start it in front of a steward, he runs, opens a sheet on the way, gets out of sight and sits through the hide countdown; then security is stood down and it starts again (on a new match day, if the last one ended in his arrest). Sound on, decoding stalled from the start.",
+ "everyMs": 8000,
+ "maxShots": 40,
+ "audioHang": true,
+ "diag": true,
+ "stress": {
+  "maxStill": 12,
+  "expect": [
+   "audio"
+  ]
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 1: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.callTriggers({type:'incident',by:sc.s.stadium.pc,severity:3,seen:3}); return 'wife will ring'",
+   "ms": 500
+  },
+  {
+   "do": "hold",
+   "keys": "SA",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openBag(); return 'bag'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round1"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 2: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "hold",
+   "keys": "WD",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openMenu(); return 'menu'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round2"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 3: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.callTriggers({type:'incident',by:sc.s.stadium.pc,severity:3,seen:3}); return 'wife will ring'",
+   "ms": 500
+  },
+  {
+   "do": "hold",
+   "keys": "SA",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openPlans(); return 'plans'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round3"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 4: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "hold",
+   "keys": "WD",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openBag(); return 'bag'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round4"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 5: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.callTriggers({type:'incident',by:sc.s.stadium.pc,severity:3,seen:3}); return 'wife will ring'",
+   "ms": 500
+  },
+  {
+   "do": "hold",
+   "keys": "SA",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openMenu(); return 'menu'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round5"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 6: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "hold",
+   "keys": "WD",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openPlans(); return 'plans'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round6"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 7: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.callTriggers({type:'incident',by:sc.s.stadium.pc,severity:3,seen:3}); return 'wife will ring'",
+   "ms": 500
+  },
+  {
+   "do": "hold",
+   "keys": "SA",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openBag(); return 'bag'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round7"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.s.stadium.ending) return 'still the same day'; sc.newGame(); document.getElementById('ending').hidden=true; sc.setSpeed(1); sc.planAsked=true; return 'arrested: new match day'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "#start"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return 'round 8: '+g.npc.job",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "hold",
+   "keys": "WD",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.openMenu(); return 'menu'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-44; pc.y=70; pc.moveX=pc.moveY=0; return 'out of sight'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "round8"
+  },
+  {
+   "do": "eval",
+   "js": "for(const a of Object.values(sc.s.actors)){const n=a.npc; if(n){n.sus={}; if(n.mode!=='routine'){n.mode='routine';n.target=null;n.crime=0;}}} sc.s.stadium.wanted=[]; sc.s.stadium.flags.heatMode=0; sc.pc.heldBy=undefined; sc.s.stadium.warnings=0; sc.s.stadium.banned=[]; return 'stood down, slate wiped'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  }
+ ]
+}

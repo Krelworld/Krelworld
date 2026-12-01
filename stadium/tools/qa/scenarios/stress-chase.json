@@ -1,0 +1,197 @@
+{
+ "name": "stress-chase",
+ "seed": "qa-stress-chase",
+ "about": "The owner's freeze. Sound on, decoding stalled like an interrupted iPhone. The dog is set on a steward in front of witnesses, the wife rings about it, and he runs for a minute with the bag and menu opened on the way. The clock must never stand still for long.",
+ "everyMs": 8000,
+ "maxShots": 40,
+ "audioHang": true,
+ "diag": true,
+ "stress": {
+  "maxStill": 12,
+  "expect": [
+   "audio"
+  ]
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward'; pc.x=g.x+3; pc.y=g.y; pc.hiddenIn=undefined; window.__g=g.id; st.dog.state='led'; const d=s.actors[st.dog.id]; d.x=pc.x+0.6; d.y=pc.y; return g.npc.job+' at '+g.x.toFixed(0)+','+g.y.toFixed(0)",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.callTriggers({type:'incident',by:sc.s.stadium.pc,severity:3,seen:3}); return 'wife will ring'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "dog-on"
+  },
+  {
+   "do": "hold",
+   "keys": "WD",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "hold",
+   "keys": "A",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.openBag(); return 'bag open, '+sc.speed",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "bag-in-chase"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "hold",
+   "keys": "SD",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; st.flags.koGo=1; const g=Object.values(s.actors).filter(a=>['steward','patrol'].includes(a.npc?.job)&&!a.dead&&Math.abs(a.y)<46&&Math.abs(a.x)<56).sort((a,b)=>a.id<b.id?-1:1)[0]; if(!g) return 'no steward';  pc.hiddenIn=undefined; window.__g=g.id; return 'same steward again'",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'Set Ronson',priority:1,action:{verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__g}}}); return 'dog '+sc.s.stadium.dog.state",
+   "ms": 500
+  },
+  {
+   "do": "hold",
+   "keys": "W",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "mid-chase"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "menu-in-chase"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "hold",
+   "keys": "AS",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "call-or-after"
+  },
+  {
+   "do": "hold",
+   "keys": "D",
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "hold",
+   "keys": "WA",
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "settled"
+  }
+ ]
+}

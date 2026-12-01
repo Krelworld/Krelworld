@@ -24,7 +24,7 @@ Consistent light direction and contact shadows; assets must look like they belon
 
 1. Reference: existing Grozz art, front and side.
 2. **Meshy**: image to textured 3D (30 credits); rig (5); motions from its library (3 each) or described in
-   text (3 to 10). Four-legged rigs exist for the horse and Robson.
+   text (3 to 10). Four-legged rigs exist for the horse and Ronson.
 3. **Blender** (headless Python): clean up, decimate, add or adjust motions, render eight directions at the
    game's camera (pitch 38 degrees, yaw 17) with consistent light and a ground shadow pass.
 4. Post-process to the game's palette and pixel density; pack sheets; register in `sprites.ts`.

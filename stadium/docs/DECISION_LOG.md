@@ -8,7 +8,7 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 | 1 Dec | Brain-eating and zombies stay in scope | Owner: "keep" |
 | 1 Dec | Keg puzzle removed; lorry, drayman and stowing away kept | Owner (Option F s14): confusing, poor feedback |
 | 1 Dec | Semi-final is Jungle Stadium v Brazil; final is Future Stadium v Argentina | Owner; the "future semi-final" brief becomes the final |
-| 1 Dec | Dog is Robson; mascot is Lenny | Owner |
+| 1 Dec | Dog is Ronson (no rename; the briefs' "Bronson" is wrong); mascot is Lenny | Owner |
 | 1 Dec | Hybrid art pipeline to be proved by a benchmark: Meshy models, Blender renders to sprites, PixelLab for the rest; machinery as live 3D meshes | Consistent rigs and motions; the world is already 3D |
 | 1 Dec | No Tripo, Hyper3D, Scenario, Mixamo, Spine, Aseprite, Cascadeur, Rokoko, BrowserStack for now | Overlap, or cannot be driven from here |
 | 1 Dec | Plan cards and step lists to collapse into two objectives plus discovered opportunities | Option F s4 supersedes Option E |

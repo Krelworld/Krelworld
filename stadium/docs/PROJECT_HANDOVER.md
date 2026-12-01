@@ -13,7 +13,7 @@
 ## What the owner decided on 1 Dec
 
 Blender install approved. Meshy benchmark spend approved (about 250 credits); he will upgrade the Meshy
-tier when asked. ElevenLabs credits topped up. Sentry wanted. Dog is **Robson**; mascot is **Lenny**.
+tier when asked. ElevenLabs credits topped up. Sentry wanted. Dog is **Ronson** (as in the game; the briefs' "Bronson" is wrong); mascot is **Lenny**.
 Jungle is the semi-final, Future the final. Strip the keg puzzle. Keep brain-eating and zombies. Pay close
 attention to his briefs (GAME_DESIGN_BIBLE.md is the digest; originals in `docs/briefs/`).
 
@@ -33,9 +33,7 @@ attention to his briefs (GAME_DESIGN_BIBLE.md is the digest; originals in `docs/
    line but not re-photographed.
 4. Nothing since the 3D rebuild has been confirmed on a real iPhone except by the owner's reports.
 5. Pitch view is about 164 draw calls (over budget).
-6. The dog is "Ronson" in code, art and recordings; the owner says Robson. Renaming means re-recording
-   voiced lines (WP2).
-7. The opening mission makes "roll the keg" its second step and there is a keg plan card; both contradict
+6. The opening mission makes "roll the keg" its second step and there is a keg plan card; both contradict
    "strip the keg puzzle" (WP2).
 
 ## Tools

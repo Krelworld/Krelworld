@@ -51,7 +51,7 @@ is a mission or a contraption.
 | Grozz | See above. Bald, white England shirt, belly. In a dress he is surprised how much he enjoys the attention. |
 | Shezleigh | His wife. **East End Cockney; the intro cutscene voice is definitive.** Never Irish. Only authored appearances. |
 | The kids | In the home scenes. Never present in or near the bedroom scene (section 12). |
-| Robson | Grozz's dog (XL bully). Owner's ruling 1 Dec. Code, art and recordings still say "Ronson": renaming is a roadmap item and voiced lines need redoing. |
+| Ronson | Grozz's dog (XL bully). Owner confirmed the name 1 Dec; the briefs' "Bronson" is wrong. |
 | Lenny the Lion | The mascot. Exceptionally broad access including the pitch. Not a sponsorship mechanic. |
 | Scronson Flabbergast | England manager, extremely dim, thick Yorkshire. Visible in the dugout and dressing room; gives team talks. |
 | Spliff Ricky | Dealer who rings Grozz. If he says he's coming he must arrive, or visibly fail to. |
@@ -89,7 +89,7 @@ fighting, falling, mounting a horse, being caught.
 - Audit every item for entertainment value; keep ordinary recreational items even if useless.
 - A pint has visible effects on Grozz and leaves a reusable empty glass (containers matter for the pub's
   comically broken sewage and for the infection drink, section 13).
-- Meat pies matter to Robson, Grozz and others (recruit, recall, distract).
+- Meat pies matter to Ronson, Grozz and others (recruit, recall, distract).
 - Pickpocketing keeps its minigame; getting caught reflects visible attention and how well it was played.
 
 ## 7. Combat, weapons, money [AGREED B4 s5; PLAN from B1 phase 2, B3 s4]
@@ -205,7 +205,7 @@ Combinations matter most: two simple preparations that together do something nei
 tactics; celebrations with ball physics; decoy with VAR). Curated, not everything-times-everything.
 
 Also [AGREED]: horse riding should feel superb (fast, responsive, onto the pitch); a rare **jetpack** is to
-be assessed; ladders and rooftops stay; Robson on a visible lead with follow, defend, target and recall, and
+be assessed; ladders and rooftops stay; Ronson on a visible lead with follow, defend, target and recall, and
 far more expressive attacks; Ricky's promises are kept.
 
 ## 12. After the match [AGREED B3 s11 to s19, B6 s8]

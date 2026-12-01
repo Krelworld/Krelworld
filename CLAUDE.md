@@ -39,7 +39,6 @@ The owner's original briefs are in `stadium/docs/briefs/` as text. Do not reread
 - Deploy (after tests): see PROJECT_HANDOVER.md. Live at https://krelworld.github.io/Glory-Quest/
 
 ## Names (canonical)
-Grozz; Shezleigh (wife, East End Cockney, the intro voice is definitive); Robson (his dog; code and recordings
-still say Ronson, see handover); Lenny the Lion (mascot); Scronson Flabbergast (England manager, thick Yorkshire);
+Grozz; Shezleigh (wife, East End Cockney, the intro voice is definitive); Ronson (his dog, an XL bully); Lenny the Lion (mascot); Scronson Flabbergast (England manager, thick Yorkshire);
 Spliff Ricky (dealer); Lionel (Cash Kings); Krunch News. Quarter-final v Portugal, semi-final Jungle Stadium v
 Brazil, final Future Stadium v Argentina.

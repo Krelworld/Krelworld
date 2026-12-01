@@ -22,6 +22,7 @@ export const CLIPS = [
   "pigeon_flap", "gas_whoomph", "barrier_clang", "chalk_scrawl",
 ] as const;
 /** Voiced lines (ElevenLabs stock British voices): what's said -> clip; a woman says the `_f` take. */
+import { crumb, report } from "./health";
 import VOICES_JSON from "../../assets/audio/voices.json";
 export const VOICES: Record<string, string> = VOICES_JSON as Record<string, string>;
 /** The player's own voice: what he shouts when he hits, knocks out, robs, rides, jumps. */
@@ -78,11 +79,14 @@ export class Audio {
 
   /** Call from a tap. Creates the audio context and starts loading. */
   async unlock(): Promise<void> {
-    if (this.ctx) { if (this.ctx.state === "suspended") await this.ctx.resume(); return; }
+    // (A phone can leave the context "suspended" or, on an iPhone, "interrupted": ask for it back, and
+    // never wait on the answer, which sometimes does not come.)
+    if (this.ctx) { this.wake(); return; }
     const Ctx = window.AudioContext || (window as any).webkitAudioContext;
     if (!Ctx) return;
     // 24 kHz is plenty for these sounds, and every decoded second costs half what it would at 48.
     try { this.ctx = new Ctx({ sampleRate: 24000 }); } catch { this.ctx = new Ctx(); }
+    this.ctx.onstatechange = () => { crumb("audio", String(this.ctx?.state)); };
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.9;
     this.master.connect(this.ctx.destination);
@@ -113,12 +117,42 @@ export class Audio {
           const r = await fetch(`${this.base}${name}.mp3`);
           if (!r.ok) return;
           const data = await r.arrayBuffer();
-          this.buffers.set(name, await ctx.decodeAudioData(data));
+          const buf = await this.decode(ctx, data, name);
+          if (buf) this.buffers.set(name, buf);
         } catch { /* a missing sound is not worth crashing over */ }
+        // Not decoded (the phone gave up on it): let a later play try again.
+        if (!this.buffers.has(name)) this.loading.delete(name);
       })();
       this.loading.set(name, p);
     }
     return p;
+  }
+
+  /** Ask the phone for its sound back (after a call, the lock screen, another app). Never waited on. */
+  wake(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === "running" || ctx.state === "closed") return;
+    try { void ctx.resume().catch(() => {}); } catch { /* not allowed just now */ }
+  }
+  /** Decoding that always comes back. An iPhone whose sound has been taken away (a call, the lock screen,
+   *  low memory) can leave a decode unanswered for ever, and anything waiting on it waits for ever too:
+   *  give up after eight seconds and say so, once. The old callback form is used because every browser
+   *  that has decoding at all has that one. */
+  stalled = 0;
+  private decode(ctx: AudioContext, data: ArrayBuffer, name: string): Promise<AudioBuffer | null> {
+    return new Promise((res) => {
+      let done = false;
+      const end = (b: AudioBuffer | null) => { if (done) return; done = true; clearTimeout(t); res(b); };
+      const t = setTimeout(() => {
+        if (done) return;
+        if (!this.stalled++) report("audio", `decoding ${name} did not come back in 8 s`, { ctx: ctx.state });
+        end(null);
+      }, 8000);
+      try {
+        const p = ctx.decodeAudioData(data, (b) => end(b), () => end(null)) as Promise<AudioBuffer> | undefined;
+        p?.then?.((b) => end(b), () => end(null));
+      } catch { end(null); }
+    });
   }
 
   private startCrowd(): void {
@@ -180,9 +214,11 @@ export class Audio {
   /** Play a clip you can cut off (a phone call hung up mid-sentence). Loads it first if need be. */
   async playCut(name: Clip, volume = 1): Promise<{ dur: number; stop: () => void }> {
     if (!this.ctx || this.muted) return { dur: 0, stop: () => {} };
-    if (!this.buffers.has(name)) await this.load(name);
+    // A line that is not ready in a second and a half is skipped: whoever asked carries on without it
+    // (a phone call shows its words anyway). Nothing in the game may wait on sound for longer.
+    if (!this.buffers.has(name)) await Promise.race([this.load(name), new Promise((r) => setTimeout(r, 1500))]);
     const b = this.buffers.get(name);
-    if (!b || !this.ctx) return { dur: 0, stop: () => {} };
+    if (!b || !this.ctx || this.ctx.state !== "running") { this.wake(); return { dur: 0, stop: () => {} }; }
     const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
     src.buffer = b; g.gain.value = volume * voiceBoost(name);
     src.connect(g).connect(this.master);
@@ -212,8 +248,10 @@ export class Audio {
     if (!buf) {
       try {
         const r = await fetch(`${this.base}${name}.mp3`);
-        buf = await ctx.decodeAudioData(await r.arrayBuffer());
-      } catch { return; }
+        buf = (await this.decode(ctx, await r.arrayBuffer(), name)) ?? undefined;
+      } catch { buf = undefined; }
+      // No tune this time: forget we wanted it, so the next request for it tries again.
+      if (!buf) { if (this.wantTune === name) this.wantTune = null; return; }
       // Keep the one we're leaving too (chase music comes and goes), drop anything older.
       for (const k of [...this.tunes.keys()]) if (k !== name && k !== old?.name) this.tunes.delete(k);
       this.tunes.set(name, buf);

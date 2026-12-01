@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 writeFileSync("assets/world/eight.json", JSON.stringify(readdirSync("assets/world").filter((f) => f.endsWith("-8.png")).map((f) => f.replace("-8.png", ""))));
 // Which extra animation sheets exist for each character base (fan-punch.png and so on).
@@ -27,12 +27,20 @@ console.log("built dist/viewer");
 
 rmSync("dist/stadium", { recursive: true, force: true });
 mkdirSync("dist/stadium", { recursive: true });
+// A stamp on the start screen (and on every fault report), so anyone can tell which build they're looking at.
+const STAMP = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+// Where fault reports are sent (Sentry): the SENTRY_DSN variable, or the one line in sentry.dsn. A DSN is a
+// public address for sending reports, not a secret. With neither, reports stay on the phone (menu, Diagnostics).
+const DSN = (process.env.SENTRY_DSN ?? (existsSync("sentry.dsn") ? readFileSync("sentry.dsn", "utf8") : "")).trim();
+if (DSN && !/^https:\/\/[0-9a-f]+@[a-z0-9.-]+\/\d+$/.test(DSN)) throw new Error("sentry.dsn does not look like a DSN (https://<key>@<host>/<project>)");
 await build({
   entryPoints: ["src/view/stadium.ts"], bundle: true, minify: true, format: "iife",
   outfile: "dist/stadium/game.js", logLevel: "error",
+  define: { __SENTRY_DSN__: JSON.stringify(DSN), __BUILD_STAMP__: JSON.stringify(STAMP) },
+  // The map is not published (it is as big as the game); it stays in dist/ to read a report's stack with.
+  sourcemap: "external", sourcesContent: false,
 });
-// A stamp on the start screen, so anyone can tell which build they're looking at.
-const STAMP = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+console.log(DSN ? "fault reports go to Sentry" : "no Sentry DSN: fault reports stay on the phone");
 const stadiumHtml = readFileSync("src/view/stadium.html", "utf8").replace("__BUILD__", STAMP);
 writeFileSync("dist/stadium/index.html", stadiumHtml);
 writeFileSync(

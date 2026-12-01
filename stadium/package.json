@@ -17,6 +17,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@sentry/browser": "^11.22.0",
     "phaser": "^4.2.1",
     "three": "^0.187.0"
   }

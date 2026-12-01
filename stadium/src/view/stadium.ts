@@ -71,6 +71,10 @@ import { findPath } from "../stadium/nav";
 import { LEADS } from "../stadium/entries";
 import { playOpening } from "./opening";
 import { assetURL, loadPacks } from "./packs";
+import { Watch, Panel, crumb, report, guard, guarded, protectLoop, restartLoop, watchErrors, setSink, setTickSource, earlier, allReports, type Finding } from "./health";
+import { startSentry, sentryOn } from "./sentry";
+declare const __BUILD_STAMP__: string;
+const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, hydroEvent } from "./hydroView";
@@ -202,6 +206,8 @@ class StadiumScene extends Phaser.Scene {
     (window as any).__scene = this; // for automated checks
     (window as any).__dispatch = (a: any) => dispatch(this.w, a);
     (window as any).__fast = (secs: number) => { for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
+    this.startHealth();
+    this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
     this.bank = new SpriteBank(this);
     this.world = new WorldArt(this);
     // One density everywhere: 32 art pixels to the metre, a square floor and upright faces.
@@ -315,8 +321,9 @@ class StadiumScene extends Phaser.Scene {
       if (clip && !(VENUE.id === "sf" && a.key === "lorry")) this.audio.tannoy(clip, this.hearsMatch() ? 0.9 : 0.5, this.hearsMatch() ? 0 : 0.6);
     });
     (this as any).announcer = ann;
-    w.bus.on((e) => this.sounds(e));
-    w.bus.on((e) => {
+    // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
+    w.bus.on(guarded("sounds", (e) => this.sounds(e)));
+    w.bus.on(guarded("events", (e) => {
       this.reactTo(e);
       this.rigEvent(e); prankEvent(this, e);
       this.machineEvent(e);
@@ -394,7 +401,7 @@ class StadiumScene extends Phaser.Scene {
       if (e.type === "kickoff_delayed" && (e.n === 1 || e.n === 4)) this.hint(e.n === 1 ? "Kick-off delayed. The stewards will be keener now." : "The referee won't wait much longer.");
       if (e.type === "planted" && e.by === this.s.stadium!.pc) this.hint("Planted. Nobody noticed.");
       if (e.type === "bet_settled" && e.who === this.s.stadium!.pc) this.hint(e.won ? `Your bet came in: £${e.payout}.` : `You lost £${e.stake}.`);
-    });
+    }));
     const m = this.s.match!;
     $("sc0").textContent = m.teams[0].short; $("sc1").textContent = m.teams[1].short;
     document.documentElement.style.setProperty("--opp", "#" + m.teams[1].colour.toString(16).padStart(6, "0"));
@@ -1081,7 +1088,7 @@ class StadiumScene extends Phaser.Scene {
   updateGuides() {
     const pc = this.pc, now = performance.now();
     this.updatePlan(now);
-    if (this.planDue && now > this.planDue && !this.sceneOn && !this.sheetKind && !pc.heldBy && !this.callOn && !this.pursuers.length) { this.planDue = 0; if (!this.planAsked && cards(this.w).length) this.openPlans(); }
+    if (this.planDue && now > this.planDue && !this.sceneOn && !this.sheetKind && !pc.heldBy && !this.callOn && !this.inTrouble()) { this.planDue = 0; if (!this.planAsked && cards(this.w).length) this.openPlans(); }
     const tEl = $("track");
     this.trackT = this.tracked ? trackTarget(this.w, this.tracked) : null;
     if (this.tracked && this.trackT?.done) { this.toastTick(`✓ ${this.trackT.label}`); this.tracked = null; this.trackT = null; }
@@ -1112,7 +1119,7 @@ class StadiumScene extends Phaser.Scene {
       }
     }
     // Ricky rings, a couple of minutes in, if you haven't got his number.
-    if (!this.incoming.ricky && !knows(this.w, "dealer") && this.s.tick > 60 * 140 && !pc.heldBy) void this.incomingCall("ricky", "Spliff Ricky", "ricky", [["r", "Alright, it's Ricky. Gaz gave me your number. Laxatives, burners, a bit of gear. Ring me. Don't say my name.", "v_in_ricky"], ["g", "What?", "v_ph_gwhat"]], "number");
+    if (!this.incoming.ricky && !knows(this.w, "dealer") && this.s.tick > 60 * 140 && !pc.heldBy && !this.inTrouble()) void this.incomingCall("ricky", "Spliff Ricky", "ricky", [["r", "Alright, it's Ricky. Gaz gave me your number. Laxatives, burners, a bit of gear. Ring me. Don't say my name.", "v_in_ricky"], ["g", "What?", "v_ph_gwhat"]], "number");
     // Only what has to be done: get in, and sort out whatever could stop England (the fixes you've
     // heard about; before that, a nudge to listen). The optional paid stuff is in Side jobs.
     const st0 = this.s.stadium!, f0 = st0.flags, must: string[] = [];
@@ -1408,6 +1415,9 @@ class StadiumScene extends Phaser.Scene {
 
   // ---------- Frame ----------
   update(_t: number, dms: number) {
+    this.frameAt = performance.now(); this.frameN++;
+    // (A frame time that is not a number would poison the step clock for good.)
+    if (!(dms >= 0)) dms = 16.7;
     if (!this.started) { this.draw(dms); if (this.stage && this.probe !== 3) this.probe3D(); return; }
     if (this.pt) { this.pt.frame(this.speed === 0 || !!this.callOn); if (this.s.tick % 600 === 0) this.pt.save(); }
     if (this.s.tick % 20 === 0) this.progressiveUI();
@@ -1427,10 +1437,17 @@ class StadiumScene extends Phaser.Scene {
       const slow = now < this.reflexUntil ? 0.22 : now < this.slowUntil ? 0.3 : eye ? 0.2 : 1;
       if (performance.now() >= this.hitStopUntil) this.stepper.advance((dms * slow) / 1000, () => { stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
-    this.updateDetain();
-    if (st.ending && $("ending").hidden && !this.endingShown) { this.endingShown = true; this.showEnding(); }
+    // Each part of the frame on its own: if one of them faults, it is recorded and the rest still happen
+    // (a fault in the drawing must not take the buttons with it, nor the other way round).
+    guard("detain", () => this.updateDetain());
+    if (st.ending && $("ending").hidden && !this.endingShown) { this.endingShown = true; guard("ending", () => this.showEnding()); }
     if (!st.ending) this.endingShown = false;
-    this.draw(dms);
+    guard("draw", () => this.draw(dms));
+    guard("hud", () => this.frameHud());
+  }
+  /** The rest of the frame after the world is drawn: the HUD and the close-ups. */
+  frameHud(): void {
+    const st = this.s.stadium!;
     if (this.stage && this.probe !== 3) this.probe3D();
     const driving = st.vehicles.bus?.drivenBy === this.pc?.id;
     ($("viewBtn") as HTMLElement).hidden = !driving;
@@ -3268,6 +3285,25 @@ class StadiumScene extends Phaser.Scene {
     if (m.fps < 20) { remember3D(false); this.gfxNote = `3D was ${Math.round(m.fps)} fps here`; console.warn(`3D world: about ${m.fps.toFixed(0)} frames a second here; drawing in 2D from now on (?3d=1 to try again)`); this.drop3D(); }
     else { remember3D(true); this.bank.holdGL(false); }
   }
+  /** The last look before this canvas draws, in the 3D world. There, the people's sheets have no copy on the
+   *  graphics card (the miniature draws them straight from their canvases, and a phone needs the memory), so a
+   *  picture from one of those sheets that reaches this canvas's own renderer throws inside it. Anything made
+   *  after the miniature took its pictures for the frame is in that position for one frame, and one frame is
+   *  enough. So: whatever is about to be drawn here from a sheet with no copy is either handed to the miniature
+   *  (it draws it from the next frame) or, if it floats over the world and is this canvas's to draw, given its
+   *  copy back. Recorded when it happens, so the place that made it can be put right. */
+  shield3D(): void {
+    if (!this.stage || !SpriteBank.noGL) return;
+    const cam = this.cameras.main;
+    for (const o of this.children.list as any[]) {
+      if (!o.visible || (o.type !== "Image" && o.type !== "Sprite") || (o.cameraFilter & cam.id)) continue;
+      const src = o.texture?.source?.[0];
+      if (!src || src.glTexture) continue;
+      if ((o.depth as number) < 9e6) { cam.ignore(o); this.ignored.add(o); }
+      else { try { src.init(this.game); } catch { o.setVisible(false); } }
+      report("gfx", `a picture from a sheet with no card copy nearly reached the 2D renderer: ${o.texture.key}`, { depth: o.depth, key: o.texture.key });
+    }
+  }
   /** Give up the 3D world mid-game and carry on in the flat picture, as if it had never been asked for. */
   drop3D(): void {
     const st = this.stage;
@@ -4560,7 +4596,14 @@ class StadiumScene extends Phaser.Scene {
       const lk = st.flags.heatMode === 3 ? Object.values(s.actors).filter((a) => a.npc?.target === pc.id && a.npc.lastSeen && ["approach", "chase", "search"].includes(a.npc.mode)).map((a) => a.npc!.lastSeen!).sort((p, q) => q.t - p.t)[0] : undefined;
       const src = this.spritePool.get(pc.id);
       if (lk && src && this.useSprites) {
-        if (!this.lkGhost) { this.lkGhost = this.add.image(0, 0, src.texture.key, src.frame.name); this.lkGhost.setTint(0xe8f0ff).setTintMode(Phaser.TintModes.FILL); }
+        if (!this.lkGhost) {
+          this.lkGhost = this.add.image(0, 0, src.texture.key, src.frame.name); this.lkGhost.setTint(0xe8f0ff).setTintMode(Phaser.TintModes.FILL);
+          // In the 3D world this canvas must never draw it: the people's sheets have no copy on the graphics card
+          // there (the miniature draws them), and this is made after the miniature has taken its pictures for the
+          // frame. Drawing it here threw inside the renderer and stopped the game dead, the first time the hide
+          // countdown started in every session: the freeze in the owner's report. (See also shield3D.)
+          if (this.stage) { this.cameras.main.ignore(this.lkGhost); this.ignored.add(this.lkGhost); }
+        }
         this.lkGhost.setTexture(src.texture.key, src.frame.name).setOrigin(src.originX, src.originY).setScale(src.scaleX).setPosition(Math.round(this.P.sx(lk.x, lk.y)), Math.round(this.P.sy(lk.x, lk.y))).setDepth(1e5).setVisible(true)
           .setAlpha(0.25 + 0.12 * Math.sin(performance.now() / 180));
       } else this.lkGhost?.setVisible(false);
@@ -4774,6 +4817,7 @@ class StadiumScene extends Phaser.Scene {
   }
 
   setSpeed(n: number) {
+    if (n !== this.speed) crumb("speed", String(n));
     this.speed = n; this.stepper.timeScale = n;
     for (const o of [1, 2, 4]) $("sp" + o).setAttribute("aria-pressed", String(o === n));
   }
@@ -4838,6 +4882,110 @@ class StadiumScene extends Phaser.Scene {
     if (!r.ok && r.reason) this.hint(r.reason);
   }
 
+  // ---------- Health: nothing may leave the game stopped (see health.ts) ----------
+  frameAt = performance.now(); beatAt = performance.now(); frameN = 0; fps = 0;
+  watch = new Watch();
+  panel: Panel | null = null;
+  static healthOn = false;
+  startHealth(): void {
+    // (Once for the page: a new match day makes a new world, not a new watch.)
+    if (StadiumScene.healthOn) return;
+    StadiumScene.healthOn = true;
+    setTickSource(() => this.s?.tick ?? 0);
+    watchErrors();
+    setSink(startSentry(BUILD));
+    protectLoop(this.game.loop as never);
+    this.panel = new Panel({ build: BUILD, live: () => this.healthState(), unstick: () => this.unstick(), old: earlier() });
+    if (new URLSearchParams(location.search).has("diag")) this.panel.showStrip();
+    (window as any).__health = { reports: allReports, state: () => this.healthState(), unstick: () => this.unstick() };
+    // Phones take the sound away (a call, the lock screen): ask for it back when the page returns.
+    // (And while it was away its timers slept: a call on screen has not stalled, it has been waiting too.)
+    document.addEventListener("visibilitychange", () => { crumb("page", document.hidden ? "hidden" : "shown"); if (!document.hidden) { this.audio.wake(); const n = performance.now(); this.callMoved = n; if (this.callAt) this.callAt = n; } });
+    // A frame request of the watch's own, apart from the engine's: if these come and the engine's do not, the
+    // engine's loop has died; if neither comes, the browser is not giving frames to anybody.
+    const beat = () => { this.beatAt = performance.now(); requestAnimationFrame(beat); };
+    requestAnimationFrame(beat);
+    let lastFrames = 0, lastAt = performance.now();
+    // Its own timer, not the game's frames: it has to work when the frames have stopped.
+    window.setInterval(() => {
+      const now = performance.now();
+      if (now - lastAt >= 900) { this.fps = Math.round(((this.frameN - lastFrames) * 1000) / (now - lastAt)); lastFrames = this.frameN; lastAt = now; }
+      let found: Finding[] = [];
+      try { found = this.watch.check(now, this.healthProbe(now)); for (const f of found) this.healthFix(f); }
+      catch (e) { report("error", `health: ${e instanceof Error ? e.message : String(e)}`, {}, e); }
+      const n = allReports().length;
+      this.panel?.setStrip(`${BUILD.slice(5, 16)} t${this.s?.tick ?? 0} x${this.speed} ${this.fps}fps ${this.pausers().join("+") || "-"} snd:${this.audio.ctx?.state ?? "off"}${this.audio.stalled ? "!" : ""} faults:${n}${sentryOn() ? "" : " (kept on phone)"}`, n > 0);
+    }, 500);
+  }
+  /** What is on screen and entitled to hold the game still. Judged by what is really showing, not by the
+   *  flags (a flag left set with nothing on screen is exactly the fault being looked for). */
+  pausers(): string[] {
+    const out: string[] = [];
+    const shown = (el: Element | null) => !!el && el.isConnected && el.getClientRects().length > 0;
+    if (this.sheetKind && StadiumScene.PAUSING.has(this.sheetKind) && shown($("sheet"))) out.push(`sheet:${this.sheetKind}`);
+    if (shown(document.querySelector("#app > .call"))) out.push("call");
+    if (shown(document.querySelector("#app > .mini"))) out.push("mini");
+    if (this.drain?.open && shown(this.drain.host)) out.push("drain");
+    if (shown(document.getElementById("ptReport"))) out.push("report");
+    return out;
+  }
+  healthProbe(now: number) {
+    const st = this.s?.stadium;
+    return {
+      visible: !document.hidden, playing: this.started && !!st && !st.ending,
+      frameAt: this.frameAt, browserFrames: now - this.beatAt < 1000, tick: this.s?.tick ?? 0, speed: this.speed, pausers: this.pausers(),
+      callAge: this.callOn && this.callAt ? now - this.callAt : 0, callIdle: this.callOn && this.callAt ? now - this.callMoved : 0,
+      scene: this.sceneOn, cine: !!this.cine,
+    };
+  }
+  /** Everything worth knowing about right now, for a report and for the panel. Small and plain. */
+  healthState(): Record<string, unknown> {
+    const s = this.s, st = s?.stadium, pc = this.pc, now = performance.now();
+    return {
+      tick: s?.tick ?? 0, speed: this.speed, fps: this.fps, frameAge: Math.round(now - this.frameAt), started: this.started,
+      pausers: this.pausers(), pausedFrom: this.pausedFrom, sheet: this.sheetKind, call: this.callOn, mini: this.miniBusy, drain: !!this.drain?.open,
+      scene: this.sceneOn, cine: !!this.cine, hitStop: Math.max(0, Math.round(this.hitStopUntil - now)),
+      heat: st?.flags.heatMode ?? 0, pursuers: this.pursuers.length, held: !!pc?.heldBy, hidden: pc?.hiddenIn ?? null, custody: !!st?.custody, ending: st?.ending ? st.ending.title : null,
+      phase: s?.match?.phase, "3d": !!this.stage, gfx: this.gfxNote || "ok", sound: this.audio.ctx?.state ?? "off", soundStalled: this.audio.stalled,
+      hiddenPage: document.hidden, reports: sentryOn() ? "sent" : "kept on phone",
+    };
+  }
+  /** Put right what the watch found, and record it (with the state as it was found). */
+  healthFix(f: Finding): void {
+    const state = this.healthState();
+    if (f.kind === "loop") restartLoop(this.game.loop as never);
+    else if (f.kind === "pause") this.freeClock();
+    else if (f.kind === "sim") { this.hitStopUntil = 0; this.reflexUntil = 0; this.slowUntil = 0; this.stepper = new Stepper(); this.stepper.timeScale = this.speed; }
+    else if (f.kind === "call") { for (const el of Array.from(document.querySelectorAll<HTMLElement>("#app > .call"))) this.endCall(el); this.callOn = false; this.freeClock(); }
+    else if (f.kind === "scene") this.endScene();
+    report(f.kind, f.msg, state);
+    // He should know it happened (and that there is something to send), in one short line.
+    if (this.started) this.hint("Jammed. Freed. The report's in the menu");
+  }
+  /** The clock is stopped and nothing is holding it: start it at the speed it was going before. */
+  freeClock(): void {
+    const sp = this.pausedFrom ?? this.drainFrom ?? 1;
+    this.pausedFrom = null; if (!this.drain?.open) this.drainFrom = null;
+    if (!document.querySelector("#app > .mini")) this.miniBusy = false;
+    if (this.speed === 0) this.setSpeed(sp || 1);
+  }
+  endScene(): void { this.sceneQ = []; this.sceneOn = false; this.cine = null; document.body.classList.remove("cine"); this.roomSnap = true; }
+  /** The button in Diagnostics: let go of everything that could be holding the game, whatever it is. */
+  unstick(): void {
+    const state = this.healthState();
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>("#app > .call"))) this.endCall(el);
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>("#app > .mini"))) el.remove();
+    this.callOn = false; this.miniBusy = false;
+    if (this.drain?.open) this.drain.close();
+    if (this.sheetKind) this.closeSheet();
+    this.endScene();
+    this.hitStopUntil = 0; this.reflexUntil = 0; this.slowUntil = 0; this.stepper = new Stepper();
+    this.pausedFrom = null; this.setSpeed(1);
+    this.audio.wake();
+    restartLoop(this.game.loop as never);
+    report("unstick", "unstuck by hand from Diagnostics", state);
+  }
+
   // ---------- Sheets ----------
   /** Rummaging in the bag, changing, on the phone: the world waits (the speed it was going at comes back after). */
   static readonly PAUSING = new Set(["menu", "bag", "wardrobe", "phone", "jobs", "plans"]);
@@ -4847,11 +4995,11 @@ class StadiumScene extends Phaser.Scene {
     if (StadiumScene.PAUSING.has(kind)) { if (this.pausedFrom === null && this.speed !== 0) { this.pausedFrom = this.speed; this.setSpeed(0); } }
     else this.unpauseSheet();
     const el = $("sheet");
-    this.sheetKind = kind;
+    this.sheetKind = kind; crumb("sheet", kind);
     el.innerHTML = html + `<button class="close" data-close="1">Close</button>`;
     el.hidden = false;
   }
-  closeSheet() { $("sheet").hidden = true; this.sheetKind = null; this.unpauseSheet(); }
+  closeSheet() { if (this.sheetKind) crumb("sheet", "closed"); $("sheet").hidden = true; this.sheetKind = null; this.unpauseSheet(); }
   unpauseSheet() { if (this.callOn) return; if (this.pausedFrom !== null) { const sp = this.pausedFrom; this.pausedFrom = null; this.setSpeed(sp); } }
 
   /** How you get into the stands, made obvious (real grounds: big block letters at every vomitory,
@@ -5770,6 +5918,8 @@ class StadiumScene extends Phaser.Scene {
     const crack = `<svg class="crack" viewBox="0 0 90 170" preserveAspectRatio="none"><g fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".7"><polyline points="74,0 66,21 73,37 61,60 67,81 63,104"/><polyline points="66,21 51,29 39,26 21,41 0,44"/><polyline points="73,37 90,45"/><polyline points="61,60 45,69 41,92"/><polyline points="67,81 82,97 90,95"/><polyline points="51,29 49,12"/></g></svg>`;
     el.innerHTML = `<div class="hand"><div class="scr"><div class="sb"><span>${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}</span><span class="bat">▂▄ 3%</span></div><div class="pic">${img(face)}</div><b class="who">${esc(StadiumScene.CONTACT[name] ?? name)}</b><div class="st">Calling… <small>${esc(via)}</small></div><div class="wave">${"<span></span>".repeat(9)}</div><i class="hang"><svg viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2.4 2.4-3.3-1.6v-2.4c-2.1-.7-4.5-.7-6.6 0v2.4L5.4 17.4z" fill="#fff"/></svg></i>${crack}</div></div><div class="talk"><div class="ln"></div><div class="me">${img("grozz")}</div></div>`;
     $("app").appendChild(el); this.callOn = true;
+    // (When it came up and when it last moved on: a call that stops moving is ended by the health watch.)
+    this.callAt = this.callMoved = performance.now(); crumb("call", name);
     // The world holds still while he's on the phone (as it does in the bag), and starts again after.
     if (this.pausedFrom === null && this.speed !== 0) { this.pausedFrom = this.speed; this.setSpeed(0); }
     const tm = window.setInterval(() => {
@@ -5780,11 +5930,22 @@ class StadiumScene extends Phaser.Scene {
     return el;
   }
   /** Picked up: the clock starts. */
-  connected(el: HTMLElement) { el.dataset.t0 = String(performance.now()); el.querySelector(".st")!.textContent = "00:00"; }
-  /** Hung up: the phone goes away and the world carries on (unless the bag's still open). */
+  connected(el: HTMLElement) { el.dataset.t0 = String(performance.now()); el.querySelector(".st")!.textContent = "00:00"; this.callMoved = performance.now(); }
+  /** Hung up: the phone goes away and the world carries on (unless the bag's still open). Once only:
+   *  a call the health watch has already ended must not hang up on the next one when it finally finishes. */
   endCall(el: HTMLElement) {
-    el.remove(); this.callOn = false;
-    if (!(this.sheetKind && StadiumScene.PAUSING.has(this.sheetKind))) this.unpauseSheet();
+    if (el.dataset.ended) return;
+    el.dataset.ended = "1"; crumb("call", "ended");
+    el.remove(); this.callOn = !!document.querySelector("#app > .call"); this.callAt = 0;
+    if (!this.callOn && !(this.sheetKind && StadiumScene.PAUSING.has(this.sheetKind))) this.unpauseSheet();
+  }
+  callAt = 0; callMoved = 0;
+  /** The next line of a call is on screen. False if the call has gone (ended from outside): stop talking. */
+  callLine(el: HTMLElement): boolean { this.callMoved = performance.now(); return el.isConnected && !el.dataset.ended; }
+  /** Chased, held, hiding, on the floor, or security stirred up: no time for the phone or the plans. */
+  inTrouble(): boolean {
+    const pc = this.pc, st = this.s.stadium!;
+    return !pc || this.pursuers.length > 0 || !!pc.heldBy || !!pc.hiddenIn || pc.downUntil > this.s.tick || !!st.custody || (st.flags.heatMode ?? 0) >= 2;
   }
   /** Who's talking: their photo pulses and the bubble points at the phone, or his face pops up. */
   codecTalk(el: HTMLElement, who: "l" | "r" | null) {
@@ -5796,13 +5957,16 @@ class StadiumScene extends Phaser.Scene {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const ring = await this.audio.playCut("v_ph_ring", 0.5);
     await wait(1300); ring.stop();
+    if (!this.callLine(el)) return;
     this.connected(el);
     for (const [who, text, clip] of lines) {
+      if (!this.callLine(el)) return;
       const ln = el.querySelector(".ln")!; ln.innerHTML = `<b>${who === "g" ? "Grozz" : esc(name)}</b> ${esc(text)}`;
       this.codecTalk(el, who === "g" ? "l" : "r");
       const p = clip ? await this.audio.playCut(clip as Clip, 1) : { dur: 0 };
       await wait(Math.max(1400, p.dur * 1000 + 250));
     }
+    if (!this.callLine(el)) return;
     if (this.pendingCallText) { this.codecTalk(el, "r"); el.querySelector(".ln")!.innerHTML = `<b>${esc(name)}</b> ${esc(this.pendingCallText.replace(/^"|"$/g, ""))}`; this.pendingCallText = ""; await wait(2200); }
     this.codecTalk(el, null);
     this.audio.play("v_ph_hangup" as Clip, 0.5);
@@ -5813,8 +5977,17 @@ class StadiumScene extends Phaser.Scene {
   pendingCallText = "";
   /** Somebody rings him: the phone buzzes up, you answer or let it ring off. */
   incoming: Record<string, number> = {};
+  callTries: Record<string, number> = {};
   async incomingCall(key: string, name: string, face: string, lines: [string, string, string][], tip = "") {
-    if (this.incoming[key] || this.callOn || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
+    if (this.incoming[key] || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
+    // Nobody rings in the middle of a chase, a hiding place or another call: the phone stopping the world
+    // while they are after him is the last thing wanted. It waits for a quiet moment (up to three minutes,
+    // then it is not worth ringing about).
+    if (this.callOn || this.sheetKind || this.miniBusy || this.drain?.open || this.sceneOn || this.inTrouble()) {
+      const tries = (this.callTries[key] = (this.callTries[key] ?? 0) + 1);
+      if (tries <= 60) setTimeout(() => void this.incomingCall(key, name, face, lines, tip), 3000);
+      return;
+    }
     this.incoming[key] = performance.now();
     const el = this.codec(name, face, "incoming");
     el.querySelector(".st")!.textContent = "is calling…";
@@ -5823,22 +5996,28 @@ class StadiumScene extends Phaser.Scene {
     el.querySelector(".scr")!.appendChild(btns); el.classList.add("ringing");
     this.buzz([60, 80, 60]);
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const ring = await this.audio.playCut("v_ph_ring", 0.45);
+    // The buttons and the ring-off are live before anything waits on sound: the ring is started, not
+    // waited for (on a phone whose sound has stalled it may never come, and this used to stop here for good,
+    // the world paused behind a ringing phone whose buttons did nothing).
+    const ring = this.audio.playCut("v_ph_ring", 0.45);
     const answered = await new Promise<boolean>((res) => {
       const t = setTimeout(() => res(false), 7000);
       btns.querySelector(".yes")!.addEventListener("click", () => { clearTimeout(t); res(true); });
       btns.querySelector(".no")!.addEventListener("click", () => { clearTimeout(t); res(false); });
     });
-    ring.stop(); btns.remove(); el.classList.remove("ringing");
+    void ring.then((r) => r.stop()); btns.remove(); el.classList.remove("ringing");
+    if (!this.callLine(el)) return;
     if (!answered) { el.querySelector(".st")!.textContent = "Missed call"; el.classList.add("off"); await wait(600); this.endCall(el); return; }
     this.connected(el);
     if (tip) dispatch(this.w, { verb: "callin", actor: this.pc.id, arg: `${key.startsWith("ricky") ? "ricky" : key}|${tip}` });
     for (const [who, text, clip] of lines) {
+      if (!this.callLine(el)) return;
       el.querySelector(".ln")!.innerHTML = `<b>${who === "g" ? "Grozz" : esc(name)}</b> ${esc(text)}`;
       this.codecTalk(el, who === "g" ? "l" : "r");
       const p = clip ? await this.audio.playCut(clip as Clip, 1) : { dur: 0 };
       await wait(Math.max(1200, p.dur * 1000 + 250));
     }
+    if (!this.callLine(el)) return;
     this.codecTalk(el, null); this.audio.play("v_ph_hangup" as Clip, 0.5);
     el.querySelector(".st")!.textContent = "Call ended"; el.classList.add("off");
     await wait(600); this.endCall(el);
@@ -5875,19 +6054,23 @@ class StadiumScene extends Phaser.Scene {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), n = (this.s.stadium!.flags.wifeCalls ?? 1) - 1;
     const ln = el.querySelector(".ln")!, st = el.querySelector(".st")!;
     const ring = await this.audio.playCut("v_ph_ring", 0.5); await wait(1700); ring.stop();
+    if (!this.callLine(el)) return;
     this.connected(el);
     const hello = n % 2 ? "v_ph_shez_hello2" : "v_ph_shez_hello1";
     ln.innerHTML = `<b>Shezleigh</b> ${n % 2 ? "Yeah, hello? Who's this?" : "Hello?"}`;
     this.codecTalk(el, "r");
-    const h = await this.audio.playCut(hello as Clip, 1); await wait(h.dur * 1000 + 200);
+    const h = await this.audio.playCut(hello as Clip, 1); await wait(Math.max(900, h.dur * 1000 + 200));
+    if (!this.callLine(el)) return;
     const ins = [["Fucking slag.", "v_ph_g1"], ["You stupid fucking cow.", "v_ph_g2"], ["Dopey fucking bint.", "v_ph_g3"], ["Shut it, you old boiler.", "v_ph_g4"], ["Go and boil your head, you ugly cow.", "v_ph_g5"]][n % 5];
     ln.innerHTML = `<b>Grozz</b> ${esc(ins[0])}`; this.codecTalk(el, "l");
-    const g = await this.audio.playCut(ins[1] as Clip, 1); await wait(g.dur * 1000 + 150);
+    const g = await this.audio.playCut(ins[1] as Clip, 1); await wait(Math.max(1100, g.dur * 1000 + 150));
+    if (!this.callLine(el)) return;
     const rep = [["Don't you dare talk to me like that, you fat piece of—", "v_ph_shez_cut1"], ["Where's my forty quid, you thieving little—", "v_ph_shez_cut2"], ["The kids are asking where their dad's gone, you useless—", "v_ph_shez_cut3"], ["Oh, it's YOU. Listen here, you fat waste of—", "v_ph_shez_cut4"]][n % 4];
     ln.innerHTML = `<b>Shezleigh</b> ${esc(rep[0])}`; this.codecTalk(el, "r");
     const sh = await this.audio.playCut(rep[1] as Clip, 1);
     // Click. Mid-sentence.
-    await wait(Math.min(1500, sh.dur * 1000 * 0.45 + 300)); sh.stop();
+    await wait(sh.dur ? Math.min(1500, sh.dur * 1000 * 0.45 + 300) : 1300); sh.stop();
+    if (!this.callLine(el)) return;
     this.audio.play("v_ph_hangup" as Clip, 0.5);
     st.textContent = "You hung up"; ln.innerHTML = ""; this.codecTalk(el, null); el.classList.add("off");
     await wait(900); this.endCall(el);
@@ -6035,7 +6218,7 @@ class StadiumScene extends Phaser.Scene {
   openMenu() {
     const cps = this.game2.checkpoints;
     this.sheet("menu", `${PACE.calm && cards(this.w).length ? `<div class="list"><button data-plans="1" class="primary">Plans</button></div>` : ""}${notebook(this.w).map((n) => `<h2>${esc(n.title)}</h2><div class="log scheme">${n.lines.map((l) => `<p class="${l.ok ? "ok" : "q"}"><b>${l.ok ? "✓" : "?"}</b> ${esc(l.text)}</p>`).join("")}</div>`).join("")}<h2>Paused</h2><p>Go back to a checkpoint. Everything since then is undone, and the match will not play out the same way.</p>
-      <div class="list">${cps.map((c) => `<button data-cp="${c.id}">${esc(c.label)}</button>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Keep a save here (half-time)</button>` : ""}${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-new="1">Start a new match day</button><button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>
+      <div class="list">${cps.map((c) => `<button data-cp="${c.id}">${esc(c.label)}</button>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Keep a save here (half-time)</button>` : ""}${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-new="1">Start a new match day</button><button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-diag="1">Diagnostics${allReports().length ? ` (${allReports().length})` : ""}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>
       <h2>Your notes</h2><div class="log">${[...this.rules].map((r) => `<p><b>Rule</b> ${esc(r === "post" ? "People leave their post to fix a problem." : r === "food" ? "Ronson goes for food." : r)}</p>`).join("")}${CURIOS.filter((c) => this.curios.has(c.id)).map((c) => `<p><b>Idea</b> ${esc(c.text)}</p>`).join("") || (this.rules.size ? "" : "<p>Nothing yet. Have a look round.</p>")}</div>
       <h2>Fixes (${fixesDone(this.w)}/${FIXES.length})</h2><div class="log">${this.fixesHtml()}</div>
       <h2>Side jobs (${this.mayhemDone.size}/${StadiumScene.MAYHEM.length})</h2><div class="list"><button data-jobs="1" class="primary">Side jobs: what pays ▸</button></div>
@@ -6355,6 +6538,7 @@ class StadiumScene extends Phaser.Scene {
       if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.closeSheet(); $("ending").hidden = true; this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
+      if (d.diag) { this.panel?.show(); return; }
       if (d.extras) { setExtras(!EXTRAS); try { localStorage.setItem("kd-extras", EXTRAS ? "1" : "0"); } catch { /* */ } if (!EXTRAS && this.fp?.on) this.toggleFirstPerson(); this.openMenu(); return; }
       if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's in the menu now if it all goes wrong."); this.openMenu(); return; }
       if (d.new) { this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; return; }

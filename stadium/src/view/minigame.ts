@@ -53,6 +53,8 @@ export function playMini(kind: MiniKind, play: (clip: string, vol?: number) => v
       else { z0 = 0.15 + Math.random() * (0.7 - sp.zone); place(); bar.classList.add("hit"); setTimeout(() => bar.classList.remove("hit"), 150); }
     });
     host.querySelector(".sk")!.addEventListener("click", () => end("skip"));
-    step();
+    // (The needle runs on animation frames; this limit does not, so the world behind can never stay paused.)
+    setTimeout(() => end("fail"), 9000);
+    try { step(); } catch { end("fail"); }
   });
 }

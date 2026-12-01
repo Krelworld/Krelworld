@@ -4,6 +4,7 @@
 // '86 shirt has a wallet, and a ladder at the end goes up through the grate. The world waits.
 // Drawn on its own 400 x 240 canvas, scaled up pixel-sharp, over the game.
 import { assetURL } from "./packs";
+import { report } from "./health";
 
 const W = 400, H = 240, LEN = 1100, FLOOR = 184;
 
@@ -22,7 +23,7 @@ export class Drain {
   open = false;
   private cv: HTMLCanvasElement;
   private cx: CanvasRenderingContext2D;
-  private host: HTMLDivElement;
+  host: HTMLDivElement;
   private img: Record<string, HTMLImageElement> = {};
   private x = 30;
   private held = false;
@@ -85,7 +86,8 @@ export class Drain {
     this.host.style.display = "block";
     this.hooks.play("drain", 0.8);
     this.last = performance.now();
-    const loop = () => { if (!this.open) return; this.step(); this.raf = requestAnimationFrame(loop); };
+    // (If a step faults, climb out: the world is paused while he is down here, and must not stay so.)
+    const loop = () => { if (!this.open) return; try { this.step(); } catch (e) { report("error", `drain: ${e instanceof Error ? e.message : String(e)}`, {}, e); this.close(); return; } this.raf = requestAnimationFrame(loop); };
     loop();
   }
   close(): void {

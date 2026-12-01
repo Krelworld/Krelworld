@@ -75,10 +75,11 @@ save("stress-capture", "Capture. He punches a steward and stands there until the
   {"maxStill": 12, "expect": []}, sound=True, diag=True)
 
 # 5. Faults on purpose: every way the game can be stopped, and the watch must put each one right.
-save("stress-faults", "Faults set off on purpose, one at a time: something thrown in the drawing every frame for a while, something thrown inside the sim's event handling, the clock left at 0 with nothing on screen, the frames stopped dead, the step clock poisoned, a call that never moves on, a cutscene left switched on, a whole frame thrown away, a picture made late in the frame from a sheet the 3D world keeps no copy of. After each, the game must be moving again by itself.",
+save("stress-faults", "Faults set off on purpose, one at a time: something thrown in the drawing every frame for a while, something thrown inside the sim's event handling, the step itself throwing, the clock left at 0 with nothing on screen, the frames stopped dead, the step clock poisoned, a call that never moves on, a cutscene left switched on, a whole frame thrown away, a picture made late in the frame from a sheet the 3D world keeps no copy of. After each, the game must be moving again by itself.",
   [W(6), ev(READY), state,
    ev("const o=sc.drawHud; let n=0; sc.drawHud=function(){ if(n++<40) throw new Error('fault test: drawing'); sc.drawHud=o; return o.apply(sc,arguments); }; return 'drawing throws for 40 frames'"), W(6), state,
    ev("const o=sc.reactTo; let n=0; sc.reactTo=function(){ if(n++<5) throw new Error('fault test: event handler'); sc.reactTo=o; return o.apply(sc,arguments); }; return 'event handling throws 5 times'"), W(6), state,
+   ev("const o=sc.applyInput; let n=0; sc.applyInput=function(){ if(n++<45) throw new Error('fault test: the step'); sc.applyInput=o; return o.apply(sc,arguments); }; return 'the step throws for a while'"), W(6), state,
    ev("sc.setSpeed(0); return 'clock left at 0, nothing on screen'"), W(5), state, shot("after-stranded-pause"),
    ev("sc.game.loop.raf.stop(); return 'frames stopped'"), W(8), state,
    ev("sc.stepper.acc=NaN; return 'step clock poisoned'"), W(8), state,

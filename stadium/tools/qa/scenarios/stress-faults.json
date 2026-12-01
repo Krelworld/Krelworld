@@ -1,7 +1,7 @@
 {
  "name": "stress-faults",
  "seed": "qa-stress-faults",
- "about": "Faults set off on purpose, one at a time: something thrown in the drawing every frame for a while, something thrown inside the sim's event handling, the clock left at 0 with nothing on screen, the frames stopped dead, the step clock poisoned, a call that never moves on, a cutscene left switched on, a whole frame thrown away, a picture made late in the frame from a sheet the 3D world keeps no copy of. After each, the game must be moving again by itself.",
+ "about": "Faults set off on purpose, one at a time: something thrown in the drawing every frame for a while, something thrown inside the sim's event handling, the step itself throwing, the clock left at 0 with nothing on screen, the frames stopped dead, the step clock poisoned, a call that never moves on, a cutscene left switched on, a whole frame thrown away, a picture made late in the frame from a sheet the 3D world keeps no copy of. After each, the game must be moving again by itself.",
  "everyMs": 8000,
  "maxShots": 40,
  "stress": {
@@ -51,6 +51,20 @@
   {
    "do": "eval",
    "js": "const o=sc.reactTo; let n=0; sc.reactTo=function(){ if(n++<5) throw new Error('fault test: event handler'); sc.reactTo=o; return o.apply(sc,arguments); }; return 'event handling throws 5 times'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const h=window.__health.state(); return ['tick',h.tick,'speed',h.speed,'fps',h.fps,'pausers',h.pausers.join('+')||'-','heat',h.heat,'pursuers',h.pursuers,'held',h.held,'hidden',h.hidden,'custody',h.custody,'ending',h.ending,'sound',h.sound].join(' ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.applyInput; let n=0; sc.applyInput=function(){ if(n++<45) throw new Error('fault test: the step'); sc.applyInput=o; return o.apply(sc,arguments); }; return 'the step throws for a while'",
    "ms": 500
   },
   {

@@ -1420,12 +1420,18 @@ class StadiumScene extends Phaser.Scene {
     if (!(dms >= 0)) dms = 16.7;
     if (!this.started) { this.draw(dms); if (this.stage && this.probe !== 3) this.probe3D(); return; }
     if (this.pt) { this.pt.frame(this.speed === 0 || !!this.callOn); if (this.s.tick % 600 === 0) this.pt.save(); }
-    if (this.s.tick % 20 === 0) this.progressiveUI();
-    if (this.s.tick % 10 === 0) this.cokeFx();
-    if (this.s.tick % 30 === 0) this.directJob();
+    guard("ui", () => {
+      if (this.s.tick % 20 === 0) this.progressiveUI();
+      if (this.s.tick % 10 === 0) this.cokeFx();
+      if (this.s.tick % 30 === 0) this.directJob();
+    });
     // In the gate-rush crush for the first time: Grozz clocks it.
     if (!this.flags.crushSaid && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
     const st = this.s.stadium!;
+    // The step is guarded like the rest: if it faults, the picture and the buttons still get their turn. A step
+    // that faults frame after frame cannot be put right from here, but it is recorded as what it is (the tick
+    // still counts up through a failing step, so the watch's own "no ticks" test would not see it).
+    const stepped = guard("step", () => {
     if (!st.ending) {
       this.applyInput();
       const ann = (this as any).announcer as Announcer;
@@ -1437,6 +1443,9 @@ class StadiumScene extends Phaser.Scene {
       const slow = now < this.reflexUntil ? 0.22 : now < this.slowUntil ? 0.3 : eye ? 0.2 : 1;
       if (performance.now() >= this.hitStopUntil) this.stepper.advance((dms * slow) / 1000, () => { stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
+    });
+    this.stepFaults = stepped ? 0 : this.stepFaults + 1;
+    if (this.stepFaults === 30) report("sim", "the step has failed 30 frames running", this.healthState());
     // Each part of the frame on its own: if one of them faults, it is recorded and the rest still happen
     // (a fault in the drawing must not take the buttons with it, nor the other way round).
     guard("detain", () => this.updateDetain());
@@ -4828,7 +4837,7 @@ class StadiumScene extends Phaser.Scene {
   buzz(ms: number | number[]) { if (!this.buzzOn) return; try { navigator.vibrate?.(ms); } catch { /* not supported */ } }
   /** Mini-games on (a menu switch; remembered). */
   miniOn = (() => { try { return localStorage.getItem("kd-mini") !== "0"; } catch { return true; } })();
-  miniBusy = false;
+  miniBusy = false; miniGen = 0;
   miniFor(a: Action): MiniKind | null {
     if (a.verb === "pickpocket") return "pocket";
     if (a.verb === "carjack") return "hotwire";
@@ -4845,7 +4854,9 @@ class StadiumScene extends Phaser.Scene {
       if (kind && possibleVerbs(this.w, rest).includes(verb)) {
         this.miniBusy = true;
         const was = this.speed || 1; this.setSpeed(0); this.closeRing();
+        const gen = this.miniGen;
         void playMini(kind, (c, v) => this.audio.play(c as Clip, v ?? 1)).then((res) => {
+          if (gen !== this.miniGen) return; // cleared away by Unstick: nothing more to do
           this.miniBusy = false; this.setSpeed(was);
           if (res === "fail") {
             this.buzz(80);
@@ -4883,7 +4894,7 @@ class StadiumScene extends Phaser.Scene {
   }
 
   // ---------- Health: nothing may leave the game stopped (see health.ts) ----------
-  frameAt = performance.now(); beatAt = performance.now(); frameN = 0; fps = 0;
+  frameAt = performance.now(); beatAt = performance.now(); frameN = 0; fps = 0; stepFaults = 0;
   watch = new Watch();
   panel: Panel | null = null;
   static healthOn = false;
@@ -4975,7 +4986,7 @@ class StadiumScene extends Phaser.Scene {
     const state = this.healthState();
     for (const el of Array.from(document.querySelectorAll<HTMLElement>("#app > .call"))) this.endCall(el);
     for (const el of Array.from(document.querySelectorAll<HTMLElement>("#app > .mini"))) el.remove();
-    this.callOn = false; this.miniBusy = false;
+    this.callOn = false; this.miniBusy = false; this.miniGen++;
     if (this.drain?.open) this.drain.close();
     if (this.sheetKind) this.closeSheet();
     this.endScene();
@@ -5977,17 +5988,20 @@ class StadiumScene extends Phaser.Scene {
   pendingCallText = "";
   /** Somebody rings him: the phone buzzes up, you answer or let it ring off. */
   incoming: Record<string, number> = {};
-  callTries: Record<string, number> = {};
-  async incomingCall(key: string, name: string, face: string, lines: [string, string, string][], tip = "") {
+  callWaiting: Record<string, boolean> = {};
+  async incomingCall(key: string, name: string, face: string, lines: [string, string, string][], tip = "", tries = 0) {
     if (this.incoming[key] || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
     // Nobody rings in the middle of a chase, a hiding place or another call: the phone stopping the world
     // while they are after him is the last thing wanted. It waits for a quiet moment (up to three minutes,
     // then it is not worth ringing about).
     if (this.callOn || this.sheetKind || this.miniBusy || this.drain?.open || this.sceneOn || this.inTrouble()) {
-      const tries = (this.callTries[key] = (this.callTries[key] ?? 0) + 1);
-      if (tries <= 60) setTimeout(() => void this.incomingCall(key, name, face, lines, tip), 3000);
+      // (One caller, one wait: a second reason to ring while the first is still waiting is the same call.)
+      if (tries === 0 && this.callWaiting[key]) return;
+      this.callWaiting[key] = tries < 60;
+      if (tries < 60) setTimeout(() => void this.incomingCall(key, name, face, lines, tip, tries + 1), 3000);
       return;
     }
+    this.callWaiting[key] = false;
     this.incoming[key] = performance.now();
     const el = this.codec(name, face, "incoming");
     el.querySelector(".st")!.textContent = "is calling…";

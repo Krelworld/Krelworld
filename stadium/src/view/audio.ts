@@ -107,8 +107,11 @@ export class Audio {
   private static spoken = (name: string) => /^(tannoy_|stw_|gh_|v_|pc_)/.test(name);
 
   private loading = new Map<string, Promise<void>>();
+  private failedAt = new Map<string, number>();
   private load(name: string): Promise<void> {
     if (!this.ctx || this.buffers.has(name)) return Promise.resolve();
+    // (A sound the phone would not decode is left alone for half a minute, not asked for again every time.)
+    if (performance.now() - (this.failedAt.get(name) ?? -1e9) < 30000) return Promise.resolve();
     let p = this.loading.get(name);
     if (!p) {
       const ctx = this.ctx;
@@ -121,7 +124,7 @@ export class Audio {
           if (buf) this.buffers.set(name, buf);
         } catch { /* a missing sound is not worth crashing over */ }
         // Not decoded (the phone gave up on it): let a later play try again.
-        if (!this.buffers.has(name)) this.loading.delete(name);
+        if (!this.buffers.has(name)) { this.loading.delete(name); this.failedAt.set(name, performance.now()); }
       })();
       this.loading.set(name, p);
     }
@@ -250,8 +253,9 @@ export class Audio {
         const r = await fetch(`${this.base}${name}.mp3`);
         buf = (await this.decode(ctx, await r.arrayBuffer(), name)) ?? undefined;
       } catch { buf = undefined; }
-      // No tune this time: forget we wanted it, so the next request for it tries again.
-      if (!buf) { if (this.wantTune === name) this.wantTune = null; return; }
+      // No tune this time: forget we wanted it in half a minute, so a later request tries again (not at once:
+      // the game asks for its tune several times a second).
+      if (!buf) { setTimeout(() => { if (this.wantTune === name && this.tune?.name !== name) this.wantTune = null; }, 30000); return; }
       // Keep the one we're leaving too (chase music comes and goes), drop anything older.
       for (const k of [...this.tunes.keys()]) if (k !== name && k !== old?.name) this.tunes.delete(k);
       this.tunes.set(name, buf);

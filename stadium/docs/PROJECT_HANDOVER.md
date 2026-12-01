@@ -56,6 +56,7 @@ Three separate ways the game stopped. All reproduced on the old build in scripte
 - Stress scripts `tools/qa/scenarios/stress-{chase,alert,hide,capture,soak,faults}.json` (written by
   `tools/qa/make-stress.py`), judged by `session.cjs` (PASS or FAIL). All six pass in 3D on the new build.
   `test/health.test.ts`: 12 tests of the watch.
+- The fix was read by a separate reviewer (a helper): no freeze-class defect; four smaller findings fixed.
 
 ## What was and was not seen
 

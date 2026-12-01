@@ -146,9 +146,9 @@ export function setSink(f: typeof sink): void { sink = f; }
 export function setTickSource(f: () => number): void { tickOf = f; }
 export function setOnReport(f: typeof onReport): void { onReport = f; }
 
-/** Run a piece of a frame; if it throws, record it and carry on with the rest of the frame. */
-export function guard(name: string, f: () => void): void {
-  try { f(); } catch (e) { report("error", `${name}: ${e instanceof Error ? e.message : String(e)}`, {}, e); }
+/** Run a piece of a frame; if it throws, record it and carry on with the rest of the frame. False if it threw. */
+export function guard(name: string, f: () => void): boolean {
+  try { f(); return true; } catch (e) { report("error", `${name}: ${e instanceof Error ? e.message : String(e)}`, {}, e); return false; }
 }
 /** The same for a listener: one that throws must not stop whatever called it (the sim, mid-step). */
 export function guarded<A extends unknown[]>(name: string, f: (...a: A) => void): (...a: A) => void {

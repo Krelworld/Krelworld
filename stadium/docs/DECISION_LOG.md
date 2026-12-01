@@ -5,6 +5,11 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2 Dec | Nobody rings Grozz, and the plans never open themselves, while he is in trouble (chased, held, hiding, down, in custody, or heat at caution or above); a call waits for a quiet moment, up to three minutes | A call pauses the world; the wife's call nine seconds after a witnessed incident landed mid-chase |
+| 2 Dec | Nothing in the game waits on sound: a line not ready in 1.5 s is skipped, a decode gives up after 8 s | An iPhone whose audio has been interrupted can leave a decode unanswered for ever (also seen in Chef Marina) |
+| 2 Dec | The health watch may undo any pause that has nothing on screen to show for it, end a call that stops moving, and restart the frame loop; it says so in one hint line and records it | Stability is priority zero; a wrongly freed pause costs less than a frozen game |
+| 2 Dec | Sentry through its browser SDK with only three integrations, no wrapping of timers, events, fetch or console; the DSN is treated as public and may be committed | The build already answers fetch and XHR from its packs; Sentry documents DSNs as safe to publish |
+| 2 Dec | The source map is built but not deployed | It is 4.6 MB a build in the site's repository; stacks can be read from `dist/` |
 | 1 Dec | Brain-eating and zombies stay in scope | Owner: "keep" |
 | 1 Dec | Keg puzzle removed; lorry, drayman and stowing away kept | Owner (Option F s14): confusing, poor feedback |
 | 1 Dec | Semi-final is Jungle Stadium v Brazil; final is Future Stadium v Argentina | Owner; the "future semi-final" brief becomes the final |

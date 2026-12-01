@@ -59,8 +59,15 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
 
 - `view/stadium.ts`: the scene. HUD is DOM (`stadium.html`): score, plan bar, state tags, the big context
   button with its hint line, punch and throw, held-item slot, sheets (menu, bag, wardrobe, phone, plans).
-- **Anything that sets speed to 0 must restore it itself.** Sheets in `PAUSING`, phone calls, minigames and
-  the drain all pause. This is the prime suspect for the reported freezes (handover, known bugs).
+- **Anything that sets speed to 0 must restore it itself**, and must be on screen while it holds the game:
+  sheets in `PAUSING`, phone calls, minigames, the drain, the playtest report. `pausers()` lists what is
+  really showing; a new kind of pause must be added there or the health watch will undo it after 1.5 s.
+- **Nothing may wait on sound.** `audio.playCut` gives up on a clip after 1.5 s and decoding gives up after
+  8 s (an iPhone can leave a decode unanswered for ever). Buttons and timeouts are armed before any `await`.
+- **In 3D the people's sheets have no copy on the graphics card** (`SpriteBank.noGL`; the miniature draws
+  them). Any Phaser Image or Sprite made from one must be drawn by the miniature (depth under 9e6: `sync3D`
+  hands it over) and never by this canvas. One made late in a frame is caught by `shield3D` before the
+  canvas draws; make it invisible or `cam.ignore` it at birth all the same.
 - `projection.ts`: one shared projection for both canvases (3D mode: pitch 38 degrees, yaw 17).
 - `three/`: `stage.ts`, `cam.ts`, `world3d.ts` (world from `layout.ts`), `bridge.ts` (Phaser sprites copied to
   depth-tested quads), `gfx.ts` (Phaser Graphics retargeted into the world), art, interiors, stands,
@@ -69,9 +76,31 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   `speak()` and `bark()` in the scene limit voiced lines.
 - Useful URL switches: `?seed=`, `?3d=0|1`, `?hud3d=1`, `?mute`, `?noopening`, `?noswoop`, `?playtest`.
 
+## Health (`view/health.ts`, wired in `stadium.ts` under "Health")
+
+The engine asks for the next frame only after this one returns, so one thing thrown in one frame used to stop
+the game for good. Now:
+- `protectLoop` catches at the top of the frame; `guard(name, f)` runs each part of `update` on its own
+  (step, detain, draw, HUD) so a fault in one does not take the others; bus listeners are `guarded` so a
+  view fault cannot cut a sim step short.
+- `Watch` (pure, tested in `test/health.test.ts`) is asked twice a second, on its own timer, whether the game
+  is stuck: frames stopped (`loop`), speed 0 with nothing on screen (`pause`), frames but no ticks (`sim`), a
+  call that has stopped moving on (`call`), a cutscene flagged on with no shot (`scene`). `healthFix` puts
+  each right and records it.
+- `report(kind, msg, state)` keeps the fault with a trail of what led up to it (`crumb`): in memory, in
+  `localStorage` (`kd-health`, so it survives the reload a frozen game gets) and to Sentry when a DSN is
+  built in (`view/sentry.ts`; `SENTRY_DSN=... node build.mjs` or one line in `stadium/sentry.dsn`).
+- Menu, Diagnostics: the live state, what has been recorded, Copy report, Unstick the game. `?diag` adds a
+  one-line strip at the top (clock, speed, frames a second, what is pausing, sound state, fault count).
+- `window.__health` (`reports()`, `state()`, `unstick()`) is what the stress scripts read.
+
 ## Build, test, deploy
 
-- `node build.mjs` builds to `dist/` and stamps the build time.
+- `node build.mjs` builds to `dist/` and stamps the build time (shown on the start screen and in every fault
+  report). It also writes `dist/stadium/game.js.map` (not deployed): use it to read a report's stack.
+- Stress scripts: `tools/qa/scenarios/stress-*.json` (written by `tools/qa/make-stress.py`), run through
+  `session.cjs`, which judges them (PASS or FAIL, exit code) from the `stress` block: how long the clock may
+  stand still and which fault reports are expected. They play with the sound on and its decoding stalled.
 - Deploy copies the build into the `Glory-Quest` repository, which publishes itself (command in the handover).
 - Headless Chromium uses software graphics: 3 to 7 frames a second in 3D. Never judge frame rate there, and
   wait several seconds after a teleport before a screenshot.

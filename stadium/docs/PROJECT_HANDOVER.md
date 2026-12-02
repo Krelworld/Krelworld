@@ -4,10 +4,10 @@
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , **Build 2026-12-02 00:05 UTC, which carries the WP1
-  freeze fixes.** (Seen live at 00:06 UTC on 2 Dec. A fresh container needs `npm install` in `stadium/`
-  before `node build.mjs`, for the Sentry package.)
-- **Branch:** `claude/determined-lamport-hhdywr` holds everything, WP1 included (fast-forwarded 2 Dec).
+- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:05 UTC: the WP1 build, deployed
+  on the owner's word on 2 Dec. It has no Sentry DSN in it (see Tools).
+- **Branch:** `claude/determined-lamport-hhdywr`, clean and pushed. (WP1 was built on
+  `claude/work-package-1-setup-3c8jc6`, the branch that session was given; the two are kept identical.)
 - **Phase:** WP1 is implemented and passes its stress scripts; it is **awaiting validation on the owner's
   iPhone** (30 minutes of trouble with no freeze). WP2 does not start until he has done that.
 
@@ -96,7 +96,7 @@ Blender is approved but not installed.
 
 ## How to deploy (after tests pass)
 
-From `stadium/`: `node build.mjs`, then
+From `stadium/` (in a fresh container run `npm install` first, for the Sentry package): `node build.mjs`, then
 `DEPLOY_TRAILER=$'Co-Authored-By: <attribution line>\nClaude-Session: <session url>' tools/deploy-repo.sh /home/user/Glory-Quest`
 (the clone's folder name varies by session: check `ls /home/user`). It pushes to `main` of Glory-Quest.
 Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.
@@ -113,7 +113,7 @@ Stress, run before a deploy that touches the view:
 
 ## Next actions
 
-1. The owner plays 30 minutes on his phone (asked 2 Dec) and is asked for a Sentry DSN.
+1. The owner's 30 minutes on the phone (build 2026-12-02 00:05 UTC or later). Finish Sentry (see Tools).
 2. If he reports a freeze: read his Diagnostics report first. If he reports none: mark WP1 Validated.
 3. Then WP2 as written in the roadmap. WP4 may run alongside (Blender install, Meshy benchmark), with at
    most two helpers at once.

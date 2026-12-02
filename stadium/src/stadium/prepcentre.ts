@@ -246,15 +246,20 @@ function stepLure(w: World): void {
   if (tick % 30 || !pc || pc.seated || pc.hiddenIn || !untried(w) || (m && m.phase !== "pre")) return;
   const op = Object.values(s.actors).find((a) => a.name === OPERATIVE && a.npc && !a.dead && a.downUntil <= tick && !a.hiddenIn);
   // The Operative: the first time Grozz comes within shouting distance, and again later if he's still not been.
-  // Off the coach: if he hasn't come its way by then, the Operative comes out to the street to meet him, says his piece,
-  // and walks back to his doors (the eye goes with him). Once.
-  if (op && !f.prOpMet && tick >= 60 * 6 && tick < 60 * 90 && op.npc!.post) {
+  // Off the coach: if he hasn't come its way by then, the Operative comes out to find him (at a trot, following him),
+  // says his piece within a few steps of him, and walks back to his doors (the eye goes with him). Once.
+  if (op && !f.prOpMet && tick >= 60 * 6 && tick < 60 * 90 && op.npc!.post && !VENUE.inside(pc.x, pc.y)) {
     const d = Math.hypot(op.x - pc.x, op.y - pc.y);
-    if (d > 9 && d < 45 && !VENUE.inside(pc.x, pc.y)) {
-      f.prOpMet = tick; f.prOpCalls = Math.max(1, f.prOpCalls ?? 0); f.prOpNext = tick + 60 * 75;
-      const k = (d - 4) / d, to = { x: op.x + (pc.x - op.x) * k, y: Math.max(46.5, op.y + (pc.y - op.y) * k) };
-      op.npc!.plan = [{ k: "go", x: to.x, y: to.y }, { k: "say", text: CALLS[0] }, { k: "wait", s: 4.5 }, { k: "go", x: op.npc!.post.x, y: op.npc!.post.y }];
-      w.bus.emit({ type: "prep_call", t: tick, by: op.id, met: true });
+    if (!f.prOpChase && d > 9 && d < 45) { f.prOpChase = tick; op.speed = 2.6; w.bus.emit({ type: "prep_call", t: tick, by: op.id, met: true }); }
+    if (f.prOpChase) {
+      if (d < 4.5 || tick - f.prOpChase > 60 * 30) {
+        f.prOpMet = tick; f.prOpChase = 0; f.prOpCalls = Math.max(1, f.prOpCalls ?? 0); f.prOpNext = tick + 60 * 75; op.speed = 1.5;
+        op.facing = Math.atan2(pc.y - op.y, pc.x - op.x);
+        op.npc!.plan = [{ k: "say", text: CALLS[0] }, { k: "wait", s: 4.5 }, { k: "go", x: op.npc!.post.x, y: op.npc!.post.y }];
+      } else {
+        const k = Math.max(0, (d - 3.5) / d);
+        op.npc!.plan = [{ k: "go", x: op.x + (pc.x - op.x) * k, y: Math.max(46.5, op.y + (pc.y - op.y) * k) }];
+      }
       return;
     }
   }

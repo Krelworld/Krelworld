@@ -1,16 +1,144 @@
-{ "name": "ronson", "seed": "qa-ronson", "about": "Ronson on his lead with his four orders (WP3): untie him; the lead; Guard; Get the man named on the button (he mauls him and comes back); Let off; Here (back onto the lead).", "everyMs": 600000, "maxShots": 40,
-  "steps": [
-    { "do": "wait", "s": 12 },
-    { "do": "walk", "x": -23.3, "y": 71.6, "r": 0.8, "max": 40 }, { "do": "wait", "s": 1 }, { "do": "shot", "name": "tied-up" },
-    { "do": "option", "match": "Untie Ronson" }, { "do": "wait", "s": 2 },
-    { "do": "walk", "x": -28, "y": 60, "r": 1.2, "max": 40 }, { "do": "wait", "s": 2 }, { "do": "hud", "name": "on-the-lead" },
-    { "do": "click", "sel": "[data-dog=guard]" }, { "do": "wait", "s": 1 }, { "do": "shot", "name": "guard-on" },
-    { "do": "walk", "x": -40, "y": 57, "r": 1.5, "max": 30 }, { "do": "wait", "s": 3 }, { "do": "shot", "name": "near-people" },
-    { "do": "eval", "js": "const pc = sc.pc, f = Object.values(sc.s.actors).filter((a) => a.npc && (a.npc.job === 'fan' || a.npc.job === 'local') && !a.dead && !a.seated && !a.hiddenIn).sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0]; sc.picked = f.id; return 'he has his eye on ' + f.name", "ms": 1200 }, { "do": "shot", "name": "the-button-names-him" }, { "do": "click", "sel": "[data-dog=get]" }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "set-on-him" },
-    { "do": "wait", "s": 3 }, { "do": "shot", "name": "mauling" },
-    { "do": "until", "event": "mauled", "max": 30 }, { "do": "shot", "name": "mauled" },
-    { "do": "wait", "s": 5 }, { "do": "shot", "name": "back-on-the-lead" },
-    { "do": "click", "sel": "[data-dog=off]" }, { "do": "wait", "s": 4 }, { "do": "shot", "name": "let-off" },
-    { "do": "click", "sel": "[data-dog=here]" }, { "do": "wait", "s": 6 }, { "do": "shot", "name": "called-back" },
-    { "do": "eval", "js": "const ev = window.__qa.events, n = (t) => ev.filter((e) => e.type === t).length; return 'dog state ' + sc.s.stadium.dog?.state + '; guard orders ' + n('dog_guard') + ', set on ' + n('dog_sicced') + ', bites ' + n('dog_bite') + ', maulings ' + n('mauled') + ', called back ' + n('dog_recall')" }
-  ] }
+{
+ "name": "ronson",
+ "seed": "qa-ronson",
+ "about": "Ronson on his lead with his four orders (WP3): untie him; the lead; Guard; Get the man named on the button (he mauls him and comes back); Let off; Here (back onto the lead).",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "walk",
+   "x": -23.3,
+   "y": 71.6,
+   "r": 0.8,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "tied-up"
+  },
+  {
+   "do": "option",
+   "match": "Untie Ronson"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "walk",
+   "x": -28,
+   "y": 60,
+   "r": 1.2,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "hud",
+   "name": "on-the-lead"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dog=guard]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "guard-on"
+  },
+  {
+   "do": "walk",
+   "x": -27,
+   "y": 69.5,
+   "r": 1.5,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "near-people"
+  },
+  {
+   "do": "eval",
+   "js": "const pc = sc.pc, f = Object.values(sc.s.actors).filter((a) => a.npc && (a.npc.job === 'fan' || a.npc.job === 'local') && !a.dead && !a.seated && !a.hiddenIn).sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0]; sc.picked = f.id; return 'he has his eye on ' + f.name",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "the-button-names-him"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dog=get]"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "set-on-him"
+  },
+  {
+   "do": "until",
+   "event": "mauled",
+   "max": 25
+  },
+  {
+   "do": "shot",
+   "name": "mauled"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "back-on-the-lead"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dog=off]"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "let-off"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dog=here]"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "called-back"
+  },
+  {
+   "do": "eval",
+   "js": "const ev = window.__qa.events, n = (t) => ev.filter((e) => e.type === t).length; return 'dog state ' + sc.s.stadium.dog?.state + '; guard orders ' + n('dog_guard') + ', set on ' + n('dog_sicced') + ', bites ' + n('dog_bite') + ', maulings ' + n('mauled') + ', called back ' + n('dog_recall')"
+  }
+ ]
+}

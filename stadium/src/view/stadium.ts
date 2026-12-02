@@ -2677,7 +2677,7 @@ export class StadiumScene extends Phaser.Scene {
       if (!onScreen(a.x, a.y)) continue;
       // In a room: only the people in it.
       if (this.roomShown && a !== pc && !this.stage) { const rr = this.blds.find((b) => b.id === this.roomShown)?.rect; if (rr && !(a.x > rr.x0 - 0.3 && a.x < rr.x1 + 0.3 && a.y > rr.y0 - 0.3 && a.y < rr.y1 + 0.3)) continue; }
-      if (a.dead) things.push({ d: a.y - 0.4, flat: true, draw: () => g.fillStyle(0x6a0a0a, 0.85).fillEllipse(P.sx(a.x, a.y), P.sy(a.x, a.y), P.S * 2.4, P.S * (P.standing ? 1.1 : 1.8)) });
+      if (a.dead && !this.finale.puppets.has(a.id)) things.push({ d: a.y - 0.4, flat: true, draw: () => g.fillStyle(0x6a0a0a, 0.85).fillEllipse(P.sx(a.x, a.y), P.sy(a.x, a.y), P.S * 2.4, P.S * (P.standing ? 1.1 : 1.8)) });
       if (a.npc?.job === "dog") {
         // His sprite (walking, running, going for someone) when it's loaded; the drawn dog if not.
         if (this.textures.exists("ronson-walk")) {
@@ -2912,7 +2912,7 @@ export class StadiumScene extends Phaser.Scene {
         }
       }
       const hx = P.sx(pc.x, pc.y), hy = headTop(P, pc.x, pc.y, 1.75) - 4 * u - (this.stage ? this.liftOf(pc) * P.S : 0);
-      ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
+      if (!this.finale.on) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
       // What the red button would act on.
       const at = this.primaryAt;
       if (at) {

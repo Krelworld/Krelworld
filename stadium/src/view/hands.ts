@@ -95,7 +95,7 @@ export class Hands {
     if (!this.able()) return;
     this.lastBlow = now;
     if (!t) { // Nobody there: he swings at the air (so the button always answers).
-      sc.fp.punchAt = now; sc.audio.play("whoosh" as never, 0.5); this.nextSwing = now + SWING_MS; return;
+      sc.fp.punchAt = now; sc.lunge.set(pc.id, { dx: Math.cos(pc.facing), dy: Math.sin(pc.facing), at: now }); sc.audio.play("whoosh" as never, 0.5); this.nextSwing = now + SWING_MS; return;
     }
     sc.picked = t.id;
     const base = { actor: pc.id, target: { k: "actor" as const, id: t.id } }, d = Math.hypot(t.x - pc.x, t.y - pc.y);
@@ -150,7 +150,7 @@ export class Hands {
         if (this.hold && now >= this.nextSwing && pc.downUntil <= sc.s.tick && !(sc.pursue && now < sc.pursue.until)) {
           const held = this.hold.who ? sc.s.actors[this.hold.who] : null;
           const t = held && !held.hiddenIn && !held.splat && Math.hypot(held.x - pc.x, held.y - pc.y) < REACH + 2 ? held : this.target();
-          if (t) this.swing(t); else this.nextSwing = now + 200;
+          this.swing(t);
         }
         // Came on by itself and it's gone quiet: off again.
         if (this.auto && !this.hold && now - this.lastBlow > CALM_SECS * 1000 && !sc.fightOn()) this.setCombat(false);

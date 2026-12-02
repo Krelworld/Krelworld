@@ -186,8 +186,9 @@ function serve(dir) {
           const x0 = Math.max(0, Math.floor(r.left / G)), x1 = Math.min(cols, Math.ceil(r.right / G)), y0 = Math.max(0, Math.floor(r.top / G)), y1 = Math.min(rows, Math.ceil(r.bottom / G));
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) grid[y * cols + x] = 1;
           // What a finger can land on: the button's own box, plus the invisible margin round it where it has one (.hit44).
-          const btn = el.tagName === "BUTTON", m = btn && el.classList.contains("hit44") ? parseFloat(getComputedStyle(el, "::before").top) || 0 : 0;
-          parts.push({ id: el.id || el.className || el.tagName, w: Math.round(r.width), h: Math.round(r.height), ...(btn ? { hitW: Math.round(r.width - 2 * m), hitH: Math.round(r.height - 2 * m) } : {}), text: (el.textContent || "").trim().slice(0, 40) });
+          const btn = el.tagName === "BUTTON", bf = btn ? getComputedStyle(el, "::before") : null, has = !!bf && bf.content !== "none" && bf.position === "absolute";
+          const m = has ? parseFloat(bf.top) || 0 : 0, mx = has ? parseFloat(bf.left) || 0 : 0;
+          parts.push({ id: el.id || el.className || el.tagName, w: Math.round(r.width), h: Math.round(r.height), ...(btn ? { hitW: Math.round(r.width - 2 * mx), hitH: Math.round(r.height - 2 * m) } : {}), text: (el.textContent || "").trim().slice(0, 40) });
         }
         let n = 0; for (const v of grid) n += v;
         const sc = window.__scene, world = [...(sc.bubbles ?? []), ...(sc.boards ?? [])].filter((t) => t.visible && t.text).length;

@@ -282,6 +282,10 @@ export function stepDog(w: World): void {
           t.npc.plan = [{ k: "go", x: t.x + (dx / l) * 5, y: t.y + (dy / l) * 5, run: true }];
           if (chance(r, 0.3)) say(w, t, pick(r, ["Keep that thing away from me!", "Is that even legal?", "Jesus! Control your dog!"]), 1.5);
         }
+      } else if (PACE.calm) {
+        // At heel: at his left side and half a pace back (the game; so the lead is a line you can see, not hidden behind him).
+        const hx = pc.x - Math.cos(pc.facing) * 0.5 + Math.sin(pc.facing) * 0.95, hy = pc.y - Math.sin(pc.facing) * 0.5 - Math.cos(pc.facing) * 0.95;
+        move(hx, hy, Math.max(3, Math.hypot(pc.vx, pc.vy) * 1.15), 0.3);
       } else move(pc.x - Math.cos(pc.facing) * 1.2, pc.y - Math.sin(pc.facing) * 1.2, Math.max(3, Math.hypot(pc.vx, pc.vy) * 1.1), 0.5);
       break;
     }

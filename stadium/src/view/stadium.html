@@ -663,7 +663,8 @@
   button { text-shadow: 1px 1px 0 #000; }
   /* A bigger place to put a finger than the thing you see. */
   .hit44 { position: relative; }
-  .hit44::before { content: ""; position: absolute; inset: -8px; }
+  .hit44::before { content: ""; position: absolute; inset: -9px; }
+  #plan { position: relative; } #plan::before { content: ""; position: absolute; inset: -13px 0; }
   #top { top: max(6px, env(safe-area-inset-top, 0px)); gap: 5px; align-items: center; }
   #score { height: 24px; }
   #sc0, #sc1 { padding: 0 6px !important; font-size: 11px !important; letter-spacing: .04em; }
@@ -725,7 +726,7 @@
   #ticker .txt { padding: 4px 8px; font: 600 12.5px/1.25 var(--plain) !important; }
   /* Thumb's corner: the main button, "…", the fight switch, the dog, the eye. */
   #controls { gap: 6px; right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-  #act { min-height: 40px !important; max-width: min(210px, 46vw); padding: 6px 12px; font-size: 13px !important; line-height: 1.05 !important; }
+  #act { min-height: 44px !important; min-width: 64px; max-width: min(210px, 46vw); padding: 6px 12px; font-size: 13px !important; line-height: 1.05 !important; }
   #actRow { gap: 10px; align-items: center; }
   #actRow .more { min-width: 28px; min-height: 28px !important; height: 28px; font-size: 13px !important; }
   #instRow { gap: 6px; align-items: flex-end; }
@@ -768,7 +769,6 @@
   @media (max-width: 560px) {
     #top { flex-wrap: wrap; row-gap: 4px; }
     #status { order: 3; flex-basis: 100%; align-items: flex-start; }
-    #act { min-height: 40px; }
     #speed { top: 70px; }
   }
   /* The bag: two tabs. Items are tiles you tap; Wardrobe is him in the mirror and what goes on him. */

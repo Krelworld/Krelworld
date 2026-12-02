@@ -24,33 +24,40 @@
    after a goal ("Two-one, England."). No names, minutes or opponents in the words ("the visitors"), so the
    same set serves every round. Written by a helper to a brief, read and trimmed by the builder.
 2. **The booth** (`football/booth.ts`): a queue by rank; one voice at a time; a goal, a ruling or a big payoff
-   cuts across lesser talk; a reply is dropped if something bigger is waiting; a stale line is dropped, not said
-   late; no recording twice in a match; the least recently heard first across matches; routine events called
-   some of the time; five remarks at most in quiet spells.
+   cuts across lesser talk, and a line that mattered is come back to once; a reply is dropped if something
+   bigger is waiting; a stale line is dropped, not said late; no recording twice in a match; the least recently
+   heard first across matches, and routine talk heard in the last match or two is let go by; routine events
+   called some of the time; five remarks at most in quiet spells. B's rattled replies are only used once the
+   afternoon has earned them (in a clean match he stays a composed summariser), and once he has gone he is not
+   handed composed lines again: the lead's call stands alone.
 3. **Where it is heard:** in the ground, and muffled on the pub's telly; outside, a goal is "a roar from inside
    the ground". Each line is also the one passing line of writing (for a phone on silent). The crowd dips under
    the voices. The old written commentary is no longer shown.
 4. **The presentation director's ranking** (`football/present.ts`): six classes, used by the commentators and
    the camera alike.
-5. **The broadcast camera** (`view/broadcast.ts`): sat watching, the picture cuts to the scorer and then the
-   keeper he beat, the man booked or sent off, the player bolting or led away, the referee on the floor, a side
+5. **The broadcast camera** (`view/broadcast.ts`): sat watching, the picture cuts to the scorer (and, when the
+   visitors score, England's keeper after him), the man booked or sent off, the player bolting or led away, the referee on the floor, a side
    that has been got at; then back to the ball. One shot at a time, nothing queued. On his feet, the camera
    stays with Grozz as before.
-6. **After an England win, in the ground** (`view/afterparty.ts`): twenty seconds before the paper. The
-   supporters come over the barriers, confetti, the chant, Grozz punching the air; he glasses the man beside
-   him and goes back to singing; they kick Lenny in a ring. The commentators treat it as routine. A tap after
-   2.5 s skips it. Outside the ground, or after a defeat, the paper comes at once as before (defeat is WP8).
+6. **After an England win, in the ground** (`view/afterparty.ts`): a film before the paper, about 25 seconds.
+   The supporters come over the barriers, confetti, the chant, Grozz punching the air (six seconds); he
+   glasses the man beside him and goes back to singing; a cut to Lenny waving, close; they arrive and kick him
+   in a ring. The commentators treat it as routine. The cut to the lion waits until they have finished with
+   the glass, and the paper until they have handed back to the studio (each with a limit, and a hard stop at 45 s).
+   A tap after 2.5 s skips it. Nothing of the HUD is on screen during it. While he is sat watching, the job
+   banner and the "up you get" nag now wait for a goal's picture and words to finish. Outside the ground, or after a defeat, the paper comes at once as before (defeat is WP8).
 
 ## WP6: what was and was not seen (and not heard)
 
 **Nobody has heard any of it.** The building session cannot listen: the voices were chosen by their
 descriptions, and the recordings were checked only by length and by transcribing a random 24 of the 701 back
-to text (all said their line; one doubtful word). Seen (phone-sized headless Chromium, 3D): `broadcast` (sat in
+to text (all said their line; one doubtful word). One line was re-recorded after the critic. Seen (phone-sized headless Chromium, 3D): `broadcast` (sat in
 the stand from kick-off to half-time: the lines as captions, the cut to a scorer and the keeper, a booking),
-`victory` (the film held still at eight moments: `afterparty.freeze`), `victory-live` (the film at its own speed,
-a frame every two seconds, with the real time of every line). Tested without pictures: ten whole matches
+`victory` (the film held still at nine moments: `afterparty.freeze`), `victory-live` (the film at its own speed,
+a frame every two seconds, with the real time of every line), and `balls-exploding` (WP5's scenario: the
+commentators on the blast). Tested without pictures: ten whole matches
 through the booth on the sim's clock (no silence on an obvious event, no recording twice, never over each
-other; 45 utterances a match). Not seen or heard: anything on a real iPhone; the film in motion at phone frame
+other; about 36 utterances a match; 15 per cent of a match's exchanges had been heard in the match before). Not seen or heard: anything on a real iPhone; the film in motion at phone frame
 rates; the pub's telly; the cuts for a sending-off, an arrest or a bolting player (unit-tested); the film with
 Grozz in the lion suit, with Lenny dead, or after extra time and penalties; the commentary during the stadium's
 own events (no referee, the impostor's rulings, streakers), which have lines but were not played in a session.

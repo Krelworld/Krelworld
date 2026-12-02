@@ -5,56 +5,217 @@
  "everyMs": 600000,
  "maxShots": 45,
  "steps": [
-  { "do": "wait", "s": 3 },
-  { "do": "eval", "js": "sc.pc.money = 200; return 'money ' + sc.pc.money" },
-  { "do": "walk", "x": -32.7, "y": 65.8, "r": 0.6, "max": 30 },
-  { "do": "tp", "x": -32.7, "y": 65.8, "settle": 2 },
-  { "do": "option", "match": "Buy magnetic ball" },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "bought-magnetic-and-magnet" },
-  { "do": "walk", "x": -30.2, "y": 66.0, "r": 0.6, "max": 20 },
-  { "do": "tp", "x": -30.2, "y": 66.0, "settle": 2 },
-  { "do": "option", "match": "Put ball in feeder" },
-  { "do": "wait", "s": 2 },
-  { "do": "option", "match": "Pull the lever" },
-  { "do": "eval", "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); const b = sc.s.stadium.balls, mg = sc.s.items[b.magnet]; return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase + ' queue ' + b.queue.join(',') + ' magnet ' + JSON.stringify(mg && mg.loc)", "ms": 1500 },
-  { "do": "tp", "x": 41.6, "y": 1.0, "admit": true, "settle": 12 },
-  { "do": "shot", "name": "east-end-front-row" },
-  { "do": "option", "match": "Lob magnet in net" },
-  { "do": "wait", "s": 2 },
-  { "do": "shot", "name": "magnet-in-the-net" },
-  { "do": "tp", "x": 24, "y": 30.6, "admit": true, "settle": 4 },
-  { "do": "option", "match": "Sit down" },
-  { "do": "eval", "js": "return sc.qaBalls([], { flight: 0.5 })" },
-  { "do": "until", "event": "ball_fired", "max": 200, "speed": 4 },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "flight-held-at-0.5" },
-  { "do": "eval", "js": "return sc.qaBalls([], {})" },
-  { "do": "until", "event": "fb_ball_in", "max": 10 },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "humming-on-the-spot" },
-  { "do": "until", "event": "fb_ball_pulled", "max": 40 },
-  { "do": "shot", "name": "pulled-0" },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "pulled-1" },
-  { "do": "until", "event": "fb_goal", "max": 20 },
-  { "do": "shot", "name": "goal" },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "stuck-to-the-magnet" },
-  { "do": "eval", "js": "const m = sc.s.match; return 'score ' + m.score.join('-') + ' kind ' + m.ball.kind + ' pull ' + JSON.stringify(m.pull)" },
-  { "do": "eval", "js": "let n = 0; while (sc.s.match.phase !== 'break' && n++ < 4000) window.__fast(1); const m = sc.s.match; return 'phase ' + m.phase + ' period ' + m.period + ' score ' + m.score.join('-') + ' after ' + n + ' s'", "ms": 1500 },
-  { "do": "eval", "js": "return sc.qaBalls(['magnetic'])" },
-  { "do": "until", "event": "fb_period_start", "max": 200, "speed": 4 },
-  { "do": "until", "event": "ball_fired", "max": 30 },
-  { "do": "until", "event": "fb_ball_in", "max": 10 },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "second-half-humming" },
-  { "do": "until", "event": "fb_ball_pulled", "max": 40 },
-  { "do": "shot", "name": "second-half-pulled" },
-  { "do": "until", "event": "fb_goal", "max": 20 },
-  { "do": "shot", "name": "second-half-goal" },
-  { "do": "eval", "js": "const m = sc.s.match; return 'score ' + m.score.join('-') + ' period ' + m.period + ' kind ' + m.ball.kind" },
-  { "do": "wait", "s": 2 },
-  { "do": "shot", "name": "after" }
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.pc.money = 200; return 'money ' + sc.pc.money"
+  },
+  {
+   "do": "walk",
+   "x": -32.7,
+   "y": 65.8,
+   "r": 0.6,
+   "max": 30
+  },
+  {
+   "do": "tp",
+   "x": -32.7,
+   "y": 65.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Buy magnetic ball"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "bought-magnetic-and-magnet"
+  },
+  {
+   "do": "walk",
+   "x": -30.2,
+   "y": 66.0,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "tp",
+   "x": -30.2,
+   "y": 66.0,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Put ball in feeder"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "option",
+   "match": "Pull the lever"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); const b = sc.s.stadium.balls, mg = sc.s.items[b.magnet]; return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase + ' queue ' + b.queue.join(',') + ' magnet ' + JSON.stringify(mg && mg.loc)",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": 41.6,
+   "y": 1.0,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "shot",
+   "name": "east-end-front-row"
+  },
+  {
+   "do": "option",
+   "match": "Lob magnet in net"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "magnet-in-the-net"
+  },
+  {
+   "do": "tp",
+   "x": 24,
+   "y": 30.6,
+   "admit": true,
+   "settle": 4
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls([], { flight: 0.5 })"
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "shot",
+   "name": "flight-held-at-0.5"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls([], {})",
+   "ms": 200
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "humming-on-the-spot"
+  },
+  {
+   "do": "until",
+   "event": "fb_ball_pulled",
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "pulled"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "goal"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "stuck-to-the-magnet"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match; return 'score ' + m.score.join('-') + ' kind ' + m.ball.kind + ' pull ' + JSON.stringify(m.pull)"
+  },
+  {
+   "do": "eval",
+   "js": "let n = 0; while (sc.s.match.phase !== 'break' && n++ < 4000) window.__fast(1); const m = sc.s.match; return 'phase ' + m.phase + ' period ' + m.period + ' score ' + m.score.join('-') + ' after ' + n + ' s'",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls(['magnetic'])"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "second-half-humming"
+  },
+  {
+   "do": "until",
+   "event": "fb_ball_pulled",
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "second-half-pulled"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "second-half-goal"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match; return 'score ' + m.score.join('-') + ' period ' + m.period + ' kind ' + m.ball.kind"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
  ]
 }

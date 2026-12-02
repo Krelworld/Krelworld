@@ -1385,7 +1385,7 @@ export class StadiumScene extends Phaser.Scene {
     const w = this.scale.width, h = this.scale.height;
     // Sat watching: a TV camera on the ball, close enough to read the players (34 m across); the zoom
     // button steps in closer (26 m) or out to the whole pitch (60 m).
-    if (this.pc?.seated) { const span = ballsSeat(this.s)?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
+    if (this.pc?.seated) { const span = ballsSeat(this)?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
     // Whole screen pixels per art pixel, so every pixel of the art is the same size; a bigger screen shows more.
     const steps = zoomSteps();
     if (this.cine && !this.pc?.seated) return steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd;
@@ -3273,7 +3273,7 @@ export class StadiumScene extends Phaser.Scene {
     // Camera: follow the player; sitting down gives the TV view of the pitch.
     let tx: number, ty: number;
     if (pc?.seated) {
-      const two = ballsSeat(this.s), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = Math.max(0, HL + 4 - span / 2);
+      const two = ballsSeat(this), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = Math.max(0, HL + 4 - span / 2);
       const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
     } else if (pc) {

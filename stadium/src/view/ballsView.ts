@@ -338,8 +338,8 @@ export function drawBalls(h: BallsHost): void {
     pen.at(b.x, b.y, 0.08).slab(-5 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(-3 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).slab(6 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(8 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).box(-6 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4).box(5 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4);
     for (let i = 0; i < 3; i++) { const q = (tsec * 0.6 + i / 3) % 1; fxp.at(b.x, b.y, 0.1).dot(Math.sin(i * 2 + tsec) * 4 * k, (12 + q * 40) * k, (3 + q * 6) * k, 0x6a6e75, 0.5 * (1 - q)); }
   }
-  v.puffs = v.puffs.filter((q) => now - q.t0 < 400);
-  for (const q of v.puffs) { const k = (now - q.t0) / 400, z = atLeast(0.45, 11) / 0.45; fxp.at(q.x, q.y, 0.2); for (let i = 0; i < 7; i++) { const a = i * 0.9; fxp.dot(Math.cos(a) * 14 * k * z, (8 + Math.sin(a) * 10 * k + k * 8) * z, 6 * (1 - k * 0.5) * z, q.c, 0.85 * (1 - k)); } }
+  v.puffs = v.puffs.filter((q) => now - q.t0 < 1600);
+  for (const q of v.puffs) { if (now - q.t0 > 400) continue; const k = (now - q.t0) / 400, z = atLeast(0.45, 11) / 0.45; fxp.at(q.x, q.y, 0.2); for (let i = 0; i < 7; i++) { const a = i * 0.9; fxp.dot(Math.cos(a) * 14 * k * z, (8 + Math.sin(a) * 10 * k + k * 8) * z, 6 * (1 - k * 0.5) * z, q.c, 0.85 * (1 - k)); } }
 }
 
 /** A little burst of sparks. */
@@ -446,10 +446,14 @@ export function ballsOwnBall(h: BallsHost): boolean {
 }
 
 /** Sat watching while there are two balls on the pitch: the whole width, centred between them. */
-export function ballsSeat(s: WorldState): { span: number; x: number; y: number } | null {
-  const m = s.match, sec = m?.second;
-  if (!m || !sec) return null;
-  return { span: 60, x: (m.ball.x + sec.x) / 2, y: (m.ball.y + sec.y) / 2 };
+export function ballsSeat(h: BallsHost): { span: number; x: number; y: number } | null {
+  const m = h.s.match, sec = m?.second;
+  if (!m) return null;
+  if (sec) return { span: 60, x: (m.ball.x + sec.x) / 2, y: (m.ball.y + sec.y) / 2 };
+  // (And for a moment after it goes, so the puff it goes in is still in the picture.)
+  const v = VIEWS.get(h), q = v?.puffs[v.puffs.length - 1];
+  if (q && performance.now() - q.t0 < 1600) return { span: 60, x: (m.ball.x + q.x) / 2, y: (m.ball.y + q.y) / 2 };
+  return null;
 }
 
 /** QA only: put balls straight in the magazine, and hold a moment still for the camera (or let go, with `{}`). */

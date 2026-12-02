@@ -161,12 +161,7 @@
   },
   {
    "do": "shot",
-   "name": "scorch-and-boots"
-  },
-  {
-   "do": "until",
-   "event": "fb_kickoff",
-   "max": 30
+   "name": "scorch-boots-and-the-retake-lined-up"
   },
   {
    "do": "wait",
@@ -174,7 +169,7 @@
   },
   {
    "do": "shot",
-   "name": "kickoff-retaken"
+   "name": "retaken-with-a-plain-ball"
   },
   {
    "do": "eval",

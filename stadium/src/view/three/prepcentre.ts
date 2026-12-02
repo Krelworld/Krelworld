@@ -85,6 +85,9 @@ export interface PrepModel {
   lamps: Record<Machine | "gantry", V3[]>;
   /** Other unlit lamps, for show (the press's pair on its columns): flicker them if you like. */
   spare: V3[];
+  /** The telex's own pipe (it stands apart from the row): from the back of its hood up, north over the gramophone and
+   *  along under the gantry board to the mast, where it meets `tube` (whose capsules then go on up the mast). */
+  telexPipe: V3[];
   /** The five records racked along the gramophone's front, in window order: each the centre of a disc facing south. */
   records: V3[];
   /** The dial: centre of the face, radius, tilt (see PREP_DIM.dial), and each plate's angle (radians clockwise from the
@@ -112,7 +115,7 @@ export function prepModel(): PrepModel {
   lamps.gantry = L.gantryLamps;
   const d = sp.dial;
   return {
-    works, lamps, spare: L.press.lamps,
+    works, lamps, spare: L.press.lamps, telexPipe: L.telex.pipe,
     records: M.gramophone.windows.map((wd) => [wd.x, L.gram.recY + 0.01, L.gram.recH] as V3),
     dial: { at: [d.x, d.y, DIAL_H], r: PREP_DIM.dial.r, tilt: PREP_DIM.dial.tilt, plates: DIAL_PLATES.map((_, i) => (i * Math.PI * 2) / DIAL_PLATES.length) },
     tube: [[sp.run[0][0], sp.run[0][1], TUBE_FOOT], ...sp.run.map((p) => [p[0], p[1], p[2]] as V3)],
@@ -147,9 +150,14 @@ function layoutOf(sp: Spots) {
   // The gramophone: a card on a stalk over each record.
   // (In two rows, every other one higher, so each can be half again as wide as the records are apart.)
   cards.gramophone = M.gramophone.windows.map((wd, i) => ({ x: wd.x, w: 0.86, z0: i % 2 ? 1.72 : 1.36, z1: i % 2 ? 2.0 : 1.64, face: Y1 - 0.08, lines: [CARD[wd.kind]], kind: wd.kind, squash: 0.62 }));
-  // The telex: the card on the hood, the ink pad beside it.
-  const tx0 = M.telex.x0, tx1 = M.telex.x1, cardX = s > 0 ? tx0 + 0.38 : tx1 - 0.38;
-  cards.telex = M.telex.windows.map((wd) => ({ x: cardX, w: 0.72, z0: 1.52, z1: 1.94, face: Y1 - 0.38, lines: split(CARD[wd.kind]), kind: wd.kind }));
+  // The telex: the card up on two stalks from its hood (clear of the head of whoever stands at it), the ink pad beside it.
+  // (The telex stands on its own, south of the row, with its own y: its hood's front is `hoodF`.)
+  const tx0 = M.telex.x0, tx1 = M.telex.x1, TY0 = M.telex.y0, TY1 = M.telex.y1, hoodF = TY1 - 0.34, cardX = s > 0 ? tx0 + 0.38 : tx1 - 0.38;
+  cards.telex = M.telex.windows.map((wd) => ({ x: cardX, w: 0.72, z0: 2.0, z1: 2.42, face: hoodF - 0.02, lines: split(CARD[wd.kind]), kind: wd.kind }));
+  // Its own pipe: up from the back of the hood at the far corner, north over the gramophone at 3.05 m, then under the
+  // gantry board along to the mast, where it joins the tube.
+  const fx = s > 0 ? tx1 - 0.1 : tx0 + 0.1, fy = TY0 - 0.05, fz = 3.05, mast = sp.run[0], jx = mast[0] + Math.sign(fx - mast[0]) * 0.17;
+  const telexPipe: V3[] = [[fx, fy, 1.3], [fx, fy, fz], [fx, mast[1], fz], [jx, mast[1], fz]];
   const gcx = cx("gramophone"), pm = M.press;
   // Bulbs along the gantry's top, leaving out any that would sit on the mast.
   const gantry = sp.gantry, gantryLamps: V3[] = [];
@@ -160,7 +168,7 @@ function layoutOf(sp: Spots) {
     printer: { mouth: 1.38 },
     programmer: { face: Y1 - 0.25, roll: 1.46 },
     gram: { px: gcx, py: Y0 + 0.42, top: 1.9, pedTop: 1.86, recY: Y1 - 0.13, recH: 1.07 },
-    telex: { padX: s > 0 ? tx1 - 0.18 : tx0 + 0.18, padY: Y1 - 0.52, padTop: 1.54, cardX },
+    telex: { padX: s > 0 ? tx1 - 0.18 : tx0 + 0.18, padY: hoodF - 0.16, padTop: 1.54, cardX, TY0, TY1, hoodF, pipe: telexPipe },
   };
 }
 
@@ -537,33 +545,48 @@ export function buildPrepCentre(w: World3D): void {
     w.shaders.push([x0, Y0, x1, Y1, 1.5]);
   }
 
-  // ---- THE VAR TELEX: a desk, a keyboard, the hood with the name, the card on the hood, the ink pad, an in-tray of complaints.
+  // ---- THE VAR TELEX, on its own south of the row: a desk on four legs with a back and a drawer pedestal, the keyboard,
+  // the hood with the name, the card on the hood, the ink pad, an in-tray of complaints, and its own pipe to the mast.
   {
-    const m = M.telex, x0 = m.x0, x1 = m.x1, c0 = cx("telex"), T = L.telex, desk = 0.78, hoodF = Y1 - 0.36;
-    plinth(m);
-    body(x0, x1, 0.1, desk, Y0, Y1, (c, ww, hh) => { enamel(c, ww, hh); rect(c, 10, 8, ww - 20, 14, H(PREP.enamelDark)); rect(c, ww / 2 - 6, 13, 12, 3, H(PREP.brass)); louvres(c, 10, 28, ww - 20, 4); });
-    A.box(c0 - 0.34, desk, Y1 - 0.32, c0 + 0.34, desk + 0.06, Y1 - 0.05, {
+    const m = M.telex, x0 = m.x0, x1 = m.x1, c0 = cx("telex"), T = L.telex, TY0 = T.TY0, TY1 = T.TY1, desk = 0.78, hoodF = T.hoodF;
+    // the desk: top, legs with brass feet, a back panel, a pedestal of drawers at the near end
+    A.box(x0, desk - 0.06, TY0, x1, desk, TY1, { all: col(PREP.brassDark, PREP.brass), top: col(PREP.enamelDark), bot: col(PREP.iron) });
+    for (const lx of [x0 + 0.03, x1 - 0.09]) for (const ly of [TY0 + 0.03, TY1 - 0.09]) {
+      A.box(lx, 0.04, ly, lx + 0.06, desk - 0.06, ly + 0.06, col(PREP.iron, 0x4a505a));
+      A.box(lx - 0.015, 0, ly - 0.015, lx + 0.075, 0.04, ly + 0.075, col(PREP.brassDark, PREP.brass));
+    }
+    A.box(x0 + 0.09, 0.2, TY0 + 0.03, x1 - 0.09, desk - 0.06, TY0 + 0.06, { all: col(PREP.enamelDark, PREP.enamel), s: col(PREP.enamelDark, PREP.enamel) });
+    { const px0 = s > 0 ? x0 + 0.09 : x1 - 0.5, px1 = px0 + 0.41;
+      body(px0, px1, 0.06, desk - 0.06, TY0 + 0.06, TY1 - 0.06, (c, ww, hh) => { enamel(c, ww, hh); for (let k = 0; k < 3; k++) { const y = 5 + k * Math.floor((hh - 8) / 3); rect(c, 4, y, ww - 8, Math.floor((hh - 8) / 3) - 3, H(PREP.enamelDark)); rect(c, ww / 2 - 4, y + 4, 8, 2, H(PREP.brass)); } }); }
+    const kx = c0 - s * 0.1;
+    A.box(kx - 0.28, desk, TY1 - 0.3, kx + 0.28, desk + 0.06, TY1 - 0.05, {
       all: col(PREP.enamelDark, PREP.enamel),
-      top: paint2(0.68, 0.27, (c, ww, hh) => { rect(c, 0, 0, ww, hh, H(PREP.iron)); for (let j = 0; j < 4; j++) for (let i = 0; i < 10; i++) { const x = 3 + i * 4 + (j % 2) * 2, y = 2 + j * 4; rect(c, x, y, 3, 3, "#e8e0c8"); rect(c, x, y + 2, 3, 1, "#8a8678"); } }),
+      top: paint2(0.56, 0.25, (c, ww, hh) => { rect(c, 0, 0, ww, hh, H(PREP.iron)); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = 3 + i * 4 + (j % 2) * 2, y = 1 + j * 4; rect(c, x, y, 3, 3, "#e8e0c8"); rect(c, x, y + 2, 3, 1, "#8a8678"); } }),
     });
-    body(x0 + 0.03, x1 - 0.03, desk, 1.5, Y0 + 0.02, hoodF, (c, ww, hh) => {
+    body(x0 + 0.03, x1 - 0.03, desk, 1.5, TY0 + 0.02, hoodF, (c, ww, hh) => {
       enamel(c, ww, hh, PREP.enamel);
       const Y = (z: number) => Math.round(hh - (z - desk) * 64);
-      label(c, 5, Y(1.48), ww - 10, Y(1.27) - Y(1.48), [MACHINE_NAME.telex], 9);
-      rect(c, 10, Y(1.22), ww - 20, Y(1.02) - Y(1.22), H(PREP.brassDark)); rect(c, 12, Y(1.2), ww - 24, Y(1.04) - Y(1.2), "#0e1210"); rect(c, 12, Y(1.12), ww - 24, 5, "#0a0a0c");
-      gauge(c, 14, Y(0.9), 6, 0.95); rect(c, 28, Y(0.94), ww - 40, 2, H(PREP.brassDark));
+      label(c, 4, Y(1.48), ww - 8, Y(1.25) - Y(1.48), [MACHINE_NAME.telex], 10);
+      rect(c, 10, Y(1.2), ww - 20, Y(1.0) - Y(1.2), H(PREP.brassDark)); rect(c, 12, Y(1.18), ww - 24, Y(1.02) - Y(1.18), "#0e1210"); rect(c, 12, Y(1.1), ww - 24, 5, "#0a0a0c");
+      gauge(c, 14, Y(0.88), 6, 0.95); rect(c, 28, Y(0.92), ww - 40, 2, H(PREP.brassDark));
     });
-    for (const k of L.cards.telex) cardUp(k, PREP.lampRed);
+    for (const k of L.cards.telex) { for (const dx of [-0.26, 0.26]) rod(A, [k.x + dx, 1.5, k.face - 0.02], [k.x + dx, k.z0, k.face - 0.02], 0.03, PREP.brassDark); cardUp(k, PREP.lampRed); }
     // The ink pad (the stamp that comes down on it is the view's).
     A.box(T.padX - 0.1, 1.5, T.padY - 0.07, T.padX + 0.1, T.padTop, T.padY + 0.07, { all: col(PREP.ink, 0x2a2d33), top: col(0x4a2a6a) });
     // The in-tray on the desk, with the complaints in it.
-    { const ix = s > 0 ? x1 - 0.17 : x0 + 0.17;
-      A.box(ix - 0.14, desk, Y1 - 0.34, ix + 0.14, desk + 0.02, Y1 - 0.06, col(PREP.steel));
-      for (const [dx, dz] of [[-0.14, 0], [0.14, 0]]) A.box(ix + dx - 0.01, desk, Y1 - 0.34, ix + dx + 0.01, desk + 0.08, Y1 - 0.06, col(PREP.steel));
-      A.box(ix - 0.12, desk + 0.02, Y1 - 0.32, ix + 0.12, desk + 0.07, Y1 - 0.08, { all: col(0xd8d4c8), top: col(PREP.paper) });
-      A.box(ix - 0.1, desk + 0.07, Y1 - 0.3, ix + 0.11, desk + 0.075, Y1 - 0.1, col(0xe8e0d0)); }
-    w.spec.ao.push([x0 - 0.1, Y0 - 0.1, x1 + 0.1, Y1 + 0.2, 1.2]);
-    w.shaders.push([x0, Y0, x1, Y1, 1.5]);
+    { const ix = s > 0 ? x1 - 0.17 : x0 + 0.17, ya = TY1 - 0.32, yb = TY1 - 0.06;
+      A.box(ix - 0.14, desk, ya, ix + 0.14, desk + 0.02, yb, col(PREP.steel));
+      for (const dx of [-0.14, 0.14]) A.box(ix + dx - 0.01, desk, ya, ix + dx + 0.01, desk + 0.08, yb, col(PREP.steel));
+      A.box(ix - 0.12, desk + 0.02, ya + 0.02, ix + 0.12, desk + 0.07, yb - 0.02, { all: col(0xd8d4c8), top: col(PREP.paper) });
+      A.box(ix - 0.1, desk + 0.07, ya + 0.04, ix + 0.11, desk + 0.075, yb - 0.04, col(0xe8e0d0)); }
+    // Its pipe to the mast: copper, an elbow at each turn, hung from the gantry board where it runs under it.
+    { const P = T.pipe.map(b);
+      for (let i = 0; i < P.length - 1; i++) pipe(A, P[i], P[i + 1], 0.04, 6, PREP.copper);
+      for (const e of P.slice(1)) A.box(e[0] - 0.06, e[1] - 0.06, e[2] - 0.06, e[0] + 0.06, e[1] + 0.06, e[2] + 0.06, col(PREP.brassDark, PREP.brass));
+      const g = sp.gantry, [ha, hb] = [P[2][0], P[3][0]];
+      for (let k = 1; k <= 3; k++) { const hx = ha + ((hb - ha) * k) / 4; rod(A, [hx, P[2][1] + 0.04, P[2][2]], [hx, g.z0, P[2][2]], 0.025, PREP.iron); } }
+    w.spec.ao.push([x0 - 0.1, TY0 - 0.1, x1 + 0.1, TY1 + 0.15, 1]);
+    w.shaders.push([x0, TY0, x1, TY1, 1.5]);
   }
 
   // ---- The gantry: a post at each back corner, the board between them (the mast holds its middle), bulbs along the top.
@@ -605,7 +628,7 @@ export function buildPrepCentre(w: World3D): void {
   {
     const r0 = sp.run[0], mx0 = r0[0], my = r0[1], hy = 0.45;
     A.box(mx0 - 0.16, 0, my - 0.16, mx0 + 0.16, TUBE_FOOT, my + 0.16, { all: col(PREP.brassDark, PREP.brass), top: col(PREP.brass) });
-    const xs = sp.machines.map((m) => (m.x0 + m.x1) / 2), xa = Math.min(...xs), xb = Math.max(...xs);
+    const xs = sp.machines.filter((m) => m.y0 === Y0).map((m) => (m.x0 + m.x1) / 2), xa = Math.min(...xs), xb = Math.max(...xs);
     pipe(A, [xa, hy, Y0 - 0.1], [xb, hy, Y0 - 0.1], 0.04, 6, PREP.copper);
     for (const x of xs) pipe(A, [x, hy, Y0 + 0.01], [x, hy, Y0 - 0.1], 0.04, 6, PREP.copper);
     pipe(A, [mx0, hy, Y0 - 0.1], [mx0, hy, my + 0.16], 0.05, 6, PREP.copper);

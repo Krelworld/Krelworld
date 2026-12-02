@@ -1075,7 +1075,9 @@ export class StadiumScene extends Phaser.Scene {
     el.classList.toggle("big", big);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
     // The match states.
-    const bs = badges(this.w), fEl = $("fst");
+    const all = badges(this.w), fEl = $("fst");
+    // (One row at most: past three, the rest fold into a "+N" that says them all when tapped.)
+    const bs = all.length > 3 ? [...all.slice(0, 2), { id: "more", team: undefined, short: `+${all.length - 2}`, text: all.slice(2).map((x) => x.text).join(" ") }] : all;
     const fh = bs.map((b) => `<button class="${b.team === undefined ? "ref" : `t${b.team}`}" data-fst="${esc(b.text)}">${b.team === undefined ? "" : esc(this.s.match!.teams[b.team].short) + " "}${esc(b.short)}</button>`).join("");
     if (fh !== this.fstHtml) { this.fstHtml = fh; fEl.innerHTML = fh; }
     fEl.hidden = !fh || this.sceneOn;

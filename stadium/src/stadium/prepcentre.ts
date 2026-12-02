@@ -248,11 +248,11 @@ function stepLure(w: World): void {
   // The Operative: the first time Grozz comes within shouting distance, and again later if he's still not been.
   // Off the coach: if he hasn't come its way by then, the Operative comes out to the street to meet him, says his piece,
   // and walks back to his doors (the eye goes with him). Once.
-  if (op && !f.prOpMet && tick >= 60 * 12 && tick < 60 * 90 && op.npc!.post) {
+  if (op && !f.prOpMet && tick >= 60 * 6 && tick < 60 * 90 && op.npc!.post) {
     const d = Math.hypot(op.x - pc.x, op.y - pc.y);
-    if (d > 9 && d < 30 && !VENUE.inside(pc.x, pc.y)) {
+    if (d > 9 && d < 45 && !VENUE.inside(pc.x, pc.y)) {
       f.prOpMet = tick; f.prOpCalls = Math.max(1, f.prOpCalls ?? 0); f.prOpNext = tick + 60 * 75;
-      const k = (d - 4) / d, to = { x: op.x + (pc.x - op.x) * k, y: Math.max(57.5, op.y + (pc.y - op.y) * k) };
+      const k = (d - 4) / d, to = { x: op.x + (pc.x - op.x) * k, y: Math.max(46.5, op.y + (pc.y - op.y) * k) };
       op.npc!.plan = [{ k: "go", x: to.x, y: to.y }, { k: "say", text: CALLS[0] }, { k: "wait", s: 4.5 }, { k: "go", x: op.npc!.post.x, y: op.npc!.post.y }];
       w.bus.emit({ type: "prep_call", t: tick, by: op.id, met: true });
       return;

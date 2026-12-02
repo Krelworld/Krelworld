@@ -18,7 +18,7 @@
   { "do": "tp", "x": -30.2, "y": 66.0, "settle": 2 },
   { "do": "shot", "name": "at-the-feeder" },
   { "do": "option", "match": "Put ball in feeder" },
-  { "do": "wait", "s": 1 },
+  { "do": "wait", "s": 2 },
   { "do": "walk", "x": -32.1, "y": 65.8, "r": 0.6, "max": 20 },
   { "do": "tp", "x": -32.1, "y": 65.8, "settle": 2 },
   { "do": "shot", "name": "at-the-decoy-window" },

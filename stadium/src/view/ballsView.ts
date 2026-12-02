@@ -30,6 +30,7 @@ export interface BallsHold { flight?: number; blast?: number }
 type G = Phaser.GameObjects.Graphics;
 type P3 = { x: number; y: number; z: number };
 const INK = 0x15171a, GOLD = 0xffd75a;
+const DPR = Math.max(1, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
 
 interface View {
   prop: G; top: G; stage: Stage3D | null;
@@ -115,14 +116,15 @@ function transitAt(sh: Shape, from: "yard" | "hatch", k: number): P3 {
 /** One ball, `d` metres across, its foot at height `z` (metres): the look of each kind. `t` is seconds (for the flicker). */
 function ballPic(pen: Pen, kind: AnyKind | "plain", z: number, d: number, t: number, frame: number, eaten = 0): void {
   const r = (d * 32) / 2, up = z * 32 + r, C = BALL_COL[kind] ?? { a: 0xf4f4f4, b: INK };
-  pen.dot(0, up, r + 1.4, INK);
+  pen.dot(0, up, r + Math.max(1.4, r * 0.18), INK);
   switch (kind) {
     case "exploding": {
       pen.dot(0, up, r, C.a).dot(-r * 0.35, up + r * 0.35, r * 0.28, 0x5a5a5a);
       // The fuse, and its spark: white and yellow, every other frame.
-      pen.line(r * 0.4, up + r * 0.8, r * 0.75, up + r * 1.5, 1.6, INK).line(r * 0.75, up + r * 1.5, r * 0.55, up + r * 1.95, 1.6, 0x9a8a6a);
-      if (frame % 2 === 0) pen.dot(r * 0.55, up + r * 2.05, 2.6, 0xffe24a).dot(r * 0.55, up + r * 2.05, 1.3, 0xffffff);
-      else for (let i = 0; i < 4; i++) { const a = i * 1.7 + t * 9; pen.line(r * 0.55, up + r * 2.05, r * 0.55 + Math.cos(a) * 4, up + r * 2.05 + Math.sin(a) * 4, 1, i % 2 ? 0xffffff : 0xffd23a); }
+      const lw = Math.max(1.2, r * 0.24);
+      pen.line(r * 0.4, up + r * 0.8, r * 0.75, up + r * 1.5, lw * 1.6, INK).line(r * 0.75, up + r * 1.5, r * 0.55, up + r * 1.95, lw, 0x9a8a6a);
+      if (frame % 2 === 0) pen.dot(r * 0.55, up + r * 2.05, r * 0.4, 0xffe24a).dot(r * 0.55, up + r * 2.05, r * 0.2, 0xffffff);
+      else for (let i = 0; i < 4; i++) { const a = i * 1.7 + t * 9; pen.line(r * 0.55, up + r * 2.05, r * 0.55 + Math.cos(a) * r * 0.6, up + r * 2.05 + Math.sin(a) * r * 0.6, lw * 0.8, i % 2 ? 0xffffff : 0xffd23a); }
       break;
     }
     case "magnetic":
@@ -147,13 +149,13 @@ function ballPic(pen: Pen, kind: AnyKind | "plain", z: number, d: number, t: num
 }
 
 /** The horseshoe magnet: red, 0.9 m tall, white tips; stood up, or flat where it was dropped. */
-function magnetPic(pen: Pen, judder: number): void {
+function magnetPic(pen: Pen, judder: number, k = 1): void {
   const j = judder;
   for (const [w, c] of [[9, INK], [6.5, 0xc8102e]] as const) {
-    pen.line(-8 + j, 10, -8 + j, 24, w, c).line(8 + j, 10, 8 + j, 24, w, c);
-    for (let i = 0; i < 8; i++) { const a0 = Math.PI + (i / 8) * Math.PI, a1 = Math.PI + ((i + 1) / 8) * Math.PI; pen.line(Math.cos(a0) * 8 + j, 10 + Math.sin(a0) * 8, Math.cos(a1) * 8 + j, 10 + Math.sin(a1) * 8, w, c); }
+    pen.line((-8 + j) * k, 10 * k, (-8 + j) * k, 24 * k, w * k, c).line((8 + j) * k, 10 * k, (8 + j) * k, 24 * k, w * k, c);
+    for (let i = 0; i < 8; i++) { const a0 = Math.PI + (i / 8) * Math.PI, a1 = Math.PI + ((i + 1) / 8) * Math.PI; pen.line((Math.cos(a0) * 8 + j) * k, (10 + Math.sin(a0) * 8) * k, (Math.cos(a1) * 8 + j) * k, (10 + Math.sin(a1) * 8) * k, w * k, c); }
   }
-  pen.slab(-8 + j, 24, 6, 4.5, 0xf4f4f4).slab(8 + j, 24, 6, 4.5, 0xf4f4f4);
+  pen.box((-8 + j) * k, 23.5 * k, 8 * k, 6 * k, INK).box((8 + j) * k, 23.5 * k, 8 * k, 6 * k, INK).box((-8 + j) * k, 24 * k, 6 * k, 4.5 * k, 0xf4f4f4).box((8 + j) * k, 24 * k, 6 * k, 4.5 * k, 0xf4f4f4);
 }
 
 /** Each frame, once the world's drawn. */
@@ -170,6 +172,9 @@ export function drawBalls(h: BallsHost): void {
   const cine = (h as unknown as { cine?: { focus?: { x: number; y: number } } }).cine;
   const near = (p: { x: number; y: number }, r: number) => (!!pc && Math.hypot(pc.x - p.x, pc.y - p.y) < r) || (!!cine?.focus && Math.hypot(cine.focus.x - p.x, cine.focus.y - p.y) < r);
   const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+  // Metres per screen point: what's on the pitch is never drawn smaller than a thumbnail can see (sat watching,
+  // the TV camera has the whole width of the pitch, and a 0.45 m ball would be three points across).
+  const mpp = DPR / (Math.max(0.05, h.cameras.main.zoom) * P.S), atLeast = (metres: number, points: number) => Math.max(metres, points * mpp);
   if (!p3) flat(h, g, sh);
 
   // ---- The yard.
@@ -243,7 +248,7 @@ export function drawBalls(h: BallsHost): void {
     }
     if (fl) {
       if (h.stage) h.stage.blob(fl.x, fl.y, 0.5 + fl.z * 0.04, 0.35); else { fxp.flat(); fxp.pool(fl.x, fl.y, 0.55, 0.3, 0x000000, 0.3); }
-      fxp.at(fl.x, fl.y, 0.2); ballPic(fxp, fl.kind, fl.z, 0.45, tsec, v.frame);
+      fxp.at(fl.x, fl.y, 0.2); ballPic(fxp, fl.kind, fl.z, atLeast(0.45, 11), tsec, v.frame);
       // A streak behind it, so it reads as thrown.
       for (let i = 1; i <= 4; i++) fxp.dot(0, fl.z * u32 + 7 - i * 3, 5 - i, 0xffffff, 0.25 - i * 0.05);
     }
@@ -261,46 +266,50 @@ export function drawBalls(h: BallsHost): void {
     const mg = bv.magnet;
     if (mg && !mg.carried) {
       const inNet = Math.abs(Math.abs(mg.x) - 37.2) < 1.5 && Math.abs(mg.y) < 4, jud = mg.pulling && v.pulledAt ? (v.frame % 2 ? 2 : -2) / (P.S / 32) : 0;
-      if (inNet) { pen.at(mg.x, mg.y, 0.1); magnetPic(pen, jud); } else { pen.flat(0.05); pen.at(mg.x, mg.y, 0.02).flat(0.05); magnetPic(pen, 0); }
+      const mk = atLeast(0.9, 22) / 0.9;
+      if (inNet) { pen.at(mg.x, mg.y, 0.1); magnetPic(pen, jud, mk); } else { pen.flat(0.05); pen.at(mg.x, mg.y, 0.02).flat(0.05); magnetPic(pen, 0, mk); }
     }
     // The official ball, altered.
     if (b.kind) {
       if (h.stage) h.stage.blob(b.x, b.y, 0.55, 0.35); else { pen.flat(); pen.pool(b.x, b.y + 0.05, 0.6, 0.3, 0x000000, 0.3); }
       pen.flat(0.04);
-      if (b.kind === "exploding") pen.oval(b.x, b.y, 1.2 + pulse * 0.25, 1.2 + pulse * 0.25, 0xe8202a, 0.5 + 0.4 * pulse, 2.4);
-      else pen.oval(b.x, b.y, 1.1, 1.1, 0x5aa0ff, 0.35, 1.8);
+      const rd = atLeast(1.2, 30);
+      if (b.kind === "exploding") pen.oval(b.x, b.y, rd * (1 + pulse * 0.2), rd * (1 + pulse * 0.2), 0xe8202a, 0.55 + 0.4 * pulse, Math.max(2.4, (3 * mpp * 32))).oval(b.x, b.y, rd * 0.6, rd * 0.6, 0xe8202a, 0.25 + 0.3 * (1 - pulse), Math.max(1.6, 2 * mpp * 32));
+      else pen.oval(b.x, b.y, rd, rd, 0x5aa0ff, 0.45, Math.max(1.8, 2.2 * mpp * 32));
       // Pulled: arcs to the magnet, and a fading trail.
       const pulled = b.kind === "magnetic" && v.pulledAt > 0 && !!mg;
       if (pulled) {
         v.trail.push({ x: b.x, y: b.y, z: b.z }); if (v.trail.length > 6) v.trail.shift();
-        v.trail.forEach((q, i) => { fxp.at(q.x, q.y, 0.1).dot(0, q.z * u32 + 7, 2 + i * 0.8, 0x8ac8ff, 0.12 + i * 0.1); });
+        const zk = atLeast(0.45, 11) / 0.45;
+        v.trail.forEach((q, i) => { fxp.at(q.x, q.y, 0.1).dot(0, q.z * u32 + 7 * zk, (2 + i * 0.8) * zk, 0x8ac8ff, 0.12 + i * 0.1); });
         for (let a = 0; a < 3; a++) {
           const pts: { x: number; y: number }[] = [];
           for (let i = 0; i <= 7; i++) { const t = i / 7, x = b.x + (mg!.x - b.x) * t, y = b.y + (mg!.y - b.y) * t, z = b.z + 0.25 + (0.5 - b.z) * t + Math.sin(t * Math.PI) * (0.5 + a * 0.3); const j = i && i < 7 ? (Math.random() - 0.5) * 0.7 : 0; pts.push({ x: P.sx(x + j, y), y: P.sy(x + j, y, z + j) }); }
           t3?.at(undefined, (b.y + mg!.y) / 2, 0.3);
-          tg.lineStyle(2.2 * (P.S / 32), a === 1 ? 0xffffff : 0x8ac8ff, 0.85).strokePoints(pts as Phaser.Math.Vector2[]);
+          tg.lineStyle(Math.max(2.2 * (P.S / 32), 2 * mpp * P.S), a === 1 ? 0xffffff : 0x8ac8ff, 0.85).strokePoints(pts as Phaser.Math.Vector2[]);
         }
       } else v.trail.length = 0;
-      pen.at(b.x, b.y, 0.08); ballPic(pen, b.kind, b.z, 0.45, tsec, v.frame);
+      pen.at(b.x, b.y, 0.08); ballPic(pen, b.kind, b.z, atLeast(0.45, 11), tsec, v.frame);
     } else v.trail.length = 0;
     // Stuck to the magnet after it went in, through the goal pause.
     if (v.stuck && mg && !b.kind) {
       if (m.phase === "live" || now - v.stuck.t0 > 20000) v.stuck = null;
-      else { const dx = mg.x > 0 ? -0.25 : 0.25; pen.at(mg.x + dx, mg.y + 0.05, 0.12); ballPic(pen, "magnetic", 0.35, 0.45, tsec, v.frame); const t = (now - v.stuck.t0) / 1000; if (t < 1.4) { fxp.at(mg.x + dx, mg.y, 0.2); sparks(fxp, 0, 18, t, 10); } }
+      else { const dx = mg.x > 0 ? -0.25 : 0.25; pen.at(mg.x + dx, mg.y + 0.05, 0.12); ballPic(pen, "magnetic", 0.35, atLeast(0.45, 11), tsec, v.frame); const t = (now - v.stuck.t0) / 1000; if (t < 1.4) { fxp.at(mg.x + dx, mg.y, 0.2); sparks(fxp, 0, 18, t, 10); } }
     } else if (v.stuck && !mg) v.stuck = null;
     // A second ball.
     if (sec) {
       if (v.secondFrom !== sec.from) { v.secondFrom = sec.from; v.gulped = false; }
-      const dia = sec.kind === "chocolate" ? 0.5 - 0.3 * sec.eaten : 0.45;
-      if (sec.kind === "chocolate") { pen.flat(0.035); pen.pool(sec.x, sec.y, 0.7 + 1.8 * sec.eaten, 0.5 + 1.2 * sec.eaten, 0x4a2a12, 0.55); }
+      const dia = sec.kind === "chocolate" ? atLeast(0.5, 13) * (1 - 0.6 * sec.eaten) : atLeast(0.45, 11);
+      if (sec.kind === "chocolate") { pen.flat(0.035); pen.pool(sec.x, sec.y, atLeast(0.7, 16) + 1.8 * sec.eaten, atLeast(0.5, 12) + 1.2 * sec.eaten, 0x4a2a12, 0.6); }
       if (h.stage) h.stage.blob(sec.x, sec.y, 0.5, 0.32); else { pen.flat(); pen.pool(sec.x, sec.y + 0.05, 0.6, 0.3, 0x000000, 0.3); }
-      if (sec.kind === "decoy") { pen.flat(0.04); pen.oval(sec.x, sec.y, 1.1, 1.1, 0xff7a1a, 0.4, 1.8); }
+      if (sec.kind === "decoy") { const rd = atLeast(1.1, 28); pen.flat(0.04); pen.oval(sec.x, sec.y, rd, rd, 0xff7a1a, 0.5, Math.max(1.8, 2.2 * mpp * 32)); }
       pen.at(sec.x, sec.y, 0.08); ballPic(pen, sec.kind, sec.z, dia, tsec, v.frame, sec.eaten);
       if (sec.kind === "chocolate") {
         // Crumbs popping up round it, and a brown dot at each mouth.
-        if (sec.eaten > 0) for (let i = 0; i < 6; i++) { const k = (tsec * 1.6 + i / 6) % 1, a = i * 1.05 + Math.floor(tsec * 1.6 + i / 6) * 2.3; fxp.at(sec.x + Math.cos(a) * 0.4 * k, sec.y + Math.sin(a) * 0.3 * k, 0.15).dot(0, 6 + Math.sin(k * Math.PI) * 14, 1.8, 0x5a3418, 1 - k * 0.5); }
+        const zk = atLeast(0.45, 11) / 0.45;
+        if (sec.eaten > 0) for (let i = 0; i < 6; i++) { const k = (tsec * 1.6 + i / 6) % 1, a = i * 1.05 + Math.floor(tsec * 1.6 + i / 6) * 2.3; fxp.at(sec.x + Math.cos(a) * 0.4 * k * zk, sec.y + Math.sin(a) * 0.3 * k * zk, 0.15).dot(0, (6 + Math.sin(k * Math.PI) * 14) * zk, 1.8 * zk, 0x5a3418, 1 - k * 0.5); }
         if (sec.eaten >= 0.5 && !v.gulped) { v.gulped = true; h.audio.play("gulp", 0.5); }
-        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; fxp.at(a.x + Math.cos(f) * 0.25, a.y + Math.sin(f) * 0.25, 0.2).dot(0, 26 + (v.frame % 2), 2.2, 0x4a2a12); }
+        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; fxp.at(a.x + Math.cos(f) * 0.25, a.y + Math.sin(f) * 0.25, 0.2).dot(0, 26 + (v.frame % 2), 2.2 * Math.min(2, zk), 0x4a2a12); }
       }
     }
   }
@@ -311,19 +320,26 @@ export function drawBalls(h: BallsHost): void {
     const t = v.hold.blast ?? (now - v.blast.t0) / 1000, q = v.blast;
     if (t > 2.6 && v.hold.blast === undefined) v.blast = null;
     else {
+      // (In metres, M art pixels to the metre: a fireball three metres across reads from the far stand.)
+      const M = u32, pn = atLeast(0.32, 5) * M;
       fxp.at(q.x, q.y, 0.3);
-      if (t < 0.5) { const k = t / 0.5; for (let i = 0; i < 7; i++) { const a = i * 0.9, r = (12 + i * 5) * (0.5 + k); fxp.dot(Math.cos(a) * r * 0.5, 20 + Math.sin(a) * r * 0.4 + k * 10, r * (1 - k * 0.4), i % 3 === 0 ? 0xfff2a0 : i % 3 === 1 ? 0xffb02a : 0xff6a14, 0.95 - k * 0.4); } fxp.dot(0, 24, 26 * (0.6 + k), 0xffffff, 0.6 * (1 - k)); }
-      if (t > 0.3) for (let i = 0; i < 8; i++) { const k = Math.min(1, (t - 0.3) / 2), a = i * 0.8; fxp.dot(Math.cos(a) * (10 + k * 22), 30 + k * 90 + (i % 3) * 10, 10 + k * 16, 0x1d1f24, 0.75 * (1 - k)); }
-      if (t < 1.4) for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.2, sp2 = 60 + (i % 4) * 18, x = Math.cos(a) * sp2 * t, up = 10 + 140 * t - 160 * t * t * (1 + (i % 3) * 0.2); if (up > -2) fxp.box(x, Math.max(0, up), 5, 5, i % 2 ? 0xf4f4f4 : INK).box(x, Math.max(0, up) + 1, 3, 3, i % 2 ? INK : 0xf4f4f4); }
+      if (t < 0.5) {
+        const k = t / 0.5;
+        for (let i = 0; i < 9; i++) { const a = i * 0.7, off = (0.4 + (i % 3) * 0.5) * (0.4 + k), rr = (0.9 + (i % 3) * 0.45) * (0.6 + 1.4 * k); fxp.dot(Math.cos(a) * off * M, (1.0 + Math.sin(a) * off * 0.7 + k * 1.6) * M, rr * M, i % 3 === 0 ? 0xfff2a0 : i % 3 === 1 ? 0xffb02a : 0xff6a14, 0.95 - k * 0.45); }
+        fxp.dot(0, 1.2 * M, 2.2 * (1 - k) * M, 0xffffff, 0.75 * (1 - k));
+      }
+      if (t > 0.3) for (let i = 0; i < 8; i++) { const k = Math.min(1, (t - 0.3) / 2), a = i * 0.8; fxp.dot(Math.cos(a) * (0.6 + 2.4 * k) * M, (1.6 + 6 * k + (i % 3) * 0.5) * M, (0.7 + 1.3 * k) * M, i % 2 ? 0x1d1f24 : 0x34373d, 0.85 * (1 - k)); }
+      if (t < 1.6) for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.2, x = Math.cos(a) * (3 + (i % 4) * 1.6) * t * M, up = (0.6 + 9 * t - 8 * t * t * (1 + (i % 3) * 0.25)) * M; if (up > -2) fxp.box(x, Math.max(0, up), pn, pn, i % 2 ? 0xf4f4f4 : INK).box(x, Math.max(0, up) + pn * 0.25, pn * 0.5, pn * 0.5, i % 2 ? INK : 0xf4f4f4); }
     }
   }
   v.boots = v.boots.filter((b) => tick - b.tick < 20 * 60 && tick >= b.tick);
   for (const b of v.boots) {
-    pen.at(b.x, b.y, 0.08).slab(-5, 0, 8, 6, 0x1d1f24).slab(-3, 6, 4, 5, 0x1d1f24).slab(6, 0, 8, 6, 0x1d1f24).slab(8, 6, 4, 5, 0x1d1f24).box(-6, 0, 8, 1.5, 0xf4f4f4).box(5, 0, 8, 1.5, 0xf4f4f4);
-    for (let i = 0; i < 3; i++) { const k = (tsec * 0.6 + i / 3) % 1; fxp.at(b.x, b.y, 0.1).dot(Math.sin(i * 2 + tsec) * 4, 12 + k * 40, 3 + k * 6, 0x6a6e75, 0.5 * (1 - k)); }
+    const k = atLeast(0.35, 7) / 0.35;
+    pen.at(b.x, b.y, 0.08).slab(-5 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(-3 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).slab(6 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(8 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).box(-6 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4).box(5 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4);
+    for (let i = 0; i < 3; i++) { const q = (tsec * 0.6 + i / 3) % 1; fxp.at(b.x, b.y, 0.1).dot(Math.sin(i * 2 + tsec) * 4 * k, (12 + q * 40) * k, (3 + q * 6) * k, 0x6a6e75, 0.5 * (1 - q)); }
   }
   v.puffs = v.puffs.filter((q) => now - q.t0 < 400);
-  for (const q of v.puffs) { const k = (now - q.t0) / 400; fxp.at(q.x, q.y, 0.2); for (let i = 0; i < 7; i++) { const a = i * 0.9; fxp.dot(Math.cos(a) * 14 * k, 8 + Math.sin(a) * 10 * k + k * 8, 6 * (1 - k * 0.5), q.c, 0.85 * (1 - k)); } }
+  for (const q of v.puffs) { const k = (now - q.t0) / 400, z = atLeast(0.45, 11) / 0.45; fxp.at(q.x, q.y, 0.2); for (let i = 0; i < 7; i++) { const a = i * 0.9; fxp.dot(Math.cos(a) * 14 * k * z, (8 + Math.sin(a) * 10 * k + k * 8) * z, 6 * (1 - k * 0.5) * z, q.c, 0.85 * (1 - k)); } }
 }
 
 /** A little burst of sparks. */

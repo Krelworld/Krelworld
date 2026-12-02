@@ -2,7 +2,7 @@
 // procedural buildings (see build.ts) on their real footprints, and the clutter that makes a
 // match-day street look lived in. Everything at 1:1, so nothing is a different size of pixel.
 import Phaser from "phaser";
-import type { Venue } from "../stadium/layout";
+import { PREPCENTRE, type Venue } from "../stadium/layout";
 import type { BuildingSpec } from "./build";
 import { repaintSign } from "./build";
 import EIGHT from "../../assets/world/eight.json";
@@ -104,6 +104,10 @@ export function buildings(venue: Venue): BuildingSpec[] {
       doors: [{ x0: 34, x1: 38, kind: "glass" }], sign: { text: "CASH KINGS", bg: 0x141416, fg: 0xf2c94c } },
     { id: "hotel", rect: r(73.5, -40.5, 92, -14), height: 7, mat: "render", roof: "felt", front: "hotel",
       doors: [{ x0: 80, x1: 84, kind: "glass" }], sign: { text: "TEAM HOTEL", bg: 0x22262c, fg: 0xf4f1ea } },
+    // The Preparation Centre (WP7): a works building on the plaza north of the pub, its doors on the street (built in
+    // 3D by three/prepcentre.ts, which also furnishes it).
+    { id: "prepcentre", rect: r(PREPCENTRE.building.x0, PREPCENTRE.building.y0, PREPCENTRE.building.x1, PREPCENTRE.building.y1), height: PREPCENTRE.building.h, mat: "brick", roof: "ribbed", front: "works",
+      doors: [{ x0: PREPCENTRE.building.door.x0, x1: PREPCENTRE.building.door.x1, kind: "steel" }], sign: { text: "PREPARATION CENTRE", bg: 0x143424, fg: 0xf0e6c8 } },
     { id: "cabin", rect: r(76, 50, 88, 58), height: 2.8, mat: "cabin", roof: "ribbed", front: "cabin", doors: [], sign: { text: "STEWARDS", bg: 0xf4f4f4, fg: 0x1c2a1c } },
   ];
   const list = venue.features.fanZone ? out.filter((b) => b.id !== "pub") : out;
@@ -123,7 +127,7 @@ export function placements(venue: Venue): Placement[] {
     { id: "staffdoor", key: "staffdoor", x: 59.5, y: 51.1 },
     { id: "policevan", key: "policevan", x: 32, y: 55.6 },
     { id: "burgervan", key: "burgervan", x: 46, y: 53 },
-    { id: "programmes", key: "programmes", x: -34, y: 50 },
+    { id: "programmes", key: "programmes", x: -28.4, y: 50 }, // (east of the Preparation Centre, which stands where it was)
     { id: "phonebox", key: "phonebox", x: -30, y: 83.4 },
   ];
   for (const x of [-9, -3, 3, 9]) out.push({ id: `bar${x}`, key: "barrier", x, y: 50.6 });

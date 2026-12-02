@@ -289,7 +289,12 @@ export function buildDressing(w: World3D): void {
   const cols = [-39, -26, -13, 13, 26, 39], cz = 60.45, ch = 5.4;
   cols.forEach((x, i) => lampColumn(w, partFor(m ? -x : x), x, cz, ch, i));
   for (let i = 0; i < cols.length - 1; i++) { if (i === 2) continue; bunting(w, partFor(m ? -cols[i] : cols[i]).A, [cols[i], ch - 0.6, cz], [cols[i + 1], ch - 0.6, cz], 0.9); }
-  for (const [i, tx] of [[0, -33], [2, -15], [3, 15], [5, 33]] as [number, number][]) bunting(w, out.A, [cols[i], ch - 0.6, cz], [tx, 6.3, 45.2], 1.1);
+  // (Not through the Preparation Centre: where it stands, the first string goes to the parapet over its doors instead.)
+  const works = w.host.blds.find((b) => b.front === "works");
+  for (const [i, tx] of [[0, -33], [2, -15], [3, 15], [5, 33]] as [number, number][]) {
+    if (i === 0 && works) bunting(w, out.A, [cols[i], ch - 0.6, cz], [cols[i], works.height + 0.2, works.rect.y1 + 0.05], 0.5);
+    else bunting(w, out.A, [cols[i], ch - 0.6, cz], [tx, 6.3, 45.2], 1.1);
+  }
   if (ya) { const p0 = partFor(-30), near = m ? 26 : -26; bunting(w, p0.A, [near, ch - 0.6, cz], [(m ? ya.x : ya.x + ya.w) + (m ? -0.3 : 0.3), 4.6, ya.y + 0.6], 0.7); }
 
   // ---- The ring road: what the lamp posts throw, a beacon at each end of each crossing.

@@ -17,7 +17,12 @@ test("the line bank: every utterance speakable, none written twice, every score 
     assert.ok(u.text.length <= 100, `too long: ${u.text}`);
     assert.ok(!/[0-9!()\[\]"]|Portugal/.test(u.text), `not speakable as recorded: ${u.text}`);
   }
-  for (const k of ["goal_eng", "goal_opp", "og_eng", "og_opp"]) for (const x of BANK.lines[k]) assert.equal(x.utts[0].who, "A");
+  // (A score or a tally is said straight after the first voice: that voice has to be the lead's.)
+  const tagged = ["goal_eng", "goal_opp", "og_eng", "og_opp", "goal_eng_lead", "goal_eng_level", "goal_opp_lead", "goal_opp_level", "pen_in_eng", "pen_in_opp",
+    "shoot_in_eng", "shoot_in_opp", "shoot_miss_eng", "shoot_miss_opp", "shoot_run"];
+  for (const k of tagged) { assert.ok(BANK.lines[k]?.length, `no lines for ${k}`); for (const x of BANK.lines[k]) assert.equal(x.utts[0].who, "A"); }
+  for (const k of ["pen_out_eng", "pen_out_opp", "match_eng_pens", "match_opp_pens"]) assert.ok(BANK.lines[k]?.length, `no lines for ${k}`);
+  for (let a = 0; a <= 6; a++) for (let b = 0; b <= 6; b++) if (a + b) assert.ok(BANK.tags[`pk_${a}_${b}`], `no shoot-out tally for ${a}-${b}`);
   for (let a = 0; a <= 5; a++) for (let b = 0; b <= 5; b++) if (a + b) assert.ok(BANK.tags[`sc_${a}_${b}`], `no tag for ${a}-${b}`);
   assert.equal(clipId("A", "Saved."), clipId("A", "Saved."));
   assert.notEqual(clipId("A", "Saved."), clipId("B", "Saved."));
@@ -115,4 +120,32 @@ test("the broadcast camera: one shot at a time, only a higher rank replaces it, 
   assert.ok(Math.hypot(s.x - gk.x, s.y - gk.y) < 0.01);
   assert.equal(bc.frame(w, 9000 + 2300 + 1900 + 50, true), null);
   assert.equal(bc.shown.length, 3);
+});
+
+test("a shoot-out can be followed by ear, and a penalty gets its outcome", async () => {
+  const { present } = await import("../src/football/present");
+  const w = createWorld("pk"), m = createMatch(w, TEAMS.ENG, TEAMS.POR, { halfTimeSeconds: 2, knockout: true });
+  while (m.phase !== "live") stepWorld(w);
+  const t = w.state.tick;
+  // Open play: the kick is remembered, and what follows is called as the penalty's outcome.
+  assert.equal(present({ type: "fb_shot", t, kind: "penalty", team: 0, by: "x" }, w), null);
+  assert.equal(present({ type: "fb_save", t: t + 40, by: "k" }, w)!.key, "pen_out_eng");
+  assert.equal(present({ type: "fb_save", t: t + 80, by: "k" }, w)!.key, "save");
+  present({ type: "fb_shot", t: t + 100, kind: "penalty", team: 1, by: "x" }, w);
+  m.score = [0, 1];
+  const g = present({ type: "fb_goal", t: t + 130, team: 1, by: "x", legit: true }, w)!;
+  assert.equal(g.key, "pen_in_opp"); assert.equal(g.tag, "sc_0_1");
+  // A goal is called for what it does to the tie.
+  m.score = [1, 1]; assert.equal(present({ type: "fb_goal", t: t + 900, team: 0, by: "x", legit: true }, w)!.key, "goal_eng_level");
+  m.score = [2, 1]; assert.equal(present({ type: "fb_goal", t: t + 1900, team: 0, by: "x", legit: true }, w)!.key, "goal_eng_lead");
+  m.score = [3, 1]; assert.equal(present({ type: "fb_goal", t: t + 2900, team: 0, by: "x", legit: true }, w)!.key, "goal_eng");
+  // The shoot-out: whose kick, whether it went in, the count; and a run of them not scored is remarked on once.
+  present({ type: "fb_shootout_start", t }, w);
+  const k = (team: number, scored: boolean, tally: number[]) => present({ type: "fb_shootout_kick", t, by: "x", team, scored, tally }, w)!;
+  let c = k(0, true, [1, 0]); assert.equal(c.key, "shoot_in_eng"); assert.equal(c.tag, "pk_1_0");
+  c = k(1, false, [1, 0]); assert.equal(c.key, "shoot_miss_opp");
+  c = k(0, false, [1, 0]); assert.equal(c.key, "shoot_miss_eng");
+  c = k(1, false, [1, 0]); assert.equal(c.key, "shoot_run");
+  c = k(0, false, [1, 0]); assert.equal(c.key, "shoot_miss_eng");
+  c = k(1, true, [1, 1]); assert.equal(c.key, "shoot_in_opp"); assert.equal(c.tag, "pk_1_1");
 });

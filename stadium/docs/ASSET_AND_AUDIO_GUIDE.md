@@ -53,9 +53,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   and clip names (`v_`, `pc_`, `stw_`, `op_`, `gh_` prefixes); record any new one here when it is chosen.
 - Commentators (WP6, cast 2 Dec by description, awaiting the owner's ear): A, the lead, "Russell - Dramatic British
   TV" (`NYC9WEgkq1u4jiqBseQ9`); B, the co-commentator, "Archer - Conversational" (`Fahco4VZzobUeiPqni1S`). Both
-  library voices already on the account (its voice slots are full: 160 of 160). 701 recordings `cm_*.mp3`
-  (22 kHz, 32 kbps, 6.9 MB, 29 minutes), made by `tools/commentary.py` from `assets/audio/commentary.json`;
-  about 29,400 characters of text. To change a line, edit the JSON and run the script: only that line is
+  library voices already on the account (its voice slots are full: 160 of 160). 969 recordings `cm_*.mp3`
+  (22 kHz, 32 kbps, 9.3 MB, 39 minutes), made by `tools/commentary.py` from `assets/audio/commentary.json`;
+  about 40,500 characters of text. To change a line, edit the JSON and run the script: only that line is
   recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
 - To cast (WP8): Krunch News anchors.
 - Rules (owner, 28 Nov): no jingles; the tannoy is the voice alone; nothing loops or re-fires on a timer;

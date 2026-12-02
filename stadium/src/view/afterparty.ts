@@ -21,7 +21,7 @@ import type { StadiumScene } from "./stadium";
 
 // The glass is on the clock. What follows waits for the commentators: the cut to the lion comes when they have
 // finished with the glass, and the paper when they have handed back to the studio (each with a limit).
-const T = { glass: 6000, lennyHeld: 10500, endHeld: 19500, stop: 45000 };
+const T = { glass: 4500, lennyHeld: 9000, endHeld: 17000, stop: 40000 };
 const hash = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 interface Fan { id: string; from: { x: number; y: number }; home: { x: number; y: number }; go: number; ring?: { x: number; y: number } }
 
@@ -84,10 +84,10 @@ export class Afterparty {
       if (held) a.lennyAt = T.lennyHeld;
       else if (a.lennyAt === undefined && t >= T.glass + 3600 && (!booth?.busy || t >= T.glass + 9500)) a.lennyAt = t;
     }
-    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 4800) : t - T.glass - 3600;
+    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 3800) : t - T.glass - 3600;
     if (!held && a.endCued === undefined && sinceTurn >= 0 && (!booth?.busy || sinceTurn > 7000)) { a.endCued = t; sc.boothView?.cue("riot_end"); }
     // (The dark comes down as they hand back to the studio; the paper when they have said good night.)
-    if (a.endCued !== undefined && t >= a.endCued + 2600) document.getElementById("fade")?.classList.add("on", "mine");
+    if (a.endCued !== undefined && t >= a.endCued + 700) document.getElementById("fade")?.classList.add("on", "mine");
     if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 3000 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 100;
     if (held) a.endAt = a.l ? T.endHeld : T.glass + 6000;
     const tl = a.lennyAt ?? Infinity, te = a.endAt ?? Infinity;
@@ -123,7 +123,7 @@ export class Afterparty {
       P.set(f.id, { x, y, facing, pose, k: kk });
     });
     // Grozz: onto the pitch with the rest, and both fists in the air.
-    const kG = ease(t / 2600);
+    const kG = ease(t / 2200);
     let g: Puppet = { x: a.from.x + (a.c.x - a.from.x) * kG, y: a.from.y + (a.c.y - a.from.y) * kG, facing: kG < 1 ? Math.atan2(a.c.y - a.from.y, a.c.x - a.from.x) : Math.PI / 2, pose: kG < 1 ? "run" : "cheer", k: 0 };
     if (t >= T.glass + 350 && t < T.glass + 1250) g = { x: a.c.x, y: a.c.y, facing: 0, pose: "punch", k: Math.min(0.99, (t - T.glass - 350) / 520) };
     if (a.pcIsLenny && t >= tl + 1900) { const d = t - tl - 1900; g = { x: a.c.x, y: a.c.y, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450) }; }
@@ -137,7 +137,7 @@ export class Afterparty {
     // Sound, the commentators, and the blood.
     once("roar", 0, () => { play("goal_roar", 0.9); sc.buzz(40); });
     once("chant", 700, () => play("chant_eng", 0.9));
-    once("clap", 3600, () => play("chant_clap", 0.8));
+    once("clap", 2600, () => play("chant_clap", 0.8));
     once("glass", T.glass + 700, () => {
       const v = a.fans[0];
       play("glass_smash", 1); play("hit2", 0.8);
@@ -149,7 +149,7 @@ export class Afterparty {
     once("chant2", T.glass + 1700, () => play("chant_eng", 0.8));
     if (a.l && tl < Infinity) {
       const l = a.l;
-      once("say3", tl + 2100, () => sc.boothView?.cue("riot_lenny"));
+      once("say3", tl + 1500, () => sc.boothView?.cue("riot_lenny"));
       once("first", tl + 1900, () => { play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
       for (let n = 0; n < 60; n++) once(`boot${n}`, tl + 2300 + n * 265, () => {
         const an = hash(n, 9) * Math.PI * 2;
@@ -170,7 +170,7 @@ export class Afterparty {
     at?.(mid.x, mid.y + 9, 0.2);
     // The glass: in his fist from the moment he turns, until it is in the man's face.
     const tg = t * 1000 - T.glass;
-    if (tg > 2700 - T.glass && tg < 700) {
+    if (tg > 2300 - T.glass && tg < 700) {
       // (Up in his fist while he sings; down and across as he turns.)
       const k = Math.max(0, Math.min(1, (tg - 350) / 350)), up = Math.max(0, Math.min(1, -tg / 400)), gx = a.c.x + 0.34 + k * 0.42 + up * 0.08, gy = a.c.y + 0.06, gz = 1.3 + up * 0.5 + 0.25 * Math.sin(Math.min(1, Math.max(0, (tg + 300) / 650)) * Math.PI) * (1 - up);
       const x = sx(gx, gy), y = sy(gx, gy, gz);

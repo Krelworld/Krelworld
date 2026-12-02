@@ -156,7 +156,8 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
 - **Match presentation (WP6).** One ranking, three users.
   - `football/present.ts`: `present(e, w)` turns an event into a cue: a commentary key, a rank (0 colour, 1 ordinary
     play, 2 minor incidents, 3 preparation effects, 4 big payoffs, 5 goals and rulings), who to look at, how much
-    stranger the afternoon just became. The booth and the camera both go by it. A new kind of match event
+    stranger the afternoon just became. It remembers two things beside the world (`MEMO`): a penalty from the kick
+    to its outcome, and the run of shoot-out kicks not scored. The booth and the camera both go by it. A new kind of match event
     gets a line here, lines in the bank, and (if there is somebody to look at) a shot in `broadcast.ts`.
   - `football/booth.ts` (pure; `test/booth.test.ts` plays ten matches through it on the sim's clock): the two
     commentators. A queue by rank; one voice at a time with a breath between; a goal, ruling or big payoff cuts
@@ -166,7 +167,7 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
     busy booth; five fillers a match, further apart each time, none within 25 s of an incident; routine talk heard in the
     last 90 exchanges (about two matches) is let go by. The co-commentator's lines have tiers (`[1]`, `[2]` in the
     bank) unlocked as `weird` adds up, and his reply is said only when the line's tier is the tier he is at.
-  - The lines: `assets/audio/commentary.json` (366 exchanges, 128 keys, plus the 35 spoken scores in `tags`).
+  - The lines: `assets/audio/commentary.json` (502 exchanges, 143 keys, plus the 35 spoken scores and 48 shoot-out tallies in `tags`).
     No names, no numbers: England and "the visitors", so the same recordings serve every opponent. A
     recording is named from the speaker and the words (`clipId`), so an edited line is a new file and nothing
     else moves. `python3 tools/commentary.py` records what is missing and rewrites `commentary.dur.json`

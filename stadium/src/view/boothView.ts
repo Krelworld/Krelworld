@@ -49,7 +49,7 @@ export class BoothView {
     (globalThis as any).__qa?.events?.push({ type: "commentary", t: this.w.state.tick, who: u.who, key: u.key, rank: u.rank, text: u.text, heard: at, ms: Math.round(performance.now()), dur: u.dur });
     if (u.first) try { localStorage.setItem(KEEP, JSON.stringify(this.booth.recent)); } catch { /* storage may be blocked */ }
     if (at === "out") {
-      if (u.first && /^(goal_|og_)/.test(u.key)) this.sc.say("A roar from inside the ground.", "Outside", true);
+      if (u.first && /^(goal_|og_|pen_in_)/.test(u.key)) this.sc.say("A roar from inside the ground.", "Outside", true);
       return;
     }
     // What is said is also written, once, where the one passing line goes (a phone is often on silent).

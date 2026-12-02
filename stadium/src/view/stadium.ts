@@ -1075,9 +1075,12 @@ export class StadiumScene extends Phaser.Scene {
     if (!this.planBigUntil) this.planBigUntil = now + 10000;
     const [gin, gwin] = objectives(this.w), cur = gin.done || this.s.match!.phase !== "pre" ? gwin : gin;
     if (cur.line !== this.planLine) { this.planLine = cur.line; this.planLineUntil = now + 8000; }
+    // (The score is on the scoreboard a finger's width above: the line under it says only what to make of it.
+    // And while he is sat down and the commentators are on something, it keeps quiet.)
+    const line = cur.line.replace(/^[A-Z]{2,4} \d+\D\d+ [A-Z]{2,4}\. /, ""), hush = this.boothHolds();
     const big = now < this.planBigUntil;
     const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
-    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${big || now < this.planLineUntil ? `<span>${esc(cur.line)}</span>` : ""}`;
+    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil) && !hush ? `<span>${esc(line)}</span>` : ""}`;
     if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
     el.classList.toggle("big", big);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
@@ -1958,7 +1961,10 @@ export class StadiumScene extends Phaser.Scene {
     }
   }
   /** One line under the score, where the chain count goes. */
-  stripLine(mark: string, text: string, ms = 3600): void {
+  /** Sat watching, with the broadcast on a cut or the commentators on something: other writing waits its turn. */
+  boothHolds(): boolean { return !!this.pc?.seated && (this.broadcast.on || !!this.boothView?.booth.busy); }
+  stripLine(mark: string, text: string, ms = 3600, tries = 0): void {
+    if (this.boothHolds() && tries < 8) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
     if (this.sceneOn) { setTimeout(() => this.stripLine(mark, text, ms), 2500); return; }
     const el = $("chainStrap");
     el.innerHTML = `<b>${esc(mark)}</b><span><i>${esc(text)}</i></span>`;
@@ -2057,8 +2063,9 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** A chain Grozz set off, named like a TV graphic as it grows ("KEG → DRAYMAN GOES AFTER IT → …"). */
   chainTimer = 0;
-  chainStrap(links: string[], label?: string) {
+  chainStrap(links: string[], label?: string, tries = 0) {
     if (links.length < 2) return;
+    if (this.boothHolds() && tries < 8) { setTimeout(() => this.chainStrap(links, label, tries + 1), 1500); return; }
     const el = $("chainStrap");
     // Short: how long it's got, and the last two links (the whole thing is in the replay and the paper).
     const shown = label ? links : links.slice(-1);
@@ -4185,7 +4192,7 @@ export class StadiumScene extends Phaser.Scene {
   directJob(): void {
     const job = matchJob(this.w), now = performance.now();
     // (Sat watching, a goal belongs to the picture and the commentators for a few seconds: the job waits.)
-    if (this.pc?.seated && (this.broadcast.on || this.boothView?.booth.busy)) return;
+    if (this.boothHolds()) return;
     const changed = (job?.id ?? "") !== (this.job?.id ?? "");
     this.job = job;
     if (!job || !changed) return;

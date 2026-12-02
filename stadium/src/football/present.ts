@@ -28,6 +28,11 @@ export interface Cue {
 /** An event nobody watching could miss: the booth must never be silent on one of these. */
 export const obvious = (c: Cue): boolean => c.rank >= 3 && c.p === undefined;
 
+/** A penalty in open play, from the kick until its outcome is called, and the run of shoot-out kicks not
+ *  scored: the only things the ranking has to remember. Kept beside the world, not in it (nothing is saved). */
+const MEMO = new WeakMap<World, { pen?: { at: number; team: number }; dry: number }>();
+const memo = (w: World) => { let m = MEMO.get(w); if (!m) MEMO.set(w, (m = { dry: 0 })); return m; };
+
 const STATES = new Set(["hyper", "lethargic", "confused", "sick", "late", "kitchaos", "motivated"]);
 
 export function present(e: GameEvent, w: World): Cue | null {
@@ -39,13 +44,22 @@ export function present(e: GameEvent, w: World): Cue | null {
   // (In a shoot-out each kick is called once, as a kick: not also as a save or a miss.)
   if (m.phase === "shootout" && /^fb_(save|miss|woodwork|shot|block)$/.test(e.type)) return null;
   const tag = `sc_${m.score[0]}_${m.score[1]}`;
+  const mem = memo(w);
+  if (e.type === "fb_shot" && e.kind === "penalty" && m.phase !== "shootout") { mem.pen = { at: e.t, team: e.team }; return null; }
+  // The penalty's outcome is called as a penalty: scored, or not (never how).
+  const pen = mem.pen && e.t - mem.pen.at < 60 * 6 ? mem.pen : undefined;
+  if (pen && e.type === "fb_goal" && !e.og && e.team === pen.team && e.legit !== false) { mem.pen = undefined; return { key: `pen_in_${side(pen.team)}`, rank: 5, who: e.by, tag }; }
+  if (pen && /^fb_(save|miss|woodwork)$/.test(e.type)) { mem.pen = undefined; return { key: `pen_out_${side(pen.team)}`, rank: 5, who: e.by }; }
   switch (e.type) {
     case "fb_period_start": return { key: e.period === 1 ? "start_1" : e.period === 2 ? "start_2" : e.period === 3 ? "start_et" : "start_et2", rank: 5 };
     case "fb_goal":
       if (e.late) return { key: "goal_late", rank: 5, weird: 2, tag };
       if (e.legit && e.by === "pc") return { key: "goal_pc", rank: 5, weird: 2, who: e.by, tag };
       if (!e.legit) return { key: "goal_odd", rank: 5, weird: 2, tag };
-      return { key: e.og ? (e.team === 0 ? "og_opp" : "og_eng") : `goal_${side(e.team)}`, rank: 5, who: e.by, tag };
+      if (e.og) return { key: e.team === 0 ? "og_opp" : "og_eng", rank: 5, who: e.by, tag };
+      // A goal that changes who is going through is called as that: the lead taken, or the equaliser.
+      { const mine = m.score[e.team as 0 | 1], theirs = m.score[e.team === 0 ? 1 : 0];
+        return { key: `goal_${side(e.team)}${mine === theirs ? "_level" : mine === theirs + 1 ? "_lead" : ""}`, rank: 5, who: e.by, tag }; }
     case "fb_no_goal": return { key: e.reason === "unrecognised" ? "nogoal_unrec" : "nogoal_dis", rank: 5, weird: 1 };
     case "fb_goal_pending": return { key: "goal_pending", rank: 4, weird: 1, who: e.by };
     case "fb_foul_unjudged": return (e.severity ?? 0) > 0.8 ? { key: "foul_unjudged", rank: 1, p: 0.5 } : null;
@@ -83,9 +97,14 @@ export function present(e: GameEvent, w: World): Cue | null {
       if (e.period === 2) return m.score[0] === m.score[1] && m.cfg.knockout ? { key: "end_ft_et", rank: 5 } : { key: "end_ft", rank: 5, tag };
       if (e.period === 4 && m.score[0] === m.score[1]) return { key: "end_et_pens", rank: 5 };
       return null;
-    case "fb_shootout_start": return { key: "shoot_start", rank: 5 };
-    case "fb_shootout_kick": return { key: e.scored ? "shoot_in" : "shoot_miss", rank: 5, who: e.by };
-    case "fb_match_end": return e.winner === 0 ? { key: "match_eng", rank: 5 } : e.winner === 1 ? { key: "match_opp", rank: 5 } : null;
+    case "fb_shootout_start": mem.dry = 0; return { key: "shoot_start", rank: 5 };
+    case "fb_shootout_kick": {
+      // Whose kick, whether it went in, and the count: a shoot-out has to be followable by ear.
+      mem.dry = e.scored ? 0 : mem.dry + 1;
+      const pk = Array.isArray(e.tally) ? `pk_${e.tally[0]}_${e.tally[1]}` : undefined;
+      return { key: mem.dry === 3 ? "shoot_run" : `shoot_${e.scored ? "in" : "miss"}_${side(e.team)}`, rank: 5, who: e.by, tag: pk };
+    }
+    case "fb_match_end": { const pens = m.shootout ? "_pens" : ""; return e.winner === 0 ? { key: `match_eng${pens}`, rank: 5 } : e.winner === 1 ? { key: `match_opp${pens}`, rank: 5 } : null; }
     case "fb_ref_distracted": return { key: "ref_distracted", rank: 3, who: m.officials.referee };
     case "fb_ref_down": return { key: "ref_down", rank: 4, weird: 1, who: m.officials.referee };
     case "fb_ref_replaced": return { key: "ref_replaced", rank: 4, weird: 1, who: e.referee };

@@ -39,8 +39,9 @@
    visitors score, England's keeper after him), the man booked or sent off, the player bolting or led away, the referee on the floor, a side
    that has been got at; then back to the ball. One shot at a time, nothing queued. On his feet, the camera
    stays with Grozz as before.
-6. **After an England win, in the ground** (`view/afterparty.ts`): a film before the paper, 22 to 26 seconds.
-   The supporters come over the barriers, confetti, the chant, Grozz punching the air (six seconds); he
+6. **After an England win, in the ground** (`view/afterparty.ts`): a film before the paper, about 17 seconds of
+   picture and a few more of dark.
+   The supporters come over the barriers, confetti, the chant, Grozz punching the air (four and a half seconds); he
    glasses the man beside him (the pint has been in his fist throughout) and goes back to singing; a cut to
    Lenny waving, close; they arrive and kick him in a ring; the dark comes down as the commentators hand back
    to the studio. The commentators treat it as routine. The cut to the lion waits until they have finished with
@@ -48,17 +49,27 @@
    A tap after 2.5 s skips it. Nothing of the HUD is on screen during it. While he is sat watching, the job
    banner and the "up you get" nag now wait for a goal's picture and words to finish. Outside the ground, or after a defeat, the paper comes at once as before (defeat is WP8).
 
+7. **Closing the critic's leftovers** (owner, 2 Dec: "clean it all up"). 136 more exchanges and 48 spoken
+   shoot-out tallies (969 recordings now). A shoot-out names the side on every kick and gives the count, remarks
+   once on a run of three not scored, and has its own endings. A penalty in open play gets its outcome ("England
+   have not scored the penalty."). A goal that takes the lead or equalises is called as that, always with a reply.
+   The straight half of the bank is deeper for the commonest events: over ten test matches, 2 of 259 exchanges
+   had been heard in the match before (it was 71 of 262 at first). The film is shorter: the glass at 5.2 s, the
+   dark as they hand back at about 17 s, with the last words readable over it. Sat watching, the objective line
+   no longer repeats the score and keeps quiet while the commentators are on something; scheme notes and the
+   half-time strap wait their turn too.
+
 ## WP6: what was and was not seen (and not heard)
 
 **Nobody has heard any of it.** The building session cannot listen: the voices were chosen by their
-descriptions, and the recordings were checked only by length and by transcribing a random 24 of the 701 back
+descriptions, and the recordings were checked only by length and by transcribing a random 24 of the first 701 back
 to text (all said their line; one doubtful word). One line was re-recorded after the critic. Seen (phone-sized headless Chromium, 3D): `broadcast` (sat in
 the stand from kick-off to half-time: the lines as captions, the cut to a scorer and the keeper, a booking),
 `victory` (the film held still at nine moments: `afterparty.freeze`), `victory-live` (the film at its own speed,
 a frame every two seconds, with the real time of every line), and `balls-exploding` (WP5's scenario: the
 commentators on the blast). Tested without pictures: ten whole matches
 through the booth on the sim's clock (no silence on an obvious event, no recording twice, never over each
-other; about 36 utterances a match; 15 per cent of a match's exchanges had been heard in the match before). Not seen or heard: anything on a real iPhone; the film in motion at phone frame
+other; about 42 utterances a match; under 1 per cent of a match's exchanges had been heard in the match before). Not seen or heard: anything on a real iPhone; the film in motion at phone frame
 rates; the pub's telly; the cuts for a sending-off, an arrest or a bolting player (unit-tested); the film with
 Grozz in the lion suit, with Lenny dead, or after extra time and penalties; the commentary during the stadium's
 own events (no referee, the impostor's rulings, streakers), which have lines but were not played in a session.
@@ -196,17 +207,16 @@ should never ring you. If anything freezes: menu, Diagnostics, Copy report.
 
 ## Known bugs and risks
 
-WP6 (the critic's leftovers are in CRITIC_LOG.md, 2 Dec):
+WP6 (CRITIC_LOG.md, 2 Dec; the leftovers were closed the same day on the owner's word, see item 7 above):
 - Nobody has heard the commentary. The voices, the levels against the crowd and the pub's muffle are guesses.
-- The shoot-out is called without sides or a tally; a penalty has no outcome line; these want new lines
-  (edit `commentary.json`, add keys in `present.ts`, run `tools/commentary.py`).
-- A clean match repeats about 15 per cent of the exchanges of the match before: the straight half of the bank
-  is thin for the commonest events (bookings, added time, substitutions). More lines is the cure.
-- The objective line under the score repeats the score, and scheme notes or the half-time ticker can sit over a
-  commentary caption (older systems; the job banner, the nag and Kev's call now wait while he is sat down).
-- The film is 22 to 26 seconds and has only been seen held still and at a few frames a second.
-- The recordings add 6.9 MB to the audio pack (now about 28 MB, fetched whole at start-up).
+- The closing-up (new lines, the shorter film, the banners that wait) was checked by the builder and by tests,
+  not by the critic: its two rounds were spent.
+- The film has only been seen held still and at a few frames a second.
+- The recordings add 9.3 MB to the audio pack (now about 30 MB, fetched whole at start-up).
 - Commentary for the other venues uses the same recordings ("the visitors"); nothing says Brazil or Argentina.
+- The paper's page still says the result several times and "Incidents: 0" under a photograph of the glassing:
+  WP8 (the news from what happened).
+- A card's cut follows the man booked; the fouled man may be the one in the middle of the picture.
 
 Earlier packages:
 
@@ -292,8 +302,8 @@ Commit messages end with the attribution lines the session specifies.
 ## Tests
 
 Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`, `scheme_bent`,
-`phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8); since WP5 `balls` (25); since WP6 `booth` (4: the
-line bank, ten matches through the booth, priorities and expiry, the broadcast camera). **All pass on the merged
+`phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8); since WP5 `balls` (25); since WP6 `booth` (5: the
+line bank, ten matches through the booth, priorities and expiry, the broadcast camera, the shoot-out and penalties). **All pass on the merged
 WP5 and WP6 build (2 Dec).**
 Slow (`stadium`, `new`): **both pass in full on the WP3 build (2 Dec): 73 of 73 and 36 of 36** (run before the
 critic's view-only fixes; the one sim change since is game-build only).

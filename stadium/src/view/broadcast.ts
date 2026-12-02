@@ -31,8 +31,8 @@ export class Broadcast {
     const who = c.who, k = c.key, parts: Part[] = [];
     const keeper = (t: 0) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
     // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
-    if (/^(goal_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
-    else if (/^(goal_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
+    if (/^(goal_eng(_lead|_level)?|pen_in_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
+    else if (/^(goal_opp(_lead|_level)?|pen_in_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });
     else if (/^(yellow|dissent_yellow)$/.test(k)) parts.push({ who, span: 13, ms: 1800 });
     else if (k === "bolted") parts.push({ who, span: 16, ms: 4000 });

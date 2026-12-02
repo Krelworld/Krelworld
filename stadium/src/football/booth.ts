@@ -61,6 +61,9 @@ export function parseBank(raw: { lines: Record<string, string[]>; tags?: Record<
 const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
 /** If a key has nothing left unsaid, the nearest thing that will do. */
 const FALLBACK: Record<string, string> = {
+  shoot_in_eng: "shoot_in", shoot_in_opp: "shoot_in", shoot_miss_eng: "shoot_miss", shoot_miss_opp: "shoot_miss", shoot_run: "shoot_miss",
+  match_eng_pens: "match_eng", match_opp_pens: "match_opp", goal_eng_lead: "goal_eng", goal_eng_level: "goal_eng", goal_opp_lead: "goal_opp", goal_opp_level: "goal_opp",
+  pen_in_eng: "goal_eng", pen_in_opp: "goal_opp", pen_out_eng: "miss", pen_out_opp: "miss",
   held: "save", bar: "post", og_eng: "goal_opp", og_opp: "goal_eng", second_yellow: "red", dissent_second: "second_yellow", dissent_yellow: "yellow",
   clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", offside_wrong: "offside", injury_off: "injury_down",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
@@ -128,8 +131,10 @@ export class Booth {
         this.cur = null; this.lastEnd = now - BREATH + 0.12;
       } else if (now >= c.ends) {
         // The next voice of the exchange, unless something more important is waiting to be said.
-        if (c.i + 1 < c.utts.length && !(top && top.rank > c.cue.rank) && now >= c.ends + 0.12) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
-        else if (c.i + 1 >= c.utts.length || (top && top.rank > c.cue.rank)) { this.cur = null; this.lastEnd = c.ends; }
+        // (A goal or a ruling waiting is always more important than a reply: the deciding kick's is never heard.)
+        const bigger = !!top && (top.rank > c.cue.rank || top.rank === 5), tagNext = c.utts[c.i + 1] && c.utts[c.i + 1].clip === this.tagClip;
+        if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + 0.12) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
+        else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; }
       }
     }
     if (this.cur) return;
@@ -161,6 +166,7 @@ export class Booth {
     // The score, unless it is the score he last said.
     const tag = top.tag && top.tag !== this.lastTag ? this.bank.tags[top.tag] : undefined;
     if (tag) { utts.splice(1, 0, tag); this.lastTag = top.tag!; }
+    this.tagClip = tag?.clip ?? "";
     this.io.prepare?.(utts.map((u) => u.clip));
     this.loading = { cue: top, utts, since: now };
     this.tick(now, live);
@@ -168,6 +174,8 @@ export class Booth {
   private fillAt = -99;
   private incidentAt = -99;
   private lastTag = "";
+  /** The score or tally in the exchange being said: it is always finished, whatever is waiting. */
+  private tagClip = "";
 
   private start(cue: Waiting, u: Utter, now: number, first: boolean): void {
     const dur = this.lengthOf(u);

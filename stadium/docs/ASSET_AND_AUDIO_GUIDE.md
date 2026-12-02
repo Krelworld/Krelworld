@@ -58,6 +58,10 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   about 40,500 characters of text. To change a line, edit the JSON and run the script: only that line is
   recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
 - To cast (WP8): Krunch News anchors.
+- Fall sheets for the last five bases (2 Dec, PixelLab, `tools/pl_char.py anim NAME fall "knocked out cold, falls flat on
+  the ground and lies still" 8`; the frame count must be even): `woman`, `oldboy`, `suit`, `bigman`, `referee`. The
+  balance read $15.13 before and after. When a base gets a new lying picture its head positions go in
+  `assets/art/heads.json` (measured by colour from the art and checked by eye).
 - Gore (2 Dec, ElevenLabs sound effects, unheard): `stomp_crunch`, `gore_burst`, `gore_spurt` (the stamp), `dog_savage`,
   `flesh_rip` (Ronson). Painted at load like the wigs: blood on a body (`Recolour.blood`), and the headless body made
   from a man's own lying picture (`SpriteBank.headless`, head positions in `assets/art/heads.json`).

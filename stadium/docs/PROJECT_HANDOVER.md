@@ -292,8 +292,12 @@ Later the same day, also from his phone:
 4. **The stamped body is the man who was stamped on.** It used to be one of three stock headless pictures (a fan,
    a steward, a woman) whoever it was. Now it is made from his own lying sprite with the head cut away and a
    stump painted on (`SpriteBank.headless`; where the head is in each lying picture was measured from the art:
-   `assets/art/heads.json`). The lion is a headless lion, a steward a headless steward in his vest. Bases with no
-   lying picture (the woman, the old boy, the suit) keep the stock one.
+   `assets/art/heads.json`). The lion is a headless lion, a steward a headless steward in his vest. The five
+   bases that had no lying picture (the woman, the old boy, the suit, the big man, the referee) were given one
+   with PixelLab the same day (owner: "I have enough PixelLab credit"), so every character has his own; they
+   also now fall properly when knocked down instead of tipping over stiff. After the head is cut away, threads
+   of outline and anything no longer joined to the body are cleared. The stock pictures are only a stand-in
+   while a sheet is still loading.
 5. **The stamp has its moment** (`stamp()` in the scene): the boot goes up (a quarter of a second, the kick
    picture where his sprite has one), comes down with a crunch and a burst at the head's own place, bits and a
    pool, a hold and a jolt, and the neck pumps four times. New sounds: `stomp_crunch`, `gore_burst`, `gore_spurt`.

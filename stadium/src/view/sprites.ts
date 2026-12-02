@@ -571,6 +571,36 @@ export class SpriteBank {
       cx.beginPath(); cx.arc(ox + hx, hy, r, 0, Math.PI * 2); cx.fill();
       // Ragged, not a clean circle: bites out of the edge.
       for (let i = 0; i < 7; i++) { const a2 = an + Math.PI + (i - 3) * 0.5; cx.fillRect(Math.round(ox + hx + Math.cos(a2) * r * 0.9) - 2, Math.round(hy + Math.sin(a2) * r * 0.9) - 2, 4, 4); }
+      // What the head leaves behind is cleared away: threads of outline and hair round where it was (anything
+      // near it that is only a pixel or two thick), and anything no longer joined to the body (a ponytail, a cap).
+      cx.restore();
+      {
+        const im = cx.getImageData(ox, 0, C, C), q = im.data, on = (x: number, y: number) => x >= 0 && y >= 0 && x < C && y < C && q[(y * C + x) * 4 + 3] > 100;
+        for (let pass = 0; pass < 3; pass++) {
+          const kill: number[] = [];
+          for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) {
+            if (!on(x, y) || Math.hypot(x - hx, y - hy) > r + 7) continue;
+            let nb = 0;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && on(x + dx, y + dy)) nb++;
+            if (nb < 4) kill.push((y * C + x) * 4 + 3);
+          }
+          for (const i of kill) q[i] = 0;
+        }
+        const lab = new Int32Array(C * C).fill(-1), sizes: number[] = [];
+        for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) {
+          if (!on(x, y) || lab[y * C + x] >= 0) continue;
+          const id = sizes.length, stack = [y * C + x]; let n = 0; lab[y * C + x] = id;
+          while (stack.length) {
+            const p = stack.pop()!, px0 = p % C, py0 = (p - px0) / C; n++;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = px0 + dx, Y = py0 + dy; if (on(X, Y) && lab[Y * C + X] < 0) { lab[Y * C + X] = id; stack.push(Y * C + X); } }
+          }
+          sizes.push(n);
+        }
+        const big = sizes.indexOf(Math.max(...sizes));
+        for (let p = 0; p < C * C; p++) if (lab[p] >= 0 && lab[p] !== big) q[p * 4 + 3] = 0;
+        cx.putImageData(im, ox, 0);
+      }
+      cx.save(); cx.beginPath(); cx.rect(ox, 0, C, C); cx.clip();
       // The stump: dark, then wet, then a nub of white, only where there is body to paint on.
       cx.globalCompositeOperation = "source-atop";
       const nx = ox + hx + Math.cos(an) * (r + 1), ny = hy + Math.sin(an) * (r + 1);

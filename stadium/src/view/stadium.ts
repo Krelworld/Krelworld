@@ -3668,7 +3668,7 @@ export class StadiumScene extends Phaser.Scene {
     const m = VENUE.id === "sf" ? -1 : 1, flip = (d: string) => (m === 1 ? d : d === "e" ? "w" : d === "w" ? "e" : d);
     const pub = VENUE.features.fanZone ? "FAN ZONE" : "PUB";
     const raw: { x: number; y: number; rows: [string, string][] }[] = VENUE.id === "final" ? [] : [
-      { x: -24.6, y: 60.3, rows: [["n", "ENTRANCE"], ["w", pub], ["e", "SHOPS"]] },
+      { x: -24.6, y: 60.3, rows: [["n", "ENTRANCE"], ["w", "PREP CENTRE"], ["w", pub], ["e", "SHOPS"]] },
       { x: 24.5, y: 60.2, rows: [["w", "ENTRANCE"], ["n", "TICKETS"], ["e", "STAFF"]] },
       { x: 57, y: 60.4, rows: [["n", "STAFF DOOR"], ["e", "HOTEL 3 MIN"], ["s", "CAR PARK"]] },
       { x: 73.4, y: 47, rows: [["n", "TEAM HOTEL"], ["n", "LOADING BAY"], ["w", "ENTRANCE"]] },

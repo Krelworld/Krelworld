@@ -345,7 +345,11 @@ export class Hands {
     const stripUp = !strip.hidden && strip.classList.contains("strip");
     const world = sc.talkN > 0 || (sc.pcLine && sc.pcLine.until > now) || sc.boards.some((b) => b.visible);
     const pieces = (note ? 1 : 0) + (tickerUp ? 1 : 0) + (stripUp ? 1 : 0) + (world ? 1 : 0);
-    const hint = $("actHint"), hv = pieces >= 2 || this.combat ? "hidden" : "";
+    // (The commentary card and the button's line share the bottom of the screen: where they would touch, the line waits.)
+    const hint = $("actHint");
+    let under = false;
+    if (tickerUp && !hint.hidden) { const a = ticker.getBoundingClientRect(), b = hint.getBoundingClientRect(); under = b.width > 0 && a.right > b.left - 4 && a.left < b.right && a.bottom > b.top && a.top < b.bottom; }
+    const hv = pieces >= 2 || this.combat || under ? "hidden" : "";
     if (hint.style.visibility !== hv) hint.style.visibility = hv;
   }
 }

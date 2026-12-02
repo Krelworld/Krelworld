@@ -2,6 +2,7 @@
 import { defOf, ITEM_DEFS } from "../core/items";
 import type { Item } from "../core/types";
 import type { World } from "../core/world";
+import type { HomeResult } from "./aftermath";
 import type { Venue } from "./layout";
 
 export interface Campaign {
@@ -15,6 +16,8 @@ export interface Campaign {
   /** 0 nobody knows you .. 3 your face is on every poster. */
   notoriety: number;
   history: { venue: Venue["id"]; result: string; headline: string }[];
+  /** How the evening at home went after the last win (WP8): who is alive. Absent before the first one. */
+  home?: HomeResult;
 }
 
 export const FIXTURES: Venue["id"][] = ["qf", "sf", "final"];
@@ -45,6 +48,7 @@ export function afterMatch(c: Campaign, w: World, headline: string): Campaign {
     stash,
     loadout: kept.length ? kept : ["shirt_eng"],
     notoriety: Math.min(3, fame),
+    home: c.home,
     history: [...c.history, { venue: FIXTURES[c.fixture] ?? "qf", result: `${m(s).score[0]}–${m(s).score[1]}`, headline }],
   };
 }

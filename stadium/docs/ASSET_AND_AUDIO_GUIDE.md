@@ -57,7 +57,22 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   (22 kHz, 32 kbps, 9.3 MB, 39 minutes), made by `tools/commentary.py` from `assets/audio/commentary.json`;
   about 40,500 characters of text. To change a line, edit the JSON and run the script: only that line is
   recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
-- To cast (WP8): Krunch News anchors.
+- **The evening (WP8, 2 Dec; nobody has heard it):** 112 recordings `ev_<key>.mp3` (24 kHz mono, 48 kbps, 3.4 MB, a little
+  over nine minutes), made by `tools/evening.py` from the lines in `src/stadium/aftermath.ts` (`npx tsx
+  tools/evening-lines.ts > lines.json`, then the script; a line whose words have changed is recorded again, and
+  `assets/audio/evening.rec.json` says what each recording is of). The newer model with a direction in square
+  brackets, as the opening's lines were made. Voices (found by reading the account's generation history, since
+  nothing had written the opening's down): Grozz "KD GROZZ" (`nXDhKLupEAaHUCxelCNx`, the voice designed for him);
+  Shezleigh "Ruby B" (`jUPSOpRcPt8GMPsWx5fy`, stability 0, then a semitone up and thinner);
+  Penelope Gristle "Alice" (`Xb7hH8MSUJpSbSDYk0k2`); the kids "Amelia" (`ZF6FPAbjXT4488VcRRnw`, Grozzy Jr) and "Alice"
+  (Screnton), pitched up four semitones; Kev "Eastend Steve" (`1TE7ou3jyxHsyRehUuMB`). New for WP8, chosen by
+  description: Clive Bladder of Krunch Sport "Robbie Star" (`fLQ4kCrWQGVDIt5kYfSi`, band-limited as a phone line);
+  the officer "Julian" (`7p1Ofvcwsv7UBPoFNcpI`); his radio "Sally Ford" (`kBag1HOZlaVBH7ICPE8x`). The pitch and
+  tone treatments for Shezleigh and the kids are this session's guess at the opening's, which were not recorded.
+  Sound effects (ElevenLabs, unheard): `evs_belch`, `evs_knock`, `evs_creak`, `evs_rack`, `evs_shotgun`.
+- **Pictures for the evening (PixelLab, 2 Dec):** `scenes/bedroom.png` (made with `tools/pl_img.py` and the front
+  room as its style picture, so the two match), `scenes/shotgun.png`, `scenes/codec_clive.png` (styled on the
+  phone portraits). Everything else in the evening is the opening's art and the game's sprites.
 - Fall sheets for the last five bases (2 Dec, PixelLab, `tools/pl_char.py anim NAME fall "knocked out cold, falls flat on
   the ground and lies still" 8`; the frame count must be even): `woman`, `oldboy`, `suit`, `bigman`, `referee`. The
   balance read $15.13 before and after. When a base gets a new lying picture its head positions go in

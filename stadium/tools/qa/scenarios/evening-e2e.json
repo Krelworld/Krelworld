@@ -1,0 +1,366 @@
+{
+ "name": "evening-e2e",
+ "seed": "qa-victory",
+ "evening": true,
+ "about": "WP8: England win with Grozz sat in the stand. The film after the whistle, then the evening by itself (Krunch News, the coach, home: he takes the shotgun, goes up, shouts OI and sends the officer out), the paper with Basildon in it, the bag for the semi-final, and the semi-final's card with the flags on it.",
+ "everyMs": 60000,
+ "maxShots": 80,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[2,0]; sc.w.bus.emit({type:'fb_ball_exploded',t:sc.s.tick}); sc.s.stadium.flags.flares=1; return 'score set'"
+  },
+  {
+   "do": "fast",
+   "s": 3000
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "the-film-after-the-whistle"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.finishNow(); return 'film ended'"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "evening-begins"
+  },
+  {
+   "do": "eval",
+   "js": "const picks=['gun','up','oi','out']; window.__drive=(async()=>{const t0=Date.now(); for(;;){ if(Date.now()-t0>400000) return; const ev=window.__ev; if(ev&&ev.state.over) return; if(ev){ if(ev.state.choices.length){ const id=picks.shift()||ev.state.choices[0]; await new Promise(r=>setTimeout(r,1500)); document.querySelector('[data-ev='+id+']')?.click(); } else document.querySelector('[data-ev=next]')?.click(); } await new Promise(r=>setTimeout(r,2200)); }})(); return 'driving'"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-00"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-01"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-02"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-03"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-04"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-05"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-06"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-07"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-08"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-09"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-10"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-11"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-12"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-13"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-14"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-15"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-16"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-17"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-18"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-19"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-20"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-21"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-22"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-23"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-24"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-25"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-26"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-27"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-28"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "evening-29"
+  },
+  {
+   "do": "eval",
+   "js": "return 'evening over: '+(window.__ev&&window.__ev.state.over)+' home '+JSON.stringify(sc.homeResult)"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  },
+  {
+   "do": "eval",
+   "js": "document.querySelector('#ending .card').scrollTop=600; return [...document.querySelectorAll('#newsList li')].map(l=>l.textContent).join(' / ')"
+  },
+  {
+   "do": "shot",
+   "name": "the-paper-news"
+  },
+  {
+   "do": "click",
+   "sel": "[data-next]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "pack-a-bag"
+  },
+  {
+   "do": "eval",
+   "js": "return document.getElementById('prepText').textContent+' | '+document.getElementById('prepList').textContent"
+  },
+  {
+   "do": "click",
+   "sel": "#prepGo"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "semi-final-card"
+  },
+  {
+   "do": "eval",
+   "js": "return 'semi: '+document.getElementById('introText').textContent+' | campaign '+JSON.stringify(sc.game2.campaign.home)+' notoriety '+sc.game2.campaign.notoriety+' stash '+sc.game2.campaign.stash.join(',')"
+  }
+ ]
+}

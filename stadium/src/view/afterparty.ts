@@ -141,6 +141,8 @@ export class Afterparty {
     once("glass", T.glass + 700, () => {
       const v = a.fans[0];
       play("glass_smash", 1); play("hit2", 0.8);
+      // (For the evening news: it happened.)
+      sc.s.stadium!.flags.riotGlass = 1;
       if (v) { sc.spray(v.home.x, v.home.y, 1.55, 1, 0.1, 26, 1.5); sc.pools.push({ x: v.home.x + 0.4, y: v.home.y + 0.12, r: 0.1, max: 1.3, grow: 0.5 }); }
       sc.cameras.main.shake(220, 0.009); sc.buzz([40, 30, 60]); sc.hitStopUntil = performance.now() + 110;
     });
@@ -150,7 +152,7 @@ export class Afterparty {
     if (a.l && tl < Infinity) {
       const l = a.l;
       once("say3", tl + 1500, () => sc.boothView?.cue("riot_lenny"));
-      once("first", tl + 1900, () => { play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
+      once("first", tl + 1900, () => { sc.s.stadium!.flags.riotLion = 1; play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
       for (let n = 0; n < 60; n++) once(`boot${n}`, tl + 2300 + n * 265, () => {
         const an = hash(n, 9) * Math.PI * 2;
         play(["hit1", "hit2", "hit3", "weaponhit"][n % 4], 0.55); sc.spray(l.x, l.y, 0.35, Math.cos(an), Math.sin(an), 7, 1.1);

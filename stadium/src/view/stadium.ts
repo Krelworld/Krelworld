@@ -30,6 +30,8 @@ import { afterMatch, describeDef, FIXTURES, loadoutProblem, newCampaign, notorie
 import { TEAMS } from "../football/setup";
 import { canBetHere, prices } from "../stadium/betting";
 import { newsReport } from "../stadium/news";
+import { applyHome, digest, homeCarry, homeNews, type HomeResult } from "../stadium/aftermath";
+import { playEvening, type Evening } from "./evening";
 import { mayPass, secs } from "../stadium/npc";
 import { hasWord, pawnOffer, REWARDS, SHOPS } from "../stadium/rules";
 import { LORRY_LEN, LORRY_WID } from "../stadium/vehicles";
@@ -216,6 +218,8 @@ export class StadiumScene extends Phaser.Scene {
     (window as any).__scene = this; // for automated checks
     (window as any).__dispatch = (a: any) => dispatch(this.w, a);
     (window as any).__give = (def: string, where: "pocket" | "hand" = "pocket") => spawnItem(this.s, def, where === "hand" ? { k: "hand", a: this.pc.id } : { k: "pocket", a: this.pc.id }).id; // for scripted sessions
+    // (For looking at the evening by itself: a test session gives the day it wants the news to be about.)
+    (window as any).__evening = (d: Record<string, unknown> = {}) => { this.evening = playEvening({ audio: this.audio, digest: { ...digest(this.w), ...d } as any, salt: Number(d.salt ?? 0), shez: d.shez !== false, done: (home) => { this.evening = null; this.homeResult = home; (window as any).__eveningDone = home ?? "out"; } }); };
     (window as any).__fast = (secs: number) => { for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
     this.startHealth();
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
@@ -442,14 +446,15 @@ export class StadiumScene extends Phaser.Scene {
     $("introKo").textContent = PACE.soft ? "KO when you're in" : `KO in ${Math.floor(KICKOFF_AT / 60)}:${String(KICKOFF_AT % 60).padStart(2, "0")}`;
     $("introText").textContent = c.fixture === 0
       ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
-      : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
+      : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)}${c.home ? " " + homeCarry(c.home) : ""} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
     $("intro").hidden = false;
     this.started = false;
   }
 
   /** England are through: the news, then pack a bag for the next match. */
   continueTournament() {
-    const next = afterMatch(this.game2.campaign, this.w, newsReport(this.w).headline);
+    let next = afterMatch(this.game2.campaign, this.w, newsReport(this.w).headline);
+    if (this.homeResult) next = applyHome(next, this.homeResult);
     this.pendingCampaign = next;
     $("ending").hidden = true;
     const list = $("prepList");
@@ -466,7 +471,7 @@ export class StadiumScene extends Phaser.Scene {
       list.appendChild(lab);
     });
     if (!list.children.length) list.textContent = "You came home with nothing but the shirt on your back.";
-    $("prepText").textContent = `England play ${TEAMS["BRA"].name} in the semi-final. You have £${next.money}. ${notorietyText(next.notoriety)} Choose what to bring. The England shirt comes anyway.`;
+    $("prepText").textContent = `England play ${TEAMS["BRA"].name} in the semi-final. You have £${next.money}. ${notorietyText(next.notoriety)}${next.home ? " " + homeCarry(next.home) : ""} Choose what to bring. The England shirt comes anyway.`;
     const check = () => {
       const picked = ["shirt_eng", ...next.stash.filter((_, i) => ($(`prep${i}`) as HTMLInputElement | null)?.checked)];
       const problem = loadoutProblem(picked);
@@ -1426,6 +1431,8 @@ export class StadiumScene extends Phaser.Scene {
   // ---------- Frame ----------
   update(_t: number, dms: number) {
     this.frameAt = performance.now(); this.frameN++;
+    // (The evening after the match is playing over the page: the ground stands still under it.)
+    if (this.evening) return;
     // (A frame time that is not a number would poison the step clock for good.)
     if (!(dms >= 0)) dms = 16.7;
     if (!this.started) { this.draw(dms); if (this.stage && this.probe !== 3) this.probe3D(); return; }
@@ -1461,8 +1468,8 @@ export class StadiumScene extends Phaser.Scene {
     guard("detain", () => this.updateDetain());
     // The end of the day is shown before it is reported: arrested, shot, off the roof, the coach through the wall
     // get their few seconds (finale.ts), then the paper. Any other ending, the paper at once.
-    if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.showEnding()); }
-    if (!st.ending) { this.endingShown = false; this.finale.reset(); }
+    if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.eveningThen(() => this.showEnding())); }
+    if (!st.ending) { this.endingShown = false; this.homeResult = null; this.finale.reset(); }
     guard("finale", () => this.finale.step());
     guard("after", () => this.afterparty.step());
     guard("draw", () => this.finale.staged(() => this.draw(dms)));
@@ -6273,6 +6280,14 @@ export class StadiumScene extends Phaser.Scene {
     const ln = el.querySelector(".ln")!, st = el.querySelector(".st")!;
     const ring = await this.audio.playCut("v_ph_ring", 0.5); await wait(1700); ring.stop();
     if (!this.callLine(el)) return;
+    // (WP8: if she did not survive the evening after the quarter-final, nobody picks up, now or ever.)
+    if (this.game2.campaign.home && !this.game2.campaign.home.shez) {
+      await wait(1600);
+      if (!this.callLine(el)) return;
+      st.textContent = "No answer"; ln.innerHTML = "It rings out. Then you remember."; el.classList.add("off");
+      await wait(2200); this.endCall(el);
+      return;
+    }
     this.connected(el);
     const hello = n % 2 ? "v_ph_shez_hello2" : "v_ph_shez_hello1";
     ln.innerHTML = `<b>Shezleigh</b> ${n % 2 ? "Yeah, hello? Who's this?" : "Hello?"}`;
@@ -6474,19 +6489,43 @@ export class StadiumScene extends Phaser.Scene {
     }).join("");
   }
 
+  /** WP8: after the final whistle the evening is played before the paper comes up: Krunch News, the coach and,
+   *  after a win, home. Any other ending (arrested, shot, hospital, the roof) goes straight to the paper. */
+  evening: Evening | null = null;
+  /** How the evening at home went, once it has been played (carried to the next match). */
+  homeResult: HomeResult | null = null;
+  eveningThen(then: () => void): void {
+    const kind = this.s.stadium!.ending?.kind;
+    if ((kind !== "through" && kind !== "eliminated") || location.search.includes("noevening")) { then(); return; }
+    crumb("evening", "start");
+    if (this.sheetKind) this.closeSheet();
+    this.closeRing();
+    this.boothView?.booth.hush();
+    this.evening = playEvening({
+      audio: this.audio, digest: digest(this.w), salt: this.s.tick + this.game2.campaign.fixture, shez: this.game2.campaign.home?.shez ?? true,
+      done: (home) => { this.evening = null; this.homeResult = home; crumb("evening", "done"); guard("ending", then); },
+    });
+  }
+
   showEnding() {
     const st = this.s.stadium!, e = st.ending!;
     $("endTitle").textContent = e.title;
     { const m = this.s.match!; $("endScore").textContent = `${m.teams[0].short} ${m.score[0]}–${m.score[1]} ${m.teams[1].short}`; }
-    $("endText").textContent = e.text;
+    // (The score is in the line above and in the paper below: it is not said a third time here.)
+    $("endText").textContent = (e.kind === "through" || e.kind === "eliminated") && !st.flags.forfeit ? "" : e.text;
     const news = newsReport(this.w);
+    // (The late edition: what happened in Basildon.)
+    if (this.homeResult) news.lines.splice(Math.max(0, news.lines.length - 1), 0, homeNews(this.homeResult));
     $("newsHead").textContent = news.headline;
     const nl = $("newsList"); nl.textContent = "";
     for (const line of news.lines) { const li = document.createElement("li"); li.textContent = line; nl.appendChild(li); }
     const inc = st.incidents.filter((i) => i.by === st.pc);
     const list = $("endList");
     list.textContent = "";
-    const items = inc.length ? inc.map((i) => `${i.what}${i.seenBy ? `, seen by ${i.seenBy}` : ", unseen"}${i.blamed && i.blamed !== "ENG" ? ` (blamed on ${i.blamed} fans)` : ""}`) : ["You didn't do anything anyone noticed."];
+    const did = inc.map((i) => `${i.what}${i.seenBy ? `, seen by ${i.seenBy}` : ", unseen"}${i.blamed && i.blamed !== "ENG" ? ` (blamed on ${i.blamed} fans)` : ""}`);
+    // (WP8: what he did after the whistle counts too.)
+    if (st.flags.riotGlass) did.push("glassing the man beside you, for no reason, seen by everybody");
+    const items = did.length ? did : ["You didn't do anything anyone noticed."];
     for (const t of items.slice(-8)) { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); }
     void this.frontPage(this.spinHeadline() ?? news.headline, e.title);
     const cps = $("endCps");
@@ -6558,7 +6597,7 @@ export class StadiumScene extends Phaser.Scene {
     const stars = Math.max(1, Math.min(5, Math.round(fx * 1.2 + jobs * 0.35 + (title.toLowerCase().includes("through") || st.ending?.kind === "through" ? 1 : 0))));
     let ty = py + 280;
     c.fillStyle = "#111"; c.font = "800 18px Georgia, serif";
-    for (const t2 of [`Fixes sorted: ${fx} of ${FIXES.length}`, `Things done: ${jobs} of ${StadiumScene.MAYHEM.length}`, `Earned on the day: £${cash}`, `Incidents: ${st.incidents.filter((i) => i.by === st.pc).length}`]) { c.fillText(t2, 24, ty); ty += 28; }
+    for (const t2 of [`Fixes sorted: ${fx} of ${FIXES.length}`, `Things done: ${jobs} of ${StadiumScene.MAYHEM.length}`, `Earned on the day: £${cash}`, `Incidents: ${st.incidents.filter((i) => i.by === st.pc).length + (st.flags.riotGlass ? 1 : 0) + (st.flags.riotLion ? 1 : 0)}`]) { c.fillText(t2, 24, ty); ty += 28; }
     c.font = '800 30px "Barlow Condensed", Impact, sans-serif'; c.fillStyle = "#c8102e"; c.fillText("GROZZ RATING", 24, ty + 18);
     const starX = 24 + c.measureText("GROZZ RATING").width + 30;
     // Stars drawn, not typed (fonts disagree about the hollow one).

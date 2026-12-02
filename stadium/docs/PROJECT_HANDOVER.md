@@ -146,6 +146,10 @@ things and money on the ground; £40 becoming £85 by walking over it; the armed
 officer walking up; the arrest with him 1.5 m away. `test/vitals.test.ts` (5). **Not seen: any of it on a real
 phone or in motion; a real fight to the death (the blows were set off by the test); being shot down to nothing;
 the "Beaten to death" moment.** The numbers are first guesses for the owner to tune. Not put to a critic.
+On this code: all seventeen fast suites, `new` in full (36 of 36), `stadium` in full (73 of 73, one of them rewritten:
+standing still for armed police now ends in arrest only once an officer has walked up), and `stress-capture`,
+`stress-chase` and `stress-faults` in 3D (the last failed once by a second when three sessions shared the machine,
+and passed alone). **Not yet deployed.**
 
 ## WP8: what was done
 

@@ -151,7 +151,8 @@ function stepMagnetic(w: World, m: MatchState): void {
   if (m.phase === "restart") {
     // Gone dead before the magnet had it (out of play, a stoppage). With no magnet about it was only ever a
     // ball; with one, it is still that ball at the restart, and goes again when it's next kicked. (He paid for it.)
-    if (!m.pull) return plain(w, m, "dead");
+    // (A magnet off the pitch, in a pocket in the stand say, drags it out of play once, and that is that.)
+    if (!m.pull || Math.abs(m.pull.x) > HL + 2.5 || Math.abs(m.pull.y) > HW + 0.5) return plain(w, m, "dead");
     b.first = first; delete b.kicked; delete b.pulled;
     return;
   }

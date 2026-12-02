@@ -83,6 +83,7 @@ const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, hydroEvent } from "./hydroView";
+import { ballsEvent, ballsOwnBall, ballsSeat, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import type { Paint3D } from "./three/gfx";
 import { PITCH as PITCH3, YAW as YAW3, forced3D, proven3D, remember3D, want3D } from "./three/cam";
 import { CAP, ensureFloor, setQuietFloors, ensureMaterials, facade, floodlight, matOf, adBoard, banner, pixelText as pixelTextOn, PPM, roof, TILE_FILES, type BuildingSpec } from "./build";
@@ -123,7 +124,7 @@ interface TickerLine { text: string; src: string; big: boolean }
 
 /** A PixelLab picture of an item, if there is one. */
 const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
-  "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle"]);
+  "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet"]);
 interface RingItem { label: string; icon: string; kind: string; item?: string; arg?: string; main?: boolean; glyph?: string; opt?: Option }
 export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
 
@@ -347,6 +348,7 @@ export class StadiumScene extends Phaser.Scene {
       this.schemeEvent(e);
       this.missionEvent(e);
       hydroEvent(this, e);
+      ballsEvent(this, e);
       if (this.pt) { const sa = e.type === "say" ? this.s.actors[e.by] : null; this.pt.event(e, this.s.stadium!.pc, !sa || !this.pc || Math.hypot(sa.x - this.pc.x, sa.y - this.pc.y) < 8); }
       if (e.type === "say" && e.by !== this.s.stadium!.pc) {
         // Only what is said close by, and only once.
@@ -361,7 +363,7 @@ export class StadiumScene extends Phaser.Scene {
       this.finale.event(e);
       // Watching sped up: anything worth seeing brings it back to normal (a shot, the woodwork, a card,
       // a change, the ref going down), so you never miss the moment.
-      if (this.speed > 1 && !this.s.stadium!.custody && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_removed", "fb_save", "ball_to_pc"].includes(e.type)) this.setSpeed(1);
+      if (this.speed > 1 && !this.s.stadium!.custody && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_removed", "fb_save", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type)) this.setSpeed(1);
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
@@ -1389,7 +1391,7 @@ export class StadiumScene extends Phaser.Scene {
     const w = this.scale.width, h = this.scale.height;
     // Sat watching: a TV camera on the ball, close enough to read the players (34 m across); the zoom
     // button steps in closer (26 m) or out to the whole pitch (60 m).
-    if (this.pc?.seated) { const span = this.shotNow?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
+    if (this.pc?.seated) { const span = ballsSeat(this)?.span ?? this.shotNow?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
     // Whole screen pixels per art pixel, so every pixel of the art is the same size; a bigger screen shows more.
     const steps = zoomSteps();
     if (this.cine && !this.pc?.seated) return Math.max(1, steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd);
@@ -1819,7 +1821,7 @@ export class StadiumScene extends Phaser.Scene {
       if (!t) { t = this.add.text(0, 0, "", { fontFamily: "system-ui, sans-serif", fontStyle: "bold", fontSize: "11px", color: "#f6f3ea", backgroundColor: "#000000c0", padding: { x: 4, y: 2 } }).setDepth(1e7 + 2).setResolution(2); this.edgeT[i] = t; }
       const left = dx < 0;
       // (The arrow always; its words only when nothing else is being said.)
-      t.setText(p.text).setOrigin(left ? 0 : 1, 0.5).setScale(px).setPosition(x + (left ? 15 : -15) * px, y).setVisible(!this.hands.slotBusy && this.talkN === 0);
+      t.setText(p.text).setOrigin(left ? 0 : 1, 0.5).setScale(px).setPosition(x + (left ? 15 : -15) * px, y).setVisible(!this.hands.slotBusy && this.talkN === 0 && $("chainStrap").hidden === true);
     });
   }
   /** Taking a man's face off, at the length it deserves: close in, the wrong knife, six goes at it, a pool
@@ -2777,7 +2779,7 @@ export class StadiumScene extends Phaser.Scene {
     // Ball and goals.
     const b = m.ball;
     if (!this.stage) {
-      things.push({ d: b.y + 0.01, draw: () => drawBall(g, P, b.x, b.y, b.z) });
+      if (!ballsOwnBall(this)) things.push({ d: b.y + 0.01, draw: () => drawBall(g, P, b.x, b.y, b.z) });
       for (const sgn of [-1, 1]) things.push({ d: PITCH.goalW / 2, draw: () => drawGoalFrame(g, P, sgn) });
     }
 
@@ -2883,6 +2885,7 @@ export class StadiumScene extends Phaser.Scene {
       this.drawRigs(); drawPranks(this);
       this.drawBeer();
       drawHydro(this);
+      drawBalls(this);
       this.drawFaces();
       this.drawBoards();
       this.drawEdgePips();
@@ -3195,7 +3198,9 @@ export class StadiumScene extends Phaser.Scene {
         const a = s.actors[id], fb = a.fb;
         if (!fb || fb.status !== "playing") continue;
         const off = fb.bribed || (a.effects.frozen ?? 0) > tick || fb.fatigue > 0.85;
-        const label = fb.star && fb.team === 1 ? `★ ${a.name.split(" ").pop()}` : fb.role === "GK" ? `GK${off ? " ?" : ""}` : off ? "off his game" : "";
+        // (Tired legs alone don't earn a label: by the second half that was every man on the pitch.)
+        const done = fb.bribed || (a.effects.frozen ?? 0) > tick;
+        const label = fb.star && fb.team === 1 ? `★ ${a.name.split(" ").pop()}` : fb.role === "GK" ? `GK${off ? " ?" : ""}` : done ? "off his game" : "";
         if (!label) continue;
         const x = P.sx(a.x, a.y), y = P.sy(a.x, a.y) - P.S * 2.1;
         let t = this.instLabels[instI];
@@ -3284,11 +3289,12 @@ export class StadiumScene extends Phaser.Scene {
     // Camera: follow the player; sitting down gives the TV view of the pitch.
     let tx: number, ty: number;
     if (pc?.seated) {
-      const span = [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = Math.max(0, HL + 4 - span / 2);
-      const wx = clamp(b.x, -edge, edge), wy = clamp(b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
+      const two = ballsSeat(this), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = Math.max(0, HL + 4 - span / 2);
+      const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
       // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.
-      const shot = this.shotNow = this.broadcast.frame(this.w, performance.now(), true);
+      // (A special ball's own moment, ballsView's, comes first: the two never fight over the picture.)
+      const shot = this.shotNow = two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
       if (shot) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
     } else if (pc) {
@@ -3307,7 +3313,7 @@ export class StadiumScene extends Phaser.Scene {
       if (la && performance.now() < la.until && !this.cine) {
         const d = Math.hypot(la.x - pc.x, la.y - pc.y);
         // A lean, never a takeover: at most a few metres towards it, and you keep control throughout.
-        if (d < 22 && d > 1) { const f = Math.min(this.camBias, 4.5 / d), fx = pc.x + (la.x - pc.x) * f, fy = pc.y + (la.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
+        if (d < 22 && d > 1) { const f = Math.min(this.camBias, (la.max ?? 4.5) / d), fx = pc.x + (la.x - pc.x) * f, fy = pc.y + (la.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
       }
       // Ronson set on somebody: the picture takes in him and his man as well as Grozz (it used to happen off screen).
       { const dg = st.dog, dog = dg && dg.state === "sicced" ? s.actors[dg.id] : undefined;
@@ -3529,7 +3535,7 @@ export class StadiumScene extends Phaser.Scene {
     const dog = this.worldSprites.get("dog-sprite"), dg = stad.dog ? s.actors[stad.dog.id] : null;
     if (dog?.visible && dg) st.blob(dg.x, dg.y, 1.05, 0.6);
     const b = s.match!.ball;
-    st.ball(b.x, b.y, b.z);
+    if (!ballsOwnBall(this)) st.ball(b.x, b.y, b.z);
     // Rain where the picture is, not where he is: a cut to a room indoors is dry.
     const cf = this.cine?.focus, ch = cf ? areaAt(cf.x, cf.y) : null;
     const wet = cf ? !!(ch?.outside || ch?.seats || ch?.pitch) && !inB(cf.x, cf.y) : this.outdoorsNow && !this.roomShown;
@@ -4088,6 +4094,9 @@ export class StadiumScene extends Phaser.Scene {
       // Loop the bent-over half of the cycle; the first half is him straightening up.
       const n = this.frames(`${key}-drag`), h0 = Math.floor(n / 2), f = h0 + (moving ? Math.floor((tick + Math.abs(hash(a.id)) % 50) * 0.12) % (n - h0) : 0);
       sp.setTexture(`${key}-drag`, dirIndex(Math.atan2(dragged.y - a.y, dragged.x - a.x)) * n + f);
+    } else if (a.fb?.intent === "eat") {
+      // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing; without that sheet, bent double over it.
+      if (has("fall")) { const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4)); } else sp.setTexture(`${key}-rot`, di).setAngle(Math.cos(a.facing) < 0 ? -50 : 50);
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
       const n = this.frames(`${key}-search`);
       const h0 = Math.floor(n / 2);
@@ -4118,7 +4127,7 @@ export class StadiumScene extends Phaser.Scene {
     } else sp.setTexture(`${key}-rot`, Math.sin(a.facing) < 0 ? 4 : 0);
     // Throwing a punch: the punch frames (or a lunge) for a fifth of a second.
     const lg = this.lunge.get(a.id), la = lg ? (now - lg.at) / 220 : 1;
-    let lx = 0, ly = 0;
+    let lx = 0, ly = a.fb?.intent === "eat" ? -(Math.floor(tick / 9) % 2) * 2 : 0;
     // The double-take starts with a little jump, cartoon-style: the body says "eh?!" before the head turns.
     if (re && re.sheet === "notice" && now - re.at < re.dur * 0.35 && !a.seated) ly -= Math.round(Math.sin(((now - re.at) / (re.dur * 0.35)) * Math.PI) * 6);
     if (lg && la < 1 && !a.seated) {
@@ -4422,7 +4431,7 @@ export class StadiumScene extends Phaser.Scene {
     }
   }
   rigChalkSeen = false;
-  lookAt: { x: number; y: number; until: number } | null = null;
+  lookAt: { x: number; y: number; until: number; max?: number } | null = null;
   /** How far the camera leans towards a consequence (0 = off; the menu has the switch). */
   camBias = (() => { try { return localStorage.getItem("kd-nolean") === "1" ? 0 : 0.4; } catch { return 0.4; } })();
   rigEvent(e: any): void {
@@ -4930,6 +4939,8 @@ export class StadiumScene extends Phaser.Scene {
     };
     setTimeout(tryIt, 2600);
   }
+  /** QA only: balls straight into the magazine, and a moment of the flight or the blast held still for the camera. */
+  qaBalls(kinds: string[] = [], hold?: BallsHold): string { return qaBallsView(this, kinds as never, hold); }
   hint(text: string) {
     // (Not over a hand on his collar: it waits for the moment to finish.)
     if (this.finale.on) { setTimeout(() => this.hint(text), 900); return; }

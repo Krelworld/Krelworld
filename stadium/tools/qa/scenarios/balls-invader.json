@@ -1,0 +1,282 @@
+{
+ "name": "balls-invader",
+ "seed": "qa-balls-invader",
+ "about": "WP5 in every role: a pitch invader (in what he came in, onto the pitch; the stewards would be after him). Stewards and police are sent far off at the start (or he is in custody before the third ball). The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding, decoy and chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.pc.money = 300; return 'money ' + sc.pc.money"
+  },
+  {
+   "do": "walk",
+   "x": -32.7,
+   "y": 65.8,
+   "r": 0.6,
+   "max": 30
+  },
+  {
+   "do": "tp",
+   "x": -32.7,
+   "y": 65.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Buy magnetic ball"
+  },
+  {
+   "do": "eval",
+   "js": "const pc = sc.pc, it = pc.hand && sc.s.items[pc.hand]; if (it) { it.loc = { k: 'ground', x: pc.x, y: pc.y + 0.5 }; pc.hand = null; } const b = sc.s.stadium.balls; return 'magnet ' + JSON.stringify(sc.s.items[b.magnet] && sc.s.items[b.magnet].loc)"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 515 - sc.s.tick / 60)); return sc.qaBalls(['exploding', 'decoy', 'chocolate'])",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": 41.6,
+   "y": 1.0,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Lob magnet in net"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'"
+  },
+  {
+   "do": "eval",
+   "js": "return 'as he is: ' + sc.s.match.phase"
+  },
+  {
+   "do": "eval",
+   "js": "sc.cycleZoom(); return 'zoom level ' + sc.zoomLevel"
+  },
+  {
+   "do": "tp",
+   "x": 4,
+   "y": 5,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "invader-on-the-pitch"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls([], { flight: 0.6 })"
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 240,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "exploding-flight-held"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls([], { blast: 0.2 })"
+  },
+  {
+   "do": "until",
+   "event": "fb_ball_exploded",
+   "max": 30
+  },
+  {
+   "do": "shot",
+   "name": "blast-held-at-0.2s"
+  },
+  {
+   "do": "eval",
+   "js": "sc.qaBalls([], {}); const m = sc.s.match, b = sc.s.stadium.balls; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' kind ' + m.ball.kind + ' second ' + (m.second ? m.second.kind : '-') + ' queue ' + b.queue.join(',') + ' pc ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1) + ' down ' + (sc.pc.downUntil > sc.s.tick) + ' fb ' + !!sc.pc.fb + (sc.pc.fb ? ' ctl ' + sc.pc.fb.controlled : '')"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "thrown"
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 240,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
+   "do": "eval",
+   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "second-ball-in"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, b = sc.s.stadium.balls; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' kind ' + m.ball.kind + ' second ' + (m.second ? m.second.kind : '-') + ' queue ' + b.queue.join(',') + ' pc ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1) + ' down ' + (sc.pc.downUntil > sc.s.tick) + ' fb ' + !!sc.pc.fb + (sc.pc.fb ? ' ctl ' + sc.pc.fb.controlled : '')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = Math.max(-50, Math.min(50, sec.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, sec.y + 1.5)); return 'beside the ' + sec.kind + ' ball'"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "second-ball-chased"
+  },
+  {
+   "do": "until",
+   "event": "fb_second_end",
+   "max": 60
+  },
+  {
+   "do": "shot",
+   "name": "second-ball-ends"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, b = sc.s.stadium.balls; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' kind ' + m.ball.kind + ' second ' + (m.second ? m.second.kind : '-') + ' queue ' + b.queue.join(',') + ' pc ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1) + ' down ' + (sc.pc.downUntil > sc.s.tick) + ' fb ' + !!sc.pc.fb + (sc.pc.fb ? ' ctl ' + sc.pc.fb.controlled : '')"
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 240,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
+   "do": "eval",
+   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "third-ball-in"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = Math.max(-50, Math.min(50, sec.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, sec.y + 1.5)); return 'beside the ' + sec.kind + ' ball'"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "third-ball-under-way"
+  },
+  {
+   "do": "until",
+   "event": "fb_second_end",
+   "max": 60
+  },
+  {
+   "do": "shot",
+   "name": "third-ball-ends"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls(['magnetic'])"
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 240,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
+   "do": "eval",
+   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
+  },
+  {
+   "do": "until",
+   "event": "fb_ball_pulled",
+   "max": 60
+  },
+  {
+   "do": "shot",
+   "name": "magnetic-pulled"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "magnetic-goal"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, b = sc.s.stadium.balls; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' kind ' + m.ball.kind + ' second ' + (m.second ? m.second.kind : '-') + ' queue ' + b.queue.join(',') + ' pc ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1) + ' down ' + (sc.pc.downUntil > sc.s.tick) + ' fb ' + !!sc.pc.fb + (sc.pc.fb ? ' ctl ' + sc.pc.fb.controlled : '') + ' clean ' + JSON.stringify(sc.s.stadium.balls.live || null)"
+  }
+ ]
+}

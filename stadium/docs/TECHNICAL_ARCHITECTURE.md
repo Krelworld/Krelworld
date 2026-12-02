@@ -53,6 +53,24 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   leaves him by the cabin door, outside the ground, with three seconds' grace (`test/custody.test.ts`). The chief
   stays in the security office. The older tests' path (`PACE.calm` off: the march to the security office,
   `detainedUntil`, police collection) is unchanged.
+- **Special footballs (WP5):** three layers, each ignorant of the one above.
+  - `football/special.ts`: what a ball is. `Ball.kind` (exploding, magnetic) replaces the match ball;
+    `MatchState.second` (decoy, chocolate) is a second ball that never scores; `MatchState.pull` is where a
+    magnetic ball is drawn. Doorways in `football/api.ts` (`specialBall`, `secondBall`, `setPull`, `plainBall`,
+    `kickSecond`), each wrapped by one line in `stadium/matchfx.ts`. `endPeriod` clears every special ball.
+    Nothing in `src/football/` imports the stadium.
+  - `stadium/balls.ts`: the machine (game build only, `st.balls`). `BALLS` (prices, lines), the shop windows,
+    the feeder (`hopper`), the run (`transit`), the pitch-side rack (`queue`, three at most across all three),
+    the launcher (fires the head of the queue one tick after a kick-off, goal kick or corner restart; holds
+    the restart till the ball lands), the hatch on the concourse, the magnet item and whose net it is in,
+    `ballTargets`, the pause-menu entry (`defineMission` "balls" with a `live` line). `ballsView(w)` is the
+    read-only picture for the view; `ballsClean(w)` is the test's "one ball, one score". Places: `BALLWORKS`
+    in `layout.ts`. Tests: `test/balls.test.ts` (25, including each ball in each role and the 30-match balance).
+  - View: `view/three/ballworks.ts` (the static machine: cabinet, feeder, lift tower, cage run over the wall,
+    hatch, launcher and rack) and `view/ballsView.ts` (everything that moves, the four balls, the magnet, the
+    payoffs and their noises, the flat fallback, and `ballsSeat`: where the seated camera should look and how
+    close). Hooks in `stadium.ts` are one or two lines each. `sc.qaBalls(kinds, hold)` fills the rack and can
+    freeze a flight or a blast for a still. Phone sessions: `tools/qa/scenarios/balls-*.json`.
 - **Items and actions:** `core/items.ts`, `affordances.ts`, `context.ts` (`options(w, pc, picked)` builds the
   list of things he can do here), `outcomes.ts` (`whatItDoes`: the line saying what a press will do;
   `statusOf`: what's happening to him), `rules.ts` (most verbs, shops, pawn, bribe, impostor rulings).

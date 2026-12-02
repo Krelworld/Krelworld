@@ -34,7 +34,6 @@ export class Broadcast {
     else if (/^(goal_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });
     else if (/^(yellow|dissent_yellow)$/.test(k)) parts.push({ who, span: 13, ms: 1800 });
-    else if (k === "exploded") parts.push({ who, span: 24, ms: 3200 });
     else if (k === "bolted") parts.push({ who, span: 16, ms: 4000 });
     else if (/^removed/.test(k)) parts.push({ who, span: 16, ms: 3500 });
     else if (/^(pulled_up|injury_down|injury_off|keeper_emergency|goal_pending|fluke|clatter_heavy)$/.test(k)) parts.push({ who, span: 14, ms: 2200 });

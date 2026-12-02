@@ -309,7 +309,11 @@ function stepChocolate(w: World, m: MatchState, men: Actor[]): void {
   men.forEach((a, i) => {
     const fb = a.fb!, d = Math.hypot(a.x - sec.x, a.y - sec.y);
     if (isDown(a, tick)) { steer(a, tick); return; }
-    if (still && (d < 1.5 || (fb.intent === "eat" && d < 1.9))) {
+    // His place in the ring round it: he kneels once he's there (or, late on, wherever he has got to), so
+    // they end up all round it, not heaped on the side they came from.
+    const ang = (i / Math.max(1, men.length)) * Math.PI * 2, rr = 0.9 + (i % 2) * 0.5;
+    const px = sec.x + Math.cos(ang) * rr, py = sec.y + Math.sin(ang) * rr;
+    if (still && ((fb.intent === "eat" && d < 1.9) || Math.hypot(a.x - px, a.y - py) < 0.45 || (d < 1.5 && tick - sec.from > 60 * 7))) {
       // Down on his knees at it.
       fb.intent = "eat"; fb.tx = a.x; fb.ty = a.y; fb.sprint = false;
       a.facing = Math.atan2(sec.y - a.y, sec.x - a.x);
@@ -317,8 +321,6 @@ function stepChocolate(w: World, m: MatchState, men: Actor[]): void {
       eaters.push(a);
       return;
     }
-    // A place in the ring round it.
-    const ang = (i / Math.max(1, men.length)) * Math.PI * 2, rr = 0.9 + (i % 2) * 0.5;
     fb.intent = "chase";
     fb.tx = sec.x + sec.vx * 0.3 + Math.cos(ang) * rr; fb.ty = sec.y + sec.vy * 0.3 + Math.sin(ang) * rr; fb.sprint = true;
     steer(a, tick, 1, 0.35);

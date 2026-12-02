@@ -91,12 +91,12 @@ function along(pts: P3[], t: number): P3 {
 
 /** The machine's shape in world terms (from ballSpots), for the moving parts. */
 function shape() {
-  const sp = ballSpots(), s = sp.flip ? -1 : 1, f = sp.feeder, colX = sp.mouth.x + s * FEED.column.dx, L = sp.lift, run: P3[] = sp.run.map(([x, y, z]) => ({ x, y, z }));
+  const sp = ballSpots(), s = sp.flip ? -1 : 1, f = sp.feeder, colX = sp.mouth.x + s * FEED.column.dx, colY = f.y1 - FEED.column.back, L = sp.lift, run: P3[] = sp.run.map(([x, y, z]) => ({ x, y, z }));
   const lx = sp.launcher.x, ly = sp.launcher.y;
   return {
-    sp, s, colX, front: f.y1,
+    sp, s, colX, front: f.y1, glass: colY + FEED.column.w / 2 + 0.02,
     /** Up the lift from the column's foot to the top of the tower, then along the run. */
-    yard: { lift: [{ x: colX, y: f.y1 + 0.1, z: FEED.column.z0 + 0.15 }, { x: L.x, y: L.y + 0.3, z: FEED.bodyTop + 0.2 }, { x: L.x, y: L.y + 0.3, z: L.h }, { x: L.x, y: L.y, z: L.h }] as P3[], run },
+    yard: { lift: [{ x: colX, y: colY, z: FEED.column.z0 + 0.15 }, { x: L.x, y: L.y + 0.3, z: FEED.bodyTop + 0.2 }, { x: L.x, y: L.y + 0.3, z: L.h }, { x: L.x, y: L.y, z: L.h }] as P3[], run },
     /** Into the hatch's funnel, up its pipe into the run, and along the rest of it. */
     hatch: [{ x: sp.hatch.x, y: sp.hatch.y, z: 1.5 }, { x: sp.hatch.x, y: sp.hatch.y, z: 1.2 }, { x: sp.hatch.x, y: sp.hatch.y - 0.12, z: run[3].z }, ...run.slice(3)] as P3[],
     rack: LAUNCH.rack.map((dx) => ({ x: lx + s * dx, y: ly, z: LAUNCH.rackZ + 0.15 })),
@@ -187,13 +187,13 @@ export function drawBalls(h: BallsHost): void {
       else { const k = Math.min(1, t / 0.4), z = 1.2 - (1.2 - 0.32) * k * k; pen.at(v.bought.x, sp.vend.y1 + 0.14, 0.12); ballPic(pen, v.bought.kind, z, 0.24, tsec, v.frame); }
     }
     // The hopper: up to three in the glass column, bottom first.
-    bv.hopper.forEach((k, i) => { pen.at(sh.colX, sh.front + 0.12, 0.1); ballPic(pen, k, FEED.column.z0 + 0.04 + i * 0.36, 0.26, tsec, v.frame); });
+    bv.hopper.forEach((k, i) => { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, k, FEED.column.z0 + 0.04 + i * 0.37, 0.28, tsec, v.frame); });
     // The lever: up, or down for a moment once it's pulled.
     { const lx = sp.lever.x, s1 = sh.s; pen.at(lx, sh.front + 0.1, 0.12);
       const a = bv.lever ? -0.55 : 1.05, L = 15, bx = s1 * Math.cos(a) * L, bu = 23 + Math.sin(a) * L;
       pen.line(0, 23, bx, bu, 4, INK).line(0, 23, bx, bu, 2.4, 0xb0b4ba).dot(bx, bu, 3.6, INK).dot(bx, bu, 2.8, 0xc8102e); }
     // The lamps: one green per ball waiting in the magazine.
-    for (let i = 0; i < 3; i++) { const lx = sp.lever.x + sh.s * (i - 1) * 0.12, on = i < bv.queue.length; pen.at(lx, sh.front + 0.06, 0.12).dot(0, (FEED.lamps[2] + 0.42) * u32, 1.5, on ? 0x3fe060 : 0x1a2a1a); if (on) pen.dot(0, (FEED.lamps[2] + 0.42) * u32, 3.4, 0x3fe060, 0.25); }
+    for (let i = 0; i < 3; i++) { const lx = sp.lever.x + sh.s * (i - 1) * 0.085, on = i < bv.queue.length; pen.at(lx, sh.front + 0.1, 0.12).dot(0, FEED.lamp * u32, 1.2, on ? 0x3fe060 : 0x1a2a1a); if (on) pen.dot(0, FEED.lamp * u32, 3, 0x3fe060, 0.3).dot(0, FEED.lamp * u32, 0.6, 0xeaffea); }
     // The lift: buckets climbing the tower's face and the gears turning while anything's on its way.
     { const L = sp.lift, moving = bv.transit.length > 0, ph = moving ? (now / 900) % 1 : 0.3, z0 = FEED.bodyTop + 0.35, z1 = L.h - 0.05;
       pen.at(L.x, L.y + 0.27, 0.1);
@@ -203,15 +203,19 @@ export function drawBalls(h: BallsHost): void {
   }
   // ---- Each ball on its way: a picture of its own, travelling.
   {
-    const seen = new Map<string, number>();
+    let waiting = 0;
     for (const t of bv.transit) {
-      const key = `${t.from}`, n = seen.get(key) ?? 0; seen.set(key, n + 1);
-      const k = Math.max(0, t.k - n * 0.035);
-      const q = transitAt(sh, t.from, k);
+      // (Sent with the lever but not off yet: still sat in the column, bottom first.)
+      if (t.from === "yard" && t.k <= 0) { if (near(yard, 40)) { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, t.kind, FEED.column.z0 + 0.04 + waiting++ * 0.37, 0.28, tsec, v.frame); } continue; }
+      const q = transitAt(sh, t.from, t.k);
       if (!near(q, 34)) continue;
       pen.at(q.x, q.y, 0.12); ballPic(pen, t.kind, q.z - 0.15, 0.3, tsec, v.frame);
     }
-    if (now < v.leanUntil && pc && bv.transit.length && !pc.seated) { const lead = bv.transit[0], q = transitAt(sh, lead.from, lead.k); h.lookAt = { x: q.x, y: q.y, until: now + 300 }; }
+    // The lever pulled: lean after the lead ball (where it shows on the screen, high up, not the ground under it).
+    if (now < v.leanUntil && pc && bv.transit.length && !pc.seated) {
+      const lead = bv.transit.find((t) => t.k > 0) ?? bv.transit[0], q = transitAt(sh, lead.from, lead.k), gy = q.y - (q.z * P.KZ) / P.K, d = Math.hypot(q.x - pc.x, gy - pc.y), f = d > 20 ? 20 / d : 1;
+      h.lookAt = { x: pc.x + (q.x - pc.x) * f, y: pc.y + (gy - pc.y) * f, until: now + 300 };
+    }
   }
 
   // ---- The launcher on the verge: the rack, the arm, the flight.
@@ -348,7 +352,7 @@ function flat(h: BallsHost, g: G, sh: Shape): void {
     for (const w0 of sp.windows) { g.fillStyle(WORKS.brass, 1).fillRect(sx(w0.x - 0.25, v.y1), sy(w0.x, v.y1, 1.62), 0.5 * S, 0.6 * S); g.fillStyle(WORKS.glass, 1).fillRect(sx(w0.x - 0.2, v.y1), sy(w0.x, v.y1, 1.57), 0.4 * S, 0.5 * S); g.fillStyle(BALL_COL[w0.kind]?.a ?? 0xffffff, 1).fillCircle(sx(w0.x, v.y1), sy(w0.x, v.y1, 1.25), 0.13 * S); }
     line([{ x: L.x, y: L.y, z: FEED.bodyTop }, { x: L.x, y: L.y, z: L.h + 0.5 }], 0.5, WORKS.rail);
     box(f.x0, f.y0, f.x1, f.y1, 0, FEED.bodyTop, WORKS.body, WORKS.bodyDark);
-    box(sh.colX - 0.17, f.y1, sh.colX + 0.17, f.y1 + 0.1, FEED.column.z0, FEED.column.z1, 0x24323c, WORKS.brass);
+    box(sh.colX - 0.16, sh.glass - 0.34, sh.colX + 0.16, sh.glass, FEED.column.z0, FEED.column.z1, 0x24323c, WORKS.brass);
   }
   const run = sh.yard.run;
   line(run, 0.42, WORKS.rail); line(run, 0.3, WORKS.brassDark);

@@ -19,7 +19,8 @@ export const BALL_COL: Record<string, { a: number; b: number }> = {
   exploding: { a: 0x1c1c1c, b: 0x3a3a3a }, magnetic: { a: 0xc8102e, b: 0x1b4fd8 }, decoy: { a: 0xff7a1a, b: 0x15171a }, chocolate: { a: 0x5a3418, b: 0xd8b040 },
 };
 /** Where things are on the feeder, launcher and hatch (shared with the view so the moving parts line up). */
-export const FEED = { bodyTop: 1.3, column: { dx: 0.36, w: 0.3, z0: 0.18, z1: 1.26 }, lamps: [0.55, 0.7, 0.85] };
+/** (The column stands on the feeder's top, beside the funnel, so it shows over the head of whoever is stood at it.) */
+export const FEED = { bodyTop: 1.3, column: { dx: 0.42, back: 0.25, w: 0.32, z0: 1.34, z1: 2.5 }, lamp: 1.08 };
 export const LAUNCH = { base: 0.2, rack: [-0.55, -0.25, 0.05], rackZ: 0.62, pivot: { dx: 0.45, z: 0.62 }, arm: 0.95 };
 const col = (c: number, c2?: number) => ({ c, c2 });
 const shade3 = (c: number, k: number) => { const [r, g, b] = shade(hex(c), k); return (Math.min(255, r | 0) << 16) | (Math.min(255, g | 0) << 8) | Math.min(255, b | 0); };
@@ -90,13 +91,15 @@ function cabinetSide(c: Ctx, w: number, h: number) {
   // somebody's sticker, half picked off
   rect(c, w / 2 - 7, h * 0.6, 14, 10, H(0xf4f1ea)); rect(c, w / 2 - 5, h * 0.6 + 3, 10, 2, H(0x1b3a8a)); rect(c, w / 2 + 3, h * 0.6, 4, 4, css(body));
 }
-/** The feeder's front: brass edging, rivets, a dark recess for the glass column. */
-function feederFront(c: Ctx, w: number, h: number, colU: number, colW: number) {
+/** The feeder's front: brass edging, rivets, a dial nobody reads. */
+function feederFront(c: Ctx, w: number, h: number) {
   const body = hex(WORKS.body);
   rect(c, 0, 0, w, h, css(body)); rect(c, 0, 0, w, 3, H(WORKS.brass)); rect(c, 0, h - 4, w, 4, H(WORKS.brassDark));
   for (let x = 5; x < w; x += 12) { rect(c, x, 6, 2, 2, css(shade(body, 0.6))); rect(c, x, h - 9, 2, 2, css(shade(body, 0.6))); }
-  const cx = Math.round(colU * w), cw = Math.round(colW * w);
-  rect(c, cx - cw / 2 - 2, 4, cw + 4, h - 8, H(WORKS.ink));
+  const dx = Math.round(w * 0.3), dy = Math.round(h * 0.4);
+  c.fillStyle = H(WORKS.ink); c.beginPath(); c.arc(dx, dy, 9, 0, 7); c.fill(); c.fillStyle = H(WORKS.cream); c.beginPath(); c.arc(dx, dy, 7, 0, 7); c.fill();
+  rect(c, dx, dy - 6, 1, 6, "#c8102e"); rect(c, dx - 1, dy - 1, 3, 3, H(WORKS.ink));
+  rect(c, 10, h - 26, w * 0.45, 10, H(WORKS.ink)); rect(c, 12, h - 24, w * 0.45 - 4, 6, "#07090c");
 }
 /** The column of glass: a dark tube with highlights down it (the balls sat in it are the view's). */
 function glassColumn(c: Ctx, w: number, h: number) {
@@ -118,7 +121,7 @@ export function buildBallWorks(w: World3D): void {
     const rF = a.paintM(v.x1 - v.x0, H1 - 0.1, (c, ww, hh) => cabinetFront(c, ww, hh, wins, prices), 2), rS = a.paintM(v.y1 - v.y0, H1 - 0.1, cabinetSide, 2);
     A.box(v.x0 - 0.08, 0, v.y0 - 0.08, v.x1 + 0.08, 0.1, v.y1 + 0.1, col(0x8c8e8a, 0xa6a8a4));
     A.box(v.x0, 0.1, v.y0, v.x1, H1, v.y1, { all: col(WORKS.bodyDark), s: rF, e: rS, w: rS, top: col(shade3(WORKS.body, 0.8)) });
-    A.box(v.x0 - 0.06, H1, v.y0 - 0.06, v.x1 + 0.06, H1 + 0.09, v.y1 + 0.06, col(WORKS.brass, shade3(WORKS.brass, 1.15)));
+    A.box(v.x0 - 0.06, H1, v.y0 - 0.06, v.x1 + 0.06, H1 + 0.09, v.y1 + 0.06, { all: col(WORKS.brass, shade3(WORKS.brass, 1.15)), top: col(shade3(WORKS.bodyDark, 0.9)) });
     // A lamp on top, like a taxi's, and the tray along the bottom (where the bought ball drops).
     A.box((v.x0 + v.x1) / 2 - 0.3, H1 + 0.09, v.y0 + 0.2, (v.x0 + v.x1) / 2 + 0.3, H1 + 0.27, v.y1 - 0.2, { all: col(WORKS.cream), top: col(WORKS.ink) });
     A.box(v.x0 + 0.14, 0.24, v.y1, v.x1 - 0.14, 0.3, v.y1 + 0.24, { all: col(WORKS.brassDark), top: col(0x2a2d33) });
@@ -127,24 +130,26 @@ export function buildBallWorks(w: World3D): void {
     w.shaders.push([v.x0, v.y0, v.x1, v.y1, H1]);
 
     // The feeder.
-    const f = sp.feeder, T = FEED.bodyTop, colX = sp.mouth.x + s * FEED.column.dx, cw = FEED.column.w;
-    const rFF = a.paintM(f.x1 - f.x0, T - 0.1, (c, ww, hh) => feederFront(c, ww, hh, (colX - f.x0) / (f.x1 - f.x0), cw / (f.x1 - f.x0)), 2);
+    const f = sp.feeder, T = FEED.bodyTop, colX = sp.mouth.x + s * FEED.column.dx, cw = FEED.column.w, colY = f.y1 - FEED.column.back;
+    const rFF = a.paintM(f.x1 - f.x0, T - 0.1, feederFront, 2);
     A.box(f.x0 - 0.06, 0, f.y0 - 0.06, f.x1 + 0.06, 0.1, f.y1 + 0.08, col(0x8c8e8a, 0xa6a8a4));
     A.box(f.x0, 0.1, f.y0, f.x1, T, f.y1, { all: col(WORKS.bodyDark), s: rFF, top: col(shade3(WORKS.body, 0.8)) });
-    // The glass column, stood proud of the front.
-    { const rG = a.paintM(cw, FEED.column.z1 - FEED.column.z0, glassColumn, 2), z0 = FEED.column.z0, z1 = FEED.column.z1;
-      A.box(colX - cw / 2 - 0.03, z0 - 0.04, f.y1, colX + cw / 2 + 0.03, z1 + 0.04, f.y1 + 0.1, col(WORKS.brass));
-      U.quad([colX - cw / 2, z0, f.y1 + 0.105], [colX + cw / 2, z0, f.y1 + 0.105], [colX + cw / 2, z1, f.y1 + 0.105], [colX - cw / 2, z1, f.y1 + 0.105], rG); }
+    // The glass column, stood on the top: brass foot, cap and corners, dark glass (the balls in it are the view's).
+    { const rG = a.paintM(cw, FEED.column.z1 - FEED.column.z0, glassColumn, 2), z0 = FEED.column.z0, z1 = FEED.column.z1, h = cw / 2;
+      A.box(colX - h - 0.04, T, colY - h - 0.04, colX + h + 0.04, z0, colY + h + 0.04, col(WORKS.brass, shade3(WORKS.brass, 1.15)));
+      A.box(colX - h, z0, colY - h, colX + h, z1, colY + h, { all: col(0x1e2a34, 0x2a3a46), s: rG, top: col(0x07090c) });
+      for (const [x, z] of [[colX - h, colY - h], [colX + h, colY - h], [colX - h, colY + h], [colX + h, colY + h]]) A.box(x - 0.025, z0, z - 0.025, x + 0.025, z1, z + 0.025, col(WORKS.brass));
+      A.box(colX - h - 0.04, z1, colY - h - 0.04, colX + h + 0.04, z1 + 0.07, colY + h + 0.04, { all: col(WORKS.brass), top: col(WORKS.brassDark) }); }
     // The hopper: a brass funnel on top over the mouth, open.
     { const hx = sp.mouth.x, hz = f.y1 - 0.32;
       A.cyl(hx, T, T + 0.32, hz, 0.12, 12, col(WORKS.brassDark, WORKS.brass), undefined, 0.3);
       A.cyl(hx, T + 0.3, T + 0.34, hz, 0.31, 12, col(WORKS.brass), col(0x07090c));
-      A.bar([hx, T + 0.1, hz + 0.1], [colX, FEED.column.z1 + 0.02, f.y1 + 0.05], 0.1, col(WORKS.brassDark)); }
+      A.bar([hx, T + 0.12, hz], [colX, T + 0.12, colY], 0.1, col(WORKS.brassDark)); }
     // The lever's backplate and boss (the lever's the view's), and the three lamp sockets over it.
     { const lx = sp.lever.x, z = f.y1;
       A.box(lx - 0.14, 0.5, z, lx + 0.14, 1.2, z + 0.04, col(0x3a3f46, 0x4a505a));
       disc(A, lx, 0.72, z + 0.04, 0.07, 0.06, WORKS.steel, 0xc9cdd2, 10);
-      for (const k of [0, 1, 2]) disc(A, lx + s * (k - 1) * 0.12, FEED.lamps[2] + 0.42, z, 0.05, 0.05, WORKS.ink, 0x1a2a1a, 8); }
+      for (const k of [0, 1, 2]) disc(A, lx + s * (k - 1) * 0.085, FEED.lamp, z + 0.04, 0.035, 0.04, WORKS.ink, 0x1a2a1a, 8); }
     w.spec.ao.push([f.x0 - 0.1, f.y0 - 0.1, f.x1 + 0.1, f.y1 + 0.2, 1.4]);
     w.shaders.push([f.x0, f.y0, f.x1, f.y1, T]);
 

@@ -1,6 +1,6 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 1 (awaiting the owner's phone).** Update this file at the end of every package.
+**Updated 2 Dec 2026, end of work package 1 (validated on the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
@@ -8,8 +8,11 @@
   on the owner's word on 2 Dec, reporting faults to Sentry (see Tools).
 - **Branch:** `claude/determined-lamport-hhdywr`, clean and pushed. (WP1 was built on
   `claude/work-package-1-setup-3c8jc6`, the branch that session was given; the two are kept identical.)
-- **Phase:** WP1 is implemented and passes its stress scripts; it is **awaiting validation on the owner's
-  iPhone** (30 minutes of trouble with no freeze). WP2 does not start until he has done that.
+- **Phase:** WP1 is **validated**. On 2 Dec the owner played the live build on his iPhone and did what was
+  asked (set Ronson on stewards, got chased, hid through the countdown, got caught): "all seemed well, no
+  nonsense occurred". It was a shorter session than the 30 minutes in the roadmap. Sentry had no reports from
+  it, so the watch did not have to free anything either. **Next is WP2**, once the owner says go (the roadmap
+  has an owner stop here).
 
 ## What the owner decided on 1 Dec
 
@@ -61,7 +64,8 @@ Three separate ways the game stopped. All reproduced on the old build in scripte
 
 Seen: every stress scenario played in a phone-sized emulated browser in 3D, frames read (the hide countdown
 running where it used to freeze, a call ringing off by itself with sound stalled, the Diagnostics panel, the
-menu entry). Not seen: anything on a real iPhone. Headless 3D runs at 7 to 25 frames a second on software
+menu entry). On a real iPhone: the owner's own short session, no freeze, nothing in Sentry. Not seen: a long
+session on the phone, or what happens there when its audio really is interrupted. Headless 3D runs at 7 to 25 frames a second on software
 graphics. The audio stall was imitated (decoding made never to answer), not observed on a device.
 
 ## For the owner's phone test
@@ -74,8 +78,9 @@ has what happened before it. Anything the watch or the guards caught is also in 
 
 ## Known bugs and risks
 
-1. WP1 is not validated on the real phone (above). The fix for cause 1 is certain for that ghost; other
-   objects made the same way would now be caught and reported as `gfx` rather than freeze.
+1. WP1 was validated in a short phone session, not 30 minutes. Keep an eye on Sentry for the first longer
+   sessions: a `gfx` report means another picture was made the way the ghost was (caught, not frozen), and
+   any named jam (`StrandedPause`, `CallStalled` and so on) means the watch freed something.
 2. **`test/special.test.ts` fails 2 of 9 on the code as it was before WP1** (tests 1 and 7: "Home Advantage
    is on the table once the first plan's done"). Not caused by WP1 (no sim file changed). It is mission and
    plan-card logic, which WP2 rewrites; fix or retire those tests there.
@@ -121,10 +126,9 @@ Stress, run before a deploy that touches the view:
 
 ## Next actions
 
-1. The owner's 30 minutes on the phone (build 2026-12-02 00:13 UTC or later).
-2. If he reports a freeze: read his Diagnostics report and the Sentry issues first. If he reports none:
-   look at Sentry anyway (the watch may have freed something he did not notice), then mark WP1 Validated.
-3. Then WP2 as written in the roadmap. WP4 may run alongside (Blender install, Meshy benchmark), with at
+1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
+   anything there comes before new work (stability is priority zero).
+2. WP2 as written in the roadmap, when the owner says go. WP4 may run alongside (Blender install, Meshy benchmark), with at
    most two helpers at once.
 
 ## To resume in a fresh session

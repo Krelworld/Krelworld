@@ -127,6 +127,29 @@ test("after half-time the same magnet scores for the other side", () => {
   assert.ok(n >= 3, `${n} of 4`);
 });
 
+test("a magnetic ball that goes dead with a magnet about goes again at the restart", () => {
+  let scored = 0;
+  for (let k = 0; k < 4; k++) {
+    const { w, m, ev } = match(`dead${k}`);
+    toRestart(w, m);
+    specialBall(w, "magnetic");
+    setPull(w, { x: 37.2, y: 0 });
+    assert.ok(until(w, () => m.ball.kicked !== undefined, 60 * 20), "kicked");
+    // Play stops before the magnet has it (somebody on the pitch): a drop ball in the middle.
+    beginRestart(w, m, "drop_ball", 0, 0, 0, 2);
+    stepWorld(w); stepWorld(w);
+    assert.equal(m.ball.kind, "magnetic", "still that ball");
+    assert.ok(!ev.some((e) => e.type === "fb_ball_plain"), "not thrown away");
+    const t0 = w.state.tick;
+    assert.ok(until(w, () => !m.ball.kind, 60 * 50), "and it ends: a goal, or its time");
+    if (ev.some((e) => e.type === "fb_goal" && e.t > t0)) scored++;
+    until(w, () => m.phase !== "goal_pause", 60 * 30);
+    assert.deepEqual(plainMatch(w, m), []);
+    assert.equal(m.ball.first, undefined);
+  }
+  assert.ok(scored >= 3, `${scored} of 4 scored after the stoppage`);
+});
+
 test("a magnetic ball with no magnet is just a ball", () => {
   const { w, m, ev } = match("nomag");
   toRestart(w, m);
@@ -630,18 +653,23 @@ function wellUsed(seed: string) {
 }
 
 test("England can still lose", () => {
+  // (Twenty-four seeded matches with all four used well; the first ten of them untouched, for the comparison.
+  // Measured over thirty on 2 Dec: 13 won untouched, 28 with all four, 27 with the magnetic ball alone.)
+  const N = 24;
   let won = 0, base = 0, used = 0;
-  for (let k = 0; k < 10; k++) {
+  for (let k = 0; k < N; k++) {
     const r = wellUsed(`lose${k}`);
     if (r.m.winner === 0) won++;
     used += r.used;
+    if (k >= 10) continue;
     const u = match(`lose${k}`, { half: 450 });
     until(u.w, () => u.m.phase === "finished", 60 * 60 * 60);
     if (u.m.winner === 0) base++;
   }
-  console.log(`# England win ${won} of 10 with all four used well (${used} of 40 used); ${base} of 10 untouched`);
-  assert.ok(used >= 36, "they were used");
-  assert.ok(won < 10, "England won every one");
+  console.log(`# England win ${won} of ${N} with all four used well (${used} of ${N * 4} used); ${base} of the first 10 untouched`);
+  assert.ok(used >= N * 4 * 0.9, "they were used");
+  assert.ok(won < N, "England won every one");
+  assert.ok(won > base * (N / 10), "and they are worth having");
 });
 
 test("the short test day has no ball works", () => {

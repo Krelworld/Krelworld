@@ -39,7 +39,7 @@ const ev = (w: World, type: string, o: Record<string, unknown>) => w.bus.emit({ 
 /** The ball is an ordinary match ball again. */
 export function plain(w: World, m: MatchState, why: string): void {
   const b = m.ball, was = b.kind;
-  delete b.kind; delete b.kicked; delete b.origin; delete b.pulled;
+  delete b.kind; delete b.kicked; delete b.origin; delete b.pulled; delete b.first;
   if (was) ev(w, "fb_ball_plain", { was, why });
 }
 
@@ -67,7 +67,7 @@ export function putSpecial(w: World, m: MatchState, kind: BallKind): boolean {
   const r = m.restart;
   if (m.phase !== "restart" || !r) return false;
   const b = m.ball;
-  b.kind = kind; delete b.kicked; delete b.pulled;
+  b.kind = kind; delete b.kicked; delete b.pulled; delete b.first;
   b.origin = { type: r.type, team: r.team, x: r.x, y: r.y };
   ev(w, "fb_ball_in", { kind, x: b.x, y: b.y, second: false, team: r.team });
   return true;
@@ -146,8 +146,16 @@ function detonate(w: World, m: MatchState): void {
 function stepMagnetic(w: World, m: MatchState): void {
   const tick = w.state.tick, b = m.ball;
   if (b.kicked === undefined) return;
-  if (m.phase === "restart") return plain(w, m, "dead");
-  if (tick - b.kicked > MAG_SECS * 60) return plain(w, m, "time");
+  const first = b.first ?? b.kicked;
+  if (tick - first > MAG_SECS * 60) return plain(w, m, "time");
+  if (m.phase === "restart") {
+    // Gone dead before the magnet had it (out of play, a stoppage). With no magnet about it was only ever a
+    // ball; with one, it is still that ball at the restart, and goes again when it's next kicked. (He paid for it.)
+    // (A magnet off the pitch, in a pocket in the stand say, drags it out of play once, and that is that.)
+    if (!m.pull || Math.abs(m.pull.x) > HL + 2.5 || Math.abs(m.pull.y) > HW + 0.5) return plain(w, m, "dead");
+    b.first = first; delete b.kicked; delete b.pulled;
+    return;
+  }
   const p = m.pull;
   if (!p || b.owner || tick < b.kicked + PULL_WAIT) return;
   const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
@@ -311,9 +319,10 @@ function stepChocolate(w: World, m: MatchState, men: Actor[]): void {
     if (isDown(a, tick)) { steer(a, tick); return; }
     // His place in the ring round it: he kneels once he's there (or, late on, wherever he has got to), so
     // they end up all round it, not heaped on the side they came from.
-    const ang = (i / Math.max(1, men.length)) * Math.PI * 2, rr = 0.9 + (i % 2) * 0.5;
-    const px = sec.x + Math.cos(ang) * rr, py = sec.y + Math.sin(ang) * rr;
-    if (still && ((fb.intent === "eat" && d < 1.9) || Math.hypot(a.x - px, a.y - py) < 0.45 || (d < 1.5 && tick - sec.from > 60 * 7))) {
+    const ang = (i / Math.max(1, men.length)) * Math.PI * 2, rr = 1.7 + (i % 2) * 0.5; // (wide enough that ten men bent over it are a ring of men, not a heap)
+    // (Deeper than it is wide: the picture looks down the pitch at a slant, and a round ring of men is a heap in it.)
+    const px = sec.x + Math.cos(ang) * rr, py = sec.y + Math.sin(ang) * rr * 1.5;
+    if (still && ((fb.intent === "eat" && d < 3.6) || Math.hypot(a.x - px, a.y - py) < 0.45 || (d < 2.4 && tick - sec.from > 60 * 7))) {
       // Down on his knees at it.
       fb.intent = "eat"; fb.tx = a.x; fb.ty = a.y; fb.sprint = false;
       a.facing = Math.atan2(sec.y - a.y, sec.x - a.x);
@@ -329,7 +338,7 @@ function stepChocolate(w: World, m: MatchState, men: Actor[]): void {
   if (sec.eatFrom === undefined) { sec.eatFrom = tick; ev(w, "fb_choc_bite", { n: men.length, team: sec.team }); }
   sec.eaten = Math.min(1, sec.eaten + 1 / (EAT_SECS * 60));
   if (sec.eaten >= 1) {
-    for (const a of eaters) { a.fb!.stunUntil = Math.max(a.fb!.stunUntil, tick + 90); a.fb!.fatigue = Math.min(1, a.fb!.fatigue + 0.1); }
+    for (const a of eaters) { a.fb!.stunUntil = Math.max(a.fb!.stunUntil, tick + 90); a.fb!.full = tick + 150; a.fb!.fatigue = Math.min(1, a.fb!.fatigue + 0.1); }
     endSecond(w, m, "eaten");
   }
 }

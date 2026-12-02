@@ -11,6 +11,8 @@
   the benchmark assets).
 - **WP3 (hands-on quality) is built, played on a phone-sized screen and through its critic: awaiting the
   owner's phone.** The critic ran two rounds (CRITIC_LOG.md, 2 Dec): six major findings in the first, all acted on; its second look left text-on-text, the shooting and a mis-stepped custody replay, fixed afterwards and checked by the builder only. Next for WP3 is the owner's phone (he will test it together with WP5).
+- **WP5 (special footballs and the delivery machine) is built, played on a phone-sized screen and through its
+  critic (CRITIC_LOG.md, 2 Dec): awaiting the owner's phone**, with WP3, as he asked. Not deployed.
 - WP1 and WP2 are closed (owner's iPhone, 2 Dec).
 - **WP6 (commentary and match presentation) is built, played on a phone-sized screen and through its critic
   (CRITIC_LOG.md, 2 Dec): awaiting the owner's ear and phone.** Not deployed. It was built in its own session
@@ -82,6 +84,70 @@ own events (no referee, the impostor's rulings, streakers), which have lines but
 3. Watch from the pub: the same commentary, quieter and duller, from the telly.
 4. Make England win while you are inside the ground: the pitch fills, then it turns. Tap to skip it once.
 5. Play a second match: listen for anything you heard the first time.
+
+## WP5: what was done
+
+1. **The machine.** Beside the hydration plant, an oxblood cabinet marked OFFICIAL EXPERIMENTAL BALLS with four
+   windows: exploding £75, magnetic £95 (the magnet comes with it), decoy £50, chocolate £60. Stood at a window
+   the main button is "Buy <kind> ball £n" and the line over it says what that ball does. Three steps right:
+   "Put ball in feeder", then "Pull the lever". A bucket lift carries it up a tower and a cage run takes it over
+   the plaza and the wall into the ground, to a rack by the south touchline. Three balls at most between feeder,
+   run and rack. A hatch on the concourse takes one from inside the ground. No menu anywhere.
+2. **It arrives by itself**, whatever he is doing or wearing: one ball at each kick-off, goal kick or corner, in
+   the order loaded, twenty seconds after the last one ended. The pause menu has one entry, "Special Delivery",
+   saying which ball is next, who it hits and when it lands.
+3. **Exploding:** goes off at its first kick. Everyone within 13 m is thrown (either side, officials too), goes
+   up, comes down scorched; the kicker is out of the game; boots left smoking; the restart is retaken with a
+   plain ball.
+4. **Magnetic:** kicked, it flies to the magnet. "Lob magnet in net" from behind a goal puts it there. Ends
+   change at half-time, so a magnet left in a net scores for the other side after the break (seen: 2-0 became
+   2-1). A magnet in his pocket pulls the ball to him. If play stops before the magnet has it, it is still that
+   ball at the restart.
+5. **Decoy:** a second, orange ball. The opposition take it for the match ball and score with it; they run to
+   the corner flag; the whistle goes, a red cross goes over the net, the strap says NO GOAL. IT ISN'T THE MATCH
+   BALL. The score never moves.
+6. **Chocolate:** a second, brown ball by their corner. Their outfield kneel round it and eat it (twelve
+   seconds) while England play on; three of them bring it back up; they get up slowly.
+7. **Sat watching, the camera goes in** on each ball's moment and comes back out. Outside the ground when one
+   goes off, the picture cuts to the pitch for it.
+8. **The state is clean afterwards**: one ball, one score. Every special ball is cleared at a goal and at the
+   end of a period.
+9. **England can still lose, but the magnetic ball is very strong.** Thirty seeded matches on the final code:
+   13 won untouched, 22 with the exploding, decoy and chocolate balls, 27 with one magnetic ball alone, 28 with
+   all four. (It was 23 of 30 with all four before the critic's fix that keeps a magnetic ball live through a
+   stoppage.) Left as it is for the owner to judge; the cure, if wanted, is in DECISION_LOG.md.
+
+Designed by one helper (`docs/WP5_BUILD_SPEC.md`), built by two in their own worktrees (the football engine
+and the sim; the view), merged and revised by this session. Where it departs from the spec is in DECISION_LOG.md.
+
+## WP5: what was and was not seen
+
+Seen (phone-sized headless Chromium, 3D), in the scenarios `balls-buy`, `balls-exploding`, `balls-magnetic`,
+`balls-decoy`, `balls-chocolate` (each from the shop to its payoff, from a seat) and `balls-eng`, `balls-opp`,
+`balls-ref`, `balls-lenny`, `balls-invader` (the balls arriving with him on the pitch in each role): the
+machine and its prices; the ball in the column; the ball going up the tower with its gold ring; the lamps; the
+pause-menu line; the rack; each ball landing and doing its thing; Grozz thrown by the blast in four roles; the
+cut-away from the yard with the bang in it. The flight and the blast were looked at **held still at stated
+moments** (`sc.qaBalls([], { flight: k })`, `{ blast: s }`), not in motion.
+
+Not seen: any of it on a real iPhone or in motion at a phone's frame rate; the ball travelling the run beyond
+the top of the tower (the camera leans after it but the run leaves the picture); the hatch used; the magazine
+turned; the 2D fallback beyond one exploding session; a feast watched to its end from the seat (in that seeded
+match England score six seconds in, which ends it: seen to its end only from the pitch); a match lost with a
+ball in play. In the on-pitch sessions the test put him on the pitch and moved stewards away first, and pitch
+stewards still caught the referee, Lenny and the invader between balls.
+
+## For the owner's phone test (WP5; do it with WP3's list below)
+
+You need money first: a ball is £50 to £95 and you start with £40.
+1. From the coach, the red machine is beside the hydration plant. Stand at each window and read the line.
+2. Buy one, walk three steps right, "Put ball in feeder", "Pull the lever". Watch the tower.
+3. Menu: "Special Delivery" should say which ball is next and when it lands.
+4. Get in, sit down, watch the kick-off. The camera should go in on the ball's moment.
+5. With the magnetic ball: stand behind their goal and "Lob magnet in net" before it is fired. Leave it there
+   through half-time and see what it does to England.
+6. Try one from the pitch (in a kit, or just run on): it should happen to you too.
+7. Say whether the magnetic ball is too strong, and whether the chocolate feast reads as eating.
 
 ## WP3: what was done
 
@@ -218,6 +284,21 @@ WP6 (CRITIC_LOG.md, 2 Dec; the leftovers were closed the same day on the owner's
   WP8 (the news from what happened).
 - A card's cut follows the man booked; the fouled man may be the one in the middle of the picture.
 
+WP5 (the critic's leftovers are in CRITIC_LOG.md, 2 Dec):
+- The footballers have no kneeling or falling pictures: the eaters are the standing figure bent over or crouched,
+  and at the pitch's slant ten of them round a ball still read as a heap. A proper eating pose wants the new art.
+- The magnetic ball scores nine times in ten, and since the critic's fix it is no longer lost to a stoppage:
+  one of them takes England from 13 wins in 30 to 27. That is at the roadmap's ceiling for a single preparation.
+- Held stills never caught a thrown man in the air (the sim runs on under a held picture); the decoy that rolls
+  into touch is spent with nothing to see; the cut-away's first beat shows grass before the ball is in shot; one
+  see-through figure stands in the feast (the marked player drawn through the men in front of him).
+- The ball's ride along the overhead run is only seen as far as the top of the tower from the yard.
+- On the pitch with another scheme running, the blast shares the screen with that scheme's ticker and bubbles.
+- The price plates on the machine are only just legible, and bunting crosses its sign.
+- The commentary has lines for the balls ("The replacement ball has a hum to it") that can play late, after the
+  ball has gone plain; they are WP6's, keyed on the ball events.
+- The 2D fallback of the machine has been looked at once.
+
 Earlier packages:
 
 1. Nothing in WP3 has been seen in motion at a phone's frame rate, or on a real iPhone: fight mode's rhythm
@@ -302,13 +383,18 @@ Commit messages end with the attribution lines the session specifies.
 ## Tests
 
 Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`, `scheme_bent`,
-`phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8); since WP5 `balls` (25); since WP6 `booth` (5: the
+`phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8); since WP5 `balls` (26); since WP6 `booth` (5: the
 line bank, ten matches through the booth, priorities and expiry, the broadcast camera, the shoot-out and penalties). **All pass on the merged
 WP5 and WP6 build (2 Dec).**
-Slow (`stadium`, `new`): **both pass in full on the WP3 build (2 Dec): 73 of 73 and 36 of 36** (run before the
+Slow (`stadium`, `new`): **both pass in full on the merged WP5 build (2 Dec): 73 of 73 and 36 of 36** (before the
+WP5 critic's revisions and the WP6 merge; `balls` is 26 since, and its balance test plays 24 matches, about three minutes). Earlier: on the WP3 build (run before the
 critic's view-only fixes; the one sim change since is game-build only).
-Stress, run before a deploy that touches the view: **all six pass in 3D on the WP3 build (2 Dec)**.
+Stress, run before a deploy that touches the view: **all six pass in 3D on the final WP5 build, merged with WP6
+(2 Dec)**; on it too `menufit` (513 px in a 513 px sheet, no line cut), `hudsize` (no target under 44 points) and
+`rampage` (no sheet, no ring), and every fast suite.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
+WP5 scenarios: `balls-buy`, `balls-exploding`, `balls-magnetic`, `balls-decoy`, `balls-chocolate`, `balls-eng`,
+`balls-opp`, `balls-ref`, `balls-lenny`, `balls-invader` (about five minutes each).
 WP3 scenarios: `hudsize`, `rampage`, `bag`, `face`, `ronson`, `caught`, `arrested`, `shot`, `fell`, `custody`
 (and WP2's `menufit`, `special`, `ricky`, `doorflicker`). `tools/qa/batch.sh a b c` plays several from a frozen
 copy of the build.

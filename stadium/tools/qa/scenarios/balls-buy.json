@@ -131,7 +131,23 @@
   },
   {
    "do": "wait",
-   "s": 3
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "up-the-lift-a"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "up-the-lift-b"
+  },
+  {
+   "do": "wait",
+   "s": 1
   },
   {
    "do": "shot",

@@ -346,6 +346,7 @@ export function installBallsWatch(w: World): void {
       case "fb_ball_exploded": blast(w, e as any); if (b.live) linkCause(w, b.live.cause, `${nameUp(w, e.by)} KICKS IT. IT EXPLODES`, { x: e.x, y: e.y }, "process"); break;
       case "fb_goal_line": if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process"); } break;
       case "fb_decoy_goal": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE WRONG BALL`, { x: e.x, y: e.y }, "process"); break;
+      case "fb_decoy_ruled": { const sec = s.match?.second; if (b.live) linkCause(w, b.live.cause, "NO GOAL. IT ISN'T THE MATCH BALL", sec ? { x: sec.x, y: sec.y } : undefined, "process"); break; }
       case "fb_choc_bite": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team ?? 1).toUpperCase()} STOP TO EAT THE BALL`, undefined, "process"); break;
       case "fb_ball_plain": if (b.live && b.live.kind === e.was) ended(w); break;
       case "fb_second_end": if (b.live && b.live.kind === e.kind) ended(w); break;
@@ -592,7 +593,9 @@ function mission(): void {
       { text: "Buy a ball from the machine", done: (w) => { const pc = w.state.actors[w.state.stadium!.pc]; return (!!pc && !!ballIn(w, pc)) || inMachine(w); } },
       { text: "Put it in the feeder", done: (w) => inMachine(w) },
       { text: "Pull the lever", done: (w) => past(w) },
-      { text: "Wait for a kick-off, goal kick or corner", done: (w) => { const b = bs(w); return !!b && (!!b.flight || !!b.live || b.used > 0); } },
+      // (Done when it is in the rack, not when it is fired: "ready" said as the ball went off was a stale word
+      // sat in the one message slot while the thing it had been waiting for happened.)
+      { text: "Wait for it to reach the rack by the pitch", done: (w) => { const b = bs(w); return !!b && (b.queue.length > 0 || !!b.flight || !!b.live || b.used > 0); } },
     ],
     over: (w) => w.state.match?.phase === "finished",
     live: liveLine,

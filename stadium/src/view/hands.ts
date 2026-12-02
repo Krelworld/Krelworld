@@ -322,14 +322,16 @@ export class Hands {
   private quiet(): void {
     const sc = this.sc, now = performance.now();
     // The slot sits just under the top row, however many lines the objectives chip is showing.
-    if (this.noteN++ % 10 === 0) { const b = Math.round($("top").getBoundingClientRect().bottom + 6); if (b > 20 && b !== this.noteTop) { this.noteTop = b; document.documentElement.style.setProperty("--note-top", `${b}px`); } }
+    if (this.noteN++ % 3 === 0) { const b = Math.round($("top").getBoundingClientRect().bottom + 6); if (b > 20 && b !== this.noteTop) { this.noteTop = b; document.documentElement.style.setProperty("--note-top", `${b}px`); } }
     const up: HTMLElement[] = [];
     for (const id of ["hint", "chainStrap", "itemCard", "toast", "roomCard"]) { const el = $(id); if (el && !el.hidden) up.push(el); }
     for (const el of document.querySelectorAll<HTMLElement>(".ticked")) up.push(el);
     for (const el of up) if (!this.seen.has(el)) this.seen.set(el, now);
     for (const el of [...this.seen.keys()]) if (!up.includes(el as HTMLElement)) this.seen.delete(el);
     if (up.length > 1) {
-      const newest = up.reduce((a, b) => ((this.seen.get(b) ?? 0) >= (this.seen.get(a) ?? 0) ? b : a));
+      // (What he just caused keeps the slot for its first two seconds, whatever else turns up meanwhile.)
+      const strap = up.find((el) => el.id === "chainStrap" && now - (this.seen.get(el) ?? now) < 2200);
+      const newest = strap ?? up.reduce((a, b) => ((this.seen.get(b) ?? 0) >= (this.seen.get(a) ?? 0) ? b : a));
       for (const el of up) if (el !== newest) { if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     }
     // Nothing in the slot while a sheet is open (it would lie across the sheet's own heading).
@@ -355,7 +357,9 @@ export class Hands {
     const hint = $("actHint");
     let under = false;
     if (tickerUp && !hint.hidden) { const a = ticker.getBoundingClientRect(), b = hint.getBoundingClientRect(); under = b.width > 0 && a.right > b.left - 4 && a.left < b.right && a.bottom > b.top && a.top < b.bottom; }
-    const hv = pieces >= 2 || this.combat || under ? "hidden" : "";
+    // (A thing just picked up or bought says what it does on its card: the button's line would say it twice.)
+    const card = $("itemCard"), carded = !!card && !card.hidden;
+    const hv = pieces >= 2 || this.combat || under || carded ? "hidden" : "";
     if (hint.style.visibility !== hv) hint.style.visibility = hv;
   }
 }

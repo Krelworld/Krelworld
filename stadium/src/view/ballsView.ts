@@ -11,6 +11,7 @@ import type { World } from "../core/world";
 import { VENUE } from "../stadium/layout";
 import { ballSpots, ballsView, qaFill, type AnyKind } from "../stadium/balls";
 import { BLAST_R } from "../football/special";
+import { HL, HW } from "../football/config";
 import type { Audio } from "./audio";
 import type { Projection } from "./projection";
 import type { Paint3D } from "./three/gfx";
@@ -48,6 +49,10 @@ interface View {
   pulledAt: number; trail: { x: number; y: number; z: number }[]; stuck: { t0: number } | null;
   puffs: { x: number; y: number; t0: number; c: number }[];
   gulped: boolean; secondFrom: number;
+  /** Who the blast threw, and when (wall clock): up in the air for the first of it, scorched for a while after. */
+  thrown: Map<string, number>;
+  /** The decoy's goal waved off: a red cross over the net (wall clock). */
+  cross: { x: number; y: number; t0: number } | null;
   hold: BallsHold;
   frame: number;
 }
@@ -59,7 +64,7 @@ function view(h: BallsHost): View {
     prop: h.stage ? (h.stage.paint({ mode: "up", order: 5.25 }) as unknown as G) : h.add.graphics().setDepth(0.64),
     top: h.stage ? (h.stage.paint({ mode: "up", order: 5.75 }) as unknown as G) : h.add.graphics().setDepth(9.69e6),
   });
-  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, hold: {}, frame: 0 }; VIEWS.set(h, v); }
+  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, cross: null, thrown: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
   else if (v.stage !== h.stage) { if (!v.stage) { v.prop.destroy(); v.top.destroy(); } Object.assign(v, pens()); v.stage = h.stage; }
   return v;
 }
@@ -215,7 +220,8 @@ export function drawBalls(h: BallsHost): void {
       if (t.from === "yard" && t.k <= 0) { if (near(yard, 40)) { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, t.kind, FEED.column.z0 + 0.04 + waiting++ * 0.37, 0.28, tsec, v.frame); } continue; }
       const q = transitAt(sh, t.from, t.k);
       if (!near(q, 34)) continue;
-      pen.at(q.x, q.y, 0.12); ballPic(pen, t.kind, q.z - 0.15, 0.3, tsec, v.frame);
+      // (Big enough to follow up the tower and along the run, with a gold ring round it so the eye finds it.)
+      pen.at(q.x, q.y, 0.12); pen.ring(0, (q.z - 0.15) * 32 + 0.21 * 32, 0.21 * 32 + 5 + (v.frame % 2) * 2, GOLD, 0.9, 2.5); ballPic(pen, t.kind, q.z - 0.15, 0.42, tsec, v.frame);
     }
     // The lever pulled: lean after the lead ball (where it shows on the screen, high up, not the ground under it).
     if (now < v.leanUntil && pc && bv.transit.length && !pc.seated) {
@@ -311,7 +317,7 @@ export function drawBalls(h: BallsHost): void {
         const zk = atLeast(0.45, 11) / 0.45;
         if (sec.eaten > 0) for (let i = 0; i < 6; i++) { const k = (tsec * 1.6 + i / 6) % 1, a = i * 1.05 + Math.floor(tsec * 1.6 + i / 6) * 2.3; fxp.at(sec.x + Math.cos(a) * 0.4 * k * zk, sec.y + Math.sin(a) * 0.3 * k * zk, 0.15).dot(0, (6 + Math.sin(k * Math.PI) * 14) * zk, 1.8 * zk, 0x5a3418, 1 - k * 0.5); }
         if (sec.eaten >= 0.5 && !v.gulped) { v.gulped = true; h.audio.play("gulp", 0.5); }
-        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; fxp.at(a.x + Math.cos(f) * 0.4, a.y + Math.sin(f) * 0.4, 0.2).dot(0, 15 + (v.frame % 2) * 2, 2.2 * Math.min(2, zk), 0x4a2a12); }
+        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; const mz = Math.min(2, zk), bob = (v.frame % 2) * 2; fxp.at(a.x + Math.cos(f) * 0.4, a.y + Math.sin(f) * 0.4, 0.2).dot(0, 15 + bob, 4.2 * mz, 0x4a2a12).dot(2.5 * mz, 11 + bob, 2.4 * mz, 0x3a200c).dot(-2 * mz, 9 + bob, 1.6 * mz, 0x5a3418); }
       }
     }
   }
@@ -334,7 +340,7 @@ export function drawBalls(h: BallsHost): void {
         fxp.dot(0, 1.2 * M, 2.2 * (1 - k) * M, 0xffffff, 0.75 * (1 - k));
       }
       if (t > 0.3) for (let i = 0; i < 8; i++) { const k = Math.min(1, (t - 0.3) / 2), a = i * 0.8; fxp.dot(Math.cos(a) * (0.6 + 2.4 * k) * M, (1.6 + 6 * k + (i % 3) * 0.5) * M, (0.7 + 1.3 * k) * M, i % 2 ? 0x1d1f24 : 0x34373d, 0.85 * (1 - k)); }
-      if (t < 1.6) for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.2, x = Math.cos(a) * (3 + (i % 4) * 1.6) * t * M, up = (0.6 + 9 * t - 8 * t * t * (1 + (i % 3) * 0.25)) * M; if (up > -2) fxp.box(x, Math.max(0, up), pn, pn, i % 2 ? 0xf4f4f4 : INK).box(x, Math.max(0, up) + pn * 0.25, pn * 0.5, pn * 0.5, i % 2 ? INK : 0xf4f4f4); }
+      if (t < 1.6) for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.2, x = Math.cos(a) * (3 + (i % 4) * 1.6) * t * M, up = (0.6 + 9 * t - 8 * t * t * (1 + (i % 3) * 0.25)) * M; if (up <= -2) continue; const u0 = Math.max(0, up); if (i % 3 === 0) fxp.box(x, u0, pn * 1.3, pn * 0.55, INK).box(x - pn * 0.4, u0 + pn * 0.5, pn * 0.5, pn * 0.7, INK); else if (i % 3 === 1) fxp.dot(x, u0 + pn * 0.5, pn * 0.5, 0xa01414).dot(x + pn * 0.5, u0 + pn * 0.2, pn * 0.3, 0xc82020); else fxp.tri(x - pn * 0.6, u0, x + pn * 0.6, u0 + pn * 0.2, x, u0 + pn, i % 2 ? 0xe9e9e9 : 0xc23030); }
     }
   }
   v.boots = v.boots.filter((b) => tick - b.tick < 20 * 60 && tick >= b.tick);
@@ -342,6 +348,11 @@ export function drawBalls(h: BallsHost): void {
     const k = atLeast(0.35, 7) / 0.35;
     pen.at(b.x, b.y, 0.08).slab(-5 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(-3 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).slab(6 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(8 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).box(-6 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4).box(5 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4);
     for (let i = 0; i < 3; i++) { const q = (tsec * 0.6 + i / 3) % 1; fxp.at(b.x, b.y, 0.1).dot(Math.sin(i * 2 + tsec) * 4 * k, (12 + q * 40) * k, (3 + q * 6) * k, 0x6a6e75, 0.5 * (1 - q)); }
+  }
+  if (v.cross) {
+    const t = (now - v.cross.t0) / 1000;
+    if (t > 2.4) v.cross = null;
+    else { const k = Math.min(1, t / 0.18), a2 = t > 1.9 ? 1 - (t - 1.9) / 0.5 : 1, z = atLeast(2.4, 46) / 2.4, r = 38 * z * k; fxp.at(v.cross.x, v.cross.y, 0.4).line(-r, 40 * z - r, r, 40 * z + r, 13 * z, INK, a2).line(-r, 40 * z + r, r, 40 * z - r, 13 * z, INK, a2).line(-r, 40 * z - r, r, 40 * z + r, 8 * z, 0xe02828, a2).line(-r, 40 * z + r, r, 40 * z - r, 8 * z, 0xe02828, a2); }
   }
   v.puffs = v.puffs.filter((q) => now - q.t0 < 1600);
   for (const q of v.puffs) { if (now - q.t0 > 400) continue; const k = (now - q.t0) / 400, z = atLeast(0.45, 11) / 0.45; fxp.at(q.x, q.y, 0.2); for (let i = 0; i < 7; i++) { const a = i * 0.9; fxp.dot(Math.cos(a) * 14 * k * z, (8 + Math.sin(a) * 10 * k + k * 8) * z, 6 * (1 - k * 0.5) * z, q.c, 0.85 * (1 - k)); } }
@@ -398,14 +409,14 @@ export function ballsEvent(h: BallsHost, e: any): void {
     }
     case "ball_loaded": a.play("turnstile_clunk", 0.5); if (e.at === "hatch") later(300, () => a.play("keg_roll", 0.4)); break;
     case "ball_unloaded": a.play("pickup", 0.5); break;
-    case "ball_sent": a.play("barrier_clang", 0.55); later(250, () => a.play("keg_roll", byDist(sp.lift.x, sp.lift.y, 0.5))); v.leanUntil = now + 4000; break;
+    case "ball_sent": a.play("barrier_clang", 0.55); later(250, () => a.play("keg_roll", byDist(sp.lift.x, sp.lift.y, 0.5))); v.leanUntil = now + 7000; break;
     case "ball_queued": a.play("detector_ok", byDist(sp.launcher.x, sp.launcher.y, 0.45, 60)); break;
     case "ball_turned": a.play("scan_beep", 0.45); break;
     case "ball_fired": {
       a.play("whoosh", byDist(e.fx, e.fy, 0.6, 70));
       v.armAt = now; v.fired = { kind: e.kind, fx: e.fx, fy: e.fy, tx: e.tx, ty: e.ty };
       // Outside the ground when it goes: a look at it, launcher then landing (a tap skips; never while he's chased).
-      if (pc && !pc.seated && !VENUE.inside(pc.x, pc.y)) h.playScene([{ ms: 1200, focus: { x: e.fx, y: e.fy }, caption: "", zoomAdd: 0 }, { ms: 2600, focus: { x: e.tx, y: e.ty }, caption: "", zoomAdd: 0 }]);
+      if (pc && !pc.seated && !VENUE.inside(pc.x, pc.y)) h.playScene([{ ms: 1200, focus: { x: e.fx, y: e.fy }, caption: "", zoomAdd: 0 }, { ms: e.kind === "exploding" || e.kind === "magnetic" ? 4800 : 3400, focus: { x: e.tx, y: e.ty }, caption: "", zoomAdd: 0 }]); // (long enough to see it kicked: the bang, or the pull)
       break;
     }
     case "fb_ball_in": a.play("kick", byDist(e.x, e.y, 0.55, 70)); break;
@@ -415,6 +426,7 @@ export function ballsEvent(h: BallsHost, e: any): void {
       a.play("gas_whoomph", byDist(e.x, e.y, 0.9, 90)); a.play("wall_crash", byDist(e.x, e.y, 0.6, 90), { rate: 0.8 }); later(500, () => a.play("crowd_ooh", 0.7));
       v.blast = { x: e.x, y: e.y, t0: now, tick: h.s.tick };
       const k = e.by ? h.s.actors[e.by] : undefined;
+      v.thrown.clear(); for (const id of [...(e.thrown ?? []), ...(e.out ?? [])]) v.thrown.set(id, now);
       v.boots.push({ x: k ? k.x : e.x, y: k ? k.y : e.y, tick: h.s.tick }); if (v.boots.length > 6) v.boots.shift();
       break;
     }
@@ -433,14 +445,22 @@ export function ballsEvent(h: BallsHost, e: any): void {
     }
     case "fb_ball_plain": if (e.why !== "goal") v.pulledAt = 0; break;
     case "fb_decoy_goal": a.play("crowd_jeer", 0.6); break;
+    case "fb_decoy_ruled": {
+      // Waved off: the whistle, a red cross over the net, and the men at the corner flag stop dancing and look.
+      const sec = h.s.match?.second;
+      a.play("whistle", 0.6);
+      if (sec) { v.cross = { x: sec.x, y: sec.y, t0: now }; for (const id of sec.men) if (!h.react.has(id)) h.react.set(id, { sheet: "notice", at: now, dur: 1100, face: { x: sec.x, y: sec.y } }); }
+      break;
+    }
     case "fb_choc_bite": a.play("munch", 0.55); later(700, () => a.play("munch", 0.5)); later(1500, () => a.play("munch", 0.5)); break;
     case "fb_second_end": {
       if (e.kind === "decoy") v.puffs.push({ x: e.x, y: e.y, t0: now, c: 0xff7a1a });
       if (e.kind === "chocolate" && e.why === "eaten") {
-        // The nearest of them brings it back up.
-        let best: Actor | null = null, bd = 9;
-        for (const id in h.s.actors) { const p = h.s.actors[id]; if (!p.fb || p.fb.team !== 1) continue; const d = Math.hypot(p.x - e.x, p.y - e.y); if (d < bd) { bd = d; best = p; } }
-        if (best) { h.spews.push({ x: best.x + Math.cos(best.facing) * 0.6, y: best.y + Math.sin(best.facing) * 0.6, t0: now }); a.play("spew", byDist(e.x, e.y, 0.8, 70)); }
+        // Three of them bring it back up, one after another, where they kneel.
+        const near: { p: Actor; d: number }[] = [];
+        for (const id in h.s.actors) { const p = h.s.actors[id]; if (!p.fb || !((p.fb.full ?? 0) > h.s.tick)) continue; near.push({ p, d: Math.hypot(p.x - e.x, p.y - e.y) }); }
+        near.sort((x, y) => x.d - y.d);
+        near.slice(0, 3).forEach((q, i) => later(i * 650, () => { h.spews.push({ x: q.p.x + Math.cos(q.p.facing) * 0.6, y: q.p.y + Math.sin(q.p.facing) * 0.6, t0: performance.now() }); if (i === 0) a.play("spew", byDist(e.x, e.y, 0.8, 70)); }));
       }
       break;
     }
@@ -457,7 +477,7 @@ export function ballsOwnBall(h: BallsHost): boolean {
 }
 
 /** Sat watching while there are two balls on the pitch: the whole width, centred between them. */
-export function ballsSeat(h: BallsHost): { span: number; x: number; y: number } | null {
+export function ballsSeat(h: BallsHost): { span: number; x: number; y: number; edge?: number } | null {
   const m = h.s.match, sec = m?.second;
   if (!m) return null;
   const v = VIEWS.get(h), now = performance.now(), tick = h.s.tick, b = m.ball;
@@ -468,15 +488,27 @@ export function ballsSeat(h: BallsHost): { span: number; x: number; y: number } 
   // (Sat waiting on the spot, ticking or humming: near enough to see which ball it is.)
   if (b.kind && b.kicked === undefined && Math.hypot(b.vx, b.vy) < 0.5) return { span: 22, x: b.x, y: b.y };
   if (sec) {
-    // The feast as it starts and as it ends; a decoy from the shot to the ruling.
-    if (sec.kind === "chocolate" && sec.eatFrom !== undefined && (tick - sec.eatFrom < 5 * 60 || sec.eaten > 0.86)) return { span: 15, x: sec.x, y: sec.y };
-    if (sec.kind === "decoy" && sec.goalAt !== undefined) return { span: 22, x: sec.x, y: sec.y };
+    // The feast from the first bite to the last; a decoy all the while it is live (it is the joke, not the match).
+    if (sec.kind === "chocolate" && sec.eatFrom !== undefined) return { span: 15, x: sec.x, y: sec.y };
+    // (In the net: the picture takes in the net and the corner flag they have run to, to dance.)
+    if (sec.kind === "decoy" && sec.goalAt !== undefined) { const gs = Math.sign(sec.x) || 1; return { span: 22, x: gs * (HL - 2.5), y: sec.y * 0.5, edge: HL }; }
+    if (sec.kind === "decoy") return { span: 26, x: sec.x, y: sec.y };
     return { span: 60, x: (b.x + sec.x) / 2, y: (b.y + sec.y) / 2 };
   }
   // (And for a moment after it goes, so the puff it goes in is still in the picture.)
   const q = v?.puffs[v.puffs.length - 1];
   if (q && now - q.t0 < 1600) return { span: 24, x: q.x, y: q.y };
   return null;
+}
+
+/** Thrown by the blast: how high off the grass he is just now (metres), and whether he is still black from it. */
+export function ballsThrown(h: object, id: string): { lift: number; scorch: boolean } | null {
+  const v = VIEWS.get(h), t0 = v?.thrown.get(id);
+  if (t0 === undefined || !v) return null;
+  const t = v.hold.blast !== undefined ? v.hold.blast : (performance.now() - t0) / 1000;
+  if (t > 40) { v.thrown.delete(id); return null; }
+  const k = t / 0.9;
+  return { lift: k < 1 ? 2.6 * 4 * k * (1 - k) : 0, scorch: true };
 }
 
 /** QA only: put balls straight in the magazine, and hold a moment still for the camera (or let go, with `{}`). */

@@ -83,7 +83,7 @@ const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, hydroEvent } from "./hydroView";
-import { ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
+import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import type { Paint3D } from "./three/gfx";
 import { PITCH as PITCH3, YAW as YAW3, forced3D, proven3D, remember3D, want3D } from "./three/cam";
 import { CAP, ensureFloor, setQuietFloors, ensureMaterials, facade, floodlight, matOf, adBoard, banner, pixelText as pixelTextOn, PPM, roof, TILE_FILES, type BuildingSpec } from "./build";
@@ -4115,8 +4115,16 @@ export class StadiumScene extends Phaser.Scene {
       const n = this.frames(`${key}-drag`), h0 = Math.floor(n / 2), f = h0 + (moving ? Math.floor((tick + Math.abs(hash(a.id)) % 50) * 0.12) % (n - h0) : 0);
       sp.setTexture(`${key}-drag`, dirIndex(Math.atan2(dragged.y - a.y, dragged.x - a.x)) * n + f);
     } else if (a.fb?.intent === "eat" || (a.fb?.full ?? 0) > tick) {
-      // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing; without that sheet, bent double over it.
-      if (has("fall")) { const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4)); } else { const c = Math.cos(a.facing); sp.setTexture(`${key}-rot`, di).setAngle(58 * c).setScale(scale, scale * (0.74 + 0.26 * Math.abs(c))); } // (bent to it from the sides; crouched to it from behind and in front)
+      // At the chocolate ball: down on his hands and knees with his face in it (the eat sheet: the drop, then the last
+      // four frames over and over); three of them bring it back up (the sick sheet); then up the way he went down.
+      const e = ballsEater(this, a, tick);
+      const toBall = this.s.match?.second ? dirIndex(Math.atan2(this.s.match.second.y - a.y, this.s.match.second.x - a.x)) : di;
+      if (e && e.sick !== null && has("sick")) { const n = this.frames(`${key}-sick`); sp.setTexture(`${key}-sick`, toBall * n + Math.min(n - 1, Math.min(4, n - 1) + Math.floor(e.sick / 0.16))); } // (he is on his hands and knees already: from that frame on)
+      else if (e && has("eat")) {
+        const n = this.frames(`${key}-eat`), loop = Math.min(4, n - 1), drop = n - loop;
+        const f = e.up < drop * 5 ? Math.max(0, Math.floor(e.up / 5)) : e.down < drop * 5 ? Math.floor(e.down / 5) : drop + [0, 1, 2, 3, 2, 1][Math.floor((e.down + Math.abs(hash(a.id)) % 40) / 7) % 6] % loop;
+        sp.setTexture(`${key}-eat`, toBall * n + Math.min(n - 1, f));
+      } else { const c = Math.cos(a.facing); sp.setTexture(`${key}-rot`, di).setAngle(58 * c).setScale(scale, scale * (0.74 + 0.26 * Math.abs(c))); } // (no sheet yet: bent to it)
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
       const n = this.frames(`${key}-search`);
       const h0 = Math.floor(n / 2);
@@ -4147,7 +4155,7 @@ export class StadiumScene extends Phaser.Scene {
     } else sp.setTexture(`${key}-rot`, Math.sin(a.facing) < 0 ? 4 : 0);
     // Throwing a punch: the punch frames (or a lunge) for a fifth of a second.
     const lg = this.lunge.get(a.id), la = lg ? (now - lg.at) / 220 : 1;
-    let lx = 0, ly = a.fb?.intent === "eat" ? -(Math.floor(tick / 9) % 2) * 2 : (a.fb?.full ?? 0) > tick ? -(Math.floor(tick / 20) % 2) * 3 : 0;
+    let lx = 0, ly = 0;
     // The double-take starts with a little jump, cartoon-style: the body says "eh?!" before the head turns.
     if (re && re.sheet === "notice" && now - re.at < re.dur * 0.35 && !a.seated) ly -= Math.round(Math.sin(((now - re.at) / (re.dur * 0.35)) * Math.PI) * 6);
     if (lg && la < 1 && !a.seated) {

@@ -319,9 +319,9 @@ function stepChocolate(w: World, m: MatchState, men: Actor[]): void {
     if (isDown(a, tick)) { steer(a, tick); return; }
     // His place in the ring round it: he kneels once he's there (or, late on, wherever he has got to), so
     // they end up all round it, not heaped on the side they came from.
-    const ang = (i / Math.max(1, men.length)) * Math.PI * 2, rr = 1.7 + (i % 2) * 0.5; // (wide enough that ten men bent over it are a ring of men, not a heap)
+    const ang = (i / Math.max(1, men.length)) * Math.PI * 2, rr = 1.3 + (i % 2) * 0.6; // (on hands and knees, faces at it: two rows, staggered)
     // (Deeper than it is wide: the picture looks down the pitch at a slant, and a round ring of men is a heap in it.)
-    const px = sec.x + Math.cos(ang) * rr, py = sec.y + Math.sin(ang) * rr * 1.5;
+    const px = sec.x + Math.cos(ang) * rr, py = sec.y + Math.sin(ang) * rr * 1.35;
     if (still && ((fb.intent === "eat" && d < 3.6) || Math.hypot(a.x - px, a.y - py) < 0.45 || (d < 2.4 && tick - sec.from > 60 * 7))) {
       // Down on his knees at it.
       fb.intent = "eat"; fb.tx = a.x; fb.ty = a.y; fb.sprint = false;

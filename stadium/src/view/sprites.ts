@@ -277,6 +277,8 @@ function classify(base: Base, r: number, g: number, b: number, y: number, lying 
   if (lying) {
     // On the floor the body isn't in its usual rows: go by colour alone.
     if (base === "steward" || base === "police") return h > 45 && h < 75 && s > 0.35 && l > 0.25 ? "vest" : null;
+    // (Portugal's kit is its own colours: the red is the shirt, the green the shorts. Dark browns are what he has brought up.)
+    if (base === "portugal") return (h < 12 || h > 335) && s > 0.45 && l > 0.2 ? "shirt" : h > 100 && h < 200 && s > 0.2 && l > 0.06 ? "legs" : null;
     if (s < 0.3 && l > 0.55) return base === "fanbare" ? null : "shirt";
     if (h > 190 && h < 250 && l > 0.08 && l < 0.3 && s > 0.25) return "trim";
     if (h > 190 && h < 250 && l >= 0.3) return "legs";
@@ -475,7 +477,8 @@ export class SpriteBank {
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] < 100) continue;
         const p = i / 4, y = Math.floor(p / W) % CELL;
-        const lyingNow = sheet === "fall" && Math.floor((p % W) / CELL) >= 4;
+        // (Down on the floor, or on hands and knees at the chocolate ball: from the fourth frame on.)
+        const col = Math.floor((p % W) / CELL), lyingNow = (sheet === "fall" && col >= 4) || ((sheet === "eat" || sheet === "sick") && col >= 3);
         if (rc.naked !== undefined && base === "fanbare" && !lyingNow && y > 52 && y <= 66) {
           // Not skin already, and not the black outline: paint it pink.
           const [, , l] = hsl(d[i], d[i + 1], d[i + 2]);

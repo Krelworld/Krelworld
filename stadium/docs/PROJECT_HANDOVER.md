@@ -192,6 +192,24 @@ handing back, blood gone after a checkpoint, the yard with one string. The openi
 pack handling. **Not seen: a real phone; the skip reaching kick-off (the test browser is too slow; it was watched for
 45 seconds and four minutes of game time).**
 
+## Arms, legs and heads (owner, 2 Dec, late: "I really like how combat feels")
+
+On the same held fist, no new buttons or menus (`stadium/maim.ts`, `view/hands.ts`):
+- **A run of blows follows through.** Every second swing of a run, if there is a man on the floor within a stride, goes
+  into him, and it finishes the one it started: his arm, his leg, then his head pulled off.
+- **Snapped arm**: he says so ("That's my wanking arm!") and cannot hit back. **Snapped leg**: he is on the floor for
+  the rest of the day, awake. On a man still standing, the third blow of a run breaks his arm.
+- **The head** is in Grozz's hand afterwards (it shows in the hand slot and the weapon slot): a thing to hit with,
+  and when the next man is out of reach the fist throws it. Whoever it hits goes down and the men round him flinch;
+  it lies where it lands and can be picked up and thrown again. With a head already in his hand, a floored man gets
+  the boot as before.
+- Each one lands like a blow (a crack, a jolt, a held instant) and the dead man spills his pockets as any other.
+  All of them are crimes, seen as such (severity 3; a head off is 4).
+
+Seen in one scripted 3D phone session (`brawl`: seven men round him, security moved away, the fist held for about
+fifteen seconds): six arms, three legs, two heads off and both thrown. `test/maim.test.ts` (4). Not seen: in motion,
+on a real phone, or with security present (he will be arrested or shot quickly: that is the game). No critic.
+
 ## WP8: what was done
 
 After the final whistle (and the film on the pitch, if he was in the ground for a win) the evening now plays

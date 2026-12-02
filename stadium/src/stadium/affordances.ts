@@ -19,6 +19,7 @@ const T: Record<string, ItemVerb[]> = {
   powder: ["line", "spike", "plant"],
   knife: ["strike", "plant", "tool"],
   brick: ["throw", "strike", "smash"],
+  head: ["throw", "strike"],
   bottle: ["throw", "strike", "smash"],
   pint_glass: ["throw", "strike", "smash"],
   hammer: ["strike", "throw", "tool"],

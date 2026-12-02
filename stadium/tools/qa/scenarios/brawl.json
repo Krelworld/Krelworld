@@ -1,0 +1,167 @@
+{
+ "name": "brawl",
+ "seed": "qa-brawl",
+ "about": "A mass brawl with the fist held (owner, 2 Dec): blows, arms and legs snapped, a head pulled off and thrown. Security moved away so that it lasts.",
+ "everyMs": 60000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,7); fs.forEach((a,i)=>{const an=i*0.9; a.x=pc.x+Math.cos(an)*(1.6+i*0.35); a.y=pc.y+Math.sin(an)*(1.4+i*0.3);}); Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); return 'ring of seven'",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-0"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-1"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-2"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-3"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-4"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-5"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-6"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-7"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "brawl-8"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "click",
+   "sel": "#throw"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "head-thrown"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' headless '+A.filter(a=>a.headless).length+' stamped '+A.filter(a=>a.splat&&!a.headless).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | throw '+(!document.getElementById('throw').hidden?document.getElementById('throw').textContent:'-')+' | health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "eval",
+   "js": "return 'heads on the ground '+Object.values(sc.s.items).filter(i=>i.def==='head'&&i.loc.k==='ground').length+' ending '+(sc.s.stadium.ending&&sc.s.stadium.ending.kind)"
+  }
+ ]
+}

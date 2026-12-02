@@ -9,6 +9,7 @@ import { createMatch, TEAMS } from "../football/setup";
 import { arrivalSpot, BOUNDS, KICKOFF_AT, KO_HOLD, KO_HOLD_MAX, PACE, rushAt, setBreaches, setKickoff, setVenue, SOLID, SPOTS, VENUE, type Venue } from "./layout";
 import { watchDay } from "./aftermath";
 import { stepVitals, watchVitals } from "./vitals";
+import { installMaim, watchMaim } from "./maim";
 import { newCampaign, type Campaign } from "./campaign";
 import { mayPass, newNpc, resetPathBudget, say, secs, spawnFan, spawnStaff, stepNpc } from "./npc";
 import { installBetting, installSettlement } from "./betting";
@@ -86,7 +87,7 @@ export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -289,6 +290,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   // (WP8: the evening news is made from what happens today.)
   watchDay(w);
   watchVitals(w);
+  watchMaim(w);
   const g: Game = { w, checkpoints: [], opp: oppKey, venue: venueId, campaign };
   saveCheckpoint(g, "arrival", "Arrival outside the ground");
   if (typeof window !== "undefined") startRecording(g, seed);

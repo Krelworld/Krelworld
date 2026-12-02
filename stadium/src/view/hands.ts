@@ -25,7 +25,7 @@ const REACH = 6.5;
 /** Seconds of quiet before a fight mode that came on by itself goes off again. */
 const CALM_SECS = 7;
 /** The rhythm of a held swing, in milliseconds. */
-const SWING_MS = 430, STAMP_MS = 650;
+const SWING_MS = 430, STAMP_MS = 650, SNAP_MS = 380;
 
 export class Hands {
   constructor(private sc: StadiumScene) {}
@@ -73,7 +73,8 @@ export class Hands {
       const a = s.actors[id];
       if (a.id === pc.id || a.hiddenIn || !a.npc || a.npc.job === "dog" || a.fb || sc.liftOf(a) !== lift) continue;
       const dx = a.x - pc.x, dy = a.y - pc.y, d = Math.hypot(dx, dy);
-      if (incapacitated(sc.w, a)) { if (!a.splat && d < fd) { fd = d; floor = a; } continue; }
+      // (On the floor: knocked out, dead, or awake with a broken leg.)
+      if (incapacitated(sc.w, a) || a.effects.legBroken) { if (!a.splat && d < fd) { fd = d; floor = a; } continue; }
       if (a.dead || d > REACH) continue;
       const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0);
       if (score < bs) { bs = score; best = a; }
@@ -85,28 +86,77 @@ export class Hands {
   label(t: Actor | null): string {
     if (!t) return "Swing";
     const pc = this.sc.pc, held = pc.hand ? this.sc.s.items[pc.hand] : undefined, w = held && hasProp(held, "weapon");
-    if (incapacitated(this.sc.w, t)) return `Stamp on ${short(personName(t))}`;
+    const fl = this.floorMove(t);
+    if (fl) return fl === "snaparm" ? `Snap ${short(personName(t))}'s arm` : fl === "snapleg" ? `Snap ${short(personName(t))}'s leg` : fl === "rip" ? `Rip ${short(personName(t))}'s head off` : `Stamp on ${short(personName(t))}`;
     return `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Hit"} ${short(personName(t))}`;
+  }
+
+  /** A man on the floor within a stride who still has something to break or pull off. */
+  private floorNear(): Actor | null {
+    const sc = this.sc, pc = sc.pc;
+    // (The one he has done most to already comes first: he finishes what he started, and the head comes off.)
+    let best: Actor | null = null, bs = -1e9;
+    for (const id in sc.s.actors) {
+      const a = sc.s.actors[id];
+      if (a.id === pc.id || a.hiddenIn || !a.npc || a.npc.job === "dog" || a.fb || a.splat) continue;
+      if (!(incapacitated(sc.w, a) || a.effects.legBroken)) continue;
+      const d = Math.hypot(a.x - pc.x, a.y - pc.y);
+      if (d > 2.3) continue;
+      const score = (a.effects.armBroken ? 3 : 0) + (a.effects.legBroken ? 3 : 0) - d;
+      if (score > bs) { bs = score; best = a; }
+    }
+    return best;
+  }
+
+  /** What the fist does to a man on the floor, in order: his arm, his leg, his head off (it is then in Grozz's hand
+   *  to throw); and if a head is already in his hand, the boot. Null for a man on his feet. */
+  floorMove(t: Actor | null): "snaparm" | "snapleg" | "rip" | "stamp" | null {
+    if (!t || t.splat) return null;
+    const sc = this.sc, down = incapacitated(sc.w, t) || !!t.effects.legBroken;
+    if (!down) return null;
+    if (!t.effects.armBroken) return "snaparm";
+    if (!t.effects.legBroken) return "snapleg";
+    const held = sc.pc.hand ? sc.s.items[sc.pc.hand] : undefined;
+    return held?.def === "head" && incapacitated(sc.w, t) ? "stamp" : "rip";
   }
 
   /** One blow at this man: land it if he's in reach, walk in and land it if he's not; a stamp if he's down. */
   swing(t: Actor | null): void {
     const sc = this.sc, pc = sc.pc, now = performance.now();
     if (!this.able()) return;
+    // (A run of blows is a run until he has stopped for a couple of seconds, however many presses it took.)
+    if (now - this.lastBlow > 2500) this.chain = 0;
     this.lastBlow = now;
     if (!t) { // Nobody there: he swings at the air (so the button always answers).
       sc.fp.punchAt = now; sc.lunge.set(pc.id, { dx: Math.cos(pc.facing), dy: Math.sin(pc.facing), at: now }); sc.audio.play("whoosh" as never, 0.5); this.nextSwing = now + SWING_MS; return;
     }
+    // The follow-through: every third swing of a run, if there is a man on the floor at his feet, goes into him
+    // (an arm, a leg, his head) and then it is back to whoever is standing. That is what keeps a brawl moving.
+    const standing = !(incapacitated(sc.w, t) || t.effects.legBroken);
+    if (standing && this.chain % 2 === 1) { const fl0 = this.floorNear(); if (fl0) { this.chain++; t = fl0; } }
+    // A head in his hand and the next man out of reach: he throws it.
+    const held0 = pc.hand ? sc.s.items[pc.hand] : undefined, d0 = Math.hypot(t.x - pc.x, t.y - pc.y);
+    if (held0?.def === "head" && !(incapacitated(sc.w, t) || t.effects.legBroken) && d0 > 2.4 && d0 < 12) {
+      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow();
+      this.chain++; this.nextSwing = now + SWING_MS; return;
+    }
     sc.picked = t.id;
     const base = { actor: pc.id, target: { k: "actor" as const, id: t.id } }, d = Math.hypot(t.x - pc.x, t.y - pc.y);
-    if (incapacitated(sc.w, t)) {
-      if (t.splat) return;
-      if (d < 1.7) { sc.pursue = null; sc.run({ label: "", priority: 1, action: { verb: "finish", ...base } }); }
-      else sc.setPursue({ id: t.id, kind: "stamp", until: now + 5000, path: [], pathAt: 0 });
-      this.nextSwing = now + STAMP_MS; return;
+    const fl = this.floorMove(t);
+    if (fl) {
+      // A man on the floor: an arm, a leg, then his head (to throw); with a head already in his hand, the boot.
+      const action = fl === "snaparm" ? { verb: "snap", ...base, arg: "arm" } : fl === "snapleg" ? { verb: "snap", ...base, arg: "leg" } : fl === "rip" ? { verb: "rip", ...base } : { verb: "finish", ...base };
+      if (d < 1.7) { sc.pursue = null; sc.run({ label: "", priority: 1, action }); }
+      else sc.setPursue({ id: t.id, kind: fl, until: now + 5000, path: [], pathAt: 0 });
+      this.nextSwing = now + (fl === "stamp" || fl === "rip" ? STAMP_MS : SNAP_MS); return;
     }
+    if (t.splat) return;
     this.chain++;
     const heavy = this.chain % 3 === 0;
+    // On a man still on his feet: the third blow of a run breaks his arm (he stops hitting back), and if he is
+    // somehow still up for the fifth, his leg goes and so does he. The haymaker is every third otherwise.
+    const snap = heavy && !t.effects.armBroken ? "arm" : this.chain % 5 === 0 && !t.effects.legBroken ? "leg" : "";
+    if (snap && d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "snap", ...base, arg: snap } }); this.nextSwing = now + SWING_MS; return; }
     if (d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) } }); }
     // (With a finger held down he gives up a man who's running after a second and a half and takes whoever's nearer.)
     else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + (this.hold ? 1500 : 6000), path: [], pathAt: 0 });
@@ -126,7 +176,7 @@ export class Hands {
     return true;
   }
   /** The finger came up (anywhere). */
-  release(): void { this.hold = null; this.chain = 0; }
+  release(): void { this.hold = null; }
   pressAct(): void { if (!this.combat) return; this.swing(this.target()); this.hold = {}; }
 
   /** The attack button went down. */

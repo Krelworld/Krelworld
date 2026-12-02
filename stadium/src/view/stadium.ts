@@ -128,7 +128,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 interface TickerLine { text: string; src: string; big: boolean }
 
 /** A PixelLab picture of an item, if there is one. */
-const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
+const ICONS = new Set(["head", "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
   "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet"]);
 interface RingItem { label: string; icon: string; kind: string; item?: string; arg?: string; main?: boolean; glyph?: string; opt?: Option }
 export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
@@ -642,6 +642,31 @@ export class StadiumScene extends Phaser.Scene {
       case "slapped": { a.play("punch", 0.6, { rate: 1.6 }); const who = s.actors[e.who]; if (who) { this.flashAt.set(e.who, performance.now()); this.trauma = Math.min(1, this.trauma + 0.2); } break; }
       case "radioed": a.play("radio_squelch", 0.25 + near(e.x, e.y, 40) * 0.35, { minGap: 10 }); break;
       case "headsplat": { this.stamp(e); break; }
+      // Worse things (maim.ts). Each lands like a blow: a crack, a jolt, a held instant, and on with the fight.
+      case "snapped": {
+        const who = s.actors[e.who]; if (!who) break;
+        a.play("stomp_crunch", 1, { rate: e.part === "arm" ? 1.5 : 1.15 }); a.play("scream", 0.55, { rate: 1.1 });
+        this.spray(who.x, who.y, e.part === "arm" ? 1.2 : 0.4, Math.random() - 0.5, Math.random() - 0.5, 10, 1.1);
+        this.cameras.main.shake(140, 0.008); this.buzz([25, 20, 45]); this.hitStopUntil = performance.now() + 90;
+        if (e.by === pcId) this.trauma = Math.min(1, this.trauma + 0.25);
+        break;
+      }
+      case "beheaded": {
+        const who = s.actors[e.who]; if (!who) break;
+        a.play("flesh_rip", 1); a.play("gore_burst", 0.9); setTimeout(() => a.play("gore_spurt", 0.8), 260);
+        for (let i = 0; i < 6; i++) { const an = (i / 6) * Math.PI * 2; this.spray(who.x, who.y, 0.5, Math.cos(an) * 0.6, Math.sin(an) * 0.6, 16, 1.9); }
+        this.gibs(who.x, who.y, 7);
+        this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.15, max: 1.9, grow: 1.1 });
+        this.cameras.main.shake(320, 0.014); this.buzz([60, 30, 90]); this.hitStopUntil = performance.now() + 150; this.slowUntil = performance.now() + 500;
+        this.trauma = Math.min(1, this.trauma + 0.5);
+        break;
+      }
+      case "head_hit": {
+        a.play("head_splat", 0.9); a.play("bodyfall", 0.8);
+        this.spray(e.x, e.y, 1.4, Math.random() - 0.5, Math.random() - 0.5, 20, 1.6);
+        this.cameras.main.shake(200, 0.009); this.buzz([40, 30]); this.hitStopUntil = performance.now() + 100;
+        break;
+      }
       case "radio_call": {
         a.play("radio_squelch", 0.9);
         if (e.by === pcId) setTimeout(() => this.bark(e.dead ? "radio_kill" : "radio_ko", 1, true), 250);
@@ -5007,7 +5032,7 @@ export class StadiumScene extends Phaser.Scene {
       this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
       const thr = $("throw");
       const ta = (this as any).throwAt as Actor | null;
-      const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass"]);
+      const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass", "head"]);
       const canThrow = !!pc.hand && !pc.heldBy && !pc.hiddenIn && can(this.s.items[pc.hand], "throw") && (fighting || MISSILE.has(this.s.items[pc.hand]?.def ?? ""));
       thr.hidden = !canThrow;
       // Short labels: the verb and the last word of their name ("Big Kev" is Kev, "Steward Pauline" is Pauline).
@@ -5775,7 +5800,7 @@ export class StadiumScene extends Phaser.Scene {
     const u = this.pendingUse!, pc = this.pc, s = this.s, it = s.items[u.item], now = performance.now();
     if (!it || it.loc.k === "gone" || now > u.until || pc.heldBy) { this.pendingUse = null; return false; }
     const d = Math.hypot(u.x - pc.x, u.y - pc.y);
-    const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass"]);
+    const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass", "head"]);
     if (MISSILE.has(it.def) && d < 11 && d > 2.2) {
       this.walkTo = null; this.pendingUse = null; pc.moveX = pc.moveY = 0;
       if (pc.hand !== it.id) dispatch(this.w, { verb: "hold", actor: pc.id, item: it.id });
@@ -5896,7 +5921,7 @@ export class StadiumScene extends Phaser.Scene {
       if (o.action) { const { verb, ...rest } = o.action; can = possibleVerbs(this.w, rest).includes(verb); }
       if (can) { pc.moveX = pc.moveY = 0; this.pursue = null; this.run(o); return; }
     }
-    const reach = p.kind === "opt" ? 1.3 : p.kind === "talk" ? 2.6 : p.kind === "radio" ? 11 : p.kind === "bribe" ? 2 : ["loot", "drag", "stamp", "flay"].includes(p.kind) ? 1.4 : 1.25;
+    const reach = p.kind === "opt" ? 1.3 : p.kind === "talk" ? 2.6 : p.kind === "radio" ? 11 : p.kind === "bribe" ? 2 : ["loot", "drag", "stamp", "flay", "snaparm", "snapleg", "rip"].includes(p.kind) ? 1.4 : 1.25;
     const d = Math.hypot(t.x - pc.x, t.y - pc.y);
     const sneak = p.kind === "takedown";
     // Behind him, near enough (the strike forgives a half turn, so this does too).
@@ -5917,6 +5942,9 @@ export class StadiumScene extends Phaser.Scene {
         p.kind === "pickpocket" ? { verb: "pickpocket", ...base } :
         p.kind === "drag" ? { verb: "drag", ...base } :
         p.kind === "stamp" ? { verb: "finish", ...base } :
+        p.kind === "snaparm" ? { verb: "snap", ...base, arg: "arm" } :
+        p.kind === "snapleg" ? { verb: "snap", ...base, arg: "leg" } :
+        p.kind === "rip" ? { verb: "rip", ...base } :
         p.kind === "radio" ? { verb: "radio", ...base } :
         p.kind === "flay" ? { verb: "flay", ...base, arg: p.arg, item: pc.hand ?? undefined } : null;
       this.pursue = null;

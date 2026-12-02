@@ -43,16 +43,17 @@ export function plain(w: World, m: MatchState, why: string): void {
   if (was) ev(w, "fb_ball_plain", { was, why });
 }
 
+/** Play has stopped (a goal, the end of a period): every special ball is over. */
+export function clearSpecial(w: World, m: MatchState, why = m.phase === "goal_pause" ? "goal" : "play_stopped"): void {
+  plain(w, m, why);
+  if (m.second) endSecond(w, m, "play_stopped");
+}
+
 /** First thing every match tick. */
 export function stepSpecial(w: World, m: MatchState): void {
   const b = m.ball;
   if (b.kind === undefined && b.kicked === undefined && b.origin === undefined && b.pulled === undefined && !m.second) return;
-  if (m.phase !== "live" && m.phase !== "restart") {
-    const why = m.phase === "goal_pause" ? "goal" : "play_stopped";
-    plain(w, m, why);
-    if (m.second) endSecond(w, m, "play_stopped");
-    return;
-  }
+  if (m.phase !== "live" && m.phase !== "restart") return clearSpecial(w, m);
   if (b.kind === "exploding") { if (b.kicked !== undefined && w.state.tick > b.kicked) detonate(w, m); }
   else if (b.kind === "magnetic") stepMagnetic(w, m);
   else if (!b.kind) plain(w, m, "stray");

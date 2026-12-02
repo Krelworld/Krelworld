@@ -4070,9 +4070,9 @@ export class StadiumScene extends Phaser.Scene {
       // Loop the bent-over half of the cycle; the first half is him straightening up.
       const n = this.frames(`${key}-drag`), h0 = Math.floor(n / 2), f = h0 + (moving ? Math.floor((tick + Math.abs(hash(a.id)) % 50) * 0.12) % (n - h0) : 0);
       sp.setTexture(`${key}-drag`, dirIndex(Math.atan2(dragged.y - a.y, dragged.x - a.x)) * n + f);
-    } else if (a.fb?.intent === "eat" && !moving && has("fall")) {
-      // Eating the chocolate ball: bent over it (the fall's last-but-one frame), bobbing.
-      const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 2));
+    } else if (a.fb?.intent === "eat" && has("fall")) {
+      // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing.
+      const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4));
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
       const n = this.frames(`${key}-search`);
       const h0 = Math.floor(n / 2);
@@ -4103,7 +4103,7 @@ export class StadiumScene extends Phaser.Scene {
     } else sp.setTexture(`${key}-rot`, Math.sin(a.facing) < 0 ? 4 : 0);
     // Throwing a punch: the punch frames (or a lunge) for a fifth of a second.
     const lg = this.lunge.get(a.id), la = lg ? (now - lg.at) / 220 : 1;
-    let lx = 0, ly = a.fb?.intent === "eat" && !moving ? -(Math.floor(tick / 9) % 2) * 2 : 0;
+    let lx = 0, ly = a.fb?.intent === "eat" ? -(Math.floor(tick / 9) % 2) * 2 : 0;
     // The double-take starts with a little jump, cartoon-style: the body says "eh?!" before the head turns.
     if (re && re.sheet === "notice" && now - re.at < re.dur * 0.35 && !a.seated) ly -= Math.round(Math.sin(((now - re.at) / (re.dur * 0.35)) * Math.PI) * 6);
     if (lg && la < 1 && !a.seated) {

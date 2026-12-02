@@ -227,7 +227,8 @@ export function drawBalls(h: BallsHost): void {
   const L0 = { x: sp.launcher.x, y: sp.launcher.y };
   const restartWaiting = !!m && m.phase === "restart" && bv.queue.length > 0 && !bv.flight;
   if (near(L0, 45) || pc?.seated) {
-    bv.queue.slice(0, 3).forEach((k, i) => { const r = sh.rack[2 - i]; pen.at(r.x, r.y, 0.1); ballPic(pen, k, r.z - 0.15, 0.3, tsec, v.frame); });
+    // (The head of the queue is in the arm's cup while it's cocked.)
+    bv.queue.slice(restartWaiting ? 1 : 0, 3).forEach((k, i) => { const r = sh.rack[2 - i]; pen.at(r.x, r.y, 0.1); ballPic(pen, k, r.z - 0.15, 0.3, tsec, v.frame); });
     // The arm: lying back at rest, cocked hard when a ball's about to go, whipped over and back when it does.
     const held = v.hold.flight !== undefined && v.fired;
     const since = held ? 0.15 : (now - v.armAt) / 1000, rest = 2.75, cocked = 3.05, over = 1.0;
@@ -265,8 +266,8 @@ export function drawBalls(h: BallsHost): void {
     // The magnet: stood up in a net, or flat where it was put down; it judders while it's pulling.
     const mg = bv.magnet;
     if (mg && !mg.carried) {
-      const inNet = Math.abs(Math.abs(mg.x) - 37.2) < 1.5 && Math.abs(mg.y) < 4, jud = mg.pulling && v.pulledAt ? (v.frame % 2 ? 2 : -2) / (P.S / 32) : 0;
-      const mk = atLeast(0.9, 22) / 0.9;
+      // (Two points either way, every other frame.)
+      const mk = atLeast(0.9, 22) / 0.9, inNet = Math.abs(Math.abs(mg.x) - 37.2) < 1.5 && Math.abs(mg.y) < 4, jud = mg.pulling && v.pulledAt ? ((v.frame % 2 ? 2 : -2) * mpp * u32) / mk : 0;
       if (inNet) { pen.at(mg.x, mg.y, 0.1); magnetPic(pen, jud, mk); } else { pen.flat(0.05); pen.at(mg.x, mg.y, 0.02).flat(0.05); magnetPic(pen, 0, mk); }
     }
     // The official ball, altered.
@@ -309,7 +310,7 @@ export function drawBalls(h: BallsHost): void {
         const zk = atLeast(0.45, 11) / 0.45;
         if (sec.eaten > 0) for (let i = 0; i < 6; i++) { const k = (tsec * 1.6 + i / 6) % 1, a = i * 1.05 + Math.floor(tsec * 1.6 + i / 6) * 2.3; fxp.at(sec.x + Math.cos(a) * 0.4 * k * zk, sec.y + Math.sin(a) * 0.3 * k * zk, 0.15).dot(0, (6 + Math.sin(k * Math.PI) * 14) * zk, 1.8 * zk, 0x5a3418, 1 - k * 0.5); }
         if (sec.eaten >= 0.5 && !v.gulped) { v.gulped = true; h.audio.play("gulp", 0.5); }
-        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; fxp.at(a.x + Math.cos(f) * 0.25, a.y + Math.sin(f) * 0.25, 0.2).dot(0, 26 + (v.frame % 2), 2.2 * Math.min(2, zk), 0x4a2a12); }
+        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; fxp.at(a.x + Math.cos(f) * 0.4, a.y + Math.sin(f) * 0.4, 0.2).dot(0, 15 + (v.frame % 2) * 2, 2.2 * Math.min(2, zk), 0x4a2a12); }
       }
     }
   }

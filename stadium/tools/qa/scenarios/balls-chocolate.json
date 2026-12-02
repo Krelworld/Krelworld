@@ -121,7 +121,7 @@
   },
   {
    "do": "eval",
-   "js": "const m = sc.s.match, sec = m.second; return sec ? 'eaten ' + sec.eaten.toFixed(2) + ' eating ' + sec.men.filter(id => sc.s.actors[id].fb.intent === 'eat').length + ' of ' + sec.men.length : 'no second ball'",
+   "js": "const m = sc.s.match, sec = m.second; return sec ? 'eaten ' + sec.eaten.toFixed(2) + ' eating ' + sec.men.filter(id => sc.s.actors[id].fb.intent === 'eat').length + ' of ' + sec.men.length + '; their pictures ' + sec.men.slice(0, 4).map(id => { const p = sc.spritePool.get(id); return p ? p.texture.key.split('-').pop() + '@' + Math.round(p.angle) : '-'; }).join(' ') : 'no second ball'",
    "ms": 200
   },
   {

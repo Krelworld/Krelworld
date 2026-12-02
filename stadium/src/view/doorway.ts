@@ -28,15 +28,24 @@ export class Doorway {
 
   get open(): boolean { return this.host.style.display !== "none"; }
 
+  private finish: (() => void) | null = null;
+  /** Cut it short (he's turned round in the doorway): hidden at once, and whoever's waiting on it is told. */
+  stop(): void {
+    cancelAnimationFrame(this.raf);
+    this.host.style.display = "none";
+    const f = this.finish; this.finish = null; f?.();
+  }
+
   /** Play it; resolves when it's done. `walk(i)` gives Grozz from behind, walking frame i. */
   play(o: { door: string; sign: string; bg: string; fg: string; wall: string; walk: (i: number) => DoorwayFigure | null }, ms = 950): Promise<void> {
-    cancelAnimationFrame(this.raf);
+    this.stop();
     this.host.style.display = "flex";
     const t0 = performance.now();
     return new Promise((done) => {
+      this.finish = done;
       const step = () => {
         const t = (performance.now() - t0) / ms;
-        if (t >= 1) { this.host.style.display = "none"; done(); return; }
+        if (t >= 1) { this.stop(); return; }
         this.draw(o, t);
         this.raf = requestAnimationFrame(step);
       };

@@ -1,0 +1,28 @@
+{
+  "name": "doorflicker",
+  "seed": "qa-door",
+  "about": "Walking into and out of buildings, and dithering on a doorstep: is it one clean dip each way? A per-frame sampler records the fade, the room drawn, the zoom and the camera; the last eval line in steps.log is the summary (dips, room changes, zoom or camera moving while the picture is visible).",
+  "everyMs": 900,
+  "maxShots": 70,
+  "steps": [
+    { "do": "wait", "s": 6 },
+    { "do": "eval", "js": "const f = document.getElementById('fade'); window.__flick = []; window.__enters = []; const orig = sc.enterRoom.bind(sc); sc.enterRoom = (id) => { window.__enters.push({ t: performance.now(), id, y: sc.pc.y }); return orig(id); }; const loop = () => { const cam = sc.cameras.main; window.__flick.push({ t: performance.now(), op: +getComputedStyle(f).opacity, on: f.classList.contains('on'), room: sc.roomShown, id: sc.roomId, z: cam.zoom, cx: sc.camX, cy: sc.camY, y: sc.pc.y, dw: !!(sc.doorway && sc.doorway.open), card: !document.getElementById('roomCard').hidden }); requestAnimationFrame(loop); }; requestAnimationFrame(loop); return 'sampler on'" },
+    { "do": "tp", "x": 36, "y": 77, "settle": 4 },
+    { "do": "shot", "name": "ck-outside" },
+    { "do": "walk", "x": 36, "y": 67, "max": 25 },
+    { "do": "wait", "s": 3 }, { "do": "shot", "name": "ck-inside" },
+    { "do": "walk", "x": 36, "y": 77.5, "max": 25 },
+    { "do": "wait", "s": 3 }, { "do": "shot", "name": "ck-out-again" },
+    { "do": "eval", "js": "sc.pc.x = 36; sc.pc.y = 73.3; sc.pc.moveX = sc.pc.moveY = 0; return 'on the doorstep'", "ms": 1500 },
+    { "do": "hold", "keys": "W", "s": 0.4 }, { "do": "hold", "keys": "S", "s": 0.4 },
+    { "do": "hold", "keys": "W", "s": 0.4 }, { "do": "hold", "keys": "S", "s": 0.4 },
+    { "do": "hold", "keys": "W", "s": 0.4 }, { "do": "hold", "keys": "S", "s": 0.4 },
+    { "do": "wait", "s": 3 }, { "do": "shot", "name": "ck-after-dither" },
+    { "do": "tp", "x": -46, "y": 84, "settle": 4 },
+    { "do": "walk", "x": -46, "y": 76, "max": 25 },
+    { "do": "wait", "s": 3 }, { "do": "shot", "name": "pub-inside" },
+    { "do": "walk", "x": -46, "y": 84, "max": 25 },
+    { "do": "wait", "s": 3 }, { "do": "shot", "name": "pub-out" },
+    { "do": "eval", "js": "const F = window.__flick, E = window.__enters; let dips = 0, roomFlips = 0, cardWrong = 0; const visZoom = [], camJump = []; for (let i = 1; i < F.length; i++) { const a = F[i - 1], b = F[i]; if (b.on && !a.on) dips++; if (b.room !== a.room) roomFlips++; if (b.card && b.room !== b.id) cardWrong++; if (b.op < 0.5 && Math.abs(b.z - a.z) > 0.004) visZoom.push(+(b.t / 1000).toFixed(2)); if (b.op < 0.5 && Math.hypot(b.cx - a.cx, b.cy - a.cy) > 40) camJump.push(+(b.t / 1000).toFixed(2)); } return JSON.stringify({ frames: F.length, enters: E.map((e) => [+(e.t / 1000).toFixed(2), e.id, +e.y.toFixed(2)]), dips, roomFlips, visibleZoomFrames: visZoom.length, visibleZoomAt: visZoom.slice(0, 40), visibleCamJumps: camJump, cardForWrongRoom: cardWrong, fadeTrace: F.filter((f, i) => i && (f.on !== F[i - 1].on || f.room !== F[i - 1].room || f.dw !== F[i - 1].dw)).map((f) => [+(f.t / 1000).toFixed(2), f.on ? 'on' : 'off', +f.op.toFixed(2), f.room, f.dw ? 'dw' : '', +f.z.toFixed(2)]) })" }
+  ]
+}

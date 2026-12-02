@@ -19,7 +19,9 @@ import type { Clip } from "./audio";
 import type { Puppet } from "./finale";
 import type { StadiumScene } from "./stadium";
 
-const T = { glass: 9000, lenny: 12500, end: 20000 };
+// The glass is on the clock. What follows waits for the commentators: the cut to the lion comes when they have
+// finished with the glass, and the paper when they have handed back to the studio (each with a limit).
+const T = { glass: 6000, lennyHeld: 10500, endHeld: 19500, stop: 45000 };
 const hash = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 interface Fan { id: string; from: { x: number; y: number }; home: { x: number; y: number }; go: number; ring?: { x: number; y: number } }
 
@@ -28,7 +30,7 @@ export class Afterparty {
   done = true;
   /** For looking at it: hold the film at this many milliseconds in (a test session's camera). */
   freeze: number | undefined;
-  private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; end: number; cutAt: number; skip: () => void } | null = null;
+  private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
   get on(): boolean { return !!this.act; }
   /** From the film's first frame until the next day: nobody's speech bubble over it, or in the paper's photograph. */
   quiet = false;
@@ -52,12 +54,14 @@ export class Afterparty {
       const ang = i * 2.399, r = 1.7 + Math.sqrt(i) * 1.3;
       const home = i === 0 ? { x: c.x + 0.95, y: c.y + 0.1 } : { x: c.x + Math.cos(ang) * r * 1.25, y: c.y + Math.sin(ang) * r * 0.8 };
       const sd = hash(i, 1) < 0.75 ? side : -side;
+      // (Nobody stands between the camera and the lion: he has to be seen waving.)
+      if (l && Math.abs(home.x - l.x) < 2.4 && home.y > l.y - 0.4 && home.y < l.y + 5) home.x = l.x + (home.x >= l.x ? 2.6 : -2.6) + (hash(i, 7) - 0.5);
       return { id: a.id, home, from: { x: home.x + (hash(i, 2) - 0.5) * 8, y: sd * (HW + 2 + hash(i, 3) * 3) }, go: 100 + i * 60 };
     });
     // Whoever is going to be kicked gets most of them round him.
-    if (l) { const ring = fans.slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 0.82 + (j / Math.max(1, ring.length - 1)) * Math.PI * 1.36, r = 1.35 + (j % 3) * 0.6; f.ring = { x: l.x + Math.cos(a) * r * 1.15, y: l.y + Math.sin(a) * r * 0.75 }; }); }
-    const skip = () => { const a = this.act; if (a && performance.now() - a.t0 > 2500 && this.freeze === undefined) a.t0 = performance.now() - (a.end - 450); };
-    this.act = { t0: performance.now(), c, l, lenny: pcIsLenny ? pc.id : mascot?.id ?? null, pcIsLenny, fans, victim: fans[0]?.id ?? null, from: { x: c.x - 3, y: side * (HW + 2) }, done: new Set(), end: l ? T.end : T.lenny + 500, cutAt: 0, skip };
+    if (l) { const ring = fans.slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 0.97 + (j / Math.max(1, ring.length - 1)) * Math.PI * 1.06, r = 1.3 + (j % 4) * 0.5; f.ring = { x: l.x + Math.cos(a) * r * 1.15, y: l.y + Math.sin(a) * r * 0.75 }; }); }
+    const skip = () => { const a = this.act; if (a && performance.now() - a.t0 > 2500 && this.freeze === undefined && a.endAt === undefined) { a.endAt = performance.now() - a.t0 + 450; sc.boothView?.booth.hush(); } };
+    this.act = { t0: performance.now(), c, l, lenny: pcIsLenny ? pc.id : mascot?.id ?? null, pcIsLenny, fans, victim: fans[0]?.id ?? null, from: { x: c.x - 3, y: side * (HW + 2) }, done: new Set(), cutAt: 0, skip };
     this.done = false; this.quiet = true;
     document.body.classList.add("after");
     document.addEventListener("pointerdown", skip, true);
@@ -73,17 +77,30 @@ export class Afterparty {
     const a = this.act, sc = this.sc;
     if (!a) return;
     const pc = sc.pc, t = this.freeze ?? performance.now() - a.t0;
-    if (!pc || !sc.s.stadium!.ending || t > a.end + 1500) { this.finish(); return; }
+    if (!pc || !sc.s.stadium!.ending || t > T.stop) { this.finish(); return; }
+    // The beats that wait for the words (held still for a test's camera, they are where they would usually fall).
+    const booth = sc.boothView?.booth, held = this.freeze !== undefined;
+    if (a.l) {
+      if (held) a.lennyAt = T.lennyHeld;
+      else if (a.lennyAt === undefined && t >= T.glass + 3600 && (!booth?.busy || t >= T.glass + 9500)) a.lennyAt = t;
+    }
+    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 4800) : t - T.glass - 3600;
+    if (!held && a.endCued === undefined && sinceTurn >= 0 && (!booth?.busy || sinceTurn > 7000)) { a.endCued = t; sc.boothView?.cue("riot_end"); }
+    // (The dark comes down as they hand back to the studio; the paper when they have said good night.)
+    if (a.endCued !== undefined && t >= a.endCued + 2600) document.getElementById("fade")?.classList.add("on", "mine");
+    if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 3000 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 100;
+    if (held) a.endAt = a.l ? T.endHeld : T.glass + 6000;
+    const tl = a.lennyAt ?? Infinity, te = a.endAt ?? Infinity;
     const P = sc.finale.puppets, s = sc.s;
     const once = (name: string, at: number, f: () => void) => { if (t >= at && !a.done.has(name)) { a.done.add(name); try { f(); } catch { /* an effect is never worth a stuck ending */ } } };
     const play = (c: string, v: number) => sc.audio.play(c as Clip, v);
     const ease = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
-    const turned = t >= T.lenny && !!a.l;
+    const turned = t >= tl && !!a.l;
     // The camera: the pitch filling up; then close on him; then the lion.
-    const focus = turned && !a.pcIsLenny ? a.l! : a.c, zoomAdd = t >= T.glass && t < T.lenny ? 1 : turned ? (a.pcIsLenny ? 0 : -1) : -2;
+    const focus = turned && !a.pcIsLenny ? a.l! : a.c, zoomAdd = t >= T.glass && t < tl ? 1 : turned ? 0 : -2;
     const shot = turned && !a.pcIsLenny ? 2 : t >= T.glass ? 1 : 0;
     if (shot !== a.cutAt) { a.cutAt = shot; sc.roomSnap = true; }
-    sc.startCine(this.freeze !== undefined ? 1e5 : a.end - t + 400, { focus, zoomAdd, caption: "" });
+    sc.startCine(held ? 1e5 : Math.min(5000, te - t + 400), { focus, zoomAdd, caption: "" });
     if (sc.roomSnap) sc.setZoom();
 
     // The supporters: over the barriers at a run, then where they stand, arms up.
@@ -91,9 +108,9 @@ export class Afterparty {
       const k = ease((t - f.go) / (700 + Math.hypot(f.home.x - f.from.x, f.home.y - f.from.y) * 100));
       let x = f.from.x + (f.home.x - f.from.x) * k, y = f.from.y + (f.home.y - f.from.y) * k;
       let pose: Puppet["pose"] = k < 1 ? "run" : "cheer", facing = k < 1 ? Math.atan2(f.home.y - f.from.y, f.home.x - f.from.x) : Math.PI / 2 + (hash(i, 5) - 0.5) * 1.6, kk = hash(i, 6);
-      if (f.ring && a.l && t >= T.lenny) {
+      if (f.ring && a.l && t >= tl + 700) {
         // No cause, only effect: they go for the lion.
-        const k2 = ease((t - T.lenny - (i % 6) * 70) / 1100);
+        const k2 = ease((t - tl - 700 - (i % 6) * 70) / 1100);
         x = f.home.x + (f.ring.x - f.home.x) * k2; y = f.home.y + (f.ring.y - f.home.y) * k2;
         facing = Math.atan2(a.l.y - y, a.l.x - x);
         pose = k2 < 1 ? "run" : i % 2 ? "kick" : "punch"; kk = ((t + i * 137) % 520) / 520;
@@ -106,23 +123,21 @@ export class Afterparty {
       P.set(f.id, { x, y, facing, pose, k: kk });
     });
     // Grozz: onto the pitch with the rest, and both fists in the air.
-    const kG = ease(t / 3000);
+    const kG = ease(t / 2600);
     let g: Puppet = { x: a.from.x + (a.c.x - a.from.x) * kG, y: a.from.y + (a.c.y - a.from.y) * kG, facing: kG < 1 ? Math.atan2(a.c.y - a.from.y, a.c.x - a.from.x) : Math.PI / 2, pose: kG < 1 ? "run" : "cheer", k: 0 };
     if (t >= T.glass + 350 && t < T.glass + 1250) g = { x: a.c.x, y: a.c.y, facing: 0, pose: "punch", k: Math.min(0.99, (t - T.glass - 350) / 520) };
-    if (a.pcIsLenny && t >= T.lenny + 1100) { const d = t - T.lenny - 1100; g = { x: a.c.x, y: a.c.y, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450) }; }
+    if (a.pcIsLenny && t >= tl + 1900) { const d = t - tl - 1900; g = { x: a.c.x, y: a.c.y, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450) }; }
     P.set(pc.id, g);
     // Lenny: waving at everybody, until they arrive.
     if (a.lenny && a.l && !a.pcIsLenny) {
-      const la = s.actors[a.lenny], d = t - T.lenny - 1100;
+      const la = s.actors[a.lenny], d = t - tl - 1900;
       if (la) P.set(la.id, la.dead ? { ...a.l, facing: Math.PI / 2, pose: "lying", k: 1 } : d < 0 ? { ...a.l, facing: Math.PI / 2, pose: "cheer", k: 0.3 } : { ...a.l, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450) });
     }
 
     // Sound, the commentators, and the blood.
     once("roar", 0, () => { play("goal_roar", 0.9); sc.buzz(40); });
     once("chant", 700, () => play("chant_eng", 0.9));
-    // (If they are still on the result, the result is what is said over this.)
-    once("say1", 5300, () => sc.boothView?.cue("victory", true));
-    once("clap", 5200, () => play("chant_clap", 0.8));
+    once("clap", 3600, () => play("chant_clap", 0.8));
     once("glass", T.glass + 700, () => {
       const v = a.fans[0];
       play("glass_smash", 1); play("hit2", 0.8);
@@ -130,21 +145,20 @@ export class Afterparty {
       sc.cameras.main.shake(220, 0.009); sc.buzz([40, 30, 60]); sc.hitStopUntil = performance.now() + 110;
     });
     once("down", T.glass + 1350, () => play("bodyfall", 0.8));
-    once("say2", T.glass + 900, () => sc.boothView?.cue("riot_glass"));
+    once("say2", T.glass + 700, () => sc.boothView?.cue("riot_glass"));
     once("chant2", T.glass + 1700, () => play("chant_eng", 0.8));
-    if (a.l) {
+    if (a.l && tl < Infinity) {
       const l = a.l;
-      once("say3", T.lenny + 900, () => sc.boothView?.cue("riot_lenny"));
-      once("first", T.lenny + 1100, () => { play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
-      for (let n = 0; n < 22; n++) once(`boot${n}`, T.lenny + 1500 + n * 265, () => {
+      once("say3", tl + 2100, () => sc.boothView?.cue("riot_lenny"));
+      once("first", tl + 1900, () => { play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
+      for (let n = 0; n < 60; n++) once(`boot${n}`, tl + 2300 + n * 265, () => {
         const an = hash(n, 9) * Math.PI * 2;
         play(["hit1", "hit2", "hit3", "weaponhit"][n % 4], 0.55); sc.spray(l.x, l.y, 0.35, Math.cos(an), Math.sin(an), 7, 1.1);
         if (n % 5 === 4) { sc.gibs(l.x, l.y, 3); sc.cameras.main.shake(120, 0.004); }
       });
-      once("say4", a.end - 600, () => sc.boothView?.cue("riot_end"));
-    } else once("say4", a.end - 600, () => sc.boothView?.cue("riot_end"));
-    once("fade", a.end - 450, () => document.getElementById("fade")?.classList.add("on", "mine"));
-    if (t >= a.end) this.finish();
+    }
+    if (te < Infinity) once("fade", te - 450, () => document.getElementById("fade")?.classList.add("on", "mine"));
+    if (t >= te) this.finish();
   }
 
   /** Confetti, standing in the world. `u` is a thirty-second of a metre on screen. */
@@ -154,6 +168,17 @@ export class Afterparty {
     const t = (this.freeze ?? performance.now() - a.t0) / 1000, COL = [0xffffff, 0xd7263d, 0xf4f4f4, 0x24459c, 0xd7263d];
     const mid = a.l && !a.pcIsLenny ? { x: (a.c.x + a.l.x) / 2, y: a.c.y } : a.c;
     at?.(mid.x, mid.y + 9, 0.2);
+    // The glass: in his fist from the moment he turns, until it is in the man's face.
+    const tg = t * 1000 - T.glass;
+    if (tg > 2700 - T.glass && tg < 700) {
+      // (Up in his fist while he sings; down and across as he turns.)
+      const k = Math.max(0, Math.min(1, (tg - 350) / 350)), up = Math.max(0, Math.min(1, -tg / 400)), gx = a.c.x + 0.34 + k * 0.42 + up * 0.08, gy = a.c.y + 0.06, gz = 1.3 + up * 0.5 + 0.25 * Math.sin(Math.min(1, Math.max(0, (tg + 300) / 650)) * Math.PI) * (1 - up);
+      const x = sx(gx, gy), y = sy(gx, gy, gz);
+      at?.(gx, gy, 0.3);
+      g.fillStyle(0x1a1208, 1).fillRect(x - 2.6 * u, y - 4.6 * u, 5.2 * u, 8.2 * u);
+      g.fillStyle(0xd9a441, 1).fillRect(x - 1.9 * u, y - 2.6 * u, 3.8 * u, 5.5 * u).fillStyle(0xf6f1df, 1).fillRect(x - 1.9 * u, y - 3.9 * u, 3.8 * u, 1.5 * u);
+      at?.(mid.x, mid.y + 9, 0.2);
+    }
     for (let i = 0; i < 110; i++) {
       const per = 2.6 + hash(i, 1) * 1.8, ph = (t / per + hash(i, 2)) % 1;
       if (t / per + hash(i, 2) < 1 && ph < hash(i, 2)) continue;
@@ -163,6 +188,8 @@ export class Afterparty {
     }
   }
 
+  /** A test session's way to the paper. */
+  finishNow(): void { this.freeze = undefined; if (this.act) { this.act.t0 = performance.now() - 30000; this.act.endAt = 30000; } }
   private finish(): void {
     const a = this.act, sc = this.sc;
     if (!a) return;

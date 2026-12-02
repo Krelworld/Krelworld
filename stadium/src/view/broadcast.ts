@@ -1,5 +1,5 @@
 // The broadcast camera (WP6). While Grozz sits and watches, the match is shown as television shows it: the
-// camera on the ball, and cuts to whoever the moment belongs to (the scorer, then the keeper he beat; the man
+// camera on the ball, and cuts to whoever the moment belongs to (the scorer; England's keeper when he is beaten; the man
 // being booked; the player running for the tunnel; the place the ball went off). It goes by the presentation
 // director's ranks (football/present.ts), the same ones the commentary goes by.
 //
@@ -29,8 +29,9 @@ export class Broadcast {
     // Fast-forwarding: only what matters, and briefly.
     if (speed >= 4 && c.rank < 4) return;
     const who = c.who, k = c.key, parts: Part[] = [];
-    const keeper = (t: 0 | 1) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
-    if (/^(goal_eng|og_opp|goal_pc)$/.test(k)) { parts.push({ who, span: 14, ms: 3000 }); const g = keeper(1); if (g) parts.push({ who: g, span: 12, ms: 1700 }); }
+    const keeper = (t: 0) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
+    // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
+    if (/^(goal_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
     else if (/^(goal_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });
     else if (/^(yellow|dissent_yellow)$/.test(k)) parts.push({ who, span: 13, ms: 1800 });

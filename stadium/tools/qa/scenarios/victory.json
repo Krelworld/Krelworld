@@ -1,7 +1,7 @@
 {
  "name": "victory",
  "seed": "qa-victory",
- "about": "WP6: England win with Grozz sat in the South Stand. The film after the whistle, held still at stated moments: the pitch filling, the victory, the glass, the lion, then the paper.",
+ "about": "WP6: England win with Grozz sat in the South Stand. The film after the whistle, held still at stated moments (held, the cut to the lion is at 10.5 s; played, it waits for the commentators): the pitch filling, the victory, the glass, the lion, then the paper.",
  "everyMs": 60000,
  "maxShots": 60,
  "steps": [
@@ -59,7 +59,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=7000; return 1"
+   "js": "sc.afterparty.freeze=5000; return 1"
   },
   {
    "do": "wait",
@@ -67,11 +67,11 @@
   },
   {
    "do": "shot",
-   "name": "7.0s-victory"
+   "name": "5.0s-victory"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=9480; return 1"
+   "js": "sc.afterparty.freeze=6480; return 1"
   },
   {
    "do": "wait",
@@ -79,11 +79,11 @@
   },
   {
    "do": "shot",
-   "name": "9.5s-the-glass-swung"
+   "name": "6.5s-the-glass-swung"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=10200; return 1"
+   "js": "sc.afterparty.freeze=7200; return 1"
   },
   {
    "do": "wait",
@@ -91,11 +91,11 @@
   },
   {
    "do": "shot",
-   "name": "10.2s-the-man-goes-down"
+   "name": "7.2s-the-man-goes-down"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=11700; return 1"
+   "js": "sc.afterparty.freeze=8700; return 1"
   },
   {
    "do": "wait",
@@ -103,11 +103,11 @@
   },
   {
    "do": "shot",
-   "name": "11.7s-back-to-singing"
+   "name": "8.7s-back-to-singing"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=13100; return 1"
+   "js": "sc.afterparty.freeze=11300; return 1"
   },
   {
    "do": "wait",
@@ -115,11 +115,11 @@
   },
   {
    "do": "shot",
-   "name": "13.1s-the-lion-waving"
+   "name": "11.3s-the-lion-waving"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=15000; return 1"
+   "js": "sc.afterparty.freeze=13200; return 1"
   },
   {
    "do": "wait",
@@ -127,11 +127,11 @@
   },
   {
    "do": "shot",
-   "name": "15.0s-the-lion-down"
+   "name": "13.2s-they-arrive"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=18500; return 1"
+   "js": "sc.afterparty.freeze=14500; return 1"
   },
   {
    "do": "wait",
@@ -139,11 +139,23 @@
   },
   {
    "do": "shot",
-   "name": "18.5s-still-going"
+   "name": "14.5s-the-lion-down"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=undefined; sc.afterparty.act.t0=performance.now()-19900; return 1"
+   "js": "sc.afterparty.freeze=18000; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "18.0s-still-going"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.finishNow(); return 1"
   },
   {
    "do": "wait",

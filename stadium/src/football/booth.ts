@@ -65,9 +65,9 @@ const FALLBACK: Record<string, string> = {
   clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", offside_wrong: "offside", injury_off: "injury_down",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };
-const BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 45, FILLERS = 5;
+const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 45, FILLERS = 5;
 
-interface Waiting extends Cue { at: number; until: number }
+interface Waiting extends Cue { at: number; until: number; again?: boolean }
 
 export class Booth {
   private rng: RngState;
@@ -105,6 +105,7 @@ export class Booth {
     if (c.weird) this.weird += c.weird;
     if (c.p !== undefined && rnd(this.rng) >= c.p) return;
     const entry = { key: c.key, rank: c.rank, at: now, obvious: obvious(c) };
+    if (c.rank >= 2) this.incidentAt = now;
     // Routine talk only into a quiet booth.
     if (c.rank <= 1 && (this.queue.length || this.loading || this.cur || now - this.lastEnd < QUIET_BEFORE_ROUTINE)) { this.log.push({ ...entry, dropped: "busy" }); return; }
     // The whistle that ends it all: "full-time" and "they are through" are one thing to say, not two.
@@ -143,22 +144,30 @@ export class Booth {
     }
     if (now < this.lastEnd + BREATH) return;
     if (!top) {
-      if (live && this.fillers < FILLERS && now - Math.max(this.lastEnd, this.fillAt) > FILLER_AFTER + this.fillers * 25) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
+      if (live && this.fillers < FILLERS && now - Math.max(this.lastEnd, this.fillAt) > FILLER_AFTER + this.fillers * 25 && now - this.incidentAt > 25) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
       return;
     }
     this.queue = this.queue.filter((q) => q !== top);
-    const ex = this.choose(top.key);
-    if (!ex) { this.log.push({ key: top.key, rank: top.rank, at: top.at, dropped: "exhausted", obvious: obvious(top) }); return; }
+    const ex = this.choose(top.key, top.rank);
+    if (!ex) { this.log.push({ key: top.key, rank: top.rank, at: top.at, dropped: top.rank <= 1 ? "busy" : "exhausted", obvious: obvious(top) }); return; }
     this.used.add(ex.id);
     this.recent = this.recent.filter((r) => r !== ex.id); this.recent.push(ex.id);
     if (this.recent.length > 400) this.recent.splice(0, this.recent.length - 400);
-    const utts = [...ex.utts], tag = top.tag ? this.bank.tags[top.tag] : undefined;
-    if (tag) utts.splice(1, 0, tag);
+    // The co-commentator's state is in his replies. A reply written for a man further gone than he is, or for
+    // the composed man he no longer is, is left out: the lead's call stands alone.
+    const t = this.tier, whole = ex.tier === t || (ex.tier === 0 && t === 1 && top.rank >= 3);
+    const utts = whole ? [...ex.utts] : ex.utts.filter((u, i) => u.who === "A" && !ex.utts.slice(0, i).some((v) => v.who === "B"));
+    if (!utts.length) utts.push(ex.utts[0]);
+    // The score, unless it is the score he last said.
+    const tag = top.tag && top.tag !== this.lastTag ? this.bank.tags[top.tag] : undefined;
+    if (tag) { utts.splice(1, 0, tag); this.lastTag = top.tag!; }
     this.io.prepare?.(utts.map((u) => u.clip));
     this.loading = { cue: top, utts, since: now };
     this.tick(now, live);
   }
   private fillAt = -99;
+  private incidentAt = -99;
+  private lastTag = "";
 
   private start(cue: Waiting, u: Utter, now: number, first: boolean): void {
     const dur = this.lengthOf(u);
@@ -169,9 +178,11 @@ export class Booth {
 
   /** An exchange for this key that has not been said today: as far gone as the afternoon is and no further if
    *  there is a choice, and the one heard longest ago in earlier matches. */
-  private choose(key: string, hops = 0): Exchange | null {
-    const free = (this.bank.lines[key] ?? []).filter((x) => !this.used.has(x.id));
-    if (!free.length) { const f = FALLBACK[key]; return f && hops < 2 ? this.choose(f, hops + 1) : null; }
+  private choose(key: string, rank: Rank, hops = 0): Exchange | null {
+    let free = (this.bank.lines[key] ?? []).filter((x) => !this.used.has(x.id));
+    // Routine talk heard in the last match or two is not worth saying again: let it go by.
+    if (rank <= 1) { const lately = new Set(this.recent.slice(-HEARD_LATELY)); free = free.filter((x) => !lately.has(x.id)); }
+    if (!free.length) { const f = FALLBACK[key]; return f && hops < 2 && rank >= 2 ? this.choose(f, rank, hops + 1) : null; }
     const t = this.tier, fit = free.filter((x) => x.tier <= t);
     let pool = fit.length ? fit : free.filter((x) => x.tier === Math.min(...free.map((y) => y.tier)));
     // Once he has started to go, he does not recover: the furthest-gone lines that fit come first.

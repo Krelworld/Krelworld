@@ -163,8 +163,9 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
     across anything of rank 3 or less; a reply is dropped if something bigger is waiting; a waiting line expires
     (2.5 s for routine, 16 s for a goal); no recording twice in a match; the lines heard longest ago in earlier
     matches first (`kd-booth` in localStorage); routine events called only some of the time and never into a
-    busy booth; five fillers a match, further apart each time. The co-commentator's lines have tiers (`[1]`,
-    `[2]` in the bank) unlocked as `weird` adds up.
+    busy booth; five fillers a match, further apart each time, none within 25 s of an incident; routine talk heard in the
+    last 90 exchanges (about two matches) is let go by. The co-commentator's lines have tiers (`[1]`, `[2]` in the
+    bank) unlocked as `weird` adds up, and his reply is said only when the line's tier is the tier he is at.
   - The lines: `assets/audio/commentary.json` (366 exchanges, 128 keys, plus the 35 spoken scores in `tags`).
     No names, no numbers: England and "the visitors", so the same recordings serve every opponent. A
     recording is named from the speaker and the words (`clipId`), so an edited line is a new file and nothing
@@ -175,11 +176,12 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
     inside the ground" for a goal), the caption (the one passing line: a phone is often on silent), and
     `audio.commentary()`: a channel of its own on which starting a line stops the last, the crowd ducked under
     it, each recording decoded when it is about to be said and dropped once heard.
-  - `view/broadcast.ts`: sat watching, the camera on the ball cuts to whoever the moment belongs to (scorer then
-    beaten keeper; the man booked; the player bolting; where the ball went off) and back. One shot at a time; only
+  - `view/broadcast.ts`: sat watching, the camera on the ball cuts to whoever the moment belongs to (the scorer, and England's
+    keeper when he is beaten; the man booked; the player bolting; where the ball went off) and back. One shot at a time; only
     a higher rank replaces it; nothing is queued to be shown afterwards. Not sat down: the camera stays with him.
   - `view/afterparty.ts`: England through and Grozz in the ground: the film before the paper (the pitch fills,
-    confetti, he punches the air; he glasses the man beside him; they kick Lenny). Puppets, like `finale.ts`
+    confetti, he punches the air; he glasses the man beside him; they kick Lenny). The glass is on the clock; the
+    cut to the lion and the end wait for `booth.busy` to clear, each with a limit, and a hard stop at 45 s. Puppets, like `finale.ts`
     (it uses the same map and `staged()`), frame-clocked, hard stop, a tap after 2.5 s skips. If he is wearing
     the lion, it is him they kick. `afterparty.freeze = ms` holds it for a test session's camera.
 - `projection.ts`: one shared projection for both canvases (3D mode: pitch 38 degrees, yaw 17).

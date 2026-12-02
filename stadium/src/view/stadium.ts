@@ -368,7 +368,9 @@ export class StadiumScene extends Phaser.Scene {
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
         const [eng, opp] = e.score as number[];
-        setTimeout(() => this.hint(opp > eng ? `${opp}-${eng} down. You can't just sit there, Grozz. Up you get.` : opp === eng ? "They've equalised. Time to get off your arse?" : "They've pulled one back. Keep an eye on it."), 1800);
+        // (Not over the broadcast's cut to the scorer, or the commentators' call of it: once the picture is back on the ball.)
+        const nag = () => { if (!this.pc?.seated) return; if (this.broadcast.on || this.boothView?.booth.busy) { setTimeout(nag, 1500); return; } this.hint(opp > eng ? `${opp}-${eng} down. You can't just sit there, Grozz. Up you get.` : opp === eng ? "They've equalised. Time to get off your arse?" : "They've pulled one back. Keep an eye on it."); };
+        setTimeout(nag, 6000);
         this.buzz([80, 60, 80]);
       }
       if (e.type === "fb_goal") { this.crowdJump = 120 * (e.team === 0 ? 1 : -1); this.crowdUpUntil = performance.now() + 6000; this.crowdUpSide = e.team === 0 ? "home" : "away"; }
@@ -2940,7 +2942,7 @@ export class StadiumScene extends Phaser.Scene {
         }
       }
       const hx = P.sx(pc.x, pc.y), hy = headTop(P, pc.x, pc.y, 1.75) - 4 * u - (this.stage ? this.liftOf(pc) * P.S : 0);
-      if (!this.finale.on && !this.afterparty.on) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
+      if (!this.finale.on && !this.afterparty.quiet) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
       // What the red button would act on.
       const at = this.primaryAt;
       if (at) {
@@ -3084,7 +3086,7 @@ export class StadiumScene extends Phaser.Scene {
     } else if (this.tele) this.tele = null;
     // The match's job: whoever it names gets a warm ring at their feet (the rim alone is lost at the wide
     // spectating zoom).
-    if (pc && this.job?.target && !this.instinct) {
+    if (pc && this.job?.target && !this.instinct && !this.afterparty.quiet) {
       const ja = s.actors[this.job.target];
       if (ja && !ja.dead && ja.fb?.status !== "gone" && onScreen(ja.x, ja.y)) {
         const k = 0.5 + 0.5 * Math.sin(tick * 0.12), u6 = DPR / cam.zoom, jx = P.sx(ja.x, ja.y), jy = P.sy(ja.x, ja.y);
@@ -4183,6 +4185,8 @@ export class StadiumScene extends Phaser.Scene {
   jobAt = 0;
   directJob(): void {
     const job = matchJob(this.w), now = performance.now();
+    // (Sat watching, a goal belongs to the picture and the commentators for a few seconds: the job waits.)
+    if (this.pc?.seated && (this.broadcast.on || this.boothView?.booth.busy)) return;
     const changed = (job?.id ?? "") !== (this.job?.id ?? "");
     this.job = job;
     if (!job || !changed) return;
@@ -6053,7 +6057,8 @@ export class StadiumScene extends Phaser.Scene {
     // Nobody rings in the middle of a chase, a hiding place or another call: the phone stopping the world
     // while they are after him is the last thing wanted. It waits for a quiet moment (up to three minutes,
     // then it is not worth ringing about).
-    if (this.callOn || this.sheetKind || this.miniBusy || this.drain?.open || this.sceneOn || this.inTrouble()) {
+    // (Nor across the commentators while he is sat watching: the half-time call waits for the half-time words.)
+    if (this.callOn || this.sheetKind || this.miniBusy || this.drain?.open || this.sceneOn || this.inTrouble() || (!!this.pc?.seated && !!this.boothView?.booth.busy)) {
       // (One caller, one wait: a second reason to ring while the first is still waiting is the same call.)
       if (tries === 0 && this.callWaiting[key]) return;
       this.callWaiting[key] = tries < 60;

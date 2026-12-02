@@ -65,47 +65,47 @@
   "shoot_in": [
    "A: Scored.",
    "A: He sends the keeper the wrong way.",
-   "A: Top corner. No keeper stops that. | B: That is a penalty.",
-   "A: Low and hard. In off the keeper's hand. | B: He got something on it. Not enough.",
-   "[1] A: Straight down the middle. In. | B: The simplest thing I have seen tonight.",
+   "A: No keeper stops that. | B: That is a penalty.",
+   "A: Past the keeper. He went the right way. | B: He got something on it. Not enough.",
+   "[1] A: In. No fuss. | B: The simplest thing I have seen tonight.",
    "[1] A: Tucked away. | B: A man kicked a ball and it went in a goal. I had missed that.",
    "[2] A: He scores. | B: Nothing else happened. I checked.",
-   "[2] A: Into the side netting, the right side of it. | B: I am told that one is not in dispute."
+   "[2] A: In the net. The inside of it. | B: I am told that one is not in dispute."
   ],
   "shoot_miss": [
-   "A: Saved. The keeper guessed right.",
-   "A: Over the bar. He will not want to see that again.",
-   "A: He has hit the post. | B: You have to hit the target. He knows that.",
-   "A: Wide. He walks back to the halfway line. | B: The longest walk in football.",
-   "[1] A: The keeper stands tall and saves. | B: An ordinary mistake. I found it quite restful.",
-   "[1] A: He has put it into the stand. | B: Somebody up there will keep it. Good luck to them.",
+   "A: No goal. He walks away.",
+   "A: Not scored. He will not want to see that again.",
+   "A: He has not scored. | B: You have to hit the target. He knows that.",
+   "A: No. He turns and goes back to the others. | B: The longest walk in football.",
+   "[1] A: It stays out. | B: An ordinary mistake. I found it quite restful.",
+   "[1] A: That one has not gone in. It may have left the ground. | B: Somebody up there will keep it. Good luck to them.",
    "[2] A: Missed. | B: He has only himself to blame. That is rare this evening.",
-   "[2] A: Kept out by the keeper's legs. | B: The governing body will be relieved it was only a save."
+   "[2] A: He does not score. | B: The governing body will be relieved it was only a miss."
   ],
   "goal_eng": [
    "A: England score.",
    "A: It is in. England have the goal. | B: Good movement, good finish. Nothing more to it.",
-   "A: Swept home by the England man. | B: He will not get an easier one. He still had to be there.",
-   "A: Headed in at the far post. England. | B: Nobody tracked him. That is a centre-half's job.",
+   "A: Put away by the England man. | B: He will not get an easier one. He still had to be there.",
+   "A: England have it. That is in the net. | B: Nobody went with him. Somebody has to.",
    "[1] A: England find the net. | B: I looked for a flag. I looked for anything. It stands.",
-   "[1] A: Finished, low, into the corner. England. | B: A proper goal. I am almost suspicious.",
+   "[1] A: Finished. England. | B: A proper goal. I am almost suspicious.",
    "[2] A: The England man has put it away. | B: I will describe the finish. I will not describe the build-up.",
-   "[2] A: England. Inside the near post. | B: The celebrations are within the regulations. That is all I will say."
+   "[2] A: England. In it goes. | B: The celebrations are within the regulations. That is all I will say."
   ],
   "goal_opp": [
    "A: The visitors score.",
    "A: It is in. The visitors have it. | B: England were warned. They did not listen.",
-   "A: Turned in from close range by the visitors. | B: Poor marking. You get punished at this level.",
-   "A: A fine strike. The England keeper had no chance. | B: You close him down or you pick it out of the net.",
-   "[1] A: The visitors find the corner. | B: Of everything England had to worry about, it was a through ball.",
+   "A: Turned in by the visitors. | B: Poor marking. You get punished at this level.",
+   "A: A fine finish. The England keeper is beaten. | B: You close him down or you pick it out of the net.",
+   "[1] A: The visitors find the net. | B: Of everything England had to worry about, it was a football match.",
    "[1] A: Put away by the visitors' forward. | B: He looked surprised to be allowed to.",
    "[2] A: The visitors have a goal. | B: Against the run of whatever this is.",
-   "[2] A: In off the far post. The visitors. | B: The governing body will note that it was scored with a foot."
+   "[2] A: Past the keeper. The visitors. | B: The governing body will note that it was scored with a foot."
   ],
   "og_eng": [
    "A: He has turned it into his own net. The England defender.",
    "A: Off the England man and in. An own goal. | B: He had to go for it. He will wish he had not.",
-   "[1] A: Sliced past his own keeper. England's own man. | B: Nobody made him do that. I think."
+   "[1] A: Past his own keeper. England's own man. | B: Nobody made him do that. I think."
   ],
   "og_opp": [
    "A: Own goal. The visitors' defender has put it in.",
@@ -207,11 +207,11 @@
    "A: Saved.",
    "A: Good save.",
    "A: The keeper gets down well.",
-   "A: Tipped over the bar.",
+   "A: Kept out.",
    "A: Strong hands from the keeper. | B: He needed them.",
    "[1] A: Parried away. | B: A man doing the job he is paid for. Note it.",
-   "[1] A: Pushed round the post.",
-   "[1] A: Kept out at the near post. | B: He was standing in his goal. I had stopped assuming.",
+   "[1] A: Turned away.",
+   "[1] A: Stopped by the keeper. | B: He was standing in his goal. I had stopped assuming.",
    "[2] A: Beaten away by the keeper. | B: That was a save. I am confident that was a save.",
    "[2] A: A fine stop. | B: Football. For a moment there, football."
   ],
@@ -220,18 +220,18 @@
    "A: Straight at the keeper.",
    "A: The keeper gathers. No danger.",
    "[1] A: Comfortable for the keeper. | B: I envy him the word.",
-   "[1] A: Claimed at the second attempt.",
+   "[1] A: Claimed by the keeper.",
    "[2] A: He holds on to it. | B: I would hold on to it as well. I would not let it go again."
   ],
   "miss": [
    "A: Wide.",
-   "A: Over the bar.",
-   "A: He has dragged it past the post.",
-   "A: High, wide, and into the crowd.",
+   "A: Not on target.",
+   "A: He has not hit the target.",
+   "A: Off target, and into the crowd.",
    "A: He had time there. He has snatched at it. | B: Head over the ball. They teach you that as a boy.",
    "[1] A: Off target. | B: It has gone into the stand. I would not go in after it.",
-   "[1] A: Sliced wide of the far post.",
-   "[1] A: He leans back and it clears the bar. | B: He looked distracted. I do not blame him.",
+   "[1] A: Sliced away from goal.",
+   "[1] A: He leans back and it is gone. | B: He looked distracted. I do not blame him.",
    "[2] A: Well wide. | B: A bad miss. It is the most normal thing he could have done.",
    "[2] A: Skewed away from goal. | B: The governing body will have no questions about that one."
   ],
@@ -584,7 +584,7 @@
    "[1] A: The big bald fellow has glassed his neighbour. No provocation. | B: He has gone back to singing."
   ],
   "riot_lenny": [
-   "A: The England mascot is on the ground in the centre circle. They are kicking him. | B: The lion. Yes. Dozens of them.",
+   "A: The England mascot is on the ground. They are kicking him. | B: The lion. Yes. Dozens of them.",
    "[1] A: The lion is taking a sustained beating. | B: He has stopped waving. He was waving for a while.",
    "[2] A: They are taking it in turns with the mascot. | B: There is a queue. It is the most orderly thing I have seen today."
   ],

@@ -63,6 +63,13 @@ always was, at the end.
 5. **Downstairs afterwards**, blood on him if he fired. A child asks ("Dad, who was that man?", "something fell past
    the window", "was that a bang?", "where's Mum?") and he lies, differently for each outcome ("She's left us. She
    wanted different kids. Better ones."). The children are in none of the bedroom and are told nothing true.
+5a. **If the officer went out of the window, the last thing shown is the back garden** (owner, 2 Dec: "a grotesque
+   over the top scene... Ronson feasting on his twisted corpse"). No words. He lies in a dent in the patio with his
+   head on backwards, a leg over his own chest and the bar still on. He twitches once. Ronson trots in, sniffs,
+   opens him up, backs off with a rope of gut until it snaps, goes back in, takes a leg and shakes it about, takes
+   the head (it rolls down the patio and stops face up), then gets hold of the long bar, which stretches a long way
+   before it comes; he sits down with it and belches. About thirteen seconds. Built after the deploy of 15:46:
+   **not yet live**, and seen by the builder only (two replayed branches, a frame every half second), not by a critic.
 6. **What carries to the next match** (`Campaign.home`): whether Shezleigh is alive, whether the officer is, and
    how wanted Grozz is. One step more wanted for each person he shot; one step less if he sent the officer out
    (who has it dropped), and then the police helmet is in his bag for the semi-final. The bag screen and the next

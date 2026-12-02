@@ -71,7 +71,7 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   tone treatments for Shezleigh and the kids are this session's guess at the opening's, which were not recorded.
   Sound effects (ElevenLabs, unheard): `evs_belch`, `evs_knock`, `evs_creak`, `evs_rack`, `evs_shotgun`.
 - **Pictures for the evening (PixelLab, 2 Dec):** `scenes/bedroom.png` (made with `tools/pl_img.py` and the front
-  room as its style picture, so the two match), `scenes/shotgun.png`, `scenes/codec_clive.png` (styled on the
+  room as its style picture, so the two match), `scenes/garden.png` (the back garden, the same way), `scenes/shotgun.png`, `scenes/codec_clive.png` (styled on the
   phone portraits). Everything else in the evening is the opening's art and the game's sprites.
   The officer out of bed is `copbare` (owner, 2 Dec: he looked too much like Grozz as the bare fan): a state of the
   game's own `police` character (`tools/pl_char.py state copbare police "..."`), thin, pale, brown hair and a

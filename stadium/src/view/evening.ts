@@ -561,7 +561,7 @@ export class Evening {
   // ---------- Home ----------
   private async homeScene(): Promise<void> {
     const cast = ["grozzyjr", "screnton"].flatMap((b) => ["rot", "idle", "cry"].map((a) => `art/${b}-${a}.png`));
-    await this.load(["scenes/room.png", "scenes/bedroom.png", "scenes/shotgun.png", "scenes/crisps.png", "icons/police_hat.png",
+    await this.load(["scenes/room.png", "scenes/bedroom.png", "scenes/shotgun.png", "scenes/crisps.png", "icons/police_hat.png", "scenes/garden.png", ...["rot", "walk", "run", "lunge", "chew"].map((a) => `art/ronson-${a}.png`),
       ...["rot", "idle", "walk", "rage", "punch"].map((a) => `art/grozzhd-${a}.png`), ...cast,
       ...["rot", "walk", "run"].map((a) => `art/copbare-${a}.png`), "art/shezleigh-rot.png", "art/shezleigh-shout.png"]);
     this.music(null);
@@ -576,7 +576,10 @@ export class Evening {
     await this.bedroom(gun);
     this.clear();
     await this.afterwards();
+    if (this.fellOut) { this.clear(); await this.garden(); }
   }
+  /** The officer left by the window (so there is something in the garden). */
+  private fellOut = false;
 
   /** The gun in his hands, wherever he is and whichever way he faces. */
   private carry(g: Person): Paint {
@@ -797,7 +800,7 @@ export class Evening {
       g.face(DIR.W);
       await this.wait(1150);
       this.sfx("splat", 1); this.sfx("bodyfall", 0.9); this.jolt(300);
-      this.home.officer = false;
+      this.home.officer = false; this.fellOut = true;
       await this.wait(700);
     };
     const shootHim = async () => {
@@ -957,6 +960,170 @@ export class Evening {
     this.sfx("gulp", 0.8);
     await this.wait(900);
     await this.fade(1, 700);
+  }
+
+  /** Last of all, if the officer went out of the window: the back garden, what is left of him, and Ronson. Nobody
+   *  speaks. The children are indoors and know nothing of it. */
+  private async garden(): Promise<void> {
+    this.mark("home:garden");
+    this.pic("scenes/garden.png", 0, 0, 0);
+    const im = this.img("art/copbare-rot.png"), hatIm = this.img("icons/police_hat.png");
+    const B = { x: 190, y: 158 };
+    // What is left of him, as it landed: on his back, head on backwards, one leg up over his chest and the other
+    // out sideways the wrong way. Each part is cut from his own picture so that the dog can take them one at a time.
+    const st = { tug: 0, gut: 0, gutSnap: 0, leg: 0, legX: 0, legY: 0, legRot: 1.9, head: 0, headX: 0, headY: 0, headRot: 2.6, bar: 23, barOn: true, barX: 0, barY: 0, barRot: 0, open: 0, twitch: 0 };
+    const pool = { r: 6 };
+    this.paint(20, (c) => {
+      // The dent he made, glass round it, and what is coming out of him.
+      c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(B.x, B.y + 2, 40, 17, 0, 0, 6.3); c.fill();
+      c.fillStyle = "#5a0b16"; c.beginPath(); c.ellipse(B.x + 2, B.y + 4, pool.r * 1.9, pool.r, 0, 0, 6.3); c.fill();
+      c.fillStyle = "#8e1626"; c.beginPath(); c.ellipse(B.x + 4, B.y + 4, pool.r * 1.3, pool.r * 0.6, 0, 0, 6.3); c.fill();
+    });
+    const glass = Array.from({ length: 26 }, () => ({ x: B.x + rnd(-52, 52), y: B.y + rnd(-22, 24), s: rnd(1, 3) }));
+    this.paint(21, (c) => { for (const g of glass) { c.fillStyle = g.s > 2 ? "#cfe8ff" : "#7a9ab8"; c.fillRect(g.x, g.y, g.s, g.s); } });
+    const ron = this.person("ronson", 300, 330, DIR.N, 0.74);
+    const mouth = () => ({ x: ron.x - 17, y: ron.y - 13 });
+    const body = this.paint(100 + B.y, (c, now) => {
+      if (!im?.naturalWidth) return;
+      const jx = st.tug * 3 + (st.twitch ? Math.sin(now / 35) * st.twitch : 0), jy = st.tug * Math.sin(now / 45) * 1.5;
+      const part = (sx: number, sy: number, sw: number, sh: number, x: number, y: number, rot: number, px: number, py: number, frame = 0) => {
+        c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(im, frame * 88 + sx, sy, sw, sh, -px, -py, sw, sh); c.restore();
+      };
+      // Torso, lying across (head end to the left).
+      part(26, 30, 36, 24, B.x + jx, B.y + jy, -Math.PI / 2, 18, 12);
+      // The belly, once opened: a red hole and what is in it.
+      if (st.open > 0) {
+        c.fillStyle = "#5a0b16"; c.beginPath(); c.ellipse(B.x + 4 + jx, B.y + jy, 7 * st.open, 6 * st.open, 0, 0, 6.3); c.fill();
+        c.fillStyle = "#c8102e"; c.beginPath(); c.ellipse(B.x + 4 + jx, B.y + jy, 5 * st.open, 4 * st.open, 0, 0, 6.3); c.fill();
+        c.fillStyle = "#f3a6b0"; for (let i = 0; i < 4; i++) c.fillRect(B.x + 1 + i * 2 + jx, B.y - 2 + (i % 2) * 3 + jy, 3, 2);
+        c.fillStyle = "#f4f0e6"; c.fillRect(B.x - 2 + jx, B.y - 5 + jy, 1.5, 9); c.fillRect(B.x + 9 + jx, B.y - 4 + jy, 1.5, 8);
+      }
+      // The left leg, up over his own chest. The right one, out sideways, until it is taken.
+      part(30, 52, 14, 24, B.x + 12 + jx, B.y - 5 + jy, -2.5, 7, 2);
+      if (st.leg === 0) part(44, 52, 14, 24, B.x + 12 + jx, B.y + 6 + jy, 1.9, 7, 2);
+      // An arm that bends twice.
+      c.strokeStyle = "#000"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(B.x - 10 + jx, B.y + 9 + jy); c.lineTo(B.x - 2 + jx, B.y + 22 + jy); c.lineTo(B.x - 16 + jx, B.y + 26 + jy); c.stroke();
+      c.strokeStyle = "#e9b596"; c.lineWidth = 4; c.stroke();
+      // His head, on backwards (the back of it, from his own picture), until it comes away.
+      if (st.head === 0) part(32, 10, 24, 22, B.x - 19 + jx, B.y + jy, 2.6, 12, 11, 4);
+      // The bar. Still there.
+      if (st.barOn && st.bar <= 23) { c.save(); c.translate(B.x + 12 + jx, B.y + jy); c.rotate(-0.25); c.fillStyle = "#fff"; c.fillRect(-1, -4, 25, 8); c.fillStyle = "#000"; c.fillRect(0, -3, 23, 6); c.restore(); }
+    });
+    void body;
+    // The parts once they have left him.
+    this.paint(400, (c) => {
+      if (!im?.naturalWidth) return;
+      if (st.leg > 0) {
+        c.save(); c.translate(st.legX, st.legY); c.rotate(st.legRot); c.drawImage(im, 44, 52, 14, 24, -7, -2, 14, 24);
+        c.fillStyle = "#8e1626"; c.fillRect(-4, -5, 8, 4); c.fillStyle = "#f4f0e6"; c.fillRect(-1.5, -8, 3, 4); c.restore();
+      }
+      if (st.head > 0) {
+        c.save(); c.translate(st.headX, st.headY); c.rotate(st.headRot); c.drawImage(im, 32, 10, 24, 22, -12, -11, 24, 22);
+        c.fillStyle = "#8e1626"; c.fillRect(-5, 9, 10, 4); c.restore();
+      }
+      // The bar, stretched between him and the dog, and afterwards wherever it went.
+      if (st.barOn && st.bar > 23) {
+        const m = mouth(), ax = B.x + 12, ay = B.y, d = Math.hypot(m.x - ax, m.y - ay), w = Math.max(2, 6 * (23 / Math.max(23, d)) + 1.2);
+        c.save(); c.translate(ax, ay); c.rotate(Math.atan2(m.y - ay, m.x - ax)); c.fillStyle = "#fff"; c.fillRect(-1, -w / 2 - 1, d + 2, w + 2); c.fillStyle = "#000"; c.fillRect(0, -w / 2, d, w); c.restore();
+      }
+      if (!st.barOn) { c.save(); c.translate(st.barX, st.barY); c.rotate(st.barRot); c.fillStyle = "#fff"; c.fillRect(-13, -4, 25, 8); c.fillStyle = "#000"; c.fillRect(-12, -3, 23, 6); c.restore(); }
+    });
+    // What comes out when he pulls: a rope of it, sagging, from the hole to his teeth.
+    this.paint(300, (c, now) => {
+      if (st.gut <= 0 && st.gutSnap <= 0) return;
+      const a = { x: B.x + 4, y: B.y }, m = st.gut > 0 ? mouth() : { x: B.x + 4 + st.gutSnap * 26, y: B.y + 10 };
+      const sag = st.gut > 0 ? Math.max(2, 22 - Math.hypot(m.x - a.x, m.y - a.y) * 0.25) : 3, wob = Math.sin(now / 50) * 1.5;
+      for (const [col, w] of [["#3a0710", 6], ["#d9607a", 4], ["#f3a6b0", 1.5]] as const) {
+        c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); c.moveTo(a.x, a.y);
+        c.quadraticCurveTo((a.x + m.x) / 2, (a.y + m.y) / 2 + sag + wob, m.x, m.y); c.stroke();
+      }
+    });
+    const hat = this.pic("icons/police_hat.png", B.x - 50, B.y + 22, 30).set({ ox: 0.5, oy: 0.5, scale: 0.5, rot: 2.2 });
+    void hat; void hatIm;
+    const spurt = (n = 14, big = false) => { const m = mouth(); this.bits(m.x, m.y, n, ["#c8102e", "#8e1626", "#e8475a", "#5a0b16"], { vx: 40, vy: -70, spread: big ? 120 : 70, g: 380, life: 800, size: big ? 4 : 3 }); this.bits(m.x, m.y + 6, Math.ceil(n / 3), ["#8e1626", "#5a0b16"], { vx: 20, vy: -20, spread: 50, g: 300, size: 3, z: 22, stay: true }); pool.r = Math.min(20, pool.r + (big ? 2 : 0.8)); };
+    void this.look(B.x + 10, B.y - 4, 1.55);
+    this.caption(null, "");
+    this.dark = 1;
+    await this.fade(0, 600);
+    // He twitches. Once.
+    await this.wait(550);
+    st.twitch = 1.2; await this.wait(380); st.twitch = 0;
+    await this.wait(500);
+    // Ronson has smelt it.
+    this.sfx("pit_growl", 0.8);
+    await ron.walk(B.x + 44, B.y + 6, 190);
+    ron.dir = DIR.W; ron.play("rot");
+    this.sfx("sniff", 0.9);
+    await this.wait(550);
+    // In.
+    this.mark("home:garden:in");
+    ron.play("lunge", false, 14);
+    await this.tween(ron, { x: B.x + 26, y: B.y + 8 }, 160, false);
+    this.sfx("dog_savage", 1); this.sfx("gore_burst", 0.8); this.jolt(350);
+    st.open = 1; st.tug = 1; spurt(26, true);
+    ron.play("chew", true, 16);
+    await this.wait(520);
+    // And out again, with a length of him.
+    this.mark("home:garden:rope");
+    st.gut = 1;
+    this.sfx("flesh_rip", 0.9);
+    await this.tween(ron, { x: B.x + 86, y: B.y + 22 }, 1100);
+    await this.wait(160);
+    st.gut = 0; st.gutSnap = 1; st.tug = 0;
+    this.sfx("gore_spurt", 1); this.jolt(200); spurt(18);
+    await this.tween(st, { gutSnap: 0.55 }, 300);
+    // Back for more.
+    this.mark("home:garden:feast");
+    await this.tween(ron, { x: B.x + 26, y: B.y + 8 }, 320, false);
+    st.tug = 1.4;
+    const chomp = this.every(230, () => { spurt(8); if (Math.random() < 0.5) this.sfx(Math.random() < 0.5 ? "munch" : "pit_gnash", 0.7); this.shake = performance.now() + 70; });
+    this.sfx("dog_maul", 0.9);
+    await this.wait(1500);
+    this.stop(chomp);
+    // The leg.
+    this.mark("home:garden:leg");
+    st.tug = 0;
+    this.sfx("stomp_crunch", 1); this.jolt(260);
+    st.leg = 1; st.legX = B.x + 16; st.legY = B.y + 8; spurt(20, true);
+    const carry = this.every(30, () => { const m = mouth(); st.legX = m.x; st.legY = m.y; st.legRot = 1.6 + Math.sin(performance.now() / 55) * 1.1; });
+    await this.tween(ron, { x: B.x + 70, y: B.y + 30 }, 420);
+    const fling = this.every(140, () => spurt(5));
+    this.sfx("dog_savage", 0.8);
+    await this.wait(1100);
+    this.stop(carry); this.stop(fling);
+    void this.tween(st, { legX: B.x + 104, legY: B.y + 44, legRot: 4.4 }, 380);
+    // The head.
+    this.mark("home:garden:head");
+    await ron.walk(B.x - 4, B.y + 16, 230);
+    ron.dir = DIR.NW; ron.play("lunge", false, 14);
+    await this.wait(200);
+    this.sfx("head_splat", 1); this.sfx("flesh_rip", 0.8); this.jolt(320);
+    st.head = 1; st.headX = B.x - 19; st.headY = B.y;
+    this.bits(B.x - 16, B.y, 40, ["#c8102e", "#8e1626", "#e8475a", "#f3d9c6"], { vx: -30, vy: -100, spread: 130, g: 420, life: 1000, size: 4 });
+    pool.r = Math.min(22, pool.r + 4);
+    // It rolls down toward us and stops, looking up.
+    await this.tween(st, { headX: B.x - 46, headY: B.y + 50, headRot: 2.6 + Math.PI * 3 }, 900);
+    this.sfx("bodyfall", 0.5);
+    // Last, the bar. He gets hold of the end of it and it does not want to come.
+    this.mark("home:garden:bar");
+    await ron.walk(B.x + 52, B.y + 4, 200);
+    ron.dir = DIR.W; ron.play("chew", true, 16);
+    st.bar = 24; st.tug = 0.8;
+    this.sfx("pit_growl", 0.9);
+    void this.look(B.x + 46, B.y + 2, 1.55, 900);
+    await this.tween(ron, { x: B.x + 108, y: B.y + 20 }, 1500);
+    await this.wait(250);
+    this.sfx("whoosh", 1); this.sfx("flesh_rip", 0.7); this.jolt(220);
+    st.barOn = false; st.tug = 0; const m0 = mouth(); st.barX = m0.x; st.barY = m0.y; spurt(16);
+    // He has it. He sits down with it.
+    const hold = this.every(30, () => { const m = mouth(); st.barX = m.x - 4; st.barY = m.y + 2; st.barRot = Math.sin(performance.now() / 300) * 0.08; });
+    ron.dir = DIR.S; ron.play("rot");
+    this.mark("home:garden:done");
+    await this.wait(700);
+    this.sfx("evs_belch", 0.9);
+    await this.wait(1100);
+    this.stop(hold);
+    await this.fade(1, 800);
   }
 }
 

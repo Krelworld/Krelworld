@@ -51,8 +51,10 @@ srv.listen(0, async () => {
       if (pick !== "wait") await p.click(`[data-ev=${pick}]`);
     } else if (st.mark !== lastMark) {
       lastMark = st.mark;
-      if (/window|shoot|card|out$|done/.test(st.mark)) { await p.waitForTimeout(500); await shot(st.mark); }
-    } else if (!real && !st.choices.length) await p.click("[data-ev=next]").catch(() => {});
+      if (/window|shoot|card|out$|done|garden/.test(st.mark)) { await p.waitForTimeout(500); await shot(st.mark); }
+    } else if (!real && !st.choices.length && !st.mark.startsWith('home:garden')) await p.click("[data-ev=next]").catch(() => {});
+    // (The garden has no words: a frame every so often instead.)
+    if (st.mark.startsWith('home:garden') && Date.now() - (shot.last ?? 0) > 450) { shot.last = Date.now(); await shot(st.mark + '-t'); }
     await p.waitForTimeout(180);
   }
   await p.waitForTimeout(600); await p.screenshot({ path: path.join(OUT, "zzz-after.png") });

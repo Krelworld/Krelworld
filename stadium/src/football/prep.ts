@@ -1,4 +1,4 @@
-// What the Preparation Centre's products do to footballers (WP7; docs/WP7_BUILD_SPEC.md). The match reads plain
+// What the preparations do to footballers (stadium/preparations.ts; WP7, docs/WP7_BUILD_SPEC.md). The match reads plain
 // per-man words (`TeamMods.men`: springs, a printed shape, celebrate everything, the team talk he heard) and
 // per-side VAR (`MatchMods.var`); it never asks who did it. With none of them in force nothing here runs and
 // no dice are rolled: a match nobody has interfered with plays exactly as it always did.

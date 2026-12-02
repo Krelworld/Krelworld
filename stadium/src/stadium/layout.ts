@@ -218,7 +218,7 @@ export const BALLWORKS = {
 export const FIXTURES = {
   board: { home: -9.95, away: 9.95, w: 3.0, cards: [-0.95, 0, 0.95], standY: -59.25 },
   tape: { home: -11.3, away: 11.3, w: 3.4, y0: -51.5, y1: -50.8, h: 0.78, slots: [-1.2, -0.6, 0, 0.6, 1.2], standY: -51.95 },
-  rack: { home: -52.75, away: -50.75, w: 1.7, y0: -60.35, y1: -59.75, h: 2.0, boots: -0.3, card: 0.55, standY: -59.05 },
+  rack: { home: -52.75, away: -50.75, w: 1.7, y0: -60.35, y1: -59.75, h: 2.24, boots: -0.3, card: 0.55, standY: -59.05 },
   telex: { x: 2.6, w: 1.8, y0: -57.4, y1: -56.8, h: 1.0, keys: [-0.5, 0.5], standY: -56.2 },
 };
 const QF_PROPS: Wall[] = [

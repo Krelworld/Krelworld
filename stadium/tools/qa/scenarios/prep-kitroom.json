@@ -1,93 +1,112 @@
 {
- "name": "prep-bus",
- "seed": "qa-prep-bus",
- "about": "WP7: the dial turned forward (to Portugal's defence) and back again from its left side (to Portugal: the lot); PARK THE BUS printed for Portugal; the pause menu; watched from the stand.",
+ "name": "prep-kitroom",
+ "seed": "qa-prep-kit",
+ "about": "Preparations, the kit room. In the lion suit (the table: Lenny belongs in the kit room): the room and the two boot racks; at the visitors' boots, read and sprung; at the visitors' celebration programme, read and handed out; England's rack beside it untouched; then watched from the South Stand from kick-off (springs and celebrations together: bouncing, celebrating, and a chance of a man going into the crowd).",
  "everyMs": 600000,
- "maxShots": 50,
+ "maxShots": 60,
  "steps": [
+  {
+   "do": "eval",
+   "js": "sc.incomingCall = async () => {}; return 'calls off'"
+  },
   {
    "do": "wait",
    "s": 3
   },
   {
-   "do": "walk",
-   "x": -36.95,
-   "y": 52.0,
-   "r": 0.5,
-   "max": 40
+   "do": "eval",
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'mascot_suit'); if (!k) return 'no suit'; if (k.loc.k === 'worn' && k.loc.a !== pc.id) { const l = s.actors[k.loc.a]; if (l) { l.worn.outer = undefined; l.x = 80; l.y = -52; if (l.npc) l.npc.plan = [{ k: 'wait', s: 3000 }]; } } if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'the lion suit on, ' + s.match.phase"
   },
   {
    "do": "tp",
-   "x": -36.95,
-   "y": 52.0,
-   "settle": 2
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "option",
-   "match": "Turn the dial"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
+   "x": -51.9,
+   "y": -57.6,
+   "admit": true,
+   "settle": 5
   },
   {
    "do": "shot",
-   "name": "dial-forward-to-defence"
+   "name": "the-room"
   },
   {
    "do": "tp",
-   "x": -37.7,
-   "y": 52.0,
-   "settle": 1.5
+   "x": -51.05,
+   "y": -59.05,
+   "admit": true,
+   "settle": 3
   },
   {
    "do": "shot",
-   "name": "left-of-the-dial"
+   "name": "at-their-boots"
   },
   {
    "do": "option",
-   "match": "Turn the dial back"
+   "match": "Spring their boots"
   },
   {
    "do": "wait",
-   "s": 0.8
+   "s": 1.2
   },
   {
    "do": "shot",
-   "name": "dial-back-to-the-lot"
+   "name": "boots-sprung"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "tp",
+   "x": -50.2,
+   "y": -59.05,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-their-programme"
+  },
+  {
+   "do": "option",
+   "match": "Issue the celebration programme"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "programme-given"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "tp",
+   "x": -53.05,
+   "y": -59.05,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-england-boots"
+  },
+  {
+   "do": "tp",
+   "x": -51.9,
+   "y": -57,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "both-racks-after"
   },
   {
    "do": "eval",
-   "js": "return 'dial ' + sc.s.stadium.prep.dial"
-  },
-  {
-   "do": "walk",
-   "x": -38.95,
-   "y": 48.8,
-   "r": 0.5,
-   "max": 40
-  },
-  {
-   "do": "tp",
-   "x": -38.95,
-   "y": 48.8,
-   "settle": 2
-  },
-  {
-   "do": "shot",
-   "name": "at-park-the-bus"
-  },
-  {
-   "do": "option",
-   "match": "Print PARK THE BUS"
-  },
-  {
-   "do": "wait",
-   "s": 9
+   "js": "const p = sc.s.stadium.prep; return 'waiting ' + JSON.stringify(p.waiting.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' on ' + JSON.stringify(p.done.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' incidents ' + JSON.stringify(sc.s.stadium.incidents.map(i => i.what + '/' + i.seenBy))"
   },
   {
    "do": "click",
@@ -257,22 +276,6 @@
   {
    "do": "shot",
    "name": "watch-15"
-  },
-  {
-   "do": "wait",
-   "s": 5
-  },
-  {
-   "do": "shot",
-   "name": "watch-16"
-  },
-  {
-   "do": "wait",
-   "s": 5
-  },
-  {
-   "do": "shot",
-   "name": "watch-17"
   }
  ]
 }

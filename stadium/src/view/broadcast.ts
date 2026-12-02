@@ -42,7 +42,7 @@ export class Broadcast {
     else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
-    // The Preparation Centre's (WP7): a man in the air, a pile, a man going over the boards, the routine, VAR.
+    // The preparations' (WP7): a man in the air, a pile, a man going over the boards, the routine, VAR.
     // (Close: from the seat's wide view a man on springs or celebrating is twelve pixels tall.)
     else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|celebrate_pass|polite|greedy|trampoline|orbit_back|pass_chain|drill_hold)$/.test(k)) {
       // (Not every one: a close look every quarter of a minute or so, or the match is all close-ups.)

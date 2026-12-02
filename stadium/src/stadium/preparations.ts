@@ -2,13 +2,13 @@
 // rooms behind the Main Stand, behind the access the game already has (roles.ts says who belongs in each):
 //
 //   ROOM                         THING               MAIN BUTTON                                 STATE IT WRITES (fstates.ts)
-//   each dressing room           tactics board       Pin up ALL OUT ATTACK / PARK THE BUS /      shape: attack, bus, keeper
+//   each dressing room           tactics board       Pin ALL OUT ATTACK / PARK THE BUS /         shape: attack, bus, keeper
 //                                                    MARK THEIR KEEPER
-//                                tape player         Play them MANNERS / TEAMWORK / ME ME ME /   talk: polite, team, me, kill, drill
+//                                tape player         Play (them) MANNERS / TEAMWORK / ME ME ME / talk: polite, team, me, kill, drill
 //                                                    KILL / DISCIPLINE
 //   kit room (a rack a side)     boots               Spring their boots                          springs
-//                                celebration card    Give them the celebration programme         party
-//   match officials' room        VAR telex           File a complaint about England / visitors   VAR on that side
+//                                celebration card    Issue the celebration programme             party
+//   match officials' room        VAR telex           Complain about England / the visitors       VAR on that side
 //
 // Whatever is set off in a dressing room is that room's team's, all of them; a boot rack is its side's; the telex
 // has a key for each. There is nothing to carry and nowhere to send it: it is in the room, and comes into force at
@@ -48,11 +48,11 @@ const sourceOf = (kind: string): Source => SOURCES.find((m) => KINDS[m].includes
 const STATE_OF: Record<Source, ManStateId | "var"> = { boots: "springs", board: "shape", card: "party", tape: "talk", telex: "var" };
 /** A formation or a team talk lasts the half it lands for: at the break the manager sorts it out. */
 const HALF: Record<Source, boolean> = { board: true, tape: true, boots: false, card: false, telex: false };
-/** The main button, thing by thing. */
+/** The main button, thing by thing. (Four words at most: the button shows the first four.) */
 const LABEL: Record<string, string> = {
-  attack: "Pin up ALL OUT ATTACK", bus: "Pin up PARK THE BUS", keeper: "Pin up MARK THEIR KEEPER",
-  polite: "Play them MANNERS", team: "Play them TEAMWORK", me: "Play them ME ME ME", kill: "Play them KILL", drill: "Play them DISCIPLINE",
-  springs: "Spring their boots", party: "Give them the celebration programme",
+  attack: "Pin ALL OUT ATTACK", bus: "Pin PARK THE BUS", keeper: "Pin MARK THEIR KEEPER",
+  polite: "Play them MANNERS", team: "Play them TEAMWORK", me: "Play ME ME ME", kill: "Play them KILL", drill: "Play them DISCIPLINE",
+  springs: "Spring their boots", party: "Issue the celebration programme",
 };
 /** What it does to the side whose it is. */
 const DOES: Record<string, string> = {
@@ -283,7 +283,7 @@ function actions(): SchemeAction[] {
     can: (w, pc) => (at(w, pc, kind) ? null : "no"), run,
   }));
   for (const team of [0, 1] as TeamIdx[]) out.push({
-    id: `var${team}`, label: team === 0 ? "File a complaint about England" : "File a complaint about the visitors", hint: "", priority: 82,
+    id: `var${team}`, label: team === 0 ? "Complain about England" : "Complain about the visitors", hint: "", priority: 82,
     can: (w, pc) => (at(w, pc, "var", team) ? null : "no"), run,
   });
   return out;

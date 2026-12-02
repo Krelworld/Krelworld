@@ -237,7 +237,8 @@ export function prepEvent(h: PrepHost, e: any): void {
       const src = e.source as Source, vol = 0.9;
       if (src === "tape") a.play("gramophone", vol); else if (src === "boots") a.play("spring_boing", vol, { rate: 0.8 }); else if (src === "telex") a.play("telex_stamp", vol); else a.blip("note");
       const what = src === "boots" ? `${e.label}'s boots.` : src === "card" ? `The celebration programme, to ${e.label}.` : src === "telex" ? `A VAR complaint about ${e.label}.` : `${CARD[e.kind]}, for ${e.label}.`;
-      h.stripLine(DONE_WORD[src], `${what}${e.first ? ` ${e.when}` : ""}`, e.first ? 5200 : 3600);
+      // (A moment later: before kick-off the chain's own strap is set in the same instant, and says less.)
+      setTimeout(() => h.stripLine(DONE_WORD[src], `${what}${e.first ? ` ${e.when}` : ""}`, e.first ? 5200 : 3600), 120);
       break;
     }
     case "prep_wasted": h.stripLine("WASTED", `${CARD[e.kind]} for ${e.label}: ${e.why}.`, 4200); break;

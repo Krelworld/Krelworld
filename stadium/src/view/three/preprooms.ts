@@ -40,7 +40,7 @@ export const PR_DIM = {
   tape: { tapeW: 0.36, tapeH: 0.24, tapeIn: 0.08, deckW: 1.3, deckH: 0.56, deckIn: 0.36, winZ: 0.24, winW: 0.44, winH: 0.2 },
   /** A boot rack: boots on the left `bootsW` of it (three pairs to a shelf; the top shelf, `topZ`, is drawn over the
    *  top so its boots can stand up on springs), the programme on the panel on its right (`cardW` by `cardH`, bottom at `cardZ`). */
-  rack: { bootsW: 1.12, shelves: [0.45, 1.0], topZ: 1.55, cardW: 0.4, cardH: 0.5, cardZ: 1.38, plateZ: 1.86 },
+  rack: { bootsW: 1.12, shelves: [0.45, 1.0], topZ: 1.55, cardW: 0.4, cardH: 0.5, cardZ: 1.38, plateZ: 2.02 },
   /** The telex: a cabinet `deskZ` high, the machine on it, and a back panel up to `panelZ` with a key plate for each
    *  side (`keyW` by `keyH`, bottom at `keyZ`), a lamp over each at `lampZ`, a flag on a stalk above that. */
   telex: { deskZ: 0.86, panelZ: 2.02, keyW: 0.62, keyH: 0.4, keyZ: 1.42, lampZ: 1.92, flagZ: 2.06 },
@@ -69,11 +69,12 @@ export function buildPrepRooms(K: Kit): void {
   for (const f of prepFixtures()) {
     if (f.source === "board") board(K, f);
     else if (f.source === "tape") tape(K, f);
-    else if (f.source === "rack") rack(K, f, f.team === 0 ? [0xf4f4f4, art2.BLUE] : opp, f.team === 0 ? "ENGLAND" : v.opp);
-    else telex(K, f, opp, v.opp);
+    else if (f.source === "rack") rack(K, f, f.team === 0 ? [0xf4f4f4, art2.BLUE] : opp, f.team === 0 ? "ENGLAND" : NAME[v.opp] ?? v.opp);
+    else telex(K, f, opp, NAME[v.opp] ?? v.opp);
   }
 }
 const OPP: Record<string, [number, number]> = { POR: [0xa8222e, 0x1f6a3a], BRA: [0xf2d21e, 0x1f7a3a], ARG: [0x8ec8f0, 0xf4f4f4], GER: [0xf4f4f4, 0x15171a], FRA: [0x1b3a8a, 0xf4f4f4] };
+const NAME: Record<string, string> = { POR: "PORTUGAL", BRA: "BRAZIL", ARG: "ARGENTINA", GER: "GERMANY", FRA: "FRANCE" };
 const art2Opp = (code: string): [number, number] => OPP[code] ?? [0xa8222e, 0xf2c94c];
 
 /** The tactics board: cork in a frame, TODAY'S SHAPE marked out at the top, three cards in the tray along its foot. */
@@ -92,7 +93,6 @@ function board(K: Kit, f: Fixture) {
     f.slots.forEach((s) => formationCard(c, X(s.x - f.x - B.cardW / 2), Y(B.trayZ + B.cardH), Math.round(B.cardW * 64), Math.round(B.cardH * 64), s.kind));
   });
   K.onS(r, f.x, B.z0, W, Hm, f.y);
-  K.lampS(f.x, B.z1 + 0.18, f.y - 0.02, 0xffe6b0, 1.6);
 }
 
 /** A cassette, face on: a coloured label over two reels. */

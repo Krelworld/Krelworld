@@ -186,7 +186,7 @@ const calm = <T>(f: () => T, kickoffAt = 540): T => { setPace({ kickoffAt, calm:
 const run = (g: Game, seconds: number) => { for (let i = 0; i < seconds * 60; i++) stepGame(g); };
 const opt = (g: Game, pc: Actor, re: RegExp) => options(g.w, pc, null).find((o: Option) => re.test(o.label));
 const at = (pc: Actor, p: { x: number; y: number }) => { pc.x = p.x; pc.y = p.y; pc.moveX = pc.moveY = 0; pc.vx = pc.vy = 0; };
-const ANY = /^(Pin up|Play them|Spring their boots|Give them the celebration|File a complaint)/;
+const ANY = /^(Pin |Play (them|ME)|Spring their boots|Issue the celebration|Complain about)/;
 /** Stand at a thing and press what the main button offers for it. Returns what the line over the button said. */
 function press(g: Game, kind: string, team: TeamIdx, re: RegExp): string {
   const w = g.w, pc = w.state.actors[w.state.stadium!.pc];
@@ -232,7 +232,7 @@ test("each thing can only be set off in its room, says what it does to whom, and
   assert.equal(opt(g, pc, ANY), undefined, "nothing in the security office");
   // The away dressing room: the board says who and when before he presses.
   at(pc, slotOf("bus", 1).stand);
-  const o = opt(g, pc, /^Pin up PARK THE BUS$/);
+  const o = opt(g, pc, /^Pin PARK THE BUS$/);
   assert.ok(o?.action, options(w, pc, null).map((x) => x.label).join(" | "));
   assert.match(whatItDoes(w, pc, o!), /^Portugal\. They stand in their own box and never leave it\. From kick-off, for the first half\.$/);
   dispatch(w, o!.action!);
@@ -244,13 +244,13 @@ test("each thing can only be set off in its room, says what it does to whom, and
   const on = ev.find((e) => e.type === "prep_on");
   assert.ok(on && on.team === 1 && on.ids.length >= 10 && on.ids.every((id: string) => s.actors[id].fb!.team === 1));
   // It is up: the button for it has gone, its neighbours are still on offer.
-  assert.equal(opt(g, pc, /^Pin up PARK THE BUS$/), undefined);
+  assert.equal(opt(g, pc, /^Pin PARK THE BUS$/), undefined);
   assert.deepEqual(prepCurrent(w, "board", 1)?.kind, "bus");
   at(pc, slotOf("attack", 1).stand);
-  assert.ok(opt(g, pc, /^Pin up ALL OUT ATTACK$/));
+  assert.ok(opt(g, pc, /^Pin ALL OUT ATTACK$/));
   // The same card in England's room is England's.
   at(pc, slotOf("bus", 0).stand);
-  assert.match(whatItDoes(w, pc, opt(g, pc, /^Pin up PARK THE BUS$/)!), /^England\. /);
+  assert.match(whatItDoes(w, pc, opt(g, pc, /^Pin PARK THE BUS$/)!), /^England\. /);
   // The pause menu: one entry, called Preparations.
   run(g, 0.5);
   const p = preparations(w).find((x) => x.id === "prep");
@@ -261,10 +261,10 @@ test("each thing can only be set off in its room, says what it does to whom, and
   // A tape for England, springs and the programme off the visitors' rack, a complaint about the visitors.
   assert.match(press(g, "kill", 0, /^Play them KILL$/), /^England\. Kill: /);
   assert.match(press(g, "springs", 1, /^Spring their boots$/), /^Portugal\. Springs in their boots/);
-  press(g, "party", 1, /^Give them the celebration programme$/);
+  press(g, "party", 1, /^Issue the celebration programme$/);
   at(pc, slotOf("var", 1).stand);
-  assert.equal(opt(g, pc, /^File a complaint about England$/), undefined, "the other key is the other side's");
-  assert.match(press(g, "var", 1, /^File a complaint about the visitors$/), /^Portugal\. VAR reviews every goal they score.* From now\.$/);
+  assert.equal(opt(g, pc, /^Complain about England$/), undefined, "the other key is the other side's");
+  assert.match(press(g, "var", 1, /^Complain about the visitors$/), /^Portugal\. VAR reviews every goal they score.* From now\.$/);
   assert.deepEqual((st.vstates ?? []).map((x) => x.team), [1]);
   assert.equal(count(ev, "prep_sent"), 5);
   assert.equal(ev.filter((e) => e.type === "prep_sent" && e.first).length, 1, "the day's first is said once");
@@ -282,18 +282,18 @@ test("each thing can only be set off in its room, says what it does to whom, and
 
 test("a later one from the same thing replaces the earlier; once the match is on it waits for the break, VAR does not", () => calm(() => {
   const { g, w, st, ev, m } = start("replace");
-  press(g, "attack", 1, /^Pin up ALL OUT ATTACK$/);
-  press(g, "bus", 1, /^Pin up PARK THE BUS$/);
+  press(g, "attack", 1, /^Pin ALL OUT ATTACK$/);
+  press(g, "bus", 1, /^Pin PARK THE BUS$/);
   assert.deepEqual((st.mstates ?? []).filter((x) => x.id === "shape").map((x) => `${x.team}:${x.kind}`), ["1:bus"]);
   assert.deepEqual(st.prep!.done.map((q) => `${q.source}:${q.team}:${q.kind}`), ["board:1:bus"]);
   // England's board is a different board.
-  press(g, "attack", 0, /^Pin up ALL OUT ATTACK$/);
+  press(g, "attack", 0, /^Pin ALL OUT ATTACK$/);
   assert.deepEqual((st.mstates ?? []).filter((x) => x.id === "shape").map((x) => `${x.team}:${x.kind}`).sort(), ["0:attack", "1:bus"]);
   kickOff(g, () => m.phase === "live", 60 * 900);
   run(g, 2);
   // In play: pinned up, but not in force till the break; a second one takes the first one's place.
   const before = count(ev, "prep_on");
-  press(g, "keeper", 1, /^Pin up MARK THEIR KEEPER$/);
+  press(g, "keeper", 1, /^Pin MARK THEIR KEEPER$/);
   assert.deepEqual(prepCurrent(w, "board", 1), { kind: "keeper", state: "waiting", t0: w.state.tick });
   press(g, "polite", 1, /^Play them MANNERS$/);
   press(g, "drill", 1, /^Play them DISCIPLINE$/);
@@ -301,7 +301,7 @@ test("a later one from the same thing replaces the earlier; once the match is on
   assert.equal(count(ev, "prep_on"), before);
   assert.ok(Object.values(m.mods!.team[1].men!).every((x) => x.shape === "bus" && !x.talk), "the first half is still the bus");
   // VAR is in force the moment it is filed.
-  press(g, "var", 0, /^File a complaint about England$/);
+  press(g, "var", 0, /^Complain about England$/);
   assert.equal(count(ev, "prep_on"), before + 1);
   run(g, 1);
   assert.deepEqual(m.mods!.var?.map((x) => x.team), [0]);
@@ -347,7 +347,7 @@ test("who belongs in which room is the role table's; seen at it by somebody who 
   const stw = spawnStaff(w, "patrol", "steward", "Steward", sl.stand.x + 1.5, sl.stand.y + 1.5);
   stw.facing = Math.atan2(pc.y - stw.y, pc.x - stw.x);
   assert.ok(!coverBlown(w, pc));
-  press(g, "party", 1, /^Give them the celebration programme$/);
+  press(g, "party", 1, /^Issue the celebration programme$/);
   const inc = st.incidents.filter((x) => /tampering with a team's kit/.test(x.what));
   assert.ok(inc.length === 1 && inc[0].seenBy >= 1, JSON.stringify(inc));
   assert.ok(coverBlown(w, pc), "the uniform is blown");

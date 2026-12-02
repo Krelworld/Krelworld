@@ -1,0 +1,162 @@
+{
+ "name": "prep-officials",
+ "seed": "qa-prep-var7",
+ "about": "Preparations, the match officials' room. In the referee's kit (the table: only a referee belongs there): the room and the VAR telex; at England's key, read; at the visitors' key, read and filed; the pause menu; then the match run on fast from the South Stand until VAR holds a Portugal goal, and the verdict.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "eval",
+   "js": "sc.incomingCall = async () => {}; return 'calls off'"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'ref_kit' && i.loc.k !== 'worn'); if (!k) return 'no ref_kit'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'ref_kit on, ' + s.match.phase"
+  },
+  {
+   "do": "tp",
+   "x": 0.5,
+   "y": -53.5,
+   "admit": true,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "the-room"
+  },
+  {
+   "do": "tp",
+   "x": 2.1,
+   "y": -56.2,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-england-key"
+  },
+  {
+   "do": "tp",
+   "x": 3.1,
+   "y": -56.2,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-visitors-key"
+  },
+  {
+   "do": "option",
+   "match": "Complain about the visitors"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "filed"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "tp",
+   "x": 2.6,
+   "y": -55.0,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "the-telex-after"
+  },
+  {
+   "do": "eval",
+   "js": "const p = sc.s.stadium.prep; return 'waiting ' + JSON.stringify(p.waiting.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' on ' + JSON.stringify(p.done.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' incidents ' + JSON.stringify(sc.s.stadium.incidents.map(i => i.what + '/' + i.seenBy))"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "until",
+   "event": "fb_var_start",
+   "max": 1500,
+   "speed": 4
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "shot",
+   "name": "var-checking"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "var-checking-2"
+  },
+  {
+   "do": "until",
+   "event": "fb_var_end",
+   "max": 120,
+   "speed": 1
+  },
+  {
+   "do": "shot",
+   "name": "var-verdict"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "var-after"
+  }
+ ]
+}

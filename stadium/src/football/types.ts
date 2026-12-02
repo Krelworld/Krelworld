@@ -53,7 +53,7 @@ export interface Footballer {
   /** Squaring up to somebody (an opponent, the referee) at the next stoppage, until this tick. */
   beefWith?: Id;
   beefUntil?: number;
-  // --- the Preparation Centre's doings (WP7; absent in a match nobody has interfered with) ---
+  // --- what the preparations did (WP7; absent in a match nobody has interfered with) ---
   /** In the air on springs: from, until (ticks), how high at the top (m). */
   leap?: { from: number; until: number; h: number; fall?: boolean; flip?: boolean };
   /** Celebrating something (or nothing) until this tick, and how. */
@@ -230,7 +230,7 @@ export interface TeamMods {
   /** Men something has been done to by name (WP7). Absent: nobody. */
   men?: Record<Id, ManMods>;
 }
-/** What has been done to one man (the Preparation Centre, WP7). Plain words, absent = nothing. */
+/** What has been done to one man (stadium/preparations.ts, WP7). Plain words, absent = nothing. */
 export interface ManMods {
   /** Springs in his boots. */
   spring?: boolean;

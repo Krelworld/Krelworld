@@ -1,0 +1,98 @@
+{
+ "name": "prep-home",
+ "seed": "qa-prep-home",
+ "about": "Preparations, England's dressing room, with no disguise at all (the room is restricted: what the game already does with an intruder is what happens). The room; MARK THEIR KEEPER pinned up for England; TEAMWORK played to them; then half a minute stood there to see who comes.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "eval",
+   "js": "sc.incomingCall = async () => {}; return 'calls off'"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "tp",
+   "x": -16.8,
+   "y": -55,
+   "admit": true,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "the-room"
+  },
+  {
+   "do": "tp",
+   "x": -9.0,
+   "y": -59.25,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-mark-their-keeper"
+  },
+  {
+   "do": "option",
+   "match": "Pin MARK THEIR KEEPER"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "keeper-pinned-up"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "tp",
+   "x": -11.9,
+   "y": -51.95,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-the-teamwork-tape"
+  },
+  {
+   "do": "option",
+   "match": "Play them TEAMWORK"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "teamwork-playing"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "shot",
+   "name": "ten-seconds-on"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "shot",
+   "name": "half-a-minute-on"
+  },
+  {
+   "do": "eval",
+   "js": "const p = sc.s.stadium.prep; return 'waiting ' + JSON.stringify(p.waiting.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' on ' + JSON.stringify(p.done.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' incidents ' + JSON.stringify(sc.s.stadium.incidents.map(i => i.what + '/' + i.seenBy))"
+  }
+ ]
+}

@@ -93,6 +93,8 @@ export interface Ball {
   kicked?: number;
   /** The restart it arrived for (an exploding ball is retaken from here with a plain one). */
   origin?: { type: RestartType; team: TeamIdx; x: number; y: number };
+  /** Magnetic: the tick the pull first took it. */
+  pulled?: number;
   x: number; y: number; z: number;
   vx: number; vy: number; vz: number;
   owner: Id | null;

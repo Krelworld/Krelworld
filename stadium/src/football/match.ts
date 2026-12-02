@@ -7,6 +7,7 @@ import { stepOfficials } from "./authority";
 import { stepBall, type DeadBall } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import { beginRestart, queueSub, stepRestart, takePenalty } from "./restarts";
+import { stepSpecial } from "./special";
 import type { MatchState, TeamIdx } from "./types";
 import { dirOf, keeperOf, other, playing } from "./util";
 
@@ -195,6 +196,8 @@ function idle(w: World, m: MatchState, tx?: (a: Actor, t: TeamIdx, i: number) =>
 
 export function stepMatch(w: World): void {
   const s = w.state, m = s.match!, tick = s.tick;
+  // Special balls first (special.ts): with none on, this returns at once.
+  stepSpecial(w, m);
   switch (m.phase) {
     case "pre":
       idle(w, m);

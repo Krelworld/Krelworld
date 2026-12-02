@@ -47,6 +47,7 @@ import { installTwelfth } from "./scheme_twelfth";
 import { installDrugs } from "./scheme_drugs";
 import { installBribe } from "./scheme_bribe";
 import { installSpecial } from "./scheme_special";
+import { installBalls, installBallsWatch, stepBalls } from "./balls";
 import { installSocial, installSocialWatch, stepSocial } from "./social";
 import { installBallOut, installBallWatch, stepBallOut } from "./ballout";
 import { spawnBootBag, stepBootBag } from "./bootbag";
@@ -82,7 +83,7 @@ export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -254,6 +255,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   installReactions(w);
   installChainHooks(w);
   installBallWatch(w);
+  installBallsWatch(w);
   installLulls(w);
   installMachine(w);
   installBeerWatch(w);
@@ -469,6 +471,7 @@ function stepInner(g: Game): void {
   stepSchemes(w);
   stepMissions(w);
   stepStates(w);
+  stepBalls(w);
   stepDeadpan(w);
   stepSocial(w);
   stepPawnSeek(w);

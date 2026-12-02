@@ -6,7 +6,8 @@ import { settleUnrecognised } from "./authority";
 import { kick } from "./ball";
 import { HW } from "./config";
 import { queueSub } from "./restarts";
-import type { Candidate, MatchMods, TeamIdx } from "./types";
+import { kickSecondBall, plain, putSecond, putSpecial } from "./special";
+import type { BallKind, Candidate, MatchMods, SecondKind, TeamIdx } from "./types";
 
 /** Take a player out of the game (arrest, injury, a bus that never arrived). His team may bring on a substitute. */
 export function removePlayer(w: World, id: Id, reason: string): boolean {
@@ -131,4 +132,32 @@ export function appointOfficials(w: World, referee: Id, fourth: Id): boolean {
   m.officials.referee = up.id; m.officials.fourth = side.id;
   w.bus.emit({ type: "fb_ref_replaced", t: s.tick, referee: up.id, fourth: side.id });
   return true;
+}
+
+// ---- Special footballs (special.ts). The match decides everything that follows. ----
+
+/** At a restart, the official ball becomes a special one (it's on the spot, waiting to be taken). */
+export function specialBall(w: World, kind: BallKind): boolean {
+  const m = w.state.match;
+  return !!m && putSpecial(w, m, kind);
+}
+/** A second ball lands at (x, y): `team`'s outfield go for it. In play or at a restart, one at a time. */
+export function secondBall(w: World, kind: SecondKind, team: TeamIdx, x: number, y: number): boolean {
+  const m = w.state.match;
+  return !!m && putSecond(w, m, kind, team, x, y);
+}
+/** Where something is pulling a magnetic ball to, or null for nowhere. */
+export function setPull(w: World, p: { x: number; y: number } | null): void {
+  const m = w.state.match; if (!m) return;
+  if (p) m.pull = { x: p.x, y: p.y }; else delete m.pull;
+}
+/** The official ball is an ordinary one again. */
+export function plainBall(w: World, why: string): void {
+  const m = w.state.match;
+  if (m) plain(w, m, why);
+}
+/** Anybody kicks the second ball. False if it isn't within reach. */
+export function kickSecond(w: World, actorId: Id, dx: number, dy: number, speed: number, vz = 0): boolean {
+  const m = w.state.match;
+  return !!m && kickSecondBall(w, m, actorId, dx, dy, speed, vz);
 }

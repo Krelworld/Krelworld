@@ -125,6 +125,22 @@ test("bribe the custody steward: the door's yours, and walking out of it is no c
   void s;
 }));
 
+test("a sob story: once; sometimes he's let go, and the door leads outside like every other", calm(() => {
+  let freed = 0;
+  for (let k = 0; k < 10 && !freed; k++) {
+    const r = held(`cab-sob${k}`), { g, st, pc, ev } = r, wd = warden(g);
+    assert.equal(dispatch(g.w, { verb: "talk", actor: pc.id, target: { k: "actor", id: wd.id } }).ok, true, "he can talk to him from the bench");
+    if (!st.custody!.bribed) continue;
+    freed++;
+    pc.x = SPOTS.cabinDoor.x + 1.6; pc.y = SPOTS.cabinDoor.y;
+    for (let i = 0; i < 120 && st.custody; i++) { pc.moveX = SPOTS.cabinDoor.x < pc.x ? -1 : 1; stepGame(g); }
+    pc.moveX = 0;
+    assert.ok(ev.some((e) => e.type === "custody_end" && e.bribed));
+    outsideAndNoBetterOff(r, "talked round");
+  }
+  assert.ok(freed, "one of ten custody stewards fell for it");
+}));
+
 test("walk out while the steward's out on his call: out, outside the ground", calm(() => {
   const r = held("cab-walk"), { g, s, st, pc, ev } = r;
   // Wait for the call and for him to be out of the cabin, then walk to the door and through it.

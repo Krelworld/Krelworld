@@ -340,12 +340,12 @@ const QF_SPOTS = {
   kiosk: { x: 30, y: 43.2 },
   kioskCounter: { x: 30, y: 40.8 },
   cabinDoor: { x: 75, y: 53.5 },
-  /** Held in the stewards' cabin (the game's detention, outside the ground): the bench along the front
+  /** Held in the stewards' cabin (the game's detention, outside the ground): the bench along the back wall
    *  where he's sat, the other detainee's end of it, the custody steward's chair behind the desk, the
    *  confiscation locker in the corner, where the steward takes his radio calls (round the side, out of
    *  sight of the door), and where he skives when there's nobody to hold (round the back). */
-  cabinBench: { x: 80.2, y: 56.7 },
-  cabinMate: { x: 78, y: 56.8 },
+  cabinBench: { x: 79.8, y: 51.7 },
+  cabinMate: { x: 77.7, y: 51.7 },
   cabinDesk: { x: 83, y: 52.4 },
   cabinLocker: { x: 86.2, y: 51.4 },
   cabinCall: { x: 79, y: 47.6 },

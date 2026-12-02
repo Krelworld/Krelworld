@@ -595,7 +595,7 @@ function holdInCabin(w: World, t: Actor): void {
   if (wd?.npc && !wd.heldBy && !wd.hiddenIn) {
     setMode(w, wd, "routine");
     wd.x = d.x; wd.y = d.y; wd.moveX = wd.moveY = 0; wd.npc.goal = null; wd.npc.path = [];
-    wd.npc.post = { x: d.x, y: d.y }; wd.npc.face = Math.PI / 2; wd.facing = Math.PI / 2; wd.npc.plan = [{ k: "wait", s: 3 }];
+    wd.npc.post = { x: d.x, y: d.y }; wd.npc.face = wd.facing = Math.atan2(b.y - d.y, b.x - d.x); wd.npc.plan = [{ k: "wait", s: 3 }];
     wd.npc.nextBark = st.custody.until; // (his idle chat is for his break: in here he has his own lines)
     if (wd.downUntil <= s.tick) say(w, wd, "Bench. Sit. Your stuff's in that locker, and that's where it's staying.", 4);
   }
@@ -615,7 +615,8 @@ function holdInCabin(w: World, t: Actor): void {
 /** Just outside the cabin door, facing away from it: where every way out of the cabin leaves him. */
 export function cabinOutside(): { x: number; y: number; facing: number } {
   const o = SPOTS.cabinDoor, c = SPOTS.cabinDesk;
-  return { x: o.x, y: o.y, facing: o.x < c.x ? Math.PI : 0 };
+  // (Two steps clear of the doorway, so the view counts him as out of the building.)
+  return { x: o.x + (o.x < c.x ? -0.6 : 0.6), y: o.y, facing: o.x < c.x ? Math.PI : 0 };
 }
 
 /** The custody steward looks the other way (paid, or talked round): the door's his for the walking, and
@@ -719,7 +720,7 @@ export function stepDetention(w: World): void {
       }
     }
     // A property dispute: with the steward out of the room, the other one helps himself to something of yours.
-    if (c.away && !c.nicked && tick - c.away > 60 * 4 && !inRoom && mate?.npc && mate.downUntil <= tick && inCabin(mate)) {
+    if (c.away && !c.nicked && tick - c.away > 60 * 9 && !inRoom && mate?.npc && mate.downUntil <= tick && inCabin(mate)) {
       c.nicked = true;
       const mine = Object.values(s.items).find((i) => i.loc.k === "in" && i.loc.c === st.locker);
       if (mine) {

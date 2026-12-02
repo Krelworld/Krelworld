@@ -205,14 +205,14 @@ export function pubDressing(w: World3D, p: Part, b: BuildingSpec, ridge: number,
   for (let x = x0 + 1.5; x < x1 - 8; x += 9.5) A.quad(sl(x, 0.04), sl(x + 7, 0.04), sl(x + 7, 0.3), sl(x, 0.3), t.moss);
   for (const x of [x0 + 7.2, x0 + (x1 - x0) * 0.6, x1 - 4.4]) A.quad(sl(x, 0.55), sl(x + 0.9, 0.55), sl(x + 0.9, 0.72), sl(x, 0.72), col(0x2c323c));
 }
-/** The stewards' cabin: a telly aerial, a dish, a gas bottle, steps, a lamp over the door, a notice. */
+/** The stewards' cabin: a telly aerial, a dish, gas bottles, a lamp, the notices. */
 export function cabinDressing(w: World3D, p: Part, b: BuildingSpec) {
   const { A } = p, { x0, x1, y0: z0, y1: z1 } = b.rect, e = b.height, F = z1 + 0.03, t = tex(w);
   aerial(A, x0 + 1.5, e + 0.05, z0 + 2, 1.8); dish(w, A, x1 - 1.2, e + 0.3, z1 - 1.0, 0.8);
   A.cyl(x1 - 0.5, 0, 1.1, F + 0.35, 0.18, 6, col(0xb8322a, 0xd85a4a), col(0x8a8f96), 0.16); A.cyl(x1 - 0.95, 0, 1.1, F + 0.35, 0.18, 6, col(0x2f5a9a, 0x4a7aba), col(0x8a8f96), 0.16);
-  A.box(x0 + 1.0, 0, F, x0 + 2.6, 0.2, F + 0.9, { all: col(0x6a6e75, 0x8a8e95) }); A.box(x0 + 1.2, 0.2, F, x0 + 2.4, 0.4, F + 0.45, { all: col(0x6a6e75, 0x8a8e95) });
+  // (Its step is at its door: world3d.ts cabin().)
   A.quad([x1 + 0.055, 1.0, z1 - 1.2], [x1 + 0.055, 1.0, z1 - 2.06], [x1 + 0.055, 2.2, z1 - 2.06], [x1 + 0.055, 2.2, z1 - 1.2], t.wanted);
-  A.quad([x1 + 0.055, 1.1, z1 - 2.5], [x1 + 0.055, 1.1, z1 - 3.3], [x1 + 0.055, 2.18, z1 - 3.3], [x1 + 0.055, 2.18, z1 - 2.5], t.posters[5]);
+  A.quad([x1 + 0.055, 1.1, z1 - 2.2], [x1 + 0.055, 1.1, z1 - 2.9], [x1 + 0.055, 2.18, z1 - 2.9], [x1 + 0.055, 2.18, z1 - 2.2], t.posters[5]); // (clear of the door in the mirrored ground)
   lampE(w, p, x1 + 0.03, 2.6, z1 - 4.5);
   for (let x = x0 + 1; x < x1 - 1; x += 3.4) A.box(x, e + 0.02, z0 + 0.4, x + 0.5, e + 0.3, z0 + 0.9, { all: col(0x8f959c, 0xb9bec4), top: col(0x565c62) });
   w.spec.ao.push([x1 - 1.2, F, x1 - 0.3, F + 0.6, 1]);

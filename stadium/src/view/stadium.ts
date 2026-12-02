@@ -371,13 +371,13 @@ class StadiumScene extends Phaser.Scene {
       if (e.type === "custody" && e.who === this.s.stadium!.pc) {
         const el = $("custody");
         el.className = "strip";
-        el.innerHTML = `<b>HELD IN THE CABIN</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
+        el.innerHTML = `<b>HELD · CABIN</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
         el.hidden = false; this.closeRing(); this.closeSheet(); $("roomCard").hidden = true;
         el.querySelector("button")!.addEventListener("click", () => { this.setSpeed(6); this.audio.play("tap", 0.5); });
         const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500);
         this.roomSnap = true; this.walkTo = null;
         this.setSpeed(1);
-        if (e.taken?.length) setTimeout(() => this.hint(`In the locker: your ${e.taken.join(", ")}.`), 900);
+        setTimeout(() => this.hint(e.taken?.length ? `The stewards' cabin. Your ${e.taken.join(", ")}: in the locker.` : "The stewards' cabin, outside the ground."), 900);
       }
       if (e.type === "custody_beat" && e.who === this.s.stadium!.pc) { if (this.speed > 1) this.setSpeed(1); setTimeout(() => { this.pcLine = { text: "He's gone. And the locker's right there…", until: performance.now() + 3000 }; }, 2200); }
       if (e.type === "custody_end" && e.who === this.s.stadium!.pc) {
@@ -2457,7 +2457,9 @@ class StadiumScene extends Phaser.Scene {
       }
       things.push({ d: y, x, draw: () => {
         const sx = P.sx(x, y), sy = P.sy(x, y, z);
-        if (def.size === "huge") {
+        // (The confiscation locker in the stewards' cabin is built in 3D: interiors.ts.)
+        if (def.size === "huge" && this.stage && it.def === "locker" && areaAt(x, y).id === "cabin") { /* built */ }
+        else if (def.size === "huge") {
           const h = (it.def === "locker" ? 1.9 : 1) * P.KZ * P.S, wdt = P.S * (it.def === "locker" ? 1.4 : 0.8);
           g.fillStyle(def.colour ?? 0x777777, 1).fillRect(sx - wdt / 2, sy - h, wdt, h);
           g.lineStyle(1, 0x000000, 0.4).strokeRect(sx - wdt / 2, sy - h, wdt, h);

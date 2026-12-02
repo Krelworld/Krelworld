@@ -148,6 +148,8 @@ You need money first: a ball is £50 to £95 and you start with £40.
    through half-time and see what it does to England.
 6. Try one from the pitch (in a kit, or just run on): it should happen to you too.
 7. Say whether the magnetic ball is too strong, and whether the chocolate feast reads as eating.
+8. From your 2 Dec play of the old build, check three fixes: one warning at a time under the top row; Ronson
+   heard about once a minute and quieter; "Untie Ronson" staying put while he lunges.
 
 ## WP3: what was done
 
@@ -302,8 +304,10 @@ WP6 (CRITIC_LOG.md, 2 Dec; the leftovers were closed the same day on the owner's
 - A card's cut follows the man booked; the fouled man may be the one in the middle of the picture.
 
 WP5 (the critic's leftovers are in CRITIC_LOG.md, 2 Dec):
-- The footballers have no kneeling or falling pictures: the eaters are the standing figure bent over or crouched,
-  and at the pitch's slant ten of them round a ball still read as a heap. A proper eating pose wants the new art.
+- The eaters now have their own pictures (`portugal-eat`, `-sick`, `-fall`, `england-eat`, `-sick`; PixelLab, 2 Dec):
+  on hands and knees at the ball, three being sick, then up. Seen from the pitch close up; from the seat they are
+  still small, and with Grozz stood beside the ball they bunch on the far side of it. Brazil's recoloured kit in
+  these poses has not been looked at.
 - The magnetic ball scores nine times in ten, and since the critic's fix it is no longer lost to a stoppage:
   one of them takes England from 13 wins in 30 to 27. That is at the roadmap's ceiling for a single preparation.
 - Held stills never caught a thrown man in the air (the sim runs on under a held picture); the decoy that rolls

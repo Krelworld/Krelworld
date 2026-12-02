@@ -23,7 +23,7 @@ import { defOf, hasProp } from "../core/items";
 import type { Action, Actor, Item } from "../core/types";
 import { possibleVerbs } from "../core/verbs";
 import type { World } from "../core/world";
-import { areaAt, SPOTS, VENUE } from "./layout";
+import { areaAt, dogPost, SPOTS, VENUE } from "./layout";
 import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS } from "./rules";
 import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
@@ -281,7 +281,9 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   const dg = s.stadium!.dog, dogA = dg ? s.actors[dg.id] : undefined;
   if (dg && dogA) {
     const dd = Math.hypot(dogA.x - pc.x, dogA.y - pc.y);
-    if (dg.state === "tied" && dd < 1.8) push("Untie Ronson", 50, { verb: "untie", ...base });
+    // (From the post as well as from the dog: he lunges about on his rope, and the button came and went with him.)
+    const post = dogPost();
+    if (dg.state === "tied" && (dd < 1.8 || Math.hypot(pc.x - post.x, pc.y - post.y) < 2.7)) push("Untie Ronson", 50, { verb: "untie", ...base });
     if (dg.state === "led" || dg.state === "returning") {
       // Whoever's after you first; otherwise whoever you've picked or are facing.
       const chaser = Object.values(s.actors).find((a) => a.npc && !a.dead && a.npc.target === pc.id && (a.npc.mode === "chase" || a.npc.mode === "approach") && Math.hypot(a.x - pc.x, a.y - pc.y) < 20);

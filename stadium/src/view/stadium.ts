@@ -695,7 +695,7 @@ export class StadiumScene extends Phaser.Scene {
       case "dog_noise": {
         this.dogNoiseAt = s.tick;
         const v = near(e.x, e.y, 30);
-        if (v > 0) a.play(e.kind === "gnash" ? "pit_gnash" : e.kind === "bark" ? "pit_bark" : "pit_growl", 0.15 + v * 0.45, { minGap: 0.5 });
+        if (v > 0.25) a.play(e.kind === "gnash" ? "pit_gnash" : e.kind === "bark" ? "pit_bark" : "pit_growl", 0.06 + v * 0.2, { minGap: 8 }); // (quieter, and never one on top of another)
         break;
       }
       case "bus_crash": a.play("punch", 1, { rate: 0.5 }); a.play("horn", 0.7, { rate: 0.8 }); break;
@@ -4857,6 +4857,17 @@ export class StadiumScene extends Phaser.Scene {
     eye.classList.toggle("hot", worst >= 2);
     if (st.detainedUntil) { eye.hidden = false; eye.textContent = `Detained · ${Math.ceil((st.detainedUntil - s.tick) / 60)}s`; eye.classList.add("hot"); }
     if (st.flags.heatMode === 3 && !pc.heldBy && !st.custody) { eye.hidden = false; eye.textContent = "Out of sight: stay hidden"; eye.classList.remove("hot"); }
+    // One warning at a time under the top row (owner's phone, 2 Dec: the place warning, the steward banner and a
+    // strap stacked three deep). Somebody coming for him outranks where he is and what he's hiding in; the status
+    // strip outranks being watched; "you shouldn't be here" outranks being watched too (it is why they're watching).
+    {
+      if (st.custody && !st.detainedUntil) eye.hidden = true; // (held: nobody is "coming for" him)
+      const hot = !eye.hidden && eye.classList.contains("hot"), strip = $("custody"), stripUp = !strip.hidden && strip.classList.contains("strip");
+      document.body.classList.toggle("danger", hot && !st.custody);
+      if (hot) wEl.hidden = true;
+      else if (!eye.hidden && (stripUp || !wEl.hidden)) eye.hidden = true;
+      if (stripUp && !hot) wEl.hidden = true;
+    }
     if (s.tick % 2 === 0) this.drawRadar();
     if (!$("radarBox").hidden && worst < 4 && !st.detainedUntil) eye.hidden = true;
     // Where they last saw you: a ghost of you there (Splinter Cell's last known position). They'll go

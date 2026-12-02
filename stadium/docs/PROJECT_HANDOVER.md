@@ -101,9 +101,10 @@ own events (no referee, the impostor's rulings, streakers), which have lines but
    goes off, the picture cuts to the pitch for it.
 8. **The state is clean afterwards**: one ball, one score. Every special ball is cleared at a goal and at the
    end of a period.
-9. **England can still lose.** Thirty seeded matches: 16 won untouched, 23 with all four balls used well. The
-   magnetic ball is the strong one: ten seeded matches, 6 won untouched, 9 with one magnetic ball (and 9 with
-   three). Left as it is for the owner to judge.
+9. **England can still lose, but the magnetic ball is very strong.** Thirty seeded matches on the final code:
+   13 won untouched, 22 with the exploding, decoy and chocolate balls, 27 with one magnetic ball alone, 28 with
+   all four. (It was 23 of 30 with all four before the critic's fix that keeps a magnetic ball live through a
+   stoppage.) Left as it is for the owner to judge; the cure, if wanted, is in DECISION_LOG.md.
 
 Designed by one helper (`docs/WP5_BUILD_SPEC.md`), built by two in their own worktrees (the football engine
 and the sim; the view), merged and revised by this session. Where it departs from the spec is in DECISION_LOG.md.
@@ -276,7 +277,11 @@ WP6 (the critic's leftovers are in CRITIC_LOG.md, 2 Dec):
 WP5 (the critic's leftovers are in CRITIC_LOG.md, 2 Dec):
 - The footballers have no kneeling or falling pictures: the eaters are the standing figure bent over or crouched,
   and at the pitch's slant ten of them round a ball still read as a heap. A proper eating pose wants the new art.
-- The magnetic ball scores nine times in ten. One is enough to lift England from 6 wins in 10 to 9.
+- The magnetic ball scores nine times in ten, and since the critic's fix it is no longer lost to a stoppage:
+  one of them takes England from 13 wins in 30 to 27. That is at the roadmap's ceiling for a single preparation.
+- Held stills never caught a thrown man in the air (the sim runs on under a held picture); the decoy that rolls
+  into touch is spent with nothing to see; the cut-away's first beat shows grass before the ball is in shot; one
+  see-through figure stands in the feast (the marked player drawn through the men in front of him).
 - The ball's ride along the overhead run is only seen as far as the top of the tower from the yard.
 - On the pitch with another scheme running, the blast shares the screen with that scheme's ticker and bubbles.
 - The price plates on the machine are only just legible, and bunting crosses its sign.
@@ -372,7 +377,7 @@ Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`,
 line bank, ten matches through the booth, priorities and expiry, the broadcast camera). **All pass on the merged
 WP5 and WP6 build (2 Dec).**
 Slow (`stadium`, `new`): **both pass in full on the merged WP5 build (2 Dec): 73 of 73 and 36 of 36** (before the
-WP5 critic's revisions and the WP6 merge; `balls` is 26 since). Earlier: on the WP3 build (run before the
+WP5 critic's revisions and the WP6 merge; `balls` is 26 since, and its balance test plays 24 matches, about three minutes). Earlier: on the WP3 build (run before the
 critic's view-only fixes; the one sim change since is game-build only).
 Stress, run before a deploy that touches the view: **all six pass in 3D on the WP3 build (2 Dec)**.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`

@@ -13,8 +13,9 @@ import * as THREE from "three";
 import { VENUE } from "../../stadium/layout";
 import { CARD, MACHINE_NAME, prepSpots, type Machine } from "../../stadium/prepcentre";
 import type { Builder, V3 } from "./mesh";
-import { FONTS, H, css, hex, pixText, rect, shade, type Ctx, type Region } from "./paint";
-import type { World3D } from "./world3d";
+import { BRICK_DARK, BRICK_RED, FONTS, H, brick, css, hex, pixText, rect, rng, shade, weather, type Ctx, type Region } from "./paint";
+import type { BuildingSpec } from "../build";
+import type { Part, World3D } from "./world3d";
 
 /** The centre's own colours (for the 2D drawing and the moving parts too). Bottle-green enamel, brass, cream
  *  labels. The lamps are painted dark (`lampRed` and so on); `litRed` and so on are what they show lit. */
@@ -62,7 +63,9 @@ export function dialPoint(a: number, r: number, lift = 0): V3 {
   const ux = Math.sin(a) * r, uu = Math.cos(a) * r;
   return [d.x + ux, d.y - uu * Math.sin(t) + lift * Math.cos(t), cz + uu * Math.cos(t) + lift * Math.sin(t)];
 }
-/** Where a capsule enters the tube: the top of the brass box at the mast's foot. */
+/** How far the sign over the doors stands out from the facade (its face). */
+const SIGN_OUT = 0.18;
+/** Where a capsule enters the tube: the top of the brass box at its foot, behind the middle of the row. */
 const TUBE_FOOT = 0.6;
 /** The lamp over a card. */
 const cardLamp = (k: CardAt): V3 => [k.x, k.face, k.z1 + 0.06];
@@ -80,18 +83,22 @@ export interface PrepModel {
    *  pad's top (where the stamp lands; the stamp, at rest beside it, is the view's to draw). */
   works: Record<Machine, V3>;
   /** Indicator lamps, unlit: the middle of each one's face (a brass socket 0.1 m square, a dark round lens 0.076 m across on it,
-   *  facing south). Per machine one over each window's card, in window order; for the gantry a row along the
-   *  board's top. Light one by drawing over it. */
+   *  facing south). Per machine one over each window's card, in window order; `gantry`: the row of bulbs along the top
+   *  of the PREPARATION CENTRE sign over the doors, outside (hidden with the building's shell while you are in it).
+   *  Light one by drawing over it. */
   lamps: Record<Machine | "gantry", V3[]>;
   /** Other unlit lamps, for show (the press's pair on its columns): flicker them if you like. */
   spare: V3[];
+  /** The telex's own pipe (it stands apart from the row): from the back of its hood up, north over the gramophone to the
+   *  north wall and along it to the tube, which it meets at its last point (the capsule then goes on up `tube`). */
+  telexPipe: V3[];
   /** The five records racked along the gramophone's front, in window order: each the centre of a disc facing south. */
   records: V3[];
   /** The dial: centre of the face, radius, tilt (see PREP_DIM.dial), and each plate's angle (radians clockwise from the
    *  top as you face it), in DIAL_PLATES order. Points on it: dialPoint(). */
   dial: { at: V3; r: number; tilt: number; plates: number[] };
-  /** The tube: where capsules enter at the foot of the mast, the top of the mast, then the run over the plaza into the
-   *  outer wall (PREPCENTRE.run). Straight lines between the points. */
+  /** The tube: where capsules enter (a brass box at its foot behind the middle of the row), up the north wall and out
+   *  through the roof, then PREPCENTRE.run over the wall into the ground. Straight lines between the points. */
   tube: V3[];
   /** Where each capsule comes out, by room: the outlet's mouth (a brass bell with a flap, on the wall, facing into the room). */
   outlets: Record<"dress_home" | "dress_away" | "ref_room", Outlet>;
@@ -112,10 +119,10 @@ export function prepModel(): PrepModel {
   lamps.gantry = L.gantryLamps;
   const d = sp.dial;
   return {
-    works, lamps, spare: L.press.lamps,
+    works, lamps, spare: L.press.lamps, telexPipe: L.telex.pipe,
     records: M.gramophone.windows.map((wd) => [wd.x, L.gram.recY + 0.01, L.gram.recH] as V3),
     dial: { at: [d.x, d.y, DIAL_H], r: PREP_DIM.dial.r, tilt: PREP_DIM.dial.tilt, plates: DIAL_PLATES.map((_, i) => (i * Math.PI * 2) / DIAL_PLATES.length) },
-    tube: [[sp.run[0][0], sp.run[0][1], TUBE_FOOT], ...sp.run.map((p) => [p[0], p[1], p[2]] as V3)],
+    tube: [[L.mx, L.mastY, TUBE_FOOT], [L.mx, L.mastY, sp.run[0][2]], ...sp.run.map((p) => [p[0], p[1], p[2]] as V3)],
     outlets: outletsOf(),
   };
 }
@@ -147,20 +154,27 @@ function layoutOf(sp: Spots) {
   // The gramophone: a card on a stalk over each record.
   // (In two rows, every other one higher, so each can be half again as wide as the records are apart.)
   cards.gramophone = M.gramophone.windows.map((wd, i) => ({ x: wd.x, w: 0.86, z0: i % 2 ? 1.72 : 1.36, z1: i % 2 ? 2.0 : 1.64, face: Y1 - 0.08, lines: [CARD[wd.kind]], kind: wd.kind, squash: 0.62 }));
-  // The telex: the card on the hood, the ink pad beside it.
-  const tx0 = M.telex.x0, tx1 = M.telex.x1, cardX = s > 0 ? tx0 + 0.38 : tx1 - 0.38;
-  cards.telex = M.telex.windows.map((wd) => ({ x: cardX, w: 0.72, z0: 1.52, z1: 1.94, face: Y1 - 0.38, lines: split(CARD[wd.kind]), kind: wd.kind }));
+  // The telex: the card up on two stalks from its hood (clear of the head of whoever stands at it), the ink pad beside it.
+  // (The telex stands on its own, south of the row, with its own y: its hood's front is `hoodF`.)
+  const tx0 = M.telex.x0, tx1 = M.telex.x1, TY0 = M.telex.y0, TY1 = M.telex.y1, hoodF = TY1 - 0.34, cardX = s > 0 ? tx0 + 0.38 : tx1 - 0.38;
+  cards.telex = M.telex.windows.map((wd) => ({ x: cardX, w: 0.72, z0: 2.0, z1: 2.42, face: hoodF - 0.02, lines: split(CARD[wd.kind]), kind: wd.kind }));
+  // The tube goes up the north wall behind the row (between the wall and the machines' backs), out through the roof.
+  const mx = sp.run[0][0], mastY = Y0 - 0.12;
+  // The telex's own pipe: up from the back of its hood at the far corner, north over the gramophone's horn at 3.6 m to
+  // the north wall, then along it to the tube.
+  const fx = s > 0 ? tx1 - 0.1 : tx0 + 0.1, fy = TY0 - 0.05, fz = 3.6, jx = mx + Math.sign(fx - mx) * 0.1;
+  const telexPipe: V3[] = [[fx, fy, 1.3], [fx, fy, fz], [fx, mastY, fz], [jx, mastY, fz]];
   const gcx = cx("gramophone"), pm = M.press;
-  // Bulbs along the gantry's top, leaving out any that would sit on the mast.
+  // Bulbs along the top of the sign over the doors (`gantry` in the layout).
   const gantry = sp.gantry, gantryLamps: V3[] = [];
-  for (let k = 0; k < 7; k++) { const x = gantry.x0 + 0.6 + (k * (gantry.x1 - gantry.x0 - 1.2)) / 6; if (Math.abs(x - sp.run[0][0]) > 0.4) gantryLamps.push([x, gantry.y + 0.2, gantry.z1 + 0.1]); }
+  for (let k = 0; k < 7; k++) gantryLamps.push([gantry.x0 + 0.5 + (k * (gantry.x1 - gantry.x0 - 1.0)) / 6, gantry.y + SIGN_OUT + 0.06, gantry.z1 + 0.1]);
   return {
-    s, Y0, Y1, M, cx, cards, gantryLamps,
+    s, Y0, Y1, M, cx, cards, gantryLamps, mx, mastY,
     press: { ramY: Y1 - 0.36, lamps: [[pm.x0 + 0.1, Y1 - 0.3, 1.74], [pm.x1 - 0.1, Y1 - 0.3, 1.74]] as V3[] },
     printer: { mouth: 1.38 },
     programmer: { face: Y1 - 0.25, roll: 1.46 },
     gram: { px: gcx, py: Y0 + 0.42, top: 1.9, pedTop: 1.86, recY: Y1 - 0.13, recH: 1.07 },
-    telex: { padX: s > 0 ? tx1 - 0.18 : tx0 + 0.18, padY: Y1 - 0.52, padTop: 1.54, cardX },
+    telex: { padX: s > 0 ? tx1 - 0.18 : tx0 + 0.18, padY: hoodF - 0.16, padTop: 1.54, cardX, TY0, TY1, hoodF, pipe: telexPipe },
   };
 }
 
@@ -335,15 +349,65 @@ function dialFace(c: Ctx, w: number, h: number, opp: string) {
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 10; c.beginPath(); c.moveTo(R + Math.sin(a) * 10, R - Math.cos(a) * 10); c.lineTo(R + Math.sin(a) * (pr - 15), R - Math.cos(a) * (pr - 15)); c.stroke(); }
   ring(9, H(PREP.brassDark)); ring(7, H(PREP.brass));
 }
-/** The board over the row. */
-function gantryBoard(c: Ctx, w: number, h: number) {
+/** The sign over the doors: bottle green, brass edge, rivets, the name big in cream and the line under it. */
+function signBoard(c: Ctx, w: number, h: number) {
   enamel(c, w, h, PREP.enamelDark, false);
   rect(c, 0, 0, w, 3, H(PREP.brass)); rect(c, 0, h - 3, w, 3, H(PREP.brassDark)); rect(c, 0, 0, 3, h, H(PREP.brass)); rect(c, w - 3, 0, 3, h, H(PREP.brassDark));
   rect(c, 6, 6, w - 12, 1, H(PREP.brassDark)); rect(c, 6, h - 7, w - 12, 1, H(PREP.brass));
   rivets(c, 9, 9, w - 11, h - 11, 16, PREP.enamelDark);
-  pixText(c, "PREPARATION CENTRE", w / 2, 37, 26, H(PREP.cream), { align: "center", maxW: w - 60, shadow: "rgba(0,0,0,0.55)" });
-  pixText(c, "Matchday Operations. Both Teams Served.", w / 2, 55, 10, H(PREP.brassLite), { align: "center", maxW: w - 60, font: '"Georgia", "Times New Roman", serif', weight: 700 });
-  for (const x of [24, w - 24]) { c.fillStyle = H(PREP.brass); c.beginPath(); c.arc(x, h / 2, 9, 0, 7); c.fill(); c.fillStyle = H(PREP.enamelDark); c.beginPath(); c.arc(x, h / 2, 6, 0, 7); c.fill(); rect(c, x - 1, h / 2 - 5, 2, 10, H(PREP.brass)); rect(c, x - 5, h / 2 - 1, 10, 2, H(PREP.brass)); }
+  const big = Math.round(h * 0.42), small = Math.max(10, Math.round(h * 0.15));
+  pixText(c, "PREPARATION CENTRE", w / 2, Math.round(h * 0.12 + big), big, H(PREP.cream), { align: "center", maxW: w - 64, shadow: "rgba(0,0,0,0.55)" });
+  pixText(c, "Matchday Operations. Both Teams Served.", w / 2, h - 12, small, H(PREP.brassLite), { align: "center", maxW: w - 64, font: '"Georgia", "Times New Roman", serif', weight: 700 });
+  for (const x of [24, w - 24]) { c.fillStyle = H(PREP.brass); c.beginPath(); c.arc(x, h / 2, 10, 0, 7); c.fill(); c.fillStyle = H(PREP.enamelDark); c.beginPath(); c.arc(x, h / 2, 7, 0, 7); c.fill(); rect(c, x - 1, h / 2 - 6, 2, 12, H(PREP.brass)); rect(c, x - 6, h / 2 - 1, 12, 2, H(PREP.brass)); }
+}
+/** The works' front, 32 px to the metre: red brick on a blue-brick plinth, pilasters, stone bands, sills and lintels for
+ *  the two windows (the lit glass is laid over them), soot, the doorway left for the doors. */
+function hallFront(c: Ctx, w: number, h: number, wins: [number, number][], door: [number, number], doorH: number) {
+  const Y = (z: number) => Math.round(h - z * 32), X = (m: number) => Math.round(m * 32);
+  brick(c, 0, 0, w, h, BRICK_RED, rng(91));
+  brick(c, 0, Y(0.55), w, h - Y(0.55), BRICK_DARK, rng(92));
+  rect(c, 0, Y(0.58), w, 3, H(0x9a948a));
+  rect(c, 0, Y(3.45), w, 4, H(0xb9b3a2)); rect(c, 0, Y(3.45) + 4, w, 1, H(0x6f6a60));
+  rect(c, 0, 0, w, 5, H(0xb9b3a2)); rect(c, 0, 5, w, 1, H(0x6f6a60));
+  for (const px of [0, w - 10]) { rect(c, px, 6, 10, h - 6, "rgba(40,16,10,0.28)"); rect(c, px + (px ? 0 : 9), 6, 1, h - 6, "rgba(255,220,200,0.12)"); }
+  for (const [a, b] of wins) { rect(c, X(a) - 3, Y(3.25), X(b) - X(a) + 6, 5, H(0xb9b3a2)); rect(c, X(a) - 4, Y(0.95), X(b) - X(a) + 8, 4, H(0xb9b3a2)); rect(c, X(a) - 4, Y(0.95) + 4, X(b) - X(a) + 8, 1, H(0x5a554c)); }
+  rect(c, X(door[0]) - 4, Y(doorH) - 6, X(door[1]) - X(door[0]) + 8, 6, H(0xb9b3a2));
+  weather(c, 0, 0, w, h, rng(93), 0.32, 0.4, 12);
+}
+/** A factory window, lit from inside: a steel grid of small panes, warm, a few dark or cracked. */
+function factoryWindow(c: Ctx, w: number, h: number) {
+  rect(c, 0, 0, w, h, H(0x23262b));
+  const cols = Math.max(3, Math.round(w / 9)), rows = Math.max(4, Math.round(h / 9)), pw = (w - 2) / cols, ph = (h - 2) / rows, r = rng(w * 3 + h);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = 1 + i * pw, y = 1 + j * ph, q = r();
+    rect(c, x + 1, y + 1, pw - 1, ph - 1, q < 0.08 ? "#2a2e34" : css(shade(hex(0xf2c46a), 0.75 + 0.35 * (1 - j / rows) + (q - 0.5) * 0.2)));
+    if (q > 0.93) { c.strokeStyle = "rgba(40,30,20,0.8)"; c.beginPath(); c.moveTo(x + 1, y + 1); c.lineTo(x + pw - 1, y + ph - 1); c.stroke(); }
+  }
+  c.fillStyle = "rgba(40,24,10,0.35)"; c.fillRect(1, Math.round(h * 0.55), w - 2, 3); // a shelf of something inside
+}
+/** One leaf of the doors: planks painted bottle green, iron straps with brass studs. */
+function doorLeaf(c: Ctx, w: number, h: number) {
+  rect(c, 0, 0, w, h, H(PREP.enamelDark));
+  for (let x = 0; x < w; x += 6) { rect(c, x, 0, 5, h, H(PREP.enamel)); rect(c, x, 0, 1, h, H(PREP.enamelLite)); }
+  for (const y of [8, Math.round(h / 2), h - 12]) { rect(c, 2, y, w - 4, 4, H(PREP.iron)); for (let x = 4; x < w - 2; x += 8) rect(c, x, y + 1, 2, 2, H(PREP.brass)); }
+  weather(c, 0, 0, w, h, rng(w + h), 0.2, 0.45, 4);
+}
+/** The inside of a wall: whitewashed brick over a bottle-green dado, soot towards the roof, painted pipework. */
+function hallWall(c: Ctx, w: number, h: number, seed: number) {
+  const pal = { tones: [0xd8d0bc, 0xcfc6b0, 0xe0d8c4, 0xc8bea6].map(hex), mortar: hex(0xa89e8a) };
+  brick(c, 0, 0, w, h, pal, rng(seed));
+  const dado = Math.round(h - 1.3 * 32);
+  rect(c, 0, dado, w, h - dado, H(PREP.enamel)); rect(c, 0, dado, w, 2, H(PREP.brass)); rect(c, 0, h - 4, w, 4, H(PREP.enamelDark));
+  weather(c, 0, 0, w, h, rng(seed + 1), 0.45, 0.2, 10);
+  for (let x = 20 + (seed % 30); x < w - 10; x += 70 + (seed % 40)) pipeLine(c, [[x, 4], [x, dado - 2]]);
+}
+/** The control panel on the west wall: gauges, a row of lamps, levers, a big red one. */
+function controlPanel(c: Ctx, w: number, h: number) {
+  enamel(c, w, h);
+  for (let i = 0; i < 3; i++) gauge(c, 14 + i * ((w - 28) / 2), 14, 9, [0.2, 0.9, 0.55][i]);
+  for (let i = 0; i < 6; i++) { const x = 10 + i * ((w - 20) / 5); c.fillStyle = H(PREP.brassDark); c.beginPath(); c.arc(x, 34, 3, 0, 7); c.fill(); c.fillStyle = H([PREP.lampRed, PREP.lampGreen, PREP.lampAmber][i % 3]); c.beginPath(); c.arc(x, 34, 2, 0, 7); c.fill(); }
+  for (let i = 0; i < 4; i++) { const x = 10 + i * ((w - 20) / 3); rect(c, x - 1, 42, 3, 12, H(PREP.steel)); rect(c, x - 3, 40, 7, 4, i === 3 ? "#c8281e" : H(PREP.ink)); }
+  louvres(c, 6, h - 12, w - 12, 2);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -356,7 +420,7 @@ export function buildPrepCentre(w: World3D): void {
   const opp = w.host.venue.opp ?? "POR";
   const paint2 = (wm: number, hm: number, fn: (c: Ctx, w: number, h: number) => void) => a.paintM(wm, hm, fn, 2);
 
-  const p = w.part("prepcentre"), A = p.A;
+  const p = w.part("prepcentre-machines"), A = p.A;
   /** A body: an enamel box with a painted front; the plinth under it. */
   const body = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, front?: (c: Ctx, w: number, h: number) => void, top = shade3(PREP.enamel, 0.85)) => {
     A.box(x0, z0, y0, x1, z1, y1, { all: col(PREP.enamelDark, PREP.enamel), s: front ? paint2(x1 - x0, z1 - z0, front) : col(PREP.enamel), top: col(top) });
@@ -537,45 +601,48 @@ export function buildPrepCentre(w: World3D): void {
     w.shaders.push([x0, Y0, x1, Y1, 1.5]);
   }
 
-  // ---- THE VAR TELEX: a desk, a keyboard, the hood with the name, the card on the hood, the ink pad, an in-tray of complaints.
+  // ---- THE VAR TELEX, on its own south of the row: a desk on four legs with a back and a drawer pedestal, the keyboard,
+  // the hood with the name, the card on the hood, the ink pad, an in-tray of complaints, and its own pipe to the mast.
   {
-    const m = M.telex, x0 = m.x0, x1 = m.x1, c0 = cx("telex"), T = L.telex, desk = 0.78, hoodF = Y1 - 0.36;
-    plinth(m);
-    body(x0, x1, 0.1, desk, Y0, Y1, (c, ww, hh) => { enamel(c, ww, hh); rect(c, 10, 8, ww - 20, 14, H(PREP.enamelDark)); rect(c, ww / 2 - 6, 13, 12, 3, H(PREP.brass)); louvres(c, 10, 28, ww - 20, 4); });
-    A.box(c0 - 0.34, desk, Y1 - 0.32, c0 + 0.34, desk + 0.06, Y1 - 0.05, {
+    const m = M.telex, x0 = m.x0, x1 = m.x1, c0 = cx("telex"), T = L.telex, TY0 = T.TY0, TY1 = T.TY1, desk = 0.78, hoodF = T.hoodF;
+    // the desk: top, legs with brass feet, a back panel, a pedestal of drawers at the near end
+    A.box(x0, desk - 0.06, TY0, x1, desk, TY1, { all: col(PREP.brassDark, PREP.brass), top: col(PREP.enamelDark), bot: col(PREP.iron) });
+    for (const lx of [x0 + 0.03, x1 - 0.09]) for (const ly of [TY0 + 0.03, TY1 - 0.09]) {
+      A.box(lx, 0.04, ly, lx + 0.06, desk - 0.06, ly + 0.06, col(PREP.iron, 0x4a505a));
+      A.box(lx - 0.015, 0, ly - 0.015, lx + 0.075, 0.04, ly + 0.075, col(PREP.brassDark, PREP.brass));
+    }
+    A.box(x0 + 0.09, 0.2, TY0 + 0.03, x1 - 0.09, desk - 0.06, TY0 + 0.06, { all: col(PREP.enamelDark, PREP.enamel), s: col(PREP.enamelDark, PREP.enamel) });
+    { const px0 = s > 0 ? x0 + 0.09 : x1 - 0.5, px1 = px0 + 0.41;
+      body(px0, px1, 0.06, desk - 0.06, TY0 + 0.06, TY1 - 0.06, (c, ww, hh) => { enamel(c, ww, hh); for (let k = 0; k < 3; k++) { const y = 5 + k * Math.floor((hh - 8) / 3); rect(c, 4, y, ww - 8, Math.floor((hh - 8) / 3) - 3, H(PREP.enamelDark)); rect(c, ww / 2 - 4, y + 4, 8, 2, H(PREP.brass)); } }); }
+    const kx = c0 - s * 0.1;
+    A.box(kx - 0.28, desk, TY1 - 0.3, kx + 0.28, desk + 0.06, TY1 - 0.05, {
       all: col(PREP.enamelDark, PREP.enamel),
-      top: paint2(0.68, 0.27, (c, ww, hh) => { rect(c, 0, 0, ww, hh, H(PREP.iron)); for (let j = 0; j < 4; j++) for (let i = 0; i < 10; i++) { const x = 3 + i * 4 + (j % 2) * 2, y = 2 + j * 4; rect(c, x, y, 3, 3, "#e8e0c8"); rect(c, x, y + 2, 3, 1, "#8a8678"); } }),
+      top: paint2(0.56, 0.25, (c, ww, hh) => { rect(c, 0, 0, ww, hh, H(PREP.iron)); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const x = 3 + i * 4 + (j % 2) * 2, y = 1 + j * 4; rect(c, x, y, 3, 3, "#e8e0c8"); rect(c, x, y + 2, 3, 1, "#8a8678"); } }),
     });
-    body(x0 + 0.03, x1 - 0.03, desk, 1.5, Y0 + 0.02, hoodF, (c, ww, hh) => {
+    body(x0 + 0.03, x1 - 0.03, desk, 1.5, TY0 + 0.02, hoodF, (c, ww, hh) => {
       enamel(c, ww, hh, PREP.enamel);
       const Y = (z: number) => Math.round(hh - (z - desk) * 64);
-      label(c, 5, Y(1.48), ww - 10, Y(1.27) - Y(1.48), [MACHINE_NAME.telex], 9);
-      rect(c, 10, Y(1.22), ww - 20, Y(1.02) - Y(1.22), H(PREP.brassDark)); rect(c, 12, Y(1.2), ww - 24, Y(1.04) - Y(1.2), "#0e1210"); rect(c, 12, Y(1.12), ww - 24, 5, "#0a0a0c");
-      gauge(c, 14, Y(0.9), 6, 0.95); rect(c, 28, Y(0.94), ww - 40, 2, H(PREP.brassDark));
+      label(c, 4, Y(1.48), ww - 8, Y(1.25) - Y(1.48), [MACHINE_NAME.telex], 10);
+      rect(c, 10, Y(1.2), ww - 20, Y(1.0) - Y(1.2), H(PREP.brassDark)); rect(c, 12, Y(1.18), ww - 24, Y(1.02) - Y(1.18), "#0e1210"); rect(c, 12, Y(1.1), ww - 24, 5, "#0a0a0c");
+      gauge(c, 14, Y(0.88), 6, 0.95); rect(c, 28, Y(0.92), ww - 40, 2, H(PREP.brassDark));
     });
-    for (const k of L.cards.telex) cardUp(k, PREP.lampRed);
+    for (const k of L.cards.telex) { for (const dx of [-0.26, 0.26]) rod(A, [k.x + dx, 1.5, k.face - 0.02], [k.x + dx, k.z0, k.face - 0.02], 0.03, PREP.brassDark); cardUp(k, PREP.lampRed); }
     // The ink pad (the stamp that comes down on it is the view's).
     A.box(T.padX - 0.1, 1.5, T.padY - 0.07, T.padX + 0.1, T.padTop, T.padY + 0.07, { all: col(PREP.ink, 0x2a2d33), top: col(0x4a2a6a) });
     // The in-tray on the desk, with the complaints in it.
-    { const ix = s > 0 ? x1 - 0.17 : x0 + 0.17;
-      A.box(ix - 0.14, desk, Y1 - 0.34, ix + 0.14, desk + 0.02, Y1 - 0.06, col(PREP.steel));
-      for (const [dx, dz] of [[-0.14, 0], [0.14, 0]]) A.box(ix + dx - 0.01, desk, Y1 - 0.34, ix + dx + 0.01, desk + 0.08, Y1 - 0.06, col(PREP.steel));
-      A.box(ix - 0.12, desk + 0.02, Y1 - 0.32, ix + 0.12, desk + 0.07, Y1 - 0.08, { all: col(0xd8d4c8), top: col(PREP.paper) });
-      A.box(ix - 0.1, desk + 0.07, Y1 - 0.3, ix + 0.11, desk + 0.075, Y1 - 0.1, col(0xe8e0d0)); }
-    w.spec.ao.push([x0 - 0.1, Y0 - 0.1, x1 + 0.1, Y1 + 0.2, 1.2]);
-    w.shaders.push([x0, Y0, x1, Y1, 1.5]);
-  }
-
-  // ---- The gantry: a post at each back corner, the board between them (the mast holds its middle), bulbs along the top.
-  {
-    const g = sp.gantry, gy = g.y, gw = g.x1 - g.x0;
-    for (const x of [g.x0, g.x1]) {
-      A.box(x - 0.07, 0, gy - 0.07, x + 0.07, g.z1 + 0.1, gy + 0.07, { all: col(PREP.iron, 0x4a505a), top: col(PREP.iron) });
-      A.box(x - 0.12, 0, gy - 0.12, x + 0.12, 0.12, gy + 0.12, { all: col(PREP.iron, 0x3a3f46), top: col(0x3a3f46) });
-    }
-    A.box(g.x0, g.z0, gy - 0.1, g.x1, g.z1, gy + 0.15, { all: col(PREP.enamelDark, PREP.enamel), s: paint2(gw, g.z1 - g.z0, gantryBoard), top: col(PREP.brassDark) });
-    for (const q of L.gantryLamps) { A.box(q[0] - 0.02, g.z1, q[1] - 0.06, q[0] + 0.02, q[2] - 0.05, q[1] - 0.02, col(PREP.brassDark)); lamp(A, q, PREP.lampAmber); }
-    w.spec.ao.push([g.x0 - 0.15, gy - 0.15, g.x0 + 0.15, gy + 0.15, 1]); w.spec.ao.push([g.x1 - 0.15, gy - 0.15, g.x1 + 0.15, gy + 0.15, 1]);
+    { const ix = s > 0 ? x1 - 0.17 : x0 + 0.17, ya = TY1 - 0.32, yb = TY1 - 0.06;
+      A.box(ix - 0.14, desk, ya, ix + 0.14, desk + 0.02, yb, col(PREP.steel));
+      for (const dx of [-0.14, 0.14]) A.box(ix + dx - 0.01, desk, ya, ix + dx + 0.01, desk + 0.08, yb, col(PREP.steel));
+      A.box(ix - 0.12, desk + 0.02, ya + 0.02, ix + 0.12, desk + 0.07, yb - 0.02, { all: col(0xd8d4c8), top: col(PREP.paper) });
+      A.box(ix - 0.1, desk + 0.07, ya + 0.04, ix + 0.11, desk + 0.075, yb - 0.04, col(0xe8e0d0)); }
+    // Its pipe to the tube: copper, an elbow at each turn, in brackets where it runs along the north wall.
+    { const P = T.pipe.map(b);
+      for (let i = 0; i < P.length - 1; i++) pipe(A, P[i], P[i + 1], 0.04, 6, PREP.copper);
+      for (const e of P.slice(1)) A.box(e[0] - 0.06, e[1] - 0.06, e[2] - 0.06, e[0] + 0.06, e[1] + 0.06, e[2] + 0.06, col(PREP.brassDark, PREP.brass));
+      const [ha, hb] = [P[2][0], P[3][0]];
+      for (let k = 1; k <= 3; k++) { const hx = ha + ((hb - ha) * k) / 4; A.box(hx - 0.03, P[2][1] - 0.05, L.Y0 - 0.2, hx + 0.03, P[2][1] + 0.05, P[2][2], col(PREP.iron)); } }
+    w.spec.ao.push([x0 - 0.1, TY0 - 0.1, x1 + 0.1, TY1 + 0.15, 1]);
+    w.shaders.push([x0, TY0, x1, TY1, 1.5]);
   }
 
   // ---- The dial: a post on a foot, the wheel tilted back on a yoke, its painted face, a boss for the needle, WHO GETS IT over it.
@@ -601,31 +668,27 @@ export function buildPrepCentre(w: World3D): void {
     w.shaders.push([d.x - 0.15, d.y - 0.15, d.x + 0.15, d.y + 0.15, 1.5]);
   }
 
-  // ---- The manifold behind the row: a copper pipe out of each machine's back into a brass box at the mast's foot.
+  // ---- The manifold behind the row: a copper pipe out of each machine's back into a brass box at the tube's foot.
   {
-    const r0 = sp.run[0], mx0 = r0[0], my = r0[1], hy = 0.45;
-    A.box(mx0 - 0.16, 0, my - 0.16, mx0 + 0.16, TUBE_FOOT, my + 0.16, { all: col(PREP.brassDark, PREP.brass), top: col(PREP.brass) });
-    const xs = sp.machines.map((m) => (m.x0 + m.x1) / 2), xa = Math.min(...xs), xb = Math.max(...xs);
+    const hy = 0.45;
+    A.box(L.mx - 0.16, 0, L.mastY - 0.1, L.mx + 0.16, TUBE_FOOT, L.mastY + 0.1, { all: col(PREP.brassDark, PREP.brass), top: col(PREP.brass) });
+    const xs = sp.machines.filter((m) => m.y0 === Y0).map((m) => (m.x0 + m.x1) / 2), xa = Math.min(...xs), xb = Math.max(...xs);
     pipe(A, [xa, hy, Y0 - 0.1], [xb, hy, Y0 - 0.1], 0.04, 6, PREP.copper);
     for (const x of xs) pipe(A, [x, hy, Y0 + 0.01], [x, hy, Y0 - 0.1], 0.04, 6, PREP.copper);
-    pipe(A, [mx0, hy, Y0 - 0.1], [mx0, hy, my + 0.16], 0.05, 6, PREP.copper);
   }
   w.finish(p, false);
 
-  // ---- The tube (one part, no shadow): the lattice mast, the tube up it, then over the plaza on stilts into the outer wall.
+  // ---- The tube (one part, no shadow): up the north wall in brackets, out through the roof, over the outer wall into the ground.
   {
-    const q = w.part("prepcentre-tube"), T = q.A, run = sp.run, R = PREP_DIM.tubeR;
-    const [mx0, my] = [run[0][0], run[0][1]], top = run[0][2] + 0.15, hw = 0.15;
-    for (const [dx, dy] of [[-hw, -hw], [hw, -hw], [-hw, hw], [hw, hw]]) T.box(mx0 + dx - 0.025, 0, my + dy - 0.025, mx0 + dx + 0.025, top, my + dy + 0.025, col(PREP.iron, 0x4a505a));
-    for (let z = 0.6; z < top - 0.4; z += 0.9) {
-      for (const dy of [-hw, hw]) { rod(T, [mx0 - hw, z, my + dy], [mx0 + hw, z + 0.9, my + dy], 0.03, PREP.iron); rod(T, [mx0 - hw, z, my + dy], [mx0 + hw, z, my + dy], 0.03, PREP.iron); }
-      for (const dx of [-hw, hw]) rod(T, [mx0 + dx, z, my - hw], [mx0 + dx, z + 0.9, my + hw], 0.03, PREP.iron);
-    }
+    const q = w.part("prepcentre-tube"), T = q.A, run = sp.run, R = PREP_DIM.tubeR, mx0 = L.mx, my = L.mastY;
+    // brackets on the wall, up to the eaves
+    for (let z = 1.0; z < sp.building.h; z += 1.1) T.box(mx0 - 0.2, z, Y0 - 0.2, mx0 + 0.2, z + 0.05, my, col(PREP.iron, 0x4a505a));
     // The tube: a bundle (the capsules' brass tube, a thinner brass one and a copper one either side of it), a clamp
     // round the three every couple of metres, a fat box at each turn.
-    const pts: V3[] = [[mx0, TUBE_FOOT, my], ...run.map((r) => b(r))], off = 0.11;
+    const pts: V3[] = [[mx0, TUBE_FOOT, my], [mx0, run[0][2], my], ...run.map((r) => b(r))], off = 0.11;
     for (let i = 0; i < pts.length - 1; i++) {
       const pa = pts[i], pb = pts[i + 1], len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
+      if (len < 0.05) continue;
       const d = new THREE.Vector3(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]).normalize();
       const sd = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3().crossVectors(d, Yv).normalize();
       const sh = (p: V3, k: number): V3 => [p[0] + sd.x * off * k, p[1] + sd.y * off * k, p[2] + sd.z * off * k];
@@ -640,15 +703,11 @@ export function buildPrepCentre(w: World3D): void {
     { const e = pts[pts.length - 1], f = pts[pts.length - 2], k = Math.max(0, Math.min(1, (f[2] - WALL_Y) / (f[2] - e[2] || 1))), at: V3 = [f[0] + (e[0] - f[0]) * k, f[1] + (e[1] - f[1]) * k, WALL_Y + 0.03];
       disc(T, at, [0, 0, 1], R + 0.1, 0.03, PREP.brassDark, PREP.brass, 10);
       for (const dx of [-1, 1]) T.box(at[0] + dx * 0.16 - 0.03, at[1] - 0.03, WALL_Y, at[0] + dx * 0.16 + 0.03, at[1] + 0.03, WALL_Y + 0.05, col(PREP.brassDark)); }
-    // Stilts: an A-frame across the run at each corner and between, the feet on the plaza.
-    const legs = (x: number, y: number, z: number, ux: number, uy: number) => {
-      const nx = -uy, ny = ux, sp2 = 0.7;
-      rod(T, [x - nx * sp2, 0, y - ny * sp2], [x, z - R, y], 0.08, PREP.iron); rod(T, [x + nx * sp2, 0, y + ny * sp2], [x, z - R, y], 0.08, PREP.iron);
-      rod(T, [x - nx * sp2 * 0.5, z * 0.5, y - ny * sp2 * 0.5], [x + nx * sp2 * 0.5, z * 0.5, y + ny * sp2 * 0.5], 0.05, PREP.iron);
-      for (const k of [-1, 1]) T.box(x + k * nx * sp2 - 0.1, 0, y + k * ny * sp2 - 0.1, x + k * nx * sp2 + 0.1, 0.06, y + k * ny * sp2 + 0.1, col(PREP.iron, 0x3a3f46));
-    };
-    const along = (i: number, f: number) => { const ra = run[i], rb = run[i + 1], dx = rb[0] - ra[0], dy = rb[1] - ra[1], l = Math.hypot(dx, dy) || 1; legs(ra[0] + dx * f, ra[1] + dy * f, ra[2] + (rb[2] - ra[2]) * f, dx / l, dy / l); };
-    along(0, 0.5); along(0, 1); along(1, 0.33); along(1, 0.67); along(1, 1);
+    // An A-frame where it turns north between the building and the ground, its feet on the plaza.
+    { const [x, y, z] = run[1], sp2 = 0.7;
+      rod(T, [x - sp2, 0, y], [x, z - R, y], 0.08, PREP.iron); rod(T, [x + sp2, 0, y], [x, z - R, y], 0.08, PREP.iron);
+      rod(T, [x - sp2 * 0.5, z * 0.5, y], [x + sp2 * 0.5, z * 0.5, y], 0.05, PREP.iron);
+      for (const k of [-1, 1]) T.box(x + k * sp2 - 0.1, 0, y - 0.1, x + k * sp2 + 0.1, 0.06, y + 0.1, col(PREP.iron, 0x3a3f46)); }
     w.finish(q, false, "always", false);
   }
 
@@ -679,4 +738,134 @@ export function buildPrepCentre(w: World3D): void {
     }
     w.finish(q, false, "inside", false);
   }
+
+  // ---- Inside the works.
+  hallInside(w, sp, L);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The works building. Its shell (hidden while you are inside it, as the shops' are) is built by World3D with the other
+// buildings, from the `prepcentre` entry in view/world.ts; its inside is built with the machines, below.
+
+/** The roof's teeth (north lights): each `TOOTH` deep, rising from the eaves to `RIDGE` over its north edge. */
+const TOOTH = 3, RIDGE = 1.5;
+
+/** The shell of the works: a brick front with the doors standing open, lit windows, pipes and gauges, two lamps and the
+ *  sign; brick sides and back; a sawtooth roof of ribbed steel with north lights; a chimney with its steam. */
+export function buildPrepHall(w: World3D, p: Part, b: BuildingSpec): void {
+  try { hallShell(w, p, b); } catch (e) { console.warn("3D world: the Preparation Centre's shell failed", e); }
+}
+function hallShell(w: World3D, p: Part, b: BuildingSpec) {
+  const { A, U } = p, a = w.atlas, { x0, y0, x1, y1 } = b.rect, Hh = b.height, W = x1 - x0, F = y1 + 0.03, s = w.mirror ? -1 : 1;
+  const d = b.doors[0] ?? { x0: (x0 + x1) / 2 - 1.75, x1: (x0 + x1) / 2 + 1.75 }, dA = d.x0, dB = d.x1, DH = 3.3, leaf = (dB - dA) / 2;
+  // The two windows, clear of the doors when they stand open.
+  const wins: [number, number][] = [[x0 + 0.3, Math.min(dA - leaf - 0.35, x0 + 2.1)], [Math.max(dB + leaf + 0.35, x1 - 2.1), x1 - 0.3]];
+  const rF = a.paintM(W, Hh, (c, ww, hh) => hallFront(c, ww, hh, wins.map(([p0, p1]) => [p0 - x0, p1 - x0] as [number, number]), [dA - x0, dB - x0], DH));
+  const u = (x: number) => (x - x0) / W;
+  A.quad([x0, 0, F], [dA, 0, F], [dA, Hh, F], [x0, Hh, F], { r: rF, uv: [0, 0, u(dA), 1] });
+  A.quad([dB, 0, F], [x1, 0, F], [x1, Hh, F], [dB, Hh, F], { r: rF, uv: [u(dB), 0, 1, 1] });
+  A.quad([dA, DH, F], [dB, DH, F], [dB, Hh, F], [dA, Hh, F], { r: rF, uv: [u(dA), 0, u(dB), 1 - DH / Hh] });
+  // The doorway's reveals, and the doors standing open, folded back nearly flat against the front.
+  const jd = 0.5, rL = a.paintM(leaf, DH, doorLeaf);
+  A.quad([dA, 0, F], [dA, 0, F - jd], [dA, DH, F - jd], [dA, DH, F], w.sw.brick);
+  A.quad([dB, 0, F - jd], [dB, 0, F], [dB, DH, F], [dB, DH, F - jd], w.sw.brick);
+  A.quad([dA, DH, F - jd], [dB, DH, F - jd], [dB, DH, F], [dA, DH, F], col(0x2a2420), { double: true });
+  const open = (20 * Math.PI) / 180, ox = Math.cos(open) * leaf, oz = Math.sin(open) * leaf;
+  A.quad([dA - ox, 0, F + oz], [dA, 0, F + 0.02], [dA, DH - 0.05, F + 0.02], [dA - ox, DH - 0.05, F + oz], { r: rL }, { double: true });
+  A.quad([dB, 0, F + 0.02], [dB + ox, 0, F + oz], [dB + ox, DH - 0.05, F + oz], [dB, DH - 0.05, F + 0.02], { r: rL, flip: true }, { double: true });
+  // The lit windows, their glow, and what they throw on the wet.
+  const rW = a.paintM(wins[0][1] - wins[0][0], 2.25, factoryWindow);
+  for (const [wa, wb] of wins) {
+    U.quad([wa, 0.98, F + 0.02], [wb, 0.98, F + 0.02], [wb, 3.23, F + 0.02], [wa, 3.23, F + 0.02], { r: rW, uv: [0, 0, Math.min(1, (wb - wa) / (wins[0][1] - wins[0][0])), 1] });
+    w.halo(p, [(wa + wb) / 2, 2.1, F + 0.3], (wb - wa) * 1.6, 0xffc070, 0.16, 0.8); w.spec.streaks.push([wa + 0.1, F + 0.1, wb - wa - 0.2, 2.6, 0xffcf7a, 0.3]);
+  }
+  // The doorway's light on the pavement.
+  w.pool(p, (dA + dB) / 2, F + 1.4, (dB - dA) * 0.6, 1.5, 0xffd890, 0.18); w.spec.streaks.push([dA + 0.3, F + 0.1, dB - dA - 0.6, 3.2, 0xffcf7a, 0.36]);
+  // Bulkhead lamps either side of the doors, over the open leaves.
+  for (const lx of [dA - 0.35, dB + 0.35]) {
+    A.box(lx - 0.13, 3.42, F, lx + 0.13, 3.72, F + 0.16, col(0x15161a)); U.box(lx - 0.1, 3.46, F + 0.16, lx + 0.1, 3.68, F + 0.19, col(0xffe2a0));
+    w.halo(p, [lx, 3.57, F + 0.35], 1.4, 0xffc060, 0.5); w.pool(p, lx, F + 1.2, 1.1, 0.9, 0xffc060, 0.2);
+  }
+  // Pipes along the front under the parapet: a copper main with drops, a valve wheel, two big gauges.
+  const pz = 4.18, py = F + 0.09;
+  pipe(A, [x0 + 0.2, pz, py], [x1 - 0.2, pz, py], 0.06, 8, PREP.copper);
+  for (const [xx, z1] of [[x0 + 0.2, 0], [x1 - 0.2, 0.3]] as [number, number][]) { A.box(xx - 0.09, pz - 0.09, py - 0.09, xx + 0.09, pz + 0.09, py + 0.09, col(PREP.brassDark, PREP.brass)); pipe(A, [xx, z1, py], [xx, pz, py], 0.06, 8, PREP.copper); }
+  { const vx = x1 - 0.2; A.box(vx - 0.14, 0, py - 0.14, vx + 0.14, 0.3, py + 0.14, col(PREP.iron, 0x4a505a)); disc(A, [vx, 1.2, py + 0.1], SOUTH, 0.16, 0.03, PREP.iron, 0xc8281e, 10); }
+  const rG = a.paint(40, 40, (c, ww) => { rect(c, 0, 0, ww, ww, H(PREP.brassDark)); gauge(c, ww / 2, ww / 2, ww / 2 - 2, 0.85); });
+  for (const gx of [(wins[0][0] + wins[0][1]) / 2, (wins[1][0] + wins[1][1]) / 2]) { disc(A, [gx, 3.82, F + 0.1], SOUTH, 0.27, 0.08, PREP.brass, { r: rG }, 14); pipe(A, [gx, 4.09, F + 0.09], [gx, pz, F + 0.09], 0.03, 6, PREP.copper); }
+  // Parapet.
+  A.box(x0 - 0.05, Hh, y1 - 0.35, x1 + 0.05, Hh + 0.22, F + 0.06, { all: w.sw.stone, top: w.sw.stone });
+  // The sign over the doors, on two iron legs off the parapet, bulbs along its top.
+  { const g = { x0: Math.max(x0 + 0.2, (dA + dB) / 2 - 3.75), x1: Math.min(x1 - 0.2, (dA + dB) / 2 + 3.75), z0: 4.6, z1: 5.8 };
+    const sg = prepSpots().gantry; Object.assign(g, { x0: sg.x0, x1: sg.x1, z0: sg.z0, z1: sg.z1 });
+    A.box(g.x0, g.z0, F + 0.02, g.x1, g.z1, F + SIGN_OUT, { all: col(PREP.brassDark, PREP.brass), s: a.paintM(g.x1 - g.x0, g.z1 - g.z0, signBoard, 2), top: col(PREP.brassDark) });
+    for (const lx of [g.x0 + 0.5, g.x1 - 0.5]) rod(A, [lx, Hh + 0.2, F - 0.2], [lx, g.z1 - 0.1, F], 0.07, PREP.iron);
+    for (const q of layoutOf(prepSpots()).gantryLamps) { A.box(q[0] - 0.02, g.z1, q[1] - 0.06, q[0] + 0.02, q[2] - 0.05, q[1] - 0.02, col(PREP.brassDark)); lamp(A, q, PREP.lampAmber); } }
+  // Brick sides and back.
+  w.face(A, x1 + 0.03, y1, x1 + 0.03, y0, 0, Hh, w.sw.brick, 2, 2, 0xd0d0d0);
+  w.face(A, x0 - 0.03, y0, x0 - 0.03, y1, 0, Hh, w.sw.brick, 2, 2, 0xb8b8b8);
+  w.face(A, x1, y0 - 0.03, x0, y0 - 0.03, 0, Hh, w.sw.brick, 2, 2, 0xa8a8a8);
+  // The sawtooth roof: ribbed steel slopes facing the street, north lights, the gable ends in brick.
+  const teeth = Math.max(1, Math.round((y1 - y0) / TOOTH)), td = (y1 - y0) / teeth, ov = 0.15, top = Hh + RIDGE;
+  for (let i = 0; i < teeth; i++) {
+    const ys = y1 - i * td, yn = ys - td;
+    w.roofPanel(A, [x0 - ov, Hh, ys], [x1 + ov, Hh, ys], [x1 + ov, top, yn], [x0 - ov, top, yn], w.sw.steelroof, 8, 6);
+    A.quad([x1 + ov, Hh, yn], [x0 - ov, Hh, yn], [x0 - ov, top, yn], [x1 + ov, top, yn], { r: w.sw.pane, uv: [0, 0, W / 1.2, 1], c: 0x8a9aa8 });
+    A.box(x0 - ov, top - 0.04, yn - 0.06, x1 + ov, top + 0.06, yn + 0.04, col(0x3a3f46, 0x5a6068));
+    A.box(x0 - ov, Hh - 0.04, ys - 0.12, x1 + ov, Hh + 0.04, ys + 0.02, col(0x1b1c20));
+    A.tri([x1 + 0.03, Hh, ys], [x1 + 0.03, Hh, yn], [x1 + 0.03, top, yn], { r: w.sw.brick, c: 0xd0d0d0 }, [[0, 1], [1, 1], [1, 0]]);
+    A.tri([x0 - 0.03, Hh, yn], [x0 - 0.03, Hh, ys], [x0 - 0.03, top, yn], { r: w.sw.brick, c: 0xb8b8b8 }, [[0, 1], [1, 1], [0, 0]]);
+  }
+  // The chimney at the back corner, and its steam.
+  { const cx = s > 0 ? x1 - 1.1 : x0 + 1.1, cz = y0 + 0.75, ch = 9.2;
+    A.box(cx - 0.45, Hh, cz - 0.45, cx + 0.45, ch, cz + 0.45, { all: { r: w.sw.brick, uv: [0, 0, 0.45, 1] }, top: col(0x1a1a1c) });
+    A.box(cx - 0.55, ch, cz - 0.55, cx + 0.55, ch + 0.2, cz + 0.55, { all: w.sw.stone, top: col(0x1a1a1c) });
+    A.cyl(cx, ch + 0.2, ch + 0.6, cz, 0.2, 8, col(0x7a4a36, 0x9a5a40), col(0x120c08), 0.17);
+    [[0.6, 1.2, 0.22], [1.5, 1.8, 0.16], [2.6, 2.4, 0.1]].forEach(([dz, sz, al], i) => w.halo(p, [cx + s * 0.3 * i, ch + dz, cz], sz, 0xdfe6ea, al)); }
+  w.roofFn.set(b.id, (y) => Hh + RIDGE * Math.max(0, Math.min(1, ((y1 - y) % td) / td)) + 0.02);
+}
+
+/** Inside the works (shown only while you are in it): the north and west walls at full height, whitewashed over a green
+ *  dado; a line shaft along the north wall with its pulleys and belts down to the machines; gear wheels; the control
+ *  panel and a rack of spare capsules on the west wall; lamps; a concrete floor. */
+function hallInside(w: World3D, sp: Spots, L: ReturnType<typeof layoutOf>) {
+  const B = sp.building, q = w.part("in-prepcentre"), { A, U } = q, a = w.atlas, Hh = B.h, s = L.s;
+  const xW = B.x0 + 0.5, xE = B.x1 - 0.5, zN = B.y0 + 0.5, zS = B.y1 - 0.5;
+  w.spec.under.push({ x: xW, y: zN, w: xE - xW, h: zS - zN, kind: "concourse", base: 0x5c5a54, wet: false, over: true });
+  // North wall (its face just in front of the layout's), west wall.
+  A.box(xW, 0, zN - 0.1, xE, Hh, zN + 0.02, { all: col(0x8a8e94), s: a.paintM(xE - xW, Hh, (c, ww, hh) => hallWall(c, ww, hh, 11)), top: col(0x6a4a3a) });
+  { const r = a.paintM(zS - zN, Hh, (c, ww, hh) => hallWall(c, ww, hh, 23)); A.quad([xW + 0.02, 0, zS], [xW + 0.02, 0, zN], [xW + 0.02, Hh, zN], [xW + 0.02, Hh, zS], r); }
+  // The line shaft, high on the north wall: bearings, pulleys over the press, the printer and the pianola, belts down to them.
+  const shZ = 4.05, shY = zN + 0.32;
+  pipe(A, [xW + 0.3, shZ, shY], [xE - 0.3, shZ, shY], 0.04, 6, PREP.steel);
+  for (let x = xW + 0.6; x < xE - 0.3; x += 2.4) { A.box(x - 0.05, shZ - 0.08, zN, x + 0.05, shZ + 0.08, shY + 0.06, col(PREP.iron, 0x4a505a)); }
+  const belt = (x: number, to: V3) => {
+    disc(A, [x - 0.03, shZ, shY], [1, 0, 0], 0.2, 0.06, PREP.iron, PREP.brass, 12);
+    rod(A, [x, shZ + 0.19, shY], [to[0], to[1] + 0.06, to[2]], 0.025, 0x3a2a1c); rod(A, [x, shZ - 0.19, shY], [to[0], to[1] - 0.06, to[2]], 0.025, 0x3a2a1c);
+    disc(A, [to[0] - 0.02, to[1], to[2]], [1, 0, 0], 0.07, 0.04, PREP.iron, PREP.brass, 8);
+  };
+  const M = L.M, c0 = (id: Machine) => (M[id].x0 + M[id].x1) / 2;
+  belt(c0("press") - s * 0.3, [c0("press") - s * 0.3, 2.6, L.Y0 + 0.3]);
+  belt(c0("printer") + s * 0.6, [c0("printer") + s * 0.6, 2.36, L.Y0 + 0.3]);
+  belt(c0("programmer") + s * 0.45, [c0("programmer") + s * 0.45, 2.12, L.Y0 + 0.3]);
+  // Gear wheels on the north wall over the gramophone's end, meshing.
+  { const gx = c0("gramophone") + s * 0.6, gz = 3.0;
+    disc(A, [gx, gz, zN + 0.08], SOUTH, 0.4, 0.06, PREP.brassDark, PREP.brass, 16); disc(A, [gx, gz, zN + 0.12], SOUTH, 0.09, 0.06, PREP.iron, PREP.steel, 8);
+    disc(A, [gx - s * 0.62, gz - 0.25, zN + 0.08], SOUTH, 0.22, 0.06, PREP.brassDark, PREP.brass, 12);
+    for (let k = 0; k < 14; k++) { const t = (k / 14) * Math.PI * 2; A.box(gx + Math.cos(t) * 0.42 - 0.035, gz + Math.sin(t) * 0.42 - 0.035, zN + 0.03, gx + Math.cos(t) * 0.42 + 0.035, gz + Math.sin(t) * 0.42 + 0.035, zN + 0.09, col(PREP.brassDark)); } }
+  // The west wall: the control panel, a rack of spare capsules, a lamp.
+  { const pz0 = zN + 2.1, pz1 = pz0 + 1.5;
+    A.box(xW, 0.85, pz0, xW + 0.32, 2.05, pz1, { all: col(PREP.enamelDark, PREP.enamel), e: a.paintM(pz1 - pz0, 1.2, controlPanel, 2), top: col(PREP.enamelDark) });
+    A.box(xW, 0, pz0 + 0.1, xW + 0.28, 0.85, pz1 - 0.1, col(PREP.enamelDark, PREP.enamel));
+    const rz0 = pz1 + 0.8, rz1 = rz0 + 1.4;
+    A.box(xW, 1.5, rz0, xW + 0.3, 1.55, rz1, col(PREP.brassDark, PREP.brass));
+    for (let k = 0; k < 6; k++) { const zz = rz0 + 0.15 + k * 0.22; pipe(A, [xW + 0.04, 1.62, zz], [xW + 0.28, 1.62, zz], 0.06, 8, PREP.brass, { cap: PREP.brassLite }); A.box(xW + 0.12, 1.56, zz - 0.065, xW + 0.15, 1.68, zz + 0.065, col(0xc8281e)); } }
+  // Lamps: bulkheads high on the north wall and one on the west, their light on the floor.
+  for (const lx of [xW + 2.0, L.mx - s * 0.75, s > 0 ? xE - 0.45 : xW + 0.45]) {
+    A.box(lx - 0.2, 3.0, zN + 0.02, lx + 0.2, 3.2, zN + 0.12, col(0x2a2c30)); U.box(lx - 0.17, 3.03, zN + 0.12, lx + 0.17, 3.17, zN + 0.15, col(0xffe2a8));
+    w.halo(q, [lx, 3.1, zN + 0.4], 1.6, 0xffe2a8, 0.35); w.pool(q, lx, zN + 2.6, 1.8, 1.4, 0xffe2a8, 0.12);
+  }
+  A.box(xW + 0.02, 3.2, (zN + zS) / 2 - 0.2, xW + 0.12, 3.4, (zN + zS) / 2 + 0.2, col(0x2a2c30)); U.box(xW + 0.12, 3.23, (zN + zS) / 2 - 0.17, xW + 0.15, 3.37, (zN + zS) / 2 + 0.17, col(0xffe2a8));
+  w.halo(q, [xW + 0.4, 3.3, (zN + zS) / 2], 1.6, 0xffe2a8, 0.35); w.pool(q, xW + 2.0, (zN + zS) / 2 + 0.3, 1.8, 1.4, 0xffe2a8, 0.12);
+  w.finish(q, false, "room:prepcentre", false);
 }

@@ -116,6 +116,7 @@ export function buildInteriors(w: World3D): void {
 
   // ---- The buildings on the street.
   for (const b of w.host.blds) {
+    if (b.front === "works") continue; // (the Preparation Centre furnishes itself: three/prepcentre.ts)
     const p = w.part(`in-${b.id}`), k = new Kit(w, p);
     if (b.id === "pub") pubInside(k, b);
     else if (b.id === "hotel") hotelInside(k, b);

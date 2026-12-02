@@ -525,10 +525,13 @@ checked by the builder and the tests only):
   left side (the hint says so; no menu); the pause menu says what each preparation does and for how long; the
   Operative stays quiet while Grozz is at a window or the dial; sat watching, crowd bubbles wait while the
   commentators speak; DISCIPLINE and TEAMWORK get close cuts; the shot of a man going into the crowd holds on where he
-  lands. Seen in `prep-bus` (the bus for Portugal, the dial back, the menu wording), `prep-centre` (dial both ways)
-  and `prep-keeper` (the ring) on the final build; the others in this list were checked by the tests only.
+  lands. Seen on the final build in `prep-bus` (the bus for Portugal, the dial back, the menu wording),
+  `prep-centre` (dial both ways), `prep-keeper` (the ring), `prep-england` (springs and the bus, TOGETHER, the
+  trampoline), `prep-routine` (the decoy, the line by the flag, England scoring while they dance) and
+  `prep-gridlock` (the strap naming both causes). The Operative's silence and the crowd hush: tests only.
 - Still open: INTO THE CROWD happened in `prep-orbit` but the close shot does not clearly show the man in the air;
-  a struck-off goal is still to be caught in a frame (see `prep-var2`).
+  no struck-off goal has been caught in a frame (`prep-var2`'s seed ended 1-0 to England, Portugal never scored,
+  so there was nothing to strike off; it wants another seed).
 - From the seat's wide view the men are about twelve pixels tall: the shapes made of many men (the keeper ring, the
   bus, the routine) read; a single man's springs or celebration needs the close cut, which comes at most every
   fourteen seconds. The leaps and celebrations have only been judged from stills.

@@ -60,6 +60,9 @@ for (const f of readdirSync("assets/icons")) if (f.endsWith(".png")) copyFileSyn
 mkdirSync("dist/stadium/world", { recursive: true });
 for (const f of readdirSync("assets/world")) if (f.endsWith("-8.png") || f.startsWith("bld-") || f.startsWith("fx-")) copyFileSync(`assets/world/${f}`, `dist/stadium/world/${f}`);
 writeFileSync("assets/world/eight.json", JSON.stringify(readdirSync("assets/world").filter((f) => f.endsWith("-8.png")).map((f) => f.replace("-8.png", ""))));
+// The props drawn as 3D models (src/view/three/props.ts): packed with the rest, so a phone fetches nothing extra.
+mkdirSync("dist/stadium/props3d", { recursive: true });
+for (const f of readdirSync("assets/props3d")) if (f.endsWith(".glb")) copyFileSync(`assets/props3d/${f}`, `dist/stadium/props3d/${f}`);
 for (const d of ["kit", "tiles", "scenes"]) {
   mkdirSync(`dist/stadium/${d}`, { recursive: true });
   for (const f of readdirSync(`assets/${d}`)) if (f.endsWith(".png")) copyFileSync(`assets/${d}/${f}`, `dist/stadium/${d}/${f}`);
@@ -67,8 +70,8 @@ for (const d of ["kit", "tiles", "scenes"]) {
 // Pack the assets into three bundles (art, audio, the rest) plus an index, so the published page
 // is a handful of files rather than five hundred. The loose files stay for local development.
 {
-  const groups = { art: ["art"], audio: ["audio"], misc: ["icons", "kit", "tiles", "scenes", "world"] };
-  const MIME = { ".png": "image/png", ".mp3": "audio/mpeg" };
+  const groups = { art: ["art"], audio: ["audio"], misc: ["icons", "kit", "tiles", "scenes", "world", "props3d"] };
+  const MIME = { ".png": "image/png", ".mp3": "audio/mpeg", ".glb": "model/gltf-binary" };
   const index = { packs: {}, files: {} };
   mkdirSync("dist/stadium/packs", { recursive: true });
   for (const [name, dirs] of Object.entries(groups)) {

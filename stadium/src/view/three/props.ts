@@ -1,7 +1,7 @@
 // Street and room props as real 3D models instead of flat pictures (WP4 follow-up). Made by Meshy from the
 // current pictures and prepared by tools/bench/prep_prop.py: sized in metres, cut down, their colour baked
 // at the world's 32 texels a metre with a small palette and drawn with nearest filtering, so they have the
-// same pixel size as the painted walls round them. Off unless the address says ?props=meshy, until judged.
+// same pixel size as the painted walls round them. Files in assets/props3d/, packed with the misc pack.
 //
 // Every copy of one kind is merged into a single mesh (one draw call, plus one for the shadow), and once
 // it is in the world the scene is told to stop drawing that picture (World3D.replace). The sim is not
@@ -14,7 +14,8 @@ import { STRETCH } from "./cam";
 import type { World3D } from "./world3d";
 
 const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
-export const PROPS3D = q.get("props") === "meshy";
+/** On unless the address says ?props=0 (the owner's word, 2 Dec, after they passed the critic). */
+export const PROPS3D = q.get("props") !== "0";
 
 /** The props that have a model: which way the model's front faces (0 = south, towards the camera).
  *  Not the rigs' pictures (the burger van, the barriers, the newsboard, the pigeons): the scene draws their
@@ -36,7 +37,7 @@ export function buildProps(w: World3D): void {
     // (Not where the world already builds that thing in 3D itself, like the security office's desk.)
     const here = all.filter((p) => p.key === key && !p.flat && !w.replaces(key, p.x, p.y));
     if (!here.length) continue;
-    loader.load(`bench/props/${key}.glb`, (gltf) => {
+    loader.load(`props3d/${key}.glb`, (gltf) => {
       try {
         let src: THREE.Mesh | null = null;
         gltf.scene.updateMatrixWorld(true);
@@ -46,34 +47,40 @@ export function buildProps(w: World3D): void {
         const base = mesh0.geometry.clone().applyMatrix4(mesh0.matrixWorld);
         base.computeBoundingBox();
         const bb = base.boundingBox!, depth = bb.max.z - bb.min.z;
-        const parts: THREE.BufferGeometry[] = [];
-        for (const p of here) {
-          // The picture's foot is the front edge of the thing; the model's centre sits half its depth behind.
-          const m = new THREE.Matrix4().makeTranslation(p.x, 0, p.y - depth / 2)
-            .multiply(new THREE.Matrix4().makeRotationY(PROP_MODELS[key].turn))
-            .multiply(new THREE.Matrix4().makeScale(p.flip ? -1 : 1, STRETCH, 1));
-          parts.push(base.clone().applyMatrix4(m));
-        }
-        const geo = mergeGeometries(parts, false);
-        if (!geo) return;
+        // One mesh per 32 m square of the map for each kind, so what is off screen is not drawn.
+        const cells = new Map<string, typeof here>();
+        for (const p of here) { const c = `${Math.floor(p.x / 32)},${Math.floor(p.y / 32)}`; if (!cells.has(c)) cells.set(c, []); cells.get(c)!.push(p); }
         const old = mesh0.material as THREE.MeshStandardMaterial;
         const map = old.map ?? null;
         if (map) { map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; map.anisotropy = Math.min(4, w.host.maxAniso); map.needsUpdate = true; }
         // Flipped copies are mirrored, so both faces are drawn.
         const mat = new THREE.MeshLambertMaterial({ map, side: here.some((p) => p.flip) ? THREE.DoubleSide : THREE.FrontSide });
+        const edgeMat = new THREE.MeshBasicMaterial({ color: 0x0c0a0e, side: THREE.BackSide });
         old.dispose();
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.castShadow = mesh.receiveShadow = true; mesh.name = `prop-${key}`;
-        w.root.add(mesh);
-        // The sprites' dark outline: the same shape blown up a little along its normals, its back faces drawn
-        // in near-black behind it (one more draw call per kind).
-        const hull = geo.clone(), pos = hull.getAttribute("position"), nor = hull.getAttribute("normal");
-        if (nor) {
-          // Thin, and thinner on small things, so it reads like the sprites' one pixel, not a cartoon line.
-          geo.computeBoundingBox(); const t = 0.018;
-          for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * t, pos.getY(i) + nor.getY(i) * t, pos.getZ(i) + nor.getZ(i) * t);
-          const edge = new THREE.Mesh(hull, new THREE.MeshBasicMaterial({ color: 0x0c0a0e, side: THREE.BackSide }));
-          edge.name = `prop-${key}-edge`; w.root.add(edge);
+        for (const [c, group] of cells) {
+          const parts: THREE.BufferGeometry[] = [];
+          for (const p of group) {
+            // The picture's foot is the front edge of the thing; the model's centre sits half its depth behind.
+            const m = new THREE.Matrix4().makeTranslation(p.x, 0, p.y - depth / 2)
+              .multiply(new THREE.Matrix4().makeRotationY(PROP_MODELS[key].turn))
+              .multiply(new THREE.Matrix4().makeScale(p.flip ? -1 : 1, STRETCH, 1));
+            parts.push(base.clone().applyMatrix4(m));
+          }
+          const geo = mergeGeometries(parts, false);
+          if (!geo) continue;
+          geo.computeBoundingSphere();
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.castShadow = mesh.receiveShadow = true; mesh.name = `prop-${key}-${c}`;
+          w.root.add(mesh);
+          // The sprites' dark outline: the same shape blown up a little along its normals, its back faces drawn
+          // in near-black behind it (one more draw call), thin enough to read like their one pixel.
+          const hull = geo.clone(), pos = hull.getAttribute("position"), nor = hull.getAttribute("normal");
+          if (nor) {
+            const t = 0.018;
+            for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * t, pos.getY(i) + nor.getY(i) * t, pos.getZ(i) + nor.getZ(i) * t);
+            hull.computeBoundingSphere();
+            const edge = new THREE.Mesh(hull, edgeMat); edge.name = `prop-${key}-${c}-edge`; w.root.add(edge);
+          }
         }
         for (const p of here) w.replace(key, p.x, p.y);
       } catch (e) { console.warn("prop model", key, e); }

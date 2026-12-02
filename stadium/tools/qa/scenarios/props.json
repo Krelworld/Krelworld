@@ -1,7 +1,7 @@
 {
  "name": "props",
  "seed": "qa-look",
- "query": "props=meshy",
+ "query": "props=1",
  "maxShots": 400,
  "about": "WP4 props: each prop kind that has a 3D model, Grozz beside it (run with --query props=0 for the pictures).",
  "everyMs": 0,

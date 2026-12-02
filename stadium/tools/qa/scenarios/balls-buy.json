@@ -1,55 +1,290 @@
 {
  "name": "balls-buy",
  "seed": "qa-balls-buy",
- "about": "WP5: the ball works from the coach. Money in his pocket; walk to the machine's windows; buy an exploding ball and a decoy; load both in the feeder; pull the lever; watch the lift and the run; wait for them to arrive in the magazine; the pause menu's one line; the HUD measured (it must not have grown); then a look at the hatch and the launcher. (Each walk ends with a nudge of under half a metre onto the exact spot: tap-to-walk stops 0.45 m short, and the windows are 0.6 m apart.)",
+ "about": "WP5: the ball works from the coach. Money in his pocket; walk to the machine's windows; buy an exploding ball and a decoy; load both in the feeder; pull the lever; watch the lift and the run; wait for them to arrive in the magazine; the pause menu's one line; the HUD measured (it must not have grown); then a look at the hatch and the launcher. (Each walk ends with a nudge of under half a metre onto the exact spot: tap-to-walk stops 0.45 m short, and the windows are 0.6 m apart.) Last, a wider look at the works beside the hydration plant. Before that, still in the yard at the kick-off: the one cut, to the launcher and to the landing.",
  "everyMs": 600000,
  "maxShots": 40,
  "steps": [
-  { "do": "wait", "s": 4 },
-  { "do": "eval", "js": "sc.pc.money = 400; return 'money ' + sc.pc.money + '; balls ' + !!sc.s.stadium.balls" },
-  { "do": "hud", "name": "before" },
-  { "do": "walk", "x": -33.3, "y": 65.8, "r": 0.6, "max": 30 },
-  { "do": "tp", "x": -33.3, "y": 65.8, "settle": 2 },
-  { "do": "shot", "name": "at-the-exploding-window" },
-  { "do": "option", "match": "Buy exploding ball" },
-  { "do": "shot", "name": "bought-exploding" },
-  { "do": "wait", "s": 1 },
-  { "do": "walk", "x": -30.2, "y": 66.0, "r": 0.6, "max": 20 },
-  { "do": "tp", "x": -30.2, "y": 66.0, "settle": 2 },
-  { "do": "shot", "name": "at-the-feeder" },
-  { "do": "option", "match": "Put ball in feeder" },
-  { "do": "wait", "s": 2 },
-  { "do": "walk", "x": -32.1, "y": 65.8, "r": 0.6, "max": 20 },
-  { "do": "tp", "x": -32.1, "y": 65.8, "settle": 2 },
-  { "do": "shot", "name": "at-the-decoy-window" },
-  { "do": "option", "match": "Buy decoy ball" },
-  { "do": "wait", "s": 1 },
-  { "do": "walk", "x": -30.2, "y": 66.0, "r": 0.6, "max": 20 },
-  { "do": "tp", "x": -30.2, "y": 66.0, "settle": 1 },
-  { "do": "option", "match": "Put ball in feeder" },
-  { "do": "wait", "s": 2 },
-  { "do": "shot", "name": "two-in-the-column" },
-  { "do": "option", "match": "Pull the lever" },
-  { "do": "shot", "name": "lever-pulled" },
-  { "do": "wait", "s": 3 }, { "do": "shot", "name": "run-a" },
-  { "do": "wait", "s": 3 }, { "do": "shot", "name": "run-b" },
-  { "do": "wait", "s": 3 }, { "do": "shot", "name": "run-c" },
-  { "do": "wait", "s": 3 }, { "do": "shot", "name": "run-d" },
-  { "do": "wait", "s": 3 }, { "do": "shot", "name": "run-e" },
-  { "do": "wait", "s": 3 }, { "do": "shot", "name": "run-f" },
-  { "do": "until", "event": "ball_queued", "max": 30 },
-  { "do": "eval", "js": "const b = sc.s.stadium.balls; return 'tick ' + sc.s.tick + ' hopper ' + b.hopper.join(',') + ' transit ' + b.transit.map(t => t.kind).join(',') + ' queue ' + b.queue.join(',') + ' money ' + sc.pc.money" },
-  { "do": "until", "event": "ball_queued", "max": 10 },
-  { "do": "wait", "s": 2 },
-  { "do": "shot", "name": "lamps-lit" },
-  { "do": "hud", "name": "after" },
-  { "do": "click", "sel": "#menuBtn" },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "pause-menu" },
-  { "do": "close" },
-  { "do": "tp", "x": -9, "y": 41.0, "admit": true, "settle": 6 },
-  { "do": "shot", "name": "hatch-and-run-over-the-concourse" },
-  { "do": "tp", "x": -7.5, "y": 26.4, "admit": true, "settle": 6 },
-  { "do": "shot", "name": "launcher-and-rack" }
+  {
+   "do": "wait",
+   "s": 13
+  },
+  {
+   "do": "eval",
+   "js": "sc.pc.money = 400; return 'money ' + sc.pc.money + '; balls ' + !!sc.s.stadium.balls"
+  },
+  {
+   "do": "hud",
+   "name": "before"
+  },
+  {
+   "do": "walk",
+   "x": -33.3,
+   "y": 65.8,
+   "r": 0.6,
+   "max": 30
+  },
+  {
+   "do": "tp",
+   "x": -33.3,
+   "y": 65.8,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-exploding-window"
+  },
+  {
+   "do": "option",
+   "match": "Buy exploding ball"
+  },
+  {
+   "do": "shot",
+   "name": "bought-exploding"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -30.2,
+   "y": 66.0,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "tp",
+   "x": -30.2,
+   "y": 66.0,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-feeder"
+  },
+  {
+   "do": "option",
+   "match": "Put ball in feeder"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "walk",
+   "x": -32.1,
+   "y": 65.8,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "tp",
+   "x": -32.1,
+   "y": 65.8,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-decoy-window"
+  },
+  {
+   "do": "option",
+   "match": "Buy decoy ball"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -30.2,
+   "y": 66.0,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "tp",
+   "x": -30.2,
+   "y": 66.0,
+   "settle": 1
+  },
+  {
+   "do": "option",
+   "match": "Put ball in feeder"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "two-in-the-column"
+  },
+  {
+   "do": "option",
+   "match": "Pull the lever"
+  },
+  {
+   "do": "shot",
+   "name": "lever-pulled"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "run-a"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "run-b"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "run-c"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "run-d"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "run-e"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "run-f"
+  },
+  {
+   "do": "until",
+   "event": "ball_queued",
+   "max": 30
+  },
+  {
+   "do": "eval",
+   "js": "const b = sc.s.stadium.balls; return 'tick ' + sc.s.tick + ' hopper ' + b.hopper.join(',') + ' transit ' + b.transit.map(t => t.kind).join(',') + ' queue ' + b.queue.join(',') + ' money ' + sc.pc.money"
+  },
+  {
+   "do": "until",
+   "event": "ball_queued",
+   "max": 10
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "lamps-lit"
+  },
+  {
+   "do": "hud",
+   "name": "after"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "pause-menu"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 530 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' queue ' + sc.s.stadium.balls.queue.join(',') + ' inside ' + (sc.pc.y < 44)",
+   "ms": 1500
+  },
+  {
+   "do": "until",
+   "event": "ball_fired",
+   "max": 120,
+   "speed": 4
+  },
+  {
+   "do": "shot",
+   "name": "cut-to-the-launcher"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "cut-to-the-landing"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "back-in-the-yard"
+  },
+  {
+   "do": "tp",
+   "x": -9,
+   "y": 41.0,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "hatch-and-run-over-the-concourse"
+  },
+  {
+   "do": "tp",
+   "x": -7.5,
+   "y": 26.4,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "launcher-and-rack"
+  },
+  {
+   "do": "tp",
+   "x": -28.4,
+   "y": 68.2,
+   "settle": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.cycleZoom(); return 'zoom level ' + sc.zoomLevel",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "the-works-beside-the-plant"
+  }
  ]
 }

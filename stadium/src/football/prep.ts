@@ -11,7 +11,7 @@ import type { World } from "../core/world";
 import { HL, HW, PITCH, TUNE } from "./config";
 import { beginRestart } from "./restarts";
 import type { Candidate, ManMods, MatchState, TeamIdx } from "./types";
-import { dirOf, isDown, other, playing } from "./util";
+import { dirOf, isDown, lured, other, playing } from "./util";
 
 const ev = (w: World, type: string, o: Record<string, unknown>) => w.bus.emit({ type, t: w.state.tick, ...o });
 
@@ -64,6 +64,8 @@ const corner = (a: Actor) => ({ x: (a.x >= 0 ? 1 : -1) * (HL - 0.6), y: (a.y >= 
 export function celebrate(w: World, m: MatchState, a: Actor, why: "pass" | "tackle" | "throw" | "nothing"): boolean {
   const s = w.state, tick = s.tick, fb = a.fb!, mm = manOf(m, a), r = s.rng.match;
   if (!mm?.party || fb.role === "GK" || fb.controlled || fb.boltAt || busy(a, tick) || isDown(a, tick) || (fb.partyNext ?? 0) > tick) return false;
+  // (A man after the other ball has his mind on that: special.ts has him.)
+  if (m.second && lured(m, a)) return false;
   if (m.phase !== "live" && why !== "throw") return false;
   const mates = playing(s, m, fb.team);
   if (mates.filter((o) => (o.fb!.partyUntil ?? 0) > tick).length >= PARTY_MAX) return false;
@@ -196,7 +198,7 @@ export function stepPrep(w: World, m: MatchState): void {
     if (!m.mods?.team[t].men) continue;
     for (const a of playing(s, m, t)) {
       const mm = manOf(m, a), fb = a.fb!;
-      if (!mm || fb.controlled || fb.boltAt || busy(a, tick) || isDown(a, tick)) continue;
+      if (!mm || fb.controlled || fb.boltAt || busy(a, tick) || isDown(a, tick) || (m.second && lured(m, a))) continue;
       // Springs: at full tilt, now and then, up he goes.
       if (mm.spring && fb.role !== "GK" && Math.hypot(a.vx, a.vy) > 4.3 && chance(r, LEAP_P)) leap(w, m, a, rndRange(r, 3, 6), { fall: chance(r, 0.35), ball: m.ball.owner === a.id });
       // Celebrate everything: including nothing.

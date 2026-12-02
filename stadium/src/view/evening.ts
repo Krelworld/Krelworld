@@ -561,9 +561,9 @@ export class Evening {
   // ---------- Home ----------
   private async homeScene(): Promise<void> {
     const cast = ["grozzyjr", "screnton"].flatMap((b) => ["rot", "idle", "cry"].map((a) => `art/${b}-${a}.png`));
-    await this.load(["scenes/room.png", "scenes/bedroom.png", "scenes/shotgun.png", "scenes/crisps.png", "icons/police_hat.png", "icons/censored_bar.png",
+    await this.load(["scenes/room.png", "scenes/bedroom.png", "scenes/shotgun.png", "scenes/crisps.png", "icons/police_hat.png",
       ...["rot", "idle", "walk", "rage", "punch"].map((a) => `art/grozzhd-${a}.png`), ...cast,
-      ...["rot", "idle", "walk", "run", "fall"].map((a) => `art/fannaked-${a}.png`), "art/shezleigh-rot.png", "art/shezleigh-shout.png"]);
+      ...["rot", "walk", "run"].map((a) => `art/copbare-${a}.png`), "art/shezleigh-rot.png", "art/shezleigh-shout.png"]);
     this.music(null);
     // A card, so that the cut from the coach reads as later, and elsewhere.
     this.dark = 0;
@@ -700,7 +700,7 @@ export class Evening {
     const hat = this.pic("icons/police_hat.png", 172, 64, 70).set({ ox: 0.5, oy: 0.5, scale: 0.5, rot: -0.3 });
     this.paint(30, (c, now) => { c.fillStyle = "#15171c"; c.fillRect(146, 172, 9, 14); c.fillStyle = "#333"; c.fillRect(153, 166, 1, 7); if (Math.floor(now / 450) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(148, 174, 2, 2); } });
     // Their heads over the duvet, once they have stopped.
-    const sz = this.img("art/shezleigh-rot.png"), nk = this.img("art/fannaked-rot.png");
+    const sz = this.img("art/shezleigh-rot.png"), nk = this.img("art/copbare-rot.png");
     this.paint(55, (c) => {
       if (!heads) return;
       if (!dead.shez && sz?.naturalWidth) c.drawImage(sz, 0, 8, 88, 30, 197 - 44, 70, 88, 30);
@@ -759,10 +759,24 @@ export class Evening {
     /** The officer out of bed: nothing on but the helmet, and a bar. */
     const copUp = async (x: number, y: number) => {
       copOut = true; hat.on = false;
-      const p = (cop = this.person("fannaked", 232, 150, DIR.S));
-      const hatIm = this.img("icons/police_hat.png"), barIm = this.img("icons/censored_bar.png");
+      const p = (cop = this.person("copbare", 232, 150, DIR.S));
+      const hatIm = this.img("icons/police_hat.png");
       lid = this.paint(0, (c) => { if (!hatIm?.naturalWidth || p.cropTop > 0 || p.alpha <= 0) return; c.drawImage(hatIm, p.x - 12, p.y - 70, 24, 24); lid!.z = p.z + 1; });
-      bar = this.paint(0, (c) => { if (!barIm?.naturalWidth || p.alpha <= 0 || p.rot !== 0) return; c.drawImage(barIm, p.x - 12, p.y - 36, 24, 24); bar!.z = p.z + 1; });
+      // The bar: long, black, and hanging from where it hangs. It swings when he moves.
+      let lastX = p.x, lastY = p.y, swing = 0;
+      bar = this.paint(0, (c, now) => {
+        if (p.alpha <= 0) return;
+        // (On the floor it lies where it fell, still doing its job.)
+        if (p.rot !== 0) { if (p.rot > -1.5) return; c.fillStyle = "#fff"; c.fillRect(p.x - 30, p.y + 2, 25, 8); c.fillStyle = "#000"; c.fillRect(p.x - 29, p.y + 3, 23, 6); bar!.z = p.z + 1; return; }
+        const moving = Math.hypot(p.x - lastX, p.y - lastY) > 0.05; lastX = p.x; lastY = p.y;
+        swing += ((moving ? 0.55 : 0.07) - swing) * 0.1;
+        const a = Math.sin(now / (moving ? 70 : 420)) * swing, back = p.dir >= 3 && p.dir <= 5, side = p.dir === 2 ? 3 : p.dir === 6 ? -3 : 0;
+        c.save(); c.translate(p.x + side, p.y - 24 * p.scale); c.rotate(a);
+        c.fillStyle = "#fff"; c.fillRect(-4, -1, 8, 25);
+        c.fillStyle = "#000"; c.fillRect(-3, 0, 6, 23);
+        c.restore();
+        bar!.z = p.z + (back ? -1 : 1);
+      });
       await p.walk(x, y, 110);
       p.face(DIR.E);
     };
@@ -794,7 +808,6 @@ export class Evening {
         flashAt(p.x, p.y - 62, false);
         // What is left of him stands a moment, then goes over like a wardrobe.
         p.cropTop = 26; p.face(DIR.S); p.play("rot");
-        if (bar) (bar as Paint).on = false;
         if (lid) (lid as Paint).on = false;
         const neck = this.paint(0, (c, now) => { if (p.rot > 1.2) return; c.fillStyle = "#c8102e"; for (let i = 0; i < 5; i++) c.fillRect(p.x - 3 + i * 1.5, p.y - 48 - ((now / 30 + i * 7) % 16), 1.5, 3); neck.z = p.z + 2; });
         await this.wait(520);

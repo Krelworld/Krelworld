@@ -73,6 +73,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
 - **Pictures for the evening (PixelLab, 2 Dec):** `scenes/bedroom.png` (made with `tools/pl_img.py` and the front
   room as its style picture, so the two match), `scenes/shotgun.png`, `scenes/codec_clive.png` (styled on the
   phone portraits). Everything else in the evening is the opening's art and the game's sprites.
+  The officer out of bed is `copbare` (owner, 2 Dec: he looked too much like Grozz as the bare fan): a state of the
+  game's own `police` character (`tools/pl_char.py state copbare police "..."`), thin, pale, brown hair and a
+  moustache, with walk and run sheets. His long censor bar is drawn in code (`evening.ts`) and swings as he moves.
 - Fall sheets for the last five bases (2 Dec, PixelLab, `tools/pl_char.py anim NAME fall "knocked out cold, falls flat on
   the ground and lies still" 8`; the frame count must be even): `woman`, `oldboy`, `suit`, `bigman`, `referee`. The
   balance read $15.13 before and after. When a base gets a new lying picture its head positions go in

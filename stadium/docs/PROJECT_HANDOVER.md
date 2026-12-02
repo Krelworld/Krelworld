@@ -54,7 +54,7 @@ always was, at the end.
 4. **The bedroom.** Nothing is shown: the bed bounces under a block of big squares, a helmet hangs on the
    bedpost, his radio asks whether he is "still taking that statement in Basildon". Then:
    - **Say nothing** (or wait twelve seconds: the bar on the button runs out): he gets his crisps out. "Hmm. Things
-     just got interesting." She sees him; the officer, in his helmet and a black bar, goes out through the window;
+     just got interesting." She sees him; the officer (thin, pale, a moustache; nothing on but his helmet and a long black bar that swings as he runs) goes out through the window;
      a scream, a splat. "Finally warming up, are ya?"
    - **Shout "OI!"**: they stop; the officer stands by the bed taking "a statement". Then **Tell him to get out**
      ("And leave the helmet"; he goes, past Grozz, without it), or shoot.
@@ -420,6 +420,7 @@ to a critic. Not seen: any of it in motion at phone frame rates, or on a real iP
 ## Known bugs and risks
 
 WP8 (CRITIC_LOG.md, 2 Dec):
+- The officer's new look and long bar (owner's note, 2 Dec) were seen in four replayed branches by the builder only, after the critic.
 - Nobody has heard it. The treatment that makes Shezleigh and the kids sound as they do in the opening was guessed.
 - On the coach there is one picture of Grozz and one of Shezleigh whatever is said; after a defeat the lads behind
   him still have their fists in the air. The front room is whole again, though he smashed it in the opening.

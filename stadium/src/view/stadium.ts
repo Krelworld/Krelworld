@@ -32,6 +32,7 @@ import { canBetHere, prices } from "../stadium/betting";
 import { newsReport } from "../stadium/news";
 import { applyHome, digest, homeCarry, homeNews, type HomeResult } from "../stadium/aftermath";
 import { playEvening, type Evening } from "./evening";
+import { pool as drawPool } from "./liquid";
 import { mayPass, secs } from "../stadium/npc";
 import { hasWord, pawnOffer, REWARDS, SHOPS } from "../stadium/rules";
 import { LORRY_LEN, LORRY_WID } from "../stadium/vehicles";
@@ -1680,7 +1681,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Blood in the air, metres; it lands as spots that stay. */
   drops: { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; c?: number }[] = [];
   /** Pools spreading under the badly hurt. */
-  pools: { x: number; y: number; r: number; max: number; grow: number }[] = [];
+  pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean }[] = [];
   /** White flash on a sprite (ms timestamp), and the attacker's lunge. */
   flashAt = new Map<string, number>();
   lunge = new Map<string, { dx: number; dy: number; at: number }>();
@@ -2321,9 +2322,7 @@ export class StadiumScene extends Phaser.Scene {
       p.r = Math.min(p.max, p.r + p.grow * dt);
       if (p.r >= p.max) {
         // Fully spread: paint it in for good (a dark centre, a ragged edge).
-        g.fillStyle(0x5a0808, 0.85).fillEllipse(Math.round(P.sx(p.x, p.y)), Math.round(P.sy(p.x, p.y)), p.r * 2 * S, p.r * 1.5 * S);
-        g.fillStyle(0x7a0c0c, 0.6).fillEllipse(Math.round(P.sx(p.x + p.r * 0.3, p.y)), Math.round(P.sy(p.x, p.y + p.r * 0.2)), p.r * 1.2 * S, p.r * 0.9 * S);
-        this.decals += 2;
+        this.decals += drawPool(g as any, Math.round(P.sx(p.x, p.y)), Math.round(P.sy(p.x, p.y)), p.r * S, 0.75, p.x * 13.7 + p.y * 7.3, p.milk);
       }
     }
     this.pools = this.pools.filter((p) => p.r < p.max);
@@ -2965,7 +2964,7 @@ export class StadiumScene extends Phaser.Scene {
       const r = Math.max(2, Math.round(d.r * P.S));
       airG.fillStyle(0x9a1010, 1).fillRect(Math.round(P.sx(d.x, d.y)), Math.round(P.sy(d.x, d.y, d.z)), r, r);
     }
-    for (const p of this.pools) this.shadowG.fillStyle(0x5a0808, 0.85).fillEllipse(P.sx(p.x, p.y), P.sy(p.x, p.y), p.r * 2 * P.S, p.r * 1.5 * P.S);
+    for (const p of this.pools) drawPool(this.shadowG as any, P.sx(p.x, p.y), P.sy(p.x, p.y), p.r * P.S, 0.75, p.x * 13.7 + p.y * 7.3, p.milk);
     if (this.burst) {
       const age = (performance.now() - this.burst.at) / 110;
       if (age >= 1) this.burst = null;

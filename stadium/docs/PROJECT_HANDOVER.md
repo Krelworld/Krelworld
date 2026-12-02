@@ -80,6 +80,11 @@ always was, at the end.
    voice; the lads and the women are library voices laid over each other): unheard. Seen held still at twelve
    moments in 3D (`victory-milk`), by the builder only; **not yet live**. The old `victory` scenario's stills are
    now nine seconds early for everything after the victory.
+5c. **Liquids look like liquids** (owner, 2 Dec; `view/liquid.ts`). Every pool of blood in the game (the ground's,
+   the film's, the garden's) is now an uneven shape that stays the same from frame to frame, with a dark rim, a
+   wetter middle, a glint of light, a few runs along the ground and drops that landed clear, where it was a flat
+   oval. The milk is tapering streams that break into drops, a burst where they land, long runs down the lads and
+   pale puddles on the grass. Seen in stills (`victory-milk`, `gore`, the garden) by the builder only; not yet live.
 6. **What carries to the next match** (`Campaign.home`): whether Shezleigh is alive, whether the officer is, and
    how wanted Grozz is. One step more wanted for each person he shot; one step less if he sent the officer out
    (who has it dropped), and then the police helmet is in his bag for the semi-final. The bag screen and the next

@@ -129,6 +129,8 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   them). Any Phaser Image or Sprite made from one must be drawn by the miniature (depth under 9e6: `sync3D`
   hands it over) and never by this canvas. One made late in a frame is caught by `shield3D` before the
   canvas draws; make it invisible or `cam.ignore` it at birth all the same.
+- **Pools, `view/liquid.ts`**: `pool(g, x, y, r, k, seed, milk?)` draws a pool of blood or milk with triangles and ellipses only, so the same
+  call works on the Phaser canvas, the 3D ground layer (`three/gfx.ts`) and the evening's plain canvas. `scene.pools` entries may be `milk`.
 - **The evening (WP8), `view/evening.ts`**: Krunch News, the coach and (after a win) the playable home scene,
   between the final whistle (or the film after it) and the paper. `eveningThen()` in the scene starts it for
   the endings `through` and `eliminated` only; while it runs `scene.evening` is set and `update()` returns at

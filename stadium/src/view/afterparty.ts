@@ -234,25 +234,37 @@ export class Afterparty {
         g.fillStyle(0xffffff, 1).fillRect(x - 8.5 * u, y - 3.5 * u + bob, 17 * u, 7 * u);
         g.fillStyle(0x000000, 1).fillRect(x - 7.5 * u, y - 2.5 * u + bob, 15 * u, 5 * u);
         if (spraying) for (let j = 0; j < 2; j++) {
-          // Two jets each, swept back and forth across the lads.
+          // Two jets each, swept back and forth across the lads: a stream that thins as it goes and breaks into drops.
           const tg = targets[Math.floor((t * 1.7 + gi * 2 + j * 3) % Math.max(1, targets.length))] ?? pg;
           if (!tg) continue;
-          const sw = Math.sin(t * 6 + gi + j * 2) * 0.5;
-          for (let n = 0; n <= 16; n++) {
-            const k = (n + ((t * 14) % 1)) / 17, px = gp.x + (j ? 0.16 : -0.16) + (tg.x + sw - gp.x) * k, py = gp.y + (tg.y - gp.y) * k, pz = 1.22 + (0.35 + j * 0.15) * k + 2.2 * k * (1 - k);
-            g.fillStyle(0xffffff, 0.97).fillRect(sx(px, py) - 2 * u, sy(px, py, pz) - 2 * u, 4 * u, 4 * u);
-            if (n % 2) g.fillRect(sx(px, py) + (hash(n, gi + 31) - 0.5) * 6 * u, sy(px, py, pz - 0.12) - u, 2.4 * u, 2.4 * u);
+          const sw = Math.sin(t * 6 + gi + j * 2) * 0.5, N = 34, flow = (t * 9) % 1;
+          for (let n = 0; n <= N; n++) {
+            const k = (n + flow) / (N + 1), px = gp.x + (j ? 0.16 : -0.16) + (tg.x + sw - gp.x) * k, py = gp.y + (tg.y - gp.y) * k, pz = 1.22 + (0.35 + j * 0.15) * k + 2.2 * k * (1 - k);
+            // (Past three-quarters of the way it is drops, with gaps between.)
+            if (k > 0.72 && (n + Math.floor(t * 9)) % 3 === 0) continue;
+            const r = (2.5 - 1.2 * k) * u * (1 + 0.18 * Math.sin(n * 1.7 + t * 30));
+            g.fillStyle(0xd9d4c2, 0.55).fillCircle(sx(px, py) + 0.5 * u, sy(px, py, pz) + 0.7 * u, r * 1.08);
+            g.fillStyle(0xfbf8ee, 0.96).fillCircle(sx(px, py), sy(px, py, pz), r);
+            if (n % 3 === 0) g.fillStyle(0xffffff, 1).fillCircle(sx(px, py) - 0.6 * u, sy(px, py, pz) - 0.6 * u, r * 0.4);
           }
-          // Where it lands: in his face, mostly.
-          for (let n = 0; n < 9; n++) { const an = hash(n + Math.floor(t * 20), gi * 7 + j) * 6.3, r = (0.1 + hash(n, j + 40) * 0.45), hx = tg.x + sw + Math.cos(an) * r; g.fillStyle(0xffffff, 0.95).fillRect(sx(hx, tg.y) - 1.6 * u, sy(hx, tg.y, 1.5 + Math.sin(an) * r) - 1.6 * u, 3.2 * u, 3.2 * u); }
+          // Where it lands: a burst of drops off his face, thrown outward and falling.
+          for (let n = 0; n < 12; n++) {
+            const ph = (t * 3.2 + hash(n, gi * 7 + j)) % 1, an = hash(n, gi * 5 + j + 3) * 6.3, r = 0.08 + ph * 0.5, hx = tg.x + sw + Math.cos(an) * r, hz = 1.5 + Math.sin(an) * r * 0.8 + 0.5 * ph - 1.3 * ph * ph;
+            g.fillStyle(0xfbf8ee, 0.95 * (1 - ph * 0.6)).fillCircle(sx(hx, tg.y), sy(hx, tg.y, hz), (1.9 - ph) * u);
+          }
+          // And it gathers on the grass under him.
+          const key = `milk${Math.round(tg.x * 4)}_${Math.round(tg.y * 4)}`;
+          if (!a.done.has(key)) { a.done.add(key); this.sc.pools.push({ x: tg.x + (hash(gi, j + 60) - 0.5) * 0.4, y: tg.y + 0.18, r: 0.08, max: 0.55 + hash(gi, j + 61) * 0.3, grow: 0.22, milk: true }); }
         }
       });
       // Soaked: it runs off them for the rest of the film.
       if (wet > 0) targets.forEach((tp, i) => {
         at?.(tp.x, tp.y, 0.36);
-        for (let n = 0; n < Math.round(20 * wet); n++) {
-          const dx = (hash(i * 13 + n, 21) - 0.5) * 0.7, z0 = 0.5 + hash(i * 13 + n, 22) * 1.2, fall = ((t * (0.5 + hash(i * 13 + n, 23))) % 1) * 0.35;
-          g.fillStyle(0xffffff, 0.92).fillRect(sx(tp.x + dx, tp.y) - 1.4 * u, sy(tp.x + dx, tp.y, z0 - fall) - 2.4 * u, 2.8 * u, 4.8 * u);
+        // Runs of it down him, each a long drop with a bright head, and a sheen on his chest.
+        for (let n = 0; n < Math.round(16 * wet); n++) {
+          const dx = (hash(i * 13 + n, 21) - 0.5) * 0.62, z0 = 0.55 + hash(i * 13 + n, 22) * 1.1, fall = ((t * (0.35 + hash(i * 13 + n, 23) * 0.5)) % 1) * 0.45, x0 = sx(tp.x + dx, tp.y), y0 = sy(tp.x + dx, tp.y, z0 - fall);
+          g.fillStyle(0xfbf8ee, 0.55).fillEllipse(x0, y0 - 2.2 * u, 1.3 * u, 5 * u);
+          g.fillStyle(0xffffff, 0.95).fillCircle(x0, y0, 1.25 * u);
         }
       });
       at?.(mid.x, mid.y + 9, 0.2);

@@ -13,7 +13,18 @@
 import { bulletin, HOME_DEFAULT, kidsScene, LINES, STRAPS, type Digest, type HomeResult, type Who } from "../stadium/aftermath";
 import type { Audio, Clip } from "./audio";
 import { crumb } from "./health";
+import { pool as drawPool } from "./liquid";
 import { assetURL } from "./packs";
+
+/** The game's pools of blood, on this stage's plain canvas. */
+const onCanvas = (c: CanvasRenderingContext2D) => {
+  const g = {
+    fillStyle(col: number, a = 1) { c.fillStyle = `rgba(${(col >> 16) & 255},${(col >> 8) & 255},${col & 255},${a})`; return g; },
+    fillTriangle(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.fill(); return g; },
+    fillEllipse(x: number, y: number, w: number, h: number) { c.beginPath(); c.ellipse(x, y, Math.max(0.1, w / 2), Math.max(0.1, h / 2), 0, 0, 6.3); c.fill(); return g; },
+  };
+  return g;
+};
 
 const LW = 400, LH = 300, K = 3;
 const NAMES: Record<Who, [string, string]> = {
@@ -817,7 +828,7 @@ export class Evening {
         await this.tween(p, { rot: -Math.PI / 2, y: p.y + 6 }, 300, false);
         this.sfx("bodyfall", 0.9); this.jolt(160);
         const born = performance.now(), nx = p.x - 42, ny = p.y - 4;
-        this.paint(35, (c, now) => { const k = Math.min(1, (now - born) / 3000); c.fillStyle = "#6e0c1a"; c.beginPath(); c.ellipse(nx - 4, ny + 2, 4 + 12 * k, 2 + 6 * k, 0, 0, 6.3); c.fill(); });
+        this.paint(35, (c, now) => { const k = Math.min(1, (now - born) / 3000); drawPool(onCanvas(c), nx - 4, ny + 2, 4 + 12 * k, 0.5, 9.1); });
       } else {
         stopIt();
         await this.wait(350);
@@ -976,8 +987,7 @@ export class Evening {
     this.paint(20, (c) => {
       // The dent he made, glass round it, and what is coming out of him.
       c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(B.x, B.y + 2, 40, 17, 0, 0, 6.3); c.fill();
-      c.fillStyle = "#5a0b16"; c.beginPath(); c.ellipse(B.x + 2, B.y + 4, pool.r * 1.9, pool.r, 0, 0, 6.3); c.fill();
-      c.fillStyle = "#8e1626"; c.beginPath(); c.ellipse(B.x + 4, B.y + 4, pool.r * 1.3, pool.r * 0.6, 0, 0, 6.3); c.fill();
+      drawPool(onCanvas(c), B.x + 2, B.y + 4, pool.r * 1.9, 0.52, 3.7);
     });
     const glass = Array.from({ length: 26 }, () => ({ x: B.x + rnd(-52, 52), y: B.y + rnd(-22, 24), s: rnd(1, 3) }));
     this.paint(21, (c) => { for (const g of glass) { c.fillStyle = g.s > 2 ? "#cfe8ff" : "#7a9ab8"; c.fillRect(g.x, g.y, g.s, g.s); } });

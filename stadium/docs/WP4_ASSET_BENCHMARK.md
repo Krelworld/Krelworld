@@ -63,13 +63,17 @@ Frames: `docs/wp4/faces-*`. Judged by the same independent critic:
 | | Faces at phone size | Verdict |
 |---|---|---|
 | **D** PixelLab redraw | The only one fully Grozz: scowl, crest, collar, tattoos, belly in one hand | **Take forward for Grozz**, if it holds up over all motions and directions. Faults: the south walk barely moves (a glide), the crest flickers between frames, slightly soft at game size (give it the outline pass). Only the walk in two directions was made |
-| **A** drawn head stamped on | A readable face in every pose and in the game | **Take forward for footballers and the crowd** (crisp, close to the current art). On Grozz the head was cut from his HD intro sprite, which has grey stubble and reads as an older man than the in-game Grozz; its skin is oranger than the body's; lying heads keep upright lighting; raised fists go behind the face |
+| **A** drawn head stamped on | Upright frames read; anything lying, diving or bent over is broken | **Rejected for Grozz; at most for upright footballer motions.** Looked at full size by the owner (2 Dec), A on Grozz is plainly a pasted head: off the neck, a grey seam, the wrong turn, colours that do not match, and lying frames with a chopped, tilted head. The footballer's slide tackle has the same fault. The critic had ranked it second with two major findings, but judged lying heads "minor" from a scaled-down sheet; both judges missed how bad it is at full size |
 | B bigger head | Still a blank egg | Drop |
 | C cartoon render | Blank head, and the body loses its shading | Drop |
 
-So: **Grozz by D** (about 264 PixelLab generations for all eleven motions in eight directions; the fallback
-is A with his in-game head, colour-matched), **footballers and crowd by A** (free once each has a PixelLab
-sheet), **horse as revised** (no face problem).
+So: **Grozz by D** (about 264 PixelLab generations for all eleven motions in eight directions), but only after
+D has been shown to hold on a knock-down and a punch, not just an upright walk; **A only for upright
+footballer motions, if at all; horse as revised** (no face problem).
+
+**Lesson for judging (owner, 2 Dec):** every new frame is looked at singly at 4x, including every lying and
+bending frame, before anyone calls it good. Side-by-side sheets at phone scale hid faults the owner saw at
+once.
 
 ## What was compared
 

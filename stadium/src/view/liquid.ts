@@ -19,11 +19,15 @@ export function blob(g: G, cx: number, cy: number, rx: number, ry: number, seed:
 
 const BLOOD = { rim: 0x360404, body: 0x6a0808, wet: 0x8f1111, glint: 0xe07a7a, spark: 0xffd9d9 };
 const MILK = { rim: 0xc9c5b4, body: 0xf3f0e3, wet: 0xffffff, glint: 0xffffff, spark: 0xffffff };
+/** Other things that end up on the floor (vatView.ts): what comes out of a man at one end, and at the other. */
+export type Liquid = typeof BLOOD;
+export const FILTH: Liquid = { rim: 0x2a1a06, body: 0x5a3c14, wet: 0x7a5a22, glint: 0xb89a5a, spark: 0xe8d8a8 };
+export const BILE: Liquid = { rim: 0x4a4a10, body: 0x9a9a2a, wet: 0xc4b83a, glint: 0xe8e08a, spark: 0xffffd8 };
 
 /** A pool at screen (x, y), `r` pixels across the ground and squashed by `k` up the screen. Returns how many
  *  shapes it drew (the ground layer keeps count). */
-export function pool(g: G, x: number, y: number, r: number, k: number, seed: number, milk = false): number {
-  const c = milk ? MILK : BLOOD, ry = r * k, big = r > 9;
+export function pool(g: G, x: number, y: number, r: number, k: number, seed: number, what: boolean | Liquid = false): number {
+  const milk = what === true, c = typeof what === "object" ? what : milk ? MILK : BLOOD, ry = r * k, big = r > 9;
   let n = 0;
   if (big) {
     // Fingers: where the ground let it run.

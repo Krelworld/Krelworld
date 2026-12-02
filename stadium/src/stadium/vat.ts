@@ -1,0 +1,146 @@
+// THE VAT. The Three Lions' toilets do not go to a sewer. They go through the wall, out of a pipe, into an open
+// tank in the alley, and every so often the pipe coughs up some more. A man stood at it with an empty pint glass
+// can fill it: a "Pint of pub waste". That is a token for the hydration plant (scheme_special.ts): down the
+// VISITORS pipe, or the HOME one, and whoever's drinks it reaches spend a portion of the match on their knees on
+// the grass (the `sick` state: fstates.ts). Drunk by Grozz himself it does to him what it would do to anyone.
+//
+// Also here, because it is the same plumbing told the same way: the two short cut-aways that make the beer line's
+// cause and effect plain (beer.ts calls `hoseCut` when the hose goes down the drain, and `barCut` when the first
+// foul pint is pulled inside the ground). The view's side of all of it is view/vatView.ts and three/vat.ts.
+//
+// Game build only (`hasVat`), and not at the semi-final, where the pub is a fan zone with no walls.
+import type { World } from "../core/world";
+import type { Actor, Item } from "../core/types";
+import { canPocket, moveItem, spawnItem } from "../core/items";
+import { hasVat, SPOTS, VAT, VENUE } from "./layout";
+import { defineScheme, learn, type SchemeDef, type SchemeState, type Thing } from "./schemes";
+
+type P = { x: number; y: number };
+/** Seconds between one cough of the pipe and the next, and how long each lasts. */
+export const GUSH_EVERY = 17, GUSH_SECS = 2.6;
+const REACH = 1.5;
+const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
+
+/** Is he stood at it (outside, against the tank: not the other side of the wall in the cubicle)? */
+export function atVat(pc: Actor): boolean {
+  if (pc.seated || pc.hiddenIn || pc.heldBy || pc.x >= VAT.wallX) return false;
+  const dx = Math.max(VAT.x0 - pc.x, 0, pc.x - VAT.x1), dy = Math.max(VAT.y0 - pc.y, 0, pc.y - VAT.y1);
+  return Math.hypot(dx, dy) <= REACH;
+}
+/** The empty glass he would fill: the one in his hand, else one in his pockets. */
+export function emptyGlass(w: World, pc: Actor): Item | undefined {
+  const s = w.state, hand = pc.hand ? s.items[pc.hand] : undefined;
+  if (hand?.def === "pint_glass") return hand;
+  return pc.pockets.map((id) => s.items[id]).find((i) => i?.def === "pint_glass");
+}
+
+function fill(w: World, pc: Actor, sc: SchemeState): void {
+  const s = w.state, g = emptyGlass(w, pc);
+  if (!g) return;
+  const inHand = pc.hand === g.id;
+  moveItem(s, g.id, { k: "gone" });
+  const it = spawnItem(s, "pint_filth", inHand ? { k: "hand", a: pc.id } : { k: "pocket", a: pc.id });
+  sc.vars.fills = (sc.vars.fills ?? 0) + 1;
+  learn(w, DEF, sc, "vat", true);
+  w.bus.emit({ type: "vat_fill", t: s.tick, by: pc.id, item: it.id, x: (VAT.x0 + VAT.x1) / 2, y: (VAT.y0 + VAT.y1) / 2, first: sc.vars.fills === 1 });
+}
+
+/** What the view needs: is there one, and how long since the pipe last coughed (seconds; a big number for never). */
+export function vatView(w: World): { since: number; fills: number } | null {
+  const sc = w.state.stadium?.schemes?.vat;
+  if (!sc || !hasVat()) return null;
+  return { since: sc.vars.gushAt ? (w.state.tick - sc.vars.gushAt) / 60 : 1e6, fills: sc.vars.fills ?? 0 };
+}
+
+// ---------------------------------------------------------------- the beer line, shown
+
+/** Where the cut-aways look. */
+export const cutSpots = () => ({
+  /** The cubicle in the pub gents, and the man in it. */
+  gents: { x: mx(-60.5), y: 63.6 },
+  /** The drain in the pub yard, the hose out of it, and the kegs it fills. */
+  drain: { x: mx(-28.95), y: 71.25 }, kegs: { x: mx(-30.7), y: 69.3 },
+  /** The bar on the south concourse. */
+  bar: { x: SPOTS.barS.x, y: SPOTS.barS.y },
+});
+export const HOSE_CUT = { gents: 2.6, drain: 2.2, kegs: 2.4 };
+export const BAR_CUT = { pull: 2.2, drink: 2.0, after: 2.6 };
+
+/** The hose has just gone down the drain. The first time today: the gents, the drain and the hose, the kegs. */
+export function hoseCut(w: World): void {
+  const sc = w.state.stadium?.schemes?.vat;
+  if (!sc || !hasVat() || sc.vars.hoseCut) return;
+  sc.vars.hoseCut = w.state.tick;
+  const c = cutSpots(), H = HOSE_CUT;
+  w.bus.emit({ type: "beer_cut", t: w.state.tick, part: "hose" });
+  w.bus.emit({ type: "scheme_play", t: w.state.tick, scheme: "vat", variant: "hose", beats: [
+    { at: 0, ms: H.gents * 1000, cut: true, caption: "THE PUB GENTS", x: c.gents.x, y: c.gents.y },
+    { at: H.gents, ms: H.drain * 1000, cut: true, caption: "UP THE HOSE", x: (c.drain.x + c.kegs.x) / 2, y: (c.drain.y + c.kegs.y) / 2 },
+    { at: H.gents + H.drain, ms: H.kegs * 1000, cut: true, caption: "INTO THE KEGS", x: c.kegs.x, y: c.kegs.y },
+  ] });
+}
+/** The first foul pint is being pulled inside the ground, for `who`, who is `secs` from finding out. Once. */
+export function barCut(w: World, who: Actor): void {
+  const sc = w.state.stadium?.schemes?.vat;
+  if (!sc || !hasVat() || sc.vars.barCut) return;
+  sc.vars.barCut = w.state.tick;
+  const c = cutSpots(), B = BAR_CUT;
+  w.bus.emit({ type: "beer_cut", t: w.state.tick, part: "bar", who: who.id, x: c.bar.x, y: c.bar.y });
+  w.bus.emit({ type: "scheme_play", t: w.state.tick, scheme: "vat", variant: "bar", beats: [
+    { at: 0, ms: B.pull * 1000, cut: true, caption: "ON AT THE BAR", x: c.bar.x, y: c.bar.y },
+    { at: B.pull, ms: B.drink * 1000, cut: true, caption: "DOWN IN ONE", x: who.x, y: who.y },
+    { at: B.pull + B.drink, ms: B.after * 1000, cut: true, caption: "AND BACK UP", x: who.x, y: who.y },
+  ] });
+}
+/** How long after the pint is pulled the man who drank it brings it back (the cut's third beat is on him by then). */
+export const BAR_CUT_SECS = BAR_CUT.pull + BAR_CUT.drink + 0.9;
+
+// ---------------------------------------------------------------- the scheme
+
+const DEF: SchemeDef = {
+  id: "vat", title: "The Vat",
+  on: hasVat,
+  clues: [{ id: "vat", note: "The pub's toilets empty into an open vat in the alley. A glass of it goes down a pipe like anything else.", mutter: "" }],
+  conds: [],
+  actions: [
+    // (The big button shows a label's first four words.)
+    { id: "fill", label: "Fill glass from vat", hint: "A pint of pub waste. Down a pipe at the plant in the yard, a whole team drinks it.", priority: 81,
+      can: (w, pc) => (pc.id === w.state.stadium!.pc && atVat(pc) && emptyGlass(w, pc) ? null : "no"),
+      run: fill },
+  ],
+  variants: [],
+  init: (w, sc) => {
+    const s = w.state;
+    // Empties where he will see them: two on the ground by the tank, one by where the coach drops him.
+    for (const [x, y] of [[VAT.x0 - 0.5, VAT.y1 + 0.5], [VAT.x0 + 0.5, VAT.y1 + 0.9], [-27.6, 67.3]] as const) spawnItem(s, "pint_glass", { k: "ground", x: mx(x), y });
+    sc.vars.gushAt = 0; sc.vars.next = s.tick + 60 * 4;
+    // Drunk by Grozz himself: up it comes (and the laxative in it does the rest, later: rules.ts). The glass is his again.
+    w.bus.on((e) => {
+      const st = w.state.stadium;
+      if (!st || e.type !== "action" || e.action?.verb !== "consume" || e.itemDef !== "pint_filth") return;
+      const a = w.state.actors[e.action.actor];
+      if (!a) return;
+      w.bus.emit({ type: "spew", t: w.state.tick, who: a.id, x: a.x + Math.cos(a.facing) * 0.6, y: a.y + Math.sin(a.facing) * 0.6, self: a.id === st.pc });
+      if (a.id !== st.pc) return;
+      const g = spawnItem(w.state, "pint_glass", { k: "ground", x: a.x, y: a.y });
+      if (!a.hand) moveItem(w.state, g.id, { k: "hand", a: a.id }); else if (canPocket(a, g)) moveItem(w.state, g.id, { k: "pocket", a: a.id });
+    });
+  },
+  step: (w, sc) => {
+    // The pipe coughs. (On the clock, not the dice: nothing else in the world moves because of it.)
+    const tick = w.state.tick;
+    if (tick >= (sc.vars.next ?? 0)) {
+      sc.vars.gushAt = tick; sc.vars.next = tick + 60 * GUSH_EVERY;
+      w.bus.emit({ type: "vat_gush", t: tick, x: VAT.spoutX, y: VAT.pipeY });
+    }
+  },
+  things: (w, sc) => {
+    const out: Thing[] = [], pc = w.state.actors[w.state.stadium!.pc];
+    if (!pc) return out;
+    // For a man who goes looking (Instinct): what it is, and what he needs.
+    out.push({ x: (VAT.x0 + VAT.x1) / 2, y: VAT.y1, z: 1.5, mark: emptyGlass(w, pc) ? "fill your glass" : sc.vars.fills ? "pub waste" : "pub waste. Bring an empty glass" });
+    return out;
+  },
+};
+
+export function installVat(): void { defineScheme(DEF); }

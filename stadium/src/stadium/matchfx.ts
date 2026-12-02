@@ -4,7 +4,7 @@
 // that exists needs it.
 import type { World } from "../core/world";
 import type { Id } from "../core/types";
-import { boltPlayer, distractReferee, haltPlay, kickSecond, plainBall, pullUp, removePlayer, resumePlay, secondBall, setPull, specialBall, wirePlayer } from "../football/api";
+import { boltPlayer, distractReferee, haltPlay, kickSecond, plainBall, pullUp, removePlayer, resumePlay, secondBall, setPull, sickenPlayer, specialBall, wirePlayer } from "../football/api";
 import { beginRestart } from "../football/restarts";
 import type { BallKind, SecondKind, TeamIdx } from "../football/types";
 import { dirOf, inBox, other } from "../football/util";
@@ -21,6 +21,8 @@ export const matchfx = {
     w.state.stadium!.dosed[id] = { effect: "laxative", at: w.state.tick + Math.round(60 * secs) };
     return true;
   },
+  /** playerCondition: he's ill where he stands, on the grass, for so many seconds. */
+  heave: (w: World, id: Id, secs: number): boolean => sickenPlayer(w, id, secs),
   /** playerCondition: he's pulled something. On the floor for so many seconds, and heavy-legged after. */
   pull: (w: World, id: Id, secs: number): void => pullUp(w, id, secs),
   /** playerCondition: full of himself for a while. */

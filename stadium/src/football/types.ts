@@ -32,6 +32,8 @@ export interface Footballer {
   stunUntil: number;
   /** Tick until which he is stuffed with chocolate: out of it like `stunUntil`, but bent double, not flat. */
   full?: number;
+  /** Tick until which he is being ill where he stands (on his knees, bringing it up): out of it like `stunUntil`. */
+  ill?: number;
   /** Tick he gained the ball, for how long he has held it. */
   gotBallAt: number;
   // --- goalkeeper ---

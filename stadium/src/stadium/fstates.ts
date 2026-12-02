@@ -31,7 +31,7 @@ export type TeamStateId =
   | "hyper"       // lunging tackles, relentless press: wins loose balls, gives away fouls and cards
   | "lethargic"   // slow to recover, late runs
   | "confused"    // wrong runs, bad marking, bunching
-  | "sick"        // men leaving the pitch at a run
+  | "sick"        // men ill on the pitch, in waves: on their knees where they stood, and some then off at a run
   | "late"        // arrived late: no warm-up, shapeless for the first minutes
   | "kitchaos"    // wrong boots, wrong shirts: a man or two playing in something absurd
   | "motivated";  // sharper, celebrates everything, may get rash
@@ -48,13 +48,17 @@ export interface FState {
   seen?: number;
   /** kitchaos: the men in the wrong boots. */
   who?: Id[];
+  /** sick: the men on their knees now (till when, and whether each goes off after), everyone it has had, and the waves so far. */
+  ill?: { id: Id; until: number; off: boolean }[];
+  had?: Id[];
+  waves?: number;
 }
 
 export const STATE_INFO: Record<StateId, { short: string; long: (side: string) => string }> = {
   hyper: { short: "WIRED", long: (s) => `${s} are flying into everything.` },
   lethargic: { short: "SLEEPY", long: (s) => `${s} can barely lift their feet.` },
   confused: { short: "LOST", long: (s) => `${s} don't know where they're meant to be.` },
-  sick: { short: "SICK", long: (s) => `${s} keep leaving at a run.` },
+  sick: { short: "SICK", long: (s) => `${s} keep stopping to be ill on the pitch.` },
   late: { short: "LATE", long: (s) => `${s} got here late. No warm-up.` },
   kitchaos: { short: "WRONG KIT", long: (s) => `${s} are not wearing what they packed.` },
   motivated: { short: "UP FOR IT", long: (s) => `${s} are up for it.` },
@@ -68,7 +72,7 @@ const SEEN: Record<StateId, (side: string) => string> = {
   hyper: (s) => `${s} are flying into everything. Somebody has put something in something.`,
   lethargic: (s) => `${s} look like men who've had a big lunch and were promised a lie down.`,
   confused: (s) => `${s} appear to be playing three formations at once. None of them is this one.`,
-  sick: (s) => `${s} do not look well. One of them keeps glancing at the tunnel.`,
+  sick: (s) => `${s} do not look well. One of them has gone a colour.`,
   late: (s) => `${s} got here ten minutes ago. There was no warm-up, and you can tell.`,
   kitchaos: (s) => `Somebody in the ${s} side is wearing boots that are not his. Possibly not anyone's.`,
   motivated: (s) => `${s} look properly up for this. Somebody has had a word.`,
@@ -322,7 +326,7 @@ export function leeway(w: World): boolean { const c = ctxOf(w); return COMBOS.fi
  *  has not been played through in the full game, so it is switched off: "none" and "grozz" are never derived,
  *  and writing them does nothing to the football. Turn it on only with tests that run it end to end. */
 const NO_REF_FLOW = false;
-const BIAS = 0.75, LATE_SECS = 150, SICK_MAX = 4, HEAT_MAX = 3, LOST = 0.55;
+const BIAS = 0.75, LATE_SECS = 150, SICK_MAX = 4, SICK_WAVES = 5, SICK_MEN = 9, HEAT_MAX = 3, LOST = 0.55;
 const blank = (): TeamMods => ({ hyper: 0, slow: 0, lost: 0, ragged: 0, keen: 0, swarm: 0, feed: 0, clumsy: [], shun: null });
 const onPitch = (w: World, id: Id): boolean => { const a = w.state.actors[id]; return !!a?.fb && a.fb.status === "playing"; };
 /** How far a late arrival has still to go before it's worn off: 1 at kick-off, 0 a couple of minutes in. */
@@ -344,7 +348,7 @@ function modsOf(w: World, c: Ctx, cs: Combo[]): MatchMods | null {
     if (c.has("lethargic", t)) T.slow = 1;
     if (c.has("confused", t)) T.lost = LOST;
     if (c.has("motivated", t)) T.keen = 1;
-    // Sick: it's mostly the men who leave (stepSick), but nobody with his stomach in knots is sprinting either.
+    // Sick: it's mostly the men on their knees (stepSick), but nobody with his stomach in knots is sprinting either.
     if (c.has("sick", t)) T.slow = Math.max(T.slow, 0.25);
     const late = find(w, "late", t);
     if (late) { const k = Math.max(0, lateness(w, late, on("luggage", t))); T.ragged = k; T.slow = Math.max(T.slow, 0.8 * k); }
@@ -543,19 +547,49 @@ function stepReferee(w: World): void {
 }
 
 // ---------- The team states that need running ----------
-/** Sick: every so often one of them can't wait, and goes. The old dose does the rest (rules.ts, st.dosed). */
-function stepSick(w: World, t: TeamIdx): void {
-  const s = w.state, st = s.stadium!, f = st.flags, m = s.match!, r = s.rng.world, k = `fsSickAt${t}`;
+/** Sick: it comes on in waves over the first few minutes they play with it in them. A man stops where he is, goes
+ *  down on his knees and is ill on the grass (matchfx.heave: he is out of the game while it lasts); then he gets up
+ *  and carries on, heavy-legged, or goes off down the tunnel at a run (the old dose does the rest: rules.ts,
+ *  st.dosed). The second wave is the back line, all at once. Nobody is taken twice, and the side plays on short
+ *  meanwhile: an advantage for the other lot, not a result. Events: `sick_wave` (who, how many so far, whether it
+ *  was the back line), `sick_up` (he is on his feet, or off). */
+function stepSick(w: World, x: FState): void {
+  const s = w.state, st = s.stadium!, f = st.flags, m = s.match!, r = s.rng.world, t = x.team!, tick = s.tick, k = `fsSickAt${t}`;
+  // Whoever has finished: up and on with it, or away.
+  if (x.ill?.length) {
+    for (const q of x.ill) {
+      if (tick < q.until) continue;
+      const a = s.actors[q.id];
+      if (!a?.fb || a.fb.status !== "playing") continue;
+      const off = q.off && matchfx.runOff(w, q.id);
+      w.bus.emit({ type: "sick_up", t: tick, id: q.id, team: t, off: !!off });
+    }
+    x.ill = x.ill.filter((q) => tick < q.until);
+  }
   if (m.phase !== "live") return;
-  if (!f[k]) { f[k] = s.tick + Math.round(60 * rndRange(r, 8, 25)); return; }
-  if (s.tick < f[k]) return;
-  f[k] = s.tick + Math.round(60 * rndRange(r, 50, 100));
+  if (!f[k]) { f[k] = tick + Math.round(60 * rndRange(r, 8, 20)); return; }
+  const had = (x.had ??= []), wave = (x.waves ?? 0) + 1;
+  if (tick < f[k] || wave > SICK_WAVES || had.length >= SICK_MEN) return;
+  f[k] = tick + Math.round(60 * rndRange(r, 45, 70));
   const squad = m.teams[t].squad.map((id) => s.actors[id]);
-  // The keg, the cooler and this are all the same stomach: four of them in a match is plenty.
-  const already = squad.filter((a) => a.fb!.goneReason === "toilet" || a.fb!.goneReason === "unwell" || st.dosed[a.id]?.effect === "laxative").length;
-  if (already >= SICK_MAX) return;
-  const well = squad.filter((a) => a.fb!.status === "playing" && a.fb!.role !== "GK" && !a.fb!.controlled && !a.fb!.boltAt && !st.dosed[a.id]);
-  if (well.length) matchfx.runOff(w, well[Math.floor(rnd(r) * well.length)].id);
+  const well = squad.filter((a) => a.fb!.status === "playing" && a.fb!.role !== "GK" && !a.fb!.controlled && !a.fb!.boltAt && !st.dosed[a.id] && !had.includes(a.id));
+  if (!well.length) return;
+  const some = (n: number) => { const out: typeof well = [], from = [...well]; while (out.length < n && from.length) out.push(from.splice(Math.floor(rnd(r) * from.length), 1)[0]); return out; };
+  const backs = well.filter((a) => a.fb!.role === "DEF"), line = wave === 2 && backs.length >= 3;
+  const who = line ? backs.slice(0, 4) : some(wave === 1 ? 1 : 1 + Math.floor(rnd(r) * 2));
+  // The keg, the cooler and this are all the same stomach: four of them leaving in a match is plenty.
+  let gone = squad.filter((a) => a.fb!.goneReason === "toilet" || a.fb!.goneReason === "unwell" || st.dosed[a.id]?.effect === "laxative").length + (x.ill ?? []).filter((q) => q.off).length;
+  const down: Id[] = [];
+  who.forEach((a, i) => {
+    const secs = rndRange(r, 9, 15) + i * 0.7, off = gone < SICK_MAX && chance(r, 0.4);
+    if (!matchfx.heave(w, a.id, secs)) return;
+    if (off) gone++;
+    (x.ill ??= []).push({ id: a.id, until: tick + Math.round(60 * secs), off });
+    had.push(a.id); down.push(a.id);
+  });
+  if (!down.length) return;
+  x.waves = wave;
+  w.bus.emit({ type: "sick_wave", t: tick, team: t, who: down, n: had.length, wave, line });
 }
 
 /** Wrong kit: whose. Their star for preference (he's the one worth doing it to), and often one more. */
@@ -598,7 +632,7 @@ export function stepStates(w: World): void {
       if (x.id === "kitchaos" && !x.who) pickVictims(w, x);
       w.bus.emit({ type: "fstate_seen", t: s.tick, id: x.id, team: x.team, text: SEEN[x.id](sideName(w, x.team)) });
     }
-    if (x.id === "sick" && x.team !== undefined) stepSick(w, x.team);
+    if (x.id === "sick" && x.team !== undefined) stepSick(w, x);
     // Late wears off: a couple of minutes in they've found their places (unless they never knew them).
     if (x.id === "late" && x.seen && lateness(w, x, !!both(c, "late", "confused")) <= 0) clearState(w, "late", x.team);
   }

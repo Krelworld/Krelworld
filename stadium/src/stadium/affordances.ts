@@ -15,6 +15,7 @@ export type ItemVerb = "consume" | "line" | "throw" | "give" | "plant" | "spike"
 const T: Record<string, ItemVerb[]> = {
   pint: ["consume", "throw", "give"],
   pie: ["consume", "throw", "give"],
+  pint_filth: ["consume", "throw"],
   laxative: ["spike"],
   powder: ["line", "spike", "plant"],
   knife: ["strike", "plant", "tool"],

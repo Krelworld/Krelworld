@@ -1,0 +1,132 @@
+{
+ "name": "tannoy-bomb",
+ "seed": "qa-tannoy",
+ "sound": true,
+ "about": "Owner, 2 Dec: Grozz's bomb threat over the tannoy, said first thing at the microphone once the match is on (the test moves the tannoy on to that line): the chime, 'I've got a bomb! You're all going to die!', the cut to the stand emptying, the match stopped, the announcer's 'please remain calm'.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 545 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "admit": true,
+   "settle": 8
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-the-mic"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.rigs = sc.s.stadium.rigs || {}; sc.s.stadium.rigs.tannoy = Object.assign(sc.s.stadium.rigs.tannoy || {}, { n: 4 }); return 'next line 4'"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "bomb-button"
+  },
+  {
+   "do": "option",
+   "match": "Tannoy:"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "bomb-said"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-0"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-1"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-2"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-3"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-4"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-5"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-6"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "after-7"
+  }
+ ]
+}

@@ -71,6 +71,22 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
     payoffs and their noises, the flat fallback, and `ballsSeat`: where the seated camera should look and how
     close). Hooks in `stadium.ts` are one or two lines each. `sc.qaBalls(kinds, hold)` fills the rack and can
     freeze a flight or a blast for a still. Phone sessions: `tools/qa/scenarios/balls-*.json`.
+- **The Preparation Centre (WP7)**, three layers like the balls:
+  - `football/prep.ts` and behind `men` in `ai.ts`, `ball.ts`, `authority.ts`, `match.ts`, `restarts.ts`, `special.ts`:
+    what springs, the printed shapes, celebrations, the team talks and VAR do. Per man `TeamMods.men` (`ManMods`: spring,
+    shape, party, talk), per side `MatchMods.var`. Leaps (`fb.leap`), celebrations (`partyKind`, `partyUntil`), the man in
+    the crowd (`orbitUntil`), the pass chain (`m.chain`), a review (`m.review`), gridlock (`m.gridlock`). With nothing in
+    force nothing runs and no dice are rolled (the untouched-match hash in `balls.test.ts` still holds).
+  - `stadium/fstates.ts`: a second vocabulary, per man (`mstates`: springs, shape, party, talk; `upto` a period) and VAR
+    (`vstates`); `menMods` writes them into the match's numbers; `prep_seen` once each, twenty seconds apart.
+  - `stadium/prepcentre.ts`: the building's machines, windows, the dial, the tube, landing, the menu entry ("prep"), the
+    combinations' TOGETHER, and the lure (the Operative, the overheard lines). Places: `PREPCENTRE` in `layout.ts`
+    (area `prepcentre`, its walls). View: `three/prepcentre.ts` (the building and machines, `prepModel()` anchors),
+    `prepWorks.ts` (moving parts), `prepView.ts` (bounces, leaps, poses, the strap, sounds), `broadcast.ts` (close cuts).
+  - Balance: `tools/prep-balance.ts`. Tests: `test/prep.test.ts`. Sessions: `tools/qa/scenarios/prep-*.json`.
+- **Grozz's tannoy**: `pranks.ts` `TANNOY_LINES` (twelve, in turn; kinds pints, fire, child, silly, chant, panic; a panic
+  is `panic()`: a scripted stampede, the match halted, a severity 2 crime); `prankView.ts` plays the chime, the line with
+  `pa`, and the crowd. Sessions `tannoy-battery`, `tannoy-bomb`.
 - **Items and actions:** `core/items.ts`, `affordances.ts`, `context.ts` (`options(w, pc, picked)` builds the
   list of things he can do here), `outcomes.ts` (`whatItDoes`: the line saying what a press will do;
   `statusOf`: what's happening to him), `rules.ts` (most verbs, shops, pawn, bribe, impostor rulings).

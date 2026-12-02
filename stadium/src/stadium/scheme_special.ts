@@ -12,6 +12,7 @@
 //   Dodgy Electrolytes  confused                 confused                  to half-time
 //   Powder              hyper                    hyper (cards)             the match
 //   Ronson Filth        sick                     sick                      the match
+//   Pint of pub waste   sick                     sick                      the match   (filled at the vat: vat.ts)
 //
 // One token per pipe at a time. The drinks are served half a minute after a pipe is loaded (the board on
 // the plant counts it down); until then the flush lever spits the token back out, so the wrong pipe can be
@@ -45,6 +46,7 @@ export const TOKENS: Token[] = [
   { def: "dodgy_electrolytes", name: "Dodgy Electrolytes", away: "confused", home: "confused", whole: false },
   { def: "powder", name: "Powder", away: "hyper", home: "hyper", whole: true },
   { def: "ronson_filth", name: "Ronson Filth", away: "sick", home: "sick", whole: true },
+  { def: "pint_filth", name: "Pub Waste", away: "sick", home: "sick", whole: true },
 ];
 const PIPES: Pipe[] = ["away", "home"];
 const PIPE_NAME: Record<Pipe, string> = { home: "HOME", away: "VISITORS" };
@@ -218,6 +220,8 @@ export function specialHint(w: World, pc: Actor, arg: string | undefined): strin
     const pipe = put[1] as Pipe, tk = put[2] ? TOKENS[Number(put[2]) - 1] : TOKENS[tokenIdx(offerable(w, pc)[0]) - 1], side = sideName(w, teamOf(pipe));
     if (!tk) return "";
     const st = tk[pipe];
+    // (Said plainly: what, to whom, and where he will see it.)
+    if (st === "sick") return `${side} drink the ${tk.name}. They spew and shit themselves on the pitch, a few at a time.`;
     return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}.${st === "hyper" ? " Wired men foul." : ""}`;
   }
   if (fl) return "It comes back out. Nobody drinks it.";

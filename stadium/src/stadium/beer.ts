@@ -14,12 +14,15 @@ import { say } from "./npc";
 import { linkCause, rootCause } from "./cause";
 import { free, problem, stim } from "./machine";
 import { urge } from "./social";
+import { BAR_CUT_SECS, barCut, hoseCut } from "./vat";
 
 export interface Beer {
   hose: "lorry" | "sewer"; at: number; cause: number;
   /** The kegs in the yard are full of it; it's due at the ground by; the ground's bars are on it from. */
   load?: number; due?: number; foulAt?: number;
   sick: number; next: number; revolt?: boolean; told?: boolean;
+  /** The first to be served it, picked a few seconds ahead so the cut-away can watch him drink it (vat.ts). */
+  first?: string;
 }
 
 const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
@@ -61,6 +64,8 @@ export function installBeer(): void {
       }
       b.hose = "sewer"; b.at = s.tick;
       b.cause = rootCause(w, "GROZZ PUTS THE BEER LINE DOWN THE SEWER", hoseAt(), "process");
+      // (Before the event: the view's older two-shot look at the hose stands aside for this one.)
+      hoseCut(w);
       w.bus.emit({ type: "hose", t: s.tick, by: actor.id, ...hoseAt() });
     },
   });
@@ -98,8 +103,18 @@ export function stepBeer(w: World): void {
   const pc = s.actors[st.pc];
   const pool = Object.values(s.actors).filter((a) => a.npc?.job === "fan" && free(w, a) && !a.npc.duty && VENUE.inside(a.x, a.y) && (a.effects.sick ?? 0) < tick);
   if (!pool.length) { b.next = tick + 60 * 4; return; }
+  // The first pint of it: pulled at the bar for whoever is stood nearest, and he gets a few seconds to drink it
+  // (the cut-away shows the pint, the man, and what follows).
+  if (!b.sick && !b.first) {
+    const bar = SPOTS.barS, v0 = [...pool].sort((p, q) => dist(p, bar) - dist(q, bar))[0];
+    b.first = v0.id; b.next = tick + Math.round(60 * BAR_CUT_SECS);
+    v0.npc!.group = undefined; v0.npc!.plan = [{ k: "wait", s: BAR_CUT_SECS + 1 }];
+    barCut(w, v0);
+    return;
+  }
   const near = pc ? pool.filter((a) => dist(a, pc) < 26 && dist(a, pc) > 2) : [];
-  const v = near.length ? pick(r, near) : pick(r, pool);
+  const v0 = !b.sick && b.first ? pool.find((a) => a.id === b.first) : undefined;
+  const v = v0 ?? (near.length ? pick(r, near) : pick(r, pool));
   b.sick++;
   v.effects.sick = tick + 60 * 45;
   say(w, v, pick(r, SICK), 3);

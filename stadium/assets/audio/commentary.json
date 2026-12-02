@@ -436,12 +436,12 @@
    "[1] A: The visitors look lost. | B: Their captain is studying a piece of paper. He has turned it over twice."
   ],
   "st_sick_eng": [
-   "A: England are a man short for the moment. Another has gone off at a run. | B: Something they ate, you would think.",
-   "[1] A: A third England man has hurried down the tunnel. | B: They come back pale. They do not all come back."
+   "A: England look off colour. One or two are holding their stomachs. | B: Something they ate, you would think.",
+   "[1] A: An England player has just swallowed, hard, twice. | B: I know that swallow. Nothing good comes after it."
   ],
   "st_sick_opp": [
-   "A: The visitors keep losing men to the tunnel, briefly. | B: A bug in the camp. It happens at tournaments.",
-   "[1] A: Another of the visitors has left in a hurry. | B: He did not ask permission. I do not think he could wait for it."
+   "A: The visitors do not look well. One of them has gone a very odd colour. | B: A bug in the camp. It happens at tournaments.",
+   "[1] A: Several of the visitors are holding their stomachs. | B: They are sweating, and nobody has run anywhere yet."
   ],
   "st_late_eng": [
    "A: England arrived late. There was no warm-up. | B: It shows. They are stiff. You cannot walk off a coach and play.",
@@ -1078,6 +1078,48 @@
    "[1] A: A defender goes up like a firework and the shot hits him. | B: He did not jump. He was launched. The striker knows the difference.",
    "[1] A: A block in the air. The defender left the ground and the ball met him there. | B: The forward did everything right. Then a man went up in front of him.",
    "[2] A: The shot never arrives. A man came up out of the box into its path. | B: They stand in there on springs, waiting. It is a minefield that goes upward."
+  ],
+  "heave_first_opp": [
+   "A: One of the visitors has stopped running. He is on his knees. | B: That is not a prayer. That is his lunch.",
+   "[1] A: A visiting player is being sick on the pitch. Properly sick. | B: And now the other end. Both ends. We can see both ends."
+  ],
+  "heave_second_opp": [
+   "A: A second man is down for the visitors, and it is the same complaint. | B: It is coming out of him like a burst main.",
+   "[1] A: Another of the visitors has gone. Hands and knees. | B: He has filled his shorts. I would not normally say so. He has, though."
+  ],
+  "heave_four_opp": [
+   "A: Four of the visitors have gone down together. Nobody has touched them. | B: The defence has collapsed. I mean that as a medical statement.",
+   "[1] A: The visitors' entire back four are on their knees, in a line. | B: Still holding the offside trap. You have to admire that.",
+   "[2] A: That is the whole of the visitors' defence, bringing it up as one. | B: I played in a back four for years. We never once did that."
+  ],
+  "heave_more_opp": [
+   "A: Another of the visitors is down, and he is not getting up quickly. | B: Leave him. Nobody is going to mark him.",
+   "[1] A: We are a long way up in this gantry. | B: Not far enough. It has reached us. It reached us a minute ago.",
+   "[1] A: The referee waves play on, and steps round it. | B: He has gone the long way round. I would go the long way round.",
+   "[1] A: The groundsman is out of his seat. He has seen his penalty area. | B: Forty years on that turf. He is holding his cap over his face.",
+   "[1] A: The visitors' physio is on. He has not brought a bag. He has brought a mop. | B: Sensible.",
+   "[2] A: The visitors now have more men kneeling than standing. | B: The grass will come back greener. That is all I can offer."
+  ],
+  "heave_carry_opp": [
+   "A: Back on his feet, the visiting player, and back in the game. | B: He wants the ball. Nobody wants to give him it.",
+   "[1] A: He is up. He is playing on, in those shorts. | B: Nobody is going near him. It is the most space he has had all day.",
+   "[2] A: He carries on. You would not know, from the front. | B: You would know from the back."
+  ],
+  "heave_first_eng": [
+   "A: An England player is on his knees, and he is being ill. | B: Not now, son. Not here."
+  ],
+  "heave_second_eng": [
+   "A: A second England man is down with it now. | B: It is going through the squad. And the squad is going through its shorts."
+  ],
+  "heave_four_eng": [
+   "[1] A: England's back four have all gone down at once, being sick. | B: Something in the water. I have always said, drink nothing."
+  ],
+  "heave_more_eng": [
+   "A: England are playing through it. Some of them are kneeling through it. | B: Stiff upper lip. It is the other end that is the trouble.",
+   "[1] A: Another England player is doubled up on the grass. | B: I can see what he had for breakfast. So can the lower tier."
+  ],
+  "heave_carry_eng": [
+   "[1] A: The England man is back up and he wants the ball. | B: That is the spirit. Somebody hose him down at the break."
   ]
  },
  "tags": {

@@ -49,6 +49,9 @@ export class Broadcast {
       if (now - this.smallAt < 14000) return;
       this.smallAt = now; parts.push({ who, span: 9, ms: 2400 });
     }
+    // A man being ill on the grass: close, and long enough to see all of it.
+    else if (/^heave_(first|second|four|more)_/.test(k)) parts.push({ who, span: 9, ms: 4800 });
+    else if (/^heave_carry_/.test(k)) { if (now - this.smallAt < 14000) return; this.smallAt = now; parts.push({ who, span: 9, ms: 2400 }); }
     else if (k === "orbit") parts.push({ who, span: 15, ms: 5200 });
     else if (k === "routine") parts.push({ who, span: 18, ms: 4500 });
     else if (/^(var_start|var_off|var_pen_off|gridlock)$/.test(k)) parts.push({ who, span: 15, ms: 2600 });

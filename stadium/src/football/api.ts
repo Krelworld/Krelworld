@@ -100,6 +100,20 @@ export function pullUp(w: World, id: Id, seconds: number): void {
   w.bus.emit({ type: "fb_pulled_up", t: w.state.tick, id, team: a.fb.team });
 }
 
+/** A player is taken ill where he stands: on his knees for a while, bringing it up, and no part of the game
+ *  meanwhile. Heavy-legged after. False if he is in no state to be (gone, held, already on his way off). */
+export function sickenPlayer(w: World, id: Id, seconds: number): boolean {
+  const m = w.state.match, a = w.state.actors[id];
+  if (!m || !a?.fb || a.fb.status !== "playing" || a.fb.controlled || a.fb.boltAt) return false;
+  const until = w.state.tick + Math.round(seconds * 60);
+  // (`full` as well: bent double, not flat on his back, is already what that means to whoever draws him.)
+  a.fb.stunUntil = Math.max(a.fb.stunUntil, until); a.fb.ill = until; a.fb.full = until;
+  a.fb.fatigue = Math.min(1, a.fb.fatigue + 0.2);
+  if (m.ball.owner === id) { m.ball.owner = null; m.ball.held = false; }
+  w.bus.emit({ type: "fb_heave", t: w.state.tick, id, team: a.fb.team, x: a.x, y: a.y, seconds });
+  return true;
+}
+
 /** What has been done to the sides and the officiating, as plain numbers (see MatchMods). null: nothing. */
 export function setMods(w: World, mods: MatchMods | null): void {
   const m = w.state.match; if (!m) return;

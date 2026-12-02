@@ -148,6 +148,14 @@ export function present(e: GameEvent, w: World): Cue | null {
     // ---- From the stadium round the match. ----
     case "noref": return e.on ? { key: "noref_on", rank: 5, weird: 2 } : { key: "noref_off", rank: 5 };
     case "fstate_seen": return e.id === "biased" ? { key: "st_biased", rank: 3, weird: 1 } : STATES.has(e.id) && (e.team === 0 || e.team === 1) ? { key: `st_${e.id}_${side(e.team)}`, rank: 3, weird: 1 } : null;
+    // A side that drank something: men on their knees on the grass, in waves (fstates.ts). The first man, the back
+    // line all at once (or a second man), and after that the state of the pitch; and the ones who get up and play on.
+    case "sick_wave": {
+      if (e.team !== 0 && e.team !== 1) return null;
+      const who = Array.isArray(e.who) ? e.who[0] : undefined;
+      return e.wave === 1 ? { key: `heave_first_${side(e.team)}`, rank: 4, weird: 1, who } : e.wave === 2 ? { key: `heave_${e.line ? "four" : "second"}_${side(e.team)}`, rank: 4, weird: e.line ? 2 : 1, who } : { key: `heave_more_${side(e.team)}`, rank: 3, weird: 1, who };
+    }
+    case "sick_up": return e.off || (e.team !== 0 && e.team !== 1) ? null : { key: `heave_carry_${side(e.team)}`, rank: 2, p: 0.5, who: e.id };
     case "two_refs": return { key: "two_refs", rank: 4, weird: 1 };
     case "impostor_ruling": return { key: "impostor_ruling", rank: 5, weird: 2, who: e.by };
     case "streak": return { key: "streak", rank: 3, weird: 1 };

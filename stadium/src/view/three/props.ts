@@ -23,6 +23,12 @@ export const PROP_MODELS: Record<string, { turn: number }> = {
   // Passed the critic (2 Dec, second round): the rest stay pictures (assets/bench/props/raw keeps their models).
   phonebox: { turn: 0 }, bin: { turn: 0 }, busstop: { turn: 0 }, crates: { turn: 0 }, gritbin: { turn: 0 },
   lamppost: { turn: 0 }, skip: { turn: 0 }, smokerbin: { turn: 0 },
+  // Room furniture (on trial: not yet judged).
+  ammoboxes: { turn: 0 }, armycounter: { turn: 0 }, bigplant: { turn: 0 }, bikerack: { turn: 0 }, bookcase: { turn: 0 }, boots: { turn: 0 },
+  brictable: { turn: 0 }, camorack: { turn: 0 }, clothesrail: { turn: 0 }, desk: { turn: 0 }, fruitmachine: { turn: 0 }, guitarrack: { turn: 0 },
+  hamper: { turn: 0 }, icebath: { turn: 0 }, kitbench: { turn: 0 }, kitchen: { turn: 0 }, luggage: { turn: 0 }, massage: { turn: 0 },
+  medbed: { turn: 0 }, pawncounter: { turn: 0 }, pooltable: { turn: 0 }, pubtv: { turn: 0 }, reception: { turn: 0 }, shelves: { turn: 0 },
+  shopcounter: { turn: 0 }, sofa: { turn: 0 }, tactics: { turn: 0 }, tvstack: { turn: 0 }, urinal: { turn: 0 },
 };
 
 export function buildProps(w: World3D): void {

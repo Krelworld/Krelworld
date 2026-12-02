@@ -18,6 +18,8 @@ ap.add_argument("--faces", type=int, default=1500)
 ap.add_argument("--colors", type=int, default=32)
 ap.add_argument("--ppm", type=float, default=32)
 ap.add_argument("--turn", type=float, default=0)
+ap.add_argument("--spin", type=float, default=0, help="split out round parts at least this big (metres) as spin_<axis>_<n> nodes the game turns")
+ap.add_argument("--maxspin", type=int, default=6, help="only the biggest this many round parts turn (each is a draw call)")
 ap.add_argument("--palette", help="a picture (the prop's own pixel-art kit picture) whose colours the texture is redrawn in")
 a = ap.parse_args(argv)
 
@@ -85,6 +87,37 @@ tx = nn.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(tmp, check_ex
 nm.node_tree.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
 bs.inputs["Roughness"].default_value = 0.95; bs.inputs["Metallic"].default_value = 0
 ob.data.materials.clear(); ob.data.materials.append(nm)
+spins = []
+if a.spin:
+    # Wheels, gears and rollers become their own nodes, centred on themselves (see prep_mesh.py).
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE"); bpy.ops.object.mode_set(mode="OBJECT")
+    keep, cand = [], []
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        vs = [v.co for v in o.data.vertices]
+        if len(vs) < 8: keep.append(o); continue
+        plo = Vector([min(v[i] for v in vs) for i in range(3)]); phi = Vector([max(v[i] for v in vs) for i in range(3)])
+        d = phi - plo; ds = sorted(range(3), key=lambda i: d[i]); c = (plo + phi) / 2
+        def round_about(ax):
+            o1, o2 = [i for i in range(3) if i != ax]
+            r = max(math.hypot(v[o1] - c[o1], v[o2] - c[o2]) for v in vs)
+            return r < 1.12 * max(d[o1], d[o2]) / 2
+        thin, mid, long_ = d[ds[0]], d[ds[1]], d[ds[2]]; axis = None
+        if long_ >= a.spin and mid > long_ * 0.8 and thin < long_ * 0.5 and round_about(ds[0]): axis = ds[0]
+        elif long_ >= a.spin and long_ > mid * 2.5 and thin > mid * 0.75 and round_about(ds[2]): axis = ds[2]
+        if axis is None: keep.append(o); continue
+        cand.append((long_, o, axis, c))
+    cand.sort(key=lambda t: -t[0])
+    for long_, o, axis, c in cand[a.maxspin:]: keep.append(o)
+    for long_, o, axis, c in cand[:a.maxspin]:
+        for v in o.data.vertices: v.co -= c
+        o.location = c; o.name = f"spin_{'xzy'[axis]}_{len(spins)}"; spins.append(o.name)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in keep: o.select_set(True)
+    bpy.context.view_layer.objects.active = keep[0]
+    if len(keep) > 1: bpy.ops.object.join()
+    bpy.context.view_layer.objects.active.name = "body"
+    ob = bpy.context.view_layer.objects.active
 bpy.ops.export_scene.gltf(filepath=a.dst, export_format="GLB", export_image_format="AUTO", export_apply=True, export_animations=False)
-print("PROP", json.dumps({"faces": len(ob.data.polygons), "tex": N, "area": round(area, 2), "bytes": os.path.getsize(a.dst),
+print("PROP", json.dumps({"spins": len(spins), "faces": len(ob.data.polygons), "tex": N, "area": round(area, 2), "bytes": os.path.getsize(a.dst),
                           "dims": [round(x, 2) for x in ob.dimensions]}))

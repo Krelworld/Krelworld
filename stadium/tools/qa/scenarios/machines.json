@@ -1,0 +1,64 @@
+{
+ "name": "machines",
+ "seed": "qa-look",
+ "query": "machines=1",
+ "maxShots": 100,
+ "about": "WP4: the preparation centre's machinery lined up in the west alley.",
+ "everyMs": 0,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "tp",
+   "x": -61.5,
+   "y": 55,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "m52"
+  },
+  {
+   "do": "tp",
+   "x": -61.5,
+   "y": 45,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "m42"
+  },
+  {
+   "do": "tp",
+   "x": -61.5,
+   "y": 35,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "m32"
+  },
+  {
+   "do": "tp",
+   "x": -61.5,
+   "y": 25,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "m22"
+  },
+  {
+   "do": "tp",
+   "x": -61.5,
+   "y": 15,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "m12"
+  }
+ ]
+}

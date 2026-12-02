@@ -1,0 +1,681 @@
+{
+ "name": "rooms",
+ "seed": "qa-look",
+ "query": "props=meshy",
+ "maxShots": 400,
+ "about": "WP4 room furniture as 3D models, Grozz beside each piece (run with --query props=0 for the pictures).",
+ "everyMs": 0,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='ammoboxes'&&!q.flat); if(!p) return 'none ammoboxes'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'ammoboxes '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "ammoboxes"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='armycounter'&&!q.flat); if(!p) return 'none armycounter'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'armycounter '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "armycounter"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='bigplant'&&!q.flat); if(!p) return 'none bigplant'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bigplant '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "bigplant"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='bikerack'&&!q.flat); if(!p) return 'none bikerack'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bikerack '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "bikerack"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='bookcase'&&!q.flat); if(!p) return 'none bookcase'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bookcase '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "bookcase"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='boots'&&!q.flat); if(!p) return 'none boots'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'boots '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "boots"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='brictable'&&!q.flat); if(!p) return 'none brictable'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'brictable '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "brictable"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='camorack'&&!q.flat); if(!p) return 'none camorack'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'camorack '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "camorack"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='clothesrail'&&!q.flat); if(!p) return 'none clothesrail'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'clothesrail '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "clothesrail"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='desk'&&!q.flat); if(!p) return 'none desk'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'desk '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "desk"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='fruitmachine'&&!q.flat); if(!p) return 'none fruitmachine'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'fruitmachine '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "fruitmachine"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='guitarrack'&&!q.flat); if(!p) return 'none guitarrack'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'guitarrack '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "guitarrack"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='hamper'&&!q.flat); if(!p) return 'none hamper'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'hamper '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "hamper"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='icebath'&&!q.flat); if(!p) return 'none icebath'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'icebath '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "icebath"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='kitbench'&&!q.flat); if(!p) return 'none kitbench'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'kitbench '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "kitbench"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='kitchen'&&!q.flat); if(!p) return 'none kitchen'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'kitchen '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "kitchen"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='luggage'&&!q.flat); if(!p) return 'none luggage'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'luggage '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "luggage"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='massage'&&!q.flat); if(!p) return 'none massage'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'massage '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "massage"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='medbed'&&!q.flat); if(!p) return 'none medbed'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'medbed '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "medbed"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='pawncounter'&&!q.flat); if(!p) return 'none pawncounter'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'pawncounter '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "pawncounter"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='pooltable'&&!q.flat); if(!p) return 'none pooltable'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'pooltable '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "pooltable"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='pubtv'&&!q.flat); if(!p) return 'none pubtv'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'pubtv '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "pubtv"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='reception'&&!q.flat); if(!p) return 'none reception'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'reception '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "reception"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='shelves'&&!q.flat); if(!p) return 'none shelves'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'shelves '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "shelves"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='shopcounter'&&!q.flat); if(!p) return 'none shopcounter'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'shopcounter '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "shopcounter"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='sofa'&&!q.flat); if(!p) return 'none sofa'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'sofa '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "sofa"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='tactics'&&!q.flat); if(!p) return 'none tactics'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'tactics '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "tactics"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='tvstack'&&!q.flat); if(!p) return 'none tvstack'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'tvstack '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "tvstack"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='urinal'&&!q.flat); if(!p) return 'none urinal'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'urinal '+p.x+','+p.y+' '+p.room",
+   "ms": 5000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "urinal"
+  }
+ ]
+}

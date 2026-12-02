@@ -10,6 +10,7 @@ import type { ManMods } from "../football/types";
 import { CARD, MACHINE_NAME, plateLabel, prepSpots, type Machine } from "../stadium/prepcentre";
 import type { Audio } from "./audio";
 import { Pen } from "./ballsView";
+import { drawPrepWorks } from "./prepWorks";
 import type { Projection } from "./projection";
 import type { Paint3D } from "./three/gfx";
 import type { Stage3D } from "./three/stage";
@@ -125,6 +126,10 @@ export function drawPrep(h: PrepHost): void {
     for (const mc of sp.machines) { const cx = (mc.x0 + mc.x1) / 2, w32 = (mc.x1 - mc.x0) * 32; pg.at(cx, mc.y1).slab(0, 0, w32, mc.h * 32, 0x1f4d36).box(0, mc.h * 32 - 4, w32, 4, 0xc8a040); for (const wd of mc.windows) pg.at(wd.x, mc.y1).box(0, mc.h * 16, 14, 10, 0xf0e6c8); }
     pg.at(sp.dial.x, sp.dial.y).box(0, 0, 3, 40, 0x1f4d36).dot(0, 48, 14, 0xc8a040).dot(0, 48, 11, 0xf0e6c8);
   }
+  // The machines' moving parts (when he's anywhere near, or a cut-away is looking there) and the capsules in the tube.
+  { const sp = prepSpots(), pc = h.pc, cine = (h as unknown as { cine?: { focus?: { x: number; y: number } } }).cine;
+    const near = (!!pc && Math.hypot(pc.x - sp.dial.x, pc.y - sp.dial.y) < 28) || (!!cine?.focus && Math.hypot(cine.focus.x - sp.dial.x, cine.focus.y - sp.dial.y) < 28);
+    if (h.stage) drawPrepWorks(h.s, new Pen(g, g as unknown as Paint3D, P), near); }
   // The capsule's pop at the far end: a puff for a second.
   v.landed = v.landed.filter((q) => now - q.t0 < 1200);
   for (const q of v.landed) { const k = (now - q.t0) / 1200; pen.at(q.x, q.y, 0.3).dot(0, 40 + k * 30, 8 + k * 14, 0xf0e6c8, 0.7 * (1 - k)); }

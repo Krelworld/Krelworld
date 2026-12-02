@@ -1,0 +1,21 @@
+{
+  "name": "prep-look",
+  "seed": "qa-look",
+  "about": "A look at the Preparation Centre's static model: the dial, each machine's middle window, the tube over the plaza (from under it, and from the north looking back at it), and the tube's outlet in the three rooms (stood a little north and east of the middle, so the outlet shows over the HUD on a 1x frame). Phone calls are switched off so nothing covers a frame.",
+  "everyMs": 60000,
+  "steps": [
+    { "do": "eval", "js": "sc.incomingCall = async () => {}; return 'calls off'" },
+    { "do": "wait", "s": 8 },
+    { "do": "tp", "x": 1.6, "y": 67.8 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "dial" },
+    { "do": "tp", "x": -2.5, "y": 64.4 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "press" },
+    { "do": "tp", "x": -0.45, "y": 64.4 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "printer" },
+    { "do": "tp", "x": 1.6, "y": 64.4 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "programmer" },
+    { "do": "tp", "x": 4.15, "y": 64.4 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "gramophone" },
+    { "do": "tp", "x": 6.6, "y": 64.4 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "telex" },
+    { "do": "tp", "x": 6, "y": 56 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "tube" },
+    { "do": "tp", "x": 5, "y": 49 }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "tube-from-the-north" },
+    { "do": "tp", "x": -17.2, "y": -57, "admit": true }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "room-home" },
+    { "do": "tp", "x": 16.8, "y": -57, "admit": true }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "room-away" },
+    { "do": "tp", "x": 1.0, "y": -54.2, "admit": true }, { "do": "wait", "s": 5 }, { "do": "shot", "name": "room-ref" }
+  ]
+}

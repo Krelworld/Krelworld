@@ -8,7 +8,7 @@ import type Phaser from "phaser";
 import type { World } from "../core/world";
 import type { Actor } from "../core/types";
 import { hasVat, VAT } from "../stadium/layout";
-import { BAR_CUT, cutSpots, GUSH_SECS, HOSE_CUT, vatView } from "../stadium/vat";
+import { BAR_CUT, cutSpots, GUSH_SECS, HOSE_CUT, kegsSpot, vatView } from "../stadium/vat";
 import { BILE, FILTH, pool, type Liquid } from "./liquid";
 import type { Projection } from "./projection";
 import type { Paint3D } from "./three/gfx";
@@ -34,7 +34,7 @@ interface View {
   soiled: Set<string>;
   splats: Splat[];
   /** A cut-away under way: which, when it began, and (the bar's) who drinks it. */
-  cut: { part: "hose" | "bar"; t0: number; who?: string; told: Set<string> } | null;
+  cut: { part: "hose" | "bar"; t0: number; who?: string; told: Set<string>; lid?: boolean } | null;
 }
 const VIEWS = new WeakMap<object, View>();
 function view(sc: Host): View {
@@ -103,6 +103,7 @@ export function drawVat(sc: Host): void {
   } }
 
   // ---- The cut-aways' props. ----
+  if (!v.cut && (globalThis as any).__vatCut) v.cut = { part: "hose", t0: now, told: new Set() };
   if (v.cut) drawCut(sc, v, now, u);
 
   // ---- The vat. ----
@@ -203,98 +204,119 @@ function pint(g: G, x: number, y: number, u: number, fill: number, tilt = 0): vo
 }
 
 function drawCut(sc: Host, v: View, now: number, u: number): void {
-  const c = v.cut!, t = (now - c.t0) / 1000, P = sc.P, g = v.g, p3 = v.p3, a = sc.audio, sp = cutSpots();
-  const once = (k: string, at: number, f: () => void) => { if (t >= at && !c.told.has(k)) { c.told.add(k); f(); } };
-  // (The scene was refused, or skipped: nothing to dress.)
+  // (QA: `window.__vatCut = { part, t, who }` holds a cut-away at one moment for a still. sc.qaBalls does the same for a ball in flight.)
+  const hold = (globalThis as any).__vatCut as { part: "hose" | "bar"; t: number; who?: string } | undefined;
+  const c = v.cut!, t = hold ? hold.t : (now - c.t0) / 1000, P = sc.P, g = v.g, p3 = v.p3, a = sc.audio, sp = cutSpots();
+  if (hold) { c.part = hold.part; c.who = hold.who ?? c.who; }
+  const once = (k: string, at: number, f: () => void) => { if (t >= at && !c.told.has(k) && !hold) { c.told.add(k); f(); } };
+  // The pub's lid comes off for the shot of the gents, and goes back on after.
+  const room = sc as unknown as { roomShown: string | null; roomId: string | null; roomSnap: boolean };
+  const lid = (off: boolean) => { const want = off ? "pub" : room.roomId; if (off !== c.lid) { c.lid = off; room.roomShown = want; room.roomSnap = true; } };
+  // (The scene was refused, or skipped, or is over: nothing to dress.)
   const total = c.part === "hose" ? HOSE_CUT.gents + HOSE_CUT.drain + HOSE_CUT.kegs : BAR_CUT.pull + BAR_CUT.drink + BAR_CUT.after;
-  if ((t > 0.15 && !sc.sceneOn) || t > total + 0.3) { v.cut = null; return; }
+  if (!hold && ((t > 0.15 && !sc.sceneOn) || t > total + 0.3)) { lid(false); v.cut = null; return; }
   const X = (x: number, y: number) => P.sx(x, y), Y = (x: number, y: number, z = 0) => P.sy(x, y, z);
   if (c.part === "hose") {
     const H = HOSE_CUT;
+    lid(t < H.gents);
     if (t < H.gents) {
       // The pub gents: a man on the pan with the paper, giving it everything. Then the chain.
       const q = sp.gents, x = X(q.x, q.y), strain = t < 1.45 ? Math.sin(now / 38) * 0.7 * u : 0, done = t >= 1.45;
       p3?.at(q.x, q.y, 0.05);
       const y0 = Y(q.x, q.y, 0), yz = (z: number) => Y(q.x, q.y, z);
-      // cistern, pipe, pan
-      g.fillStyle(INK, 1).fillRect(x - 8 * u, yz(1.5), 16 * u, yz(1.1) - yz(1.5)); g.fillStyle(0xe8ecee, 1).fillRect(x - 7 * u, yz(1.5) + u, 14 * u, yz(1.1) - yz(1.5) - 2 * u);
-      g.fillStyle(0xb8bec6, 1).fillRect(x - 1.5 * u, yz(1.1), 3 * u, yz(0.45) - yz(1.1));
-      g.fillStyle(INK, 1).fillRect(x - 8 * u, yz(0.48), 16 * u, y0 - yz(0.48) + u); g.fillStyle(0xf4f6f7, 1).fillRect(x - 7 * u, yz(0.48) + u, 14 * u, y0 - yz(0.48) - u); g.fillStyle(0xc9d0d4, 1).fillRect(x - 7 * u, yz(0.14), 14 * u, 2 * u);
-      // the man: head, shirt, bare knees, trousers round his ankles, the paper
-      const sy = strain, hy = yz(1.22) + sy;
-      g.fillStyle(INK, 1).fillRect(x - 8.5 * u, yz(1.02) + sy, 17 * u, yz(0.5) - yz(1.02)); g.fillStyle(0xf2f2ee, 1).fillRect(x - 7.5 * u, yz(1.02) + u + sy, 15 * u, yz(0.5) - yz(1.02) - u); g.fillStyle(0xc8102e, 1).fillRect(x - 1 * u, yz(1.02) + u + sy, 2 * u, yz(0.5) - yz(1.02) - u);
-      g.fillStyle(INK, 1).fillCircle(x, hy, 6.4 * u); g.fillStyle(done ? 0xe8b89a : 0xe86a5a, 1).fillCircle(x, hy, 5.4 * u);
-      g.fillStyle(INK, 1).fillRect(x - 3.4 * u, hy - 1.4 * u, 2 * u, (done ? 1.6 : 0.8) * u).fillRect(x + 1.4 * u, hy - 1.4 * u, 2 * u, (done ? 1.6 : 0.8) * u).fillRect(x - 2 * u, hy + 2.2 * u, 4 * u, (done ? 0.8 : 1.6) * u);
-      g.fillStyle(INK, 1).fillRect(x - 8.5 * u, yz(0.52), 7.5 * u, yz(0.1) - yz(0.52)).fillRect(x + 1 * u, yz(0.52), 7.5 * u, yz(0.1) - yz(0.52));
-      g.fillStyle(0xe8b89a, 1).fillRect(x - 7.5 * u, yz(0.52), 5.5 * u, yz(0.14) - yz(0.52)).fillRect(x + 2 * u, yz(0.52), 5.5 * u, yz(0.14) - yz(0.52));
-      g.fillStyle(INK, 1).fillRect(x - 9.5 * u, yz(0.16), 19 * u, y0 - yz(0.16) + u); g.fillStyle(0x2b3b55, 1).fillRect(x - 8.5 * u, yz(0.16) + u, 17 * u, y0 - yz(0.16) - u);
+      // The pan, and the man on it: bald, red in the face, England shirt, bare knees, trousers round his ankles, the paper.
+      const U = u * 1.5, r = (c: number, dx: number, zt: number, zb: number, w: number, dy = 0) => g.fillStyle(c, 1).fillRect(x + dx * U, yz(zt) + dy, w * U, yz(zb) - yz(zt));
+      const sy = strain, skin = done ? 0xe8b89a : 0xe8705a;
+      r(INK, -9, 0.5, 0, 18); r(0xf4f6f7, -8, 0.47, 0.03, 16); r(0xc9d0d4, -8, 0.14, 0.08, 16);                       // pan
+      r(INK, -10.5, 0.24, 0, 21); r(0x2b3b55, -9.5, 0.21, 0.03, 19); r(0x1b2a45, -9.5, 0.12, 0.08, 19);                 // trousers, down
+      r(INK, -9.5, 0.62, 0.2, 8.5); r(INK, 1, 0.62, 0.2, 8.5); r(0xe8b89a, -8.5, 0.6, 0.22, 6.5); r(0xe8b89a, 2, 0.6, 0.22, 6.5); // legs
+      r(INK, -10.5, 1.16, 0.56, 21, sy); r(0xf2f2ee, -9.5, 1.13, 0.58, 19, sy); r(0xc8102e, -1.2, 1.13, 0.58, 2.4, sy); r(0x1b2a6b, -9.5, 1.13, 1.06, 19, sy); // shirt
+      const hy = yz(1.4) + sy;
+      g.fillStyle(INK, 1).fillCircle(x, hy, 8.2 * U); g.fillStyle(skin, 1).fillCircle(x, hy, 7.2 * U);
+      g.fillStyle(INK, 1).fillCircle(x - 7.6 * U, hy + U, 2.4 * U).fillCircle(x + 7.6 * U, hy + U, 2.4 * U); g.fillStyle(skin, 1).fillCircle(x - 7.6 * U, hy + U, 1.6 * U).fillCircle(x + 7.6 * U, hy + U, 1.6 * U);
+      g.fillStyle(0xffffff, 0.35).fillEllipse(x - 2.5 * U, hy - 4.5 * U, 5 * U, 2.4 * U);
+      g.fillStyle(INK, 1).fillRect(x - 4.6 * U, hy - 1.2 * U, 3 * U, (done ? 2.2 : 1) * U).fillRect(x + 1.6 * U, hy - 1.2 * U, 3 * U, (done ? 2.2 : 1) * U);
+      if (done) g.fillStyle(INK, 1).fillRect(x - 2.5 * U, hy + 3.4 * U, 5 * U, 1 * U).fillRect(x + 2.5 * U, hy + 2.6 * U, 1 * U, 1 * U).fillRect(x - 3.5 * U, hy + 2.6 * U, 1 * U, 1 * U);
+      else { g.fillStyle(INK, 1).fillRect(x - 3 * U, hy + 2.6 * U, 6 * U, 2.6 * U); g.fillStyle(0xf4f4f0, 1).fillRect(x - 2.4 * U, hy + 3.1 * U, 4.8 * U, 1.4 * U); g.fillStyle(INK, 1).fillRect(x - 5.2 * U, hy - 3 * U, 3.6 * U, 0.9 * U).fillRect(x + 1.6 * U, hy - 3 * U, 3.6 * U, 0.9 * U); }
       if (!done) {
-        g.fillStyle(INK, 1).fillRect(x - 10.5 * u, yz(0.98) + sy, 21 * u, yz(0.56) - yz(0.98)); g.fillStyle(0xe8e2d0, 1).fillRect(x - 9.5 * u, yz(0.98) + u + sy, 19 * u, yz(0.56) - yz(0.98) - 2 * u);
-        g.fillStyle(INK, 1).fillRect(x - 0.5 * u, yz(0.98) + sy, u, yz(0.56) - yz(0.98));
-        for (let i = 0; i < 4; i++) g.fillStyle(0x5a5a52, 1).fillRect(x - 8 * u, yz(0.92 - i * 0.08) + sy, 6.5 * u, u).fillRect(x + 1.5 * u, yz(0.92 - i * 0.08) + sy, 6.5 * u, u);
-        for (let i = 0; i < 3; i++) { const an = now / 130 + i * 2.1; g.fillStyle(0x9ad8f0, 0.9).fillCircle(x + Math.cos(an) * 9 * u, hy - 2 * u - Math.abs(Math.sin(an)) * 5 * u, 1.1 * u); }
+        r(INK, -12.5, 1.08, 0.5, 25, sy); r(0xe8e2d0, -11.5, 1.05, 0.53, 23, sy); r(INK, -0.5, 1.08, 0.5, 1, sy);
+        for (let i = 0; i < 5; i++) { r(0x5a5a52, -10, 0.86 - i * 0.065, 0.84 - i * 0.065, 8, sy); r(0x5a5a52, 2, 0.98 - i * 0.065, 0.96 - i * 0.065, 8, sy); }
+        r(INK, -10, 1.01, 0.91, 8, sy);
+        r(skin, -13.5, 0.9, 0.74, 3, sy); r(skin, 10.5, 0.9, 0.74, 3, sy);
+        for (let i = 0; i < 4; i++) { const an = now / 130 + i * 1.6; g.fillStyle(0x9ad8f0, 0.95).fillCircle(x + Math.cos(an) * 12 * U, hy - 3 * U - Math.abs(Math.sin(an)) * 7 * U, 1.3 * U); }
       } else {
-        // It goes: round, and down.
+        // It goes: the chain, the water, and what was in it, round and down.
         const k = Math.min(1, (t - 1.45) / 0.9);
-        for (let i = 0; i < 5; i++) { const an = now / 70 + i * 1.26, r = (7 - k * 5) * u; g.fillStyle(i % 2 ? 0x9ad8f0 : VATC.filth, 1).fillCircle(x + Math.cos(an) * r * 1.6, yz(0.02) + 5 * u + Math.sin(an) * r * 0.5 + k * 3 * u, (2.2 - k) * u); }
-        g.fillStyle(INK, 1).fillRect(x + 8 * u, yz(1.3) + k * 6 * u, 1.4 * u, 7 * u); g.fillStyle(0xd8b040, 1).fillCircle(x + 8.7 * u, yz(1.3) + 8 * u + k * 6 * u, 1.8 * u);
+        r(INK, -13.5, 0.95, 0.6, 3.5); r(INK, 10, 0.95, 0.6, 3.5); r(skin, -12.8, 0.93, 0.62, 2.2); r(skin, 10.6, 0.93, 0.62, 2.2);
+        for (let i = 0; i < 7; i++) { const an = now / 70 + i * 0.9, rr = (11 - k * 7) * U; g.fillStyle(i % 2 ? 0x9ad8f0 : VATC.filth, 1).fillCircle(x + Math.cos(an) * rr * 1.5, yz(0.04) + 5 * U + Math.sin(an) * rr * 0.45 + k * 4 * U, (3 - k * 1.5) * U); }
+        g.fillStyle(INK, 1).fillRect(x + 13 * U, yz(1.95) + k * 8 * U, 1.6 * U, 12 * U); g.fillStyle(0xd8b040, 1).fillCircle(x + 13.8 * U, yz(1.95) + 13 * U + k * 8 * U, 2.6 * U);
       }
       once("strain", 0.5, () => a.play("fart", 0.7, { minGap: 2 }));
       once("flush", 1.45, () => a.play("drain", 0.9, { minGap: 2 }));
-    } else if (t < H.gents + H.drain) {
-      // Out of the drain in the yard and up the drayman's hose: one fat slug of it, and what it pushes ahead.
-      const k = (t - H.gents) / H.drain, d = sp.drain, kg = sp.kegs;
-      const dx = X(d.x, d.y), dy = Y(d.x, d.y), kx = X(kg.x, kg.y), ky = Y(kg.x, kg.y), mx = (dx + kx) / 2, my = Math.max(dy, ky) + P.S * 0.28;
-      const at = (q: number) => { const r = 1 - q; return [r * r * dx + 2 * r * q * mx + q * q * kx, r * r * dy + 2 * r * q * my + q * q * ky] as const; };
-      (g as any).flat?.(0.07);
-      for (let i = 0; i < 4; i++) { const q = Math.max(0, Math.min(1, k * 1.15 - i * 0.06)), [x, y] = at(q), r = (9 - i * 1.6) * u, wob = 1 + 0.14 * Math.sin(now / 50 + i); g.fillStyle(INK, 1).fillEllipse(x, y, r * 2.3 * wob, (r * 1.5) / wob); g.fillStyle(i ? VATC.filth : VATC.filthLight, 1).fillEllipse(x, y, r * 1.9 * wob, (r * 1.15) / wob); }
-      // The drain itself, coughing.
-      for (let i = 0; i < 6; i++) { const q = ((now / 260 + i * 0.3) % 1), an = i * 1.05; g.fillStyle(i % 2 ? VATC.filth : VATC.filthDark, 1 - q).fillCircle(dx + Math.cos(an) * q * 14 * u, dy - Math.sin(Math.PI * q) * 8 * u + Math.sin(an) * q * 5 * u, (2.4 - q) * u); }
-      once("gush", H.gents + 0.05, () => a.play("sewer_gush", 1, { minGap: 3 }));
     } else {
-      // Into the kegs. They take it, and say so.
-      const k = (t - H.gents - H.drain) / H.kegs, kg = sp.kegs;
-      p3?.at(kg.x, kg.y + 0.4, 0.08);
-      for (let i = 0; i < 3; i++) {
-        const kx = kg.x - 0.5 + i * 0.5, ky = kg.y - 0.2 + (i % 2) * 0.25, x = X(kx, ky), y = Y(kx, ky, 0.92), ph = Math.max(0, Math.min(1, k * 2.2 - i * 0.35));
-        if (ph <= 0) continue;
-        const r = Math.sin(Math.PI * Math.min(1, ph * 1.4)) * 7 * u;
-        g.fillStyle(INK, 1).fillEllipse(x, y - r * 0.5, r * 2.3, r * 1.6); g.fillStyle(VATC.filth, 1).fillEllipse(x, y - r * 0.5, r * 2, r * 1.3); g.fillStyle(VATC.filthLight, 1).fillEllipse(x - r * 0.3, y - r * 0.7, r * 0.7, r * 0.4);
-        for (let j = 0; j < 5; j++) { const an = -0.4 - j * 0.6, d = ph * 20 * u; g.fillStyle(j % 2 ? VATC.filth : VATC.filthDark, Math.max(0, 1 - ph * 0.7)).fillCircle(x + Math.cos(an) * d, y + Math.sin(an) * d * 0.9 + ph * ph * 16 * u, 1.8 * u); }
-        // It runs down the side.
-        g.fillStyle(VATC.filth, 0.95).fillRect(x - 3 * u + i * 2 * u, y, 2 * u, Math.min(1, ph) * 16 * u);
+      // Out of the ground at the standpipe, up the drayman's hose and into the kegs for the ground: fat slugs of it,
+      // one after another. Drawn in front of the lorry and whoever is stood by it: the hose is what this shot is of.
+      const ks = kegsSpot(sc.w), tap = sp.tap, filling = t >= H.gents + H.drain, k = Math.min(1, (t - H.gents) / H.drain), kk = Math.max(0, (t - H.gents - H.drain) / H.kegs);
+      p3?.at(ks.x, Math.max(ks.y, tap.y) + 2.6, 0.5);
+      if (!ks.lorry) {
+        // No lorry in the yard: the kegs stand on the ground where he left them.
+        for (let i = 0; i < 3; i++) { const kx = ks.x - 0.55 + i * 0.55, x = X(kx, ks.y), yb = Y(kx, ks.y, 0), yt = Y(kx, ks.y, ks.z); g.fillStyle(INK, 1).fillRect(x - 8.5 * u, yt - u, 17 * u, yb - yt + 2 * u); g.fillStyle(0xaeb4ba, 1).fillRect(x - 7.5 * u, yt, 15 * u, yb - yt); g.fillStyle(0xd9dde2, 1).fillRect(x - 7.5 * u, yt, 3 * u, yb - yt); g.fillStyle(0x6f757c, 1).fillRect(x - 7.5 * u, yt + (yb - yt) * 0.3, 15 * u, 1.5 * u).fillRect(x - 7.5 * u, yt + (yb - yt) * 0.7, 15 * u, 1.5 * u); g.fillStyle(INK, 1).fillEllipse(x, yt, 17 * u, 7 * u); g.fillStyle(0xc9cdd2, 1).fillEllipse(x, yt, 15 * u, 5.5 * u); }
       }
-      once("kegs", H.gents + H.drain + 0.15, () => { a.play("keg_slip", 0.7, { rate: 0.7 }); sc.cameras.main.shake(260, 0.003); });
-      once("kegs2", H.gents + H.drain + 0.9, () => a.play("splat", 0.6, { minGap: 1 }));
-      once("heh", H.gents + H.drain + 1.3, () => { sc.pcLine = { text: "Heh heh heh.", until: performance.now() + 1800 }; });
+      const x0 = X(tap.x, tap.y), y0 = Y(tap.x, tap.y, 0.1), x1 = X(ks.x, ks.y), y1 = Y(ks.x, ks.y, ks.z + 0.05), mx = (x0 + x1) / 2, my = Math.min(y0, y1) - P.S * 0.9;
+      const at = (q: number) => { const r = 1 - q; return [r * r * x0 + 2 * r * q * mx + q * q * x1, r * r * y0 + 2 * r * q * my + q * q * y1] as const; };
+      for (const [wd, colr] of [[8, INK], [5.4, 0x3f7a4a], [1.6, 0x8ac89a]] as const) { g.lineStyle(wd * u, colr, 1).beginPath().moveTo(x0, y0 - (wd === 1.6 ? 1.4 * u : 0)); for (let i = 1; i <= 18; i++) { const [x, y] = at(i / 18); g.lineTo(x, y - (wd === 1.6 ? 1.4 * u : 0)); } g.strokePath(); }
+      // The slugs: the first one sets off as the shot begins; after that they keep coming.
+      for (let i = 0; i < 4; i++) {
+        const q = filling ? ((now / 900 + i / 4) % 1) : k * 1.25 - i * 0.24;
+        if (q <= 0 || q >= 1) continue;
+        const [x, y] = at(q), r = (9.5 - (filling ? 2 : i * 1.2)) * u, wob = 1 + 0.12 * Math.sin(now / 50 + i);
+        g.fillStyle(INK, 1).fillEllipse(x, y, r * 2.4 * wob, (r * 1.7) / wob); g.fillStyle(0x8a5a1e, 1).fillEllipse(x, y, r * 2 * wob, (r * 1.35) / wob); g.fillStyle(0xc89a4a, 1).fillEllipse(x - r * 0.3, y - r * 0.3, r * 0.9, r * 0.45);
+      }
+      // Where it comes up: the ground coughs it out round the coupling.
+      for (let i = 0; i < 7; i++) { const q = ((now / 300 + i * 0.29) % 1), an = i * 0.9; g.fillStyle(i % 2 ? VATC.filth : VATC.filthDark, 1 - q).fillCircle(x0 + Math.cos(an) * q * 16 * u, y0 - Math.sin(Math.PI * q) * 10 * u + Math.sin(an) * q * 4 * u, (2.8 - q) * u); }
+      g.fillStyle(VATC.filthDark, 0.85).fillEllipse(x0, y0 + 2 * u, 26 * u, 9 * u); g.fillStyle(VATC.filth, 0.9).fillEllipse(x0 + u, y0 + 2 * u, 18 * u, 5.5 * u);
+      once("gush", H.gents + 0.05, () => a.play("sewer_gush", 1, { minGap: 3 }));
+      if (filling) {
+        // Into the kegs. They take it, and it comes back out of the top of them: a slick across the lot, bubbling, and running down.
+        const x = X(ks.x, ks.y), y = Y(ks.x, ks.y, ks.z), gr = Math.min(1, kk * 2.2), w = (ks.lorry ? 58 : 50) * u * (0.35 + 0.65 * gr), hh = (ks.lorry ? 30 : 16) * u * (0.35 + 0.65 * gr);
+        const drips = [-0.42, -0.2, 0.05, 0.27, 0.44];
+        drips.forEach((dx, i) => { const len = Math.max(0, Math.min(1, kk * 2.4 - 0.4 - i * 0.12)) * (10 + ((i * 7) % 9)) * u; if (len > 0) { g.fillStyle(INK, 1).fillRect(x + dx * w - 2.2 * u, y + hh * 0.3, 4.4 * u, len + u); g.fillStyle(VATC.filth, 1).fillRect(x + dx * w - 1.3 * u, y + hh * 0.3, 2.6 * u, len); g.fillStyle(VATC.filth, 1).fillCircle(x + dx * w, y + hh * 0.3 + len, 2.2 * u); } });
+        g.fillStyle(INK, 1).fillEllipse(x, y, w + 3 * u, hh + 3 * u); g.fillStyle(VATC.filthDark, 1).fillEllipse(x, y, w, hh); g.fillStyle(VATC.filth, 1).fillEllipse(x - u, y - u, w * 0.86, hh * 0.8); g.fillStyle(VATC.filthLight, 0.9).fillEllipse(x - w * 0.18, y - hh * 0.2, w * 0.3, hh * 0.22);
+        for (let i = 0; i < 5; i++) { const per = 700 + i * 130, q = ((now + i * 311) % per) / per, bx = x + (((i * 0.37 + 0.13) % 1) - 0.5) * w * 0.7, by = y + (((i * 0.61 + 0.3) % 1) - 0.5) * hh * 0.6; if (q < 0.7) { const rr = (1.5 + q * 5) * u; g.fillStyle(VATC.filthLight, 1).fillEllipse(bx, by, rr * 2, rr * 1.4); g.fillStyle(0xe8d8a8, 0.8).fillEllipse(bx - rr * 0.3, by - rr * 0.3, rr * 0.6, rr * 0.4); } else g.lineStyle(1.3 * u, VATC.filthLight, 1 - (q - 0.7) / 0.3).strokeEllipse(bx, by, (10 + (q - 0.7) * 30) * u, (6 + (q - 0.7) * 18) * u); }
+        for (let j = 0; j < 8; j++) { const an = -0.3 - j * 0.38, q = ((now / 520 + j * 0.17) % 1), d = q * 26 * u; g.fillStyle(j % 2 ? VATC.filth : VATC.filthLight, 1 - q * 0.8).fillCircle(x1 + Math.cos(an) * d, y1 + Math.sin(an) * d * 0.9 + q * q * 20 * u, 2.2 * u); }
+        once("kegs", H.gents + H.drain + 0.15, () => { a.play("keg_slip", 0.7, { rate: 0.7 }); sc.cameras.main.shake(260, 0.003); });
+        once("kegs2", H.gents + H.drain + 0.9, () => a.play("splat", 0.6, { minGap: 1 }));
+        once("heh", H.gents + H.drain + 1.3, () => { sc.pcLine = { text: "Heh heh heh.", until: performance.now() + 1800 }; });
+      }
     }
     return;
   }
   // The bar on the concourse: one pulled, one handed over, one drunk.
   const B = BAR_CUT, who = c.who ? sc.w.state.actors[c.who] : undefined;
   if (t < B.pull) {
-    const q = sp.bar, x = X(q.x, q.y), y = Y(q.x, q.y, 1.12), k = Math.min(1, t / (B.pull - 0.5));
-    p3?.at(q.x, q.y + 0.25, 0.1);
+    // (On the counter: the bar's spot is where the barman stands, behind it.)
+    const q = { x: sp.bar.x, y: sp.bar.y + 0.95 }, x = X(q.x, q.y), y = Y(q.x, q.y, 1.1), k = Math.min(1, t / (B.pull - 0.5));
+    p3?.at(q.x, q.y + 0.3, 0.12);
     // The tap, and what comes out of it.
-    g.fillStyle(INK, 1).fillRect(x - 2.5 * u, y - 34 * u, 5 * u, 12 * u); g.fillStyle(0xd8b040, 1).fillRect(x - 1.5 * u, y - 33 * u, 3 * u, 10 * u); g.fillStyle(INK, 1).fillRect(x - 4 * u, y - 23 * u, 8 * u, 3 * u);
-    if (k < 1) { g.fillStyle(VATC.filthDark, 1).fillRect(x - 1.8 * u, y - 20 * u, 3.6 * u, 19 * u - 14 * u * k); g.fillStyle(VATC.filth, 1).fillRect(x - 1.1 * u + Math.sin(now / 40) * 0.4 * u, y - 20 * u, 2.2 * u, 19 * u - 14 * u * k); }
-    pint(g, x, y, u * 1.25, k);
-    if (k >= 1) for (let i = 0; i < 2; i++) { const hx = x + (i ? 4 : -4) * u, ph = now / 600 + i * 2; let px = hx, py = y - 20 * u; for (let j = 1; j <= 4; j++) { const nx = hx + Math.sin(ph + j) * 3 * u, ny = y - (20 + j * 6) * u; g.lineStyle(2 * u, VATC.bile, 0.55 - j * 0.1).lineBetween(px, py, nx, ny); px = nx; py = ny; } }
+    g.fillStyle(INK, 1).fillRect(x - 3.5 * u, y - 58 * u, 7 * u, 16 * u); g.fillStyle(0xd8b040, 1).fillRect(x - 2.3 * u, y - 57 * u, 4.6 * u, 14 * u); g.fillStyle(INK, 1).fillRect(x - 6 * u, y - 43 * u, 12 * u, 4 * u);
+    if (k < 1) { g.fillStyle(VATC.filthDark, 1).fillRect(x - 2.6 * u, y - 39 * u, 5.2 * u, 37 * u - 28 * u * k); g.fillStyle(VATC.filth, 1).fillRect(x - 1.7 * u + Math.sin(now / 40) * 0.5 * u, y - 39 * u, 3.4 * u, 37 * u - 28 * u * k); }
+    pint(g, x, y, u * 2.2, k);
+    if (k >= 1) for (let i = 0; i < 2; i++) { const hx = x + (i ? 6 : -6) * u, ph = now / 600 + i * 2; let px = hx, py = y - 36 * u; for (let j = 1; j <= 4; j++) { const nx = hx + Math.sin(ph + j) * 3 * u, ny = y - (36 + j * 7) * u; g.lineStyle(2 * u, VATC.bile, 0.55 - j * 0.1).lineBetween(px, py, nx, ny); px = nx; py = ny; } }
     once("pull", 0.1, () => a.play("sewer_gush", 0.55, { rate: 1.5, minGap: 3 }));
   } else if (who) {
     const drink = t < B.pull + B.drink, k = Math.min(1, (t - B.pull) / (B.drink - 0.3));
     if (drink) {
       // Down in one.
-      const hx = who.x + 0.28, x = X(hx, who.y), y = Y(hx, who.y, 1.42 + 0.14 * Math.min(1, k * 3));
-      p3?.at(who.x, who.y, 0.12);
-      pint(g, x, y, u * 1.1, 1 - k, -Math.min(1, k * 2.5));
+      const hx = who.x + 0.2, x = X(hx, who.y), y = Y(hx, who.y, 1.3 + 0.12 * Math.min(1, k * 3));
+      p3?.at(who.x, who.y + 0.6, 0.3);
+      pint(g, x, y, u * 1.5, 1 - k, -Math.min(1, k * 2.5));
       once("gulp1", B.pull + 0.15, () => a.play("gulp", 0.9, { minGap: 0.3 }));
       once("gulp2", B.pull + 0.85, () => a.play("gulp", 0.8, { rate: 0.9, minGap: 0.3 }));
     } else {
       // The empty at his feet. The sim does the rest to him (and the scene's own handler shows it).
       const gx = who.x + 0.45, x = X(gx, who.y + 0.1), y = Y(gx, who.y + 0.1, 0);
       p3?.at(gx, who.y + 0.1, 0.02);
-      pint(g, x, y, u * 0.9, 0, 0.4);
+      pint(g, x, y, u * 1.6, 0, 0.4);
       once("after", B.pull + B.drink + 1.5, () => { v.splats.push({ x: who.x - 0.2, y: who.y + 0.15, r: 0.05, max: 0.4, what: FILTH, seed: 3.1, t0: performance.now() }); a.play("fart", 0.8, { minGap: 2 }); });
       once("after2", B.pull + B.drink + 2.0, () => a.play("splat", 0.7, { minGap: 1 }));
     }

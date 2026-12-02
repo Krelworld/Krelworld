@@ -58,11 +58,18 @@ export function vatView(w: World): { since: number; fills: number } | null {
 export const cutSpots = () => ({
   /** The cubicle in the pub gents, and the man in it. */
   gents: { x: mx(-60.5), y: 63.6 },
-  /** The drain in the pub yard, the hose out of it, and the kegs it fills. */
-  drain: { x: mx(-28.95), y: 71.25 }, kegs: { x: mx(-30.7), y: 69.3 },
+  /** The standpipe in the pub yard that the drayman's hose couples to (beer.ts: beside the drain it now draws from). */
+  tap: { x: mx(-30.0), y: 70.25 },
   /** The bar on the south concourse. */
   bar: { x: SPOTS.barS.x, y: SPOTS.barS.y },
 });
+/** The kegs the hose is filling: on the back of the lorry while it stands in the yard (`lorry`), else on the ground
+ *  by the standpipe. `z` is the height of their tops. */
+export function kegsSpot(w: World): { x: number; y: number; z: number; lorry: boolean } {
+  const t = cutSpots().tap, v = Object.values(w.state.stadium!.vehicles).find((q) => q.kind === "lorry");
+  if (v && (v.state === "loading" || v.state === "parked") && Math.hypot(v.x - t.x, v.y - t.y) < 8) return { x: v.x - Math.cos(v.facing) * 1.3, y: v.y - Math.sin(v.facing) * 1.3, z: 1.7, lorry: true };
+  return { x: t.x - mx(1.3) , y: t.y - 0.6, z: 0.9, lorry: false };
+}
 export const HOSE_CUT = { gents: 2.6, drain: 2.2, kegs: 2.4 };
 export const BAR_CUT = { pull: 2.2, drink: 2.0, after: 2.6 };
 
@@ -71,12 +78,12 @@ export function hoseCut(w: World): void {
   const sc = w.state.stadium?.schemes?.vat;
   if (!sc || !hasVat() || sc.vars.hoseCut) return;
   sc.vars.hoseCut = w.state.tick;
-  const c = cutSpots(), H = HOSE_CUT;
+  const c = cutSpots(), H = HOSE_CUT, k = kegsSpot(w);
   w.bus.emit({ type: "beer_cut", t: w.state.tick, part: "hose" });
   w.bus.emit({ type: "scheme_play", t: w.state.tick, scheme: "vat", variant: "hose", beats: [
     { at: 0, ms: H.gents * 1000, cut: true, caption: "THE PUB GENTS", x: c.gents.x, y: c.gents.y },
-    { at: H.gents, ms: H.drain * 1000, cut: true, caption: "UP THE HOSE", x: (c.drain.x + c.kegs.x) / 2, y: (c.drain.y + c.kegs.y) / 2 },
-    { at: H.gents + H.drain, ms: H.kegs * 1000, cut: true, caption: "INTO THE KEGS", x: c.kegs.x, y: c.kegs.y },
+    { at: H.gents, ms: H.drain * 1000, cut: true, caption: "UP THE HOSE", x: (c.tap.x + k.x) / 2, y: (c.tap.y + k.y) / 2 - 0.4 },
+    { at: H.gents + H.drain, ms: H.kegs * 1000, cut: true, caption: "INTO THE KEGS", x: k.x, y: k.y - 0.6 },
   ] });
 }
 /** The first foul pint is being pulled inside the ground, for `who`, who is `secs` from finding out. Once. */
@@ -87,7 +94,7 @@ export function barCut(w: World, who: Actor): void {
   const c = cutSpots(), B = BAR_CUT;
   w.bus.emit({ type: "beer_cut", t: w.state.tick, part: "bar", who: who.id, x: c.bar.x, y: c.bar.y });
   w.bus.emit({ type: "scheme_play", t: w.state.tick, scheme: "vat", variant: "bar", beats: [
-    { at: 0, ms: B.pull * 1000, cut: true, caption: "ON AT THE BAR", x: c.bar.x, y: c.bar.y },
+    { at: 0, ms: B.pull * 1000, cut: true, caption: "ON AT THE BAR", x: c.bar.x, y: c.bar.y + 0.6 },
     { at: B.pull, ms: B.drink * 1000, cut: true, caption: "DOWN IN ONE", x: who.x, y: who.y },
     { at: B.pull + B.drink, ms: B.after * 1000, cut: true, caption: "AND BACK UP", x: who.x, y: who.y },
   ] });

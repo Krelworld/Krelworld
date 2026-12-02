@@ -7,7 +7,7 @@ import { maybePhantomFoul } from "./authority";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH, TUNE } from "./config";
 import type { MatchState, TeamIdx, TeamMods } from "./types";
-import { dirOf, hash01, inBox, intercept, isDown, keeperOf, other, playing, topSpeed } from "./util";
+import { dirOf, hash01, inBox, intercept, isDown, keeperOf, lured, other, playing, topSpeed } from "./util";
 
 const tmp = { x: 0, y: 0 };
 
@@ -408,6 +408,7 @@ export function stepPlayers(w: World, m: MatchState): void {
         if (isDown(a, tick)) continue;
         const fb = a.fb!;
         if (fb.boltAt) continue;
+        if (m.second && lured(m, a)) continue; // after the other ball
         let time: number;
         if (owner) time = Math.hypot(owner.x - a.x, owner.y - a.y) / topSpeed(a, tick);
         else time = intercept(b, a, topSpeed(a, tick), tmp) - (m.passTo === a.id ? 0.6 : 0);
@@ -418,7 +419,7 @@ export function stepPlayers(w: World, m: MatchState): void {
       // While a team-mate's pass is on its way, only the receiver (or anyone clearly nearer) goes.
       if (!owner && attacking && m.passTo && chaser && chaser.id !== m.passTo) {
         const rec = s.actors[m.passTo];
-        if (rec?.fb?.team === t && rec.fb.status === "playing" && !isDown(rec, tick)) {
+        if (rec?.fb?.team === t && rec.fb.status === "playing" && !isDown(rec, tick) && !(m.second && lured(m, rec))) {
           const rt = intercept(b, rec, topSpeed(rec, tick), tmp);
           if (rt < bt + 0.7) chaser = rec;
         }
@@ -435,6 +436,7 @@ export function stepPlayers(w: World, m: MatchState): void {
     for (const a of mates) {
       const fb = a.fb!;
       if (fb.controlled) continue;
+      if (m.second && lured(m, a)) continue; // special.ts moves him
       if (fb.boltAt) {
         // Caught short: off towards the tunnel as fast as he can manage, and nothing else matters.
         if (b.owner === a.id) { b.owner = null; b.held = false; }

@@ -34,6 +34,9 @@ export class Commentator {
     this.say({ t: e.t, text, big });
   }
   private maybe(p: number): boolean { return chance(this.rng, p); }
+  /** Said before? (So the second time is said differently.) Marks it said. */
+  private said = new Set<string>();
+  private again(key: string): boolean { const was = this.said.has(key); this.said.add(key); return was; }
   private pick(lines: string[]): string { return lines[Math.floor(rnd(this.rng) * lines.length)]; }
 
   private hear(e: GameEvent): void {
@@ -168,6 +171,40 @@ export class Commentator {
         break;
       case "fb_dead_ball_net":
         this.out(e, "The ball is in the net. Play had already been stopped.", true);
+        break;
+      // ---- Special footballs (special.ts). Said as football, never as a joke. ----
+      case "fb_ball_in": {
+        const opp = this.team(e.team);
+        const lines: Record<string, [string, string]> = {
+          exploding: ["A new ball has come on from the touchline. It is ticking.", "Another new ball. This one is also ticking."],
+          magnetic: ["Replacement ball. It appears to be humming.", "A replacement ball again. Humming again."],
+          decoy: [`There are now two balls on the pitch. ${opp} have chosen the wrong one.`, `Two balls on the pitch once more. ${opp} have chosen the wrong one again.`],
+          chocolate: [`A second ball has come on. It is brown, and ${opp} have all turned to look at it.`, `Another brown ball. ${opp} have seen it.`],
+        };
+        const l = lines[e.kind];
+        if (l) this.out(e, this.again(`in_${e.kind}`) ? l[1] : l[0], true);
+        break;
+      }
+      case "fb_ball_exploded": {
+        const how = e.restart === "kickoff" ? "kicks off" : e.restart === "goal_kick" ? "takes the goal kick" : e.restart === "corner" ? "takes the corner" : "kicks it";
+        this.out(e, this.again("boom") ? `${this.name(e.by)} ${how}, and that ball has exploded as well. We will restart with a different one.` : `${this.name(e.by)} ${how}, and the ball has exploded. He struck it well. We will restart with a different one.`, true);
+        break;
+      }
+      case "fb_ball_pulled":
+        this.out(e, this.again("pulled") ? "It has changed its mind again. Off it goes on its own." : "That pass has changed its mind. It is going to the far goal on its own.", true);
+        break;
+      case "fb_decoy_goal":
+        this.out(e, `${this.team(e.team)} have scored. With the other ball.`, true);
+        break;
+      case "fb_decoy_ruled":
+        this.out(e, e.official ? `The referee has had a look and says no goal: it is not the match ball. ${this.scoreline()}` : `Nobody has given it. The scoreboard has not moved. ${this.scoreline()}`, true);
+        break;
+      case "fb_choc_bite":
+        this.out(e, `${this.team(e.team ?? 1)} have committed ${e.n} men to the chocolate.`, true);
+        break;
+      case "fb_second_end":
+        if (e.kind === "decoy" && e.why === "out") this.out(e, "Their ball has gone out of play. Nobody is taking the throw.", true);
+        else if (e.kind === "chocolate" && e.why === "eaten") this.out(e, `The chocolate has gone. ${this.team(e.team ?? 1)} are getting up. Slowly.`, true);
         break;
       case "fb_intruder_kick":
         if (!this.w.state.actors[e.actor]?.fb) this.out(e, "A spectator has kicked the ball. We have not received confirmation of a substitution.", true);

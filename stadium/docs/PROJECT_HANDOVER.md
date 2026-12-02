@@ -102,9 +102,9 @@ Blender is approved but not installed.
 
 ## How to deploy (after tests pass)
 
-From `stadium/`: `node build.mjs`, then (if the Sentry CLI is signed in; skip it otherwise and the stacks in
-Sentry for that build will be unreadable) `sentry sourcemap upload dist/stadium --ignore 'vistest/**'`, which
-also stamps `game.js` with the map's id, then
+From `stadium/` (in a fresh container run `npm install` first, for the Sentry package): `node build.mjs`, then
+(if the Sentry CLI is signed in; skip it otherwise and the stacks in Sentry for that build will be unreadable)
+`sentry sourcemap upload dist/stadium --ignore 'vistest/**'`, which also stamps `game.js` with the map's id, then
 `DEPLOY_TRAILER=$'Co-Authored-By: <attribution line>\nClaude-Session: <session url>' tools/deploy-repo.sh /home/user/Glory-Quest`
 (the clone's folder name varies by session: check `ls /home/user`). It pushes to `main` of Glory-Quest.
 Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.

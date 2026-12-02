@@ -1,7 +1,7 @@
 {
  "name": "balls-lenny",
  "seed": "qa-balls-lenny",
- "about": "WP5 in every role: Lenny the Lion (the suit on, onto the pitch). Stewards and police are sent far off at the start (or he is in custody before the third ball). The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding, decoy and chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
+ "about": "WP5 in every role: Lenny the Lion (the suit taken off the real Lenny, who is sent off with the stewards, and put on Grozz; onto the pitch). Stewards and police are sent far off at the start (or he is in custody before the third ball). The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding, decoy and chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
  "everyMs": 600000,
  "maxShots": 40,
  "steps": [
@@ -60,7 +60,7 @@
   },
   {
    "do": "eval",
-   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'mascot_suit' && i.loc.k !== 'worn'); if (!k) return 'no mascot_suit'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'mascot_suit on, ' + s.match.phase"
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'mascot_suit'); if (!k) return 'no suit'; if (k.loc.k === 'worn' && k.loc.a !== pc.id) { const l = s.actors[k.loc.a]; if (l) { l.worn.outer = undefined; l.x = 80; l.y = -52; if (l.npc) l.npc.plan = [{ k: 'wait', s: 3000 }]; } } if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'the suit off Lenny and on Grozz, ' + s.match.phase"
   },
   {
    "do": "eval",
@@ -86,6 +86,11 @@
    "event": "ball_fired",
    "max": 240,
    "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
   },
   {
    "do": "wait",
@@ -125,6 +130,11 @@
    "event": "ball_fired",
    "max": 240,
    "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
   },
   {
    "do": "eval",
@@ -183,6 +193,11 @@
   },
   {
    "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
+   "do": "eval",
    "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
@@ -231,6 +246,11 @@
    "event": "ball_fired",
    "max": 240,
    "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
   },
   {
    "do": "eval",

@@ -88,6 +88,11 @@
    "speed": 4
   },
   {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
    "do": "wait",
    "s": 1
   },
@@ -125,6 +130,11 @@
    "event": "ball_fired",
    "max": 240,
    "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
   },
   {
    "do": "eval",
@@ -183,6 +193,11 @@
   },
   {
    "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
+  },
+  {
+   "do": "eval",
    "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
@@ -231,6 +246,11 @@
    "event": "ball_fired",
    "max": 240,
    "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'",
+   "ms": 100
   },
   {
    "do": "eval",

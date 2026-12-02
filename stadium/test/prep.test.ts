@@ -245,7 +245,8 @@ test("at each window the button says what it does to whom; the dial turns; it la
   const men1 = m.mods!.team[1].men!, men0 = m.mods!.team[0].men!;
   assert.ok(Object.values(men1).every((x) => x.spring) && Object.keys(men1).length === on.ids.length);
   assert.ok(Object.values(men0).every((x) => x.talk === "kill") && Object.keys(men0).every((id) => s.actors[id].fb!.role === "FWD"));
-  run(g, 2);
+  // (Noticed one at a time, twenty seconds apart.)
+  run(g, 25);
   const seen = ev.filter((e) => e.type === "prep_seen");
   assert.deepEqual(seen.map((e) => `${e.machine}:${e.kind}:${e.team}`).sort(), ["springs:springs:1", "talk:kill:0"]);
 }));

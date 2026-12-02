@@ -107,7 +107,21 @@ export function prankEvent(h: PrankHost, e: any): void {
     case "skip": if (e.light) snd("flare", 0.4); else { snd("gas_whoomph", 0.45, 1.2); h.cameras.main.shake(140, 0.003); } break;
     case "gas": snd("fart", 0.35, 0.5); fx("hiss"); break;
     // What he says into it is the whole of it: it goes up as his line, and the crowd's answer is one murmur.
-    case "tannoy": snd("crowd_ooh", 0.35); fx("ring"); h.pcLine = { text: `"${e.text}."`, until: now + 2600 }; break;
+    case "tannoy": {
+      // The chime, then him, through the public address (the whole ground hears it; outside the ground, from over the wall),
+      // then the crowd's answer: a jeer, the song sung back, or screaming.
+      const inside = !!h.pc && VENUE.inside(h.pc.x, h.pc.y), vol = inside ? 0.95 : 0.55, muff = inside ? 0 : 0.5;
+      const ding = h.audio.chime(inside ? 0.6 : 0.35);
+      fx("ring"); h.pcLine = { text: `"${e.text}"`, until: now + 3800 };
+      const later = (ms: number, f: () => void) => window.setTimeout(f, ms);
+      later(ding * 1000, () => { const d = e.clip ? h.audio.play(e.clip, vol, { pa: !muff, muffle: muff || undefined }) : 0;
+        const after = Math.max(1.2, d) * 1000;
+        if (e.kind === "panic") { later(after * 0.4, () => { snd("gasp", 0.8); snd("crowd_jeer", 0.5, 1.4); }); later(after + 400, () => snd("fall_scream", 0.6)); later(after + 6500, () => h.audio.tannoy("tannoy_calm", inside ? 0.9 : 0.5, muff)); }
+        else if (e.kind === "chant") later(after + 200, () => snd("chant_eng", 0.8));
+        else if (e.kind === "silly") later(after + 150, () => { snd("crowd_jeer", 0.55); snd("crowd_ooh", 0.3); });
+        else later(after, () => snd("crowd_ooh", 0.35)); });
+      break;
+    }
     case "lights": snd("scan_bad", 0.5, 0.5); fx("sparks"); break;
     case "sprinklers": snd("sewer_gush", 0.4, 1.5); break;
     case "score": snd("scan_beep", 0.4); break;

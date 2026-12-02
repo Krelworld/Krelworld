@@ -1,7 +1,7 @@
 {
  "name": "prep-routine",
  "seed": "qa-balls-decoy",
- "about": "WP7: the celebration programme for Portugal, and a decoy ball in the rack (put there by the test): their decoy goal sets off THE ROUTINE, all of them at the corner flag, keeper too, while the real ball is in play.",
+ "about": "WP7: the celebration programme for Portugal, and three decoy balls in the rack (put there by the test, so that one goes in): their decoy goal sets off THE ROUTINE, all of them at the corner flag, keeper too, while the real ball is in play.",
  "everyMs": 600000,
  "maxShots": 50,
  "steps": [
@@ -32,7 +32,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.qaBalls(['decoy']); return 'rack ' + sc.s.stadium.balls.queue.join(',')"
+   "js": "sc.qaBalls(['decoy','decoy','decoy']); return 'rack ' + sc.s.stadium.balls.queue.join(',')"
   },
   {
    "do": "eval",
@@ -63,7 +63,7 @@
   {
    "do": "until",
    "event": "fb_decoy_goal",
-   "max": 240
+   "max": 420
   },
   {
    "do": "speed",

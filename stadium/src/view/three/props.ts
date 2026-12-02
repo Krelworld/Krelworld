@@ -16,9 +16,13 @@ import type { World3D } from "./world3d";
 const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
 export const PROPS3D = q.get("props") === "meshy";
 
-/** The props that have a model: which way the model's front faces (0 = south, towards the camera). */
+/** The props that have a model: which way the model's front faces (0 = south, towards the camera).
+ *  Not the rigs' pictures (the burger van, the barriers, the newsboard, the pigeons): the scene draws their
+ *  outline and their tricks (a barrier going over, chalk on the board) on the picture itself. */
 export const PROP_MODELS: Record<string, { turn: number }> = {
-  phonebox: { turn: 0 }, busstop: { turn: 0 }, burgervan: { turn: Math.PI }, bin: { turn: 0 }, bench: { turn: 0 },
+  // Passed the critic (2 Dec, second round): the rest stay pictures (assets/bench/props/raw keeps their models).
+  phonebox: { turn: 0 }, bin: { turn: 0 }, busstop: { turn: 0 }, crates: { turn: 0 }, gritbin: { turn: 0 },
+  lamppost: { turn: 0 }, skip: { turn: 0 }, smokerbin: { turn: 0 },
 };
 
 export function buildProps(w: World3D): void {
@@ -50,13 +54,22 @@ export function buildProps(w: World3D): void {
         if (!geo) return;
         const old = mesh0.material as THREE.MeshStandardMaterial;
         const map = old.map ?? null;
-        if (map) { map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestMipmapLinearFilter; map.anisotropy = Math.min(4, w.host.maxAniso); map.needsUpdate = true; }
+        if (map) { map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; map.anisotropy = Math.min(4, w.host.maxAniso); map.needsUpdate = true; }
         // Flipped copies are mirrored, so both faces are drawn.
         const mat = new THREE.MeshLambertMaterial({ map, side: here.some((p) => p.flip) ? THREE.DoubleSide : THREE.FrontSide });
         old.dispose();
         const mesh = new THREE.Mesh(geo, mat);
         mesh.castShadow = mesh.receiveShadow = true; mesh.name = `prop-${key}`;
         w.root.add(mesh);
+        // The sprites' dark outline: the same shape blown up a little along its normals, its back faces drawn
+        // in near-black behind it (one more draw call per kind).
+        const hull = geo.clone(), pos = hull.getAttribute("position"), nor = hull.getAttribute("normal");
+        if (nor) {
+          const t = 0.035;
+          for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) + nor.getX(i) * t, pos.getY(i) + nor.getY(i) * t, pos.getZ(i) + nor.getZ(i) * t);
+          const edge = new THREE.Mesh(hull, new THREE.MeshBasicMaterial({ color: 0x0c0a0e, side: THREE.BackSide }));
+          edge.name = `prop-${key}-edge`; w.root.add(edge);
+        }
         for (const p of here) w.replace(key, p.x, p.y);
       } catch (e) { console.warn("prop model", key, e); }
     }, undefined, (e) => console.warn("prop model", key, e));

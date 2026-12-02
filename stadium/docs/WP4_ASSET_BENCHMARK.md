@@ -39,6 +39,35 @@ outline; the horse `--lift 1.3` and drawn larger) fixed the horse, mostly fixed 
 fixed Grozz's style clash; it could not give him a face. Frames: `docs/wp4/revision-*.{png,jpg}`. The
 `?bench=meshy22` build now carries the revised sheets; `?bench=meshy` keeps the first 38-degree pass.
 
+## Props as 3D models (2 Dec, after the owner asked to use the Meshy credits where appropriate)
+
+Characters stay hand-made; street props are where Meshy fits. 22 kinds were made from their current kit
+pictures (reference by image-to-image, 4 credits; low-poly model, 15) and prepared by
+`tools/bench/prep_props.sh` / `prep_prop.py`: metres, a few hundred faces, colour baked at the world's 32
+texels a metre, then redrawn in **the prop's own picture's colours** (`palettise.py`: brightness matched to
+the picture, hues pulled part way, nearest colour, no dithering). In the game (`src/view/three/props.ts`)
+every copy of a kind is one merged mesh plus a near-black outline hull (the sprites' outline), and the
+picture is no longer drawn. The sim is untouched. **Off unless `?props=meshy`.** Rigs (burger van,
+barriers, newsboard, pigeons) are excluded: the scene draws their "you can use this" outline and their
+tricks on the picture.
+
+Judged by a critic in two rounds (frames `docs/wp4/props-tour*`, `props-4x-*`): the first round found
+them darker, blurrier and outline-less than the pictures; brightness matching and the outline fixed eight.
+
+| Verdict | Props |
+|---|---|
+| **In** (passed round two) | phone box, wheelie bin, bus shelter, crates, grit bin, lamp post, skip, smoker bin |
+| Out (stay pictures) | cart, cone, kegs, pallets, pie stand, pub table, food kiosk, burger van (worse than the picture) |
+| Not seen | bench (sits where the drayman's lorry parks, so the 3D lorry hides it), bollard (scenario spot) |
+| Not made | barrier, newsboard (rigs) |
+
+Known faults left: the bus shelter covers the BUS STOP road lettering; the skip's load came out gold not
+brown; the grit bin's lid is flat yellow. Cost in view: about +2 draw calls per kind on screen; the merged
+bins span the whole map, so they are always drawn (worth splitting by district if adopted). Not seen on
+a real phone. Meshy spent on props: 361 credits (22 references, 22 models, plus the first five).
+Rejected models are kept in `assets/bench/props/rejected/`, the Meshy originals in `raw/` (Meshy deletes
+its copies after three days).
+
 ## Strict re-check (2 Dec, after the owner rejected option A on sight)
 
 The owner looked at frames full size and found faults both judges had passed from scaled-down sheets. From

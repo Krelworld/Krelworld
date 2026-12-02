@@ -2,8 +2,8 @@
  "name": "props",
  "seed": "qa-look",
  "query": "props=meshy",
- "maxShots": 200,
- "about": "WP4 props: the Meshy street props in place of the pictures (run with --query props=0 for the pictures).",
+ "maxShots": 400,
+ "about": "WP4 props: each prop kind that has a 3D model, Grozz beside it (run with --query props=0 for the pictures).",
  "everyMs": 0,
  "steps": [
   {
@@ -11,14 +11,23 @@
    "s": 8
   },
   {
-   "do": "shot",
-   "name": "yard"
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='phonebox'&&!q.flat); if(!p) return 'none phonebox'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'phonebox '+p.x+','+p.y",
+   "ms": 6000
   },
   {
-   "do": "tp",
-   "x": -30,
-   "y": 86.5,
-   "settle": 6
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
   },
   {
    "do": "shot",
@@ -26,29 +35,45 @@
   },
   {
    "do": "eval",
-   "js": "const i=sc.stage&&sc.stage.info(); return 'phonebox '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
-   "ms": 200
+   "js": "const p=sc.placed.list.find(q=>q.key==='bin'&&!q.flat); if(!p) return 'none bin'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bin '+p.x+','+p.y",
+   "ms": 6000
   },
   {
-   "do": "tp",
-   "x": -2,
-   "y": 76.5,
-   "settle": 6
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
   },
   {
    "do": "shot",
-   "name": "bins"
+   "name": "bin"
   },
   {
    "do": "eval",
-   "js": "const i=sc.stage&&sc.stage.info(); return 'bins '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
-   "ms": 200
+   "js": "const p=sc.placed.list.find(q=>q.key==='bench'&&!q.flat); if(!p) return 'none bench'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bench '+p.x+','+p.y",
+   "ms": 6000
   },
   {
-   "do": "tp",
-   "x": -25.5,
-   "y": 75,
-   "settle": 6
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
   },
   {
    "do": "shot",
@@ -56,29 +81,22 @@
   },
   {
    "do": "eval",
-   "js": "const i=sc.stage&&sc.stage.info(); return 'bench '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
-   "ms": 200
+   "js": "const p=sc.placed.list.find(q=>q.key==='busstop'&&!q.flat); if(!p) return 'none busstop'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'busstop '+p.x+','+p.y",
+   "ms": 6000
   },
   {
-   "do": "tp",
-   "x": 43,
-   "y": 56.8,
-   "settle": 6
+   "do": "close"
   },
   {
-   "do": "shot",
-   "name": "burgervan"
+   "do": "click",
+   "sel": ".ans .no"
   },
   {
-   "do": "eval",
-   "js": "const i=sc.stage&&sc.stage.info(); return 'burgervan '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
-   "ms": 200
+   "do": "wait",
+   "s": 1.0
   },
   {
-   "do": "tp",
-   "x": 12,
-   "y": 97,
-   "settle": 6
+   "do": "close"
   },
   {
    "do": "shot",
@@ -86,8 +104,316 @@
   },
   {
    "do": "eval",
-   "js": "const i=sc.stage&&sc.stage.info(); return 'busstop '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
-   "ms": 200
+   "js": "const p=sc.placed.list.find(q=>q.key==='bollard'&&q.x===13); if(!p) return 'none bollard'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bollard '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "bollard"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='cart'&&!q.flat); if(!p) return 'none cart'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'cart '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "cart"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='cone'&&!q.flat); if(!p) return 'none cone'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'cone '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "cone"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='crates'&&!q.flat); if(!p) return 'none crates'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'crates '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "crates"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='gritbin'&&!q.flat); if(!p) return 'none gritbin'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'gritbin '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "gritbin"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='kegs'&&!q.flat); if(!p) return 'none kegs'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'kegs '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "kegs"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='lamppost'&&!q.flat); if(!p) return 'none lamppost'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'lamppost '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "lamppost"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='pallets'&&!q.flat); if(!p) return 'none pallets'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'pallets '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "pallets"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='piestand'&&!q.flat); if(!p) return 'none piestand'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'piestand '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "piestand"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='portaloo'&&!q.flat); if(!p) return 'none portaloo'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'portaloo '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "portaloo"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='pubtable'&&!q.flat); if(!p) return 'none pubtable'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'pubtable '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "pubtable"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='skip'&&!q.flat); if(!p) return 'none skip'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'skip '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "skip"
+  },
+  {
+   "do": "eval",
+   "js": "const p=sc.placed.list.find(q=>q.key==='smokerbin'&&!q.flat); if(!p) return 'none smokerbin'; sc.pc.x=p.x+1.2; sc.pc.y=p.y+2.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'smokerbin '+p.x+','+p.y",
+   "ms": 6000
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "smokerbin"
   }
  ]
 }

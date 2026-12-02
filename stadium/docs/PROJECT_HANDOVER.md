@@ -145,19 +145,12 @@ Stress, run before a deploy that touches the view:
    machinery and props as live meshes (WP5). For new character motions (WP3), try PixelLab's own animation
    tools on the existing sprites first, and judge every frame at 4x. The owner has said spend is not a
    constraint; still record it (`tools/bench/ledger.jsonl`, PixelLab balance).
-3b. **In progress: 3D props from Meshy** (the owner has many Meshy credits and wants them used where
-   appropriate). Pipeline works end to end: Meshy reference image from the kit picture (image-to-image, 4
-   credits) then image-to-3D (smart topology t2.5, n1 texture, 15); `tools/bench/prep_props.sh` runs
-   `prep_prop.py` (metres, a few hundred faces, colour re-baked at the world's 32 texels a metre, palette cut,
-   nearest filtering; Pillow runs outside Blender because inside it crashed Blender); `src/view/three/props.ts`
-   merges every copy of a kind into one mesh and stops the scene drawing the picture. Behind `?props=meshy`
-   (off by default). Scenario `tools/qa/scenarios/props.json` (`--query props=0|meshy`). Frames:
-   `docs/wp4/props.jpg`. Seen in game at phone size: **phone box, wheelie bins, bus shelter sit right**, in
-   colour, about +6 draw calls and +10k to 15k triangles in view. **Burger van lands up and to the right of
-   its picture's spot and looks too big** (check its turn and the depth offset in props.ts). **Bench not yet
-   seen** (the scenario's camera spot shows the lorry). Not yet judged by a critic at 4x. Next: fix the van,
-   frame the bench, critic pass, then the other ~65 flat kinds (crates, cones, bollards, lamp posts, pub
-   furniture, kiosks...), then on by default if they pass. Meshy spent on props: 95 credits.
+3b. **3D props from Meshy: eight passed, behind `?props=meshy`** (phone box, wheelie bin, bus shelter,
+   crates, grit bin, lamp post, skip, smoker bin). See "Props as 3D models" in `docs/WP4_ASSET_BENCHMARK.md`.
+   Owner to decide whether they go on by default (they are not on the live site). If yes: run the stress
+   scripts with them on, split the merged bins by district so they can be culled, and check the pitch view's
+   draw calls. More kinds can follow the same route (`tools/bench/prep_props.sh`); expect about half to pass.
+   Scenario: `tools/qa/scenarios/props.json` (`--query props=0|meshy`).
 4. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the remaining questions at its end. If he wants to
    see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
    `?bench=meshy22`.

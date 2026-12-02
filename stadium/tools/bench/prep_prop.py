@@ -18,6 +18,7 @@ ap.add_argument("--faces", type=int, default=1500)
 ap.add_argument("--colors", type=int, default=32)
 ap.add_argument("--ppm", type=float, default=32)
 ap.add_argument("--turn", type=float, default=0)
+ap.add_argument("--palette", help="a picture (the prop's own pixel-art kit picture) whose colours the texture is redrawn in")
 a = ap.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -70,9 +71,7 @@ img.filepath_raw = tmp; img.file_format = "PNG"; img.save()
 # The palette: a few colours, like the painted world.
 # (In a separate ordinary Python: Pillow loaded inside Blender's Python crashes it here, about half the time.)
 import subprocess
-subprocess.run(["/usr/bin/python3", "-c", "import sys; from PIL import Image; q = Image.open(sys.argv[1]).convert('RGB')"
-                ".quantize(int(sys.argv[2]), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB'); q.save(sys.argv[1])",
-                tmp, str(a.colors)], check=True)
+subprocess.run(["/usr/bin/python3", os.path.join(os.path.dirname(os.path.abspath(__file__)), "palettise.py"), tmp, str(a.colors), a.palette or ""], check=True)
 # (Reloading the baked image in place can crash Blender; load the reduced file as a new image instead.)
 tgt.image = bpy.data.images.load(tmp, check_existing=False)
 

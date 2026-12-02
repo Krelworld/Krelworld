@@ -207,6 +207,27 @@ export const BALLWORKS = {
   hatch: { x: -9.0, y: 39.0 }, hatchStand: { x: -9, y: 39.9 },
   launcher: { x: -9.0, y: 27.7, w: 1.4, d: 0.7 },
 };
+/** The Preparation Centre (prepcentre.ts, WP7): five machines in a row in the gap between Second Hand Rose
+ *  and the Army & Navy Surplus, across the plaza from the turnstiles, facing south (Grozz stands in front of
+ *  them at `standY`); a gantry sign over them; the dial (WHO GETS IT) in front of the middle; a tube mast at
+ *  the back whose run goes north over the plaza and into the outer wall. Quarter-final coordinates
+ *  (`prepSpots()` mirrors them for the semi-final). Each machine: its body (x0..x1, y0..y1, height h) and the
+ *  x of each window. Only the bodies, the dial's post and the mast are solid. */
+export const PREPCENTRE = {
+  y0: 62.6, y1: 63.6, standY: 64.4,
+  machines: {
+    press: { x0: -3.15, x1: -1.85, h: 2.4, windows: [-2.5] },
+    printer: { x0: -1.4, x1: 0.5, h: 2.2, windows: [-1.05, -0.45, 0.15] },
+    programmer: { x0: 0.95, x1: 2.25, h: 2.0, windows: [1.6] },
+    gramophone: { x0: 2.7, x1: 5.6, h: 1.5, windows: [2.95, 3.55, 4.15, 4.75, 5.35] },
+    telex: { x0: 6.05, x1: 7.15, h: 1.5, windows: [6.6] },
+  },
+  /** The sign's gantry: two posts at the back corners, the board between them at height 3.3 to 4.3. */
+  gantry: { x0: -3.3, x1: 7.3, y: 62.35, z0: 3.3, z1: 4.3 },
+  dial: { x: 1.6, y: 67.0, stand: { x: 1.6, y: 67.8 } },
+  /** The tube: up the mast behind the row, then [x, y, height] north over the plaza and into the outer wall. */
+  run: [[2.0, 62.3, 5.4], [2.0, 56.0, 6.6], [12.0, 50.0, 6.6], [12.0, 45.2, 6.2], [12.0, 44.6, 5.0]] as [number, number, number][],
+};
 const QF_PROPS: Wall[] = [
   ...[-9, -3, 3, 9].map((x) => prop(x, 50.6, 2.4, 0.3)),
   ...[-52, -39, -26, -13, 13, 26, 39, 52].map((x) => prop(x, 60.7, 0.4, 0.4)),
@@ -221,6 +242,10 @@ const QF_PROPS: Wall[] = [
   // The ball works (balls.ts): the vending machine and the feeder. The run, the hatch and the launcher aren't solid.
   prop((BALLWORKS.vend.x0 + BALLWORKS.vend.x1) / 2, BALLWORKS.vend.y1, BALLWORKS.vend.x1 - BALLWORKS.vend.x0, BALLWORKS.vend.y1 - BALLWORKS.vend.y0, BALLWORKS.vend.h),
   prop((BALLWORKS.feeder.x0 + BALLWORKS.feeder.x1) / 2, BALLWORKS.feeder.y1, BALLWORKS.feeder.x1 - BALLWORKS.feeder.x0, BALLWORKS.feeder.y1 - BALLWORKS.feeder.y0, BALLWORKS.feeder.h),
+  // The Preparation Centre (prepcentre.ts): the five machines, the dial's post, the tube mast.
+  ...Object.values(PREPCENTRE.machines).map((mc) => prop((mc.x0 + mc.x1) / 2, PREPCENTRE.y1, mc.x1 - mc.x0, PREPCENTRE.y1 - PREPCENTRE.y0, mc.h)),
+  prop(PREPCENTRE.dial.x, PREPCENTRE.dial.y + 0.15, 0.3, 0.3, 1.4),
+  prop(PREPCENTRE.run[0][0], PREPCENTRE.run[0][1] + 0.2, 0.4, 0.4, 3),
 ];
 
 /** Furniture and street dressing: a picture (by name) standing with its base on y, and, if `solid`,
@@ -465,6 +490,7 @@ const QF_LABELS: Venue["labels"] = [
   ["SECURITY", 34, -51], ["ENGLAND", -17, -50], ["AWAY", 17, -50], ["OFFICIALS", 0, -50.5], ["KITCHEN", -34, -50],
   ["SECOND HAND ROSE", -11, 64.5], ["ARMY & NAVY", 15, 64.5], ["CASH KINGS", 36, 69.5], ["SNACKS", 30, 40.4],
   ["BAR", -13, 40.6], ["GENTS", 10, 39.6], ["CAR PARK", 43, 72], ["TOILETS", -58, 67], ["TEAM HOTEL", 83, -30, 12],
+  ["PREPARATION CENTRE", 2, 70.5, 11],
 ];
 
 const VENUES_QF: Venue = {

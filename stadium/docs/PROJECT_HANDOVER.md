@@ -408,8 +408,15 @@ to a critic. Not seen: any of it in motion at phone frame rates, or on a real iP
 
 ## Known bugs and risks
 
-WP7 (and the critic's leftovers, CRITIC_LOG.md, 2 Dec):
+WP7 (and the critic's leftovers, CRITIC_LOG.md, 2 Dec: two rounds, pass with leftovers; the fixes after round two
+checked by the builder and the tests only):
 - Nothing new has been heard by anyone (commentary, machine sounds, the tannoy, the chime, the PA).
+- The dial's back control is "Turn the dial back" under "...": nothing on the dial says so.
+- The menu entry lists what was sent and to whom, not what each does (the window hints and SENT lines do).
+- Crowd bubbles can sit on the commentary caption in the seat view: the view's general rule, not WP7's.
+- DISCIPLINE and TEAMWORK read mostly through the commentators; INTO THE CROWD has not been caught in a frame; no
+  struck-off goal has been shown (one stood; a penalty was overturned); PARK THE BUS aimed at Portugal not shown.
+- `prep-keeper`, `prep-england`, `prep-routine` and `prep-gridlock` were recorded on earlier builds of this package.
 - From the seat's wide view the men are about twelve pixels tall: the shapes made of many men (the keeper ring, the
   bus, the routine) read; a single man's springs or celebration needs the close cut, which comes at most every
   fourteen seconds. The leaps and celebrations have only been judged from stills.

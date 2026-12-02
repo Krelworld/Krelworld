@@ -356,11 +356,11 @@ function actions(): SchemeAction[] {
 
 /** When what's sent now would land. */
 function whenLands(w: World, kind: string): string {
-  const m = w.state.match;
+  const m = w.state.match, half = machineOf(kind) === "printer" || machineOf(kind) === "gramophone";
   if (kind === "var") return "From now.";
-  if (!m || m.phase === "pre") return "From kick-off.";
-  if (m.phase === "break") return "From the restart.";
-  return "From half-time.";
+  if (!m || m.phase === "pre") return half ? "From kick-off, for the first half." : "From kick-off.";
+  if (m.phase === "break") return half ? "From the restart, for that half." : "From the restart.";
+  return half ? "From the next break, for a half." : "From the next break.";
 }
 /** What pressing it will do, for the line over the button (outcomes.ts). Null: not one of this file's. */
 export function prepHint(w: World, _pc: Actor, arg: string | undefined): string | null {

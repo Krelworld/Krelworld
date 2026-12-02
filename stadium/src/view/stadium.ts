@@ -1093,7 +1093,7 @@ export class StadiumScene extends Phaser.Scene {
         if (e.ok) this.audio.blip("done");
         break;
       case "fstate": if (e.on) { this.stripLine(e.short, e.text, 5200); this.planAt = 0; } break;
-      case "fcombo": this.stripLine("TOGETHER", e.text, 6500); this.audio.blip("done", 0.8); break;
+      case "fcombo": this.stripLine("TOGETHER", e.text, 6500, e.prep ? 99 : 0); this.audio.blip("done", 0.8); break; // (a combination of his own: now, not after whatever else is talking)
       case "ko_wait": this.stripLine("KICK-OFF", "It waits for you. It starts when you go in.", 6500); break;
       case "ko_go": this.stripLine("KICK-OFF", e.why === "late" ? "They've waited long enough. Four minutes." : "Four minutes.", 4200); break;
     }

@@ -142,7 +142,8 @@ function doShoot(w: World, m: MatchState, a: Actor, opps: Actor[], pressure: boo
   const tm = m.mods ? m.mods.team[fb.team] : null, mm = tm?.men?.[a.id];
   // Springs: he gets everything behind it, and has no idea where it's going.
   const speed = rndRange(rng, 19, 23) + fb.shooting * 3 + (mm?.spring ? 3 : 0);
-  const spread = (pressure ? 1.35 : 1) * (1 + d / 60) * (mm?.spring ? 1.3 : 1);
+  // (ME ME ME from distance: blasted, and mostly nowhere near.)
+  const spread = (pressure ? 1.35 : 1) * (1 + d / 60) * (mm?.spring ? 1.3 : 1) * (mm?.talk === "me" && d > 18 ? 2.2 : 1);
   if (mm?.talk === "me" && d > 18) w.bus.emit({ type: "fb_greedy", t: s0(w), by: a.id, team: fb.team });
   shootAt(w, m, a, dir, aimY, rndRange(rng, 0.15, 1.5), speed, "shot", tm ? spread * (0.6 + 0.4 * aimOf(tm, a)) : spread);
 }

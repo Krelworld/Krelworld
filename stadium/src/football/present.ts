@@ -130,7 +130,7 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_spring_leap": return { key: "spring_leap", rank: 2, p: 0.35, weird: 1, who: e.by };
     case "fb_spring_fall": return { key: "spring_fall", rank: 2, p: 0.6, weird: 1, who: e.by };
     case "fb_spring_header": return { key: "spring_header", rank: 2, p: 0.4, who: e.by };
-    case "fb_celebrate": return e.kind === "pile" ? { key: "celebrate_pile", rank: 2, p: 0.6, weird: 1, who: e.by } : e.why === "nothing" ? { key: "celebrate_nothing", rank: 2, p: 0.5, weird: 1, who: e.by } : { key: "celebrate_pass", rank: 2, p: 0.3, who: e.by };
+    case "fb_celebrate": return e.kind === "pile" ? { key: "celebrate_pile", rank: 2, p: 0.3, weird: 1, who: e.by } : e.why === "nothing" ? { key: "celebrate_nothing", rank: 2, p: 0.2, weird: 1, who: e.by } : { key: "celebrate_pass", rank: 2, p: 0.12, who: e.by };
     case "fb_polite": return { key: "polite", rank: 2, p: 0.35, who: e.by };
     case "fb_pass_chain": return { key: "pass_chain", rank: 2, p: 0.7 };
     case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };

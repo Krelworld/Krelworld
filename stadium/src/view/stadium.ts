@@ -4070,9 +4070,9 @@ export class StadiumScene extends Phaser.Scene {
       // Loop the bent-over half of the cycle; the first half is him straightening up.
       const n = this.frames(`${key}-drag`), h0 = Math.floor(n / 2), f = h0 + (moving ? Math.floor((tick + Math.abs(hash(a.id)) % 50) * 0.12) % (n - h0) : 0);
       sp.setTexture(`${key}-drag`, dirIndex(Math.atan2(dragged.y - a.y, dragged.x - a.x)) * n + f);
-    } else if (a.fb?.intent === "eat" && has("fall")) {
-      // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing.
-      const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4));
+    } else if (a.fb?.intent === "eat") {
+      // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing; without that sheet, bent double over it.
+      if (has("fall")) { const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4)); } else sp.setTexture(`${key}-rot`, di).setAngle(Math.cos(a.facing) < 0 ? -50 : 50);
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
       const n = this.frames(`${key}-search`);
       const h0 = Math.floor(n / 2);

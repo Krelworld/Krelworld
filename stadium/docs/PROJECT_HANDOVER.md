@@ -883,6 +883,13 @@ Commit messages end with the attribution lines the session specifies.
 
 ## Tests
 
+**On the final combined build (2 Dec, late; health, controls, maiming, preparations in the ground, the vat, knife work
+and hard throws): type-check clean; all twenty fast suites pass (the nineteen listed under "Where things stand" and
+`blades` 7); `stadium` in full (73 of 73) and `new` in full (36 of 36); in 3D at phone size with no page errors:
+`stress-capture`, `stress-chase` (one report: a crowd loop slow to decode in the headless browser), `stress-faults`
+(every injected fault reported and recovered, replays exactly), `controls`, `brawl`, `prep-away`, `vat`, `vat-beer`,
+`vitals`, `knife`, `victory-milk`, and one evening (`gun,up,oi,out`: spared). Run one at a time.**
+
 Since WP8 `aftermath` (10: the bulletin for every kind of day, every line recorded as written, the tally, the
 outcomes, the flags carried to a semi-final). **On the WP8 build (2 Dec): all fifteen fast suites pass; `new` in
 full (36 of 36); `stress-capture`, `stress-faults` and `stress-chase` pass in 3D and `victory` plays to the paper
@@ -907,6 +914,11 @@ copy of the build.
 
 ## Next actions
 
+0. **Ask the owner whether to deploy.** Everything since the 17:56 build is on the main branch and not live. Then his
+   phone: the health bar, loot, the fist and weapon slot, skip to kick-off, arms/legs/heads, the knife, hard throws,
+   the rooms that replaced the Preparation Centre, the vat. He is also owed an answer on the crash in the players'
+   tunnel (unexplained; ask for menu, Diagnostics, Copy report if it happens again) and a judgement on the pub
+   waste's strength (6 of 6).
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work.
 2. WP7 is merged into `claude/determined-lamport-hhdywr` (17:56, done by the WP8 session when it deployed, because

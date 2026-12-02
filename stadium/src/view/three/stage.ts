@@ -235,6 +235,11 @@ export class Stage3D {
     if (f.slot.size < 6) f.born = f.used;
     if (f.used - (f.born ?? 0) < 400) budget = Math.max(budget, 12);
     const c0x = Math.floor(x0 / CHUNK_M), c1x = Math.floor(x1 / CHUNK_M), c0z = Math.floor(z0 / CHUNK_M), c1z = Math.floor(z1 / CHUNK_M);
+    // Several tiles short at once (the camera came back out from a close look, somewhere it hadn't been): catch up
+    // in a frame or two. A hole in the pitch is worse than one slow frame.
+    let missing = 0;
+    for (let cz = c0z; cz <= c1z; cz++) for (let cx = c0x; cx <= c1x; cx++) if (!f.slot.has(`${cx},${cz}`)) missing++;
+    if (missing > budget) budget = Math.min(missing, 10);
     let changed = false;
     for (let cz = c0z; cz <= c1z; cz++) for (let cx = c0x; cx <= c1x; cx++) {
       const key = `${cx},${cz}`, had = f.slot.get(key);

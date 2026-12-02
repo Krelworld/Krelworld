@@ -3185,7 +3185,9 @@ export class StadiumScene extends Phaser.Scene {
         const a = s.actors[id], fb = a.fb;
         if (!fb || fb.status !== "playing") continue;
         const off = fb.bribed || (a.effects.frozen ?? 0) > tick || fb.fatigue > 0.85;
-        const label = fb.star && fb.team === 1 ? `★ ${a.name.split(" ").pop()}` : fb.role === "GK" ? `GK${off ? " ?" : ""}` : off ? "off his game" : "";
+        // (Tired legs alone don't earn a label: by the second half that was every man on the pitch.)
+        const done = fb.bribed || (a.effects.frozen ?? 0) > tick;
+        const label = fb.star && fb.team === 1 ? `★ ${a.name.split(" ").pop()}` : fb.role === "GK" ? `GK${off ? " ?" : ""}` : done ? "off his game" : "";
         if (!label) continue;
         const x = P.sx(a.x, a.y), y = P.sy(a.x, a.y) - P.S * 2.1;
         let t = this.instLabels[instI];

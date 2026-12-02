@@ -119,6 +119,12 @@ export function drawPrep(h: PrepHost): void {
       if (l && l.until > tick) { const k = (tick - l.from) / Math.max(1, l.until - l.from), hgt = l.h * 4 * k * (1 - k); pen.at(a.x, a.y, 0.02).flat(0.03); pen.pool(a.x, a.y, Math.max(0.35, 0.8 - hgt * 0.06), Math.max(0.2, 0.45 - hgt * 0.03), 0x000000, 0.28); }
     }
   }
+  // No 3D world (the fallback): the machines as green slabs with brass tops, and the dial, so there is something there.
+  if (!h.stage) {
+    const sp = prepSpots(), pg = new Pen(g, null, P);
+    for (const mc of sp.machines) { const cx = (mc.x0 + mc.x1) / 2, w32 = (mc.x1 - mc.x0) * 32; pg.at(cx, mc.y1).slab(0, 0, w32, mc.h * 32, 0x1f4d36).box(0, mc.h * 32 - 4, w32, 4, 0xc8a040); for (const wd of mc.windows) pg.at(wd.x, mc.y1).box(0, mc.h * 16, 14, 10, 0xf0e6c8); }
+    pg.at(sp.dial.x, sp.dial.y).box(0, 0, 3, 40, 0x1f4d36).dot(0, 48, 14, 0xc8a040).dot(0, 48, 11, 0xf0e6c8);
+  }
   // The capsule's pop at the far end: a puff for a second.
   v.landed = v.landed.filter((q) => now - q.t0 < 1200);
   for (const q of v.landed) { const k = (now - q.t0) / 1200; pen.at(q.x, q.y, 0.3).dot(0, 40 + k * 30, 8 + k * 14, 0xf0e6c8, 0.7 * (1 - k)); }

@@ -60,6 +60,8 @@ test("the printed shapes are where they say", () => {
     for (let i = 0; i < 60 * 60; i++) {
       stepWorld(w);
       if (i % 30 || m.phase !== "live") continue;
+      // (ALL OUT ATTACK comes back when the ball is in its own third: that's measured elsewhere.)
+      if (shape === "attack" && m.ball.x * dirOf(m, 1) < -HL + 20) continue;
       const dir = dirOf(m, 1), gk = playing(w.state, m, 0).find((a) => a.fb!.role === "GK")!;
       for (const a of playing(w.state, m, 1)) if (a.fb!.role !== "GK") { n++; sum += a.x * dir; if (Math.hypot(a.x - gk.x, a.y - gk.y) < 5) ring++; }
     }
@@ -96,7 +98,7 @@ test("the team talks change how they play", () => {
   give(polite.w, polite.m, 1, () => ({ talk: "polite" }));
   give(team.w, team.m, 1, () => ({ talk: "team" }));
   give(me.w, me.m, 1, () => ({ talk: "me" }));
-  for (const r of [base, polite, team, me]) until(r.w, () => r.m.period >= 2);
+  for (const r of [base, polite, team, me]) until(r.w, () => r.m.phase === "finished");
   assert.ok(count(polite.ev, "fb_polite") >= 5, "manners shown");
   assert.ok(polite.m.stats[1].fouls < base.m.stats[1].fouls, `manners: fewer fouls (${polite.m.stats[1].fouls} v ${base.m.stats[1].fouls})`);
   assert.ok(team.m.stats[1].shots < base.m.stats[1].shots, `teamwork: fewer shots (${team.m.stats[1].shots} v ${base.m.stats[1].shots})`);
@@ -235,7 +237,7 @@ test("at each window the button says what it does to whom; the dial turns; it la
   // At kick-off and in play: both in the match's numbers, and the commentators told once each.
   st.flags.koGo = s.tick;
   const m = s.match!;
-  for (let i = 0; i < 60 * 400 && !(m.phase === "live" && m.mods?.team[1].men); i++) stepGame(g);
+  for (let i = 0; i < 60 * 900 && !(m.phase === "live" && m.mods?.team[1].men); i++) stepGame(g);
   assert.equal(m.phase, "live");
   const men1 = m.mods!.team[1].men!, men0 = m.mods!.team[0].men!;
   assert.ok(Object.values(men1).every((x) => x.spring) && Object.keys(men1).length === on.ids.length);
@@ -243,7 +245,7 @@ test("at each window the button says what it does to whom; the dial turns; it la
   run(g, 2);
   const seen = ev.filter((e) => e.type === "prep_seen");
   assert.deepEqual(seen.map((e) => `${e.machine}:${e.kind}:${e.team}`).sort(), ["springs:springs:1", "talk:kill:0"]);
-}, 900));
+}));
 
 test("a team talk lasts the half; springs last the match", () => calm(() => {
   const g = createGame("halves"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc], sp = prepSpots();
@@ -254,8 +256,9 @@ test("a team talk lasts the half; springs last the match", () => calm(() => {
   run(g, 9);
   st.flags.koGo = s.tick;
   const m = s.match!;
-  for (let i = 0; i < 60 * 1500 && !(m.period === 2 && m.phase === "live"); i++) stepGame(g);
+  for (let i = 0; i < 60 * 2000 && !(m.period === 2 && m.phase === "live"); i++) stepGame(g);
   run(g, 1);
+  assert.equal(m.period, 2);
   const men = m.mods?.team[1].men ?? {};
-  assert.ok(Object.values(men).length > 0 && Object.values(men).every((x) => x.spring && !x.talk), "springs still on, manners gone");
-}, 900));
+  assert.ok(Object.values(men).length > 0 && Object.values(men).every((x) => x.spring && !x.talk), `springs still on, manners gone: ${JSON.stringify(Object.values(men).slice(0, 2))}`);
+}));

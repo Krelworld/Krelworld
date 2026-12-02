@@ -8,11 +8,11 @@ import { createGame, stepGame, type Game } from "../src/stadium/game";
 import { arrivalSpot, PLANT, setPace, SOLID, VENUE } from "../src/stadium/layout";
 import { options, type Option } from "../src/stadium/context";
 import { hasState } from "../src/stadium/fstates";
-import { cards, pinned } from "../src/stadium/missions";
+import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
 import { schemeState, schemeThings } from "../src/stadium/schemes";
-import { plantSpots, plantView, plantWatched, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
+import { plantSpots, plantView, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
 
 const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i < seconds * 60; i++) { each?.(); stepGame(g); } };
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
@@ -36,50 +36,41 @@ function atPlant(seed: string, o: { looked?: boolean; dray?: "gone" | "here" } =
   return { g, w, s, st, pc, ev, sp, sc, dray, stand, give, press };
 }
 
-/** Somebody who does only what the pinned step says: walks at where it points, and presses the big button when
- *  the big button says what the step says. Returns what he pressed and when the mission finished. */
+/** A new player at the plant (Option F: no plan tells him to go there; it's the strange machine beside where
+ *  the coach drops him): walks to the VISITORS hatch and presses the big button whenever it's one of the
+ *  plant's. Returns what he pressed and when Portugal's drinks were served. */
 function follow(g: Game, maxSecs: number) {
-  const w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
-  const WANT = [null, /^Roll the keg$/, /^Look at the pipes$/, /^Take a Rocket Tonic$/, /^Put in VISITORS pipe$/, null];
-  const pressed: { n: number; label: string; hint: string; t: number; ok: boolean }[] = [], steps: string[] = [];
+  const w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc], sc = schemeState(w, "special")!, to = plantSpots().atAway;
+  const WANT = /^(Look at the pipes|Take a Rocket Tonic|Put in VISITORS pipe)$/;
+  const pressed: { label: string; hint: string; t: number; ok: boolean }[] = [];
   let wait = 0;
-  for (let i = 0; i < maxSecs * 60 && !st.missions!.done.special; i++) {
-    const pin = pinned(w);
+  for (let i = 0; i < maxSecs * 60 && !sc.vars.done_away; i++) {
     pc.moveX = pc.moveY = 0;
-    if (pin && pin.id === "special") {
-      if (steps[steps.length - 1] !== pin.text) steps.push(pin.text);
-      const m = main(g, pc), want = WANT[pin.n];
-      if (wait > 0) wait--;
-      else if (m?.action && want?.test(m.label)) {
-        // (A second's thought before each press, and four to watch what the keg does.)
-        pressed.push({ n: pin.n, label: m.label, hint: whatItDoes(w, pc, m), t: s.tick / 60, ok: dispatch(w, m.action).ok });
-        wait = pin.n === 1 ? 240 : 60;
-      } else if (pin.where) {
-        const dx = pin.where.x - pc.x, dy = pin.where.y - pc.y, d = Math.hypot(dx, dy);
-        // (An amble, not a run: under the 0.9 that makes him sprint.)
-        if (d > 0.3) { pc.moveX = (dx / d) * 0.5; pc.moveY = (dy / d) * 0.5; }
-      }
+    const m = main(g, pc);
+    if (wait > 0) wait--;
+    else if (m?.action && WANT.test(m.label)) { pressed.push({ label: m.label, hint: whatItDoes(w, pc, m), t: s.tick / 60, ok: dispatch(w, m.action).ok }); wait = 60; }
+    else {
+      const dx = to.x - pc.x, dy = to.y - pc.y, d = Math.hypot(dx, dy);
+      // (An amble, not a run: under the 0.9 that makes him sprint.)
+      if (d > 0.3) { pc.moveX = (dx / d) * 0.5; pc.moveY = (dy / d) * 0.5; }
     }
     stepGame(g);
   }
-  return { pressed, steps, doneAt: (st.missions!.done.special ?? 0) / 60 };
+  return { pressed, doneAt: (sc.vars.done_away ?? 0) / 60 };
 }
 
-test("the Visitors' Special: following only the steps and the big button, Portugal's drinks are served inside three minutes", () => calm(() => {
+test("the Visitors' Special: walk up to the plant and press the big button; no keg, nobody minding it, Portugal's drinks served inside two minutes; then it's in his preparations", () => calm(() => {
   const g = createGame("special-1"), w = g.w, s = w.state, st = s.stadium!, ev = events(g), sc = schemeState(w, "special")!;
   run(g, 0.5);
-  const first = pinned(w)!;
-  assert.equal(first.id, "special", "it's the plan a new player is given");
-  assert.equal(first.text, "See what that idiot with the kegs is doing");
-  assert.match(cards(w).find((c) => c.id === "special")!.goal, /Portugal's drinks/);
-  assert.ok(!cards(w).some((c) => c.id === "home"), "Home Advantage isn't dealt yet");
+  assert.ok(!Object.values(s.items).some((i) => i.def === "keg"), "no kegs to roll (the keg puzzle is gone)");
+  assert.deepEqual(preparations(w), [], "nothing's handed out");
   const r = follow(g, 240);
-  assert.deepEqual(r.steps, ["See what that idiot with the kegs is doing", "Roll the loose keg", "While he's gone, look at the pipes", "Take a Rocket Tonic, or find something worse", "Put it in the VISITORS pipe", "Watch what it does to them"]);
-  assert.deepEqual(r.pressed.filter((p) => p.ok).map((p) => p.label).filter((l, i, a) => a.indexOf(l) === i), ["Roll the keg", "Look at the pipes", "Take a Rocket Tonic", "Put in VISITORS pipe"]);
-  assert.ok(r.doneAt > 0 && r.doneAt < 180, `finished at ${r.doneAt.toFixed(1)}s`);
+  assert.deepEqual(r.pressed.map((p) => p.ok), r.pressed.map(() => true));
+  assert.deepEqual(r.pressed.map((p) => p.label).filter((l, i, a) => a.indexOf(l) === i), ["Look at the pipes", "Take a Rocket Tonic", "Put in VISITORS pipe"]);
+  assert.ok(r.doneAt > 0 && r.doneAt < 120, `served at ${r.doneAt.toFixed(1)}s`);
   // Every press said what it would do first, briefly.
   for (const p of r.pressed) { assert.ok(p.hint.length > 8 && p.hint.length <= 72, `"${p.label}": "${p.hint}"`); assert.ok(!/—/.test(p.hint + p.label)); }
-  assert.equal(r.pressed.find((p) => p.n === 4)!.hint, "Portugal drink the Rocket Tonic. Wired till half-time. Wired men foul.");
+  assert.equal(r.pressed.find((p) => p.label === "Put in VISITORS pipe")!.hint, "Portugal drink the Rocket Tonic. Wired till half-time. Wired men foul.");
   // What he was told in plain English, and what he made of it.
   assert.ok(ev.some((e) => e.type === "scheme_cond" && e.text === "Whatever goes in here reaches Portugal's drinks."));
   assert.ok(ev.some((e) => e.type === "scheme_clue" && e.scheme === "special" && e.mutter === "Useful."));
@@ -99,11 +90,11 @@ test("the Visitors' Special: following only the steps and the big button, Portug
   assert.ok(ev.some((e) => e.type === "chain" && e.links.join(" > ") === "GROZZ PUTS ROCKET TONIC IN THE VISITORS PIPE > PORTUGAL DRINK THE ROCKET TONIC"));
   assert.ok(ev.some((e) => e.type === "mission_done" && e.mission === "special" && e.ok));
   assert.equal(s.match!.phase, "pre", "all of it before kick-off");
-  // And then the second card over the same plant is dealt.
+  // In his preparations: who it hits, ready, and when it lands. England's pipe was never touched, so it isn't there.
   run(g, 1);
-  const home = cards(w).find((c) => c.id === "home");
-  assert.ok(home, "Home Advantage is on the table once the first plan's done");
-  assert.match(home!.buys, /can go wrong/);
+  const p = preparations(w);
+  assert.deepEqual(p.map((x) => [x.id, x.who, x.state]), [["special", "Portugal", "ready"]]);
+  assert.match(p[0].note, /kick-off/);
   assert.ok(sc.vars.done_away && !sc.vars.done_home);
   void st;
 }, true)); // (with the kick-off that waits, as the game build has it)
@@ -184,7 +175,7 @@ test("the plant: the wrong pipe does it to England, and the lever undoes it unti
     assert.ok(hasState(w, "lethargic", 0), "England are half asleep"); assert.ok(!hasState(w, "lethargic", 1));
     assert.ok(ev.some((e) => e.type === "scheme_news" && /^ENGLAND'S DRESSING ROOM/.test(e.text)));
     assert.ok(!opt(g, pc, /^Flush/), "too late for the lever");
-    assert.equal(pinned(w)!.id, "special", "and the plan's still to do"); }
+    assert.ok(preparations(w).some((p) => p.id === "home" && p.who === "England"), "and it's down as England's"); }
   // Flushed in time: nothing's served, the token's back in his hand, and it can go down the right one.
   { const { g, w, s, pc, ev, stand, give, press, sc } = atPlant("special-wrong-2");
     give("sleepy_syrup"); stand("home");
@@ -218,43 +209,20 @@ test("the plant: the wrong pipe does it to England, and the lever undoes it unti
     assert.ok(hasState(w, "sick", 1) && !hasState(w, "hyper", 1), "the last drink wins"); }
 }));
 
-test("the plant: not while the drayman's looking", () => calm(() => {
-  const { g, w, s, pc, ev, sp, sc, dray, stand, give } = atPlant("special-watch", { looked: false, dray: "here" });
-  // He's stood three metres off, facing it, with nothing else on his mind.
-  const watch = () => { dray.hiddenIn = undefined; dray.x = sp.cx - 0.5; dray.y = sp.y1 + 4; dray.facing = -Math.PI / 2; dray.npc!.plan = [{ k: "wait", s: 60 }]; dray.npc!.mode = "routine"; dray.npc!.fetch = undefined; dray.npc!.duty = undefined; dray.npc!.gawk = undefined; };
-  const away = () => { dray.x = sp.cx - 0.5; dray.y = sp.y1 + 5; dray.facing = Math.PI / 2; };
-  watch();
-  assert.ok(plantWatched(w), "he's minding it");
+test("the plant: nobody minds it (WP2): with the drayman stood watching, looking, taking and loading all work, and he says nothing", () => calm(() => {
+  const { g, w, pc, ev, sp, sc, dray, stand } = atPlant("special-watch", { looked: false, dray: "here" });
+  dray.hiddenIn = undefined; dray.x = sp.cx - 0.5; dray.y = sp.y1 + 4; dray.facing = -Math.PI / 2; dray.npc!.plan = [{ k: "wait", s: 60 }]; dray.npc!.mode = "routine";
   const look = main(g, pc)!;
   assert.equal(look.label, "Look at the pipes");
-  assert.equal(whatItDoes(w, pc, look), "Not while the drayman's looking.");
-  assert.equal(dispatch(w, look.action!).ok, true);
-  assert.ok(!sc.clues.pipes, "he learns nothing");
-  assert.equal(ev.filter((e) => e.type === "special_no").length, 1);
-  assert.ok(ev.some((e) => e.type === "say" && e.by === dray.id), "and is told so");
-  // His back turned: the same press works.
-  away();
-  assert.ok(!plantWatched(w));
-  assert.equal(dispatch(w, look.action!).ok, true);
-  assert.ok(sc.clues.pipes);
-  // The crate, a hatch and the lever are all his to mind.
-  watch();
+  assert.equal(whatItDoes(w, pc, look), "A proper look at where they go.");
+  assert.equal(dispatch(w, look.action!).ok, true); assert.ok(sc.clues.pipes);
   dispatch(w, main(g, pc)!.action!);
-  assert.equal(pc.hand, null, "no tin while he's looking"); assert.equal(sc.vars.crate, 1);
-  const it = give("rocket_tonic"); stand("away");
-  const put = main(g, pc)!;
-  assert.equal(whatItDoes(w, pc, put), "Portugal drink the Rocket Tonic. Not while the drayman's looking.");
-  dispatch(w, put.action!);
-  assert.equal(it.loc.k, "hand", "it stays in his hand"); assert.equal(plantView(w)!.pipes.away, null);
-  away(); dispatch(w, put.action!); assert.equal(it.loc.k, "gone");
-  watch();
-  const fl = opt(g, pc, /^Flush the VISITORS pipe$/)!;
-  dispatch(w, fl.action!);
-  assert.ok(plantView(w)!.pipes.away, "nor the lever");
-  // He never says the same thing twice running.
-  const said = ev.filter((e) => e.type === "say" && e.by === dray.id).map((e) => e.text);
-  assert.ok(said.length >= 3); for (let i = 1; i < said.length; i++) assert.notEqual(said[i], said[i - 1]);
-  void s;
+  assert.equal(w.state.items[pc.hand!]?.def, "rocket_tonic", "the free tin");
+  stand("away");
+  assert.equal(whatItDoes(w, pc, main(g, pc)!), "Portugal drink the Rocket Tonic. Wired till half-time. Wired men foul.");
+  dispatch(w, main(g, pc)!.action!);
+  assert.ok(plantView(w)!.pipes.away, "it's in");
+  assert.ok(!ev.some((e) => e.type === "special_no"));
 }));
 
 test("the plant: seen from inside the ground before kick-off, it's on the big screen; a half's worth is gone at half-time", () => calm(() => {
@@ -279,34 +247,25 @@ test("the plant: seen from inside the ground before kick-off, it's on the big sc
   assert.equal(sc.vars.got_away, 0); assert.equal(sc.vars.got_home, 4);
 }));
 
-test("Home Advantage: the same plant, England's pipe, once the first plan's done", () => calm(() => {
-  const { g, w, s, pc, ev, stand, give, press } = atPlant("special-home");
-  give("rocket_tonic"); stand("away"); press(/^Put in VISITORS pipe$/);
-  run(g, SERVE_SECS + 2);
-  assert.ok(s.stadium!.missions!.done.special);
-  const card = cards(w).find((c) => c.id === "home")!;
-  assert.ok(card, "dealt");
-  assert.deepEqual(card.steps.map((x) => x.text), ["Find something for England's drinks", "Put it in the HOME pipe", "Wait for England's drinks to be served"]);
-  assert.equal(dispatch(w, { verb: "mission", actor: pc.id, arg: "home" }).ok, true);
-  run(g, 0.5);
-  assert.equal(pinned(w)!.text, "Find something for England's drinks");
-  // The tonic's behind the bar now the free one's gone.
-  const land = Object.values(s.actors).find((a) => a.npc?.shop === "pub")!;
-  pc.x = land.x; pc.y = land.y + 1.6;
-  assert.equal(dispatch(w, { verb: "buy", actor: pc.id, target: { k: "actor", id: land.id }, arg: "rocket_tonic" }).ok, true);
-  run(g, 0.5);
-  assert.equal(pinned(w)!.text, "Put it in the HOME pipe");
+test("Home Advantage: the same plant, England's pipe, any time; it's in his preparations as England's", () => calm(() => {
+  const { g, w, s, pc, ev, stand, press } = atPlant("special-home");
+  assert.ok(!preparations(w).some((p) => p.id === "home"));
+  // The free tonic, down England's pipe: on purpose, so no "wrong pipe" and the lever isn't the big button.
+  assert.equal(press(/^Take a Rocket Tonic$/).ok, true);
   stand("home");
   assert.equal(main(g, pc)!.label, "Put in HOME pipe");
   dispatch(w, main(g, pc)!.action!);
   run(g, 8);
   assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "home" && e.beats[e.beats.length - 1].caption === "MEANWHILE: ENGLAND'S DRINKS"));
   assert.ok(ev.some((e) => e.type === "scheme_line" && /Get that down you/.test(e.text)));
-  assert.notEqual(main(g, pc)?.label, "Flush the HOME pipe", "on purpose this time: the lever isn't the big button");
+  assert.notEqual(main(g, pc)?.label, "Flush the HOME pipe", "on purpose: the lever isn't the big button");
+  // (Looking at the pipes started the Visitors' Special too: that's on his list as under way.)
+  assert.deepEqual(preparations(w).filter((p) => p.id === "home").map((p) => [p.id, p.who, p.state]), [["home", "England", "under way"]]);
   run(g, SERVE_SECS);
-  assert.ok(hasState(w, "motivated", 0) && hasState(w, "hyper", 1));
+  assert.ok(hasState(w, "motivated", 0));
   assert.ok(ev.some((e) => e.type === "mission_done" && e.mission === "home" && e.ok));
-  void give;
+  assert.equal(preparations(w).find((p) => p.id === "home")!.state, "ready");
+  void s;
 }));
 
 test("the plant: Ronson, fed, leaves a token behind; and the yard still works round it", () => calm(() => {

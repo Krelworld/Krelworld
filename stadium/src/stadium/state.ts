@@ -172,8 +172,7 @@ export interface StadiumState {
   wanted: Wanted[];
   /** A bloke who has taken a fancy to Grozz in his frock (drag.ts). */
   creep?: import("./drag").Creep;
-  /** Kegs rolling, kegs being carried back (keg → who), and the chain Grozz has going. */
-  rolling?: import("./kegs").Roll[];
+  /** Big things being carried back by their owner (item → who), and the chain Grozz has going. */
   kegCarry?: Record<Id, Id>;
   chain?: import("./kegs").Chain;
   /** The cause graph (cause.ts), and the machine's open stimuli and problems (machine.ts). */

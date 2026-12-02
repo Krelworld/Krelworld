@@ -1,36 +1,23 @@
-// The first contraption: the drayman's kegs at the pub yard. Roll one off the stack and he goes after
-// it, leaving the back of the lorry open (a way in) and his post empty; anyone in its path goes over,
-// and has words with him about it. One rule, shown once: people leave their post to fix a problem.
-// The same rule already runs elsewhere (Para Steve and his chute, Lenny, Wally's card, the press pass).
+// Knock-ons, chains, and the pawn-shop comeback.
 //
-// It also keeps the chain: something Grozz does starts one; reactions within a few seconds add links;
-// the view names it on screen ("KEG → DRAYMAN GOES AFTER IT → LORRY LEFT OPEN").
+// (This file used to hold the drayman's rolling kegs, the first contraption. The owner had the keg puzzle
+// removed in Option F (WP2): it didn't say what it was for. The beer lorry, the drayman and stowing away
+// in the lorry stay, as their own opportunity; the kegs in the yard are scenery now.)
+//
+// What's left is shared: knockOn() names a knock-on as a chain ("CHUTE → STEVE GOES AFTER IT → POST LEFT
+// EMPTY") and counts it as someone leaving their post; the pawn shop sends whoever's stolen thing turned up
+// in the window to get it back.
 import type { World } from "../core/world";
-import type { Actor, Item } from "../core/types";
-import { ITEM_DEFS, spawnItem, moveItem } from "../core/items";
-import { registerVerb } from "../core/verbs";
-import { PACE, SOLID, VENUE } from "./layout";
+import type { Actor } from "../core/types";
+import { ITEM_DEFS, moveItem } from "../core/items";
+import { PACE } from "./layout";
 import { say } from "./npc";
 import { pick } from "../core/rng";
 import { chainLink, chainStart } from "./cause";
 
-const HOMES = [{ x: -31.6, y: 68.6 }, { x: -30.9, y: 68.9 }, { x: -31.25, y: 68.2 }];
-const LOOSE = { x: -30.1, y: 69.5 };
-const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
-
-export interface Roll { id: string; vx: number; vy: number; by: string }
 export type { Chain } from "./cause";
 export { chainStart, chainLink } from "./cause";
 type At = { x: number; y: number };
-
-/** A stack of three and one loose at the edge, by the pub's back door where the lorry loads. */
-export function spawnKegs(w: World): void {
-  const s = w.state;
-  for (const h of [...HOMES, LOOSE]) {
-    const it = spawnItem(s, "keg", { k: "ground", x: mx(h.x), y: h.y });
-    it.home = { x: mx(h.x), y: h.y };
-  }
-}
 
 /** The football's own knock-ons: Grozz puts it in, and whether it stands is up to the officials. */
 export function installChainHooks(w: World): void {
@@ -55,95 +42,18 @@ export function knockOn(w: World, who: Actor | At | undefined, why: "search" | "
   }
 }
 
-const wallAt = (x: number, y: number) => SOLID.some((q) => q.h3 >= 0.5 && x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h);
-const kegNear = (w: World, a: Actor, r = 1.8): Item | undefined =>
-  Object.values(w.state.items).find((i) => i.def === "keg" && i.loc.k === "ground" && Math.hypot(i.loc.x - a.x, i.loc.y - a.y) < r && !w.state.stadium!.kegCarry?.[i.id]);
-
-export function installKegs(): void {
-  registerVerb("shove", {
-    check: (w, act, actor) => {
-      const it = act.item ? w.state.items[act.item] : kegNear(w, actor);
-      if (!it || it.def !== "keg" || it.loc.k !== "ground") return "nothing to roll";
-      if (Math.hypot(it.loc.x - actor.x, it.loc.y - actor.y) > 1.9) return "too far";
-      if (w.state.stadium!.kegCarry?.[it.id]) return "he's got it";
-      return null;
-    },
-    perform: (w, act, actor) => {
-      const s = w.state, st = s.stadium!, it = (act.item ? s.items[act.item] : kegNear(w, actor))!;
-      const l = it.loc as { x: number; y: number };
-      // Away from you, the way you're facing; a good shove sends it six or seven metres.
-      let dx = l.x - actor.x, dy = l.y - actor.y; const d = Math.hypot(dx, dy) || 1;
-      dx = dx / d * 0.5 + Math.cos(actor.facing) * 0.5; dy = dy / d * 0.5 + Math.sin(actor.facing) * 0.5;
-      const k = Math.hypot(dx, dy) || 1, sp = 5.2;
-      st.rolling = (st.rolling ?? []).filter((r) => r.id !== it.id);
-      st.rolling.push({ id: it.id, vx: dx / k * sp, vy: dy / k * sp, by: actor.id });
-      if (actor.id === st.pc) { chainStart(w, actor.id, "KEG", l); it.cause = st.chain?.cur; it.causeAt = s.tick; it.movedBy = actor.id; }
-      w.bus.emit({ type: "keg_rolled", t: s.tick, by: actor.id, item: it.id, x: l.x, y: l.y });
-    },
-  });
-}
-
-export function stepKegs(w: World): void {
+/** The drayman says where his lorry's going, so you know what it is before you know what to do about it
+ *  (it's the way in nobody checks: stow away in the back). */
+export function stepDrayman(w: World): void {
   const s = w.state, st = s.stadium!, tick = s.tick;
-  // The first thing you see (the report's first-five-minutes staging): three seconds in, the loose keg
-  // slips off the top of the drayman's stack, clangs down and rolls to the edge, and he shouts at it.
-  // Something moving and a noise, in frame, before anyone has told you anything.
-  if (PACE.calm && !st.flags.kegIntro && tick === 60 * 3) {
-    st.flags.kegIntro = 1;
-    const it = Object.values(s.items).find((i) => i.def === "keg" && i.home && Math.abs(Math.abs(i.home.x) - Math.abs(mx(LOOSE.x))) < 0.05 && i.loc.k === "ground");
-    if (it && it.loc.k === "ground") {
-      const from = { x: mx(-31.25), y: 68.75 }, v = 1.33, d = Math.hypot(it.home!.x - from.x, it.home!.y - from.y) || 1;
-      it.loc.x = from.x; it.loc.y = from.y;
-      (st.rolling ??= []).push({ id: it.id, vx: ((it.home!.x - from.x) / d) * v, vy: ((it.home!.y - from.y) / d) * v, by: "intro" });
-      w.bus.emit({ type: "keg_slip", t: tick, item: it.id, x: from.x, y: from.y });
-      const dray = Object.values(s.actors).find((a) => a.npc?.job === "worker" && !a.dead && !a.hiddenIn);
-      if (dray) say(w, dray, pick(s.rng.world, ["Oi! Stay there, you bastard!", "Bloody thing. STAY.", "Not again. Every week."]), 3);
-    }
-  }
-  // Rolling: friction, walls stop it, people in the way go over.
-  if (st.rolling?.length) {
-    for (const r of st.rolling) {
-      const it = s.items[r.id];
-      if (!it || it.loc.k !== "ground") { r.vx = r.vy = 0; continue; }
-      const l = it.loc, nx = l.x + r.vx / 60, ny = l.y + r.vy / 60;
-      if (wallAt(nx, ny)) { r.vx *= -0.25; r.vy *= -0.25; }
-      else { l.x = nx; l.y = ny; }
-      r.vx *= 0.988; r.vy *= 0.988;
-      const sp = Math.hypot(r.vx, r.vy);
-      if (sp > 1.8) for (const id in s.actors) {
-        const a = s.actors[id];
-        if (a.id === r.by || a.dead || a.hiddenIn || a.downUntil > tick || a.fb || a.off || a.npc?.job === "dog") continue;
-        if (Math.hypot(a.x - l.x, a.y - l.y) > 0.65) continue;
-        a.downUntil = tick + 100; a.vx = a.vy = 0;
-        r.vx *= 0.6; r.vy *= 0.6;
-        w.bus.emit({ type: "bowled", t: tick, who: a.id, by: r.by, x: a.x, y: a.y });
-        chainLink(w, `BOWLED OVER ${(a.name.split(" ").pop() ?? "").toUpperCase()}`, a);
-        if (a.npc) { a.npc.why = "angry"; a.npc.whyUntil = tick + 60 * 8; st.flags[`kegVictim_${a.id}`] = tick + 100; }
-      }
-    }
-    st.rolling = st.rolling.filter((r) => Math.hypot(r.vx, r.vy) > 0.35);
-  }
-  if (tick % 10 !== 0) return;
+  if (!PACE.calm || tick % 10 !== 0) return;
   const dray = Object.values(s.actors).find((a) => a.npc?.job === "worker" && !a.dead);
-  // He says where this lot's going, so you know what the lorry is before you know what to do about it.
-  if (PACE.calm && dray?.npc && !dray.hiddenIn && dray.npc.mode === "routine" && !dray.npc.duty && !dray.npc.bubble && (tick === 60 * 8 || (tick > 60 * 8 && tick % (60 * 24) === 0))) {
+  if (dray?.npc && !dray.hiddenIn && dray.npc.mode === "routine" && !dray.npc.duty && !dray.npc.bubble && (tick === 60 * 8 || (tick > 60 * 8 && tick % (60 * 24) === 0))) {
     const lorry = Object.values(st.vehicles).find((v) => v.kind === "lorry");
     if (lorry && lorry.state === "loading") say(w, dray, pick(s.rng.world, ["Six more for the ground, then I'm round the back with this lot.", "Service gate, straight in. No queueing for me.", "Last run to the ground before kick-off, this.", "Straight into the loading bay, me. Nobody checks a beer lorry."]), 4);
   }
-  // A fella who's been bowled over has words with the drayman, if he's about.
-  for (const key in st.flags) {
-    if (!key.startsWith("kegVictim_") || st.flags[key] > tick) continue;
-    const v = s.actors[key.slice(10)]; delete st.flags[key];
-    if (!v?.npc || v.dead || !dray || Math.hypot(dray.x - v.x, dray.y - v.y) > 18) continue;
-    v.npc.plan = [{ k: "go", x: dray.x + 0.9, y: dray.y }, { k: "say", text: pick(s.rng.world, ["Oi! Watch your bloody kegs!", "You nearly broke my leg, you prick!", "Who taught you to stack kegs?!"]) }, { k: "wait", s: 3 }];
-    if (dray.npc) { dray.npc.plan.unshift({ k: "wait", s: 3 }); say(w, dray, pick(s.rng.world, ["Not my fault, mate!", "It rolled on its own!", "Some fat bloke did it!"]), 3); }
-    chainLink(w, "A ROW WITH THE DRAYMAN", v);
-  }
-  // Going after a keg that's out of place is custody (machine.ts): the same rule as anybody's anything.
 }
 
-/** The pawn shop: whoever's stolen thing turned up in the window storms over to get it back, leaving
- *  his post (the same rule as the keg: give people a problem and they go). */
 export function stepPawnSeek(w: World): void {
   const s = w.state, st = s.stadium!, tick = s.tick;
   if (!st.pawnSeek?.length || tick % 15 !== 0) return;
@@ -187,7 +97,7 @@ export function stepPawnBack(w: World): void {
   });
 }
 
-/** While he's off after a keg the lorry doesn't go without him: the back stays open. */
+/** While he's off after something of his the lorry doesn't go without him: the back stays open. */
 export function drayAway(w: World): boolean {
   const dray = Object.values(w.state.actors).find((a) => a.npc?.job === "worker" && !a.dead);
   return !!dray?.npc?.fetch;

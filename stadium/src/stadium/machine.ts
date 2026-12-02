@@ -240,7 +240,6 @@ function work(w: World, p: Problem): void {
       return;
     }
     if (it.loc.k !== "ground") { p.kind = "lost"; p.stage = 0; n.plan = []; return; }
-    if (st.rolling?.some((q) => q.id === it.id)) { if (!n.plan.length) n.plan = [{ k: "go", x: it.loc.x, y: it.loc.y }]; return; }
     if (dist(a, it.loc) < 1.15) {
       (st.kegCarry ??= {})[it.id] = a.id;
       n.plan = [{ k: "go", x: home.x, y: home.y + 0.6 }];
@@ -295,7 +294,7 @@ function stepCustody(w: World): void {
     if (l.k === "gone") { it.home = undefined; continue; }
     if (ground && dist(l, it.home) <= 1.4) continue;
     if (l.k === "hand" && l.a === owner.id) continue;
-    if (st.kegCarry?.[id] || st.rolling?.some((q) => q.id === id) || m.problems.some((p) => p.item === id)) continue;
+    if (st.kegCarry?.[id] || m.problems.some((p) => p.item === id)) continue;
     if (!free(w, owner) || owner.npc.duty || owner.npc.drawn) continue;
     // He notices if he's by where it should be, or it's in plain sight near him.
     if (!(dist(owner, it.home) < 9 || (ground && dist(owner, l) < 10))) continue;

@@ -31,11 +31,15 @@ export function createDog(w: World): void {
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
 
+/** Near enough to untie him: measured from the post he is tied to as well as from the dog, who lunges about on
+ *  the end of his rope (measured from the dog alone, the button came and went with every lunge). */
+export function canUntie(actor: Actor, dog: Actor): boolean { const p = dogPost(); return near(actor, dog, 1.8) || Math.hypot(actor.x - p.x, actor.y - p.y) < 2.7; }
+
 export function installDog(): void {
   registerVerb("untie", {
     check: (w, act, actor) => {
       const d = w.state.stadium!.dog, dog = d && w.state.actors[d.id];
-      return d && dog && d.state === "tied" && near(actor, dog, 1.8) ? null : "no dog to untie";
+      return d && dog && d.state === "tied" && canUntie(actor, dog) ? null : "no dog to untie";
     },
     perform: (w, act, actor) => {
       const s = w.state, d = s.stadium!.dog!;
@@ -180,7 +184,10 @@ function noise(w: World, dog: Actor, kind: "growl" | "bark" | "gnash", every: nu
   // In the game he's tied up where Grozz starts, and was a third of every sound heard. On the post or the
   // lead he's heard now and then (every ten to twenty seconds); loose, less than half as often as he was.
   const quiet = PACE.calm && every > 1 ? (st.dog?.state === "tied" || st.dog?.state === "led" ? 6 : 2.5) : 1;
-  st.flags.dogNoiseAt = tick + Math.round(every * quiet) + (tick % 17);
+  // (Owner, 2 Dec: "obnoxious... it just loops and loops". In the game a floor under all of it: tied up, a
+  // minute between noises; on the lead, most of a minute; set on somebody or loose, ten seconds or more.)
+  const floor = !PACE.calm || every <= 1 ? 0 : st.dog?.state === "tied" ? 60 * 60 : st.dog?.state === "led" ? 60 * 45 : 60 * 10;
+  st.flags.dogNoiseAt = tick + Math.max(floor, Math.round(every * quiet)) + (tick % 17);
   w.bus.emit({ type: "dog_noise", t: tick, kind, x: dog.x, y: dog.y });
 }
 

@@ -1,0 +1,333 @@
+// Hands-on quality (WP3): what the player's thumbs do, kept out of the scene file.
+//
+//  - Fight mode. A fist switch by the main button. On, every tap on a person is a blow (he walks in and
+//    lands it), the main button is the blow at whoever he's squared up to, and holding either keeps him
+//    swinging: the same man till he's down, then the next. No ring, no sheet, no list. It comes on by
+//    itself when blows are traded and goes off again when it's quiet; switched on by hand, it stays on.
+//  - One piece of passing writing at a time. Tips, ticks, cards and straps share one slot under the top
+//    row; the newest takes it. The line over the main button gives way when two other things are talking.
+//  - Ronson's orders (heel, guard, call back, let off), over the hand slot while he's yours.
+import type { Actor, Item } from "../core/types";
+import { defOf, hasProp } from "../core/items";
+import { dispatch, LUNGE, possibleVerbs } from "../core/verbs";
+import { can } from "../stadium/affordances";
+import { incapacitated } from "../stadium/combat";
+import { itemName, itemOptions, personName, type Option } from "../stadium/context";
+import { icon, type StadiumScene } from "./stadium";
+import { ITEM_TIPS, type ItemTarget } from "./itemhelp";
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const short = (n: string) => n.replace(/ \(.*\)$/, "").split(" ").pop() ?? n;
+
+/** How far off he'll go for somebody when the main button is the blow. */
+const REACH = 6.5;
+/** Seconds of quiet before a fight mode that came on by itself goes off again. */
+const CALM_SECS = 7;
+/** The rhythm of a held swing, in milliseconds. */
+const SWING_MS = 430, STAMP_MS = 650;
+
+export class Hands {
+  constructor(private sc: StadiumScene) {}
+
+  // ---------- Fight mode ----------
+  combat = false;
+  /** It came on by itself (blows were traded): it goes off again when things are quiet. */
+  auto = false;
+  private lastBlow = 0;
+  /** A finger is down on the main button, or on somebody. */
+  private hold: { who?: string } | null = null;
+  private nextSwing = 0;
+  private chain = 0;
+  private told = false;
+
+  setCombat(on: boolean, auto = false): void {
+    if (on === this.combat) { if (on && !auto) this.auto = false; return; }
+    this.combat = on; this.auto = on && auto; this.hold = null; this.chain = 0;
+    this.lastBlow = performance.now();
+    document.body.classList.toggle("combat", on);
+    const b = $("combatBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+    if (on) { this.sc.closeRing(); if (this.sc.sheetKind === "more" || this.sc.sheetKind === "item") this.sc.closeSheet(); }
+    if (on && !auto && !this.told) { this.told = true; this.sc.hint("Fight mode: tap anyone to hit them, hold to keep going"); }
+  }
+
+  /** Is fight mode on offer at all (not sat down, shut in somewhere, held in the cabin, driving, or out there in a kit)? */
+  private allowed(): boolean {
+    const sc = this.sc, pc = sc.pc, st = sc.s.stadium!;
+    return !!pc && !pc.hiddenIn && !pc.seated && !st.custody && !st.recover && !st.ending && !sc.inCab() && !pc.fb;
+  }
+  /** Can he swing this instant? (A hand on his collar or a cut to something else holds the blows; the mode stays.) */
+  private able(): boolean {
+    const sc = this.sc;
+    return this.allowed() && !sc.pc.heldBy && !sc.cine && !sc.sceneOn;
+  }
+
+  /** Who the main button would hit: somebody standing within a few strides (the one he's facing, or the one
+   *  he last tapped or hit, before the one who's merely nearest); failing that, a man on the floor at his feet. */
+  target(): Actor | null {
+    const sc = this.sc, pc = sc.pc, s = sc.s;
+    if (!this.able()) return null;
+    const fx = Math.cos(pc.facing), fy = Math.sin(pc.facing), lift = sc.liftOf(pc), fightId = sc.fight && performance.now() < sc.fight.until ? sc.fight.id : null;
+    let best: Actor | null = null, bs = 1e9, floor: Actor | null = null, fd = 2.6;
+    for (const id in s.actors) {
+      const a = s.actors[id];
+      if (a.id === pc.id || a.hiddenIn || !a.npc || a.npc.job === "dog" || a.fb || sc.liftOf(a) !== lift) continue;
+      const dx = a.x - pc.x, dy = a.y - pc.y, d = Math.hypot(dx, dy);
+      if (incapacitated(sc.w, a)) { if (!a.splat && d < fd) { fd = d; floor = a; } continue; }
+      if (a.dead || d > REACH) continue;
+      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0);
+      if (score < bs) { bs = score; best = a; }
+    }
+    return best ?? floor;
+  }
+
+  /** What the main button says in fight mode. */
+  label(t: Actor | null): string {
+    if (!t) return "Swing";
+    const pc = this.sc.pc, held = pc.hand ? this.sc.s.items[pc.hand] : undefined, w = held && hasProp(held, "weapon");
+    if (incapacitated(this.sc.w, t)) return `Stamp on ${short(personName(t))}`;
+    return `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Hit"} ${short(personName(t))}`;
+  }
+
+  /** One blow at this man: land it if he's in reach, walk in and land it if he's not; a stamp if he's down. */
+  swing(t: Actor | null): void {
+    const sc = this.sc, pc = sc.pc, now = performance.now();
+    if (!this.able()) return;
+    this.lastBlow = now;
+    if (!t) { // Nobody there: he swings at the air (so the button always answers).
+      sc.fp.punchAt = now; sc.audio.play("whoosh" as never, 0.5); this.nextSwing = now + SWING_MS; return;
+    }
+    sc.picked = t.id;
+    const base = { actor: pc.id, target: { k: "actor" as const, id: t.id } }, d = Math.hypot(t.x - pc.x, t.y - pc.y);
+    if (incapacitated(sc.w, t)) {
+      if (t.splat) return;
+      if (d < 1.7) { sc.pursue = null; sc.run({ label: "", priority: 1, action: { verb: "finish", ...base } }); }
+      else sc.setPursue({ id: t.id, kind: "stamp", until: now + 5000, path: [], pathAt: 0 });
+      this.nextSwing = now + STAMP_MS; return;
+    }
+    this.chain++;
+    const heavy = this.chain % 3 === 0;
+    if (d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) } }); }
+    else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + 6000, path: [], pathAt: 0 });
+    this.nextSwing = now + SWING_MS;
+    const act = $("act"); act.classList.add("swing"); setTimeout(() => act.classList.remove("swing"), 110);
+  }
+
+  /** A finger went down on somebody in the picture. True if fight mode took it (no ring, no walking). */
+  tapPerson(a: Actor, holdable: boolean): boolean {
+    if (!this.combat || !this.able()) return false;
+    const sc = this.sc;
+    // The dead and the burst are for going through, dragging and worse: their ring, as ever.
+    if (a.dead || a.splat || a.fb) return false;
+    sc.closeRing();
+    this.swing(a);
+    if (holdable) this.hold = { who: a.id };
+    return true;
+  }
+  /** The finger came up (anywhere). */
+  release(): void { this.hold = null; this.chain = 0; }
+  pressAct(): void { if (!this.combat) return; this.swing(this.target()); this.hold = {}; }
+
+  /** A blow landed, his or theirs. */
+  struck(byPc: boolean, hitPc: boolean): void {
+    if (!byPc && !hitPc) return;
+    this.lastBlow = performance.now();
+    if (byPc) this.nextSwing = Math.max(this.nextSwing, performance.now() + SWING_MS);
+    if (!this.combat && this.allowed()) this.setCombat(true, true);
+  }
+
+  /** Each frame, after the buttons have been worked out. */
+  step(): void {
+    const sc = this.sc, pc = sc.pc, now = performance.now();
+    if (!pc) return;
+    const able = this.able(), allowed = this.allowed();
+    const btn = $("combatBtn");
+    btn.hidden = !allowed || !!sc.ring || document.body.classList.contains("refmode");
+    if (this.combat) {
+      if (!allowed) { this.setCombat(false); }
+      else if (able) {
+        // Held: keep swinging. The man under the finger while he's worth hitting, then whoever's next.
+        if (this.hold && now >= this.nextSwing && pc.downUntil <= sc.s.tick && !(sc.pursue && now < sc.pursue.until)) {
+          const held = this.hold.who ? sc.s.actors[this.hold.who] : null;
+          const t = held && !held.hiddenIn && !held.splat && Math.hypot(held.x - pc.x, held.y - pc.y) < REACH + 2 ? held : this.target();
+          if (t) this.swing(t); else this.nextSwing = now + 200;
+        }
+        // Came on by itself and it's gone quiet: off again.
+        if (this.auto && !this.hold && now - this.lastBlow > CALM_SECS * 1000 && !sc.fightOn()) this.setCombat(false);
+      }
+    }
+    // Somebody's coming for him and the switch is off: it beats, so he knows it's there.
+    btn.classList.toggle("nudge", !this.combat && allowed && sc.fightOn());
+    this.dogBar();
+    this.quiet();
+  }
+
+  wire(): void {
+    const sc = this.sc;
+    $("combatBtn").addEventListener("click", () => { sc.audio.play("tap", 0.6); sc.buzz(15); this.setCombat(!this.combat); });
+    const act = $("act");
+    act.addEventListener("pointerdown", () => { if (this.combat) { sc.buzz(10); this.pressAct(); } });
+    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) act.addEventListener(ev, () => { if (this.hold && !this.hold.who) this.release(); });
+    for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, () => { if (this.hold?.who) this.release(); });
+    window.addEventListener("blur", () => this.release());
+    $("dogBar").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (b?.dataset.dog) this.dogOrder(b.dataset.dog); });
+  }
+
+  // ---------- The bag: two tabs, Items and Wardrobe ----------
+  // Items: one tile each, at least 44 points, and a tap does the obvious thing with it at once. Food and
+  // drink go down. Something you use on the world closes the bag with it in his hand and the places and
+  // people it's for lit up: tap one. Anything else goes into his hand. Hold a tile down to drop it. No
+  // lists of verbs, no "are you sure". Wardrobe (the scene's openWardrobe): him in the mirror and
+  // everything that goes on a body; tap to put it on or take it off.
+  tab: "items" | "wardrobe" = "items";
+  tabs(on: "items" | "wardrobe"): string {
+    this.tab = on;
+    return `<div class="tabs"><button data-tab="items" aria-pressed="${on === "items"}">Items</button><button data-tab="wardrobe" aria-pressed="${on === "wardrobe"}">Wardrobe</button><span class="cash">£${this.sc.pc.money}</span><button class="x" data-close="1" aria-label="Close">✕</button></div>`;
+  }
+  /** What a tap on this thing does, in a word or two, and how. */
+  obvious(it: Item): { say: string; go: "eat" | "use" | "hold" | "opt" | "phone"; opt?: Option } {
+    const sc = this.sc, pc = sc.pc, def = defOf(it), inHand = pc.hand === it.id;
+    if (it.def === "burner") return { say: "Make a call", go: "phone" };
+    if (it.def === "knife") { const o = itemOptions(sc.w, pc, it)[0]; return { say: inHand ? "Put it away" : "Get it out", go: "opt", opt: o }; }
+    if (it.def === "powder" && possibleVerbs(sc.w, { actor: pc.id }).includes("line")) return { say: "Do a line", go: "opt", opt: { label: "line", priority: 1, action: { verb: "line", actor: pc.id } } };
+    if (it.def === "radio") { const o = itemOptions(sc.w, pc, it).find((x) => x.action?.verb === "radio"); if (o) return { say: /dealt/.test(o.label) ? "Call it in" : "Send them away", go: "opt", opt: o }; }
+    if (can(it, "consume")) return { say: def.props.includes("food") ? "Eat it" : "Drink it", go: "eat" };
+    if ((["throw", "spike", "give", "plant", "smash", "show"] as const).some((v) => can(it, v)) || (can(it, "tool") && !["rifle", "parachute", "whistle"].includes(it.def))) return { say: "Use it", go: "use" };
+    return { say: inHand ? "In your hand" : "Take it out", go: "hold" };
+  }
+  openItems(): void {
+    const sc = this.sc, s = sc.s, pc = sc.pc;
+    sc.pt?.bag();
+    const items = [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && !defOf(it).slot);
+    const tiles = items.map((it) => {
+      const o = this.obvious(it), extra = it.def === "ticket" ? (it.void ? " (cancelled)" : it.used ? " (scanned)" : "") : it.spiked ? " (spiked)" : "";
+      return `<button class="tile${pc.hand === it.id ? " hand" : ""}" data-tile="${it.id}" data-def="${it.def}">${icon(it.def)}<b>${esc(itemName(it))}${extra}</b><i>${esc(o.say)}</i></button>`;
+    }).join("");
+    const worn = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).filter((id) => s.items[id] && defOf(s.items[id]).slot).length;
+    sc.sheet("bag", `${this.tabs("items")}<div class="tiles">${tiles || `<p class="dim">Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}.</p>`}</div>${tiles ? `<p class="dim foot">Tap a thing to use it. Hold it down to drop it.</p>` : ""}`, false);
+    // Held down: dropped, there and then (the secondary thing; no menu for it).
+    for (const b of document.querySelectorAll<HTMLElement>("#sheet .tile")) {
+      let timer = 0;
+      const id = b.dataset.tile!;
+      b.addEventListener("pointerdown", () => { clearTimeout(timer); timer = window.setTimeout(() => { b.dataset.dropped = "1"; this.drop(id); }, 520); });
+      for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => clearTimeout(timer));
+    }
+  }
+  private drop(id: string): void {
+    const sc = this.sc, it = sc.s.items[id];
+    if (!it) return;
+    const r = dispatch(sc.w, { verb: "drop", actor: sc.pc.id, item: id });
+    if (!r.ok) { sc.audio.play("nope", 0.8); sc.hint(r.reason ?? "Can't drop that here"); } else { sc.audio.play("tap", 0.7); sc.buzz(20); }
+    if (sc.sheetKind === "bag") this.openItems();
+  }
+  /** A tile was tapped: the obvious thing, now. */
+  useTile(id: string, el?: HTMLElement): void {
+    const sc = this.sc, pc = sc.pc, it = sc.s.items[id];
+    if (el?.dataset.dropped || !it || it.loc.k === "gone") return;
+    const o = this.obvious(it);
+    const fail = (why?: string) => { sc.audio.play("nope", 0.8); if (why) sc.hint(why); };
+    if (o.go === "phone") { sc.openPhone("burner"); return; }
+    if (o.go === "eat") {
+      const drink = defOf(it).props.includes("liquid");
+      const r = dispatch(sc.w, { verb: "consume", actor: pc.id, item: id });
+      if (!r.ok) fail(r.reason); else sc.audio.play(drink ? "gulp" : "munch", 0.9);
+      this.openItems(); return;
+    }
+    if (o.go === "opt" && o.opt?.action) {
+      const r = dispatch(sc.w, o.opt.action);
+      if (!r.ok) { fail(r.reason); this.openItems(); return; }
+      sc.audio.play("tap", 0.7);
+      if (o.opt.action.verb === "radio" || o.opt.action.verb === "line") sc.closeSheet(); else this.openItems();
+      return;
+    }
+    if (o.go === "use") { sc.closeSheet(); sc.startUse(id); return; }
+    if (pc.hand !== id) { const r = dispatch(sc.w, { verb: "hold", actor: pc.id, item: id }); if (!r.ok) { fail(r.reason); return; } }
+    sc.audio.play("tap", 0.7);
+    sc.closeSheet();
+    if (ITEM_TIPS[it.def]) sc.hint(ITEM_TIPS[it.def]);
+  }
+  /** While he's choosing where to use the thing in his hand: the people it could go to, lit like the places. */
+  peopleFor(it: Item): ItemTarget[] {
+    const sc = this.sc, pc = sc.pc, s = sc.s;
+    const toAnyone = can(it, "give") || can(it, "plant") || can(it, "throw"), toStaff = can(it, "show");
+    if (!toAnyone && !toStaff) return [];
+    const out: { t: ItemTarget; d: number }[] = [];
+    for (const id in s.actors) {
+      const a = s.actors[id];
+      if (a.id === pc.id || !a.npc || a.npc.job === "dog" || a.hiddenIn || a.dead || a.downUntil > s.tick || a.seated) continue;
+      if (!toAnyone && !["turnstile", "doorguard", "steward", "police"].includes(a.npc.job)) continue;
+      const d = Math.hypot(a.x - pc.x, a.y - pc.y);
+      if (d < 10) out.push({ t: { x: a.x, y: a.y, label: personName(a) }, d });
+    }
+    return out.sort((p, q) => p.d - q.d).slice(0, 5).map((o) => o.t);
+  }
+
+  // ---------- Ronson's orders ----------
+  // While he's yours: Guard (he goes for anyone who lays a hand on Grozz), Get (set him on the man named on
+  // the button), Let off; and once he's off or on somebody, Here (back onto the lead; a pie in the hand
+  // always works). The lead itself is drawn by the scene.
+  private dogKey = "";
+  private dogSaid = new Set<string>();
+  private dogFoe(): Actor | null {
+    const sc = this.sc, pc = sc.pc, p = sc.picked ? sc.s.actors[sc.picked] : null;
+    if (p && p.id !== pc.id && p.npc && p.npc.job !== "dog" && !p.dead && !p.hiddenIn && Math.hypot(p.x - pc.x, p.y - pc.y) < 18) return p;
+    const t = this.target();
+    return t && !incapacitated(sc.w, t) ? t : null;
+  }
+  private dogBar(): void {
+    const sc = this.sc, pc = sc.pc, st = sc.s.stadium!, d = st.dog, el = $("dogBar"), dog = d ? sc.s.actors[d.id] : null;
+    const free = !pc.heldBy && !pc.hiddenIn && !pc.seated && !st.custody && !st.recover && !st.ending && !sc.cine && !sc.sceneOn && !pc.fb && !sc.sheetKind && !sc.ring;
+    let key = "";
+    if (d && dog && free) {
+      if (d.state === "led") { const foe = this.dogFoe(); key = `led|${d.guard ? 1 : 0}|${foe?.id ?? ""}`; }
+      else if ((d.state === "loose" || d.state === "sicced") && Math.hypot(dog.x - pc.x, dog.y - pc.y) < 45) key = "off";
+    }
+    if (key === this.dogKey) return;
+    this.dogKey = key;
+    el.hidden = !key;
+    if (!key) return;
+    if (key === "off") el.innerHTML = `<button class="hit44" data-dog="here">Here!</button>`;
+    else {
+      const foe = this.dogFoe();
+      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 7))}</button>` : ""}<button class="hit44${d!.guard ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button>`;
+    }
+  }
+  private dogOrder(k: string): void {
+    const sc = this.sc, pc = sc.pc, base = { actor: pc.id };
+    const foe = k === "get" ? this.dogFoe() : null;
+    const act = k === "guard" ? { verb: "guard", ...base } : k === "off" ? { verb: "release", ...base } : k === "here" ? { verb: "recall", ...base } : foe ? { verb: "sic", ...base, target: { k: "actor" as const, id: foe.id } } : null;
+    if (!act) return;
+    const r = dispatch(sc.w, act);
+    sc.audio.play("tap", 0.6); sc.buzz(15);
+    if (!r.ok) { sc.hint(r.reason ?? "He's not listening"); return; }
+    // The first time each order is given, what it does (after that, the button's word is enough).
+    const says: Record<string, string> = { guard: sc.s.stadium!.dog?.guard ? "Ronson goes for anyone who lays a hand on you" : "Ronson's back at heel", get: "He mauls him, then comes back to you", off: "Off the lead: he goes for whoever's nearest", here: "Back onto the lead. A pie in your hand always works" };
+    if (!this.dogSaid.has(k) || k === "guard") { this.dogSaid.add(k); sc.hint(says[k]); }
+    this.dogKey = "?";
+  }
+
+  // ---------- One piece of passing writing at a time ----------
+  private seen = new Map<Element, number>();
+  private quiet(): void {
+    const sc = this.sc, now = performance.now();
+    const up: HTMLElement[] = [];
+    for (const id of ["hint", "chainStrap", "itemCard", "toast"]) { const el = $(id); if (el && !el.hidden) up.push(el); }
+    for (const el of document.querySelectorAll<HTMLElement>(".ticked")) up.push(el);
+    for (const el of up) if (!this.seen.has(el)) this.seen.set(el, now);
+    for (const el of [...this.seen.keys()]) if (!up.includes(el as HTMLElement)) this.seen.delete(el);
+    if (up.length > 1) {
+      const newest = up.reduce((a, b) => ((this.seen.get(b) ?? 0) >= (this.seen.get(a) ?? 0) ? b : a));
+      for (const el of up) if (el !== newest) { if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
+    }
+    const note = up.length > 0;
+    const ticker = $("ticker"), strip = $("custody");
+    const want = note ? "hidden" : "";
+    if (ticker.style.visibility !== want) ticker.style.visibility = want;
+    const tickerUp = !note && ticker.childElementCount > 0;
+    const stripUp = !strip.hidden && strip.classList.contains("strip");
+    const world = sc.talkN > 0 || (sc.pcLine && sc.pcLine.until > now) || sc.boards.some((b) => b.visible);
+    const pieces = (note ? 1 : 0) + (tickerUp ? 1 : 0) + (stripUp ? 1 : 0) + (world ? 1 : 0);
+    const hint = $("actHint"), hv = pieces >= 2 || this.combat ? "hidden" : "";
+    if (hint.style.visibility !== hv) hint.style.visibility = hv;
+  }
+}

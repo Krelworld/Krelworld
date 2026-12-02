@@ -33,6 +33,10 @@
 //   { "do": "fast", "s": 300 }                     skip game time (breaks exact replay)
 //   { "do": "eval", "js": "sc.pc.money = 200" }      set something up from inside the page (sc is the scene; breaks replay)
 //   { "do": "strike" }                             punch whoever is nearest (for noise and mayhem checks)
+//   { "do": "hud", "name": "idle" }                measure how much of the screen the HUD covers just now (hud.json)
+//   { "do": "menus", "name": "rampage", "reset": true }  note how many taps, sheets and rings there have been (and start counting again)
+//   { "do": "press", "sel": "#act", "s": 2 }       hold a finger on something in the HUD for a while
+//   { "do": "tapwho", "job": "fan", "s": 0 }       tap the nearest person (of a job, if given) on the picture; "s" holds the finger down
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path"), http = require("http");
 const { execFileSync } = require("child_process");
@@ -101,7 +105,12 @@ function serve(dir) {
       }, 250); }
     const small = (e) => { const o = {}; for (const k in e) { const v = e[k]; if (v === null || ["string", "number", "boolean"].includes(typeof v)) o[k] = typeof v === "string" ? v.slice(0, 120) : v; else if (Array.isArray(v) && v.length < 12 && v.every((x) => typeof x !== "object")) o[k] = v; } return o; };
     sc.w.bus.on((e) => { if (!Q.has(e.type)) window.__qa.events.push(small(e)); });
-    const vis = (id) => { const el = document.getElementById(id); return !!el && !el.hidden && getComputedStyle(el).display !== "none" && el.offsetParent !== null && (el.textContent ?? "").trim().length > 0; };
+    const vis = (id) => { const el = document.getElementById(id); if (!el || el.hidden) return false; const cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && el.offsetParent !== null && (el.textContent ?? "").trim().length > 0; };
+    // Menus: every sheet and every ring of buttons round a person that opens, and every tap it took (for "no menus" and "three taps" checks).
+    { const m = (window.__qa.menus = { sheets: [], rings: 0, taps: 0 });
+      const s0 = sc.sheet.bind(sc); sc.sheet = (k, h, c) => { m.sheets.push(k); return s0(k, h, c); };
+      const r0 = sc.openPerson.bind(sc); sc.openPerson = (...a) => { m.rings++; return r0(...a); };
+      window.addEventListener("pointerdown", () => { m.taps++; }, true); }
     setInterval(() => {
       const s = sc.s, cam = sc.cameras.main, v = cam.worldView, pc = sc.pc, P = sc.P;
       // Text on screen: HUD lines, sheets, and the world's bubbles and boards.
@@ -165,6 +174,50 @@ function serve(dir) {
     else if (st.do === "eval") { const r = await p.evaluate((js) => { try { return String(new Function("sc", js)(window.__scene)); } catch (e) { return "ERROR " + e.message; } }, st.js); fs.appendFileSync(path.join(OUT, "steps.log"), `eval: ${r}\n`); await run(st.ms ?? 500); }
     else if (st.do === "fast") { await p.evaluate((n) => window.__fast(n), st.s); await run(1500); }
     else if (st.do === "click") { if (await p.isVisible(st.sel)) await p.click(st.sel, { timeout: 3000 }).catch(() => fs.appendFileSync(path.join(OUT, "steps.log"), `click ${st.sel}: WENT AWAY\n`)); else fs.appendFileSync(path.join(OUT, "steps.log"), `click ${st.sel}: NOT VISIBLE\n`); await run(500); }
+    else if (st.do === "hud") {
+      // The HUD's footprint: the share of the screen under any visible piece of it (a 2 px grid over the union of their boxes).
+      const m = await p.evaluate(() => {
+        const sel = "#score,#plan,#fst,#where,#eye,#track,#todo,#money,#right button,#radarBox,#ticker .line,#hint,#toast,#speed,#refBar button,#actHint,#instBtn,#hit,#throw,#bagBtn,#useBtn,#moreBtn,#act,#custody,#itemCard,#chainStrap,#useBanner,#lineBtn,#combatBtn,#dogBar button,#ring .rb,#ring .who,.ticked";
+        const W = window.innerWidth, H = window.innerHeight, G = 2, cols = Math.ceil(W / G), rows = Math.ceil(H / G), grid = new Uint8Array(cols * rows), parts = [];
+        for (const el of document.querySelectorAll(sel)) {
+          const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+          if (el.hidden || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05 || r.width < 2 || r.height < 2 || el.closest("[hidden]")) continue;
+          const x0 = Math.max(0, Math.floor(r.left / G)), x1 = Math.min(cols, Math.ceil(r.right / G)), y0 = Math.max(0, Math.floor(r.top / G)), y1 = Math.min(rows, Math.ceil(r.bottom / G));
+          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) grid[y * cols + x] = 1;
+          parts.push({ id: el.id || el.className || el.tagName, w: Math.round(r.width), h: Math.round(r.height), text: (el.textContent || "").trim().slice(0, 40) });
+        }
+        let n = 0; for (const v of grid) n += v;
+        const sc = window.__scene, world = [...(sc.bubbles ?? []), ...(sc.boards ?? [])].filter((t) => t.visible && t.text).length;
+        return { pct: Math.round((n / grid.length) * 1000) / 10, pieces: parts.length, worldText: world, small: parts.filter((q) => /BUTTON/i.test(q.id) || q.h < 44 || q.w < 44).length, parts };
+      });
+      const f = path.join(OUT, "hud.json"), all = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
+      all.push({ name: st.name ?? "hud", ...m }); fs.writeFileSync(f, JSON.stringify(all, null, 1));
+      fs.appendFileSync(path.join(OUT, "steps.log"), `hud ${st.name ?? ""}: ${m.pct}% of the screen, ${m.pieces} pieces, ${m.worldText} in the world\n`);
+      await shot(`hud-${st.name ?? "x"}`);
+    }
+    else if (st.do === "press") {
+      const box = (await p.isVisible(st.sel)) ? await p.locator(st.sel).first().boundingBox() : null;
+      if (!box) fs.appendFileSync(path.join(OUT, "steps.log"), `press ${st.sel}: NOT VISIBLE\n`);
+      else { await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down(); await run((st.s ?? 1) * 1000); await p.mouse.up(); }
+      await run(300);
+    }
+    else if (st.do === "tapwho") {
+      // A finger on the nearest person in the picture (not a call into the game): what a player's tap does.
+      const c = await p.evaluate(([job, max]) => {
+        const sc = window.__scene, pc = sc.pc, cam = sc.cameras.main, P = sc.P, d = window.devicePixelRatio || 1, r = sc.game.canvas.getBoundingClientRect();
+        const cs = Object.values(sc.s.actors).filter((a) => a.id !== pc.id && !a.hiddenIn && a.npc && a.npc.job !== "dog" && (!job || a.npc.job === job) && !(a.dead && job !== "dead"))
+          .map((a) => ({ a, d: Math.hypot(a.x - pc.x, a.y - pc.y), cx: r.left + (P.sx(a.x, a.y) - cam.worldView.x) * cam.zoom / d, cy: r.top + (P.sy(a.x, a.y, 0.9) - cam.worldView.y) * cam.zoom / d }))
+          .filter((q) => q.d < (max ?? 12) && q.cx > window.innerWidth * 0.47 && q.cx < window.innerWidth - 10 && q.cy > 110 && q.cy < window.innerHeight - 190).sort((p1, p2) => p1.d - p2.d);
+        return cs[0] ? { cx: cs[0].cx, cy: cs[0].cy, id: cs[0].a.id, name: cs[0].a.name } : null;
+      }, [st.job ?? null, st.max ?? null]);
+      if (!c) fs.appendFileSync(path.join(OUT, "steps.log"), "tapwho: NOBODY ON THE RIGHT HALF OF THE SCREEN\n");
+      else { await p.mouse.move(c.cx, c.cy); await p.mouse.down(); await run((st.s ?? 0) * 1000 + 60); await p.mouse.up(); fs.appendFileSync(path.join(OUT, "steps.log"), `tapwho: ${c.name} (${c.id})\n`); }
+      await run(st.after ?? 500);
+    }
+    else if (st.do === "menus") {
+      const m = await p.evaluate((reset) => { const m = window.__qa.menus, out = { sheets: [...m.sheets], rings: m.rings, taps: m.taps }; if (reset) { m.sheets.length = 0; m.rings = 0; m.taps = 0; } return out; }, !!st.reset);
+      fs.appendFileSync(path.join(OUT, "steps.log"), `menus ${st.name ?? ""}: ${m.taps} taps, ${m.sheets.length} sheets${m.sheets.length ? " (" + m.sheets.join(", ") + ")" : ""}, ${m.rings} rings\n`);
+    }
     else if (st.do === "close") { await p.evaluate(() => window.__scene.closeSheet()); await run(300); }
     else if (st.do === "act") {
       // Press the main button if it's there and nothing is covering it (a first-timer would be stopped by a sheet too).

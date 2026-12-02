@@ -25,6 +25,8 @@ export function createDog(w: World): void {
   s.actors[id] = dog;
   // He's Grozz's. Nobody minds you untying your own dog.
   st.dog = { id, state: "tied", target: null, owner: st.pc, bitten: 0, nextBite: 0 };
+  // A guard dog's memory: who last hit his owner, for three seconds.
+  w.bus.on((e) => { const d = w.state.stadium?.dog; if (d && e.type === "struck" && e.who === w.state.stadium!.pc && e.by !== d.id) d.threat = { id: e.by, until: e.t + 180 }; });
 }
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
@@ -103,6 +105,36 @@ export function installDog(): void {
       }
     },
   });
+  // "Watch 'em." On the lead and told to guard, he goes for whoever lays a hand on Grozz (WP3). Said again, he's at heel.
+  registerVerb("guard", {
+    check: (w) => { const d = w.state.stadium!.dog; return d && (d.state === "led" || d.state === "returning") ? null : "you haven't got the dog"; },
+    perform: (w, act, actor) => {
+      const s = w.state, d = s.stadium!.dog!;
+      d.guard = act.arg ? act.arg === "on" : !d.guard;
+      say(w, actor, d.guard ? pick(s.rng.world, ["Watch 'em, Ronson.", "Ronson. Anyone touches me, you have 'em.", "Eyes open, boy."]) : pick(s.rng.world, ["Easy, Ronson. Heel.", "Leave it, boy. Heel."]), 2);
+      w.bus.emit({ type: "dog_guard", t: s.tick, on: d.guard, by: actor.id });
+    },
+  });
+  // "RONSON! HERE!" Off the lead or on somebody, he comes back and the lead's in your hand again. Not from his
+  // dinner, though, unless you've a pie in your hand yourself: then he drops anything, and the pie's his.
+  registerVerb("recall", {
+    check: (w, _act, actor) => {
+      const d = w.state.stadium!.dog, dog = d && w.state.actors[d.id];
+      if (!d || !dog || (d.state !== "loose" && d.state !== "sicced")) return "he's not off the lead";
+      return Math.hypot(dog.x - actor.x, dog.y - actor.y) < 45 ? null : "he can't hear you from there";
+    },
+    perform: (w, _act, actor) => {
+      const s = w.state, d = s.stadium!.dog!, dog = s.actors[d.id];
+      const bait = actor.hand && hasProp(s.items[actor.hand], "food") ? s.items[actor.hand] : undefined;
+      const busy = !!d.food || (d.eatUntil ?? 0) > s.tick;
+      say(w, actor, pick(s.rng.world, bait ? ["RONSON! PIE!", "Ronson! Look what I've got!"] : ["RONSON! HERE!", "RONSON! Get back 'ere!", "Ronson! Heel, you nutter!"]), 2);
+      if (busy && !bait) { w.bus.emit({ type: "dog_recall", t: s.tick, ok: false, by: actor.id, why: "eating" }); return; }
+      d.state = "returning"; d.target = null; d.maul = 0; d.food = undefined;
+      if (bait) d.eatUntil = 0;
+      say(w, dog, "Woof.", 1.2);
+      w.bus.emit({ type: "dog_recall", t: s.tick, ok: true, by: actor.id, bait: !!bait });
+    },
+  });
   registerVerb("leash", {
     check: (w, act, actor) => {
       const d = w.state.stadium!.dog, dog = d && w.state.actors[d.id];
@@ -123,6 +155,22 @@ function nearestVictim(w: World, dog: Actor, from: { x: number; y: number }, r: 
     if (d < bd) { bd = d; best = a; }
   }
   return best;
+}
+
+/** Who a guarding dog goes for: the one holding Grozz, the one who's just hit him, or a steward or copper who
+ *  is after him for something and within a couple of strides. Nobody else: a guard dog is not a loose dog. */
+function guardTarget(w: World, pc: Actor): Actor | null {
+  const s = w.state, d = s.stadium!.dog!, tick = s.tick;
+  const ok = (a: Actor | undefined): a is Actor => !!a && !a.dead && !a.hiddenIn && a.downUntil <= tick && a.id !== d.id && a.id !== pc.id;
+  const holder = pc.heldBy ? s.actors[pc.heldBy] : undefined;
+  if (ok(holder)) return holder;
+  if (d.threat && d.threat.until > tick) { const a = s.actors[d.threat.id]; if (ok(a) && Math.hypot(a.x - pc.x, a.y - pc.y) < 9) return a; }
+  for (const id in s.actors) {
+    const a = s.actors[id], n = a.npc;
+    if (!n || n.target !== pc.id || !ok(a)) continue;
+    if ((n.mode === "chase" || n.mode === "approach") && n.crime >= 1 && Math.hypot(a.x - pc.x, a.y - pc.y) < 3.2) return a;
+  }
+  return null;
 }
 
 /** Snarling, barking, gnashing: a sound for the view, now and then. */
@@ -209,6 +257,18 @@ export function stepDog(w: World): void {
       if (pc.hiddenIn) { dog.x = pc.x; dog.y = pc.y; break; }
       // On a lead it stays on a lead: through gates, over turnstiles, wherever.
       if (!near(pc, dog, 3.5)) { dog.x = pc.x - Math.cos(pc.facing) * 1.2; dog.y = pc.y - Math.sin(pc.facing) * 1.2; }
+      // Told to guard: whoever has hold of Grozz, has just hit him, or is coming to take him and is nearly on
+      // him, gets the dog (the lead goes with him). It is still Grozz's dog and Grozz's crime.
+      if (d.guard && tick >= d.nextBite) {
+        const foe = guardTarget(w, pc);
+        if (foe) {
+          d.state = "sicced"; d.target = foe.id; d.maul = 0; d.threat = undefined;
+          say(w, dog, "GRRRRRAAAH!", 1.5);
+          w.bus.emit({ type: "dog_sicced", t: tick, by: pc.id, on: foe.id, x: dog.x, y: dog.y, guard: true });
+          crime(w, pc, isSecurity(foe) || !!foe.off ? "his dog went for an official" : "his dog went for someone", 2, foe);
+          break;
+        }
+      }
       // It pulls towards anyone near, lunging to the end of the lead; people give you room.
       const t = nearestVictim(w, dog, pc, 4.5);
       if (t) {
@@ -239,7 +299,12 @@ export function stepDog(w: World): void {
     case "returning":
       if (!pc || pc.hiddenIn) { d.state = "loose"; break; }
       chase(pc.x, pc.y, 6.5, 1);
-      if (near(pc, dog, 1.6)) d.state = "led";
+      if (near(pc, dog, 1.6)) {
+        d.state = "led";
+        // Called back with a pie: he has it out of your hand before you've got the lead.
+        const bait = pc.hand && hasProp(s.items[pc.hand], "food") ? s.items[pc.hand] : undefined;
+        if (bait && PACE.calm) { moveItem(s, bait.id, { k: "gone" }); d.eatUntil = tick + 60 * 2; noise(w, dog, "gnash", 1); w.bus.emit({ type: "dog_fed", t: tick, item: bait.def }); }
+      }
       if (!near(pc, dog, 45)) d.state = "loose";
       break;
     case "loose": {

@@ -1,0 +1,11 @@
+{ "name": "hudsize", "seed": "qa-hud", "about": "How much of a phone screen the HUD covers, in the states a player spends his time in: just arrived, walking about, next to somebody, at the hydration plant, in trouble, in the ground.", "everyMs": 600000, "maxShots": 30,
+  "steps": [
+    { "do": "wait", "s": 4 }, { "do": "hud", "name": "arrived" },
+    { "do": "wait", "s": 9 }, { "do": "hud", "name": "settled" },
+    { "do": "walk", "x": -24.6, "y": 66.1, "r": 0.4, "max": 40 }, { "do": "wait", "s": 2 }, { "do": "hud", "name": "at-the-plant" },
+    { "do": "walk", "x": -23.5, "y": 69.5, "r": 1.0, "max": 20 }, { "do": "wait", "s": 2 }, { "do": "hud", "name": "next-to-someone" },
+    { "do": "walk", "x": -10, "y": 56, "r": 1.5, "max": 40 }, { "do": "wait", "s": 2 }, { "do": "hud", "name": "on-the-approach" },
+    { "do": "strike" }, { "do": "wait", "s": 2 }, { "do": "hud", "name": "after-a-punch" },
+    { "do": "wait", "s": 6 }, { "do": "hud", "name": "in-trouble" },
+    { "do": "tp", "x": 0, "y": 41, "admit": true, "settle": 8 }, { "do": "hud", "name": "in-the-ground" }
+  ] }

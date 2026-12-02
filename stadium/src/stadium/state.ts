@@ -258,6 +258,10 @@ export interface StadiumState {
     /** Food he's after (any food on the floor nearby: the second rule), and when he's done eating. */
     food?: Id;
     eatUntil?: number;
+    /** Told to guard (WP3): on the lead he goes for whoever lays a hand on Grozz, hits him or is about to grab him. */
+    guard?: boolean;
+    /** Who last hit Grozz, and till when the dog will hold it against him. */
+    threat?: { id: Id; until: number };
   } | null;
   /** Tip-offs the police are following up. */
   tipoffs: { target: Id; by: Id; officer: Id; at: number; stage: "going" | "waiting" | "done" }[];

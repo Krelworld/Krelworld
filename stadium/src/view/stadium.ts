@@ -73,6 +73,7 @@ import { playOpening } from "./opening";
 import { assetURL, loadPacks } from "./packs";
 import { Watch, Panel, crumb, report, guard, guarded, protectLoop, restartLoop, watchErrors, setSink, setTickSource, earlier, allReports, type Finding } from "./health";
 import { startSentry, sentryOn } from "./sentry";
+import { Hands } from "./hands";
 declare const __BUILD_STAMP__: string;
 const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
@@ -120,7 +121,7 @@ interface TickerLine { text: string; src: string; big: boolean }
 const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
   "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle"]);
 interface RingItem { label: string; icon: string; kind: string; item?: string; arg?: string; main?: boolean; glyph?: string; opt?: Option }
-const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
+export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
 
 /** The main button's words: short enough for a thumb. The full sentence is still in More. */
 function shortLabel(o: Option): string {
@@ -140,7 +141,9 @@ function shortLabel(o: Option): string {
   return L.split(" ").slice(0, 4).join(" ");
 }
 
-class StadiumScene extends Phaser.Scene {
+export class StadiumScene extends Phaser.Scene {
+  /** Fight mode, the one-message slot, Ronson's orders, the bag's two tabs (WP3). */
+  hands = new Hands(this);
   game2!: Game;
   P = new Projection();
   stepper = new Stepper();
@@ -205,6 +208,7 @@ class StadiumScene extends Phaser.Scene {
   create() {
     (window as any).__scene = this; // for automated checks
     (window as any).__dispatch = (a: any) => dispatch(this.w, a);
+    (window as any).__give = (def: string, where: "pocket" | "hand" = "pocket") => spawnItem(this.s, def, where === "hand" ? { k: "hand", a: this.pc.id } : { k: "pocket", a: this.pc.id }).id; // for scripted sessions
     (window as any).__fast = (secs: number) => { for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
     this.startHealth();
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
@@ -508,6 +512,7 @@ class StadiumScene extends Phaser.Scene {
         // Whoever you're trading blows with is who the hit button sticks to.
         if (e.by === pcId) this.fight = { id: e.who, until: performance.now() + 5000 };
         else if (e.who === pcId && s.actors[e.by]) this.fight = { id: e.by, until: performance.now() + 5000 };
+        this.hands.struck(e.by === pcId, e.who === pcId);
         // A blow: the swing, the smack, the crowd's gasp; then the world holds still for a beat,
         // the camera jolts, the victim flashes white and flies back spraying blood.
         const by = s.actors[e.by], who = s.actors[e.who];
@@ -1460,6 +1465,7 @@ class StadiumScene extends Phaser.Scene {
     if (this.inCab()) this.d3.draw(this.s, this.driveView, this.scale.width / DPR, this.scale.height / DPR, (a) => this.styleOf(a), this.pc.drive?.steer ?? 0, this.cameras.main.zoom, DPR);
     else { this.d3.hide(); this.d3.hideSpeed(); }
     this.drawHud();
+    this.hands.step();
     if (this.scoped && (!this.pc || !rifleOf(this.w, this.pc) || this.pc.heldBy || this.pc.downUntil > this.s.tick + 30)) this.exitScope();
     if (this.fp.on && this.pc) this.drawFirstPerson();
     if (this.scoped) { const r = $("scope").querySelector<HTMLElement>(".reticle"); if (r) r.style.transform = `translate(-50%, calc(-50% + ${this.scopePitch.toFixed(1)}px))`; this.scopePitch *= 0.9; }
@@ -3001,7 +3007,7 @@ class StadiumScene extends Phaser.Scene {
     // What's in your hand is for: those places pulse (the nearest with its name), or an arrow at the
     // edge points the way to the nearest. Worked out a few times a second.
     if (pc && !pc.roof) {
-      if (tick % 15 === 0 || this.itemTgtFor !== (pc.hand ?? "")) { this.itemTgtFor = pc.hand ?? ""; const h = pc.hand ? s.items[pc.hand] : undefined; this.itemTgts = h ? itemTargets(this.w, pc, h) : []; }
+      if (tick % 15 === 0 || this.itemTgtFor !== (pc.hand ?? "")) { this.itemTgtFor = pc.hand ?? ""; const h = pc.hand ? s.items[pc.hand] : undefined; this.itemTgts = h ? itemTargets(this.w, pc, h) : []; if (h && this.useMode?.item === h.id) this.itemTgts = [...this.itemTgts, ...this.hands.peopleFor(h)]; }
       const v = cam.worldView, u2 = DPR / cam.zoom, pad = 30 * u2, padT = 90 * u2, padB = 150 * u2;
       let labelled = false;
       this.itemTgts.forEach((t, i) => {
@@ -4649,15 +4655,17 @@ class StadiumScene extends Phaser.Scene {
       this.focusItem = p?.action?.item ?? (p?.action?.target?.k === "item" ? p.action.target.id : null);
       this.mainOpt = p;
       const act = $<HTMLButtonElement>("act");
-      act.disabled = !p;
-      act.hidden = !p;
+      // Fight mode: the main button is the blow, at whoever he's squared up to (what it would have done is under "…").
+      const brawl = this.hands.combat, foe = brawl ? this.hands.target() : null;
+      act.disabled = !p && !brawl;
+      act.hidden = !p && !brawl;
       act.style.visibility = this.ring ? "hidden" : "";
       $("fightRow").style.visibility = this.ring ? "hidden" : "";
       $("moreBtn").style.visibility = this.ring ? "hidden" : "";
-      act.textContent = p ? shortLabel(p) : "";
+      { const lab = brawl ? this.hands.label(foe) : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
       // What it'll do, in a line, right over it. (Nothing when the button's own words say it all.)
       { const hEl = $("actHint"), ht = p && !this.ring && !fighting && !st.custody && !this.cine && this.talkN < 2 ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
-      this.primaryAt = p ? this.optionSpot(p) : null;
+      this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
       const thr = $("throw");
       const ta = (this as any).throwAt as Actor | null;
       const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass"]);
@@ -4677,11 +4685,12 @@ class StadiumScene extends Phaser.Scene {
       bb.hidden = !!h || busy || !carrying || !this.uiShown.bag;
       if (h && ub.dataset.item !== h.id) { ub.dataset.item = h.id; ub.innerHTML = `${icon(h.def)}<span>${esc(itemName(h))}</span>`; }
       // "…" only when there's something besides the big button.
-      const alts = this.opts.filter((o) => o !== p && o.priority > -50).length;
+      const alts = this.opts.filter((o) => (brawl || o !== p) && o.priority > -50).length;
       $("moreBtn").hidden = alts === 0 || busy || !!this.ring;
       // In a fight, the hit button sticks to the one you're fighting (and goes to Stamp once he's down).
       const hit = $("hit"), hitOpt = hitFirst;
-      hit.hidden = !hitOpt || !!pc.heldBy || !!pc.hiddenIn || !!st.custody;
+      // (WP3: the permanent "PUNCH <name>" button over the main one is gone. Footballer mode keeps its Foul.)
+      hit.hidden = !hitOpt || !pc.fb || !!pc.heldBy || !!pc.hiddenIn || !!st.custody;
       if (hitOpt) {
         const lab = hitOpt.label.replace(/ \(.*\)$/, ""), m2 = lab.match(/^(Take down|Counter|Stamp on|Punch|Foul|Stab|Glass|Chair|Hit) (.+?)(!| with .*)?$/);
         hit.textContent = m2 ? `${m2[1]} ${short(m2[2])}` : lab.split(" ").slice(0, 3).join(" ");
@@ -5378,51 +5387,6 @@ class StadiumScene extends Phaser.Scene {
     this.audio.play("tap", 0.5);
   }
   endUse() { this.useMode = null; $("useBanner").hidden = true; }
-  /** What's in his hand, and everything he can do with it right now, one tap each: on whoever and whatever
-   *  is near (he walks over and does it), on himself, swapped for what's in a pocket, or dropped. No aiming
-   *  mode to remember, no Bag to dig through. */
-  itemActs: { kind: "near" | "opt" | "aim" | "swap"; i?: number; id?: string }[] = [];
-  openItem(id: string) {
-    const s = this.s, pc = this.pc, it = s.items[id];
-    if (!it || !pc) return;
-    const rows: string[] = []; this.itemActs = [];
-    const row = (label: string, hint: string, act: StadiumScene["itemActs"][number], cls = "") => { rows.push(`<button data-itemact="${this.itemActs.length}" class="${cls}">${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ""}</button>`); this.itemActs.push(act); };
-    // On people and things within a short walk: whatever this does to them.
-    const people = Object.values(s.actors).filter((a) => a.id !== pc.id && !a.hiddenIn && (a.npc || a.fb) && Math.hypot(a.x - pc.x, a.y - pc.y) < 9)
-      .sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y)).slice(0, 8);
-    this.itemNear = [];
-    for (const a of people) {
-      const o = this.optionsFor(a).find((x) => x.kind === "opt" && x.opt?.action?.item === it.id);
-      if (!o?.opt || this.itemNear.length >= 4) continue;
-      this.itemNear.push({ x: a.x, y: a.y, who: a.id });
-      row(o.opt.label, whatItDoes(this.w, pc, o.opt), { kind: "near", i: this.itemNear.length - 1 }, "primary");
-    }
-    for (const t of itemTargets(this.w, pc, it).filter((t2) => Math.hypot(t2.x - pc.x, t2.y - pc.y) < 30).slice(0, 3)) {
-      this.itemNear.push({ x: t.x, y: t.y });
-      row(`Use it on: ${t.label.charAt(0).toLowerCase()}${t.label.slice(1)}`, `${Math.round(Math.hypot(t.x - pc.x, t.y - pc.y))} m away. He'll walk over.`, { kind: "near", i: this.itemNear.length - 1 }, "primary");
-    }
-    if (can(it, "throw")) row("Throw it", "Then tap where.", { kind: "aim" });
-    const opts = itemOptions(this.w, pc, it);
-    (this as any)[`bag_${it.id}`] = opts;
-    opts.forEach((o, i) => {
-      const wear = o.action?.verb === "wear";
-      row(wear ? `Put it on` : o.label, whatItDoes(this.w, pc, o), { kind: "opt", i, id: it.id }, wear ? "primary" : "");
-      // (Clothes go on before anything else you might do with them.)
-      if (wear) { rows.unshift(rows.pop()!); this.itemActs.unshift(this.itemActs.pop()!); rows.forEach((r, k) => { rows[k] = r.replace(/data-itemact="\d+"/, `data-itemact="${k}"`); }); }
-    });
-    for (const pid of pc.pockets) { const p2 = s.items[pid]; if (p2 && defOf(p2).size !== "large") row(`Swap for the ${itemName(p2).toLowerCase()}`, "", { kind: "swap", id: pid }); }
-    this.sheet("item", `<h2>${esc(itemName(it))}</h2>${ITEM_TIPS[it.def] ? `<p>${esc(ITEM_TIPS[it.def])}</p>` : ""}<div class="list">${rows.join("")}</div><div class="row"><button data-wd="look">What you're wearing</button><button data-openbag="1">Everything you're carrying</button></div>`);
-  }
-  itemNear: { x: number; y: number; who?: string }[] = [];
-  doItemAct(n: number) {
-    const a = this.itemActs[n], pc = this.pc, h = pc.hand;
-    this.closeSheet();
-    if (!a) return;
-    if (a.kind === "aim" && h) this.startUse(h);
-    else if (a.kind === "near" && h) { const t = this.itemNear[a.i ?? 0]; if (t) { this.useMode = { item: h, until: performance.now() + 15000 }; this.useAt(t.x, t.y, t.who ? this.s.actors[t.who] ?? null : null); } }
-    else if (a.kind === "opt" && a.id) { const o = ((this as any)[`bag_${a.id}`] as Option[] | undefined)?.[a.i ?? 0]; if (o) this.run(o); }
-    else if (a.kind === "swap" && a.id) dispatch(this.w, { verb: "hold", actor: pc.id, item: a.id });
-  }
   /** Where they tapped, with the thing in hand: a person gets what that thing does to them (given,
    *  planted, shown, spiked); a place, he walks there and uses it; a missile flies there. */
   useAt(gx: number, gy: number, who: Actor | null) {
@@ -5780,18 +5744,18 @@ class StadiumScene extends Phaser.Scene {
     const mine = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && defOf(it).slot);
     const tiles = mine.map((it) => {
       const on = it.loc.k === "worn";
-      return `<button class="try${on ? " on" : ""}" data-try="${it.id}">${icon(it.def)}<span>${esc(itemName(it))}</span><i>${on ? "Wearing" : "Try on"}</i></button>`;
+      return `<button class="try${on ? " on" : ""}" data-try="${it.id}" data-def="${it.def}">${icon(it.def)}<span>${esc(itemName(it))}</span><i>${on ? "Take it off" : "Put it on"}</i></button>`;
     }).join("");
-    this.sheet("wardrobe", `<h2>The look</h2>
+    this.sheet("wardrobe", `${this.hands.tabs("wardrobe")}
       <div class="mirror"><div class="glass"><canvas id="mirror" width="240" height="300"></canvas><button class="turn l" data-turn="-1">◀</button><button class="turn r" data-turn="1">▶</button></div><div class="spec">
         <b class="lk">${esc(inf.look)}</b>
         <div class="tags">${inf.opens.map((t) => `<span class="op">${esc(t)}</span>`).join("")}</div>
-        <small>Watched by</small><div class="tags">${inf.watched.map((t) => `<span class="wt">${esc(t)}</span>`).join("")}</div>
+        <small>Seen through by</small><div class="tags">${inf.watched.map((t) => `<span class="wt">${esc(t)}</span>`).join("")}</div>
         <div class="sus">Stands out <b>${"●".repeat(inf.sus)}</b>${"○".repeat(5 - inf.sus)}</div>
         ${inf.perk ? `<p>${esc(inf.perk)}</p>` : ""}
       </div></div>
       <div class="tries">${tiles || `<p class="dim">Nothing to put on. The charity shop's got frocks and wigs; the army surplus has the rest.</p>`}</div>
-      <div class="row">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip" class="red">Strip naked</button>`}<button data-wd="bag">Bag</button></div>`);
+      <div class="row quiet">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div>`, false);
     this.drawMirror();
     // He turns round slowly, so you see the back of the wig too.
     clearInterval(this.mirrorTimer);
@@ -6065,21 +6029,8 @@ class StadiumScene extends Phaser.Scene {
     await wait(900); this.endCall(el);
   }
 
-  openBag() {
-    this.pt?.bag();
-    const s = this.s, pc = this.pc;
-    const where = (it: Item) => (it.loc.k === "hand" ? "In your hand" : it.loc.k === "worn" ? "Wearing" : can(it, "show") ? "Shown when you need it" : "");
-    const items = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).map((id) => s.items[id]);
-    const rows = items.map((it) => {
-      const opts = itemOptions(this.w, pc, it);
-      (this as any)[`bag_${it.id}`] = opts;
-      const extra = it.def === "ticket" ? (it.void ? " (cancelled)" : it.used ? " (scanned)" : "") : it.spiked ? " (spiked)" : "";
-      // "Use…" (then tap where) only for things you use on something out there.
-      const useIt = (["throw", "spike", "give", "plant", "smash", "tool"] as const).some((v) => can(it, v)) && it.def !== "burner" && it.def !== "radio" && it.def !== "rifle" ? `<button class="primary" data-useit="${it.id}">Use…</button>` : "";
-      return `<div class="item bagged">${icon(it.def)}<div class="col"><span class="where">${where(it)}</span><b>${esc(itemName(it))}${extra}</b></div><div class="row">${useIt}${opts.map((o, i) => `<button data-bag="${it.id}" data-i="${i}">${esc(o.label)}</button>`).join("")}</div></div>`;
-    }).join("");
-    this.sheet("bag", `<h2>Bag</h2><p>£${pc.money} in cash.</p><div class="row"><button data-wd="look">The look</button>${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div><div class="list">${rows || "<p>Nothing.</p>"}</div>`);
-  }
+  /** The bag: Items and Wardrobe, two tabs (hands.ts). It opens on the one he used last. */
+  openBag(tab?: "items" | "wardrobe") { if ((tab ?? this.hands.tab) === "wardrobe") this.openWardrobe(); else this.hands.openItems(); }
 
   /** What the newer systems have to say: grasses, the phone, the hidden stories, the streak. */
   newsEvents(e: any) {
@@ -6392,8 +6343,9 @@ class StadiumScene extends Phaser.Scene {
     // Hold the button to wind up a haymaker (on a punch); a tap is an ordinary swing.
     const holdable = (el: HTMLElement, get: () => Option | null, first?: (o: Option, held: boolean) => boolean) => {
       let t0 = 0, timer = 0;
-      el.addEventListener("pointerdown", () => { t0 = performance.now(); clearTimeout(timer); timer = window.setTimeout(() => { const o = get(); if (o?.action?.verb === "strike") el.classList.add("charged"); }, 380); });
+      el.addEventListener("pointerdown", () => { if (el.id === "act" && this.hands.combat) return; t0 = performance.now(); clearTimeout(timer); timer = window.setTimeout(() => { const o = get(); if (o?.action?.verb === "strike") el.classList.add("charged"); }, 380); });
       el.addEventListener("click", () => {
+        if (el.id === "act" && this.hands.combat) return; // (fight mode: the press itself was the blow; hands.ts)
         clearTimeout(timer); el.classList.remove("charged");
         const o = get(), held = t0 ? performance.now() - t0 : 0; t0 = 0;
         // Held on anything but a punch: everything else you could do here (the More list).
@@ -6403,19 +6355,18 @@ class StadiumScene extends Phaser.Scene {
       });
     };
     holdable($("act"), () => this.mainOpt);
+    this.hands.wire();
     $("throw").addEventListener("click", () => this.throwNow());
     {
       // Tap the slot: use what's in your hand on something (or the Bag, for things you don't aim). Hold it: the Bag.
       const ub = $("useBtn"); let t0 = 0, timer = 0, longed = false;
-      ub.addEventListener("pointerdown", () => { t0 = performance.now(); longed = false; timer = window.setTimeout(() => { longed = true; this.openBag(); }, 420); });
+      ub.addEventListener("pointerdown", () => { t0 = performance.now(); longed = false; timer = window.setTimeout(() => { longed = true; this.openBag("items"); }, 420); });
       ub.addEventListener("pointerup", () => clearTimeout(timer));
       ub.addEventListener("pointercancel", () => clearTimeout(timer));
       ub.addEventListener("click", () => {
         if (longed) return; void t0;
-        const h = this.pc.hand ? this.s.items[this.pc.hand] : undefined;
-        if (!h) { this.openBag(); return; }
         if (this.useMode) { this.endUse(); return; }
-        this.sheetKind === "item" ? this.closeSheet() : this.openItem(h.id);
+        this.sheetKind === "bag" ? this.closeSheet() : this.openBag("items");
       });
     }
     $("useBanner").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-nouse]")) this.endUse(); });
@@ -6517,8 +6468,8 @@ class StadiumScene extends Phaser.Scene {
         return;
       }
       if (d.bribe) { const r = dispatch(this.w, { verb: "bribe", actor: this.pc.id, target: { k: "actor", id: d.who! }, amount: +d.bribe }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
-      if (d.itemact) { this.doItemAct(+d.itemact); return; }
-      if (d.openbag) { this.openBag(); return; }
+      if (d.tab) { this.openBag(d.tab as "items" | "wardrobe"); return; }
+      if (d.tile) { this.hands.useTile(d.tile, b); return; }
       if (d.bag) {
         const o = ((this as any)[`bag_${d.bag}`] as Option[])[+d.i!];
         if (o?.sheet?.kind === "phone") { this.openPhone("burner"); return; }
@@ -6541,7 +6492,7 @@ class StadiumScene extends Phaser.Scene {
       if (d.turn) { this.mirrorDir = (this.mirrorDir + 8 + +d.turn) % 8; clearInterval(this.mirrorTimer); this.drawMirror(); return; }
       if (d.wd) {
         if (d.wd === "look") { this.openWardrobe(); return; }
-        if (d.wd === "bag") { this.openBag(); return; }
+        if (d.wd === "bag") { this.openBag("items"); return; }
         const r = dispatch(this.w, { verb: d.wd, actor: this.pc.id });
         if (!r.ok) { this.hint(r.reason ?? ""); return; }
         this.audio.play("wear", 0.9);
@@ -6593,15 +6544,16 @@ class StadiumScene extends Phaser.Scene {
       if (this.s.stadium!.vehicles.bus?.drivenBy === this.pc.id) { this.keyHeldAt = 0; return; }
       const o = this.mainOpt, held = performance.now() - this.keyHeldAt;
       this.keyHeldAt = 0;
+      if (this.hands.combat) { this.hands.release(); return; }
       this.run(o && held > 380 && o.action?.verb === "strike" && o.action.arg !== "takedown" ? { ...o, action: { ...o.action, arg: "haymaker" } } : o);
     });
     window.addEventListener("keydown", (e) => {
       if (!this.started) { if (e.key === "Enter") { $("intro").hidden = true; this.started = true; void this.audio.unlock(); } return; }
       const k = e.key.toLowerCase();
       if ((k === "h" || k === "e") && this.s.stadium!.vehicles.bus?.drivenBy === this.pc.id) { this.honk(); return; }
-      if (k === "e" || k === " ") { e.preventDefault(); if (!e.repeat) this.keyHeldAt = performance.now(); }
+      if (k === "e" || k === " ") { e.preventDefault(); if (!e.repeat) { this.keyHeldAt = performance.now(); this.hands.pressAct(); } }
       else if (k === "q") this.throwNow();
-      else if (k === "f") this.run(this.opts.find((o) => o.action?.verb === "strike") ?? null);
+      else if (k === "f") this.hands.setCombat(!this.hands.combat);
       else if (k === "r") (this.sheetKind === "more" ? this.closeSheet() : this.openMore());
       else if (k === "tab" || k === "i") { e.preventDefault(); this.sheetKind === "bag" ? this.closeSheet() : this.openBag(); }
       else if (k === "escape") { this.sheetKind ? (this.sheetKind === "menu" && this.setSpeed(1), this.closeSheet()) : this.openMenu(); }
@@ -6643,6 +6595,7 @@ class StadiumScene extends Phaser.Scene {
         const best = hit ? hit.who : this.personAt(gp.x, gp.y);
         if (this.useMode) { const g = this.groundAt(e.clientX, e.clientY); this.useAt(g.x, g.y, best); return; }
         this.picked = best ? best.id : null;
+        if (best && this.hands.tapPerson(best, true)) return;
         if (best) this.openPerson(best.id);
         else { if (hadRing) this.closeRing(); const g = this.groundAt(e.clientX, e.clientY); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
       }
@@ -6663,7 +6616,7 @@ class StadiumScene extends Phaser.Scene {
         const hit = this.stage && this.pc ? this.pickAt(wx, wy) : null;
         const who = hit ? hit.who : this.personAt(gp.x, gp.y);
         if (this.useMode) { const g = this.groundAt(t.x, t.y); this.useAt(g.x, g.y, who); }
-        else if (who) { this.picked = who.id; this.openPerson(who.id); }
+        else if (who) { this.picked = who.id; if (!this.hands.tapPerson(who, false)) this.openPerson(who.id); }
         else { if (t.hadRing) this.closeRing(); const g = this.groundAt(t.x, t.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
       }
     };

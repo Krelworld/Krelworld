@@ -642,6 +642,12 @@ export function installReactions(w: World): void {
     if (e.type === "action" && e.action.verb === "consume" && e.action.actor === st.pc) {
       const pc = s.actors[st.pc];
       if (pc.effects.laxative > s.tick && !st.flags.pcLax) st.flags.pcLax = s.tick + 60 * 45;
+      // A pint drunk leaves its glass (the game; the bible's "a reusable empty glass"): in his hand if it's
+      // free, else a pocket, else at his feet. Something to glass a man with, or to fill with worse.
+      if (PACE.calm && e.itemDef === "pint") {
+        const g = spawnItem(s, "pint_glass", { k: "ground", x: pc.x, y: pc.y });
+        if (!pc.hand) moveItem(s, g.id, { k: "hand", a: pc.id }); else if (canPocket(pc, g)) moveItem(s, g.id, { k: "pocket", a: pc.id });
+      }
     }
   });
 }

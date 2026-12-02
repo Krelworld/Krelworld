@@ -648,6 +648,156 @@
   #ticker .txt, #where, #hint, #toast, #sheet p, .ware .nm, #intro p, #intro li, #ending p { font-family: var(--body) !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
   #ticker .txt { font-size: 17px !important; }
   #where { font-size: 16px !important; }
+
+  /* ---- WP3: the HUD at about half the size it was (the owner's "40 to 50 per cent smaller"). ----
+     What you see shrinks to about three quarters each way; what you can press does not: every button keeps
+     a 44-point target through an invisible margin round it. Running text is in a plain face (Barlow), the
+     blocky pixel face is kept for labels. Borders are one thin line, not a bevel. */
+  :root { --plain: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, .panel, #sheet, #ticker > *, #hint, #toast, #speed, #stallCap, .ware, #bug > * {
+    box-shadow: 0 0 0 1px #000, inset 1px 1px 0 rgba(255,255,255,0.12) !important;
+  }
+  button:active { box-shadow: 0 0 0 1px #000, inset 1px 1px 0 rgba(0,0,0,0.5) !important; }
+  button { text-shadow: 1px 1px 0 #000; }
+  /* A bigger place to put a finger than the thing you see. */
+  .hit44 { position: relative; }
+  .hit44::before { content: ""; position: absolute; inset: -8px; }
+  #top { top: max(6px, env(safe-area-inset-top, 0px)); gap: 5px; align-items: center; }
+  #score { height: 24px; }
+  #sc0, #sc1 { padding: 0 6px !important; font-size: 11px !important; letter-spacing: .04em; }
+  #sc0::before, #sc1::before { width: 3px; }
+  #sc { font-size: 14px !important; padding: 0 6px !important; }
+  #score .clock { font-size: 11px !important; padding: 0 6px !important; }
+  #right { gap: 10px; }
+  #right button { min-width: 26px; min-height: 26px; height: 26px; padding: 0 6px; font-size: 11px !important; }
+  #phoneBtn { font-size: 14px !important; }
+  #money { height: 24px; padding: 0 7px; font-size: 13px; }
+  #status { gap: 3px; padding-top: 2px; }
+  #plan { padding: 3px 8px 4px; border-left-width: 3px; max-width: 320px; }
+  #plan b { font-size: 9.5px; gap: 2px 10px; }
+  #plan span { margin-top: 2px; font: 600 12px/1.2 var(--plain); }
+  #plan em { font-size: 9px; margin-bottom: 3px; }
+  #plan.big { padding: 6px 10px 7px; }
+  #plan.big b { font-size: 14px; }
+  #where { padding: 3px 8px 3px 7px; font: 600 12px/1.15 var(--plain) !important; border-left-width: 3px; }
+  #eye { padding: 3px 8px; font-size: 10px; }
+  #fst { gap: 3px; } #fst button { padding: 2px 5px; font-size: 8.5px !important; border-width: 1px; }
+  #track { padding: 3px 8px; font: 600 11px/1.2 var(--plain); border-left-width: 3px; }
+  #track b { font-size: 10px; } #track i { font-size: 9.5px; }
+  #radarBox { top: 78px; gap: 3px; }
+  #radar { width: 62px; height: 62px; border-width: 2px; }
+  #heatLbl { padding: 2px 5px; font-size: 9px; }
+  #stars { font-size: 11px; } #stars b { font-size: 8.5px; padding: 1px 4px; border-width: 1px; }
+  /* One slot for anything the game has to say in passing, under the top row: a tip, a tick, a thing picked
+     up, a purchase. One at a time (the scene sees to that), so they can never sit on top of one another or
+     on the line over the main button. */
+  #hint, #chainStrap, #chainStrap:not(.wide), #itemCard, #toast, .ticked {
+    position: absolute; left: 50% !important; right: auto !important; bottom: auto !important; top: calc(max(6px, env(safe-area-inset-top, 0px)) + 68px) !important;
+    transform: translateX(-50%); width: max-content; max-width: min(330px, calc(100% - 24px)); z-index: 6;
+  }
+  #hint { padding: 4px 10px; font: 600 13px/1.25 var(--plain) !important; }
+  #chainStrap, #chainStrap:not(.wide) { flex-direction: row; border-width: 1px; box-shadow: none; }
+  #chainStrap b, #chainStrap:not(.wide) b { padding: 3px 6px; font-size: 10px; }
+  #chainStrap span, #chainStrap:not(.wide) span { padding: 3px 8px; font: 600 12px/1.25 var(--plain); letter-spacing: 0; }
+  #chainStrap.in, #chainStrap.in:not(.wide) { animation: noteIn 3s ease both; }
+  #itemCard { padding: 5px 9px; gap: 8px; }
+  #itemCard img, #itemCard canvas { width: 30px; height: 30px; }
+  #itemCard .bulb { width: 28px; height: 28px; font-size: 16px; border-width: 2px; }
+  #itemCard b { font-size: 10.5px; } #itemCard span { margin-top: 2px; font: 600 12px/1.25 var(--plain); } #itemCard small { font: 600 10px/1.2 var(--plain); }
+  #itemCard.in { animation: noteIn 5.2s ease both; }
+  #toast { padding: 4px 10px 4px 6px; gap: 8px; border-left-width: 3px; }
+  #toast .ico { width: 28px; height: 28px; }
+  #toast small { font-size: 8.5px; } #toast span { font: 700 13px/1.1 var(--plain) !important; }
+  #toast.in { animation: noteIn 2.4s ease both; }
+  .ticked { position: fixed; padding: 5px 10px; font-size: 11px; border-width: 2px; box-shadow: none; animation: noteIn 2.6s ease both; }
+  @keyframes noteIn { 0% { opacity: 0; transform: translate(-50%, -6px); } 6%, 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+  #useBanner { top: calc(max(6px, env(safe-area-inset-top, 0px)) + 68px); padding: 4px 6px 4px 8px; border-width: 2px; font-size: 12px; }
+  #useBanner img, #useBanner .ico { width: 22px; height: 22px; }
+  #custody.strip { top: calc(max(6px, env(safe-area-inset-top, 0px)) + 100px); gap: 8px; padding: 4px 6px 4px 8px; border-width: 1px; box-shadow: none; }
+  #custody.strip b { font-size: 10px; } #custody.strip .cd { font-size: 12px; } #custody.strip .cd.wide { font: 600 12px/1.2 var(--plain); }
+  #custody.strip button { min-height: 30px; padding: 0 9px; font-size: 10px !important; border-width: 1px; }
+  #speed { top: 70px; } #speed button { min-height: 28px; min-width: 32px; font-size: 11px !important; }
+  /* The tannoy and the commentary: a small tag and a line. */
+  #ticker { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); right: 46vw; gap: 3px; }
+  #ticker .src { padding: 3px 5px; font-size: 8.5px; }
+  #ticker .txt { padding: 4px 8px; font: 600 12.5px/1.25 var(--plain) !important; }
+  /* Thumb's corner: the main button, "…", the fight switch, the dog, the eye. */
+  #controls { gap: 6px; right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  #act { min-height: 40px !important; max-width: min(210px, 46vw); padding: 6px 12px; font-size: 13px !important; line-height: 1.05 !important; }
+  #actRow { gap: 10px; align-items: center; }
+  #actRow .more { min-width: 28px; min-height: 28px !important; height: 28px; font-size: 13px !important; }
+  #instRow { gap: 6px; align-items: flex-end; }
+  #instRow #instBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; }
+  #instBtn svg { width: 16px; height: 16px; }
+  #actHint { max-width: min(210px, 54vw); padding: 3px 7px; font: 600 11.5px/1.25 var(--plain); border-left-width: 2px; }
+  #fightRow { gap: 10px; align-items: center; }
+  #fightRow button { min-height: 28px; padding: 0 9px; font-size: 10px !important; max-width: 40vw; }
+  #actRow .slot { width: 40px; height: 40px; min-height: 40px; border-width: 2px; box-shadow: none !important; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 132px); }
+  #actRow .slot img { width: 30px; height: 30px; }
+  #actRow #bagBtn::before { width: 22px; height: 19px; border-width: 2px; box-shadow: inset 0 4px 0 #8a6038; }
+  #lineBtn { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 150px); padding: 7px 10px; min-height: 34px; font-size: 11px !important; border-width: 2px; }
+  #refBar { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 150px); gap: 6px; }
+  #refBar button { min-height: 46px; font-size: 11px !important; border-width: 2px; }
+  #ring .rb { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-width: 2px; }
+  #ring .rb img { width: 24px; height: 24px; }
+  #ring .rb span { font-size: 8.5px; }
+  #ring .rb.main { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+  #ring .rb.main img { width: 28px; height: 28px; }
+  #ring .who { padding: 2px 6px; font-size: 9.5px; border-width: 1px; }
+  #roomCard b { font-size: 14px; } #roomCard small { font-size: 10px; }
+  #joy { width: 96px; height: 96px; margin: -48px 0 0 -48px; } #knob { left: 28px; top: 28px; width: 40px; height: 40px; }
+  /* The fight switch: a fist. Off, it is one small round button; on, the main button is the blow. */
+  #combatBtn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0 !important; border-radius: 50%; display: grid; place-items: center; background: #2a1216; color: #ffd0d6; }
+  #combatBtn svg { width: 20px; height: 20px; }
+  #combatBtn.on { background: #f2c94c; color: #111; text-shadow: none; }
+  #combatBtn.nudge { animation: pulse .7s ease-in-out infinite; }
+  #combatBtn[hidden] { display: none; }
+  body.combat #act { background: #7a0f1c !important; }
+  body.combat #act.swing { background: #f2c94c !important; color: #111 !important; text-shadow: none; }
+  #fightEdge { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3px rgba(215,38,61,.85), inset 0 0 46px 6px rgba(160,0,0,.4); transition: opacity .15s; }
+  body.combat #fightEdge { opacity: 1; }
+  /* Ronson's four orders, over the hand slot, only while he's yours. */
+  #dogBar { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 186px); z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  body.lefty #dogBar { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); }
+  #dogBar[hidden] { display: none; }
+  #dogBar button { min-width: 44px; height: 28px; min-height: 28px; padding: 0 5px !important; font-size: 8px !important; line-height: 1 !important; background: #3a2a1a; color: #f3ecd6; white-space: nowrap; }
+  #dogBar button.on { background: #f2c94c; color: #111; text-shadow: none; }
+  #dogBar button[hidden] { display: none; }
+  @media (max-width: 560px) {
+    #top { flex-wrap: wrap; row-gap: 4px; }
+    #status { order: 3; flex-basis: 100%; align-items: flex-start; }
+    #act { min-height: 40px; }
+    #speed { top: 70px; }
+  }
+  /* The bag: two tabs. Items are tiles you tap; Wardrobe is him in the mirror and what goes on him. */
+  .sheet .tabs { display: flex; align-items: stretch; gap: 0; margin: 0 !important; background: #0a0e14; }
+  .sheet .tabs button { min-height: 44px; padding: 0 14px; font-size: 12px !important; background: transparent; color: var(--dim); box-shadow: none !important; text-shadow: none; }
+  .sheet .tabs button[aria-pressed="true"] { background: var(--bug); color: var(--bugink); }
+  .sheet .tabs .cash { margin-left: auto; align-self: center; padding: 0 8px; font: 800 13px/1 var(--display); color: var(--bug); }
+  .sheet .tabs .x { min-width: 44px; padding: 0; font-size: 14px !important; color: var(--ink); }
+  .sheet .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+  .sheet .tiles .tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 86px; padding: 7px 4px 6px; background: var(--night2); text-transform: none; letter-spacing: 0; }
+  .sheet .tiles .tile .ico { width: 36px; height: 36px; }
+  .sheet .tiles .tile b { font: 600 12px/1.1 var(--plain); color: var(--ink); text-shadow: none; text-align: center; }
+  .sheet .tiles .tile i { margin-top: auto; font: 800 9px/1.1 var(--display); font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: #f2c94c; text-shadow: none; text-align: center; }
+  .sheet .tiles .tile.hand { box-shadow: 0 0 0 1px #000, inset 0 0 0 2px #f2c94c !important; }
+  .sheet .tiles .tile:active { background: #1d2d4b; }
+  .sheet p.dim { color: var(--dim); font: 500 12px/1.3 var(--plain); }
+  .sheet p.foot { text-align: center; }
+  .sheet .mirror { flex-wrap: nowrap; gap: 10px; }
+  .sheet .mirror .glass { margin: 0; }
+  .sheet .mirror canvas { width: min(38vw, 150px); border-width: 2px; box-shadow: inset 0 0 0 1px var(--rule); }
+  .sheet .mirror .turn { min-width: 26px; min-height: 44px; font-size: 11px !important; background: rgba(0,0,0,.4); box-shadow: none !important; }
+  .sheet .mirror .lk { font: 700 13px/1.15 var(--plain); }
+  .sheet .mirror small { font-size: 8.5px; }
+  .sheet .mirror .tags span { font: 600 11px/1.1 var(--plain); padding: 3px 5px; letter-spacing: 0; }
+  .sheet .mirror .sus { font-size: 10px; }
+  .sheet .mirror p { font: 500 12px/1.3 var(--plain); }
+  .sheet .tries { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); margin: 6px 0; }
+  .sheet .tries button.try { min-height: 80px; border-width: 1px; font: 600 12px/1.1 var(--plain) !important; text-shadow: none; }
+  .sheet .tries button.try .ico { width: 34px; height: 34px; }
+  .sheet .tries button.try i { font-size: 8.5px; color: #f2c94c; }
+  .sheet .tries button.try.on i { color: var(--dim); }
 </style>
 
 <div id="app">
@@ -666,12 +816,12 @@
     </div>
     <div id="right">
       <div id="money" class="panel">£150</div>
-      <button id="hornBtn" aria-label="Horn" hidden>Beep</button>
-      <button id="viewBtn" aria-label="Driving view" hidden>Chase</button>
-      <button id="fpBtn" aria-label="First person" hidden>1P</button>
-      <button id="zoomBtn" aria-label="Zoom" hidden>1×</button>
-      <button id="phoneBtn" class="util" aria-label="Phone">☎</button>
-      <button id="menuBtn" aria-label="Menu">☰</button>
+      <button id="hornBtn" class="hit44" aria-label="Horn" hidden>Beep</button>
+      <button id="viewBtn" class="hit44" aria-label="Driving view" hidden>Chase</button>
+      <button id="fpBtn" class="hit44" aria-label="First person" hidden>1P</button>
+      <button id="zoomBtn" class="hit44" aria-label="Zoom" hidden>1×</button>
+      <button id="phoneBtn" class="util hit44" aria-label="Phone">☎</button>
+      <button id="menuBtn" class="hit44" aria-label="Menu">☰</button>
     </div>
   </div>
 
@@ -679,7 +829,7 @@
     <canvas id="radar" width="96" height="96" aria-label="Radar"></canvas>
     <div id="heat"><span id="heatLbl"></span><span id="stars"></span></div>
   </div>
-  <div id="hurt"></div>
+  <div id="hurt"></div><div id="fightEdge"></div>
   <div class="lb" id="lbTop"></div><div class="lb" id="lbBot"></div><div id="cineCap"></div>
   <div id="stall" hidden>
     <canvas id="stallCv" width="400" height="240"></canvas>
@@ -698,9 +848,9 @@
 
   <div id="refBar" class="float" hidden></div>
   <div id="controls" class="float">
-    <div id="instRow"><span id="actHint" hidden></span><button id="instBtn" aria-label="Instinct (hold)" title="Instinct: hold to see what's useful"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></svg></button></div>
-    <div id="fightRow"><button id="hit" hidden>Punch</button><button id="throw" hidden>Throw</button></div>
-    <div id="actRow"><button id="bagBtn" class="slot" aria-label="Bag"></button><button id="useBtn" class="slot" hidden aria-label="What's in your hand"></button><button id="moreBtn" class="util more" aria-label="More">...</button><button id="act" disabled hidden></button></div>
+    <div id="instRow"><span id="actHint" hidden></span><button id="instBtn" class="hit44" aria-label="Instinct (hold)" title="Instinct: hold to see what's useful"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></svg></button></div>
+    <div id="fightRow"><button id="hit" hidden>Punch</button><button id="throw" class="hit44" hidden>Throw</button><button id="combatBtn" class="hit44" aria-label="Fight" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 8h2.5V6.5h3V5.5h3V7h3A1.5 1.5 0 0 1 19.5 8.5V14a6 6 0 0 1-6 6H11a5 5 0 0 1-5-5z"/><path fill="none" stroke="#000" stroke-width="1.2" d="M8.5 8v3.5M11.5 6.5v5M14.5 7v4.5M6 13.5h9a1.5 1.5 0 0 1 1.5 1.5"/></svg></button></div>
+    <div id="actRow"><button id="bagBtn" class="slot" aria-label="Bag"></button><button id="useBtn" class="slot" hidden aria-label="What's in your hand"></button><button id="moreBtn" class="util more hit44" aria-label="More">...</button><button id="act" disabled hidden></button></div>
     <div id="lower">
       <button id="betBtn" hidden>Bet</button>
     </div>
@@ -708,6 +858,7 @@
 
   <div id="scope" hidden><div class="vig"></div><div class="reticle"></div><div id="scopeFlash"></div><div id="scopeAmmo"></div>
     <div class="sb"><button id="scopeExit">Back</button><button id="scopeSteady">Hold breath</button><button id="scopeFire">Fire</button></div></div>
+  <div id="dogBar" hidden></div>
   <div id="sheet" class="float panel sheet" hidden></div>
   <div id="fade"></div>
   <div id="roomCard" hidden></div>

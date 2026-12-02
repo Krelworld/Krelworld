@@ -54,6 +54,8 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "release": return "Off the lead. He does what he likes. People run.";
     case "sic": return "He mauls him, then comes back to you.";
     case "servicedog": return "He might believe it.";
+    case "guard": return w.state.stadium!.dog?.guard ? "Back to heel: he leaves people alone." : "He goes for anyone who lays a hand on you. Your dog, your crime.";
+    case "recall": return "Calls him back onto the lead. A pie in your hand always works.";
     case "give": {
       if (!t?.npc || !it) return "";
       if (it.def === "pint") return t.npc.job === "police" ? "He'll pour it away." : it.spiked ? "He'll drink it, and need the gents at once." : "He'll drink it, then have to go to the gents.";

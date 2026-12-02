@@ -228,7 +228,7 @@ test("at each window the button says what it does to whom; the dial turns; it la
   // The pause menu says so.
   const p = preparations(w).find((x) => x.id === "prep");
   assert.ok(p, "in the summary");
-  assert.equal(p!.what, `SPRINGS → ${plateLabel(w, 1)}.`);
+  assert.ok(p!.what.startsWith(`SPRINGS → ${plateLabel(w, 1)}: `), p!.what);
   assert.equal(p!.state, "ready");
   // A team talk for England's attack (five more turns of the dial).
   at(pc, sp.dial.stand);

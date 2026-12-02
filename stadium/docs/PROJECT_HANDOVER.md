@@ -521,12 +521,14 @@ to a critic. Not seen: any of it in motion at phone frame rates, or on a real iP
 WP7 (and the critic's leftovers, CRITIC_LOG.md, 2 Dec: two rounds, pass with leftovers; the fixes after round two
 checked by the builder and the tests only):
 - Nothing new has been heard by anyone (commentary, machine sounds, the tannoy, the chime, the PA).
-- The dial's back control is "Turn the dial back" under "...": nothing on the dial says so.
-- The menu entry lists what was sent and to whom, not what each does (the window hints and SENT lines do).
-- Crowd bubbles can sit on the commentary caption in the seat view: the view's general rule, not WP7's.
-- DISCIPLINE and TEAMWORK read mostly through the commentators; INTO THE CROWD has not been caught in a frame; no
-  struck-off goal has been shown (one stood; a penalty was overturned); PARK THE BUS aimed at Portugal not shown.
-- `prep-keeper`, `prep-england`, `prep-routine` and `prep-gridlock` were recorded on earlier builds of this package.
+- Closed after the critic (owner, 2 Dec: "amend the critic leftovers"): the dial turns back when Grozz stands on its
+  left side (the hint says so; no menu); the pause menu says what each preparation does and for how long; the
+  Operative stays quiet while Grozz is at a window or the dial; sat watching, crowd bubbles wait while the
+  commentators speak; DISCIPLINE and TEAMWORK get close cuts; the shot of a man going into the crowd holds on where he
+  lands. Seen in `prep-bus` (the bus for Portugal, the dial back, the menu wording), `prep-centre` (dial both ways)
+  and `prep-keeper` (the ring) on the final build; the others in this list were checked by the tests only.
+- Still open: INTO THE CROWD happened in `prep-orbit` but the close shot does not clearly show the man in the air;
+  a struck-off goal is still to be caught in a frame (see `prep-var2`).
 - From the seat's wide view the men are about twelve pixels tall: the shapes made of many men (the keeper ring, the
   bus, the routine) read; a single man's springs or celebration needs the close cut, which comes at most every
   fourteen seconds. The leaps and celebrations have only been judged from stills.

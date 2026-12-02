@@ -127,7 +127,7 @@ test("a pint drunk leaves its glass in his hand (WP3; the game build only)", () 
 });
 
 // ---- From the owner's phone (2 Dec): done for a knife he did not have; clothes that stayed on the man they were taken off. ----
-test("blood on him and empty hands at the turnstile is not a weapon; a thing in his hand is named", async () => {
+test("blood on him is not an offence, at the turnstile or anywhere; a weapon in his hand is named", async () => {
   const { createGame } = await import("../src/stadium/game");
   const { dispatch } = await import("../src/core/verbs");
   const { spawnItem, moveItem } = await import("../src/core/items");
@@ -139,7 +139,10 @@ test("blood on him and empty hands at the turnstile is not a weapon; a thing in 
   pc.effects.bloody = s.tick + 60 * 100;
   dispatch(g.w, { verb: "show", actor: pc.id, item: ticket.id, target: { k: "actor", id: steward.id } });
   assert.deepEqual(st.incidents.filter((i) => i.by === pc.id).map((i) => i.what), [], "no crime for blood alone");
-  assert.ok(!ticket.used, "and he is not let in like that");
+  const { appearance } = await import("../src/core/identity");
+  assert.ok(appearance(s, pc).bloody && !appearance(s, pc).alarming, "blood is blood, not a weapon");
+  assert.ok(ticket.used, "and he is let in, with a remark");
+  ticket.used = false; ticket.usedBy = undefined; st.gates = {};
   pc.effects.bloody = 0;
   const knife = spawnItem(s, "knife", { k: "hand", a: pc.id });
   dispatch(g.w, { verb: "show", actor: pc.id, item: ticket.id, target: { k: "actor", id: steward.id } });

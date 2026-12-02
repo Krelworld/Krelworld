@@ -1,0 +1,360 @@
+{
+ "name": "gore",
+ "seed": "qa-gore",
+ "about": "From the owner's phone (2 Dec): a stamped head is that character's own body without its head (the lion, a steward, a supporter), with the boot, the burst and what is left; the blood on Grozz from four sides.",
+ "everyMs": 60000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const m=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='mascot'); window.__v=m.id; m.npc&&(m.npc.plan=[{k:'wait',s:300}]); const pc=sc.pc; pc.x=m.x+0.9; pc.y=m.y+0.1; const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.name"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "lion-down"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; pc.x=m.x+0.9; pc.y=m.y+0.1; const r=window.__dispatch({verb:'finish',actor:pc.id,target:{k:'actor',id:m.id}}); const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return JSON.stringify(r)",
+   "ms": 150
+  },
+  {
+   "do": "shot",
+   "name": "lion-boot-up"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "lion-burst"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "lion-what-is-left"
+  },
+  {
+   "do": "eval",
+   "js": "const m=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='patrol'&&!a.dead).sort((p,q)=>Math.hypot(p.x-sc.pc.x,p.y-sc.pc.y)-Math.hypot(q.x-sc.pc.x,q.y-sc.pc.y))[0]; window.__v=m.id; m.npc&&(m.npc.plan=[{k:'wait',s:300}]); const pc=sc.pc; pc.x=m.x+0.9; pc.y=m.y+0.1; const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.name"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "steward-down"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; pc.x=m.x+0.9; pc.y=m.y+0.1; const r=window.__dispatch({verb:'finish',actor:pc.id,target:{k:'actor',id:m.id}}); const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return JSON.stringify(r)",
+   "ms": 150
+  },
+  {
+   "do": "shot",
+   "name": "steward-boot-up"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "steward-burst"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "steward-what-is-left"
+  },
+  {
+   "do": "eval",
+   "js": "const m=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='fan'&&!a.dead&&!a.female&&!a.seated).sort((p,q)=>Math.hypot(p.x-sc.pc.x,p.y-sc.pc.y)-Math.hypot(q.x-sc.pc.x,q.y-sc.pc.y))[1]; window.__v=m.id; m.npc&&(m.npc.plan=[{k:'wait',s:300}]); const pc=sc.pc; pc.x=m.x+0.9; pc.y=m.y+0.1; const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.name"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; if(m.downUntil<=sc.s.tick){ pc.x=m.x+0.9; pc.y=m.y+0.1; window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}); } const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return m.downUntil>sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "lad-down"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__v], pc=sc.pc; pc.x=m.x+0.9; pc.y=m.y+0.1; const r=window.__dispatch({verb:'finish',actor:pc.id,target:{k:'actor',id:m.id}}); const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return JSON.stringify(r)",
+   "ms": 150
+  },
+  {
+   "do": "shot",
+   "name": "lad-boot-up"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "lad-burst"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "lad-what-is-left"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=0; pc.y=58; const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return 'bloody '+(pc.effects.bloody>sc.s.tick)"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "hold",
+   "keys": "S",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "blood-towards-us"
+  },
+  {
+   "do": "hold",
+   "keys": "D",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "blood-side-on"
+  },
+  {
+   "do": "hold",
+   "keys": "W",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "blood-from-behind"
+  },
+  {
+   "do": "hold",
+   "keys": "A",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "blood-other-side"
+  }
+ ]
+}

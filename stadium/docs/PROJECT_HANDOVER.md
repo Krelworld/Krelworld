@@ -288,6 +288,30 @@ should never ring you. If anything freezes: menu, Diagnostics, Copy report.
    thing that can be taken (only his hat), so he does not change.
 Seen in `ownerbugs` (phone-sized, 3D); two new tests in `hands` (7 now). Not seen on a real iPhone.
 
+Later the same day, also from his phone:
+4. **The stamped body is the man who was stamped on.** It used to be one of three stock headless pictures (a fan,
+   a steward, a woman) whoever it was. Now it is made from his own lying sprite with the head cut away and a
+   stump painted on (`SpriteBank.headless`; where the head is in each lying picture was measured from the art:
+   `assets/art/heads.json`). The lion is a headless lion, a steward a headless steward in his vest. Bases with no
+   lying picture (the woman, the old boy, the suit) keep the stock one.
+5. **The stamp has its moment** (`stamp()` in the scene): the boot goes up (a quarter of a second, the kick
+   picture where his sprite has one), comes down with a crunch and a burst at the head's own place, bits and a
+   pool, a hold and a jolt, and the neck pumps four times. New sounds: `stomp_crunch`, `gore_burst`, `gore_spurt`.
+6. **Blood on him is part of his sprite** (`Recolour.blood`, `spatter` in sprites.ts): a splash down his front
+   that has run, flecks on his arms and boots, only flecks from behind, in every frame of every sheet. The five
+   loose circles drawn over him are gone (kept only for figures with no sprite).
+7. **Blood is not an offence** (owner: "I don't think having blood on him needs to be an arrestable offence").
+   `appearance().alarming` is now a weapon in the hand only; `bloody` is its own field. Stewards no longer grow
+   suspicious of it, and the turnstile lets him in with a remark. One thing still goes by it: armed police, who
+   only come after a killing has been seen or a body found, take the man covered in blood for their man.
+8. **Ronson's mauling.** Each bite: he has hold and wrenches side to side, the man is thrown about with him,
+   blood goes the way he pulls and then to each side, bits come away, the pool grows with each bite, the picture
+   jolts and holds an instant, a strip of the man stretches to his teeth; when he lets go, a last wrench. New
+   sounds: `dog_savage`, `flesh_rip`. The camera leans further toward the man while it lasts.
+Seen in `gore` (the lion, a steward and a supporter stamped; the blood from four sides) and `maul`. The five new
+sounds were generated with ElevenLabs sound effects and **have not been heard by anyone**. Nothing here was put
+to a critic. Not seen: any of it in motion at phone frame rates, or on a real iPhone.
+
 ## Known bugs and risks
 
 WP6 (CRITIC_LOG.md, 2 Dec; the leftovers were closed the same day on the owner's word, see item 7 above):

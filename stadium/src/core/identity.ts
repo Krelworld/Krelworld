@@ -18,8 +18,11 @@ export interface Appearance {
   look: string;
   /** Dressed like trouble (a balaclava). */
   sinister: boolean;
-  /** Openly carrying a weapon, or covered in blood. */
+  /** Openly carrying a weapon. (Blood on him is not this: see `bloody`.) */
   alarming: boolean;
+  /** Blood on him. People remark on it; nobody is arrested for it. Armed police, called to a killing, take the
+   *  man covered in blood for their man. */
+  bloody: boolean;
   /** Something badly wrong close up: a face that isn't yours, a pair of hands. */
   grisly: boolean;
 }
@@ -65,7 +68,8 @@ export function appearance(s: WorldState, a: Actor): Appearance {
     authority,
     faceId: borrowed ?? a.faceId,
     faceHidden: faceCover >= 1,
-    alarming: (!!held && hasProp(held, "weapon")) || bloody,
+    alarming: !!held && hasProp(held, "weapon"),
+    bloody,
     grisly: (!!borrowed && !DEADPAN.on) || (!!held && held.def === "hands"),
   };
 }

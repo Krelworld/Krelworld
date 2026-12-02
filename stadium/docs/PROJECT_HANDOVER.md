@@ -2,6 +2,49 @@
 
 **Updated 2 Dec 2026, end of work package 2 (validated on the owner's phone).** Update this file at the end of every package.
 
+## WP3 in progress: the session stopped early (usage ran out), 2 Dec. Read this first.
+
+Everything below is committed and pushed on `claude/determined-lamport-hhdywr`. **WP3 is built but not
+finished: the critic has not been run, nothing is deployed, and the last merge has not been tested together.**
+The live site is still the WP2 build.
+
+**Built and played on a phone-sized screen (3D, headless Chromium), by this session:**
+- HUD about half the area (measured, `hudsize.json`, same script before and after: 30.7/16.5/18.6/14.1/16.6/33.1/30.2/17.4
+  per cent of the screen before; 17/6.7/11.2/7.8/7.8/16.8/8.4/9.8 after; no touch target under 44 points).
+  One slot for passing messages; the line over the main button yields. The WP2 critic's leftovers are done
+  (no permanent PUNCH button, pick-up card off the button's line, labels kept on screen, preparation lines in
+  full: `menufit` says 575 px in a 575 px sheet, none cut).
+- Fight mode (`view/hands.ts`): `rampage.json` gave 7 blows, 3 knockouts, a burst head, 5 taps, 0 sheets, 0 rings.
+- The bag's two tabs: eat a pie 2 taps, drink a pint 2, throw a brick at a man 3, put a dress or a face on 3 (`bag.json`, `face.json`).
+- Ronson: lead drawn, Get / Guard / Let off / Here all worked in `ronson.json`; `test/hands.test.ts` 5 of 5.
+- The worn face painted into his sprite in every direction, and going on in the world (`face.json`, stills held for the camera).
+- Caught and killed shown before the fade or the paper (`view/finale.ts`; `caught`, `arrested`, `shot`, `fell` scenarios, stills held for the camera).
+**Built by two helpers, merged, each tested on its own branch but not together:**
+- The role permission table (`src/stadium/roles.ts`, `test/roles.test.ts` 9 of 9). Not looked at on screen.
+- Detention in the stewards' cabin outside the ground (job `warden`, `test/custody.test.ts` 8 of 8, `custody.json` PASS on its branch).
+
+**Still to do, in order:**
+1. `npx tsc --noEmit -p .` (clean after the last merge) and `node build.mjs`; run the fast suites plus `hands`, `roles`,
+   `custody`; the slow suites by name pattern (custody, disguises, dog).
+2. Replay on the merged build: `tools/qa/batch.sh caught arrested shot fell face ronson bag rampage hudsize menufit custody special`
+   and the six stress scenarios. The capture moment (`finale.ts`) and the new cabin custody have never run together:
+   look at `caught` and `custody` frames first (the held stills expect him put in the cabin now, not the security office).
+3. Run the critic (a Fable helper at medium effort) with the frames, logs and `docs/critics/hands-on.md`; at most two rounds;
+   record it in CRITIC_LOG.md.
+4. Finish the docs: this file, the roadmap (WP3 to "Awaiting validation"), TECHNICAL_ARCHITECTURE (roles.ts and the cabin
+   are not written up yet; hands, finale and the mask are), DECISION_LOG (the helpers' decisions are in their reports,
+   summarised below).
+5. Ask the owner before deploying; then tell him it is ready for his phone, with a checklist.
+
+**Helpers' decisions to log:** steward not in the tunnel, kit room or security office; police broader than steward and
+can flash at a turnstile; Lenny almost everywhere including the pitch; misconduct blows every uniform for four minutes;
+stewards within 2.5 m know every face unless the face worn is a steward's; a worn face replaces Grozz's for bans,
+descriptions and cameras. Detention: held by a new custody steward (Malcolm) in the cabin, the chief stays in the security
+office; the locker is in the cabin; every ending leaves him by the cabin door, outside the ground, with three seconds'
+grace; the cabin's hi-vis can only be taken while the steward is out on his call.
+
+**Not checked this session:** Sentry (no CLI in this container); anything on a real iPhone; Footballer mode.
+
 ## Where things stand
 
 - **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 01:33 UTC: the WP2 build, deployed

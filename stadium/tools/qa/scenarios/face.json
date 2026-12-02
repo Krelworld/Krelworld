@@ -36,7 +36,7 @@
   },
   {
    "do": "click",
-   "sel": "#bagBtn, #useBtn"
+   "sel": "#useBtn:not([hidden]), #bagBtn:not([hidden])"
   },
   {
    "do": "click",
@@ -150,7 +150,7 @@
   },
   {
    "do": "click",
-   "sel": "#bagBtn, #useBtn"
+   "sel": "#useBtn:not([hidden]), #bagBtn:not([hidden])"
   },
   {
    "do": "wait",

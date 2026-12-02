@@ -154,7 +154,7 @@ test("a face says who you are: descriptions and bans that go by Grozz's face don
     DEADPAN.on = true; // the game build: nobody bats an eyelid at the face itself
     dress(g, "none");
     st.banned.push(pc.faceId);
-    st.wanted.push({ face: pc.faceId, team: null, role: "nobody", outer: null, look: "nothing like this", severity: 1, until: s.tick + 60 * 600, what: "being Grozz" });
+    st.wanted.push({ face: pc.faceId, team: null, role: "vip", outer: null, look: "nothing like this", severity: 1, until: s.tick + 60 * 600, what: "being Grozz" });
     const ts = find(g, (a) => a.npc?.job === "turnstile" && Math.abs(a.x) < 1);
     pc.x = ts.x; pc.y = ts.y + 2;
     assert.ok(wantedMatch(w, ts, pc) >= 0.5, "his own face: they know him");

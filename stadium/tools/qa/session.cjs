@@ -208,14 +208,14 @@ function serve(dir) {
     }
     else if (st.do === "tapwho") {
       // A finger on the nearest person in the picture (not a call into the game): what a player's tap does.
-      const c = await p.evaluate(([job, max]) => {
+      const c = await p.evaluate(([job, max, held]) => {
         const sc = window.__scene, pc = sc.pc, cam = sc.cameras.main, P = sc.P, d = window.devicePixelRatio || 1, r = sc.game.canvas.getBoundingClientRect();
-        const cs = Object.values(sc.s.actors).filter((a) => a.id !== pc.id && !a.hiddenIn && a.npc && a.npc.job !== "dog" && (!job || a.npc.job === job) && !(a.dead && job !== "dead"))
+        const cs = Object.values(sc.s.actors).filter((a) => a.id !== pc.id && !a.hiddenIn && a.npc && a.npc.job !== "dog" && (!job || job.split("|").includes(a.npc.job)) && !(a.dead && job !== "dead"))
           .map((a) => ({ a, d: Math.hypot(a.x - pc.x, a.y - pc.y), cx: r.left + (P.sx(a.x, a.y) - cam.worldView.x) * cam.zoom / d, cy: r.top + (P.sy(a.x, a.y, 0.9) - cam.worldView.y) * cam.zoom / d }))
-          .filter((q) => q.d < (max ?? 12) && q.cx > window.innerWidth * 0.47 && q.cx < window.innerWidth - 10 && q.cy > 110 && q.cy < window.innerHeight - 190).sort((p1, p2) => p1.d - p2.d);
+          .filter((q) => q.d < (max ?? 12) && q.cx > window.innerWidth * (held ? 0.47 : 0.08) && q.cx < window.innerWidth - 10 && q.cy > 110 && q.cy < window.innerHeight - 190).sort((p1, p2) => p1.d - p2.d);
         return cs[0] ? { cx: cs[0].cx, cy: cs[0].cy, id: cs[0].a.id, name: cs[0].a.name } : null;
-      }, [st.job ?? null, st.max ?? null]);
-      if (!c) fs.appendFileSync(path.join(OUT, "steps.log"), "tapwho: NOBODY ON THE RIGHT HALF OF THE SCREEN\n");
+      }, [st.job ?? null, st.max ?? null, (st.s ?? 0) > 0]);
+      if (!c) fs.appendFileSync(path.join(OUT, "steps.log"), "tapwho: NOBODY ON SCREEN TO TAP\n");
       else { await p.mouse.move(c.cx, c.cy); await p.mouse.down(); await run((st.s ?? 0) * 1000 + 60); await p.mouse.up(); fs.appendFileSync(path.join(OUT, "steps.log"), `tapwho: ${c.name} (${c.id})\n`); }
       await run(st.after ?? 500);
     }

@@ -308,8 +308,11 @@ export class Hands {
 
   // ---------- One piece of passing writing at a time ----------
   private seen = new Map<Element, number>();
+  private noteTop = 0; private noteN = 0;
   private quiet(): void {
     const sc = this.sc, now = performance.now();
+    // The slot sits just under the top row, however many lines the objectives chip is showing.
+    if (this.noteN++ % 10 === 0) { const b = Math.round($("top").getBoundingClientRect().bottom + 6); if (b > 20 && b !== this.noteTop) { this.noteTop = b; document.documentElement.style.setProperty("--note-top", `${b}px`); } }
     const up: HTMLElement[] = [];
     for (const id of ["hint", "chainStrap", "itemCard", "toast"]) { const el = $(id); if (el && !el.hidden) up.push(el); }
     for (const el of document.querySelectorAll<HTMLElement>(".ticked")) up.push(el);

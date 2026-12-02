@@ -19,6 +19,8 @@ const warden = (g: Game) => Object.values(g.w.state.actors).find((a) => a.npc?.j
 function held(seed: string, venue: Venue["id"] = "qf") {
   setVenue(venue);
   const g = createGame(seed, venue), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc], ev = events(g);
+  // (How long nobody may look at him, as it stood the moment custody ended.)
+  g.w.bus.on((e) => { if (e.type === "custody_end") (e as any).grace = st.flags.graceUntil ?? 0; });
   st.admitted = true;
   const knife = Object.values(s.items).find((i) => i.def === "knife")!;
   knife.loc = { k: "pocket", a: pc.id }; pc.pockets.push(knife.id);
@@ -44,6 +46,8 @@ function outsideAndNoBetterOff(r: ReturnType<typeof held>, how: string) {
   assert.ok(!st.ending, `${how}: not the end of his day`);
   assert.ok(!VENUE.inside(pc.x, pc.y), `${how}: outside the ground, at ${pc.x.toFixed(1)},${pc.y.toFixed(1)}`);
   assert.ok(Math.hypot(pc.x - SPOTS.cabinDoor.x, pc.y - SPOTS.cabinDoor.y) < 6, `${how}: by the cabin door, at ${pc.x.toFixed(1)},${pc.y.toFixed(1)}`);
+  const end = r.ev.filter((e) => e.type === "custody_end").pop();
+  assert.ok(end.grace <= end.t + 60 * 3, `${how}: no minute of nobody looking at him bought by being held`);
   for (const id of [pc.hand, ...pc.pockets, ...Object.values(pc.worn)]) {
     if (!id) continue;
     assert.ok(before.has(id) || free.has(id), `${how}: he came out with a ${s.items[id].def} that wasn't his and wasn't lying in the cabin`);

@@ -634,6 +634,9 @@ export function letOut(w: World, line: string): void {
 function endCustody(w: World, pc: Actor, how: "served" | "walked"): void {
   const s = w.state, st = s.stadium!, c = st.custody!;
   st.custody = undefined; st.detainedUntil = 0;
+  // The quiet that came with being held ends with it: out of the cabin, he is watched like anyone else
+  // (otherwise walking out early would buy a minute nobody could see him: a way in).
+  st.flags.graceUntil = Math.min(st.flags.graceUntil ?? 0, s.tick + 60 * 3);
   const mate = c.mate ? s.actors[c.mate] : undefined;
   if (mate?.npc && !mate.dead) mate.npc.plan = [{ k: "wait", s: how === "served" ? 6 : 20 }, { k: "go", ...SPOTS.cabinDoor }, { k: "go", x: SPOTS.ejectPoint.x, y: SPOTS.ejectPoint.y + 4 }];
   const wd = wardenOf(w);
@@ -733,6 +736,9 @@ export function stepDetention(w: World): void {
       const o = cabinOutside();
       pc.x = o.x; pc.y = o.y; pc.facing = o.facing; pc.moveX = pc.moveY = 0;
       if (inRoom) say(w, wd!, "Go on. Hop it. And behave.", 3);
+      // Time served: what he was held for is dealt with, and his description stops going round (a face
+      // known from before is still known).
+      for (const wd0 of st.wanted) if (wd0.what !== "being a known troublemaker") wd0.until = Math.min(wd0.until, tick);
       endCustody(w, pc, "served");
     }
     return;

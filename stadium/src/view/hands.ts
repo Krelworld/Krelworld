@@ -339,6 +339,8 @@ export class Hands {
     // (Where the slot's piece ends, measured: a three-line strap is taller than a one-line tip.)
     this.noteBottom = note ? Math.max(0, ...up.filter((el) => el.isConnected && !el.hidden).map((el) => el.getBoundingClientRect().bottom)) : 0;
     const ticker = $("ticker"), strip = $("custody");
+    // The commentary card sits above the hand slot when there is one (it used to lie under the bag).
+    if (this.noteN % 10 === 1) { const slot = window.innerWidth < 620 && [$("bagBtn"), $("useBtn")].some((el) => el && el.getClientRects().length > 0), bt = slot ? "calc(192px + env(safe-area-inset-bottom, 0px))" : ""; if (ticker.style.bottom !== bt) ticker.style.bottom = bt; }
     // (Nor does the commentary lie under the referee's row of rulings: the buttons are what he's there for.)
     const bar = $("refBar");
     let barred = false;

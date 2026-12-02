@@ -1,27 +1,100 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 1 (validated on the owner's phone).** Update this file at the end of every package.
+**Updated 2 Dec 2026, end of work package 2 (built and checked on a phone-sized screen; not yet deployed or
+played on the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:13 UTC: the WP1 build, deployed
-  on the owner's word on 2 Dec, reporting faults to Sentry (see Tools).
-- **Branch:** `claude/determined-lamport-hhdywr`, clean and pushed. (WP1 was built on
-  `claude/work-package-1-setup-3c8jc6`, the branch that session was given; the two are kept identical.)
-- **Phase:** WP1 is **validated**. On 2 Dec the owner played the live build on his iPhone and did what was
-  asked (set Ronson on stewards, got chased, hid through the countdown, got caught): "all seemed well, no
-  nonsense occurred". It was a shorter session than the 30 minutes in the roadmap. Sentry had no reports from
-  it, so the watch did not have to free anything either. **Next is WP2**, once the owner says go (the roadmap
-  has an owner stop here).
+- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:13 UTC: still the WP1 build.
+  **WP2 is not deployed**: deploying pushes to Glory-Quest `main`, which needs the owner's word.
+- **Branch:** WP2 is on `claude/sweet-dirac-gpummo` (the branch this session was given), pushed. It starts
+  from the WP1 head (`129e419`, the same commit as `claude/determined-lamport-hhdywr`), which it extends;
+  `determined-lamport` itself was not pushed to. Bring the two together (fast-forward `determined-lamport`)
+  when the owner says so.
+- **WP1 is closed:** on 2 Dec the owner played the WP1 build on his iPhone for 30 minutes, causing trouble,
+  and it did not freeze.
+- **WP2 (Option F clean-up) is Implemented, awaiting the owner's phone check.** Next is the owner's go to
+  deploy it, then his look at it; after that WP3 (and WP4 alongside).
 
-## What the owner decided on 1 Dec
+## WP2: what was done
 
-Blender install approved. Meshy benchmark spend approved (about 250 credits); he will upgrade the Meshy
-tier when asked. ElevenLabs credits topped up. Sentry wanted. Dog is **Ronson** (as in the game; the briefs' "Bronson" is wrong); mascot is **Lenny**.
-Jungle is the semi-final, Future the final. Strip the keg puzzle. Keep brain-eating and zombies. Pay close
-attention to his briefs (GAME_DESIGN_BIBLE.md is the digest; originals in `docs/briefs/`).
+1. **Two objectives instead of plan cards.** Under the score, a chip with both objectives (1. Get into the
+   ground, 2. Make England win), big for the first ten seconds ("Two things to do today"), then small with
+   the one he's on lit; a one-line state under it whenever that changes (how to get in, given what's in his
+   pocket; the clock or the score). The start card leads with the same two lines. Tap the chip for the menu.
+   No plan is pinned, offered, picked or pointed at; the step lists are gone. (`missions.ts`: `objectives()`.)
+2. **The preparations summary.** A preparation (the hydration plant's two pipes, Whistleblower, Twelfth Man,
+   the drugs test, the fourth official, the keeper) shows only once he has started it himself; the menu shows
+   what it does, who it hits (Portugal / England / the referee), whether it's under way, ready or in the
+   match, and when it lands or what's next. A note and a dot on the menu button when one starts; a "✓ READY"
+   strip when one is pulled off. (`preparations()`; definitions in `mission_defs.ts`, `scheme_special.ts`.)
+3. **The pause menu is one screen**: the two objectives (with "Kick off now" while the clock waits), the
+   latest three preparations, the match-state tags, then Notebook, Checkpoints, Settings, Diagnostics, Close.
+   Everything else that was on it (scheme notes, ideas, fixes, side jobs, ways in, what you've heard; all the
+   settings; checkpoints and new match day) is on those three sheets. Measured in the fullest case (three
+   preparations, two states, kick-off waiting) at 390 by 664: nothing cut off.
+4. **The keg puzzle is gone**: no loose kegs, no rolling, no "Roll the keg", no visitors' keg scheme (hose to
+   their dressing room, the '66 tankard, the reporter). Kept: the drayman, his lorry and its run into the
+   ground, stowing away in the back (his back is turned about half the loading time, in windows of 6 to 25
+   s), the drayman's hose down the drain (its own prank), the pub. The kegs in the yard are scenery.
+5. **The hydration plant is reachable without it**: nobody minds the plant now. A first-timer walks up,
+   looks, takes the free tonic, puts it in the VISITORS pipe: Portugal's drinks served inside two minutes
+   (test). England's pipe is open from the start; "wrong pipe" (and the flush lever as the big button) means
+   something in England's that will do them harm.
+6. **No unsolicited calls from the wife** (she used to ring 9 s after any big incident). She answers when he
+   rings her. Kev (half-time) and Ricky (once, with his number) still ring, never while he's in trouble.
+7. **Ricky always arrives or visibly doesn't.** He comes to wherever Grozz is now, into the ground too, says
+   he's there, stands a step off, waits a minute keeping up, and every ending is said: sold and off, bored,
+   nicked, flattened, couldn't reach you. Grozz can ring again at once. (Before: he went to where Grozz had
+   rung from, or outside the turnstiles if he'd rung from inside, and left silently.)
+8. **Talk only where there's something to say** (`hasWord`): a person's own lines until told, three
+   exchanges with anyone in the crowd, staff until they've been through their lines, a hidden story, the chief
+   while he holds you. Not a man with a grudge. (Before: Talk on everyone, then "What?", repeats or shrugs.)
+9. **No building-entry flicker**: in at 0.3 m, out only 1.1 m clear; each trip through a door cancels the
+   last one's timers; the room changes at full black. Dithering on a doorstep used to give a dip on every
+   wobble (8 in 6 s); now one each way.
 
-## WP1: what was found
+Built by this session with two helpers in separate worktrees (phone and Ricky; doors), merged. Judged by a
+separate critic (clarity and friction, frames only, no code); its findings are in CRITIC_LOG.md, four fixed.
+
+## What was and was not seen
+
+Seen (phone-sized headless Chromium, 3D unless said): the start card and the first twenty seconds (the
+critic, shown only those frames, stated both objectives and quoted them); the objectives chip big and small;
+the menu in its fullest case and its three sheets; the plant played by its buttons alone with no keg, to the
+cut and the served drinks and the menu after; Ricky rung, walked away from, arriving beside Grozz, sold to,
+leaving, rung again and giving up; doors walked through and dithered on (3D and 2D). Not seen: any of it on
+a real iPhone; the hint lines for Ricky's arrival and departure in a frame (they fade before the next frame;
+the event log has them); Footballer mode; the other preparations walked end to end by a scripted player.
+
+## For the owner's phone test (once deployed)
+
+Start a match day. Within the first twenty seconds you should be able to say what the two objectives are.
+Open the menu (☰ or tap the objectives): it should fit your screen. Walk up to the HYDRATION machine by the
+pub and use it; open the menu again: it should say what you did, to whom, and that it's ready. Ring Ricky
+(his number turns up), walk off, and see him find you. Walk in and out of Cash Kings: one dip each way, no
+flicker. Talk to a few people: Talk should disappear from someone once they've nothing left to say. Shezleigh
+should never ring you. If anything freezes: menu, Diagnostics, Copy report.
+
+## Known bugs and risks
+
+1. From the critic (not fixed): text piles up at the plant's key moments (the button's line, his mutter, the
+   lorry board, the punch button, a READY strip, up to five or six pieces); the pick-up card can cover the
+   line over the main button; a permanent "PUNCH <name>" button sits over the main one (once "PUNCH RICKY"
+   over BUY); the floating label over the plant can be clipped; in the menu's fullest case the third
+   preparation's line is cut with "…" (all four are in full in the notebook). WP3 (HUD smaller) is the place.
+2. Ricky's "here" hint may come up when he is just off screen; "can't reach you" only fires while Grozz is
+   hidden or held (NPC paths ignore staff doors, so he can follow Grozz backstage).
+3. The other preparations (referee, twelfth man, drugs, bribes) have not been walked end to end by a scripted
+   player since the cards went; their step logic is unchanged.
+4. Footballer mode has never been seen on screen. The referee buttons were moved clear of the commentary
+   line but not re-photographed.
+5. Pitch view is about 164 draw calls (over budget).
+6. A scripted player who punches stewards is arrested within a minute, which ends the day: the stress
+   scripts start a new day when that happens.
+7. Sentry was not checked this session (no CLI sign-in in this container).
+
+## WP1 (closed): what the freezes were
 
 Three separate ways the game stopped. All reproduced on the old build in scripted phone sessions, all fixed.
 
@@ -60,40 +133,6 @@ Three separate ways the game stopped. All reproduced on the old build in scripte
   `test/health.test.ts`: 12 tests of the watch.
 - The fix was read by a separate reviewer (a helper): no freeze-class defect; four smaller findings fixed.
 
-## What was and was not seen
-
-Seen: every stress scenario played in a phone-sized emulated browser in 3D, frames read (the hide countdown
-running where it used to freeze, a call ringing off by itself with sound stalled, the Diagnostics panel, the
-menu entry). On a real iPhone: the owner's own short session, no freeze, nothing in Sentry. Not seen: a long
-session on the phone, or what happens there when its audio really is interrupted. Headless 3D runs at 7 to 25 frames a second on software
-graphics. The audio stall was imitated (decoding made never to answer), not observed on a device.
-
-## For the owner's phone test
-
-Play for 30 minutes and cause trouble: set Ronson on stewards, get chased, hide through the countdown, get
-caught. If it stops or stutters to a halt: wait three seconds (the watch may free it and say "Jammed. Freed."),
-then menu, Diagnostics, Copy report, and paste it to the next session. A report copied after a reload still
-has what happened before it. Anything the watch or the guards caught is also in Sentry by then:
-`sentry issue list krelmor-bastion/knockout-day --period 24h` (needs the CLI signed in, see Tools).
-
-## Known bugs and risks
-
-1. WP1 was validated in a short phone session, not 30 minutes. Keep an eye on Sentry for the first longer
-   sessions: a `gfx` report means another picture was made the way the ghost was (caught, not frozen), and
-   any named jam (`StrandedPause`, `CallStalled` and so on) means the watch freed something.
-2. **`test/special.test.ts` fails 2 of 9 on the code as it was before WP1** (tests 1 and 7: "Home Advantage
-   is on the table once the first plan's done"). Not caused by WP1 (no sim file changed). It is mission and
-   plan-card logic, which WP2 rewrites; fix or retire those tests there.
-3. Plan cards beyond the opening have not been walked end to end by a scripted player.
-4. Footballer mode has never been seen on screen. The referee buttons were moved clear of the commentary
-   line but not re-photographed.
-5. Pitch view is about 164 draw calls (over budget).
-6. The opening mission makes "roll the keg" its second step and there is a keg plan card; both contradict
-   "strip the keg puzzle" (WP2).
-7. The Diagnostics button is a long way down the menu (the menu is three screens; WP2 shortens it).
-8. A scripted player who punches stewards is arrested within a minute, which ends the day: the stress
-   scripts start a new day when that happens.
-
 ## Tools
 
 See TOOL_INTEGRATIONS.md. In short: Meshy, PixelLab and ElevenLabs work through the proxy with dummy keys.
@@ -115,21 +154,35 @@ From `stadium/` (in a fresh container run `npm install` first, for the Sentry pa
 Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.
 Commit messages end with the attribution lines the session specifies.
 
+## How to deploy (after tests pass)
+
+From `stadium/` (in a fresh container run `npm install` first, for the Sentry package): `node build.mjs`, then
+(if the Sentry CLI is signed in; skip it otherwise and the stacks in Sentry for that build will be unreadable)
+`sentry sourcemap upload dist/stadium --ignore 'vistest/**'`, which also stamps `game.js` with the map's id, then
+`DEPLOY_TRAILER=$'Co-Authored-By: <attribution line>\nClaude-Session: <session url>' tools/deploy-repo.sh /home/user/Glory-Quest`
+(the clone's folder name varies by session: check `ls /home/user`). It pushes to `main` of Glory-Quest.
+Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.
+Commit messages end with the attribution lines the session specifies.
+
 ## Tests
 
-Fast, run always: `health`, `core`, `football`, `option_e`, `special` (2 known failures, above), `pranks`,
-`scheme_pitch`, `scheme_bent`. Together they take about twenty minutes here; `health` takes a second.
-Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (54). Last full pass:
-28 Nov on the merged build. WP1 changed no sim file, so they were not rerun.
-Stress, run before a deploy that touches the view:
+Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`,
+`scheme_bent`, `phone`. About twenty minutes together. **All pass on the WP2 build** (the two old failures in
+`special` were plan-card tests, rewritten).
+Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (about 50). WP2 touches the
+sim. SLOW_RESULT
+Stress, run before a deploy that touches the view: STRESS_RESULT
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
+WP2 scenarios: `menufit.json` (the menu in its fullest case, and the first seconds), `special.json` (the
+plant, no keg), `ricky.json`, `doorflicker.json`.
 
 ## Next actions
 
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work (stability is priority zero).
-2. WP2 as written in the roadmap, when the owner says go. WP4 may run alongside (Blender install, Meshy benchmark), with at
-   most two helpers at once.
+2. On the owner's word: deploy WP2, and fast-forward `claude/determined-lamport-hhdywr` to it.
+3. The owner's phone check of WP2 (above). Then WP3 as written in the roadmap; WP4 may run alongside
+   (Blender install, Meshy benchmark), with at most two helpers at once.
 
 ## To resume in a fresh session
 

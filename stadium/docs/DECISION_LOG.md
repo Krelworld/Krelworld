@@ -5,6 +5,16 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2 Dec | WP1 closed: the owner played the WP1 build on his iPhone for 30 minutes and it did not freeze | The roadmap's test for WP1 |
+| 2 Dec | Two objectives (get into the ground; make England win) on a chip under the score, big for the first ten seconds, and leading the pause menu; no pinned plan, no plan cards, no step lists, no pointer | Option F s4 and s6 |
+| 2 Dec | A preparation shows in the menu only once Grozz has started it himself (its first step came true), with who it hits, whether it's ready and when it lands; at most three on the menu, all in the notebook | "A compact picture of what has been prepared"; nothing handed out |
+| 2 Dec | The pause menu is one screen: objectives, preparations, Notebook / Go back / Settings, Diagnostics and Close; the rest moved to those three sheets | Option F s4: minimal scrolling; the menu was three screens |
+| 2 Dec | Keg puzzle removed in code: no loose kegs, no rolling, no visitors' keg scheme (hose to the visitors, the '66 tankard, the reporter). The drayman, his lorry and stowing away stay; the drayman's hose down the drain stays as its own prank | Owner (Option F s14). The hose is a pub and delivery system, not the keg sequence; the brief says not to remove those indiscriminately |
+| 2 Dec | Nobody minds the hydration plant; England's pipe is open from the start; "wrong pipe" means something in England's that will do them harm | The only gate on the plant was the keg roll |
+| 2 Dec | Talk is offered only while the person has something left to say | Option F s4: no Talk on someone with nothing to say; staff used to repeat their lines and the crowd shrugged |
+| 2 Dec | Shezleigh never rings unbidden; she answers when he rings her | Owner (Option F s23) |
+| 2 Dec | Ricky comes to wherever Grozz is (into the ground too) and every ending of his errand is said: sold, bored, nicked, flattened, couldn't reach you | Owner (Option F s23): promises are kept or visibly broken |
+| 2 Dec | Through a door: in at 0.3 m, out only 1.1 m clear, one dip each way | The building-entry flicker was a dip on every wobble at the doorstep |
 | 2 Dec | Nobody rings Grozz, and the plans never open themselves, while he is in trouble (chased, held, hiding, down, in custody, or heat at caution or above); a call waits for a quiet moment, up to three minutes | A call pauses the world; the wife's call nine seconds after a witnessed incident landed mid-chase |
 | 2 Dec | Nothing in the game waits on sound: a line not ready in 1.5 s is skipped, a decode gives up after 8 s | An iPhone whose audio has been interrupted can leave a decode unanswered for ever (also seen in Chef Marina) |
 | 2 Dec | The health watch may undo any pause that has nothing on screen to show for it, end a call that stops moving, and restart the frame loop; it says so in one hint line and records it | Stability is priority zero; a wrongly freed pause costs less than a frozen game |

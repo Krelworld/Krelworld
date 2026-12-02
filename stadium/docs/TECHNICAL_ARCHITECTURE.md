@@ -41,26 +41,42 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   list of things he can do here), `outcomes.ts` (`whatItDoes`: the line saying what a press will do;
   `statusOf`: what's happening to him), `rules.ts` (most verbs, shops, pawn, bribe, impostor rulings).
 - **Combat and bodies:** `combat.ts`, `knife.ts` (flay, wear a face), `drag.ts`, `missiles.ts`, sniper in the view.
-- **Companions and vehicles:** `dog.ts`, `horse.ts`, `bike.ts`, `cars.ts`, `bus.ts`, `vehicles.ts`, `beer.ts`,
-  `kegs.ts` (the keg puzzle lives here and in `scheme_visitors.ts`: to be removed, keep lorry and drayman).
+- **Companions and vehicles:** `dog.ts`, `horse.ts`, `bike.ts`, `cars.ts`, `bus.ts`, `vehicles.ts` (the beer
+  lorry: stow away in the back while the drayman isn't looking), `beer.ts` (the drayman's hose and the drain).
+  `kegs.ts` no longer has kegs (WP2 removed the keg puzzle and `scheme_visitors.ts`): it holds the shared
+  `knockOn()` chains, the drayman's lorry line, and the pawn-shop comeback.
 - **Schemes** (authored sequences): `schemes.ts` engine (clues, conditions, actions, variants made of beats,
-  cuts), and `scheme_visitors.ts`, `scheme_referee.ts`, `scheme_twelfth.ts`, `scheme_drugs.ts`,
-  `scheme_bribe.ts`, `scheme_special.ts` (the hydration plant).
-- **Missions:** `missions.ts` (pinned plan, cards, steps that only watch the world) and `mission_defs.ts`.
-  To be collapsed into two objectives plus opportunities (roadmap WP2); keep the watch-only step logic.
+  cuts), and `scheme_referee.ts`, `scheme_twelfth.ts`, `scheme_drugs.ts`, `scheme_bribe.ts`,
+  `scheme_special.ts` (the hydration plant: nobody minds it since WP2; England's pipe is open from the start).
+- **Objectives and preparations** (WP2): `missions.ts`. `objectives(w)` gives the two objectives (get into the
+  ground; make England win), each with a one-line state for the HUD chip and the pause menu. `preparations(w)`
+  lists what Grozz has started himself, never anything else: title, what it does, who it hits, state (under
+  way, ready, in the match, off), and when it lands or what's still to do. A preparation's steps only watch the
+  world (the first true step starts it); definitions in `mission_defs.ts` (referee, twelfth man, drugs test,
+  the fourth official, the keeper) and `scheme_special.ts` (the two pipes). Events: `prep_start`,
+  `mission_done`. No plan is pinned, offered, picked or pointed at.
 - **Football states:** `fstates.ts`. Plans call `setState(w, id, team, secs, cause)`; `stepStates` writes plain
   modifiers the football reads; `combos(w)` (twelve named combinations), `pending(w)` (goals nobody has
   recognised), the no-referee state and its three resolutions. `matchfx.ts` is the only other doorway into
   the match (withdraw, dose, halt, penalise).
 - **Pranks:** `pranks.ts` and `view/prankView.ts`: about twenty one-tap interferences.
-- **Phone, news, campaign:** `phone.ts`, `news.ts`, `announcer.ts`, `campaign.ts`, `director.ts`.
+- **Phone, news, campaign:** `phone.ts`, `news.ts`, `announcer.ts`, `campaign.ts`, `director.ts`. Nobody rings
+  Grozz unbidden except Ricky once (with his number) and Kev at half-time, never while he's in trouble; the
+  wife only when he rings her. Ricky's errand (`stepDealer`) follows Grozz wherever he is, in the ground too,
+  and every ending is said (`dealer_here`, `dealer_end`: sold, bored, nicked, flattened, couldn't reach you).
+- **Talk:** `hasWord(w, pc, a)` in `rules.ts` decides whether Talk is offered at all: only while somebody has
+  something left to say (their own lines, a few exchanges for the crowd, a hidden story, the chief while he's
+  holding you).
 
 ## View
 
-- `view/stadium.ts`: the scene. HUD is DOM (`stadium.html`): score, plan bar, state tags, the big context
-  button with its hint line, punch and throw, held-item slot, sheets (menu, bag, wardrobe, phone, plans).
+- `view/stadium.ts`: the scene. HUD is DOM (`stadium.html`): score, the objectives chip (`#plan`, big for the
+  first ten seconds), state tags, the big context button with its hint line, punch and throw, held-item slot,
+  sheets (the one-screen pause menu and its notebook, go back and settings sheets; bag, wardrobe, phone).
+  Rooms: going in counts at 0.3 m inside a building's outline, coming out only 1.1 m clear (`ROOM_IN`,
+  `ROOM_OUT`), and each trip through a door cancels the last one's timers (`doorGen`): one dip each way.
 - **Anything that sets speed to 0 must restore it itself**, and must be on screen while it holds the game:
-  sheets in `PAUSING`, phone calls, minigames, the drain, the playtest report. `pausers()` lists what is
+  sheets in `PAUSING` (the menu and its three sheets are `MENUS`), phone calls, minigames, the drain, the playtest report. `pausers()` lists what is
   really showing; a new kind of pause must be added there or the health watch will undo it after 1.5 s.
 - **Nothing may wait on sound.** `audio.playCut` gives up on a clip after 1.5 s and decoding gives up after
   8 s (an iPhone can leave a decode unanswered for ever). Buttons and timeouts are armed before any `await`.

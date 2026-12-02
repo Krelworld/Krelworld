@@ -313,6 +313,7 @@ export class StadiumScene extends Phaser.Scene {
     setPace({ kickoffAt: 540, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
     this.introFor(campaign);
+    { const pc0 = this.pc; if (pc0) $("money").textContent = `£${pc0.money}`; }
     // (A new day starts clean: no strip left over from the cabin, no fight mode, no moment half played.)
     { const c = document.getElementById("custody"); if (c) c.hidden = true; this.stripOn = ""; this.hands.setCombat(false); this.finale.reset(); document.body.classList.remove("grab"); document.getElementById("fade")?.classList.remove("on", "mine"); }
     this.d3?.buildCrowd(this.s.match!.teams[1]);
@@ -565,7 +566,7 @@ export class StadiumScene extends Phaser.Scene {
       case "bike_on": if (e.who === pcId) { a.play("tap", 1); this.hint("On your bike. Get off with the button, or you'll come off if anyone grabs you."); } break;
       case "bike_off": if (e.thrown) a.play("bodyfall", 0.8); a.play("weaponhit", 0.4, { rate: 0.8 }); break;
       case "evaded": this.hint("Lost them. Keep your head down for a bit: they've got your description."); break;
-      case "evasion": this.hint("Out of sight. Stay hidden till the countdown runs out and they'll give up."); break;
+      case "evasion": if (!s.stadium!.custody) this.hint("Out of sight. Stay hidden till the countdown runs out and they'll give up."); break;
       case "car_kicked": a.play("car_kick", 0.4 + near(e.x, e.y, 30) * 0.6); if (e.alarm) a.play("car_alarm", 0.25 + near(e.x, e.y, 40) * 0.4, { minGap: 12 }); else a.play("horn", 0.4 + near(e.x, e.y, 30) * 0.5, { minGap: 1 }); break;
       case "carjacked": a.play("car_door", 0.9); if (e.by === pcId) this.hint("Nicked it. Steer with the stick, push harder to go faster, pull back to brake. Get out when you're done."); break;
       case "car_in": case "car_out": a.play("car_door", 0.7); if (e.type === "car_out") this.audio.engineOn(false); break;
@@ -2104,7 +2105,9 @@ export class StadiumScene extends Phaser.Scene {
     if (!this.itemLabel) this.itemLabel = this.add.text(0, 0, "", { fontFamily: "monospace", fontSize: "13px", color: "#f2c94c", backgroundColor: "#000000b0", padding: { x: 4, y: 2 } }).setOrigin(0.5, 1).setDepth(8e6);
     const h = this.pc.hand ? this.s.items[this.pc.hand] : undefined, txt = `${h ? itemName(h) : ""} → ${t.label}`;
     if (this.itemLabel.text !== txt) this.itemLabel.setText(txt);
-    this.itemLabel.setPosition(Math.round(x), Math.round(y)).setScale(u).setVisible(true);
+    this.itemLabel.setScale(u);
+    const vw = this.cameras.main.worldView, hw2 = this.itemLabel.displayWidth / 2 + 6 * u;
+    this.itemLabel.setPosition(Math.round(Math.max(vw.x + hw2, Math.min(vw.right - hw2, x))), Math.round(Math.max(vw.y + (this.hands.bandBottom() + 30) * u, y))).setVisible(!$("useBanner").hidden ? y > vw.y + (this.hands.bandBottom() + 60) * u : true);
   }
   choking = new Map<string, number>();
   startCine(ms: number, opts: { focus?: { x: number; y: number }; lead?: { x: number; y: number }; zoomAdd?: number; slow?: number; caption?: string }): void {
@@ -2160,7 +2163,8 @@ export class StadiumScene extends Phaser.Scene {
       if (k >= 2 || (who.downUntil - this.s.tick > 300 && byId === this.pc?.id)) {
         this.slowUntil = now + 450;
         // A big one: close in on it, in slow motion, letterboxed.
-        if (!this.cine) this.startCine(1500, { focus: { x: who.x + dx * 0.8, y: who.y + dy * 0.8 }, zoomAdd: 2, slow: 1100, caption: k >= 2 ? "" : "Sparko" });
+        // (Not in fight mode: a rampage keeps its buttons and its pace; the slow beat and the jolt are enough.)
+        if (!this.cine && !this.hands.combat) this.startCine(1500, { focus: { x: who.x + dx * 0.8, y: who.y + dy * 0.8 }, zoomAdd: 2, slow: 1100, caption: k >= 2 ? "" : "Sparko" });
       }
     } else if (closeness > 0.4) this.trauma = Math.min(1, this.trauma + 0.15 * k);
     if (mine || (this.pc && Math.hypot(who.x - this.pc.x, who.y - this.pc.y) < 6)) this.fightZoomUntil = now + 2600;
@@ -2680,6 +2684,7 @@ export class StadiumScene extends Phaser.Scene {
       if (a.hiddenIn || (a.fb && a.fb.status === "gone" && !a.dead)) continue;
       if (st.horse?.rider === a.id) continue; // drawn as the horse
       if (!onScreen(a.x, a.y)) continue;
+      if (this.finale.hides(a)) { this.spritePool.get(a.id)?.setVisible(false); continue; }
       // In a room: only the people in it.
       if (this.roomShown && a !== pc && !this.stage) { const rr = this.blds.find((b) => b.id === this.roomShown)?.rect; if (rr && !(a.x > rr.x0 - 0.3 && a.x < rr.x1 + 0.3 && a.y > rr.y0 - 0.3 && a.y < rr.y1 + 0.3)) continue; }
       if (a.dead && !this.finale.puppets.has(a.id)) things.push({ d: a.y - 0.4, flat: true, draw: () => g.fillStyle(0x6a0a0a, 0.85).fillEllipse(P.sx(a.x, a.y), P.sy(a.x, a.y), P.S * 2.4, P.S * (P.standing ? 1.1 : 1.8)) });
@@ -2922,8 +2927,18 @@ export class StadiumScene extends Phaser.Scene {
       const at = this.primaryAt;
       if (at) {
         const pulse = 0.6 + 0.4 * Math.sin(tick * 0.18);
-        gr.lineStyle(2.5 * u, 0xd7263d, pulse).strokeEllipse(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * 1.6, P.S * (P.standing ? 0.75 : 1.6));
+        // (A dark line under the red one, so it reads on a red carpet as well as on tarmac.)
+        gr.lineStyle(4.5 * u, 0x0b0d10, 0.85).strokeEllipse(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * 1.6, P.S * (P.standing ? 0.75 : 1.6));
+        gr.lineStyle(2.5 * u, this.hands.combat ? 0xff4d5e : 0xd7263d, pulse).strokeEllipse(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * 1.6, P.S * (P.standing ? 0.75 : 1.6));
       }
+      // The man the button names, marked on the man: a red arrowhead over whoever "Hit ..." means, an amber one over whoever "Get ..." means.
+      { const foe = this.hands.combat ? this.hands.target() : null, dogFoe = this.hands.dogMark();
+        for (const [m, col] of [[foe, 0xff4d5e], [dogFoe && dogFoe !== foe ? dogFoe : null, 0xf2c94c]] as const) {
+          if (!m) continue;
+          const mx = P.sx(m.x, m.y), my = headTop(P, m.x, m.y, 1.7) - 5 * u - Math.abs(Math.sin(tick * 0.12)) * 3 * u - (this.stage ? this.liftOf(m) * P.S : 0);
+          ui.fillStyle(0x0b0d10, 1).fillTriangle(mx - 6.5 * u, my - 9.5 * u, mx + 6.5 * u, my - 9.5 * u, mx, my + 1.5 * u);
+          ui.fillStyle(col, 1).fillTriangle(mx - 4.5 * u, my - 8 * u, mx + 4.5 * u, my - 8 * u, mx, my - 1 * u);
+        } }
       // Gold coins over anyone selling something; red marks over anyone coming for you.
       for (const id in s.actors) {
         const a = s.actors[id], n = a.npc;
@@ -3234,7 +3249,7 @@ export class StadiumScene extends Phaser.Scene {
         if (!hit) break;
         by = hit.y0 - 8 * px;
       }
-      by = Math.max(by, v.y + h2 + 60 * px);
+      by = Math.max(by, v.y + h2 + (this.hands.bandBottom() + 6) * px);
       // Not under the radar: slide left of it.
       if (radarR) {
         const rx0 = v.x + (radarR.left * DPR) / zz, ry1 = v.y + (radarR.bottom * DPR) / zz, ry0 = v.y + (radarR.top * DPR) / zz;
@@ -3275,6 +3290,9 @@ export class StadiumScene extends Phaser.Scene {
         // A lean, never a takeover: at most a few metres towards it, and you keep control throughout.
         if (d < 22 && d > 1) { const f = Math.min(this.camBias, 4.5 / d), fx = pc.x + (la.x - pc.x) * f, fy = pc.y + (la.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
       }
+      // Ronson set on somebody: the picture takes in him and his man as well as Grozz (it used to happen off screen).
+      { const dg = st.dog, dog = dg && dg.state === "sicced" ? s.actors[dg.id] : undefined;
+        if (dog && !this.cine) { const d = Math.hypot(dog.x - pc.x, dog.y - pc.y); if (d < 20) { const f = d < 9 ? 0.5 : 4.5 / d + 0.2, fx = pc.x + (dog.x - pc.x) * f, fy = pc.y + (dog.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; } } }
       if (this.cine?.focus) { tx = P.sx(this.cine.focus.x, this.cine.focus.y); ty = P.sy(this.cine.focus.x, this.cine.focus.y) - P.S; }
       else if (this.cine?.lead) { tx = P.sx(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y); ty = P.sy(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y) - P.S; }
     }
@@ -5161,7 +5179,7 @@ export class StadiumScene extends Phaser.Scene {
     const box = $("radarBox"), pc = this.pc, s = this.s, st = s.stadium!;
     // Only while somebody's after you (and a few seconds after): otherwise it's one more thing on screen.
     // Only when it matters: they're after you, or you're hiding from them (or Instinct).
-    const hot = (st.flags.heatMode ?? 0) >= 3 || this.instinct;
+    const hot = ((st.flags.heatMode ?? 0) >= 3 && !st.custody) || this.instinct;
     if (hot) this.radarUntil = performance.now() + 4000;
     const hide = !this.started || this.inCab() || !!this.fp?.on || !$("stall").hidden || performance.now() > this.radarUntil;
     if (box.hidden !== hide) box.hidden = hide;
@@ -5802,6 +5820,8 @@ export class StadiumScene extends Phaser.Scene {
     const pc = this.pc, inf = this.outfitInfo(), s = this.s;
     const mine = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && defOf(it).slot);
     // What goes on a body hangs on a rail under him; what he has on is marked. (Styled in stadium.html, "The bag".)
+    mine.sort((p1, p2) => (defOf(p1).name < defOf(p2).name ? -1 : defOf(p1).name > defOf(p2).name ? 1 : p1.id < p2.id ? -1 : 1));
+    { let out = ""; for (const sn of (inf.perk || "").split(/(?<=[.!?])\s+/)) { if (out && (out + " " + sn).length > 150) break; out = out ? `${out} ${sn}` : sn; } inf.perk = out; }
     const rail = mine.map((it) => {
       const on = it.loc.k === "worn";
       return `<button class="hang try${on ? " on" : ""}" data-try="${it.id}" data-def="${it.def}"><u></u>${icon(it.def)}<b>${esc(itemName(it))}</b><i>${on ? "Take off" : "Put on"}</i></button>`;
@@ -6356,10 +6376,11 @@ export class StadiumScene extends Phaser.Scene {
     let ty = py + 280;
     c.fillStyle = "#111"; c.font = "800 18px Georgia, serif";
     for (const t2 of [`Fixes sorted: ${fx} of ${FIXES.length}`, `Things done: ${jobs} of ${StadiumScene.MAYHEM.length}`, `Earned on the day: £${cash}`, `Incidents: ${st.incidents.filter((i) => i.by === st.pc).length}`]) { c.fillText(t2, 24, ty); ty += 28; }
-    c.font = "900 30px Impact, sans-serif"; c.fillStyle = "#c8102e"; c.fillText("GROZZ RATING", 24, ty + 18);
+    c.font = '800 30px "Barlow Condensed", Impact, sans-serif'; c.fillStyle = "#c8102e"; c.fillText("GROZZ RATING", 24, ty + 18);
+    const starX = 24 + c.measureText("GROZZ RATING").width + 30;
     // Stars drawn, not typed (fonts disagree about the hollow one).
     for (let i = 0; i < 5; i++) {
-      const cx2 = 250 + i * 36, cy2 = ty + 7; c.beginPath();
+      const cx2 = starX + i * 34, cy2 = ty + 7; c.beginPath();
       for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, q = k % 2 ? 6.5 : 15; c.lineTo(cx2 + Math.cos(a) * q, cy2 + Math.sin(a) * q); }
       c.closePath(); c.fillStyle = i < stars ? "#c8102e" : "#d8d2c2"; c.fill(); c.strokeStyle = "#111"; c.lineWidth = 1.5; c.stroke();
     }
@@ -6640,6 +6661,11 @@ export class StadiumScene extends Phaser.Scene {
       this.closeRing();
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (this.hands.combat && this.pc) {
+        const cam0 = this.cameras.main, wx0 = cam0.worldView.x + (x * DPR) / cam0.zoom, wy0 = cam0.worldView.y + (y * DPR) / cam0.zoom;
+        const gp0 = this.P.unproject(wx0, wy0 + 0.9 * this.P.KZ * this.P.S), who0 = this.stage ? this.pickAt(wx0, wy0).who : this.personAt(gp0.x, gp0.y);
+        if (who0 && this.hands.tapPerson(who0, true)) { this.picked = who0.id; return; }
+      }
       if (x < rect.width * 0.45 && this.joyId === -1) {
         // Keep the ring clear of the screen edges, so the bottom swipe area never swallows the release.
         const ox = Math.max(70, Math.min(window.innerWidth - 70, e.clientX)), oy = Math.max(70, Math.min(window.innerHeight - 80, e.clientY));

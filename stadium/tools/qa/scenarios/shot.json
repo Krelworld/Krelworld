@@ -26,7 +26,7 @@
   },
   {
    "do": "eval",
-   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; const o=Object.values(s.actors).filter(a=>a.npc&&(a.npc.job==='police'||a.npc.job==='armed')&&!a.npc.mounted)[0]; if(o){o.x=pc.x-5;o.y=pc.y+1; sc.finale.event({type:'gunshot',by:o.id});} sc.finale.freeze = 100; st.ending={kind:'shot',title:'Shot dead',text:'Armed police. You were holding a kitchen knife and running, which in the training video is the bit where they shoot.'}; return 'shot by '+(o?o.name:'nobody')",
+   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; const o=Object.values(s.actors).filter(a=>a.npc&&(a.npc.job==='police'||a.npc.job==='armed')&&!a.npc.mounted)[0]; if(o){o.x=pc.x-3.4;o.y=pc.y+1.2;o.npc.plan=[{k:'wait',s:60}]; sc.finale.event({type:'gunshot',by:o.id});} sc.finale.freeze = 100; st.ending={kind:'shot',title:'Shot dead',text:'Armed police. You were holding a kitchen knife and running, which in the training video is the bit where they shoot.'}; return 'shot by '+(o?o.name:'nobody')",
    "ms": 2500
   },
   {

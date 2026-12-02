@@ -187,6 +187,7 @@ const FACE_SIDE = [ // facing right; mirrored for left. Column 0 is three pixels
   ".....EMME.",
   "......EE..",
 ];
+const kxOf = (hc: number, toward: number) => hc - toward * 2;
 function wornFace(put: (x: number, y: number, c: number, k?: number) => void, span: (y: number) => number[], tone: number, hc: number, top: number, hl: number, hr: number, dir: number, loose: boolean): void {
   // Dead skin: the borrowed tone, greyed and darkened.
   const [r0, g0, b0] = rgb(tone), grey = 0.3 * r0 + 0.59 * g0 + 0.11 * b0;
@@ -204,18 +205,19 @@ function wornFace(put: (x: number, y: number, c: number, k?: number) => void, sp
   if (back) {
     // From behind: the bootlace twice round the back of his head with a knot and two ends, and the edges of the
     // thing past his ears (more of it on the side he's turned towards), wet at the bottom.
-    for (const row of [5, 9]) { const [l, r] = span(Math.max(top + row, top)); if (l < 0) continue; for (let x = l; x <= r; x++) put(x, top + row, 0x1a1208, 1); }
-    const kx = hc - toward * 2;
-    for (const [dx, dy] of [[-1, 6], [1, 6], [0, 7], [-1, 8], [1, 8], [-2, 10], [-2, 11], [-3, 12], [2, 10], [2, 11], [2, 12]]) put(kx + dx, top + dy, 0x1a1208, 1);
+    { const [l, r] = span(top + 7); if (l >= 0) for (let x = l; x <= r; x++) put(x, top + 7, 0x1a1208, 1); }
+    const kx = kxOf(hc, toward);
+    for (const [dx, dy] of [[-1, 6], [1, 6], [-1, 8], [1, 8], [-1, 9], [2, 9], [-2, 10], [2, 10]]) put(kx + dx, top + dy, 0x1a1208, 1);
+    // The edges of the thing past his ears: a pixel of dead skin and a wet line, on the side he's turned towards (both, from square behind).
     for (const side of [-1, 1]) {
-      const wide = toward === side ? 3 : toward === 0 ? 2 : 1;
-      for (let y = top + 3; y <= top + 15; y++) {
+      if (toward !== 0 && toward !== side) continue;
+      for (let y = top + 5; y <= top + 14; y++) {
         const [l, r] = span(y); if (l < 0) continue;
         const ex = side < 0 ? l : r;
-        for (let k = 0; k < wide; k++) put(ex + side * (1 - k), y, k === 0 ? 0x7a0a0a : M, k === 0 ? 1 : 0.9 - (y - top) * 0.012);
+        put(ex + side, y, 0x7a0a0a, 1); put(ex, y, M, 0.92 - (y - top) * 0.012);
       }
       const [l, r] = span(top + 15), ex = side < 0 ? l : r;
-      if (l >= 0) { put(ex, top + 16, 0x7a0a0a, 1); if (side === (toward || 1)) put(ex, top + 17, 0x7a0a0a, 1); }
+      if (l >= 0) put(ex, top + 16, 0x7a0a0a, 1);
     }
     return;
   }

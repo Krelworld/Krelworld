@@ -38,6 +38,13 @@ export class Finale {
   private endDone = false;
 
   get on(): boolean { return !!this.act; }
+  /** A passer-by standing between the camera and the moment is left out of the picture while it lasts. */
+  hides(a: Actor): boolean {
+    const m = this.act;
+    if (!m || this.puppets.has(a.id) || a.dead || a.downUntil > this.sc.s.tick) return false;
+    const pc = this.puppets.get(this.sc.s.stadium!.pc), fx = pc?.x ?? m.focus.x, fy = pc?.y ?? m.focus.y;
+    return a.y > fy - 0.25 && a.y < fy + 3.2 && Math.abs(a.x - fx) < 1.5;
+  }
 
   /** Lend the puppets' places to one frame's drawing. */
   staged(draw: () => void): void {
@@ -54,7 +61,7 @@ export class Finale {
     switch (p.pose) {
       case "walk": sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 110) % 8)); break;
       case "hit": if (has("hit")) { const m = n("hit"); sp.setTexture(`${key}-hit`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d).setAngle(10 + p.k * 14); break;
-      case "bent": if (has("drag")) { const m = n("drag"); sp.setTexture(`${key}-drag`, d * m + Math.floor(m / 2)); } else sp.setTexture(`${key}-rot`, d).setAngle(16); break;
+      case "bent": if (has("drag")) { const m = n("drag"); sp.setTexture(`${key}-drag`, d * m + Math.min(m - 1, Math.round(m * 0.7))); } else sp.setTexture(`${key}-rot`, d).setAngle(16); break;
       case "fall": case "lying":
         if (has("fall")) { const m = n("fall"); sp.setTexture(`${key}-fall`, d * m + (p.pose === "lying" ? m - 1 : Math.min(m - 1, Math.floor(p.k * m)))); }
         else sp.setTexture(`${key}-rot`, 2).setOrigin(0.5, 0.5).setAngle(90);
@@ -145,7 +152,7 @@ export class Finale {
     } else if (a.kind === "shot") {
       // Three rounds, then down, then still.
       const from = a.from ?? { x: p0.x - 6, y: p0.y }, away = Math.atan2(p0.y - from.y, p0.x - from.x), dx = Math.cos(away), dy = Math.sin(away);
-      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
+      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { this.tracer = { x0: from.x, y0: from.y, x1: p0.x, y1: p0.y, at: performance.now() }; play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
       if (t < 560) P.set(pc.id, { x: p0.x + dx * 0.12 * (t / 560), y: p0.y + dy * 0.12 * (t / 560), facing: away + Math.PI, pose: "hit", k: ((t % 190) / 190) * 0.99 });
       else if (t < 980) P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "fall", k: (t - 560) / 420 });
       else P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "lying", k: 1 });
@@ -177,7 +184,9 @@ export class Finale {
     const a = this.act, sc = this.sc;
     if (!a) return;
     this.act = null;
-    this.puppets.clear(); this.cuffs = null;
+    // (An ending's last picture stays as it is under the newspaper, and in the paper's photograph.)
+    if (a.kind === "grab") this.puppets.clear();
+    this.cuffs = null; this.tracer = null;
     document.body.classList.remove("grab");
     sc.cine = null; document.body.classList.remove("cine");
     const f = document.getElementById("fade")!;
@@ -194,15 +203,26 @@ export class Finale {
 
   /** The cuffs going on: one bracelet, then the other, behind his back, with a glint as each one shuts. */
   private cuffs: { x: number; y: number; on: number; at: number } | null = null;
+  private tracer: { x0: number; y0: number; x1: number; y1: number; at: number } | null = null;
   /** Drawn with the other marks that stand on people (the scene's drawFaces). `u` is a thirty-second of a metre on screen. */
   paint(g: Phaser.GameObjects.Graphics, at: ((x: number, y: number, bias?: number) => unknown) | null, sx: (x: number, y: number) => number, sy: (x: number, y: number, z?: number) => number, u: number): void {
+    const tr = this.tracer;
+    if (tr) {
+      const age = (this.freeze !== undefined ? 60 : performance.now() - tr.at);
+      if (age < 130) {
+        at?.((tr.x0 + tr.x1) / 2, Math.max(tr.y0, tr.y1), 0.2);
+        const ax = sx(tr.x0, tr.y0), ay = sy(tr.x0, tr.y0, 1.35), bx = sx(tr.x1, tr.y1), by = sy(tr.x1, tr.y1, 1.2), k = 1 - age / 130;
+        g.lineStyle(2.2 * u, 0xfff2a0, 0.9 * k).lineBetween(ax, ay, bx, by);
+        g.fillStyle(0xfff6c8, k).fillCircle(ax, ay, 5 * u * k + 2 * u).fillStyle(0xffb84d, k).fillCircle(ax, ay, 3 * u * k + 1 * u);
+      }
+    }
     const c = this.cuffs;
     if (!c || !c.on) return;
     at?.(c.x, c.y, 0.2);
     const x = sx(c.x, c.y), y = sy(c.x, c.y, 0.98), glint = Math.max(0, 1 - (performance.now() - c.at) / 260);
     for (let i = 0; i < c.on; i++) {
       const cx = x + (i ? 3.4 : -3.4) * u;
-      g.fillStyle(0x15181c, 1).fillCircle(cx, y, 3.3 * u).fillStyle(0xc9d2da, 1).fillCircle(cx, y, 2.5 * u).fillStyle(0x2a2f36, 1).fillCircle(cx, y, 1.2 * u);
+      g.fillStyle(0x15181c, 1).fillCircle(cx, y, 3 * u).fillStyle(0x8792a0, 1).fillCircle(cx, y, 2.2 * u).fillStyle(0x15181c, 1).fillCircle(cx, y, 1.3 * u);
     }
     if (c.on === 2) g.fillStyle(0x8f99a3, 1).fillRect(x - 1.6 * u, y - 0.6 * u, 3.2 * u, 1.2 * u);
     if (glint > 0) { const gx = x + (c.on === 2 ? 3.4 : -3.4) * u; g.fillStyle(0xffffff, glint).fillRect(gx - 5 * u * glint, y - 0.5 * u, 10 * u * glint, 1 * u).fillRect(gx - 0.5 * u, y - 5 * u * glint, 1 * u, 10 * u * glint); }
@@ -216,5 +236,5 @@ export class Finale {
     } catch { this.act = null; this.puppets.clear(); return true; }
   }
   /** No ending in force (a new day, a checkpoint): forget the last one. */
-  reset(): void { if (this.endKind) { this.endKind = null; this.endDone = false; if (this.act && this.act.kind !== "grab") { this.act = null; this.puppets.clear(); } } }
+  reset(): void { if (this.endKind) { this.endKind = null; this.endDone = false; if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); } } }
 }

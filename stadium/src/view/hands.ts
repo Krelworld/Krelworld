@@ -192,7 +192,9 @@ export class Hands {
     if (it.def === "powder" && possibleVerbs(sc.w, { actor: pc.id }).includes("line")) return { say: "Do a line", go: "opt", opt: { label: "line", priority: 1, action: { verb: "line", actor: pc.id } } };
     if (it.def === "radio") { const o = itemOptions(sc.w, pc, it).find((x) => x.action?.verb === "radio"); if (o) return { say: /dealt/.test(o.label) ? "Call it in" : "Send them away", go: "opt", opt: o }; }
     if (can(it, "consume")) return { say: def.props.includes("food") ? "Eat it" : "Drink it", go: "eat" };
-    if ((["throw", "spike", "give", "plant", "smash", "show"] as const).some((v) => can(it, v)) || (can(it, "tool") && !["rifle", "parachute", "whistle"].includes(it.def))) return { say: "Use it", go: "use" };
+    // (The word on the tile is the verb: what it does to whatever he taps next.)
+    const verb = can(it, "show") ? "Show it" : can(it, "spike") ? "Slip it in" : can(it, "throw") || can(it, "smash") ? "Throw it" : can(it, "plant") ? "Plant it" : can(it, "give") ? "Give it" : "";
+    if (verb || (can(it, "tool") && !["rifle", "parachute", "whistle"].includes(it.def))) return { say: verb || "Use it", go: "use" };
     return { say: inHand ? "In your hand" : "Take it out", go: "hold" };
   }
   openItems(): void {
@@ -308,7 +310,11 @@ export class Hands {
 
   // ---------- One piece of passing writing at a time ----------
   private seen = new Map<Element, number>();
-  private noteTop = 0; private noteN = 0;
+  private noteTop = 0; private noteN = 0; private noteUp = false;
+  /** How far down the screen (CSS px) the top row and whatever is in the message slot reach: speech in the world stays below it. */
+  bandBottom(): number { return (this.noteTop || 74) + (this.noteUp ? 40 : 0); }
+  /** Who Ronson would be set on, for the mark over the man (only while he's on the lead). */
+  dogMark(): Actor | null { const d = this.sc.s.stadium!.dog; return d?.state === "led" && this.dogKey.startsWith("led") ? this.dogFoe() : null; }
   private quiet(): void {
     const sc = this.sc, now = performance.now();
     // The slot sits just under the top row, however many lines the objectives chip is showing.
@@ -322,7 +328,10 @@ export class Hands {
       const newest = up.reduce((a, b) => ((this.seen.get(b) ?? 0) >= (this.seen.get(a) ?? 0) ? b : a));
       for (const el of up) if (el !== newest) { if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     }
-    const note = up.length > 0;
+    // Nothing in the slot while a sheet is open (it would lie across the sheet's own heading).
+    if (sc.sheetKind) for (const el of up) { if (el.id === "hint") continue; if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
+    const note = up.some((el) => el.isConnected && !el.hidden);
+    this.noteUp = note;
     const ticker = $("ticker"), strip = $("custody");
     const want = note ? "hidden" : "";
     if (ticker.style.visibility !== want) ticker.style.visibility = want;

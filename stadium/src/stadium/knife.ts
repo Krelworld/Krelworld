@@ -245,11 +245,13 @@ export function stepDeadpan(w: World): void {
   const pc = s.actors[st.pc], f = pc?.worn.face ? s.items[pc.worn.face] : undefined;
   if (!pc || !f || f.def !== "face" || pc.hiddenIn || pc.heldBy) return;
   const owner = f.of ? s.actors[f.of] : undefined, n = (owner?.name ?? "mate").split(" ").pop()!;
-  const near = Object.values(s.actors).filter((a) => a.npc && !a.dead && !a.hiddenIn && a.downUntil <= tick && a.npc.mode === "routine" && a.npc.job !== "player" && !a.npc.bubble && Math.hypot(a.x - pc.x, a.y - pc.y) < 3.6)
+  // (Each person says his kind word once: the same man admiring him three times in a minute was a running commentary.)
+  const near = Object.values(s.actors).filter((a) => a.npc && !st.flags[`nice_${a.id}`] && !a.dead && !a.hiddenIn && a.downUntil <= tick && a.npc.mode === "routine" && a.npc.job !== "player" && !a.npc.bubble && Math.hypot(a.x - pc.x, a.y - pc.y) < 3.6)
     .sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0];
   if (!near) return;
   const k = (st.flags.niceN = (st.flags.niceN ?? 0) + 1);
   say(w, near, NICE[(k * 3) % NICE.length].replace("{n}", n), 3.2);
   near.npc!.told = tick + 190; near.facing = Math.atan2(pc.y - near.y, pc.x - near.x);
-  st.flags.niceAt = tick + 60 * 11;
+  st.flags[`nice_${near.id}`] = tick;
+  st.flags.niceAt = tick + 60 * 25;
 }

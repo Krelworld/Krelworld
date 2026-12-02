@@ -849,6 +849,15 @@
   #intro .card ul { gap: 4px; }
   #intro .card > * { margin-left: 14px; margin-right: 14px; } #intro .card > .eyebrow { margin: 0; }
   .card button.primary { font-size: 20px !important; min-height: 48px; }
+  /* Critic, round one (WP3): nothing you press shares its touch area with its neighbour. */
+  #right { gap: 18px; }
+  #controls { gap: 16px; }
+  #instBtn.hit44::before { inset: -8px; } #combatBtn.hit44::before { inset: -5px; } #moreBtn.hit44::before { inset: -8px; }
+  #dogBar { gap: 18px; } #dogBar button { height: 28px; font-size: 13px !important; } #dogBar button.hit44::before { inset: -8px -2px; }
+  #plan b { font-size: 13px; } #plan.big b { font-size: 18px; }
+  .sheet p.foot { font-size: 12px; color: #7d8898; } .sheet .facts dt { font-size: 11.5px; color: #8f9bab; }
+  /* While the hand is on his collar the strip about where he's held waits (he isn't there yet). */
+  body.grab #custody { display: none !important; }
 </style>
 
 <div id="app">

@@ -4111,7 +4111,7 @@ export class StadiumScene extends Phaser.Scene {
       // four frames over and over); three of them bring it back up (the sick sheet); then up the way he went down.
       const e = ballsEater(this, a, tick);
       const toBall = this.s.match?.second ? dirIndex(Math.atan2(this.s.match.second.y - a.y, this.s.match.second.x - a.x)) : di;
-      if (e && e.sick !== null && has("sick")) { const n = this.frames(`${key}-sick`); sp.setTexture(`${key}-sick`, toBall * n + Math.min(n - 1, Math.floor(e.sick / 0.13))); }
+      if (e && e.sick !== null && has("sick")) { const n = this.frames(`${key}-sick`); sp.setTexture(`${key}-sick`, toBall * n + Math.min(n - 1, Math.min(4, n - 1) + Math.floor(e.sick / 0.16))); } // (he is on his hands and knees already: from that frame on)
       else if (e && has("eat")) {
         const n = this.frames(`${key}-eat`), loop = Math.min(4, n - 1), drop = n - loop;
         const f = e.up < drop * 5 ? Math.max(0, Math.floor(e.up / 5)) : e.down < drop * 5 ? Math.floor(e.down / 5) : drop + [0, 1, 2, 3, 2, 1][Math.floor((e.down + Math.abs(hash(a.id)) % 40) / 7) % 6] % loop;

@@ -319,7 +319,7 @@ export function drawBalls(h: BallsHost): void {
         const zk = atLeast(0.45, 11) / 0.45;
         if (sec.eaten > 0) for (let i = 0; i < 6; i++) { const k = (tsec * 1.6 + i / 6) % 1, a = i * 1.05 + Math.floor(tsec * 1.6 + i / 6) * 2.3; fxp.at(sec.x + Math.cos(a) * 0.4 * k * zk, sec.y + Math.sin(a) * 0.3 * k * zk, 0.15).dot(0, (6 + Math.sin(k * Math.PI) * 14) * zk, 1.8 * zk, 0x5a3418, 1 - k * 0.5); }
         if (sec.eaten >= 0.5 && !v.gulped) { v.gulped = true; h.audio.play("gulp", 0.5); }
-        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; const mz = Math.min(2, zk), bob = (v.frame % 2) * 2; fxp.at(a.x + Math.cos(f) * 0.4, a.y + Math.sin(f) * 0.4, 0.2).dot(0, 15 + bob, 4.2 * mz, 0x4a2a12).dot(2.5 * mz, 11 + bob, 2.4 * mz, 0x3a200c).dot(-2 * mz, 9 + bob, 1.6 * mz, 0x5a3418); }
+        for (const id of sec.men) { const a = s.actors[id]; if (a?.fb?.intent !== "eat") continue; const f = a.facing; const mz = Math.min(2, zk), bob = v.frame % 2; fxp.at(a.x + Math.cos(f) * 0.62, a.y + Math.sin(f) * 0.62, 0.2).dot(0, 5 + bob, 3 * mz, 0x4a2a12).dot(2.5 * mz, 3 + bob, 1.8 * mz, 0x3a200c).dot(-2 * mz, 7 + bob, 1.4 * mz, 0x5a3418); } // (brown round the mouth, down at the grass where his face is)
       }
     }
   }

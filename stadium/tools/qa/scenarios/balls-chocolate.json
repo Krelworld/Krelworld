@@ -146,6 +146,22 @@
   },
   {
    "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "bringing-it-up"
+  },
+  {
+   "do": "wait",
+   "s": 1.3
+  },
+  {
+   "do": "shot",
+   "name": "getting-up-again"
+  },
+  {
+   "do": "wait",
    "s": 3
   },
   {

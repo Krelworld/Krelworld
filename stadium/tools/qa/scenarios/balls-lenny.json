@@ -123,9 +123,8 @@
    "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 4)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 3)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
-   "do": "until",
-   "event": "fb_ball_in",
-   "max": 10
+   "do": "wait",
+   "s": 2
   },
   {
    "do": "wait",
@@ -179,9 +178,8 @@
    "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 4)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 3)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
-   "do": "until",
-   "event": "fb_ball_in",
-   "max": 10
+   "do": "wait",
+   "s": 2
   },
   {
    "do": "wait",

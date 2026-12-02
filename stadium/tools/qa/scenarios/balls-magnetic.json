@@ -1,7 +1,7 @@
 {
  "name": "balls-magnetic",
  "seed": "qa-balls-magnetic",
- "about": "WP5: the magnetic ball and the magnet. Buy it (the magnet comes with it), load it, pull the lever; skip to the minutes before kick-off; go to the East End's front row and lob the magnet in the net (England's net in the first half); sit in the South Stand; the launcher fires at the kick-off; the first kick, the pull (in motion), the own goal, the ball stuck to the magnet. Then skip to half-time with the magnet left where it is, put a second magnetic ball in the magazine (qaBalls), and watch the same magnet pull it into Portugal's net in the second half. (Walks end with a nudge of under half a metre onto the exact spot.)",
+ "about": "WP5: the magnetic ball and the magnet. Buy it (the magnet comes with it), load it, pull the lever; skip to the minutes before kick-off; go to the East End's front row and lob the magnet in the net (the net England attack in the first half); sit in the South Stand; the launcher fires at the kick-off (the flight held still once); the first kick, the pull (in motion), the goal, the ball stuck to the magnet. Then skip to half-time with the magnet left where it is, put a second magnetic ball in the magazine (qaBalls), and watch the same magnet pull it into England's own net in the second half. (Walks end with a nudge of under half a metre onto the exact spot.)",
  "everyMs": 600000,
  "maxShots": 45,
  "steps": [

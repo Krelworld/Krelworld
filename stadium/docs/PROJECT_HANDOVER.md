@@ -206,6 +206,13 @@ On the same held fist, no new buttons or menus (`stadium/maim.ts`, `view/hands.t
 - Each one lands like a blow (a crack, a jolt, a held instant) and the dead man spills his pockets as any other.
   All of them are crimes, seen as such (severity 3; a head off is 4).
 
+- **Fifty more things for Grozz to shout** (owner: "vile ones taking vindictive glee"), each recorded twice (his own voice,
+  and the falsetto for the dress): twelve more for a blow, six for a knockout, three for a stamp, and new sets for a
+  snapped limb ("Snap! Like a fuckin' breadstick!"), a head coming off ("I'm keepin' that. That's goin' on the
+  mantelpiece."), a head thrown ("'Eader! Go on, 'ead it!") and, on the fourth man down inside twenty seconds and
+  every third after, gloating ("This is better than Christmas!"). `tools/grozz_barks.py`; the lines are in
+  `assets/audio/pcvoices.json`. Unheard; six were read back as text and said their words. 2.4 MB more in the audio pack.
+
 Seen in one scripted 3D phone session (`brawl`: seven men round him, security moved away, the fist held for about
 fifteen seconds): six arms, three legs, two heads off and both thrown. `test/maim.test.ts` (4). Not seen: in motion,
 on a real phone, or with security present (he will be arrested or shot quickly: that is the game). No critic.

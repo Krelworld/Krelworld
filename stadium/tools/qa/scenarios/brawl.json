@@ -15,6 +15,10 @@
    "ms": 800
   },
   {
+   "do": "eval",
+   "js": "window.__said=[]; const b0=sc.bark.bind(sc); sc.bark=(k,c,f)=>{const before=sc.lastBark; b0(k,c,f); if(sc.lastBark!==before&&sc.pcLine) window.__said.push(k+': '+sc.pcLine.text);}; return 'listening'"
+  },
+  {
    "do": "shot",
    "name": "before"
   },
@@ -162,6 +166,10 @@
   {
    "do": "eval",
    "js": "return 'heads on the ground '+Object.values(sc.s.items).filter(i=>i.def==='head'&&i.loc.k==='ground').length+' ending '+(sc.s.stadium.ending&&sc.s.stadium.ending.kind)"
+  },
+  {
+   "do": "eval",
+   "js": "return window.__said.join(' / ')"
   }
  ]
 }

@@ -137,7 +137,7 @@ export class Hands {
     // A head in his hand and the next man out of reach: he throws it.
     const held0 = pc.hand ? sc.s.items[pc.hand] : undefined, d0 = Math.hypot(t.x - pc.x, t.y - pc.y);
     if (held0?.def === "head" && !(incapacitated(sc.w, t) || t.effects.legBroken) && d0 > 2.4 && d0 < 12) {
-      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow();
+      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow(); sc.bark("throwhead", 1, true);
       this.chain++; this.nextSwing = now + SWING_MS; return;
     }
     sc.picked = t.id;

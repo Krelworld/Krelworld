@@ -648,7 +648,7 @@ export class StadiumScene extends Phaser.Scene {
         a.play("stomp_crunch", 1, { rate: e.part === "arm" ? 1.5 : 1.15 }); a.play("scream", 0.55, { rate: 1.1 });
         this.spray(who.x, who.y, e.part === "arm" ? 1.2 : 0.4, Math.random() - 0.5, Math.random() - 0.5, 10, 1.1);
         this.cameras.main.shake(140, 0.008); this.buzz([25, 20, 45]); this.hitStopUntil = performance.now() + 90;
-        if (e.by === pcId) this.trauma = Math.min(1, this.trauma + 0.25);
+        if (e.by === pcId) { this.trauma = Math.min(1, this.trauma + 0.25); this.bark("snap", 1.3); }
         break;
       }
       case "beheaded": {
@@ -659,6 +659,7 @@ export class StadiumScene extends Phaser.Scene {
         this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.15, max: 1.9, grow: 1.1 });
         this.cameras.main.shake(320, 0.014); this.buzz([60, 30, 90]); this.hitStopUntil = performance.now() + 150; this.slowUntil = performance.now() + 500;
         this.trauma = Math.min(1, this.trauma + 0.5);
+        if (e.by === pcId) setTimeout(() => this.bark("rip", 1, true), 350);
         break;
       }
       case "head_hit": {
@@ -697,7 +698,12 @@ export class StadiumScene extends Phaser.Scene {
         const who = s.actors[e.who];
         if (who) { this.popup(who.x, who.y, e.quiet ? "TAKEDOWN" : "KO!", e.quiet ? "#f2c94c" : "#ff4d5e"); if (e.quiet) a.play("bodyfall", 0.6, { minGap: 0.1 }); }
         if (e.quiet && e.by) this.choking.set(e.by, performance.now() + 750);
-        if (e.by === pcId && e.who !== pcId) this.bark(e.quiet ? "takedown" : "ko", 1, true);
+        if (e.by === pcId && e.who !== pcId) {
+          // The fourth man down inside twenty seconds, and every third after: he says what a good time he is having.
+          const nowK = performance.now(); this.koTimes = this.koTimes.filter((t) => nowK - t < 20000); this.koTimes.push(nowK);
+          const n = this.koTimes.length;
+          this.bark(e.quiet ? "takedown" : n >= 4 && (n - 4) % 3 === 0 ? "gloat" : "ko", 1, true);
+        }
         if (e.who === pcId) this.say(`You're out cold. You come round${e.lost ? ` £${e.lost} lighter` : ""}.`, "", true);
         break;
       }
@@ -6610,6 +6616,7 @@ export class StadiumScene extends Phaser.Scene {
   /** WP8: after the final whistle the evening is played before the paper comes up: Krunch News, the coach and,
    *  after a win, home. Any other ending (arrested, shot, hospital, the roof) goes straight to the paper. */
   hpShown = -1;
+  koTimes: number[] = [];
   evening: Evening | null = null;
   /** How the evening at home went, once it has been played (carried to the next match). */
   homeResult: HomeResult | null = null;

@@ -72,6 +72,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   the officer "Julian" (`7p1Ofvcwsv7UBPoFNcpI`); his radio "Sally Ford" (`kBag1HOZlaVBH7ICPE8x`). The pitch and
   tone treatments for Shezleigh and the kids are this session's guess at the opening's, which were not recorded.
   Sound effects (ElevenLabs, unheard): `evs_belch`, `evs_knock`, `evs_creak`, `evs_rack`, `evs_shotgun`.
+- **Grozz's fight lines (2 Dec, unheard):** 50 more in `pcvoices.json` (`strike`, `ko`, `stomp`, and new pools `snap`, `rip`, `throwhead`, `gloat`), 100 recordings
+  `pc_*.mp3` and `pc_*_drag.mp3`, made by `tools/grozz_barks.py` in "KD GROZZ" on the newer model with a direction in brackets; the falsetto takes are
+  nudged up two semitones with the formants kept. About 8,800 characters.
 - **The film's milk scene (2 Dec, unheard):** `ev_ap_tits_g`, `ev_ap_milk_g` (Grozz), `ev_ap_tits_lads`, `ev_ap_milk_lads` ("Eastend Steve",
   "Clyde" and "Harry" laid over each other), `ev_ap_goon` ("Lucy" and "Lizzie"), and the effect `evs_squirt`; `tools/afterparty-voices.py`.
 - **The women in the film (PixelLab, 2 Dec):** `woman-strip` (nine frames: `tools/pl_char.py anim woman strip "grabs the bottom of her shirt..." 8`) and a new body

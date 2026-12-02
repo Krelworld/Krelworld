@@ -1,274 +1,482 @@
 {
-"strike": [
-[
-"Cunt!",
-"pc_cunt"
-],
-[
-"Fuckin' 'ave that!",
-"pc_fuckin_ave_that"
-],
-[
-"Fucking cunt!",
-"pc_fucking_cunt"
-],
-[
-"Suck on this!",
-"pc_suck_on_this"
-],
-[
-"'Ave it!",
-"pc_ave_it"
-],
-[
-"Come 'ere, you mug!",
-"pc_come_ere_you_mug"
-],
-[
-"Taste that, you slag!",
-"pc_taste_that_you_slag"
-],
-[
-"Go on then, you wanker!",
-"pc_go_on_then_you_wanker"
-],
-[
-"Get in there, you cunt!",
-"pc_get_in_there_you_cunt"
-],
-[
-"Do one!",
-"pc_do_one"
-],
-[
-"Take that, you cunt!",
-"pc_take_that_you_cunt"
-],
-[
-"You fucking cunt!",
-"pc_you_fucking_cunt"
-],
-[
-"Prick!",
-"pc_prick"
-],
-[
-"Fuckin' 'ave it, you slag!",
-"pc_fuckin_ave_it_you_slag"
-],
-[
-"Slag!",
-"pc_slag"
-],
-[
-"Fucking bitch!",
-"pc_fucking_bitch"
-],
-[
-"Dopey cunt!",
-"pc_dopey_cunt"
-],
-[
-"Bellend!",
-"pc_bellend"
-],
-[
-"Muppet!",
-"pc_muppet"
-],
-[
-"Get fucked!",
-"pc_get_fucked"
-],
-[
-"'Ave some of that, you wanker!",
-"pc_ave_some_of_that"
-],
-[
-"Who's the daddy now, you cunt?",
-"pc_whos_the_daddy"
-],
-[
-"Do one, you prick!",
-"pc_do_one_you_prick"
-],
-[
-"Have that, you melt!",
-"pc_have_that_you_melt"
-],
-[
-"Fuckin' 'AVE IT!",
-"pc_fuckin_ave_it"
-],
-[
-"Come on then, you slag!",
-"pc_come_on_then"
-],
-[
-"Mug!",
-"pc_mug"
-],
-[
-"Knobhead!",
-"pc_knobhead"
-],
-[
-"That's for FIFA, you cunt!",
-"pc_thats_for_fifa"
-],
-[
-"Ingerland! INGERLAND!",
-"pc_ingerland"
-],
-[
-"Fuck off, you nonce!",
-"pc_fuck_off_nonce"
-],
-[
-"Stupid fucking slag!",
-"pc_stupid_slag"
-],
-[
-"Eat that, you dopey prick!",
-"pc_eat_that"
-],
-[
-"You want some? YOU WANT SOME?",
-"pc_you_want_some"
-]
-],
-"ko": [
-[
-"Night night, cunt.",
-"pc_night_night_cunt"
-],
-[
-"Sparko! Fuckin' sparko!",
-"pc_sparko_fuckin_sparko"
-],
-[
-"Stay down, you mug!",
-"pc_stay_down_you_mug"
-],
-[
-"Who's next? Eh? Who's fuckin' next?",
-"pc_who_s_next_eh_who_s_fuckin_n"
-]
-],
-"takedown": [
-[
-"Shhh. Sleep tight, sunshine.",
-"pc_shhh_sleep_tight_sunshine"
-],
-[
-"Night night, sweetheart.",
-"pc_night_night_sweetheart"
-]
-],
-"loot": [
-[
-"Lovely jubbly.",
-"pc_lovely_jubbly"
-],
-[
-"Don't mind if I do.",
-"pc_don_t_mind_if_i_do"
-],
-[
-"Cheers, mate.",
-"pc_cheers_mate"
-]
-],
-"horse": [
-[
-"Out the fuckin' way!",
-"pc_out_the_fuckin_way"
-],
-[
-"Tally ho, you cunts!",
-"pc_tally_ho_you_cunts"
-]
-],
-"chute": [
-[
-"Geronimoooo!",
-"pc_geronimoooo"
-]
-],
-"fall": [
-[
-"Oh fuuuuuuck!",
-"pc_oh_fuuuuuuck"
-]
-],
-"stomp": [
-[
-"Night night, you mug.",
-"pc_stomp1"
-],
-[
-"SPLAT, you cunt!",
-"pc_stomp2"
-],
-[
-"Fuckin' 'ell, 'is 'ead's gone everywhere!",
-"pc_stomp3"
-],
-[
-"Stamp on this!",
-"pc_stomp4"
-]
-],
-"radio_ko": [
-[
-"Yeah, security? I'm in 'ere with a... a fan. Who I've 'ad to knock out. Over.",
-"pc_radio_ko"
-]
-],
-"radio_kill": [
-[
-"Yeah, security? I'm in 'ere with a fan who I've 'ad to... kill. Yeah. Kill. Over.",
-"pc_radio_kill"
-]
-],
-"lech": [
-[
-"Alright, darlin'? Get your tits out for the lads!",
-"pc_lech1"
-],
-[
-"Phwoar! Wouldn't mind a bit of that, eh?",
-"pc_lech2"
-],
-[
-"Oi oi, gorgeous! Fancy a ride on the Grozz express?",
-"pc_lech3"
-],
-[
-"Cheer up, love! Might never happen!",
-"pc_lech4"
-],
-[
-"Nice arse, sweetheart!",
-"pc_lech5"
-],
-[
-"You can sit on my face and I'll guess your weight!",
-"pc_lech6"
-]
-],
-"groped": [
-[
-"Get your filthy hands off me!",
-"pc_groped1"
-],
-[
-"Touch me again and you're dead, you pervert!",
-"pc_groped2"
-],
-[
-"I'm a LADY, you animal!",
-"pc_groped3"
-]
-]
+ "strike": [
+  [
+   "Cunt!",
+   "pc_cunt"
+  ],
+  [
+   "Fuckin' 'ave that!",
+   "pc_fuckin_ave_that"
+  ],
+  [
+   "Fucking cunt!",
+   "pc_fucking_cunt"
+  ],
+  [
+   "Suck on this!",
+   "pc_suck_on_this"
+  ],
+  [
+   "'Ave it!",
+   "pc_ave_it"
+  ],
+  [
+   "Come 'ere, you mug!",
+   "pc_come_ere_you_mug"
+  ],
+  [
+   "Taste that, you slag!",
+   "pc_taste_that_you_slag"
+  ],
+  [
+   "Go on then, you wanker!",
+   "pc_go_on_then_you_wanker"
+  ],
+  [
+   "Get in there, you cunt!",
+   "pc_get_in_there_you_cunt"
+  ],
+  [
+   "Do one!",
+   "pc_do_one"
+  ],
+  [
+   "Take that, you cunt!",
+   "pc_take_that_you_cunt"
+  ],
+  [
+   "You fucking cunt!",
+   "pc_you_fucking_cunt"
+  ],
+  [
+   "Prick!",
+   "pc_prick"
+  ],
+  [
+   "Fuckin' 'ave it, you slag!",
+   "pc_fuckin_ave_it_you_slag"
+  ],
+  [
+   "Slag!",
+   "pc_slag"
+  ],
+  [
+   "Fucking bitch!",
+   "pc_fucking_bitch"
+  ],
+  [
+   "Dopey cunt!",
+   "pc_dopey_cunt"
+  ],
+  [
+   "Bellend!",
+   "pc_bellend"
+  ],
+  [
+   "Muppet!",
+   "pc_muppet"
+  ],
+  [
+   "Get fucked!",
+   "pc_get_fucked"
+  ],
+  [
+   "'Ave some of that, you wanker!",
+   "pc_ave_some_of_that"
+  ],
+  [
+   "Who's the daddy now, you cunt?",
+   "pc_whos_the_daddy"
+  ],
+  [
+   "Do one, you prick!",
+   "pc_do_one_you_prick"
+  ],
+  [
+   "Have that, you melt!",
+   "pc_have_that_you_melt"
+  ],
+  [
+   "Fuckin' 'AVE IT!",
+   "pc_fuckin_ave_it"
+  ],
+  [
+   "Come on then, you slag!",
+   "pc_come_on_then"
+  ],
+  [
+   "Mug!",
+   "pc_mug"
+  ],
+  [
+   "Knobhead!",
+   "pc_knobhead"
+  ],
+  [
+   "That's for FIFA, you cunt!",
+   "pc_thats_for_fifa"
+  ],
+  [
+   "Ingerland! INGERLAND!",
+   "pc_ingerland"
+  ],
+  [
+   "Fuck off, you nonce!",
+   "pc_fuck_off_nonce"
+  ],
+  [
+   "Stupid fucking slag!",
+   "pc_stupid_slag"
+  ],
+  [
+   "Eat that, you dopey prick!",
+   "pc_eat_that"
+  ],
+  [
+   "You want some? YOU WANT SOME?",
+   "pc_you_want_some"
+  ],
+  [
+   "'Ave a bit of that, you soppy cunt!",
+   "pc_ave_a_bit_of_that_you_soppy_cu"
+  ],
+  [
+   "Go on, cry about it!",
+   "pc_go_on_cry_about_it"
+  ],
+  [
+   "That's your nose gone, sweetheart!",
+   "pc_that_s_your_nose_gone_sweethea"
+  ],
+  [
+   "I've 'ad dinners 'arder than you!",
+   "pc_i_ve_ad_dinners_arder_than_you"
+  ],
+  [
+   "Tell your mum I said 'ello!",
+   "pc_tell_your_mum_i_said_ello"
+  ],
+  [
+   "Oh, I'm enjoyin' this!",
+   "pc_oh_i_m_enjoyin_this"
+  ],
+  [
+   "Bleed, you cunt! Bleed!",
+   "pc_bleed_you_cunt_bleed"
+  ],
+  [
+   "That's for lookin' at me!",
+   "pc_that_s_for_lookin_at_me"
+  ],
+  [
+   "Come 'ere, I ain't finished!",
+   "pc_come_ere_i_ain_t_finished"
+  ],
+  [
+   "You'll be eatin' through a straw, son!",
+   "pc_you_ll_be_eatin_through_a_stra"
+  ],
+  [
+   "I could do this all fuckin' day!",
+   "pc_i_could_do_this_all_fuckin_day"
+  ],
+  [
+   "Who's a pretty boy now, eh?",
+   "pc_who_s_a_pretty_boy_now_eh"
+  ]
+ ],
+ "ko": [
+  [
+   "Night night, cunt.",
+   "pc_night_night_cunt"
+  ],
+  [
+   "Sparko! Fuckin' sparko!",
+   "pc_sparko_fuckin_sparko"
+  ],
+  [
+   "Stay down, you mug!",
+   "pc_stay_down_you_mug"
+  ],
+  [
+   "Who's next? Eh? Who's fuckin' next?",
+   "pc_who_s_next_eh_who_s_fuckin_n"
+  ],
+  [
+   "Lights out, princess.",
+   "pc_lights_out_princess"
+  ],
+  [
+   "Look at 'im. Pathetic.",
+   "pc_look_at_im_pathetic"
+  ],
+  [
+   "'E's dribblin'! Look, 'e's dribblin'!",
+   "pc_e_s_dribblin_look_e_s_dribblin"
+  ],
+  [
+   "Stay there. Think about what you've done.",
+   "pc_stay_there_think_about_what_yo"
+  ],
+  [
+   "Another one! Who's countin'? I am!",
+   "pc_another_one_who_s_countin_i_am"
+  ],
+  [
+   "Dream about me, you cunt.",
+   "pc_dream_about_me_you_cunt"
+  ]
+ ],
+ "takedown": [
+  [
+   "Shhh. Sleep tight, sunshine.",
+   "pc_shhh_sleep_tight_sunshine"
+  ],
+  [
+   "Night night, sweetheart.",
+   "pc_night_night_sweetheart"
+  ]
+ ],
+ "loot": [
+  [
+   "Lovely jubbly.",
+   "pc_lovely_jubbly"
+  ],
+  [
+   "Don't mind if I do.",
+   "pc_don_t_mind_if_i_do"
+  ],
+  [
+   "Cheers, mate.",
+   "pc_cheers_mate"
+  ]
+ ],
+ "horse": [
+  [
+   "Out the fuckin' way!",
+   "pc_out_the_fuckin_way"
+  ],
+  [
+   "Tally ho, you cunts!",
+   "pc_tally_ho_you_cunts"
+  ]
+ ],
+ "chute": [
+  [
+   "Geronimoooo!",
+   "pc_geronimoooo"
+  ]
+ ],
+ "fall": [
+  [
+   "Oh fuuuuuuck!",
+   "pc_oh_fuuuuuuck"
+  ]
+ ],
+ "stomp": [
+  [
+   "Night night, you mug.",
+   "pc_stomp1"
+  ],
+  [
+   "SPLAT, you cunt!",
+   "pc_stomp2"
+  ],
+  [
+   "Fuckin' 'ell, 'is 'ead's gone everywhere!",
+   "pc_stomp3"
+  ],
+  [
+   "Stamp on this!",
+   "pc_stomp4"
+  ],
+  [
+   "Like poppin' a spot!",
+   "pc_like_poppin_a_spot"
+  ],
+  [
+   "Mind the shoes, you cunt!",
+   "pc_mind_the_shoes_you_cunt"
+  ],
+  [
+   "That's goin' in the scrapbook!",
+   "pc_that_s_goin_in_the_scrapbook"
+  ]
+ ],
+ "radio_ko": [
+  [
+   "Yeah, security? I'm in 'ere with a... a fan. Who I've 'ad to knock out. Over.",
+   "pc_radio_ko"
+  ]
+ ],
+ "radio_kill": [
+  [
+   "Yeah, security? I'm in 'ere with a fan who I've 'ad to... kill. Yeah. Kill. Over.",
+   "pc_radio_kill"
+  ]
+ ],
+ "lech": [
+  [
+   "Alright, darlin'? Get your tits out for the lads!",
+   "pc_lech1"
+  ],
+  [
+   "Phwoar! Wouldn't mind a bit of that, eh?",
+   "pc_lech2"
+  ],
+  [
+   "Oi oi, gorgeous! Fancy a ride on the Grozz express?",
+   "pc_lech3"
+  ],
+  [
+   "Cheer up, love! Might never happen!",
+   "pc_lech4"
+  ],
+  [
+   "Nice arse, sweetheart!",
+   "pc_lech5"
+  ],
+  [
+   "You can sit on my face and I'll guess your weight!",
+   "pc_lech6"
+  ]
+ ],
+ "groped": [
+  [
+   "Get your filthy hands off me!",
+   "pc_groped1"
+  ],
+  [
+   "Touch me again and you're dead, you pervert!",
+   "pc_groped2"
+  ],
+  [
+   "I'm a LADY, you animal!",
+   "pc_groped3"
+  ]
+ ],
+ "snap": [
+  [
+   "Ooh, 'ear that? That's a good one!",
+   "pc_ooh_ear_that_that_s_a_good_one"
+  ],
+  [
+   "That ain't meant to bend that way! It does now!",
+   "pc_that_ain_t_meant_to_bend_that_"
+  ],
+  [
+   "Snap! Like a fuckin' breadstick!",
+   "pc_snap_like_a_fuckin_breadstick"
+  ],
+  [
+   "You won't be wankin' with that!",
+   "pc_you_won_t_be_wankin_with_that"
+  ],
+  [
+   "'Op it, you cunt! Go on, 'op!",
+   "pc_op_it_you_cunt_go_on_op"
+  ],
+  [
+   "Scream louder, I can't 'ear ya!",
+   "pc_scream_louder_i_can_t_ear_ya"
+  ],
+  [
+   "That's your football career done, son!",
+   "pc_that_s_your_football_career_do"
+  ],
+  [
+   "Listen to that crunch. Beautiful.",
+   "pc_listen_to_that_crunch_beautifu"
+  ],
+  [
+   "One more for luck!",
+   "pc_one_more_for_luck"
+  ],
+  [
+   "I love that noise. I fuckin' love it.",
+   "pc_i_love_that_noise_i_fuckin_lov"
+  ]
+ ],
+ "rip": [
+  [
+   "Come 'ere, 'andsome! Off it comes!",
+   "pc_come_ere_andsome_off_it_comes"
+  ],
+  [
+   "'Ead's off! 'Is fuckin' 'ead's off!",
+   "pc_ead_s_off_is_fuckin_ead_s_off"
+  ],
+  [
+   "Look at me when I'm talkin' to ya! Ha!",
+   "pc_look_at_me_when_i_m_talkin_to_"
+  ],
+  [
+   "Ooh, it's still blinkin'!",
+   "pc_ooh_it_s_still_blinkin"
+  ],
+  [
+   "I'm keepin' that. That's goin' on the mantelpiece.",
+   "pc_i_m_keepin_that_that_s_goin_on"
+  ],
+  [
+   "Twist and pull! Like a bottle of pop!",
+   "pc_twist_and_pull_like_a_bottle_o"
+  ],
+  [
+   "Where's your 'ead at, mate? Oh! 'Ere it is!",
+   "pc_where_s_your_ead_at_mate_oh_er"
+  ],
+  [
+   "Got your nose! And the rest!",
+   "pc_got_your_nose_and_the_rest"
+  ]
+ ],
+ "throwhead": [
+  [
+   "'Eads up!",
+   "pc_eads_up"
+  ],
+  [
+   "Catch, you cunt!",
+   "pc_catch_you_cunt"
+  ],
+  [
+   "'Ere, 'e wants a word with ya!",
+   "pc_ere_e_wants_a_word_with_ya"
+  ],
+  [
+   "On me 'ead, son! Ha ha ha!",
+   "pc_on_me_ead_son_ha_ha_ha"
+  ],
+  [
+   "Say 'ello to your mate!",
+   "pc_say_ello_to_your_mate"
+  ],
+  [
+   "'Eader! Go on, 'ead it!",
+   "pc_eader_go_on_ead_it"
+  ]
+ ],
+ "gloat": [
+  [
+   "Is that all of ya? I've barely started!",
+   "pc_is_that_all_of_ya_i_ve_barely_"
+  ],
+  [
+   "Form a queue, you cunts! One at a time!",
+   "pc_form_a_queue_you_cunts_one_at_"
+  ],
+  [
+   "Best day of me fuckin' life!",
+   "pc_best_day_of_me_fuckin_life"
+  ],
+  [
+   "This is better than Christmas!",
+   "pc_this_is_better_than_christmas"
+  ],
+  [
+   "England! England! England! ...Who's next?",
+   "pc_england_england_england_who_s_"
+  ]
+ ]
 }

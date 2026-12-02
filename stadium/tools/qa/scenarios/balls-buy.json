@@ -220,7 +220,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 530 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' queue ' + sc.s.stadium.balls.queue.join(',') + ' inside ' + (sc.pc.y < 44)",
+   "js": "sc.incoming.ricky = 1; sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 530 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' queue ' + sc.s.stadium.balls.queue.join(',') + ' inside ' + (sc.pc.y < 44)",
    "ms": 1500
   },
   {

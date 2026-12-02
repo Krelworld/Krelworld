@@ -448,7 +448,11 @@ function panic(w: World, c: RigCtx, cause: number): void {
   w.bus.emit({ type: "tannoy_panic", t: s.tick, n: crowd.length, x: c.at.x, y: c.at.y });
   // The camera goes to where most of them are, for a few seconds: the stand emptying.
   if (crowd.length) {
-    const cx = crowd.reduce((t, a) => t + a.x, 0) / crowd.length, cy = crowd.reduce((t, a) => t + a.y, 0) / crowd.length;
+    // (The stand with most of them in it, not the middle of all of them: that's the pitch.)
+    const by = new Map<string, Actor[]>();
+    for (const a of crowd) { const k = areaAt(a.x, a.y).id; by.set(k, [...(by.get(k) ?? []), a]); }
+    const most = [...by.values()].sort((p, q) => q.length - p.length)[0];
+    const cx = most.reduce((t, a) => t + a.x, 0) / most.length, cy = most.reduce((t, a) => t + a.y, 0) / most.length;
     w.bus.emit({ type: "scheme_play", t: s.tick, scheme: "tannoy", variant: "panic", beats: [{ at: 0.4, ms: 4200, cut: true, caption: "MEANWHILE: THE STANDS", x: cx, y: cy }] });
   }
 }

@@ -586,6 +586,7 @@ test("one line in the pause menu", () => calm(() => {
   p = mine()[0];
   assert.equal(p.what, "The next ball explodes at its first kick. Then: decoy, chocolate, decoy.");
   assert.equal(mine().length, 1);
+  moveItem(s, pc.hand!, { k: "gone" }); // (the one in his hand counts too: put it away)
   b.queue = ["decoy"];
   assert.deepEqual([mine()[0].what, mine()[0].who], ["A second ball goes on. Portugal play with it; their goal doesn't count.", "Portugal"]);
   b.queue = ["chocolate"];

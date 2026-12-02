@@ -317,11 +317,17 @@ export class StadiumScene extends Phaser.Scene {
     this.setZoom();
   }
 
+  /** Yesterday's blood: off the ground, out of the air (a new day, or back to a checkpoint). */
+  clearGore(): void {
+    try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
+    this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear();
+  }
   newGame(campaign: Campaign = newCampaign()) {
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     setPace({ kickoffAt: 540, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
+    this.clearGore();
     this.introFor(campaign);
     { const pc0 = this.pc; if (pc0) $("money").textContent = `£${pc0.money}`; }
     // (A new day starts clean: no strip left over from the cabin, no fight mode, no moment half played.)
@@ -670,7 +676,15 @@ export class StadiumScene extends Phaser.Scene {
         if (e.who === pcId) this.say(`You're out cold. You come round${e.lost ? ` £${e.lost} lighter` : ""}.`, "", true);
         break;
       }
-      case "looted": { const who = s.actors[e.who]; if (who && e.money) { this.popup(who.x, who.y, `+£${e.money}`, "#f2c94c"); a.play("kaching", 0.7); } if (e.by === pcId) this.bark("loot", 0.7); break; }
+      case "looted": {
+        const who = s.actors[e.who]; if (who && e.money) { this.popup(who.x, who.y, `+£${e.money}`, "#f2c94c"); a.play("kaching", 0.7); } if (e.by === pcId) this.bark("loot", 0.7);
+        // Say what he got, in one line (it used to be a sheet to read, or nothing at all).
+        if (e.by === pcId && e.what === "all") {
+          const names = ((e.got ?? []) as string[]).map((d) => (ITEM_DEFS[d]?.name ?? d).toLowerCase()), bits = [e.money ? `£${e.money}` : "", ...names.slice(0, 3), names.length > 3 ? `${names.length - 3} more` : ""].filter(Boolean);
+          this.hint(bits.length ? `Took ${bits.join(", ")}.` : "Nothing on him.");
+        }
+        break;
+      }
       case "unseated": a.play("whinny", 1); a.play("bodyfall", 0.9); this.popup(e.x, e.y, "UNSEATED!", "#ff4d5e"); break;
       case "mounted": a.play("whinny", 0.8); if (e.by === pcId) { this.startCine(1600, { zoomAdd: 0, caption: "Tally ho" }); setTimeout(() => this.bark("horse", 1, true), 500); } break;
       case "smashed": { a.play(e.what === "chair" ? "chair_smash" : "glass_smash", 1); this.popup(e.x, e.y, e.what === "chair" ? "CHAIRED!" : "GLASSED!", "#ff4d5e"); this.trauma = Math.min(1, this.trauma + 0.3); break; }
@@ -1475,10 +1489,14 @@ export class StadiumScene extends Phaser.Scene {
       const now = performance.now(), dt = dms / 1000;
       // The Gaffer's Eye: while the ring's open the world slows to a crawl, on a meter that drains
       // while you look and fills back up when you don't (so you can't live in it).
-      const eye = !!this.ring && this.eyeMeter > 0;
-      this.eyeMeter = eye ? Math.max(0, this.eyeMeter - dt / 5) : Math.min(1, this.eyeMeter + dt / 14);
+      // While he is choosing what to do to somebody (the ring is open) the world stands still (owner, 2 Dec:
+      // "gameplay should pause when you're deciding on actions"). It was a slow-motion on a meter that ran out.
+      const eye = false; this.eyeMeter = 1;
+      const choosing = !!this.ring;
       const slow = now < this.reflexUntil ? 0.22 : now < this.slowUntil ? 0.3 : eye ? 0.2 : 1;
-      if (performance.now() >= this.hitStopUntil) this.stepper.advance((dms * slow) / 1000, () => { stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
+      // (Skipping to kick-off: as many steps as fit in most of a frame, whatever the phone can manage.)
+      if (this.skipping && !choosing) { const t0 = performance.now(); let k = 0; while (k++ < 240 && performance.now() - t0 < 24 && this.skipping && !st.ending && this.s.match?.phase === "pre") { stepGame(this.game2); ann.tick(); this.applyInput(); } }
+      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow) / 1000, () => { stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
     });
     this.stepFaults = stepped ? 0 : this.stepFaults + 1;
@@ -4960,7 +4978,7 @@ export class StadiumScene extends Phaser.Scene {
     if (s.tick % 6 === 0 || !this.opts.length) {
       this.opts = options(this.w, pc, this.picked);
       // Ronson's orders are on his own bar (hands.ts): they are not said again on the main button or under "…".
-      if (PACE.calm && !$("dogBar").hidden) this.opts = this.opts.filter((o) => !["sic", "release"].includes(o.action?.verb ?? ""));
+      if (PACE.calm) this.opts = this.opts.filter((o) => !["sic", "release"].includes(o.action?.verb ?? "") || $("dogBar").hidden && o.priority > 100);
       // The hit button has the blows: the main button never repeats one of them (that's what doubled up "Take down Shaz").
       const fighting = this.fightOn();
       const fightFirst = this.fightOpt() ?? (fighting ? this.opts.find((o) => o.action?.verb === "strike") : undefined);
@@ -5023,7 +5041,9 @@ export class StadiumScene extends Phaser.Scene {
       // Fast-forward only while you're sat watching, bottom left, out of the way.
       const canFast = !!pc.seated;
       $("speed").hidden = !canFast; $("speed").classList.toggle("seated", canFast);
-      if (!canFast && this.speed > 1 && !st.custody) this.setSpeed(1); // (fast-forward only; a pause for the bag or a call stays a pause)
+      if (!canFast && this.speed > 1 && !st.custody && !this.skipping) this.setSpeed(1); // (fast-forward only; a pause for the bag or a call stays a pause)
+      // A skip to kick-off ends at the whistle, or when somebody has hold of him, or the day is over.
+      if (this.skipping && (this.speed !== 16 || this.pausers().length > 0 || this.s.match?.phase !== "pre" || !!pc.heldBy || !!st.custody || !!st.ending || !!st.detainedUntil)) this.stopSkip();
       if (this.sheetKind === "more") this.openMore();
     }
   }
@@ -5152,6 +5172,29 @@ export class StadiumScene extends Phaser.Scene {
     this.hintTimer = window.setTimeout(() => { h.hidden = true; }, 2600);
   }
 
+  /** "Skip to kick-off" (owner, 2 Dec): the clock is let go and the world runs at sixteen times its speed until
+   *  the whistle, so that everything that has to happen first still happens (the visitors' coach, the lorry, whoever
+   *  is after him). It stops by itself at kick-off, if he is grabbed, or at a tap. */
+  skipping = false;
+  skipToKickoff(): void {
+    if (this.s.match?.phase !== "pre" || this.skipping) return;
+    dispatch(this.w, { verb: "headin", actor: this.pc.id });
+    this.skipping = true;
+    this.walkTo = null; this.pursue = null;
+    this.setSpeed(16);
+    const el = $("skipStrap"); el.hidden = false;
+    const stop = () => this.stopSkip();
+    window.addEventListener("pointerdown", stop, { once: true, capture: true });
+    this.skipStop = () => window.removeEventListener("pointerdown", stop, true);
+  }
+  private skipStop: (() => void) | null = null;
+  stopSkip(): void {
+    if (!this.skipping) return;
+    this.skipping = false; this.skipStop?.(); this.skipStop = null;
+    $("skipStrap").hidden = true;
+    // (Unless something has paused the world meanwhile, a call or a sheet: that pause is its own.)
+    if (this.speed === 16) this.setSpeed(1);
+  }
   setSpeed(n: number) {
     if (n !== this.speed) crumb("speed", String(n));
     this.speed = n; this.stepper.timeScale = n;
@@ -5265,13 +5308,14 @@ export class StadiumScene extends Phaser.Scene {
     if (shown(document.querySelector("#app > .mini"))) out.push("mini");
     if (this.drain?.open && shown(this.drain.host)) out.push("drain");
     if (shown(document.getElementById("ptReport"))) out.push("report");
+    if (this.ring) out.push("ring");
     return out;
   }
   healthProbe(now: number) {
     const st = this.s?.stadium;
     return {
       visible: !document.hidden, playing: this.started && !!st && !st.ending,
-      frameAt: this.frameAt, browserFrames: now - this.beatAt < 1000, tick: this.s?.tick ?? 0, speed: this.speed, pausers: this.pausers(),
+      frameAt: this.frameAt, browserFrames: now - this.beatAt < 1000, tick: this.s?.tick ?? 0, speed: this.ring ? 0 : this.speed, pausers: this.pausers(),
       callAge: this.callOn && this.callAt ? now - this.callAt : 0, callIdle: this.callOn && this.callAt ? now - this.callMoved : 0,
       scene: this.sceneOn, cine: !!this.cine,
     };
@@ -5542,7 +5586,8 @@ export class StadiumScene extends Phaser.Scene {
       if (pc.hand && can(s.items[pc.hand], "throw")) out.push({ label: "Throw", icon: act("throw"), kind: "throw" });
     } else {
       if (!a.splat) out.push({ label: "Stamp", icon: act("stamp"), kind: "stamp", main: true });
-      out.push({ label: "Search", icon: act("search"), kind: "loot" }, { label: "Drag", icon: act("drag"), kind: "drag" });
+      if (a.money > 0 || lootable(this.w, a).length) out.push({ label: "Search", icon: act("search"), kind: "loot" });
+      out.push({ label: "Drag", icon: act("drag"), kind: "drag" });
       if (hasRadio(this.w, pc)) out.push({ label: "Radio", icon: ico("radio"), kind: "radio" });
       if (a.dead && mine.some((it) => hasProp(it, "sharp"))) out.push({ label: "Face", icon: ico("face"), kind: "flay", arg: "face" }, { label: "Hands", icon: ico("hands"), kind: "flay", arg: "hands" });
     }
@@ -5875,7 +5920,8 @@ export class StadiumScene extends Phaser.Scene {
         p.kind === "radio" ? { verb: "radio", ...base } :
         p.kind === "flay" ? { verb: "flay", ...base, arg: p.arg, item: pc.hand ?? undefined } : null;
       this.pursue = null;
-      if (p.kind === "loot") { this.openLoot(t.id); return; }
+      // (One press takes the lot: no sheet.)
+      if (p.kind === "loot") { this.run({ label: "", priority: 1, action: { verb: "loot", actor: pc.id, arg: "all", target: { k: "actor", id: t.id } } }); return; }
       if (p.kind === "bribe") { this.openBribe(t.id); return; }
       if (act) this.run({ label: "", priority: 1, action: act });
       return;
@@ -6489,7 +6535,7 @@ export class StadiumScene extends Phaser.Scene {
     $("menuBtn").classList.remove("dot");
     const st = this.s.stadium!, m = this.s.match!;
     const waits = PACE.soft && !st.flags.koGo && m.phase === "pre";
-    const goals = objectives(this.w).map((o) => `<div class="goal${o.done ? " done" : ""}"><i>${o.icon}</i><div><b>${esc(o.title)}</b><p>${esc(o.line)}</p></div>${o.id === "win" && waits ? `<button class="go" data-headin="1">Kick off<br>now</button>` : `<s>${o.done ? "✓" : ""}</s>`}</div>`).join("");
+    const goals = objectives(this.w).map((o) => `<div class="goal${o.done ? " done" : ""}"><i>${o.icon}</i><div><b>${esc(o.title)}</b><p>${esc(o.line)}</p></div>${o.id === "win" && m.phase === "pre" ? `<button class="go" data-skipko="1">Skip to<br>kick-off</button>` : `<s>${o.done ? "✓" : ""}</s>`}</div>`).join("");
     const all = preparations(this.w), preps = all.slice(-3);
     const tag: Record<Prep["state"], string> = { "under way": "UNDER WAY", ready: "READY", landed: "IN THE MATCH", off: "OFF" };
     const line = (p: Prep) => (p.state === "under way" ? `Next: ${p.note}` : p.state === "off" ? p.note : p.state === "ready" ? `${p.what} ${p.note}` : p.what);
@@ -6865,7 +6911,7 @@ export class StadiumScene extends Phaser.Scene {
         if (d.ph === "police" || d.ph === "boxer") { this.openPhoneTargets(d.ph); return; }
         void this.placeCall(d.ph); return;
       }
-      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.closeSheet(); $("ending").hidden = true; this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
+      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }
@@ -6879,6 +6925,7 @@ export class StadiumScene extends Phaser.Scene {
       if (d.buzz) { this.buzzOn = !this.buzzOn; try { localStorage.setItem("kd-buzz", this.buzzOn ? "1" : "0"); } catch { /* */ } this.buzz(40); this.openSettings(); return; }
       if (d.lefty) { const on = document.body.classList.toggle("lefty"); try { localStorage.setItem("kd-lefty", on ? "1" : "0"); } catch { /* */ } this.openSettings(); return; }
       if (d.headin) { dispatch(this.w, { verb: "headin", actor: this.pc.id }); this.closeSheet(); this.setSpeed(1); return; }
+      if (d.skipko) { this.closeSheet(); this.skipToKickoff(); return; }
       if (d.menu) { if (d.menu === "notes") this.openNotebook(); else if (d.menu === "back") this.openGoBack(); else if (d.menu === "settings") this.openSettings(); else this.openMenu(); return; }
       if (d.track) {
         const [kind, id, way] = d.track.split(":");

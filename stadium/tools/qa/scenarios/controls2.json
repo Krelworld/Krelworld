@@ -1,0 +1,135 @@
+{
+ "name": "controls2",
+ "seed": "qa-controls",
+ "about": "The weapon slot cycling (a brick and a bottle), the ring pausing the world, and skip to kick-off as a fast-forward.",
+ "everyMs": 60000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const sp=(d)=>{const id='i'+sc.s.nextId++; sc.s.items[id]={id,def:d,loc:{k:'pocket',a:sc.pc.id}}; sc.pc.pockets.push(id);}; sp('brick'); sp('bottle'); return 'a brick and a bottle in his pockets'",
+   "ms": 900
+  },
+  {
+   "do": "eval",
+   "js": "return 'weapon '+document.getElementById('weaponBtn').getAttribute('aria-label')+' | hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' | fists '+(sc.s.stadium.flags.fists||0)+' | pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')"
+  },
+  {
+   "do": "shot",
+   "name": "weapon-slot-picks-one"
+  },
+  {
+   "do": "click",
+   "sel": "#weaponBtn"
+  },
+  {
+   "do": "eval",
+   "js": "return 'weapon '+document.getElementById('weaponBtn').getAttribute('aria-label')+' | hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' | fists '+(sc.s.stadium.flags.fists||0)+' | pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')"
+  },
+  {
+   "do": "click",
+   "sel": "#weaponBtn"
+  },
+  {
+   "do": "eval",
+   "js": "return 'weapon '+document.getElementById('weaponBtn').getAttribute('aria-label')+' | hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' | fists '+(sc.s.stadium.flags.fists||0)+' | pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')"
+  },
+  {
+   "do": "shot",
+   "name": "weapon-slot-cycled"
+  },
+  {
+   "do": "click",
+   "sel": "#weaponBtn"
+  },
+  {
+   "do": "eval",
+   "js": "return 'weapon '+document.getElementById('weaponBtn').getAttribute('aria-label')+' | hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' | fists '+(sc.s.stadium.flags.fists||0)+' | pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const a=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; a.x=pc.x+1.2; a.y=pc.y+0.3; sc.openPerson(a.id); window.__t1=sc.s.tick; return 'ring '+(!!sc.ring)+' tick '+sc.s.tick",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "ring-open-world-stands-still"
+  },
+  {
+   "do": "eval",
+   "js": "const r='ring '+(!!sc.ring)+' tick now '+sc.s.tick+' was '+window.__t1+' pausers '+sc.pausers().join('+'); sc.closeRing(); return r",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "return 'tick after closing '+sc.s.tick"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu-skip-to-kick-off"
+  },
+  {
+   "do": "eval",
+   "js": "window.__t2=sc.s.tick; document.querySelector('[data-skipko]').click(); return 'skipping '+sc.skipping",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "skipping"
+  },
+  {
+   "do": "eval",
+   "js": "window.__r0=performance.now(); return 1",
+   "ms": 8000
+  },
+  {
+   "do": "eval",
+   "js": "return 'real '+Math.round((performance.now()-window.__r0)/1000)+'s game '+Math.round((sc.s.tick-window.__t2)/60)+'s phase '+sc.s.match.phase+' skipping '+sc.skipping+' speed '+sc.speed+' pausers '+sc.pausers().join('+')+' fps '+sc.fps",
+   "ms": 8000
+  },
+  {
+   "do": "eval",
+   "js": "return 'real '+Math.round((performance.now()-window.__r0)/1000)+'s game '+Math.round((sc.s.tick-window.__t2)/60)+'s phase '+sc.s.match.phase+' skipping '+sc.skipping+' speed '+sc.speed+' pausers '+sc.pausers().join('+')+' fps '+sc.fps",
+   "ms": 8000
+  },
+  {
+   "do": "eval",
+   "js": "return 'real '+Math.round((performance.now()-window.__r0)/1000)+'s game '+Math.round((sc.s.tick-window.__t2)/60)+'s phase '+sc.s.match.phase+' skipping '+sc.skipping+' speed '+sc.speed+' pausers '+sc.pausers().join('+')+' fps '+sc.fps",
+   "ms": 8000
+  },
+  {
+   "do": "eval",
+   "js": "return 'real '+Math.round((performance.now()-window.__r0)/1000)+'s game '+Math.round((sc.s.tick-window.__t2)/60)+'s phase '+sc.s.match.phase+' skipping '+sc.skipping+' speed '+sc.speed+' pausers '+sc.pausers().join('+')+' fps '+sc.fps",
+   "ms": 8000
+  },
+  {
+   "do": "eval",
+   "js": "return 'real '+Math.round((performance.now()-window.__r0)/1000)+'s game '+Math.round((sc.s.tick-window.__t2)/60)+'s phase '+sc.s.match.phase+' skipping '+sc.skipping+' speed '+sc.speed+' pausers '+sc.pausers().join('+')+' fps '+sc.fps",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "kicked-off"
+  },
+  {
+   "do": "eval",
+   "js": "return 'real seconds '+Math.round((performance.now()-window.__r0)/1000)+' phase '+sc.s.match.phase+' skipping '+sc.skipping+' speed '+sc.speed+' forfeit '+(sc.s.stadium.flags.forfeit||0)+' game seconds skipped '+Math.round((sc.s.tick-window.__t2)/60)+' players '+Object.values(sc.s.actors).filter(a=>a.fb&&a.fb.status==='playing').length"
+  }
+ ]
+}

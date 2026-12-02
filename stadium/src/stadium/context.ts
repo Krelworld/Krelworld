@@ -4,7 +4,7 @@ import { schemeOptions } from "./schemes";
 import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { sharpInHand } from "./knife";
-import { fromBehind, hidingPlaceNear, incapacitated, knockedOut } from "./combat";
+import { fromBehind, hidingPlaceNear, incapacitated, knockedOut, lootable } from "./combat";
 import { hasRadio, reportable } from "./coverup";
 import { isWoman } from "./lech";
 import { edgeDrop, ladderNear } from "./roofs";
@@ -257,7 +257,9 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   } else for (const a of Object.values(s.actors)) {
     if (a.id === pc.id || a.hiddenIn || !incapacitated(w, a) || a.npc?.job === "dog" || Math.hypot(a.x - pc.x, a.y - pc.y) > 2.4) continue;
     const name = personName(a);
-    out.push({ label: `Go through ${name}'s pockets`, priority: 55, sheet: { kind: "loot", who: a.id } });
+    // One press takes the lot: his money, what is in his pockets, what he is wearing. Offered only while there is
+    // something to take (owner, 2 Dec: two menus for it, and sometimes nothing happened).
+    if (a.money > 0 || lootable(w, a).length) push(`Search ${name}`, 55, { verb: "loot", ...base, arg: "all", target: { k: "actor", id: a.id } });
     push(`Drag ${name}`, 50, { verb: "drag", ...base, target: { k: "actor", id: a.id } });
     if (!a.splat) push(`Stamp on ${name}'s head`, 8, { verb: "finish", ...base, target: { k: "actor", id: a.id } });
   }
@@ -288,7 +290,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       // Whoever's after you first; otherwise whoever you've picked or are facing.
       const chaser = Object.values(s.actors).find((a) => a.npc && !a.dead && a.npc.target === pc.id && (a.npc.mode === "chase" || a.npc.mode === "approach") && Math.hypot(a.x - pc.x, a.y - pc.y) < 20);
       const t = chaser ?? throwTarget(w, pc, picked ?? null);
-      if (t && t.id !== dg.id) push(`Set Ronson on ${personName(t)}`, chaser ? 66 : 34, { verb: "sic", ...base, target: { k: "actor", id: t.id } });
+      // (Never the main button: his orders are on his own bar, and it got in the way of a punch.)
+      if (t && t.id !== dg.id) push(`Set Ronson on ${personName(t)}`, chaser ? 0 : -1, { verb: "sic", ...base, target: { k: "actor", id: t.id } });
     }
     if (dg.state === "led") push("Let Ronson off the lead", 33, { verb: "release", ...base });
     if ((dg.state === "loose" || dg.state === "sicced") && dd < 1.5) push("Grab the dog's lead", 60, { verb: "leash", ...base });
@@ -339,7 +342,10 @@ export function itemOptions(w: World, pc: Actor, it: Item): Option[] {
   if (it.loc.k === "worn") add("Take off", "remove");
   if (can(it, "consume")) add(def.props.includes("food") ? "Eat" : "Drink", "consume");
   if (it.def === "powder" && possibleVerbs(w, { actor: pc.id }).includes("line")) out.unshift({ label: `Do a line (${it.uses ?? 4} left)`, priority: 1, action: { verb: "line", actor: pc.id } });
-  add("Drop", "drop");
+  // Dropping is offered only where it does something (owner, 2 Dec): food on the floor brings the dog; a thing too
+  // big for a pocket has to be put down somewhere.
+  if (def.props.includes("food")) add("Drop it for the dog", "drop");
+  else if (def.size !== "small" && it.loc.k === "hand") add("Put it down", "drop");
   // The walkie, from the bag: call in a body near you, or send the stewards somewhere else.
   if (it.def === "radio" && it.loc.k !== "ground") {
     const cover = { verb: "radio", actor: pc.id, arg: "cover" }, decoy = { verb: "radio", actor: pc.id, arg: "decoy" };

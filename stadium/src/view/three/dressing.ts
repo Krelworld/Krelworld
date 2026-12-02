@@ -253,8 +253,10 @@ export function buildDressing(w: World3D): void {
     for (const q of poles) { pole(A, q[0], q[2], q[1]); w.spec.ao.push([q[0] - 0.13, q[2] - 0.13, q[0] + 0.13, q[2] + 0.13, 1]); }
     const anchors: V3[] = pub ? [[px + e * 0.25, 5.2, zn + 2.2], [px + e * 0.3, 6.5, zr], [px + e * 0.25, 4.9, zs - 2.6]] : [[px - e * 0.3, 4.6, zn + 0.6], [px - e * 0.3, 4.9, zn + 8.4], [px - e * 0.3, 4.6, zs - 0.4]];
     if (!pub) for (const q of anchors) pole(A, q[0], q[2], q[1]);
-    bunting(w, A, anchors[0], poles[0], 0.7); bunting(w, A, anchors[1], poles[1], 0.9); bunting(w, A, anchors[2], poles[2], 0.7);
-    festoon(w, p, poles[0], poles[1], 0.55); festoon(w, p, poles[1], poles[2], 0.55); festoon(w, p, [anchors[0][0], anchors[0][1] - 0.5, anchors[0][2]], [poles[1][0], poles[1][1] - 0.4, poles[1][2]], 0.8);
+    // (Owner, 2 Dec: visual noise. The yard had three strings of bunting and three of bulbs across it, over the heads of
+    // everyone in it; it keeps the middle string with the big flag, and one string of bulbs along the street side.)
+    bunting(w, A, anchors[1], poles[1], 0.9);
+    festoon(w, p, poles[0], poles[1], 0.55);
     // the big flag, hung from the middle line
     { const a0 = anchors[1], b0 = poles[1], at = (tt: number): V3 => [a0[0] + (b0[0] - a0[0]) * tt, a0[1] + (b0[1] - a0[1]) * tt - Math.sin(tt * Math.PI) * 0.9 - 0.36, a0[2] + (b0[2] - a0[2]) * tt]; const q0 = at(0.42), q1 = at(0.6); A.quad([q0[0], q0[1] - 1.25, q0[2]], [q1[0], q1[1] - 1.25, q1[2]], q1, q0, t.flag, { double: true, normal: [0, 0.6, 1] }); }
     // the yard's own light, on the middle pole, and the pool it throws
@@ -282,20 +284,14 @@ export function buildDressing(w: World3D): void {
       w.spec.ao.push([gx - 0.16, gz - 0.16, gx + 0.16, gz + 0.16, 2]);
     }
     // bunting on down to the road's lamp posts
-    bunting(w, A, poles[2], [mx(-12), 3.9, 83.7], 0.8); if (pub) bunting(w, A, anchors[2], [mx(-36), 3.9, 83.7], 0.6);
+    // (The strings on down to the road's lamp posts are gone: they crossed the yard's mouth.)
   }
 
   // ---- The approach: lamp columns standing where four of the bollards are, bunting from one to the next and up to the ground.
   const cols = [-39, -26, -13, 13, 26, 39], cz = 60.45, ch = 5.4;
   cols.forEach((x, i) => lampColumn(w, partFor(m ? -x : x), x, cz, ch, i));
   for (let i = 0; i < cols.length - 1; i++) { if (i === 2) continue; bunting(w, partFor(m ? -cols[i] : cols[i]).A, [cols[i], ch - 0.6, cz], [cols[i + 1], ch - 0.6, cz], 0.9); }
-  // (Not through the Preparation Centre: where it stands, the first string goes to the parapet over its doors instead.)
-  const works = w.host.blds.find((b) => b.front === "works");
-  for (const [i, tx] of [[0, -33], [2, -15], [3, 15], [5, 33]] as [number, number][]) {
-    if (i === 0 && works) bunting(w, out.A, [cols[i], ch - 0.6, cz], [cols[i], works.height + 0.2, works.rect.y1 + 0.05], 0.5);
-    else bunting(w, out.A, [cols[i], ch - 0.6, cz], [tx, 6.3, 45.2], 1.1);
-  }
-  if (ya) { const p0 = partFor(-30), near = m ? 26 : -26; bunting(w, p0.A, [near, ch - 0.6, cz], [(m ? ya.x : ya.x + ya.w) + (m ? -0.3 : 0.3), 4.6, ya.y + 0.6], 0.7); }
+  // (The strings from the columns up to the ground and across to the yard are gone: they hung over the whole approach.)
 
   // ---- The ring road: what the lamp posts throw, a beacon at each end of each crossing.
   for (let x = -84; x <= 84; x += 24) { const p = partFor(m ? -x : x); w.halo(p, [x, 3.75, 83.9], 2.2, 0xffd9a0, 0.5); w.halo(p, [x, 3.75, 83.9], 6, 0xffc878, 0.1); w.pool(p, x + 0.2, 85.0, 3.6, 2.6, 0xffc878, 0.2); w.spec.streaks.push([x - 0.6, 84.2, 1.2, 4.6, 0xffcf7a, 0.3]); }

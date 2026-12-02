@@ -108,7 +108,9 @@ export function hasWord(w: World, pc: Actor, t: Actor): boolean {
   if (n.job === "warden" && st.custody && pc.id === st.pc) return !st.flags.sobStory;
   if ((n.grudge?.[pc.id] ?? 0) >= 1) return false;
   const own = !!n.lines?.length && n.lines !== STAFF_LINES.local && n.lines !== FAN_POOL;
-  if (n.job === "fan" || n.job === "local") return n.shop ? (own && (n.said ?? 0) < n.lines!.length) : (own && (n.said ?? 0) < n.lines!.length) || (n.talked ?? 0) < 3;
+  // (A face in the crowd with nothing of his own to say is not somebody to talk to: owner, 2 Dec. It used to
+  // offer three rounds of chatter with anybody, which put TALK on the main button wherever he stood.)
+  if (n.job === "fan" || n.job === "local") return own && (n.said ?? 0) < n.lines!.length;
   return !!n.lines?.length && (n.said ?? 0) < n.lines.length;
 }
 
@@ -391,6 +393,12 @@ export function installRules(): void {
       moveItem(s, item!.id, { k: "hand", a: actor.id });
     },
   });
+  // The weapon slot (hands.ts): fists only, or whatever comes to hand. With fists chosen he does not reach for the
+  // bottle in his pocket; choosing a weapon takes it out (the `hold` verb) and clears this.
+  registerVerb("fists", {
+    check: () => null,
+    perform: (w, act) => { const f = w.state.stadium!.flags; if (act.arg === "on") f.fists = 1; else delete f.fists; },
+  });
   registerVerb("pocket", {
     check: (w, act, actor, item) => (item && actor.hand === item.id && defOf(item).size === "small" && actor.pockets.length < 3 ? null : "won't fit in a pocket"),
     perform: (w, act, actor, item) => moveItem(w.state, item!.id, { k: "pocket", a: actor.id }),
@@ -447,7 +455,7 @@ export function installRules(): void {
       if (sharpInHand(w, actor) && !t.dead) return stab(w, actor, t);
       // Whatever's in your hand counts, if it's any use in a fight. Grozz reaches for whatever he's got
       // on him that'll do (a bottle, a brick), without being told; a blade only if he's got it out.
-      if (!actor.npc && !(actor.hand && hasProp(w.state.items[actor.hand], "weapon"))) {
+      if (!actor.npc && !w.state.stadium?.flags.fists && !(actor.hand && hasProp(w.state.items[actor.hand], "weapon"))) {
         const grab = actor.pockets.map((id) => w.state.items[id]).find((i) => autoWeapon(i));
         if (grab) { if (actor.hand) { const old = w.state.items[actor.hand]; if (canPocket(actor, old)) moveItem(w.state, old.id, { k: "pocket", a: actor.id }); else moveItem(w.state, old.id, { k: "ground", x: actor.x, y: actor.y }); } moveItem(w.state, grab.id, { k: "hand", a: actor.id }); }
       }

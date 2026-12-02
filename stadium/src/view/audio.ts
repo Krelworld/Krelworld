@@ -109,7 +109,7 @@ export class Audio {
     await Promise.all(CLIPS.filter((c) => c !== "crowd_loop" && !Audio.spoken(c)).map((c) => this.load(c)));
   }
 
-  private static spoken = (name: string) => /^(tannoy_|stw_|gh_|v_|pc_|cm_)/.test(name);
+  private static spoken = (name: string) => /^(tannoy_|stw_|gh_|v_|pc_|cm_|ev_|op_)/.test(name);
 
   private loading = new Map<string, Promise<void>>();
   private failedAt = new Map<string, number>();
@@ -227,6 +227,9 @@ export class Audio {
       src.connect(f).connect(g);
     } else src.connect(g);
     g.connect(this.master);
+    // A spoken line is let go once it has been said (decoded sound is big, and on a phone memory is what runs
+    // out); it is decoded again if it is wanted again. His own short barks are kept: they come round too often.
+    if (Audio.spoken(name) && !/^pc_/.test(name)) src.onended = () => { this.buffers.delete(name); this.loading.delete(name); };
     src.start();
     return b.duration;
   }
@@ -258,6 +261,7 @@ export class Audio {
     const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
     src.buffer = b; g.gain.value = volume * voiceBoost(name);
     src.connect(g).connect(this.master);
+    if (Audio.spoken(name) && !/^pc_/.test(name)) src.onended = () => { this.buffers.delete(name); this.loading.delete(name); };
     src.start();
     return { dur: b.duration, stop: () => { try { src.stop(); } catch { /* already done */ } } };
   }

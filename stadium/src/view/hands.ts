@@ -48,7 +48,7 @@ export class Hands {
     document.body.classList.toggle("combat", on);
     const b = $("combatBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
     if (on) { this.sc.closeRing(); if (this.sc.sheetKind === "more" || this.sc.sheetKind === "item") this.sc.closeSheet(); }
-    if (on && !auto && !this.told) { this.told = true; this.sc.hint("Fight mode: tap anyone to hit them, hold to keep going"); }
+    if (on && !this.told) { this.told = true; this.sc.hint("The fist always hits. Hold it to keep going; in a fight a tap on anyone is a blow."); }
   }
 
   /** Is fight mode on offer at all (not sat down, shut in somewhere, held in the cabin, driving, or out there in a kit)? */
@@ -129,6 +129,55 @@ export class Hands {
   release(): void { this.hold = null; this.chain = 0; }
   pressAct(): void { if (!this.combat) return; this.swing(this.target()); this.hold = {}; }
 
+  /** The attack button went down. */
+  attack(): void {
+    if (!this.able()) return;
+    this.sc.closeRing();
+    if (!this.combat) this.setCombat(true, true);
+    this.swing(this.target());
+    this.hold = {};
+  }
+
+  // ---------- The weapon slot ----------
+  // Beside the fist: what a blow will be made with. Fists, or any weapon he is carrying. A tap goes to the next.
+  // It is not the hand slot: giving a weapon away, planting it or throwing it is still done from the bag.
+  private weapons(): Item[] {
+    const pc = this.sc.pc, s = this.sc.s;
+    // (In a fixed order, whichever of them is in his hand, so that a tap always goes on to the next and round to fists.)
+    return [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).filter((it): it is Item => !!it && hasProp(it, "weapon")).sort((p, q) => (p.id < q.id ? -1 : 1));
+  }
+  /** What the next blow uses: the weapon in his hand; else, unless he has chosen fists, the first that would do. */
+  weaponNow(): Item | null {
+    const pc = this.sc.pc, s = this.sc.s, held = pc.hand ? s.items[pc.hand] : undefined;
+    if (held && hasProp(held, "weapon")) return held;
+    if (s.stadium!.flags.fists) return null;
+    return this.weapons().find((it) => it.def !== "knife") ?? null;
+  }
+  cycleWeapon(): void {
+    const sc = this.sc, pc = sc.pc, s = sc.s, ws = this.weapons(), cur = this.weaponNow();
+    const next = cur ? ws[ws.indexOf(cur) + 1] ?? null : ws[0] ?? null;
+    if (!ws.length) { sc.hint("Fists. Anything you pick up that'll do for a weapon goes here."); return; }
+    if (next) {
+      dispatch(sc.w, { verb: "fists", actor: pc.id, arg: "off" });
+      if (pc.hand !== next.id) dispatch(sc.w, { verb: "hold", actor: pc.id, item: next.id });
+      sc.hint(`${itemName(next)}.`);
+    } else {
+      // Back to fists: the thing goes away if it will go in a pocket.
+      const held = pc.hand ? s.items[pc.hand] : undefined;
+      if (held && hasProp(held, "weapon")) { const r = dispatch(sc.w, { verb: "pocket", actor: pc.id, item: held.id }); if (!r.ok) { sc.hint(`Nowhere to put the ${itemName(held).toLowerCase()}. It stays in your hand.`); return; } }
+      dispatch(sc.w, { verb: "fists", actor: pc.id, arg: "on" });
+      sc.hint("Fists.");
+    }
+  }
+  private weaponShown = "?";
+  private weaponSlot(show: boolean): void {
+    const b = $("weaponBtn");
+    b.hidden = !show;
+    if (!show) return;
+    const w = this.weaponNow(), key = w ? w.def : "fist";
+    if (key !== this.weaponShown) { this.weaponShown = key; b.innerHTML = w ? icon(w.def) : "FISTS"; b.setAttribute("aria-label", w ? itemName(w) : "Fists"); }
+  }
+
   /** A blow landed, his or theirs. */
   struck(byPc: boolean, hitPc: boolean): void {
     if (!byPc && !hitPc) return;
@@ -144,6 +193,7 @@ export class Hands {
     const able = this.able(), allowed = this.allowed();
     const btn = $("combatBtn");
     btn.hidden = !allowed || !!sc.ring || document.body.classList.contains("refmode");
+    this.weaponSlot(!btn.hidden);
     if (this.combat) {
       if (!allowed) { this.setCombat(false); }
       else if (able) {
@@ -165,7 +215,12 @@ export class Hands {
 
   wire(): void {
     const sc = this.sc;
-    $("combatBtn").addEventListener("click", () => { sc.audio.play("tap", 0.6); sc.buzz(15); this.setCombat(!this.combat); });
+    // The fist is the attack button: down is a blow at whoever he is squared up to, held is blow after blow.
+    // It never toggles anything and never does anything else (owner, 2 Dec).
+    const fist = $("combatBtn");
+    fist.addEventListener("pointerdown", (e) => { e.preventDefault(); sc.buzz(12); this.attack(); });
+    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) fist.addEventListener(ev, () => { if (this.hold && !this.hold.who) this.release(); });
+    $("weaponBtn").addEventListener("click", () => { sc.audio.play("tap", 0.6); this.cycleWeapon(); });
     const act = $("act");
     act.addEventListener("pointerdown", () => { if (this.combat) { sc.buzz(10); this.pressAct(); } });
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) act.addEventListener(ev, () => { if (this.hold && !this.hold.who) this.release(); });
@@ -207,12 +262,14 @@ export class Hands {
       return `<button class="tile${pc.hand === it.id ? " hand" : ""}" data-tile="${it.id}" data-def="${it.def}">${pc.hand === it.id ? "<s>In hand</s>" : ""}${icon(it.def)}<b>${esc(itemName(it))}${extra}</b><i>${esc(o.say)}</i></button>`;
     }).join("");
     const worn = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).filter((id) => s.items[id] && defOf(s.items[id]).slot).length;
-    sc.sheet("bag", `${this.tabs("items")}<div class="tiles">${tiles || `<p class="dim">Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}.</p>`}</div>${tiles ? `<p class="dim foot">Tap to use · hold to drop</p>` : ""}`, false);
+    sc.sheet("bag", `${this.tabs("items")}<div class="tiles">${tiles || `<p class="dim">Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}.</p>`}</div>${tiles ? `<p class="dim foot">Tap to use</p>` : ""}`, false);
     // Held down: dropped, there and then (the secondary thing; no menu for it).
     for (const b of document.querySelectorAll<HTMLElement>("#sheet .tile")) {
       let timer = 0;
       const id = b.dataset.tile!;
-      b.addEventListener("pointerdown", () => { clearTimeout(timer); timer = window.setTimeout(() => { b.dataset.dropped = "1"; this.drop(id); }, 520); });
+      // (Only what dropping does something with: food for the dog, or a thing too big to pocket.)
+      const it0 = s.items[id], droppable = !!it0 && (defOf(it0).props.includes("food") || defOf(it0).size !== "small");
+      b.addEventListener("pointerdown", () => { clearTimeout(timer); if (droppable) timer = window.setTimeout(() => { b.dataset.dropped = "1"; this.drop(id); }, 520); });
       for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => clearTimeout(timer));
     }
   }

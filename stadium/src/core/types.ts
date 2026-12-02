@@ -133,6 +133,8 @@ export interface Actor {
   naked?: boolean;
   /** Dead, and what he had on him is on the ground (vitals.ts). */
   spilt?: boolean;
+  /** He has been gone through once (one press takes the lot): there is nothing left to search for. */
+  searched?: boolean;
   /** The bike he's riding (an item id). */
   bike?: string;
   /** When his head was stamped flat (a tick), if it was. */

@@ -1,0 +1,205 @@
+{
+ "name": "controls",
+ "seed": "qa-controls",
+ "about": "The controls and clutter pass (owner, 2 Dec): the yard with less bunting; no TALK for a stranger; the fist held; a man down searched in one press; the ring pausing the world; the weapon slot; skip to kick-off; back to a checkpoint with no old blood.",
+ "everyMs": 60000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "the-yard-less-bunting"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const a=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; a.x=pc.x+1.4; a.y=pc.y+0.4; a.money=23; return 'main button: '+document.getElementById('act').textContent+' | hidden '+document.getElementById('act').hidden",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "stood-by-a-stranger"
+  },
+  {
+   "do": "eval",
+   "js": "return 'main: '+document.getElementById('act').textContent+' hidden:'+document.getElementById('act').hidden+' | weapon: '+document.getElementById('weaponBtn').textContent+document.getElementById('weaponBtn').getAttribute('aria-label')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "held-the-fist"
+  },
+  {
+   "do": "eval",
+   "js": "const k=Object.values(sc.s.actors).filter(x=>x.effects&&x.effects.ko>sc.s.tick).length; return 'knocked out: '+k+' health '+sc.s.stadium.health"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const d=Object.values(sc.s.actors).filter(x=>x.effects&&x.effects.ko>sc.s.tick).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; if(!d) return 'nobody down'; pc.x=d.x+0.9; pc.y=d.y; window.__d=d.id; return 'by '+d.name+' money '+d.money",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "man-down-main-button"
+  },
+  {
+   "do": "eval",
+   "js": "return 'main: '+document.getElementById('act').textContent+' | t0 '+sc.s.tick"
+  },
+  {
+   "do": "tapwho",
+   "job": "fan",
+   "s": 0
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "ring-open-world-paused"
+  },
+  {
+   "do": "eval",
+   "js": "window.__t1=sc.s.tick; return 'ring '+(!!sc.ring)+' tick '+sc.s.tick",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "return 'tick after 2.5s with ring open '+sc.s.tick+' (was '+window.__t1+') ring '+(!!sc.ring)"
+  },
+  {
+   "do": "eval",
+   "js": "sc.closeRing(); return 'closed'",
+   "ms": 600
+  },
+  {
+   "do": "option",
+   "match": "Search"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "searched-one-press"
+  },
+  {
+   "do": "eval",
+   "js": "return 'money '+sc.pc.money+' pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')+' hint '+document.getElementById('hint').textContent"
+  },
+  {
+   "do": "eval",
+   "js": "const it=Object.values(sc.s.items).find(i=>i.def==='pint_glass')||null; const sp=(d)=>{const id='i'+sc.s.nextId++; sc.s.items[id]={id,def:d,loc:{k:'pocket',a:sc.pc.id}}; sc.pc.pockets.push(id);}; sp('brick'); sp('bottle'); return 'gave him a brick and a bottle'",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "weapon-slot-auto"
+  },
+  {
+   "do": "click",
+   "sel": "#weaponBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "weapon-slot-next"
+  },
+  {
+   "do": "eval",
+   "js": "return 'weapon label '+document.getElementById('weaponBtn').getAttribute('aria-label')+' hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' fists '+sc.s.stadium.flags.fists"
+  },
+  {
+   "do": "click",
+   "sel": "#weaponBtn"
+  },
+  {
+   "do": "click",
+   "sel": "#weaponBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "return 'after two more: '+document.getElementById('weaponBtn').getAttribute('aria-label')+' hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' fists '+sc.s.stadium.flags.fists"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu-skip-to-kick-off"
+  },
+  {
+   "do": "click",
+   "sel": "[data-skipko]"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "shot",
+   "name": "kicked-off"
+  },
+  {
+   "do": "eval",
+   "js": "return 'phase '+sc.s.match.phase+' period '+sc.s.match.period"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "[data-menu=checkpoints]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "go-back-sheet"
+  },
+  {
+   "do": "eval",
+   "js": "const b=document.querySelector('#sheet [data-cp]'); if(b){b.click(); return 'back to '+b.textContent} return 'no checkpoint button'",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "after-restart-no-old-blood"
+  },
+  {
+   "do": "eval",
+   "js": "return 'pools '+sc.pools.length+' decals '+sc.decals+' health '+(sc.s.stadium.health??100)"
+  }
+ ]
+}

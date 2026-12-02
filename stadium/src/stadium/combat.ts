@@ -125,7 +125,8 @@ export function installCombat(): void {
       if (act.arg === "money" || act.arg === "all") { money = t.money; actor.money += t.money; t.money = 0; }
       if (act.arg === "all") for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it);
       if (act.arg && act.arg !== "money" && act.arg !== "all") { const it = s.items[act.arg]; if (it && items.includes(it)) take(it); }
-      w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money, what: act.arg });
+      t.searched = true;
+      w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money, what: act.arg, got: items.filter((it) => it.stolenFrom === t.id && it.loc.k !== "worn").map((it) => it.def) });
       const seen = w.state.stadium && Object.values(s.actors).some((o) => o.npc && o !== t && !incapacitated(w, o) && o.npc.job !== "dog" && canSee(w, o, actor, 10));
       if (seen) crime(w, actor, "robbing someone lying on the floor", 2, t);
     },

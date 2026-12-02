@@ -603,6 +603,9 @@
   @keyframes hpHit { 0% { transform: scale(1.35); filter: brightness(2); } 100% { transform: none; filter: none; } }
   @keyframes hpLow { 50% { box-shadow: 0 0 0 2px rgba(200,16,46,.8); } }
   body.after #hp { display: none !important; }
+  #skipStrap { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 30; padding: 10px 16px; background: rgba(10,12,16,.88); border: 2px solid #f2c94c; color: #f2c94c; font: 800 20px/1.1 var(--display); letter-spacing: .06em; text-align: center; pointer-events: none; }
+  #skipStrap small { display: block; margin-top: 4px; font: 600 12px/1 var(--body, sans-serif); color: #ddd; letter-spacing: .02em; }
+  #skipStrap[hidden] { display: none; }
   #money.spent { animation: spent .6s; }
   #money.earned { animation: earned .8s; }
   @keyframes earned { 0% { transform: scale(1); } 30% { transform: scale(1.35); color: #8f8; background: #1e3a1e; } 100% { transform: scale(1); } }
@@ -766,8 +769,13 @@
   #roomCard b { font-size: 18px; } #roomCard small { font-size: 12.5px; }
   #joy { width: 96px; height: 96px; margin: -48px 0 0 -48px; } #knob { left: 28px; top: 28px; width: 40px; height: 40px; }
   /* The fight switch: a fist. Off, it is one small round button; on, the main button is the blow. */
-  #combatBtn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0 !important; border-radius: 50%; display: grid; place-items: center; background: #2a1216; color: #ffd0d6; }
-  #combatBtn svg { width: 20px; height: 20px; }
+  /* The attack button (owner, 2 Dec): always a blow, never anything else; and beside it the weapon it will use. */
+  #combatBtn { width: 52px; min-width: 52px; height: 52px; min-height: 52px; padding: 0 !important; border-radius: 50%; display: grid; place-items: center; background: #8e1626; color: #fff; border: 2px solid #000; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.18); touch-action: none; }
+  #combatBtn svg { width: 30px; height: 30px; }
+  #combatBtn:active { transform: scale(.92); }
+  #weaponBtn { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0 !important; display: grid; place-items: center; background: #14181f; border: 2px solid #000; color: #ffd0d6; font: 800 9px/1 var(--display); letter-spacing: .04em; }
+  #weaponBtn img { width: 26px; height: 26px; image-rendering: pixelated; }
+  #weaponBtn[hidden] { display: none; }
   #combatBtn.on { background: #f2c94c; color: #111; text-shadow: none; }
   #combatBtn.nudge { animation: pulse .7s ease-in-out infinite; }
   #combatBtn[hidden] { display: none; }
@@ -914,7 +922,7 @@
     <canvas id="radar" width="96" height="96" aria-label="Radar"></canvas>
     <div id="heat"><span id="heatLbl"></span><span id="stars"></span></div>
   </div>
-  <div id="hurt"></div><div id="fightEdge"></div>
+  <div id="hurt"></div><div id="fightEdge"></div><div id="skipStrap" hidden>SKIPPING TO KICK-OFF<small>tap to stop</small></div>
   <div class="lb" id="lbTop"></div><div class="lb" id="lbBot"></div><div id="cineCap"></div>
   <div id="stall" hidden>
     <canvas id="stallCv" width="400" height="240"></canvas>
@@ -934,7 +942,7 @@
   <div id="refBar" class="float" hidden></div>
   <div id="controls" class="float">
     <div id="instRow"><span id="actHint" hidden></span><button id="instBtn" class="hit44" aria-label="Instinct (hold)" title="Instinct: hold to see what's useful"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></svg></button></div>
-    <div id="fightRow"><button id="hit" hidden>Punch</button><button id="throw" class="hit44" hidden>Throw</button><button id="combatBtn" class="hit44" aria-label="Fight" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 8h2.5V6.5h3V5.5h3V7h3A1.5 1.5 0 0 1 19.5 8.5V14a6 6 0 0 1-6 6H11a5 5 0 0 1-5-5z"/><path fill="none" stroke="#000" stroke-width="1.2" d="M8.5 8v3.5M11.5 6.5v5M14.5 7v4.5M6 13.5h9a1.5 1.5 0 0 1 1.5 1.5"/></svg></button></div>
+    <div id="fightRow"><button id="hit" hidden>Punch</button><button id="throw" class="hit44" hidden>Throw</button><button id="weaponBtn" class="hit44" aria-label="Weapon" hidden></button><button id="combatBtn" class="hit44" aria-label="Attack" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 8h2.5V6.5h3V5.5h3V7h3A1.5 1.5 0 0 1 19.5 8.5V14a6 6 0 0 1-6 6H11a5 5 0 0 1-5-5z"/><path fill="none" stroke="#000" stroke-width="1.2" d="M8.5 8v3.5M11.5 6.5v5M14.5 7v4.5M6 13.5h9a1.5 1.5 0 0 1 1.5 1.5"/></svg></button></div>
     <div id="actRow"><button id="bagBtn" class="slot" aria-label="Bag"></button><button id="useBtn" class="slot" hidden aria-label="What's in your hand"></button><button id="moreBtn" class="util more hit44" aria-label="More">...</button><button id="act" disabled hidden></button></div>
     <div id="lower">
       <button id="betBtn" hidden>Bet</button>

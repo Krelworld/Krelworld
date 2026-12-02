@@ -1,0 +1,59 @@
+{
+ "name": "gore-reset",
+ "seed": "qa-controls",
+ "about": "Blood on the ground, then back to the first checkpoint: the ground should be clean.",
+ "everyMs": 60000,
+ "maxShots": 20,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; for(let i=0;i<4;i++) sc.pools.push({x:pc.x-2+i*1.3,y:pc.y+1+i*0.3,r:0.1,max:0.9+i*0.2,grow:1.2}); sc.spray(pc.x,pc.y,1.2,1,0,40,2); return 'bled'",
+   "ms": 4000
+  },
+  {
+   "do": "shot",
+   "name": "blood-on-the-ground"
+  },
+  {
+   "do": "eval",
+   "js": "return 'decals '+sc.decals+' pools '+sc.pools.length"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "[data-menu=back]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "checkpoints"
+  },
+  {
+   "do": "eval",
+   "js": "const b=document.querySelector('#sheet [data-cp]'); if(b){const t=b.textContent; b.click(); return 'back to '+t} return 'no checkpoint button'",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "after-going-back"
+  },
+  {
+   "do": "eval",
+   "js": "return 'decals '+sc.decals+' pools '+sc.pools.length"
+  }
+ ]
+}

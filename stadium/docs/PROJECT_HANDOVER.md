@@ -151,6 +151,47 @@ standing still for armed police now ends in arrest only once an officer has walk
 `stress-chase` and `stress-faults` in 3D (the last failed once by a second when three sessions shared the machine,
 and passed alone). **Not yet deployed.**
 
+## Controls and clutter pass (owner's phone, 2 Dec, late): what changed
+
+From his list after an evening of play, and his question whether the whole thing needed a review of noise, clutter
+and playability (it did: five packages landed in a day, each judged alone).
+
+1. **The fist always hits.** The round button by the main one was a switch for "fight mode"; it is now the attack
+   button, bigger and red: down is a blow at whoever has the red arrow, held is blow after blow. It never does
+   anything else, so Talk and "Set Ronson on..." can no longer be pressed by mistake in a fight. Ronson's "set on"
+   is never the main button or under "..."; it is on his own bar.
+2. **A weapon slot** beside the fist: what the next blow is made with. FISTS, or the icon of a weapon he is carrying;
+   a tap goes to the next (brick, bottle, fists, round again). It is separate from the hand slot: giving, planting
+   and throwing a weapon are still done from the bag.
+3. **Talk only where somebody has something to say.** Any face in the crowd used to offer three rounds of chatter,
+   which put TALK on the main button wherever he stood. Now only people with lines of their own.
+4. **Searching a body is one press.** "Search <name>" (the main button, or the ring) takes the lot: his money, what is
+   in his pockets and hands, what he is wearing; one line says what was got ("Took £23, suspicious white powder.").
+   The sheet with a row per item is no longer opened, and Search is not offered when there is nothing to take
+   (it used to open and show nothing).
+5. **The world stands still while he chooses** what to do to somebody (the ring open). It was a slow-motion on a
+   meter that ran out.
+6. **No Drop unless it does something**: "Drop it for the dog" on food, "Put it down" on a thing too big for a
+   pocket; nothing else. Hold-to-drop in the bag likewise.
+7. **Skip to kick-off** in the pause menu, before the match: the kick-off clock is let go and the world runs as
+   fast as the phone can manage (about sixteen times on a phone; much slower in the test browser) until the
+   whistle, so the visitors' coach and everything else still happens. It stops at a tap, at a call, or if somebody
+   has hold of him.
+8. **Old blood is gone after a restart** or a checkpoint (pools, spatter and marks were kept across them).
+9. **Less bunting.** The yard had three strings of bunting and three of bulbs over everybody's heads and the approach
+   had five more; the yard keeps one of each and the approach keeps the row along the lamp columns.
+10. **The crash in the tunnel (2 to 3 minutes before kick-off, wearing the referee's face) is not explained.** Nothing
+    could be read from here (no Sentry sign-in, no report from his phone). The likeliest cause is the phone running out
+    of memory: the sound pack grew by a third in a day. Two things were done on that guess: the three asset packs
+    (sixty megabytes) are now held as Blobs, not in the page's own memory, and a spoken line's decoded sound is let go
+    once it has been said. **Unconfirmed either way: ask him for menu, Diagnostics, Copy report if it happens again.**
+
+Seen in scripted 3D phone sessions (`controls`, `controls2`, `gore-reset`): the fist held (three men down), a man
+searched in one press, the weapon slot going round, the tick standing still with the ring open, the skip running and
+handing back, blood gone after a checkpoint, the yard with one string. The opening film was started on the new
+pack handling. **Not seen: a real phone; the skip reaching kick-off (the test browser is too slow; it was watched for
+45 seconds and four minutes of game time).**
+
 ## WP8: what was done
 
 After the final whistle (and the film on the pitch, if he was in the ground for a win) the evening now plays

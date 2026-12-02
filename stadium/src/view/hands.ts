@@ -347,9 +347,10 @@ export class Hands {
     const bar = $("refBar");
     let barred = false;
     if (bar && !bar.hidden && ticker.childElementCount > 0) { const a = ticker.getBoundingClientRect(), b = bar.getBoundingClientRect(); barred = b.height > 0 && a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right; }
-    const want = note || barred ? "hidden" : "";
+    // (Two people talking at once is already two pieces: the tannoy and the commentary wait for them.)
+    const want = note || barred || sc.talkN >= 2 ? "hidden" : "";
     if (ticker.style.visibility !== want) ticker.style.visibility = want;
-    const tickerUp = !note && !barred && ticker.childElementCount > 0;
+    const tickerUp = !note && !barred && sc.talkN < 2 && ticker.childElementCount > 0;
     const stripUp = !strip.hidden && strip.classList.contains("strip");
     const world = sc.talkN > 0 || (sc.pcLine && sc.pcLine.until > now) || sc.boards.some((b) => b.visible);
     const pieces = (note ? 1 : 0) + (tickerUp ? 1 : 0) + (stripUp ? 1 : 0) + (world ? 1 : 0);

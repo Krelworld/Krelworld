@@ -26,7 +26,7 @@ import type { BallKind, MatchState, RestartType, SecondKind, TeamIdx } from "./t
 import { dirOf, isDown, lured, other, playing, topSpeed } from "./util";
 
 /** Blast radius, metres. */
-export const BLAST_R = 11;
+export const BLAST_R = 13;
 const PULL_ACC = 30, PULL_BLEND = 0.1, PULL_MAX = 24, PULL_Z = 1.0, PULL_WAIT = 6;
 /** Seconds each lasts at most. */
 export const MAG_SECS = 45, DECOY_SECS = 40, CHOC_SECS = 25, EAT_SECS = 12;

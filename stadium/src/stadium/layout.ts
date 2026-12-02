@@ -218,6 +218,9 @@ const QF_PROPS: Wall[] = [
   prop((PLANT.x0 + PLANT.x1) / 2, PLANT.y1, PLANT.x1 - PLANT.x0, PLANT.y1 - PLANT.y0, 2),
   prop(PLANT.homeLeg.x, PLANT.homeLeg.y + 0.3, 0.6, 0.6, 2), prop(PLANT.awayLeg.x, PLANT.awayLeg.y + 0.3, 0.6, 0.6, 2),
   prop(PLANT.dock.x + 0.05, PLANT.dock.y + 0.1, 1.5, 0.9, 1.2),
+  // The ball works (balls.ts): the vending machine and the feeder. The run, the hatch and the launcher aren't solid.
+  prop((BALLWORKS.vend.x0 + BALLWORKS.vend.x1) / 2, BALLWORKS.vend.y1, BALLWORKS.vend.x1 - BALLWORKS.vend.x0, BALLWORKS.vend.y1 - BALLWORKS.vend.y0, BALLWORKS.vend.h),
+  prop((BALLWORKS.feeder.x0 + BALLWORKS.feeder.x1) / 2, BALLWORKS.feeder.y1, BALLWORKS.feeder.x1 - BALLWORKS.feeder.x0, BALLWORKS.feeder.y1 - BALLWORKS.feeder.y0, BALLWORKS.feeder.h),
 ];
 
 /** Furniture and street dressing: a picture (by name) standing with its base on y, and, if `solid`,

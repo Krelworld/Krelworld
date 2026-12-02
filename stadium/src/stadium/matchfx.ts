@@ -4,9 +4,9 @@
 // that exists needs it.
 import type { World } from "../core/world";
 import type { Id } from "../core/types";
-import { boltPlayer, distractReferee, haltPlay, pullUp, removePlayer, resumePlay, wirePlayer } from "../football/api";
+import { boltPlayer, distractReferee, haltPlay, kickSecond, plainBall, pullUp, removePlayer, resumePlay, secondBall, setPull, specialBall, wirePlayer } from "../football/api";
 import { beginRestart } from "../football/restarts";
-import type { TeamIdx } from "../football/types";
+import type { BallKind, SecondKind, TeamIdx } from "../football/types";
 import { dirOf, inBox, other } from "../football/util";
 
 export const matchfx = {
@@ -51,4 +51,14 @@ export const matchfx = {
     beginRestart(w, m, kind, other(team), x, y, kind === "penalty" ? 5 : 3);
     return kind;
   },
+  /** Special balls (balls.ts): at a restart, the match ball is an exploding or a magnetic one. */
+  specialBall: (w: World, kind: BallKind): boolean => specialBall(w, kind),
+  /** A second ball lands on the pitch; that side's outfield go for it. */
+  secondBall: (w: World, kind: SecondKind, team: TeamIdx, x: number, y: number): boolean => secondBall(w, kind, team, x, y),
+  /** Where the magnet is (null: nowhere a magnetic ball can feel it). */
+  magnetPull: (w: World, p: { x: number; y: number } | null): void => setPull(w, p),
+  /** The match ball is an ordinary one again. */
+  plainBall: (w: World, why: string): void => plainBall(w, why),
+  /** Somebody kicks the second ball. */
+  kickSecond: (w: World, id: Id, dx: number, dy: number, speed: number, vz = 0): boolean => kickSecond(w, id, dx, dy, speed, vz),
 };

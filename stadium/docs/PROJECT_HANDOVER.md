@@ -1,20 +1,21 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 2 (built and checked on a phone-sized screen; not yet deployed or
+**Updated 2 Dec 2026, end of work package 2 (built, checked on a phone-sized screen, deployed; not yet
 played on the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:13 UTC: still the WP1 build.
-  **WP2 is not deployed**: deploying pushes to Glory-Quest `main`, which needs the owner's word.
+- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 01:33 UTC: the WP2 build, deployed
+  on the owner's word on 2 Dec. The source map was not uploaded to Sentry (no CLI in that container), so
+  stacks from this build in Sentry are unreadable there; read them against `dist/stadium/game.js.map`.
 - **Branch:** WP2 is on `claude/sweet-dirac-gpummo` (the branch this session was given), pushed. It starts
   from the WP1 head (`129e419`, the same commit as `claude/determined-lamport-hhdywr`), which it extends;
   `determined-lamport` itself was not pushed to. Bring the two together (fast-forward `determined-lamport`)
   when the owner says so.
 - **WP1 is closed:** on 2 Dec the owner played the WP1 build on his iPhone for 30 minutes, causing trouble,
   and it did not freeze.
-- **WP2 (Option F clean-up) is Implemented, awaiting the owner's phone check.** Next is the owner's go to
-  deploy it, then his look at it; after that WP3 (and WP4 alongside).
+- **WP2 (Option F clean-up) is deployed, awaiting the owner's phone check.** After that WP3 (and WP4
+  alongside).
 
 ## WP2: what was done
 
@@ -67,7 +68,7 @@ leaving, rung again and giving up; doors walked through and dithered on (3D and 
 a real iPhone; the hint lines for Ricky's arrival and departure in a frame (they fade before the next frame;
 the event log has them); Footballer mode; the other preparations walked end to end by a scripted player.
 
-## For the owner's phone test (once deployed)
+## For the owner's phone test
 
 Start a match day. Within the first twenty seconds you should be able to say what the two objectives are.
 Open the menu (☰ or tap the objectives): it should fit your screen. Walk up to the HYDRATION machine by the
@@ -180,7 +181,7 @@ plant, no keg), `ricky.json`, `doorflicker.json`.
 
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work (stability is priority zero).
-2. On the owner's word: deploy WP2, and fast-forward `claude/determined-lamport-hhdywr` to it.
+2. On the owner's word: fast-forward `claude/determined-lamport-hhdywr` to `claude/sweet-dirac-gpummo`.
 3. The owner's phone check of WP2 (above). Then WP3 as written in the roadmap; WP4 may run alongside
    (Blender install, Meshy benchmark), with at most two helpers at once.
 

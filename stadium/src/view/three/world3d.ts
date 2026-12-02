@@ -6,6 +6,7 @@ import { HL, PITCH } from "../../football/config";
 import type { Area, Venue, Wall } from "../../stadium/layout";
 import type { BuildingSpec } from "../build";
 import * as art from "./art";
+import * as art2 from "./art2";
 import { RIGHT, STRETCH, SY, CY, UP } from "./cam";
 import { CHUNK_M, paintChunk, type GroundSpec } from "./ground";
 import { Builder, setYS, type V3 } from "./mesh";
@@ -400,7 +401,24 @@ export class World3D {
   private cabin(p: Part, b: BuildingSpec) {
     const { A } = p, a = this.atlas, { x0, y0: z0, x1, y1: z1 } = b.rect, e = b.height, W = x1 - x0, F = z1 + 0.03;
     A.quad([x0, 0, F], [x1, 0, F], [x1, e, F], [x0, e, F], a.paintM(W, e, (c, w, h) => { art.cabinSide(c, w, h, 81); rect(c, w / 2 - 56, 8, 112, 16, H(0xf4f4f4)); pixText(c, b.sign?.text ?? "STEWARDS", w / 2, 21, 10, H(0x1c2a1c), { align: "center" }); }));
-    this.face(A, x1 + 0.03, z1, x1 + 0.03, z0, 0, e, this.sw.cabin, 2, 2); this.face(A, x0 - 0.03, z0, x0 - 0.03, z1, 0, e, this.sw.cabin, 2, 2, 0xc0c0c0); this.face(A, x1, z0 - 0.03, x0, z0 - 0.03, 0, e, this.sw.cabin, 2, 2, 0xb0b0b0);
+    // Its door is where the layout leaves the doorway (the west side here, the east in the mirrored ground):
+    // that side is built in two pieces with a steel door between, and a lintel over it.
+    const dw = this.host.walls.find((q) => q.gate === "cabindoor"), dEast = !!dw && dw.x + dw.w / 2 > (x0 + x1) / 2;
+    const side = (x: number, east: boolean, tint: number) => {
+      const za = east ? z1 : z0, zb = east ? z0 : z1;
+      if (!dw || east !== dEast) { this.face(A, x, za, x, zb, 0, e, this.sw.cabin, 2, 2, tint); return; }
+      const d0 = dw.y, d1 = dw.y + dw.h, dh = 2.1;
+      if (east) { this.face(A, x, z1, x, d1, 0, e, this.sw.cabin, 2, 2, tint); this.face(A, x, d0, x, z0, 0, e, this.sw.cabin, 2, 2, tint); this.face(A, x, d1, x, d0, dh, e, this.sw.cabin, 2, 2, tint); }
+      else { this.face(A, x, z0, x, d0, 0, e, this.sw.cabin, 2, 2, tint); this.face(A, x, d1, x, z1, 0, e, this.sw.cabin, 2, 2, tint); this.face(A, x, d0, x, d1, dh, e, this.sw.cabin, 2, 2, tint); }
+      // The door, standing open into the cabin: a dark doorway with the steel leaf against its jamb.
+      const xo = east ? x + 0.01 : x - 0.01, dm = (d0 + d1) / 2, leaf = a.paint(32, 68, (c, w, h) => art2.door(c, w, h, 0x4a5a44, "STAFF"));
+      A.quad(east ? [xo, 0, d1 - 0.15] : [xo, 0, d0 + 0.15], east ? [xo, 0, d0 + 0.15] : [xo, 0, d1 - 0.15], east ? [xo, dh, d0 + 0.15] : [xo, dh, d1 - 0.15], east ? [xo, dh, d1 - 0.15] : [xo, dh, d0 + 0.15], { c: 0x16181c });
+      const hx = east ? x - 0.95 : x + 0.95, hz = d0 + 0.15;
+      A.quad(east ? [x, 0, hz] : [hx, 0, hz], east ? [hx, 0, hz] : [x, 0, hz], east ? [hx, dh - 0.05, hz] : [x, dh - 0.05, hz], east ? [x, dh - 0.05, hz] : [hx, dh - 0.05, hz], leaf, { double: true });
+      for (const z of [d0 + 0.08, d1 - 0.08]) A.box(x - 0.06, 0, z - 0.06, x + 0.06, dh, z + 0.06, { all: { c: 0x3a4036, c2: 0x5a6252 } });
+      A.box(east ? x : x - 0.9, 0, dm - 1.0, east ? x + 0.9 : x, 0.18, dm + 1.0, { all: { c: 0x6a6e75, c2: 0x8a8e95 } }); // the step
+    };
+    side(x1 + 0.03, true, 0xffffff); side(x0 - 0.03, false, 0xc0c0c0); this.face(A, x1, z0 - 0.03, x0, z0 - 0.03, 0, e, this.sw.cabin, 2, 2, 0xb0b0b0);
     this.roofPanel(A, [x0 - 0.1, e, z1 + 0.1], [x1 + 0.1, e, z1 + 0.1], [x1 + 0.1, e + 0.12, z0 - 0.1], [x0 - 0.1, e + 0.12, z0 - 0.1], this.sw.steelroof, 8, 6);
     cabinDressing(this, p, b);
     this.roofFn.set(b.id, () => e + 0.05);

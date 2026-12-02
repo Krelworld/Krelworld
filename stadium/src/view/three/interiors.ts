@@ -120,6 +120,7 @@ export function buildInteriors(w: World3D): void {
     if (b.id === "pub") pubInside(k, b);
     else if (b.id === "hotel") hotelInside(k, b);
     else if (b.id === "bookies") pawnInside(k, b);
+    else if (b.id === "cabin") cabinInside(k, b);
     else shopInside(k, b);
     w.finish(p, false, `room:${b.id}`, false);
   }
@@ -672,7 +673,65 @@ function pawnInside(K: Kit, b: BuildingSpec) {
   void U;
 }
 
-/** The other shops and the cabin: their painted wall on a real one, and a west wall that is something. */
+/** The stewards' cabin, where they hold people (security.ts): a portable office you would not want to be kept
+ *  in. The rota wall at the back; a dead telly and a noticeboard on the west wall (with the door through it
+ *  on the quarter-final side); the custody steward's desk; a steel locker of what's been taken off people;
+ *  a bench along the back wall for whoever's being held. */
+function cabinInside(K: Kit, b: BuildingSpec) {
+  const { w, A, U } = K, v = w.host.venue, sp = v.spots, { x0, y0: z0, x1, y1: z1 } = b.rect, zB = z0 + 0.55, im = w.host.image("w-wall-cabin"), xw = x0 + 0.5, zS = z1 - 0.5;
+  const base = 0x8a7a5a, ro = { base, seed: 7, block: false, dado: 0x5a4a30, grime: 1 };
+  K.wallS(xw, x1, zB, 3, (c, ww, h) => { art2.roomWall(c, ww, h, ro); if (im) c.drawImage(im as CanvasImageSource, 0, 0, im.width, im.height, ww - im.width, 0, im.width, h); });
+  // The west wall, round the doorway if the door is on this side.
+  const dw = w.host.walls.find((q) => q.gate === "cabindoor"), dz = dw && dw.x + dw.w / 2 < (x0 + x1) / 2 ? [dw.y, dw.y + dw.h] : null;
+  const paintW = (c: Ctx, ww: number, h: number) => art2.roomWall(c, ww, h, { ...ro, seed: 9 });
+  if (!dz) K.wallE(xw, zB, zS, 3, paintW, 0.02);
+  else {
+    K.wallE(xw, zB, dz[0], 3, paintW, 0.02); K.wallE(xw, dz[1], zS, 3, paintW, 0.02);
+    A.box(xw - 0.02, 2.1, dz[0], xw, 3, dz[1], { all: col(0x6a5a40), e: K.pm(dz[1] - dz[0], 0.9, paintW) });
+    // Daylight through the open door, and the door itself swung back against the wall.
+    U.quad([xw - 0.01, 0, dz[1] - 0.12], [xw - 0.01, 0, dz[0] + 0.12], [xw - 0.01, 2.08, dz[0] + 0.12], [xw - 0.01, 2.08, dz[1] - 0.12], col(0x3e464e, 0x6a7682));
+    A.quad([xw + 0.9, 0, dz[0] + 0.08], [xw + 0.02, 0, dz[0] + 0.08], [xw + 0.02, 2.05, dz[0] + 0.08], [xw + 0.9, 2.05, dz[0] + 0.08], K.at.paint(32, 66, (c, ww, h) => art2.door(c, ww, h, 0x4a5a44)), { double: true });
+    K.pool(xw + 1.4, (dz[0] + dz[1]) / 2, 1.6, 1.2, 0xdde6ee, 0.12);
+  }
+  // A telly on a bracket in the corner, dead (a crack across it and tape over the crack), and the noticeboard.
+  const tz = zB + 0.85;
+  A.box(xw, 1.9, tz - 0.05, xw + 0.32, 1.96, tz + 0.05, col(0x2a2c30));
+  A.box(xw + 0.22, 1.62, tz - 0.48, xw + 0.62, 2.2, tz + 0.48, { all: col(0x1e2024, 0x2e3036), e: K.pm(0.96, 0.58, (c, ww, h) => {
+    rect(c, 0, 0, ww, h, H(0x121316)); rect(c, 2, 2, ww - 4, h - 5, H(0x23262b)); rect(c, 2, 2, ww - 4, 1, "rgba(255,255,255,0.18)");
+    c.strokeStyle = "rgba(200,210,220,0.55)"; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 3); c.lineTo(ww * 0.45, h * 0.5); c.lineTo(ww * 0.4, h - 4); c.moveTo(ww * 0.45, h * 0.5); c.lineTo(ww - 4, h * 0.3); c.stroke();
+    c.save(); c.translate(ww * 0.45, h * 0.5); c.rotate(-0.5); rect(c, -9, -2, 18, 4, "rgba(214,200,150,0.85)"); c.restore();
+  }) });
+  K.onE(K.pm(1.5, 1.0, (c, ww, h) => art2.noticeboard(c, ww, h, 23)), xw + 0.03, zS - 1.15, 1.15, 1.5, 1.0);
+  K.onE(K.hd(1.5, 0.36, (c, ww, h) => art2.plate(c, ww, h, "DETAINED PERSONS", 0xf2c81e, 0x15171a, { sub: "WAIT HERE · NO SINGING" })), xw + 0.04, zS - 1.15, 2.2, 1.5, 0.36);
+  K.lampE(xw + 0.01, 2.5, (zB + zS) / 2, 0xe8f0d8, 2.4);
+  // The desk: a phone, a mug, the forms, his chair turned to face the bench.
+  for (const f of v.furniture.filter((q) => q.room === "cabin" && q.key === "desk")) {
+    const dx0 = f.x - 1.0, dx1 = f.x + 1.0, dz0 = f.y - 0.8, dzf = f.y;
+    const rTop = K.pm(2.0, 0.8, (c, ww, h) => { rect(c, 0, 0, ww, h, H(0x7a6a50)); rect(c, 0, 0, ww, 1, H(0x9a8a6a)); for (let k = 0; k < 3; k++) { rect(c, 18 + k * 3, 5 + k * 2, 14, 18, "#f4f1ea"); for (let l = 0; l < 6; l++) rect(c, 20 + k * 3, 8 + k * 2 + l * 2, 9, 1, "rgba(30,34,40,0.5)"); } rect(c, 4, 6, 10, 6, H(0x23252b)); c.strokeStyle = "rgba(60,40,20,0.55)"; c.beginPath(); c.arc(50, 16, 3, 0, 7); c.arc(55, 9, 3, 0, 7); c.stroke(); });
+    K.table(dx0, dz0, dx1, dzf, 0.76, rTop, K.pm(2.0, 0.76, (c, ww, h) => art2.counterFront(c, ww, h, 0x6a5a40, 13)), col(0x4a3e2c, 0x6a5a40));
+    A.cyl(f.x + 0.55, 0.76, 0.88, dz0 + 0.45, 0.05, 5, col(0xf4f1ea), col(0x5a3418)); // mug
+    A.box(f.x - 0.75, 0.76, dz0 + 0.15, f.x - 0.4, 0.83, dz0 + 0.38, col(0x15171a)); // the phone
+    A.box(f.x - 0.3, 0, dzf + 0.3, f.x + 0.3, 0.46, dzf + 0.8, { all: col(0x23252b, 0x3a3d44), top: col(0x3a2a22) }); A.box(f.x - 0.3, 0.46, dzf + 0.3, f.x + 0.3, 1.0, dzf + 0.36, col(0x23252b, 0x3a3d44)); // his chair
+    w.replace("desk", f.x, f.y);
+    w.spec.ao.push([dx0, dz0, dx1, dzf, 0.8]);
+  }
+  // The confiscation locker, padlocked, with the day's takings on top.
+  { const lk = sp.cabinLocker, lx0 = lk.x - 0.8, lz0 = zB + 0.03;
+    A.box(lx0, 0, lz0, lx0 + 1.6, 1.9, lz0 + 0.55, { all: col(0x565c64, 0x6a7078), s: K.pm(1.6, 1.9, (c, ww, h) => art2.lockers(c, ww, h, 2, 0x6a7078, 33)), top: col(0x45494f) });
+    A.box(lx0 + 0.74, 0.95, lz0 + 0.55, lx0 + 0.86, 1.07, lz0 + 0.6, col(0xc9a640, 0xe0c060)); // the padlock
+    K.onS(K.hd(1.2, 0.26, (c, ww, h) => art2.plate(c, ww, h, "CONFISCATED", 0xd8322a, 0xffffff)), lk.x, 1.5, 1.2, 0.26, lz0 + 0.56);
+    [[0.1, 0xd8322a, 0.22], [0.45, 0xf2c81e, 0.1], [0.75, 0x3a7a4a, 0.3], [1.15, 0xe2661c, 0.14]].forEach(([dx, c, hh]) => A.box(lx0 + dx, 1.9, lz0 + 0.12, lx0 + dx + 0.28, 1.9 + hh, lz0 + 0.4, col(c)));
+    w.spec.ao.push([lx0, lz0, lx0 + 1.6, lz0 + 0.55, 0.7]); }
+  // The bench along the back wall, under the rail you'd be cuffed to if he could find the cuffs.
+  { const bx0 = Math.min(sp.cabinMate.x, sp.cabinBench.x) - 0.9, bx1 = Math.max(sp.cabinMate.x, sp.cabinBench.x) + 0.9;
+    K.bench(bx0, zB + 0.03, bx1, zB + 0.48, 0.45, 0x8a8f96);
+    A.bar([bx0, 0.95, zB + 0.05], [bx1, 0.95, zB + 0.05], 0.04, col(0xc9cdd2));
+    w.spec.ao.push([bx0, zB, bx1, zB + 0.5, 0.6]); }
+  K.pool((x0 + x1) / 2, z0 + (z1 - z0) * 0.6, (x1 - x0) * 0.3, 2.6, 0xe8f0d8, 0.1);
+  patch(w.spec, xw, zB, x1 - xw - 0.5, zS - zB, (c, X0, Y0, X1, Y1) => { c.fillStyle = "rgba(60,50,30,0.16)"; c.fillRect(X0, Y0, X1 - X0, Y1 - Y0); });
+}
+
+/** The other shops: their painted wall on a real one, and a west wall that is something. */
 function shopInside(K: Kit, b: BuildingSpec) {
   const { w } = K, { x0, y0: z0, x1, y1: z1 } = b.rect, zB = z0 + 0.55, im = w.host.image(`w-wall-${b.id}`), xw = x0 + 0.5, L = z1 - 0.5 - zB;
   const base = b.id === "charity" ? 0xa8c8b4 : b.id === "surplus" ? 0x4a5238 : 0x8a5a36;

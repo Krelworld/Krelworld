@@ -478,6 +478,7 @@ export const STAFF_LINES: Partial<Record<Job, string[]>> = {
   corridor: ["You lost, pal?"],
   cook: ["Get out of my kitchen."],
   chief: ["What do you want?"],
+  warden: ["On me break. Nobody's been nicked yet.", "Nineteen years a steward. They gave me a shed.", "Catch you in that cabin and you're in that cabin. If you follow me."],
   kitman: ["Can't stop, the gaffer wants the kit ironed.", "Swipe card's the only way in the back. Don't even think about it.", "Hamper's full of dirty socks. Nobody looks in there."],
   groundsman: ["Off my grass.", "Drain runs from the pub cellar right under the dressing rooms. Old Victorian brick. Rats the size of dogs.", "Left me wrench somewhere. Hatch in the pub cellar's seized solid."],
   press: ["Can I get a quick word for the cameras?", "Lost my press pass here last season. That thing gets you through any turnstile.", "We're live in five, keep it clean."],
@@ -488,10 +489,22 @@ export function spawnStaff(w: World, job: Job, role: Role, name: string, x: numb
   return a;
 }
 
+/** The custody steward in the stewards' cabin (the game build only), if there is one. */
+export const wardenOf = (w: World) => Object.values(w.state.actors).find((o) => o.npc?.job === "warden" && !o.dead);
+/** Is the custody steward holding this man in: up, in the cabin with him, and not out on a call? */
+export function wardenWatching(w: World, a: Actor): boolean {
+  const s = w.state, c = s.stadium!.custody, wd = wardenOf(w);
+  if (!c || c.bribed || !wd || wd.downUntil > s.tick || wd.hiddenIn || wd.heldBy) return false;
+  return areaAt(wd.x, wd.y).id === "cabin" && Math.hypot(wd.x - a.x, wd.y - a.y) < 9;
+}
+
 /** Does this person currently look like someone who may use this gate? */
 export function mayPass(w: World, a: Actor, gate: string): boolean {
   const st = w.state.stadium!, g = st.gates[gate];
   if (g && g.until > w.state.tick && (g.for === null || g.for === a.id)) return true;
+  // The stewards' cabin's doorway is open to anyone, except the man they're holding in there while the
+  // custody steward is up, in the room and watching (wardenWatching, above).
+  if (gate === "cabindoor") return !(a.id === st.pc && st.custody && wardenWatching(w, a));
   if (a.npc) {
     const n = a.npc;
     if (n.job === "player" || n.job === "official") return true;

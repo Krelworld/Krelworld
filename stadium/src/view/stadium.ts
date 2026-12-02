@@ -377,24 +377,24 @@ export class StadiumScene extends Phaser.Scene {
         setTimeout(() => { $("fade").classList.remove("on"); this.cutDone = false; }, 420);
       }
       if (e.type === "broke_free" && e.who === this.s.stadium!.pc) this.hint("You broke free. Run!");
-      // Detained: a place, not a screen. You're put in the holding room behind a fade (no march), the
-      // score stays up, you can move, and a strip says how long is left with a button to sit it out.
+      // Detained: a place, not a screen. You're put in the stewards' cabin outside the ground behind a fade
+      // (no march), the score stays up, you can move, and a strip says how long is left with a button to sit it out.
       if (e.type === "custody" && e.who === this.s.stadium!.pc) {
         const el = $("custody");
         el.className = "strip";
-        el.innerHTML = `<b>DETAINED</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
+        el.innerHTML = `<b>HELD · CABIN</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
         el.hidden = false; this.closeRing(); this.closeSheet(); $("roomCard").hidden = true;
         el.querySelector("button")!.addEventListener("click", () => { this.setSpeed(6); this.audio.play("tap", 0.5); });
         const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500);
         this.roomSnap = true; this.walkTo = null;
         this.setSpeed(1);
-        if (e.taken?.length) setTimeout(() => this.hint(`In the locker: your ${e.taken.join(", ")}.`), 900);
+        setTimeout(() => this.hint(e.taken?.length ? `The stewards' cabin. Your ${e.taken.join(", ")}: in the locker.` : "The stewards' cabin, outside the ground."), 900);
       }
       if (e.type === "custody_beat" && e.who === this.s.stadium!.pc) { if (this.speed > 1) this.setSpeed(1); setTimeout(() => { this.pcLine = { text: "He's gone. And the locker's right there…", until: performance.now() + 3000 }; }, 2200); }
       if (e.type === "custody_end" && e.who === this.s.stadium!.pc) {
         $("custody").hidden = true; this.setSpeed(1);
         if (!e.escaped) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 450); this.roomSnap = true; }
-        this.hint(e.escaped ? "Out. He'll notice you've gone." : "Let out. The world's moved on while you were in there.");
+        this.hint(e.bribed ? "Out of the cabin, and nobody saw a thing. You're outside the ground." : e.escaped ? "Out of the cabin. He'll notice you've gone." : "Let out of the stewards' cabin, outside the ground. The world's moved on.");
       }
       if (e.type === "action" && e.action.actor === this.s.stadium!.pc && e.action.verb === "take" && e.action.item) {
         const it = this.s.items[e.action.item];
@@ -1274,7 +1274,8 @@ export class StadiumScene extends Phaser.Scene {
       turnstile: vest ? "Turnstile. In that vest, just flash it at the turnstile steward: you're working." : "Turnstile. Show a ticket (the ticket office, or the tout by the plaza), flash a press pass, wear a steward's hi-vis, or tell them the dog's a service dog.",
       staffdoor: ap.role === "steward" || ap.role === "catering" || ap.role === "cleaner" ? "Staff door. The doorman lets staff in: walk up to him looking like you belong." : "Staff door: staff only. Dress as a steward, a cleaner or catering (the charity shop, or someone's clothes), and the doorman waves you in.",
       playersdoor: "Players' entrance: it takes the kit man's swipe card. Wally's got it on him. Or hide in his laundry hamper by the door and get wheeled in.",
-      officedoor: "Security office. A staff pass gets you in, or flatten the chief. Being caught gets you in too.",
+      officedoor: "Security office. A staff pass gets you in, or flatten the chief.",
+      cabindoor: "He's watching the door. Wait till he's called out, sign his form, or make it worth his while.",
       servicegate: "Service gate: it opens for deliveries. Hide in the back of the delivery lorry, or drive something big through it.",
     };
     for (const wl of SOLID) {
@@ -2367,6 +2368,7 @@ export class StadiumScene extends Phaser.Scene {
     const world = sprites ? this.worldThings(things, onScreen) : { hides: (_w: unknown) => false, low: (_w: unknown) => null as BuildingSpec | null };
     this.wallSeen = new Set();
     for (const wl of SOLID) {
+      if (wl.gate === "cabindoor") continue; // an open doorway (only shut on a man being held in there)
       if (!onScreen(wl.x + wl.w / 2, wl.y + wl.h / 2, 200 + Math.max(wl.w, wl.h) * P.S / 2)) continue;
       if ((!this.stage && world.hides(wl)) || (sprites && wl.prop)) continue;
       const open = wl.gate && st.gates[wl.gate] && st.gates[wl.gate].until > tick;
@@ -2518,7 +2520,9 @@ export class StadiumScene extends Phaser.Scene {
       }
       things.push({ d: y, x, draw: () => {
         const sx = P.sx(x, y), sy = P.sy(x, y, z);
-        if (def.size === "huge") {
+        // (The confiscation locker in the stewards' cabin is built in 3D: interiors.ts.)
+        if (def.size === "huge" && this.stage && it.def === "locker" && areaAt(x, y).id === "cabin") { /* built */ }
+        else if (def.size === "huge") {
           const h = (it.def === "locker" ? 1.9 : 1) * P.KZ * P.S, wdt = P.S * (it.def === "locker" ? 1.4 : 0.8);
           g.fillStyle(def.colour ?? 0x777777, 1).fillRect(sx - wdt / 2, sy - h, wdt, h);
           g.lineStyle(1, 0x000000, 0.4).strokeRect(sx - wdt / 2, sy - h, wdt, h);
@@ -3883,7 +3887,7 @@ export class StadiumScene extends Phaser.Scene {
     }
     if (a.off) return { base: "referee", rc: a.off.job === "referee" ? {} : { shirt: 0xd9e021 }, h: 1.8 };
     const job = a.npc?.job;
-    if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "cleanup"].includes(job)) return { base: "steward", rc: {}, h: 1.8 };
+    if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "cleanup"].includes(job)) return { base: "steward", rc: {}, h: 1.8 };
     if (job === "police" && a.npc?.mounted && this.bank.has("horse")) return { base: "horse", rc: {}, h: 2.6 };
     if (job === "police") return { base: "police", rc: {}, h: 1.85 };
     if (job === "armed") return { base: "steward", rc: { vest: 0x2a2d33, legs: 0x1a1a1a }, h: 1.85 };
@@ -4059,7 +4063,7 @@ export class StadiumScene extends Phaser.Scene {
       sp.setTexture(`${key}-walk`, di * 8 + f);
     } else if (!a.seated) {
       // Standing about: whatever they're up to (drinking, smoking, chatting, cheering), else breathing.
-      const n0 = a.npc, off = Math.abs(hash(a.id)) % 997, sec = ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "police"].includes(n0?.job ?? "");
+      const n0 = a.npc, off = Math.abs(hash(a.id)) % 997, sec = ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "police"].includes(n0?.job ?? "");
       let act: string | null = n0?.gawk && n0.gawk.until > tick ? null : n0?.act ?? null;
       if (sec && Math.floor((tick + off * 7) / 480) % 4 === 0) act = "radio";
       const sheet = act && act !== "idle" && has(act) ? act : has("idle") ? "idle" : null;
@@ -4640,7 +4644,7 @@ export class StadiumScene extends Phaser.Scene {
     if (area.name !== this.lastArea) { this.lastArea = area.name; this.areaShownAt = performance.now(); }
     const fresh = performance.now() - this.areaShownAt < 2200;
     const where = busV?.drivenBy === pc.id ? `Driving the ${m.teams[1].name} team bus` : pc.hiddenIn === "car" ? `Driving a nicked ${st.myCar?.kind === "policecar" ? "police car" : st.myCar?.kind === "taxi" ? "black cab" : "motor"}` : pc.hiddenIn ? (pc.hiddenIn === busV?.cargo ? "Hiding in the bus's luggage hold" : `Hiding in the back of the ${VENUE.delivery.name}`) : pc.heldBy ? "Being frogmarched"
-      : bad ? `${area.name} · you shouldn't be here` : "";
+      : bad && !st.custody ? `${area.name} · you shouldn't be here` : "";
     void fresh;
     const wEl = $("where");
     const lorryV = statusOf(this.w, pc);

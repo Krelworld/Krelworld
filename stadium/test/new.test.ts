@@ -469,7 +469,7 @@ test("the mischief director: drift too long and something starts near you; nick 
     }
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
-test("caught in the game build: no march; detained means time passes, then you're let out by the office", async () => {
+test("caught in the game build: no march; detained means time passes in the stewards' cabin, then you're let out by its door, outside the ground", async () => {
   const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
   const { crime } = await import("../src/stadium/security");
   const before = KICKOFF_AT;
@@ -486,26 +486,26 @@ test("caught in the game build: no march; detained means time passes, then you'r
     assert.ok(held, "held");
     assert.ok(ev.some((e) => e.type === "custody"));
     assert.ok(!ev.some((e) => e.type === "escort_cut" && e.intent === "detain"), "no march");
-    // It's a room, and he's in it: not hidden, free to move, with the chief there.
+    // It's a room, and he's in it: not hidden, free to move, with the custody steward there; outside the ground.
     const { areaAt } = await import("../src/stadium/layout");
-    assert.equal(areaAt(pc.x, pc.y).id, "security");
+    assert.equal(areaAt(pc.x, pc.y).id, "cabin");
     assert.ok(!pc.hiddenIn && !pc.heldBy, "in the room, not in a cupboard");
     run(g, 22);
     assert.ok(st.custody, "still held: sitting there doesn't get him re-arrested or thrown out");
-    assert.ok(ev.some((e) => e.type === "custody_beat"), "the chief's called away partway through");
+    assert.ok(ev.some((e) => e.type === "custody_beat"), "the steward's called away partway through");
     run(g, 30);
     assert.ok(!st.custody && !pc.hiddenIn, "let out");
     assert.ok(ev.some((e) => e.type === "custody_end" && !e.escaped));
-    assert.ok(Math.hypot(pc.x - 34, pc.y + 46.6) < 3, `by the office door, at ${pc.x.toFixed(1)},${pc.y.toFixed(1)}`);
-    // And walking out while the chief's away is a way out too.
+    assert.ok(Math.hypot(pc.x - SPOTS.cabinDoor.x, pc.y - SPOTS.cabinDoor.y) < 3, `by the cabin door, at ${pc.x.toFixed(1)},${pc.y.toFixed(1)}`);
+    // And walking out while the steward's away is a way out too.
     const g2 = createGame("custody2"), s2 = g2.w.state, st2 = s2.stadium!, pc2 = pcOf(g2), ev2 = events(g2);
     st2.admitted = true;
     const stw2 = find(g2, (a) => a.npc?.job === "pitchsteward" && !a.dead);
     pc2.x = stw2.x + Math.cos(stw2.facing) * 2; pc2.y = stw2.y + Math.sin(stw2.facing) * 2;
     run(g2, 1); crime(g2.w, pc2, "brawling", 2, undefined);
     // (Guards give Grozz four seconds before they lay hands on him now, so it all starts that much later; and
-    // the chief has to be well down the corridor, or he sees him go and that's a matter of its own.)
-    run(g2, 52, () => { if (st2.custody?.away && s2.tick - st2.custody.away > 60 * 12) { pc2.x = 34; pc2.y = -46; } });
+    // the steward has to be out on his call, or he sees him go and that's a matter of its own.)
+    run(g2, 52, () => { if (st2.custody?.away && s2.tick - st2.custody.away > 60 * 12) { pc2.x = SPOTS.cabinDoor.x; pc2.y = SPOTS.cabinDoor.y; } });
     assert.ok(!st2.custody && ev2.some((e) => e.type === "custody_end" && e.escaped), "out of the door while he's gone");
     void s;
   } finally { setPace({ kickoffAt: before, calm: false }); }

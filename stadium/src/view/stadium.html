@@ -593,6 +593,16 @@
   .item.bagged .row { grid-column: 1 / 3; }
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  /* His health: a small bar by the money. Green, then amber, then red; it jolts when he is hurt. */
+  #hp { position: relative; width: 54px; height: 24px; padding: 0; overflow: hidden; }
+  #hp::before { content: "♥"; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); font: 900 12px/1 var(--display); color: #fff; z-index: 1; text-shadow: 0 1px 0 #000; }
+  #hp i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #3fae5a; transition: width .25s, background .25s; }
+  #hp.mid i { background: #e0a020; } #hp.low i { background: #c8102e; }
+  #hp.low { animation: hpLow .7s infinite; }
+  #hp.hit { animation: hpHit .35s; }
+  @keyframes hpHit { 0% { transform: scale(1.35); filter: brightness(2); } 100% { transform: none; filter: none; } }
+  @keyframes hpLow { 50% { box-shadow: 0 0 0 2px rgba(200,16,46,.8); } }
+  body.after #hp { display: none !important; }
   #money.spent { animation: spent .6s; }
   #money.earned { animation: earned .8s; }
   @keyframes earned { 0% { transform: scale(1); } 30% { transform: scale(1.35); color: #8f8; background: #1e3a1e; } 100% { transform: scale(1); } }
@@ -889,6 +899,7 @@
       <button id="todo" class="panel" hidden></button>
     </div>
     <div id="right">
+      <div id="hp" class="panel" aria-label="Health"><i id="hpFill"></i></div>
       <div id="money" class="panel">£150</div>
       <button id="hornBtn" class="hit44" aria-label="Horn" hidden>Beep</button>
       <button id="viewBtn" class="hit44" aria-label="Driving view" hidden>Chase</button>

@@ -117,6 +117,36 @@ the PA effect, "please remain calm", the re-recorded tannoy announcement for the
 6. A decoy ball with celebrations, or with a VAR complaint: the routine; VAR gridlock.
 7. Inside the ground, the tannoy microphone on the west concourse: press it a few times. Does the PA sound right?
    Try the bomb.
+## From the owner's phone, 2 Dec (evening, after a stamping rampage): health, loot, and the armed police
+
+His report: "I was told to drop the knife again even though I didn't have one, and I was arrested without the
+police making contact with me." And two requests: a health meter, like GTA, so that he can be killed or arrested;
+and the dead dropping their stuff and money where he can easily collect it.
+
+1. **"Drop the knife" with no knife.** After a killing the armed police come, and their hint said "Drop the knife"
+   whatever was in his hands. It now names what he is holding, or with empty hands says "Stand still and one of
+   them comes over to cuff you, or run for it. They shoot."
+2. **Arrested from across the ground.** Armed police used to arrest him the instant he stood still with empty
+   hands, from up to 32 metres away. Now one of them walks up, the others keep their aim, and the arrest happens
+   when the hand is on him (under 1.5 m). If he moves first, that is not complying, and they fire.
+3. **Health** (`stadium/vitals.ts`): 100, shown as a small bar with a heart beside his money (green, amber under 60,
+   red and pulsing under 30). A fist costs 12 (20 with a weapon or from a horse), a bite 15, a mauling 30, a
+   bullet 22; the screen edge flashes red. At nothing he is dead: "Shot dead" (the text says what he was holding,
+   or that he would not stand still) or a new ending, "Beaten to death", with its own two and a half seconds
+   before the paper. Being hit until he was knocked out and stretchered off with half his money is gone: enough
+   blows now kill him instead. A pie puts 25 back, a pint 10; left alone for fifteen seconds it comes back at a
+   point every two seconds. Armed police no longer kill with one lucky shot: each hit takes health.
+4. **The dead spill their pockets.** Whoever is killed, however, drops what was in his hands and pockets on the
+   ground round him and his money beside it (notes and coins with a glint). Walking over the money takes it
+   ("+£45, off the floor"); walking over the things pockets them while there is room, and big things stay to be
+   picked up by hand. What he is wearing stays on him (Loot still takes that).
+
+Seen in one scripted 3D phone session (`vitals`): the bar at full, after three blows and after six; a dead man's
+things and money on the ground; £40 becoming £85 by walking over it; the armed challenge with empty hands; an
+officer walking up; the arrest with him 1.5 m away. `test/vitals.test.ts` (5). **Not seen: any of it on a real
+phone or in motion; a real fight to the death (the blows were set off by the test); being shot down to nothing;
+the "Beaten to death" moment.** The numbers are first guesses for the owner to tune. Not put to a critic.
+
 ## WP8: what was done
 
 After the final whistle (and the film on the pitch, if he was in the ground for a win) the evening now plays

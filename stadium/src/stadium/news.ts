@@ -21,6 +21,7 @@ export function newsReport(w: World): Bulletin {
   else if (f.forfeit === 2) headline = `England go out without kicking a ball`;
   else if (st.ending?.kind === "shot") headline = `Man shot dead by police at ${VENUE.round}`;
   else if (st.ending?.kind === "arrested" && st.flags.detectorCaught) headline = `Penis detector snares England fan at ${VENUE.round}`;
+  else if (st.ending?.kind === "beaten") headline = `England fan dies at ${VENUE.round} after "starting it"`;
   else if (st.ending?.kind === "fell") headline = `Fan dies in fall from stand roof at ${VENUE.round}`;
   else if (f.killings) headline = `${f.killings === 1 ? "Death" : `${f.killings} deaths`} at England ${VENUE.round}`;
   else if (st.ending?.kind === "arrested") headline = `England supporter arrested at ${VENUE.round}`;

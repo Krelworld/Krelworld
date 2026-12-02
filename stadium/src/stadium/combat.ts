@@ -225,12 +225,8 @@ function hitPlayerBack(w: World, a: Actor, t: Actor): void {
   // Wired, he barely feels it.
   const numb = (t.effects.wired ?? 0) > s.tick;
   t.hurt = (t.hurt ?? 0) + (numb ? 0.4 : 1);
-  if (t.id === s.stadium!.pc && t.hurt >= 5) {
-    // Knocked out yourself: you come round with lighter pockets.
-    t.effects.ko = s.tick + 8 * 60; t.downUntil = s.tick + 8 * 60; t.hurt = 0;
-    const lost = Math.floor(t.money / 2); t.money -= lost;
-    w.bus.emit({ type: "knockout", t: s.tick, who: t.id, by: a.id, quiet: false, lost });
-    stretcher(w, t);
-  } else t.downUntil = Math.max(t.downUntil, s.tick + (numb ? 8 : 24));
+  // (What it costs Grozz is his health now: vitals.ts hears the blow. Enough of them and he is dead, not asleep.)
+  void stretcher;
+  t.downUntil = Math.max(t.downUntil, s.tick + (numb ? 8 : 24));
   if (t.id === s.stadium!.pc) crime(w, a, "brawling", 1, t);
 }

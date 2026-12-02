@@ -1,5 +1,6 @@
 // Knives. A sharp weapon kills; the dead can be relieved of their face and hands;
 // a killing that is seen, or a body that is found, brings armed police, who shoot.
+import { damage } from "./vitals";
 import { appearance } from "../core/identity";
 import { hasProp, moveItem, spawnItem } from "../core/items";
 import { chance, pick, rndRange } from "../core/rng";
@@ -112,7 +113,8 @@ export function stepArmed(w: World): void {
     if (sees) {
       f.lastSeenX = pc.x; f.lastSeenY = pc.y; f.lastSeenAt = tick;
       o.facing = Math.atan2(pc.y - o.y, pc.x - o.x);
-      n.goal = null; n.path = []; o.moveX = o.moveY = 0;
+      // (They stand and aim; all but the one who is walking up to take him.)
+      if (st.armedTaker !== o.id) { n.goal = null; n.path = []; o.moveX = o.moveY = 0; }
       if (!f.challengedAt || tick - f.challengedAt > 60 * 8) {
         f.challengedAt = tick;
         say(w, o, pick(r, ["ARMED POLICE! DROP THE WEAPON!", "ARMED POLICE! GET ON THE GROUND! NOW!", "ARMED POLICE! HANDS WHERE I CAN SEE THEM!"]), 2.5);
@@ -124,22 +126,27 @@ export function stepArmed(w: World): void {
       const armed = !!pc.hand && hasProp(s.items[pc.hand], "weapon");
       const still = Math.hypot(pc.vx, pc.vy) < 0.6 && !st.vehicles.bus?.drivenBy;
       if (!armed && still) {
-        say(w, o, "Stay down! Stay DOWN!", 2);
-        finishArrest(w, pc, "Armed police. You lay on the concourse floor while a man knelt on your back and read you your rights, slowly, twice.");
-        return;
+        // He has done as he was told. One of them comes over to put the cuffs on: nobody is arrested from across
+        // the concourse. If he moves before the hand is on him, that is not complying.
+        const taker = st.armedTaker ? s.actors[st.armedTaker] : undefined;
+        if (!taker || taker.dead || taker.downUntil > tick || taker.npc?.job !== "armed") st.armedTaker = o.id;
+        if (st.armedTaker !== o.id) continue;
+        if (Math.hypot(pc.x - o.x, pc.y - o.y) < 1.5) {
+          say(w, o, "Stay down! Stay DOWN!", 2);
+          finishArrest(w, pc, "Armed police. You lay on the concourse floor while a man knelt on your back and read you your rights, slowly, twice.");
+          return;
+        }
+        if (!n.goal || tick % 30 === 0) { goTo(o, pc.x, pc.y, true); if (tick % 180 === 0) say(w, o, "Stay where you are! Don't move!", 2); }
+        follow(w, o);
+        continue;
       }
+      if (st.armedTaker) { const tk = s.actors[st.armedTaker]; if (tk?.npc) { tk.npc.goal = null; tk.npc.path = []; tk.moveX = tk.moveY = 0; } st.armedTaker = undefined; }
       if (tick % 30 === 0) {
         const d = Math.hypot(pc.x - o.x, pc.y - o.y);
         const p = Math.max(0.12, 0.6 - d * 0.012 - (Math.hypot(pc.vx, pc.vy) > 4 ? 0.2 : 0));
         w.bus.emit({ type: "gunshot", t: tick, by: o.id, x: o.x, y: o.y });
-        if (chance(r, p)) {
-          st.ending = { kind: "shot", title: "Shot dead", text: pick(r, [
-            "Armed police. You were holding a kitchen knife and running, which in the training video is the bit where they shoot.",
-            "The inquest heard that you had been asked to drop the weapon \"several times\", and that you had replied \"several things\".",
-          ]) };
-          w.bus.emit({ type: "ending", t: tick, kind: "shot" });
-          return;
-        }
+        // A hit costs him health (vitals.ts); enough of them and he is dead.
+        if (chance(r, p)) { if (damage(w, "shot", o)) return; continue; }
         // A miss hits whatever's behind.
         const behind = Object.values(s.actors).find((a) => !a.dead && a !== pc && a !== o && !a.hiddenIn && Math.hypot(a.x - pc.x, a.y - pc.y) < 3 && chance(r, 0.25));
         if (behind) kill(w, behind);

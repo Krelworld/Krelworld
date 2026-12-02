@@ -114,6 +114,11 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   Grozz unbidden except Ricky once (with his number) and Kev at half-time, never while he's in trouble; the
   wife only when he rings her. Ricky's errand (`stepDealer`) follows Grozz wherever he is, in the ground too,
   and every ending is said (`dealer_here`, `dealer_end`: sold, bored, nicked, flattened, couldn't reach you).
+- **Health and loot:** `vitals.ts`. `health(w)`, `damage(w, cause, by?, amount?)` (blow, shot, bite; ends the day at nothing:
+  `shot` or the new ending `beaten`), `spill(w, actor)` (a dead man's hands and pockets onto the ground, his money into
+  `stadium.cash`), `stepVitals` (regeneration; collecting cash and spilt things by walking over them), `watchVitals` (a bus
+  listener: `struck`, `dog_bite`, `mauled`, `killed`, and `action` with verb `consume`). Events: `hurt`, `healed`, `spilled`,
+  `cash`, `scooped`. Armed police (`knife.ts`) hurt through `damage` and arrest only by contact (`stadium.armedTaker`).
 - **After the match (WP8):** `aftermath.ts`, sim side, no drawing. `watchDay(w)` (called when the day is made)
   counts the day's newsworthy events into `flags` as `tl_*` (saved with the state). `digest(w)` turns the
   finished day into facts, worst first, plus how he looked at the end. `bulletin(digest, salt)` picks the Krunch

@@ -796,9 +796,14 @@ test("drop the knife and stand still for armed police and you're arrested instea
   run(g, 42);
   pc.effects.bloody = s.tick + 6000;
   const o = find(g, (a) => a.npc?.job === "armed");
-  // Stand where he's looking.
-  run(g, 10, () => { pc.x = o.x + Math.cos(o.facing) * 5; pc.y = o.y + Math.sin(o.facing) * 5; pc.moveX = pc.moveY = 0; });
+  // Stand where he's looking, and stay there: one of them has to walk up and put a hand on him (nobody is
+  // arrested from across the ground any more).
+  pc.x = o.x + Math.cos(o.facing) * 5; pc.y = o.y + Math.sin(o.facing) * 5;
+  run(g, 6, () => { pc.moveX = pc.moveY = 0; });
+  if (!st.ending) assert.ok(Object.values(s.actors).some((a) => a.npc?.job === "armed" && Math.hypot(a.x - pc.x, a.y - pc.y) > 1.5), "not yet: nobody has reached him");
+  run(g, 20, () => { pc.moveX = pc.moveY = 0; });
   assert.equal(st.ending?.kind, "arrested");
+  assert.ok(Object.values(s.actors).some((a) => a.npc?.job === "armed" && Math.hypot(a.x - pc.x, a.y - pc.y) < 1.6), "by a man standing next to him");
 });
 
 test("at the semi-final, a steward's hands get you through the staff door", () => {

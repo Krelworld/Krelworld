@@ -21,8 +21,8 @@ import type { Clip } from "./audio";
 
 type Pose = "strip" | "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
-type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital";
-const DUR: Record<Kind, number> = { grab: 1500, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300 };
+type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital" | "beaten";
+const DUR: Record<Kind, number> = { grab: 1500, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300, beaten: 2800 };
 const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
 
 export class Finale {
@@ -178,6 +178,14 @@ export class Finale {
       else if (t < 980) P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "fall", k: (t - 560) / 420 });
       else P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "lying", k: 1 });
       once("down", 960, () => { play("bodyfall", 0.9); sc.pools.push({ x: p0.x + dx * 0.3, y: p0.y + dy * 0.3 + 0.1, r: 0.12, max: 1.5, grow: 0.5 }); sc.cameras.main.shake(200, 0.004); });
+      fade(a.dur - 450);
+    } else if (a.kind === "beaten") {
+      // The last one lands; he goes over like a wardrobe, and stays there.
+      once("last", 0, () => { play("haymaker", 1); play("hit3", 0.9); sc.spray(p0.x, p0.y, 1.5, 1, 0.1, 22, 1.5); sc.cameras.main.shake(260, 0.01); sc.buzz([50, 30, 80]); sc.hitStopUntil = performance.now() + 120; });
+      if (t < 420) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "hit", k: Math.min(0.99, t / 420) });
+      else if (t < 900) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "fall", k: (t - 420) / 480 });
+      else P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "lying", k: 1 });
+      once("down", 880, () => { play("bodyfall", 1); sc.pools.push({ x: p0.x, y: p0.y + 0.1, r: 0.12, max: 1.6, grow: 0.45 }); sc.cameras.main.shake(200, 0.005); });
       fade(a.dur - 450);
     } else if (a.kind === "fell") {
       // The last second of the drop, and what the ground made of him.

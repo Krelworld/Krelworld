@@ -160,10 +160,16 @@ export interface Incident {
   seenBy: number;
 }
 
-export interface Ending { kind: "arrested" | "eliminated" | "through" | "hospital" | "shot" | "fell"; title: string; text: string }
+export interface Ending { kind: "arrested" | "eliminated" | "through" | "hospital" | "shot" | "fell" | "beaten"; title: string; text: string }
 
 export interface StadiumState {
   pc: Id;
+  /** Grozz's health, 0 to 100 (vitals.ts); full if absent. `hurtAt` is the tick he was last hurt. */
+  health?: number; hurtAt?: number;
+  /** Money lying on the ground where somebody died, and the things that fell out of his pockets. */
+  cash?: { id: number; x: number; y: number; amount: number }[]; spilt?: Id[];
+  /** The armed officer who is walking up to put the cuffs on, once he has stood still (knife.ts). */
+  armedTaker?: Id;
   arrivedAt: number;
   gates: Record<string, { until: number; for: Id | null }>;
   vehicles: Record<Id, Vehicle>;

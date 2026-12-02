@@ -1,0 +1,124 @@
+{
+ "name": "vitals",
+ "seed": "qa-vitals",
+ "about": "Health, loot and the armed arrest (owner, 2 Dec): the bar full, after three blows, after six; a man dead with his money and things on the ground; walking over the money; armed police challenging a man with empty hands, one of them walking up, the cuffs.",
+ "everyMs": 60000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "full-health"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const a=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; for(let i=0;i<3;i++) sc.w.bus.emit({type:'struck',t:sc.s.tick,by:a.id,who:pc.id,weapon:false,dx:1,dy:0}); return 'health '+sc.s.stadium.health",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "hit-three-times"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const a=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; for(let i=0;i<3;i++) sc.w.bus.emit({type:'struck',t:sc.s.tick,by:a.id,who:pc.id,weapon:false,dx:1,dy:0}); return 'health '+sc.s.stadium.health",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "low-health"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const a=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; a.x=pc.x-1.3; a.y=pc.y+1.5; a.money=45; a.dead=true; a.downUntil=1e15; a.splat=sc.s.tick; sc.s.stadium.flags.killings=1; sc.w.bus.emit({type:'killed',t:sc.s.tick,who:a.id,by:pc.id,x:a.x,y:a.y,stamp:true}); return 'cash '+JSON.stringify(sc.s.stadium.cash)+' spilt '+(sc.s.stadium.spilt||[]).length",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "he-is-dead-and-it-is-on-the-ground"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.cash.push({id:9001,x:sc.pc.x+1.0,y:sc.pc.y+1.3,amount:60}); return 'extra pile'",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "money-on-the-ground-in-view"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.cash=sc.s.stadium.cash.filter(c=>c.id!==9001); return 1"
+  },
+  {
+   "do": "eval",
+   "js": "const c=sc.s.stadium.cash[0]; window.__c={x:c.x,y:c.y}; return 'money before '+sc.pc.money"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 0,
+   "max": 1
+  },
+  {
+   "do": "eval",
+   "js": "sc.walkTo={x:window.__c.x,y:window.__c.y,path:[],pathAt:0,until:performance.now()+8000}; return 1",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "walked-over-the-money"
+  },
+  {
+   "do": "eval",
+   "js": "return 'money after '+sc.pc.money+' cash left '+sc.s.stadium.cash.length+' pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')"
+  },
+  {
+   "do": "eval",
+   "js": "sc.pc.effects.bloody=sc.s.tick+1e7; sc.s.stadium.flags.lastSeenX=sc.pc.x; sc.s.stadium.flags.lastSeenY=sc.pc.y; sc.s.stadium.flags.lastSeenAt=sc.s.tick; sc.s.stadium.flags.armedAt=sc.s.tick+30; return 'armed called'"
+  },
+  {
+   "do": "until",
+   "event": "armed_challenge",
+   "max": 180,
+   "speed": 2
+  },
+  {
+   "do": "shot",
+   "name": "armed-police-challenge"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "standing-still-they-come"
+  },
+  {
+   "do": "until",
+   "event": "arrested",
+   "max": 60,
+   "speed": 1
+  },
+  {
+   "do": "shot",
+   "name": "cuffed-by-a-man-who-walked-up"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const o=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='armed').map(x=>Math.hypot(x.x-pc.x,x.y-pc.y)).sort((a,b)=>a-b)[0]; return 'nearest armed officer at arrest '+o.toFixed(1)+' m; ending '+(sc.s.stadium.ending&&sc.s.stadium.ending.kind)+'; health '+sc.s.stadium.health"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  }
+ ]
+}

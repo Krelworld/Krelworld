@@ -33,6 +33,7 @@ import { newsReport } from "../stadium/news";
 import { applyHome, digest, homeCarry, homeNews, type HomeResult } from "../stadium/aftermath";
 import { playEvening, type Evening } from "./evening";
 import { pool as drawPool } from "./liquid";
+import { health } from "../stadium/vitals";
 import { mayPass, secs } from "../stadium/npc";
 import { hasWord, pawnOffer, REWARDS, SHOPS } from "../stadium/rules";
 import { LORRY_LEN, LORRY_WID } from "../stadium/vehicles";
@@ -423,7 +424,20 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "covered_up") this.hint(`Gone, under a sheet. Nobody saw a thing.${areaAt(this.pc.x, this.pc.y).id === "security" ? " The office door's open for you." : ""}`);
       if (e.type === "killed" && e.by === this.s.stadium!.pc && !e.stamp) this.hint("He's dead. You're covered in his blood: change your top or everyone will see it.");
       if (e.type === "armed_called") this.hint("Someone's called the armed police. You've got about forty seconds.");
-      if (e.type === "armed_challenge") this.hint("Drop the knife and stand still, or run for it.");
+      if (e.type === "armed_challenge") {
+        // (Say what he is actually holding. With empty hands there is nothing to drop: stand still and one of them comes over.)
+        const held = this.pc?.hand ? this.s.items[this.pc.hand] : null, wpn = held && hasProp(held, "weapon") ? itemName(held).toLowerCase() : "";
+        this.hint(wpn ? `Armed police. Drop the ${wpn} and stand still and they'll come and cuff you, or run for it. They shoot.` : "Armed police. Stand still and one of them comes over to cuff you, or run for it. They shoot.");
+      }
+      if (e.type === "hurt") {
+        const h = document.getElementById("hurt"); if (h) { h.classList.remove("on"); void h.offsetWidth; h.classList.add("on"); }
+        const hp = $("hp"); hp.classList.remove("hit"); void hp.offsetWidth; hp.classList.add("hit");
+        if (e.cause === "shot" && this.pc) { this.spray(this.pc.x, this.pc.y, 1.2, Math.random() - 0.5, Math.random() - 0.5, 14, 1.3); this.audio.play("hit2", 0.9); this.cameras.main.shake(180, 0.008); }
+        if (e.left > 0 && e.left <= 30 && !this.flags.lowSaid) { this.flags.lowSaid = 1; this.hint("Nearly dead. A pie or a pint puts some back; so does keeping out of it for a bit."); }
+      }
+      if (e.type === "cash") { this.audio.play("kaching", 0.8); this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
+      if (e.type === "scooped") { const it = this.s.items[e.item]; if (it) { this.audio.play("pickup", 0.9); this.toast(it.def, itemName(it), "Picked up"); } }
+      if (e.type === "spilled" && e.money) this.audio.play("kaching", 0.35, { rate: 1.4 });
       if (e.type === "flayed") this.hint(e.part === "face" ? "In your pocket. Wear it and you're him." : "In your pocket. Some doors have palm readers.");
       if (e.type === "service_dog") this.hint(e.ok ? "He bought it. The dog's coming in with you." : "He didn't buy it. Try another turnstile, or another approach.");
       if (e.type === "breach") this.hint("Through the wall. Your ears are ringing. Get moving before the police get here.");
@@ -1951,6 +1965,20 @@ export class StadiumScene extends Phaser.Scene {
     // The cuffs going on, in a capture (finale.ts).
     this.finale.paint(g, p3 ? (x, y, b) => p3.at(x, y, b) : null, (x, y) => P.sx(x, y), (x, y, z) => P.sy(x, y, z), u);
     this.afterparty.paint(g, p3 ? (x, y, b) => p3.at(x, y, b) : null, (x, y) => P.sx(x, y), (x, y, z) => P.sy(x, y, z), u);
+    // Money on the ground where somebody died (vitals.ts): a few notes and coins, with a glint so that it is seen.
+    for (const c of this.s.stadium!.cash ?? []) {
+      p3?.at(c.x, c.y, 0.3);
+      const x = P.sx(c.x, c.y), y = P.sy(c.x, c.y), n = Math.min(6, 2 + Math.floor(c.amount / 12)), tw = (performance.now() / 260 + c.id) % 5;
+      for (let i = 0; i < n; i++) {
+        const ox = ((i * 37 + c.id * 13) % 15 - 7) * u, oy = ((i * 53 + c.id * 7) % 9 - 4) * u * 0.6;
+        g.fillStyle(0x0c2414, 1).fillRect(x + ox - 7.4 * u, y + oy - 4.2 * u, 14.8 * u, 8.4 * u);
+        g.fillStyle(i % 2 ? 0x4fae6a : 0x7fd197, 1).fillRect(x + ox - 6.5 * u, y + oy - 3.3 * u, 13 * u, 6.6 * u);
+        g.fillStyle(0xe8f8ec, 1).fillCircle(x + ox, y + oy, 1.9 * u);
+      }
+      g.fillStyle(0x7a5a10, 1).fillCircle(x + 8 * u, y + 4 * u, 2.6 * u).fillCircle(x - 8.5 * u, y + 2.5 * u, 2.2 * u);
+      g.fillStyle(0xf2c94c, 1).fillCircle(x + 8 * u, y + 4 * u, 1.9 * u).fillCircle(x - 8.5 * u, y + 2.5 * u, 1.6 * u);
+      if (tw < 1) { const s2 = Math.sin(tw * Math.PI) * 8 * u; g.fillStyle(0xffffff, 0.95).fillRect(x - s2, y - 4 * u - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x - 0.7 * u, y - 4 * u - s2, 1.4 * u, s2 * 2); }
+    }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && this.pc) {
       const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.pc;
@@ -4847,6 +4875,7 @@ export class StadiumScene extends Phaser.Scene {
     if (key !== this.lastScore) { this.lastScore = key; $("sc").textContent = `${m.score[0]}${q(0)}–${m.score[1]}${q(1)}`; $("clock").textContent = label + pens; }
     if (!pc) return;
     $("money").textContent = `£${pc.money}`;
+    { const hpNow = Math.round(health(this.w)); if (hpNow !== this.hpShown) { this.hpShown = hpNow; $("hpFill").style.width = `${hpNow}%`; const el = $("hp"); el.classList.toggle("mid", hpNow <= 60 && hpNow > 30); el.classList.toggle("low", hpNow <= 30); } }
     const area = areaAt(pc.x, pc.y);
     const bad = looksOutOfPlace(this.w, pc) && !st.custody; // (held somewhere, he's where they put him)
     const busV = st.vehicles.bus;
@@ -6506,6 +6535,7 @@ export class StadiumScene extends Phaser.Scene {
 
   /** WP8: after the final whistle the evening is played before the paper comes up: Krunch News, the coach and,
    *  after a win, home. Any other ending (arrested, shot, hospital, the roof) goes straight to the paper. */
+  hpShown = -1;
   evening: Evening | null = null;
   /** How the evening at home went, once it has been played (carried to the next match). */
   homeResult: HomeResult | null = null;

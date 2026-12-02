@@ -2,36 +2,13 @@
  "name": "rooms",
  "seed": "qa-look",
  "query": "props=meshy",
- "maxShots": 400,
+ "maxShots": 700,
  "about": "WP4 room furniture as 3D models, Grozz beside each piece (run with --query props=0 for the pictures).",
  "everyMs": 0,
  "steps": [
   {
    "do": "wait",
    "s": 8
-  },
-  {
-   "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='ammoboxes'&&!q.flat); if(!p) return 'none ammoboxes'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'ammoboxes '+p.x+','+p.y+' '+p.room",
-   "ms": 5000
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "click",
-   "sel": ".ans .no"
-  },
-  {
-   "do": "wait",
-   "s": 1.0
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "shot",
-   "name": "ammoboxes"
   },
   {
    "do": "eval",
@@ -55,29 +32,6 @@
   {
    "do": "shot",
    "name": "armycounter"
-  },
-  {
-   "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='bigplant'&&!q.flat); if(!p) return 'none bigplant'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'bigplant '+p.x+','+p.y+' '+p.room",
-   "ms": 5000
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "click",
-   "sel": ".ans .no"
-  },
-  {
-   "do": "wait",
-   "s": 1.0
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "shot",
-   "name": "bigplant"
   },
   {
    "do": "eval",
@@ -127,52 +81,6 @@
   },
   {
    "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='boots'&&!q.flat); if(!p) return 'none boots'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'boots '+p.x+','+p.y+' '+p.room",
-   "ms": 5000
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "click",
-   "sel": ".ans .no"
-  },
-  {
-   "do": "wait",
-   "s": 1.0
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "shot",
-   "name": "boots"
-  },
-  {
-   "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='brictable'&&!q.flat); if(!p) return 'none brictable'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'brictable '+p.x+','+p.y+' '+p.room",
-   "ms": 5000
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "click",
-   "sel": ".ans .no"
-  },
-  {
-   "do": "wait",
-   "s": 1.0
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "shot",
-   "name": "brictable"
-  },
-  {
-   "do": "eval",
    "js": "const p=sc.placed.list.find(q=>q.key==='camorack'&&!q.flat); if(!p) return 'none camorack'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'camorack '+p.x+','+p.y+' '+p.room",
    "ms": 5000
   },
@@ -219,7 +127,7 @@
   },
   {
    "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='desk'&&!q.flat); if(!p) return 'none desk'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'desk '+p.x+','+p.y+' '+p.room",
+   "js": "const p=sc.placed.list.find(q=>q.key==='desk'&&q.room==='cabin'); if(!p) return 'none desk'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'desk '+p.x+','+p.y+' '+p.room",
    "ms": 5000
   },
   {
@@ -285,29 +193,6 @@
   {
    "do": "shot",
    "name": "guitarrack"
-  },
-  {
-   "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='hamper'&&!q.flat); if(!p) return 'none hamper'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'hamper '+p.x+','+p.y+' '+p.room",
-   "ms": 5000
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "click",
-   "sel": ".ans .no"
-  },
-  {
-   "do": "wait",
-   "s": 1.0
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "shot",
-   "name": "hamper"
   },
   {
    "do": "eval",
@@ -377,29 +262,6 @@
   {
    "do": "shot",
    "name": "kitchen"
-  },
-  {
-   "do": "eval",
-   "js": "const p=sc.placed.list.find(q=>q.key==='luggage'&&!q.flat); if(!p) return 'none luggage'; sc.pc.x=p.x+0.9; sc.pc.y=p.y+1.6; sc.pc.moveX=sc.pc.moveY=0; sc.s.stadium.admitted=true; return 'luggage '+p.x+','+p.y+' '+p.room",
-   "ms": 5000
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "click",
-   "sel": ".ans .no"
-  },
-  {
-   "do": "wait",
-   "s": 1.0
-  },
-  {
-   "do": "close"
-  },
-  {
-   "do": "shot",
-   "name": "luggage"
   },
   {
    "do": "eval",

@@ -145,12 +145,17 @@ Stress, run before a deploy that touches the view:
    machinery and props as live meshes (WP5). For new character motions (WP3), try PixelLab's own animation
    tools on the existing sprites first, and judge every frame at 4x. The owner has said spend is not a
    constraint; still record it (`tools/bench/ledger.jsonl`, PixelLab balance).
-3b. **3D props from Meshy: eight passed, behind `?props=meshy`** (phone box, wheelie bin, bus shelter,
-   crates, grit bin, lamp post, skip, smoker bin). See "Props as 3D models" in `docs/WP4_ASSET_BENCHMARK.md`.
-   Owner to decide whether they go on by default (they are not on the live site). If yes: run the stress
-   scripts with them on, split the merged bins by district so they can be culled, and check the pitch view's
-   draw calls. More kinds can follow the same route (`tools/bench/prep_props.sh`); expect about half to pass.
-   Scenario: `tools/qa/scenarios/props.json` (`--query props=0|meshy`).
+3b. **Meshy props and machinery (2 Dec).** 19 props passed the critic and are in the world behind
+   `?props=meshy`: 8 street (phone box, wheelie bin, bus shelter, crates, grit bin, lamp post, skip, smoker bin)
+   and 11 room pieces (camo rack, clothes rail, guitar rack, ice bath, kit bench, massage table, pool table,
+   reception, sofa, tactics board, urinal). Rule learnt: shape-led objects win; detail-led ones (screens,
+   glass cases, lettering, shelf contents) stay pictures. The preparation centre's machinery (12 machines,
+   gears turning) is made and outlined, behind `?machines=1` in the west alley, ready for WP5; each needs one
+   loud identifying feature (lit lamps and monitors) when built in; the special footballs should be sprites.
+   Owner to decide whether the props go on by default (not on the live site). If yes: stress scripts with
+   them on, split merged meshes by district, check pitch-view draw calls. Scenarios: `props.json`,
+   `rooms.json`, `machines.json`. Write-up: `docs/WP4_ASSET_BENCHMARK.md`. Meshy originals are not in git
+   (`assets/bench/*/raw/` ignored; regenerate from `refs/`).
 4. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the remaining questions at its end. If he wants to
    see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
    `?bench=meshy22`.

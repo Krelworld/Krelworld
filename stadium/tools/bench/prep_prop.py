@@ -13,7 +13,8 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("dst")
-ap.add_argument("--height", type=float, required=True)
+ap.add_argument("--height", type=float, default=0)
+ap.add_argument("--width", type=float, default=0, help="size by width across the screen (metres) instead: the picture's own width")
 ap.add_argument("--faces", type=int, default=1500)
 ap.add_argument("--colors", type=int, default=32)
 ap.add_argument("--ppm", type=float, default=32)
@@ -36,7 +37,7 @@ ob.rotation_euler.z += math.radians(a.turn)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 vs = [v.co for v in ob.data.vertices]
 lo = Vector([min(v[i] for v in vs) for i in range(3)]); hi = Vector([max(v[i] for v in vs) for i in range(3)])
-k = a.height / (hi.z - lo.z)
+k = a.height / (hi.z - lo.z) if a.height else a.width / (hi.x - lo.x)
 for v in ob.data.vertices:
     v.co = Vector(((v.co.x - (lo.x + hi.x) / 2) * k, (v.co.y - (lo.y + hi.y) / 2) * k, (v.co.z - lo.z) * k))
 if a.faces and len(ob.data.polygons) > a.faces:

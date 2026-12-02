@@ -68,6 +68,41 @@ a real phone. Meshy spent on props: 369 credits (21 references and 19 models aft
 Rejected models are kept in `assets/bench/props/rejected/`, the Meshy originals in `raw/` (Meshy deletes
 its copies after three days).
 
+## Machinery for the preparation centre, and room furniture (2 Dec, the owner's go-ahead)
+
+**Machinery (made ahead of WP5).** Twelve machines from text descriptions in one house style (riveted
+municipal green-grey steel, brass, chipped red, rust; Heath Robinson): football vending machine, ball feeder
+with lever, glass pipe junction, roller conveyor, tactics printer, spring-boot press, celebration console,
+VAR machine, team-talk gramophone, horseshoe magnet on a trolley, control panel, gear tower. Low-poly with
+separate parts; `prep_prop.py --spin` makes the biggest six round parts of each turn (each is a draw call).
+`?machines=1` lines them up in the west service alley (`src/view/three/machines.ts`,
+`tools/qa/scenarios/machines.json`). Critic, round one: palette, light and scale fit; they need the sprites'
+outline and more contrast against the cobbles (done: outline hull, contrast and colour lift), and each needs
+one loud identifying feature (lit lamps and monitors, the glass showing a ball, the boot): that is for WP5,
+when they are built into the centre. The tactics printer and the magnet read best. **The four special
+footballs were made but are too small to read as models: make them sprites** (models kept in
+`assets/bench/machines/rejected/`).
+
+**Room furniture.** 29 pieces through the props route. Round one: 4 adopt, 6 fix, 8 reject, 5 unseen; most
+came out smaller, darker and less colourful than their pictures, and the outline was uneven. Fixes: size
+each model to its picture's width (`prep_prop.py --width`), match colourfulness as well as brightness
+(`palettise.py`), a thinner outline. Small detailed pieces (ammo boxes, plant, bric-a-brac table, hamper,
+luggage) are out: they become lumps. The loader now skips anything the world already builds in 3D (the
+security office desk would have been doubled).
+
+Round two (final): **11 in** (camo rack, clothes rail, guitar rack, ice bath, kit bench, massage table, pool
+table, reception desk, sofa, tactics board, urinal); 11 out (army counter, bookcase, desk, fruit machine,
+kitchen, medical bed, pawn counter, pub TV, shelves, shop counter, TV stack). The rule that emerged: **a
+model wins when its shape carries it; it loses when its identity is in fine surface detail** (screens, glass
+cases, lettering, shelf contents), which the texture reduction smears. Bike rack never seen.
+
+Machinery round two (outline, contrast and colour lift): seen by the builder only, not yet re-judged by the
+critic. The feeder, tactics printer, VAR cabinet, control panel and magnet now stand off the cobbles and read
+as objects of the same art as the sprites (`docs/wp4/machines-alley2.png`).
+
+So far in this package: **19 props in the world** behind `?props=meshy` (8 street, 11 room), 12 machines
+ready for WP5 behind `?machines=1`. Meshy credits left: see the ledger and the balance (about 3,990 on 2 Dec).
+
 ## Strict re-check (2 Dec, after the owner rejected option A on sight)
 
 The owner looked at frames full size and found faults both judges had passed from scaled-down sheets. From

@@ -239,7 +239,14 @@ export class Audio {
   crowdDuck!: GainNode;
   private booth: { src: AudioBufferSourceNode; gain: GainNode; name: string } | null = null;
   /** Fetch and decode these now; they are about to be said. */
-  prepare(names: string[]): void { if (this.ctx && !this.muted) for (const n of names) void this.load(n); }
+  prepare(names: string[]): void {
+    if (!this.ctx || this.muted) return;
+    // (Whatever was fetched for the last exchange and never said, a reply dropped for a goal, is let go.)
+    for (const n of this.prepared) if (!names.includes(n) && this.booth?.name !== n) { this.buffers.delete(n); this.loading.delete(n); }
+    this.prepared = [...names];
+    for (const n of names) void this.load(n);
+  }
+  private prepared: string[] = [];
   has(name: string): boolean { return !this.ctx || this.muted || this.buffers.has(name); }
   /** Say it, if it is ready. `muffle`: heard through a wall or a telly. */
   commentary(name: Clip, volume = 1, muffle = 0): void {

@@ -368,7 +368,8 @@ export class StadiumScene extends Phaser.Scene {
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
         const [eng, opp] = e.score as number[];
-        setTimeout(() => this.hint(opp > eng ? `${opp}-${eng} down. You can't just sit there, Grozz. Up you get.` : opp === eng ? "They've equalised. Time to get off your arse?" : "They've pulled one back. Keep an eye on it."), 1800);
+        // (Not over the broadcast's cut to the scorer, or the commentators' call of it: once the picture is back on the ball.)
+        setTimeout(() => this.pc?.seated && this.hint(opp > eng ? `${opp}-${eng} down. You can't just sit there, Grozz. Up you get.` : opp === eng ? "They've equalised. Time to get off your arse?" : "They've pulled one back. Keep an eye on it."), 9000);
         this.buzz([80, 60, 80]);
       }
       if (e.type === "fb_goal") { this.crowdJump = 120 * (e.team === 0 ? 1 : -1); this.crowdUpUntil = performance.now() + 6000; this.crowdUpSide = e.team === 0 ? "home" : "away"; }
@@ -4182,6 +4183,8 @@ export class StadiumScene extends Phaser.Scene {
   jobAt = 0;
   directJob(): void {
     const job = matchJob(this.w), now = performance.now();
+    // (Sat watching, a goal belongs to the picture and the commentators for a few seconds: the job waits.)
+    if (this.pc?.seated && (this.broadcast.on || this.boothView?.booth.talking)) return;
     const changed = (job?.id ?? "") !== (this.job?.id ?? "");
     this.job = job;
     if (!job || !changed) return;

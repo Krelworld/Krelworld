@@ -10,6 +10,7 @@
 // by their type alone: the football never imports the stadium.
 import type { GameEvent } from "../core/bus";
 import type { World } from "../core/world";
+import { HL, HW } from "./config";
 
 export type Rank = 0 | 1 | 2 | 3 | 4 | 5;
 export interface Cue {
@@ -35,6 +36,8 @@ export function present(e: GameEvent, w: World): Cue | null {
   const m = w.state.match;
   if (!m || (m.phase === "pre" && e.type !== "fb_period_start")) return null;
   const side = (t: number) => (t === 0 ? "eng" : "opp");
+  // (In a shoot-out each kick is called once, as a kick: not also as a save or a miss.)
+  if (m.phase === "shootout" && /^fb_(save|miss|woodwork|shot|block)$/.test(e.type)) return null;
   const tag = `sc_${m.score[0]}_${m.score[1]}`;
   switch (e.type) {
     case "fb_period_start": return { key: e.period === 1 ? "start_1" : e.period === 2 ? "start_2" : e.period === 3 ? "start_et" : "start_et2", rank: 5 };
@@ -82,11 +85,16 @@ export function present(e: GameEvent, w: World): Cue | null {
       return null;
     case "fb_shootout_start": return { key: "shoot_start", rank: 5 };
     case "fb_shootout_kick": return { key: e.scored ? "shoot_in" : "shoot_miss", rank: 5, who: e.by };
-    case "fb_match_end": return e.winner === 0 ? { key: "match_eng", rank: 5, tag } : e.winner === 1 ? { key: "match_opp", rank: 5, tag } : null;
+    case "fb_match_end": return e.winner === 0 ? { key: "match_eng", rank: 5 } : e.winner === 1 ? { key: "match_opp", rank: 5 } : null;
     case "fb_ref_distracted": return { key: "ref_distracted", rank: 3, who: m.officials.referee };
     case "fb_ref_down": return { key: "ref_down", rank: 4, weird: 1, who: m.officials.referee };
     case "fb_ref_replaced": return { key: "ref_replaced", rank: 4, weird: 1, who: e.referee };
-    case "fb_ball_hit": return w.state.actors[e.actor]?.off ? { key: "ball_hit_ref", rank: 1, p: 0.5 } : { key: "ball_hit_intruder", rank: 3, weird: 1, who: e.actor };
+    case "fb_ball_hit": {
+      // (A steward or a cameraman stood a pace behind the line is not news; somebody on the grass is.)
+      const hit = w.state.actors[e.actor];
+      if (!hit || (!hit.off && (Math.abs(hit.x) > HL || Math.abs(hit.y) > HW))) return null;
+      return hit.off ? { key: "ball_hit_ref", rank: 1, p: 0.5 } : { key: "ball_hit_intruder", rank: 3, weird: 1, who: e.actor };
+    }
     case "fb_halted": return { key: e.reason === "dog" ? "halt_dog" : e.reason === "intruder" ? "halt_intruder" : e.reason === "smoke" ? "halt_smoke" : e.reason === "impostor" ? "halt_impostor" : "halt", rank: 4, weird: e.reason ? 1 : 0 };
     case "fb_resumed": return { key: "resumed", rank: 1 };
     case "fb_dead_ball_net": return { key: "dead_net", rank: 3 };

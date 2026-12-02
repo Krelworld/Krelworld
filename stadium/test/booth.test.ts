@@ -101,13 +101,18 @@ test("the broadcast camera: one shot at a time, only a higher rank replaces it, 
   bc.hear({ type: "fb_injury", t: 0, id: eng[2].id, leaves: false }, w, 1200, 1, true);
   s = bc.frame(w, 1300, true)!;
   assert.ok(Math.hypot(s.x - eng[1].x, s.y - eng[1].y) < 0.01);
-  // A goal takes over at once: the scorer, then the keeper he beat, then back to the ball.
+  // A goal takes over at once: the scorer, then back to the ball.
   bc.hear({ type: "fb_goal", t: 0, team: 0, by: eng[3].id, legit: true }, w, 1400, 1, true);
   s = bc.frame(w, 1500, true)!;
   assert.ok(Math.hypot(s.x - eng[3].x, s.y - eng[3].y) < 0.01);
-  s = bc.frame(w, 1400 + 3100, true)!;
-  const gk = Object.values(w.state.actors).find((a) => a.fb?.team === 1 && a.fb.role === "GK")!;
+  assert.equal(bc.frame(w, 1400 + 3650, true), null);
+  // The visitors score: their scorer, then England's keeper.
+  const opp = Object.values(w.state.actors).find((a) => a.fb?.team === 1 && a.fb.role !== "GK")!;
+  bc.hear({ type: "fb_goal", t: 0, team: 1, by: opp.id, legit: true }, w, 9000, 1, true);
+  bc.frame(w, 9100, true);
+  s = bc.frame(w, 9000 + 2400, true)!;
+  const gk = Object.values(w.state.actors).find((a) => a.fb?.team === 0 && a.fb.role === "GK")!;
   assert.ok(Math.hypot(s.x - gk.x, s.y - gk.y) < 0.01);
-  assert.equal(bc.frame(w, 1400 + 3000 + 1700 + 50, true), null);
-  assert.equal(bc.shown.length, 2);
+  assert.equal(bc.frame(w, 9000 + 2300 + 1900 + 50, true), null);
+  assert.equal(bc.shown.length, 3);
 });

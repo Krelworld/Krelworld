@@ -51,7 +51,13 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   Scronson: thick Yorkshire. Tannoy: "Daniel - Steady Broadcaster" (`onwK4e9ZLuTAKqWW03F9`). Grozz has a
   normal voice and a strained falsetto set for the dress. The other voice ids are in the generation scripts
   and clip names (`v_`, `pc_`, `stw_`, `op_`, `gh_` prefixes); record any new one here when it is chosen.
-- To cast (WP6): two football commentators, one professional, one bewildered; Krunch News anchors.
+- Commentators (WP6, cast 2 Dec by description, awaiting the owner's ear): A, the lead, "Russell - Dramatic British
+  TV" (`NYC9WEgkq1u4jiqBseQ9`); B, the co-commentator, "Archer - Conversational" (`Fahco4VZzobUeiPqni1S`). Both
+  library voices already on the account (its voice slots are full: 160 of 160). 701 recordings `cm_*.mp3`
+  (22 kHz, 32 kbps, 6.9 MB, 29 minutes), made by `tools/commentary.py` from `assets/audio/commentary.json`;
+  about 29,400 characters of text. To change a line, edit the JSON and run the script: only that line is
+  recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
+- To cast (WP8): Krunch News anchors.
 - Rules (owner, 28 Nov): no jingles; the tannoy is the voice alone; nothing loops or re-fires on a timer;
   alarm-type sounds at least ten seconds apart; a voiced line not again for 25 seconds; nobody says what was
   just said. UI confirmation is `audio.blip()`, a soft synthesised note.

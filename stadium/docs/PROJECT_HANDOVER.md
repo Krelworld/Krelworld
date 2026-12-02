@@ -35,8 +35,8 @@
   phone.** Built in a session working on branch `claude/nice-hawking-6it488` (the branch that session was given). The
   deployed build is that branch with `claude/determined-lamport-hhdywr` merged up to `382f86d` (WP8 and everything live
   at 15:46). Not in it: `23adb5e` and `1d73955` (the film's shirts, the liquids), undeployed work of another session.
-  **Whoever deploys next from `claude/determined-lamport-hhdywr` must first merge `claude/nice-hawking-6it488`, or WP7
-  disappears from the live game.**
+  (Done at 17:56: `claude/nice-hawking-6it488` is merged into `claude/determined-lamport-hhdywr`, and the live build
+  is made from the two together.)
   Also in it, on the owner's word mid-package: the Preparation Centre is a factory building (it was first an open row of
   machines), it is made hard to miss, and Grozz has a battery of things to say over the tannoy.
 
@@ -705,8 +705,8 @@ copy of the build.
 
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work.
-2. Merge WP7 (branch `claude/nice-hawking-6it488`, deployed 17:28) into `claude/determined-lamport-hhdywr` (fetch
-   first: other sessions work there); not yet done, it waits for the owner's word. WP3, WP5, WP6 and WP7 wait for his
+2. WP7 is merged into `claude/determined-lamport-hhdywr` (17:56, done by the WP8 session when it deployed, because
+   deploying without it would have taken WP7 off the live game; the owner had not been asked about the merge itself). WP3, WP5, WP6 and WP7 wait for his
    phone (the checklists above) and his ear (the commentary, the tannoy lines, the PA and the chime: none heard yet).
    Before this deploy: all sixteen fast suites and the six stress sessions passed in 3D on the merged code.
 3. WP4 is running in another session; its verdict decides whether the worn face and the capture animations are

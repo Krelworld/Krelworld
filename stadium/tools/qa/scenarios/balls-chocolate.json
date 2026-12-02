@@ -108,7 +108,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.run({ label: 'Stand', priority: 1, action: { verb: 'stand', actor: sc.pc.id } }); const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = sec.x + 2.2; sc.pc.y = sec.y + 2.2; sc.pc.moveX = sc.pc.moveY = 0; return 'beside the chocolate, eaten ' + sec.eaten.toFixed(2)",
+   "js": "sc.run({ label: 'Stand', priority: 1, action: { verb: 'stand', actor: sc.pc.id } }); const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = sec.x + 0.6; sc.pc.y = sec.y + 3.4; sc.pc.moveX = sc.pc.moveY = 0; return 'beside the chocolate, eaten ' + sec.eaten.toFixed(2)",
    "ms": 200
   },
   {

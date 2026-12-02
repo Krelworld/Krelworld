@@ -1,0 +1,298 @@
+{
+ "name": "knife",
+ "seed": "qa-knife",
+ "about": "Knife work with the fist held (owner, 2 Dec): the belly, the throat, the top of the head; then a brick, two glasses and a bottle thrown hard at men out of reach. Security moved away so that it lasts.",
+ "everyMs": 60000,
+ "maxShots": 50,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','steward'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); window.__ev=[]; sc.w.bus.on(e=>{ if(['knifed','bled_out','glass_burst','item_hit','killed'].includes(e.type)) window.__ev.push(e.type+(e.part?':'+e.part:'')+(e.itemDef?':'+e.itemDef:'')); }); window.__said=[]; const b0=sc.bark.bind(sc); sc.bark=(k,c,f)=>{const before=sc.lastBark; b0(k,c,f); if(sc.lastBark!==before&&sc.pcLine) window.__said.push(k+': '+sc.pcLine.text);}; return 'ready'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!(x.effects.ko>sc.s.tick)).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,5); fs.forEach((a,i)=>{const an=-0.6+i*0.5; a.x=pc.x+Math.cos(an)*(1.5+i*0.4); a.y=pc.y+Math.sin(an)*(1.5+i*0.3); a.npc.plan=[{k:'wait',s:20}]; a.npc.path=[];}); return 'placed '+fs.length",
+   "ms": 600
+  },
+  {
+   "do": "eval",
+   "js": "window.__give('knife','hand'); return 'knife in hand '+sc.s.items[sc.pc.hand].def",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "knife-out-the-button-says"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-0"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-1"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-2"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-3"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-4"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-5"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "knife-6"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "knife-after"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!(x.effects.ko>sc.s.tick)).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,4); fs.forEach((a,i)=>{const an=-0.6+i*0.5; a.x=pc.x+Math.cos(an)*(5.5+i*0.4); a.y=pc.y+Math.sin(an)*(5.5+i*0.3); a.npc.plan=[{k:'wait',s:20}]; a.npc.path=[];}); return 'placed '+fs.length",
+   "ms": 600
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(pc.hand) sc.s.items[pc.hand].loc={k:'gone'}; pc.hand=undefined; window.__give('brick','hand'); return 'brick'",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "brick-the-button-says"
+  },
+  {
+   "do": "click",
+   "sel": "#combatBtn"
+  },
+  {
+   "do": "shot",
+   "name": "brick-in-flight"
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "brick-lands"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "brick-after"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!(x.effects.ko>sc.s.tick)).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,3); fs.forEach((a,i)=>{const an=-0.6+i*0.5; a.x=pc.x+Math.cos(an)*(5.0+i*0.4); a.y=pc.y+Math.sin(an)*(5.0+i*0.3); a.npc.plan=[{k:'wait',s:20}]; a.npc.path=[];}); return 'placed '+fs.length",
+   "ms": 400
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(pc.hand) sc.s.items[pc.hand].loc={k:'gone'}; pc.hand=undefined; window.__give('pint_glass','hand'); return 'glass'",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "sel": "#combatBtn"
+  },
+  {
+   "do": "shot",
+   "name": "glass-0-flight"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "glass-0-burst"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "glass-0-after"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!(x.effects.ko>sc.s.tick)).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,3); fs.forEach((a,i)=>{const an=-0.6+i*0.5; a.x=pc.x+Math.cos(an)*(5.0+i*0.4); a.y=pc.y+Math.sin(an)*(5.0+i*0.3); a.npc.plan=[{k:'wait',s:20}]; a.npc.path=[];}); return 'placed '+fs.length",
+   "ms": 400
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(pc.hand) sc.s.items[pc.hand].loc={k:'gone'}; pc.hand=undefined; window.__give('bottle','hand'); return 'glass'",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "sel": "#combatBtn"
+  },
+  {
+   "do": "shot",
+   "name": "glass-1-flight"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "glass-1-burst"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "glass-1-after"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!(x.effects.ko>sc.s.tick)).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,3); fs.forEach((a,i)=>{const an=-0.6+i*0.5; a.x=pc.x+Math.cos(an)*(5.0+i*0.4); a.y=pc.y+Math.sin(an)*(5.0+i*0.3); a.npc.plan=[{k:'wait',s:20}]; a.npc.path=[];}); return 'placed '+fs.length",
+   "ms": 400
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(pc.hand) sc.s.items[pc.hand].loc={k:'gone'}; pc.hand=undefined; window.__give('pint_glass','hand'); return 'glass'",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "sel": "#combatBtn"
+  },
+  {
+   "do": "shot",
+   "name": "glass-2-flight"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "glass-2-burst"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "glass-2-after"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const A=Object.values(sc.s.actors); return 'dead '+A.filter(a=>a.dead).length+' gutted '+A.filter(a=>a.effects.gutted).length+' ko '+A.filter(a=>a.effects.ko>sc.s.tick).length+' | hand '+(pc.hand?sc.s.items[pc.hand].def:'-')+' | main '+document.getElementById('act').textContent+' | health '+(sc.s.stadium.health??100)+' | '+window.__ev.join(',')"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "eval",
+   "js": "return window.__said.join(' / ')"
+  }
+ ]
+}

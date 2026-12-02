@@ -74,9 +74,9 @@ export function stepWorld(w: World): void {
       if (Math.hypot(a.x - l.x, a.y - l.y) < a.radius + 0.25) { hit = a; break; }
     }
     if (hit || l.z <= 0) {
-      const { x, y, by } = l;
+      const { x, y, by, vx, vy } = l;
       moveItem(s, id, { k: "ground", x, y });
-      w.bus.emit({ type: hit ? "item_hit" : "item_landed", t: s.tick, item: id, itemDef: it.def, by, target: hit?.id, x, y });
+      w.bus.emit({ type: hit ? "item_hit" : "item_landed", t: s.tick, item: id, itemDef: it.def, by, target: hit?.id, x, y, vx, vy });
     }
   }
 

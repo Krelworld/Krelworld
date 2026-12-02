@@ -4,6 +4,9 @@ import { canPocket, defOf, hasProp, moveItem, POCKET_SLOTS } from "./items";
 import type { Action, Actor, Id, Item, VerbId, WorldState } from "./types";
 import type { World } from "./world";
 
+/** A hard throw: metres a second, and the gravity world.ts uses. */
+export const HARD_SPEED = 24;
+const GRAV = 9.8;
 export const REACH = 1.6;
 /** How far you'll lunge to land a blow. */
 export const LUNGE = 3.2;
@@ -114,6 +117,12 @@ export const VERBS: Record<VerbId, VerbDef> = {
       const l = Math.hypot(a.dirX ?? 0, a.dirY ?? 0);
       const dx = l ? a.dirX! / l : Math.cos(actor.facing), dy = l ? a.dirY! / l : Math.sin(actor.facing);
       actor.facing = Math.atan2(dy, dx);
+      // Thrown hard at somebody (arg "hard", with a distance): flat and fast, at his head, not lobbed.
+      if (a.arg === "hard" && a.dist !== undefined) {
+        const d = Math.min(a.dist, max), T = Math.max(0.16, Math.min(0.5, d / HARD_SPEED));
+        moveItem(w.state, item!.id, { k: "air", x: actor.x, y: actor.y, z: 1.6, vx: (dx * d) / T, vy: (dy * d) / T, vz: (GRAV / 2) * T - 0.25 / T, by: actor.id });
+        return;
+      }
       moveItem(w.state, item!.id, { k: "air", x: actor.x, y: actor.y, z: 1.5, vx: dx * sp, vy: dy * sp, vz: 3.2, by: actor.id });
     },
   },

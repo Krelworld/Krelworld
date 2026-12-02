@@ -553,7 +553,65 @@ export class StadiumScene extends Phaser.Scene {
       case "fb_intruder_kick": a.play("kick", 0.9); break;
       case "item_hit": {
         const v = near(e.x, e.y, 30);
-        if (v > 0) a.play(e.itemDef === "pie" || e.itemDef === "pint" ? "splat" : "punch", 0.4 + v * 0.6);
+        const sp = Math.hypot(e.vx ?? 0, e.vy ?? 0), hard = sp > 12 && ["brick", "bottle", "pint_glass", "hammer", "wrench", "knife", "head", "corner_flag"].includes(e.itemDef);
+        if (v > 0) a.play(e.itemDef === "pie" || e.itemDef === "pint" ? "splat" : hard ? "weaponhit" : "punch", 0.4 + v * 0.6);
+        if (hard) {
+          // Thrown hard and it found a face: the same held instant and jolt as a blow of his own, along the throw.
+          const dx = e.vx / sp, dy = e.vy / sp, heavy = e.itemDef === "brick" || e.itemDef === "head";
+          this.impact(e.by, e.target, dx, dy, heavy ? 2 : 1.6, v);
+          this.spray(e.x, e.y, 1.6, dx, dy, heavy ? 26 : 16, 2.2);
+          if (heavy) { a.play("stomp_crunch", 0.8, { rate: 1.3 }); a.play("bodyfall", 0.8); this.gibs(e.x + dx * 0.2, e.y + dy * 0.2, 3); }
+          if (e.by === pcId) { this.buzz([30, 20, 60]); this.cameras.main.shake(180, 0.01); setTimeout(() => this.bark("gloat", 0.9), 500); }
+        }
+        break;
+      }
+      // A bottle or a glass in pieces (blades.ts): the bits carry on the way it was going.
+      case "glass_burst": {
+        const v = near(e.x, e.y, 30), sp = Math.hypot(e.vx, e.vy) || 1, dx = e.vx / sp, dy = e.vy / sp;
+        if (v > 0) a.play("glass_smash", 0.5 + v * 0.5, { rate: 0.9 + Math.random() * 0.3 });
+        this.shards(e.x, e.y, e.who ? 1.6 : 0.1, dx, dy, e.who ? 22 : 14, e.what === "bottle");
+        if (e.who) { this.spray(e.x, e.y, 1.65, dx, dy, 14, 1.8); this.pools.push({ x: e.x + dx * 0.5, y: e.y + dy * 0.5, r: 0.05, max: 0.45, grow: 0.3 }); }
+        break;
+      }
+      // Knife work (blades.ts). Each is quick: in, a held instant, the red, and on to the next man.
+      case "knifed": {
+        const who = s.actors[e.who]; if (!who) break;
+        const v = near(e.x, e.y, 30), mine = e.by === pcId, now = performance.now();
+        if (e.by && s.actors[e.by]) this.lunge.set(e.by, { dx: e.dx, dy: e.dy, at: now });
+        if (mine) this.fp.punchAt = now;
+        this.flashAt.set(e.who, now);
+        if (e.part === "gut") {
+          a.play("stab", 0.5 + v * 0.5, { rate: 1.15 }); a.play("gasp", 0.7);
+          this.spray(who.x, who.y, 0.95, e.dx, e.dy, 14, 1.3); this.spray(who.x, who.y, 0.95, -e.dx, -e.dy, 6, 0.8);
+          if (mine) { this.hitStopUntil = Math.max(this.hitStopUntil, now + 80); this.kick = { x: e.dx * 5, y: e.dy * 5 }; this.trauma = Math.min(1, this.trauma + 0.3); this.buzz([15, 15, 40]); this.bark("knife", 1.2); }
+          // He leaks where he stands until it is over.
+          for (let i = 1; i <= 8; i++) setTimeout(() => { const w2 = this.s.actors[e.who]; if (w2 && !w2.splat) { this.spray(w2.x, w2.y, 0.9, Math.random() - 0.5, Math.random() - 0.5, 3, 0.5); if (i % 3 === 0) this.pools.push({ x: w2.x, y: w2.y + 0.1, r: 0.05, max: 0.35, grow: 0.25 }); } }, i * 600);
+        } else if (e.part === "throat") {
+          // Across, and it comes out in beats, a long way, the way the blade went.
+          a.play("flesh_rip", 0.8, { rate: 1.5 }); a.play("gore_spurt", 0.9);
+          const px = -e.dy, py = e.dx;
+          for (let i = 0; i < 6; i++) setTimeout(() => { const w2 = this.s.actors[e.who]; if (!w2) return; const k = 1 - i * 0.13; this.spray(w2.x, w2.y, 1.45 - i * 0.12, px * 0.8 + e.dx * 0.5, py * 0.8 + e.dy * 0.5, Math.round(26 * k), 2.6 * k); if (i > 0 && i < 4) a.play("gore_spurt", 0.5 * k, { rate: 1.2 }); }, i * 230);
+          this.pools.push({ x: who.x + px * 0.6, y: who.y + py * 0.6, r: 0.1, max: 1.6, grow: 0.9 });
+          if (mine) { this.hitStopUntil = Math.max(this.hitStopUntil, now + 120); this.slowUntil = now + 550; this.kick = { x: px * 7, y: py * 7 }; this.trauma = Math.min(1, this.trauma + 0.45); this.buzz([20, 20, 20, 20, 70]); setTimeout(() => this.bark("knife", 1, true), 300); }
+        } else if (e.part === "skull") {
+          // Down through the top: a crack, everything stops, and it goes straight up.
+          a.play("stomp_crunch", 1, { rate: 1.6 }); a.play("head_splat", 0.7, { rate: 1.3 });
+          for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; this.spray(who.x, who.y, who.downUntil > s.tick ? 0.3 : 1.75, Math.cos(an) * 0.4, Math.sin(an) * 0.4, 9, 1.5); }
+          this.gibs(who.x, who.y, 3);
+          this.cameras.main.shake(220, 0.012);
+          if (mine) { this.hitStopUntil = Math.max(this.hitStopUntil, now + 150); this.trauma = Math.min(1, this.trauma + 0.5); this.buzz([70, 20, 40]); setTimeout(() => this.bark("knife", 1, true), 250); }
+        } else {
+          // Thrown, and in to the handle.
+          a.play("stab", 0.6 + v * 0.4, { rate: 0.85 }); a.play("scream", 0.5, { rate: 1.2 });
+          this.spray(who.x, who.y, 1.3, e.dx, e.dy, 22, 2);
+          if (mine) { this.slowUntil = now + 400; this.buzz([30, 20, 60]); }
+        }
+        break;
+      }
+      case "bled_out": {
+        const who = s.actors[e.who]; if (!who) break;
+        a.play("bodyfall", 0.5 + near(e.x, e.y, 30) * 0.5);
+        this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.2, max: 1.7, grow: 0.6 });
         break;
       }
       case "struck": {
@@ -2380,6 +2438,15 @@ export class StadiumScene extends Phaser.Scene {
     if (this.drops.length > 400) this.drops.splice(0, this.drops.length - 400);
   }
 
+  /** Broken glass: pale bits (brown for a bottle) thrown on the way the thing was going, that lie where they land. */
+  shards(x: number, y: number, z: number, dx: number, dy: number, n: number, brown: boolean): void {
+    const COL = brown ? [0x7a4a1a, 0x9a6a2a, 0x5a3a12, 0xc09040] : [0xe8f2f2, 0xcfe0e0, 0xffffff, 0xa8c8c8];
+    for (let i = 0; i < n; i++) {
+      const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.2, sp = 2 + Math.random() * 7;
+      this.drops.push({ x, y, z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 1 + Math.random() * 4, r: 0.03 + Math.random() * 0.05, c: COL[i % COL.length] });
+    }
+  }
+
   /** Bits of head: bigger, paler lumps among the blood. */
   gibs(x: number, y: number, n: number): void {
     const COL = [0xd98c8c, 0xe8dcc8, 0xb07a7a, 0x9c2020, 0xc9a0a0];
@@ -2693,12 +2760,20 @@ export class StadiumScene extends Phaser.Scene {
       if (sprites && (def.size !== "huge" || it.def === "keg") && ICONS.has(it.def) && this.textures.exists(`ico-${it.def}`)) {
         // Its picture, half size (a 48 px icon is 0.75 m across), lying where it fell or flying.
         this.shadowG.fillStyle(0x000000, 0.3).fillEllipse(Math.round(P.sx(x, y)), Math.round(P.sy(x, y)), P.S * 0.6, P.S * 0.22);
-        things.push({ d: onR ? 1e5 + y : y, draw: () => {}, spr: (dep) => {
+        // Thrown hard: a streak behind it, so the eye gets where it came from as well as where it is.
+        const fast = l.k === "air" && Math.hypot(l.vx, l.vy) > 14 ? l : null;
+        things.push({ d: onR ? 1e5 + y : y, draw: () => {
+          if (!fast) return;
+          for (let i = 1; i <= 3; i++) {
+            const bx = x - fast.vx * 0.022 * i, by = y - fast.vy * 0.022 * i;
+            g.lineStyle(Math.max(1, 4 - i), 0xffffff, 0.5 - i * 0.13).lineBetween(P.sx(x - fast.vx * 0.022 * (i - 1), y - fast.vy * 0.022 * (i - 1)), P.sy(x - fast.vx * 0.022 * (i - 1), y - fast.vy * 0.022 * (i - 1), z) - P.S * 0.2, P.sx(bx, by), P.sy(bx, by, z) - P.S * 0.2);
+          }
+        }, spr: (dep) => {
           let im = this.worldSprites.get(`item-${id}`);
           const ik = this.textures.exists(`icoW-${it.def}`) ? `icoW-${it.def}` : `ico-${it.def}`;
           if (!im) { im = this.add.image(0, 0, ik); this.worldSprites.set(`item-${id}`, im); }
           this.worldSeen.add(`item-${id}`);
-          im.setTexture(ik).setOrigin(0.5, 0.9).setScale(it.def === "keg" ? 0.75 : 0.5).setPosition(Math.round(P.sx(x, y)), Math.round(P.sy(x, y, z))).setDepth(dep).setVisible(true).setAlpha(1).setAngle(l.k === "air" ? (tick * 12) % 360 : 0);
+          im.setTexture(ik).setOrigin(0.5, 0.9).setScale(it.def === "keg" ? 0.75 : 0.5).setPosition(Math.round(P.sx(x, y)), Math.round(P.sy(x, y, z))).setDepth(dep).setVisible(true).setAlpha(1).setAngle(l.k === "air" ? (tick * (fast ? 34 : 12)) % 360 : 0);
           if (this.relevant.has(`item-${id}`)) this.rim(`item-${id}`, im, dep);
         } });
         if (near && l.k === "ground") things.push({ d: y + 1e-4, x, draw: () => g.lineStyle(3, 0xf2c94c, 0.5 + 0.4 * Math.sin(tick * 0.15)).strokeCircle(P.sx(x, y), P.sy(x, y) - P.S * 0.2, P.S * 0.55) });
@@ -5293,10 +5368,19 @@ export class StadiumScene extends Phaser.Scene {
     if (!pc.hand || !this.started) return;
     const ta = (this as any).throwAt as Actor | null;
     const act: Action = { verb: "throw", actor: pc.id, item: pc.hand };
-    if (ta) Object.assign(act, aimThrow(pc, ta));
+    // At a man, with anything that is a weapon: thrown hard and flat, with his whole weight (see core/verbs.ts).
+    const hard = !!ta && hasProp(this.s.items[pc.hand], "weapon");
+    if (ta) Object.assign(act, aimThrow(pc, ta, hard));
     else { act.dirX = Math.cos(pc.facing); act.dirY = Math.sin(pc.facing); act.dist = 8; }
     const r = dispatch(this.w, act);
     if (!r.ok && r.reason) this.hint(r.reason);
+    else if (hard) {
+      // The throw itself: he goes with it, the picture jerks the way it went, and it leaves with a crack of air.
+      const l = Math.hypot(act.dirX ?? 0, act.dirY ?? 0) || 1, dx = (act.dirX ?? 0) / l, dy = (act.dirY ?? 0) / l, now = performance.now();
+      this.lunge.set(pc.id, { dx, dy, at: now }); this.fp.punchAt = now;
+      this.kick = { x: dx * 4, y: dy * 4 }; this.buzz(20);
+      this.audio.play("whoosh", 1, { rate: 0.8 });
+    }
   }
 
   // ---------- Health: nothing may leave the game stopped (see health.ts) ----------

@@ -7,6 +7,7 @@
 //  - One piece of passing writing at a time. Tips, ticks, cards and straps share one slot under the top
 //    row; the newest takes it. The line over the main button gives way when two other things are talking.
 //  - Ronson's orders (heel, guard, call back, let off), over the hand slot while he's yours.
+import { knifeMove } from "../stadium/blades";
 import type { Actor, Item } from "../core/types";
 import { defOf, hasProp } from "../core/items";
 import { dispatch, LUNGE, possibleVerbs } from "../core/verbs";
@@ -25,7 +26,9 @@ const REACH = 6.5;
 /** Seconds of quiet before a fight mode that came on by itself goes off again. */
 const CALM_SECS = 7;
 /** The rhythm of a held swing, in milliseconds. */
-const SWING_MS = 430, STAMP_MS = 650, SNAP_MS = 380;
+const SWING_MS = 430, STAMP_MS = 650, SNAP_MS = 380, KNIFE_MS = 300;
+/** What the fist throws at a man out of reach rather than carrying over to him. */
+const LOBBED = new Set(["head", "brick", "bottle", "pint_glass"]);
 
 export class Hands {
   constructor(private sc: StadiumScene) {}
@@ -86,6 +89,9 @@ export class Hands {
   label(t: Actor | null): string {
     if (!t) return "Swing";
     const pc = this.sc.pc, held = pc.hand ? this.sc.s.items[pc.hand] : undefined, w = held && hasProp(held, "weapon");
+    const km = w && hasProp(held!, "sharp") ? knifeMove(this.sc.w, pc, t, this.chain % 2 === 1) : null;
+    if (km) return km === "gut" ? `Gut ${short(personName(t))}` : km === "throat" ? `Slit ${short(personName(t))}'s throat` : `Knife ${short(personName(t))} in the head`;
+    if (w && LOBBED.has(held!.def) && this.lobs(t)) return `${held!.def === "head" ? "Throw the head at" : held!.def === "brick" ? "Brick" : "Glass"} ${short(personName(t))}`;
     const fl = this.floorMove(t);
     if (fl) return fl === "snaparm" ? `Snap ${short(personName(t))}'s arm` : fl === "snapleg" ? `Snap ${short(personName(t))}'s leg` : fl === "rip" ? `Rip ${short(personName(t))}'s head off` : `Stamp on ${short(personName(t))}`;
     return `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Hit"} ${short(personName(t))}`;
@@ -120,6 +126,12 @@ export class Hands {
     return held?.def === "head" && incapacitated(sc.w, t) ? "stamp" : "rip";
   }
 
+  /** Is this man one to throw what is in his hand at: on his feet, and out of reach but not out of range. */
+  private lobs(t: Actor): boolean {
+    const pc = this.sc.pc, d = Math.hypot(t.x - pc.x, t.y - pc.y);
+    return !(incapacitated(this.sc.w, t) || t.effects.legBroken) && !t.dead && d > 2.4 && d < 12;
+  }
+
   /** One blow at this man: land it if he's in reach, walk in and land it if he's not; a stamp if he's down. */
   swing(t: Actor | null): void {
     const sc = this.sc, pc = sc.pc, now = performance.now();
@@ -133,15 +145,26 @@ export class Hands {
     // The follow-through: every third swing of a run, if there is a man on the floor at his feet, goes into him
     // (an arm, a leg, his head) and then it is back to whoever is standing. That is what keeps a brawl moving.
     const standing = !(incapacitated(sc.w, t) || t.effects.legBroken);
-    if (standing && this.chain % 2 === 1) { const fl0 = this.floorNear(); if (fl0) { this.chain++; t = fl0; } }
-    // A head in his hand and the next man out of reach: he throws it.
-    const held0 = pc.hand ? sc.s.items[pc.hand] : undefined, d0 = Math.hypot(t.x - pc.x, t.y - pc.y);
-    if (held0?.def === "head" && !(incapacitated(sc.w, t) || t.effects.legBroken) && d0 > 2.4 && d0 < 12) {
-      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow(); sc.bark("throwhead", 1, true);
+    // (With a blade out he does not leave a live man for a dead one's arm: the knife keeps to whoever is breathing.)
+    const hand0 = pc.hand ? sc.s.items[pc.hand] : undefined, blade = !!hand0 && hasProp(hand0, "sharp");
+    if (standing && this.chain % 2 === 1) { const fl0 = this.floorNear(); if (fl0 && !(blade && fl0.dead)) { this.chain++; t = fl0; } }
+    // A head, a brick, a bottle or a glass in his hand and the next man out of reach: he throws it, hard.
+    const held0 = pc.hand ? sc.s.items[pc.hand] : undefined;
+    if (held0 && LOBBED.has(held0.def) && this.lobs(t)) {
+      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow(); sc.bark(held0.def === "head" ? "throwhead" : "lob", 1, held0.def === "head");
       this.chain++; this.nextSwing = now + SWING_MS; return;
     }
     sc.picked = t.id;
     const base = { actor: pc.id, target: { k: "actor" as const, id: t.id } }, d = Math.hypot(t.x - pc.x, t.y - pc.y);
+    // A blade out: the belly, the throat, the top of the head, whichever he is offering.
+    const km = held0 && hasProp(held0, "sharp") && hasProp(held0, "weapon") ? knifeMove(sc.w, pc, t, this.chain % 2 === 1) : null;
+    if (km) {
+      const action = { verb: "knife", ...base, arg: km };
+      this.chain++;
+      if (d < 1.7) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action }); }
+      else sc.setPursue({ id: t.id, kind: "opt", opt: { label: "", priority: 1, action }, until: now + (this.hold ? 1500 : 6000), path: [], pathAt: 0 });
+      this.nextSwing = now + (km === "gut" ? KNIFE_MS : SWING_MS); return;
+    }
     const fl = this.floorMove(t);
     if (fl) {
       // A man on the floor: an arm, a leg, then his head (to throw); with a head already in his hand, the boot.

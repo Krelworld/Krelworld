@@ -24,6 +24,11 @@ LINES = {
          ("Twist and pull! Like a bottle of pop!", D + ", straining then triumphant"), ("Where's your 'ead at, mate? Oh! 'Ere it is!", D + ", mocking, laughing"), ("Got your nose! And the rest!", D + ", laughing")],
  "throwhead": [("'Eads up!", D), ("Catch, you cunt!", D), ("'Ere, 'e wants a word with ya!", D + ", laughing"), ("On me 'ead, son! Ha ha ha!", D + ", laughing"), ("Say 'ello to your mate!", D), ("'Eader! Go on, 'ead it!", D + ", laughing")],
  "stomp": [("Like poppin' a spot!", D + ", laughing"), ("Mind the shoes, you cunt!", D), ("That's goin' in the scrapbook!", D + ", laughing")],
+ "knife": [("In she goes! Ha!", D), ("'Old that for me, would ya?", D + ", laughing"), ("That's your dinner comin' out, that is!", D + ", laughing"), ("Smile for me! No, wider!", D + ", mocking"),
+           ("Ear to ear, you cunt! Ear to fuckin' ear!", D), ("Ooh, look at it go! Like a fuckin' fountain!", "delighted, fascinated, gravelly thick Cockney"), ("Right in the thinkin' bit!", D + ", laughing"),
+           ("Keep that in there, it suits ya!", D + ", laughing"), ("Shh, shh, shh. Nearly done.", "low, soothing, pleased with himself, gravelly thick Cockney"), ("Carvin' the Sunday roast!", D + ", laughing"),
+           ("Sharp, innit? I done it meself!", "proud, gleeful, gravelly thick Cockney"), ("'Ave a shave, son!", D)],
+ "lob": [("Catch this, you cunt!", D), ("'Ave a brick!", D), ("Cop that!", D), ("'Ere's your pint back!", D + ", laughing"), ("Fore!", D), ("Right in the fuckin' teeth!", D + ", laughing"), ("One 'undred and eighty!", "bellowing like a darts caller, gleeful, gravelly thick Cockney"), ("Duck! ...Too late!", D + ", laughing")],
  "gloat": [("Is that all of ya? I've barely started!", D), ("Form a queue, you cunts! One at a time!", D), ("Best day of me fuckin' life!", "bellowing, overjoyed, gravelly thick Cockney"),
            ("This is better than Christmas!", "bellowing, overjoyed, gravelly thick Cockney"), ("England! England! England! ...Who's next?", "chanting, then low and menacing, gravelly thick Cockney")],
 }

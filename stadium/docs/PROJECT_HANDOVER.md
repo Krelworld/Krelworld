@@ -9,7 +9,7 @@
   into the ground" and "The pub's waste vat". Two helpers built the last two on worktree branches; both are merged
   (`f510b4f`, `7c2055a`). On the combined build: type-check clean; all nineteen fast suites pass, run one at a time
   (`aftermath` 10, `balls` 26, `booth` 5, `core` 9, `custody` 8, `football` 8, `hands` 7, `health` 12, `maim` 4,
-  `option_e` 6, `phone` 9, `pranks` 28, `prep` 14, `roles` 9, `scheme_bent` 5, `scheme_pitch` 5, `special` 9,
+  `option_e` 6, `phone` 9, (`blades` 7 added after) `pranks` 28, `prep` 14, `roles` 9, `scheme_bent` 5, `scheme_pitch` 5, `special` 9,
   `vat` 6, `vitals` 5); `vat`, `vat-beer` and `vitals` played in 3D on a phone-sized screen with no page errors and
   their frames looked at. See "Tests" for what the slow suites and the stress sessions did on it.
 - **This machine falls over (the container restarts) if a helper, a slow suite and a browser session run together.**
@@ -49,6 +49,34 @@
   is made from the two together.)
   Also in it, on the owner's word mid-package: the Preparation Centre is a factory building (it was first an open row of
   machines), it is made hard to miss, and Grozz has a battery of things to say over the tannoy.
+
+## Knife work and hard throws (owner, 2 Dec, late; merged on the work branch, NOT deployed)
+
+The owner: "add knife play to the animation and violence, which includes stabbing, stabbing in the head, slitting
+throats etc, and make throwing bricks and glasses feel very kinetic and violent".
+
+- **Knife** (`stadium/blades.ts`, verb `knife`, arg `gut | throat | skull`; `view/hands.ts` picks which, no menus).
+  With a blade out the fist does: a standing man from the front, **in the belly** ("Gut Mick"): he folds, gets up
+  holding it in, leaks, and drops dead about six seconds later by himself (`bled_out`); a man from behind, or one
+  already gutted, **across the throat** ("Slit Mick's throat"): six beats of red a long way sideways, a slow instant;
+  a man on the floor, or every other go at a gutted man, **down through the top of the head** ("Knife Mick in the
+  head"). With a blade out he does not break off to snap a dead man's arm; when only bodies are left the head still
+  comes off. A plain `strike` with a blade is unchanged (one stab kills), so nothing else that stabs has moved.
+- **Thrown hard** (`core/verbs.ts`: a throw with arg `hard` and a distance; `aimThrow(pc, t, true)`): anything that is
+  a weapon, thrown at a person, goes flat and fast (24 m/s, under half a second) at his head instead of being lobbed.
+  Lobs at the floor, at windows and at nothing are as they were. The fist throws a brick, a bottle or a glass (as it
+  already threw a head) at a standing man who is out of reach rather than carrying it over to him.
+- **What arriving does:** a bottle or a glass goes to pieces on a face or on the floor (the item is gone; bits of
+  glass fly on and lie where they land; the men beside him flinch); a thrown knife that finds a man kills him;
+  anything heavy and fast takes him off his feet the way it was going. The view gives a hard hit the same held
+  instant, jolt and slow beat as one of his own blows, a white streak behind the thing in flight, and Grozz goes
+  with the throw.
+- **Lines:** twelve for the knife and eight for a throw in Grozz's voice (`tools/grozz_barks.py`, pools `knife`,
+  `lob`), each with its falsetto twin.
+- **Tests:** `test/blades.test.ts` (7). **Seen:** `knife.json` in 3D at phone size by the builder: the button's words
+  for each move, the events in order (throat, gut, throat, head off, head thrown, brick, bottle, glass), the red.
+  **Not seen: the motion.** Stills cannot show whether it feels kinetic; that is the owner's thumb. Not heard.
+  No critic.
 
 ## The pub's waste vat (2 Dec, late; the owner's idea, built by a helper, merged, NOT deployed)
 

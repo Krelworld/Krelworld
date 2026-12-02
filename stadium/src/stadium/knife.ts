@@ -24,19 +24,24 @@ export const sharpInHand = (w: World, a: Actor): Item | undefined => {
   return it && hasProp(it, "sharp") && hasProp(it, "weapon") ? it : undefined;
 };
 
-/** Stabbed. Security may get the knife off you first if they saw it coming. */
-export function stab(w: World, by: Actor, t: Actor): void {
-  const s = w.state, st = s.stadium!, tick = s.tick, r = s.rng.world;
+/** Security may get the knife off him first if they saw it coming. True if they did. */
+export function disarmed(w: World, by: Actor, t: Actor): boolean {
+  const s = w.state, tick = s.tick, r = s.rng.world;
   const facing = Math.cos(Math.atan2(by.y - t.y, by.x - t.x) - t.facing) > 0.3;
-  if (isSecurity(t) && t.downUntil <= tick && facing && t.npc!.target === by.id && chance(r, 0.4)) {
-    const knife = by.hand!;
-    moveItem(s, knife, { k: "ground", x: t.x + 1.5, y: t.y + 0.8 });
-    by.downUntil = tick + 90;
-    say(w, t, "KNIFE! He's got a KNIFE!", 2.5);
-    crime(w, by, "attacking a steward with a knife", 3, t);
-    w.bus.emit({ type: "disarmed", t: tick, who: by.id, by: t.id });
-    return;
-  }
+  if (!(isSecurity(t) && t.downUntil <= tick && facing && t.npc!.target === by.id && chance(r, 0.4))) return false;
+  const knife = by.hand!;
+  moveItem(s, knife, { k: "ground", x: t.x + 1.5, y: t.y + 0.8 });
+  by.downUntil = tick + 90;
+  say(w, t, "KNIFE! He's got a KNIFE!", 2.5);
+  crime(w, by, "attacking a steward with a knife", 3, t);
+  w.bus.emit({ type: "disarmed", t: tick, who: by.id, by: t.id });
+  return true;
+}
+
+/** Stabbed. */
+export function stab(w: World, by: Actor, t: Actor): void {
+  const s = w.state, st = s.stadium!, tick = s.tick;
+  if (disarmed(w, by, t)) return;
   kill(w, t, by);
   by.effects.bloody = tick + 60 * 240;
   st.flags.bloodyOuter = by.worn.outer ? Number(by.worn.outer.slice(1)) : -1;

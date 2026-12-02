@@ -4,6 +4,7 @@ import { schemeOptions } from "./schemes";
 import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { sharpInHand } from "./knife";
+import { HARD_SPEED } from "../core/verbs";
 import { fromBehind, hidingPlaceNear, incapacitated, knockedOut, lootable } from "./combat";
 import { hasRadio, reportable } from "./coverup";
 import { isWoman } from "./lech";
@@ -384,11 +385,11 @@ export function looksOutOfPlace(w: World, pc: Actor): boolean {
 }
 
 /** Where to throw so it arrives where a moving target will be. */
-export function aimThrow(pc: Actor, t: Actor): { dirX: number; dirY: number; dist: number } {
+export function aimThrow(pc: Actor, t: Actor, hard = false): { dirX: number; dirY: number; dist: number; arg?: string } {
   let x = t.x, y = t.y;
   for (let i = 0; i < 3; i++) {
-    const d = Math.hypot(x - pc.x, y - pc.y), flight = Math.min(1, d / Math.max(4, d / 0.95) + 0.05);
+    const d = Math.hypot(x - pc.x, y - pc.y), flight = hard ? Math.max(0.16, Math.min(0.5, d / HARD_SPEED)) : Math.min(1, d / Math.max(4, d / 0.95) + 0.05);
     x = t.x + t.vx * flight * 0.9; y = t.y + t.vy * flight * 0.9;
   }
-  return { dirX: x - pc.x, dirY: y - pc.y, dist: Math.hypot(x - pc.x, y - pc.y) };
+  return { dirX: x - pc.x, dirY: y - pc.y, dist: Math.hypot(x - pc.x, y - pc.y), ...(hard ? { arg: "hard" } : {}) };
 }

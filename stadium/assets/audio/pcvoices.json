@@ -478,5 +478,89 @@
    "England! England! England! ...Who's next?",
    "pc_england_england_england_who_s_"
   ]
+ ],
+ "knife": [
+  [
+   "In she goes! Ha!",
+   "pc_in_she_goes_ha"
+  ],
+  [
+   "'Old that for me, would ya?",
+   "pc_old_that_for_me_would_ya"
+  ],
+  [
+   "That's your dinner comin' out, that is!",
+   "pc_that_s_your_dinner_comin_out_t"
+  ],
+  [
+   "Smile for me! No, wider!",
+   "pc_smile_for_me_no_wider"
+  ],
+  [
+   "Ear to ear, you cunt! Ear to fuckin' ear!",
+   "pc_ear_to_ear_you_cunt_ear_to_fuc"
+  ],
+  [
+   "Ooh, look at it go! Like a fuckin' fountain!",
+   "pc_ooh_look_at_it_go_like_a_fucki"
+  ],
+  [
+   "Right in the thinkin' bit!",
+   "pc_right_in_the_thinkin_bit"
+  ],
+  [
+   "Keep that in there, it suits ya!",
+   "pc_keep_that_in_there_it_suits_ya"
+  ],
+  [
+   "Shh, shh, shh. Nearly done.",
+   "pc_shh_shh_shh_nearly_done"
+  ],
+  [
+   "Carvin' the Sunday roast!",
+   "pc_carvin_the_sunday_roast"
+  ],
+  [
+   "Sharp, innit? I done it meself!",
+   "pc_sharp_innit_i_done_it_meself"
+  ],
+  [
+   "'Ave a shave, son!",
+   "pc_ave_a_shave_son"
+  ]
+ ],
+ "lob": [
+  [
+   "Catch this, you cunt!",
+   "pc_catch_this_you_cunt"
+  ],
+  [
+   "'Ave a brick!",
+   "pc_ave_a_brick"
+  ],
+  [
+   "Cop that!",
+   "pc_cop_that"
+  ],
+  [
+   "'Ere's your pint back!",
+   "pc_ere_s_your_pint_back"
+  ],
+  [
+   "Fore!",
+   "pc_fore"
+  ],
+  [
+   "Right in the fuckin' teeth!",
+   "pc_right_in_the_fuckin_teeth"
+  ],
+  [
+   "One 'undred and eighty!",
+   "pc_one_undred_and_eighty"
+  ],
+  [
+   "Duck! ...Too late!",
+   "pc_duck_too_late"
+  ]
  ]
 }

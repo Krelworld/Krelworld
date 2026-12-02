@@ -14,6 +14,7 @@ import { buildInteriors, wallPlan } from "./interiors";
 import { buildStands, Stands } from "./stands";
 import { buildHydro } from "./hydro";
 import { buildBench } from "./bench";
+import { buildProps } from "./props";
 import { awning, buildDressing, cabinDressing, flatRoofClutter, groundPaint, hotelDressing, pubDressing, shopFrontDressing, shopSide } from "./dressing";
 
 export interface WorldHost {
@@ -88,6 +89,7 @@ export class World3D {
     safe("dressing", () => buildDressing(this));
     safe("hydro", () => buildHydro(this));
     safe("bench", () => buildBench(this));
+    safe("props", () => buildProps(this));
     groundPaint(this);
     this.cropAtlas();
     this.atlasTex.needsUpdate = true;

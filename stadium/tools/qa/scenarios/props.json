@@ -1,0 +1,93 @@
+{
+ "name": "props",
+ "seed": "qa-look",
+ "query": "props=meshy",
+ "maxShots": 200,
+ "about": "WP4 props: the Meshy street props in place of the pictures (run with --query props=0 for the pictures).",
+ "everyMs": 0,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "yard"
+  },
+  {
+   "do": "tp",
+   "x": -30,
+   "y": 86.5,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "phonebox"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'phonebox '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": -2,
+   "y": 76.5,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "bins"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'bins '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": -25.5,
+   "y": 75,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "bench"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'bench '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": 43,
+   "y": 56.8,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "burgervan"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'burgervan '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": 12,
+   "y": 97,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "busstop"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'busstop '+(i?JSON.stringify({calls:i.calls,tris:i.triangles}):'')",
+   "ms": 200
+  }
+ ]
+}

@@ -68,22 +68,24 @@ tmp = os.path.splitext(a.dst)[0] + "_tex.png"
 img.filepath_raw = tmp; img.file_format = "PNG"; img.save()
 
 # The palette: a few colours, like the painted world.
-from PIL import Image
-q = Image.open(tmp).convert("RGB").quantize(a.colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
-q.save(tmp)
-img.reload()
+# (In a separate ordinary Python: Pillow loaded inside Blender's Python crashes it here, about half the time.)
+import subprocess
+subprocess.run(["/usr/bin/python3", "-c", "import sys; from PIL import Image; q = Image.open(sys.argv[1]).convert('RGB')"
+                ".quantize(int(sys.argv[2]), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB'); q.save(sys.argv[1])",
+                tmp, str(a.colors)], check=True)
+# (Reloading the baked image in place can crash Blender; load the reduced file as a new image instead.)
+tgt.image = bpy.data.images.load(tmp, check_existing=False)
 
-# The material now reads the baked picture through the new unwrap only.
-for n in list(nt.nodes):
-    if n.type in ("TEX_IMAGE", "UV_MAP") and n is not tgt and n is not tuv: nt.nodes.remove(n)
-bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-nt.links.new(tgt.outputs["Color"], bsdf.inputs["Base Color"])
-tgt.interpolation = "Closest"
-bsdf.inputs["Roughness"].default_value = 0.95
-if not bsdf.inputs["Metallic"].is_linked: bsdf.inputs["Metallic"].default_value = 0
-for l in list(nt.links):
-    if l.to_node == bsdf and l.to_socket.name not in ("Base Color",): nt.links.remove(l)
+# A fresh, plain material: the baked picture straight into the shader, through the new unwrap only
+# (the exporter does not follow the imported material once it has been rewired).
 ob.data.uv_layers.remove(ob.data.uv_layers[orig_uv])
+ob.data.uv_layers["bake"].active = True; ob.data.uv_layers["bake"].active_render = True
+nm = bpy.data.materials.new("prop"); nm.use_nodes = True
+nn = nm.node_tree.nodes; bs = next(n for n in nn if n.type == "BSDF_PRINCIPLED")
+tx = nn.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(tmp, check_existing=False); tx.interpolation = "Closest"
+nm.node_tree.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
+bs.inputs["Roughness"].default_value = 0.95; bs.inputs["Metallic"].default_value = 0
+ob.data.materials.clear(); ob.data.materials.append(nm)
 bpy.ops.export_scene.gltf(filepath=a.dst, export_format="GLB", export_image_format="AUTO", export_apply=True, export_animations=False)
 print("PROP", json.dumps({"faces": len(ob.data.polygons), "tex": N, "area": round(area, 2), "bytes": os.path.getsize(a.dst),
                           "dims": [round(x, 2) for x in ob.dimensions]}))

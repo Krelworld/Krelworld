@@ -641,7 +641,7 @@ function placeMan(w: World, m: MatchState, a: Actor, mm: ManMods, p: { x: number
   if (mm.shape === "attack") {
     // ALL OUT ATTACK: up on their last man, spread across, and never back past halfway.
     const bx = m.ball.x * dir, panic = !attacking && bx < -HL + 20;
-    const fx = attacking ? offLine - 0.8 : panic ? Math.max(bx + 4, -HL + 4) : Math.max(p.x * dir, 3);
+    const fx = attacking ? Math.max(offLine - 0.8, HL * 0.4) : panic ? Math.max(bx + 4, -HL + 4) : Math.max(p.x * dir, HL * 0.45);
     p.x = Math.min(fx - (fb.number % 3) * 1.5, HL - 6) * dir; p.y = (slot.y * HW * 0.75 + (fb.number % 3 - 1) * 2) * dir;
   } else if (mm.shape === "bus") {
     // PARK THE BUS: in the box, the lot of them, across it; each with an eye on whoever comes into his bit of it.

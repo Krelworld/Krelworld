@@ -328,11 +328,11 @@ export class StadiumScene extends Phaser.Scene {
     const TANNOY: Record<string, Clip> = { welcome: VENUE.id === "qf" ? "tannoy_welcome" : VENUE.id === "final" ? "tannoy_welcome_final" : "tannoy_welcome_sf", facerec: "tannoy_facerec", detector: "tannoy_detector", lorry: "tannoy_lorry", pitch: "tannoy_pitch", "2min": "tannoy_2min", teams: "tannoy_teams", cleaner: "tannoy_cleaner", flares: "tannoy_flares", cameras: "tannoy_cameras",
       delay_late: "tannoy_delay_late", delay_ref: "tannoy_delay_ref", delay_pitch: "tannoy_delay_pitch", delay_safety: "tannoy_delay_safety", delay_again: "tannoy_delay_again",
       alarm: "tannoy_alarm", breach: "tannoy_breach", forfeit: "tannoy_forfeit", incident: "tannoy_incident",
-      display_off: "tannoy_display_off", lenny: "tannoy_lenny", lenny_off: "tannoy_lenny_off", card: "tannoy_card", press: "tannoy_press", lager: "tannoy_lager" };
+      display_off: "tannoy_display_off", lenny: "tannoy_lenny", lenny_off: "tannoy_lenny_off", card: "tannoy_card", press: "tannoy_press", lager: "tannoy_lager", prep: "tannoy_prep" };
     const ann = new Announcer(w, (a) => {
       // Voiced tannoy lines are heard, not read (it's all in the log); only the ones that change what
       // you should do get a caption: an alarm, a breach, the cameras, the detector.
-      const voiced = !!a.key && !!TANNOY[a.key], matters = ["alarm", "breach", "facerec", "detector", "forfeit", "incident", "lager"].includes(a.key ?? "");
+      const voiced = !!a.key && !!TANNOY[a.key], matters = ["alarm", "breach", "facerec", "detector", "forfeit", "incident", "lager", "prep"].includes(a.key ?? "");
       this.say(a.text, a.src === "tannoy" ? "Tannoy" : "Commentary", a.big, !voiced || matters);
       const clip = a.key ? (TANNOY[a.key] ?? (a.key.startsWith("cam") ? "tannoy_supervisor" : undefined)) : undefined;
       if (clip && !(VENUE.id === "sf" && a.key === "lorry")) this.audio.tannoy(clip, this.hearsMatch() ? 0.9 : 0.5, this.hearsMatch() ? 0 : 0.6);
@@ -4082,6 +4082,7 @@ export class StadiumScene extends Phaser.Scene {
     if ((shop === "bookies" || shop === "pawn") && this.bank.has("suit")) return { base: "suit", rc: { skin: rc.skin }, h: 1.75 };
     if ((a.name === "Barmaid" || a.female) && a.npc?.job === "barman" && this.bank.has("woman")) return { base: "woman", rc: { shirt: 0x222222, trim: 0x222222, skin: rc.skin }, h: 1.6 };
     if (job === "barman" || job === "seller" || job === "cook") { rc.shirt = 0xf0ece2; rc.trim = 0x333333; rc.legs = 0x2a2a2a; }
+    if (a.name === "The Operative") { rc.shirt = 0x6a4a2a; rc.trim = 0xc8a040; } // a brown warehouse coat, brass buttons
     if (job === "driver") { rc.shirt = 0x2d5a8a; rc.trim = 0x1a3050; rc.legs = 0x2a3340; }
     if (job === "worker") { rc.shirt = 0xf08a24; rc.trim = 0x8a4a10; rc.legs = 0x2a3340; }
     if (job === "cleaner") { rc.shirt = 0x6a7a8a; rc.trim = 0x445566; rc.legs = 0x445566; }

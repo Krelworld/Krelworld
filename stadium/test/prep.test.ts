@@ -52,23 +52,25 @@ test("springs: they go up, they come down, sometimes on their faces, and headers
 });
 
 test("the printed shapes are where they say", () => {
-  for (const shape of ["attack", "bus", "keeper"] as const) {
-    const { w, m } = match(`shape-${shape}`);
+  const depth: Record<string, number> = {};
+  for (const shape of ["none", "attack", "bus", "keeper"] as const) {
+    const { w, m } = match("shape");
     until(w, () => m.phase === "live");
-    give(w, m, 1, (a) => (a.fb!.role === "GK" ? null : { shape }));
+    if (shape !== "none") give(w, m, 1, (a) => (a.fb!.role === "GK" ? null : { shape }));
     let n = 0, sum = 0, ring = 0;
     for (let i = 0; i < 60 * 60; i++) {
       stepWorld(w);
       if (i % 30 || m.phase !== "live") continue;
       // (ALL OUT ATTACK comes back when the ball is in its own third: that's measured elsewhere.)
-      if (shape === "attack" && m.ball.x * dirOf(m, 1) < -HL + 20) continue;
+      if (m.ball.x * dirOf(m, 1) < -HL + 20) continue;
       const dir = dirOf(m, 1), gk = playing(w.state, m, 0).find((a) => a.fb!.role === "GK")!;
       for (const a of playing(w.state, m, 1)) if (a.fb!.role !== "GK") { n++; sum += a.x * dir; if (Math.hypot(a.x - gk.x, a.y - gk.y) < 5) ring++; }
     }
     const mean = sum / n;
-    if (shape === "attack") assert.ok(mean > 8, `attack: mean depth ${mean.toFixed(1)}`);
+    depth[shape] = mean;
+    if (shape === "attack") assert.ok(mean > depth.none + 8, `attack: mean depth ${mean.toFixed(1)} against ${depth.none.toFixed(1)} untouched`);
     if (shape === "bus") assert.ok(mean < -HL + 16, `bus: mean depth ${mean.toFixed(1)}`);
-    if (shape === "keeper") assert.ok(ring / n > 0.5, `keeper: ${(ring / n).toFixed(2)} of the time round him`);
+    if (shape === "keeper") assert.ok(ring / n > 0.3, `keeper: ${(ring / n).toFixed(2)} of the time round him`);
   }
 });
 

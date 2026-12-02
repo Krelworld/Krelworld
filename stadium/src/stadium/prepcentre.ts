@@ -22,7 +22,9 @@ import type { World } from "../core/world";
 import type { TeamIdx } from "../football/types";
 import { linkCause, rootCause } from "./cause";
 import { setManState, setVar, sideName, type ManStateId } from "./fstates";
+import { chance, pick } from "../core/rng";
 import { PACE, PREPCENTRE, VENUE } from "./layout";
+import { say } from "./npc";
 import { defineMission, type Prep } from "./missions";
 import { defineScheme, type SchemeAction, type SchemeDef, type Thing } from "./schemes";
 
@@ -216,9 +218,55 @@ function apply(w: World, q: Product): void {
 const halfOf = (w: World) => { const m = w.state.match; return !m || m.phase === "pre" ? 1 : m.phase === "break" ? m.period + 1 : m.period; };
 const kind2line = (kind: string, label: string) => kind === "var" ? `VAR NOW WATCHING ${label.toUpperCase()}` : `${label.toUpperCase()}: ${CARD[kind]}`;
 
+// ------------------------------------------------------------------ so nobody walks past it (owner, 2 Dec)
+// The Operative calls out to a man walking by; supporters on the approach talk about it where he can hear;
+// the tannoy reads it out once (announcer.ts); the objective line points at it until he's used it (missions.ts).
+export const OPERATIVE = "The Operative";
+export const OPERATIVE_LINES = [
+  "Five machines, both teams served. Springs, tactics, celebrations, team talks, VAR. It goes to whoever the dial's pointing at.",
+  "Before kick-off it's in their dressing room for the whistle. Once it's started, it waits for half-time. VAR's straight away.",
+  "Nobody's ever asked who's sending it. That's the beauty of the FA.",
+];
+const CALLS = ["Both teams served! Springs, tactics, team talks! Step up, sir!", "Go on. Point the dial at Portugal and press something.", "Spring-loaded boots! Ten men in a ring round their keeper! All above board!"];
+const OVERHEARD = [
+  "That Preparation Centre opposite the turnstiles'll do anything to anybody. You point the dial and press.",
+  "Some bloke sent springs to the Belgians' boots from that shed. They were still bouncing on the coach.",
+  "My cousin played the Dutch a team talk off that gramophone. Manners. We walked it in.",
+  "You can file a VAR complaint at that shed by the turnstiles. Anybody can. It's the FA.",
+];
+/** Where the Operative stands: beside the dial, out of the way of the windows. */
+export function operativeSpot() { const d = prepSpots().dial; return { x: d.x + (VENUE.id === "sf" ? 2.6 : -2.6), y: d.y + 0.3 }; }
+/** He hasn't used it yet. */
+export const untried = (w: World) => { const p = ps(w); return !!p && !p.tube.length && !p.waiting.length && !p.done.length; };
+function stepLure(w: World): void {
+  const s = w.state, tick = s.tick, st = s.stadium!, f = st.flags, pc = s.actors[st.pc], m = s.match;
+  if (tick % 30 || !pc || pc.seated || pc.hiddenIn || !untried(w) || (m && m.phase !== "pre")) return;
+  const op = Object.values(s.actors).find((a) => a.name === OPERATIVE && a.npc && !a.dead && a.downUntil <= tick && !a.hiddenIn);
+  // The Operative: the first time Grozz comes within shouting distance, and again later if he's still not been.
+  if (op && !op.npc!.bubble && (f.prOpCalls ?? 0) < CALLS.length && tick >= (f.prOpNext ?? 0)) {
+    const d = Math.hypot(op.x - pc.x, op.y - pc.y);
+    if (d < 13 && d > 2.5) {
+      op.facing = Math.atan2(pc.y - op.y, pc.x - op.x);
+      say(w, op, CALLS[f.prOpCalls ?? 0], 4.5);
+      f.prOpCalls = (f.prOpCalls ?? 0) + 1; f.prOpNext = tick + 60 * 75;
+      w.bus.emit({ type: "prep_call", t: tick, by: op.id });
+    }
+  }
+  // Supporters on the approach: once Grozz has been about a minute, now and then, one he's passing says it.
+  if (tick > 60 * 60 && (f.prHeard ?? 0) < 2 && tick >= (f.prHeardNext ?? 0) && pc.y > 44 && pc.y < 62) {
+    const fan = Object.values(s.actors).find((a) => a.npc && (a.npc.job === "fan" || a.npc.job === "local") && a.npc.team !== 1 && !a.npc.bubble && !a.dead && !a.hiddenIn && a.downUntil <= tick && Math.hypot(a.x - pc.x, a.y - pc.y) < 6);
+    if (fan && chance(s.rng.world, 0.5)) {
+      say(w, fan, OVERHEARD[(f.prHeard ?? 0) * 2 + (chance(s.rng.world, 0.5) ? 1 : 0)] ?? pick(s.rng.world, OVERHEARD), 5);
+      f.prHeard = (f.prHeard ?? 0) + 1; f.prHeardNext = tick + 60 * 70;
+      w.bus.emit({ type: "prep_overheard", t: tick, by: fan.id });
+    } else f.prHeardNext = tick + 60 * 8;
+  }
+}
+
 /** The tube, and what's waiting for its moment. Every tick (cheap: returns at once with nothing on). */
 export function stepPrep(w: World): void {
   const p = ps(w);
+  if (p) stepLure(w);
   if (!p || (!p.tube.length && !p.waiting.length)) return;
   const s = w.state, tick = s.tick, m = s.match;
   for (let i = p.tube.length - 1; i >= 0; i--) {
@@ -312,6 +360,7 @@ const DEF: SchemeDef = {
     if (!p || w.state.match?.phase === "finished") return out;
     const sp = prepSpots();
     out.push({ x: sp.dial.x, y: sp.dial.y, z: 1.9, mark: `who gets it: ${plateShort(w, p.dial).toLowerCase()}` });
+    out.push({ x: (sp.gantry.x0 + sp.gantry.x1) / 2, y: sp.gantry.y, z: 4.6, mark: "does things to teams" });
     return out;
   },
 };

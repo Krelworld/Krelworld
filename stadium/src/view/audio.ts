@@ -21,7 +21,7 @@ export const CLIPS = [
   "tannoy_lager", "tannoy_teamnews", "saw_flesh", "peel_face", "spew", "sewer_gush",
   "pigeon_flap", "gas_whoomph", "barrier_clang", "chalk_scrawl",
   "stomp_crunch", "gore_burst", "flesh_rip", "dog_savage", "gore_spurt",
-  "spring_boing", "tube_whoosh", "tube_pop", "press_thump", "printer_chatter", "pianola", "gramophone", "telex_stamp",
+  "tannoy_prep", "spring_boing", "tube_whoosh", "tube_pop", "press_thump", "printer_chatter", "pianola", "gramophone", "telex_stamp",
 ] as const;
 /** Voiced lines (ElevenLabs stock British voices): what's said -> clip; a woman says the `_f` take. */
 import { crumb, report } from "./health";

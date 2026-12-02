@@ -48,7 +48,7 @@ import { installDrugs } from "./scheme_drugs";
 import { installBribe } from "./scheme_bribe";
 import { installSpecial } from "./scheme_special";
 import { installBalls, installBallsWatch, stepBalls } from "./balls";
-import { installPrep, installPrepWatch, stepPrep } from "./prepcentre";
+import { installPrep, installPrepWatch, OPERATIVE, OPERATIVE_LINES, operativeSpot, stepPrep } from "./prepcentre";
 import { installSocial, installSocialWatch, stepSocial } from "./social";
 import { installBallOut, installBallWatch, stepBallOut } from "./ballout";
 import { spawnBootBag, stepBootBag } from "./bootbag";
@@ -195,6 +195,8 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   // In the game, the custody steward: skiving round the back of the stewards' cabin until there's somebody
   // to hold in it (security.ts). From there he can't see in, or see the door.
   if (PACE.calm) staff("warden", "steward", "Steward Malcolm", SPOTS.cabinBack, VENUE.id === "sf" ? W : E);
+  // And the man at the Preparation Centre who calls out to passers-by (prepcentre.ts). Last, so ids don't shift.
+  if (PACE.calm) { const sp = operativeSpot(); staff("seller", "none", OPERATIVE, sp, S, { lines: OPERATIVE_LINES }); }
   // Things to hit people with: empties on the pub tables and round the bins, chairs in the pub,
   // pint glasses on the concourse bar, and the corner flags.
   const mx = (x: number) => (VENUE.id === "sf" ? -x : x);

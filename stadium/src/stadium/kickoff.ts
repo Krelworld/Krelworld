@@ -6,6 +6,7 @@ import type { World } from "../core/world";
 import { areaAt, SPOTS, VENUE } from "./layout";
 import { appearance } from "../core/identity";
 import { crime } from "./security";
+import { invades } from "./roles";
 import type { Actor } from "../core/types";
 import { registerVerb } from "../core/verbs";
 
@@ -41,8 +42,7 @@ function pitchClear(w: World): boolean {
   const s = w.state, st = s.stadium!;
   const pc = s.actors[st.pc];
   if (pc && !pc.hiddenIn && areaAt(pc.x, pc.y).id === "pitch") {
-    const role = appearance(s, pc).role;
-    if (role !== "referee" && role !== "footballer") return false;
+    if (invades(appearance(s, pc).role)) return false;
   }
   const dog = st.dog ? s.actors[st.dog.id] : undefined;
   if (st.dog?.state === "loose" && dog && areaAt(dog.x, dog.y).pitch) return false;

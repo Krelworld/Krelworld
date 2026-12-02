@@ -10,6 +10,7 @@ import { removePlayer } from "../football/api";
 import { areaAt, SPOTS } from "./layout";
 import { say } from "./npc";
 import { canSee, crime, isSecurity } from "./security";
+import { can as roleCan, faceOfOne } from "./roles";
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
 const targetActor = (w: World, act: Action) => (act.target?.k === "actor" ? w.state.actors[act.target.id] : undefined);
@@ -73,7 +74,7 @@ export function installPolice(): void {
   // Wearing the uniform, you can arrest anyone you like. Whether they come quietly is another matter.
   registerVerb("arrest", {
     check: (w, act, actor) => {
-      if (appearance(w.state, actor).role !== "police") return "you're not the police";
+      if (!roleCan(appearance(w.state, actor).role, "arrest")) return "you're not the police";
       const t = targetActor(w, act);
       if (!t || t === actor || (!t.npc && !t.fb)) return "arrest who?";
       if (!near(actor, t, 1.8)) return "too far";
@@ -85,8 +86,8 @@ export function installPolice(): void {
       const ap = appearance(s, actor);
       const charge = pick(r, CHARGES);
       say(w, actor, `I'm arresting you for ${charge}.`, 4);
-      // A real officer who sees it knows a fake when he sees one.
-      const realCop = Object.values(s.actors).find((a) => a.npc?.job === "police" && canSee(w, a, actor, 18));
+      // A real officer who sees it knows a fake when he sees one: unless the face is one of theirs (roles.ts).
+      const realCop = !faceOfOne(w, ap.faceId, "police") && Object.values(s.actors).find((a) => a.npc?.job === "police" && canSee(w, a, actor, 18));
       if (realCop) {
         say(w, realCop, "Oi! Which station are you from?");
         crime(w, actor, "impersonating a police officer", 2);

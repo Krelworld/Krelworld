@@ -11,6 +11,7 @@ import { raiseSecurity } from "./kickoff";
 import { PACE, SPOTS, VENUE } from "./layout";
 import { follow, goTo, say, spawnStaff } from "./npc";
 import { alert, canSee, crime, finishArrest, isSecurity } from "./security";
+import { hasKey } from "./roles";
 
 /** Seconds from the call to armed officers arriving. */
 const ARMED_DELAY = 40;
@@ -199,7 +200,7 @@ function discoverBodies(w: World): void {
 /** Whose hands these are, and would a palm reader take them? */
 export function staffHands(w: World, it: Item): boolean {
   const who = it.of ? w.state.actors[it.of] : undefined;
-  return !!who?.npc && ["steward", "police", "catering", "cleaner"].includes(who.npc.role);
+  return !!who?.npc && hasKey(who.npc.role, "staffdoor");
 }
 
 export function installKnife(): void {

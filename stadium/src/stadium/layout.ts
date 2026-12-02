@@ -1,6 +1,7 @@
 // The stadium and its surroundings. Static data: never saved, never changes.
 // Metres. The centre spot is (0, 0); y grows towards the south (down the screen).
 import type { Access, Role } from "../core/types";
+import { rolesIn } from "./roles";
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Wall extends Rect {
@@ -57,22 +58,22 @@ const QF_AREAS: Area[] = [
   { id: "corner_se", name: "South concourse", access: "ticket", floor: C.concourse, ...r(40, 27, 50, 38) },
   { id: "corner_nw", name: "West concourse", access: "ticket", floor: C.concourse, ...r(-50, -38, -40, -27) },
   { id: "corner_ne", name: "East concourse", access: "ticket", floor: C.concourse, ...r(40, -38, 50, -27) },
-  { id: "verge", name: "Pitchside", access: "pitch", roles: ["steward", "police", "medic", "footballer", "referee", "broadcaster", "mascot"], floor: C.verge, pitch: true, ...r(-41, -28, 41, 28) },
-  { id: "pitch", name: "The pitch", access: "pitch", roles: ["footballer", "referee"], floor: C.grass, pitch: true, ...r(-36, -23, 36, 23) },
-  { id: "tunnel", name: "Players' tunnel", access: "restricted", roles: ["steward", "police", "footballer", "referee", "medic", "mascot"], floor: C.players, ...r(-2, -38, 2, -28) },
+  { id: "verge", name: "Pitchside", access: "pitch", roles: rolesIn("verge"), floor: C.verge, pitch: true, ...r(-41, -28, 41, 28) },
+  { id: "pitch", name: "The pitch", access: "pitch", roles: rolesIn("pitch"), floor: C.grass, pitch: true, ...r(-36, -23, 36, 23) },
+  { id: "tunnel", name: "Players' tunnel", access: "restricted", roles: rolesIn("tunnel"), floor: C.players, ...r(-2, -38, 2, -28) },
 
   // Behind the Main Stand: staff only.
-  { id: "kitroom", name: "Kit room", access: "restricted", roles: ["footballer", "catering", "steward", "medic"], floor: 0x3e4a5a, ...r(-56, -61, -47, -50) },
-  { id: "medical", name: "Medical room", access: "staff", roles: ["medic", "steward", "police"], floor: 0xb8c4c8, ...r(-47, -61, -40, -50) },
-  { id: "backcorr", name: "Back corridor", access: "staff", roles: ["steward", "police", "catering", "cleaner", "medic", "footballer"], floor: C.players, ...r(-56, -50, -40, -38.5) },
-  { id: "players", name: "Players' corridor", access: "restricted", roles: ["steward", "police", "footballer", "referee", "medic", "catering", "cleaner"], floor: C.players, ...r(-40, -48, 40, -38) },
-  { id: "dress_home", name: "England dressing room", access: "restricted", roles: ["footballer", "medic"], floor: 0x2d3b6e, ...r(-26, -60, -8, -48) },
-  { id: "dress_away", name: "Away dressing room", access: "restricted", roles: ["footballer", "medic"], floor: 0x6e2d36, ...r(8, -60, 26, -48) },
-  { id: "ref_room", name: "Match officials' room", access: "restricted", roles: ["referee"], floor: 0x2a2a2a, ...r(-5, -58, 5, -48) },
-  { id: "kitchen", name: "Kitchen", access: "staff", roles: ["catering", "cleaner", "steward"], floor: C.kitchen, ...r(-40, -60, -28, -48) },
-  { id: "security", name: "Security office", access: "restricted", roles: ["steward", "police"], floor: C.security, ...r(28, -60, 40, -48) },
-  { id: "loading", name: "Loading bay", access: "staff", roles: ["catering", "cleaner", "steward", "police"], floor: C.loading, ...r(40, -60, 62, -38) },
-  { id: "staffway", name: "Staff corridor", access: "staff", roles: ["catering", "cleaner", "steward", "police", "medic"], floor: C.players, ...r(56, -38, 62, 50) },
+  { id: "kitroom", name: "Kit room", access: "restricted", roles: rolesIn("kitroom"), floor: 0x3e4a5a, ...r(-56, -61, -47, -50) },
+  { id: "medical", name: "Medical room", access: "staff", roles: rolesIn("medical"), floor: 0xb8c4c8, ...r(-47, -61, -40, -50) },
+  { id: "backcorr", name: "Back corridor", access: "staff", roles: rolesIn("backcorr"), floor: C.players, ...r(-56, -50, -40, -38.5) },
+  { id: "players", name: "Players' corridor", access: "restricted", roles: rolesIn("players"), floor: C.players, ...r(-40, -48, 40, -38) },
+  { id: "dress_home", name: "England dressing room", access: "restricted", roles: rolesIn("dress_home"), floor: 0x2d3b6e, ...r(-26, -60, -8, -48) },
+  { id: "dress_away", name: "Away dressing room", access: "restricted", roles: rolesIn("dress_away"), floor: 0x6e2d36, ...r(8, -60, 26, -48) },
+  { id: "ref_room", name: "Match officials' room", access: "restricted", roles: rolesIn("ref_room"), floor: 0x2a2a2a, ...r(-5, -58, 5, -48) },
+  { id: "kitchen", name: "Kitchen", access: "staff", roles: rolesIn("kitchen"), floor: C.kitchen, ...r(-40, -60, -28, -48) },
+  { id: "security", name: "Security office", access: "restricted", roles: rolesIn("security"), floor: C.security, ...r(28, -60, 40, -48) },
+  { id: "loading", name: "Loading bay", access: "staff", roles: rolesIn("loading"), floor: C.loading, ...r(40, -60, 62, -38) },
+  { id: "staffway", name: "Staff corridor", access: "staff", roles: rolesIn("staffway"), floor: C.players, ...r(56, -38, 62, 50) },
 
   // Inside the concourse.
   { id: "bar_s", name: "Concourse bar", access: "ticket", floor: C.bar, ...r(-20, 40, -6, 44) },
@@ -88,7 +89,7 @@ const QF_AREAS: Area[] = [
   { id: "pub_yard", name: "Pub yard", access: "public", floor: C.yard, outside: true, ...r(-34, 64, -22, 80) },
   { id: "cabin", name: "Stewards' cabin", access: "staff", roles: ["steward", "police"], floor: C.cabin, outside: true, ...r(76, 50, 88, 58) },
   { id: "hotel_court", name: "Hotel forecourt", access: "public", floor: 0x4a4f55, outside: true, ...r(72, -14, 92, -2) },
-  { id: "hotel", name: "Team hotel", access: "staff", roles: ["footballer", "catering", "steward", "police"], floor: 0x5a4a5e, outside: true, ...r(74, -40, 92, -14) },
+  { id: "hotel", name: "Team hotel", access: "staff", roles: rolesIn("hotel"), floor: 0x5a4a5e, outside: true, ...r(74, -40, 92, -14) },
   { id: "carpark", name: "Car park", access: "public", floor: 0x34373b, outside: true, ...r(26, 62, 60, 82) },
   { id: "charity", name: "Second Hand Rose (charity shop)", access: "public", floor: 0x4a3f38, outside: true, ...r(-18, 62, -4, 72) },
   { id: "surplus", name: "Army & Navy Surplus", access: "public", floor: 0x3d4434, outside: true, ...r(8, 62, 22, 72) },

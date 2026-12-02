@@ -7,7 +7,7 @@ import { knockOut, land } from "./combat";
 import { appearance } from "../core/identity";
 import { canPocket, defOf, hasProp, ITEM_DEFS, moveItem, spawnItem } from "../core/items";
 import { chance, pick, rnd, rndRange } from "../core/rng";
-import { inVest, vestBlown } from "./security";
+import { can as roleCan, coverBlown, invades, opens } from "./roles";
 import { lineOfSight } from "./nav";
 import type { Action, Actor, Id, Item } from "../core/types";
 import { registerVerb, VERBS } from "../core/verbs";
@@ -109,7 +109,8 @@ export function installRules(): void {
     check: (w, act, actor) => {
       const t = targetActor(w, act);
       if (t?.npc?.job !== "turnstile" || !near(actor, t, 2.6)) return "nobody to show";
-      return inVest(w, actor) && !vestBlown(w, actor) ? null : "not in a vest";
+      // The vest, or the police uniform (roles.ts), and not blown.
+      return roleCan(appearance(w.state, actor).role, "colleague") && !coverBlown(w, actor) ? null : "not in a vest";
     },
     perform: (w, act, actor) => colleague(w, actor, targetActor(w, act)!),
   });
@@ -387,7 +388,7 @@ export function installRules(): void {
     check: (w, act, actor) => {
       const m = w.state.match;
       if (!m || (m.phase !== "live" && m.phase !== "restart" && m.phase !== "goal_pause")) return "no match to referee";
-      if (appearance(w.state, actor).role !== "referee") return "you don't look like a referee";
+      if (!roleCan(appearance(w.state, actor).role, "rule")) return "you don't look like a referee";
       if (!areaAt(actor.x, actor.y).pitch) return "get on the pitch first";
       const kind = act.arg;
       if (kind === "sendoff") { const t = targetActor(w, act); if (!t?.fb || t.fb.status !== "playing" || !near(actor, t, 7)) return "nobody close enough to send off"; }
@@ -652,7 +653,7 @@ export function installReactions(w: World): void {
   });
 }
 
-/** In a hi-vis vest, the turnstile staff take you for one of theirs. */
+/** In a hi-vis vest, the turnstile staff take you for one of theirs; in the police uniform, they don't argue. */
 function colleague(w: World, by: Actor, t: Actor): void {
   const s = w.state, st = s.stadium!, ap = appearance(s, by);
   const g = turnstileNear(t) ?? turnstileNear(by);
@@ -660,6 +661,7 @@ function colleague(w: World, by: Actor, t: Actor): void {
   if (ap.faceHidden || ap.alarming) return void say(w, t, "Whoa. Who are you with, mate?");
   if (st.banned.includes(ap.faceId) && ap.faceCover < 0.5) return void say(w, t, "Nice try. You're on the list, vest or no vest.");
   st.gates[g.gate] = { until: s.tick + 60 * 4, for: by.id };
+  if (ap.role === "police") return void say(w, t, "Oh. Afternoon, officer. Go on through.");
   say(w, t, pick(s.rng.world, ["Alright, mate. Busy one today.", "Go on through, pal. They've got you on the north side?", "Morning. Radio's playing up again."]));
 }
 
@@ -753,7 +755,7 @@ export function stepRules(w: World): void {
   // Somebody on the pitch who should not be: the referee stops play if he notices.
   const area = areaAt(pc.x, pc.y);
   const role = appearance(s, pc).role;
-  const intruding = area.id === "pitch" && role !== "referee" && role !== "footballer" && !pc.hiddenIn;
+  const intruding = area.id === "pitch" && invades(role) && !pc.hiddenIn;
   if (intruding) {
     st.flags.offPitchSince = 0;
     st.flags.onPitchSince ||= tick;
@@ -814,10 +816,12 @@ export function stepRules(w: World): void {
     const ap = appearance(s, pc);
     const wanted = (dg.npc!.sus[pc.id] ?? 0) > 0.4 || (st.banned.includes(ap.faceId) && ap.faceCover < 0.5) || ap.sinister || ap.grisly;
     const pass = [pc.hand, ...pc.pockets].some((id) => id && (s.items[id].def === "staff_pass" || (s.items[id].def === "hands" && staffHands(w, s.items[id]))));
-    if (VENUE.features.staffPass && !pass && ["steward", "police", "catering", "cleaner"].includes(ap.role) && !wanted) {
+    // Whoever's dressed for it (roles.ts): a steward, the police, catering, a cleaner, Lenny.
+    const dressed = opens(ap.role, "staffdoor");
+    if (VENUE.features.staffPass && !pass && dressed && !wanted) {
       if (!dg.npc!.bubble) say(w, dg, "Pass, please. ...No pass, no entry. Rules.");
-    } else if (["steward", "police", "catering", "cleaner"].includes(ap.role) && !wanted) {
-      if (st.doorPass !== pc.id) { st.doorPass = pc.id; st.gates.staffdoor = { until: tick + 200, for: pc.id }; say(w, dg, ap.role === "catering" ? "Morning, chef." : ap.role === "cleaner" ? "In you go, love." : "All right, mate."); }
+    } else if (dressed && !wanted) {
+      if (st.doorPass !== pc.id) { st.doorPass = pc.id; st.gates.staffdoor = { until: tick + 200, for: pc.id }; say(w, dg, ap.role === "catering" ? "Morning, chef." : ap.role === "cleaner" ? "In you go, love." : ap.role === "mascot" ? "Afternoon, Lenny." : "All right, mate."); }
     } else if (!st.gates.staffdoor || st.gates.staffdoor.until < tick) {
       if (!dg.npc!.bubble) say(w, dg, wanted ? "Not you again." : "Staff only, mate.");
     }

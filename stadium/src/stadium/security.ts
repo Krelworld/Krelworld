@@ -3,6 +3,7 @@ import { shrugOff } from "./coke";
 import { maybeSnitch } from "./witness";
 import { climb, ladderNear, roofOf, roofs } from "./roofs";
 import { appearance, looksPermitted } from "../core/identity";
+import { blowCover, coverBlown, outOfPlace } from "./roles";
 import { defOf, hasProp, moveItem } from "../core/items";
 import { registerVerb } from "../core/verbs";
 import { chance, pick } from "../core/rng";
@@ -61,24 +62,14 @@ export function smokeBetween(w: World, ax: number, ay: number, bx: number, by: n
   return false;
 }
 
-/** The worst thing this person looks like they are doing just by being here. */
-/** Rooms a hi-vis vest alone won't get you into: the dressing rooms, the officials', the tunnel, the
- *  kit room, the security office. (Concourses, stands, staff corridors: a vest is enough.) */
-export const HIGH_SECURITY = new Set(["security", "dress_home", "dress_away", "ref_room", "tunnel", "kitroom"]);
 export const inVest = (w: World, t: Actor) => !!t.worn.outer && w.state.items[t.worn.outer]?.def === "hivis";
-/** Seen doing something in the vest: they know he's not one of theirs now. */
-export const vestBlown = (w: World, t: Actor) => inVest(w, t) && (w.state.stadium!.flags.vestBlown ?? 0) > w.state.tick;
+/** Seen doing something in the vest: they know he's not one of theirs now. (Every uniform: roles.ts coverBlown.) */
+export const vestBlown = (w: World, t: Actor) => inVest(w, t) && coverBlown(w, t);
 
-function trespass(w: World, t: Actor, area: Area): number {
-  // Nobody can see whether you have a ticket in your pocket: only the turnstiles check.
-  if (area.access === "ticket" || area.access === "public") return 0;
-  if (inVest(w, t) && appearance(w.state, t).role === "steward") {
-    if (vestBlown(w, t)) return area.pitch ? (area.id === "pitch" ? 3 : 1.2) : area.access === "restricted" ? 1 : 0.7;
-    if (HIGH_SECURITY.has(area.id)) return 1;
-  }
-  if (looksPermitted(w.state, t, area as any)) return 0;
-  if (area.pitch) return area.id === "pitch" ? 3 : 1.2;
-  return area.access === "restricted" ? 1 : area.access === "staff" ? 0.7 : 0.4;
+/** The worst thing this person looks like they are doing just by being here, to this onlooker: the role
+ *  table's judgement (roles.ts). Nobody can see whether you have a ticket in your pocket: only the turnstiles check. */
+export function trespass(w: World, t: Actor, area: Area, viewer?: Actor): number {
+  return outOfPlace(w, t, area, viewer);
 }
 
 /** Does this person match a description going round? */
@@ -131,7 +122,8 @@ export function crime(w: World, by: Actor, what: string, severity: number, victi
   st.incidents.push({ t: s.tick, what, by: by.id, blamed: ap.team, severity, seenBy: seen.length });
   w.bus.emit({ type: "incident", t: s.tick, what, by: by.id, blamed: ap.team, severity, seen: seen.length, victim: victim?.id });
   if (!seen.length) return 0;
-  if (inVest(w, by)) st.flags.vestBlown = s.tick + 60 * 240;
+  // Seen at it in a uniform: it's blown (roles.ts).
+  if (by.id === st.pc) blowCover(w, by);
   // From a roof, unless somebody was close, all they saw was a fat bloke up there: no face to go on.
   const faceless = !!by.roof && !seen.some((a) => Math.hypot(a.x - by.x, a.y - by.y) < 9);
   st.wanted.push({
@@ -250,7 +242,7 @@ function decideIntent(w: World, g: Actor, t: Actor): Npc["intent"] {
   const n = g.npc!, st = w.state.stadium!, area = areaAt(t.x, t.y);
   if (n.crime >= 3) return n.job === "police" ? "arrest" : "detain";
   if (n.crime >= 2) return "detain";
-  if (area.pitch && !looksPermitted(w.state, t, area as any)) return "detain";
+  if (area.pitch && outOfPlace(w, t, area) > 0) return "detain";
   // In the game a first minor offence gets a talking-to, not the door.
   if (n.crime >= 1) return soft(w, t) && n.crime < 2 && st.warnings < 2 ? "warn" : "eject";
   if (st.banned.includes(appearance(w.state, t).faceId) && area.access !== "public") return "eject";
@@ -295,7 +287,7 @@ export function stepSecurity(w: World, g: Actor): void {
         const area = areaAt(t.x, t.y);
         let rate = 0;
         // The police are not interested in who is allowed where; only in crimes.
-        const tr = n.job === "police" ? 0 : trespass(w, t, area);
+        const tr = n.job === "police" ? 0 : trespass(w, t, area, g);
         if (tr) rate += tr * (Math.hypot(t.vx, t.vy) > 3 ? 1.6 : 1);
         if (appearance(s, t).alarming) rate += 1.4;
         rate += wantedMatch(w, g, t);
@@ -338,7 +330,7 @@ export function stepSecurity(w: World, g: Actor): void {
       const visible = canSee(w, g, t, 26);
       if (visible) n.lastSeen = { x: t.x, y: t.y, t: tick };
       // Left the area and did nothing wrong: job done.
-      if (n.crime === 0 && !trespass(w, t, areaAt(t.x, t.y)) && wantedMatch(w, g, t) < 0.3) {
+      if (n.crime === 0 && !trespass(w, t, areaAt(t.x, t.y), g) && wantedMatch(w, g, t) < 0.3) {
         say(w, g, "And stay out.");
         n.sus[t.id] = 0.3;
         return setMode(w, g, "routine");
@@ -696,7 +688,8 @@ export function changedClothes(w: World, pc: Actor): void {
   const saw = after.filter((a) => canSee(w, a, pc, 20));
   if (saw.length) {
     const ap = appearance(s, pc);
-    for (const wd of st.wanted) if (wd.until > tick) wd.look = ap.look;
+    // Seen doing it: the description goes round with the new look, and the new face if he's put one on.
+    for (const wd of st.wanted) if (wd.until > tick) { wd.look = ap.look; if (wd.face) wd.face = ap.faceId; }
     say(w, saw[0], "Getting changed won't help you, sunshine.");
     return;
   }

@@ -1,0 +1,185 @@
+{
+ "name": "victory-milk",
+ "seed": "qa-victory",
+ "about": "The film after an England win with the scene before the glass (owner, 2 Dec): the lads shout, the two women oblige (bars), Grozz asks for milk, everybody gets it. Held still at stated moments.",
+ "everyMs": 60000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[2,0]; return 'score set'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=3000; return 1"
+  },
+  {
+   "do": "fast",
+   "s": 3000
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "return 'women: '+sc.afterparty.girls.length"
+  },
+  {
+   "do": "shot",
+   "name": "3.0s-victory"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=4800; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "4.8s-get-them-out"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=7100; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "7.1s-tops-up"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=8000; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "8.0s-bars"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=8900; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "8.9s-how-about-milk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=10500; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "10.5s-yeah-milk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=11700; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "11.7s-the-milk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=12600; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "12.6s-soaked"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=15200; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "15.2s-the-glass-after-it"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=19400; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "19.4s-the-lion"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.finishNow(); return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  }
+ ]
+}

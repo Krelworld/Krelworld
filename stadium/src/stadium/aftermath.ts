@@ -65,6 +65,7 @@ export function digest(w: World): Digest {
   add(n("tl_flayed") || n("trophies"), "face");
   add(n("riotGlass") && n("riotLion"), "riot");
   add(n("riotGlass") && !n("riotLion"), "glass");
+  add(n("riotMilk"), "milk");
   add(n("tl_ballExploding"), "ball_exploding");
   add(n("breachAt"), "breach");
   add(n("tl_mauled") || n("maulings"), "mauled");
@@ -130,6 +131,7 @@ export const LINES: Record<string, Line> = {
   f_face: { who: "pen", dir: N, text: "A man was seen wearing another man's face. Stewards checked his ticket, which was valid." },
   f_riot: { who: "pen", dir: N, text: "During the celebrations a supporter was glassed, and the England mascot was kicked by around sixty people. Police describe the mood as good-natured." },
   f_glass: { who: "pen", dir: N, text: "During the celebrations a supporter received a pint glass to the face. Police say it was thrown in a spirit of joy." },
+  f_milk: { who: "pen", dir: N, text: "During the celebrations two supporters sprayed the crowd with breast milk, on request. Trading standards say it should have been pasteurised." },
   f_ball_exploding: { who: "pen", dir: N, text: "The match ball exploded. The manufacturer says this is within tolerance." },
   f_breach: { who: "pen", dir: N, text: "A coach was driven through the stadium wall. Engineers say the ground is fine, apart from the hole." },
   f_mauled: { who: "pen", dir: N, text: "A dog mauled a number of people. Its owner describes it as a therapy dog, and the people as stressful." },
@@ -231,7 +233,7 @@ export interface Beat { key: string; fact?: string }
 /** A short strap for each fact, shown under the newsreader while she reads it. */
 export const STRAPS: Record<string, string> = {
   ref_killed: "Referee dies", player_killed: "Footballer killed", killed_many: "Deaths at the ground", killed_one: "Death at the ground",
-  face: "Man in another man's face", riot: "Mascot kicked by sixty", glass: "Supporter glassed", ball_exploding: "Match ball explodes",
+  face: "Man in another man's face", riot: "Mascot kicked by sixty", glass: "Supporter glassed", milk: "Crowd sprayed with milk", ball_exploding: "Match ball explodes",
   breach: "Coach through wall", mauled: "Dog mauls several", ball_chocolate: "Team eats football", ball_magnetic: "Magnet found in goal",
   ball_decoy: "Two footballs", no_ref: "No referee", two_refs: "Two referees", impostor: "Unappointed referee", twelfth: "Unknown goalscorer",
   drinks: "Players' drinks tested", player_arrested: "Footballer arrested", bus: "Team bus crashes", streak: "Naked man on pitch",

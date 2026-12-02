@@ -79,6 +79,8 @@ test("the day's events are counted as they happen, and the digest puts the worst
   assert.equal(st.flags.tl_stamped, 2);
   const d = digest(w);
   assert.deepEqual(d.facts, ["killed_many", "face", "riot", "ball_exploding", "ball_chocolate", "flares"]);
+  st.flags.riotMilk = 1;
+  assert.deepEqual(digest(w).facts.slice(0, 4), ["killed_many", "face", "riot", "milk"]);
   assert.equal(d.round, "qf");
   // The tally is part of the saved day: a checkpoint keeps it.
   assert.equal(structuredClone(w.state).stadium!.flags.tl_flayed, 1);

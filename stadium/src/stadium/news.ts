@@ -65,6 +65,7 @@ export function newsReport(w: World): Bulletin {
   // (WP8: what the supporters did after the whistle, which the paper used to know nothing about.)
   if (f.riotGlass && f.riotLion) lines.push(`After the whistle a supporter was glassed and Lenny the Lion, the England mascot, was kicked by around sixty people. Police describe the mood as "good-natured".`);
   else if (f.riotGlass) lines.push(`After the whistle a supporter received a pint glass to the face. Police say it was thrown "in a spirit of joy".`);
+  if (f.riotMilk) lines.push(`Two supporters sprayed the crowd with breast milk, on request. Trading standards say it "should have been pasteurised".`);
   if (f.pitchInvasions) lines.push(`A spectator ran onto the pitch${f.pitchInvasions > 1 ? ` ${f.pitchInvasions} times` : ""}. He was described as "large" and "not quick".`);
 
   // Blame.

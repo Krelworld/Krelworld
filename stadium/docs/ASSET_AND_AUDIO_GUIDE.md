@@ -70,6 +70,8 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   the officer "Julian" (`7p1Ofvcwsv7UBPoFNcpI`); his radio "Sally Ford" (`kBag1HOZlaVBH7ICPE8x`). The pitch and
   tone treatments for Shezleigh and the kids are this session's guess at the opening's, which were not recorded.
   Sound effects (ElevenLabs, unheard): `evs_belch`, `evs_knock`, `evs_creak`, `evs_rack`, `evs_shotgun`.
+- **The film's milk scene (2 Dec, unheard):** `ev_ap_tits_g`, `ev_ap_milk_g` (Grozz), `ev_ap_tits_lads`, `ev_ap_milk_lads` ("Eastend Steve",
+  "Clyde" and "Harry" laid over each other), `ev_ap_goon` ("Lucy" and "Lizzie"), and the effect `evs_squirt`; `tools/afterparty-voices.py`.
 - **Pictures for the evening (PixelLab, 2 Dec):** `scenes/bedroom.png` (made with `tools/pl_img.py` and the front
   room as its style picture, so the two match), `scenes/garden.png` (the back garden, the same way), `scenes/shotgun.png`, `scenes/codec_clive.png` (styled on the
   phone portraits). Everything else in the evening is the opening's art and the game's sprites.

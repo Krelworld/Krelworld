@@ -653,18 +653,23 @@ function wellUsed(seed: string) {
 }
 
 test("England can still lose", () => {
+  // (Twenty-four seeded matches with all four used well; the first ten of them untouched, for the comparison.
+  // Measured over thirty on 2 Dec: 13 won untouched, 28 with all four, 27 with the magnetic ball alone.)
+  const N = 24;
   let won = 0, base = 0, used = 0;
-  for (let k = 0; k < 10; k++) {
+  for (let k = 0; k < N; k++) {
     const r = wellUsed(`lose${k}`);
     if (r.m.winner === 0) won++;
     used += r.used;
+    if (k >= 10) continue;
     const u = match(`lose${k}`, { half: 450 });
     until(u.w, () => u.m.phase === "finished", 60 * 60 * 60);
     if (u.m.winner === 0) base++;
   }
-  console.log(`# England win ${won} of 10 with all four used well (${used} of 40 used); ${base} of 10 untouched`);
-  assert.ok(used >= 36, "they were used");
-  assert.ok(won < 10, "England won every one");
+  console.log(`# England win ${won} of ${N} with all four used well (${used} of ${N * 4} used); ${base} of the first 10 untouched`);
+  assert.ok(used >= N * 4 * 0.9, "they were used");
+  assert.ok(won < N, "England won every one");
+  assert.ok(won > base * (N / 10), "and they are worth having");
 });
 
 test("the short test day has no ball works", () => {

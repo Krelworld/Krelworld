@@ -340,7 +340,7 @@ export function drawBalls(h: BallsHost): void {
         fxp.dot(0, 1.2 * M, 2.2 * (1 - k) * M, 0xffffff, 0.75 * (1 - k));
       }
       if (t > 0.3) for (let i = 0; i < 8; i++) { const k = Math.min(1, (t - 0.3) / 2), a = i * 0.8; fxp.dot(Math.cos(a) * (0.6 + 2.4 * k) * M, (1.6 + 6 * k + (i % 3) * 0.5) * M, (0.7 + 1.3 * k) * M, i % 2 ? 0x1d1f24 : 0x34373d, 0.85 * (1 - k)); }
-      if (t < 1.6) for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.2, x = Math.cos(a) * (3 + (i % 4) * 1.6) * t * M, up = (0.6 + 9 * t - 8 * t * t * (1 + (i % 3) * 0.25)) * M; if (up > -2) fxp.box(x, Math.max(0, up), pn, pn, i % 2 ? 0xf4f4f4 : INK).box(x, Math.max(0, up) + pn * 0.25, pn * 0.5, pn * 0.5, i % 2 ? INK : 0xf4f4f4); }
+      if (t < 1.6) for (let i = 0; i < 10; i++) { const a = i * 0.63 + 0.2, x = Math.cos(a) * (3 + (i % 4) * 1.6) * t * M, up = (0.6 + 9 * t - 8 * t * t * (1 + (i % 3) * 0.25)) * M; if (up <= -2) continue; const u0 = Math.max(0, up); if (i % 3 === 0) fxp.box(x, u0, pn * 1.3, pn * 0.55, INK).box(x - pn * 0.4, u0 + pn * 0.5, pn * 0.5, pn * 0.7, INK); else if (i % 3 === 1) fxp.dot(x, u0 + pn * 0.5, pn * 0.5, 0xa01414).dot(x + pn * 0.5, u0 + pn * 0.2, pn * 0.3, 0xc82020); else fxp.tri(x - pn * 0.6, u0, x + pn * 0.6, u0 + pn * 0.2, x, u0 + pn, i % 2 ? 0xe9e9e9 : 0xc23030); }
     }
   }
   v.boots = v.boots.filter((b) => tick - b.tick < 20 * 60 && tick >= b.tick);
@@ -477,7 +477,7 @@ export function ballsOwnBall(h: BallsHost): boolean {
 }
 
 /** Sat watching while there are two balls on the pitch: the whole width, centred between them. */
-export function ballsSeat(h: BallsHost): { span: number; x: number; y: number } | null {
+export function ballsSeat(h: BallsHost): { span: number; x: number; y: number; edge?: number } | null {
   const m = h.s.match, sec = m?.second;
   if (!m) return null;
   const v = VIEWS.get(h), now = performance.now(), tick = h.s.tick, b = m.ball;
@@ -491,7 +491,7 @@ export function ballsSeat(h: BallsHost): { span: number; x: number; y: number } 
     // The feast from the first bite to the last; a decoy all the while it is live (it is the joke, not the match).
     if (sec.kind === "chocolate" && sec.eatFrom !== undefined) return { span: 15, x: sec.x, y: sec.y };
     // (In the net: the picture takes in the net and the corner flag they have run to, to dance.)
-    if (sec.kind === "decoy" && sec.goalAt !== undefined) { const gs = Math.sign(sec.x) || 1, cy = (sec.y >= 0 ? 1 : -1) * (HW - 3); return { span: 30, x: gs * (HL - 4), y: (sec.y + cy) / 2 }; }
+    if (sec.kind === "decoy" && sec.goalAt !== undefined) { const gs = Math.sign(sec.x) || 1; return { span: 22, x: gs * (HL - 2.5), y: sec.y * 0.5, edge: HL }; }
     if (sec.kind === "decoy") return { span: 26, x: sec.x, y: sec.y };
     return { span: 60, x: (b.x + sec.x) / 2, y: (b.y + sec.y) / 2 };
   }

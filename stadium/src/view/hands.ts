@@ -329,7 +329,9 @@ export class Hands {
     for (const el of up) if (!this.seen.has(el)) this.seen.set(el, now);
     for (const el of [...this.seen.keys()]) if (!up.includes(el as HTMLElement)) this.seen.delete(el);
     if (up.length > 1) {
-      const newest = up.reduce((a, b) => ((this.seen.get(b) ?? 0) >= (this.seen.get(a) ?? 0) ? b : a));
+      // (What he just caused keeps the slot for its first two seconds, whatever else turns up meanwhile.)
+      const strap = up.find((el) => el.id === "chainStrap" && now - (this.seen.get(el) ?? now) < 2200);
+      const newest = strap ?? up.reduce((a, b) => ((this.seen.get(b) ?? 0) >= (this.seen.get(a) ?? 0) ? b : a));
       for (const el of up) if (el !== newest) { if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     }
     // Nothing in the slot while a sheet is open (it would lie across the sheet's own heading).

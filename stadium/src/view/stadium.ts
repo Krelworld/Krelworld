@@ -2015,6 +2015,8 @@ export class StadiumScene extends Phaser.Scene {
     const mm = (t: number) => { const sec = Math.max(0, Math.ceil(t / 60)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
     if (pc && !pc.hiddenIn && !st.custody && !this.cine && this.mainOpt?.action?.verb !== "hide") for (const v of Object.values(st.vehicles)) {
       if (v.drivenBy || Math.hypot(v.x - pc.x, v.y - pc.y) > 13) continue;
+      // (Only on the lorry itself: pinned to the screen's edge with the lorry out of the picture, it read as whatever else was in it.)
+      { const wv = this.cameras.main.worldView, vx = P.sx(v.x, v.y), vy = P.sy(v.x, v.y); if (vx < wv.x || vx > wv.right || vy < wv.y || vy > wv.bottom) continue; }
       const left = v.until - tick;
       const text = v.kind === "lorry" ? (v.state === "loading" ? `TO THE GROUND ${mm(left)}` : v.state === "unloading" && left < 60 * 600 ? `BACK TO THE PUB ${mm(left)}` : "")
         : v.state === "parked" && left < 60 * 3600 ? `TO THE GROUND ${mm(left)}` : v.state === "loading" ? "TO THE GROUND NOW" : "";
@@ -3292,7 +3294,7 @@ export class StadiumScene extends Phaser.Scene {
     // Camera: follow the player; sitting down gives the TV view of the pitch.
     let tx: number, ty: number;
     if (pc?.seated) {
-      const two = ballsSeat(this), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = Math.max(0, HL + 4 - span / 2);
+      const two = ballsSeat(this), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = two?.edge ?? Math.max(0, HL + 4 - span / 2);
       const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
       // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.

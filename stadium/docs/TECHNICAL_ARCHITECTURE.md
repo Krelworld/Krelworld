@@ -34,9 +34,25 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
 - **The four shared rules** (frozen): `machine.ts` (custody of owned things, obligation, attraction,
   attention; stimuli and problems), `cause.ts` (the cause graph: `rootCause`, `linkCause`; credits chains to
   Grozz), `rigs.ts` (contraptions on those rules).
+- **Roles (WP3), `roles.ts`:** one table of what each disguise is: the areas it belongs in, the gates it opens,
+  its powers (arrest, rulings), who sees through it, what blows it, and the Wardrobe's words. Everything that
+  used to keep its own list reads it: the areas' `roles` in `layout.ts` (so `roles.ts` must never import
+  `layout.ts`), `looksOutOfPlace` (context), `mayPass` (npc), `trespass` and blown uniforms (security), the
+  doorman and the turnstile flash (rules), arrest (police), `pitchClear` (kickoff), `outfitSummary` (the view).
+  A worn face changes who he is (`appearance().faceId`): bans, descriptions and cameras go by it, and a face
+  that belongs to a real holder of the uniform's role fools the colleagues who would know better.
+  `test/roles.test.ts` walks every role through every area and gate.
 - **Security:** `security.ts` (suspicion, watch, approach, chase, apprehend, intent: warn, eject, detain,
   arrest; custody room; `soft()` makes it gentler for Grozz in the game build, including four seconds before
   anyone can grab him), `police.ts` (tip-offs, searches, arrests), `coverup.ts`, `detector.ts`.
+- **Detention (WP3):** in the game build a capture that isn't an arrest ends in the **stewards' cabin** outside the
+  ground (area `cabin`, gate `cabindoor`, spots `cabinBench`, `cabinDesk`, `cabinLocker`, `cabinCall`, `cabinBack`),
+  kept by the custody steward (job `warden`, "Steward Malcolm", game build only, spawned last so ids don't
+  shift). `resolveNow` and `stepDetention` in `security.ts` run it: the form, the radio call that empties the
+  room, the locker (it lives in the cabin now), the other detainee, bribe, sob story, walking out. Every ending
+  leaves him by the cabin door, outside the ground, with three seconds' grace (`test/custody.test.ts`). The chief
+  stays in the security office. The older tests' path (`PACE.calm` off: the march to the security office,
+  `detainedUntil`, police collection) is unchanged.
 - **Items and actions:** `core/items.ts`, `affordances.ts`, `context.ts` (`options(w, pc, picked)` builds the
   list of things he can do here), `outcomes.ts` (`whatItDoes`: the line saying what a press will do;
   `statusOf`: what's happening to him), `rules.ts` (most verbs, shops, pawn, bribe, impostor rulings).
@@ -74,7 +90,8 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   first ten seconds), state tags, the main button with its hint line, "…", the fist switch, throw, the hand
   slot, the dog's orders, sheets (the one-screen pause menu and its notebook, go back and settings sheets; the
   bag's two tabs; phone). Since WP3 the HUD is about half the area it was: the last block of the stylesheet
-  ("WP3: the HUD at about half the size") sets every size; what you see is small, what you press is not
+  ("WP3: the HUD at about half the size") sets every size, and words are in Barlow Condensed (labels) and
+  Barlow (sentences): no pixel faces for text anywhere, canvas text included (`FONT_POP`, `FONT_TALK`); what you see is small, what you press is not
   (`.hit44` gives a button an invisible margin up to 44 points). `tools/qa/scenarios/hudsize.json` measures it.
   Rooms: going in counts at 0.3 m inside a building's outline, coming out only 1.1 m clear (`ROOM_IN`,
   `ROOM_OUT`), and each trip through a door cancels the last one's timers (`doorGen`): one dip each way.

@@ -76,7 +76,7 @@
   },
   {
    "do": "eval",
-   "js": "const pc = sc.pc, f = Object.values(sc.s.actors).filter((a) => a.npc && (a.npc.job === 'fan' || a.npc.job === 'local') && !a.dead && !a.seated && !a.hiddenIn).sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0]; sc.picked = f.id; return 'he has his eye on ' + f.name",
+   "js": "const pc = sc.pc, s = sc.s; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden'].includes(j) && Math.hypot(a.x - pc.x, a.y - pc.y) < 45) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 200 }]; } } const f = Object.values(s.actors).filter((a) => a.npc && (a.npc.job === 'fan' || a.npc.job === 'local') && !a.dead && !a.seated && !a.hiddenIn).sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0]; sc.picked = f.id; return 'stewards and police sent away for the photographs; he has his eye on ' + f.name",
    "ms": 1200
   },
   {

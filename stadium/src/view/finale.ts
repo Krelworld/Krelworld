@@ -128,7 +128,7 @@ export class Finale {
       else if (t < dragAt) {
         // Cuffed: bent over with his back to him, two clicks.
         P.set(pc.id, { x: p0.x, y: p0.y, facing: toG + Math.PI, pose: "bent", k: 0 });
-        this.cuffs = { x: p0.x - Math.cos(toG) * 0.22, y: p0.y - Math.sin(toG) * 0.22, on: t >= cuffAt + 260 ? 2 : t >= cuffAt + 60 ? 1 : 0, at: a.t0 + cuffAt + (t >= cuffAt + 260 ? 260 : 60) };
+        this.cuffs = { x: p0.x + Math.cos(toG) * 0.24, y: p0.y + Math.sin(toG) * 0.24, on: t >= cuffAt + 260 ? 2 : t >= cuffAt + 60 ? 1 : 0, at: a.t0 + cuffAt + (t >= cuffAt + 260 ? 260 : 60) };
         once("click1", cuffAt + 60, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); });
         once("click2", cuffAt + 260, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); sc.buzz(15); sc.popup(p0.x, p0.y - 0.2, "CLICK", "#e8edf2"); });
       } else {

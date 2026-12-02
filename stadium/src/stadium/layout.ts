@@ -220,8 +220,9 @@ export const PREPCENTRE = {
     printer: { x0: -1.4, x1: 0.5, h: 2.2, windows: [-1.05, -0.45, 0.15] },
     programmer: { x0: 0.95, x1: 2.25, h: 2.0, windows: [1.6] },
     gramophone: { x0: 2.7, x1: 5.6, h: 1.5, windows: [2.95, 3.55, 4.15, 4.75, 5.35] },
-    telex: { x0: 6.05, x1: 7.15, h: 1.5, windows: [6.6] },
-  },
+    // (The telex stands on its own east of the dial, out from under the Army & Navy's roof, which hid it in the row.)
+    telex: { x0: 4.4, x1: 5.5, h: 1.5, windows: [4.95], y0: 67.3, y1: 68.0, standY: 68.8 },
+  } as Record<string, { x0: number; x1: number; h: number; windows: number[]; y0?: number; y1?: number; standY?: number }>,
   /** The sign's gantry: two posts at the back corners, the board between them at height 3.3 to 4.3. */
   gantry: { x0: -3.3, x1: 7.3, y: 62.35, z0: 3.3, z1: 4.3 },
   dial: { x: 1.6, y: 67.0, stand: { x: 1.6, y: 67.8 } },
@@ -243,7 +244,7 @@ const QF_PROPS: Wall[] = [
   prop((BALLWORKS.vend.x0 + BALLWORKS.vend.x1) / 2, BALLWORKS.vend.y1, BALLWORKS.vend.x1 - BALLWORKS.vend.x0, BALLWORKS.vend.y1 - BALLWORKS.vend.y0, BALLWORKS.vend.h),
   prop((BALLWORKS.feeder.x0 + BALLWORKS.feeder.x1) / 2, BALLWORKS.feeder.y1, BALLWORKS.feeder.x1 - BALLWORKS.feeder.x0, BALLWORKS.feeder.y1 - BALLWORKS.feeder.y0, BALLWORKS.feeder.h),
   // The Preparation Centre (prepcentre.ts): the five machines, the dial's post, the tube mast.
-  ...Object.values(PREPCENTRE.machines).map((mc) => prop((mc.x0 + mc.x1) / 2, PREPCENTRE.y1, mc.x1 - mc.x0, PREPCENTRE.y1 - PREPCENTRE.y0, mc.h)),
+  ...Object.values(PREPCENTRE.machines).map((mc) => prop((mc.x0 + mc.x1) / 2, mc.y1 ?? PREPCENTRE.y1, mc.x1 - mc.x0, (mc.y1 ?? PREPCENTRE.y1) - (mc.y0 ?? PREPCENTRE.y0), mc.h)),
   prop(PREPCENTRE.dial.x, PREPCENTRE.dial.y + 0.15, 0.3, 0.3, 1.4),
   prop(PREPCENTRE.run[0][0], PREPCENTRE.run[0][1] + 0.2, 0.4, 0.4, 3),
 ];

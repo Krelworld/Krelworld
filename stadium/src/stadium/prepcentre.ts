@@ -126,11 +126,11 @@ const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
 export function prepSpots() {
   const P = PREPCENTRE, flip = VENUE.id === "sf";
   const machines = MACHINES.map((id) => {
-    const mc = P.machines[id];
+    const mc = P.machines[id], y0 = mc.y0 ?? P.y0, y1 = mc.y1 ?? P.y1, standY = mc.standY ?? P.standY;
     return {
-      id, x0: Math.min(mx(mc.x0), mx(mc.x1)), x1: Math.max(mx(mc.x0), mx(mc.x1)), y0: P.y0, y1: P.y1, h: mc.h,
+      id, x0: Math.min(mx(mc.x0), mx(mc.x1)), x1: Math.max(mx(mc.x0), mx(mc.x1)), y0, y1, standY, h: mc.h,
       /** Each window: what it makes, where it is on the machine's front, and where to stand at it. */
-      windows: mc.windows.map((x, i) => ({ kind: WINDOWS[id][i], x: mx(x), y: P.y1, stand: { x: mx(x), y: P.standY } })),
+      windows: mc.windows.map((x, i) => ({ kind: WINDOWS[id][i], x: mx(x), y: y1, stand: { x: mx(x), y: standY } })),
     };
   });
   return {
@@ -140,7 +140,7 @@ export function prepSpots() {
     /** The tube, [x, y, height], from the top of the mast into the outer wall. */
     run: P.run.map(([x, y, z]) => [mx(x), y, z] as [number, number, number]),
     /** Where each product comes out inside the ground (the cut-away looks here): the dressing rooms, the officials' room. */
-    rooms: { home: { x: -17, y: -55 }, away: { x: 17, y: -55 }, ref: { x: 0, y: -54 } },
+    rooms: { home: { x: flip ? 19.35 : -19.35, y: -57.5 }, away: { x: flip ? -14.65 : 14.65, y: -57.5 }, ref: { x: -1.12, y: -55 } },
   };
 }
 const roomFor = (kind: string, team: TeamIdx) => { const r = prepSpots().rooms; return kind === "var" ? r.ref : team === 0 ? r.home : r.away; };
@@ -149,9 +149,9 @@ const free = (w: World, pc: Actor) => pc.id === w.state.stadium!.pc && !pc.seate
 /** The window he's stood at, if any: in front of the row, within reach of one. */
 export function windowAt(pc: Actor): { machine: Machine; kind: string } | null {
   const sp = prepSpots();
-  if (pc.y < sp.y1 - 0.1 || pc.y > sp.standY + 0.9) return null;
   let best: { machine: Machine; kind: string } | null = null, bd = REACH;
   for (const mc of sp.machines) for (const wd of mc.windows) {
+    if (pc.y < mc.y1 - 0.1 || pc.y > mc.standY + 0.9) continue;
     // A machine with one window answers anywhere along its front.
     const d = mc.windows.length === 1 ? Math.max(0, Math.abs(pc.x - (mc.x0 + mc.x1) / 2) - (mc.x1 - mc.x0) / 2) : Math.abs(pc.x - wd.x);
     const lim = mc.windows.length === 1 ? REACH : 0.31;

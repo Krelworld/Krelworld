@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type * as T3 from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { G } from "../../G";
+import { isMobile } from "../../mobile/flag";
 import { synth } from "../../audio/Synth";
 import { voice } from "../../audio/Voice";
 import { CHARACTERS } from "../../../data/characters";
@@ -61,6 +62,41 @@ interface Loaded {
 }
 
 /** Start fetching three.js and every model now (call this as the bedroom scene starts, so it's ready by the wormhole). */
+/** Phones: the models' textures are drawn down to this many px (from 2048). */
+const PHONE_TEX = 512;
+
+/** Phones: every texture in a model drawn down to `max` px on its longest side, and the full-size image let go. */
+function shrinkTextures(root: T3.Object3D, max: number) {
+  const done = new Set<T3.Texture>();
+  root.traverse((o) => {
+    const mats = (o as T3.Mesh).material;
+    if (!mats) return;
+    for (const m of Array.isArray(mats) ? mats : [mats]) {
+      for (const v of Object.values(m as unknown as Record<string, unknown>)) {
+        const t = v as T3.Texture | null;
+        if (!t || !(t as { isTexture?: boolean }).isTexture || done.has(t)) continue;
+        done.add(t);
+        const img = t.image as (CanvasImageSource & { width: number; height: number; close?: () => void }) | undefined;
+        if (!img || !img.width || !img.height || Math.max(img.width, img.height) <= max) continue;
+        const k = max / Math.max(img.width, img.height);
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k));
+        c.height = Math.max(1, Math.round(img.height * k));
+        const g = c.getContext("2d");
+        if (!g) continue;
+        g.drawImage(img, 0, 0, c.width, c.height);
+        try {
+          img.close?.();
+        } catch {
+          /* not an ImageBitmap */
+        }
+        t.image = c;
+        t.needsUpdate = true;
+      }
+    }
+  });
+}
+
 export function preloadKrelworld3d(): Promise<Loaded> {
   if (!preload) preload = loadAll();
   return preload;
@@ -87,14 +123,24 @@ async function loadAll(): Promise<Loaded> {
     for (const f of Object.values(w.clips ?? {})) files.add(f.split("#")[0]);
   }
   const gltf = new Map<string, GLTF | null>();
-  await Promise.all(
-    [...files].map((f) =>
-      loader
-        .loadAsync(f)
-        .then((g) => void gltf.set(f, g))
-        .catch(() => void gltf.set(f, null)),
-    ),
-  );
+  // (phones: the 44 models' textures are 2048 px each, about 500 MB once decoded, all at once on top of the game's
+  // own pictures: an iPhone killed the page at the hand-over. On a phone they load three at a time and each texture
+  // is shrunk to PHONE_TEX px as soon as its model is in, so the peak stays small)
+  const phone = isMobile();
+  const one = (f: string) =>
+    loader
+      .loadAsync(f)
+      .then((g) => {
+        if (phone) shrinkTextures(g.scene, PHONE_TEX);
+        gltf.set(f, g);
+      })
+      .catch(() => void gltf.set(f, null));
+  if (phone) {
+    const queue = [...files];
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      for (let f = queue.shift(); f !== undefined; f = queue.shift()) await one(f);
+    }));
+  } else await Promise.all([...files].map(one));
   const tl = new THREE.TextureLoader();
   const tex = new Map<string, T3.Texture>();
   const texFiles: Record<string, string> = { grass: "art/tiles/tile_grass.png", cobble: "art/tiles/tile_cobble.png" };
@@ -476,8 +522,16 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
   const smallScreen = Math.min(screen.width, screen.height) < 700;
   let HQ = capture || !(coarse || smallScreen || (navigator.hardwareConcurrency || 4) <= 4);
   // ---- renderer: full resolution, anti-aliased, filmic tone mapping, soft shadows
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, HQ ? 2 : 1.25));
+  // (phones: no anti-aliasing, 1 px per CSS px, small shadows, no glow, and the game's own renderer asleep while
+  // this plays: two full WebGL worlds at once ran an iPhone out of memory)
+  const phone = isMobile();
+  if (phone) {
+    HQ = false;
+    scene.game.loop.sleep();
+    scene.game.canvas.style.visibility = "hidden";
+  }
+  const renderer = new THREE.WebGLRenderer({ antialias: !phone, powerPreference: "high-performance" });
+  renderer.setPixelRatio(phone ? 1 : Math.min(window.devicePixelRatio || 1, HQ ? 2 : 1.25));
   const size = () => {
     const w = Math.max(1, wrap.clientWidth);
     const h = Math.max(1, wrap.clientHeight);
@@ -565,7 +619,7 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
   const bloom = new UnrealBloomPass(new THREE.Vector2(cw(), ch()), 0.32, 0.55, 0.88);
   // the glow needs floating-point render targets; without them it blacks the screen out, so only where supported
   const ext = renderer.extensions;
-  bloom.enabled = ext.has("EXT_color_buffer_float") || ext.has("EXT_color_buffer_half_float");
+  bloom.enabled = !phone && (ext.has("EXT_color_buffer_float") || ext.has("EXT_color_buffer_half_float"));
   composer.addPass(bloom);
   const bokeh = new BokehPass(s3, cam, { focus: 3, aperture: 0.0035, maxblur: 0.009 });
   bokeh.enabled = false;
@@ -598,7 +652,7 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
     HQ = false;
     gtao.enabled = false;
     bokeh.enabled = false;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(phone ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     sizeComposer();
   };
   // image-based light so the models' materials pick up proper highlights and soft fill
@@ -610,7 +664,7 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
   const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
   sun.position.set(-80, 140, 60);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(HQ ? 4096 : 2048, HQ ? 4096 : 2048);
+  sun.shadow.mapSize.set(HQ ? 4096 : phone ? 1024 : 2048, HQ ? 4096 : phone ? 1024 : 2048);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.04;
   sun.shadow.radius = 3;
@@ -1470,6 +1524,12 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
     const m = o as T3.Mesh;
     if (m.geometry) m.geometry.dispose();
   });
+  if (phone) {
+    // (give the GPU memory back before the game draws the credits, and wake the game up again)
+    renderer.forceContextLoss();
+    scene.game.canvas.style.visibility = "";
+    scene.game.loop.wake();
+  }
   wrap.remove();
   synth.ambience(null);
 }

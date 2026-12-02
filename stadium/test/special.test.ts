@@ -135,7 +135,7 @@ test("the plant: stood at a hatch with a token, the hatch is the big button, and
 test("the plant: each token is one football state, on whichever side's pipe it went down", () => calm(() => {
   const want: Record<string, [string, string, boolean]> = {
     rocket_tonic: ["hyper", "motivated", false], sleepy_syrup: ["lethargic", "lethargic", false], dodgy_electrolytes: ["confused", "confused", false],
-    powder: ["hyper", "hyper", true], ronson_filth: ["sick", "sick", true],
+    powder: ["hyper", "hyper", true], ronson_filth: ["sick", "sick", true], pint_filth: ["sick", "sick", true],
   };
   assert.deepEqual(TOKENS.map((t) => t.def).sort(), Object.keys(want).sort());
   for (const tk of TOKENS) for (const pipe of ["away", "home"] as const) {
@@ -145,8 +145,9 @@ test("the plant: each token is one football state, on whichever side's pipe it w
     const o = main(g, pc)!;
     assert.equal(o.label, `Put in ${pipe === "away" ? "VISITORS" : "HOME"} pipe`);
     const hint = whatItDoes(w, pc, o);
-    assert.ok(hint.startsWith(`${pipe === "away" ? "Portugal" : "England"} drink the ${tk.name}.`) && hint.length <= 72, hint);
-    assert.equal(/all match/.test(hint), whole, hint);
+    // (Sick says what will be seen and where, which takes a second line: the vat, WP after 8.)
+    assert.ok(hint.startsWith(`${pipe === "away" ? "Portugal" : "England"} drink the ${tk.name}.`) && hint.length <= (id === "sick" ? 96 : 72), hint);
+    if (id === "sick") assert.match(hint, /spew and shit themselves on the pitch/); else assert.equal(/all match/.test(hint), whole, hint);
     assert.equal(dispatch(w, o.action!).ok, true);
     assert.equal(it.loc.k, "gone", "it's gone into the machine");
     assert.equal(plantView(w)!.pipes[pipe]!.token, tk.def);

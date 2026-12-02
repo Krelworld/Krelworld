@@ -129,7 +129,7 @@ test("down the tubes: either pipe takes it, the hint says what and to whom, and 
     const m = main(g, pc), name = pipe === "home" ? "HOME" : "VISITORS", side = pipe === "home" ? "England" : "Portugal";
     assert.equal(m?.label, `Put in ${name} pipe`);
     const hint = whatItDoes(w, pc, m!);
-    assert.match(hint, new RegExp(`^${side} drink it\\.`)); assert.match(hint, /spew/); assert.match(hint, /shit themselves/); assert.match(hint, /on the pitch/);
+    assert.match(hint, new RegExp(`^${side} drink the Pub Waste\\.`)); assert.match(hint, /spew/); assert.match(hint, /shit themselves/); assert.match(hint, /on the pitch/);
     assert.equal(dispatch(w, m!.action!).ok, true);
     assert.deepEqual(carrying(g, pc), []);
     assert.ok(ev.some((e) => e.type === "special_in" && e.token === "pint_filth" && e.pipe === pipe));

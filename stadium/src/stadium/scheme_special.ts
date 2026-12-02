@@ -221,7 +221,7 @@ export function specialHint(w: World, pc: Actor, arg: string | undefined): strin
     if (!tk) return "";
     const st = tk[pipe];
     // (Said plainly: what, to whom, and where he will see it.)
-    if (st === "sick") return `${side} drink it. They spew and shit themselves on the pitch, a few at a time.`;
+    if (st === "sick") return `${side} drink the ${tk.name}. They spew and shit themselves on the pitch, a few at a time.`;
     return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}.${st === "hyper" ? " Wired men foul." : ""}`;
   }
   if (fl) return "It comes back out. Nobody drinks it.";

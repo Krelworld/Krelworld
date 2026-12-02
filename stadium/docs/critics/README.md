@@ -12,7 +12,8 @@ Evidence bundles come from `tools/qa/session.cjs` (a folder under `qa-out/`): `s
 The naive-player critic plays through `tools/qa/textplay.ts` instead.
 
 Rubrics: [visual-mobile.md](visual-mobile.md), [systemic.md](systemic.md), [comedy.md](comedy.md),
-[hands-on.md](hands-on.md) (responsiveness and mobile controls; written for WP3 from the owner's own demands).
+[hands-on.md](hands-on.md) (responsiveness and mobile controls; written for WP3 from the owner's own demands),
+[payoff.md](payoff.md) (causality and payoff; written for WP5's special footballs from the bible's demands).
 
 Trust: critics are trusted only after their findings have been compared with real first-time players (see
 `docs/playtest-observer.md`). Until then their findings are leads, not verdicts.

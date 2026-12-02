@@ -7,10 +7,9 @@
 - **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 01:33 UTC: the WP2 build, deployed
   on the owner's word on 2 Dec. The source map was not uploaded to Sentry (no CLI in that container), so
   stacks from this build in Sentry are unreadable there; read them against `dist/stadium/game.js.map`.
-- **Branch:** WP2 is on `claude/sweet-dirac-gpummo` (the branch this session was given), pushed. It starts
-  from the WP1 head (`129e419`, the same commit as `claude/determined-lamport-hhdywr`), which it extends;
-  `determined-lamport` itself was not pushed to. Bring the two together (fast-forward `determined-lamport`)
-  when the owner says so.
+- **Branch:** `claude/determined-lamport-hhdywr` and `claude/sweet-dirac-gpummo` (where WP2 was built) are
+  the same commit, pushed (on the owner's word, 2 Dec; the CLAUDE.md note another session had pushed to
+  `determined-lamport` meanwhile was merged in).
 - **WP1 is closed:** on 2 Dec the owner played the WP1 build on his iPhone for 30 minutes, causing trouble,
   and it did not freeze.
 - **WP2 (Option F clean-up) is validated:** the owner played the live build on his iPhone through the
@@ -180,7 +179,7 @@ plant, no keg), `ricky.json`, `doorflicker.json`.
 
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work (stability is priority zero).
-2. On the owner's word: fast-forward `claude/determined-lamport-hhdywr` to `claude/sweet-dirac-gpummo`.
+2. WP3 waits for the owner's word (he said not yet on 2 Dec).
 3. WP3 as written in the roadmap (the critic's leftovers in Known bugs 1 belong there); WP4 may run alongside
    (Blender install, Meshy benchmark), with at most two helpers at once.
 

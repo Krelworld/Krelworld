@@ -3818,7 +3818,7 @@ class StadiumScene extends Phaser.Scene {
     }
     if (a.off) return { base: "referee", rc: a.off.job === "referee" ? {} : { shirt: 0xd9e021 }, h: 1.8 };
     const job = a.npc?.job;
-    if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "cleanup"].includes(job)) return { base: "steward", rc: {}, h: 1.8 };
+    if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "cleanup"].includes(job)) return { base: "steward", rc: {}, h: 1.8 };
     if (job === "police" && a.npc?.mounted && this.bank.has("horse")) return { base: "horse", rc: {}, h: 2.6 };
     if (job === "police") return { base: "police", rc: {}, h: 1.85 };
     if (job === "armed") return { base: "steward", rc: { vest: 0x2a2d33, legs: 0x1a1a1a }, h: 1.85 };
@@ -3992,7 +3992,7 @@ class StadiumScene extends Phaser.Scene {
       sp.setTexture(`${key}-walk`, di * 8 + f);
     } else if (!a.seated) {
       // Standing about: whatever they're up to (drinking, smoking, chatting, cheering), else breathing.
-      const n0 = a.npc, off = Math.abs(hash(a.id)) % 997, sec = ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "police"].includes(n0?.job ?? "");
+      const n0 = a.npc, off = Math.abs(hash(a.id)) % 997, sec = ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "police"].includes(n0?.job ?? "");
       let act: string | null = n0?.gawk && n0.gawk.until > tick ? null : n0?.act ?? null;
       if (sec && Math.floor((tick + off * 7) / 480) % 4 === 0) act = "radio";
       const sheet = act && act !== "idle" && has(act) ? act : has("idle") ? "idle" : null;

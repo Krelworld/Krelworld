@@ -131,7 +131,7 @@ export function objectives(w: World): Objective[] {
   else if (been) inLine = "Back outside. Find another way in.";
   else if (carriedDefs(w).includes("ticket")) inLine = "Ticket in your pocket. Any turnstile.";
   else if ((pc?.money ?? 0) >= TICKET) inLine = `Dodgy Del sells tickets, £${TICKET}. Or stow away on the beer lorry.`;
-  else inLine = `A ticket's £${TICKET} off Dodgy Del. Cash Kings buys anything. Or stow away on the beer lorry.`;
+  else inLine = `Tickets £${TICKET} off Dodgy Del; Cash Kings buys anything. Or the beer lorry.`;
 
   const [e, o] = m.teams, sc = `${e.short} ${m.score[0]}–${m.score[1]} ${o.short}`;
   const lead = m.score[0] - m.score[1];

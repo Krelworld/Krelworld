@@ -4999,13 +4999,13 @@ class StadiumScene extends Phaser.Scene {
   /** The pause menu and the sheets off it. */
   static readonly MENUS = new Set(["menu", "notebook", "goback", "settings"]);
   pausedFrom: number | null = null;
-  sheet(kind: string, html: string) {
+  sheet(kind: string, html: string, close = true) {
     this.closeRing();
     if (StadiumScene.PAUSING.has(kind)) { if (this.pausedFrom === null && this.speed !== 0) { this.pausedFrom = this.speed; this.setSpeed(0); } }
     else this.unpauseSheet();
     const el = $("sheet");
     this.sheetKind = kind; crumb("sheet", kind);
-    el.innerHTML = html + `<button class="close" data-close="1">Close</button>`;
+    el.innerHTML = html + (close ? `<button class="close" data-close="1">Close</button>` : "");
     el.hidden = false;
   }
   closeSheet() { if (this.sheetKind) crumb("sheet", "closed"); $("sheet").hidden = true; this.sheetKind = null; this.unpauseSheet(); }
@@ -6212,20 +6212,23 @@ class StadiumScene extends Phaser.Scene {
   openMenu() {
     const st = this.s.stadium!, m = this.s.match!;
     const waits = PACE.soft && !st.flags.koGo && m.phase === "pre";
-    const goals = objectives(this.w).map((o) => `<div class="goal${o.done ? " done" : ""}"><i>${o.icon}</i><div><b>${esc(o.title)}</b><p>${esc(o.line)}</p></div><s>${o.done ? "✓" : ""}</s></div>`).join("");
-    const preps = preparations(this.w).slice(-4);
+    const goals = objectives(this.w).map((o) => `<div class="goal${o.done ? " done" : ""}"><i>${o.icon}</i><div><b>${esc(o.title)}</b><p>${esc(o.line)}</p></div>${o.id === "win" && waits ? `<button class="go" data-headin="1">Kick off<br>now</button>` : `<s>${o.done ? "✓" : ""}</s>`}</div>`).join("");
+    const all = preparations(this.w), preps = all.slice(-3);
     const tag: Record<Prep["state"], string> = { "under way": "UNDER WAY", ready: "READY", landed: "IN THE MATCH", off: "OFF" };
-    const prepHtml = preps.length ? preps.map((p) => `<div class="prep s-${p.state.replace(" ", "")}"><b>${esc(p.title)}<em>${tag[p.state]}</em></b><p><span class="who">${esc(p.who)}</span> ${esc(p.state === "under way" ? `Next: ${p.note}` : p.state === "off" ? p.note : `${p.what} ${p.note}`)}</p></div>`).join("")
+    const line = (p: Prep) => (p.state === "under way" ? `Next: ${p.note}` : p.state === "off" ? p.note : p.state === "ready" ? `${p.what} ${p.note}` : p.what);
+    const prepHtml = preps.length ? preps.map((p) => `<div class="prep s-${p.state.replace(" ", "")}"><b>${esc(p.title)}<em>${tag[p.state]}</em></b><p><span class="who">${esc(p.who)}</span> ${esc(line(p))}</p></div>`).join("")
       : `<p class="none">Nothing yet. Whatever you do to them before kick-off turns up here.</p>`;
     const bs = badges(this.w);
     const n = allReports().length;
-    this.sheet("menu", `<h2>Paused</h2><div class="goals">${goals}${waits ? `<button class="go" data-headin="1">Start the match now: kick-off in ${fmtTime(Math.max(0, (m.phaseUntil - this.s.tick) / 60))}</button>` : ""}</div>
-      <h3 class="mh">Prepared${preparations(this.w).length > 4 ? ` <small>(latest four)</small>` : ""}</h3><div class="preps">${prepHtml}${bs.length ? `<p class="tags">${bs.map((b) => `<span>${b.team === undefined ? "" : esc(m.teams[b.team].short) + " "}${esc(b.short)}</span>`).join("")}</p>` : ""}</div>
-      <div class="mgrid"><button data-menu="notes">Notebook</button><button data-menu="back">Go back</button><button data-menu="settings">Settings</button><button data-diag="1">Diagnostics${n ? ` (${n})` : ""}</button></div>`);
+    this.sheet("menu", `<h2>Paused</h2><div class="goals">${goals}</div>
+      <h3 class="mh">Prepared${all.length > 3 ? ` <small>· latest 3 of ${all.length}</small>` : ""}</h3><div class="preps">${prepHtml}${bs.length ? `<p class="tags">${bs.map((b) => `<span>${b.team === undefined ? "" : esc(m.teams[b.team].short) + " "}${esc(b.short)}</span>`).join("")}</p>` : ""}</div>
+      <div class="mgrid"><button data-menu="notes">Notebook</button><button data-menu="back">Go back</button><button data-menu="settings">Settings</button></div>
+      <div class="mfoot"><button class="diag" data-diag="1">Diagnostics${n ? ` (${n})` : ""}</button><button class="close" data-close="1">Close</button></div>`, false);
   }
   /** Everything he's heard and found out: the schemes' notes, ideas, fixes, ways in, side jobs, the log. */
   openNotebook() {
-    this.sheet("notebook", `<h2>Notebook</h2><div class="list"><button data-menu="menu">‹ Back</button></div>${notebook(this.w).map((n) => `<h2>${esc(n.title)}</h2><div class="log scheme">${n.lines.map((l) => `<p class="${l.ok ? "ok" : "q"}"><b>${l.ok ? "✓" : "?"}</b> ${esc(l.text)}</p>`).join("")}</div>`).join("")}
+    const preps = preparations(this.w);
+    this.sheet("notebook", `<h2>Notebook</h2><div class="list"><button data-menu="menu">‹ Back</button></div>${preps.length ? `<h2>Prepared</h2><div class="log">${preps.map((p) => `<p><b>${esc(p.title)}</b> ${esc(p.who)}: ${esc(p.state === "under way" ? `under way. Next: ${p.note}` : p.state === "off" ? `off. ${p.note}` : `${p.what} ${p.state === "ready" ? p.note : "In the match."}`)}</p>`).join("")}</div>` : ""}${notebook(this.w).map((n) => `<h2>${esc(n.title)}</h2><div class="log scheme">${n.lines.map((l) => `<p class="${l.ok ? "ok" : "q"}"><b>${l.ok ? "✓" : "?"}</b> ${esc(l.text)}</p>`).join("")}</div>`).join("")}
       <h2>Your notes</h2><div class="log">${[...this.rules].map((r) => `<p><b>Rule</b> ${esc(r === "post" ? "People leave their post to fix a problem." : r === "food" ? "Ronson goes for food." : r)}</p>`).join("")}${CURIOS.filter((c) => this.curios.has(c.id)).map((c) => `<p><b>Idea</b> ${esc(c.text)}</p>`).join("") || (this.rules.size ? "" : "<p>Nothing yet. Have a look round.</p>")}</div>
       <h2>Fixes (${fixesDone(this.w)}/${FIXES.length})</h2><div class="log">${this.fixesHtml()}</div>
       <h2>Side jobs (${this.mayhemDone.size}/${StadiumScene.MAYHEM.length})</h2><div class="list"><button data-jobs="1" class="primary">Side jobs: what pays ▸</button></div>

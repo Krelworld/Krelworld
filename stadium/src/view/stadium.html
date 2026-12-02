@@ -319,29 +319,32 @@
   #plan.big u.now { color: #f2c94c; }
   /* The pause menu: one screen. */
   .sheet .goals { display: flex; flex-direction: column; gap: 6px; }
-  .sheet .goal { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--night2); border-left: 5px solid #f2c94c; }
+  .sheet .goal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--night2); border-left: 5px solid #f2c94c; }
   .sheet .goal.done { border-left-color: #7fc98f; }
   .sheet .goal i { font-style: normal; font-size: 24px; line-height: 1; }
   .sheet .goal div { flex: 1; }
-  .sheet .goal b { display: block; font: 800 17px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: #fff; }
-  .sheet .goal p { margin: 2px 0 0; font: 600 14px/1.25 var(--body); color: #c9d2dc; }
+  .sheet .goal b { display: block; font: 800 16px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+  .sheet .goal p { margin: 2px 0 0; font: 600 13px/1.25 var(--body); color: #c9d2dc; }
   .sheet .goal s { text-decoration: none; font: 800 20px/1 var(--display); color: #7fc98f; }
-  .sheet .goals button.go { min-height: 40px; font: 700 15px/1.1 var(--display); text-transform: none; letter-spacing: .01em; background: #2a3340; color: #f2c94c; border: 1px solid #f2c94c; }
+  .sheet .goal button.go { flex: none; min-height: 44px; padding: 0 8px; font: 700 13px/1.05 var(--display); text-transform: none; letter-spacing: 0; background: #2a3340; color: #f2c94c; border: 1px solid #f2c94c; }
   .sheet h3.mh { margin: 2px 12px 0; font: 800 12px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
   .sheet h3.mh small { font-weight: 600; letter-spacing: .02em; text-transform: none; }
   .sheet .preps { display: flex; flex-direction: column; gap: 4px; }
   .sheet .prep { padding: 6px 10px; background: var(--night2); border-left: 4px solid #5a6676; }
   .sheet .prep.s-ready { border-left-color: #f2c94c; } .sheet .prep.s-landed { border-left-color: #7fc98f; } .sheet .prep.s-off { opacity: .6; }
-  .sheet .prep b { display: flex; justify-content: space-between; gap: 8px; font: 800 14px/1.15 var(--display); letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+  .sheet .prep b { display: flex; justify-content: space-between; gap: 8px; font: 800 13px/1.15 var(--display); letter-spacing: 0; text-transform: uppercase; color: #fff; }
   .sheet .prep b em { font-style: normal; font-size: 10px; letter-spacing: .1em; color: #111; background: #9fb0c0; padding: 2px 5px; align-self: center; white-space: nowrap; }
   .sheet .prep.s-ready b em { background: #f2c94c; } .sheet .prep.s-landed b em { background: #7fc98f; }
-  .sheet .prep p { margin: 2px 0 0; font: 600 13px/1.25 var(--body); color: #c9d2dc; }
+  .sheet .prep p { margin: 2px 0 0; font: 600 13px/1.25 var(--body); color: #c9d2dc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .sheet .prep .who { font: 800 11px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #f2c94c; margin-right: 4px; }
   .sheet .preps p.none { margin: 0; padding: 6px 10px; background: var(--night2); font-size: 13px; }
   .sheet .preps p.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; }
   .sheet .preps p.tags span { padding: 2px 6px; background: #f4efe0; color: #111; font: 800 10px/1.2 var(--display); letter-spacing: .06em; }
-  .sheet .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .sheet .mgrid button { min-height: 46px; font: 700 16px/1.1 var(--display); text-transform: none; letter-spacing: .02em; background: var(--night2); border-bottom: 1px solid var(--rule); }
+  .sheet .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .sheet .mgrid button { min-height: 44px; padding: 0 2px; font: 700 14px/1.1 var(--display); text-transform: none; letter-spacing: 0; background: var(--night2); border-bottom: 1px solid var(--rule); }
+  .sheet .mfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sheet .mfoot .close { margin: 0; }
+  .sheet .mfoot button.diag { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--dim); font: 600 13px/1 var(--body); text-transform: none; letter-spacing: 0; text-decoration: underline; }
   /* What the plans have done to the match: one small tag each, under the score. */
   #fst { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
   #fst[hidden] { display: none; }

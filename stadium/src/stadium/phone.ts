@@ -7,7 +7,9 @@
 //            steward on a door you want left unguarded); or ring in a bomb threat, which holds the
 //            kick-off or stops the match.
 //   Shezleigh  the wife. She says hello. You say something unforgivable and hang up.
-//   Spliff Ricky  a dealer who comes to you. Only once someone's given you his number.
+//   Spliff Ricky  a dealer who comes to you, wherever you are, inside the ground too. Only once someone's
+//            given you his number. A promise is kept or visibly broken: he turns up and says so, and every
+//            way his errand ends (sold, bored, nicked, flattened, can't get to you) is said out loud.
 //   Bare-Knuckle Brendan  pay him and he'll flatten anyone you point at. Same.
 // (GTA IV's phonebook that fills as you meet people; Watch Dogs 2's police hoax; Hitman 3's burner.)
 import type { World } from "../core/world";
@@ -30,9 +32,24 @@ export interface PhoneState {
   traceAt?: number;
   trackUntil?: number;
   bombs?: number;
-  dealer?: { id: string; until: number };
+  dealer?: DealerErrand;
   boxer?: { id: string; target: string; until: number; stage: number; nextHit: number };
 }
+
+/** Ricky's errand: on his way (following Grozz to wherever he is now), then here (waiting by him). */
+export interface DealerErrand {
+  id: string;
+  stage: "coming" | "here";
+  /** Rung at; here since; the last tick he got closer to Grozz (on his way), and how close that was. */
+  at: number; hereAt: number; gained: number; best: number;
+  /** Something bought off him (his takings rose above `till`): he goes a few seconds after the last buy. */
+  soldAt: number; till: number;
+  /** Where he was at the last look (to notice him stuck in a crowd). */
+  lx?: number; ly?: number;
+}
+export type DealerEnd = "sold" | "bored" | "nicked" | "flattened" | "stuck";
+/** How long he'll try to get to you without getting any closer; how long he waits once he's there. */
+export const DEALER = { stuckSecs: 25, comingSecs: 100, waitSecs: 60, afterSaleSecs: 6 } as const;
 
 export const BOXER_FEE = 50;
 export const CONTACTS = {
@@ -133,13 +150,19 @@ export function installPhone(): void {
       if (who === "wife") { st.flags.wifeCalls = (st.flags.wifeCalls ?? 0) + 1; return; }
       if (who === "dealer") {
         const inside = VENUE.inside(actor.x, actor.y);
-        const meet = inside ? SPOTS.tout : { x: actor.x, y: actor.y };
-        const from = arrivalPoint(meet.x, meet.y, SPOTS.arrival);
-        const d = spawnStaff(w, "seller", "none", "Spliff Ricky", from.x, from.y, { shop: "dealer", lines: ["Quick, quick. I'm parked on a double yellow.", "Cash only. Don't say my name.", "You never saw me."] });
-        d.npc!.post = undefined;
-        d.npc!.plan = [{ k: "go", x: meet.x + 0.9, y: meet.y + 0.4, run: true }, { k: "wait", s: 75 }];
-        P.dealer = { id: d.id, until: tick + 60 * 110 };
-        w.bus.emit({ type: "phone_result", t: tick, text: inside ? "\"Inside? I'm not paying to get in. Meet you outside the turnstiles.\"" : "\"Two minutes. Don't move.\"" });
+        // The one who's just left is still about: he turns round. Otherwise he comes from a way up the street.
+        const back = Object.values(s.actors).find((a) => a.name === "Spliff Ricky" && a.npc && !incapacitated(w, a) && a.downUntil <= tick && !a.heldBy && a.npc.job === "seller");
+        // (Inside the ground he comes in by a turnstile like anyone else: a point along the path back from
+        // Grozz could be behind a staff door he'd never get through.)
+        const gate = SPOTS.turnstiles.slice().sort((p, q) => Math.hypot(p.x - actor.x, p.y - actor.y) - Math.hypot(q.x - actor.x, q.y - actor.y))[0];
+        const from = inside ? { x: gate.x, y: gate.y + 3 } : arrivalPoint(actor.x, actor.y, SPOTS.arrival);
+        const d = back ?? spawnStaff(w, "seller", "none", "Spliff Ricky", from.x, from.y, { lines: ["Quick, quick. I'm parked on a double yellow.", "Cash only. Don't say my name.", "You never saw me."] });
+        // (A ticket, so the turnstiles let him through: he knows a lad on the gate.)
+        d.npc!.shop = "dealer"; d.npc!.post = undefined; d.npc!.hasTicket = true; d.npc!.mode = "routine";
+        d.npc!.plan = [{ k: "go", x: actor.x + 0.9, y: actor.y + 0.4, run: true }];
+        P.dealer = { id: d.id, stage: "coming", at: tick, hereAt: 0, gained: tick, best: Math.hypot(d.x - actor.x, d.y - actor.y), soldAt: 0, till: d.money };
+        w.bus.emit({ type: "dealer_coming", t: tick, id: d.id, inside });
+        w.bus.emit({ type: "phone_result", t: tick, text: inside ? "\"Inside? That's a favour on the gate. I'll find you.\"" : "\"On my way. I'll find you.\"" });
         return;
       }
       if (who === "boxer") {
@@ -174,14 +197,85 @@ export function stepPhone(w: World): void {
       if (g.npc?.job === "police" && !g.dead && g.downUntil <= tick && Math.hypot(g.x - pc.x, g.y - pc.y) < 120) { alert(w, g, pc, 3, 1.6); g.npc.lastSeen = { x: pc.x, y: pc.y, t: tick }; }
     }
   }
-  if (P.dealer) {
-    const d = s.actors[P.dealer.id];
-    if (!d || tick > P.dealer.until || incapacitated(w, d)) {
-      if (d && !incapacitated(w, d)) { d.npc!.plan = [{ k: "go", x: SPOTS.arrival.x, y: SPOTS.arrival.y + 10 }, { k: "despawn" }]; d.npc!.shop = undefined; }
-      P.dealer = undefined;
-    }
-  }
+  if (P.dealer && tick % 30 === 0) stepDealer(w, P);
   if (P.boxer) stepBoxer(w, P);
+}
+
+const END_LINE: Record<DealerEnd, string[]> = {
+  sold: ["Pleasure. You never saw me.", "Don't do it all at once.", "Laters. Don't ring me for a week."],
+  bored: ["Time's money. Ring me.", "I'm not a bus stop. Ring me when you're serious.", "Can't stand here all day with this on me. Ring me."],
+  nicked: [], flattened: [],
+  stuck: ["Where the fuck are you? I'm off. Ring me when you're somewhere normal.", "Can't get to you, mate. Ring me when you're out of there."],
+};
+/** What the view says when it's over (one hint line; his own line is in his bubble). */
+const END_HINT: Record<DealerEnd, string> = {
+  sold: "Ricky's off.",
+  bored: "Ricky's given up waiting. Ring him again if you want him.",
+  nicked: "Ricky's been nicked. Ring him again later.",
+  flattened: "Ricky's been flattened. That's the end of that errand.",
+  stuck: "Ricky couldn't get to you. Ring him again from somewhere he can reach.",
+};
+
+/** Whichever way Ricky's errand ends, it's said: his line in his bubble, one hint line, and the phone's free again. */
+function endDealer(w: World, P: PhoneState, why: DealerEnd): void {
+  const s = w.state, E = P.dealer!, d = s.actors[E.id], tick = s.tick;
+  P.dealer = undefined;
+  if (d?.npc && !d.dead) {
+    const up = !incapacitated(w, d) && d.downUntil <= tick;
+    if (END_LINE[why].length && up) say(w, d, pick(s.rng.world, END_LINE[why]), 3.5);
+    d.npc.shop = undefined;
+    // Off the way he came, unless the law or the floor has him (he gets up and goes when he can: npc routine).
+    if (why !== "nicked" && !incapacitated(w, d)) d.npc.plan = [{ k: "wait", s: up ? 1.5 : 3 }, { k: "go", x: SPOTS.arrival.x, y: SPOTS.arrival.y + 10 }, { k: "despawn" }];
+  }
+  w.bus.emit({ type: "dealer_end", t: tick, id: E.id, why, text: END_HINT[why] });
+}
+
+/** Ricky's errand: follow Grozz to where he is now; once there, wait by him; and whichever way it ends, say so. */
+function stepDealer(w: World, P: PhoneState): void {
+  const s = w.state, st = s.stadium!, tick = s.tick, E = P.dealer!, d = s.actors[E.id], pc = s.actors[st.pc];
+  if (!d?.npc || d.dead || incapacitated(w, d) || d.downUntil > tick) return endDealer(w, P, "flattened");
+  // Marched off by the law (an arrest turns him into a local on his way out), or being held.
+  if (d.npc.job !== "seller" || d.heldBy || d.npc.mode !== "routine") return endDealer(w, P, "nicked");
+  if (!pc) return endDealer(w, P, "bored");
+  // A sale (the buy verb puts the money in his pocket): he's done his job.
+  if (d.money > E.till) { E.till = d.money; E.soldAt = tick; if (E.stage === "coming") { E.stage = "here"; E.hereAt = tick; } }
+  const dist = Math.hypot(d.x - pc.x, d.y - pc.y);
+  // Grozz can't be got to just now: in custody, being held, hidden somewhere.
+  const away = !!st.custody || !!pc.heldBy || !!pc.hiddenIn || st.detainedUntil > tick;
+  // Right by him (close enough to be the first person the big button offers in a crowd, phone-wise).
+  // (On his own side of Grozz, a step off, so he walks up to him rather than through him.)
+  const ux = dist > 0.01 ? (d.x - pc.x) / dist : 1, uy = dist > 0.01 ? (d.y - pc.y) / dist : 0;
+  const to = { x: pc.x + ux * 1.1, y: pc.y + uy * 1.1 };
+  // Not moved since the last look while he's meant to be walking (a crowd, a corner): a fresh path, from a
+  // slightly different spot so the walker takes it as a new errand.
+  const stalled = E.lx !== undefined && Math.hypot(d.x - E.lx, d.y - (E.ly ?? 0)) < 0.15;
+  E.lx = d.x; E.ly = d.y;
+  const aim = (run: boolean) => {
+    const g = d.npc!.plan[0];
+    if (stalled && g?.k === "go") { const a = (tick / 30) % 6; d.npc!.plan = [{ k: "go", x: to.x + Math.cos(a) * 0.4, y: to.y + Math.sin(a) * 0.4, run }]; return; }
+    if (!g || g.k !== "go" || Math.hypot(g.x - to.x, g.y - to.y) > 1) d.npc!.plan = [{ k: "go", x: to.x, y: to.y, run }];
+  };
+  const stand = () => { if (d.npc!.plan[0]?.k !== "wait") d.npc!.plan = [{ k: "wait", s: 2 }]; d.facing = Math.atan2(pc.y - d.y, pc.x - d.x); };
+  if (E.stage === "coming") {
+    if (dist < 2.4 && !away) {
+      E.stage = "here"; E.hereAt = tick;
+      if (dist <= 1.7) stand(); else aim(false);
+      say(w, d, pick(s.rng.world, ["Alright. Quick. What d'you want?", "Here. Don't look at me. What you after?", "Ricky's here. Cash only."]), 3.5);
+      w.bus.emit({ type: "dealer_here", t: tick, id: d.id, x: d.x, y: d.y });
+      return;
+    }
+    // (Getting closer to a man who's been taken somewhere he can't follow isn't getting anywhere.)
+    if (dist < E.best - 0.5 && !away) { E.best = dist; E.gained = tick; }
+    if (tick - E.gained > 60 * DEALER.stuckSecs || tick - E.at > 60 * DEALER.comingSecs) return endDealer(w, P, "stuck");
+    if (!away) aim(true);
+    return;
+  }
+  // Here: a buy and he's off a few seconds later; otherwise he waits a minute, keeping up with Grozz.
+  if (E.soldAt && tick - E.soldAt > 60 * DEALER.afterSaleSecs) return endDealer(w, P, "sold");
+  if (tick - E.hereAt > 60 * DEALER.waitSecs) return endDealer(w, P, "bored");
+  if (away) return;
+  if (dist > 1.7) aim(dist > 6);
+  else stand();
 }
 
 function stepBoxer(w: World, P: PhoneState): void {

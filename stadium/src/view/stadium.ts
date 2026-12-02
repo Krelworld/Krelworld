@@ -6036,18 +6036,12 @@ class StadiumScene extends Phaser.Scene {
     el.querySelector(".st")!.textContent = "Call ended"; el.classList.add("off");
     await wait(600); this.endCall(el);
   }
-  /** Who rings when: Shezleigh once you've been seen doing something big, Kev at half-time with a
-   *  whisper about a fix you haven't heard of, Ricky early on with his number. */
+  /** Who rings when: Kev at half-time with a whisper about a fix you haven't heard of, Ricky early on with
+   *  his number. Never Shezleigh: her unsolicited calls are gone (owner, Option F s23); she's only rung by
+   *  him, and in her authored scenes. Nobody rings while he's in trouble (incomingCall waits). */
   callTriggers(e: any) {
-    const s = this.s, st = s.stadium!, pcId = st.pc, m = s.match!;
+    const s = this.s, st = s.stadium!;
     const later = (ms: number, f: () => void) => setTimeout(f, ms);
-    if (e.type === "incident" && e.by === pcId && e.severity >= 2 && e.seen >= 3 && !this.incoming.shez) {
-      const frock = inDragSim(this.w, this.pc);
-      later(9000, () => void this.incomingCall("shez", "Shezleigh", "shez", [
-        ["r", frock ? "Why's our Tracey just sent me a photo of you in a fucking DRESS?! Is that MY dress?! You fat—" : "Grozz! You're all over fucking Facebook! Me mum's seen it! The whole street's seen it! You fat embarrassing—", frock ? "v_in_shez_dress" : "v_in_shez_tv"],
-        ["g", "Can't talk. Busy saving England.", "v_ph_gbusy"],
-      ]));
-    }
     if (e.type === "fb_period_end" && e.period === 1) {
       if (this.incoming.kev) return;
       const f = st.flags, pickFix = !f.fix_keeper ? "keeper" : !f.fix_ref ? "ref" : !f.fix_star ? "star" : null;
@@ -6127,6 +6121,9 @@ class StadiumScene extends Phaser.Scene {
       case "snitch_stopped": if (e.how !== "down") this.hint(e.how === "paid" ? `${nm(e.by)} never saw a thing.` : `${nm(e.by)} has seen sense.`); this.tick("grass"); break;
       case "crime_reported": if (e.who === pcId) this.hint(`${nm(e.by)} grassed you up. Here they come.`); break;
       case "phone_result": if (this.callOn) this.pendingCallText = e.text; else this.hint(e.text); break;
+      // Ricky's errand: he says when he's here, and whichever way it ends (phone.ts) one line says so.
+      case "dealer_here": this.hint("Spliff Ricky's here. Buy off him before he gets bored."); this.audio.blip("note"); break;
+      case "dealer_end": if (e.why !== "sold") this.hint(e.text); break;
       case "traced": this.hint("They've traced the call to your phone. Every copper in the area knows where you're stood. Move."); this.audio.play("siren", 0.6); break;
       case "burner_snapped": setTimeout(() => this.toast("burner", "You snap the SIM in half", "Gone"), 2600); break;
       case "bomb_threat": this.tick("bomb"); setTimeout(() => this.hint(e.pre ? "Kick-off's on hold while they sweep the ground." : "They've stopped the match. Stewards are checking under the seats."), 3200); break;

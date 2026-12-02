@@ -10,6 +10,7 @@ import type { Actor, WorldState } from "../core/types";
 import type { World } from "../core/world";
 import { VENUE } from "../stadium/layout";
 import { ballSpots, ballsView, qaFill, type AnyKind } from "../stadium/balls";
+import { BLAST_R } from "../football/special";
 import type { Audio } from "./audio";
 import type { Projection } from "./projection";
 import type { Paint3D } from "./three/gfx";
@@ -20,7 +21,7 @@ import { BALL_COL, FEED, LAUNCH, WORKS } from "./three/ballworks";
 export interface BallsHost {
   w: World; s: WorldState; P: Projection; pc: Actor; stage: Stage3D | null;
   add: Phaser.GameObjects.GameObjectFactory; cameras: Phaser.Cameras.Scene2D.CameraManager; audio: Audio;
-  lookAt: { x: number; y: number; until: number } | null;
+  lookAt: { x: number; y: number; until: number; max?: number } | null;
   spews: { x: number; y: number; t0: number }[];
   react: Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number } }>;
   playScene(steps: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void }[]): void;
@@ -219,7 +220,7 @@ export function drawBalls(h: BallsHost): void {
     // The lever pulled: lean after the lead ball (where it shows on the screen, high up, not the ground under it).
     if (now < v.leanUntil && pc && bv.transit.length && !pc.seated) {
       const lead = bv.transit.find((t) => t.k > 0) ?? bv.transit[0], q = transitAt(sh, lead.from, lead.k), gy = q.y - (q.z * P.KZ) / P.K, d = Math.hypot(q.x - pc.x, gy - pc.y), f = d > 20 ? 20 / d : 1;
-      h.lookAt = { x: pc.x + (q.x - pc.x) * f, y: pc.y + (gy - pc.y) * f, until: now + 300 };
+      h.lookAt = { x: pc.x + (q.x - pc.x) * f, y: pc.y + (gy - pc.y) * f, until: now + 300, max: 9 };
     }
   }
 
@@ -323,9 +324,12 @@ export function drawBalls(h: BallsHost): void {
     else {
       // (In metres, M art pixels to the metre: a fireball three metres across reads from the far stand.)
       const M = u32, pn = atLeast(0.32, 5) * M;
+      // The shock going out across the grass, as far as it throws men; then the fire with its spikes.
+      if (t < 0.7) { const k = t / 0.7, d = 2 * BLAST_R * (0.15 + 0.85 * k); pen.flat(0.05); pen.oval(q.x, q.y, d, d, 0xfff2a0, 0.8 * (1 - k), 5).oval(q.x, q.y, d * 0.86, d * 0.86, 0xff6a14, 0.5 * (1 - k), 3); }
       fxp.at(q.x, q.y, 0.3);
       if (t < 0.5) {
         const k = t / 0.5;
+        for (let i = 0; i < 12; i++) { const a = i * 0.5236 + 0.2, r0 = (0.8 + k * 1.2) * M, r1 = (2.2 + (i % 3) * 0.9) * (0.5 + 1.5 * k) * M, w = 0.35 * M; fxp.tri(Math.cos(a - 0.16) * r0, 1.2 * M + Math.sin(a - 0.16) * r0 * 0.7, Math.cos(a + 0.16) * r0, 1.2 * M + Math.sin(a + 0.16) * r0 * 0.7 + w * 0, Math.cos(a) * r1, 1.2 * M + Math.sin(a) * r1 * 0.7, i % 2 ? 0xffb02a : 0xff4a10, 0.9 - k * 0.5); }
         for (let i = 0; i < 9; i++) { const a = i * 0.7, off = (0.4 + (i % 3) * 0.5) * (0.4 + k), rr = (0.9 + (i % 3) * 0.45) * (0.6 + 1.4 * k); fxp.dot(Math.cos(a) * off * M, (1.0 + Math.sin(a) * off * 0.7 + k * 1.6) * M, rr * M, i % 3 === 0 ? 0xfff2a0 : i % 3 === 1 ? 0xffb02a : 0xff6a14, 0.95 - k * 0.45); }
         fxp.dot(0, 1.2 * M, 2.2 * (1 - k) * M, 0xffffff, 0.75 * (1 - k));
       }
@@ -456,10 +460,22 @@ export function ballsOwnBall(h: BallsHost): boolean {
 export function ballsSeat(h: BallsHost): { span: number; x: number; y: number } | null {
   const m = h.s.match, sec = m?.second;
   if (!m) return null;
-  if (sec) return { span: 60, x: (m.ball.x + sec.x) / 2, y: (m.ball.y + sec.y) / 2 };
+  const v = VIEWS.get(h), now = performance.now(), tick = h.s.tick, b = m.ball;
+  // Each ball's moment is the payoff: go in on it, so it isn't a dot from the back of the stand.
+  if (v?.blast && (v.hold.blast !== undefined || now - v.blast.t0 < 3200)) return { span: 19, x: v.blast.x, y: v.blast.y };
+  if (v?.stuck && now - v.stuck.t0 < 3500) return { span: 20, x: b.x, y: b.y };
+  if (b.kind === "magnetic" && v && v.pulledAt > 0) return { span: 24, x: b.x, y: b.y };
+  // (Sat waiting on the spot, ticking or humming: near enough to see which ball it is.)
+  if (b.kind && b.kicked === undefined && Math.hypot(b.vx, b.vy) < 0.5) return { span: 22, x: b.x, y: b.y };
+  if (sec) {
+    // The feast as it starts and as it ends; a decoy from the shot to the ruling.
+    if (sec.kind === "chocolate" && sec.eatFrom !== undefined && (tick - sec.eatFrom < 5 * 60 || sec.eaten > 0.86)) return { span: 15, x: sec.x, y: sec.y };
+    if (sec.kind === "decoy" && sec.goalAt !== undefined) return { span: 22, x: sec.x, y: sec.y };
+    return { span: 60, x: (b.x + sec.x) / 2, y: (b.y + sec.y) / 2 };
+  }
   // (And for a moment after it goes, so the puff it goes in is still in the picture.)
-  const v = VIEWS.get(h), q = v?.puffs[v.puffs.length - 1];
-  if (q && performance.now() - q.t0 < 1600) return { span: 60, x: (m.ball.x + q.x) / 2, y: (m.ball.y + q.y) / 2 };
+  const q = v?.puffs[v.puffs.length - 1];
+  if (q && now - q.t0 < 1600) return { span: 24, x: q.x, y: q.y };
   return null;
 }
 

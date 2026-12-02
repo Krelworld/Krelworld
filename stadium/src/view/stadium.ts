@@ -1809,7 +1809,7 @@ export class StadiumScene extends Phaser.Scene {
       if (!t) { t = this.add.text(0, 0, "", { fontFamily: "system-ui, sans-serif", fontStyle: "bold", fontSize: "11px", color: "#f6f3ea", backgroundColor: "#000000c0", padding: { x: 4, y: 2 } }).setDepth(1e7 + 2).setResolution(2); this.edgeT[i] = t; }
       const left = dx < 0;
       // (The arrow always; its words only when nothing else is being said.)
-      t.setText(p.text).setOrigin(left ? 0 : 1, 0.5).setScale(px).setPosition(x + (left ? 15 : -15) * px, y).setVisible(!this.hands.slotBusy && this.talkN === 0);
+      t.setText(p.text).setOrigin(left ? 0 : 1, 0.5).setScale(px).setPosition(x + (left ? 15 : -15) * px, y).setVisible(!this.hands.slotBusy && this.talkN === 0 && $("chainStrap").hidden === true);
     });
   }
   /** Taking a man's face off, at the length it deserves: close in, the wrong knife, six goes at it, a pool
@@ -3292,7 +3292,7 @@ export class StadiumScene extends Phaser.Scene {
       if (la && performance.now() < la.until && !this.cine) {
         const d = Math.hypot(la.x - pc.x, la.y - pc.y);
         // A lean, never a takeover: at most a few metres towards it, and you keep control throughout.
-        if (d < 22 && d > 1) { const f = Math.min(this.camBias, 4.5 / d), fx = pc.x + (la.x - pc.x) * f, fy = pc.y + (la.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
+        if (d < 22 && d > 1) { const f = Math.min(this.camBias, (la.max ?? 4.5) / d), fx = pc.x + (la.x - pc.x) * f, fy = pc.y + (la.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
       }
       // Ronson set on somebody: the picture takes in him and his man as well as Grozz (it used to happen off screen).
       { const dg = st.dog, dog = dg && dg.state === "sicced" ? s.actors[dg.id] : undefined;
@@ -4410,7 +4410,7 @@ export class StadiumScene extends Phaser.Scene {
     }
   }
   rigChalkSeen = false;
-  lookAt: { x: number; y: number; until: number } | null = null;
+  lookAt: { x: number; y: number; until: number; max?: number } | null = null;
   /** How far the camera leans towards a consequence (0 = off; the menu has the switch). */
   camBias = (() => { try { return localStorage.getItem("kd-nolean") === "1" ? 0 : 0.4; } catch { return 0.4; } })();
   rigEvent(e: any): void {

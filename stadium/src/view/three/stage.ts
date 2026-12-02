@@ -223,13 +223,16 @@ export class Stage3D {
     if (!f) {
       const tex = new THREE.FramebufferTexture(SZ, SZ); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.flipY = false;
       const handle = handleOf(this.renderer, tex); if (!handle) return false;
-      const mat = new THREE.MeshLambertMaterial({ map: tex }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      // (Pushed a hair back, so that where a full-size tile and its small copy are both up, the full-size one wins.)
+      const mat = new THREE.MeshLambertMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
       mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = "ground-far"; this.scene.add(mesh);
       const scratch = document.createElement("canvas"); scratch.width = scratch.height = C + 2;
       const sctx = scratch.getContext("2d")!; sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
       f = this.far = { tex, handle, mesh, mat, slot: new Map(), scratch, sctx, used: 0, cell: C, tick: 0 };
     }
     f.used = performance.now(); f.tick++;
+    // A sheet just begun (first sat down, or the camera crossed to the other size): fill it fast, or the pitch is holes.
+    if (f.slot.size < 6) budget = Math.max(budget, 12);
     const c0x = Math.floor(x0 / CHUNK_M), c1x = Math.floor(x1 / CHUNK_M), c0z = Math.floor(z0 / CHUNK_M), c1z = Math.floor(z1 / CHUNK_M);
     let changed = false;
     for (let cz = c0z; cz <= c1z; cz++) for (let cx = c0x; cx <= c1x; cx++) {
@@ -269,7 +272,9 @@ export class Stage3D {
   /** Swap between the small ground and the full-size tiles (a full-size tile stays up until its small copy exists). */
   private farShow(on: boolean): void {
     const f = this.far, w = this.world;
-    if (f) f.mesh.visible = on;
+    // (Close in, the small ground stays up underneath while it lasts: a full-size tile not painted yet shows its
+    // small copy, not a hole. The camera going in on a moment and back out crosses over twice in a few seconds.)
+    if (f) f.mesh.visible = true;
     if (w) for (const m of w.root.children) {
       if (m.name !== "ground") continue;
       const p = (m as THREE.Mesh).geometry?.getAttribute("position");

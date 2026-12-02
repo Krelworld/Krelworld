@@ -379,7 +379,9 @@ WP5 and WP6 build (2 Dec).**
 Slow (`stadium`, `new`): **both pass in full on the merged WP5 build (2 Dec): 73 of 73 and 36 of 36** (before the
 WP5 critic's revisions and the WP6 merge; `balls` is 26 since, and its balance test plays 24 matches, about three minutes). Earlier: on the WP3 build (run before the
 critic's view-only fixes; the one sim change since is game-build only).
-Stress, run before a deploy that touches the view: **all six pass in 3D on the WP3 build (2 Dec)**.
+Stress, run before a deploy that touches the view: **all six pass in 3D on the final WP5 build, merged with WP6
+(2 Dec)**; on it too `menufit` (513 px in a 513 px sheet, no line cut), `hudsize` (no target under 44 points) and
+`rampage` (no sheet, no ring), and every fast suite.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
 WP5 scenarios: `balls-buy`, `balls-exploding`, `balls-magnetic`, `balls-decoy`, `balls-chocolate`, `balls-eng`,
 `balls-opp`, `balls-ref`, `balls-lenny`, `balls-invader` (about five minutes each).

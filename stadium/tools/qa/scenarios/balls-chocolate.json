@@ -1,7 +1,7 @@
 {
  "name": "balls-chocolate",
  "seed": "qa-balls-chocolate",
- "about": "WP5: the chocolate ball, the whole journey. Buy it, load it, pull the lever; skip to the minutes before kick-off; sit in the South Stand; it lands by their corner at the kick-off; their outfield go to it and eat it (the start, the middle and the end of the feast); the one who brings it back up. (Walks end with a nudge of under half a metre onto the exact spot.)",
+ "about": "WP5: the chocolate ball, the whole journey. Buy it, load it, pull the lever; skip to the minutes before kick-off; sit in the South Stand; it lands by their corner at the kick-off; their outfield go to it and eat it (the start, the middle and the end of the feast); the one who brings it back up. (Walks end with a nudge of under half a metre onto the exact spot.) Halfway through, he stands and is put beside it for a close look at them eating.",
  "everyMs": 600000,
  "maxShots": 40,
  "steps": [
@@ -105,6 +105,19 @@
   {
    "do": "shot",
    "name": "feast-middle"
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({ label: 'Stand', priority: 1, action: { verb: 'stand', actor: sc.pc.id } }); const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = sec.x + 2.2; sc.pc.y = sec.y + 2.2; sc.pc.moveX = sc.pc.moveY = 0; return 'beside the chocolate, eaten ' + sec.eaten.toFixed(2)",
+   "ms": 200
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "feast-close-up"
   },
   {
    "do": "eval",

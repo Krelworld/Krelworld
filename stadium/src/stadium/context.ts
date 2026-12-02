@@ -11,6 +11,7 @@ import { edgeDrop, ladderNear } from "./roofs";
 import { windowNear } from "./missiles";
 import { snitchOf } from "./witness";
 import { isSecurity } from "./security";
+import { can as roleCan, outOfPlace } from "./roles";
 import { carsNear } from "./cars";
 import { horseNear, mountedOfficer, riding } from "./horse";
 import { atCellar, atGrate, atScaffold } from "./routes";
@@ -192,7 +193,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
         if (c) push(`${label} to ${name}`, 83 - d, { verb: "show", ...base, item: c, target: { k: "actor", id: a.id } });
       }
       push(`"He's a service dog. For my autism."`, 84 - d, { verb: "servicedog", ...base, target: { k: "actor", id: a.id } });
-      push(`Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
+      push(roleCan(appearance(s, pc).role, "arrest") ? `Flash the uniform: "Police. Let me through."` : `Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
     }
     if (n && isWoman(a)) push(`Leer at ${name}`, 2, { verb: "lech", ...base, target: { k: "actor", id: a.id } });
     if (n && hasWord(w, pc, a)) push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
@@ -214,7 +215,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       if (it && can(it, "plant") && d < 1.5) push(`Slip the ${lc(itemName(it))} into ${name}'s pocket`, 4, { verb: "plant", ...base, item: it.id, target: { k: "actor", id: a.id } });
     }
     if (n?.job === "police") out.push({ label: `Tip off ${name} about someone`, priority: 15, sheet: { kind: "report", who: a.id } });
-    if (appearance(s, pc).role === "police" && n?.job !== "police") push(`Arrest ${name}`, 22 - d, { verb: "arrest", ...base, target: { k: "actor", id: a.id } });
+    if (roleCan(appearance(s, pc).role, "arrest") && n?.job !== "police") push(`Arrest ${name}`, 22 - d, { verb: "arrest", ...base, target: { k: "actor", id: a.id } });
     const weapon = hand && hasProp(hand, "weapon") ? hand : [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).find((i) => autoWeapon(i));
     const sneak = !weapon && !a.fb && fromBehind(pc, a);
     const sharp = weapon && hasProp(weapon, "sharp");
@@ -226,7 +227,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   }
 
   // Dressed as the referee, on the pitch: make some decisions.
-  if (appearance(s, pc).role === "referee" && areaAt(pc.x, pc.y).pitch) {
+  if (roleCan(appearance(s, pc).role, "rule") && areaAt(pc.x, pc.y).pitch) {
     const opp = Object.values(s.actors).filter((a) => a.fb?.team === 1 && a.fb.status === "playing" && Math.hypot(a.x - pc.x, a.y - pc.y) < 7)
       .sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0];
     push("Award England a penalty", 60, { verb: "rule", ...base, arg: "penalty" });
@@ -369,12 +370,9 @@ export function throwTarget(w: World, pc: Actor, pickedId: string | null): Actor
   return best;
 }
 
+/** The HUD's "you shouldn't be here": the same judgement security makes (roles.ts), minus whoever's looking. */
 export function looksOutOfPlace(w: World, pc: Actor): boolean {
-  const ar = areaAt(pc.x, pc.y);
-  if (ar.access === "public") return false;
-  const role = appearance(w.state, pc).role;
-  if (ar.roles?.length) return !ar.roles.includes(role);
-  return ar.access !== "ticket" && role !== "steward" && role !== "police";
+  return outOfPlace(w, pc, areaAt(pc.x, pc.y)) > 0;
 }
 
 /** Where to throw so it arrives where a moving target will be. */

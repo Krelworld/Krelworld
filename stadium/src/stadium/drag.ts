@@ -9,6 +9,7 @@ import { chance, pick } from "../core/rng";
 import { canSee, isSecurity } from "./security";
 import { say } from "./npc";
 import { isWoman } from "./lech";
+import { inDrag } from "./roles";
 
 export const LEERS = [
   "Alright, darlin'? Big girl, aren't ya?",
@@ -23,11 +24,8 @@ export const GIVE_UP = "Frigid cow!";
 export const CHEER_F = "Good on ya, love! Dirty pervert had it coming!";
 export const CHEER_M = "Fair enough, love. He had that coming.";
 
-/** Dressed as a woman: the frock, or the long blonde wig. */
-export function inDrag(w: World, a: Actor): boolean {
-  const s = w.state, outer = a.worn.outer ? s.items[a.worn.outer]?.def : undefined, head = a.worn.head ? s.items[a.worn.head]?.def : undefined;
-  return outer === "dress" || head === "long_wig";
-}
+/** Dressed as a woman: the frock, or the long blonde wig. (In the role table, roles.ts, with what it gets him.) */
+export { inDrag } from "./roles";
 
 export interface Creep { id: string; phase: "leer" | "advance" | "touch"; until: number; touchedAt?: number }
 

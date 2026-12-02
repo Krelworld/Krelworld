@@ -54,6 +54,7 @@ import { badges, pending } from "../stadium/fstates";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
 import { inDrag as inDragSim } from "../stadium/drag";
+import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
@@ -5744,30 +5745,8 @@ class StadiumScene extends Phaser.Scene {
   // ---------- The look ----------
   /** What the outfit says about you: what it gets you into, who sees through it, how much you stand out. */
   outfitInfo(): { look: string; opens: string[]; watched: string[]; sus: number; perk: string } {
-    const s = this.s, pc = this.pc, ap = appearance(s, pc);
-    const worn = Object.values(pc.worn).filter((x): x is string => !!x).map((id) => s.items[id]);
-    const has = (d: string) => worn.some((it) => it.def === d);
-    if (isNaked(pc)) return { look: "Nothing. Not a stitch.", opens: ["The pitch, if you're quick"], watched: ["Everybody", "Every steward", "Every phone camera"], sus: 5, perk: "A very small black bar. Indecent exposure if a steward sees it. Run on the pitch and they stop the match." };
-    const look = worn.length ? worn.map((it) => itemName(it)).join(" · ") : "Jeans and the belly";
-    const R: Record<string, [string[], string[], number, string]> = {
-      steward: [["The stands", "The concourse", "Turnstiles: flash the vest"], ["Stewards who know every face", "Anyone, if you kick off in it"], 2, "Not the pitch, not the changing rooms. Misbehave in it and it's blown."],
-      police: [["Most doors", "Arresting people"], ["Real coppers"], 3, "Arrest anyone you like. A real officer will ask which station you're from."],
-      referee: [["The pitch", "The tunnel", "The officials' room"], ["The real referee", "The fourth official"], 3, "Blow the whistle and they listen. For a while."],
-      footballer: [["The pitch", "The dressing rooms"], ["The manager", "His teammates"], 3, "From a distance, you're one of the lads. Up close, you're very fat."],
-      catering: [["The kitchens", "The staff door"], ["The head chef"], 2, "Nobody looks twice at a chef. Nobody looks once."],
-      cleaner: [["Service corridors", "The staff door"], ["The other cleaners"], 1, "The best disguise in the building: nobody sees cleaners."],
-      mascot: [["Pitchside", "The tunnel"], ["Anyone who saw Lenny go for a fag"], 2, "Nobody can see your face. Kids want a hug."],
-      fan: [[ap.team === s.match!.teams[0].short ? "The home end" : ap.team ? "The away end" : "The street", "The concourse, with a ticket"], [ap.team && ap.team !== s.match!.teams[0].short ? "Every England fan you walk past" : "Stewards who've seen your face before"], 1, ""],
-      none: [["The street", "The pub"], ["Stewards who've seen your face before"], 1, "Just Grozz. God help us."],
-    };
-    const [opens, watched, sus0, perk0] = R[ap.role] ?? R.none;
-    let sus = sus0, perk = perk0;
-    if (has("dress")) { perk = "Nobody looks at your face in a dress. They look at everything else."; }
-    if (ap.faceHidden) { sus += 1; watched.push("Turnstile stewards (masks off, please)"); perk = (perk ? perk + " " : "") + "Face hidden: the cameras can't see you."; }
-    else if (ap.faceCover >= 0.5) perk = (perk ? perk + " " : "") + "Half your face covered: enough to fool a camera.";
-    if (ap.sinister) { sus += 1; perk = "A balaclava. Subtle."; }
-    if (ap.grisly) { sus = 5; perk = "Somebody else's face. Up close, people notice."; }
-    return { look, opens, watched, sus: Math.max(1, Math.min(5, sus)), perk };
+    // Generated from the role table (stadium/roles.ts), so the wardrobe says what the rules do.
+    return outfitSummary(this.w, this.pc);
   }
 
   /** The dressing room: him big in the middle, slowly turning, and everything you've got that goes

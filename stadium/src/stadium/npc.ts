@@ -2,6 +2,7 @@
 import { bootHuntGoal } from "./bootbag";
 import { banter } from "./chatter";
 import { appearance } from "../core/identity";
+import { hasKey, opens } from "./roles";
 import { chance, pick, rnd, rndRange } from "../core/rng";
 import { DT, type Actor, type Role } from "../core/types";
 import { spawnActor, type World } from "../core/world";
@@ -495,8 +496,8 @@ export function mayPass(w: World, a: Actor, gate: string): boolean {
     const n = a.npc;
     if (n.job === "player" || n.job === "official") return true;
     if (n.job === "dog") { const sd = w.state.stadium!.dog; return !!g && g.until > w.state.tick && (g.for === null || (sd?.state === "led" && g.for === w.state.stadium!.pc)); }
-    if (TURNSTILES.includes(gate)) return n.hasTicket || ["steward", "police", "cleaner", "catering"].includes(n.role);
-    return ["steward", "police", "catering", "cleaner", "medic"].includes(n.role);
+    // Staff have their keys and passes (roles.ts); anyone else goes through a turnstile with a ticket.
+    return (TURNSTILES.includes(gate) && !!n.hasTicket) || hasKey(n.role, gate);
   }
   // The player: only through gates opened for him, or the staff door if he looks like staff and nobody is checking.
   // The security office: staff (or anyone with a pass) come and go. From inside, the door opens
@@ -510,10 +511,8 @@ export function mayPass(w: World, a: Actor, gate: string): boolean {
     return !guarded;
   }
   if (gate === "playersdoor") return [a.hand, ...a.pockets].some((id) => id && w.state.items[id]?.def === "kit_card");
-  if (gate === "staffdoor") {
-    const role = appearance(w.state, a).role;
-    return ["steward", "police"].includes(role) && st.doorPass === a.id;
-  }
+  // The staff door: the doorman waves through whoever's dressed for it (roles.ts) and he's let in.
+  if (gate === "staffdoor") return opens(appearance(w.state, a).role, "staffdoor") && st.doorPass === a.id;
   return false;
 }
 

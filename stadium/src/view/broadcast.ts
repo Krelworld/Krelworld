@@ -44,12 +44,12 @@ export class Broadcast {
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
     // The Preparation Centre's (WP7): a man in the air, a pile, a man going over the boards, the routine, VAR.
     // (Close: from the seat's wide view a man on springs or celebrating is twelve pixels tall.)
-    else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|celebrate_pass|polite|greedy|trampoline|orbit_back)$/.test(k)) {
+    else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|celebrate_pass|polite|greedy|trampoline|orbit_back|pass_chain|drill_hold)$/.test(k)) {
       // (Not every one: a close look every quarter of a minute or so, or the match is all close-ups.)
       if (now - this.smallAt < 14000) return;
       this.smallAt = now; parts.push({ who, span: 9, ms: 2400 });
     }
-    else if (k === "orbit") parts.push({ who, span: 17, ms: 3600 });
+    else if (k === "orbit") parts.push({ who, span: 15, ms: 5200 });
     else if (k === "routine") parts.push({ who, span: 18, ms: 4500 });
     else if (/^(var_start|var_off|var_pen_off|gridlock)$/.test(k)) parts.push({ who, span: 15, ms: 2600 });
     else if (/^(st|pr)_.*_(eng|opp)$/.test(k)) {

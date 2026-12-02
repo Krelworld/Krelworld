@@ -1,0 +1,157 @@
+{
+ "name": "prep-orbit",
+ "seed": "qa-prep-orbit",
+ "about": "WP7: springs and the celebration programme for Portugal (the lot): INTO THE CROWD, a man's celebration on springs a backflip over the boards into the stand; held at stated moments after it, and when he is passed back down.",
+ "everyMs": 600000,
+ "maxShots": 50,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "walk",
+   "x": -40.95,
+   "y": 48.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -40.95,
+   "y": 48.8,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-press"
+  },
+  {
+   "do": "option",
+   "match": "Spring the boots"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "walk",
+   "x": -36.95,
+   "y": 48.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -36.95,
+   "y": 48.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Programme the celebrations"
+  },
+  {
+   "do": "wait",
+   "s": 7
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "until",
+   "event": "fb_orbit",
+   "max": 500,
+   "speed": 2
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "orbit-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "orbit-1"
+  },
+  {
+   "do": "wait",
+   "s": 0.3999999999999999
+  },
+  {
+   "do": "shot",
+   "name": "orbit-2"
+  },
+  {
+   "do": "wait",
+   "s": 0.40000000000000013
+  },
+  {
+   "do": "shot",
+   "name": "orbit-3"
+  },
+  {
+   "do": "wait",
+   "s": 0.8999999999999999
+  },
+  {
+   "do": "shot",
+   "name": "orbit-4"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "orbit-5"
+  },
+  {
+   "do": "until",
+   "event": "fb_orbit_back",
+   "max": 120,
+   "speed": 2
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "passed-back-down"
+  }
+ ]
+}

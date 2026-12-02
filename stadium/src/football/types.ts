@@ -303,6 +303,8 @@ export interface MatchState {
   chain?: { team: TeamIdx; n: number };
   /** A goal under VAR review: the candidate, when the review ends, and the next check's tick. */
   review?: { c: Candidate; until: number; next: number; step: number; pen?: boolean };
+  /** DISCIPLINE: the tick a man last stood his ground for the camera. */
+  drillAt?: number;
   /** VAR has seized up (the decoy ball): no goal is given until the end of the period. */
   gridlock?: { team: TeamIdx; from: number };
 }

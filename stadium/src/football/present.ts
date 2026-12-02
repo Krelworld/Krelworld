@@ -132,7 +132,9 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_spring_header": return { key: "spring_header", rank: 2, p: 0.4, who: e.by };
     case "fb_celebrate": return e.kind === "pile" ? { key: "celebrate_pile", rank: 2, p: 0.3, weird: 1, who: e.by } : e.why === "nothing" ? { key: "celebrate_nothing", rank: 2, p: 0.2, weird: 1, who: e.by } : { key: "celebrate_pass", rank: 2, p: 0.12, who: e.by };
     case "fb_polite": return { key: "polite", rank: 2, p: 0.35, who: e.by };
-    case "fb_pass_chain": return { key: "pass_chain", rank: 2, p: 0.7 };
+    case "fb_pass_chain": return { key: "pass_chain", rank: 2, p: 0.7, who: m.ball.owner ?? undefined };
+    // (DISCIPLINE: a man stood still in his place as it goes past him. The camera's, not the booth's: no lines.)
+    case "fb_drill": return { key: "drill_hold", rank: 2, p: 0, who: e.by };
     case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };
     case "fb_var_start": return e.what === "penalty" ? null : { key: "var_start", rank: 5, weird: 1, who: m.officials.referee };
     case "fb_var_end": return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };

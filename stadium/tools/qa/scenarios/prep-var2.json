@@ -1,0 +1,122 @@
+{
+ "name": "prep-var2",
+ "seed": "qa-prep-var7",
+ "about": "WP7: a VAR complaint about Portugal alone; the match run on fast until a Portugal goal is struck off by VAR (the review itself at fast speed); the verdict and after at normal speed.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "walk",
+   "x": -33.45,
+   "y": 52.6,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -33.45,
+   "y": 52.6,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-telex"
+  },
+  {
+   "do": "option",
+   "match": "File a VAR complaint"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "until",
+   "event": "fb_no_goal",
+   "max": 1500,
+   "speed": 4
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "shot",
+   "name": "struck-off"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after-0"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after-1"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after-2"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after-3"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after-4"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after-5"
+  }
+ ]
+}

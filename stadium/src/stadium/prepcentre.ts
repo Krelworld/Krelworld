@@ -163,6 +163,8 @@ export function windowAt(pc: Actor): { machine: Machine; kind: string } | null {
   return best;
 }
 const atDial = (pc: Actor) => { const d = prepSpots().dial; return Math.hypot(pc.x - d.x, pc.y - d.y) < 1.5 && !pc.seated; };
+/** Stood on the dial's left (as you face it): there the button turns it back. */
+const leftOfDial = (pc: Actor) => { const d = prepSpots().dial; return (pc.x - d.x) * (VENUE.id === "sf" ? -1 : 1) < -0.35; };
 
 const refuse = (w: World, pc: Actor, arg: string, reason: string): void => {
   w.bus.emit({ type: "action_failed", t: w.state.tick, action: { verb: "scheme", actor: pc.id, arg: `prep:${arg}` }, reason });
@@ -246,7 +248,7 @@ export function operativeSpot() { const b = PREPCENTRE.building; return { x: mx(
 export const untried = (w: World) => { const p = ps(w); return !!p && !p.tube.length && !p.waiting.length && !p.done.length; };
 function stepLure(w: World): void {
   const s = w.state, tick = s.tick, st = s.stadium!, f = st.flags, pc = s.actors[st.pc], m = s.match;
-  if (tick % 30 || !pc || pc.seated || pc.hiddenIn || !untried(w) || (m && m.phase !== "pre")) return;
+  if (tick % 30 || !pc || pc.seated || pc.hiddenIn || !untried(w) || (m && m.phase !== "pre") || windowAt(pc) || atDial(pc)) return;
   const op = Object.values(s.actors).find((a) => a.name === OPERATIVE && a.npc && !a.dead && a.downUntil <= tick && !a.hiddenIn);
   // The Operative: the first time Grozz comes within shouting distance, and again later if he's still not been.
   // Off the coach: if he hasn't come its way by then, the Operative comes out to find him (at a trot, following him),
@@ -346,9 +348,9 @@ function actions(): SchemeAction[] {
     run: (w, pc) => send(w, pc, kind),
   }));
   out.push({ id: "dial", label: "Turn the dial", hint: "", priority: 82,
-    can: (w, pc) => (on(w) && free(w, pc) && atDial(pc) ? null : "no"),
+    can: (w, pc) => (on(w) && free(w, pc) && atDial(pc) && !leftOfDial(pc) ? null : "no"),
     run: (w) => turnDial(w) });
-  out.push({ id: "dialback", label: "Turn the dial back", hint: "", priority: 0,
+  out.push({ id: "dialback", label: "Turn the dial back", hint: "", priority: 81,
     can: (w, pc) => (on(w) && free(w, pc) && atDial(pc) ? null : "no"),
     run: (w) => turnDial(w, -1) });
   return out;
@@ -368,7 +370,7 @@ export function prepHint(w: World, _pc: Actor, arg: string | undefined): string 
   if (sid !== "prep") return null;
   const p = ps(w);
   if (!p) return "";
-  if (aid === "dial" || aid === "dialback") { const n = (p.dial + (aid === "dial" ? 1 : PLATES - 1)) % PLATES, k = plateMen(w, n).length; return `Points it at ${plateLabel(w, n)}${k > 1 ? ` (${k} men)` : ""}. Now: ${plateLabel(w, p.dial)}.`; }
+  if (aid === "dial" || aid === "dialback") { const n = (p.dial + (aid === "dial" ? 1 : PLATES - 1)) % PLATES, k = plateMen(w, n).length; return `Points it at ${plateLabel(w, n)}${k > 1 ? ` (${k} men)` : ""}. Now: ${plateLabel(w, p.dial)}.${aid === "dial" ? " (Its left side turns it back.)" : ""}`; }
   const kind = /^send_(\w+)$/.exec(aid ?? "")?.[1];
   if (!kind) return "";
   return `${plateLabel(w, p.dial)}. ${DOES[kind]} ${whenLands(w, kind)}`;
@@ -399,12 +401,18 @@ function products(w: World): (Product & { where: "tube" | "waiting" | "done" })[
   if (!p) return [];
   return [...p.done.map((q) => ({ ...q, where: "done" as const })), ...p.waiting.map((q) => ({ ...q, where: "waiting" as const })), ...p.tube.map((q) => ({ ...q, where: "tube" as const }))].sort((a, b) => a.t0 - b.t0);
 }
+/** What each does, in the fewest words (the menu's line). */
+const EFFECT: Record<string, string> = {
+  springs: "they bounce, fly and fall over", attack: "up front, never back", bus: "all in their own box", keeper: "stood round the other keeper",
+  party: "celebrate everything", polite: "too polite to tackle", team: "pass, won't shoot", me: "won't pass, shoot from anywhere",
+  kill: "out to hurt people", drill: "stand in their places", var: "every goal reviewed",
+};
 /** The pause menu's one entry for all of it: each thing sent, at whom, and when it is in force. */
 function liveLine(w: World): Partial<Pick<Prep, "what" | "who" | "state" | "note">> {
   const m = w.state.match, all = products(w);
   if (!all.length || !m) return {};
   const pre = m.phase === "pre", over = m.phase === "finished";
-  const what = all.map((q) => `${CARD[q.kind]} → ${plateLabel(w, q.plate)}`).join("; ") + ".";
+  const what = all.map((q) => `${CARD[q.kind]} → ${plateLabel(w, q.plate)}: ${EFFECT[q.kind]}${q.machine === "printer" || q.machine === "gramophone" ? " (a half)" : ""}`).join("; ") + ".";
   const sides = [...new Set(all.map((q) => plateTeam(q.plate)))].map((t) => sideName(w, t)).join(" and ");
   const going = all.some((q) => q.where === "tube"), waiting = all.some((q) => q.where === "waiting");
   const state: Prep["state"] = over ? "off" : going ? "under way" : pre || waiting ? "ready" : "landed";

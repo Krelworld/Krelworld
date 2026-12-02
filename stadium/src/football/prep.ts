@@ -199,6 +199,11 @@ export function stepPrep(w: World, m: MatchState): void {
     for (const a of playing(s, m, t)) {
       const mm = manOf(m, a), fb = a.fb!;
       if (!mm || fb.controlled || fb.boltAt || busy(a, tick) || isDown(a, tick) || (m.second && lured(m, a))) continue;
+      // DISCIPLINE: the ball goes past a few yards off and he stays exactly where he was put (for the camera, now and then).
+      if (mm.talk === "drill" && fb.role !== "GK" && tick - (m.drillAt ?? -1e9) > 60 * 25) {
+        const d = Math.hypot(m.ball.x - a.x, m.ball.y - a.y);
+        if (d > 4 && d < 9 && Math.hypot(a.vx, a.vy) < 0.6 && m.ball.owner && s.actors[m.ball.owner]?.fb?.team !== t) { m.drillAt = tick; ev(w, "fb_drill", { by: a.id, team: t }); continue; }
+      }
       // Springs: at full tilt, now and then, up he goes.
       if (mm.spring && fb.role !== "GK" && Math.hypot(a.vx, a.vy) > 4.3 && chance(r, LEAP_P)) leap(w, m, a, rndRange(r, 3.5, 6), { fall: chance(r, 0.35), ball: m.ball.owner === a.id });
       // Celebrate everything: including nothing.

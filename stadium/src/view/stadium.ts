@@ -3353,7 +3353,9 @@ export class StadiumScene extends Phaser.Scene {
     // Background chatter never gets a full bubble (it was most of the text on screen and none of it
     // mattered): the nearest two or three get a chat dot, and that's all.
     const shownChat: Actor[] = [];
-    const others = [...key, ...shownChat].slice(0, pcTalk ? 1 : 2);
+    // (Sat watching with the commentators on something: the crowd's chatter waits, so their caption isn't covered.)
+    const hush = !!this.pc?.seated && this.boothHolds();
+    const others = [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local"))).slice(0, pcTalk ? 1 : 2);
     const talkers = [...(pcTalk ? [pc!] : []), ...others].slice(0, this.bubbles.length);
     // The text budget (two pieces at most): speech comes first; boards and the button's line give way to it.
     this.talkN = talkers.length;

@@ -51,6 +51,8 @@ interface View {
   gulped: boolean; secondFrom: number;
   /** Who the blast threw, and when (wall clock): up in the air for the first of it, scorched for a while after. */
   thrown: Map<string, number>;
+  /** The feast: when each man went down to it (sim tick), and when each of the three began to bring it up (wall clock). */
+  ate: Map<string, number>; sick: Map<string, number>;
   /** The decoy's goal waved off: a red cross over the net (wall clock). */
   cross: { x: number; y: number; t0: number } | null;
   hold: BallsHold;
@@ -64,7 +66,7 @@ function view(h: BallsHost): View {
     prop: h.stage ? (h.stage.paint({ mode: "up", order: 5.25 }) as unknown as G) : h.add.graphics().setDepth(0.64),
     top: h.stage ? (h.stage.paint({ mode: "up", order: 5.75 }) as unknown as G) : h.add.graphics().setDepth(9.69e6),
   });
-  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, cross: null, thrown: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
+  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, cross: null, thrown: new Map(), ate: new Map(), sick: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
   else if (v.stage !== h.stage) { if (!v.stage) { v.prop.destroy(); v.top.destroy(); } Object.assign(v, pens()); v.stage = h.stage; }
   return v;
 }
@@ -460,7 +462,7 @@ export function ballsEvent(h: BallsHost, e: any): void {
         const near: { p: Actor; d: number }[] = [];
         for (const id in h.s.actors) { const p = h.s.actors[id]; if (!p.fb || !((p.fb.full ?? 0) > h.s.tick)) continue; near.push({ p, d: Math.hypot(p.x - e.x, p.y - e.y) }); }
         near.sort((x, y) => x.d - y.d);
-        near.slice(0, 3).forEach((q, i) => later(i * 650, () => { h.spews.push({ x: q.p.x + Math.cos(q.p.facing) * 0.6, y: q.p.y + Math.sin(q.p.facing) * 0.6, t0: performance.now() }); if (i === 0) a.play("spew", byDist(e.x, e.y, 0.8, 70)); }));
+        near.slice(0, 3).forEach((q, i) => later(i * 650, () => { v.sick.set(q.p.id, performance.now()); h.spews.push({ x: q.p.x + Math.cos(q.p.facing) * 0.6, y: q.p.y + Math.sin(q.p.facing) * 0.6, t0: performance.now() }); if (i === 0) a.play("spew", byDist(e.x, e.y, 0.8, 70)); }));
       }
       break;
     }
@@ -499,6 +501,18 @@ export function ballsSeat(h: BallsHost): { span: number; x: number; y: number; e
   const q = v?.puffs[v.puffs.length - 1];
   if (q && now - q.t0 < 1600) return { span: 24, x: q.x, y: q.y };
   return null;
+}
+
+/** At the chocolate ball: which picture of him to show. `down`: ticks since he went down to it (the drop, then the
+ *  gobbling); `up`: ticks left till he is on his feet again; `sick`: seconds since he began to bring it up. */
+export function ballsEater(h: object, a: Actor, tick: number): { down: number; up: number; sick: number | null } | null {
+  const fb = a.fb, v = VIEWS.get(h);
+  if (!fb || !v) return null;
+  const eating = fb.intent === "eat", full = (fb.full ?? 0) > tick;
+  if (!eating && !full) { if (v.ate.has(a.id)) { v.ate.delete(a.id); v.sick.delete(a.id); } return null; }
+  if (!v.ate.has(a.id)) v.ate.set(a.id, tick);
+  const s0 = v.sick.get(a.id);
+  return { down: tick - v.ate.get(a.id)!, up: eating ? 1e9 : fb.full! - tick, sick: s0 === undefined ? null : (performance.now() - s0) / 1000 };
 }
 
 /** Thrown by the blast: how high off the grass he is just now (metres), and whether he is still black from it. */

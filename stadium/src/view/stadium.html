@@ -38,6 +38,8 @@
   body.cine .lb { height: 11vh; }
   #cineCap { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 4; color: #fff; font: 800 22px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-shadow: 0 2px 0 #000; }
   body.cine #cineCap { opacity: 1; }
+  /* A cut-away (playScene) is watched, not played: nothing to press but the picture. */
+  body.scene #controls, body.scene #lookBtn, body.scene #hint { visibility: hidden; }
   /* The film after the whistle (afterparty.ts): the only writing is what the commentators say, and it stays
      readable over the dark as they hand back to the studio. */
   body.after #ticker { z-index: 6; }
@@ -594,8 +596,8 @@
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
   /* His health: a small bar by the money. Green, then amber, then red; it jolts when he is hurt. */
-  #hp { position: relative; width: 54px; height: 24px; padding: 0; overflow: hidden; }
-  #hp::before { content: "♥"; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); font: 900 12px/1 var(--display); color: #fff; z-index: 1; text-shadow: 0 1px 0 #000; }
+  /* A thin bar under the score: it costs the top row no width (with the phone button the row would not fit). */
+  #hp { position: relative; order: 2; flex: 0 0 150px; height: 7px; padding: 0; overflow: hidden; margin-top: -2px; }
   #hp i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #3fae5a; transition: width .25s, background .25s; }
   #hp.mid i { background: #e0a020; } #hp.low i { background: #c8102e; }
   #hp.low { animation: hpLow .7s infinite; }
@@ -907,7 +909,6 @@
       <button id="todo" class="panel" hidden></button>
     </div>
     <div id="right">
-      <div id="hp" class="panel" aria-label="Health"><i id="hpFill"></i></div>
       <div id="money" class="panel">£150</div>
       <button id="hornBtn" class="hit44" aria-label="Horn" hidden>Beep</button>
       <button id="viewBtn" class="hit44" aria-label="Driving view" hidden>Chase</button>
@@ -916,6 +917,7 @@
       <button id="phoneBtn" class="util hit44" aria-label="Phone">☎</button>
       <button id="menuBtn" class="hit44" aria-label="Menu">☰</button>
     </div>
+    <div id="hp" class="panel" aria-label="Health"><i id="hpFill"></i></div>
   </div>
 
   <div id="radarBox" class="float" hidden>

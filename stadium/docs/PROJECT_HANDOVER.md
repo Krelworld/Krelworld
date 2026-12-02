@@ -1,9 +1,19 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 8 (built, merged and deployed; WP3, WP5, WP6 and WP8 are live and await the owner's phone).** Update this file at the end of every package.
+**Updated 2 Dec 2026, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that is merged on the main branch and NOT deployed: the live game is still the 17:56 build.** Update this file at the end of every package.
 
 ## Where things stand
 
+- **Not live yet (on the main branch, waiting for the owner's word to deploy):** everything in the five sections
+  below headed "From the owner's phone", "Controls and clutter pass", "Arms, legs and heads", "Preparations moved
+  into the ground" and "The pub's waste vat". Two helpers built the last two on worktree branches; both are merged
+  (`f510b4f`, `7c2055a`). On the combined build: type-check clean; all nineteen fast suites pass, run one at a time
+  (`aftermath` 10, `balls` 26, `booth` 5, `core` 9, `custody` 8, `football` 8, `hands` 7, `health` 12, `maim` 4,
+  `option_e` 6, `phone` 9, `pranks` 28, `prep` 14, `roles` 9, `scheme_bent` 5, `scheme_pitch` 5, `special` 9,
+  `vat` 6, `vitals` 5); `vat`, `vat-beer` and `vitals` played in 3D on a phone-sized screen with no page errors and
+  their frames looked at. See "Tests" for what the slow suites and the stress sessions did on it.
+- **This machine falls over (the container restarts) if a helper, a slow suite and a browser session run together.**
+  It happened twice on 2 Dec. One heavy process at a time: one browser session, or one test file.
 - **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 17:56 UTC** (packs `6de6f25ff0`): WP3,
   WP5, WP6, WP7 and WP8, with the day's later additions (the officer's new look and long bar, Ronson in the garden,
   the scene before the glass with the shirts and the milk, pools drawn as pools), deployed on the owner's word.
@@ -40,7 +50,36 @@
   Also in it, on the owner's word mid-package: the Preparation Centre is a factory building (it was first an open row of
   machines), it is made hard to miss, and Grozz has a battery of things to say over the tannoy.
 
-## Preparations moved into the ground (2 Dec, after WP7; on a helper's worktree branch, NOT merged, NOT deployed)
+## The pub's waste vat (2 Dec, late; the owner's idea, built by a helper, merged, NOT deployed)
+
+The owner: "the pub's toilet waste pumps outside into an open vat that you could fill a pint glass with and feed through
+the tubes to players, who would drink it and be incapacitated for a portion of the match, shitting themselves and
+vomiting on the pitch (with accompanying funny commentary)."
+
+- **Where:** an open tank marked PUB WASTE in the alley across from the pub's toilets, fed by a pipe through the wall
+  that coughs every 17 seconds (`stadium/vat.ts`, `VAT` in `layout.ts`, `view/vatView.ts`, `view/three/vat.ts`). Two
+  empty pint glasses stand beside it. Quarter-final only (the semi-final's pub is a fan zone with no walls).
+- **What you do:** stand at it with an empty glass and the big button is "Fill glass from vat": the glass becomes a
+  "Pint of pub waste" (`pint_filth`), a token for the hydration plant. At the plant the line over the button says who
+  drinks it and what will be seen ("Portugal drink the Pub Waste. They spew and shit themselves on the pitch, a few at
+  a time."). Down the HOME pipe it does the same to England. Drunk by Grozz it does to him what it does to anyone.
+- **What it does:** the `sick` football state on that side (it existed; nothing new in the football). Players go down
+  on their knees in waves from the first minutes, some go off, some play on. The broadcast camera goes in on the first
+  man and on the back line. Twenty-two new commentary exchanges (a first man, a second, the back four, the smell, the
+  referee, the groundsman, the ones who play on).
+- **The beer line explained (the owner: "not clear what switching the drain to the pipe does"):** putting the
+  drayman's hose down the drain now cuts away to the pub gents (a man on the pan, the flush), the slug going up the
+  hose and into the kegs; and when the first foul pint is pulled inside the ground the camera goes to the concourse
+  bar, the pint going brown, and the man who drinks it. Each plays once. During any cut-away the buttons are hidden.
+- **Balance** (`tools/vat-balance.ts N`, whole days, about three minutes each, run it alone): see "Tests".
+- **Seen:** `vat.json` (the walk to the vat, the gush, filling, the bag, the pipe's line, served, the first man down,
+  the back line, a close look from the touchline) and `vat-beer.json` (both cut-aways as the game plays them), in 3D
+  at phone size, by the builder. **Not seen by a critic. Not heard by anybody** (the new commentary, the gush).
+  The scenario's "held still" steps for the gents do not hold (they show the yard); the live frames do show it.
+- **Also changed while looking at these frames:** the health meter is a thin bar under the score (as a block beside
+  the money it pushed the whole top row onto a second line whenever the phone button was showing).
+
+## Preparations moved into the ground (2 Dec, after WP7; built by a helper, merged, NOT deployed)
 
 The owner's decision: the Preparation Centre building goes; what it did is kept and moved behind the access the game
 already has. Sections 1 to 3 and 7 of "WP7: what was done" below describe a building that no longer exists; 4 to 6 and 8

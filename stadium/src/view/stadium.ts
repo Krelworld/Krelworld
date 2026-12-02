@@ -4519,11 +4519,11 @@ export class StadiumScene extends Phaser.Scene {
   /** A short run of camera beats with captions. Tap to skip. Never while you're being chased. */
   playScene(steps: StadiumScene["sceneQ"]): void {
     if (this.sceneOn || this.pursuers.length || this.cine || this.callOn) return; // (nor behind a ringing phone)
-    this.sceneQ = steps.slice(); this.sceneOn = true; this.nextBeat();
+    this.sceneQ = steps.slice(); this.sceneOn = true; document.body.classList.add("scene"); this.nextBeat();
   }
   nextBeat(): void {
     const b = this.sceneQ.shift();
-    if (!b) { this.sceneOn = false; this.cine = null; document.body.classList.remove("cine"); this.roomSnap = true; return; }
+    if (!b) { this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; return; }
     b.go?.();
     this.roomSnap = true;
     this.startCine(b.ms, { focus: b.focus, zoomAdd: b.zoomAdd ?? 0, caption: b.caption });
@@ -5387,7 +5387,7 @@ export class StadiumScene extends Phaser.Scene {
     if (!document.querySelector("#app > .mini")) this.miniBusy = false;
     if (this.speed === 0) this.setSpeed(sp || 1);
   }
-  endScene(): void { this.sceneQ = []; this.sceneOn = false; this.cine = null; document.body.classList.remove("cine"); this.roomSnap = true; }
+  endScene(): void { this.sceneQ = []; this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; }
   /** The button in Diagnostics: let go of everything that could be holding the game, whatever it is. */
   unstick(): void {
     const state = this.healthState();

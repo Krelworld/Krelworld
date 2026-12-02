@@ -126,7 +126,7 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_choc_bite": return { key: "choc_bite", rank: 3, weird: 1 };
     case "fb_second_end": return e.kind === "decoy" && e.why === "out" ? { key: "decoy_out", rank: 2 } : e.kind === "chocolate" && e.why === "eaten" ? { key: "choc_gone", rank: 2 } : null;
     case "fb_intruder_kick": return w.state.actors[e.actor]?.fb ? null : { key: "intruder_kick", rank: 3, weird: 1, who: e.actor };
-    // ---- The Preparation Centre (WP7). ----
+    // ---- Preparations (stadium/preparations.ts, WP7). ----
     case "fb_spring_leap": return { key: "spring_leap", rank: 2, p: 0.35, weird: 1, who: e.by };
     case "fb_spring_fall": return { key: "spring_fall", rank: 2, p: 0.6, weird: 1, who: e.by };
     case "fb_spring_header": return { key: "spring_header", rank: 2, p: 0.4, who: e.by };

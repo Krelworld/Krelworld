@@ -208,7 +208,7 @@ function idle(w: World, m: MatchState, tx?: (a: Actor, t: TeamIdx, i: number) =>
 
 export function stepMatch(w: World): void {
   const s = w.state, m = s.match!, tick = s.tick;
-  // Special balls first (special.ts): with none on, this returns at once. Then the Preparation Centre's (prep.ts): the same.
+  // Special balls first (special.ts): with none on, this returns at once. Then the preparations' (prep.ts): the same.
   stepSpecial(w, m);
   stepPrep(w, m);
   switch (m.phase) {

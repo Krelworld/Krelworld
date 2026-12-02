@@ -193,7 +193,7 @@ export interface StadiumState {
   missions?: import("./missions").MissionState;
   /** Football states the plans have written (fstates.ts): the match reads these, never the plans. */
   fstates?: import("./fstates").FState[];
-  /** What has been done to men by name (the Preparation Centre, WP7), and whose goals VAR is reviewing. */
+  /** What has been done to men by name (preparations.ts), and whose goals VAR is reviewing. */
   mstates?: import("./fstates").ManState[];
   vstates?: import("./fstates").VarState[];
   loos?: import("./social").Loo[];
@@ -218,8 +218,8 @@ export interface StadiumState {
   ballOutCool?: number;
   /** The ball works (balls.ts): what's in the feeder, on its way, in the pitch-side magazine, in the air. */
   balls?: import("./balls").BallsState;
-  /** The Preparation Centre (prepcentre.ts, WP7). */
-  prep?: import("./prepcentre").PrepState;
+  /** What he has set off in the dressing rooms, the kit room and the officials' room (preparations.ts). */
+  prep?: import("./preparations").PrepState;
   /** Where the ball was last tick while in play (where it went out). */
   lastBall?: { x: number; y: number };
   /** People coming to the pawn shop for something of theirs that's turned up in the window. */

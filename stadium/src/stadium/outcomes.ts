@@ -12,7 +12,7 @@ import { isSecurity } from "./security";
 import { schemeHint } from "./schemes";
 import { specialHint } from "./scheme_special";
 import { ballsHint } from "./balls";
-import { prepHint } from "./prepcentre";
+import { prepHint } from "./preparations";
 import { rigDoes } from "./rigs";
 
 const mmss = (ticks: number) => { const s = Math.max(0, Math.ceil(ticks / 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };

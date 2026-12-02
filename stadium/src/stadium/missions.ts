@@ -123,6 +123,8 @@ export function inTheGround(w: World): boolean {
 }
 
 /** The two objectives, each with a one-line state: what the pause menu leads with, and the HUD chip. */
+/** Where the preparations are, said in the "make England win" line until he has used one. */
+const FIX_HINT = "Matches get fixed in the dressing rooms, the kit room and the officials' room. You'll need to look like you belong.";
 export function objectives(w: World): Objective[] {
   const s = w.state, st = s.stadium!, m = s.match!, pc = s.actors[st.pc];
   const inNow = inTheGround(w), been = !!st.flags.beenIn || !!st.admitted;
@@ -141,13 +143,13 @@ export function objectives(w: World): Objective[] {
   if (m.phase === "pre") {
     const left = Math.max(0, (m.phaseUntil - s.tick) / 60);
     winLine = PACE.soft && !st.flags.koGo ? "The clock stops at 4:00 till you go in. Get at them before kick-off." : `Kick-off in ${mmss(left)}. Get at them before it starts.`;
-    // Until he's used it: where the Preparation Centre is (prepcentre.ts).
-    if (st.prep && !st.prep.tube.length && !st.prep.waiting.length && !st.prep.done.length) winLine += " The Preparation Centre's next to the pub.";
+    // Until he's used any of them: where matches get fixed (preparations.ts). The one hint there is.
+    if (st.prep && !st.prep.first) winLine = `${PACE.soft && !st.flags.koGo ? "The clock stops at 4:00 till you go in." : `Kick-off in ${mmss(left)}.`} ${FIX_HINT}`;
   } else if (m.phase === "finished" || m.phase === "shootout") {
     won = m.phase === "finished" && m.winner === 0;
     winLine = m.phase === "shootout" ? `${sc}. Penalties.` : won ? `${sc}. England win.` : `${sc}. England lose.`;
   } else {
-    winLine = `${sc}. ${lead > 0 ? "Hold on to it." : lead === 0 ? "Level. Do something." : "Losing. Do something."}`;
+    winLine = `${sc}. ${lead > 0 ? "Hold on to it." : `${lead === 0 ? "Level." : "Losing."} ${st.prep && !st.prep.first ? FIX_HINT : "Do something."}`}`;
   }
   return [
     { id: "in", icon: "🏟", title: "Get into the ground", done: inNow || (!!pc?.hiddenIn && VENUE.inside(pc.x, pc.y)), line: inLine },

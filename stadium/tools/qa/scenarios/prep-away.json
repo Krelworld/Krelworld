@@ -1,0 +1,303 @@
+{
+ "name": "prep-away",
+ "seed": "qa-prep-away",
+ "about": "Preparations, the away dressing room. In Portugal's kit (the table: a footballer belongs in either dressing room): the room; at the tactics board, PARK THE BUS read off the button and pinned up; stood at the other two cards; at the tape player, KILL read and played; the pause menu; then watched from the South Stand from kick-off.",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "eval",
+   "js": "sc.incomingCall = async () => {}; return 'calls off'"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'kit_opp' && i.loc.k !== 'worn'); if (!k) return 'no kit_opp'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'kit_opp on, ' + s.match.phase"
+  },
+  {
+   "do": "tp",
+   "x": 16.8,
+   "y": -55,
+   "admit": true,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "the-room"
+  },
+  {
+   "do": "tp",
+   "x": 9.95,
+   "y": -59.25,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-park-the-bus"
+  },
+  {
+   "do": "option",
+   "match": "Pin PARK THE BUS"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "bus-pinned-up"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "tp",
+   "x": 9.0,
+   "y": -59.25,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-all-out-attack"
+  },
+  {
+   "do": "tp",
+   "x": 10.9,
+   "y": -59.25,
+   "admit": true,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-mark-their-keeper"
+  },
+  {
+   "do": "tp",
+   "x": 11.9,
+   "y": -51.95,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-the-kill-tape"
+  },
+  {
+   "do": "option",
+   "match": "Play them KILL"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "kill-playing"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "tp",
+   "x": 10.1,
+   "y": -51.95,
+   "admit": true,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-manners-tape"
+  },
+  {
+   "do": "tp",
+   "x": 14.5,
+   "y": -55.5,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "the-room-after"
+  },
+  {
+   "do": "eval",
+   "js": "const p = sc.s.stadium.prep; return 'waiting ' + JSON.stringify(p.waiting.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' on ' + JSON.stringify(p.done.map(q => q.source + ':' + q.kind + ':' + q.team)) + ' incidents ' + JSON.stringify(sc.s.stadium.incidents.map(i => i.what + '/' + i.seenBy))"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-00"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-01"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-02"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-03"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-04"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-05"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-06"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-07"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-08"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-09"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-10"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-11"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-12"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-13"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-14"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-15"
+  }
+ ]
+}

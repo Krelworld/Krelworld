@@ -1,4 +1,4 @@
-// The Preparation Centre's balance (WP7): England's win rate with each preparation alone, against untouched.
+// The preparations' balance (WP7): England's win rate with each preparation alone, against untouched.
 //   npx tsx tools/prep-balance.ts [N] [only]     N seeded matches per setting (default 12); only: a setting's name
 // Football alone, the game's half length; each setting's men mods written once at kick-off (as the game would).
 import { createWorld, stepWorld } from "../src/core/world";

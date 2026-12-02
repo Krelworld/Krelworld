@@ -38,6 +38,9 @@ export class Afterparty {
   freeze: number | undefined;
   private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
   get on(): boolean { return !!this.act; }
+  /** Has this woman taken her shirt off (from the moment it is over her head until the next day)? */
+  private bareAt = 0;
+  bare(id: string): boolean { return this.bareAt > 0 && this.girls.includes(id); }
   /** From the film's first frame until the next day: nobody's speech bubble over it, or in the paper's photograph. */
   quiet = false;
 
@@ -112,6 +115,7 @@ export class Afterparty {
     // The camera: the pitch filling up; then close on him; then the lion.
     const TT = this.T.tits, inMilk = TT >= 0 && t >= TT && t < this.T.glass - 250, dm = t - TT;
     const focus = turned && !a.pcIsLenny ? a.l! : inMilk ? { x: a.c.x - 1.5, y: a.c.y + 0.3 } : a.c, zoomAdd = (t >= this.T.glass && t < tl) || inMilk ? 1 : turned ? 0 : -2;
+    if (TT >= 0 && dm >= 3500 && !this.bareAt) this.bareAt = 1;
     const cap = !inMilk ? "" : dm >= 300 && dm < 2400 ? "“Get your fucking tits out!”" : dm >= 4300 && dm < 5800 ? "“'Ow about some breast milk!”" : dm >= 5900 && dm < 7300 ? "“Yeah! Breast milk!”" : "";
     const shot = turned && !a.pcIsLenny ? 2 : t >= this.T.glass ? 1 : 0;
     if (shot !== a.cutAt) { a.cutAt = shot; sc.roomSnap = true; }
@@ -132,7 +136,8 @@ export class Afterparty {
       }
       if (inMilk && k >= 1) {
         // The two of them face the camera, arms up; every man near enough has turned to look.
-        if (f.girl !== undefined) { facing = Math.PI / 2; pose = "cheer"; kk = ((t + f.girl * 300) % 700) / 700; }
+        // They take their shirts off, properly: up and over the head, one a moment after the other; then arms up.
+        if (f.girl !== undefined) { const ds = dm - 2500 - f.girl * 180; facing = Math.PI / 2; if (ds < 0) { pose = "cheer"; kk = 0.2; } else if (ds < 1000) { pose = "strip"; kk = ds / 1000; } else { pose = "cheer"; kk = ((t + f.girl * 300) % 700) / 700; } }
         else if (Math.hypot(x - a.c.x, y - a.c.y) < 6) { facing = Math.atan2(a.c.y + 0.75 - y, a.c.x - 2.1 - x); pose = "cheer"; }
       }
       if (f.id === a.victim && t >= this.T.glass + 700) {
@@ -214,7 +219,7 @@ export class Afterparty {
     }
     // The scene before the glass: the tops go up, the bars come down, and then the milk.
     const TT = this.T.tits, dm = t * 1000 - TT, P = this.sc.finale.puppets, pg = P.get(this.sc.pc?.id ?? "");
-    if (TT >= 0 && dm >= 2600) {
+    if (TT >= 0 && dm >= 3100) {
       const girls = this.girls.map((id) => P.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
       const men = a.fans.filter((f) => f.girl === undefined && f.id !== a.victim).slice(0, 7).map((f) => P.get(f.id)).filter((p): p is NonNullable<typeof p> => !!p);
       const targets = [...(pg ? [pg] : []), ...men];
@@ -222,7 +227,10 @@ export class Afterparty {
       girls.forEach((gp, gi) => {
         at?.(gp.x, gp.y, 0.35);
         const x = sx(gp.x, gp.y), y = sy(gp.x, gp.y, 1.22), bob = Math.sin(t * 9 + gi) * 0.6 * u;
-        if (dm < 3500) { const k = (dm - 2600) / 900, tx = sx(gp.x, gp.y) + (gi ? -9 : 9) * u * k, ty = sy(gp.x, gp.y, 1.4 + 3.2 * Math.sin(k * Math.PI)); g.fillStyle(gi ? 0xd7263d : 0xffffff, 1).fillRect(tx - 5 * u, ty - 3 * u, 10 * u, 6 * u); }
+        // (The bar is there from the moment the shirt is past it; the shirt goes up in the air once it is off.)
+        const ds = dm - 2500 - gi * 180;
+        if (ds < 620) return;
+        if (ds >= 1000 && ds < 1900) { const k = (ds - 1000) / 900, tx = sx(gp.x, gp.y) + (gi ? -9 : 9) * u * k, ty = sy(gp.x, gp.y, 1.4 + 3.2 * Math.sin(k * Math.PI)); g.fillStyle(gi ? 0xd7263d : 0xffffff, 1).fillRect(tx - 5 * u, ty - 3 * u, 10 * u, 6 * u); }
         g.fillStyle(0xffffff, 1).fillRect(x - 8.5 * u, y - 3.5 * u + bob, 17 * u, 7 * u);
         g.fillStyle(0x000000, 1).fillRect(x - 7.5 * u, y - 2.5 * u + bob, 15 * u, 5 * u);
         if (spraying) for (let j = 0; j < 2; j++) {
@@ -271,5 +279,5 @@ export class Afterparty {
     if (f) { f.classList.add("on", "mine"); setTimeout(() => f.classList.remove("on", "mine"), 500); }
   }
   /** A new day, a checkpoint: nothing of it left. */
-  reset(): void { if (this.act) { document.removeEventListener("pointerdown", this.act.skip, true); this.act = null; this.sc.cine = null; document.body.classList.remove("cine"); } this.done = true; this.quiet = false; this.freeze = undefined; this.T = { ...T0 }; this.girls = []; document.body.classList.remove("after"); }
+  reset(): void { if (this.act) { document.removeEventListener("pointerdown", this.act.skip, true); this.act = null; this.sc.cine = null; document.body.classList.remove("cine"); } this.done = true; this.quiet = false; this.freeze = undefined; this.T = { ...T0 }; this.girls = []; this.bareAt = 0; document.body.classList.remove("after"); }
 }

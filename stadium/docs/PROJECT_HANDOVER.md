@@ -72,12 +72,12 @@ always was, at the end.
    **not yet live**, and seen by the builder only (two replayed branches, a frame every half second), not by a critic.
 5b. **A scene in the film on the pitch, before the glass** (owner, 2 Dec; `afterparty.ts`), when there are two women
    among the supporters (there were in every session played; with fewer the film is as it was). Grozz and the lads
-   bellow "Get your fucking tits out!"; the two of them throw their tops in the air and oblige, under black bars;
+   bellow "Get your fucking tits out!"; the two of them take their shirts off, properly (hem up, over the head, off, one a moment after the other: a new `strip` sheet for the `woman` body, then the new shirtless body `womanbare` in each one's own skin, arms up), black bars across them from the moment the shirt passes, the shirts thrown in the air;
    Grozz: "'Ow about some breast milk!"; the lads: "Yeah! Breast milk!"; and they get it, in thick white jets swept
    across all of them, Grozz first, soaked and dripping for the rest of the film. Then he glasses the man beside
    him as before. It adds nine seconds (the glass is now at about 14.5 s; a tap after 2.5 s still skips the lot).
    Krunch News and the paper have a line for it. Shouts recorded by `tools/afterparty-voices.py` (Grozz's own
-   voice; the lads and the women are library voices laid over each other): unheard. Seen held still at eight
+   voice; the lads and the women are library voices laid over each other): unheard. Seen held still at twelve
    moments in 3D (`victory-milk`), by the builder only; **not yet live**. The old `victory` scenario's stills are
    now nine seconds early for everything after the victory.
 6. **What carries to the next match** (`Campaign.home`): whether Shezleigh is alive, whether the officer is, and

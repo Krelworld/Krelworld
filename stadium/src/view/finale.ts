@@ -19,7 +19,7 @@ import { dirIndex, feetOf, cellOf } from "./sprites";
 import type { StadiumScene } from "./stadium";
 import type { Clip } from "./audio";
 
-type Pose = "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
+type Pose = "strip" | "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
 type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital";
 const DUR: Record<Kind, number> = { grab: 1500, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300 };
@@ -60,6 +60,8 @@ export class Finale {
     const sc = this.sc, has = (sheet: string) => sc.bank.sheetReady(key, sheet, true), n = (sheet: string) => sc.frames(`${key}-${sheet}`), d = dirIndex(p.facing);
     sp.setAngle(0).setOrigin(0.5, feetOf(base) / cellOf(base)).setCrop().clearTint().setPosition(x, y);
     switch (p.pose) {
+      // (Her shirt, up and over her head: the film after a win.)
+      case "strip": if (has("strip")) { const m = n("strip"); sp.setTexture(`${key}-strip`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d); break;
       case "walk": sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 110) % 8)); break;
       case "hit": if (has("hit")) { const m = n("hit"); sp.setTexture(`${key}-hit`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d).setAngle(10 + p.k * 14); break;
       case "bent": if (has("drag")) { const m = n("drag"); sp.setTexture(`${key}-drag`, d * m + Math.min(m - 1, Math.round(m * 0.7))); } else sp.setTexture(`${key}-rot`, d).setAngle(16); break;

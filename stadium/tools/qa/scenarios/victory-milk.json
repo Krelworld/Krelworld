@@ -75,7 +75,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=7100; return 1"
+   "js": "sc.afterparty.freeze=7050; return 1"
   },
   {
    "do": "wait",
@@ -83,11 +83,11 @@
   },
   {
    "do": "shot",
-   "name": "7.1s-tops-up"
+   "name": "7.05s-shirt-lifted"
   },
   {
    "do": "eval",
-   "js": "sc.afterparty.freeze=8000; return 1"
+   "js": "sc.afterparty.freeze=7350; return 1"
   },
   {
    "do": "wait",
@@ -95,7 +95,31 @@
   },
   {
    "do": "shot",
-   "name": "8.0s-bars"
+   "name": "7.35s-over-her-head"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=7700; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "7.70s-off-and-bars"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=8300; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "8.30s-shirts-in-the-air"
   },
   {
    "do": "eval",

@@ -72,6 +72,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   Sound effects (ElevenLabs, unheard): `evs_belch`, `evs_knock`, `evs_creak`, `evs_rack`, `evs_shotgun`.
 - **The film's milk scene (2 Dec, unheard):** `ev_ap_tits_g`, `ev_ap_milk_g` (Grozz), `ev_ap_tits_lads`, `ev_ap_milk_lads` ("Eastend Steve",
   "Clyde" and "Harry" laid over each other), `ev_ap_goon` ("Lucy" and "Lizzie"), and the effect `evs_squirt`; `tools/afterparty-voices.py`.
+- **The women in the film (PixelLab, 2 Dec):** `woman-strip` (nine frames: `tools/pl_char.py anim woman strip "grabs the bottom of her shirt..." 8`) and a new body
+  `womanbare` (a state of `woman` with the shirt off; `rot` and `cheer` only, so it is in `BASES` but has no walk: `spriteFor` lets it through
+  without one). Only its skin is recoloured. The bars are drawn by `afterparty.ts`.
 - **Pictures for the evening (PixelLab, 2 Dec):** `scenes/bedroom.png` (made with `tools/pl_img.py` and the front
   room as its style picture, so the two match), `scenes/garden.png` (the back garden, the same way), `scenes/shotgun.png`, `scenes/codec_clive.png` (styled on the
   phone portraits). Everything else in the evening is the opening's art and the game's sprites.

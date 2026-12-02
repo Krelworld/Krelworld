@@ -24,6 +24,7 @@ import { HL, HW, PITCH, TUNE } from "./config";
 import { beginRestart, queueSub } from "./restarts";
 import type { BallKind, MatchState, RestartType, SecondKind, TeamIdx } from "./types";
 import { dirOf, isDown, lured, other, playing, topSpeed } from "./util";
+import { gridlock, routine } from "./prep";
 
 /** Blast radius, metres. */
 export const BLAST_R = 13;
@@ -234,6 +235,7 @@ function stepDecoy(w: World, m: MatchState, men: Actor[]): void {
     const t = tick - sec.goalAt;
     men.forEach((a, i) => {
       const fb = a.fb!;
+      if (fb.partyKind === "routine") return; // (THE ROUTINE: prep.ts has them)
       fb.intent = t < 270 ? "celebrate" : "position";
       fb.tx = gs * (HL - 1.5 - (i % 3)); fb.ty = (sec.y >= 0 ? 1 : -1) * (HW - 1.5 - Math.floor(i / 3)); fb.sprint = true;
       steer(a, tick, 1, 0.6);
@@ -252,6 +254,9 @@ function stepDecoy(w: World, m: MatchState, men: Actor[]): void {
     if (Math.sign(sec.x) === gs && Math.abs(sec.y) < PITCH.goalW / 2 && sec.z < PITCH.goalH) {
       sec.goalAt = tick; sec.x = gs * (HL + 0.9); sec.vx = sec.vy = sec.vz = 0; sec.z = 0; sec.owner = null;
       ev(w, "fb_decoy_goal", { team: sec.team, by: sec.lastTouch, x: sec.x, y: sec.y });
+      // WP7: a side that celebrates everything does the full routine; VAR, if it's watching them, takes it under review for good.
+      if (m.mods?.team[sec.team].men) routine(w, m, sec.team, { x: sec.x, y: sec.y });
+      if (m.mods?.var) gridlock(w, m, sec.team, sec.men);
       return;
     }
     return endSecond(w, m, "out");

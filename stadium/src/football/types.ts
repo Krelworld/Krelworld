@@ -53,6 +53,20 @@ export interface Footballer {
   /** Squaring up to somebody (an opponent, the referee) at the next stoppage, until this tick. */
   beefWith?: Id;
   beefUntil?: number;
+  // --- the Preparation Centre's doings (WP7; absent in a match nobody has interfered with) ---
+  /** In the air on springs: from, until (ticks), how high at the top (m). */
+  leap?: { from: number; until: number; h: number; fall?: boolean; flip?: boolean };
+  /** Celebrating something (or nothing) until this tick, and how. */
+  partyUntil?: number;
+  partyKind?: "slide" | "plane" | "flag" | "shirt" | "kiss" | "pile" | "flip" | "routine";
+  /** Where the celebration is headed (a corner flag, the man to pile on). */
+  partyX?: number; partyY?: number;
+  /** No celebrating again before this tick. */
+  partyNext?: number;
+  /** In the crowd (a celebration on springs that cleared the boards) until this tick; then back on. */
+  orbitUntil?: number;
+  /** MANNERS: the tick he squared up to the man on the ball and started waiting his turn. */
+  politeAt?: number;
 }
 
 export interface Official {
@@ -156,6 +170,8 @@ export interface Candidate {
   ownGoal?: boolean;
   /** foul: nothing actually happened; a biased referee or a dive. */
   phantom?: boolean;
+  /** VAR has already looked at it (WP7). */
+  reviewed?: boolean;
 }
 
 export interface TeamStats {
@@ -211,9 +227,24 @@ export interface TeamMods {
   clumsy: Id[];
   /** A man his own side have stopped passing to. */
   shun: Id | null;
+  /** Men something has been done to by name (WP7). Absent: nobody. */
+  men?: Record<Id, ManMods>;
+}
+/** What has been done to one man (the Preparation Centre, WP7). Plain words, absent = nothing. */
+export interface ManMods {
+  /** Springs in his boots. */
+  spring?: boolean;
+  /** The printed formation he has been given. */
+  shape?: "attack" | "bus" | "keeper";
+  /** Celebrates everything. */
+  party?: boolean;
+  /** The team talk he heard. */
+  talk?: "polite" | "team" | "me" | "kill" | "drill";
 }
 export interface MatchMods {
   team: [TeamMods, TeamMods];
+  /** VAR is reviewing every goal (and penalty) of these men: by side, the men (null: the whole side). */
+  var?: { team: TeamIdx; ids: Id[] | null }[];
   /** Nobody is refereeing: 0 no, otherwise how far it has gone (up to 1). Fouls aren't judged, goals wait. */
   lawless: number;
   /** Added to how seriously the referee takes a foul by each side (negative: waved away). */
@@ -268,4 +299,10 @@ export interface MatchState {
   second?: SecondBall;
   /** Where something is pulling a magnetic ball to (special.ts), if anywhere. */
   pull?: { x: number; y: number };
+  /** Passes strung together by each side since they last won the ball (kept only while somebody's TEAMWORK). */
+  chain?: { team: TeamIdx; n: number };
+  /** A goal under VAR review: the candidate, when the review ends, and the next check's tick. */
+  review?: { c: Candidate; until: number; next: number; step: number; pen?: boolean };
+  /** VAR has seized up (the decoy ball): no goal is given until the end of the period. */
+  gridlock?: { team: TeamIdx; from: number };
 }

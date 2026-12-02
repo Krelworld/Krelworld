@@ -757,6 +757,328 @@
    "A: The visitors have the equaliser. | B: You cannot sit on a lead at this level. They sat on it.",
    "[1] A: The visitors score, and it is level again. | B: So we are back where we began. I do not say that lightly.",
    "[2] A: The visitors draw level. | B: Level on goals. I expect the paperwork will be less tidy."
+  ],
+  "pr_springs_eng": [
+   "A: England are getting real lift in their stride this afternoon. | B: It is the boots. Something has been fitted to the boots.",
+   "A: The England players are leaving the ground with every step. | B: Good spring. You look for spring in a side.",
+   "A: There is a bounce about England. A vertical one.",
+   "[1] A: England are bouncing. I use the word literally. | B: I can hear it. A sort of twang, every stride.",
+   "[2] A: England are covering the ground in hops. | B: Their heads keep going out of the top of my monitor."
+  ],
+  "pr_springs_opp": [
+   "A: The visitors have come out with coils in their boots. | B: Nothing in the laws on it. I suspect nobody thought to write it.",
+   "A: The visitors are rising and falling as they run. | B: Quick in a straight line. Watch them try to turn.",
+   "A: A springy start from the visitors. They are airborne between steps.",
+   "[1] A: The visitors appear to be on springs. | B: They are on springs. I have looked properly. Springs.",
+   "[2] A: The visitors bob across the pitch like a line of floats. | B: There was a boot inspection. They passed it."
+  ],
+  "spring_leap": [
+   "A: He has gone up. He was running, and now he is well above the play. | B: No challenge on him. That is all his own work.",
+   "A: He has left the ground mid-stride, and he comes down some distance on.",
+   "A: Up he goes, and down again a long way from where he started. | B: You cannot defend that. You can only wait underneath.",
+   "A: A big leap in open play. Nobody asked for it. | B: He gains ground. He loses any say in where.",
+   "A: That is a long time in the air for a man who was only running.",
+   "[1] A: Airborne again. The run has continued without the pitch. | B: He looked down. I saw him look down.",
+   "[1] A: He has taken off at full pace and cleared a good stretch of grass. | B: The assistant looked at the referee. The referee looked away.",
+   "[1] A: Another flight, straight out of his running stride. | B: The crowd went quiet while he was up.",
+   "[2] A: He has gone higher than the play requires. Much higher. | B: He hung at the top. I did not care for it.",
+   "[2] A: Off the ground, across the pitch, and back to earth somewhere else. | B: His marker stayed where he was. What else can he do. What can any of us do."
+  ],
+  "spring_fall": [
+   "A: He has come down on his face. | B: The springs get you up. Coming down is your own affair.",
+   "A: A heavy landing, face first. He will want a moment.",
+   "A: Down he comes, and it is the face that meets the turf. | B: He will be disappointed with that. You must land on your feet.",
+   "A: That is a poor landing. The face took all of it. | B: No foul. Nobody else was involved in that.",
+   "[1] A: He has landed nose first. | B: His legs are still going. The boots have not been told.",
+   "[1] A: Face down in the turf after the descent. | B: He has left an outline. The groundsman will not thank him.",
+   "[2] A: He returns to the pitch face first. | B: He bounced. He landed on his face and he bounced. I saw it.",
+   "[2] A: Flat on his face from a great height. Play continues. | B: The physio has not moved. I think he has stopped coming on for these."
+  ],
+  "spring_header": [
+   "A: He has won that header well above everybody else. | B: Nobody else was in the contest. Nobody else was at the altitude.",
+   "A: He climbs, and climbs, and wins it in the air.",
+   "A: A towering header. I mean it in the strict sense. | B: Great leap. It is all in the timing. And the footwear.",
+   "[1] A: He has gone up for that and kept going, and he has headed it. | B: His marker jumped as well. I felt for him.",
+   "[1] A: Won in the air. A long way up in the air. | B: You are taught to attack the ball. Not to descend on it.",
+   "[2] A: He meets it at a height I would not have thought playable. | B: He was up there waiting for it. He had time to look about."
+  ],
+  "pr_attack_eng": [
+   "A: England have men camped on the last defender, and they are not coming back. | B: Brave. It leaves a great deal of grass behind them.",
+   "A: England have committed bodies forward and left them there. | B: That is the instruction. Somebody has handed them that on paper.",
+   "A: England's forward line holds its position whatever happens behind it.",
+   "[1] A: England lose the ball, and the men up front do not move. | B: They are watching it go. With interest. From up there.",
+   "[2] A: England have a group standing on the shoulder of the last man, and nowhere else. | B: I have waved at them. I know they cannot see me. I waved."
+  ],
+  "pr_attack_opp": [
+   "A: The visitors have pushed men right up, and they will not track back. | B: All-out attack. It was a tactic once. Then people found out.",
+   "A: The visitors are leaving players high whether they have the ball or not. | B: A gamble. If it reaches them, they are in. If.",
+   "A: Not a backward step from the visitors' front men, with or without the ball.",
+   "[1] A: The visitors' forwards are refusing to come back over halfway. | B: There is a gap behind them you could hold a county show in.",
+   "[2] A: The visitors defend with whoever is left. The rest are upfield, waiting. | B: They have their hands up for it. The ball is at the other end."
+  ],
+  "pr_bus_eng": [
+   "A: England have men stationed in their own penalty area, and that is where they stay. | B: Compact. Very compact. You could throw a blanket over them.",
+   "A: England have dropped deep. As deep as the pitch allows. | B: Parking the bus. An old phrase. They have taken it at its word.",
+   "A: A low block from England. Nobody in it is leaving the area.",
+   "[1] A: England win the ball, and those men stay in the box. | B: They are spread out evenly. Like place settings.",
+   "[2] A: England's deep-lying players have still not left their own area. | B: Their keeper is asking them to move. He cannot see the game."
+  ],
+  "pr_bus_opp": [
+   "A: The visitors have a crowd in their own box, and no interest in coming out. | B: Hard to break down. Hard to do anything with, including for them.",
+   "A: The visitors are defending their penalty area with everyone they were told to. | B: Men behind the ball. A long way behind the ball.",
+   "A: The visitors sit in. Their box is full and it is going to stay full.",
+   "[1] A: The ball is at the far end, and the visitors are still standing in their own area. | B: Facing forward. Hands by their sides. Waiting for it to come back.",
+   "[2] A: The visitors will not be drawn out of their box. | B: I have seen deep. This is a queue. They are queuing in the penalty area."
+  ],
+  "pr_keeper_eng": [
+   "A: England have surrounded the visitors' goalkeeper. A ring of them. | B: Man-marking the keeper. You see it at corners. Not usually all match.",
+   "A: England have put a guard on the opposing keeper, and it does not leave him. | B: He cannot throw it out. In its way, that is a press.",
+   "A: The visitors' goalkeeper has company. England have assigned him a detail.",
+   "[1] A: England players are standing in a circle round the visitors' keeper. | B: Nobody is touching him. They are just near him. Very near.",
+   "[2] A: The ball is nowhere close, and England still have the keeper encircled. | B: He has tried talking to them. They look at him and say nothing."
+  ],
+  "pr_keeper_opp": [
+   "A: The visitors have men posted round the England goalkeeper, close in. | B: Legal, while the ball is elsewhere. Somebody has read the book.",
+   "A: The England keeper is ringed by visiting shirts. | B: If it breaks to them, they are already in front of goal.",
+   "A: The visitors are marking the goalkeeper. Tightly, and in number.",
+   "[1] A: A cordon of visitors around the England keeper, and it has not broken up. | B: He took a step. They all took the same step.",
+   "[2] A: The visitors remain in formation around England's goalkeeper. | B: He is a grown man and he is frightened. Anybody would be."
+  ],
+  "pr_party_eng": [
+   "A: England are enjoying their football. Every part of it. | B: Good to see a side express itself. Perhaps not after a throw-in.",
+   "A: England are celebrating the small things today. All of the small things.",
+   "A: A lot of emotion in this England side, over very little. | B: Spirit in the camp. The game is carrying on without it.",
+   "[1] A: England are marking routine moments as if they had won the thing. | B: Somebody has got at them. You do not improvise that.",
+   "[2] A: England have men wheeling away in triumph while the ball is live. | B: I checked the score. I thought I had missed something. I had not."
+  ],
+  "pr_party_opp": [
+   "A: The visitors are celebrating. I cannot tell you what. | B: You want a side to believe. This is belief with nothing behind it.",
+   "A: The visitors greet every touch as a result in itself. | B: It costs them a man each time. He is no use while he does that.",
+   "A: Jubilation from the visitors, at regular intervals, for no gain.",
+   "[1] A: Arms aloft among the visitors again. Nothing has happened. | B: They look so happy. It is the happiness I cannot account for.",
+   "[2] A: The visitors celebrate, play resumes around them, and they celebrate that. | B: I looked for a trophy. I actually looked along the touchline for a trophy."
+  ],
+  "celebrate_pass": [
+   "A: He has found his man, and he is off celebrating it. | B: It was a decent ball. It was a pass. It reached somebody.",
+   "A: A completed pass, and the passer has taken himself out of the game to mark it.",
+   "A: The ball goes to a team-mate, and he reacts as though it has gone in. | B: You should enjoy your work. He has left his position to enjoy it.",
+   "A: He finds a colleague and sets off in triumph. | B: Pass completion matters. The analysts will tell you. He has heard them.",
+   "A: That is a pass made, and a pass celebrated. Play is going on around him.",
+   "[1] A: A pass, completed, and he is celebrating like a cup winner. | B: The man who received it is waiting. He would like him back.",
+   "[1] A: Full celebration for a ball that reached its man. | B: He wants the crowd. The crowd do not know what to give him.",
+   "[1] A: The pass is good, and the celebration is considerable. | B: His manager is shouting at him. He has taken it as applause.",
+   "[2] A: Another completed pass, and another display to go with it. | B: It went to a man in the same shirt. That is all of it.",
+   "[2] A: He is still celebrating that pass. The move has gone on without him. | B: When he scores, if he scores, what is left? What does he do then?"
+  ],
+  "celebrate_nothing": [
+   "A: He is celebrating. He has not touched the ball. | B: Off the ball. Well off it. A celebration with no source.",
+   "A: A celebration there, in open play, with no cause that I can identify.",
+   "A: He wheels away in delight. The ball is elsewhere and so is the game. | B: Perhaps he is pleased with his positioning. It was sound.",
+   "A: He is off celebrating again. I can offer you no reason. | B: Nor can he, I suspect. But he is committed to it.",
+   "[1] A: Nothing has happened, and he is celebrating it. | B: I have gone back over it. There was nothing. He just began.",
+   "[1] A: Unprompted celebration, away from the play. | B: I envy him, if I am honest. To feel that, about nothing.",
+   "[2] A: He celebrates. The match offers no explanation. | B: What does he know? What does he know that we do not?",
+   "[2] A: A man in raptures, with the game going on elsewhere. | B: He has picked nothing, and he is thrilled with it. I cannot bear it."
+  ],
+  "celebrate_pile": [
+   "A: They are piling on top of him now. For the pass. | B: Togetherness. Though that is several men out of the game at once.",
+   "A: His team-mates have joined him, and they have joined him bodily. He is underneath.",
+   "A: A heap of players on the turf, and the ball is still in play. | B: The man at the bottom completed a pass. I say it for the record.",
+   "[1] A: The celebration has become a pile. Bodies on bodies. | B: He will be short of air under there. Over a pass.",
+   "[1] A: A full pile-on for a completed pass. | B: They are so pleased for him. I find I cannot watch it.",
+   "[2] A: The pile-on continues. Play continues beside it. | B: They are crushing him. They are crushing a man because a pass arrived."
+  ],
+  "pr_polite_eng": [
+   "A: England are standing off. They are waiting before every challenge. | B: Giving him time on the ball. As a courtesy, I think, more than a tactic.",
+   "A: A very sporting England this afternoon. To a fault. | B: Fair play is in the charter. I am not sure this much of it is.",
+   "A: England are showing the opposition a great deal of respect. Too much.",
+   "[1] A: England are handing the ball over when asked, and helping men to their feet. | B: Somebody has given them a talk. It has gone in too far.",
+   "[2] A: England wait, and wait, and then tackle, softly. | B: I heard an 'after you'. In a knockout tie. 'After you'."
+  ],
+  "pr_polite_opp": [
+   "A: The visitors are being extremely correct in the tackle. They are barely tackling. | B: Clean. Nobody could call it anything but clean.",
+   "A: Courtesy from the visitors, all over the pitch. They let the man play. | B: You earn the right to play. They are giving it away.",
+   "A: The visitors hold off, every time, before they put a foot in.",
+   "[1] A: The visitors are picking England players up off the floor. | B: Every time. Promptly. As though it had been drilled into them.",
+   "[2] A: The visitors give the ball back on request. England have started requesting. | B: You cannot referee manners. He has no signal for it. I looked."
+  ],
+  "polite": [
+   "A: A courtesy there, where the game asked for something firmer. | B: Lovely manners. His manager did not ask for manners.",
+   "A: He has done the decent thing. It was not the football thing.",
+   "A: Very gentlemanly. I am not sure it was in his side's interest. | B: You would bring him home to meet your mother. You would not pick him.",
+   "A: Consideration shown to an opponent there. More than was called for. | B: The opponent did not know what to do with it. He took it, mind.",
+   "A: Good manners from him. The opposition are the only ones to benefit.",
+   "[1] A: Politeness again, in a part of the pitch where it hurts. | B: He looked pleased afterwards. That is what I keep coming back to.",
+   "[1] A: He puts the other man first. In a knockout match. | B: I was brought up to behave like that. Not out there.",
+   "[1] A: Exemplary conduct. It will not show up on the scoresheet. | B: It is decent. It is so decent I have begun to resent it.",
+   "[2] A: Another kindness. It has done his own side no good at all. | B: Nobody thanks him. That is what is hard to watch. Nobody says thank you.",
+   "[2] A: He defers to the opponent once more. | B: Stop it. I am sorry. Somebody has to tell him."
+  ],
+  "pr_team_eng": [
+   "A: England are keeping the ball, and turning down every chance to shoot. | B: They want the perfect goal. They may not get any other kind.",
+   "A: Pass, and pass again. England will not pull the trigger. | B: Possession is the plan. I am waiting to hear the rest of the plan.",
+   "A: England work an opening and decline it. They would rather keep passing.",
+   "[1] A: England are in shooting range and still looking for the pass. | B: They keep checking with each other. As if a shot has to be agreed.",
+   "[2] A: England share it round again. Nobody will take the shot on. | B: It is very unselfish. It is so unselfish it has stopped being football."
+  ],
+  "pr_team_opp": [
+   "A: The visitors are moving it between themselves and showing no wish to shoot. | B: Everybody gets a touch. That seems to be the point of it.",
+   "A: Long spells of possession for the visitors. No end product, by choice. | B: You cannot fault the unity. You can fault most other things.",
+   "A: The visitors pass up the shot again. The move simply goes on.",
+   "[1] A: The visitors get within sight of goal and turn back to keep passing. | B: I think they are counting. Their lips are moving.",
+   "[2] A: The visitors will not shoot until every man has been consulted. | B: It is a committee. I am watching a committee meet at the edge of the area."
+  ],
+  "pass_chain": [
+   "A: Still they pass it. This move has been going for some time. | B: The shot is on. The shot has been on for a while.",
+   "A: Another pass. And another. No sign of an attempt on goal.",
+   "A: The passing move continues, well past the point of use. | B: The possession figures will flatter them. Nothing else will.",
+   "A: A very long sequence of passes now, and still no shot. | B: Lovely to look at. For the opening stretch of it.",
+   "[1] A: They are still stringing them together. Nobody has shot. | B: I have lost count. I do not think they have.",
+   "[1] A: The ball goes round again, and round again. | B: The crowd has stopped following it. I understand them.",
+   "[2] A: The move is still alive. I could not tell you where it began. | B: Shoot. Just shoot. I do not mind who.",
+   "[2] A: They keep the ball, and keep it, and keep it. | B: There was a time before this move. I remember it. We were younger."
+  ],
+  "pr_me_eng": [
+   "A: England are not passing. The man on the ball goes alone, every time. | B: Confidence is fine. Some of them have team-mates in space.",
+   "A: A lot of individual running from England, and no combination play. | B: Somebody has told each of them he is the main man. Separately.",
+   "A: England players have their heads down and the ball to themselves.",
+   "[1] A: An England man is free and calling for it. It does not come. | B: He has stopped calling. He has put his hands on his hips.",
+   "[2] A: England attack as individuals. Several individuals, in the same shirt. | B: They are not a team. They are a number of men who arrived together."
+  ],
+  "pr_me_opp": [
+   "A: The visitors have stopped passing to each other. | B: Greedy. Every man of them wants to be the story.",
+   "A: Each visitor who gets the ball keeps the ball, for as long as he can. | B: Easy to defend, in theory. You know exactly what he will do.",
+   "A: No link-up from the visitors. It is all solo work.",
+   "[1] A: The visitors' man ignores the simple ball and goes himself, again. | B: His team-mate is shouting at him. In his own language. I got the gist.",
+   "[2] A: The visitors dribble, lose it, win it, and dribble again. Nobody releases it. | B: I have watched children do this. They grow out of it. These are adults."
+  ],
+  "greedy": [
+   "A: He shoots from there. From a very long way out. | B: He had options. He did not look at any of them.",
+   "A: He has had a go from distance, and I mean real distance.",
+   "A: An ambitious effort. He was nowhere near the goal when he hit it. | B: You do not score from there. He does not accept that.",
+   "A: That is a speculative strike. Very speculative. | B: Shoot on sight, they say. He has taken it to heart.",
+   "[1] A: He lets fly from deep, with team-mates in support. | B: He never lifted his head. I do not think he knows they are there.",
+   "[1] A: A shot from an improbable range. The pass was the ball. | B: He will say he saw the keeper off his line. He saw nothing of the kind.",
+   "[2] A: He shoots from out there, alone, with the whole side waiting. | B: He would shoot from the tunnel. From the car park, if they let him.",
+   "[2] A: Another attempt from a preposterous distance. | B: He would rather miss it himself than share it."
+  ],
+  "pr_kill_eng": [
+   "A: England are going into everything, and going in hard. | B: Up for the physical side. A touch more than up for it.",
+   "A: England have come out with real aggression. The challenges are late and meant. | B: The referee needs to get hold of this early.",
+   "A: There is an edge to England today. They are looking for contact.",
+   "[1] A: England players are leaving a foot in, off the ball as well as on it. | B: They are not looking at the ball. They are looking at the men.",
+   "[2] A: England are tackling to hurt. I do not think that overstates it. | B: I saw a smile after that challenge. I wish I had not seen the smile."
+  ],
+  "pr_kill_opp": [
+   "A: The visitors are flying into challenges. There is malice in it. | B: Whatever was said in that dressing room, it was not about football.",
+   "A: A violent start from the visitors. They are playing the man. | B: Letting them know they are there. And then letting them know again.",
+   "A: The visitors have come to hurt somebody. The tackles say so.",
+   "[1] A: The visitors are clattering England players who do not have the ball. | B: England are getting rid of it quicker. I would. I would get rid of it.",
+   "[2] A: The visitors are hunting men rather than the ball. | B: This is not competing. I have competed. This is something they were told to do."
+  ],
+  "pr_drill_eng": [
+   "A: England are holding their shape. Rigidly. Not a man out of his slot. | B: Organised. You want that. You also want them to go to the ball.",
+   "A: England keep their positions as though the pitch were marked out for them. | B: Discipline. Whether any football comes of it is another matter.",
+   "A: Very strict positional play from England. They move in straight lines, or not at all.",
+   "[1] A: England will not leave their stations, even with the ball close by. | B: They are standing to attention. Chins up. I do not like the chins.",
+   "[2] A: England march to their positions and stop. That is the whole of it. | B: Nobody is marking anybody. They are on parade. It is a parade."
+  ],
+  "pr_drill_opp": [
+   "A: The visitors are set out in exact lines, and they are staying in them. | B: You could run a ruler along that. It would not help them.",
+   "A: Perfect shape from the visitors. They will not be pulled out of it by anything. | B: Including the ball, as far as I can see.",
+   "A: The visitors hold formation. Nobody presses, nobody tracks, nobody breaks rank.",
+   "[1] A: England run between the visitors, who do not turn to look. | B: Eyes front. Every man. They have been told eyes front.",
+   "[2] A: The visitors move only in straight lines, and only when they must. | B: They turn square. All of them. Somebody out there is calling the step."
+  ],
+  "pr_var_eng": [
+   "A: We understand a complaint has been lodged, and VAR will look at every England goal. | B: Every goal. That is thorough. That is what they will call it.",
+   "A: England's goals are to be reviewed as a matter of course from here. | B: If the goal is good, they have nothing to fear. That is the theory.",
+   "[1] A: The video officials are taking a close interest in England today. | B: Only England. I asked about the visitors. It is only England.",
+   "[2] A: Any England goal now goes to the van before it goes on the board. | B: Somebody filed a form. A man with a form has done this to a football match."
+  ],
+  "pr_var_opp": [
+   "A: Word reaches us that every goal by the visitors will be referred to VAR. | B: A complaint went in. On paper, I am told. It was stamped.",
+   "A: The visitors are under review. Whatever they score will be checked. | B: Rigorous. Nobody can object to rigour. They will, mind.",
+   "[1] A: The video assistant has been asked to examine the visitors' goals, each and every time. | B: Asked by whom. That is what I would like to know. By whom.",
+   "[2] A: The visitors will need more than the ball in the net today. They will need approval. | B: I do not think they have been told. Look at them. They have no idea."
+  ],
+  "var_start": [
+   "A: The goal is being checked. The referee is waiting on the video officials. | B: They will look at everything. It is the everything that worries people.",
+   "A: It is in the net, and it has gone to VAR. We wait.",
+   "A: Play is held up. The goal is under review. | B: It looked a good goal. That has never been the test.",
+   "A: The referee has delayed the restart. The video officials are looking at the goal. | B: The scorer has gone quiet. He knows how these go.",
+   "[1] A: A VAR check on the goal. The players stand about. | B: Nobody looks at anybody during these. It is like a waiting room.",
+   "[1] A: The goal goes upstairs. The checks are being listed on the screen. | B: It is a long list. I did not know some of those were offences.",
+   "[2] A: We are stopped for a review of the goal. | B: The ball crossed the line. Apparently that is only where it starts.",
+   "[2] A: A goal, and at once a referral. The stadium waits. | B: They decide this in a van. I have seen it. It has no windows."
+  ],
+  "var_given": [
+   "A: The review is complete. The goal stands.",
+   "A: The goal is given. VAR has found nothing against it. | B: They looked hard enough. There will be disappointment upstairs.",
+   "A: It stands. The check is over and the goal counts. | B: A goal that was a goal. It is on the board. Leave it there.",
+   "[1] A: After all of that, the goal is good. | B: I had braced for the other thing. I have nowhere to put this.",
+   "[1] A: The decision is goal. We can restart. | B: The scorer is not celebrating. He does not trust it either.",
+   "[2] A: The referee points to the centre. The goal has survived the review. | B: They found a goal and they allowed it. I am suspicious of that."
+  ],
+  "var_off": [
+   "A: The goal is ruled out. The reason is on the screen. | B: It is a reason. I will say that much for it. It is worded as a reason.",
+   "A: No goal. VAR has found an infringement, and has named it.",
+   "A: Struck off after review. The officials have given their grounds. | B: To the letter of the law, they may be right. Nobody has read that letter.",
+   "A: It will not stand. The review has gone against the scorer. | B: Technically correct, they will say. They will say it all week.",
+   "[1] A: The goal is disallowed. An offence has been identified. | B: I have never seen that given. I did not know it could be committed.",
+   "[1] A: Chalked off. The explanation has been issued. | B: I have read it again. The words are all real words.",
+   "[2] A: The referee signals no goal, on the advice of the van. | B: They looked until they found something. You can always find something. On anyone.",
+   "[2] A: The goal is taken away, for the reason displayed. | B: Measure any man closely enough and he is guilty. That is all this is."
+  ],
+  "var_pen_off": [
+   "A: The penalty has been overturned. VAR has intervened. | B: Given, and then taken back. That is hard on a side.",
+   "A: No penalty. The referee has changed his decision after review.",
+   "A: The spot kick is cancelled. The video officials have had their say. | B: The taker had made his mind up. He can unmake it.",
+   "[1] A: The award is reversed. There will be no penalty. | B: The referee saw it with his own eyes. He has been told what he saw.",
+   "[2] A: VAR takes the penalty away from them. | B: You are given a thing, and a van takes it off you."
+  ],
+  "orbit": [
+   "A: He celebrates with a backflip, and he has cleared the hoardings. He is in the crowd. | B: Too much height on it. He will be a while getting back.",
+   "A: The backflip has taken him over the advertising boards and into the stand.",
+   "A: He goes up in celebration and comes down among the supporters. | B: A man short until they find him. No law covers leaving that way.",
+   "[1] A: A somersault off the springs, and he has landed in the seats. | B: He was still smiling as he went over the boards. He did not know yet.",
+   "[1] A: Over the boards he goes, mid-celebration, and the crowd has him. | B: They have closed over him. I cannot pick him out.",
+   "[2] A: He has celebrated himself clean out of the playing area. | B: He went into the crowd upside down. There are families in there."
+  ],
+  "orbit_back": [
+   "A: He is back. The crowd have passed him down over the boards. | B: Hand to hand, down the rows. Decent of them.",
+   "A: The supporters have returned him to the pitch, and he rejoins play.",
+   "A: He comes back over the hoardings, with assistance, and takes his place again. | B: He ought to have the referee's permission to re-enter. I would let it go.",
+   "[1] A: The crowd hand him back down, and he is on the field again. | B: He has not come back with everything he went in with. I will leave it there.",
+   "[2] A: Returned by the spectators. He carries on. | B: He was in there a while. He has come back very quiet."
+  ],
+  "routine": [
+   "A: The visitors think they have scored, and they are all at the corner flag, in formation. | B: Hours on the training ground, that. The match ball is still in play.",
+   "A: A full team celebration from the visitors, the goalkeeper included. The match ball is elsewhere, and live.",
+   "A: The whole visiting side has gone to the corner for a routine. Their goal is unattended. | B: Well drilled. Every man knows his steps. Nobody knows where the ball is.",
+   "[1] A: The visitors are performing in unison by the flag. It was not the match ball that went in. | B: They are in time with each other. That is what frightens me.",
+   "[2] A: The visitors' routine goes on at the corner, keeper and all, with play continuing behind them. | B: Turn round. Any of you. Just turn round."
+  ],
+  "gridlock": [
+   "A: VAR has taken up the goal with the other ball. Until it rules, nothing else can be given. | B: It was never the match ball. They need a law that says so.",
+   "A: The review goes on. Any goal scored in the meantime will have to wait its turn.",
+   "A: The video officials are still on the decoy ball. All other decisions are held behind it. | B: A backlog. You get them in any office.",
+   "[1] A: Still no verdict from VAR. No goal can be recorded while they deliberate. | B: The ball went in the net. Which ball. They are stuck on which ball.",
+   "[2] A: The check continues. The scoreboard cannot move until it finishes. | B: I think they have stopped answering the referee. He presses his ear and nothing comes."
+  ],
+  "gridlock_end": [
+   "A: The break arrives, and VAR has ruled on the whole backlog in a single announcement. | B: Everything together. Some given, some gone. Read the board, not me.",
+   "A: The review is finally over. Every outstanding goal has been settled at a stroke.",
+   "[1] A: VAR clears its desk at the break. The scoreline has been rewritten. | B: All of that, decided in a car park. We need not have played it.",
+   "[2] A: All decisions are in. The goals are given or struck off, in a batch. | B: I wrote down what I saw out there. I am told to throw that away."
+  ],
+  "trampoline": [
+   "A: The shot is blocked. The defender went straight up in his own area to meet it. | B: Good defending. He got himself in the way, at altitude.",
+   "A: Blocked, by a man rising vertically out of the penalty area.",
+   "A: The effort is charged down in mid-air. The defender simply took off. | B: You are told to stay on your feet in the box. He has not. It has worked.",
+   "[1] A: A defender goes up like a firework and the shot hits him. | B: He did not jump. He was launched. The striker knows the difference.",
+   "[1] A: A block in the air. The defender left the ground and the ball met him there. | B: The forward did everything right. Then a man went up in front of him.",
+   "[2] A: The shot never arrives. A man came up out of the box into its path. | B: They stand in there on springs, waiting. It is a minefield that goes upward."
   ]
  },
  "tags": {

@@ -1,0 +1,712 @@
+{
+ "name": "prep-centre",
+ "seed": "qa-prep-centre",
+ "about": "WP7: the Preparation Centre used by its buttons. From the coach to the dial; springs for Portugal (the lot); the dial to Portugal's defence, ALL OUT ATTACK; back round to Portugal (the lot), the celebration programme; Portugal's midfield, MANNERS; Portugal (the lot), a VAR complaint. The first use of each machine cuts to the far end. The pause menu. Then sat in the South Stand from kick-off for about two minutes of play.",
+ "everyMs": 600000,
+ "maxShots": 50,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": 67.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 1.6,
+   "y": 67.8,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "the-dial"
+  },
+  {
+   "do": "shot",
+   "name": "dial-hint"
+  },
+  {
+   "do": "walk",
+   "x": -2.5,
+   "y": 64.4,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -2.5,
+   "y": 64.4,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-boot-press"
+  },
+  {
+   "do": "option",
+   "match": "Spring the boots"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "up-the-tube"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "meanwhile-dressing-room"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": 67.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 1.6,
+   "y": 67.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "dial-portugal-defence"
+  },
+  {
+   "do": "walk",
+   "x": -1.05,
+   "y": 64.4,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -1.05,
+   "y": 64.4,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-printer-attack"
+  },
+  {
+   "do": "option",
+   "match": "Print ALL OUT ATTACK"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "printer-cut"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": 67.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 1.6,
+   "y": 67.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "dial-portugal-lot"
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": 64.4,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 1.6,
+   "y": 64.4,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-programmer"
+  },
+  {
+   "do": "option",
+   "match": "Programme the celebrations"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": 67.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 1.6,
+   "y": 67.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "dial-portugal-midfield"
+  },
+  {
+   "do": "walk",
+   "x": 2.95,
+   "y": 64.4,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 2.95,
+   "y": 64.4,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-gramophone-manners"
+  },
+  {
+   "do": "tp",
+   "x": 4.75,
+   "y": 64.4,
+   "settle": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "at-the-gramophone-kill"
+  },
+  {
+   "do": "tp",
+   "x": 2.95,
+   "y": 64.4,
+   "settle": 1.5
+  },
+  {
+   "do": "option",
+   "match": "Play MANNERS"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": 67.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 1.6,
+   "y": 67.8,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "dial-portugal-lot-again"
+  },
+  {
+   "do": "walk",
+   "x": 6.6,
+   "y": 64.4,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": 6.6,
+   "y": 64.4,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-the-telex"
+  },
+  {
+   "do": "option",
+   "match": "File a VAR complaint"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "after-the-telex"
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-00"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-01"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-02"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-03"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-04"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-05"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-06"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-07"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-08"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-09"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-10"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-11"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-12"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-13"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-14"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-15"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-16"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-17"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-18"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-19"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-20"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-21"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-22"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-23"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-24"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-25"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-26"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-27"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-28"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "watch-29"
+  }
+ ]
+}

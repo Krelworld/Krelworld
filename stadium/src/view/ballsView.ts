@@ -72,7 +72,7 @@ function view(h: BallsHost): View {
 }
 
 /** One pen: its foot on the ground, and shapes measured from there in art pixels (32 to the metre). */
-class Pen {
+export class Pen {
   fx = 0; fy = 0; u = 1; hz = 1;
   constructor(public g: G, public p3: Paint3D | null, public P: Projection) { this.u = P.S / 32; this.hz = this.u * P.KZ; }
   at(x: number, y: number, bias = 0.06): this { this.p3?.at(x, y, bias); this.fx = this.P.sx(x, y); this.fy = this.P.sy(x, y); return this; }

@@ -41,7 +41,12 @@ export class Broadcast {
     else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
-    else if (/^st_.*_(eng|opp)$/.test(k)) {
+    // The Preparation Centre's (WP7): a man in the air, a pile, a man going over the boards, the routine, VAR.
+    else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|trampoline|orbit_back)$/.test(k)) parts.push({ who, span: 13, ms: 2200 });
+    else if (k === "orbit") parts.push({ who, span: 17, ms: 3600 });
+    else if (k === "routine") parts.push({ who, span: 18, ms: 4500 });
+    else if (/^(var_start|var_off|var_pen_off|gridlock)$/.test(k)) parts.push({ who, span: 15, ms: 2600 });
+    else if (/^(st|pr)_.*_(eng|opp)$/.test(k)) {
       // A side that has been got at: the nearest of them to the ball, close enough to see what is wrong with him.
       const t = k.endsWith("_eng") ? 0 : 1, b = m.ball;
       const near = playing(w.state, m, t).filter((a) => a.fb!.role !== "GK").sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];

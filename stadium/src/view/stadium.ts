@@ -84,6 +84,7 @@ import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, hydroEvent } from "./hydroView";
 import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
+import { drawPrep, prepEvent, prepLift, prepPose, type Pose } from "./prepView";
 import type { Paint3D } from "./three/gfx";
 import { PITCH as PITCH3, YAW as YAW3, forced3D, proven3D, remember3D, want3D } from "./three/cam";
 import { CAP, ensureFloor, setQuietFloors, ensureMaterials, facade, floodlight, matOf, adBoard, banner, pixelText as pixelTextOn, PPM, roof, TILE_FILES, type BuildingSpec } from "./build";
@@ -349,6 +350,7 @@ export class StadiumScene extends Phaser.Scene {
       this.missionEvent(e);
       hydroEvent(this, e);
       ballsEvent(this, e);
+      prepEvent(this, e);
       if (this.pt) { const sa = e.type === "say" ? this.s.actors[e.by] : null; this.pt.event(e, this.s.stadium!.pc, !sa || !this.pc || Math.hypot(sa.x - this.pc.x, sa.y - this.pc.y) < 8); }
       if (e.type === "say" && e.by !== this.s.stadium!.pc) {
         // Only what is said close by, and only once.
@@ -1721,6 +1723,7 @@ export class StadiumScene extends Phaser.Scene {
     if (a.bike) return 0.3; // up on the saddle
     if (a.chute) { const c = a.chute, k = Math.min(1, (this.s.tick - c.t0) / (c.t1 - c.t0)); return 8 * (1 - k * k); }
     if (a.fb) { const th = ballsThrown(this, a.id); if (th && th.lift > 0) return th.lift; } // (thrown by the exploding ball)
+    if (a.fb) { const pl = prepLift(this.s, a); if (pl > 0) return pl + (this.stage?.world?.standLift(a.x, a.y) ?? 0); } // (springs, the routine: prepView.ts)
     return this.stage?.world?.standLift(a.x, a.y) ?? 0; // up on the 3D world's terracing (0 anywhere else, and in 2D)
   }
   /** How high to draw someone (or something) standing on this roof at depth y. A painted building's
@@ -2992,6 +2995,7 @@ export class StadiumScene extends Phaser.Scene {
       this.drawBeer();
       drawHydro(this);
       drawBalls(this);
+      drawPrep(this);
       this.drawFaces();
       this.drawBoards();
       this.drawEdgePips();
@@ -4197,7 +4201,10 @@ export class StadiumScene extends Phaser.Scene {
     const dragged = a.dragging ? this.s.actors[a.dragging] : null, choke = this.choking.get(a.id) ?? 0;
     const re = this.react.get(a.id);
     if (re && now - re.at >= re.dur) this.react.delete(a.id);
-    if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
+    // Celebrating, in the air on springs, or in the crowd (prepView.ts).
+    const pose: Pose | null = a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null;
+    if (pose) { sp.setTexture(pose.tex, pose.frame); if (pose.angle) sp.setAngle(pose.angle); }
+    else if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
       const n = this.frames(`${key}-${re.sheet}`), k = (now - re.at) / re.dur;
       const d = re.face ? dirIndex(Math.atan2(re.face.y - a.y, re.face.x - a.x)) : di;
@@ -4267,7 +4274,8 @@ export class StadiumScene extends Phaser.Scene {
       // Only the top half shows over the seat in front.
       sp.setCrop(0, 0, CELL, 52);
       sp.setPosition(x, y + (FEET - 52) * scale * 0.8);
-    } else { sp.setCrop(); sp.setPosition(x + lx, y + ly); }
+    } else if (pose?.crop) { sp.setCrop(0, 0, CELL, pose.crop); sp.setPosition(x, y + (FEET - pose.crop) * scale * 0.8); } // (a knee slide: on his knees)
+    else { sp.setCrop(); sp.setPosition(x + lx, y + ly); }
     if (!a.seated && this.relevant.has(a.id)) this.rim(a.id, sp, depth);
   }
   /** Background crowd (the report: lower-detail silhouettes, compressed palette): an ordinary fan who's no

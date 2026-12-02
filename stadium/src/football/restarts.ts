@@ -8,6 +8,7 @@ import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import type { MatchState, Restart, RestartType, TeamIdx } from "./types";
 import { dirOf, keeperOf, lured, other, playing } from "./util";
+import { stepBusy } from "./prep";
 
 /** Line up a substitution for the next dead ball. If nobody can come on, the team plays short. */
 export function queueSub(w: World, m: MatchState, off: Actor, reason: string): void {
@@ -58,7 +59,7 @@ function processSubs(w: World, m: MatchState): void {
 }
 
 function pickTaker(w: World, m: MatchState, type: RestartType, team: TeamIdx, x: number, y: number): Actor | null {
-  const s = w.state, all = playing(s, m, team).filter((a) => !a.fb!.controlled && !a.fb!.boltAt && !(m.second && lured(m, a))), out = all.filter((a) => a.fb!.role !== "GK");
+  const s = w.state, all = playing(s, m, team).filter((a) => !a.fb!.controlled && !a.fb!.boltAt && !a.fb!.orbitUntil && !(m.second && lured(m, a))), out = all.filter((a) => a.fb!.role !== "GK");
   if (!all.length) return null;
   const best = (f: (a: Actor) => number, pool = out) => pool.slice().sort((p, q) => f(q) - f(p))[0] ?? all[0];
   const nearest = () => best((a) => -Math.hypot(a.x - x, a.y - y));
@@ -127,7 +128,7 @@ function setTargets(w: World, m: MatchState, r: Restart): void {
     const order = mates.filter((a) => a.fb!.role !== "GK" && a.id !== r.taker && !a.fb!.controlled).sort((p, q) => rolePri[p.fb!.role] - rolePri[q.fb!.role] || p.fb!.slot - q.fb!.slot);
     for (const a of mates) {
       const fb = a.fb!;
-      if (fb.controlled || fb.boltAt) continue;
+      if (fb.controlled || fb.boltAt || fb.orbitUntil) continue;
       if (m.second && lured(m, a)) continue; // special.ts moves him
       let x: number, y: number;
       if (a.id === r.taker) {
@@ -269,7 +270,11 @@ function execute(w: World, m: MatchState, r: Restart): void {
 export function stepRestart(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick, r = m.restart!;
   if ((tick & 7) === 0 || tick === r.readyAt) setTargets(w, m, r);
-  for (const t of [0, 1] as TeamIdx[]) for (const a of playing(s, m, t)) if (!(m.second && lured(m, a))) steer(a, tick, 1, 0.6);
+  for (const t of [0, 1] as TeamIdx[]) for (const a of playing(s, m, t)) {
+    // In the air, celebrating or in the crowd (prep.ts): he carries on with that.
+    if ((a.fb!.leap || a.fb!.partyKind || a.fb!.orbitUntil !== undefined) && stepBusy(w, m, a)) continue;
+    if (!(m.second && lured(m, a))) steer(a, tick, 1, 0.6);
+  }
   // Play is stopped: a dead ball can still be kicked about by whoever stopped it.
   const b = m.ball;
   if (!b.owner && (Math.hypot(b.vx, b.vy) > 0.05 || b.z > 0)) {

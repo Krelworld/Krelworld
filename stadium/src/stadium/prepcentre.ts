@@ -1,6 +1,30 @@
-// THE PREPARATION CENTRE (WP7, bible section 11). Five machines in a row across the plaza from the turnstiles,
-// and a dial that says who gets what they make. See docs/WP7_BUILD_SPEC.md.
-import { PREPCENTRE, VENUE } from "./layout";
+// THE PREPARATION CENTRE (WP7, bible section 11; docs/WP7_BUILD_SPEC.md). Five machines in a row across the
+// plaza from the turnstiles, and a dial that says who gets what they make:
+//
+//   MACHINE          WINDOWS (main button)                                  STATE IT WRITES (fstates.ts)
+//   boot press       Spring the boots                                       springs
+//   tactics printer  Print ALL OUT ATTACK / PARK THE BUS / MARK THEIR KEEPER shape: attack, bus, keeper
+//   programmer       Programme the celebrations                             party
+//   gramophone       Play MANNERS / TEAMWORK / ME ME ME / KILL / DISCIPLINE  talk: polite, team, me, kill, drill
+//   VAR telex        File a VAR complaint                                   VAR on that side (or those men)
+//
+// The dial (WHO GETS IT) points at one of ten plates: a side, its defence, midfield or attack, or its star.
+// Pressing at a window sends the product up the tube (a few seconds; one at a time a machine). It reaches the
+// side's dressing room (VAR: the officials' room) and is put into force at kick-off, or once the match is on, at
+// the next break; VAR at once. A later product from the same machine replaces the earlier for the men it names.
+// What the states do is the football's own business (football/prep.ts, ai.ts). Game build only (`PACE.calm`).
+//
+// Events: prep_dial { plate, label }, prep_sent { machine, kind, plate, label, t0, t1, first },
+//   prep_landed { machine, kind, plate, label, team, x, y }, prep_on { machine, kind, plate, label, team, ids },
+//   prep_wasted { machine, kind, label, why }. The combinations' first time: fcombo (as fstates.ts's).
+import type { Actor, Id } from "../core/types";
+import type { World } from "../core/world";
+import type { TeamIdx } from "../football/types";
+import { linkCause, rootCause } from "./cause";
+import { setManState, setVar, sideName, type ManStateId } from "./fstates";
+import { PACE, PREPCENTRE, VENUE } from "./layout";
+import { defineMission, type Prep } from "./missions";
+import { defineScheme, type SchemeAction, type SchemeDef, type Thing } from "./schemes";
 
 export type Machine = "press" | "printer" | "programmer" | "gramophone" | "telex";
 export const MACHINES: Machine[] = ["press", "printer", "programmer", "gramophone", "telex"];
@@ -21,9 +45,81 @@ export const CARD: Record<string, string> = {
   springs: "SPRINGS", attack: "ALL OUT ATTACK", bus: "PARK THE BUS", keeper: "MARK THEIR KEEPER", party: "CELEBRATE EVERYTHING",
   polite: "MANNERS", team: "TEAMWORK", me: "ME ME ME", kill: "KILL", drill: "DISCIPLINE", var: "VAR COMPLAINT",
 };
+const machineOf = (kind: string): Machine => MACHINES.find((m) => WINDOWS[m].includes(kind))!;
+const STATE_OF: Record<Machine, ManStateId | "var"> = { press: "springs", printer: "shape", programmer: "party", gramophone: "talk", telex: "var" };
+/** The main button, window by window. */
+const LABEL: Record<string, string> = {
+  springs: "Spring the boots", attack: "Print ALL OUT ATTACK", bus: "Print PARK THE BUS", keeper: "Print MARK THEIR KEEPER", party: "Programme the celebrations",
+  polite: "Play MANNERS", team: "Play TEAMWORK", me: "Play ME ME ME", kill: "Play KILL", drill: "Play DISCIPLINE", var: "File a VAR complaint",
+};
+/** What it does to whoever gets it ("they" are the men named on the dial). */
+const DOES: Record<string, string> = {
+  springs: "Springs in their boots: they bounce, they fly, they land on their faces. Headers are theirs.",
+  attack: "They play up front and never come back.",
+  bus: "They stand in their own box and never leave it.",
+  keeper: "They stand round the other side's keeper. All game.",
+  party: "They celebrate passes, throw-ins and nothing at all, and stop playing to do it.",
+  polite: "Manners: they wait their turn to tackle and hand the ball over if asked.",
+  team: "Teamwork: nobody shoots till they've strung eight passes together.",
+  me: "Me me me: nobody passes. Shots from anywhere.",
+  kill: "Kill: they go in like animals. Fouls, cards.",
+  drill: "Discipline: they hold their places like soldiers. Nobody chases anything.",
+  var: "VAR reviews every goal they score, and their penalties. Most don't survive it.",
+};
+
+// ------------------------------------------------------------------ the dial
+
+export const GROUPS = ["lot", "def", "mid", "fwd", "star"] as const;
+export type Group = (typeof GROUPS)[number];
+export const PLATES = 10;
+/** Plate 0..9: Portugal first (the obvious target), then England. */
+export const plateTeam = (p: number): TeamIdx => (p < 5 ? 1 : 0);
+export const plateGroup = (p: number): Group => GROUPS[p % 5];
+const GROUP_WORD: Record<Group, string> = { lot: "the lot", def: "defence", mid: "midfield", fwd: "attack", star: "star" };
+const ROLE: Record<Group, string | null> = { lot: null, def: "DEF", mid: "MID", fwd: "FWD", star: null };
+
+/** The men a plate names just now (starters still playing; their star if he is). */
+export function plateMen(w: World, p: number): Actor[] {
+  const m = w.state.match;
+  if (!m) return [];
+  const g = plateGroup(p), role = ROLE[g];
+  return m.teams[plateTeam(p)].squad.map((id) => w.state.actors[id]).filter((a) => a?.fb && a.fb.status === "playing" && !a.fb.controlled
+    && (g === "lot" || (g === "star" ? a.fb.star : a.fb.role === role)));
+}
+const starOf = (w: World, t: TeamIdx) => { const m = w.state.match; return m?.teams[t].squad.map((id) => w.state.actors[id]).find((a) => a?.fb?.star); };
+/** "Portugal's defence", "England's star (No. 10)", "Portugal: the lot". */
+export function plateLabel(w: World, p: number): string {
+  const side = sideName(w, plateTeam(p)) || (plateTeam(p) === 0 ? "England" : "They"), g = plateGroup(p);
+  if (g === "lot") return `${side}: the lot`;
+  if (g === "star") { const st = starOf(w, plateTeam(p)); return `${side}'s star${st?.fb ? ` (No. ${st.fb.number})` : ""}`; }
+  return `${side}'s ${GROUP_WORD[g]}`;
+}
+/** For the plates painted on the dial (and the view's lit plate). */
+export const plateShort = (w: World, p: number): string => `${(w.state.match?.teams[plateTeam(p)].short ?? (plateTeam(p) === 0 ? "ENG" : "OPP"))}: ${plateGroup(p) === "lot" ? "THE LOT" : plateGroup(p) === "star" ? "STAR" : GROUP_WORD[plateGroup(p)].toUpperCase()}`;
+
+// ------------------------------------------------------------------ the state
+
+export interface Product { machine: Machine; kind: string; plate: number; t0: number; t1: number; cause?: number }
+export interface PrepState {
+  /** Which plate the dial points at. */
+  dial: number;
+  dialAt?: number;
+  /** In the tube now: arrives at t1. */
+  tube: Product[];
+  /** Arrived, waiting for kick-off or the break. */
+  waiting: Product[];
+  /** In force: what, at whom, from when. */
+  done: (Product & { team: TeamIdx; ids: Id[]; on: number })[];
+  /** Tick each machine was first used (its cut-away is shown once), and last worked (the view). */
+  used: Partial<Record<Machine, number>>;
+  workAt: Partial<Record<Machine, number>>;
+}
+const ps = (w: World) => w.state.stadium!.prep;
+const TUBE_FIRST = 7, TUBE_AFTER = 5;
+const CUT_MACHINE = 1.6, CUT_ROOM = 3.2;
+const REACH = 0.9;
 
 const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
-
 /** Where everything is at this ground (the semi-final mirrors x). */
 export function prepSpots() {
   const P = PREPCENTRE, flip = VENUE.id === "sf";
@@ -41,5 +137,223 @@ export function prepSpots() {
     dial: { x: mx(P.dial.x), y: P.dial.y, stand: { x: mx(P.dial.stand.x), y: P.dial.stand.y } },
     /** The tube, [x, y, height], from the top of the mast into the outer wall. */
     run: P.run.map(([x, y, z]) => [mx(x), y, z] as [number, number, number]),
+    /** Where each product comes out inside the ground (the cut-away looks here): the dressing rooms, the officials' room. */
+    rooms: { home: { x: -17, y: -55 }, away: { x: 17, y: -55 }, ref: { x: 0, y: -54 } },
   };
 }
+const roomFor = (kind: string, team: TeamIdx) => { const r = prepSpots().rooms; return kind === "var" ? r.ref : team === 0 ? r.home : r.away; };
+
+const free = (w: World, pc: Actor) => pc.id === w.state.stadium!.pc && !pc.seated && !pc.hiddenIn && !pc.heldBy && !pc.roof && !pc.dead;
+/** The window he's stood at, if any: in front of the row, within reach of one. */
+export function windowAt(pc: Actor): { machine: Machine; kind: string } | null {
+  const sp = prepSpots();
+  if (pc.y < sp.y1 - 0.1 || pc.y > sp.standY + 0.9) return null;
+  let best: { machine: Machine; kind: string } | null = null, bd = REACH;
+  for (const mc of sp.machines) for (const wd of mc.windows) {
+    // A machine with one window answers anywhere along its front.
+    const d = mc.windows.length === 1 ? Math.max(0, Math.abs(pc.x - (mc.x0 + mc.x1) / 2) - (mc.x1 - mc.x0) / 2) : Math.abs(pc.x - wd.x);
+    const lim = mc.windows.length === 1 ? REACH : 0.31;
+    if (d < lim && d < bd) { bd = d; best = { machine: mc.id, kind: wd.kind }; }
+  }
+  return best;
+}
+const atDial = (pc: Actor) => { const d = prepSpots().dial; return Math.hypot(pc.x - d.x, pc.y - d.y) < 1.5 && !pc.seated; };
+
+const refuse = (w: World, pc: Actor, arg: string, reason: string): void => {
+  w.bus.emit({ type: "action_failed", t: w.state.tick, action: { verb: "scheme", actor: pc.id, arg: `prep:${arg}` }, reason });
+};
+
+// ------------------------------------------------------------------ doing it
+
+function turnDial(w: World): void {
+  const p = ps(w)!;
+  p.dial = (p.dial + 1) % PLATES; p.dialAt = w.state.tick;
+  w.bus.emit({ type: "prep_dial", t: w.state.tick, plate: p.dial, label: plateLabel(w, p.dial) });
+}
+
+function send(w: World, pc: Actor, kind: string): void {
+  const s = w.state, p = ps(w)!, machine = machineOf(kind), m = s.match, tick = s.tick;
+  if (m?.phase === "finished") return refuse(w, pc, `send_${kind}`, "It's over. Nobody's reading anything now.");
+  if (p.tube.some((q) => q.machine === machine)) return refuse(w, pc, `send_${kind}`, "It's still going up the tube. Give it a second.");
+  if (plateGroup(p.dial) === "star" && !plateMen(w, p.dial).length) return refuse(w, pc, `send_${kind}`, "Their star's not playing. Turn the dial.");
+  const first = !p.used[machine];
+  const t1 = tick + Math.round((first ? TUBE_FIRST : TUBE_AFTER) * 60);
+  const label = plateLabel(w, p.dial), team = plateTeam(p.dial);
+  const sp = prepSpots(), mc = sp.machines.find((q) => q.id === machine)!, at = { x: (mc.x0 + mc.x1) / 2, y: mc.y1 };
+  const cause = rootCause(w, `GROZZ ${kind === "var" ? "FILES A VAR COMPLAINT ABOUT" : `SENDS ${CARD[kind]} TO`} ${label.toUpperCase()}`, at, "process");
+  p.tube.push({ machine, kind, plate: p.dial, t0: tick, t1, cause });
+  p.workAt[machine] = tick;
+  w.bus.emit({ type: "prep_sent", t: tick, machine, kind, plate: p.dial, label, t0: tick, t1, first });
+  w.bus.emit({ type: "scheme_did", t: tick, scheme: "prep", what: kind, x: at.x, y: at.y });
+  if (first) {
+    p.used[machine] = tick;
+    // The first time each machine is used: the camera follows it up the tube and out at the far end.
+    const room = roomFor(kind, team), side = (sideName(w, team) || "THEIR").toUpperCase();
+    const cap = kind === "var" ? "MEANWHILE: THE VAR ROOM" : `MEANWHILE: ${side}'S DRESSING ROOM`;
+    w.bus.emit({ type: "scheme_play", t: tick, scheme: "prep", variant: kind, beats: [
+      { at: 0, ms: CUT_MACHINE * 1000, cut: true, caption: "UP THE TUBE", x: sp.run[0][0], y: sp.run[0][1] + 1.5 },
+      { at: (t1 - tick) / 60 - 0.8, ms: CUT_ROOM * 1000, cut: true, caption: cap, x: room.x, y: room.y },
+    ] });
+  }
+}
+
+/** Into force: the men named now, the state written. */
+function apply(w: World, q: Product): void {
+  const s = w.state, p = ps(w)!, team = plateTeam(q.plate), group = GROUP_WORD[plateGroup(q.plate)];
+  const men = plateMen(w, q.plate), ids = men.map((a) => a.id), label = plateLabel(w, q.plate);
+  if (!ids.length) { w.bus.emit({ type: "prep_wasted", t: s.tick, machine: q.machine, kind: q.kind, label, why: "nobody to give it to" }); return; }
+  const st = STATE_OF[q.machine], cause = `${CARD[q.kind]} from the Preparation Centre`;
+  if (st === "var") setVar(w, team, plateGroup(q.plate) === "lot" ? null : ids, group, cause);
+  // A printed shape or a team talk lasts the half it lands for: at the break the manager sorts it out.
+  else setManState(w, st, q.kind, team, ids, group, cause, q.machine === "printer" || q.machine === "gramophone" ? halfOf(w) : undefined);
+  // What this machine did before, to these men, it no longer does.
+  p.done = p.done.filter((d) => !(d.machine === q.machine && (q.machine === "telex" ? d.team === team : (d.ids = d.ids.filter((id) => !ids.includes(id))).length === 0)));
+  p.done.push({ ...q, team, ids, on: s.tick });
+  if (q.cause !== undefined) linkCause(w, q.cause, kind2line(q.kind, label), roomFor(q.kind, team), "process");
+  w.bus.emit({ type: "prep_on", t: s.tick, machine: q.machine, kind: q.kind, plate: q.plate, label, team, ids });
+}
+/** The period a thing put in force now will be played in. */
+const halfOf = (w: World) => { const m = w.state.match; return !m || m.phase === "pre" ? 1 : m.phase === "break" ? m.period + 1 : m.period; };
+const kind2line = (kind: string, label: string) => kind === "var" ? `VAR NOW WATCHING ${label.toUpperCase()}` : `${label.toUpperCase()}: ${CARD[kind]}`;
+
+/** The tube, and what's waiting for its moment. Every tick (cheap: returns at once with nothing on). */
+export function stepPrep(w: World): void {
+  const p = ps(w);
+  if (!p || (!p.tube.length && !p.waiting.length)) return;
+  const s = w.state, tick = s.tick, m = s.match;
+  for (let i = p.tube.length - 1; i >= 0; i--) {
+    const q = p.tube[i];
+    if (tick < q.t1) continue;
+    p.tube.splice(i, 1);
+    const team = plateTeam(q.plate), room = roomFor(q.kind, team);
+    w.bus.emit({ type: "prep_landed", t: tick, machine: q.machine, kind: q.kind, plate: q.plate, label: plateLabel(w, q.plate), team, x: room.x, y: room.y });
+    p.waiting.push(q);
+  }
+  if (!m || !p.waiting.length) return;
+  // Before kick-off it is in force from the start; once it's on, at a break; VAR at once (unless it's over).
+  const now = m.phase === "pre" || m.phase === "break";
+  for (let i = 0; i < p.waiting.length; i++) {
+    const q = p.waiting[i];
+    if (m.phase === "finished") { w.bus.emit({ type: "prep_wasted", t: tick, machine: q.machine, kind: q.kind, label: plateLabel(w, q.plate), why: "full time" }); p.waiting.splice(i--, 1); continue; }
+    if (!now && q.machine !== "telex") continue;
+    p.waiting.splice(i--, 1);
+    apply(w, q);
+  }
+}
+
+// ------------------------------------------------------------------ the combinations, told the first time
+
+const COMBO: Record<string, { name: string; text: string; call: string }> = {
+  fb_orbit: { name: "INTO THE CROWD", text: "Springs and celebrations: a backflip clean over the boards. He's in the crowd.", call: "orbit" },
+  fb_routine: { name: "THE ROUTINE", text: "Celebrations and a decoy: all of them at the corner flag. The keeper too.", call: "routine" },
+  fb_var_gridlock: { name: "VAR GRIDLOCK", text: "VAR and a decoy: VAR can't work out which ball. Nothing given till the break.", call: "gridlock" },
+  fb_trampoline: { name: "THE TRAMPOLINE", text: "Springs and the bus: their box is a trampoline. Shots come back out.", call: "trampoline" },
+};
+const hooked = new WeakSet<object>();
+export function installPrepWatch(w: World): void {
+  if (hooked.has(w.bus)) return;
+  hooked.add(w.bus);
+  w.bus.on((e) => {
+    const c = COMBO[e.type], st = w.state.stadium;
+    if (!c || !st?.prep) return;
+    const k = `prC_${e.type}`;
+    if (st.flags[k]) return;
+    st.flags[k] = w.state.tick;
+    w.bus.emit({ type: "fcombo", t: w.state.tick, id: c.call, name: c.name, team: e.team, text: c.text, call: c.text, prep: true });
+  });
+}
+
+// ------------------------------------------------------------------ the scheme: actions, the line over the button
+
+function actions(): SchemeAction[] {
+  const on = (w: World) => !!ps(w);
+  const out: SchemeAction[] = Object.keys(LABEL).map((kind) => ({
+    id: `send_${kind}`, label: LABEL[kind], hint: "", priority: 82,
+    can: (w, pc) => (on(w) && free(w, pc) && windowAt(pc)?.kind === kind ? null : "no"),
+    run: (w, pc) => send(w, pc, kind),
+  }));
+  out.push({ id: "dial", label: "Turn the dial", hint: "", priority: 82,
+    can: (w, pc) => (on(w) && free(w, pc) && atDial(pc) ? null : "no"),
+    run: (w) => turnDial(w) });
+  return out;
+}
+
+/** When what's sent now would land. */
+function whenLands(w: World, kind: string): string {
+  const m = w.state.match;
+  if (kind === "var") return "From now.";
+  if (!m || m.phase === "pre") return "From kick-off.";
+  if (m.phase === "break") return "From the restart.";
+  return "From half-time.";
+}
+/** What pressing it will do, for the line over the button (outcomes.ts). Null: not one of this file's. */
+export function prepHint(w: World, _pc: Actor, arg: string | undefined): string | null {
+  const [sid, aid] = (arg ?? "").split(":");
+  if (sid !== "prep") return null;
+  const p = ps(w);
+  if (!p) return "";
+  if (aid === "dial") { const n = (p.dial + 1) % PLATES, k = plateMen(w, n).length; return `Points it at ${plateLabel(w, n)}${k > 1 ? ` (${k} men)` : ""}. Now: ${plateLabel(w, p.dial)}.`; }
+  const kind = /^send_(\w+)$/.exec(aid ?? "")?.[1];
+  if (!kind) return "";
+  return `${plateLabel(w, p.dial)}. ${DOES[kind]} ${whenLands(w, kind)}`;
+}
+
+// ------------------------------------------------------------------ the scheme and the lines in the pause menu
+
+const DEF: SchemeDef = {
+  id: "prep", title: "The Preparation Centre",
+  on: () => PACE.calm,
+  clues: [], conds: [], variants: [],
+  actions: actions(),
+  init: (w) => { w.state.stadium!.prep = { dial: 0, tube: [], waiting: [], done: [], used: {}, workAt: {} }; },
+  step: () => {},
+  things: (w) => {
+    const p = ps(w), out: Thing[] = [];
+    if (!p || w.state.match?.phase === "finished") return out;
+    const sp = prepSpots();
+    out.push({ x: sp.dial.x, y: sp.dial.y, z: 1.9, mark: `who gets it: ${plateShort(w, p.dial).toLowerCase()}` });
+    return out;
+  },
+};
+
+const TITLE: Record<Machine, string> = { press: "Spring-Loaded Boots", printer: "The Tactics Printer", programmer: "The Celebration Programme", gramophone: "The Wrong Team Talk", telex: "VAR Complaint" };
+const hitsOf = (team: TeamIdx) => (team === 0 ? "us" : "them");
+/** The latest product from this machine, wherever it has got to. */
+function latest(w: World, machine: Machine): (Product & { where: "tube" | "waiting" | "done"; ids?: Id[] }) | null {
+  const p = ps(w);
+  if (!p) return null;
+  const all = [...p.tube.map((q) => ({ ...q, where: "tube" as const })), ...p.waiting.map((q) => ({ ...q, where: "waiting" as const })), ...p.done.map((q) => ({ ...q, where: "done" as const }))]
+    .filter((q) => q.machine === machine).sort((a, b) => b.t0 - a.t0);
+  return all[0] ?? null;
+}
+function liveLine(machine: Machine) {
+  return (w: World): Partial<Pick<Prep, "what" | "who" | "state" | "note">> => {
+    const q = latest(w, machine), m = w.state.match;
+    if (!q) return {};
+    const team = plateTeam(q.plate), who = plateLabel(w, q.plate);
+    const what = `${CARD[q.kind]}. ${DOES[q.kind]}`;
+    if (q.where === "done") return { what, who, state: m?.phase === "finished" ? "off" : "landed" };
+    if (q.where === "tube") return { what, who, state: "under way", note: "On its way up the tube." };
+    void team;
+    return { what, who, state: "ready", note: m?.phase === "pre" ? "In their dressing room. In force from kick-off." : "In their dressing room. In force from the next break." };
+  };
+}
+function missions(): void {
+  for (const machine of MACHINES) {
+    defineMission({
+      id: `prep_${machine}`, scheme: "prep", title: TITLE[machine],
+      buys: machine === "telex" ? "VAR reviews every goal they score." : `${MACHINE_NAME[machine]}: whatever it made, they play with it.`,
+      hits: "them", lands: machine === "telex" ? "at once" : "at kick-off, or the next break",
+      on: () => PACE.calm,
+      stages: [
+        { text: `Send something from ${MACHINE_NAME[machine].toLowerCase().replace(/^the /, "the ")}`, done: (w) => !!latest(w, machine) },
+        { text: "Wait for it to be put in force", done: (w) => latest(w, machine)?.where === "done" },
+      ],
+      over: (w) => w.state.match?.phase === "finished",
+      live: (w) => { const out = liveLine(machine)(w), q = latest(w, machine); return q ? { ...out, who: out.who } : out; },
+    });
+  }
+}
+void hitsOf;
+
+export function installPrep(): void { defineScheme(DEF); missions(); }

@@ -19,7 +19,7 @@ import { spawnActor, type World } from "../core/world";
 import { appointOfficials, recognise, setMods, unrecognised } from "../football/api";
 import { periodSeconds } from "../football/match";
 import { beginRestart } from "../football/restarts";
-import type { Candidate, MatchMods, TeamMods } from "../football/types";
+import type { Candidate, ManMods, MatchMods, TeamMods } from "../football/types";
 import { areaAt, PACE } from "./layout";
 import { matchfx } from "./matchfx";
 import { newNpc } from "./npc";
@@ -99,11 +99,84 @@ export function hasState(w: World, id: StateId, team?: TeamIdx): boolean {
 }
 export const sideName = (w: World, team: TeamIdx | undefined): string => (team === undefined ? "" : team === 0 ? "England" : w.state.match?.teams[1].name ?? "They");
 
-export interface Badge { id: StateId; team?: TeamIdx; short: string; text: string }
+export interface Badge { id: string; team?: TeamIdx; short: string; text: string }
+/** The Preparation Centre's, for the scoreboard (WP7). */
+const MAN_SHORT: Record<string, [string, string]> = {
+  springs: ["SPRINGS", "on springs."], attack: ["ALL ATTACK", "never come back."], bus: ["THE BUS", "never leave their box."], keeper: ["ON THE KEEPER", "stand round the other keeper."],
+  party: ["PARTY", "celebrate everything."], polite: ["MANNERS", "wait their turn to tackle."], team: ["TEAMWORK", "won't shoot till they've passed it about."],
+  me: ["ME ME ME", "won't pass."], kill: ["KILL", "are out to hurt people."], drill: ["DISCIPLINE", "won't leave their places."],
+};
+const GROUP_SHORT: Record<string, string> = { "the lot": "", defence: "DEF ", midfield: "MID ", attack: "ATT ", star: "STAR " };
 /** What's in force, for the scoreboard: one small badge each. */
 export function badges(w: World): Badge[] {
-  const t = w.state.tick;
-  return (w.state.stadium!.fstates ?? []).filter((x) => x.until > t && x.from <= t).map((x) => ({ id: x.id, team: x.team, short: STATE_INFO[x.id].short, text: STATE_INFO[x.id].long(sideName(w, x.team)) }));
+  const t = w.state.tick, st = w.state.stadium!, period = w.state.match?.period ?? 1;
+  const out: Badge[] = (st.fstates ?? []).filter((x) => x.until > t && x.from <= t).map((x) => ({ id: x.id, team: x.team, short: STATE_INFO[x.id].short, text: STATE_INFO[x.id].long(sideName(w, x.team)) }));
+  for (const x of st.mstates ?? []) {
+    if (x.upto !== undefined && period > x.upto) continue;
+    const [short, text] = MAN_SHORT[x.kind] ?? MAN_SHORT[x.id] ?? [x.kind.toUpperCase(), ""];
+    out.push({ id: x.kind, team: x.team, short: `${GROUP_SHORT[x.group] ?? ""}${short}`, text: `${sideName(w, x.team)}${x.group === "the lot" ? "" : ` (${x.group})`} ${text}` });
+  }
+  for (const x of st.vstates ?? []) out.push({ id: "var", team: x.team, short: `${GROUP_SHORT[x.group] ?? ""}VAR`, text: `VAR reviews every ${sideName(w, x.team)} goal${x.group === "the lot" ? "" : ` (${x.group})`}.` });
+  return out;
+}
+
+// ---------- Men by name (the Preparation Centre, WP7) ----------
+// A second, per-man vocabulary: springs in his boots, a printed shape, celebrate everything, the team talk he
+// heard. Written for a list of men (a side, a position group, one man); a later one of the same kind replaces
+// the earlier for the men it names. And VAR, per side (or per man), reviewing their goals.
+export type ManStateId = "springs" | "shape" | "party" | "talk";
+export interface ManState {
+  id: ManStateId;
+  /** shape: attack, bus, keeper; talk: polite, team, me, kill, drill; otherwise the id again. */
+  kind: string;
+  team: TeamIdx; who: Id[];
+  /** Who it was aimed at, as the dial said it ("defence", "the lot", "star"). */
+  group: string;
+  from: number; cause: string;
+  /** The tick it first showed in play (the commentators say so once). */
+  seen?: number;
+  /** In force up to the end of this period, then the manager sorts it out (a printed shape, a team talk). */
+  upto?: number;
+}
+export interface VarState { team: TeamIdx; who: Id[] | null; group: string; from: number; cause: string; seen?: number }
+
+export function setManState(w: World, id: ManStateId, kind: string, team: TeamIdx, who: Id[], group: string, cause: string, upto?: number): void {
+  const st = w.state.stadium!, l = (st.mstates ??= []);
+  for (let i = l.length - 1; i >= 0; i--) {
+    const x = l[i];
+    if (x.id !== id) continue;
+    x.who = x.who.filter((m) => !who.includes(m));
+    if (!x.who.length) l.splice(i, 1);
+  }
+  l.push({ id, kind, team, who: [...who], group, from: w.state.tick, cause, upto });
+  w.bus.emit({ type: "mstate", t: w.state.tick, id, kind, team, who: [...who], group, on: true, cause });
+}
+export function setVar(w: World, team: TeamIdx, who: Id[] | null, group: string, cause: string): void {
+  const st = w.state.stadium!, l = (st.vstates ??= []);
+  const i = l.findIndex((x) => x.team === team);
+  if (i >= 0) l.splice(i, 1);
+  l.push({ team, who: who ? [...who] : null, group, from: w.state.tick, cause });
+  w.bus.emit({ type: "vstate", t: w.state.tick, team, who, group, on: true, cause });
+}
+/** What's been done to this man by name, if anything. */
+export function manStates(w: World, id: Id): ManState[] { return (w.state.stadium!.mstates ?? []).filter((x) => x.who.includes(id)); }
+const MAN_FIELD: Record<ManStateId, keyof ManMods> = { springs: "spring", shape: "shape", party: "party", talk: "talk" };
+/** The per-man words for the football, and VAR. */
+function menMods(w: World, mods: MatchMods): boolean {
+  const st = w.state.stadium!, ml = st.mstates ?? [], vl = st.vstates ?? [];
+  let any = false;
+  const period = w.state.match?.period ?? 1;
+  for (const x of ml) for (const id of x.who) {
+    if (x.upto !== undefined && period > x.upto) continue;
+    const a = w.state.actors[id];
+    if (!a?.fb || a.fb.status !== "playing") continue;
+    const T = mods.team[x.team], men = (T.men ??= {}), mm = (men[id] ??= {});
+    const f = MAN_FIELD[x.id];
+    if (f === "spring" || f === "party") (mm as Record<string, unknown>)[f] = true; else (mm as Record<string, unknown>)[f] = x.kind;
+    any = true;
+  }
+  if (vl.length) { mods.var = vl.map((v) => ({ team: v.team, ids: v.who })); any = true; }
+  return any;
 }
 
 // ---------- Reading the world ----------
@@ -314,6 +387,7 @@ function modsOf(w: World, c: Ctx, cs: Combo[]): MatchMods | null {
   if (on("heat") && c.bent !== -1) { mods.see[c.bent] = 1.3; mods.card[c.bent] += 0.35; any = true; }
   // PLAY ON, LADS: Grozz with the whistle has never seen an England foul in his life.
   if (on("playon")) { mods.see[0] = 0; mods.card[0] = -1; any = true; }
+  if (menMods(w, mods)) any = true;
   return any ? mods : null;
 }
 
@@ -506,11 +580,16 @@ export function stepStates(w: World): void {
   stepReferee(w);
   stepBias(w);
   // Nothing written, nothing derived, nothing to tell the match: the usual case, and it costs next to nothing.
-  if (!st.fstates?.length) { if (m.mods) setMods(w, null); return; }
+  if (!st.fstates?.length && !st.mstates?.length && !st.vstates?.length) { if (m.mods) setMods(w, null); return; }
 
   let c = ctxOf(w);
   const live = m.phase === "live" && m.period <= 4;
-  for (const x of [...st.fstates!]) {
+  // The Preparation Centre's: the first time each shows in play, the commentators notice. Once.
+  if (live) {
+    for (const x of st.mstates ?? []) if (!x.seen) { x.seen = s.tick; w.bus.emit({ type: "prep_seen", t: s.tick, machine: x.id, kind: x.kind, team: x.team, group: x.group, who: x.who }); }
+    for (const x of st.vstates ?? []) if (!x.seen) { x.seen = s.tick; w.bus.emit({ type: "prep_seen", t: s.tick, machine: "var", kind: "var", team: x.team, group: x.group, who: x.who }); }
+  }
+  for (const x of [...(st.fstates ?? [])]) {
     // The first time it shows in play, the commentators notice. Once.
     if (live && !x.seen) {
       x.seen = s.tick;

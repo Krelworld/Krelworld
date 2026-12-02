@@ -5,6 +5,7 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2 Dec | WP2 closed: the owner played the WP2 build on his iPhone through the checklist and said "All good" | The roadmap's owner stop after WP2 |
 | 2 Dec | WP1 closed: the owner played the WP1 build on his iPhone for 30 minutes and it did not freeze | The roadmap's test for WP1 |
 | 2 Dec | Two objectives (get into the ground; make England win) on a chip under the score, big for the first ten seconds, and leading the pause menu; no pinned plan, no plan cards, no step lists, no pointer | Option F s4 and s6 |
 | 2 Dec | A preparation shows in the menu only once Grozz has started it himself (its first step came true), with who it hits, whether it's ready and when it lands; at most three on the menu, all in the notebook | "A compact picture of what has been prepared"; nothing handed out |

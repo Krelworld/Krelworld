@@ -1,7 +1,6 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 2 (built, checked on a phone-sized screen, deployed; not yet
-played on the owner's phone).** Update this file at the end of every package.
+**Updated 2 Dec 2026, end of work package 2 (validated on the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
@@ -14,8 +13,8 @@ played on the owner's phone).** Update this file at the end of every package.
   when the owner says so.
 - **WP1 is closed:** on 2 Dec the owner played the WP1 build on his iPhone for 30 minutes, causing trouble,
   and it did not freeze.
-- **WP2 (Option F clean-up) is deployed, awaiting the owner's phone check.** After that WP3 (and WP4
-  alongside).
+- **WP2 (Option F clean-up) is validated:** the owner played the live build on his iPhone through the
+  checklist below and said "All good" (2 Dec). **Next is WP3** (and WP4 alongside).
 
 ## WP2: what was done
 
@@ -182,7 +181,7 @@ plant, no keg), `ricky.json`, `doorflicker.json`.
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work (stability is priority zero).
 2. On the owner's word: fast-forward `claude/determined-lamport-hhdywr` to `claude/sweet-dirac-gpummo`.
-3. The owner's phone check of WP2 (above). Then WP3 as written in the roadmap; WP4 may run alongside
+3. WP3 as written in the roadmap (the critic's leftovers in Known bugs 1 belong there); WP4 may run alongside
    (Blender install, Meshy benchmark), with at most two helpers at once.
 
 ## To resume in a fresh session

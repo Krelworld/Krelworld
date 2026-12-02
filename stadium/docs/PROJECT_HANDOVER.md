@@ -1,19 +1,18 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 8 (built, not deployed; WP3, WP5 and WP6 are live and await the owner's phone).** Update this file at the end of every package.
+**Updated 2 Dec 2026, end of work package 8 (built, merged and deployed; WP3, WP5, WP6 and WP8 are live and await the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 13:55 UTC** (packs `e35d0e2c25`): WP3,
-  WP5 and WP6 together, with the fixes from the owner's phone of 2 Dec, deployed on his word ("Go for it"). No
-  source map was uploaded (no Sentry CLI in this container), so stacks in Sentry for this build are unreadable.
-  Before it: every fast suite, `stress-capture`, `stress-chase`, `stress-faults`, `rampage` and `balls-buy` passed
-  on the build, and the slow `stadium` suite in full on the same code (73 of 73, finished just after the deploy);
-  `new` was last run in full before the WP5 critic's revisions.
-- **WP8 (after the match) is built, played on a phone-sized screen in every branch and through a critic: awaiting
-  the owner (its judge, by the roadmap), and not deployed.** It is on its own branch, `claude/work-package-8-91vuew`
-  (the session that built it was only allowed to push there), cut from `claude/determined-lamport-hhdywr` at
-  `afbe5ef` and not yet merged back: **merge it into the main branch before anything else is built on either.**
+- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 15:46 UTC** (packs `5729164f7f`): WP3,
+  WP5, WP6 and WP8 together, deployed on the owner's word ("Yes"). No source map was uploaded (no Sentry CLI in
+  this container), so stacks in Sentry for this build are unreadable. Before it: every fast suite, `new` (36 of
+  36) and `stadium` (73 of 73) in full, three stress sessions and `victory` in 3D (all before the critic's
+  revision of the evening; the ten scripted plays of the evening and its unit tests after it).
+- **WP8 (after the match) is built, played on a phone-sized screen in every branch and through a critic, merged
+  into the main branch and deployed (2 Dec 15:46 UTC): awaiting the owner, its judge by the roadmap.** It was
+  built on `claude/work-package-8-91vuew` (the session was first only allowed to push there) and merged back by
+  fast-forward on his word; that branch can be left alone.
 - **Branch:** `claude/determined-lamport-hhdywr`, pushed. WP4 (the art benchmark) runs in another session on the
   same branch: fetch and merge before every push, never force-push, and leave its files alone (Blender, Meshy,
   the benchmark assets).
@@ -105,7 +104,7 @@ game (played only by itself); "Skip scene" in the news and on the coach; ringing
 semi-final (unit of code read, not played); the evening over the 2D fallback of the ground. After the critic the
 revision was looked at by the builder only.
 
-## For the owner's phone and ear (WP8, once it is deployed)
+## For the owner's phone and ear (WP8)
 
 1. Win a match from a seat in the ground. After the film on the pitch the news should start by itself. Are the
    three "other news" items things you actually did?
@@ -567,8 +566,6 @@ copy of the build.
 
 ## Next actions
 
-0. **Merge `claude/work-package-8-91vuew` into `claude/determined-lamport-hhdywr`** (it was cut from `afbe5ef`;
-   nothing else had landed there when WP8 finished), then deploy on the owner's word and give him the WP8 list above.
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work.
 2. WP3, WP5 and WP6 wait for the owner: deploy on his word (the steps are above), then his phone test (the

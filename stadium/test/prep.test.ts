@@ -1,4 +1,5 @@
-// The Preparation Centre (WP7): stadium/prepcentre.ts, the per-man states in fstates.ts, football/prep.ts.
+// Preparations: stadium/preparations.ts (the things in the dressing rooms, the kit room and the officials' room),
+// the per-man states in fstates.ts, football/prep.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Actor } from "../src/core/types";
@@ -11,11 +12,15 @@ import type { ManMods, MatchMods, MatchState, TeamIdx, TeamMods } from "../src/f
 import { dirOf, playing } from "../src/football/util";
 import { options, type Option } from "../src/stadium/context";
 import { createGame, stepGame, type Game } from "../src/stadium/game";
-import { arrivalSpot, setPace, SOLID } from "../src/stadium/layout";
+import { appearance } from "../src/core/identity";
+import { moveItem, spawnItem } from "../src/core/items";
+import { areaAt, arrivalSpot, setPace, SOLID } from "../src/stadium/layout";
+import { spawnStaff } from "../src/stadium/npc";
+import { prepCurrent, prepFixtures, prepSlots, slotOf } from "../src/stadium/preparations";
+import { belongsIn, coverBlown } from "../src/stadium/roles";
 import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
-import { plateLabel, prepSpots } from "../src/stadium/prepcentre";
 
 // ------------------------------------------------------------------ the football on its own
 
@@ -175,94 +180,175 @@ test("springs and the bus: THE TRAMPOLINE", () => {
   assert.ok(n > 0, "shots blocked by men going up");
 });
 
-// ------------------------------------------------------------------ the centre, in the game
+// ------------------------------------------------------------------ the rooms, in the game
 
 const calm = <T>(f: () => T, kickoffAt = 540): T => { setPace({ kickoffAt, calm: true }); try { return f(); } finally { setPace({ kickoffAt: 330, calm: false }); } };
 const run = (g: Game, seconds: number) => { for (let i = 0; i < seconds * 60; i++) stepGame(g); };
 const opt = (g: Game, pc: Actor, re: RegExp) => options(g.w, pc, null).find((o: Option) => re.test(o.label));
 const at = (pc: Actor, p: { x: number; y: number }) => { pc.x = p.x; pc.y = p.y; pc.moveX = pc.moveY = 0; pc.vx = pc.vy = 0; };
-
-test("the centre stands clear, and every window and the dial can be walked to", () => calm(() => {
-  createGame("centre-clear");
-  const sp = prepSpots();
-  const inside = (q: { x: number; y: number; w: number; h: number }) => sp.machines.some((mc) => q.x >= mc.x0 - 0.01 && q.x + q.w <= mc.x1 + 0.01 && q.y >= mc.y0 - 0.01 && q.y + q.h <= mc.y1 + 0.01);
-  const hits = (r: { x0: number; y0: number; x1: number; y1: number }) => SOLID.filter((q) => !inside(q) && q.x < r.x1 && q.x + q.w > r.x0 && q.y < r.y1 && q.y + q.h > r.y0);
-  for (const mc of sp.machines) assert.deepEqual(hits({ x0: mc.x0, x1: mc.x1, y0: mc.y0, y1: mc.y1 }), [], `${mc.id} overlaps something`);
-  const from = arrivalSpot();
-  for (const p of [...sp.machines.flatMap((mc) => mc.windows.map((wd) => wd.stand)), sp.dial.stand]) {
-    assert.deepEqual(hits({ x0: p.x - 0.35, x1: p.x + 0.35, y0: p.y - 0.35, y1: p.y + 0.35 }).filter((q) => !(Math.abs(q.x + q.w / 2 - sp.dial.x) < 0.3 && Math.abs(q.y + q.h / 2 - sp.dial.y - 0.1) < 0.4)), [], `${p.x},${p.y} is in something`);
-    assert.ok(findPath(from.x, from.y, p.x, p.y).length > 0, `a way to ${p.x},${p.y}`);
-  }
-}));
-
-test("at each window the button says what it does to whom; the dial turns; it lands at kick-off", () => calm(() => {
-  const g = createGame("centre"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc], sp = prepSpots();
-  const ev: any[] = [];
+const ANY = /^(Pin up|Play them|Spring their boots|Give them the celebration|File a complaint)/;
+/** Stand at a thing and press what the main button offers for it. Returns what the line over the button said. */
+function press(g: Game, kind: string, team: TeamIdx, re: RegExp): string {
+  const w = g.w, pc = w.state.actors[w.state.stadium!.pc];
+  at(pc, slotOf(kind, team).stand);
+  const o = opt(g, pc, re);
+  assert.ok(o?.action, `at ${kind}/${team}: ${options(w, pc, null).map((x) => x.label).join(" | ")}`);
+  const said = whatItDoes(w, pc, o!);
+  dispatch(w, o!.action!);
+  return said;
+}
+function start(seed: string) {
+  const g = createGame(seed), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc], ev: any[] = [];
   w.bus.on((e) => ev.push(e));
   run(g, 0.5);
-  const win = (kind: string) => sp.machines.flatMap((mc) => mc.windows).find((wd) => wd.kind === kind)!;
-  // The dial: Portugal's defence.
-  at(pc, sp.dial.stand);
-  const turn = opt(g, pc, /^Turn the dial$/);
-  assert.ok(turn?.action);
-  assert.match(whatItDoes(w, pc, turn!), /Points it at Portugal's defence/);
-  dispatch(w, turn!.action!);
-  assert.equal(st.prep!.dial, 1);
-  // Springs for Portugal's defence.
-  at(pc, win("springs").stand);
-  const o = opt(g, pc, /^Spring the boots$/);
-  assert.ok(o?.action, `options: ${options(w, pc, null).map((x) => x.label).join(" | ")}`);
-  assert.match(whatItDoes(w, pc, o!), /^Portugal's defence\. Springs in their boots.*From kick-off\.$/);
+  return { g, w, s, st, pc, ev, m: s.match! };
+}
+const kickOff = (g: Game, until: () => boolean, max = 60 * 2400) => { g.w.state.stadium!.flags.koGo = g.w.state.tick; for (let i = 0; i < max && !until(); i++) stepGame(g); };
+
+test("every thing is in its room, stands clear, and can be walked to; the plaza where the works stood is open", () => calm(() => {
+  createGame("rooms-clear");
+  const fx = prepFixtures();
+  assert.deepEqual(fx.map((f) => `${f.source}:${f.room}`).sort(), ["board:dress_away", "board:dress_home", "rack:kitroom", "rack:kitroom", "tape:dress_away", "tape:dress_home", "telex:ref_room"]);
+  const own = (q: { x: number; y: number; w: number; h: number }) => fx.some((f) => f.y0 !== undefined && q.x >= f.x - f.w / 2 - 0.01 && q.x + q.w <= f.x + f.w / 2 + 0.01 && q.y >= f.y0 - 0.01 && q.y + q.h <= f.y1! + 0.01);
+  const hits = (r: { x0: number; y0: number; x1: number; y1: number }) => SOLID.filter((q) => !own(q) && q.x < r.x1 && q.x + q.w > r.x0 && q.y < r.y1 && q.y + q.h > r.y0);
+  for (const f of fx) if (f.y0 !== undefined) assert.deepEqual(hits({ x0: f.x - f.w / 2, x1: f.x + f.w / 2, y0: f.y0, y1: f.y1! }), [], `${f.source} in ${f.room} overlaps something`);
+  const from = arrivalSpot();
+  for (const q of prepSlots()) {
+    const p = q.stand;
+    assert.equal(areaAt(p.x, p.y).id, q.room, `${q.kind}/${q.team} is stood at in ${q.room}`);
+    assert.deepEqual(SOLID.filter((b) => b.x < p.x + 0.3 && b.x + b.w > p.x - 0.3 && b.y < p.y + 0.3 && b.y + b.h > p.y - 0.3), [], `${q.kind}/${q.team}: ${p.x},${p.y} is in something`);
+    assert.ok(findPath(from.x, from.y, p.x, p.y).length > 0, `a way to ${q.kind}/${q.team}`);
+  }
+  // Open ground again north of the pub: the same plaza as beside it, and nothing as tall as a building.
+  assert.equal(areaAt(-37, 51).id, areaAt(-45, 51).id);
+  assert.deepEqual(SOLID.filter((b) => b.x < -31 && b.x + b.w > -42.5 && b.y < 55.3 && b.y + b.h > 46.3 && (b.h3 ?? 0) > 3.5), []);
+}));
+
+test("each thing can only be set off in its room, says what it does to whom, and is that room's team's; in force at kick-off", () => calm(() => {
+  const { g, w, s, st, pc, ev, m } = start("rooms");
+  // Out on the street, and in a room that isn't one of them: nothing on offer.
+  assert.equal(opt(g, pc, ANY), undefined);
+  at(pc, { x: 34, y: -55 });
+  assert.equal(opt(g, pc, ANY), undefined, "nothing in the security office");
+  // The away dressing room: the board says who and when before he presses.
+  at(pc, slotOf("bus", 1).stand);
+  const o = opt(g, pc, /^Pin up PARK THE BUS$/);
+  assert.ok(o?.action, options(w, pc, null).map((x) => x.label).join(" | "));
+  assert.match(whatItDoes(w, pc, o!), /^Portugal\. They stand in their own box and never leave it\. From kick-off, for the first half\.$/);
   dispatch(w, o!.action!);
   assert.equal(count(ev, "prep_sent"), 1);
-  assert.equal(count(ev, "scheme_play"), 1, "the first time: the cut-away");
-  // Busy: one at a time.
-  dispatch(w, o!.action!);
-  assert.equal(st.prep!.tube.length, 1);
-  run(g, 8);
-  assert.equal(count(ev, "prep_landed"), 1);
-  // Before kick-off it goes into force at once (from the start).
-  assert.equal(count(ev, "prep_on"), 1);
+  assert.equal(ev.find((e) => e.type === "prep_sent").first, true);
+  assert.equal(count(ev, "prep_landed"), 1, "it is in the room: landed at once");
+  assert.equal(count(ev, "scheme_play"), 0, "no tube, no cut-away");
+  // Before kick-off it goes into force at once (from the start), for every man of that room's side.
   const on = ev.find((e) => e.type === "prep_on");
-  assert.ok(on.ids.length >= 3 && on.ids.every((id: string) => s.actors[id].fb!.role === "DEF" && s.actors[id].fb!.team === 1));
-  // The pause menu says so.
+  assert.ok(on && on.team === 1 && on.ids.length >= 10 && on.ids.every((id: string) => s.actors[id].fb!.team === 1));
+  // It is up: the button for it has gone, its neighbours are still on offer.
+  assert.equal(opt(g, pc, /^Pin up PARK THE BUS$/), undefined);
+  assert.deepEqual(prepCurrent(w, "board", 1)?.kind, "bus");
+  at(pc, slotOf("attack", 1).stand);
+  assert.ok(opt(g, pc, /^Pin up ALL OUT ATTACK$/));
+  // The same card in England's room is England's.
+  at(pc, slotOf("bus", 0).stand);
+  assert.match(whatItDoes(w, pc, opt(g, pc, /^Pin up PARK THE BUS$/)!), /^England\. /);
+  // The pause menu: one entry, called Preparations.
+  run(g, 0.5);
   const p = preparations(w).find((x) => x.id === "prep");
   assert.ok(p, "in the summary");
-  assert.ok(p!.what.startsWith(`SPRINGS → ${plateLabel(w, 1)}: `), p!.what);
+  assert.equal(p!.title, "Preparations");
+  assert.ok(p!.what.startsWith("PARK THE BUS → Portugal: "), p!.what);
   assert.equal(p!.state, "ready");
-  // A team talk for England's attack (five more turns of the dial).
-  at(pc, sp.dial.stand);
-  for (let i = 0; i < 7; i++) dispatch(w, opt(g, pc, /^Turn the dial$/)!.action!);
-  assert.equal(plateLabel(w, st.prep!.dial), "England's attack");
-  at(pc, win("kill").stand);
-  dispatch(w, opt(g, pc, /^Play KILL$/)!.action!);
-  run(g, 7);
-  // At kick-off and in play: both in the match's numbers, and the commentators told once each.
-  st.flags.koGo = s.tick;
-  const m = s.match!;
-  for (let i = 0; i < 60 * 900 && !(m.phase === "live" && m.mods?.team[1].men); i++) stepGame(g);
+  // A tape for England, springs and the programme off the visitors' rack, a complaint about the visitors.
+  assert.match(press(g, "kill", 0, /^Play them KILL$/), /^England\. Kill: /);
+  assert.match(press(g, "springs", 1, /^Spring their boots$/), /^Portugal\. Springs in their boots/);
+  press(g, "party", 1, /^Give them the celebration programme$/);
+  at(pc, slotOf("var", 1).stand);
+  assert.equal(opt(g, pc, /^File a complaint about England$/), undefined, "the other key is the other side's");
+  assert.match(press(g, "var", 1, /^File a complaint about the visitors$/), /^Portugal\. VAR reviews every goal they score.* From now\.$/);
+  assert.deepEqual((st.vstates ?? []).map((x) => x.team), [1]);
+  assert.equal(count(ev, "prep_sent"), 5);
+  assert.equal(ev.filter((e) => e.type === "prep_sent" && e.first).length, 1, "the day's first is said once");
+  // At kick-off and in play: in the match's numbers, each side its own.
+  kickOff(g, () => m.phase === "live" && !!m.mods?.team[1].men, 60 * 900);
   assert.equal(m.phase, "live");
-  const men1 = m.mods!.team[1].men!, men0 = m.mods!.team[0].men!;
-  assert.ok(Object.values(men1).every((x) => x.spring) && Object.keys(men1).length === on.ids.length);
-  assert.ok(Object.values(men0).every((x) => x.talk === "kill") && Object.keys(men0).every((id) => s.actors[id].fb!.role === "FWD"));
-  // (Noticed one at a time, twenty seconds apart.)
+  const men1 = Object.values(m.mods!.team[1].men!), men0 = Object.values(m.mods!.team[0].men!);
+  assert.ok(men1.length >= 10 && men1.every((x) => x.spring && x.party && x.shape === "bus" && !x.talk), JSON.stringify(men1[0]));
+  assert.ok(men0.length >= 10 && men0.every((x) => x.talk === "kill" && !x.spring && !x.shape), JSON.stringify(men0[0]));
+  assert.deepEqual(m.mods!.var?.map((x) => x.team), [1]);
+  // (The commentators notice one at a time, twenty seconds apart.)
   run(g, 25);
-  const seen = ev.filter((e) => e.type === "prep_seen");
-  assert.deepEqual(seen.map((e) => `${e.machine}:${e.kind}:${e.team}`).sort(), ["springs:springs:1", "talk:kill:0"]);
+  assert.ok(count(ev, "prep_seen") >= 2);
+}));
+
+test("a later one from the same thing replaces the earlier; once the match is on it waits for the break, VAR does not", () => calm(() => {
+  const { g, w, st, ev, m } = start("replace");
+  press(g, "attack", 1, /^Pin up ALL OUT ATTACK$/);
+  press(g, "bus", 1, /^Pin up PARK THE BUS$/);
+  assert.deepEqual((st.mstates ?? []).filter((x) => x.id === "shape").map((x) => `${x.team}:${x.kind}`), ["1:bus"]);
+  assert.deepEqual(st.prep!.done.map((q) => `${q.source}:${q.team}:${q.kind}`), ["board:1:bus"]);
+  // England's board is a different board.
+  press(g, "attack", 0, /^Pin up ALL OUT ATTACK$/);
+  assert.deepEqual((st.mstates ?? []).filter((x) => x.id === "shape").map((x) => `${x.team}:${x.kind}`).sort(), ["0:attack", "1:bus"]);
+  kickOff(g, () => m.phase === "live", 60 * 900);
+  run(g, 2);
+  // In play: pinned up, but not in force till the break; a second one takes the first one's place.
+  const before = count(ev, "prep_on");
+  press(g, "keeper", 1, /^Pin up MARK THEIR KEEPER$/);
+  assert.deepEqual(prepCurrent(w, "board", 1), { kind: "keeper", state: "waiting", t0: w.state.tick });
+  press(g, "polite", 1, /^Play them MANNERS$/);
+  press(g, "drill", 1, /^Play them DISCIPLINE$/);
+  assert.deepEqual(st.prep!.waiting.map((q) => `${q.source}:${q.kind}`), ["board:keeper", "tape:drill"]);
+  assert.equal(count(ev, "prep_on"), before);
+  assert.ok(Object.values(m.mods!.team[1].men!).every((x) => x.shape === "bus" && !x.talk), "the first half is still the bus");
+  // VAR is in force the moment it is filed.
+  press(g, "var", 0, /^File a complaint about England$/);
+  assert.equal(count(ev, "prep_on"), before + 1);
+  run(g, 1);
+  assert.deepEqual(m.mods!.var?.map((x) => x.team), [0]);
+  // At the break the two that were waiting go in, for the second half.
+  for (let i = 0; i < 60 * 2400 && !(m.period === 2 && m.phase === "live"); i++) stepGame(g);
+  run(g, 1);
+  assert.equal(st.prep!.waiting.length, 0);
+  const men1 = Object.values(m.mods!.team[1].men!);
+  assert.ok(men1.length >= 9 && men1.every((x) => x.shape === "keeper" && x.talk === "drill"), JSON.stringify(men1[0]));
+  // England's first-half formation is over: their board is clear again.
+  assert.equal(prepCurrent(w, "board", 0), null);
+  assert.ok(!m.mods!.team[0].men || Object.values(m.mods!.team[0].men).every((x) => !x.shape));
 }));
 
 test("a team talk lasts the half; springs last the match", () => calm(() => {
-  const g = createGame("halves"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc], sp = prepSpots();
-  run(g, 0.5);
-  const win = (kind: string) => sp.machines.flatMap((mc) => mc.windows).find((wd) => wd.kind === kind)!;
-  at(pc, win("polite").stand); dispatch(w, opt(g, pc, /^Play MANNERS$/)!.action!);
-  at(pc, win("springs").stand); dispatch(w, opt(g, pc, /^Spring the boots$/)!.action!);
-  run(g, 9);
-  st.flags.koGo = s.tick;
-  const m = s.match!;
-  for (let i = 0; i < 60 * 2000 && !(m.period === 2 && m.phase === "live"); i++) stepGame(g);
+  const { g, m } = start("halves");
+  press(g, "polite", 1, /^Play them MANNERS$/);
+  press(g, "springs", 1, /^Spring their boots$/);
+  kickOff(g, () => m.period === 2 && m.phase === "live");
   run(g, 1);
   assert.equal(m.period, 2);
   const men = m.mods?.team[1].men ?? {};
   assert.ok(Object.values(men).length > 0 && Object.values(men).every((x) => x.spring && !x.talk), `springs still on, manners gone: ${JSON.stringify(Object.values(men).slice(0, 2))}`);
+}));
+
+test("who belongs in which room is the role table's; seen at it by somebody who works there, it is an incident and his cover is blown", () => calm(() => {
+  const { g, w, s, st, pc } = start("seen");
+  // Nobody about: it is logged, nobody saw.
+  press(g, "springs", 1, /^Spring their boots$/);
+  assert.deepEqual(st.incidents.filter((x) => /tampering/.test(x.what)).map((x) => x.seenBy), [0]);
+  // The table: the kit of either side for the dressing rooms and the kit room; the referee's for the officials' room;
+  // a copper, a chef or the lion for the kit room only; a steward's vest for none of them.
+  assert.ok(belongsIn("footballer", "dress_home") && belongsIn("footballer", "dress_away") && belongsIn("footballer", "kitroom") && !belongsIn("footballer", "ref_room"));
+  assert.ok(belongsIn("referee", "ref_room") && !belongsIn("referee", "dress_away") && !belongsIn("referee", "kitroom"));
+  assert.ok(belongsIn("police", "kitroom") && belongsIn("catering", "kitroom") && belongsIn("mascot", "kitroom") && !belongsIn("police", "dress_away") && !belongsIn("police", "ref_room"));
+  assert.ok(["kitroom", "dress_home", "dress_away", "ref_room"].every((r) => !belongsIn("steward", r) && !belongsIn("cleaner", r) && !belongsIn("fan", r)));
+  // Dressed as a copper in the kit room, a steward stood beside him sees him give out the programme.
+  for (const id of Object.values(pc.worn)) if (id) moveItem(s, id, { k: "gone" });
+  spawnItem(s, "police_uniform", { k: "worn", a: pc.id, slot: "outer" });
+  assert.equal(appearance(s, pc).role, "police");
+  const sl = slotOf("party", 1);
+  at(pc, sl.stand);
+  const stw = spawnStaff(w, "patrol", "steward", "Steward", sl.stand.x + 1.5, sl.stand.y + 1.5);
+  stw.facing = Math.atan2(pc.y - stw.y, pc.x - stw.x);
+  assert.ok(!coverBlown(w, pc));
+  press(g, "party", 1, /^Give them the celebration programme$/);
+  const inc = st.incidents.filter((x) => /tampering with a team's kit/.test(x.what));
+  assert.ok(inc.length === 1 && inc[0].seenBy >= 1, JSON.stringify(inc));
+  assert.ok(coverBlown(w, pc), "the uniform is blown");
 }));

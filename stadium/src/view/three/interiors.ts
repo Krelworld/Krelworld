@@ -3,12 +3,14 @@
 // card is built: lockers, benches, pegs with shirts on, the bar, the lifts. Every room is laid out from
 // the layout's own areas, walls and furniture list, so it holds for the mirrored ground too.
 import type { Area, Furniture, Wall } from "../../stadium/layout";
+import { prepFixtures } from "../../stadium/preparations";
 import type { BuildingSpec } from "../build";
 import * as art from "./art";
 import * as art2 from "./art2";
 import { patch } from "./ground";
 import type { Builder } from "./mesh";
 import { H, PXM, css, hex, pixText, rect, rng, shade, tiny, type Atlas, type Ctx, type Region } from "./paint";
+import { buildPrepRooms } from "./preprooms";
 import { standWall } from "./stands";
 import type { Part, World3D } from "./world3d";
 
@@ -26,7 +28,7 @@ export function wallPlan(w: World3D, wl: Wall): number | "skip" | undefined {
   return undefined;
 }
 
-class Kit {
+export class Kit {
   A: Builder; U: Builder; at: Atlas;
   constructor(public w: World3D, public p: Part) { this.A = p.A; this.U = p.U; this.at = w.atlas; }
   pm(wm: number, hm: number, fn: Paint, opaque = true): Region { return this.at.paintM(wm, hm, fn, 1, opaque); }
@@ -101,6 +103,8 @@ export function buildInteriors(w: World3D): void {
   if (sec) securityOffice(K, sec);
   for (const id of ["kitchen", "medical", "kitroom"]) { const a = by(id); if (a) plainRoom(K, a); }
   corridor(K);
+  // Where matches get fixed: the tactics boards, the tape players, the boot racks, the VAR telex (preprooms.ts).
+  buildPrepRooms(K);
   w.finish(rooms, false, "inside", false);
 
   // ---- The concourse.
@@ -116,7 +120,6 @@ export function buildInteriors(w: World3D): void {
 
   // ---- The buildings on the street.
   for (const b of w.host.blds) {
-    if (b.front === "works") continue; // (the Preparation Centre furnishes itself: three/prepcentre.ts)
     const p = w.part(`in-${b.id}`), k = new Kit(w, p);
     if (b.id === "pub") pubInside(k, b);
     else if (b.id === "hotel") hotelInside(k, b);
@@ -192,7 +195,8 @@ function dressingRoom(K: Kit, a: Area, home: boolean) {
   K.onS(clk, signX + 2.3, 2.3, 0.6, 0.6, zB + 0.03);
   // Whatever stretch of the back wall nothing stands against gets what such walls get.
   {
-    const taken = [...of("lockers").map((f) => [f.x - 1.5, f.x + 1.5] as [number, number]), ...of("kitpegs").map((f) => [f.x - 2.2, f.x + 2.2] as [number, number]), ...of("showers").map((f) => [f.x - 2.0, f.x + 2.0] as [number, number]), [signX - 1.9, signX + 2.8] as [number, number]].sort((p, q) => p[0] - q[0]);
+    const taken = [...of("lockers").map((f) => [f.x - 1.5, f.x + 1.5] as [number, number]), ...of("kitpegs").map((f) => [f.x - 2.2, f.x + 2.2] as [number, number]), ...of("showers").map((f) => [f.x - 2.0, f.x + 2.0] as [number, number]), [signX - 1.9, signX + 2.8] as [number, number],
+      ...prepFixtures().filter((q) => q.source === "board" && q.room === a.id).map((q) => [q.x - q.w / 2 - 0.2, q.x + q.w / 2 + 0.2] as [number, number])].sort((p, q) => p[0] - q[0]);
     let x = xW + 0.3, k = 0;
     const fill = (g0: number, g1: number) => {
       for (let cx = g0 + 1.0; cx < g1 - 0.6; cx += 2.2, k++) {

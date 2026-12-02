@@ -169,8 +169,8 @@ Commit messages end with the attribution lines the session specifies.
 Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`,
 `scheme_bent`, `phone`. About twenty minutes together. **All pass on the WP2 build** (the two old failures in
 `special` were plan-card tests, rewritten).
-Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (about 50). WP2 touches the
-sim. SLOW_RESULT
+Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (36). WP2 touches the
+sim: **both pass in full on the WP2 build (2 Dec): 73 of 73 and 36 of 36** (the visitors' keg test was retired).
 Stress, run before a deploy that touches the view: **all six pass in 3D on the WP2 build (2 Dec)**.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
 WP2 scenarios: `menufit.json` (the menu in its fullest case, and the first seconds), `special.json` (the

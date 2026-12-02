@@ -1,0 +1,157 @@
+{
+ "name": "victory",
+ "seed": "qa-victory",
+ "about": "WP6: England win with Grozz sat in the South Stand. The film after the whistle, held still at stated moments: the pitch filling, the victory, the glass, the lion, then the paper.",
+ "everyMs": 60000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[2,0]; return 'score set'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=3000; return 1"
+  },
+  {
+   "do": "fast",
+   "s": 3000
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "3.0s-over-the-barriers"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=7000; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "7.0s-victory"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=9480; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "9.5s-the-glass-swung"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=10200; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "10.2s-the-man-goes-down"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=11700; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "11.7s-back-to-singing"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=13100; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "13.1s-the-lion-waving"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=15000; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "15.0s-the-lion-down"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=18500; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "18.5s-still-going"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=undefined; sc.afterparty.act.t0=performance.now()-19900; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  }
+ ]
+}

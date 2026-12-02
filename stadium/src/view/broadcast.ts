@@ -1,0 +1,77 @@
+// The broadcast camera (WP6). While Grozz sits and watches, the match is shown as television shows it: the
+// camera on the ball, and cuts to whoever the moment belongs to (the scorer, then the keeper he beat; the man
+// being booked; the player running for the tunnel; the place the ball went off). It goes by the presentation
+// director's ranks (football/present.ts), the same ones the commentary goes by.
+//
+// The director's rules: one shot at a time; a shot gives way only to something that ranks higher; whatever
+// else happens meanwhile is not queued up to be shown afterwards (simultaneous effects are never shown one
+// after another); a cut is a cut, not a pan; and none of it happens unless he is sat watching. When he is on
+// the pitch, or anywhere else, the camera stays with him.
+import type { GameEvent } from "../core/bus";
+import type { World } from "../core/world";
+import { present, type Rank } from "../football/present";
+import { playing } from "../football/util";
+
+interface Part { who?: string; at?: { x: number; y: number }; span: number; ms: number }
+export interface Shot { x: number; y: number; span: number }
+
+export class Broadcast {
+  private plan: { rank: Rank; parts: Part[]; i: number; until: number; key: string } | null = null;
+  private cutFlag = false;
+  /** For the QA log: what was shown. */
+  shown: { key: string; rank: Rank; at: number }[] = [];
+
+  hear(e: GameEvent, w: World, now: number, speed: number, watching: boolean): void {
+    if (!watching) return;
+    const c = present(e, w), m = w.state.match;
+    if (!c || !m || c.rank < 2) return;
+    if (this.plan && c.rank <= this.plan.rank) return;
+    // Fast-forwarding: only what matters, and briefly.
+    if (speed >= 4 && c.rank < 4) return;
+    const who = c.who, k = c.key, parts: Part[] = [];
+    const keeper = (t: 0 | 1) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
+    if (/^(goal_eng|og_opp|goal_pc)$/.test(k)) { parts.push({ who, span: 14, ms: 3000 }); const g = keeper(1); if (g) parts.push({ who: g, span: 12, ms: 1700 }); }
+    else if (/^(goal_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
+    else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });
+    else if (/^(yellow|dissent_yellow)$/.test(k)) parts.push({ who, span: 13, ms: 1800 });
+    else if (k === "exploded") parts.push({ who, span: 24, ms: 3200 });
+    else if (k === "bolted") parts.push({ who, span: 16, ms: 4000 });
+    else if (/^removed/.test(k)) parts.push({ who, span: 16, ms: 3500 });
+    else if (/^(pulled_up|injury_down|injury_off|keeper_emergency|goal_pending|fluke|clatter_heavy)$/.test(k)) parts.push({ who, span: 14, ms: 2200 });
+    else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
+    else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
+    else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
+    else if (/^st_.*_(eng|opp)$/.test(k)) {
+      // A side that has been got at: the nearest of them to the ball, close enough to see what is wrong with him.
+      const t = k.endsWith("_eng") ? 0 : 1, b = m.ball;
+      const near = playing(w.state, m, t).filter((a) => a.fb!.role !== "GK").sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
+      if (near) parts.push({ who: near.id, span: 14, ms: 2600 });
+    }
+    const ok = parts.filter((p) => p.at || (p.who && w.state.actors[p.who]));
+    if (!ok.length) return;
+    for (const p of ok) p.ms /= Math.max(1, Math.min(speed, 3));
+    this.plan = { rank: c.rank, parts: ok, i: 0, until: now + ok[0].ms, key: k };
+    this.cutFlag = true;
+    this.shown.push({ key: k, rank: c.rank, at: now });
+  }
+
+  /** The shot for this frame, or null for the ordinary camera on the ball. */
+  frame(w: World, now: number, watching: boolean): Shot | null {
+    const p = this.plan;
+    if (!p) return null;
+    if (!watching) { this.plan = null; return null; }
+    while (now >= p.until) {
+      p.i++; this.cutFlag = true;
+      if (p.i >= p.parts.length) { this.plan = null; return null; }
+      p.until += p.parts[p.i].ms;
+    }
+    const part = p.parts[p.i], a = part.who ? w.state.actors[part.who] : undefined;
+    if (part.at) return { ...part.at, span: part.span };
+    if (!a || a.hiddenIn) { this.plan = null; this.cutFlag = true; return null; }
+    return { x: a.x, y: a.y, span: part.span };
+  }
+  /** True once after every change of shot: the camera jumps, it does not travel. */
+  takeCut(): boolean { const c = this.cutFlag; this.cutFlag = false; return c; }
+  get on(): boolean { return !!this.plan; }
+  reset(): void { this.plan = null; this.cutFlag = false; }
+}

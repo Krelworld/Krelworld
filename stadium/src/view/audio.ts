@@ -28,9 +28,9 @@ export const VOICES: Record<string, string> = VOICES_JSON as Record<string, stri
 /** The player's own voice: what he shouts when he hits, knocks out, robs, rides, jumps. */
 import PC_JSON from "../../assets/audio/pcvoices.json";
 /** Voices (his, the crowd's, the phone) sit a touch above the effects so they read over the din. */
-const voiceBoost = (name: string) => (/^(pc_|v_)/.test(name) ? 1.25 : 1);
+const voiceBoost = (name: string) => (/^(pc_|v_|cm_)/.test(name) ? 1.25 : 1);
 export const PC_LINES: Record<string, [string, string][]> = PC_JSON as unknown as Record<string, [string, string][]>;
-export type Clip = (typeof CLIPS)[number] | `v_${string}` | `pc_${string}`;
+export type Clip = (typeof CLIPS)[number] | `v_${string}` | `pc_${string}` | `cm_${string}`;
 
 export class Audio {
   ctx: AudioContext | null = null;
@@ -95,7 +95,9 @@ export class Audio {
     this.crowdFilter.frequency.value = 800;
     this.crowdGain = this.ctx.createGain();
     this.crowdGain.gain.value = 0;
-    this.crowdFilter.connect(this.crowdGain).connect(this.master);
+    // (The crowd drops a little under the commentators while they speak: `crowdDuck`.)
+    this.crowdDuck = this.ctx.createGain();
+    this.crowdFilter.connect(this.crowdGain).connect(this.crowdDuck).connect(this.master);
     // Load the crowd first, the rest after.
     await this.load("crowd_loop");
     this.startCrowd();
@@ -104,7 +106,7 @@ export class Audio {
     await Promise.all(CLIPS.filter((c) => c !== "crowd_loop" && !Audio.spoken(c)).map((c) => this.load(c)));
   }
 
-  private static spoken = (name: string) => /^(tannoy_|stw_|gh_|v_|pc_)/.test(name);
+  private static spoken = (name: string) => /^(tannoy_|stw_|gh_|v_|pc_|cm_)/.test(name);
 
   private loading = new Map<string, Promise<void>>();
   private failedAt = new Map<string, number>();
@@ -227,6 +229,47 @@ export class Audio {
     src.connect(g).connect(this.master);
     src.start();
     return { dur: b.duration, stop: () => { try { src.stop(); } catch { /* already done */ } } };
+  }
+
+  // ---------- Commentary (WP6) ----------
+  // One voice at a time on a channel of its own: starting a line stops whatever line was playing, so the two
+  // commentators can never be heard over each other whatever the booth's clock thinks. The crowd is turned
+  // down a little under them. Recordings are decoded when the booth says one is coming and let go once heard
+  // (a match is a few minutes of speech, and decoded sound is what a phone runs out of room for).
+  crowdDuck!: GainNode;
+  private booth: { src: AudioBufferSourceNode; gain: GainNode; name: string } | null = null;
+  /** Fetch and decode these now; they are about to be said. */
+  prepare(names: string[]): void { if (this.ctx && !this.muted) for (const n of names) void this.load(n); }
+  has(name: string): boolean { return !this.ctx || this.muted || this.buffers.has(name); }
+  /** Say it, if it is ready. `muffle`: heard through a wall or a telly. */
+  commentary(name: Clip, volume = 1, muffle = 0): void {
+    const lg = (globalThis as any).__audioLog as [string, number, number][] | undefined; if (lg) lg.push([name, (globalThis as any).__scene?.s?.tick ?? 0, Math.round(volume * 100) / 100]);
+    this.hush(0.03);
+    const ctx = this.ctx, b = this.buffers.get(name);
+    if (!ctx || this.muted || !b || ctx.state !== "running") { this.wake(); return; }
+    const src = ctx.createBufferSource(), gain = ctx.createGain(), hp = ctx.createBiquadFilter();
+    src.buffer = b; gain.gain.value = volume * voiceBoost(name);
+    hp.type = "highpass"; hp.frequency.value = 160;
+    let node: AudioNode = src.connect(hp);
+    if (muffle) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 300 + (1 - muffle) * 8000; node = node.connect(f); }
+    node.connect(gain).connect(this.master);
+    src.start();
+    const me = { src, gain, name };
+    this.booth = me;
+    const t = ctx.currentTime;
+    this.crowdDuck.gain.cancelScheduledValues(t);
+    this.crowdDuck.gain.setTargetAtTime(0.62, t, 0.08);
+    this.crowdDuck.gain.setTargetAtTime(1, t + b.duration, 0.35);
+    src.onended = () => { if (this.booth === me) this.booth = null; this.buffers.delete(name); this.loading.delete(name); };
+  }
+  /** Stop the commentator mid-word (something more important has happened). */
+  hush(fade = 0.07): void {
+    const b = this.booth, ctx = this.ctx;
+    if (!b || !ctx) return;
+    this.booth = null;
+    try { b.gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 3); b.src.stop(ctx.currentTime + fade); } catch { /* already over */ }
+    this.crowdDuck.gain.cancelScheduledValues(ctx.currentTime);
+    this.crowdDuck.gain.setTargetAtTime(1, ctx.currentTime, 0.3);
   }
 
   // ---------- Music ----------

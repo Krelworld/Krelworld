@@ -1,0 +1,187 @@
+// The commentary booth (WP6). Two voices, authored and pre-recorded: A, the relentlessly professional
+// ex-pro, and B, who starts as a summariser and loses his grip (or hides in corporate language) as the
+// afternoon gets stranger. This file decides what is said and when; it makes no sound itself (the view
+// plays the clip it is handed, and a test hands it a clock), and it never changes the match.
+//
+// The rules it keeps:
+//  - One voice at a time. A line starts only when the last has finished and a breath has passed.
+//  - Priorities: the director's ranks (present.ts). The highest-ranked waiting line goes first.
+//  - Interruption: a big payoff, a goal or a ruling cuts across anything less; a reply is abandoned if
+//    something more important is waiting.
+//  - Expiry: a line that could not start in time is dropped. Nobody describes a save twenty seconds late.
+//  - No repeats: no recording is used twice in a match, and the ones heard least recently in earlier
+//    matches are preferred (the view keeps that list on the phone).
+//  - Restraint: routine events are only called some of the time, and never straight after another line.
+import type { GameEvent } from "../core/bus";
+import { rnd, seedRng, type RngState } from "../core/rng";
+import type { World } from "../core/world";
+import { obvious, present, type Cue, type Rank } from "./present";
+
+export interface Utter { clip: string; who: "A" | "B"; text: string }
+export interface Exchange { id: string; key: string; tier: number; utts: Utter[] }
+export interface Bank { lines: Record<string, Exchange[]>; tags: Record<string, Utter> }
+export interface Said extends Utter { key: string; rank: Rank; dur: number; at: number; first: boolean }
+export interface BoothIO {
+  /** Start this recording now (nothing else is playing). */
+  say(u: Said): void;
+  /** Stop whatever is playing, at once. */
+  cut(): void;
+  /** These will be wanted in a moment: fetch them. */
+  prepare?(clips: string[]): void;
+  /** Can this one start without a wait? */
+  ready?(clip: string): boolean;
+}
+
+/** The name of a recording: from who says it and what is said, so editing a line makes a new recording
+ *  and nothing else moves. (FNV-1a; `tools/commentary.py` works it out the same way.) */
+export function clipId(who: string, text: string): string {
+  let h = 0x811c9dc5;
+  const s = `${who}:${text}`;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `cm_${h.toString(36)}`;
+}
+const utter = (s: string): Utter => {
+  const m = /^\s*([AB]):\s*(.+?)\s*$/.exec(s);
+  if (!m) throw new Error(`commentary: not "A: ..." or "B: ...": ${s}`);
+  return { who: m[1] as "A" | "B", text: m[2], clip: clipId(m[1], m[2]) };
+};
+/** The line bank as written ("[1] A: ... | B: ...") into exchanges. */
+export function parseBank(raw: { lines: Record<string, string[]>; tags?: Record<string, string> }): Bank {
+  const lines: Record<string, Exchange[]> = {};
+  for (const key in raw.lines) lines[key] = raw.lines[key].map((s) => {
+    const t = /^\s*\[(\d)\]\s*/.exec(s), utts = (t ? s.slice(t[0].length) : s).split("|").map(utter);
+    return { id: utts[0].clip, key, tier: t ? +t[1] : 0, utts };
+  });
+  const tags: Record<string, Utter> = {};
+  for (const k in raw.tags ?? {}) tags[k] = utter(raw.tags![k]);
+  return { lines, tags };
+}
+
+/** How long a waiting line stays worth saying, by rank (seconds). */
+const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
+/** If a key has nothing left unsaid, the nearest thing that will do. */
+const FALLBACK: Record<string, string> = {
+  held: "save", bar: "post", og_eng: "goal_opp", og_opp: "goal_eng", second_yellow: "red", dissent_second: "second_yellow", dissent_yellow: "yellow",
+  clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", offside_wrong: "offside", injury_off: "injury_down",
+  halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
+};
+const BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 45, FILLERS = 5;
+
+interface Waiting extends Cue { at: number; until: number }
+
+export class Booth {
+  private rng: RngState;
+  private queue: Waiting[] = [];
+  private cur: { cue: Waiting; utts: Utter[]; i: number; ends: number } | null = null;
+  /** Chosen and being fetched: starts when its first recording is ready, or after a short wait regardless. */
+  private loading: { cue: Waiting; utts: Utter[]; since: number } | null = null;
+  private lastEnd = -99;
+  private used = new Set<string>();
+  private weird = 0;
+  private fillers = 0;
+  /** Exchanges heard, oldest first, across matches (the view saves it). */
+  recent: string[];
+  /** What happened to every cue, for the tests and the QA log. */
+  log: { key: string; rank: Rank; at: number; said?: number; dropped?: "expired" | "exhausted" | "busy" | "cut"; obvious: boolean }[] = [];
+
+  constructor(private bank: Bank, private dur: Record<string, number>, private io: BoothIO, opts: { seed?: string; recent?: string[] } = {}) {
+    this.rng = seedRng(opts.seed ?? "booth");
+    this.recent = [...(opts.recent ?? [])];
+  }
+
+  /** How far gone the co-commentator is: 0 a normal match, 1 uneasy, 2 lost. */
+  get tier(): number { return this.weird < 3 ? 0 : this.weird < 9 ? 1 : 2; }
+  get talking(): boolean { return !!this.cur; }
+  /** Talking, about to, or with something waiting to be said. */
+  get busy(): boolean { return !!this.cur || !!this.loading || this.queue.length > 0; }
+  lengthOf(u: Utter): number { return this.dur[u.clip] ?? 0.5 + u.text.length * 0.062; }
+
+  hear(e: GameEvent, w: World, now: number): void {
+    const c = present(e, w);
+    if (c) this.cue(c, now);
+  }
+
+  cue(c: Cue, now: number): void {
+    if (c.weird) this.weird += c.weird;
+    if (c.p !== undefined && rnd(this.rng) >= c.p) return;
+    const entry = { key: c.key, rank: c.rank, at: now, obvious: obvious(c) };
+    // Routine talk only into a quiet booth.
+    if (c.rank <= 1 && (this.queue.length || this.loading || this.cur || now - this.lastEnd < QUIET_BEFORE_ROUTINE)) { this.log.push({ ...entry, dropped: "busy" }); return; }
+    // The whistle that ends it all: "full-time" and "they are through" are one thing to say, not two.
+    if (/^match_/.test(c.key)) this.queue = this.queue.filter((q) => !/^end_/.test(q.key));
+    // The same thing again while the first is still waiting: the newer one stands for both.
+    this.queue = this.queue.filter((q) => q.key !== c.key);
+    this.queue.push({ ...c, at: now, until: now + TTL[c.rank] });
+  }
+
+  /** Once a frame (or a tick). `live`: the ball is in play, so a long silence may be filled. */
+  tick(now: number, live = false): void {
+    for (const q of this.queue) if (q.until < now) this.log.push({ key: q.key, rank: q.rank, at: q.at, dropped: "expired", obvious: obvious(q) });
+    this.queue = this.queue.filter((q) => q.until >= now);
+    const top = this.queue.reduce<Waiting | null>((b, q) => (!b || q.rank > b.rank || (q.rank === b.rank && q.at < b.at) ? q : b), null);
+    const c = this.cur;
+    if (c) {
+      if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3 && now < c.ends - 0.25) {
+        // Something that matters, over something that does not: stop talking.
+        this.io.cut();
+        this.cur = null; this.lastEnd = now - BREATH + 0.12;
+      } else if (now >= c.ends) {
+        // The next voice of the exchange, unless something more important is waiting to be said.
+        if (c.i + 1 < c.utts.length && !(top && top.rank > c.cue.rank) && now >= c.ends + 0.12) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
+        else if (c.i + 1 >= c.utts.length || (top && top.rank > c.cue.rank)) { this.cur = null; this.lastEnd = c.ends; }
+      }
+    }
+    if (this.cur) return;
+    if (this.loading) {
+      const l = this.loading;
+      if ((this.io.ready?.(l.utts[0].clip) ?? true) || now - l.since >= LOAD_WAIT) {
+        this.loading = null;
+        this.cur = { cue: l.cue, utts: l.utts, i: 0, ends: now };
+        this.start(l.cue, l.utts[0], now, true);
+      }
+      return;
+    }
+    if (now < this.lastEnd + BREATH) return;
+    if (!top) {
+      if (live && this.fillers < FILLERS && now - Math.max(this.lastEnd, this.fillAt) > FILLER_AFTER + this.fillers * 25) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
+      return;
+    }
+    this.queue = this.queue.filter((q) => q !== top);
+    const ex = this.choose(top.key);
+    if (!ex) { this.log.push({ key: top.key, rank: top.rank, at: top.at, dropped: "exhausted", obvious: obvious(top) }); return; }
+    this.used.add(ex.id);
+    this.recent = this.recent.filter((r) => r !== ex.id); this.recent.push(ex.id);
+    if (this.recent.length > 400) this.recent.splice(0, this.recent.length - 400);
+    const utts = [...ex.utts], tag = top.tag ? this.bank.tags[top.tag] : undefined;
+    if (tag) utts.splice(1, 0, tag);
+    this.io.prepare?.(utts.map((u) => u.clip));
+    this.loading = { cue: top, utts, since: now };
+    this.tick(now, live);
+  }
+  private fillAt = -99;
+
+  private start(cue: Waiting, u: Utter, now: number, first: boolean): void {
+    const dur = this.lengthOf(u);
+    this.cur!.ends = now + dur;
+    if (first) this.log.push({ key: cue.key, rank: cue.rank, at: cue.at, said: now, obvious: obvious(cue) });
+    this.io.say({ ...u, key: cue.key, rank: cue.rank, dur, at: now, first });
+  }
+
+  /** An exchange for this key that has not been said today: as far gone as the afternoon is and no further if
+   *  there is a choice, and the one heard longest ago in earlier matches. */
+  private choose(key: string, hops = 0): Exchange | null {
+    const free = (this.bank.lines[key] ?? []).filter((x) => !this.used.has(x.id));
+    if (!free.length) { const f = FALLBACK[key]; return f && hops < 2 ? this.choose(f, hops + 1) : null; }
+    const t = this.tier, fit = free.filter((x) => x.tier <= t);
+    let pool = fit.length ? fit : free.filter((x) => x.tier === Math.min(...free.map((y) => y.tier)));
+    // Once he has started to go, he does not recover: the furthest-gone lines that fit come first.
+    if (fit.length && t > 0) { const top = Math.max(...fit.map((x) => x.tier)); if (top > 0) pool = fit.filter((x) => x.tier === top); }
+    const age = (x: Exchange) => { const i = this.recent.indexOf(x.id); return i < 0 ? -1 : i; };
+    const oldest = Math.min(...pool.map(age));
+    pool = pool.filter((x) => age(x) === oldest);
+    return pool[Math.floor(rnd(this.rng) * pool.length)];
+  }
+
+  /** Silence, and nothing waiting (a new day, a checkpoint). */
+  hush(): void { if (this.cur) this.io.cut(); this.cur = null; this.loading = null; this.queue = []; }
+}

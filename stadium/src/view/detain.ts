@@ -53,11 +53,11 @@ export class Detain {
     this.cx = this.cv.getContext("2d")!; this.cx.imageSmoothingEnabled = false;
     this.bg.src = assetURL("scenes/detain_bg.png");
     const label = (css: Partial<CSSStyleDeclaration>) => { const d = document.createElement("div"); Object.assign(d.style, { position: "absolute", left: "50%", transform: "translateX(-50%)", textAlign: "center", textShadow: "2px 2px 0 #000", width: "92%" }, css); this.host.appendChild(d); return d; };
-    this.clock = label({ top: "max(12px, env(safe-area-inset-top))", color: "#ff6b6b", font: '800 20px "Silkscreen", monospace', letterSpacing: ".06em" });
-    this.say = label({ top: "calc(max(12px, env(safe-area-inset-top)) + 34px)", color: "#f6f3ea", font: '700 17px "Pixelify Sans", sans-serif' });
+    this.clock = label({ top: "max(12px, env(safe-area-inset-top))", color: "#ff6b6b", font: '800 20px "Barlow Condensed", "Arial Narrow", sans-serif', letterSpacing: ".06em" });
+    this.say = label({ top: "calc(max(12px, env(safe-area-inset-top)) + 34px)", color: "#f6f3ea", font: '700 17px "Barlow", system-ui, sans-serif' });
     const bar = document.createElement("div");
     Object.assign(bar.style, { position: "absolute", left: "0", right: "0", bottom: "max(14px, env(safe-area-inset-bottom))", display: "flex", justifyContent: "center", gap: "8px", flexWrap: "wrap", padding: "0 10px" });
-    const mk = (t: string, bg: string, fn: () => void) => { const b = document.createElement("button"); b.textContent = t; Object.assign(b.style, { minWidth: "104px", minHeight: "58px", background: bg, color: "#fff", border: "3px solid #000", font: '800 15px "Silkscreen", monospace' }); b.addEventListener("click", fn); bar.appendChild(b); return b; };
+    const mk = (t: string, bg: string, fn: () => void) => { const b = document.createElement("button"); b.textContent = t; Object.assign(b.style, { minWidth: "104px", minHeight: "58px", background: bg, color: "#fff", border: "3px solid #000", font: '800 15px "Barlow Condensed", "Arial Narrow", sans-serif' }); b.addEventListener("click", fn); bar.appendChild(b); return b; };
     this.bBribe = mk("Bribe him", "#3a5a2a", () => this.hooks.bribe());
     mk("Talk", "#2a3a5a", () => { this.hooks.talk(); this.lineAt = performance.now() + 2500; });
     mk("Get up", "#c81e32", () => { this.dismissed = true; this.close(); this.hooks.getUp(); });

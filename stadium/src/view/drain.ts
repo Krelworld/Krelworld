@@ -48,12 +48,12 @@ export class Drain {
     this.cx = this.cv.getContext("2d")!;
     this.cx.imageSmoothingEnabled = false;
     this.cap = document.createElement("div");
-    Object.assign(this.cap.style, { position: "absolute", left: "50%", top: "max(14px, env(safe-area-inset-top))", transform: "translateX(-50%)", color: "#e8e0c0", font: '700 16px "Pixelify Sans", sans-serif', textShadow: "2px 2px 0 #000", textAlign: "center", width: "90%" });
+    Object.assign(this.cap.style, { position: "absolute", left: "50%", top: "max(14px, env(safe-area-inset-top))", transform: "translateX(-50%)", color: "#e8e0c0", font: '700 16px "Barlow", system-ui, sans-serif', textShadow: "2px 2px 0 #000", textAlign: "center", width: "90%" });
     this.cap.textContent = "The old drain. Hold Crawl. Tap a rat to boot it.";
     this.host.appendChild(this.cap);
     const bar = document.createElement("div");
     Object.assign(bar.style, { position: "absolute", left: "0", right: "0", bottom: "max(16px, env(safe-area-inset-bottom))", display: "flex", justifyContent: "center", gap: "12px" });
-    const mk = (t: string, bg: string) => { const b = document.createElement("button"); b.textContent = t; Object.assign(b.style, { minWidth: "120px", minHeight: "64px", background: bg, color: "#fff", border: "3px solid #000", font: '800 18px "Silkscreen", monospace' }); bar.appendChild(b); return b; };
+    const mk = (t: string, bg: string) => { const b = document.createElement("button"); b.textContent = t; Object.assign(b.style, { minWidth: "120px", minHeight: "64px", background: bg, color: "#fff", border: "3px solid #000", font: '800 18px "Barlow Condensed", "Arial Narrow", sans-serif' }); bar.appendChild(b); return b; };
     this.take = mk("Take wallet", "#3a5a2a"); this.take.hidden = true;
     this.btn = mk("Crawl ▸", "#c81e32");
     this.up = mk("Climb up ▴", "#c81e32"); this.up.hidden = true;

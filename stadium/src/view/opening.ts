@@ -186,7 +186,7 @@ class OpeningScene extends Phaser.Scene {
     });
   }
   bubble(p: Person, text: string) {
-    const t = this.add.text(0, 0, text, { fontFamily: '"Pixelify Sans", sans-serif', fontSize: "21px", color: "#111111", align: "center", wordWrap: { width: 380 } }).setOrigin(0.5, 1).setDepth(2000);
+    const t = this.add.text(0, 0, text, { fontFamily: '"Barlow", system-ui, sans-serif', fontSize: "21px", color: "#111111", align: "center", wordWrap: { width: 380 } }).setOrigin(0.5, 1).setDepth(2000);
     const hd = p.head, x = Phaser.Math.Clamp(hd.x, t.width / 2 + 14, W - t.width / 2 - 14), y = Math.max(t.height + 22, hd.y - 14);
     t.setPosition(x, y);
     const g = this.add.graphics().setDepth(1999);
@@ -199,11 +199,11 @@ class OpeningScene extends Phaser.Scene {
     return [t, g];
   }
   subtitle(text: string) {
-    const t = this.add.text(W / 2, H - 92, text, { fontFamily: '"Pixelify Sans", sans-serif', fontSize: "22px", color: "#ffffff", align: "center", wordWrap: { width: 760 }, backgroundColor: "#000000cc", padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(3000);
+    const t = this.add.text(W / 2, H - 92, text, { fontFamily: '"Barlow", system-ui, sans-serif', fontSize: "22px", color: "#ffffff", align: "center", wordWrap: { width: 760 }, backgroundColor: "#000000cc", padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(3000);
     return [t];
   }
   popup(x: number, y: number, text: string, colour: string) {
-    const t = this.add.text(x, y, text, { fontFamily: '"Silkscreen", monospace', fontSize: "34px", color: colour, stroke: "#000000", strokeThickness: 6 }).setOrigin(0.5).setDepth(2500);
+    const t = this.add.text(x, y, text, { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "34px", color: colour, stroke: "#000000", strokeThickness: 6 }).setOrigin(0.5).setDepth(2500);
     this.tweens.add({ targets: t, y: y - 60, alpha: 0, duration: 1600, delay: 500, onComplete: () => t.destroy() });
   }
   /** Someone on the telly: the camera-facing frames, scaled up, cut off at the desk. Talks while told to. */
@@ -644,8 +644,8 @@ class OpeningScene extends Phaser.Scene {
     this.sound.stopAll();
     this.tune = null;
     this.music("mus_title", 0.6, false);
-    const title = this.add.text(W / 2, H / 2 - 20, "KNOCKOUT DAY", { fontFamily: '"Silkscreen", monospace', fontSize: "64px", color: "#ffffff", stroke: "#c8102e", strokeThickness: 8 }).setOrigin(0.5).setDepth(4001).setAlpha(0);
-    const sub = this.add.text(W / 2, H / 2 + 46, "Grozz is going to the match.", { fontFamily: '"Pixelify Sans", sans-serif', fontSize: "24px", color: "#f2c94c" }).setOrigin(0.5).setDepth(4001).setAlpha(0);
+    const title = this.add.text(W / 2, H / 2 - 20, "KNOCKOUT DAY", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "64px", color: "#ffffff", stroke: "#c8102e", strokeThickness: 8 }).setOrigin(0.5).setDepth(4001).setAlpha(0);
+    const sub = this.add.text(W / 2, H / 2 + 46, "Grozz is going to the match.", { fontFamily: '"Barlow", system-ui, sans-serif', fontSize: "24px", color: "#f2c94c" }).setOrigin(0.5).setDepth(4001).setAlpha(0);
     this.tweens.add({ targets: [title, sub], alpha: 1, duration: 600 });
     await this.wait(2600);
     this.tweens.add({ targets: [title, sub], alpha: 0, duration: 400 });
@@ -757,7 +757,7 @@ export function playOpening(done: () => void): void {
   const skip = document.createElement("button");
   skip.textContent = "Skip ▸";
   skip.className = "skip";
-  const BTN = { position: "absolute", bottom: "max(12px, env(safe-area-inset-bottom, 0px))", zIndex: "2", font: '700 16px "Silkscreen", monospace', padding: "10px 12px", background: "#14213d", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.15)" };
+  const BTN = { position: "absolute", bottom: "max(12px, env(safe-area-inset-bottom, 0px))", zIndex: "2", font: '700 16px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "10px 12px", background: "#14213d", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.15)" };
   Object.assign(skip.style, BTN, { right: "max(12px, env(safe-area-inset-right, 0px))" });
   host.appendChild(skip);
   document.body.appendChild(host);
@@ -791,11 +791,11 @@ export function playOpening(done: () => void): void {
   // A title card with a Play button first: phones only allow sound after a tap.
   const card = document.createElement("div");
   Object.assign(card.style, { position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "18px", background: "radial-gradient(circle at 50% 40%, #2a0d10, #000 70%)", zIndex: "1" });
-  card.innerHTML = `<div style="font:700 clamp(40px,9vw,84px)/1 'Silkscreen',monospace;color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #c8102e">KNOCKOUT DAY</div>
-    <div style="font:600 clamp(16px,2.6vw,22px) 'Pixelify Sans',sans-serif;color:#f2c94c">England are in the quarter-finals. Grozz has had enough.</div>`;
+  card.innerHTML = `<div style="font:700 clamp(40px,9vw,84px)/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #c8102e">KNOCKOUT DAY</div>
+    <div style="font:600 clamp(16px,2.6vw,22px) 'Barlow',system-ui,sans-serif;color:#f2c94c">England are in the quarter-finals. Grozz has had enough.</div>`;
   const play = document.createElement("button");
   play.textContent = "Play ▸";
-  Object.assign(play.style, { font: '700 22px "Silkscreen", monospace', padding: "14px 28px", background: "#c8102e", color: "#fff", border: "3px solid #000", boxShadow: "inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.2)" });
+  Object.assign(play.style, { font: '700 22px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "14px 28px", background: "#c8102e", color: "#fff", border: "3px solid #000", boxShadow: "inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.2)" });
   card.appendChild(play);
   host.appendChild(card);
   let game: Phaser.Game;

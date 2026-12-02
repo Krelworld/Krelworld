@@ -201,10 +201,10 @@ export class Hands {
     const items = [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && !defOf(it).slot);
     const tiles = items.map((it) => {
       const o = this.obvious(it), extra = it.def === "ticket" ? (it.void ? " (cancelled)" : it.used ? " (scanned)" : "") : it.spiked ? " (spiked)" : "";
-      return `<button class="tile${pc.hand === it.id ? " hand" : ""}" data-tile="${it.id}" data-def="${it.def}">${icon(it.def)}<b>${esc(itemName(it))}${extra}</b><i>${esc(o.say)}</i></button>`;
+      return `<button class="tile${pc.hand === it.id ? " hand" : ""}" data-tile="${it.id}" data-def="${it.def}">${pc.hand === it.id ? "<s>In hand</s>" : ""}${icon(it.def)}<b>${esc(itemName(it))}${extra}</b><i>${esc(o.say)}</i></button>`;
     }).join("");
     const worn = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).filter((id) => s.items[id] && defOf(s.items[id]).slot).length;
-    sc.sheet("bag", `${this.tabs("items")}<div class="tiles">${tiles || `<p class="dim">Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}.</p>`}</div>${tiles ? `<p class="dim foot">Tap a thing to use it. Hold it down to drop it.</p>` : ""}`, false);
+    sc.sheet("bag", `${this.tabs("items")}<div class="tiles">${tiles || `<p class="dim">Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}.</p>`}</div>${tiles ? `<p class="dim foot">Tap to use · hold to drop</p>` : ""}`, false);
     // Held down: dropped, there and then (the secondary thing; no menu for it).
     for (const b of document.querySelectorAll<HTMLElement>("#sheet .tile")) {
       let timer = 0;

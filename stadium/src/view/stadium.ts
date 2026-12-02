@@ -92,8 +92,8 @@ const DPR = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
  *  before the canvas is made, because Phaser's has to be see-through over it. */
 const USE3D = want3D() && (() => { try { const c = document.createElement("canvas"), gl = c.getContext("webgl2"); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch { return false; } })();
 /** The game's faces: a pixel font for things in the world, the condensed face for captions. */
-const FONT_POP = '"Silkscreen", "Pixelify Sans", monospace';
-const FONT_TALK = '"Pixelify Sans", "Silkscreen", monospace';
+const FONT_POP = '"Barlow Condensed", "Arial Narrow", sans-serif';
+const FONT_TALK = '"Barlow", system-ui, sans-serif';
 /** Zoom levels, as camera zooms: whole screen pixels per art pixel (32 art pixels to the metre): the first,
  *  then closer, then further. Phones in landscape now match bigger screens: Grozz about 60 points tall (he was 40, too small to read his pose or
  *  tap people). ?gz=40|60|80 overrides it for a side-by-side test. */
@@ -285,7 +285,7 @@ export class StadiumScene extends Phaser.Scene {
     } catch { /* no filters on this renderer */ }
     for (let i = 0; i < 10; i++) {
       this.bubbles.push(this.add.text(0, 0, "", {
-        fontFamily: FONT_TALK, fontSize: `${Math.round(15 * DPR)}px`, color: "#12151a",
+        fontFamily: FONT_TALK, fontStyle: "600", fontSize: `${Math.round(14 * DPR)}px`, color: "#12151a",
         padding: { x: 7 * DPR, y: 4 * DPR }, wordWrap: { width: 170 * DPR }, align: "center", lineSpacing: 1 * DPR,
       }).setOrigin(0.5, 1).setDepth(1e7 + 1).setVisible(false));
     }
@@ -870,7 +870,7 @@ export class StadiumScene extends Phaser.Scene {
     this.labels = [];
     this.drawWayfinding(g);
     const label = (text: string, x: number, y: number, size = 11) => {
-      this.labels.push(this.add.text(P.sx(x, y), P.sy(x, y), text.toUpperCase(), { fontFamily: '"Silkscreen", "Pixelify Sans", monospace', fontSize: `${size + 2}px`, fontStyle: "800", color: "#ffffff", letterSpacing: 1.5 } as Phaser.Types.GameObjects.Text.TextStyle)
+      this.labels.push(this.add.text(P.sx(x, y), P.sy(x, y), text.toUpperCase(), { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: `${size + 2}px`, fontStyle: "800", color: "#ffffff", letterSpacing: 1.5 } as Phaser.Types.GameObjects.Text.TextStyle)
         .setOrigin(0.5).setAlpha(0.55).setResolution(Math.ceil(DPR * 2)).setDepth(1));
     };
     const SIGNED = new Set(["STAFF ENTRANCE", "THE THREE LIONS", "TICKETS", "MERCHANDISE", "TURNSTILES", "STEWARDS", "SECOND HAND ROSE", "ARMY & NAVY", "BOOKMAKER", "CASH KINGS", "TEAM HOTEL", "FAN ZONE", "BIG SCREEN"]);
@@ -1644,7 +1644,7 @@ export class StadiumScene extends Phaser.Scene {
   // ---------- Floating words over people ("KO!", "+£20") ----------
   popups: { x: number; y: number; text: string; colour: string; at: number; obj: Phaser.GameObjects.Text }[] = [];
   popup(x: number, y: number, text: string, colour = "#ffffff"): void {
-    const obj = this.add.text(0, 0, text, { fontFamily: FONT_POP, fontSize: `${Math.round(18 * DPR)}px`, color: colour, stroke: "#0b0d10", strokeThickness: Math.round(4 * DPR) })
+    const obj = this.add.text(0, 0, text, { fontFamily: FONT_POP, fontStyle: "800", fontSize: `${Math.round(20 * DPR)}px`, color: colour, stroke: "#0b0d10", strokeThickness: Math.round(4 * DPR) })
       .setOrigin(0.5, 1).setDepth(1e7 + 2);
     this.popups.push({ x, y, text, colour, at: performance.now(), obj });
   }
@@ -3152,7 +3152,7 @@ export class StadiumScene extends Phaser.Scene {
         if (mk.label !== "his") { ui.lineStyle(2.5 * u3, mk.col, pulse).strokeCircle(x, y, P.S * 0.55); ui.fillStyle(mk.col, 0.25 * pulse).fillCircle(x, y, P.S * 0.55); }
         if (mk.label) {
           let t = this.instLabels[instI];
-          if (!t) { t = this.add.text(0, 0, "", { fontFamily: '"Silkscreen", monospace', fontSize: "11px", color: "#ffffff", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9.5e6); this.instLabels.push(t); }
+          if (!t) { t = this.add.text(0, 0, "", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "11px", color: "#ffffff", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9.5e6); this.instLabels.push(t); }
           t.setText(mk.label).setPosition(Math.round(x), Math.round(y - P.S * 0.7)).setScale(u3 * 1.4).setVisible(true).setColor(`#${mk.col.toString(16).padStart(6, "0")}`);
           instI++;
         }
@@ -3170,7 +3170,7 @@ export class StadiumScene extends Phaser.Scene {
         if (!label) continue;
         const x = P.sx(a.x, a.y), y = P.sy(a.x, a.y) - P.S * 2.1;
         let t = this.instLabels[instI];
-        if (!t) { t = this.add.text(0, 0, "", { fontFamily: '"Silkscreen", monospace', fontSize: "11px", color: "#ffffff", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9.5e6); this.instLabels.push(t); }
+        if (!t) { t = this.add.text(0, 0, "", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "11px", color: "#ffffff", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9.5e6); this.instLabels.push(t); }
         t.setText(label).setPosition(Math.round(x), Math.round(y)).setScale(u3 * 1.3).setVisible(true).setColor(fb.star && fb.team === 1 ? "#ff6b6b" : off ? "#f2c94c" : "#ffffff");
         instI++;
       }
@@ -5084,6 +5084,7 @@ export class StadiumScene extends Phaser.Scene {
     if (StadiumScene.PAUSING.has(kind)) { if (this.pausedFrom === null && this.speed !== 0) { this.pausedFrom = this.speed; this.setSpeed(0); } }
     else this.unpauseSheet();
     const el = $("sheet");
+    el.dataset.kind = kind;
     this.sheetKind = kind; crumb("sheet", kind);
     el.innerHTML = html + (close ? `<button class="close" data-close="1">Close</button>` : "");
     el.hidden = false;
@@ -5138,7 +5139,7 @@ export class StadiumScene extends Phaser.Scene {
       const px = wy.dir === "n" ? wy.x : wy.x + (wy.dir === "w" ? -2.6 : 2.6), py = wy.dir === "n" ? wy.y + 2.9 : wy.y;
       g.fillStyle(0x000000, 0.5).fillRect(...P.rect(px - 1.85, py - 0.85, 3.7, 1.7));
       g.fillStyle(wy.col, 0.95).fillRect(...P.rect(px - 1.75, py - 0.75, 3.5, 1.5));
-      this.labels.push(this.add.text(P.sx(px, py), P.sy(px, py), wy.code, { fontFamily: '"Silkscreen", "Pixelify Sans", monospace', fontSize: "22px", fontStyle: "800", color: "#ffffff" } as Phaser.Types.GameObjects.Text.TextStyle)
+      this.labels.push(this.add.text(P.sx(px, py), P.sy(px, py), wy.code, { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "22px", fontStyle: "800", color: "#ffffff" } as Phaser.Types.GameObjects.Text.TextStyle)
         .setOrigin(0.5).setResolution(Math.ceil(DPR * 2)).setDepth(1).setShadow(2, 2, "#000000", 0, false, true).setScale(1.3));
       g.fillStyle(0xffffff, 0.75);
       for (let k = 0; k < 2; k++) {
@@ -5147,7 +5148,7 @@ export class StadiumScene extends Phaser.Scene {
       }
     }
     // What's where, along the concourse.
-    const big = (t: string, x: number, y: number) => this.labels.push(this.add.text(P.sx(x, y), P.sy(x, y), t, { fontFamily: '"Silkscreen", "Pixelify Sans", monospace', fontSize: "13px", fontStyle: "800", color: "#ffffff", letterSpacing: 1.5 } as Phaser.Types.GameObjects.Text.TextStyle)
+    const big = (t: string, x: number, y: number) => this.labels.push(this.add.text(P.sx(x, y), P.sy(x, y), t, { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "13px", fontStyle: "800", color: "#ffffff", letterSpacing: 1.5 } as Phaser.Types.GameObjects.Text.TextStyle)
       .setOrigin(0.5).setAlpha(0.8).setResolution(Math.ceil(DPR * 2)).setDepth(1));
     big("SOUTH STAND  ▲  BLOCKS S1 · S2 · S3", -11, 43.4);
     big(`AWAY · ${away.name.toUpperCase()}`, 53, 5.2);
@@ -5782,6 +5783,16 @@ export class StadiumScene extends Phaser.Scene {
     return outfitSummary(this.w, this.pc);
   }
 
+  /** Who people take him for in what he has on, in two or three words (the Wardrobe's headline). */
+  seenAs(): string {
+    const s = this.s, pc = this.pc, ap = appearance(s, pc), face = pc.worn.face ? s.items[pc.worn.face] : undefined;
+    if (isNaked(pc)) return "A naked man";
+    if (face?.def === "face" && ap.faceId !== pc.faceId) return s.actors[ap.faceId]?.name ?? "Somebody else";
+    if (inDragSim(this.w, pc)) return "A lady, nearly";
+    const team = ap.team ? s.match!.teams.find((t) => t.short === ap.team)?.name ?? ap.team : "";
+    const R: Record<string, string> = { steward: "A steward", police: "A copper", mascot: "Lenny the Lion", referee: "The referee", footballer: team ? `${team} player` : "A footballer", catering: "A chef", cleaner: "A cleaner", medic: "A medic", broadcaster: "The press", vip: "Somebody important" };
+    return R[ap.role] ?? (team ? `${team} fan` : "Grozz");
+  }
   /** The dressing room: him big in the middle, slowly turning, and everything you've got that goes
    *  on a body laid out under him. Tap to put it on or take it off; the panel stays open, so you can
    *  try things on one after another (the fitting rooms in Hitman and Sims, not a menu per item). */
@@ -5790,19 +5801,20 @@ export class StadiumScene extends Phaser.Scene {
   openWardrobe() {
     const pc = this.pc, inf = this.outfitInfo(), s = this.s;
     const mine = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && defOf(it).slot);
-    const tiles = mine.map((it) => {
+    // What goes on a body hangs on a rail under him; what he has on is marked. (Styled in stadium.html, "The bag".)
+    const rail = mine.map((it) => {
       const on = it.loc.k === "worn";
-      return `<button class="try${on ? " on" : ""}" data-try="${it.id}" data-def="${it.def}">${icon(it.def)}<span>${esc(itemName(it))}</span><i>${on ? "Take it off" : "Put it on"}</i></button>`;
+      return `<button class="hang try${on ? " on" : ""}" data-try="${it.id}" data-def="${it.def}"><u></u>${icon(it.def)}<b>${esc(itemName(it))}</b><i>${on ? "Take off" : "Put on"}</i></button>`;
     }).join("");
+    const pips = Array.from({ length: 5 }, (_, i) => `<u${i < inf.sus ? ' class="on"' : ""}></u>`).join("");
     this.sheet("wardrobe", `${this.hands.tabs("wardrobe")}
-      <div class="mirror"><div class="glass"><canvas id="mirror" width="240" height="300"></canvas><button class="turn l" data-turn="-1">◀</button><button class="turn r" data-turn="1">▶</button></div><div class="spec">
-        <b class="lk">${esc(inf.look)}</b>
-        <div class="tags">${inf.opens.map((t) => `<span class="op">${esc(t)}</span>`).join("")}</div>
-        <small>Seen through by</small><div class="tags">${inf.watched.map((t) => `<span class="wt">${esc(t)}</span>`).join("")}</div>
-        <div class="sus">Stands out <b>${"●".repeat(inf.sus)}</b>${"○".repeat(5 - inf.sus)}</div>
-        ${inf.perk ? `<p>${esc(inf.perk)}</p>` : ""}
-      </div></div>
-      <div class="tries">${tiles || `<p class="dim">Nothing to put on. The charity shop's got frocks and wigs; the army surplus has the rest.</p>`}</div>
+      <div class="stage"><canvas id="mirror" width="240" height="300"></canvas>
+        <button class="turn l" data-turn="-1" aria-label="Turn him">‹</button><button class="turn r" data-turn="1" aria-label="Turn him">›</button>
+        <div class="verdict"><small>They see</small><b>${esc(this.seenAs())}</b><span class="pips" aria-label="Stands out ${inf.sus} of 5">${pips}</span><em>${["", "Nobody looks twice", "Fits in", "Gets looks", "Sticks out", "Sticks out a mile"][inf.sus]}</em></div>
+      </div>
+      <dl class="facts"><dt>Gets you into</dt><dd>${inf.opens.map(esc).join(" · ")}</dd><dt>Seen through by</dt><dd>${inf.watched.map(esc).join(" · ") || "Nobody"}</dd></dl>
+      ${inf.perk ? `<p class="perk">${esc(inf.perk)}</p>` : ""}
+      <div class="rail">${rail || `<p class="dim">Nothing to put on. The charity shop's got frocks and wigs; the army surplus has the rest.</p>`}</div>
       <div class="row quiet">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div>`, false);
     this.drawMirror();
     // He turns round slowly, so you see the back of the wig too.
@@ -6741,8 +6753,8 @@ const host = $("game");
 {
   const bar = document.createElement("div");
   bar.id = "packload";
-  Object.assign(bar.style, { position: "fixed", inset: "0", zIndex: "60", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", background: "#000", color: "#f2c94c", font: "700 18px 'Silkscreen', monospace" });
-  bar.innerHTML = `<div>KNOCKOUT DAY</div><div style="width:min(70vw,360px);height:14px;border:3px solid #f2c94c"><div id="packfill" style="height:100%;width:0;background:#c8102e"></div></div><div id="packtxt" style="font:600 15px 'Pixelify Sans',sans-serif;color:#ddd">Loading…</div>`;
+  Object.assign(bar.style, { position: "fixed", inset: "0", zIndex: "60", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", background: "#000", color: "#f2c94c", font: "700 18px 'Barlow Condensed', 'Arial Narrow', sans-serif" });
+  bar.innerHTML = `<div>KNOCKOUT DAY</div><div style="width:min(70vw,360px);height:14px;border:3px solid #f2c94c"><div id="packfill" style="height:100%;width:0;background:#c8102e"></div></div><div id="packtxt" style="font:600 15px 'Barlow',system-ui,sans-serif;color:#ddd">Loading…</div>`;
   document.body.appendChild(bar);
   void loadPacks((d, t) => {
     const f = document.getElementById("packfill"), tx = document.getElementById("packtxt");
@@ -6772,11 +6784,11 @@ const game = new Phaser.Game({
 // restart, rather than leaving a black screen behind the buttons.
 game.events.once(Phaser.Core.Events.READY, () => game.canvas.addEventListener("webglcontextlost", () => {
   const d = document.createElement("div");
-  Object.assign(d.style, { position: "fixed", inset: "0", zIndex: "80", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", background: "rgba(0,0,0,.88)", color: "#fff", font: "600 17px 'Pixelify Sans', sans-serif", textAlign: "center", padding: "0 max(16px, env(safe-area-inset-left, 0px))" });
+  Object.assign(d.style, { position: "fixed", inset: "0", zIndex: "80", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", background: "rgba(0,0,0,.88)", color: "#fff", font: "600 17px 'Barlow', system-ui, sans-serif", textAlign: "center", padding: "0 max(16px, env(safe-area-inset-left, 0px))" });
   d.innerHTML = `<div>Your phone ran out of graphics memory.</div>`;
   const b = document.createElement("button");
   b.textContent = "Reload ▸";
-  Object.assign(b.style, { font: '700 20px "Silkscreen", monospace', padding: "12px 24px", background: "#c8102e", color: "#fff", border: "3px solid #000" });
+  Object.assign(b.style, { font: '700 20px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "12px 24px", background: "#c8102e", color: "#fff", border: "3px solid #000" });
   b.addEventListener("click", () => location.replace(location.pathname + "?noopening"));
   d.appendChild(b);
   document.body.appendChild(d);

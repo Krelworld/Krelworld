@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
   /* Match-day television: a score bug in the corner, caption straps for the tannoy and the
      commentary, condensed capitals, sharp edges. Single dark look: it sits over a floodlit game. */
@@ -627,15 +627,16 @@
 
   /* ---- Pixel game skin (over the broadcast look): pixel fonts, bevelled panels and buttons. ---- */
   :root {
-    --display: "Silkscreen", "Pixelify Sans", monospace;
-    --body: "Pixelify Sans", "Silkscreen", monospace;
+    /* (The owner, 2 Dec: no pixel faces for words. "final" read as "anal".) Condensed capitals for labels, a plain face for sentences. */
+    --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+    --body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --night: #141a24; --night2: #1d2533; --rule: #000;
   }
-  body { font: 500 16px/1.3 var(--body); -webkit-font-smoothing: none; font-smooth: never; }
+  body { font: 500 15px/1.35 var(--body); }
   button, .panel, #sheet, #ticker > *, #hint, #toast, #speed, #stallCap, .ware, #bug > * {
     box-shadow: 0 0 0 2px #000, inset 2px 2px 0 rgba(255,255,255,0.16), inset -2px -2px 0 rgba(0,0,0,0.5) !important;
   }
-  button { font: 700 14px/1 var(--display) !important; letter-spacing: 0.02em; border-bottom: 0 !important; background: var(--night2); text-shadow: 2px 2px 0 #000; }
+  button { font: 700 16px/1 var(--display) !important; letter-spacing: 0.05em; border-bottom: 0 !important; background: var(--night2); text-shadow: 2px 2px 0 #000; }
   button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #000, inset -2px -2px 0 rgba(255,255,255,0.12), inset 2px 2px 0 rgba(0,0,0,0.5) !important; }
   button.red, #act { background: #c81e32 !important; color: #fff !important; }
   #act { font-size: 18px !important; clip-path: none !important; }
@@ -667,30 +668,30 @@
   #plan { position: relative; } #plan::before { content: ""; position: absolute; inset: -13px 0; }
   #top { top: max(6px, env(safe-area-inset-top, 0px)); gap: 5px; align-items: center; }
   #score { height: 24px; }
-  #sc0, #sc1 { padding: 0 6px !important; font-size: 11px !important; letter-spacing: .04em; }
+  #sc0, #sc1 { padding: 0 6px !important; font-size: 14px !important; letter-spacing: .04em; }
   #sc0::before, #sc1::before { width: 3px; }
-  #sc { font-size: 14px !important; padding: 0 6px !important; }
-  #score .clock { font-size: 11px !important; padding: 0 6px !important; }
+  #sc { font-size: 18px !important; padding: 0 6px !important; }
+  #score .clock { font-size: 14px !important; padding: 0 6px !important; }
   #right { gap: 10px; }
-  #right button { min-width: 26px; min-height: 26px; height: 26px; padding: 0 6px; font-size: 11px !important; }
-  #phoneBtn { font-size: 14px !important; }
-  #money { height: 24px; padding: 0 7px; font-size: 13px; }
+  #right button { min-width: 26px; min-height: 26px; height: 26px; padding: 0 6px; font-size: 14px !important; }
+  #phoneBtn { font-size: 18px !important; }
+  #money { height: 24px; padding: 0 7px; font-size: 16.5px; }
   #status { gap: 3px; padding-top: 2px; }
   #plan { padding: 3px 8px 4px; border-left-width: 3px; max-width: 320px; }
-  #plan b { font-size: 9.5px; gap: 2px 10px; }
+  #plan b { font-size: 12px; gap: 2px 10px; }
   #plan span { margin-top: 2px; font: 600 12px/1.2 var(--plain); }
-  #plan em { font-size: 9px; margin-bottom: 3px; }
+  #plan em { font-size: 11.5px; margin-bottom: 3px; }
   #plan.big { padding: 6px 10px 7px; }
-  #plan.big b { font-size: 14px; }
+  #plan.big b { font-size: 18px; }
   #where { padding: 3px 8px 3px 7px; font: 600 12px/1.15 var(--plain) !important; border-left-width: 3px; }
-  #eye { padding: 3px 8px; font-size: 10px; }
-  #fst { gap: 3px; } #fst button { padding: 2px 5px; font-size: 8.5px !important; border-width: 1px; }
+  #eye { padding: 3px 8px; font-size: 12.5px; }
+  #fst { gap: 3px; } #fst button { padding: 2px 5px; font-size: 11px !important; border-width: 1px; }
   #track { padding: 3px 8px; font: 600 11px/1.2 var(--plain); border-left-width: 3px; }
-  #track b { font-size: 10px; } #track i { font-size: 9.5px; }
+  #track b { font-size: 12.5px; } #track i { font-size: 12px; }
   #radarBox { top: 78px; gap: 3px; }
   #radar { width: 62px; height: 62px; border-width: 2px; }
-  #heatLbl { padding: 2px 5px; font-size: 9px; }
-  #stars { font-size: 11px; } #stars b { font-size: 8.5px; padding: 1px 4px; border-width: 1px; }
+  #heatLbl { padding: 2px 5px; font-size: 11.5px; }
+  #stars { font-size: 14px; } #stars b { font-size: 11px; padding: 1px 4px; border-width: 1px; }
   /* One slot for anything the game has to say in passing, under the top row: a tip, a tick, a thing picked
      up, a purchase. One at a time (the scene sees to that), so they can never sit on top of one another or
      on the line over the main button. */
@@ -700,54 +701,54 @@
   }
   #hint { padding: 4px 10px; font: 600 13px/1.25 var(--plain) !important; }
   #chainStrap, #chainStrap:not(.wide) { flex-direction: row; border-width: 1px; box-shadow: none; }
-  #chainStrap b, #chainStrap:not(.wide) b { padding: 3px 6px; font-size: 10px; }
+  #chainStrap b, #chainStrap:not(.wide) b { padding: 3px 6px; font-size: 12.5px; }
   #chainStrap span, #chainStrap:not(.wide) span { padding: 3px 8px; font: 600 12px/1.25 var(--plain); letter-spacing: 0; }
   #chainStrap.in, #chainStrap.in:not(.wide) { animation: noteIn 3s ease both; }
   #itemCard { padding: 5px 9px; gap: 8px; }
   #itemCard img, #itemCard canvas { width: 30px; height: 30px; }
-  #itemCard .bulb { width: 28px; height: 28px; font-size: 16px; border-width: 2px; }
-  #itemCard b { font-size: 10.5px; } #itemCard span { margin-top: 2px; font: 600 12px/1.25 var(--plain); } #itemCard small { font: 600 10px/1.2 var(--plain); }
+  #itemCard .bulb { width: 28px; height: 28px; font-size: 20.5px; border-width: 2px; }
+  #itemCard b { font-size: 13.5px; } #itemCard span { margin-top: 2px; font: 600 12px/1.25 var(--plain); } #itemCard small { font: 600 10px/1.2 var(--plain); }
   #itemCard.in { animation: noteIn 5.2s ease both; }
   #toast { padding: 4px 10px 4px 6px; gap: 8px; border-left-width: 3px; }
   #toast .ico { width: 28px; height: 28px; }
-  #toast small { font-size: 8.5px; } #toast span { font: 700 13px/1.1 var(--plain) !important; }
+  #toast small { font-size: 11px; } #toast span { font: 700 13px/1.1 var(--plain) !important; }
   #toast.in { animation: noteIn 2.4s ease both; }
-  .ticked { position: fixed; padding: 5px 10px; font-size: 11px; border-width: 2px; box-shadow: none; animation: noteIn 2.6s ease both; }
+  .ticked { position: fixed; padding: 5px 10px; font-size: 14px; border-width: 2px; box-shadow: none; animation: noteIn 2.6s ease both; }
   @keyframes noteIn { 0% { opacity: 0; transform: translate(-50%, -6px); } 6%, 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
-  #useBanner { top: var(--note-top, calc(max(6px, env(safe-area-inset-top, 0px)) + 68px)); padding: 4px 6px 4px 8px; border-width: 2px; font-size: 12px; }
+  #useBanner { top: var(--note-top, calc(max(6px, env(safe-area-inset-top, 0px)) + 68px)); padding: 4px 6px 4px 8px; border-width: 2px; font-size: 15px; }
   #useBanner img, #useBanner .ico { width: 22px; height: 22px; }
   #custody.strip { top: calc(var(--note-top, calc(max(6px, env(safe-area-inset-top, 0px)) + 68px)) + 34px); gap: 8px; padding: 4px 6px 4px 8px; border-width: 1px; box-shadow: none; }
-  #custody.strip b { font-size: 10px; } #custody.strip .cd { font-size: 12px; } #custody.strip .cd.wide { font: 600 12px/1.2 var(--plain); }
-  #custody.strip button { min-height: 30px; padding: 0 9px; font-size: 10px !important; border-width: 1px; }
-  #speed { top: 70px; } #speed button { min-height: 28px; min-width: 32px; font-size: 11px !important; }
+  #custody.strip b { font-size: 12.5px; } #custody.strip .cd { font-size: 15px; } #custody.strip .cd.wide { font: 600 12px/1.2 var(--plain); }
+  #custody.strip button { min-height: 30px; padding: 0 9px; font-size: 12.5px !important; border-width: 1px; }
+  #speed { top: 70px; } #speed button { min-height: 28px; min-width: 32px; font-size: 14px !important; }
   /* The tannoy and the commentary: a small tag and a line. */
   #ticker { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); right: 46vw; gap: 3px; }
-  #ticker .src { padding: 3px 5px; font-size: 8.5px; }
+  #ticker .src { padding: 3px 5px; font-size: 11px; }
   #ticker .txt { padding: 4px 8px; font: 600 12.5px/1.25 var(--plain) !important; }
   /* Thumb's corner: the main button, "…", the fight switch, the dog, the eye. */
   #controls { gap: 6px; right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-  #act { min-height: 44px !important; min-width: 64px; max-width: min(210px, 46vw); padding: 6px 12px; font-size: 13px !important; line-height: 1.05 !important; }
+  #act { min-height: 44px !important; min-width: 64px; max-width: min(210px, 46vw); padding: 6px 12px; font-size: 16.5px !important; line-height: 1.05 !important; }
   #actRow { gap: 10px; align-items: center; }
-  #actRow .more { min-width: 28px; min-height: 28px !important; height: 28px; font-size: 13px !important; }
+  #actRow .more { min-width: 28px; min-height: 28px !important; height: 28px; font-size: 16.5px !important; }
   #instRow { gap: 6px; align-items: flex-end; }
   #instRow #instBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; }
   #instBtn svg { width: 16px; height: 16px; }
   #actHint { max-width: min(210px, 54vw); padding: 3px 7px; font: 600 11.5px/1.25 var(--plain); border-left-width: 2px; }
   #fightRow { gap: 10px; align-items: center; }
-  #fightRow button { min-height: 28px; padding: 0 9px; font-size: 10px !important; max-width: 40vw; }
+  #fightRow button { min-height: 28px; padding: 0 9px; font-size: 12.5px !important; max-width: 40vw; }
   #actRow .slot { width: 40px; height: 40px; min-height: 40px; border-width: 2px; box-shadow: none !important; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 132px); }
   #actRow .slot img { width: 30px; height: 30px; }
   #actRow #bagBtn::before { width: 22px; height: 19px; border-width: 2px; box-shadow: inset 0 4px 0 #8a6038; }
-  #lineBtn { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 150px); padding: 7px 10px; min-height: 34px; font-size: 11px !important; border-width: 2px; }
+  #lineBtn { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 150px); padding: 7px 10px; min-height: 34px; font-size: 14px !important; border-width: 2px; }
   #refBar { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 150px); gap: 6px; }
-  #refBar button { min-height: 46px; font-size: 11px !important; border-width: 2px; }
+  #refBar button { min-height: 46px; font-size: 14px !important; border-width: 2px; }
   #ring .rb { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-width: 2px; }
   #ring .rb img { width: 24px; height: 24px; }
-  #ring .rb span { font-size: 8.5px; }
+  #ring .rb span { font-size: 11px; }
   #ring .rb.main { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
   #ring .rb.main img { width: 28px; height: 28px; }
-  #ring .who { padding: 2px 6px; font-size: 9.5px; border-width: 1px; }
-  #roomCard b { font-size: 14px; } #roomCard small { font-size: 10px; }
+  #ring .who { padding: 2px 6px; font-size: 12px; border-width: 1px; }
+  #roomCard b { font-size: 18px; } #roomCard small { font-size: 12.5px; }
   #joy { width: 96px; height: 96px; margin: -48px 0 0 -48px; } #knob { left: 28px; top: 28px; width: 40px; height: 40px; }
   /* The fight switch: a fist. Off, it is one small round button; on, the main button is the blow. */
   #combatBtn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0 !important; border-radius: 50%; display: grid; place-items: center; background: #2a1216; color: #ffd0d6; }
@@ -763,7 +764,7 @@
   #dogBar { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 186px); z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
   body.lefty #dogBar { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); }
   #dogBar[hidden] { display: none; }
-  #dogBar button { min-width: 44px; height: 28px; min-height: 28px; padding: 0 5px !important; font-size: 9px !important; line-height: 1 !important; background: #3a2a1a; color: #f3ecd6; white-space: nowrap; }
+  #dogBar button { min-width: 44px; height: 28px; min-height: 28px; padding: 0 5px !important; font-size: 11.5px !important; line-height: 1 !important; background: #3a2a1a; color: #f3ecd6; white-space: nowrap; }
   #dogBar button.on { background: #f2c94c; color: #111; text-shadow: none; }
   #dogBar button[hidden] { display: none; }
   @media (max-width: 560px) {
@@ -771,40 +772,74 @@
     #status { order: 3; flex-basis: 100%; align-items: flex-start; }
     #speed { top: 70px; }
   }
-  /* The bag: two tabs. Items are tiles you tap; Wardrobe is him in the mirror and what goes on him. */
-  .sheet .tabs { display: flex; align-items: stretch; gap: 0; margin: 0 !important; background: #0a0e14; }
-  .sheet .tabs button { min-height: 44px; padding: 0 14px; font-size: 12px !important; background: transparent; color: var(--dim); box-shadow: none !important; text-shadow: none; }
-  .sheet .tabs button[aria-pressed="true"] { background: var(--bug); color: var(--bugink); }
-  .sheet .tabs .cash { margin-left: auto; align-self: center; padding: 0 8px; font: 800 13px/1 var(--display); color: var(--bug); }
-  .sheet .tabs .x { min-width: 44px; padding: 0; font-size: 14px !important; color: var(--ink); }
-  .sheet .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
-  .sheet .tiles .tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 86px; padding: 7px 4px 6px; background: var(--night2); text-transform: none; letter-spacing: 0; }
-  .sheet .tiles .tile .ico { width: 36px; height: 36px; }
-  .sheet .tiles .tile b { font: 600 12px/1.1 var(--plain); color: var(--ink); text-shadow: none; text-align: center; }
-  .sheet .tiles .tile i { margin-top: auto; font: 800 9px/1.1 var(--display); font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: #f2c94c; text-shadow: none; text-align: center; }
-  .sheet .tiles .tile.hand { box-shadow: 0 0 0 1px #000, inset 0 0 0 2px #f2c94c !important; }
-  .sheet .tiles .tile:active { background: #1d2d4b; }
-  .sheet p.dim { color: var(--dim); font: 500 12px/1.3 var(--plain); }
-  .sheet p.foot { text-align: center; }
-  .sheet .mirror { flex-wrap: nowrap; gap: 10px; }
-  .sheet .mirror .glass { margin: 0; }
-  .sheet .mirror canvas { width: min(38vw, 150px); border-width: 2px; box-shadow: inset 0 0 0 1px var(--rule); }
-  .sheet .mirror .turn { min-width: 26px; min-height: 44px; font-size: 11px !important; background: rgba(0,0,0,.4); box-shadow: none !important; }
-  .sheet .mirror .lk { font: 700 13px/1.15 var(--plain); }
-  .sheet .mirror small { font-size: 8.5px; }
-  .sheet .mirror .tags span { font: 600 11px/1.1 var(--plain); padding: 3px 5px; letter-spacing: 0; }
-  .sheet .mirror .sus { font-size: 10px; }
-  .sheet .mirror p { font: 500 12px/1.3 var(--plain); }
-  .sheet .tries { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); margin: 6px 0; }
-  .sheet .tries button.try { min-height: 80px; border-width: 1px; font: 600 12px/1.1 var(--plain) !important; text-shadow: none; }
-  .sheet .tries button.try .ico { width: 34px; height: 34px; }
-  .sheet .tries button.try i { font-size: 8.5px; color: #f2c94c; }
-  .sheet .tries button.try.on i { color: var(--dim); }
+  /* The bag: Items and Wardrobe. (The owner, 2 Dec: it worked but looked like "baby's first browser game".)
+     No boxes with labels in them: his pockets are a row of dark wells with the thing in each; the wardrobe is
+     him under a light against a tiled wall, the verdict set beside him like a caption, and his clothes
+     hanging from a rail. One accent (amber), one hairline, the condensed face for labels. */
+  #sheet[data-kind="bag"], #sheet[data-kind="wardrobe"] {
+    background: linear-gradient(#161b23, #0b0e13 70%) !important; box-shadow: 0 -1px 0 #2e3846, 0 -18px 40px rgba(0,0,0,.55) !important;
+    border-radius: 12px 12px 0 0; gap: 10px; padding-bottom: 14px; left: 0; right: 0; bottom: 0; width: auto; max-width: 430px; margin: 0 auto; max-height: calc(100% - 64px);
+  }
+  #sheet[data-kind="bag"] button, #sheet[data-kind="wardrobe"] button { box-shadow: none !important; text-shadow: none; background: none; }
+  .sheet .tabs { display: flex; align-items: stretch; margin: 0 !important; padding: 0 6px 0 10px; border-bottom: 1px solid #232b37; }
+  .sheet .tabs button { position: relative; min-height: 46px; padding: 0 12px; font: 700 15px/1 var(--display) !important; letter-spacing: .12em; color: #6f7c8c; }
+  .sheet .tabs button[aria-pressed="true"] { color: #f4f1e8; background: none; }
+  .sheet .tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: #f2c94c; }
+  .sheet .tabs .cash { margin-left: auto; align-self: center; padding: 0 6px; font: 700 17px/1 var(--display); letter-spacing: .04em; color: #f2c94c; font-variant-numeric: tabular-nums; }
+  .sheet .tabs .x { min-width: 44px; padding: 0; font: 400 20px/1 var(--body) !important; color: #8f9bab; }
+  /* Pockets. */
+  .sheet .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sheet .tiles .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 96px; padding: 0; text-transform: none; letter-spacing: 0; }
+  .sheet .tiles .tile .ico { width: 44px; height: 44px; padding: 9px; box-sizing: content-box; border-radius: 10px; background: radial-gradient(circle at 50% 35%, #232c39, #0a0d12 78%); box-shadow: inset 0 0 0 1px #2a3442, inset 0 6px 10px rgba(0,0,0,.5) !important; }
+  .sheet .tiles .tile b { margin-top: 5px; font: 600 11.5px/1.15 var(--body); color: #d9dee6; text-align: center; max-width: 100%; }
+  .sheet .tiles .tile i { margin-top: 2px; font: 700 11px/1.1 var(--display); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #f2c94c; }
+  .sheet .tiles .tile s { position: absolute; top: -4px; right: 2px; z-index: 1; padding: 2px 5px; border-radius: 3px; background: #f4f1e8; color: #11151b; font: 800 9px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  .sheet .tiles .tile.hand .ico { box-shadow: inset 0 0 0 2px #f2c94c, inset 0 6px 10px rgba(0,0,0,.5) !important; }
+  .sheet .tiles .tile:active .ico { background: radial-gradient(circle at 50% 35%, #33415a, #101620 78%); transform: translateY(1px); }
+  .sheet p.dim { color: #7d8898; font: 500 13px/1.35 var(--body); }
+  .sheet p.foot { margin-top: 2px !important; text-align: center; font: 600 11px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #566171; }
+  /* Wardrobe: the stage. */
+  .sheet .stage { position: relative; height: 212px; margin: 0 !important; overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 26% at 34% 97%, rgba(255,226,170,.20), transparent 70%),
+      radial-gradient(ellipse 46% 80% at 34% 30%, rgba(255,236,200,.13), transparent 72%),
+      linear-gradient(transparent 82%, #07090c 82%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 38px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 26px),
+      linear-gradient(#27323a, #141a20); }
+  .sheet .stage canvas { position: absolute; left: 34%; bottom: 2px; transform: translateX(-50%); height: 204px; width: auto; aspect-ratio: 240 / 300; image-rendering: pixelated; background: none; border: 0; }
+  .sheet .stage .turn { position: absolute; bottom: 58px; width: 44px; min-width: 44px; height: 60px; padding: 0; font: 300 30px/1 var(--body) !important; color: rgba(255,255,255,.5); }
+  .sheet .stage .turn.l { left: 0; } .sheet .stage .turn.r { left: calc(68% - 44px); }
+  .sheet .stage .verdict { position: absolute; left: 64%; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; }
+  .sheet .verdict small { font: 700 11px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: #f2c94c; }
+  .sheet .verdict b { margin-top: 5px; font: 800 28px/.95 var(--display); letter-spacing: .01em; text-transform: uppercase; color: #f7f4ec; text-wrap: balance; }
+  .sheet .verdict .pips { display: flex; gap: 4px; margin-top: 12px; }
+  .sheet .verdict .pips u { width: 13px; height: 5px; border-radius: 1px; background: #2f3a48; text-decoration: none; }
+  .sheet .verdict .pips u.on { background: #e5484d; }
+  .sheet .verdict em { margin-top: 5px; font: 600 12px/1.1 var(--body); font-style: normal; color: #aab4c0; }
+  .sheet .facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: baseline; }
+  .sheet .facts dt { font: 700 10.5px/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #6f7c8c; white-space: nowrap; }
+  .sheet .facts dd { margin: 0; font: 500 13px/1.3 var(--body); color: #d9dee6; }
+  .sheet p.perk { padding-left: 9px; border-left: 2px solid #f2c94c; font: 500 13px/1.35 var(--body); color: #c3cbd6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* The rail: clothes on hangers; what he has on is lit. */
+  .sheet .rail { position: relative; display: flex; gap: 2px; margin: 4px 0 0 !important; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none; }
+  .sheet .rail::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 3px; background: linear-gradient(#aab2bc, #5b646f); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+  .sheet .rail .hang { position: relative; flex: 0 0 78px; display: flex; flex-direction: column; align-items: center; min-height: 104px; padding: 0; text-transform: none; letter-spacing: 0; }
+  .sheet .rail .hang u { width: 14px; height: 15px; margin-top: 0; border: 2px solid #8b949f; border-bottom: 0; border-radius: 8px 8px 0 0; text-decoration: none; box-sizing: border-box; }
+  .sheet .rail .hang .ico { width: 46px; height: 46px; margin-top: -1px; filter: drop-shadow(0 4px 3px rgba(0,0,0,.6)); opacity: .82; }
+  .sheet .rail .hang b { margin-top: 4px; font: 600 11.5px/1.15 var(--body); color: #c3cbd6; text-align: center; }
+  .sheet .rail .hang i { margin-top: 2px; font: 700 11px/1.1 var(--display); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #6f7c8c; }
+  .sheet .rail .hang.on .ico { opacity: 1; filter: drop-shadow(0 0 7px rgba(242,201,76,.55)) drop-shadow(0 4px 3px rgba(0,0,0,.6)); }
+  .sheet .rail .hang.on b { color: #f7f4ec; } .sheet .rail .hang.on u { border-color: #f2c94c; }
+  .sheet .rail .hang.on i { color: #f2c94c; }
+  .sheet .rail .hang:active .ico { transform: translateY(2px); }
+  .sheet .row.quiet { margin-top: 0 !important; }
+  .sheet .row.quiet button { min-height: 44px; padding: 0; color: #6f7c8c; font: 600 12px/1 var(--body) !important; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px; }
   /* The pause menu's preparations: three lines each if it needs them (the third used to be cut off with dots). */
   .sheet .prep p { font: 500 12px/1.25 var(--plain); -webkit-line-clamp: 3; }
   .sheet .goal p { font: 500 12px/1.25 var(--plain); }
   .sheet .prep { padding: 5px 9px; }
-  .sheet .row.quiet button { min-height: 44px; background: none; color: var(--dim); font-size: 10px !important; box-shadow: none !important; text-decoration: underline; text-shadow: none; }
+  .sheet .row.quiet button { min-height: 44px; background: none; color: var(--dim); font-size: 12.5px !important; box-shadow: none !important; text-decoration: underline; text-shadow: none; }
 </style>
 
 <div id="app">

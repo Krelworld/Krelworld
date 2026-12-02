@@ -125,3 +125,41 @@ test("a pint drunk leaves its glass in his hand (WP3; the game build only)", () 
     } finally { back(); }
   }
 });
+
+// ---- From the owner's phone (2 Dec): done for a knife he did not have; clothes that stayed on the man they were taken off. ----
+test("blood on him and empty hands at the turnstile is not a weapon; a thing in his hand is named", async () => {
+  const { createGame } = await import("../src/stadium/game");
+  const { dispatch } = await import("../src/core/verbs");
+  const { spawnItem, moveItem } = await import("../src/core/items");
+  const g = createGame("gate-blood"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
+  const steward = Object.values(s.actors).find((a) => a.npc?.job === "turnstile")!;
+  pc.x = steward.x; pc.y = steward.y + 1;
+  const ticket = Object.values(s.items).find((i) => i.def === "ticket" && (i.loc.k === "pocket" || i.loc.k === "hand") && (i.loc as any).a === pc.id) ?? spawnItem(s, "ticket", { k: "pocket", a: pc.id });
+  if (pc.hand) moveItem(s, pc.hand, { k: "gone" });
+  pc.effects.bloody = s.tick + 60 * 100;
+  dispatch(g.w, { verb: "show", actor: pc.id, item: ticket.id, target: { k: "actor", id: steward.id } });
+  assert.deepEqual(st.incidents.filter((i) => i.by === pc.id).map((i) => i.what), [], "no crime for blood alone");
+  assert.ok(!ticket.used, "and he is not let in like that");
+  pc.effects.bloody = 0;
+  const knife = spawnItem(s, "knife", { k: "hand", a: pc.id });
+  dispatch(g.w, { verb: "show", actor: pc.id, item: ticket.id, target: { k: "actor", id: steward.id } });
+  const what = st.incidents.filter((i) => i.by === pc.id).map((i) => i.what);
+  assert.equal(what.length, 1);
+  assert.match(what[0], /knife/, "named for what it is");
+  void knife;
+});
+
+test("clothes taken off a man on the floor are marked as gone from him", async () => {
+  const { createGame, stepGame } = await import("../src/stadium/game");
+  const { dispatch } = await import("../src/core/verbs");
+  const g = createGame("strip"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
+  const steward = Object.values(s.actors).find((a) => a.npc?.job === "patrol" && a.worn.outer)!;
+  for (let i = 0; i < 5; i++) stepGame(g);
+  const { knockOut } = await import("../src/stadium/combat");
+  knockOut(g.w, steward, null, true); pc.x = steward.x + 0.6; pc.y = steward.y;
+  const vest = steward.worn.outer!;
+  assert.ok(!steward.effects.stripped);
+  assert.equal(dispatch(g.w, { verb: "loot", actor: pc.id, target: { k: "actor", id: steward.id }, arg: vest }).ok, true);
+  assert.ok(!steward.worn.outer);
+  assert.ok((steward.effects.stripped ?? 0) > s.tick, "seen without it from now on");
+});

@@ -454,6 +454,8 @@ export class SpriteBank {
 
   /** Is this base's art here? */
   has(base: Base): boolean { return !!this.srcOf(base, "rot") && !!this.srcOf(base, "walk"); }
+  /** A base that has no walking sheet (the horse with nobody on it, the horse with Grozz on it): is its standing one here? */
+  hasRot(base: Base): boolean { return !!this.srcOf(base, "rot"); }
 
   /** Everything fetched up front has arrived (or failed): the crowd atlas needs the cheers too. */
   ready(): boolean {

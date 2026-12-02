@@ -271,6 +271,23 @@ pub and use it; open the menu again: it should say what you did, to whom, and th
 flicker. Talk to a few people: Talk should disappear from someone once they've nothing left to say. Shezleigh
 should never ring you. If anything freezes: menu, Diagnostics, Copy report.
 
+## From the owner's phone, 2 Dec (after WP6): three bugs, fixed, not deployed
+
+1. **"Arrested for a knife I didn't have."** Most likely the turnstile: anyone with blood on him was recorded as
+   "carrying a weapon at the gate" (severity 2, which brings a chase and an arrest) with nothing in his hands,
+   and whatever a pat-down found (a flare counts) was also called "a weapon". Now blood alone gets him turned
+   away to clean up, with no crime; a thing in his hand or his pocket is named for what it is, by the steward
+   and in the record. Not confirmed with the owner which message he saw: ask if it happens again.
+2. **The officer stayed on the horse.** The riderless horse and the horse with Grozz up have no walking sheet,
+   and the sprite test asked for one, so both always fell back to the mounted-officer picture. Now the empty
+   saddle and Grozz in it are drawn (`SpriteBank.hasRot`). In the lion suit he still rides as plain Grozz:
+   there is no picture of the lion on a horse.
+3. **Clothes stayed on the man they were taken off.** Staff and the mascot were drawn by their job, not by
+   what they had on. Looting a worn top now marks the man (`effects.stripped`) and he is drawn without it: a
+   steward in a grey shirt, whoever was in the lion as a man in his trousers. A policeman's uniform is not a
+   thing that can be taken (only his hat), so he does not change.
+Seen in `ownerbugs` (phone-sized, 3D); two new tests in `hands` (7 now). Not seen on a real iPhone.
+
 ## Known bugs and risks
 
 WP6 (CRITIC_LOG.md, 2 Dec; the leftovers were closed the same day on the owner's word, see item 7 above):
@@ -383,7 +400,7 @@ Commit messages end with the attribution lines the session specifies.
 ## Tests
 
 Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`, `scheme_bent`,
-`phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8); since WP5 `balls` (26); since WP6 `booth` (5: the
+`phone`, and since WP3 `hands` (7), `roles` (9), `custody` (8); since WP5 `balls` (26); since WP6 `booth` (5: the
 line bank, ten matches through the booth, priorities and expiry, the broadcast camera, the shoot-out and penalties). **All pass on the merged
 WP5 and WP6 build (2 Dec).**
 Slow (`stadium`, `new`): **both pass in full on the merged WP5 build (2 Dec): 73 of 73 and 36 of 36** (before the

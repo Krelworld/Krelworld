@@ -365,6 +365,13 @@ const DEF: SchemeDef = {
   },
 };
 
+const BUYS: Record<Machine, string> = {
+  press: "Springs in their boots. They bounce, they fly, they fall over.",
+  printer: "A formation printed and pinned up. They play it to the letter.",
+  programmer: "They celebrate everything, and stop playing to do it.",
+  gramophone: "They heard a team talk. They do exactly what it said.",
+  telex: "VAR reviews every goal they score.",
+};
 const TITLE: Record<Machine, string> = { press: "Spring-Loaded Boots", printer: "The Tactics Printer", programmer: "The Celebration Programme", gramophone: "The Wrong Team Talk", telex: "VAR Complaint" };
 const hitsOf = (team: TeamIdx) => (team === 0 ? "us" : "them");
 /** The latest product from this machine, wherever it has got to. */
@@ -391,7 +398,7 @@ function missions(): void {
   for (const machine of MACHINES) {
     defineMission({
       id: `prep_${machine}`, scheme: "prep", title: TITLE[machine],
-      buys: machine === "telex" ? "VAR reviews every goal they score." : `${MACHINE_NAME[machine]}: whatever it made, they play with it.`,
+      buys: BUYS[machine],
       hits: "them", lands: machine === "telex" ? "at once" : "at kick-off, or the next break",
       on: () => PACE.calm,
       stages: [

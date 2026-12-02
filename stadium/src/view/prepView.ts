@@ -140,8 +140,7 @@ export function prepEvent(h: PrepHost, e: any): void {
       const sp = prepSpots(), mc = sp.machines.find((q) => q.id === e.machine), x = mc ? (mc.x0 + mc.x1) / 2 : 0, vol = near(x, sp.y1, 16);
       const snd: Record<Machine, "press_thump" | "printer_chatter" | "pianola" | "gramophone" | "telex_stamp"> = { press: "press_thump", printer: "printer_chatter", programmer: "pianola", gramophone: "gramophone", telex: "telex_stamp" };
       if (vol > 0) { a.play(snd[e.machine as Machine], 0.4 + vol * 0.5); setTimeout(() => a.play("tube_whoosh", 0.3 + vol * 0.5), 900); }
-      // What went, and to whom (the first time, the cut-away says where).
-      if (!e.first) h.stripLine("SENT", `${CARD[e.kind]} for ${e.label}. ${e.kind === "var" ? "In force now." : s.match?.phase === "pre" ? "In force from kick-off." : "In force from the next break."}`, 4200);
+      // (What went and to whom is the cause strip's; when it lands, the READY strip's: nothing more is written here.)
       break;
     }
     case "prep_landed": a.play("tube_pop", 0.25 + near(e.x, e.y, 14) * 0.6); v.landed.push({ x: e.x, y: e.y, t0: performance.now() }); break;

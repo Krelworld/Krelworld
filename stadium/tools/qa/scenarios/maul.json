@@ -1,0 +1,85 @@
+{
+ "name": "maul",
+ "seed": "qa-maul",
+ "about": "From the owner's phone (2 Dec): Ronson set on a man in the open in front of the turnstiles, bite by bite: he has hold and shakes, the man is thrown about, what comes off, what is left.",
+ "everyMs": 60000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const d=sc.s.stadium.dog, dog=sc.s.actors[d.id], pc=sc.pc; pc.x=-5.5; pc.y=57.4; dog.x=-6.4; dog.y=57.9; d.state='led'; const t=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='fan'&&!a.dead&&!a.seated&&!a.hiddenIn).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; t.x=-2.6; t.y=57.2; t.npc.plan=[{k:'wait',s:120}]; window.__t=t.id; const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return t.name"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "ronson-before"
+  },
+  {
+   "do": "eval",
+   "js": "const r=window.__dispatch({verb:'sic',actor:sc.pc.id,target:{k:'actor',id:window.__t}}); const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*900; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return JSON.stringify(r)",
+   "ms": 100
+  },
+  {
+   "do": "until",
+   "event": "dog_bite",
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "ronson-first-bite"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "ronson-shaking"
+  },
+  {
+   "do": "until",
+   "event": "dog_bite",
+   "max": 10
+  },
+  {
+   "do": "shot",
+   "name": "ronson-second-bite"
+  },
+  {
+   "do": "until",
+   "event": "mauled",
+   "max": 10
+  },
+  {
+   "do": "shot",
+   "name": "ronson-lets-go"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "ronson-after"
+  },
+  {
+   "do": "eval",
+   "js": "const t=sc.s.actors[window.__t], pc=sc.pc; pc.x=t.x-1.6; pc.y=t.y+0.3; return 'down '+(t.downUntil>sc.s.tick)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "what-he-left"
+  }
+ ]
+}

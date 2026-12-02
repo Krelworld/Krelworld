@@ -58,6 +58,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   about 40,500 characters of text. To change a line, edit the JSON and run the script: only that line is
   recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
 - To cast (WP8): Krunch News anchors.
+- Gore (2 Dec, ElevenLabs sound effects, unheard): `stomp_crunch`, `gore_burst`, `gore_spurt` (the stamp), `dog_savage`,
+  `flesh_rip` (Ronson). Painted at load like the wigs: blood on a body (`Recolour.blood`), and the headless body made
+  from a man's own lying picture (`SpriteBank.headless`, head positions in `assets/art/heads.json`).
 - Rules (owner, 28 Nov): no jingles; the tannoy is the voice alone; nothing loops or re-fires on a timer;
   alarm-type sounds at least ten seconds apart; a voiced line not again for 25 seconds; nobody says what was
   just said. UI confirmation is `audio.blip()`, a soft synthesised note.

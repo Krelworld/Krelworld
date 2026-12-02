@@ -60,7 +60,7 @@ import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
-import { CELL, cellOf, dirIndex, FEET, feetOf, HEAD, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
+import { CELL, cellOf, dirIndex, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
 import { BLD_ART, buildings, placements, WorldArt, type Placement } from "./world";
 import { Stall } from "./stall";
 import { Fx } from "./fx";
@@ -546,9 +546,7 @@ export class StadiumScene extends Phaser.Scene {
         break;
       }
       case "smoke": a.play("flare", 0.4 + near(e.x, e.y, 40) * 0.6); break;
-      case "dog_bite": { const v = s.actors[e.who]; const k = near(v?.x ?? 0, v?.y ?? 0, 30);
-        // Every bite shows (WP3): blood off the man in the direction the dog's pulling, a jolt, a wet patch that grows with the mauling.
-        { const dg = s.stadium!.dog, dog = dg ? s.actors[dg.id] : undefined; if (v && dog && k > 0) { const dx = dog.x - v.x, dy = dog.y - v.y, l = Math.hypot(dx, dy) || 1; this.spray(v.x, v.y, 0.5, dx / l, dy / l, e.maul ? 14 : 8, 1.1); this.flashAt.set(v.id, performance.now()); if (e.maul) this.pools.push({ x: v.x, y: v.y + 0.1, r: 0.08, max: 0.5, grow: 0.25 }); if (k > 0.5) { this.trauma = Math.min(1, this.trauma + 0.25); this.buzz(20); } } } if (e.maul) a.play("dog_maul", 0.3 + k * 0.7, { minGap: 1.2 }); else { a.play("pit_gnash", 0.4 + k * 0.6, { minGap: 0.6 }); a.play("punch", 0.5); } break; }
+      case "dog_bite": { this.dogBite(e); break; }
       case "dog_loose": a.play("pit_bark", 1, { minGap: 0.3 }); break;
       case "bus_hit": { a.play("bodyfall", 0.9); { const who = s.actors[e.who], bv = s.stadium!.vehicles.bus; if (who && bv) { this.spray(who.x, who.y, 1, Math.cos(bv.facing), Math.sin(bv.facing), e.hard ? 40 : 18, 1.8); if (e.hard) this.pools.push({ x: who.x, y: who.y, r: 0.1, max: 1.1, grow: 0.5 }); this.trauma = Math.min(1, this.trauma + 0.5); } } a.play("horn", 0.6, { minGap: 1 }); const v = s.stadium!.vehicles.bus; if (v && v.drivenBy === pcId) { this.d3.hit(s, e.who, e.hard, v.facing, v.speed, !!e.dodger); this.hitStopUntil = performance.now() + (e.hard ? 120 : 70); } break; }
       case "dive": if (s.stadium!.vehicles.bus?.drivenBy === pcId) this.d3.dodge(s); break;
@@ -615,24 +613,7 @@ export class StadiumScene extends Phaser.Scene {
       case "lech": if (e.by === pcId) this.bark("lech", 1, true); break;
       case "slapped": { a.play("punch", 0.6, { rate: 1.6 }); const who = s.actors[e.who]; if (who) { this.flashAt.set(e.who, performance.now()); this.trauma = Math.min(1, this.trauma + 0.2); } break; }
       case "radioed": a.play("radio_squelch", 0.25 + near(e.x, e.y, 40) * 0.35, { minGap: 10 }); break;
-      case "headsplat": {
-        // The head goes: a burst of blood every which way, bits, and a pool where it was.
-        const who = s.actors[e.who];
-        if (who && this.textures.exists("fx-headburst")) {
-          if (!this.anims.exists("headburst")) this.anims.create({ key: "headburst", frames: this.anims.generateFrameNumbers("fx-headburst", { start: 0, end: 11 }), frameRate: 16 });
-          const P = this.P, hx = who.x + Math.cos(who.facing) * 0.6, hy = who.y + Math.sin(who.facing) * 0.6;
-          const fx = this.add.sprite(Math.round(P.sx(hx, hy)), Math.round(P.sy(hx, hy) - P.S * 0.3), "fx-headburst", 0).setDepth(1e6 - 1).setScale(1.8 * (P.S / PPM));
-          fx.play("headburst"); fx.once("animationcomplete", () => fx.destroy());
-        }
-        a.play("head_splat", 0.5 + near(e.x, e.y, 30) * 0.5); a.play("punch", 0.8, { rate: 0.55 });
-        if (who) {
-          for (let i = 0; i < 4; i++) this.spray(who.x, who.y, 0.35, Math.random() * 2 - 1, Math.random() * 2 - 1, 30, 2.2);
-          this.gibs(who.x, who.y, 26);
-          this.pools.push({ x: who.x, y: who.y, r: 0.1, max: 1.9, grow: 1.1 });
-          if (e.by === pcId) { this.trauma = Math.min(1, this.trauma + 0.8); this.hitStopUntil = performance.now() + 140; this.bark("stomp", 1, true); }
-        }
-        break;
-      }
+      case "headsplat": { this.stamp(e); break; }
       case "radio_call": {
         a.play("radio_squelch", 0.9);
         if (e.by === pcId) setTimeout(() => this.bark(e.dead ? "radio_kill" : "radio_ko", 1, true), 250);
@@ -642,8 +623,15 @@ export class StadiumScene extends Phaser.Scene {
       case "flayed": if (e.by === pcId && e.secs > 2.5) { this.flayScene(e); break; }
       // falls through
       case "mauled": {
-        const who = s.actors[e.who];
-        if (who) { this.spray(who.x, who.y, 1.3, Math.random() * 2 - 1, Math.random() * 2 - 1, 22, 1.4); this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.1, max: 0.9, grow: 0.35 }); }
+        // He lets go: one last wrench, and what came away with it.
+        const who = s.actors[e.who], k = who ? near(who.x, who.y, 30) : 0;
+        if (who && k > 0) {
+          for (let i = 0; i < 5; i++) { const an = Math.random() * Math.PI * 2; this.spray(who.x, who.y, 0.6, Math.cos(an), Math.sin(an), 12, 1.8); }
+          this.gibs(who.x, who.y, 9);
+          this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.15, max: 1.6, grow: 0.6 });
+          a.play("flesh_rip", 0.5 + k * 0.5, { rate: 0.8, minGap: 0.1 }); a.play("gore_spurt", 0.4 + k * 0.4);
+          if (k > 0.4) { this.trauma = Math.min(1, this.trauma + 0.5); this.hitStopUntil = performance.now() + 90; this.buzz([40, 30, 90]); }
+        }
         break;
       }
       case "body_found": a.play("scream", 0.3 + near(e.x, e.y, 40) * 0.5, { minGap: 10 }); break;
@@ -2137,6 +2125,93 @@ export class StadiumScene extends Phaser.Scene {
     const vw = this.cameras.main.worldView, hw2 = this.itemLabel.displayWidth / 2 + 6 * u;
     this.itemLabel.setPosition(Math.round(Math.max(vw.x + hw2, Math.min(vw.right - hw2, x))), Math.round(Math.max(vw.y + (this.hands.bandBottom() + 30) * u, y))).setVisible(!$("useBanner").hidden ? y > vw.y + (this.hands.bandBottom() + 60) * u : true);
   }
+  /** Ronson with his teeth in somebody: who, since when, how many times, and which way he is pulling. */
+  maulFx: { who: string; at: number; n: number; dx: number; dy: number } | null = null;
+  /** A bite (dog.ts). Every one shows, and a mauling is a mauling: he has hold and shakes, the man is thrown
+   *  about with him, it comes off in gouts to either side and a strip of it stays in his teeth; the picture
+   *  jolts and holds for an instant on each; and it sounds like it. */
+  dogBite(e: { [k: string]: any }): void {
+    const s = this.s, a = this.audio, v = s.actors[e.who], dg = s.stadium!.dog, dog = dg ? s.actors[dg.id] : undefined;
+    if (!v) return;
+    const k = Math.max(0, 1 - this.distTo(v.x, v.y) / 30), now = performance.now();
+    if (dog && k > 0) {
+      const dx0 = dog.x - v.x, dy0 = dog.y - v.y, l = Math.hypot(dx0, dy0) || 1, dx = dx0 / l, dy = dy0 / l;
+      const prev = this.maulFx, n = prev && prev.who === v.id && now - prev.at < 2500 ? prev.n + 1 : 1;
+      this.maulFx = { who: v.id, at: now, n, dx, dy };
+      this.flashAt.set(v.id, now);
+      // The first gout the way he is pulling; then one to each side as he shakes.
+      this.spray(v.x, v.y, 0.55, dx, dy, e.maul ? 20 : 10, 1.5);
+      if (e.maul) {
+        [[130, 1], [260, -1], [390, 1]].forEach(([ms, side]) => setTimeout(guarded("maul", () => {
+          const vv = this.s.actors[v.id]; if (!vv) return;
+          this.spray(vv.x, vv.y, 0.45, dx * 0.4 - dy * side, dy * 0.4 + dx * side, 11, 1.7);
+          this.flashAt.set(v.id, performance.now());
+        }), ms));
+        this.gibs(v.x + dx * 0.3, v.y + dy * 0.3, 2 + n * 2);
+        this.pools.push({ x: v.x + dx * 0.25, y: v.y + dy * 0.25 + 0.1, r: 0.1, max: 0.45 + n * 0.3, grow: 0.5 });
+      }
+      if (k > 0.4) {
+        this.trauma = Math.min(1, this.trauma + (e.maul ? 0.4 : 0.25));
+        if (e.maul) { this.hitStopUntil = now + 70; this.kick = { x: dx * 6, y: dy * 4 }; }
+        this.buzz(e.maul ? [30, 20, 50] : 20);
+      }
+    }
+    if (e.maul) {
+      a.play("dog_savage", 0.35 + k * 0.65, { minGap: 1.6, rate: 1.05 }); a.play("flesh_rip", 0.3 + k * 0.6, { minGap: 0.25, rate: 0.9 + Math.random() * 0.3 });
+      a.play("dog_maul", 0.2 + k * 0.4, { minGap: 1.2 }); a.play("punch", 0.4 * k, { rate: 0.6 });
+    } else { a.play("pit_gnash", 0.4 + k * 0.6, { minGap: 0.6 }); a.play("flesh_rip", 0.25 + k * 0.4, { minGap: 0.3 }); a.play("punch", 0.5); }
+  }
+  /** When a stamped man's head is seen to be gone (the boot takes a moment to come down). */
+  splatShow = new Map<string, number>();
+  /** Where a man's head is on the ground, lying as he is drawn (from the measured art: sprites.ts, HEADS). */
+  headOf(a: Actor): { x: number; y: number } {
+    const base = this.spriteFor0(a).base, h = HEADS[base]?.[dirIndex(a.facing)];
+    if (!h || a.downUntil <= this.s.tick && !a.dead) return { x: a.x + Math.cos(a.facing) * 0.6, y: a.y + Math.sin(a.facing) * 0.6 };
+    return { x: a.x + (h[0] - CELL / 2) / 34, y: a.y + (h[1] - FEET) / 34 / 0.62 };
+  }
+  /** A head stamped flat (combat.ts, the `finish` verb). The sim has done it in one tick; here it is given its
+   *  moment: the boot goes up, comes down, and the head goes: crunch, burst, bits, a pool, and the neck still
+   *  pumping for a second. The body left is the man's own sprite without its head. */
+  stamp(e: { [k: string]: any }): void {
+    const s = this.s, a = this.audio, who = s.actors[e.who], by = s.actors[e.by], pcId = s.stadium!.pc, mine = e.by === pcId;
+    if (!who) return;
+    const now = performance.now(), wind = mine ? 250 : 120, k = Math.max(0.25, 1 - this.distTo(who.x, who.y) / 30), head = this.headOf(who);
+    this.splatShow.set(who.id, now + wind);
+    // The boot up.
+    if (by && !this.react.has(by.id)) this.react.set(by.id, { sheet: "kick", at: now, dur: wind + 260, face: { x: head.x, y: head.y } });
+    a.play("whoosh", 0.6 * k, { rate: 0.75, minGap: 0.1 });
+    const land = guarded("stamp", () => {
+      // And down.
+      a.play("stomp_crunch", k); a.play("gore_burst", 0.9 * k); a.play("head_splat", 0.6 * k); a.play("bodyfall", 0.5 * k);
+      if (this.textures.exists("fx-headburst")) {
+        if (!this.anims.exists("headburst")) this.anims.create({ key: "headburst", frames: this.anims.generateFrameNumbers("fx-headburst", { start: 0, end: 11 }), frameRate: 16 });
+        const P = this.P, fx = this.add.sprite(Math.round(P.sx(head.x, head.y)), Math.round(P.sy(head.x, head.y) - P.S * 0.25), "fx-headburst", 0).setDepth(1e6 - 1).setScale(2.2 * (P.S / PPM));
+        fx.play("headburst"); fx.once("animationcomplete", () => fx.destroy());
+      }
+      // Out in every direction from where the head was, most of it away from the boot.
+      const away = by ? Math.atan2(head.y - by.y, head.x - by.x) : 0;
+      for (let i = 0; i < 9; i++) { const an = (i / 9) * Math.PI * 2; this.spray(head.x, head.y, 0.25, Math.cos(an), Math.sin(an), 12, 2.4); }
+      this.spray(head.x, head.y, 0.3, Math.cos(away), Math.sin(away), 40, 3.2);
+      this.gibs(head.x, head.y, 34);
+      this.pools.push({ x: head.x, y: head.y, r: 0.15, max: 2.1, grow: 1.4 });
+      this.flashAt.set(who.id, performance.now());
+      if (mine || k > 0.6) {
+        this.trauma = Math.min(1, this.trauma + (mine ? 0.9 : 0.5)); this.hitStopUntil = performance.now() + (mine ? 170 : 90);
+        this.kick = { x: Math.cos(away) * 9, y: 7 };
+        this.buzz([70, 30, 140]);
+      }
+      if (mine) this.bark("stomp", 1, true);
+      // The neck, for a second: three or four pulses, each weaker, away from the body.
+      const out = Math.atan2(head.y - who.y, head.x - who.x);
+      [320, 640, 980, 1350].forEach((ms, i) => setTimeout(guarded("stamp", () => {
+        if (!this.s.actors[who.id]?.splat) return;
+        if (i === 0) a.play("gore_spurt", 0.7 * k);
+        this.spray(head.x, head.y, 0.2, Math.cos(out), Math.sin(out), 12 - i * 2, 1.5 - i * 0.25);
+        this.pools.push({ x: head.x + Math.cos(out) * (0.3 + i * 0.2), y: head.y + Math.sin(out) * (0.3 + i * 0.2), r: 0.08, max: 0.55 - i * 0.08, grow: 0.5 });
+      }), ms));
+    });
+    setTimeout(land, wind);
+  }
   choking = new Map<string, number>();
   startCine(ms: number, opts: { focus?: { x: number; y: number }; lead?: { x: number; y: number }; zoomAdd?: number; slow?: number; caption?: string }): void {
     const now = performance.now();
@@ -2722,14 +2797,29 @@ export class StadiumScene extends Phaser.Scene {
       if (a.npc?.job === "dog") {
         // His sprite (walking, running, going for someone) when it's loaded; the drawn dog if not.
         if (this.textures.exists("ronson-walk")) {
-          things.push({ d: a.y, draw: () => { g.fillStyle(0x000000, 0.3).fillEllipse(P.sx(a.x, a.y), P.sy(a.x, a.y), P.S * 1.1, P.S * 0.35); }, spr: (dep) => {
-            const sp = Math.hypot(a.vx, a.vy), dg = this.s.stadium!.dog, di = dirIndex(a.facing);
-            const attack = !!dg && dg.state === "sicced" && sp > 4.5, key = attack ? "ronson-lunge" : sp > 2.6 ? "ronson-run" : sp > 0.2 ? "ronson-walk" : "ronson-rot";
+          // With his teeth in a man (dogBite): he wrenches from side to side across the pull, and a strip of the
+          // man stays stretched between them.
+          const mfx = this.maulFx, mnow = performance.now(), mv = mfx && mnow - mfx.at < 620 ? this.s.actors[mfx.who] : undefined;
+          const wr = mv ? Math.sin(mnow * 0.05) : 0, wx = mv ? -mfx!.dy * wr * 0.2 + mfx!.dx * 0.12 * Math.abs(wr) : 0, wy = mv ? mfx!.dx * wr * 0.2 + mfx!.dy * 0.12 * Math.abs(wr) : 0;
+          things.push({ d: a.y, draw: () => {
+            g.fillStyle(0x000000, 0.3).fillEllipse(P.sx(a.x, a.y), P.sy(a.x, a.y), P.S * 1.1, P.S * 0.35);
+            if (mv) {
+              const fa = Math.atan2(mv.y - a.y, mv.x - a.x), u = P.S / 32;
+              const jx = P.sx(a.x + wx + Math.cos(fa) * 0.55, a.y + wy + Math.sin(fa) * 0.55), jy = P.sy(a.x + wx + Math.cos(fa) * 0.55, a.y + wy + Math.sin(fa) * 0.55, 0.55);
+              const vx = P.sx(mv.x, mv.y), vy = P.sy(mv.x, mv.y, 0.35);
+              g.lineStyle(3.4 * u, 0x4a0606, 1).lineBetween(jx, jy, vx, vy);
+              g.lineStyle(1.8 * u, 0xc2261c, 1).lineBetween(jx, jy, vx, vy);
+              for (let i = 1; i <= 3; i++) g.fillStyle(0x9a1010, 1).fillRect(jx + (vx - jx) * (i / 4) - u, jy + (vy - jy) * (i / 4) + u * (1 + ((Math.floor(mnow / 40) + i * 3) % 5)), 2 * u, 3 * u);
+              g.fillStyle(0x8a0e0e, 1).fillCircle(jx, jy, 2.6 * u);
+            }
+          }, spr: (dep) => {
+            const sp = Math.hypot(a.vx, a.vy), dg = this.s.stadium!.dog, di = dirIndex(mv ? Math.atan2(mv.y - a.y, mv.x - a.x) : a.facing);
+            const attack = !!mv || (!!dg && dg.state === "sicced" && sp > 4.5), key = attack ? "ronson-lunge" : sp > 2.6 ? "ronson-run" : sp > 0.2 ? "ronson-walk" : "ronson-rot";
             const n = key === "ronson-rot" ? 1 : key === "ronson-lunge" ? 7 : 8, f = key === "ronson-rot" ? di : di * n + (Math.floor(performance.now() / (attack ? 60 : sp > 2.6 ? 70 : 110)) % n);
             let im = this.worldSprites.get("dog-sprite");
             if (!im) { im = this.add.image(0, 0, key, f); this.worldSprites.set("dog-sprite", im); }
             this.worldSeen.add("dog-sprite");
-            im.setTexture(key, f).setOrigin(0.5, 74 / 88).setPosition(Math.round(P.sx(a.x, a.y)), Math.round(P.sy(a.x, a.y))).setDepth(dep).setVisible(true).setAlpha(1).setAngle(a.dead ? 90 : 0)
+            im.setTexture(key, f).setOrigin(0.5, 74 / 88).setPosition(Math.round(P.sx(a.x + wx, a.y + wy)), Math.round(P.sy(a.x + wx, a.y + wy))).setDepth(dep).setVisible(true).setAlpha(1).setAngle(a.dead ? 90 : wr * 9)
               .setScale((P.standing && P.S === PPM ? 1 : P.S / PPM) * 0.95);
             // Tied up and itching for it, and you've not thought of him yet: he gets the warm rim too.
             if (!a.dead && st.dog?.state === "tied" && !this.curios.has("dog") && this.pc && Math.hypot(a.x - this.pc.x, a.y - this.pc.y) < 16) this.rim("dog-sprite", im, dep);
@@ -2739,7 +2829,8 @@ export class StadiumScene extends Phaser.Scene {
         things.push({ d: a.y, draw: () => this.drawDog(a, g) }); continue;
       }
       const st2 = this.styleOf(a), moving = Math.hypot(a.vx, a.vy) > 0.4;
-      const shiver = (a.effects.frozen ?? 0) > tick ? Math.sin(tick * 1.7 + hash(a.id)) * 0.06 : 0;
+      const mf = this.maulFx, mauled = mf && mf.who === a.id && performance.now() - mf.at < 620;
+      const shiver = mauled ? Math.sin(performance.now() * 0.05) * 0.11 : (a.effects.frozen ?? 0) > tick ? Math.sin(tick * 1.7 + hash(a.id)) * 0.06 : 0;
       if (!sprites) { things.push({ d: a.y, draw: () => drawFigure(g, P, a.x + shiver, a.y, a.facing, st2, tick + hash(a.id), moving) }); continue; }
       // Shadow and ring on the ground, the sprite, then anything worn on the head.
       const sh = this.shadowG, Wd = 0.5 * (st2.girth ?? 1) * P.S, gx = P.sx(a.x, a.y), gy = P.sy(a.x, a.y);
@@ -3334,7 +3425,7 @@ export class StadiumScene extends Phaser.Scene {
       { const dg = st.dog, dog = dg && dg.state === "sicced" ? s.actors[dg.id] : undefined;
         const off = dg && dg.state === "loose" ? s.actors[dg.id] : undefined;
         const seen = dog ?? (off && Math.hypot(off.x - pc.x, off.y - pc.y) < 13 ? off : undefined);
-        if (seen && !this.cine) { const dog = seen, d = Math.hypot(dog.x - pc.x, dog.y - pc.y); if (d < 20) { const f = d < 9 ? 0.62 : 5.6 / d + 0.2, fx = pc.x + (dog.x - pc.x) * f, fy = pc.y + (dog.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; } } }
+        if (seen && !this.cine) { const dog = seen, d = Math.hypot(dog.x - pc.x, dog.y - pc.y); if (d < 20) { const f = d < 9 ? (this.maulFx && performance.now() - this.maulFx.at < 900 ? 0.8 : 0.62) : 5.6 / d + 0.2, fx = pc.x + (dog.x - pc.x) * f, fy = pc.y + (dog.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; } } }
       if (this.cine?.focus) { tx = P.sx(this.cine.focus.x, this.cine.focus.y); ty = P.sy(this.cine.focus.x, this.cine.focus.y) - P.S; }
       else if (this.cine?.lead) { tx = P.sx(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y); ty = P.sy(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y) - P.S; }
     }
@@ -3911,6 +4002,8 @@ export class StadiumScene extends Phaser.Scene {
     // whichever way he turns and however he moves.
     // Grozz himself is bald, whatever he's wearing.
     if (a.id === this.s.stadium!.pc && ["fan", "fanbare", "fandress", "fannaked", "england", "steward", "referee", "police"].includes(out.base)) out.rc = { ...out.rc, bald: 1 };
+    // Blood on him is painted into his frames (sprites.ts, spatter): it is on his body, whichever way he turns.
+    if ((a.effects.bloody ?? 0) > this.s.tick && !out.base.startsWith("horse")) out.rc = { ...out.rc, blood: 1 };
     if (!out.base.startsWith("horse") && out.base !== "mascot") {
       const head = a.worn.head ? this.s.items[a.worn.head]?.def : undefined, face = a.worn.face ? this.s.items[a.worn.face]?.def : undefined;
       if (face === "moustache") out.rc = { ...out.rc, tache: ITEM_DEFS.moustache.colour ?? 0x3a2a1a };
@@ -3997,7 +4090,6 @@ export class StadiumScene extends Phaser.Scene {
     if (job === "local") { const n = Math.abs(hash(a.id + "l")) % 4; rc.shirt = [0x3d4a5c, 0x7a2a2a, 0x2a5a3a, 0xf4f4f4][n]; }
     if (!isPc) rc.skin = skin;
     // (A borrowed face is painted onto his own head, in its own colour: sprites.ts, Recolour.mask.)
-    if ((a.effects.bloody ?? 0) > s.tick) rc.trim = 0x9a0a0a;
     const big = isPc ? 1.75 : job === "fan" || job === "local" ? 1.62 + (Math.abs(hash(a.id)) % 4) * 0.05 : 1.7;
     // Women: the woman's body, in their own colours.
     if (a.female && !isPc && this.bank.has("woman")) return { base: "woman", rc: { shirt: rc.shirt, trim: rc.trim, skin: rc.skin }, h: 1.6 };
@@ -4041,7 +4133,12 @@ export class StadiumScene extends Phaser.Scene {
     if (lift > 0) depth = 1e6;
     sp.setVisible(true).setDepth(depth).setScale(scale).setAlpha(st2.alpha ?? 1).setFlipX(false);
     // Head stamped flat: the headless body, in a pool of it.
-    if (a.splat) {
+    if (a.splat && performance.now() >= (this.splatShow.get(a.id) ?? 0)) {
+      const own = this.bank.headless(key);
+      if (own) {
+        sp.setTexture(own, dirIndex(a.facing)).setAngle(0).setOrigin(0.5, feetOf(base) / cellOf(base)).setCrop().setPosition(x, y).setTint(0xc4a8a8).setTintMode(Phaser.TintModes.MULTIPLY);
+        return;
+      }
       const hk = `k-headless_${base === "woman" ? "woman" : base === "steward" || base === "police" ? "steward" : "fan"}-src`;
       if (this.textures.exists(hk)) {
         sp.setTexture(hk).setOrigin(0.5, 0.6).setPosition(Math.round(P.sx(a.x, a.y)), Math.round(P.sy(a.x, a.y))).setAngle(0).setCrop().clearTint().setScale(P.standing && P.S === PPM ? 1 : P.S / PPM).setFlipX(Math.cos(a.facing) < 0).setDepth(depth);
@@ -4609,7 +4706,8 @@ export class StadiumScene extends Phaser.Scene {
       else if (st2.face.kind === "tache") { if (!this.baked(a, "tache")) g.fillStyle(st2.face.colour, 1).fillRect(x - hw * 0.6, fy + hw * 0.45, hw * 1.2, hw * 0.3); }
       else g.fillStyle(st2.face.colour, 1).fillRect(x - hw * 0.8, fy - hw * 0.15, hw * 1.6, hw * 0.35);
     }
-    if ((a.effects.bloody ?? 0) > tick) {
+    // (Only for a figure with no sprite of its own: on a sprite the blood is in the frames.)
+    if ((a.effects.bloody ?? 0) > tick && !this.bank.has(base as Base)) {
       g.fillStyle(0x8a0a0a, 0.85);
       for (let i = 0; i < 5; i++) g.fillCircle(x + Math.sin(i * 2.1 + hash(a.id)) * hw * 1.4, top + hw * (3 + (i % 3) * 1.2), hw * 0.35);
     }
@@ -4624,7 +4722,10 @@ export class StadiumScene extends Phaser.Scene {
     const angry = !!dg && (dg.state === "loose" || dg.state === "sicced" || speed > 5 || tick - this.dogNoiseAt < 50);
     // Lurching: the whole body throws forward and back when it lunges.
     const lurch = speed > 5 ? Math.sin(tick * 0.5) * S * 0.1 : 0;
-    const x = x0 + dir * lurch;
+    // With his teeth in a man: the whole dog wrenches from side to side, backing off against the pull.
+    const mf = this.maulFx, mv = mf && performance.now() - mf.at < 620 ? this.s.actors[mf.who] : undefined, wr = mv ? Math.sin(performance.now() * 0.05) : 0;
+    const bloodied = !!dg && dg.bitten > 0;
+    const x = x0 + dir * lurch + wr * S * 0.2;
     const sw = run ? Math.sin(tick * 0.7) * S * 0.1 : 0;
     const h = S * (P.standing ? 0.5 : 0.28);
     const BRINDLE = 0x6b4a32, DARK = 0x3a2618, BIB = 0xe8ddd0;
@@ -4640,7 +4741,7 @@ export class StadiumScene extends Phaser.Scene {
     g.fillStyle(BIB, 1).fillEllipse(x + dir * S * 0.38, y - h * 0.6, S * 0.22, h * 0.45);
     g.lineStyle(S * 0.06, BRINDLE, 1).lineBetween(x - dir * S * 0.5, y - h * 0.85, x - dir * S * 0.66, y - h * (1.05 + (run ? Math.sin(tick * 0.9) * 0.15 : 0)));
     // Studded collar.
-    const hx = x + dir * S * 0.58, hy = y - h * 1.12;
+    const hx = x + dir * S * 0.58 + wr * S * 0.1, hy = y - h * 1.12 + Math.abs(wr) * S * 0.1;
     g.fillStyle(0x111111, 1).fillRect(hx - dir * S * 0.2 - S * 0.06, hy + S * 0.02, S * 0.12, S * 0.22);
     g.fillStyle(0xc0c8d0, 1).fillCircle(hx - dir * S * 0.2, hy + S * 0.08, S * 0.025).fillCircle(hx - dir * S * 0.2, hy + S * 0.18, S * 0.025);
     // The head: broad skull, wide cheeks, cropped ears.
@@ -4648,8 +4749,17 @@ export class StadiumScene extends Phaser.Scene {
     g.fillStyle(DARK, 1).fillTriangle(hx - dir * S * 0.12, hy - S * 0.16, hx - dir * S * 0.02, hy - S * 0.3, hx + dir * S * 0.02, hy - S * 0.14);
     g.fillStyle(BIB, 1).fillEllipse(hx + dir * S * 0.16, hy + S * 0.04, S * 0.2, S * 0.18);
     // Jaws: snapping open and shut when it's worked up; teeth, gums, a string of drool.
-    const gape = angry ? Math.abs(Math.sin(tick * 0.55)) * S * 0.14 : S * 0.02;
+    const gape = mv ? S * 0.05 : angry ? Math.abs(Math.sin(tick * 0.55)) * S * 0.14 : S * 0.02;
     const mx = hx + dir * S * 0.22, my = hy + S * 0.08;
+    // Once he has bitten somebody it is all down his front for the rest of the day.
+    if (bloodied) g.fillStyle(0x8a0e0e, 0.9).fillEllipse(hx + dir * S * 0.17, hy + S * 0.07, S * 0.2, S * 0.16).fillEllipse(x + dir * S * 0.38, y - h * 0.56, S * 0.16, h * 0.3);
+    if (mv) {
+      // What he has hold of: a strip of it, stretched from the man to his teeth, and drops off it.
+      const vx = P.sx(mv.x, mv.y), vy = P.sy(mv.x, mv.y) - S * 0.25;
+      g.lineStyle(S * 0.09, 0x5a0808, 1).lineBetween(mx, my + S * 0.04, vx, vy);
+      g.lineStyle(S * 0.045, 0xc2261c, 1).lineBetween(mx, my + S * 0.04, vx, vy);
+      for (let i = 1; i <= 3; i++) g.fillStyle(0x9a1010, 1).fillRect(mx + (vx - mx) * (i / 4) - 1, my + (vy - my) * (i / 4) + S * (0.04 + 0.05 * ((tick + i * 7) % 5) / 5), 2, S * 0.07);
+    }
     g.fillStyle(0x8a1a2a, 1).fillRect(mx - S * 0.1, my - S * 0.02, S * 0.2, gape + S * 0.02);
     if (angry) {
       g.fillStyle(0xf4f1e4, 1);

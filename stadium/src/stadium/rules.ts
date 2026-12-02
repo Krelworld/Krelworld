@@ -724,18 +724,14 @@ function turnstileCheck(w: World, act: Action): void {
   if (st.wanted.some((wd) => wd.until > s.tick) && wantedMatch(w, t, by) >= 0.5) { n.sus[by.id] = Math.max(n.sus[by.id] ?? 0, 0.7); return void say(w, t, "Hold on. You look like the one on the radio. Step aside."); }
   if (by.hand && s.items[by.hand].def === "pint") { moveItem(s, by.hand, { k: "gone" }); say(w, t, "No drinks inside. I'll have that."); }
   if (ap.alarming) {
-    // Something in his hand that is a weapon: named for what it is. Blood on him and nothing in his hands is not
-    // a weapon (he used to be done for "carrying a weapon" with empty hands): he is turned away to clean up.
-    const held = by.hand ? s.items[by.hand] : undefined;
-    if (held && hasProp(held, "weapon")) {
-      const what = defOf(held).name.toLowerCase();
-      say(w, t, `Not with ${/^[aeiou]/.test(what) ? "an" : "a"} ${what} in your hand, you're not.`, 4);
-      crime(w, by, `turning up at the gate holding ${/^[aeiou]/.test(what) ? "an" : "a"} ${what}`, 2);
-      return;
-    }
-    n.sus[by.id] = Math.max(n.sus[by.id] ?? 0, 0.5);
-    return void say(w, t, "You've got blood all down you, mate. Not like that, you're not. Go and clean yourself up.", 4);
+    // Something in his hand that is a weapon: named for what it is.
+    const what = defOf(s.items[by.hand!]).name.toLowerCase(), art = /^[aeiou]/.test(what) ? "an" : "a";
+    say(w, t, `Not with ${art} ${what} in your hand, you're not.`, 4);
+    crime(w, by, `turning up at the gate holding ${art} ${what}`, 2);
+    return;
   }
+  // Blood on him is nobody's business (owner, 2 Dec: not an offence): the man on the gate has seen worse.
+  if (ap.bloody) say(w, t, pick(r, ["Nosebleed, is it? Go on.", "Rough morning? Mind the seats.", "Is that yours? ...Don't tell me. Go on."]), 3);
   // A pat-down misses some of what is in pockets; a metal detector misses nothing metal.
   const hidden = by.pockets.map((id) => s.items[id]).find((i) => hasProp(i, "weapon") || (hasProp(i, "smoke")));
   const detected = hidden && (VENUE.features.metalDetectors && hasProp(hidden, "metal") ? true : chance(r, VENUE.features.patDown));
@@ -754,7 +750,7 @@ function turnstileCheck(w: World, act: Action): void {
   // Open until he's through (the view walks him through it).
   st.gates[g.gate] = { until: s.tick + 60 * 30, for: by.id };
   w.bus.emit({ type: "ticket_scanned", t: s.tick, who: by.id, gate: g.gate, ok: true, x: g.x + g.w / 2, y: g.y + g.h / 2 });
-  say(w, t, "Enjoy the game.");
+  if (!ap.bloody) say(w, t, "Enjoy the game.");
 }
 
 // ---------- Ticking rules ----------

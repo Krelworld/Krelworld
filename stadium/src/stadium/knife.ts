@@ -86,7 +86,7 @@ function deployArmed(w: World): void {
 /** Has this officer good reason to think this is the man? */
 function identifies(w: World, o: Actor, pc: Actor): boolean {
   const s = w.state, st = s.stadium!, ap = appearance(s, pc), d = Math.hypot(pc.x - o.x, pc.y - o.y);
-  if (ap.alarming || (ap.grisly && d < 8)) return true;
+  if (ap.alarming || ap.bloody || (ap.grisly && d < 8)) return true;
   const recent = st.wanted.filter((wd) => wd.severity >= 1 && wd.until > s.tick);
   if (recent.some((wd) => wd.look === ap.look || (wd.face === ap.faceId && d < 10 && ap.faceCover < 0.5))) return true;
   // Next to a body, holding nothing to explain it.

@@ -5,6 +5,9 @@
 import Phaser from "phaser";
 import { assetURL } from "./packs";
 import EXTRAS from "../../assets/art/extras.json";
+import HEADS_JSON from "../../assets/art/heads.json";
+/** Where the head is in each base's lying picture, per direction: [x, y, radius] in the cell (measured from the art). */
+export const HEADS: Record<string, number[][]> = HEADS_JSON as Record<string, number[][]>;
 
 /** Extra animation sheets each base has (punch, hit, fall, ...): one row per direction, frames across. */
 export const EXTRA: Record<string, string[]> = EXTRAS as Record<string, string[]>;
@@ -42,6 +45,8 @@ export interface Recolour {
   /** A wig, painted over the head in every frame; `wigLong` 1 for the long one down to the shoulders. */
   wig?: number;
   wigLong?: number;
+  /** Blood on him: spattered into every frame of every sheet, so it is on his body however he moves. */
+  blood?: number;
   /** Grozz: bald as a coot. The crown's stubble painted out to skin, with a shine on top. */
   bald?: number;
   /** Somebody else's face, worn (WP3): its skin tone. Painted onto the head in every frame and every
@@ -50,6 +55,44 @@ export interface Recolour {
   mask?: number;
   /** While it is going on: how many pixels above its place it still sits (the transformation's in-between frames). */
   maskUp?: number;
+}
+
+/** Blood on somebody: blots and flecks painted onto the figure in every frame, placed by the figure's own outline
+ *  in that frame (so they sit on his chest, belly, arms and boots whichever way he faces and however he moves),
+ *  and only where there is figure to paint on. Blocks, not soft circles: it is pixel art. */
+function spatter(cx: CanvasRenderingContext2D, cv: HTMLCanvasElement, C: number, sheet: string): void {
+  const img = cx.getImageData(0, 0, cv.width, cv.height), d = img.data, W = cv.width;
+  // [across, down, size, drip] within the figure's box. A splash across the chest and belly that has run, and
+  // flecks further out (a forearm, a thigh, a boot). From behind, only the flecks: it went on his front.
+  const SPLASH = [[0.5, 0.4, 4, 5], [0.42, 0.45, 3, 3], [0.57, 0.36, 3, 4], [0.54, 0.5, 2, 6], [0.46, 0.33, 2, 0]];
+  const FLECKS = [[0.3, 0.52, 1, 2], [0.7, 0.48, 1, 0], [0.38, 0.7, 1, 2], [0.62, 0.76, 1, 0], [0.5, 0.93, 2, 0], [0.44, 0.24, 1, 0], [0.26, 0.4, 1, 0], [0.74, 0.6, 1, 2]];
+  const DARK = [96, 8, 8], RED = [158, 18, 16];
+  const dot = (cx0: number, cy0: number, X: number, Y: number, c: number[]) => {
+    if (X < 0 || Y < 0 || X >= C || Y >= C) return;
+    const i = ((cy0 + Y) * W + cx0 + X) * 4;
+    // (Only on him, and the outline stays the outline.)
+    if (d[i + 3] < 100 || d[i] + d[i + 1] + d[i + 2] < 70) return;
+    const sh = 0.72 + 0.28 * ((d[i] + d[i + 1] + d[i + 2]) / 765);
+    d[i] = c[0] * sh; d[i + 1] = c[1] * sh; d[i + 2] = c[2] * sh;
+  };
+  for (let cy0 = 0; cy0 < cv.height; cy0 += C) for (let cx0 = 0; cx0 < W; cx0 += C) {
+    let x0 = C, x1 = -1, y0 = C, y1 = -1;
+    for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (d[((cy0 + y) * W + cx0 + x) * 4 + 3] > 100) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) continue;
+    // Which way he faces in this cell (sheets run S, SE, E, NE, N, NW, W, SW): his back for the three northerly ones.
+    const dir = sheet === "rot" ? cx0 / C : cy0 / C, back = dir >= 3 && dir <= 5, side = dir === 2 || dir === 6 ? (dir === 2 ? 0.1 : -0.1) : 0;
+    for (const [fx, fy, sz, drip] of back ? FLECKS : [...SPLASH, ...FLECKS]) {
+      const bx = Math.round(x0 + (x1 - x0) * (fx + (sz > 1 ? side : 0))), by = Math.round(y0 + (y1 - y0) * fy);
+      // A ragged diamond, darker in the middle; then where it has run.
+      for (let y = -sz; y <= sz; y++) for (let x = -sz; x <= sz; x++) {
+        const m = Math.abs(x) + Math.abs(y) * 1.25;
+        if (m > sz + ((x * 5 + y * 3 + bx) % 3 === 0 ? 0.6 : 0)) continue;
+        dot(cx0, cy0, bx + x, by + y, m <= sz * 0.45 ? DARK : RED);
+      }
+      for (let k = 1; k <= drip; k++) dot(cx0, cy0, bx + ((bx + by) % 2 ? 1 : -1), by + sz + k - 1, k === drip ? DARK : RED);
+    }
+  }
+  cx.putImageData(img, 0, 0);
 }
 
 /** Paint a moustache and a wig onto every frame of a sheet, found from the figure itself: the top
@@ -496,7 +539,48 @@ export class SpriteBank {
       cx.putImageData(img, 0, 0);
     }
     dressHead(cx, cv, sheet, rc, cellOf(base));
+    if (rc.blood) spatter(cx, cv, cellOf(base), sheet);
     return cv;
+  }
+
+  /** The body of somebody whose head has been stamped flat, made from his own lying picture (so it is him: the
+   *  lion, the steward, the footballer in his kit): the head cut away, a wet stump where the neck was. One frame
+   *  per direction. Null if his sprite has no lying picture (the caller has an older stand-in). */
+  headless(key: string): string | null {
+    const tkey = `${key}-headless`;
+    if (this.scene.textures.exists(tkey)) return tkey;
+    const inf = this.info.get(key), heads = inf ? HEADS[inf.base] : undefined;
+    if (!inf || !heads) return null;
+    const src = this.srcOf(inf.base, "fall");
+    if (!src) return null;
+    const C = cellOf(inf.base), full = this.paint(inf.base, "fall", inf.rc, src), n = Math.round(full.width / C);
+    const cv = document.createElement("canvas");
+    cv.width = C * 8; cv.height = C;
+    const cx = cv.getContext("2d", { willReadFrequently: true })!;
+    cx.imageSmoothingEnabled = false;
+    for (let d = 0; d < 8; d++) {
+      const [hx, hy, r] = heads[d] ?? [C / 2, C * 0.7, 9], ox = d * C;
+      cx.drawImage(full, (n - 1) * C, d * C, C, C, ox, 0, C, C);
+      // Where the rest of him is from the head: the stump goes on that side.
+      const px = cx.getImageData(ox, 0, C, C).data;
+      let sx = 0, sy = 0, k = 0;
+      for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (px[(y * C + x) * 4 + 3] > 100 && Math.hypot(x - hx, y - hy) > r) { sx += x; sy += y; k++; }
+      const an = k ? Math.atan2(sy / k - hy, sx / k - hx) : Math.PI;
+      cx.save(); cx.beginPath(); cx.rect(ox, 0, C, C); cx.clip();
+      cx.globalCompositeOperation = "destination-out";
+      cx.beginPath(); cx.arc(ox + hx, hy, r, 0, Math.PI * 2); cx.fill();
+      // Ragged, not a clean circle: bites out of the edge.
+      for (let i = 0; i < 7; i++) { const a2 = an + Math.PI + (i - 3) * 0.5; cx.fillRect(Math.round(ox + hx + Math.cos(a2) * r * 0.9) - 2, Math.round(hy + Math.sin(a2) * r * 0.9) - 2, 4, 4); }
+      // The stump: dark, then wet, then a nub of white, only where there is body to paint on.
+      cx.globalCompositeOperation = "source-atop";
+      const nx = ox + hx + Math.cos(an) * (r + 1), ny = hy + Math.sin(an) * (r + 1);
+      const blot = (col: string, rad: number, off: number) => { cx.fillStyle = col; for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) if (x * x + y * y <= rad * rad) cx.fillRect(Math.round(nx + Math.cos(an) * off) + x, Math.round(ny + Math.sin(an) * off) + y, 1, 1); };
+      blot("#4a0606", 6, 1); blot("#8a0e0e", 4, 0); blot("#c2261c", 2, -1); blot("#efe6d2", 1, -2);
+      cx.restore();
+    }
+    this.scene.textures.addSpriteSheet(tkey, cv as unknown as HTMLImageElement, { frameWidth: C, frameHeight: C });
+    if (SpriteBank.noGL) SpriteBank.dropGL(this.scene, tkey);
+    return tkey;
   }
 
   /** The key of a recoloured copy of a base (its `-rot` and `-walk` sheets), made on first use.

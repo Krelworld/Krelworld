@@ -71,8 +71,11 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
 ## View
 
 - `view/stadium.ts`: the scene. HUD is DOM (`stadium.html`): score, the objectives chip (`#plan`, big for the
-  first ten seconds), state tags, the big context button with its hint line, punch and throw, held-item slot,
-  sheets (the one-screen pause menu and its notebook, go back and settings sheets; bag, wardrobe, phone).
+  first ten seconds), state tags, the main button with its hint line, "…", the fist switch, throw, the hand
+  slot, the dog's orders, sheets (the one-screen pause menu and its notebook, go back and settings sheets; the
+  bag's two tabs; phone). Since WP3 the HUD is about half the area it was: the last block of the stylesheet
+  ("WP3: the HUD at about half the size") sets every size; what you see is small, what you press is not
+  (`.hit44` gives a button an invisible margin up to 44 points). `tools/qa/scenarios/hudsize.json` measures it.
   Rooms: going in counts at 0.3 m inside a building's outline, coming out only 1.1 m clear (`ROOM_IN`,
   `ROOM_OUT`), and each trip through a door cancels the last one's timers (`doorGen`): one dip each way.
 - **Anything that sets speed to 0 must restore it itself**, and must be on screen while it holds the game:
@@ -84,6 +87,37 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   them). Any Phaser Image or Sprite made from one must be drawn by the miniature (depth under 9e6: `sync3D`
   hands it over) and never by this canvas. One made late in a frame is caught by `shield3D` before the
   canvas draws; make it invisible or `cam.ignore` it at birth all the same.
+- **Hands (WP3), `view/hands.ts`**, called from a few hooks in the scene (`frameHud`, the tap handlers, `struck`):
+  - *Fight mode.* The fist switch (`#combatBtn`, `F`). On: `body.combat`; the main button is the blow at
+    `hands.target()` (the man he's facing or last hit, within 6.5 m; failing that a man on the floor at his feet),
+    its label names him and the red ring is under him; a tap on a person is a blow (`tapPerson`), and a finger
+    held on the button or on a man keeps him swinging at 430 ms a blow, every third a haymaker, a stamp when the
+    man is down (`swing`). The old action for the main button is under "…". It comes on by itself when blows
+    are traded (`struck`) and goes off after seven quiet seconds; switched on by hand it stays on. A cut-away or
+    a hand on his collar holds the blows but not the mode (`able` v `allowed`). The permanent punch button is
+    gone (Footballer mode keeps its Foul on `#hit`).
+  - *One passing message at a time* (`quiet()`): `#hint`, `#chainStrap`, `#itemCard`, `#toast` and `.ticked` share
+    one slot under the top row (CSS) and the newest takes it; the ticker gives way to it; the line over the main
+    button (`#actHint`) is hidden while two other things are talking. New kinds of passing message belong in
+    that slot or must be added to `quiet()`.
+  - *The bag* (`sheet` kind `bag` and `wardrobe`, one sheet with two tabs). Items (`openItems`): a tile per
+    thing that isn't clothing; `obvious(it)` is what a tap does (eat, drink, use on the world with targets lit,
+    take out), said on the tile; hold a tile to drop it. Wardrobe (the scene's `openWardrobe`): the mirror, what
+    the outfit gets him (from the role table), a tile per thing that goes on a body. `useMode` lights the places
+    (`itemTargets`) and the people (`hands.peopleFor`) a thing can be used on.
+  - *Ronson's orders* (`#dogBar`): Get <name>, Guard, Let off while he's on the lead; Here! while he's off it.
+    Sim side in `dog.ts`: verbs `guard` (on the lead he goes for whoever holds, hits or is about to grab Grozz;
+    `guardTarget`), `recall` (not from his dinner unless there's food in Grozz's hand, and then he has it), with
+    the older `sic`, `release`, `leash`. The lead is drawn in `drawFaces()` (stood up in the world, not on the floor).
+- **Caught and killed (WP3), `view/finale.ts`**: the second or three before a capture's fade or an ending's
+  newspaper (grabbed and cuffed; arrested and dragged off; shot; off the roof; the coach through the wall).
+  The people in it are "puppets": `staged()` lends their places to one frame's drawing and takes them back, and
+  `placeSprite` asks `pose()` for the picture. `update()` asks `finale.endReady(kind)` before showing the paper.
+  Frame-clocked with a hard stop. `finale.freeze = ms` holds a moment still for a test session's camera.
+- **The worn face (WP3)** is part of his sprite: `Recolour.mask` in `view/sprites.ts` paints it onto the head in
+  every frame of every sheet, per direction (`wornFace`: front, quarters, profile with the lace, the knot from
+  behind); `maskUp` is the in-between picture while it goes on (`maskOn()` in the scene: two seconds, in the
+  world). `drawFaces()` only draws the old overlay for figures that have no sprite.
 - `projection.ts`: one shared projection for both canvases (3D mode: pitch 38 degrees, yaw 17).
 - `three/`: `stage.ts`, `cam.ts`, `world3d.ts` (world from `layout.ts`), `bridge.ts` (Phaser sprites copied to
   depth-tested quads), `gfx.ts` (Phaser Graphics retargeted into the world), art, interiors, stands,
@@ -121,6 +155,13 @@ the game for good. Now:
 - Deploy copies the build into the `Glory-Quest` repository, which publishes itself (command in the handover).
 - Headless Chromium uses software graphics: 3 to 7 frames a second in 3D. Never judge frame rate there, and
   wait several seconds after a teleport before a screenshot.
+- QA steps added in WP3 (`session.cjs`): `hud` (the share of the screen under the HUD, every piece measured,
+  touch targets under 44 points), `menus` (taps, sheets and rings since the last count), `press` (a finger held
+  on a button), `tapwho` (a finger on the nearest person in the picture, held if asked). `tools/qa/batch.sh a b c`
+  plays scenarios one after another from a frozen copy of the build, so the game can be rebuilt meanwhile (never
+  rebuild `dist/` under a running session otherwise). `tools/qa/heads.cjs` renders a sprite variant's eight heads
+  enlarged (for painted-on things: wigs, the worn face). `until` now gives up in real time too (a day that has
+  ended never reaches its game-second limit).
 - Parallel work goes in separate git worktrees with declared file ownership, merged afterwards.
 
 ## Performance constraints

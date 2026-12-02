@@ -1,9 +1,9 @@
 {
  "name": "caught",
  "seed": "qa-caught",
- "about": "Caught and killed, shown before the fade or the paper (WP3). 1: he punches a steward and is grabbed: the hand on his collar where he stands, then the dip to black, then wherever he's been put. 2: off the stand roof with no parachute (the ending is set from the page; the animation is the game's). 3: shot by armed police (likewise). 4: arrested (likewise, with a steward put next to him): grabbed, cuffed, dragged off, then the paper. Frames are taken as fast as a scripted browser can: about two a second.",
+ "about": "Caught, shown (WP3): he punches a steward until he's grabbed. The hand on his collar where he stands, bent over and cuffed, the dip to black, and then wherever he has been put. A scripted browser draws too slowly to catch a second or three in the act, so each moment is held still at a few points for the camera (the 'held at' lines in steps.log) and then let run to its end.",
  "everyMs": 600000,
- "maxShots": 60,
+ "maxShots": 40,
  "steps": [
   {
    "do": "wait",
@@ -22,7 +22,7 @@
   },
   {
    "do": "eval",
-   "js": "const s=sc.s, pc=sc.pc; const g=Object.values(s.actors).filter(a=>['patrol','turnstile','doorguard'].includes(a.npc?.job)&&!a.dead&&a.downUntil<=s.tick).sort((a,b)=>Math.hypot(a.x-pc.x,a.y-pc.y)-Math.hypot(b.x-pc.x,b.y-pc.y))[0]; if(!g) return 'no steward'; g.x=pc.x+2.2; g.y=pc.y+0.4; g.npc.plan=[{k:'wait',s:30}]; return 'a steward beside him: '+g.name",
+   "js": "const s=sc.s, pc=sc.pc; const g=Object.values(s.actors).filter(a=>['patrol','turnstile','doorguard'].includes(a.npc?.job)&&!a.dead&&a.downUntil<=s.tick).sort((a,b)=>Math.hypot(a.x-pc.x,a.y-pc.y)-Math.hypot(b.x-pc.x,b.y-pc.y))[0]; if(!g) return 'no steward'; g.x=pc.x+2.2; g.y=pc.y+0.4; g.npc.plan=[{k:'wait',s:30}]; sc.finale.freeze = 200; return 'a steward beside him: '+g.name",
    "ms": 500
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "do": "shot",
-   "name": "1-before"
+   "name": "before"
   },
   {
    "do": "strike"
@@ -56,175 +56,53 @@
    "max": 40
   },
   {
-   "do": "shot",
-   "name": "1-grabbed-a"
-  },
-  {
-   "do": "shot",
-   "name": "1-grabbed-b"
-  },
-  {
-   "do": "shot",
-   "name": "1-grabbed-c"
-  },
-  {
-   "do": "wait",
-   "s": 3
-  },
-  {
-   "do": "shot",
-   "name": "1-where-he-was-put"
-  },
-  {
-   "do": "eval",
-   "js": "return 'custody '+!!sc.s.stadium.custody+', ending '+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')+', at '+sc.pc.x.toFixed(0)+','+sc.pc.y.toFixed(0)",
-   "ms": 500
-  },
-  {
-   "do": "click",
-   "sel": "[data-new], #menuBtn"
-  },
-  {
    "do": "wait",
    "s": 1
   },
   {
-   "do": "eval",
-   "js": "if (!sc.s.stadium.ending) { sc.closeSheet(); sc.newGame(); sc.setSpeed(1); } return 'a new day'",
-   "ms": 6000
-  },
-  {
-   "do": "tp",
-   "x": -30,
-   "y": 47.2,
-   "settle": 6
-  },
-  {
    "do": "shot",
-   "name": "2-before"
+   "name": "at-200ms-grabbed"
   },
   {
    "do": "eval",
-   "js": "const st=sc.s.stadium, pc=sc.pc; pc.dead=true; pc.downUntil=Number.MAX_SAFE_INTEGER; st.ending={kind:'fell',title:'Splat',text:'You jumped off the roof of the South Stand without a parachute. You were in the air for a little under two seconds. The man you landed next to has asked for a refund.'}; return 'off the roof'",
-   "ms": 50
+   "js": "sc.finale.freeze = 420; return 'held at 0.42 s: rocked back'",
+   "ms": 2200
   },
   {
    "do": "shot",
-   "name": "2-falling-a"
-  },
-  {
-   "do": "shot",
-   "name": "2-splat-b"
-  },
-  {
-   "do": "shot",
-   "name": "2-splat-c"
-  },
-  {
-   "do": "shot",
-   "name": "2-d"
-  },
-  {
-   "do": "wait",
-   "s": 3
-  },
-  {
-   "do": "shot",
-   "name": "2-the-paper"
-  },
-  {
-   "do": "click",
-   "sel": "[data-new]"
-  },
-  {
-   "do": "wait",
-   "s": 6
-  },
-  {
-   "do": "tp",
-   "x": -36,
-   "y": 54.5,
-   "settle": 6
+   "name": "at-420ms-rocked-back"
   },
   {
    "do": "eval",
-   "js": "const s=sc.s, st=s.stadium, pc=sc.pc; const o=Object.values(s.actors).filter(a=>a.npc&&(a.npc.job==='police'||a.npc.job==='armed')&&!a.npc.mounted)[0]; if(o){o.x=pc.x-5;o.y=pc.y+1; sc.finale.event({type:'gunshot',by:o.id});} st.ending={kind:'shot',title:'Shot dead',text:'Armed police. You were holding a kitchen knife and running, which in the training video is the bit where they shoot.'}; return 'shot by '+(o?o.name:'nobody')",
-   "ms": 50
+   "js": "sc.finale.freeze = 700; return 'held at 0.7 s: bent over and cuffed'",
+   "ms": 2200
   },
   {
    "do": "shot",
-   "name": "3-shot-a"
-  },
-  {
-   "do": "shot",
-   "name": "3-shot-b"
-  },
-  {
-   "do": "shot",
-   "name": "3-down-c"
-  },
-  {
-   "do": "shot",
-   "name": "3-d"
-  },
-  {
-   "do": "wait",
-   "s": 3
-  },
-  {
-   "do": "shot",
-   "name": "3-the-paper"
-  },
-  {
-   "do": "click",
-   "sel": "[data-new]"
-  },
-  {
-   "do": "wait",
-   "s": 6
-  },
-  {
-   "do": "tp",
-   "x": -36,
-   "y": 54.5,
-   "settle": 6
+   "name": "at-700ms-bent-over-and-cuffed"
   },
   {
    "do": "eval",
-   "js": "const s=sc.s, pc=sc.pc; const g=Object.values(s.actors).filter(a=>['patrol','turnstile','doorguard'].includes(a.npc?.job)&&!a.dead&&a.downUntil<=s.tick).sort((a,b)=>Math.hypot(a.x-pc.x,a.y-pc.y)-Math.hypot(b.x-pc.x,b.y-pc.y))[0]; if(!g) return 'no steward'; g.x=pc.x+2.2; g.y=pc.y+0.4; g.npc.plan=[{k:'wait',s:30}]; sc.finale.event({type:'caught',by:g.id,who:pc.id,intent:'arrest'}); s.stadium.ending={kind:'arrested',title:'Arrested',text:'Arrested at the ground.'}; return 'arrested by '+g.name",
-   "ms": 50
+   "js": "sc.finale.freeze = 1000; return 'held at 1 s: held'",
+   "ms": 2200
   },
   {
    "do": "shot",
-   "name": "4-grabbed-a"
+   "name": "at-1000ms-held"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = undefined; return 'let run'",
+   "ms": 5000
   },
   {
    "do": "shot",
-   "name": "4-cuffed-b"
+   "name": "where-he-was-put"
   },
   {
-   "do": "shot",
-   "name": "4-cuffed-c"
-  },
-  {
-   "do": "shot",
-   "name": "4-dragged-d"
-  },
-  {
-   "do": "shot",
-   "name": "4-dragged-e"
-  },
-  {
-   "do": "shot",
-   "name": "4-dragged-f"
-  },
-  {
-   "do": "wait",
-   "s": 3
-  },
-  {
-   "do": "shot",
-   "name": "4-the-paper"
+   "do": "eval",
+   "js": "const st=sc.s.stadium; return 'custody '+!!st.custody+', ending '+(st.ending?st.ending.kind:'none')+', inside the ground '+(sc.pc.y<44&&sc.pc.y>-61&&sc.pc.x>-56&&sc.pc.x<63)",
+   "ms": 500
   }
  ]
 }

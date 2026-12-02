@@ -14,6 +14,11 @@ Consistent light direction and contact shadows; assets must look like they belon
 - World: generated in 3D from `layout.ts` by `src/view/three/` with hand-built hero pieces (pub, stands,
   interiors, vehicles, the hydration plant). Characters, animals and many props are pixel sprites placed in
   the 3D scene by `three/bridge.ts`. Sprite definitions and frame counts: `src/view/sprites.ts`.
+- Painted onto the sprites at load (no new art files): recolours, wigs, the moustache, Grozz's bald head, and
+  since WP3 the worn face (`Recolour.mask`, `wornFace` in `sprites.ts`): eighteen rows of pixels from the front,
+  a profile with the bootlace, the knot from behind, on every frame of every sheet. Look at it with
+  `node tools/qa/heads.cjs out.png '[{"bald":1,"mask":15845285}]'`. If WP4's pipeline is adopted this becomes a
+  head swap on the rig.
 - PixelLab scripts: `tools/pl_char.py` (characters), `pl_obj8.py` (eight-direction objects), `pl_bld.py`
   (buildings), `pl_scene.py`, `pl_tiles.py`, `pl_world.py`, `pl_img.py`, `strip_bg.py`; `tools/art/` for
   icon helpers. Check the PixelLab balance before a batch.

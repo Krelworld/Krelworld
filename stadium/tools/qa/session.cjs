@@ -185,15 +185,18 @@ function serve(dir) {
           if (el.hidden || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05 || r.width < 2 || r.height < 2 || el.closest("[hidden]")) continue;
           const x0 = Math.max(0, Math.floor(r.left / G)), x1 = Math.min(cols, Math.ceil(r.right / G)), y0 = Math.max(0, Math.floor(r.top / G)), y1 = Math.min(rows, Math.ceil(r.bottom / G));
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) grid[y * cols + x] = 1;
-          parts.push({ id: el.id || el.className || el.tagName, w: Math.round(r.width), h: Math.round(r.height), text: (el.textContent || "").trim().slice(0, 40) });
+          // What a finger can land on: the button's own box, plus the invisible margin round it where it has one (.hit44).
+          const btn = el.tagName === "BUTTON", m = btn && el.classList.contains("hit44") ? parseFloat(getComputedStyle(el, "::before").top) || 0 : 0;
+          parts.push({ id: el.id || el.className || el.tagName, w: Math.round(r.width), h: Math.round(r.height), ...(btn ? { hitW: Math.round(r.width - 2 * m), hitH: Math.round(r.height - 2 * m) } : {}), text: (el.textContent || "").trim().slice(0, 40) });
         }
         let n = 0; for (const v of grid) n += v;
         const sc = window.__scene, world = [...(sc.bubbles ?? []), ...(sc.boards ?? [])].filter((t) => t.visible && t.text).length;
-        return { pct: Math.round((n / grid.length) * 1000) / 10, pieces: parts.length, worldText: world, small: parts.filter((q) => /BUTTON/i.test(q.id) || q.h < 44 || q.w < 44).length, parts };
+        const btns = parts.filter((q) => q.hitW !== undefined), small = btns.filter((q) => q.hitW < 44 || q.hitH < 44);
+        return { pct: Math.round((n / grid.length) * 1000) / 10, pieces: parts.length, worldText: world, buttons: btns.length, under44: small.map((q) => `${q.id} ${q.hitW}x${q.hitH}`), parts };
       });
       const f = path.join(OUT, "hud.json"), all = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
       all.push({ name: st.name ?? "hud", ...m }); fs.writeFileSync(f, JSON.stringify(all, null, 1));
-      fs.appendFileSync(path.join(OUT, "steps.log"), `hud ${st.name ?? ""}: ${m.pct}% of the screen, ${m.pieces} pieces, ${m.worldText} in the world\n`);
+      fs.appendFileSync(path.join(OUT, "steps.log"), `hud ${st.name ?? ""}: ${m.pct}% of the screen, ${m.pieces} pieces, ${m.worldText} in the world; ${m.buttons} buttons, touch targets under 44 points: ${m.under44.length ? m.under44.join(", ") : "none"}\n`);
       await shot(`hud-${st.name ?? "x"}`);
     }
     else if (st.do === "press") {

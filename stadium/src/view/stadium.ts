@@ -312,6 +312,8 @@ export class StadiumScene extends Phaser.Scene {
     setPace({ kickoffAt: 540, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
     this.introFor(campaign);
+    // (A new day starts clean: no strip left over from the cabin, no fight mode, no moment half played.)
+    { const c = document.getElementById("custody"); if (c) c.hidden = true; this.stripOn = ""; this.hands.setCombat(false); this.finale.reset(); document.body.classList.remove("grab"); document.getElementById("fade")?.classList.remove("on", "mine"); }
     this.d3?.buildCrowd(this.s.match!.teams[1]);
     const w = this.w;
     new Commentator(w, w.bus, (l) => this.matchLine(l.text, l.big));
@@ -532,7 +534,9 @@ export class StadiumScene extends Phaser.Scene {
         break;
       }
       case "smoke": a.play("flare", 0.4 + near(e.x, e.y, 40) * 0.6); break;
-      case "dog_bite": { const v = s.actors[e.who]; const k = near(v?.x ?? 0, v?.y ?? 0, 30); if (e.maul) a.play("dog_maul", 0.3 + k * 0.7, { minGap: 1.2 }); else { a.play("pit_gnash", 0.4 + k * 0.6, { minGap: 0.6 }); a.play("punch", 0.5); } break; }
+      case "dog_bite": { const v = s.actors[e.who]; const k = near(v?.x ?? 0, v?.y ?? 0, 30);
+        // Every bite shows (WP3): blood off the man in the direction the dog's pulling, a jolt, a wet patch that grows with the mauling.
+        { const dg = s.stadium!.dog, dog = dg ? s.actors[dg.id] : undefined; if (v && dog && k > 0) { const dx = dog.x - v.x, dy = dog.y - v.y, l = Math.hypot(dx, dy) || 1; this.spray(v.x, v.y, 0.5, dx / l, dy / l, e.maul ? 14 : 8, 1.1); this.flashAt.set(v.id, performance.now()); if (e.maul) this.pools.push({ x: v.x, y: v.y + 0.1, r: 0.08, max: 0.5, grow: 0.25 }); if (k > 0.5) { this.trauma = Math.min(1, this.trauma + 0.25); this.buzz(20); } } } if (e.maul) a.play("dog_maul", 0.3 + k * 0.7, { minGap: 1.2 }); else { a.play("pit_gnash", 0.4 + k * 0.6, { minGap: 0.6 }); a.play("punch", 0.5); } break; }
       case "dog_loose": a.play("pit_bark", 1, { minGap: 0.3 }); break;
       case "bus_hit": { a.play("bodyfall", 0.9); { const who = s.actors[e.who], bv = s.stadium!.vehicles.bus; if (who && bv) { this.spray(who.x, who.y, 1, Math.cos(bv.facing), Math.sin(bv.facing), e.hard ? 40 : 18, 1.8); if (e.hard) this.pools.push({ x: who.x, y: who.y, r: 0.1, max: 1.1, grow: 0.5 }); this.trauma = Math.min(1, this.trauma + 0.5); } } a.play("horn", 0.6, { minGap: 1 }); const v = s.stadium!.vehicles.bus; if (v && v.drivenBy === pcId) { this.d3.hit(s, e.who, e.hard, v.facing, v.speed, !!e.dodger); this.hitStopUntil = performance.now() + (e.hard ? 120 : 70); } break; }
       case "dive": if (s.stadium!.vehicles.bus?.drivenBy === pcId) this.d3.dodge(s); break;
@@ -1918,6 +1922,8 @@ export class StadiumScene extends Phaser.Scene {
         g.fillStyle(0xc9ced6, 1).fillCircle(pts[N][0], pts[N][1], 1.5 * u);
       }
     }
+    // The cuffs going on, in a capture (finale.ts).
+    this.finale.paint(g, p3 ? (x, y, b) => p3.at(x, y, b) : null, (x, y) => P.sx(x, y), (x, y, z) => P.sy(x, y, z), u);
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && this.pc) {
       const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.pc;
@@ -4627,7 +4633,7 @@ export class StadiumScene extends Phaser.Scene {
     if (!pc) return;
     $("money").textContent = `£${pc.money}`;
     const area = areaAt(pc.x, pc.y);
-    const bad = looksOutOfPlace(this.w, pc);
+    const bad = looksOutOfPlace(this.w, pc) && !st.custody; // (held somewhere, he's where they put him)
     const busV = st.vehicles.bus;
     // The place name shows for a moment when you walk somewhere new; otherwise, what you're here to do.
     if (area.name !== this.lastArea) { this.lastArea = area.name; this.areaShownAt = performance.now(); }

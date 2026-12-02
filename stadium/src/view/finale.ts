@@ -22,7 +22,7 @@ import type { Clip } from "./audio";
 type Pose = "stand" | "walk" | "hit" | "bent" | "fall" | "lying";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
 type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital";
-const DUR: Record<Kind, number> = { grab: 1050, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300 };
+const DUR: Record<Kind, number> = { grab: 1500, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300 };
 const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
 
 export class Finale {
@@ -32,6 +32,9 @@ export class Finale {
   /** Who last got a hand on him (or shot at him), for the ending that follows. */
   private last: { id: string; at: number } | null = null;
   private endKind: string | null = null;
+  /** For looking at it (a scripted browser draws too slowly to catch three seconds in the act): hold the moment at
+   *  this many milliseconds in. Set from a test session only; undefined in play. */
+  freeze: number | undefined;
   private endDone = false;
 
   get on(): boolean { return !!this.act; }
@@ -83,7 +86,9 @@ export class Finale {
         .map((a) => ({ a, d: Math.hypot(a.x - pc.x, a.y - pc.y) })).filter((o) => o.d < 14).sort((p, q) => p.d - q.d)[0]?.a;
       if (g) {
         const dx = g.x - pc.x, dy = g.y - pc.y, l = Math.hypot(dx, dy) || 1;
-        act.g = { id: g.id, x0: g.x, y0: g.y, ax: pc.x + (dx / l) * 0.8, ay: pc.y + (dy / l) * 0.8 };
+        // (A man on a horse stops a horse's length off.)
+        const off = g.npc?.mounted ? 1.7 : 0.8;
+        act.g = { id: g.id, x0: g.x, y0: g.y, ax: pc.x + (dx / l) * off, ay: pc.y + (dy / l) * off };
         // Dragged off the way the man came.
         act.away = { x: dx / l, y: dy / l };
         act.from = { x: g.x, y: g.y };
@@ -102,7 +107,8 @@ export class Finale {
   step(): void {
     const a = this.act, sc = this.sc;
     if (!a) return;
-    const now = performance.now(), t = now - a.t0, pc = sc.pc;
+    const now = performance.now(), t = this.freeze ?? now - a.t0, pc = sc.pc;
+    if (this.freeze !== undefined) sc.startCine(1e5, { focus: a.focus, zoomAdd: a.kind === "grab" ? 0.6 : 1, caption: "" });
     const once = (name: string, at: number, f: () => void) => { if (t >= at && !a.done.has(name)) { a.done.add(name); try { f(); } catch { /* an effect is never worth a stuck ending */ } } };
     const ease = (k: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
     const play = (c: string, v: number) => sc.audio.play(c as Clip, v);
@@ -122,12 +128,14 @@ export class Finale {
       else if (t < dragAt) {
         // Cuffed: bent over with his back to him, two clicks.
         P.set(pc.id, { x: p0.x, y: p0.y, facing: toG + Math.PI, pose: "bent", k: 0 });
+        this.cuffs = { x: p0.x - Math.cos(toG) * 0.22, y: p0.y - Math.sin(toG) * 0.22, on: t >= cuffAt + 260 ? 2 : t >= cuffAt + 60 ? 1 : 0, at: a.t0 + cuffAt + (t >= cuffAt + 260 ? 260 : 60) };
         once("click1", cuffAt + 60, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); });
-        once("click2", cuffAt + 260, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); sc.buzz(15); });
+        once("click2", cuffAt + 260, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); sc.buzz(15); sc.popup(p0.x, p0.y - 0.2, "CLICK", "#e8edf2"); });
       } else {
         // Dragged: off the way they came, Grozz on his back behind, having his say.
         const d = ((t - dragAt) / 1000) * 2.1, gx = (a.g?.ax ?? p0.x) + a.away.x * d, gy = (a.g?.ay ?? p0.y) + a.away.y * d, fa = Math.atan2(a.away.y, a.away.x);
         grabber(gx, gy, fa, "walk");
+        this.cuffs = null;
         const lag = Math.max(0, d - 0.25);
         P.set(pc.id, { x: p0.x + a.away.x * lag, y: p0.y + a.away.y * lag, facing: fa + Math.PI, pose: "lying", k: 1 });
         a.focus.x = p0.x + a.away.x * lag * 0.6; a.focus.y = p0.y + a.away.y * lag * 0.6;
@@ -169,7 +177,7 @@ export class Finale {
     const a = this.act, sc = this.sc;
     if (!a) return;
     this.act = null;
-    this.puppets.clear();
+    this.puppets.clear(); this.cuffs = null;
     document.body.classList.remove("grab");
     sc.cine = null; document.body.classList.remove("cine");
     const f = document.getElementById("fade")!;
@@ -182,6 +190,22 @@ export class Finale {
       // (The paper comes up over the dark; then the dark goes.)
       setTimeout(() => f.classList.remove("on", "mine"), 500);
     }
+  }
+
+  /** The cuffs going on: one bracelet, then the other, behind his back, with a glint as each one shuts. */
+  private cuffs: { x: number; y: number; on: number; at: number } | null = null;
+  /** Drawn with the other marks that stand on people (the scene's drawFaces). `u` is a thirty-second of a metre on screen. */
+  paint(g: Phaser.GameObjects.Graphics, at: ((x: number, y: number, bias?: number) => unknown) | null, sx: (x: number, y: number) => number, sy: (x: number, y: number, z?: number) => number, u: number): void {
+    const c = this.cuffs;
+    if (!c || !c.on) return;
+    at?.(c.x, c.y, 0.2);
+    const x = sx(c.x, c.y), y = sy(c.x, c.y, 0.98), glint = Math.max(0, 1 - (performance.now() - c.at) / 260);
+    for (let i = 0; i < c.on; i++) {
+      const cx = x + (i ? 3.4 : -3.4) * u;
+      g.fillStyle(0x15181c, 1).fillCircle(cx, y, 3.3 * u).fillStyle(0xc9d2da, 1).fillCircle(cx, y, 2.5 * u).fillStyle(0x2a2f36, 1).fillCircle(cx, y, 1.2 * u);
+    }
+    if (c.on === 2) g.fillStyle(0x8f99a3, 1).fillRect(x - 1.6 * u, y - 0.6 * u, 3.2 * u, 1.2 * u);
+    if (glint > 0) { const gx = x + (c.on === 2 ? 3.4 : -3.4) * u; g.fillStyle(0xffffff, glint).fillRect(gx - 5 * u * glint, y - 0.5 * u, 10 * u * glint, 1 * u).fillRect(gx - 0.5 * u, y - 5 * u * glint, 1 * u, 10 * u * glint); }
   }
 
   /** The day has ended: may the paper come up yet? Starts the ending's moment the first time it is asked. */

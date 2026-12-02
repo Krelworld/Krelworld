@@ -1,0 +1,82 @@
+{
+ "name": "arrested",
+ "seed": "qa-arrested",
+ "about": "Arrested, shown before the paper (WP3): grabbed, cuffed, dragged off shouting, the dip to black, then the newspaper. (The arrest is set from the page with a steward put beside him; the moment is the game's.) A scripted browser draws too slowly to catch a second or three in the act, so each moment is held still at a few points for the camera (the 'held at' lines in steps.log) and then let run to its end.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "walk",
+   "x": -36,
+   "y": 54.5,
+   "r": 1.5,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, pc=sc.pc; const g=Object.values(s.actors).filter(a=>['patrol','turnstile','doorguard'].includes(a.npc?.job)&&!a.dead&&a.downUntil<=s.tick).sort((a,b)=>Math.hypot(a.x-pc.x,a.y-pc.y)-Math.hypot(b.x-pc.x,b.y-pc.y))[0]; if(!g) return 'no steward'; g.x=pc.x+2.2; g.y=pc.y+0.4; g.npc.plan=[{k:'wait',s:30}]; sc.finale.freeze = 250; sc.finale.event({type:'caught',by:g.id,who:pc.id,intent:'arrest'}); s.stadium.ending={kind:'arrested',title:'Arrested',text:'Arrested at the ground.'}; return 'arrested by '+g.name",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "at-250ms-grabbed"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 800; return 'held at 0.8 s: bent over and cuffed'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-800ms-bent-over-and-cuffed"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 1600; return 'held at 1.6 s: dragged off'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-1600ms-dragged-off"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 2300; return 'held at 2.3 s: dragged and shouting'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-2300ms-dragged-and-shouting"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 2900; return 'held at 2.9 s: nearly gone'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-2900ms-nearly-gone"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = undefined; return 'let run'",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "name": "fell",
+ "seed": "qa-fell",
+ "about": "Off the stand roof with no parachute, shown before the paper (WP3): the last of the drop, the splat, what's left, the dip to black, then the newspaper. (The ending is set from the page; the moment is the game's.) A scripted browser draws too slowly to catch a second or three in the act, so each moment is held still at a few points for the camera (the 'held at' lines in steps.log) and then let run to its end.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "tp",
+   "x": -30,
+   "y": 47.5,
+   "settle": 6
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, pc=sc.pc; pc.dead=true; pc.downUntil=Number.MAX_SAFE_INTEGER; sc.finale.freeze = 150; st.ending={kind:'fell',title:'Splat',text:'You jumped off the roof of the South Stand without a parachute. You were in the air for a little under two seconds. The man you landed next to has asked for a refund.'}; return 'off the roof'",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "at-150ms-falling"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 450; return 'held at 0.45 s: nearly down'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-450ms-nearly-down"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 700; return 'held at 0.7 s: splat'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-700ms-splat"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 1300; return 'held at 1.3 s: what is left'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-1300ms-what-is-left"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 2200; return 'held at 2.2 s: still'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-2200ms-still"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = undefined; return 'let run'",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  }
+ ]
+}

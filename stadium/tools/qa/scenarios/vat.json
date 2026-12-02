@@ -11,7 +11,7 @@
   { "do": "walk", "x": -66.0, "y": 68.5, "r": 1.2, "max": 90 },
   { "do": "wait", "s": 1 },
   { "do": "shot", "name": "the-vat-from-the-alley" },
-  { "do": "tp", "x": -65.5, "y": 65.6, "settle": 3 },
+  { "do": "tp", "x": -66.1, "y": 64.9, "settle": 3 },
   { "do": "shot", "name": "at-the-vat-no-glass" },
   { "do": "until", "event": "vat_gush", "max": 25 },
   { "do": "wait", "s": 0.5 },

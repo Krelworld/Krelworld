@@ -195,10 +195,10 @@ export const PLANT = {
 };
 /** The pub's waste vat (vat.ts): an open tank in the alley beside the pub's west wall, outside the toilet
  *  cubicle. The waste pipe comes through the wall (`wallX`) at `pipeZ` and runs out over the tank to a spout at
- *  `spoutX`. It stands two metres clear of the wall because the camera sits east of south: anything nearer is
+ *  `spoutX`. It stands well clear of the wall, across the alley, because the camera sits east of south: anything nearer is
  *  behind the pub. Solid in the game only (`setVenue`), and not at the semi-final, where the pub is a fan zone
  *  with no walls. `stand` is where to stand to fill a glass. */
-export const VAT = { x0: -66.5, y0: 62.4, x1: -64.5, y1: 64.4, h: 1.05, wallX: -62.5, spoutX: -65.3, pipeY: 63.4, pipeZ: 2.2, stand: { x: -65.5, y: 65.2 } };
+export const VAT = { x0: -69.0, y0: 62.4, x1: -67.0, y1: 64.4, h: 1.05, wallX: -62.5, spoutX: -67.8, pipeY: 63.4, pipeZ: 2.2, stand: { x: -68.0, y: 65.2 } };
 export const hasVat = () => PACE.calm && VENUE.id !== "sf";
 /** The ball works (balls.ts): a vending machine of official experimental balls and a feeder in the top corner
  *  of the pub yard, west of the hydration plant; a lift up the feeder's back; an overhead cage run north over

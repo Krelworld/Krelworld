@@ -49,7 +49,7 @@ test("the vat: it stands in the alley by the pub toilets, clear of the wall, and
   const path = findPath(a.x, a.y, VAT.stand.x, VAT.stand.y);
   assert.ok(path && path.length > 1, "a way from the yard to the vat");
   assert.ok(findPath(-66, 84, -66, 50), "the alley still goes through, north to south");
-  assert.ok(VAT.x0 - -70 > 1.2 && VAT.wallX - VAT.x1 > 1.2, "room to pass on both sides");
+  assert.ok(VAT.wallX - VAT.x1 > 3, "room to pass between it and the pub");
   // Empty glasses where he'll see them: by the tank, and by where he's dropped.
   const glasses = Object.values(g.w.state.items).filter((i) => i.def === "pint_glass" && i.loc.k === "ground").map((i) => i.loc as { x: number; y: number });
   assert.ok(glasses.filter((p) => Math.hypot(p.x - VAT.stand.x, p.y - VAT.stand.y) < 3).length >= 2, "two by the vat");

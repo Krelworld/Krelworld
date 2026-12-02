@@ -125,21 +125,23 @@ export function drawVat(sc: Host): void {
   }
 
   // The pipe: a cough of it every so often (the sim says when), a drip the rest of the time.
-  const k = vv.since < GUSH_SECS ? Math.sin(Math.PI * Math.min(1, vv.since / GUSH_SECS)) ** 0.5 : 0;
+  // (QA: `window.__vatGush = seconds` holds the cough at one moment for a still.)
+  const since = ((globalThis as any).__vatGush as number | undefined) ?? vv.since;
+  const k = since < GUSH_SECS ? Math.sin(Math.PI * Math.min(1, since / GUSH_SECS)) ** 0.5 : 0;
   p3?.at(sx, sy + 0.2, 0.05);
   const x0 = X(sx, sy), yTop = Y(sx, sy, mouth), yBot = Y(sx, sy, top);
   if (k > 0.02) {
-    const wd = (5 + 7 * k) * u;
+    const wd = (8 + 10 * k) * u;
     for (let i = 0; i < 6; i++) {
       const a = yTop + ((yBot - yTop) * i) / 6, b = yTop + ((yBot - yTop) * (i + 1)) / 6, wob = Math.sin(now / 55 + i * 1.3) * 1.2 * u, wide = wd * (1 + i * 0.07);
       g.fillStyle(VATC.filthDark, 1).fillRect(x0 - wide / 2 - u + wob, a, wide + 2 * u, b - a + 1);
       g.fillStyle(VATC.filth, 1).fillRect(x0 - wide / 2 + wob, a, wide, b - a + 1);
-      g.fillStyle(VATC.filthLight, 0.9).fillRect(x0 - wide / 4 + wob, a, wide * 0.22, b - a + 1);
+      g.fillStyle(0xc8a85a, 1).fillRect(x0 - wide / 4 + wob, a, wide * 0.22, b - a + 1);
     }
     // Lumps in it, and where it lands.
     for (let i = 0; i < 3; i++) { const t = ((now / 380 + i / 3) % 1), y = yTop + (yBot - yTop) * t; g.fillStyle(INK, 1).fillEllipse(x0 + Math.sin(i * 2.1) * 2 * u, y, 6.5 * u, 5 * u); g.fillStyle(0x3a2408, 1).fillEllipse(x0 + Math.sin(i * 2.1) * 2 * u, y, 5 * u, 3.6 * u); }
-    for (let i = 0; i < 3; i++) { const t = ((now / 420 + i / 3) % 1), r = (6 + t * 20) * u * k; g.lineStyle(1.6 * u, VATC.filthLight, (1 - t) * 0.9).strokeEllipse(x0, yBot, r * 2, r * 1.1); }
-    for (let i = 0; i < 7; i++) { const t = ((now / 300 + i * 0.37) % 1), an = i * 0.9 + 0.3, d = t * 13 * u * k; g.fillStyle(i % 2 ? VATC.filth : VATC.filthLight, 1 - t * 0.6).fillCircle(x0 + Math.cos(an) * d * 1.5, yBot - Math.sin(Math.PI * t) * (9 + (i % 3) * 4) * u * k, (1.6 + (i % 2)) * u); }
+    for (let i = 0; i < 3; i++) { const t = ((now / 420 + i / 3) % 1), r = (6 + t * 20) * u * k; g.lineStyle(2.2 * u, 0xd8c078, (1 - t) * 0.95).strokeEllipse(x0, yBot, r * 2.4, r * 1.3); }
+    for (let i = 0; i < 7; i++) { const t = ((now / 300 + i * 0.37) % 1), an = i * 0.9 + 0.3, d = t * 13 * u * k; g.fillStyle(i % 2 ? VATC.filth : 0xd8c078, 1 - t * 0.5).fillCircle(x0 + Math.cos(an) * d * 2.2, yBot - Math.sin(Math.PI * t) * (14 + (i % 3) * 6) * u * k, (2.2 + (i % 2)) * u); }
   } else {
     const t = (now % 2600) / 2600;
     if (t < 0.25) { const y = yTop + (yBot - yTop) * (t / 0.25) ** 2; g.fillStyle(VATC.filth, 1).fillEllipse(x0, y, 2.6 * u, 4.2 * u); }

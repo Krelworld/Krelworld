@@ -119,7 +119,7 @@ const DEF: SchemeDef = {
   init: (w, sc) => {
     const s = w.state;
     // Empties where he will see them: two on the ground by the tank, one by where the coach drops him.
-    for (const [x, y] of [[VAT.x0 - 0.5, VAT.y1 + 0.5], [VAT.x0 + 0.5, VAT.y1 + 0.9], [-27.6, 67.3]] as const) spawnItem(s, "pint_glass", { k: "ground", x: mx(x), y });
+    for (const [x, y] of [[VAT.x1 + 0.5, VAT.y1 + 0.5], [VAT.x1 - 0.5, VAT.y1 + 0.9], [-27.6, 67.3]] as const) spawnItem(s, "pint_glass", { k: "ground", x: mx(x), y });
     sc.vars.gushAt = 0; sc.vars.next = s.tick + 60 * 4;
     // Drunk by Grozz himself: up it comes (and the laxative in it does the rest, later: rules.ts). The glass is his again.
     w.bus.on((e) => {

@@ -1,0 +1,33 @@
+{
+ "name": "vat-look",
+ "seed": "qa-vat-look",
+ "about": "A short look at the pub's waste vat: from down the alley, from beside it while the pipe coughs and between coughs, the button with a glass in his hand, and the bag.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "tp", "x": -66.0, "y": 69.5, "settle": 3 },
+  { "do": "shot", "name": "from-down-the-alley" },
+  { "do": "tp", "x": -66.1, "y": 64.9, "settle": 3 },
+  { "do": "shot", "name": "beside-it" },
+  { "do": "until", "event": "vat_gush", "max": 25 },
+  { "do": "wait", "s": 0.5 },
+  { "do": "shot", "name": "the-pipe-gushing-a" },
+  { "do": "shot", "name": "the-pipe-gushing-b" },
+  { "do": "wait", "s": 3 },
+  { "do": "shot", "name": "between-gushes" },
+  { "do": "eval", "js": "window.__vatGush = 1.2; return 'held: the pipe mid-cough'" },
+  { "do": "wait", "s": 0.5 },
+  { "do": "shot", "name": "the-pipe-gushing-held" },
+  { "do": "eval", "js": "delete window.__vatGush; return 'let go'" },
+  { "do": "option", "match": "pint glass" },
+  { "do": "wait", "s": 1 },
+  { "do": "shot", "name": "the-button" },
+  { "do": "act" },
+  { "do": "wait", "s": 1 },
+  { "do": "shot", "name": "filled" },
+  { "do": "eval", "js": "return 'carrying ' + [sc.pc.hand, ...sc.pc.pockets].filter(Boolean).map(id => sc.s.items[id].def).join(',') + ' audio ' + JSON.stringify((window.__audioLog || []).filter(a => /sewer|gulp|splat/.test(a[0])))" },
+  { "do": "tp", "x": -68.0, "y": 65.3, "settle": 2 },
+  { "do": "shot", "name": "stood-in-front-of-it" }
+ ]
+}

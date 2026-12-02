@@ -40,6 +40,38 @@
   Also in it, on the owner's word mid-package: the Preparation Centre is a factory building (it was first an open row of
   machines), it is made hard to miss, and Grozz has a battery of things to say over the tannoy.
 
+## Preparations moved into the ground (2 Dec, after WP7; on a helper's worktree branch, NOT merged, NOT deployed)
+
+The owner's decision: the Preparation Centre building goes; what it did is kept and moved behind the access the game
+already has. Sections 1 to 3 and 7 of "WP7: what was done" below describe a building that no longer exists; 4 to 6 and 8
+(the football, the combinations, the commentary, the tannoy) are unchanged.
+
+- **Removed:** the works on the plaza (area, walls, 3D building and hall, 2D slabs), the dial, the mast and tube and
+  their cut-aways, the Operative and his lines, PREP CENTRE on the fingerpost and the map label, the two supporters'
+  lines, the tannoy line (and its recording), six machine and tube sounds. The programme stall is back where it was.
+- **Where it is now** (`stadium/preparations.ts`, `FIXTURES` in `layout.ts`, `view/three/preprooms.ts`, `prepView.ts`):
+  each dressing room has a tactics board on the back wall (three cards: "Pin ALL OUT ATTACK", "Pin PARK THE BUS", "Pin
+  MARK THEIR KEEPER") and a tape player on a table (five tapes: "Play them MANNERS", "Play them TEAMWORK", "Play ME ME
+  ME", "Play them KILL", "Play them DISCIPLINE"); the kit room has a boot rack a side ("Spring their boots", "Issue the
+  celebration programme"); the officials' room has the VAR telex ("Complain about England", "Complain about the
+  visitors"). The line over the button names the side, what it does and when. Labels are four words at most because
+  the main button shows the first four.
+- **Whose:** a dressing room's things are that room's team's, all of it. Position groups and the star are dropped.
+- **When:** in the room at once (`prep_sent` and `prep_landed` in the same tick); in force at kick-off, or at the next
+  break once the match is on; VAR at once. A later one from the same thing replaces the earlier for that side. The
+  day's first says when it takes hold, on the strip.
+- **Access** is the role table, untouched: either side's kit for both dressing rooms and the kit room; police, the
+  lion, chef's whites (and a medic) for the kit room only; the referee's kit alone for the officials' room; a
+  steward's vest or overalls for none. Being seen at it by staff is an incident (severity 1, as the rigs are), which
+  blows a uniform. Players and officials are not witnesses (the existing rule).
+- **The one hint:** the "make England win" objective says "Matches get fixed in the dressing rooms, the kit room and
+  the officials' room. You'll need to look like you belong." until he has used one.
+- **Seen** (phone-sized headless Chromium, 3D): `prep-away`, `prep-kitroom`, `prep-officials`, `prep-home`,
+  `prep-plaza`. **Tested:** `prep` (14), `booth`, `pranks`, `football`, `roles`, `option_e`. **Not run:** the slow
+  suites (`stadium`, `new`), though the layout changed (a building gone, a table in each dressing room, two racks, a
+  telex); `balls`, `special` and the rest of the fast suites. **Not seen:** a real iPhone; the semi-final's mirrored
+  rooms; the 2D fallback; a card pinned up during play waiting for the break. **Not heard:** anything. No critic run.
+
 ## WP7: what was done
 
 1. **The Preparation Centre** (`stadium/prepcentre.ts`, `view/three/prepcentre.ts`, `view/prepView.ts`, `view/prepWorks.ts`):

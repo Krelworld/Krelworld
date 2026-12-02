@@ -8,7 +8,8 @@
   WP5 and WP6 together, with the fixes from the owner's phone of 2 Dec, deployed on his word ("Go for it"). No
   source map was uploaded (no Sentry CLI in this container), so stacks in Sentry for this build are unreadable.
   Before it: every fast suite, `stress-capture`, `stress-chase`, `stress-faults`, `rampage` and `balls-buy` passed
-  on the build; the slow suites were last run in full before the WP5 critic's revisions.
+  on the build, and the slow `stadium` suite in full on the same code (73 of 73, finished just after the deploy);
+  `new` was last run in full before the WP5 critic's revisions.
 - **Branch:** `claude/determined-lamport-hhdywr`, pushed. WP4 (the art benchmark) runs in another session on the
   same branch: fetch and merge before every push, never force-push, and leave its files alone (Blender, Meshy,
   the benchmark assets).

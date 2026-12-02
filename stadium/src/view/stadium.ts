@@ -969,13 +969,35 @@ class StadiumScene extends Phaser.Scene {
   /** What's drawn as inside: changes while the screen is black, not before. */
   roomShown: string | null = null;
   roomMask: Phaser.GameObjects.Graphics | null = null;
+  /** One per trip through a door. A timer or a doorway beat from an earlier trip that finds a newer one under
+   *  way does nothing: two trips in quick succession are one dip, never a dip with a blink in the middle. */
+  doorGen = 0;
+  /** Metres outside a building's walls at which he counts as having gone in, and as having come out. */
+  static readonly ROOM_IN = 0.3;
+  static readonly ROOM_OUT = 1.1;
+  /** The room the camera last framed (its zoom is snapped when this changes). */
+  framedRoom: string | null = null;
   enterRoom(id: string | null) {
     const first = this.roomId === null && id === null;
     this.roomId = id;
+    const gen = ++this.doorGen, mine = () => gen === this.doorGen;
     if (first || !this.started) { this.roomSnap = true; this.roomShown = id; return; }
-    // Through the door: a quick dip to black, the camera already where it needs to be when it lifts.
+    // Turned round in the doorway: the beat for the room he's left stops, and its name comes down.
+    if (this.doorway.open) this.doorway.stop();
+    if (!id) { clearTimeout(this.cardTimer); $("roomCard").hidden = true; }
+    // Through the door: a quick dip to black, the camera already where it needs to be when it lifts. The room
+    // changes once the screen is black (when the fade gets there, or after 200 ms whatever), and not before.
     const f = $("fade");
     f.classList.add("door", "on");
+    let swapped = false, beat = false;
+    const lift = () => { if (!mine()) return; f.classList.remove("on"); setTimeout(() => { if (mine()) f.classList.remove("door"); }, 250); };
+    const swap = () => {
+      if (swapped || !mine()) return;
+      swapped = true; this.roomSnap = true; this.roomShown = this.roomId;
+      if (!beat) setTimeout(lift, 60);
+    };
+    f.addEventListener("transitionend", swap, { once: true });
+    setTimeout(swap, 200);
     this.audio.play("op_door" as Clip, 0.35, { minGap: 0.5 });
     // What the place sounds like as the door goes: the bell on its spring over a shop door, the
     // bookie's electronic chime, the bell on the hotel desk, the pub's roar. And its name, in its
@@ -994,20 +1016,18 @@ class StadiumScene extends Phaser.Scene {
         const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`, kind = b.doors[0]?.kind;
         const door = kind === "pub" ? "door_pub" : kind === "shop" ? "door_shop" : kind === "glass" ? "door_steel" : "door_shut";
         const { base, rc } = this.spriteFor(pc), key = this.bank.variant(base, rc);
-        setTimeout(() => { this.roomSnap = true; this.roomShown = this.roomId; }, 120);
+        beat = true;
         void this.doorway.play({ door, sign: b.sign.text, bg: hex(b.sign.bg), fg: hex(b.sign.fg), wall: ({ pub: "#1f3b2a", charity: "#7da597", surplus: "#55603f", bookies: "#2e3a2e", hotel: "#cfc6b4", cabin: "#6f7a62" } as Record<string, string>)[b.id] ?? "#555",
           walk: (i) => {
             const tk = this.textures.exists(`${key}-walk`) ? `${key}-walk` : `${key}-rot`;
             if (!this.textures.exists(tk)) return null;
             const fr = this.textures.getFrame(tk, tk.endsWith("-walk") ? dirIndex(-Math.PI / 2) * 8 + i : dirIndex(-Math.PI / 2));
             return { img: fr.source.image as CanvasImageSource, sx: fr.cutX, sy: fr.cutY, sw: fr.cutWidth, sh: fr.cutHeight, foot: feetOf(base) };
-          } }).then(() => { f.classList.remove("on"); setTimeout(() => f.classList.remove("door"), 250); this.roomCard(b); });
+          } }).then(() => { if (!mine()) return; swap(); lift(); this.roomCard(b); });
         return;
       }
       this.roomCard(b);
     }
-    setTimeout(() => { this.roomSnap = true; this.roomShown = this.roomId; }, 120);
-    setTimeout(() => { f.classList.remove("on"); setTimeout(() => f.classList.remove("door"), 250); }, 170);
   }
   /** The lead or fix you've chosen to follow (Hitman's tracked mission story). Optional, one at a time. */
   tracked: Tracked | null = null;
@@ -1225,7 +1245,8 @@ class StadiumScene extends Phaser.Scene {
     const g = this.roomMask.clear();
     if (!room) return;
     const P = this.P, v = this.cameras.main.worldView, r = room.rect, pad = 40;
-    const x0 = P.sx(r.x0, 0) - 2, x1 = P.sx(r.x1, 0) + 2, y0 = P.sy(0, r.y0) - 3.2 * P.S, y1 = P.sy(0, r.y1) + 4;
+    // (Down to his feet if he's on the doorstep: he's still counted as in until he's a stride clear.)
+    const pc = this.pc, x0 = P.sx(r.x0, 0) - 2, x1 = P.sx(r.x1, 0) + 2, y0 = P.sy(0, r.y0) - 3.2 * P.S, y1 = Math.max(P.sy(0, r.y1) + 4, pc ? P.sy(0, pc.y) + 6 : -Infinity);
     const X0 = v.x - pad, X1 = v.right + pad, Y0 = v.y - pad, Y1 = v.bottom + pad;
     g.fillStyle(0x07080b, 1);
     g.fillRect(X0, Y0, X1 - X0, Math.max(0, y0 - Y0));
@@ -3230,9 +3251,16 @@ class StadiumScene extends Phaser.Scene {
     if (pc) ty -= (this.liftOf(pc) * (pc.roof ? 1 : 0.75) + (pc.chute ? 3 * 0.75 : 0)) * P.S;
     // Indoors (Stardew's and Zelda's rooms): through the door is a fade, then the room on its own,
     // framed in the middle of the screen, with the street blacked out round it.
-    const inNow = pc && !pc.roof && !pc.hiddenIn ? this.blds.find((b2) => pc.x > b2.rect.x0 - 0.3 && pc.x < b2.rect.x1 + 0.3 && pc.y > b2.rect.y0 - 0.3 && pc.y < b2.rect.y1 + 0.3) : undefined;
+    // In at a step past the door frame; out only a good stride clear of it, so a man dithering on the doorstep
+    // (or nudged back by the frame) isn't dipped to black on every wobble.
+    const inR = (b2: BuildingSpec, m: number) => !!pc && pc.x > b2.rect.x0 - m && pc.x < b2.rect.x1 + m && pc.y > b2.rect.y0 - m && pc.y < b2.rect.y1 + m;
+    const was = this.roomId ? this.blds.find((b2) => b2.id === this.roomId) : undefined;
+    const inNow = pc && !pc.roof && !pc.hiddenIn ? (was && inR(was, StadiumScene.ROOM_OUT) ? was : this.blds.find((b2) => inR(b2, StadiumScene.ROOM_IN))) : undefined;
     if ((inNow?.id ?? null) !== this.roomId) this.enterRoom(inNow?.id ?? null);
     const room = this.blds.find((b2) => b2.id === this.roomShown);
+    // The room's just changed (behind the dip to black): its zoom at once, so it isn't still easing in once
+    // the picture's back, and so the framing below is worked out at the zoom it'll be seen at.
+    if ((room?.id ?? null) !== this.framedRoom) { this.framedRoom = room?.id ?? null; cam.setZoom(this.targetZoom()); }
     if (room && pc && this.stage) {
       // In 3D: the room in the middle of the screen if all of it fits (its floor and three metres of back wall), else follow him.
       const r = room.rect, vw = cam.width / cam.zoom, vh = cam.height / cam.zoom;

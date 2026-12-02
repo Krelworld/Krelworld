@@ -4,13 +4,10 @@
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-11-28 02:07 UTC. **The WP1 build is not
-  deployed yet**: the session that built it was not cleared to push to the site. Deploy it (below) before
-  the owner's phone test; nothing else is needed.
-- **Branch:** WP1 was built and pushed on `claude/work-package-1-setup-3c8jc6` (the branch that session was
-  given), which is `claude/determined-lamport-hhdywr` plus the WP1 commits. Fast-forward
-  `claude/determined-lamport-hhdywr` to it before any other work (`git merge --ff-only`); until then that
-  branch's copy of this file is the old one.
+- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:05 UTC: the WP1 build, deployed
+  on the owner's word on 2 Dec. It has no Sentry DSN in it (see Tools).
+- **Branch:** `claude/determined-lamport-hhdywr`, clean and pushed. (WP1 was built on
+  `claude/work-package-1-setup-3c8jc6`, the branch that session was given; the two are kept identical.)
 - **Phase:** WP1 is implemented and passes its stress scripts; it is **awaiting validation on the owner's
   iPhone** (30 minutes of trouble with no freeze). WP2 does not start until he has done that.
 
@@ -116,8 +113,7 @@ Stress, run before a deploy that touches the view:
 
 ## Next actions
 
-1. Fast-forward `claude/determined-lamport-hhdywr` to the WP1 branch, deploy, and ask the owner for his
-   30 minutes on the phone. Ask him for a Sentry DSN at the same time.
+1. The owner's 30 minutes on the phone (build 2026-12-02 00:05 UTC or later). Finish Sentry (see Tools).
 2. If he reports a freeze: read his Diagnostics report first. If he reports none: mark WP1 Validated.
 3. Then WP2 as written in the roadmap. WP4 may run alongside (Blender install, Meshy benchmark), with at
    most two helpers at once.

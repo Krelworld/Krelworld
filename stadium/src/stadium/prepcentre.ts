@@ -24,7 +24,7 @@ import { linkCause, rootCause } from "./cause";
 import { setManState, setVar, sideName, type ManStateId } from "./fstates";
 import { chance, pick } from "../core/rng";
 import { PACE, PREPCENTRE, VENUE } from "./layout";
-import { say } from "./npc";
+import { say as say0 } from "./npc";
 import { defineMission, type Prep } from "./missions";
 import { defineScheme, type SchemeAction, type SchemeDef, type Thing } from "./schemes";
 
@@ -237,6 +237,8 @@ const OVERHEARD = [
   "My cousin played the Dutch a team talk off that gramophone. Manners. We walked it in.",
   "You can file a VAR complaint at that works by the pub. Anybody can. It's the FA.",
 ];
+/** Said to Grozz: a full bubble, not background chatter's dot (the view's rule: `told`). */
+const say = (w: World, a: Actor, text: string, secs: number): void => { say0(w, a, text, secs); if (a.npc) a.npc.told = w.state.tick + Math.round(secs * 60); };
 /** Where the Operative stands: outside the doors, on the street everybody walks along to the turnstiles. */
 export function operativeSpot() { const b = PREPCENTRE.building; return { x: mx(b.door.x1 + 1.4), y: b.y1 + 0.9 }; }
 /** He hasn't used it yet. */
@@ -252,12 +254,13 @@ function stepLure(w: World): void {
     const d = Math.hypot(op.x - pc.x, op.y - pc.y);
     if (!f.prOpChase && d > 9 && d < 45) { f.prOpChase = tick; op.speed = 2.6; w.bus.emit({ type: "prep_call", t: tick, by: op.id, met: true }); }
     if (f.prOpChase) {
-      if (d < 4.5 || tick - f.prOpChase > 60 * 30) {
+      if (d < 3.2 || tick - f.prOpChase > 60 * 30) {
         f.prOpMet = tick; f.prOpChase = 0; f.prOpCalls = Math.max(1, f.prOpCalls ?? 0); f.prOpNext = tick + 60 * 75; op.speed = 1.5;
         op.facing = Math.atan2(pc.y - op.y, pc.x - op.x);
-        op.npc!.plan = [{ k: "say", text: CALLS[0] }, { k: "wait", s: 4.5 }, { k: "go", x: op.npc!.post.x, y: op.npc!.post.y }];
+        say(w, op, CALLS[0], 5);
+        op.npc!.plan = [{ k: "wait", s: 5 }, { k: "go", x: op.npc!.post.x, y: op.npc!.post.y }];
       } else {
-        const k = Math.max(0, (d - 3.5) / d);
+        const k = Math.max(0, (d - 2.4) / d);
         op.npc!.plan = [{ k: "go", x: op.x + (pc.x - op.x) * k, y: Math.max(46.5, op.y + (pc.y - op.y) * k) }];
       }
       return;

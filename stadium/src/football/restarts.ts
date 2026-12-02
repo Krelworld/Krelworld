@@ -7,7 +7,7 @@ import { bestPass, offsideLine, slotTarget, steer } from "./ai";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import type { MatchState, Restart, RestartType, TeamIdx } from "./types";
-import { dirOf, keeperOf, other, playing } from "./util";
+import { dirOf, keeperOf, lured, other, playing } from "./util";
 
 /** Line up a substitution for the next dead ball. If nobody can come on, the team plays short. */
 export function queueSub(w: World, m: MatchState, off: Actor, reason: string): void {
@@ -58,7 +58,7 @@ function processSubs(w: World, m: MatchState): void {
 }
 
 function pickTaker(w: World, m: MatchState, type: RestartType, team: TeamIdx, x: number, y: number): Actor | null {
-  const s = w.state, all = playing(s, m, team).filter((a) => !a.fb!.controlled && !a.fb!.boltAt), out = all.filter((a) => a.fb!.role !== "GK");
+  const s = w.state, all = playing(s, m, team).filter((a) => !a.fb!.controlled && !a.fb!.boltAt && !(m.second && lured(m, a))), out = all.filter((a) => a.fb!.role !== "GK");
   if (!all.length) return null;
   const best = (f: (a: Actor) => number, pool = out) => pool.slice().sort((p, q) => f(q) - f(p))[0] ?? all[0];
   const nearest = () => best((a) => -Math.hypot(a.x - x, a.y - y));
@@ -128,6 +128,7 @@ function setTargets(w: World, m: MatchState, r: Restart): void {
     for (const a of mates) {
       const fb = a.fb!;
       if (fb.controlled || fb.boltAt) continue;
+      if (m.second && lured(m, a)) continue; // special.ts moves him
       let x: number, y: number;
       if (a.id === r.taker) {
         const back = r.type === "throw_in" ? 0 : 0.5;
@@ -268,7 +269,7 @@ function execute(w: World, m: MatchState, r: Restart): void {
 export function stepRestart(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick, r = m.restart!;
   if ((tick & 7) === 0 || tick === r.readyAt) setTargets(w, m, r);
-  for (const t of [0, 1] as TeamIdx[]) for (const a of playing(s, m, t)) steer(a, tick, 1, 0.6);
+  for (const t of [0, 1] as TeamIdx[]) for (const a of playing(s, m, t)) if (!(m.second && lured(m, a))) steer(a, tick, 1, 0.6);
   // Play is stopped: a dead ball can still be kicked about by whoever stopped it.
   const b = m.ball;
   if (!b.owner && (Math.hypot(b.vx, b.vy) > 0.05 || b.z > 0)) {
@@ -279,7 +280,7 @@ export function stepRestart(w: World, m: MatchState): void {
   // Put the ball back where it should be before anyone takes it.
   b.x = r.x; b.y = r.y; b.z = 0; b.vx = b.vy = b.vz = 0;
   const taker = r.taker ? s.actors[r.taker] : null;
-  if (taker && taker.fb!.status === "playing") {
+  if (taker && taker.fb!.status === "playing" && !(m.second && lured(m, taker))) {
     const d = Math.hypot(taker.fb!.tx - taker.x, taker.fb!.ty - taker.y);
     if (d > 1 && tick < r.readyAt + 300) return;
     if (d > 1) { taker.x = taker.fb!.tx; taker.y = taker.fb!.ty; }

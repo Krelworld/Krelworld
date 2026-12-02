@@ -84,6 +84,13 @@ export const ITEM_DEFS: Record<string, ItemDef> = Object.fromEntries(
     { id: "sleepy_syrup", name: "Sleepy Syrup", props: [], size: "small", price: 5, colour: 0x7a4ac8 },
     { id: "dodgy_electrolytes", name: "Dodgy Electrolytes", props: [], size: "small", price: 3, colour: 0x2ac8c0 },
     { id: "ronson_filth", name: "Ronson Filth", props: [], size: "small", colour: 0x6a4a1e },
+    // Official experimental balls, from the machine in the pub yard (stadium/balls.ts). Large: one in the hand
+    // at a time, so he carries it. The chocolate one is not food: one tap in the bag must not eat £60.
+    { id: "ball_exploding", name: "Exploding ball", props: [], size: "large", price: 75, colour: 0x1c1c1c },
+    { id: "ball_magnetic", name: "Magnetic ball", props: [], size: "large", price: 95, colour: 0x8f959c },
+    { id: "ball_decoy", name: "Decoy ball", props: [], size: "large", price: 50, colour: 0xff7a1a },
+    { id: "ball_chocolate", name: "Chocolate ball", props: [], size: "large", price: 60, colour: 0x5a3418 },
+    { id: "magnet", name: "Giant horseshoe magnet", props: ["metal"], size: "small", colour: 0xc8102e },
   ] as ItemDef[]).map((d) => [d.id, d]),
 );
 

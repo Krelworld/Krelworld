@@ -5,7 +5,7 @@ import { clamp } from "../core/vec";
 import type { World } from "../core/world";
 import { HL, HW, PITCH, TUNE } from "./config";
 import type { MatchState, TeamIdx } from "./types";
-import { dirOf, inBox, isDown, keeperOf, other, playing, setOwner } from "./util";
+import { dirOf, inBox, isDown, keeperOf, lured, other, playing, setOwner } from "./util";
 
 export type KickKind = "pass" | "shot" | "clear" | "cross" | "header" | "throw" | "penalty";
 
@@ -79,6 +79,9 @@ export function kick(w: World, m: MatchState, by: Actor, tx: number, ty: number,
     }
     w.bus.emit({ type: "fb_shot", t: tick, by: by.id, team, onTarget, dist: Math.hypot(goalSign * HL - b.x, b.y), kind });
   }
+  // A special ball (special.ts) remembers its first kick: an exploding one from anybody, live or dead ball; a
+  // magnetic one only in play.
+  if (b.kind && b.kicked === undefined && (m.phase === "live" || b.kind === "exploding")) b.kicked = tick;
 }
 
 /** A foot pass along the ground or through the air to a point, with human error. */
@@ -198,6 +201,7 @@ function contact(w: World, m: MatchState): void {
       if (fb.kickLock > tick || isDown(a, tick) || fb.boltAt) continue;
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (d > 2) continue;
+      if (m.second && lured(m, a)) continue; // he's after the other ball
       let kind = "";
       const ownGoalDir = -dirOf(m, t);
       if (fb.role === "GK" && b.z < 2.6 && (shootout ? t !== m.shootout!.turn : inBox(a.x, a.y, ownGoalDir))) {

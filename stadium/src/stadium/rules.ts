@@ -12,7 +12,7 @@ import { lineOfSight } from "./nav";
 import type { Action, Actor, Id, Item } from "../core/types";
 import { registerVerb, VERBS } from "../core/verbs";
 import type { World } from "../core/world";
-import { bribePlayer, biasReferee, distractReferee, haltPlay, intruderKick, recognise, removePlayer, resumePlay, wirePlayer } from "../football/api";
+import { bribePlayer, biasReferee, distractReferee, haltPlay, intruderKick, kickSecond, recognise, removePlayer, resumePlay, wirePlayer } from "../football/api";
 import { sendOff } from "../football/authority";
 import { draymanWatching } from "./beer";
 import { endPeriod } from "../football/match";
@@ -69,6 +69,13 @@ export function pawnOffer(def: string): number {
 }
 
 const near = (a: Actor, b: { x: number; y: number }, r: number) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
+/** A second ball (football/special.ts) at his feet, nearer than the match ball: the kick is at that one. */
+const secondNearer = (w: World, a: Actor): boolean => {
+  const m = w.state.match, sec = m?.second;
+  if (!m || !sec || sec.z > 1.2 || sec.goalAt !== undefined || !near(a, sec, 1.5)) return false;
+  const b = m.ball;
+  return b.held || b.z > 1.2 || Math.hypot(a.x - sec.x, a.y - sec.y) < Math.hypot(a.x - b.x, a.y - b.y);
+};
 /** Held in the security office (or, in the game, the stewards' cabin), the man holding you is always within earshot. */
 const heldBy = (w: World, a: Actor, t: Actor) => a.id === w.state.stadium!.pc && Math.hypot(a.x - t.x, a.y - t.y) < 12 && ((!!w.state.stadium!.detainedUntil && t.npc?.job === "chief") || (!!w.state.stadium!.custody && t.npc?.job === "warden"));
 const targetActor = (w: World, act: Action) => (act.target?.k === "actor" ? w.state.actors[act.target.id] : undefined);
@@ -339,12 +346,15 @@ export function installRules(): void {
   registerVerb("kick", {
     check: (w, act, actor) => {
       const m = w.state.match, b = m?.ball;
+      if (secondNearer(w, actor)) return null;
       if (!b || b.held || b.z > 1.2) return "no ball";
       return near(actor, b, 1.5) ? null : "too far";
     },
     perform: (w, act, actor) => {
       const dx = act.dirX ?? Math.cos(actor.facing), dy = act.dirY ?? Math.sin(actor.facing);
       const run = Math.hypot(actor.vx, actor.vy);
+      // The second ball (a decoy, the chocolate), if that's the one at his feet.
+      if (secondNearer(w, actor)) { kickSecond(w, actor.id, dx, dy, 11 + run * 1.2, 1.2); return; }
       intruderKick(w, actor.id, dx, dy, 11 + run * 1.2, 1.2);
     },
   });

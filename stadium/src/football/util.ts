@@ -23,6 +23,10 @@ export const inBox = (x: number, y: number, goalDir: number): boolean =>
 
 export const isDown = (a: Actor, tick: number) => a.fb!.stunUntil > tick || a.downUntil > tick;
 
+/** Drawn to the second ball on the pitch (special.ts): the match leaves him alone and special.ts moves him.
+ *  With no second ball (any match nobody has interfered with) this is false and costs nothing. */
+export const lured = (m: MatchState, a: Actor): boolean => !!m.second && m.second.men.includes(a.id) && a.fb!.status === "playing" && !a.fb!.controlled && !a.fb!.boltAt;
+
 /**
  * Where a free ball will be over the next few seconds, and the first point this
  * player could get to in time. Returns the time in seconds (Infinity if never).

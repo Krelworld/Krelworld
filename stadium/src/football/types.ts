@@ -24,7 +24,7 @@ export interface Footballer {
   thinkAt: number;
   tx: number; ty: number;
   sprint: boolean;
-  intent: "position" | "chase" | "receive" | "press" | "carry" | "keeper" | "setpiece" | "celebrate";
+  intent: "position" | "chase" | "receive" | "press" | "carry" | "keeper" | "setpiece" | "celebrate" | "eat";
   /** Tick before which he cannot touch the ball. */
   kickLock: number;
   tackleLock: number;
@@ -65,7 +65,36 @@ export interface Official {
   strictness: number;
 }
 
+/** The official ball, altered (special.ts). Absent: the ordinary match ball. */
+export type BallKind = "exploding" | "magnetic";
+/** A second ball on the pitch (special.ts). Never official: it can never score. */
+export type SecondKind = "decoy" | "chocolate";
+
+export interface SecondBall {
+  kind: SecondKind;
+  /** The side that goes for it. */
+  team: TeamIdx;
+  /** Who is drawn to it, fixed when it lands. */
+  men: Id[];
+  x: number; y: number; z: number; vx: number; vy: number; vz: number;
+  owner: Id | null; lastTouch: Id | null; freeUntil: number;
+  /** Ticks: when it landed, and its hard stop. */
+  from: number; until: number;
+  /** Chocolate: how much of it has gone, 0..1, and the tick of the first bite. */
+  eaten: number; eatFrom?: number;
+  /** Decoy: the tick it went in the net, and whether that has been ruled on. */
+  goalAt?: number; ruled?: boolean;
+}
+
 export interface Ball {
+  /** What this ball is, if it isn't the ordinary match ball (special.ts). */
+  kind?: BallKind;
+  /** Tick of its first kick as this kind. */
+  kicked?: number;
+  /** The restart it arrived for (an exploding ball is retaken from here with a plain one). */
+  origin?: { type: RestartType; team: TeamIdx; x: number; y: number };
+  /** Magnetic: the tick the pull first took it. */
+  pulled?: number;
   x: number; y: number; z: number;
   vx: number; vy: number; vz: number;
   owner: Id | null;
@@ -231,4 +260,8 @@ export interface MatchState {
   mods?: MatchMods;
   /** Goals that went in while nobody was refereeing: not on the scoreboard until somebody rules on them. */
   unrecognised?: Candidate[];
+  /** A second ball on the pitch (special.ts): never official, never scores. */
+  second?: SecondBall;
+  /** Where something is pulling a magnetic ball to (special.ts), if anywhere. */
+  pull?: { x: number; y: number };
 }

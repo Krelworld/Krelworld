@@ -39,6 +39,8 @@ export interface MissionDef {
   over?: (w: World, sc: SchemeState | undefined) => boolean;
   /** It can't be done any more, and why. */
   dead?: (w: World, sc: SchemeState | undefined) => string | null;
+  /** Its line in the summary worked out afresh (one entry for something with many parts: balls.ts). Applied last. */
+  live?: (w: World) => Partial<Pick<Prep, "what" | "who" | "state" | "note">>;
 }
 export interface MissionState {
   /** Preparation -> how many steps are done. */
@@ -171,12 +173,16 @@ export function preparations(w: World): Prep[] {
   const s = w.state, match = s.match!, kicked = match.phase !== "pre";
   const name = (h: Hits) => (h === "them" ? match.teams[1].name : h === "us" ? match.teams[0].name : h === "ref" ? "The referee" : "Both sides");
   return Object.keys(m.started).sort((a, b) => m.started[a] - m.started[b]).map((id) => DEFS.find((d) => d.id === id)).filter((d): d is MissionDef => !!d).map((d) => {
-    const n = m.stage[d.id] ?? 0, base = { id: d.id, title: d.title, what: d.buys, who: name(d.hits) };
-    if (m.done[d.id] && !pulledOff(m, d)) return { ...base, state: "off" as const, note: m.why[d.id] || "Came to nothing." };
-    if (pulledOff(m, d)) return kicked ? { ...base, state: "landed" as const, note: "In the match." } : { ...base, state: "ready" as const, note: `Lands ${d.lands}.` };
-    // (What's still to do now: a thing undone, a token flushed back out, puts it back a step.)
-    return { ...base, state: "under way" as const, note: d.stages[Math.min(n, liveStage(w, d))]?.text ?? "" };
+    const p = prep(w, m, d, kicked, name);
+    return d.live ? { ...p, ...d.live(w) } : p;
   });
+}
+function prep(w: World, m: MissionState, d: MissionDef, kicked: boolean, name: (h: Hits) => string): Prep {
+  const n = m.stage[d.id] ?? 0, base = { id: d.id, title: d.title, what: d.buys, who: name(d.hits) };
+  if (m.done[d.id] && !pulledOff(m, d)) return { ...base, state: "off" as const, note: m.why[d.id] || "Came to nothing." };
+  if (pulledOff(m, d)) return kicked ? { ...base, state: "landed" as const, note: "In the match." } : { ...base, state: "ready" as const, note: `Lands ${d.lands}.` };
+  // (What's still to do now: a thing undone, a token flushed back out, puts it back a step.)
+  return { ...base, state: "under way" as const, note: d.stages[Math.min(n, liveStage(w, d))]?.text ?? "" };
 }
 
 /** What's been pulled off today, for the full-time page. */

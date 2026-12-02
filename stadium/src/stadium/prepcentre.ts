@@ -227,15 +227,16 @@ export const OPERATIVE_LINES = [
   "Before kick-off it's in their dressing room for the whistle. Once it's started, it waits for half-time. VAR's straight away.",
   "Nobody's ever asked who's sending it. That's the beauty of the FA.",
 ];
-const CALLS = ["Both teams served! Springs, tactics, team talks! Step up, sir!", "Go on. Point the dial at Portugal and press something.", "Spring-loaded boots! Ten men in a ring round their keeper! All above board!"];
+const CALLS = ["Preparation Centre, sir! Round here! Both teams served! Springs, tactics, team talks!", "Go on. Point the dial at Portugal and press something.", "Spring-loaded boots! Ten men in a ring round their keeper! All above board!"];
 const OVERHEARD = [
   "That Preparation Centre opposite the turnstiles'll do anything to anybody. You point the dial and press.",
   "Some bloke sent springs to the Belgians' boots from that shed. They were still bouncing on the coach.",
   "My cousin played the Dutch a team talk off that gramophone. Manners. We walked it in.",
   "You can file a VAR complaint at that shed by the turnstiles. Anybody can. It's the FA.",
 ];
-/** Where the Operative stands: beside the dial, out of the way of the windows. */
-export function operativeSpot() { const d = prepSpots().dial; return { x: d.x + (VENUE.id === "sf" ? 2.6 : -2.6), y: d.y + 0.3 }; }
+/** Where the Operative stands: in the mouth of the gap on the street side, where everybody walking to the turnstiles
+ *  passes him, beside the corner of the charity shop. */
+export function operativeSpot() { return { x: VENUE.id === "sf" ? 2.6 : -2.6, y: 61.0 }; }
 /** He hasn't used it yet. */
 export const untried = (w: World) => { const p = ps(w); return !!p && !p.tube.length && !p.waiting.length && !p.done.length; };
 function stepLure(w: World): void {
@@ -245,7 +246,7 @@ function stepLure(w: World): void {
   // The Operative: the first time Grozz comes within shouting distance, and again later if he's still not been.
   if (op && !op.npc!.bubble && (f.prOpCalls ?? 0) < CALLS.length && tick >= (f.prOpNext ?? 0)) {
     const d = Math.hypot(op.x - pc.x, op.y - pc.y);
-    if (d < 13 && d > 2.5) {
+    if (d < 16 && d > 2.5) {
       op.facing = Math.atan2(pc.y - op.y, pc.x - op.x);
       say(w, op, CALLS[f.prOpCalls ?? 0], 4.5);
       f.prOpCalls = (f.prOpCalls ?? 0) + 1; f.prOpNext = tick + 60 * 75;

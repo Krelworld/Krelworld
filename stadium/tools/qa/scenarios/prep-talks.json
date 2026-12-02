@@ -23,12 +23,20 @@
    "settle": 2
   },
   {
+   "do": "wait",
+   "s": 1
+  },
+  {
    "do": "option",
    "match": "Turn the dial"
   },
   {
    "do": "wait",
    "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "return 'dial ' + sc.s.stadium.prep.dial"
   },
   {
    "do": "walk",
@@ -65,12 +73,20 @@
    "settle": 2
   },
   {
+   "do": "wait",
+   "s": 1
+  },
+  {
    "do": "option",
    "match": "Turn the dial"
   },
   {
    "do": "wait",
    "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "return 'dial ' + sc.s.stadium.prep.dial"
   },
   {
    "do": "walk",
@@ -107,12 +123,20 @@
    "settle": 2
   },
   {
+   "do": "wait",
+   "s": 1
+  },
+  {
    "do": "option",
    "match": "Turn the dial"
   },
   {
    "do": "wait",
    "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "return 'dial ' + sc.s.stadium.prep.dial"
   },
   {
    "do": "walk",

@@ -79,6 +79,9 @@ export class Broadcast {
     const part = p.parts[p.i], a = part.who ? w.state.actors[part.who] : undefined;
     if (part.at) return { ...part.at, span: part.span };
     if (!a || a.hiddenIn) { this.plan = null; this.cutFlag = true; return null; }
+    // A man in the air on springs: look up with him (a height reads on screen as a distance up the pitch).
+    const l = a.fb?.leap, t = w.state.tick;
+    if (l && l.until > t) { const k = (t - l.from) / Math.max(1, l.until - l.from); return { x: a.x, y: a.y - l.h * 4 * k * (1 - k) * 0.9, span: part.span }; }
     return { x: a.x, y: a.y, span: part.span };
   }
   /** True once after every change of shot: the camera jumps, it does not travel. */

@@ -74,6 +74,7 @@ import { assetURL, loadPacks } from "./packs";
 import { Watch, Panel, crumb, report, guard, guarded, protectLoop, restartLoop, watchErrors, setSink, setTickSource, earlier, allReports, type Finding } from "./health";
 import { startSentry, sentryOn } from "./sentry";
 import { Hands } from "./hands";
+import { Finale } from "./finale";
 declare const __BUILD_STAMP__: string;
 const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
@@ -144,6 +145,8 @@ function shortLabel(o: Option): string {
 export class StadiumScene extends Phaser.Scene {
   /** Fight mode, the one-message slot, Ronson's orders, the bag's two tabs (WP3). */
   hands = new Hands(this);
+  /** Caught and killed, shown before the fade or the newspaper (WP3). */
+  finale = new Finale(this);
   game2!: Game;
   P = new Projection();
   stepper = new Stepper();
@@ -345,6 +348,7 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "say" && this.detain?.open && this.s.actors[e.by]?.npc?.job === "chief") this.detain.line(e.text);
       if (e.type === "action" && e.action.actor === this.s.stadium!.pc && (e.action.verb === "talk" || e.action.verb === "threaten" || e.action.verb === "bribe") && e.action.target?.k === "actor") this.talkedTo = { id: e.action.target.id, at: performance.now() };
       if (e.type === "fb_goal" || e.type === "caught" || e.type === "fb_foul" && e.penalty) this.setSpeed(1);
+      this.finale.event(e);
       // Watching sped up: anything worth seeing brings it back to normal (a shot, the woodwork, a card,
       // a change, the ref going down), so you never miss the moment.
       if (this.speed > 1 && !this.s.stadium!.custody && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_removed", "fb_save", "ball_to_pc"].includes(e.type)) this.setSpeed(1);
@@ -1447,9 +1451,12 @@ export class StadiumScene extends Phaser.Scene {
     // Each part of the frame on its own: if one of them faults, it is recorded and the rest still happen
     // (a fault in the drawing must not take the buttons with it, nor the other way round).
     guard("detain", () => this.updateDetain());
-    if (st.ending && $("ending").hidden && !this.endingShown) { this.endingShown = true; guard("ending", () => this.showEnding()); }
-    if (!st.ending) this.endingShown = false;
-    guard("draw", () => this.draw(dms));
+    // The end of the day is shown before it is reported: arrested, shot, off the roof, the coach through the wall
+    // get their few seconds (finale.ts), then the paper. Any other ending, the paper at once.
+    if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.showEnding()); }
+    if (!st.ending) { this.endingShown = false; this.finale.reset(); }
+    guard("finale", () => this.finale.step());
+    guard("draw", () => this.finale.staged(() => this.draw(dms)));
     guard("hud", () => this.frameHud());
   }
   /** The rest of the frame after the world is drawn: the HUD and the close-ups. */
@@ -1825,6 +1832,25 @@ export class StadiumScene extends Phaser.Scene {
     } else setTimeout(() => { this.pcLine = { text: "Hands. Always handy.", until: performance.now() + 2400 }; }, ms + 150);
   }
   peel: { x0: number; y0: number; t0: number; ms: number } | null = null;
+  /** Putting a face on (WP3): two seconds, close up, played straight. He turns to us, brings the wet thing up,
+   *  presses it on too high and crooked, drags it down into place, pulls the lace tight. Blood, a shudder, a
+   *  remark. Nobody near him bats an eyelid. The in-between pictures are sprite frames (spriteFor). */
+  maskAnim: { t0: number; hold?: number } | null = null;
+  maskOn(): void {
+    const pc = this.pc, a = this.audio, t0 = performance.now();
+    if (!pc) return;
+    this.maskAnim = { t0 };
+    if (this.speed > 1) this.setSpeed(1);
+    this.startCine(2300, { focus: { x: pc.x, y: pc.y }, zoomAdd: 1.2, slow: 0.35, caption: "" });
+    this.peel = { x0: pc.x + 0.25, y0: pc.y + 0.05, t0, ms: 520 };
+    const at = (ms: number, f: () => void) => setTimeout(() => { if (this.maskAnim?.t0 === t0) f(); }, ms);
+    at(60, () => a.play("peel_face" as Clip, 0.9));
+    at(520, () => { this.peel = null; a.play("splat", 0.9); this.spray(pc.x, pc.y, 1.55, 0.6, 0.3, 14, 1.0); this.cameras.main.shake(160, 0.004); this.buzz(25); });
+    at(900, () => { a.play("saw_flesh" as Clip, 0.7, { rate: 1.3 }); this.spray(pc.x, pc.y, 1.5, -0.5, 0.4, 10, 0.9); this.cameras.main.shake(120, 0.003); });
+    at(1250, () => { a.play("splat", 1); this.spray(pc.x, pc.y, 1.45, 0, 0.6, 22, 1.2); this.pools.push({ x: pc.x, y: pc.y + 0.15, r: 0.1, max: 0.6, grow: 0.3 }); this.cameras.main.shake(260, 0.006); this.buzz([30, 40, 30]); });
+    at(1500, () => { this.pcLine = { text: pick2(["Fits like a glove.", "Still warm.", "Ooh. Roomy.", "Who's a pretty boy, then.", "Smells of Lynx."]), until: performance.now() + 2600 }; });
+    at(2400, () => { this.maskAnim = null; });
+  }
   faceG?: Phaser.GameObjects.Graphics;
   /** A worn face, as it would really look: somebody else's, a size too big, the wrong colour, sagging off
    *  the jaw, eye holes with Grozz's own eyes a long way back in them, held on with a bootlace round the
@@ -1836,6 +1862,8 @@ export class StadiumScene extends Phaser.Scene {
     for (const id in s.actors) {
       const a = s.actors[id], f = a.worn.face ? s.items[a.worn.face] : undefined;
       if (!f || f.def !== "face" || a.hiddenIn || a.dead || a.downUntil > s.tick) continue;
+      // Drawn as part of his sprite now (WP3), never floating over it; this is only for the plain figures.
+      if (this.useSprites && this.spritePool.has(a.id)) continue;
       p3?.at(a.x, a.y, 0.09); // on his head: hidden by whatever hides him
       const x = P.sx(a.x, a.y), y = headTop(P, a.x, a.y, a.id === s.stadium!.pc ? 1.75 : 1.7) + 9.5 * u - this.liftOf(a) * P.S;
       const skin = SKIN[Math.abs(hash(f.of ?? "x")) % SKIN.length], dull = Phaser.Display.Color.IntegerToColor(skin).darken(18).desaturate(35).color;
@@ -1870,6 +1898,25 @@ export class StadiumScene extends Phaser.Scene {
       g.lineStyle(1.1 * u, 0x120406, 1);
       for (let k = 0; k < 4; k++) { const sx2 = x + ox - w2 + 1.2 * u, sy2 = y - 3.5 * u + k * 3 * u; g.lineBetween(sx2 - 1.3 * u, sy2 - 1 * u, sx2 + 1.3 * u, sy2 + 1 * u).lineBetween(sx2 - 1.3 * u, sy2 + 1 * u, sx2 + 1.3 * u, sy2 - 1 * u); }
       for (let k = 0; k < 3; k++) { const sx2 = x + ox - w2 * 0.5 + k * w2 * 0.5, sy2 = y - 5.2 * u; g.lineBetween(sx2 - 1 * u, sy2 - 1.2 * u, sx2 + 1 * u, sy2 + 1.2 * u); }
+    }
+    // Ronson's lead (WP3): from Grozz's fist to the collar while he's on it, from the post while he's tied up.
+    // A red webbing lead with a dark edge, sagging when he's easy and a straight line when he lunges; stood up in
+    // the world (people and walls in front of it hide it), not a line on the floor.
+    {
+      const dg = s.stadium!.dog, dog = dg ? s.actors[dg.id] : undefined, pc = this.pc;
+      if (dg && dog && pc && !dog.dead && !dog.hiddenIn && !pc.hiddenIn && (dg.state === "led" || dg.state === "tied") && Math.hypot(dog.x - pc.x, dog.y - pc.y) < 30) {
+        const post = dogPost(), led = dg.state === "led";
+        const ax = led ? pc.x + Math.cos(pc.facing + 1.2) * 0.28 : post.x, ay = led ? pc.y + Math.sin(pc.facing + 1.2) * 0.28 : post.y - 0.05, az = led ? 0.82 : 0.7;
+        const bx = dog.x + Math.cos(dog.facing) * 0.28, by = dog.y + Math.sin(dog.facing) * 0.28, bz = 0.52;
+        const len = Math.hypot(bx - ax, by - ay), taut = len > (led ? 2.0 : 1.5) || Math.hypot(dog.vx, dog.vy) > 5, sag = taut ? 0.03 : Math.max(0.08, 0.42 - len * 0.12);
+        const N = 7, pts: [number, number][] = [];
+        for (let i = 0; i <= N; i++) { const t = i / N, z = az + (bz - az) * t - Math.sin(t * Math.PI) * sag; pts.push([P.sx(ax + (bx - ax) * t, ay + (by - ay) * t), P.sy(ax + (bx - ax) * t, ay + (by - ay) * t, Math.max(0.04, z))]); }
+        p3?.at((ax + bx) / 2, Math.max(ay, by), 0.12);
+        for (const [wd, col] of [[3.4 * u, 0x1a0c08], [1.8 * u, 0xd7263d]] as const) { g.lineStyle(wd, col, 1); for (let i = 0; i < N; i++) g.lineBetween(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
+        // The loop round his fist (or the knot on the post), and the clip on the collar.
+        g.fillStyle(0x1a0c08, 1).fillCircle(pts[0][0], pts[0][1], 2.3 * u).fillStyle(0xd7263d, 1).fillCircle(pts[0][0], pts[0][1], 1.3 * u);
+        g.fillStyle(0xc9ced6, 1).fillCircle(pts[N][0], pts[N][1], 1.5 * u);
+      }
     }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && this.pc) {
@@ -1974,7 +2021,10 @@ export class StadiumScene extends Phaser.Scene {
       let t = this.boards[i];
       if (!t) { t = this.add.text(0, 0, "", { fontFamily: "system-ui, sans-serif", fontStyle: "bold", fontSize: "11px", color: "#f2c94c", backgroundColor: "#0b0c10e0", padding: { x: 5, y: 3 } }).setOrigin(0.5, 1).setDepth(9.4e6).setResolution(2); this.boards[i] = t; }
       if (t.text !== o.text) t.setText(o.text);
-      t.setColor(o.col).setScale(px * 1.05).setPosition(Math.round(P.sx(o.x, o.y)), Math.round(P.sy(o.x, o.y, o.z))).setVisible(true);
+      t.setColor(o.col).setScale(px * 1.05);
+      // Kept whole on the screen: clear of the edges, the top row and the thumb's corner (it used to be cut off by them).
+      const v = this.cameras.main.worldView, hw = t.displayWidth / 2 + 6 * px, bx = Math.max(v.x + hw, Math.min(v.right - hw, P.sx(o.x, o.y))), by = Math.max(v.y + 76 * px + t.displayHeight, Math.min(v.bottom - 130 * px, P.sy(o.x, o.y, o.z)));
+      t.setPosition(Math.round(bx), Math.round(by)).setVisible(true);
     });
     for (let i = Math.min(4, out.length); i < this.boards.length; i++) this.boards[i].setVisible(false);
   }
@@ -3793,6 +3843,12 @@ export class StadiumScene extends Phaser.Scene {
     if (!out.base.startsWith("horse") && out.base !== "mascot") {
       const head = a.worn.head ? this.s.items[a.worn.head]?.def : undefined, face = a.worn.face ? this.s.items[a.worn.face]?.def : undefined;
       if (face === "moustache") out.rc = { ...out.rc, tache: ITEM_DEFS.moustache.colour ?? 0x3a2a1a };
+      // Somebody else's face (WP3): part of the sprite, in every direction and every frame. While it's going on
+      // (maskOn) it isn't there yet, then sits high and crooked, then settles.
+      if (face === "face") {
+        const of = this.s.items[a.worn.face!].of ?? "x", k = a.id === this.s.stadium!.pc && this.maskAnim ? this.maskAnim.hold ?? performance.now() - this.maskAnim.t0 : 1e9;
+        if (k > 520) out.rc = { ...out.rc, mask: SKIN[Math.abs(hash(of)) % SKIN.length], maskUp: k < 900 ? 4 : k < 1250 ? 2 : undefined };
+      }
       if (head === "wig" || head === "long_wig") out.rc = { ...out.rc, wig: ITEM_DEFS[head].colour ?? 0x5a3a22, wigLong: head === "long_wig" ? 1 : undefined };
     }
     return out;
@@ -3866,9 +3922,7 @@ export class StadiumScene extends Phaser.Scene {
     }
     if (job === "local") { const n = Math.abs(hash(a.id + "l")) % 4; rc.shirt = [0x3d4a5c, 0x7a2a2a, 0x2a5a3a, 0xf4f4f4][n]; }
     if (!isPc) rc.skin = skin;
-    // A borrowed face is somebody else's skin.
-    const borrowed = a.worn.face && s.items[a.worn.face].def === "face" ? s.items[a.worn.face].of : undefined;
-    if (borrowed) rc.skin = SKIN[Math.abs(hash(borrowed)) % SKIN.length];
+    // (A borrowed face is painted onto his own head, in its own colour: sprites.ts, Recolour.mask.)
     if ((a.effects.bloody ?? 0) > s.tick) rc.trim = 0x9a0a0a;
     const big = isPc ? 1.75 : job === "fan" || job === "local" ? 1.62 + (Math.abs(hash(a.id)) % 4) * 0.05 : 1.7;
     // Women: the woman's body, in their own colours.
@@ -3890,11 +3944,15 @@ export class StadiumScene extends Phaser.Scene {
     const key = this.bank.variant(base, rc);
     let sp = this.spritePool.get(a.id);
     if (!sp) { sp = this.add.sprite(0, 0, `${key}-rot`, 0); this.spritePool.set(a.id, sp); }
-    const di = dirIndex(a.facing);
+    // (Putting a face on, he does it facing us.)
+    const di = this.maskAnim && a.id === this.s.stadium!.pc ? 0 : dirIndex(a.facing);
     // 1:1 in the standing view (the figures are drawn at about 32 px to the metre already).
     const scale = P.standing && P.S === PPM ? 1 : (h * P.KZ * P.S) / (FEET - HEAD) * (P.standing ? 1 : 0.7);
-    const lift = this.liftOf(a);
+    // In one of the caught-or-killed moments he is drawn as the moment says (finale.ts).
+    const pup = this.finale.puppets.get(a.id);
+    const lift = pup?.lift ?? this.liftOf(a);
     const x = Math.round(P.sx(a.x + shiver, a.y)), y = Math.round(P.sy(a.x, a.y, lift));
+    if (pup) { sp.setVisible(true).setDepth(lift > 0 ? 1e6 : depth).setScale(scale).setAlpha(1).setFlipX(false).setTintMode(Phaser.TintModes.MULTIPLY); this.finale.pose(sp, pup, key, base, x, y); return; }
     // On a bike: the bike under him, pointing his way.
     if (a.bike && this.stage) this.stage.vehicles.bikeAt(`ride-${a.id}`, a.x, a.y, a.facing, false);
     else if (a.bike && this.textures.exists("w-bike8")) {
@@ -4679,7 +4737,8 @@ export class StadiumScene extends Phaser.Scene {
       // when your hand's empty. Tap: use it on something out there (or open the Bag if it isn't that
       // sort of thing); hold: the Bag.
       const ub = $("useBtn"), bb = $("bagBtn"), h = pc.hand ? this.s.items[pc.hand] : undefined;
-      const carrying = !!h || pc.pockets.length > 0;
+      // (What he's wearing counts: with empty pockets the Wardrobe still has to be reachable.)
+      const carrying = !!h || pc.pockets.length > 0 || Object.values(pc.worn).some(Boolean);
       const busy = !!pc.heldBy || !!pc.hiddenIn || !!pc.seated;
       ub.hidden = !h || busy;
       bb.hidden = !!h || busy || !carrying || !this.uiShown.bag;
@@ -5769,6 +5828,8 @@ export class StadiumScene extends Phaser.Scene {
     const verb = it.loc.k === "worn" ? "remove" : "wear";
     const r = dispatch(this.w, { verb, actor: this.pc.id, item: id });
     if (!r.ok) this.hint(r.reason ?? "Can't."); else this.audio.play("wear", 0.9);
+    // A face goes on in the world, where you can watch it happen.
+    if (r.ok && verb === "wear" && it.def === "face") { this.closeSheet(); this.maskOn(); return; }
     this.mirrorDir = 0;
     this.openWardrobe();
   }

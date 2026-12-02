@@ -222,6 +222,8 @@
   #fade { position: absolute; inset: 0; z-index: 5; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s; }
   #fade.on { opacity: 1; }
   #fade.door { transition: opacity .12s; }
+  /* A hand on his collar: the dip to black waits for it (finale.ts brings its own). */
+  body.grab #fade.on:not(.mine) { opacity: 0; }
   #roomCard { position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 104px); transform: translateX(-50%); z-index: 6; pointer-events: none;
     padding: 8px 18px 7px; border: 3px solid #000; box-shadow: 4px 4px 0 rgba(0,0,0,.55); text-align: center; white-space: nowrap; max-width: calc(100% - 32px); }
   #itemCard { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 150px); transform: translateX(-50%); z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 10px; width: min(360px, calc(100% - 32px));
@@ -798,6 +800,11 @@
   .sheet .tries button.try .ico { width: 34px; height: 34px; }
   .sheet .tries button.try i { font-size: 8.5px; color: #f2c94c; }
   .sheet .tries button.try.on i { color: var(--dim); }
+  /* The pause menu's preparations: three lines each if it needs them (the third used to be cut off with dots). */
+  .sheet .prep p { font: 500 12px/1.25 var(--plain); -webkit-line-clamp: 3; }
+  .sheet .goal p { font: 500 12px/1.25 var(--plain); }
+  .sheet .prep { padding: 5px 9px; }
+  .sheet .row.quiet button { min-height: 44px; background: none; color: var(--dim); font-size: 10px !important; box-shadow: none !important; text-decoration: underline; text-shadow: none; }
 </style>
 
 <div id="app">

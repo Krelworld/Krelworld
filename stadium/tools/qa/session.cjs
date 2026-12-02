@@ -68,7 +68,8 @@ function serve(dir) {
 
 (async () => {
   let srv, base = opt("--url");
-  if (!base) { srv = await serve(path.join(ROOT, "dist/stadium")); base = `http://127.0.0.1:${srv.address().port}/local.html`; }
+  // (QA_DIST: play a frozen copy of the build, so the game can be rebuilt while sessions are running.)
+  if (!base) { srv = await serve(process.env.QA_DIST ? path.resolve(process.env.QA_DIST) : path.join(ROOT, "dist/stadium")); base = `http://127.0.0.1:${srv.address().port}/local.html`; }
   const dev = devices[flag("--landscape") ? "iPhone 13 landscape" : "iPhone 13"];
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 });
@@ -232,8 +233,9 @@ function serve(dir) {
       if (st.speed) await setSpeed(st.speed);
       // max is in game seconds (headless rendering is slow, so the real time it takes varies).
       const stopAt = (await tick()) + (st.max ?? 300) * 60;
-      let hit = false;
-      while (!hit && (await tick()) < stopAt) hit = await run(3000, (e) => e.type === st.event);
+      // (And a limit in real time: if the day ends or the clock is held, game seconds stop coming.)
+      let hit = false; const giveUp = Date.now() + (st.max ?? 300) * 4000 + 60000;
+      while (!hit && (await tick()) < stopAt && Date.now() < giveUp) hit = await run(3000, (e) => e.type === st.event);
       if (st.speed) await setSpeed(1);
       fs.appendFileSync(path.join(OUT, "steps.log"), `until ${st.event}: ${hit ? "reached" : "NOT reached"}\n`);
     }
@@ -244,6 +246,8 @@ function serve(dir) {
   let verdict = null;
   {
     const t0 = await tick(); await run(3000); const t1 = await tick();
+    // (A day that has just ended is shown ending for a few seconds before the paper comes up.)
+    for (let i = 0; i < 8 && (await p.evaluate(() => !!window.__scene.s.stadium.ending && document.getElementById("ending").hidden)); i++) await run(1000);
     const h = await p.evaluate(() => ({ still: window.__qa.still, reports: window.__health ? window.__health.reports().map((r) => ({ kind: r.kind, msg: r.msg, n: r.n, tick: r.tick, state: r.state, stack: r.stack })) : null, state: window.__health ? window.__health.state() : null, ending: !!window.__scene.s.stadium.ending, endingShown: !document.getElementById("ending").hidden }));
     const cfg = scen.stress, fails = [];
     if (cfg) {

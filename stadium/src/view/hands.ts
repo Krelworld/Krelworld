@@ -289,7 +289,7 @@ export class Hands {
     if (key === "off") el.innerHTML = `<button class="hit44" data-dog="here">Here!</button>`;
     else {
       const foe = this.dogFoe();
-      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 7))}</button>` : ""}<button class="hit44${d!.guard ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button>`;
+      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 10))}</button>` : ""}<button class="hit44${d!.guard ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button>`;
     }
   }
   private dogOrder(k: string): void {

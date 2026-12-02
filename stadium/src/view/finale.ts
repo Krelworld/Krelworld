@@ -1,0 +1,196 @@
+// Caught and killed, shown (WP3). The owner's rule: capture and death happen on screen, in a short
+// animation (grabbed, cuffed, dragged, splattered); the newspaper is the punchline afterwards, never a
+// substitute for the event; no flicker.
+//
+// Two kinds of moment:
+//  - A grab that doesn't end the day (warned, thrown out, held in the cabin). The sim settles it in one tick
+//    behind a fade; here the fade waits a second while the hand lands on his collar where he stood.
+//  - An ending (arrested, shot, off the roof, through the wall in a coach). The sim has stopped; three seconds
+//    of what happened to him, then the dip to black, then the paper.
+//
+// How: "puppets". For as long as a moment lasts, the people in it are drawn where and how the moment says,
+// not where the sim has them: `staged()` lends each one's place to the drawing of a frame and takes it back
+// (the sim is never stepped in between, and nothing here is saved), and the scene's placeSprite() asks
+// `pose()` for the picture. Everything is in the game's own sprites (recoil, bent over, the fall, lying) and
+// its own blood, shake and sound. Timed by the frame clock, with a hard stop, so it can never strand the day.
+import type Phaser from "phaser";
+import type { Actor } from "../core/types";
+import { dirIndex, feetOf, cellOf } from "./sprites";
+import type { StadiumScene } from "./stadium";
+import type { Clip } from "./audio";
+
+type Pose = "stand" | "walk" | "hit" | "bent" | "fall" | "lying";
+export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
+type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital";
+const DUR: Record<Kind, number> = { grab: 1050, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300 };
+const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
+
+export class Finale {
+  constructor(private sc: StadiumScene) {}
+  puppets = new Map<string, Puppet>();
+  private act: { kind: Kind; t0: number; dur: number; pc0: { x: number; y: number; facing: number }; g?: { id: string; x0: number; y0: number; ax: number; ay: number }; away: { x: number; y: number }; focus: { x: number; y: number }; done: Set<string>; from?: { x: number; y: number } } | null = null;
+  /** Who last got a hand on him (or shot at him), for the ending that follows. */
+  private last: { id: string; at: number } | null = null;
+  private endKind: string | null = null;
+  private endDone = false;
+
+  get on(): boolean { return !!this.act; }
+
+  /** Lend the puppets' places to one frame's drawing. */
+  staged(draw: () => void): void {
+    if (!this.puppets.size) { draw(); return; }
+    const s = this.sc.s, saved: [Actor, number, number, number][] = [];
+    for (const [id, p] of this.puppets) { const a = s.actors[id]; if (!a) continue; saved.push([a, a.x, a.y, a.facing]); a.x = p.x; a.y = p.y; a.facing = p.facing; }
+    try { draw(); } finally { for (const [a, x, y, f] of saved) { a.x = x; a.y = y; a.facing = f; } }
+  }
+
+  /** The picture for a puppet (called by placeSprite once it has sized and placed the sprite). */
+  pose(sp: Phaser.GameObjects.Sprite, p: Puppet, key: string, base: string, x: number, y: number): void {
+    const sc = this.sc, has = (sheet: string) => sc.bank.sheetReady(key, sheet, true), n = (sheet: string) => sc.frames(`${key}-${sheet}`), d = dirIndex(p.facing);
+    sp.setAngle(0).setOrigin(0.5, feetOf(base) / cellOf(base)).setCrop().clearTint().setPosition(x, y);
+    switch (p.pose) {
+      case "walk": sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 110) % 8)); break;
+      case "hit": if (has("hit")) { const m = n("hit"); sp.setTexture(`${key}-hit`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d).setAngle(10 + p.k * 14); break;
+      case "bent": if (has("drag")) { const m = n("drag"); sp.setTexture(`${key}-drag`, d * m + Math.floor(m / 2)); } else sp.setTexture(`${key}-rot`, d).setAngle(16); break;
+      case "fall": case "lying":
+        if (has("fall")) { const m = n("fall"); sp.setTexture(`${key}-fall`, d * m + (p.pose === "lying" ? m - 1 : Math.min(m - 1, Math.floor(p.k * m)))); }
+        else sp.setTexture(`${key}-rot`, 2).setOrigin(0.5, 0.5).setAngle(90);
+        break;
+      default: sp.setTexture(`${key}-rot`, d);
+    }
+  }
+
+  /** From the bus: somebody has hold of him, or has fired at him. */
+  event(e: { type: string; [k: string]: any }): void {
+    const sc = this.sc, pcId = sc.s.stadium!.pc;
+    if (e.type === "gunshot" && e.by) this.last = { id: e.by, at: performance.now() };
+    if (e.type !== "caught" || e.who !== pcId) return;
+    this.last = { id: e.by, at: performance.now() };
+    // An arrest is an ending: that has its own, longer, moment. And one at a time.
+    if (e.intent === "arrest" || this.act || sc.s.stadium!.ending) return;
+    this.start("grab");
+  }
+
+  private start(kind: Kind): void {
+    const sc = this.sc, s = sc.s, pc = sc.pc, now = performance.now();
+    if (!pc) return;
+    const pc0 = { x: pc.x, y: pc.y, facing: pc.facing };
+    const act: NonNullable<Finale["act"]> = { kind, t0: now, dur: DUR[kind], pc0, away: { x: 1, y: 0.25 }, focus: { x: pc.x, y: pc.y }, done: new Set() };
+    // The one with his hand on him: whoever caught him just now, else the nearest steward or copper on his feet.
+    if (kind === "grab" || kind === "arrested" || kind === "shot") {
+      let g = this.last && now - this.last.at < 4000 ? s.actors[this.last.id] : undefined;
+      if (!g || g.dead || g.hiddenIn) g = kind === "shot" ? undefined : Object.values(s.actors).filter((a) => a.npc && ["police", "armed", "patrol", "turnstile", "doorguard", "gateguard", "pitchsteward", "corridor", "chief"].includes(a.npc.job) && !a.dead && !a.hiddenIn && a.downUntil <= s.tick)
+        .map((a) => ({ a, d: Math.hypot(a.x - pc.x, a.y - pc.y) })).filter((o) => o.d < 14).sort((p, q) => p.d - q.d)[0]?.a;
+      if (g) {
+        const dx = g.x - pc.x, dy = g.y - pc.y, l = Math.hypot(dx, dy) || 1;
+        act.g = { id: g.id, x0: g.x, y0: g.y, ax: pc.x + (dx / l) * 0.8, ay: pc.y + (dy / l) * 0.8 };
+        // Dragged off the way the man came.
+        act.away = { x: dx / l, y: dy / l };
+        act.from = { x: g.x, y: g.y };
+      }
+    }
+    this.act = act;
+    if (sc.speed > 1) sc.setSpeed(1);
+    sc.closeRing(); if (sc.sheetKind) sc.closeSheet();
+    sc.walkTo = null; sc.pursue = null;
+    document.body.classList.toggle("grab", kind === "grab");
+    sc.startCine(act.dur + 400, { focus: act.focus, zoomAdd: kind === "grab" ? 0.6 : 1, caption: "" });
+    this.step();
+  }
+
+  /** Once per frame, before the drawing. */
+  step(): void {
+    const a = this.act, sc = this.sc;
+    if (!a) return;
+    const now = performance.now(), t = now - a.t0, pc = sc.pc;
+    const once = (name: string, at: number, f: () => void) => { if (t >= at && !a.done.has(name)) { a.done.add(name); try { f(); } catch { /* an effect is never worth a stuck ending */ } } };
+    const ease = (k: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
+    const play = (c: string, v: number) => sc.audio.play(c as Clip, v);
+    if (!pc || t > a.dur + 1500) { this.finish(); return; }
+    const p0 = a.pc0, P = this.puppets;
+    const toG = a.g ? Math.atan2(a.g.ay - p0.y, a.g.ax - p0.x) : p0.facing;
+    const grabber = (x: number, y: number, facing: number, pose: Pose) => { if (a.g) P.set(a.g.id, { x, y, facing, pose, k: 0 }); };
+    const fade = (at: number) => once("fade", at, () => { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); });
+
+    if (a.kind === "grab" || a.kind === "arrested") {
+      // Grabbed: he's on him in a stride; Grozz rocks back.
+      const kIn = ease(t / 170);
+      if (a.g) grabber(a.g.x0 + (a.g.ax - a.g.x0) * kIn, a.g.y0 + (a.g.ay - a.g.y0) * kIn, toG + Math.PI, t < 170 ? "walk" : "stand");
+      once("grab", 150, () => { play("punch", 0.7); play("bodyfall", 0.5); sc.cameras.main.shake(180, 0.006); sc.buzz(40); sc.hitStopUntil = performance.now() + 70; });
+      const cuffAt = a.kind === "grab" ? 480 : 520, dragAt = a.kind === "grab" ? 1e9 : 1350;
+      if (t < cuffAt) P.set(pc.id, { x: p0.x, y: p0.y, facing: toG, pose: "hit", k: Math.min(0.99, t / 420) });
+      else if (t < dragAt) {
+        // Cuffed: bent over with his back to him, two clicks.
+        P.set(pc.id, { x: p0.x, y: p0.y, facing: toG + Math.PI, pose: "bent", k: 0 });
+        once("click1", cuffAt + 60, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); });
+        once("click2", cuffAt + 260, () => { play("tap", 1); sc.cameras.main.shake(60, 0.002); sc.buzz(15); });
+      } else {
+        // Dragged: off the way they came, Grozz on his back behind, having his say.
+        const d = ((t - dragAt) / 1000) * 2.1, gx = (a.g?.ax ?? p0.x) + a.away.x * d, gy = (a.g?.ay ?? p0.y) + a.away.y * d, fa = Math.atan2(a.away.y, a.away.x);
+        grabber(gx, gy, fa, "walk");
+        const lag = Math.max(0, d - 0.25);
+        P.set(pc.id, { x: p0.x + a.away.x * lag, y: p0.y + a.away.y * lag, facing: fa + Math.PI, pose: "lying", k: 1 });
+        a.focus.x = p0.x + a.away.x * lag * 0.6; a.focus.y = p0.y + a.away.y * lag * 0.6;
+        once("shout", dragAt + 250, () => { sc.pcLine = { text: SHOUTS[Math.floor(Math.random() * SHOUTS.length)], until: performance.now() + 2200 }; play("bodyfall", 0.5); });
+      }
+      fade(a.dur - 420);
+    } else if (a.kind === "shot") {
+      // Three rounds, then down, then still.
+      const from = a.from ?? { x: p0.x - 6, y: p0.y }, away = Math.atan2(p0.y - from.y, p0.x - from.x), dx = Math.cos(away), dy = Math.sin(away);
+      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
+      if (t < 560) P.set(pc.id, { x: p0.x + dx * 0.12 * (t / 560), y: p0.y + dy * 0.12 * (t / 560), facing: away + Math.PI, pose: "hit", k: ((t % 190) / 190) * 0.99 });
+      else if (t < 980) P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "fall", k: (t - 560) / 420 });
+      else P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "lying", k: 1 });
+      once("down", 960, () => { play("bodyfall", 0.9); sc.pools.push({ x: p0.x + dx * 0.3, y: p0.y + dy * 0.3 + 0.1, r: 0.12, max: 1.5, grow: 0.5 }); sc.cameras.main.shake(200, 0.004); });
+      fade(a.dur - 450);
+    } else if (a.kind === "fell") {
+      // The last second of the drop, and what the ground made of him.
+      const fallMs = 620, k = Math.min(1, t / fallMs);
+      if (t < fallMs) P.set(pc.id, { x: p0.x, y: p0.y, facing: Math.PI / 2, pose: "hit", k: 0.6, lift: 9 * (1 - k * k) });
+      else P.set(pc.id, { x: p0.x, y: p0.y, facing: Math.PI / 2, pose: "lying", k: 1 });
+      once("scream", 0, () => play("scream", 0.5));
+      once("splat", fallMs, () => {
+        play("splat", 1); play("bodyfall", 1);
+        for (let i = 0; i < 8; i++) { const an = (i / 8) * Math.PI * 2; sc.spray(p0.x, p0.y, 0.3, Math.cos(an), Math.sin(an), 14, 1.7); }
+        sc.gibs(p0.x, p0.y, 9); sc.pools.push({ x: p0.x, y: p0.y + 0.1, r: 0.3, max: 2.2, grow: 1.6 });
+        sc.cameras.main.shake(420, 0.014); sc.buzz([60, 40, 90]); sc.hitStopUntil = performance.now() + 110;
+      });
+      fade(a.dur - 450);
+    } else {
+      // Through the wall in their coach.
+      once("crash", 0, () => { play("bodyfall", 1); sc.cameras.main.shake(600, 0.016); sc.buzz([80, 40, 120]); sc.gibs(p0.x, p0.y, 6); const h = document.getElementById("hurt"); if (h) { h.classList.remove("on"); void h.offsetWidth; h.classList.add("on"); } });
+      once("settle", 700, () => { play("splat", 0.6); sc.cameras.main.shake(200, 0.004); });
+      fade(a.dur - 450);
+    }
+    if (t >= a.dur) this.finish();
+  }
+
+  private finish(): void {
+    const a = this.act, sc = this.sc;
+    if (!a) return;
+    this.act = null;
+    this.puppets.clear();
+    document.body.classList.remove("grab");
+    sc.cine = null; document.body.classList.remove("cine");
+    const f = document.getElementById("fade")!;
+    if (a.kind === "grab") {
+      // The cut happens in the dark: the camera is wherever he has been put by the time it lifts.
+      f.classList.add("on", "mine"); sc.roomSnap = true;
+      setTimeout(() => { sc.roomSnap = true; f.classList.remove("on", "mine"); }, 260);
+    } else {
+      this.endDone = true;
+      // (The paper comes up over the dark; then the dark goes.)
+      setTimeout(() => f.classList.remove("on", "mine"), 500);
+    }
+  }
+
+  /** The day has ended: may the paper come up yet? Starts the ending's moment the first time it is asked. */
+  endReady(kind: string): boolean {
+    try {
+      if (this.endKind !== kind) { this.endKind = kind; this.endDone = false; if (this.act) this.finish(); this.endDone = false; if (kind in DUR && kind !== "grab") this.start(kind as Kind); else this.endDone = true; }
+      return this.endDone;
+    } catch { this.act = null; this.puppets.clear(); return true; }
+  }
+  /** No ending in force (a new day, a checkpoint): forget the last one. */
+  reset(): void { if (this.endKind) { this.endKind = null; this.endDone = false; if (this.act && this.act.kind !== "grab") { this.act = null; this.puppets.clear(); } } }
+}

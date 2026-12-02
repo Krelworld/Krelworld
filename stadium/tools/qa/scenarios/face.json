@@ -1,0 +1,183 @@
+{
+ "name": "face",
+ "seed": "qa-face",
+ "about": "The face mask as part of his sprite (WP3): he has a man's face in his pocket; Wardrobe, tap it; it goes on in the world, close up (the in-between pictures are held still for the camera afterwards, because a scripted browser is too slow to catch two seconds); then him walking in every direction with it on, and in the mirror; nobody says a word about it.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "walk",
+   "x": -36,
+   "y": 54.5,
+   "r": 1.2,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const id = window.__give('face'); sc.s.items[id].of = Object.values(sc.s.actors).find((a) => a.npc && a.npc.job === 'fan').id; return 'a face in his pocket'",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "menus",
+   "name": "start",
+   "reset": true
+  },
+  {
+   "do": "click",
+   "sel": "#bagBtn, #useBtn"
+  },
+  {
+   "do": "click",
+   "sel": "[data-tab=wardrobe]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "wardrobe-with-a-face"
+  },
+  {
+   "do": "click",
+   "sel": "#sheet .try[data-def=face]"
+  },
+  {
+   "do": "menus",
+   "name": "put a face on (bag, Wardrobe, the face)",
+   "reset": true
+  },
+  {
+   "do": "shot",
+   "name": "going-on-live-1"
+  },
+  {
+   "do": "shot",
+   "name": "going-on-live-2"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.pc.facing = Math.PI / 2; sc.maskAnim = { t0: 0, hold: 300 }; sc.startCine(1e5, { focus: { x: sc.pc.x, y: sc.pc.y }, zoomAdd: 1.2, caption: '' }); return 'held at 0.3 s: the face on its way up'",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "stage-1-bare-still"
+  },
+  {
+   "do": "eval",
+   "js": "sc.maskAnim = { t0: 0, hold: 700 }; return 'held at 0.7 s: on, too high and crooked'",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "stage-2-high-and-crooked"
+  },
+  {
+   "do": "eval",
+   "js": "sc.maskAnim = { t0: 0, hold: 1100 }; return 'held at 1.1 s: dragged down'",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "stage-3-dragged-down"
+  },
+  {
+   "do": "eval",
+   "js": "sc.maskAnim = { t0: 0, hold: 2000 }; return 'held at 2 s: in place'",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "stage-4-in-place"
+  },
+  {
+   "do": "eval",
+   "js": "sc.maskAnim = null; sc.cine = null; document.body.classList.remove('cine'); return 'let go'",
+   "ms": 1500
+  },
+  {
+   "do": "hold",
+   "keys": "D",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "walking-east"
+  },
+  {
+   "do": "hold",
+   "keys": "W",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "walking-north"
+  },
+  {
+   "do": "hold",
+   "keys": "A",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "walking-west"
+  },
+  {
+   "do": "hold",
+   "keys": "S",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "walking-south"
+  },
+  {
+   "do": "click",
+   "sel": "#bagBtn, #useBtn"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "in-the-mirror"
+  },
+  {
+   "do": "click",
+   "sel": "#sheet [data-close]"
+  },
+  {
+   "do": "walk",
+   "x": -24,
+   "y": 55.5,
+   "r": 1.5,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "among-people"
+  }
+ ]
+}

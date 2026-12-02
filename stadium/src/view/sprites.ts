@@ -44,6 +44,12 @@ export interface Recolour {
   wigLong?: number;
   /** Grozz: bald as a coot. The crown's stubble painted out to skin, with a shine on top. */
   bald?: number;
+  /** Somebody else's face, worn (WP3): its skin tone. Painted onto the head in every frame and every
+   *  direction, so it is part of him however he turns or moves: from the front a slack, sagging face a size
+   *  too big with holes cut for his eyes; from the side its edge and the bootlace; from behind the lace's knot. */
+  mask?: number;
+  /** While it is going on: how many pixels above its place it still sits (the transformation's in-between frames). */
+  maskUp?: number;
 }
 
 /** Paint a moustache and a wig onto every frame of a sheet, found from the figure itself: the top
@@ -51,7 +57,7 @@ export interface Recolour {
  *  NE, N, NW, W, SW: across for standing, down the rows for animations). A face that's turned
  *  away gets no moustache; a wig is all you see from behind. */
 function dressHead(cx: CanvasRenderingContext2D, cv: HTMLCanvasElement, sheet: string, rc: Recolour, C: number): void {
-  if (rc.tache === undefined && rc.wig === undefined && rc.bald === undefined) return;
+  if (rc.tache === undefined && rc.wig === undefined && rc.bald === undefined && rc.mask === undefined) return;
   const img = cx.getImageData(0, 0, cv.width, cv.height), d = img.data, W = cv.width;
   const cols = Math.floor(cv.width / C), rows = Math.floor(cv.height / C);
   const op = (x: number, y: number) => d[(y * W + x) * 4 + 3] > 100;
@@ -134,8 +140,112 @@ function dressHead(cx: CanvasRenderingContext2D, cv: HTMLCanvasElement, sheet: s
       for (let x = mx - half; x <= mx + half; x++) { put(x, ly, rc.tache, 1); put(x, ly + 1, rc.tache, 0.7); }
       put(mx - half - 1, ly + 1, rc.tache, 0.7); put(mx + half + 1, ly + 1, rc.tache, 0.7);
     }
+    if (rc.mask !== undefined) wornFace(put, span, rc.mask, Math.round(hc), top - (rc.maskUp ?? 0), hl, hr, dir, (rc.maskUp ?? 0) > 0);
   }
   cx.putImageData(img, 0, 0);
+}
+
+/** A worn face (see Recolour.mask), drawn a pixel at a time onto one frame's head. `hc` is the middle of the
+ *  head, `top` its top row, `hl`..`hr` its width a few rows down; `dir` is the frame's direction (S, SE, E,
+ *  NE, N, NW, W, SW). The same few colours everywhere: dead skin, its shade, the wet red edge, the holes,
+ *  Grozz's own eyes far back in them, teeth, and the bootlace that holds it on. */
+const FACE_FRONT = [ // one eye hole small and high, the other big and low; nostrils; the mouth a long slack hole running downhill
+  ".ESESESESESE.",
+  "EMMMMMMMMMMME",
+  "SMMMMMMMMMMME",
+  "EMHHHMMMMMMMS",
+  "SMHwHMMMHHHME",
+  "EMMMMMMMHHwME",
+  "SMMMMMsMHHHMS",
+  "EMMMMsMsMMMME",
+  "SMMMMHMHMMMME",
+  "EMMMMMMMMMMMS",
+  "EMHHHHHHMMMME",
+  "EMMHTHHHHHMME",
+  ".EMMHHHHHHHE.",
+  "..EMMMMHHME..",
+  "...EMMsMME...",
+  "....EEMEE....",
+  "......E......",
+  "......E......",
+];
+const FACE_SIDE = [ // facing right; mirrored for left. Column 0 is three pixels behind the middle of the head.
+  "BBBE......",
+  "..EMMMMMM.",
+  "..SMMMMMME",
+  "BBEMMMHHME",
+  "..SMMMHwME",
+  "..EMMMMMMM",
+  "BBSMMMMMMs",
+  "..EMMMMMMH",
+  "..SMMMMMMM",
+  "..EMMMHHHH",
+  "..EMMMHTHH",
+  "...EMMMHHH",
+  "...EMMMMMM",
+  "....EMMMME",
+  ".....EMME.",
+  "......EE..",
+];
+function wornFace(put: (x: number, y: number, c: number, k?: number) => void, span: (y: number) => number[], tone: number, hc: number, top: number, hl: number, hr: number, dir: number, loose: boolean): void {
+  // Dead skin: the borrowed tone, greyed and darkened.
+  const [r0, g0, b0] = rgb(tone), grey = 0.3 * r0 + 0.59 * g0 + 0.11 * b0;
+  const mix = (v: number) => Math.round((v * 0.62 + grey * 0.38) * 0.84);
+  const M = (mix(r0) << 16) | (mix(g0) << 8) | mix(b0);
+  const COL: Record<string, [number, number]> = { M: [M, 1], s: [M, 0.74], E: [0x7a0a0a, 1], S: [0x1a0c08, 1], H: [0x160608, 1], w: [0xd8d2c0, 0.92], T: [0xd8ccae, 1], B: [0x1a1208, 1] };
+  const cell = (ch: string, x: number, y: number, row: number, rows: number) => {
+    const c = COL[ch]; if (!c) return;
+    // A little light from above: the brow is paler than the jowls.
+    put(x, y, c[0], c[1] * (ch === "M" ? 1.06 - (row / rows) * 0.2 : 1));
+  };
+  const back = dir === 3 || dir === 4 || dir === 5, toward = dir === 1 || dir === 2 || dir === 3 ? 1 : dir === 5 || dir === 6 || dir === 7 ? -1 : 0;
+  // While it's still going on it sits high and crooked.
+  const skew = loose ? 2 : 0;
+  if (back) {
+    // From behind: the bootlace twice round the back of his head with a knot and two ends, and the edges of the
+    // thing past his ears (more of it on the side he's turned towards), wet at the bottom.
+    for (const row of [5, 9]) { const [l, r] = span(Math.max(top + row, top)); if (l < 0) continue; for (let x = l; x <= r; x++) put(x, top + row, 0x1a1208, 1); }
+    const kx = hc - toward * 2;
+    for (const [dx, dy] of [[-1, 6], [1, 6], [0, 7], [-1, 8], [1, 8], [-2, 10], [-2, 11], [-3, 12], [2, 10], [2, 11], [2, 12]]) put(kx + dx, top + dy, 0x1a1208, 1);
+    for (const side of [-1, 1]) {
+      const wide = toward === side ? 3 : toward === 0 ? 2 : 1;
+      for (let y = top + 3; y <= top + 15; y++) {
+        const [l, r] = span(y); if (l < 0) continue;
+        const ex = side < 0 ? l : r;
+        for (let k = 0; k < wide; k++) put(ex + side * (1 - k), y, k === 0 ? 0x7a0a0a : M, k === 0 ? 1 : 0.9 - (y - top) * 0.012);
+      }
+      const [l, r] = span(top + 15), ex = side < 0 ? l : r;
+      if (l >= 0) { put(ex, top + 16, 0x7a0a0a, 1); if (side === (toward || 1)) put(ex, top + 17, 0x7a0a0a, 1); }
+    }
+    return;
+  }
+  if (dir === 2 || dir === 6) {
+    // In profile: the face hangs off the front of his head, an eye hole, the slack mouth, the wet edge by his
+    // ear with its stitches, and the lace running back.
+    const rows = FACE_SIDE.length, x0 = hc - toward * 3;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < FACE_SIDE[j].length; i++) {
+      const ch = FACE_SIDE[j][i];
+      if (ch === ".") continue;
+      if (ch === "B") { // the lace: from here back to the edge of his head
+        const [l, r] = span(top + 3 + j); if (l < 0) continue;
+        const from = x0, to = toward > 0 ? l : r;
+        for (let x = Math.min(from, to); x <= Math.max(from, to); x++) put(x, top + 3 + j, 0x1a1208, 1);
+        continue;
+      }
+      cell(ch, x0 + toward * (i + skew), top + 3 + j, j, rows);
+    }
+    return;
+  }
+  // From the front (and the two front quarters, slid round the way he's looking): a size too big and slipped.
+  const rows = FACE_FRONT.length, w = FACE_FRONT[0].length, ox = hc - 6 + toward * 2 + (toward === 0 ? 1 : 0) + skew;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < w; i++) {
+    // The quarters: the far cheek is round the corner, so the pattern loses its far columns.
+    if (toward > 0 && i < 2) continue;
+    if (toward < 0 && i > w - 3) continue;
+    const ch = FACE_FRONT[j][toward < 0 ? w - 1 - i : i];
+    if (ch !== ".") cell(ch, ox + (toward < 0 ? i - 2 : i), top + 3 + j + (loose && i > 6 ? 1 : 0), j, rows);
+  }
+  void hl; void hr;
 }
 
 const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];

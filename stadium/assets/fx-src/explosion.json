@@ -1,0 +1,651 @@
+{
+ "frames": [
+  {
+   "filename": "explosion 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 1.png",
+   "frame": {
+    "x": 119,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 2.png",
+   "frame": {
+    "x": 238,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 3.png",
+   "frame": {
+    "x": 357,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 4.png",
+   "frame": {
+    "x": 476,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 5.png",
+   "frame": {
+    "x": 0,
+    "y": 140,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 6.png",
+   "frame": {
+    "x": 119,
+    "y": 140,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 7.png",
+   "frame": {
+    "x": 238,
+    "y": 140,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 8.png",
+   "frame": {
+    "x": 357,
+    "y": 140,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 9.png",
+   "frame": {
+    "x": 476,
+    "y": 140,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 10.png",
+   "frame": {
+    "x": 0,
+    "y": 280,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 11.png",
+   "frame": {
+    "x": 119,
+    "y": 280,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 12.png",
+   "frame": {
+    "x": 238,
+    "y": 280,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 13.png",
+   "frame": {
+    "x": 357,
+    "y": 280,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 14.png",
+   "frame": {
+    "x": 476,
+    "y": 280,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 15.png",
+   "frame": {
+    "x": 0,
+    "y": 420,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 16.png",
+   "frame": {
+    "x": 119,
+    "y": 420,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 17.png",
+   "frame": {
+    "x": 238,
+    "y": 420,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 18.png",
+   "frame": {
+    "x": 357,
+    "y": 420,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 19.png",
+   "frame": {
+    "x": 476,
+    "y": 420,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 20.png",
+   "frame": {
+    "x": 0,
+    "y": 560,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 21.png",
+   "frame": {
+    "x": 119,
+    "y": 560,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 22.png",
+   "frame": {
+    "x": 238,
+    "y": 560,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  },
+  {
+   "filename": "explosion 23.png",
+   "frame": {
+    "x": 357,
+    "y": 560,
+    "w": 119,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 119,
+    "h": 140
+   },
+   "pivot": {
+    "x": 0.37815126050420167,
+    "y": 0.9142857142857143
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "explosion.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 595,
+   "h": 700
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 45,
+   "y": 128
+  },
+  "frameTags": [
+   {
+    "name": "explosion",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ]
+ }
+}

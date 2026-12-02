@@ -536,6 +536,8 @@ class StadiumScene extends Phaser.Scene {
         else a.play("stab", 0.9);
         const who = s.actors[e.who], by = e.by ? s.actors[e.by] : null;
         if (who) {
+          // Blood hits the floor where they go down (a fall from a roof lands later).
+          if (e.fall) setTimeout(() => this.playFx("bloodsplat", who.x, who.y), 1300); else this.playFx("bloodsplat", who.x, who.y + 0.2);
           const dx = by ? who.x - by.x : 0, dy = by ? who.y - by.y : 1, l = Math.hypot(dx, dy) || 1;
           this.impact(e.by ?? e.who, e.who, dx / l, dy / l, 2.2, near(e.x, e.y, 35));
           this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.1, max: 1.3, grow: 0.5 });
@@ -593,7 +595,7 @@ class StadiumScene extends Phaser.Scene {
       case "headsplat": {
         // The head goes: a burst of blood every which way, bits, and a pool where it was.
         const who = s.actors[e.who];
-        if (who && this.textures.exists("fx-headburst")) {
+        if (who && !this.playFx("headburst2", who.x, who.y) && this.textures.exists("fx-headburst")) {
           if (!this.anims.exists("headburst")) this.anims.create({ key: "headburst", frames: this.anims.generateFrameNumbers("fx-headburst", { start: 0, end: 11 }), frameRate: 16 });
           const P = this.P, hx = who.x + Math.cos(who.facing) * 0.6, hy = who.y + Math.sin(who.facing) * 0.6;
           const fx = this.add.sprite(Math.round(P.sx(hx, hy)), Math.round(P.sy(hx, hy) - P.S * 0.3), "fx-headburst", 0).setDepth(1e6 - 1).setScale(1.8 * (P.S / PPM));
@@ -2124,6 +2126,28 @@ class StadiumScene extends Phaser.Scene {
   }
 
   /** Bits of head: bigger, paler lumps among the blood. */
+  /** The PixelLab effects (assets/fx-src has their source files): frame rate, and where the anchor sits in
+   *  a frame (from their own data), so the effect lands on the world point given (feet or ground). */
+  static FX: Record<string, { n: number; fps: number; ox: number; oy: number; hold?: boolean; depth?: number }> = {
+    headburst2: { n: 13, fps: 16, ox: 67 / 136, oy: 115 / 94 },
+    explosion: { n: 24, fps: 20, ox: 45 / 119, oy: 127 / 136 },
+    bodyburst: { n: 20, fps: 20, ox: 67 / 136, oy: 54 / 85 },
+    bloodsplat: { n: 8, fps: 16, ox: 56 / 112, oy: 51 / 88, hold: true, depth: -1 },
+    bloodspray: { n: 8, fps: 20, ox: 7 / 50, oy: 12 / 38 },
+  };
+  /** Play one at a ground point. False if its picture is not loaded. The sprite's depth keeps it with the
+   *  3D layer (under 9e6, see sync3D), so it is never left for this canvas to draw (the WP1 freeze). */
+  playFx(key: string, x: number, y: number): boolean {
+    const d = StadiumScene.FX[key], tex = `fx-${key}`;
+    if (!d || !this.textures.exists(tex)) return false;
+    if (!this.anims.exists(tex)) this.anims.create({ key: tex, frames: this.anims.generateFrameNumbers(tex, { start: 0, end: d.n - 1 }), frameRate: d.fps });
+    const P = this.P, sp = this.add.sprite(Math.round(P.sx(x, y)), Math.round(P.sy(x, y)), tex, 0)
+      .setOrigin(d.ox, d.oy).setScale(P.standing && P.S === PPM ? 1 : P.S / PPM).setDepth(d.depth === -1 ? 0.5 + y * 1e-4 : 1e6 - 1);
+    sp.play(tex);
+    // A splat stays as a pool for a while, then goes (the painted pools under it stay for good).
+    sp.once("animationcomplete", () => { if (d.hold) this.time.delayedCall(9000, () => sp.destroy()); else sp.destroy(); });
+    return true;
+  }
   gibs(x: number, y: number, n: number): void {
     const COL = [0xd98c8c, 0xe8dcc8, 0xb07a7a, 0x9c2020, 0xc9a0a0];
     for (let i = 0; i < n; i++) {
@@ -4342,6 +4366,7 @@ class StadiumScene extends Phaser.Scene {
     if (e.rig === "burger" && e.boom) {
       a.play("gas_whoomph", 1); this.cameras.main.shake(320, 0.008); this.trauma = Math.min(1, this.trauma + 0.4);
       this.rigBooms.push({ x: e.x, y: e.y - 0.8, t0: now });
+      this.playFx("explosion", e.x, e.y - 0.2);
       if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 3) this.pcLine = { text: "ME EYEBROWS!", until: now + 2200 };
     }
     if (e.rig === "board" && e.chalk) { a.play("chalk_scrawl", 0.9); this.pcLine = { text: "Heh. That'll do it.", until: now + 2000 }; }

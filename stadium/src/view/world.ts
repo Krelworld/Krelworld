@@ -55,6 +55,9 @@ export class WorldArt {
     for (const k of Object.keys(BLD_ART)) scene.load.image(`w-bld-${k}`, `world/bld-${k}.png`);
     for (const k of ["a", "b", "c"]) scene.load.image(`w-bay-${k}`, `world/bld-bay-${k}.png`);
     scene.load.spritesheet("fx-headburst", "world/fx-headburst.png", { frameWidth: 64, frameHeight: 64 });
+    // PixelLab effects (2 Dec): frames no bigger than 136 px (the 3D layer's largest cell); where each sits is in FX (stadium.ts).
+    for (const [k, w, h] of [["headburst2", 136, 94], ["explosion", 119, 136], ["bodyburst", 136, 85], ["bloodsplat", 112, 88], ["bloodspray", 50, 38]] as const)
+      scene.load.spritesheet(`fx-${k}`, `world/fx-${k}.png`, { frameWidth: w, frameHeight: h });
     for (const k of ["pub", "charity", "surplus", "bookies", "hotel", "cabin", ...ROOM_WALLS]) scene.load.image(`w-wall-${k}`, `world/bld-wall-${k}.png`);
     scene.load.spritesheet("w-coach8", "world/coach-8.png", { frameWidth: 160, frameHeight: 160 });
     scene.load.spritesheet("w-lorry8", "world/lorry-8.png", { frameWidth: 128, frameHeight: 128 });

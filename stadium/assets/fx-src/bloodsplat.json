@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "bloodsplat 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 1.png",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 2.png",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 3.png",
+   "frame": {
+    "x": 0,
+    "y": 88,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 4.png",
+   "frame": {
+    "x": 112,
+    "y": 88,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 5.png",
+   "frame": {
+    "x": 224,
+    "y": 88,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 6.png",
+   "frame": {
+    "x": 0,
+    "y": 176,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bloodsplat 7.png",
+   "frame": {
+    "x": 112,
+    "y": 176,
+    "w": 112,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 88
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5795454545454546
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bloodsplat.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 336,
+   "h": 264
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 56,
+   "y": 51
+  },
+  "frameTags": [
+   {
+    "name": "bloodsplat",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

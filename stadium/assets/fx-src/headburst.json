@@ -1,0 +1,443 @@
+{
+ "frames": [
+  {
+   "filename": "headburst 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 1.png",
+   "frame": {
+    "x": 175,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 2.png",
+   "frame": {
+    "x": 350,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 3.png",
+   "frame": {
+    "x": 525,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 4.png",
+   "frame": {
+    "x": 0,
+    "y": 133,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 5.png",
+   "frame": {
+    "x": 175,
+    "y": 133,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 6.png",
+   "frame": {
+    "x": 350,
+    "y": 133,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 7.png",
+   "frame": {
+    "x": 525,
+    "y": 133,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 8.png",
+   "frame": {
+    "x": 0,
+    "y": 266,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 9.png",
+   "frame": {
+    "x": 175,
+    "y": 266,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 10.png",
+   "frame": {
+    "x": 350,
+    "y": 266,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 11.png",
+   "frame": {
+    "x": 525,
+    "y": 266,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 12.png",
+   "frame": {
+    "x": 0,
+    "y": 399,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 13.png",
+   "frame": {
+    "x": 175,
+    "y": 399,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 14.png",
+   "frame": {
+    "x": 350,
+    "y": 399,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  },
+  {
+   "filename": "headburst 15.png",
+   "frame": {
+    "x": 525,
+    "y": 399,
+    "w": 175,
+    "h": 133
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 175,
+    "h": 133
+   },
+   "sourceSize": {
+    "w": 175,
+    "h": 133
+   },
+   "pivot": {
+    "x": 0.5485714285714286,
+    "y": 0.8045112781954887
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "headburst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 700,
+   "h": 532
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 96,
+   "y": 107
+  },
+  "frameTags": [
+   {
+    "name": "headburst",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}

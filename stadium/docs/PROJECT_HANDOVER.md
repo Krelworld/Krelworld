@@ -156,6 +156,11 @@ Stress, run before a deploy that touches the view:
    them on, split merged meshes by district, check pitch-view draw calls. Scenarios: `props.json`,
    `rooms.json`, `machines.json`. Write-up: `docs/WP4_ASSET_BENCHMARK.md`. Meshy originals are not in git
    (`assets/bench/*/raw/` ignored; regenerate from `refs/`).
+3c. **Props on by default (owner, 2 Dec):** the 19 that passed load from the misc pack, one mesh per 32 m square
+   per kind; `?props=0` turns them off. All six stress scripts pass in 3D with them on. Not deployed yet.
+3d. **Explosions and gore from PixelLab effects** (see the asset guide, "Effects"): head burst, kill splat and
+   the burger-van explosion are wired; the body burst waits for the exploding football (WP5). Stress
+   `faults` and `capture` pass with them in.
 4. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the remaining questions at its end. If he wants to
    see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
    `?bench=meshy22`.

@@ -1,0 +1,443 @@
+{
+ "frames": [
+  {
+   "filename": "bodyburst 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 1.png",
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 2.png",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 3.png",
+   "frame": {
+    "x": 336,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 4.png",
+   "frame": {
+    "x": 0,
+    "y": 127,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 5.png",
+   "frame": {
+    "x": 112,
+    "y": 127,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 6.png",
+   "frame": {
+    "x": 224,
+    "y": 127,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 7.png",
+   "frame": {
+    "x": 336,
+    "y": 127,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 8.png",
+   "frame": {
+    "x": 0,
+    "y": 254,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 9.png",
+   "frame": {
+    "x": 112,
+    "y": 254,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 10.png",
+   "frame": {
+    "x": 224,
+    "y": 254,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 11.png",
+   "frame": {
+    "x": 336,
+    "y": 254,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 12.png",
+   "frame": {
+    "x": 0,
+    "y": 381,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 13.png",
+   "frame": {
+    "x": 112,
+    "y": 381,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 14.png",
+   "frame": {
+    "x": 224,
+    "y": 381,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bodyburst 15.png",
+   "frame": {
+    "x": 336,
+    "y": 381,
+    "w": 112,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 127
+   },
+   "pivot": {
+    "x": 0.42857142857142855,
+    "y": 0.3464566929133858
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bodyburst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 448,
+   "h": 508
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 48,
+   "y": 44
+  },
+  "frameTags": [
+   {
+    "name": "bodyburst",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}

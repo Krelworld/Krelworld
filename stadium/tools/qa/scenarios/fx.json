@@ -1,0 +1,285 @@
+{
+ "name": "fx",
+ "seed": "qa-look",
+ "maxShots": 200,
+ "about": "PixelLab effects in the game, each held on a few frames so the slow headless browser can photograph them.",
+ "everyMs": 0,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "tp",
+   "x": 2,
+   "y": 56,
+   "settle": 6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('explosion',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion'); for(const o of l){o.anims.stop(); o.setFrame(2); o.removeAllListeners();} return 'explosion '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "explosion-2"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('explosion',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion'); for(const o of l){o.anims.stop(); o.setFrame(6); o.removeAllListeners();} return 'explosion '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "explosion-6"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('explosion',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion'); for(const o of l){o.anims.stop(); o.setFrame(10); o.removeAllListeners();} return 'explosion '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "explosion-10"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('explosion',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion'); for(const o of l){o.anims.stop(); o.setFrame(15); o.removeAllListeners();} return 'explosion '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "explosion-15"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-explosion')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('headburst2',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2'); for(const o of l){o.anims.stop(); o.setFrame(2); o.removeAllListeners();} return 'headburst2 '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "headburst2-2"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('headburst2',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2'); for(const o of l){o.anims.stop(); o.setFrame(4); o.removeAllListeners();} return 'headburst2 '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "headburst2-4"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('headburst2',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2'); for(const o of l){o.anims.stop(); o.setFrame(7); o.removeAllListeners();} return 'headburst2 '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "headburst2-7"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('headburst2',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2'); for(const o of l){o.anims.stop(); o.setFrame(10); o.removeAllListeners();} return 'headburst2 '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "headburst2-10"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-headburst2')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bodyburst',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst'); for(const o of l){o.anims.stop(); o.setFrame(3); o.removeAllListeners();} return 'bodyburst '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bodyburst-3"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bodyburst',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst'); for(const o of l){o.anims.stop(); o.setFrame(6); o.removeAllListeners();} return 'bodyburst '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bodyburst-6"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bodyburst',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst'); for(const o of l){o.anims.stop(); o.setFrame(9); o.removeAllListeners();} return 'bodyburst '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bodyburst-9"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bodyburst',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst'); for(const o of l){o.anims.stop(); o.setFrame(16); o.removeAllListeners();} return 'bodyburst '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bodyburst-16"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bodyburst')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodsplat',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat'); for(const o of l){o.anims.stop(); o.setFrame(1); o.removeAllListeners();} return 'bloodsplat '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodsplat-1"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodsplat',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat'); for(const o of l){o.anims.stop(); o.setFrame(3); o.removeAllListeners();} return 'bloodsplat '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodsplat-3"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodsplat',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat'); for(const o of l){o.anims.stop(); o.setFrame(5); o.removeAllListeners();} return 'bloodsplat '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodsplat-5"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodsplat',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat'); for(const o of l){o.anims.stop(); o.setFrame(7); o.removeAllListeners();} return 'bloodsplat '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodsplat-7"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodsplat')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodspray',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodspray'); for(const o of l){o.anims.stop(); o.setFrame(1); o.removeAllListeners();} return 'bloodspray '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodspray-1"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodspray')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodspray',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodspray'); for(const o of l){o.anims.stop(); o.setFrame(3); o.removeAllListeners();} return 'bloodspray '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodspray-3"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodspray')) o.destroy(); return 'x'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; sc.playFx('bloodspray',pc.x-3,pc.y-0.5); const l=sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodspray'); for(const o of l){o.anims.stop(); o.setFrame(5); o.removeAllListeners();} return 'bloodspray '+l.length",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "bloodspray-5"
+  },
+  {
+   "do": "eval",
+   "js": "for(const o of sc.children.list.filter(o=>o.texture&&o.texture.key==='fx-bloodspray')) o.destroy(); return 'x'",
+   "ms": 200
+  }
+ ]
+}

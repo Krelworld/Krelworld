@@ -1,0 +1,245 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "headburst2",
+ "fps": 16,
+ "frame_ms": 63,
+ "frames": 13,
+ "loop": false,
+ "canvas": {
+  "w": 152,
+  "h": 121
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 74,
+  "y": 118
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 13,
+   "frame": {
+    "w": 146,
+    "h": 94
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -71,
+    "y": -115
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 13,
+   "frame": {
+    "w": 146,
+    "h": 115
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -71,
+    "y": -115
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 13,
+   "frame": {
+    "w": 146,
+    "h": 94
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -71,
+    "y": -115
+   }
+  },
+  {
+   "name": "part-burst",
+   "title": "the burst part",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 5,
+   "frame": {
+    "w": 34,
+    "h": 38
+   },
+   "sheets": [
+    {
+     "file": "part-burst.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -14,
+    "y": -74
+   }
+  },
+  {
+   "name": "part-spray",
+   "title": "the spray part",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 11,
+   "frame": {
+    "w": 131,
+    "h": 79
+   },
+   "sheets": [
+    {
+     "file": "part-spray.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -56,
+    "y": -115
+   }
+  },
+  {
+   "name": "part-bits",
+   "title": "the bits part",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 12,
+   "frame": {
+    "w": 123,
+    "h": 69
+   },
+   "sheets": [
+    {
+     "file": "part-bits.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -71,
+    "y": -106
+   }
+  },
+  {
+   "name": "part-eye",
+   "title": "the eye part, in place",
+   "role": "projectile",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 12,
+   "frame": {
+    "w": 7,
+    "h": 34
+   },
+   "sheets": [
+    {
+     "file": "part-eye.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -2,
+    "y": -55
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 4.83,
+     "y": -9.1
+    },
+    {
+     "x": 13.46,
+     "y": -25.35
+    },
+    {
+     "x": 22.1,
+     "y": -38.58
+    },
+    {
+     "x": 29.97,
+     "y": -35.98
+    },
+    {
+     "x": 34.83,
+     "y": -29.5
+    },
+    {
+     "x": 39.69,
+     "y": -10.75
+    },
+    {
+     "x": 44.24,
+     "y": -1.9
+    },
+    {
+     "x": 48.13,
+     "y": -14.08
+    },
+    {
+     "x": 51.86,
+     "y": -6.06
+    },
+    {
+     "x": 55.43,
+     "y": -2.28
+    },
+    {
+     "x": 59,
+     "y": 2
+    }
+   ]
+  }
+ ]
+}

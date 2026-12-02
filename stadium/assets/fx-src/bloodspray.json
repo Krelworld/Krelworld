@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "bloodspray 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 1.png",
+   "frame": {
+    "x": 50,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 2.png",
+   "frame": {
+    "x": 100,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 3.png",
+   "frame": {
+    "x": 0,
+    "y": 38,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 4.png",
+   "frame": {
+    "x": 50,
+    "y": 38,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 5.png",
+   "frame": {
+    "x": 100,
+    "y": 38,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 6.png",
+   "frame": {
+    "x": 0,
+    "y": 76,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bloodspray 7.png",
+   "frame": {
+    "x": 50,
+    "y": 76,
+    "w": 50,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 50,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 50,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.14,
+    "y": 0.3157894736842105
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bloodspray.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 150,
+   "h": 114
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 7,
+   "y": 12
+  },
+  "frameTags": [
+   {
+    "name": "bloodspray",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

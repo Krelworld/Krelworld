@@ -44,6 +44,17 @@ PixelLab stays for props, icons, portraits, tiles, crowd variety and 2D touch-up
 Benchmark set (about 250 Meshy credits, approved 1 Dec): Grozz with eight motions; a footballer kicking,
 tackling and celebrating; a horse; one building with interior; one animated machine section.
 
+## Effects (PixelLab VFX, 2 Dec)
+
+Explosions and gore are PixelLab effects, not Meshy (effects are frame-by-frame fire, smoke and spray;
+Meshy makes solid objects). `tools/bench/pl_vfx.py` drives `POST /v2/vfx` (about 8 to 10 generations an
+effect, pro artist); descriptions in the house style: chunky pixels, dark outline, limited palette, cartoon
+and grotesque, never realistic. Sheets in `assets/world/fx-*.png` (frames at most 136 px: the 3D layer's
+largest cell), source data in `assets/fx-src/`. Played by `playFx(key, x, y)` in `stadium.ts` (table `FX`:
+frame rate and anchor). In the game: the head burst (`headsplat`), a blood splat where anyone is killed, the
+burger-van gas explosion. Made but not yet triggered: `bodyburst` (an exploding football, WP5) and
+`bloodspray` (a hit). Frames: `docs/wp4/fx-ingame.png`.
+
 ## Audio
 
 - ElevenLabs through the proxy. **Stock or library voices only.** Sound effects: `POST /v1/sound-generation`.

@@ -79,8 +79,8 @@
 
 Balance (`tools/prep-balance.ts`, 30 seeded matches each, the game playing itself; aimed at Portugal, the lot):
 untouched 13; ALL OUT ATTACK 26 (the highest alone, at the ceiling); MARK THEIR KEEPER 24; KILL 24; celebrations 23;
-MANNERS 23; DISCIPLINE 23; VAR 22; springs 20; PARK THE BUS 19; ME ME ME 13 (it helps them: twice the shots); TEAMWORK 16
-(12 matches since its change: 9 of 12). Springs and celebrations together 27; springs and the bus aimed at England 9.
+MANNERS 23; DISCIPLINE 23; VAR 22; springs 20; PARK THE BUS 19; ME ME ME 18 (after the critic: twice the shots, mostly
+nowhere near; it was 13, no help); TEAMWORK 16 (12 matches since its change: 9 of 12). Springs and celebrations together 27; springs and the bus aimed at England 9.
 
 ## WP7: what was and was not seen (and not heard)
 
@@ -421,7 +421,7 @@ checked by the builder and the tests only):
   bus, the routine) read; a single man's springs or celebration needs the close cut, which comes at most every
   fourteen seconds. The leaps and celebrations have only been judged from stills.
 - ALL OUT ATTACK alone wins 26 of 30 and springs with celebrations 27 of 30: at the roadmap's ceiling. ME ME ME
-  helps the side it's aimed at (a trap by design; the commentators call its long shots).
+  now helps England (18 of 30), though the side it's aimed at shoots twice as often.
 - The audio pack is about 36 MB now (the commentary 15.3 MB of it), fetched whole at start-up.
 - The pub's roof still hides part of the street in front of the works' doors from the camera.
 - The tannoy is the west concourse microphone, inside the ground: the bomb threat cannot be made from outside.

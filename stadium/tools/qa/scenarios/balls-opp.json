@@ -1,7 +1,7 @@
 {
  "name": "balls-opp",
  "seed": "qa-balls-opp",
- "about": "WP5 in every role: an opposition player (their spare kit on, onto the pitch in play). His team-mates leave him alone with the second balls. The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding, decoy and chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
+ "about": "WP5 in every role: an opposition player (their spare kit on, onto the pitch in play). His team-mates leave him alone with the second balls. Stewards and police are sent far off at the start (or he is in custody before the third ball). The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding, decoy and chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
  "everyMs": 600000,
  "maxShots": 40,
  "steps": [
@@ -40,19 +40,27 @@
    "ms": 1500
   },
   {
-   "do": "eval",
-   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'kit_opp' && i.loc.k !== 'worn'); if (!k) return 'no kit_opp'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'kit_opp on, ' + s.match.phase"
-  },
-  {
    "do": "tp",
-   "x": 33.5,
-   "y": 1.5,
+   "x": 41.6,
+   "y": 1.0,
    "admit": true,
-   "settle": 3
+   "settle": 12
   },
   {
    "do": "option",
    "match": "Lob magnet in net"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s; let n = 0; for (const a of Object.values(s.actors)) { const j = a.npc && a.npc.job; if (j && ['police','armed','patrol','turnstile','doorguard','gateguard','pitchsteward','corridor','warden','chief'].includes(j)) { a.x = 80; a.y = -50; a.npc.plan = [{ k: 'wait', s: 3000 }]; n++; } } return n + ' security sent away'"
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'kit_opp' && i.loc.k !== 'worn'); if (!k) return 'no kit_opp'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'kit_opp on, ' + s.match.phase"
   },
   {
    "do": "eval",
@@ -120,7 +128,7 @@
   },
   {
    "do": "eval",
-   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 4)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 3)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
+   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
    "do": "wait",
@@ -144,7 +152,7 @@
   },
   {
    "do": "eval",
-   "js": "const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = Math.max(-50, Math.min(50, sec.x + 3)); sc.pc.y = Math.max(-30, Math.min(26, sec.y + 3)); return 'beside the ' + sec.kind + ' ball'"
+   "js": "const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = Math.max(-50, Math.min(50, sec.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, sec.y + 1.5)); return 'beside the ' + sec.kind + ' ball'"
   },
   {
    "do": "wait",
@@ -175,7 +183,7 @@
   },
   {
    "do": "eval",
-   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 4)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 3)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
+   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
    "do": "wait",
@@ -195,7 +203,7 @@
   },
   {
    "do": "eval",
-   "js": "const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = Math.max(-50, Math.min(50, sec.x + 3)); sc.pc.y = Math.max(-30, Math.min(26, sec.y + 3)); return 'beside the ' + sec.kind + ' ball'"
+   "js": "const sec = sc.s.match.second; if (!sec) return 'no second ball'; sc.pc.x = Math.max(-50, Math.min(50, sec.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, sec.y + 1.5)); return 'beside the ' + sec.kind + ' ball'"
   },
   {
    "do": "wait",
@@ -226,7 +234,7 @@
   },
   {
    "do": "eval",
-   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 4)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 3)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
+   "js": "const r = sc.s.match.restart, b = sc.s.stadium.balls, f = b.flight; const at = f ? { x: f.tx, y: f.ty } : r ? { x: r.x, y: r.y } : sc.s.match.ball; sc.pc.x = Math.max(-50, Math.min(50, at.x + 2.5)); sc.pc.y = Math.max(-30, Math.min(26, at.y + 1.5)); sc.pc.moveX = sc.pc.moveY = 0; return 'beside ' + (f ? f.kind : '-') + ' at ' + at.x.toFixed(1) + ',' + at.y.toFixed(1)"
   },
   {
    "do": "until",

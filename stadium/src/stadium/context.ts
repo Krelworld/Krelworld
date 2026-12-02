@@ -23,7 +23,7 @@ import type { Action, Actor, Item } from "../core/types";
 import { possibleVerbs } from "../core/verbs";
 import type { World } from "../core/world";
 import { areaAt, SPOTS, VENUE } from "./layout";
-import { climbPointNear, fruitNear, turnstileNear, SHOPS } from "./rules";
+import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS } from "./rules";
 import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
 import { grudge, looNear } from "./social";
@@ -134,7 +134,6 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     if (d > 2.6) continue;
     const def = defOf(it);
     if (def.size !== "huge") push(`Pick up ${lc(def.name)}`, 70 - d, { verb: "take", ...base, item: it.id });
-    if (it.def === "keg" && d < 1.9) push("Roll the keg", 74 - d, { verb: "shove", ...base, item: it.id });
     if (hasProp(it, "container") && it.def !== "locker" && it.def !== "police_box" && it.def !== "bus_cab" && it.def !== "kitbag") {
       const v = Object.values(s.stadium!.vehicles).find((vv) => vv.cargo === it.id);
       const label = it.def === "bus_hold" ? "Hide in the bus's luggage hold" : it.def === "laundry" || it.def === "kit_hamper" ? "Climb into the laundry hamper" : `Hide in the back of the ${VENUE.delivery.name}`;
@@ -196,7 +195,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       push(`Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
     }
     if (n && isWoman(a)) push(`Leer at ${name}`, 2, { verb: "lech", ...base, target: { k: "actor", id: a.id } });
-    if (n && n.job !== "player" && n.job !== "official") push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
+    if (n && hasWord(w, pc, a)) push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
     const why = bribeWhy(w, pc, a);
     if (pc.money > 0 && d < 2.2 && why) out.push({ label: why === "snitch" ? `Pay ${name} to keep quiet` : why === "ticket" ? `Buy ${name}'s ticket` : `Offer ${name} money`, priority: why === "snitch" ? 60 : 5, sheet: { kind: "bribe", who: a.id } });
     if (snitchOf(w, a.id)) push(`Lean on ${name}: "You saw nothing"`, 58 - d, { verb: "threaten", ...base, target: { k: "actor", id: a.id } });

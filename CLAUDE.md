@@ -23,6 +23,10 @@ The owner's original briefs are in `stadium/docs/briefs/` as text. Do not reread
   was not seen. Emulated is not real-device.
 - Stability is priority zero. Do not grow a system that is unstable.
 - Loop: implement, play, observe, critique, revise, retest, validate. The builder is never the only judge.
+- The critic is run by the building session itself, as a helper on Fable at medium effort (the roadmap's
+  "FM"), once the package plays end to end. Give it the phone-session frames, event log, metrics and the
+  rubric in `docs/critics/`, not the code or your opinion. At most two revision rounds. Record the result in
+  `docs/CRITIC_LOG.md`, then tell the owner the package is ready for his phone.
 - No visual or audio noise: one piece of writing in the world at a time; no jingles; no repeated lines.
 - Every action says what it does before you press it (`outcomes.ts`).
 - Football is autonomous. Plans write states (`fstates.ts`); nothing scripts a result. England can still lose.

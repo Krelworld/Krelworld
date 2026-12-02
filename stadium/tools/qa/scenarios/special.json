@@ -1,7 +1,7 @@
 {
  "name": "special",
  "seed": "qa-special",
- "about": "The first mission, played the way its steps say: look at the drayman, roll the keg, look at the pipes, take the free Rocket Tonic, put it in the VISITORS pipe, watch it arrive on the hotel's dock, wait for it to be served.",
+ "about": "The Visitors' Special with nobody minding the plant (WP2: the keg puzzle is gone): walk to the plant, look at the pipes, take the free Rocket Tonic, put it in the VISITORS pipe, watch it arrive on the hotel's dock, wait for it to be served, then open the pause menu.",
  "everyMs": 60000,
  "maxShots": 40,
  "steps": [
@@ -12,34 +12,6 @@
   {
    "do": "shot",
    "name": "first-frame"
-  },
-  {
-   "do": "walk",
-   "x": -30.1,
-   "y": 68.5,
-   "r": 0.5,
-   "max": 40
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "shot",
-   "name": "at-the-keg"
-  },
-  {
-   "do": "option",
-   "match": "Roll the keg"
-  },
-  {
-   "do": "until",
-   "event": "post_left",
-   "max": 15
-  },
-  {
-   "do": "shot",
-   "name": "he-goes-after-it"
   },
   {
    "do": "walk",
@@ -162,6 +134,22 @@
   {
    "do": "shot",
    "name": "the-dock"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu-after"
   }
  ]
 }

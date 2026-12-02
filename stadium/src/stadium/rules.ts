@@ -89,6 +89,21 @@ function give(w: World, a: Actor, def: string): Item {
 
 const isStaffCrowd = (a: Actor) => !!a.npc && a.npc.job !== "player" && a.npc.job !== "official";
 
+/** Has this person got anything to say to Grozz that he hasn't heard (Option F: no Talk on somebody with
+ *  nothing to say)? A local's or a fan's own story till it's told, a few exchanges with anyone else in the
+ *  crowd, staff till they've been through their lines, the chief while he's holding you, and anyone with a
+ *  hidden story for you. Not a man with a grudge: he'd only say he's nothing to say. */
+export function hasWord(w: World, pc: Actor, t: Actor): boolean {
+  const n = t.npc, st = w.state.stadium!;
+  if (!n || t.fb || t.off || n.job === "player" || n.job === "official" || n.job === "dog" || t.dead) return false;
+  if (st.scenarioTalk?.[t.id]) return true;
+  if (n.job === "chief" && st.detainedUntil && pc.id === st.pc) return true;
+  if ((n.grudge?.[pc.id] ?? 0) >= 1) return false;
+  const own = !!n.lines?.length && n.lines !== STAFF_LINES.local && n.lines !== FAN_POOL;
+  if (n.job === "fan" || n.job === "local") return n.shop ? (own && (n.said ?? 0) < n.lines!.length) : (own && (n.said ?? 0) < n.lines!.length) || (n.talked ?? 0) < 3;
+  return !!n.lines?.length && (n.said ?? 0) < n.lines.length;
+}
+
 export function installRules(): void {
   registerVerb("colleague", {
     check: (w, act, actor) => {

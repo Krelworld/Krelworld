@@ -16,11 +16,11 @@
 // One token per pipe at a time. The drinks are served half a minute after a pipe is loaded (the board on
 // the plant counts it down); until then the flush lever spits the token back out, so the wrong pipe can be
 // undone. Served is when the state is written and the news says so. A side's drinks carry one thing: a
-// later serving replaces an earlier one. The plant is the drayman's to mind, so nothing at it works while
-// he's looking: roll a keg, wait for the lorry to take him, or catch him with his back turned.
+// later serving replaces an earlier one. Nobody minds it (WP2: the keg puzzle that used to stand between
+// Grozz and the plant is gone; it is the first thing he can walk up to and use).
 //
-// Two missions read this file's state: "special" (the visitors' pipe: six steps, the first three minutes of
-// the game) and "home" (the same plant, England's pipe, offered once the first is done).
+// Two preparations read this file's state (missions.ts): "special" (the visitors' pipe) and "home"
+// (England's pipe).
 // For other schemes to read (schemeState(w, "special")?.vars):
 //   got_away / got_home     the token (1..5, the table's order) that side is playing on, 0 for none;
 //   done_away / done_home   the tick a serving first reached that side.
@@ -30,7 +30,6 @@ import { canPocket, moveItem, spawnItem } from "../core/items";
 import { PACE, PLANT, VENUE } from "./layout";
 import { say as say0 } from "./npc";
 import { SHOPS } from "./rules";
-import { draymanWatching } from "./beer";
 import { linkCause, rootCause } from "./cause";
 import { clearState, setState, sideName, type TeamIdx, type TeamStateId } from "./fstates";
 import { defineMission } from "./missions";
@@ -98,28 +97,8 @@ function pipeAt(pc: Actor): Pipe | null {
   const dh = dist(pc, hatch("home")), da = dist(pc, hatch("away"));
   return Math.min(dh, da) > REACH ? null : dh < da - 0.4 ? "home" : "away";
 }
-const specialDone = (w: World) => !!w.state.stadium!.missions?.done.special;
-/** England's pipe loaded before the visitors' ever was, on the first plan: that's the wrong pipe. */
-const mistake = (w: World, sc: SchemeState) => !!sc.vars.in_home && !sc.vars.put_away && !specialDone(w);
-/** Seconds after he's got a keg back that he's still fussing with his stack, and not with his plant. */
-const FUSS_SECS = 20;
-/** Is the drayman stood looking at his plant? Not while he's after a keg, nor for a bit once he's got it back:
- *  one rolled keg has to be time enough to look, take and load, on a phone, the first time. */
-export function plantWatched(w: World): Actor | undefined {
-  const sc = w.state.stadium!.schemes?.special;
-  if (sc && w.state.tick < (sc.vars.fuss ?? 0)) return undefined;
-  return draymanWatching(w, plantSpots().front);
-}
-
-// (A pool, taken in turn: nobody says the same thing twice running.)
-const NO = ["Oi! Hands off the hydration!", "Staff only, that. Do you look like staff?", "Leave my manifold alone, fatso.", "That's for athletes. Look at the state of you.", "I can see you, you know."];
-/** He's been seen at it: the drayman says so, and nothing happens. */
-function seen(w: World, pc: Actor, d: Actor, sc: SchemeState): void {
-  say(w, d, NO[(sc.vars.nos = (sc.vars.nos ?? 0) + 1) % NO.length], 3);
-  d.facing = Math.atan2(pc.y - d.y, pc.x - d.x);
-  w.bus.emit({ type: "special_no", t: w.state.tick, by: pc.id, who: d.id });
-}
-
+/** Something in England's pipe that will do England no good (anything but the tonic): the wrong pipe. */
+const mistake = (_w: World, sc: SchemeState) => { const i = sc.vars.in_home; return !!i && TOKENS[i - 1].home !== "motivated"; };
 function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item): void {
   const s = w.state, tick = s.tick, i = tokenIdx(it), tk = TOKENS[i - 1], h = hatch(pipe), end = farEnd(pipe), first = !sc.vars[`cut_${pipe}`];
   moveItem(s, it.id, { k: "gone" });
@@ -192,15 +171,13 @@ function actions(): SchemeAction[] {
     { id: "look", label: "Look at the pipes", hint: "A proper look at where they go.", priority: 78,
       can: (w, pc, sc) => (!sc.clues.pipes && at(w, pc, sc) ? null : "no"),
       run: (w, pc, sc) => {
-        const d = plantWatched(w); if (d) return seen(w, pc, d, sc);
         learn(w, DEF, sc, "pipes");
         // Said plainly, once, where the tick for a condition goes.
         w.bus.emit({ type: "scheme_cond", t: w.state.tick, scheme: "special", cond: "pipes", on: true, how: "looked", text: `Whatever goes in here reaches ${sideName(w, 1)}'s drinks.` });
       } },
-    { id: "take", label: "Take a Rocket Tonic", hint: "The drayman's. The first one's free.", priority: 77,
+    { id: "take", label: "Take a Rocket Tonic", hint: "The first one's free.", priority: 77,
       can: (w, pc, sc) => (sc.clues.pipes && (sc.vars.crate ?? 0) > 0 && at(w, pc, sc) && !carried(w, pc).some((i) => tokenIdx(i)) && (!pc.hand || pc.pockets.length < 3) ? null : "no"),
       run: (w, pc, sc) => {
-        const d = plantWatched(w); if (d) return seen(w, pc, d, sc);
         sc.vars.crate--;
         const it = spawnItem(w.state, "rocket_tonic", pc.hand ? { k: "pocket", a: pc.id } : { k: "hand", a: pc.id });
         w.bus.emit({ type: "special_take", t: w.state.tick, by: pc.id, item: it.id });
@@ -212,19 +189,19 @@ function actions(): SchemeAction[] {
     out.push({
       id: `put_${pipe}`, label: `Put in ${PIPE_NAME[pipe]} pipe`, hint: "", priority: 82,
       can: (w, pc, sc) => (open(w, pc, sc) && offerable(w, pc).length ? null : "no"),
-      run: (w, pc, sc) => { const d = plantWatched(w); if (d) return seen(w, pc, d, sc); load(w, pc, sc, pipe, offerable(w, pc)[0]); },
+      run: (w, pc, sc) => load(w, pc, sc, pipe, offerable(w, pc)[0]),
     });
     // With more than one token in his pockets, the others are in the list.
     TOKENS.forEach((tk, k) => out.push({
       id: `put_${pipe}_${k + 1}`, label: `Put in ${PIPE_NAME[pipe]} pipe: ${tk.name}`, hint: "", priority: 0,
       can: (w, pc, sc) => (open(w, pc, sc) && offerable(w, pc).slice(1).some((i) => i.def === tk.def) && offerable(w, pc)[0].def !== tk.def ? null : "no"),
-      run: (w, pc, sc) => { const d = plantWatched(w); if (d) return seen(w, pc, d, sc); load(w, pc, sc, pipe, offerable(w, pc).find((i) => i.def === tk.def)!); },
+      run: (w, pc, sc) => load(w, pc, sc, pipe, offerable(w, pc).find((i) => i.def === tk.def)!),
     }));
     // The lever. Never the big button (a second tap would undo the first), except to put the wrong pipe right.
     const fl = (id: string, priority: number, when: (w: World, sc: SchemeState) => boolean): SchemeAction => ({
       id, label: `Flush the ${PIPE_NAME[pipe]} pipe`, hint: "", priority,
       can: (w, pc, sc) => (sc.vars[`in_${pipe}`] && at(w, pc, sc) && when(w, sc) ? null : "no"),
-      run: (w, pc, sc) => { const d = plantWatched(w); if (d) return seen(w, pc, d, sc); flush(w, pc, sc, pipe); },
+      run: (w, pc, sc) => flush(w, pc, sc, pipe),
     });
     out.push(fl(`flush_${pipe}`, 0, (w, sc) => !(pipe === "home" && mistake(w, sc))));
     if (pipe === "home") out.push(fl("unflush_home", 79, mistake));
@@ -236,16 +213,13 @@ function actions(): SchemeAction[] {
 export function specialHint(w: World, pc: Actor, arg: string | undefined): string | null {
   const [sid, aid] = (arg ?? "").split(":");
   if (sid !== "special") return null;
-  const watched = !!plantWatched(w), no = "Not while the drayman's looking.";
   const put = /^put_(home|away)(?:_(\d))?$/.exec(aid), fl = /flush_(home|away)$/.exec(aid);
   if (put) {
     const pipe = put[1] as Pipe, tk = put[2] ? TOKENS[Number(put[2]) - 1] : TOKENS[tokenIdx(offerable(w, pc)[0]) - 1], side = sideName(w, teamOf(pipe));
     if (!tk) return "";
     const st = tk[pipe];
-    if (watched) return `${side} drink the ${tk.name}. ${no}`;
     return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}.${st === "hyper" ? " Wired men foul." : ""}`;
   }
-  if (watched) return no;
   if (fl) return "It comes back out. Nobody drinks it.";
   return DEF.actions.find((a) => a.id === aid)?.hint ?? "";
 }
@@ -262,23 +236,16 @@ export function specialTargets(w: World, pc: Actor, it: Item): { x: number; y: n
 
 export interface PipeView { token: string; name: string; since: number; due: number; stamped: boolean }
 /** The plant as the view needs it: what's in each pipe and since when, what each far end last got, the crate. */
-export function plantView(w: World): { on: boolean; known: boolean; crate: number; watched: boolean; pipes: Record<Pipe, PipeView | null>; got: Record<Pipe, string> } | null {
+export function plantView(w: World): { on: boolean; known: boolean; crate: number; pipes: Record<Pipe, PipeView | null>; got: Record<Pipe, string> } | null {
   const sc = w.state.stadium?.schemes?.special;
   if (!sc || !DEF.on()) return null;
   const tick = w.state.tick;
   const pv = (p: Pipe): PipeView | null => { const i = sc.vars[`in_${p}`]; return i ? { token: TOKENS[i - 1].def, name: TOKENS[i - 1].name, since: (tick - sc.vars[`at_${p}`]) / 60, due: (sc.vars[`due_${p}`] - tick) / 60, stamped: tick - sc.vars[`at_${p}`] >= STAMP_SECS * 60 } : null; };
   const got = (p: Pipe) => (sc.vars[`got_${p}`] ? TOKENS[sc.vars[`got_${p}`] - 1].def : "");
-  return { on: true, known: !!sc.clues.pipes, crate: sc.vars.crate ?? 0, watched: !!plantWatched(w), pipes: { home: pv("home"), away: pv("away") }, got: { home: got("home"), away: got("away") } };
+  return { on: true, known: !!sc.clues.pipes, crate: sc.vars.crate ?? 0, pipes: { home: pv("home"), away: pv("away") }, got: { home: got("home"), away: got("away") } };
 }
 
 // ---------------------------------------------------------------- the scheme
-
-/** Home Advantage is dealt once the first plan's done (missions ask `on()` with no world to look at). */
-let homeOpen = false;
-const looseKeg = (w: World): P | null => {
-  const lx = mx(-30.1), it = Object.values(w.state.items).find((i) => i.def === "keg" && i.home && Math.abs(i.home.x - lx) < 0.05 && i.loc.k === "ground");
-  return it && it.loc.k === "ground" ? { x: it.loc.x, y: it.loc.y } : null;
-};
 
 const DEF: SchemeDef = {
   id: "special", title: "The Visitors' Special",
@@ -293,28 +260,16 @@ const DEF: SchemeDef = {
   actions: actions(),
   variants: [],
   init: (w, sc) => {
-    const s = w.state, opp = sideName(w, 1);
     sc.vars.crate = 1;
-    homeOpen = false;
     // Where the other tokens are sold (the free one's in the crate by the plant; the filth is Ronson's).
     SHOPS.pub.stock.rocket_tonic = 4; SHOPS.kiosk.stock.rocket_tonic = 4; SHOPS.kiosk.stock.dodgy_electrolytes = 3;
     SHOPS.charity.stock.sleepy_syrup = 5; SHOPS.surplus.stock.dodgy_electrolytes = 6; SHOPS.dealer.stock.sleepy_syrup = 10;
-    w.bus.on((e: any) => { const d = drayman(w); if (e.type === "post_left" && d && e.by === d.id && !sc.vars.away) sc.vars.away = s.tick; });
-    missions(opp);
+    missions();
   },
   step: (w, sc) => {
     const s = w.state, st = s.stadium!, tick = s.tick, pc = s.actors[st.pc], m = s.match;
     if (!pc) return;
     sc.vars.off = m?.phase === "finished" ? 1 : 0;
-    homeOpen = specialDone(w);
-    if (homeOpen && !sc.vars.homeFrom) sc.vars.homeFrom = st.missions!.done.special;
-    // The first two steps: he's had a look at the man with the kegs; the man's stopped minding his yard.
-    const d = drayman(w), keg = looseKeg(w);
-    // (Close enough to have gone over for a look: the coach drops him four metres from the man.)
-    if (!sc.vars.seen && ((d && !d.hiddenIn && dist(pc, d) < 2.6) || (keg && dist(pc, keg) < 3.2))) sc.vars.seen = tick;
-    if (!sc.vars.away && (!d || d.hiddenIn || d.npc!.fetch || d.downUntil > tick)) sc.vars.away = tick;
-    if (d?.npc!.fetch) sc.vars.fuss = tick + 60 * FUSS_SECS;
-
     // The drinks go out.
     for (const p of PIPES) if (sc.vars[`in_${p}`] && tick >= sc.vars[`due_${p}`] && !sc.vars.off) serve(w, sc, p);
     // Half-time: what only lasts a half has worn off.
@@ -354,7 +309,7 @@ const DEF: SchemeDef = {
     let board: string | undefined;
     if (live.length) board = `${live.length > 1 ? "BOTH PIPES" : PIPE_NAME[live[0]]} · SERVED IN ${mmss(sc.vars[`due_${live[0]}`] - tick)}`;
     else if (sc.clues.pipes && !sc.vars.crate && !holding(w)) board = "ALSO TAKES SYRUP, POWDER, WORSE";
-    out.push({ x: sp.cx, y: sp.y1, z: 2.5, board, mark: sc.clues.pipes ? (live.length ? "loaded" : "takes anything") : "the drayman minds it" });
+    out.push({ x: sp.cx, y: sp.y1, z: 2.5, board, mark: sc.clues.pipes ? (live.length ? "loaded" : "takes anything") : "where's that go?" });
     if (!sc.clues.pipes) return out;
     // Where the other tokens are, for a man who goes looking (Instinct).
     const who = (f: (a: Actor) => boolean) => Object.values(w.state.actors).find((a) => a.npc && !a.dead && f(a));
@@ -365,50 +320,35 @@ const DEF: SchemeDef = {
   },
 };
 
-// ---------------------------------------------------------------- the two missions
+// ---------------------------------------------------------------- the two preparations
 
 const holding = (w: World) => { const pc = pcOf(w); return !!pc && carried(w, pc).some((i) => tokenIdx(i)); };
-function missions(opp: string): void {
+function missions(): void {
+  // Started once he's had a proper look at the pipes (the only reason anyone would).
   defineMission({
     id: "special", scheme: "special", title: "The Visitors' Special",
-    goal: `Make ${opp}'s drinks less refreshing.`,
-    buys: `${opp} play on whatever went in their pipe.`,
-    zone: "out", rank: 1, on: () => PACE.calm,
+    buys: "Their drinks have something in them. They play on whatever went in the pipe.",
+    hits: "them", lands: "at kick-off: they've drunk it",
+    on: () => PACE.calm,
     stages: [
-      { text: "See what that idiot with the kegs is doing", done: (_w, sc) => !!sc?.vars.seen,
-        where: (w) => { const d = drayman(w); return d && !d.hiddenIn ? { x: d.x, y: d.y } : looseKeg(w); } },
-      // (Pointed just north of the keg: right on top of it he's also on top of the drayman's hose.)
-      { text: "Roll the loose keg", done: (_w, sc) => !!sc?.vars.away, where: (w) => { const k = looseKeg(w); return k ? { x: k.x, y: k.y - 1 } : null; } },
-      // (All three at the visitors' hatch: he walks to it once, and the wrong pipe is a walk away.)
-      { text: "While he's gone, look at the pipes", done: (_w, sc) => !!sc?.clues.pipes, where: () => plantSpots().atAway },
-      { text: "Take a Rocket Tonic, or find something worse", done: (w, sc) => holding(w) || !!sc?.vars.put_away, where: (_w, sc) => (sc?.vars.crate ? plantSpots().atAway : null) },
-      { text: "Put it in the VISITORS pipe", done: (_w, sc) => !!sc?.vars.put_away, where: () => plantSpots().atAway },
-      { text: "Watch what it does to them", done: (_w, sc) => !!sc?.vars.done_away, where: (_w, sc) => (sc?.vars.in_away || sc?.vars.done_away ? null : plantSpots().atAway) },
+      { text: "Look at the pipes", done: (_w, sc) => !!sc?.clues.pipes },
+      { text: "Take a Rocket Tonic from the crate, or find something worse", done: (w, sc) => holding(w) || !!sc?.vars.put_away },
+      { text: "Put it in the VISITORS pipe", done: (_w, sc) => !!sc?.vars.put_away },
+      { text: "Wait for their drinks to be served", done: (_w, sc) => !!sc?.vars.done_away },
     ],
     over: (w) => w.state.match?.phase === "finished",
-    with: {
-      bribe: "Wired, they foul. A paid referee sees every one.",
-      referee: "Wired men foul. Somebody in black has to book them.",
-      visitors: "The keg does their captain. The pipe does the other ten.",
-      home: "One side slowed down, the other wound up.",
-    },
   });
+  // Started by putting something in England's pipe.
   defineMission({
     id: "home", scheme: "special", title: "Home Advantage",
-    goal: "Put something in England's drinks.",
-    buys: "England play on whatever went in. It can go wrong.",
-    zone: "out", rank: 6, on: () => PACE.calm && homeOpen,
+    buys: "England play on whatever went in their pipe. It can go wrong.",
+    hits: "us", lands: "at kick-off: they've drunk it",
+    on: () => PACE.calm,
     stages: [
-      { text: "Find something for England's drinks", done: (w, sc) => holding(w) || (sc?.vars.put_home ?? 0) > (sc?.vars.homeFrom ?? 0) },
-      { text: "Put it in the HOME pipe", done: (_w, sc) => (sc?.vars.put_home ?? 0) > (sc?.vars.homeFrom ?? 0), where: () => plantSpots().atHome },
-      { text: "Wait for England's drinks to be served", done: (_w, sc) => (sc?.vars.served_home ?? 0) > (sc?.vars.homeFrom ?? 0) },
+      { text: "Put something in the HOME pipe", done: (_w, sc) => !!sc?.vars.put_home },
+      { text: "Wait for England's drinks to be served", done: (_w, sc) => !!sc?.vars.done_home },
     ],
     over: (w) => w.state.match?.phase === "finished",
-    with: {
-      bribe: "A wired side fouls. Unless the referee isn't looking.",
-      referee: "Wired men foul. Not if you're the one with the whistle.",
-      special: "One side wound up, the other slowed down.",
-    },
   });
 }
 

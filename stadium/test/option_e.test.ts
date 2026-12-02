@@ -1,11 +1,11 @@
-// Option E's foundations: the mission engine (one pinned plan, cards on offer, steps that only watch the
-// world), the kick-off that waits, the thinner street, and football states as plain data.
+// Option E's foundations, as Option F left them: the preparations engine (no pinned plan or cards; steps
+// that only watch the world) and the two objectives, the kick-off that waits, the thinner street, and football states as plain data.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dispatch } from "../src/core/verbs";
 import { createGame, stepGame, type Game } from "../src/stadium/game";
 import { KICKOFF_AT, setPace, VENUE } from "../src/stadium/layout";
-import { cards, defineMission, offered, pinned } from "../src/stadium/missions";
+import { achieved, defineMission, objectives, preparations } from "../src/stadium/missions";
 import { badges, clearState, hasState, setState } from "../src/stadium/fstates";
 import { fingerprint, latestRecording, replay, startRecording } from "../src/stadium/replay";
 
@@ -15,54 +15,67 @@ const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(
 const calm = (soft = false) => setPace({ kickoffAt: 540, calm: true, soft });
 const back = () => setPace({ kickoffAt: 330, calm: false });
 
-// Test missions: on only while a test wants them, ranked ahead of the real ones.
+// Test preparations: on only while a test wants them.
 const T = { on: false, a: 0, b: 0, c: 0 };
-defineMission({ id: "t_one", title: "Test one", goal: "A goal.", buys: "It buys a thing.", zone: "out", rank: -100, on: () => T.on, with: { t_two: "Better with two." },
-  stages: [{ text: "First", where: () => ({ x: 1, y: 2 }), done: () => T.a >= 1 }, { text: "Second", done: () => T.a >= 2 }, { text: "Third", done: () => T.a >= 3 }] });
-defineMission({ id: "t_two", title: "Test two", goal: "Another.", buys: "Another thing.", zone: "out", rank: -99, on: () => T.on, stages: [{ text: "Only", done: () => T.b >= 1 }] });
-defineMission({ id: "t_three", title: "Test three", goal: "Third.", buys: "x", zone: "out", rank: -98, on: () => T.on, stages: [{ text: "Only", done: () => false }], dead: () => (T.c ? "Too late." : null) });
-defineMission({ id: "t_four", title: "Test four", goal: "Fourth.", buys: "x", zone: "out", rank: -97, on: () => T.on, stages: [{ text: "Only", done: () => false }] });
-defineMission({ id: "t_in", title: "Test inside", goal: "Inside.", buys: "x", zone: "in", rank: -100, on: () => T.on, stages: [{ text: "Only", done: () => false }] });
+defineMission({ id: "t_one", title: "Test one", buys: "It buys a thing.", hits: "them", lands: "at kick-off", on: () => T.on,
+  stages: [{ text: "First", done: () => T.a >= 1 }, { text: "Second", done: () => T.a >= 2 }, { text: "Third", done: () => T.a >= 3 }] });
+defineMission({ id: "t_two", title: "Test two", buys: "Another thing.", hits: "us", lands: "at kick-off", on: () => T.on, stages: [{ text: "Only", done: () => T.b >= 1 }] });
+defineMission({ id: "t_three", title: "Test three", buys: "x", hits: "ref", lands: "at kick-off", on: () => T.on, stages: [{ text: "Start", done: () => T.c >= 1 }, { text: "Never", done: () => false }], dead: () => (T.c >= 2 ? "Too late." : null) });
+defineMission({ id: "t_never", title: "Never started", buys: "x", hits: "them", lands: "at kick-off", on: () => T.on, stages: [{ text: "Only", done: () => false }], dead: () => (T.c >= 2 ? "Too late." : null) });
 
-test("missions: the first is pinned for you; steps follow the world in any order; a finished plan leaves the next one to you; three cards on the table, more once you've been in", () => {
+test("preparations (Option F): nothing is pinned or offered; one shows in the summary only once he's started it; steps follow the world in any order; ready, then landed at kick-off; off with its reason; never a word about one he didn't start", () => {
   Object.assign(T, { on: true, a: 0, b: 0, c: 0 }); calm();
   try {
     const g = createGame("mis1"), w = g.w, st = w.state.stadium!, ev = events(g), pc = pcOf(g);
     run(g, 1);
-    // Pinned without asking, with a place to go.
-    let p = pinned(w)!;
-    assert.equal(p.id, "t_one"); assert.equal(p.text, "First"); assert.deepEqual(p.where, { x: 1, y: 2 }); assert.equal(p.of, 3);
-    assert.ok(ev.some((e) => e.type === "mission_stage" && e.mission === "t_one" && e.picked));
-    // Three on the table outside; the inside one isn't offered yet.
-    assert.deepEqual(offered(w).map((d) => d.id), ["t_one", "t_two", "t_three"]);
-    assert.equal(dispatch(w, { verb: "mission", actor: pc.id, arg: "t_in" }).ok, false);
-    // A later step already true carries the earlier one with it.
+    // Nothing until he does something.
+    assert.deepEqual(preparations(w).filter((p) => p.id.startsWith("t_")), []);
+    // A later step already true carries the earlier one with it, and starts it.
     T.a = 2; run(g, 1);
-    p = pinned(w)!; assert.equal(p.text, "Third"); assert.equal(p.n, 2);
-    // The card shows the whole plan, where he is in it, and what it goes with.
-    const c = cards(w).find((x) => x.id === "t_one")!;
-    assert.deepEqual(c.steps.map((s) => [s.done, s.now]), [[true, false], [true, false], [false, true]]);
-    assert.deepEqual(c.with, ["Better with two."]);
-    // Finished: said so, nothing pinned, the next card comes onto the table, and nothing is picked for him.
+    let p = preparations(w).find((x) => x.id === "t_one")!;
+    assert.equal(p.state, "under way"); assert.equal(p.note, "Third"); assert.equal(p.who, w.state.match!.teams[1].name);
+    assert.ok(ev.some((e) => e.type === "prep_start" && e.mission === "t_one"));
+    // Done: ready, and when it lands; said once.
     T.a = 3; run(g, 1);
+    p = preparations(w).find((x) => x.id === "t_one")!;
+    assert.equal(p.state, "ready"); assert.equal(p.note, "Lands at kick-off.");
     assert.ok(ev.some((e) => e.type === "mission_done" && e.mission === "t_one" && e.ok && e.buys === "It buys a thing."));
-    assert.equal(pinned(w), null);
-    run(g, 2); assert.equal(pinned(w), null);
-    assert.deepEqual(offered(w).map((d) => d.id), ["t_two", "t_three", "t_four"]);
-    // He picks; a plan that can't be done any more is taken off with its reason.
-    assert.equal(dispatch(w, { verb: "mission", actor: pc.id, arg: "t_three" }).ok, true);
-    assert.equal(pinned(w)!.id, "t_three");
-    T.c = 1; run(g, 1);
-    assert.ok(ev.some((e) => e.type === "mission_done" && e.mission === "t_three" && !e.ok && e.why === "Too late."));
-    assert.equal(pinned(w), null);
-    // Another finishes in the background without being pinned.
+    assert.deepEqual(achieved(w).map((a) => a.title), ["Test one"]);
+    // One step, done at once: ready straight away (no "under way" line).
     T.b = 1; run(g, 1);
-    assert.ok(st.missions!.done.t_two);
-    // Once he's been inside, the inside cards join.
-    pc.x = 0; pc.y = 0; assert.ok(VENUE.inside(pc.x, pc.y)); run(g, 1);
-    assert.ok(offered(w).some((d) => d.id === "t_in"));
-    assert.equal(dispatch(w, { verb: "mission", actor: pc.id, arg: "t_in" }).ok, true);
+    assert.equal(preparations(w).find((x) => x.id === "t_two")!.state, "ready");
+    assert.ok(!ev.some((e) => e.type === "prep_start" && e.mission === "t_two"));
+    // Started, then it can't be done: off, with why. The one he never started says nothing at all.
+    T.c = 1; run(g, 1); T.c = 2; run(g, 1);
+    assert.equal(preparations(w).find((x) => x.id === "t_three")!.state, "off");
+    assert.ok(ev.some((e) => e.type === "mission_done" && e.mission === "t_three" && !e.ok && e.why === "Too late."));
+    assert.ok(st.missions!.done.t_never, "it's over");
+    assert.ok(!ev.some((e) => e.mission === "t_never"), "and nobody mentions it");
+    assert.ok(!preparations(w).some((x) => x.id === "t_never"));
+    // Kick-off: what was ready has landed.
+    w.state.match!.phase = "live";
+    assert.equal(preparations(w).find((x) => x.id === "t_one")!.state, "landed");
   } finally { T.on = false; back(); }
+});
+
+test("the two objectives: get in (with a one-line how that follows his pocket), then make England win (with the score)", () => {
+  calm(true);
+  try {
+    const g = createGame("obj1"), w = g.w, s = w.state, pc = pcOf(g);
+    run(g, 1);
+    let [gin, win] = objectives(w);
+    assert.equal(gin.title, "Get into the ground"); assert.equal(win.title, "Make England win");
+    assert.equal(gin.done, false); assert.equal(win.done, false);
+    pc.money = 10; assert.match(objectives(w)[0].line, /Dodgy Del.*Cash Kings.*beer lorry/);
+    pc.money = 100; assert.match(objectives(w)[0].line, /Dodgy Del sells tickets/);
+    assert.match(objectives(w)[1].line, /clock stops at 4:00 till you go in/);
+    pc.x = 0; pc.y = 30; assert.ok(VENUE.inside(pc.x, pc.y));
+    [gin] = objectives(w); assert.equal(gin.done, true); assert.equal(gin.line, "You're in.");
+    const m = s.match!; m.phase = "live"; m.score = [2, 1];
+    assert.match(objectives(w)[1].line, /2–1.*Hold on/);
+    m.phase = "finished"; m.winner = 0;
+    [, win] = objectives(w); assert.equal(win.done, true); assert.match(win.line, /England win/);
+  } finally { back(); }
 });
 
 test("the kick-off waits: it holds at four minutes until he goes in or says so, never more than eight minutes; the coach and anything timed against kick-off wait with it; without the soft clock nothing changes", () => {

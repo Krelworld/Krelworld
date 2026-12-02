@@ -29,7 +29,7 @@ import { installLech } from "./lech";
 import { stepChat } from "./chatter";
 import { clampToRoof, installRoofs } from "./roofs";
 import { installMissiles, spawnBricks, stepStench } from "./missiles";
-import { installChainHooks, installKegs, spawnKegs, stepKegs, stepPawnBack, stepPawnSeek } from "./kegs";
+import { installChainHooks, stepDrayman, stepPawnBack, stepPawnSeek } from "./kegs";
 import { installRigs, stepRigs } from "./rigs";
 import { installPranks, stepPranks } from "./pranks";
 import { installMachine, installMachineVerbs, stepMachine } from "./machine";
@@ -39,7 +39,6 @@ import { initSchemes, installSchemes, stepSchemes } from "./schemes";
 import { initMissions, installMissions, stepMissions } from "./missions";
 import { installMissionDefs } from "./mission_defs";
 import { stepStates } from "./fstates";
-import { installVisitors } from "./scheme_visitors";
 import { recordTick, startRecording, stepping } from "./replay";
 import { stepDeadpan } from "./knife";
 import { DEADPAN } from "../core/identity";
@@ -83,7 +82,7 @@ export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installVisitors(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installKegs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -187,7 +186,6 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   spawnEntries(w, staff);
   spawnScenarios(w);
   spawnBricks(w);
-  spawnKegs(w);
   // The gate and door stewards carry their own radios in the game (worth nicking, worth pawning).
   if (PACE.calm) for (const id in s.actors) { const a = s.actors[id]; if (a.npc && ["turnstile", "doorguard", "gateguard"].includes(a.npc.job)) spawnItem(s, "radio", { k: "pocket", a: a.id }); }
   // Things to hit people with: empties on the pub tables and round the bins, chairs in the pub,
@@ -457,7 +455,7 @@ function stepInner(g: Game): void {
   stepTraffic(w);
   stepCombat(w);
   stepCreeps(w);
-  stepKegs(w);
+  stepDrayman(w);
   stepRigs(w);
   stepPranks(w);
   stepMachine(w);
@@ -496,7 +494,7 @@ function stepInner(g: Game): void {
   endings(g);
 }
 
-/** The report's first five minutes, after the keg: a lead overheard, a warning in the world before the
+/** The report's first five minutes: a lead overheard, a warning in the world before the
  *  gate rush, and the rush itself as cover ("crowds cover trouble"). Game build only. */
 function stepOpening(w: World): void {
   if (!PACE.calm) return;

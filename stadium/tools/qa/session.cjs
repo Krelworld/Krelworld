@@ -70,6 +70,8 @@ function serve(dir) {
   const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errors = [];
+  // A scripted session never reports to the error service, whatever the build would do.
+  await p.route(/sentry\.io\//, (route) => route.abort());
   p.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
   await p.addInitScript(() => { try { localStorage.clear(); } catch {} window.__audioLog = []; });
   const sound = flag("--sound") || !!scen.sound || !!scen.audioHang, hang = flag("--audio-hang") ? true : scen.audioHang;

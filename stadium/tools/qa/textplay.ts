@@ -12,14 +12,14 @@
 //   do <number>              take one of the numbered actions on offer
 //   wait <seconds>           let time pass
 //   buy <name>               buy something from the shop you're stood at (its shelf is listed under the action)
-//   plan <id>                pin one of the plan cards; follow: walk to where the pinned step points
+//   menu                     the pause menu: the two objectives and what you've prepared
 import fs from "node:fs";
 import { createGame, stepGame } from "../../src/stadium/game";
 import { areaAt, setPace } from "../../src/stadium/layout";
 import { dispatch } from "../../src/core/verbs";
 import { options, personName, itemName } from "../../src/stadium/context";
 import { whatItDoes, statusOf } from "../../src/stadium/outcomes";
-import { cards, pinned } from "../../src/stadium/missions";
+import { objectives, preparations } from "../../src/stadium/missions";
 import { badges } from "../../src/stadium/fstates";
 import { findPath } from "../../src/stadium/nav";
 import { defOf, ITEM_DEFS } from "../../src/core/items";
@@ -58,9 +58,9 @@ function look(): string {
   out.push(`Game time ${Math.round(s.tick / 60)}s. You are in: ${area.name}. Money: £${p.money}.${p.hand ? ` In your hand: ${itemName(s.items[p.hand])}.` : ""}${p.pockets.length ? ` Pockets: ${p.pockets.map((i) => itemName(s.items[i])).join(", ")}.` : ""}`);
   const m = s.match!; out.push(`Score: England ${m.score[0]}-${m.score[1]} ${m.teams[1].name}; match: ${m.phase}.`);
   const sv = statusOf(w, p); if (sv) out.push(`Status: ${sv.title} — ${sv.text}`);
-  // The plan pinned at the top of the screen, and what's been done to the match.
-  const pl = pinned(w);
-  out.push(pl ? `Plan (top of screen): ${pl.title}, step ${pl.n + 1} of ${pl.of}: ${pl.text}${pl.where ? ` (${Math.round(Math.hypot(pl.where.x - p.x, pl.where.y - p.y))} m ${compass(pl.where.x - p.x, pl.where.y - p.y)})` : ""}` : `Plan (top of screen): none pinned. On offer: ${cards(w).map((c) => c.title).join(", ") || "nothing"}`);
+  // The two objectives at the top of the screen (the one he's on, with its line), and what's been done to the match.
+  { const [gin, gwin] = objectives(w), cur = gin.done || m.phase !== "pre" ? gwin : gin;
+    out.push(`Top of screen: 1. ${gin.title}${gin.done ? " (done)" : ""}  2. ${gwin.title}${gwin.done ? " (done)" : ""}. ${cur.line}`); }
   const bs = badges(w); if (bs.length) out.push(`In the match: ${bs.map((b) => b.text).join(" ")}`);
   things = [];
   const near = Object.values(s.actors).filter((a) => a.id !== p.id && !a.hiddenIn && Math.abs(a.x - p.x) < 7 && Math.abs(a.y - p.y) < 11).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 12);
@@ -103,9 +103,8 @@ for (const c of cmds) {
   else if (v === "goto") { const t = things[Number(a1) - 1]; if (t) walkTo(t.x, t.y); else log.push("(nothing with that number)"); }
   else if (v === "do") { const o = ((globalThis as any).__opts ?? [])[Number(a1) - 1]; if (!o) log.push("(no such action)"); else if (o.sheet) log.push(`(That opens a menu: ${o.sheet.kind}. Not available in text play; try another action.)`); else { const r = dispatch(w, o.action); log.push(r.ok ? `You: ${o.label}.` : `Couldn't: ${r.reason}`); step(60); } }
   else if (v === "wait") step(Math.min(120, Number(a1) || 5) * 60);
-  // The plan at the top of the screen: pick one of the cards ("plan getin"), or walk to where the pinned step points ("follow").
-  else if (v === "plan") { const r = dispatch(w, { verb: "mission", actor: p.id, arg: a1 }); log.push(r.ok ? `Pinned: ${a1}.` : `Couldn't: ${r.reason}`); step(30); }
-  else if (v === "follow") { const pl = pinned(w); if (pl?.where) { walkTo(pl.where.x, pl.where.y, 90); step(30); } else log.push("(the pinned step doesn't point anywhere)"); }
+  // The pause menu: the objectives and the preparations summary.
+  else if (v === "menu") { for (const o of objectives(w)) log.push(`${o.done ? "✓" : "☐"} ${o.title}: ${o.line}`); const ps = preparations(w); log.push(ps.length ? ps.map((q) => `${q.title} [${q.state}] ${q.who}: ${q.state === "under way" ? `next, ${q.note}` : `${q.what} ${q.note}`}`).join("\n") : "Prepared: nothing yet."); }
   else if (v === "buy") {
     const who = s.actors[(globalThis as any).__shop ?? ""], name = c.slice(4).trim().toLowerCase(), stock = who?.npc?.shop ? SHOPS[who.npc.shop]?.stock ?? {} : {};
     const def = Object.keys(stock).find((d) => (ITEM_DEFS[d]?.name ?? d).toLowerCase().includes(name));

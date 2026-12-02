@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawnItem } from "../src/core/items";
 import type { Actor } from "../src/core/types";
-import { dispatch } from "../src/core/verbs";
+import { dispatch, VERBS } from "../src/core/verbs";
+import { options } from "../src/stadium/context";
 import { createGame, stepGame, type Game } from "../src/stadium/game";
 import { SPOTS } from "../src/stadium/layout";
 import { say } from "../src/stadium/npc";
@@ -284,33 +285,15 @@ test("Kev's call counts as overheard; Ricky's call leaves his number; flattening
   assert.ok(st.flags.evadeUntil < before, "search shortened");
 });
 
-test("the drayman's keg: roll it and he goes after it, the lorry waits with its back open, and the chain is named", () => {
-  const g = createGame("keg1"), s = g.w.state, pc = pcOf(g), ev = events(g);
-  run(g, 1);
-  const kegs = Object.values(s.items).filter((i) => i.def === "keg");
-  assert.equal(kegs.length, 4);
-  const keg = kegs.find((k) => k.home && Math.hypot(k.home.x + 30.1, k.home.y - 69.5) < 0.1) ?? kegs[3];
-  const l = keg.loc as { x: number; y: number };
-  // Stand behind it, facing up the yard, and roll it.
-  pc.x = l.x - 0.9; pc.y = l.y + 0.3; pc.facing = 0;
-  const r = dispatch(g.w, { verb: "shove", actor: pc.id, item: keg.id });
-  assert.equal(r.ok, true, String(r.reason));
-  run(g, 3);
-  const k2 = keg.loc as { x: number; y: number };
-  assert.ok(Math.hypot(k2.x - keg.home!.x, k2.y - keg.home!.y) > 3, "it rolled a good few metres");
-  const dray = find(g, (a) => a.npc?.job === "worker");
-  run(g, 2);
-  if (!dray.hiddenIn) {
-    assert.equal(dray.npc!.fetch, keg.id, "he's gone after it");
-    assert.ok(ev.some((e) => e.type === "post_left" && e.by === dray.id));
-    const chain = ev.filter((e) => e.type === "chain").pop();
-    assert.ok(chain && chain.links[0] === "KEG" && chain.links.includes("DRAYMAN GOES AFTER IT"), JSON.stringify(chain));
-    // He brings it back where it belongs.
-    run(g, 40);
-    const k3 = keg.loc as { x: number; y: number };
-    assert.ok(Math.hypot(k3.x - keg.home!.x, k3.y - keg.home!.y) < 0.5, "back on the stack");
-    assert.equal(dray.npc!.fetch, undefined);
-  }
+test("the keg puzzle is gone (WP2): no loose kegs, no Roll the keg, nothing rolls; the drayman and his lorry are still there", () => {
+  const g = createGame("keg1"), s = g.w.state, pc = pcOf(g);
+  run(g, 4);
+  assert.ok(!Object.values(s.items).some((i) => i.def === "keg"), "no keg items in the yard (the stack is scenery)");
+  assert.ok(!VERBS.shove, "no verb to roll one");
+  pc.x = -30.5; pc.y = 69.8;
+  assert.ok(!options(g.w, pc, null).some((o) => /keg/i.test(o.label)));
+  assert.ok(find(g, (a) => a.npc?.job === "worker"), "the drayman");
+  assert.ok(Object.values(s.stadium!.vehicles).some((v) => v.kind === "lorry"), "and his lorry");
 });
 
 test("Ronson goes for food: a pie by the turnstile steward and he's off the lead, and the steward's off his post", () => {
@@ -530,7 +513,7 @@ test("caught in the game build: no march; detained means time passes, then you'r
 
 test("forecourt contraptions: boot the pigeons and the barriers go over and a turnstile's left free; the gas brings the door man over", async () => {
   const { RIGS } = await import("../src/stadium/rigs");
-  const { options } = await import("../src/stadium/context");
+
   const run = (id: "pigeons_w" | "burger") => {
     const g = createGame(`rig-${id}`), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
     for (let i = 0; i < 60 * 20; i++) stepGame(g);
@@ -603,7 +586,7 @@ test("the machine: a queue for nothing grows by itself and the reporter comes; a
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
 
-test("the beer line: not while he's watching; down the drain, the kegs fill, they reach the ground, and the sick pull stewards about", async () => {
+test("the beer line: not while he's watching; head turned, down the drain, the kegs fill, they reach the ground, and the sick pull stewards about", async () => {
   const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
   const { hoseAt } = await import("../src/stadium/beer");
   const before = KICKOFF_AT;
@@ -617,10 +600,8 @@ test("the beer line: not while he's watching; down the drain, the kegs fill, the
     pc.x = h.x; pc.y = h.y + 1;
     dispatch(g.w, { verb: "hose", actor: pc.id });
     assert.equal(st.beer?.hose ?? "lorry", "lorry", "not while he's watching");
-    // Send him after a keg, and it's yours.
-    const keg = Object.values(s.items).find((i) => i.def === "keg" && i.home && Math.abs(Math.abs(i.home.x) - 30.1) < 0.1)!;
-    keg.loc = { k: "ground", x: keg.home!.x + 9, y: keg.home!.y + 6 };
-    for (let i = 0; i < 60 * 6; i++) stepGame(g);
+    // His head turned (something across the road), and it's yours.
+    dray.npc!.gawk = { x: dray.x + 20, y: dray.y, until: s.tick + 60 * 40, filming: false }; dray.facing = 0;
     pc.x = h.x; pc.y = h.y + 1;
     dispatch(g.w, { verb: "hose", actor: pc.id });
     assert.equal(st.beer!.hose, "sewer");
@@ -723,7 +704,7 @@ test("the gents holds so many: hang up the sign and they queue, and a queue that
 
 test("you're told what a thing does before you do it, and what's happening while you're in it: the lorry says where and when", async () => {
   const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
-  const { options } = await import("../src/stadium/context");
+
   const { whatItDoes, statusOf, openFor } = await import("../src/stadium/outcomes");
   const before = KICKOFF_AT;
   setPace({ kickoffAt: 540, calm: true });
@@ -740,10 +721,8 @@ test("you're told what a thing does before you do it, and what's happening while
     // Head turned: where it goes and when.
     dray.npc!.gawk = { x: dray.x + 20, y: dray.y, until: s.tick + 60 * 40, filming: false }; dray.facing = 0;
     assert.match(whatItDoes(g.w, pc, hideOpt()), /into the ground\. Leaves in \d:\d\d/);
-    // Every line is short enough for a phone, and the keg and the hose have one.
+    // Every line is short enough for a phone.
     for (const o of options(g.w, pc, null)) assert.ok(whatItDoes(g.w, pc, o).length <= 72, `${o.label}: ${whatItDoes(g.w, pc, o)}`);
-    const keg = Object.values(s.items).find((i) => i.def === "keg" && i.loc.k === "ground")!;
-    assert.ok(whatItDoes(g.w, pc, { label: "Roll the keg", priority: 1, action: { verb: "shove", actor: pc.id, item: keg.id } }).includes("drayman"));
     assert.equal(statusOf(g.w, pc), null);
     // In it: the strip says when it leaves, then that it's on its way, then that you're there.
     assert.equal(dispatch(g.w, { verb: "hide", actor: pc.id, target: { k: "item", id: cargo.id } }).ok, true);
@@ -760,87 +739,18 @@ test("you're told what a thing does before you do it, and what's happening while
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
 
-test("an authored scheme: a keg for the visitors. Foul it, send the tankard, bring the cameras, and their captain's withdrawn; leave one out and it plays differently", async () => {
+test("nothing loops: once the lorry has made its first run nobody's stuck looking for anything; and a dead referee's kit comes off him", async () => {
   const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
-  const { hoseAt } = await import("../src/stadium/beer");
-  const { notebook, schemeState } = await import("../src/stadium/schemes");
-  const { options } = await import("../src/stadium/context");
-  const { theirStar } = await import("../src/stadium/fixes");
-  const before = KICKOFF_AT;
-  setPace({ kickoffAt: 540, calm: true });
-  const go = (seed: string, o: { foul: boolean; tankard: "buy" | "landlord" | "none"; press: boolean }) => {
-    const g = createGame(seed), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc], ev = events(g), sc = schemeState(g.w, "visitors")!;
-    const by = (f: (a: Actor) => boolean) => Object.values(s.actors).find((a) => a.npc && f(a))!;
-    const dray = by((a) => a.npc!.job === "worker"), land = by((a) => a.npc!.shop === "pub"), lionel = by((a) => a.npc!.shop === "pawn"), rep = by((a) => a.npc!.job === "press");
-    const keg = Object.values(s.items).find((i) => i.label === "the visitors' keg")!, kl = keg.loc as { x: number; y: number };
-    const at = (x: number, y: number) => { pc.x = x; pc.y = y; pc.moveX = pc.moveY = 0; };
-    run(g, 5);
-    // Stand by the keg: he notices the bow.
-    at(kl.x + 1, kl.y); run(g, 1);
-    assert.ok(sc.clues.gift);
-    assert.ok(notebook(g.w)[0].lines.some((l) => !l.ok), "what he doesn't know is a question");
-    if (o.tankard === "buy") {
-      at(lionel.x, lionel.y + 1.4);
-      assert.equal(dispatch(g.w, { verb: "buy", actor: pc.id, target: { k: "actor", id: lionel.id }, arg: "tankard" }).ok, true);
-      at(kl.x + 1, kl.y); run(g, 0.2);
-      const o2 = options(g.w, pc, null).find((q) => q.action?.verb === "scheme" && q.action.arg === "visitors:hang");
-      assert.ok(o2, "the keg offers the tankard");
-      assert.equal(dispatch(g.w, o2!.action!).ok, true);
-      assert.equal(sc.vars.tankard, 1);
-    } else if (o.tankard === "landlord") {
-      at(land.x, land.y + 1.6); pc.money = 40;
-      for (let i = 0; i < 3; i++) { assert.equal(dispatch(g.w, { verb: "buy", actor: pc.id, target: { k: "actor", id: land.id }, arg: "pint" }).ok, true); run(g, 0.5); if (pc.hand) { delete s.items[pc.hand]; pc.hand = null; } }
-      at(kl.x + 3, kl.y + 3);
-      run(g, 75, () => { dray.npc!.gawk = { x: dray.x + 20, y: dray.y, until: s.tick + 60, filming: false }; });
-      assert.equal(sc.vars.tankard, 1, `the landlord fetched it and hung it (redeem ${sc.vars.redeem})`);
-    }
-    if (o.press) {
-      at(rep.x + 1, rep.y);
-      const tip = { verb: "scheme", actor: pc.id, arg: "visitors:tip" };
-      assert.equal(dispatch(g.w, tip).ok, true);
-      assert.equal(!!sc.vars.press, o.tankard !== "none", "she comes for the tankard, not for a keg");
-      if (o.tankard === "none") { rep.x = kl.x + 4; rep.y = kl.y + 2; rep.npc!.post = { x: rep.x, y: rep.y }; } // so have her in the yard instead
-    }
-    if (o.foul) {
-      at(hoseAt().x + 1, hoseAt().y);
-      dray.npc!.gawk = { x: dray.x + 20, y: dray.y, until: s.tick + 600, filming: false }; dray.facing = 0; dray.x += 9;
-      assert.equal(dispatch(g.w, { verb: "hose", actor: pc.id }).ok, true);
-      run(g, 10);
-      assert.ok(st.beer?.load, "the kegs are full of it");
-    }
-    at(kl.x + 6, kl.y + 6);
-    for (let i = 0; i < 60 * 520 && !sc.done; i++) { if (o.tankard === "none" && o.press && !sc.vars.sent) { rep.x = kl.x + 4; rep.y = kl.y + 2; } stepGame(g); }
-    return { g, sc, ev, star: theirStar(g.w)! };
-  };
-  try {
-    const full = go("keg1", { foul: true, tankard: "buy", press: true });
-    assert.equal(full.sc.variant, "full", JSON.stringify(full.sc.vars));
-    assert.ok(full.ev.some((e) => e.type === "scheme_play" && e.beats.filter((b: any) => b.cut).reduce((n: number, b: any) => n + b.ms, 0) <= 15500), "control's away for fifteen seconds at most");
-    assert.ok(full.ev.some((e) => e.type === "fb_removed" && e.reason === "unwell"));
-    assert.ok(full.ev.some((e) => e.type === "chain" && e.links.some((l: string) => /WITHDRAWN/.test(l))), "and it's his chain, for the paper");
-    assert.equal(full.g.w.state.match!.phase === "pre" || full.g.w.state.match!.phase === "live", true);
-    const quiet = go("keg2", { foul: true, tankard: "landlord", press: false });
-    assert.equal(quiet.sc.variant, "quiet", JSON.stringify(quiet.sc.vars));
-    assert.ok(!quiet.ev.some((e) => e.type === "fb_removed"));
-    const lovely = go("keg3", { foul: false, tankard: "buy", press: true });
-    assert.equal(lovely.sc.variant, "lovely", JSON.stringify(lovely.sc.vars));
-    const dry = go("keg4", { foul: true, tankard: "none", press: true });
-    assert.equal(dry.sc.variant, "dry", JSON.stringify(dry.sc.vars));
-    assert.ok(dry.sc.clues.tankard, "and he learns what was missing");
-  } finally { setPace({ kickoffAt: before, calm: false }); }
-});
-
-test("nothing loops: once the visitors' keg has gone on the lorry nobody keeps looking for it; and a dead referee's kit comes off him", async () => {
-  const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
-  const { schemeState } = await import("../src/stadium/schemes");
   const { kill } = await import("../src/stadium/knife");
   const { appearance } = await import("../src/core/identity");
   const before = KICKOFF_AT;
   setPace({ kickoffAt: 200, calm: true });
   try {
-    const g = createGame("noloop"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc], ev = events(g), sc = schemeState(g.w, "visitors")!;
-    for (let i = 0; i < 60 * 400 && !sc.vars.sent; i++) stepGame(g);
-    assert.ok(sc.vars.sent, "the keg went");
+    const g = createGame("noloop"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc], ev = events(g);
+    const lorry = Object.values(st.vehicles).find((v) => v.kind === "lorry")!;
+    let went = false;
+    for (let i = 0; i < 60 * 400 && !went; i++) { stepGame(g); went = lorry.state === "driving"; }
+    assert.ok(went, "the lorry went");
     ev.length = 0;
     run(g, 45);
     const gave = ev.filter((e) => e.type === "gave_up").length, left = ev.filter((e) => e.type === "post_left").length;

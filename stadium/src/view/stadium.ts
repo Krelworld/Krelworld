@@ -29,7 +29,7 @@ import { TEAMS } from "../football/setup";
 import { canBetHere, prices } from "../stadium/betting";
 import { newsReport } from "../stadium/news";
 import { mayPass, secs } from "../stadium/npc";
-import { pawnOffer, REWARDS, SHOPS } from "../stadium/rules";
+import { hasWord, pawnOffer, REWARDS, SHOPS } from "../stadium/rules";
 import { LORRY_LEN, LORRY_WID } from "../stadium/vehicles";
 import { BUS_LEN, BUS_WID, DEPART_BEFORE_KICKOFF, holdOpen } from "../stadium/bus";
 import { drawFigure, headTop, type FigureStyle } from "./figures";
@@ -49,7 +49,7 @@ import { RUMOURS, type RumourKind } from "../stadium/belief";
 import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
 import { notebook, schemeThings } from "../stadium/schemes";
-import { achieved, cards, pinned } from "../stadium/missions";
+import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
 import { badges, pending } from "../stadium/fstates";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
@@ -419,7 +419,7 @@ class StadiumScene extends Phaser.Scene {
     $("introRound").textContent = `World Cup ${VENUE.round} · ${VENUE.ground}`;
     $("introKo").textContent = PACE.soft ? "KO when you're in" : `KO in ${Math.floor(KICKOFF_AT / 60)}:${String(KICKOFF_AT % 60).padStart(2, "0")}`;
     $("introText").textContent = c.fixture === 0
-      ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "Kick-off waits until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
+      ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
       : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
     $("intro").hidden = false;
     this.started = false;
@@ -971,13 +971,35 @@ class StadiumScene extends Phaser.Scene {
   /** What's drawn as inside: changes while the screen is black, not before. */
   roomShown: string | null = null;
   roomMask: Phaser.GameObjects.Graphics | null = null;
+  /** One per trip through a door. A timer or a doorway beat from an earlier trip that finds a newer one under
+   *  way does nothing: two trips in quick succession are one dip, never a dip with a blink in the middle. */
+  doorGen = 0;
+  /** Metres outside a building's walls at which he counts as having gone in, and as having come out. */
+  static readonly ROOM_IN = 0.3;
+  static readonly ROOM_OUT = 1.1;
+  /** The room the camera last framed (its zoom is snapped when this changes). */
+  framedRoom: string | null = null;
   enterRoom(id: string | null) {
     const first = this.roomId === null && id === null;
     this.roomId = id;
+    const gen = ++this.doorGen, mine = () => gen === this.doorGen;
     if (first || !this.started) { this.roomSnap = true; this.roomShown = id; return; }
-    // Through the door: a quick dip to black, the camera already where it needs to be when it lifts.
+    // Turned round in the doorway: the beat for the room he's left stops, and its name comes down.
+    if (this.doorway.open) this.doorway.stop();
+    if (!id) { clearTimeout(this.cardTimer); $("roomCard").hidden = true; }
+    // Through the door: a quick dip to black, the camera already where it needs to be when it lifts. The room
+    // changes once the screen is black (when the fade gets there, or after 200 ms whatever), and not before.
     const f = $("fade");
     f.classList.add("door", "on");
+    let swapped = false, beat = false;
+    const lift = () => { if (!mine()) return; f.classList.remove("on"); setTimeout(() => { if (mine()) f.classList.remove("door"); }, 250); };
+    const swap = () => {
+      if (swapped || !mine()) return;
+      swapped = true; this.roomSnap = true; this.roomShown = this.roomId;
+      if (!beat) setTimeout(lift, 60);
+    };
+    f.addEventListener("transitionend", swap, { once: true });
+    setTimeout(swap, 200);
     this.audio.play("op_door" as Clip, 0.35, { minGap: 0.5 });
     // What the place sounds like as the door goes: the bell on its spring over a shop door, the
     // bookie's electronic chime, the bell on the hotel desk, the pub's roar. And its name, in its
@@ -996,20 +1018,18 @@ class StadiumScene extends Phaser.Scene {
         const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`, kind = b.doors[0]?.kind;
         const door = kind === "pub" ? "door_pub" : kind === "shop" ? "door_shop" : kind === "glass" ? "door_steel" : "door_shut";
         const { base, rc } = this.spriteFor(pc), key = this.bank.variant(base, rc);
-        setTimeout(() => { this.roomSnap = true; this.roomShown = this.roomId; }, 120);
+        beat = true;
         void this.doorway.play({ door, sign: b.sign.text, bg: hex(b.sign.bg), fg: hex(b.sign.fg), wall: ({ pub: "#1f3b2a", charity: "#7da597", surplus: "#55603f", bookies: "#2e3a2e", hotel: "#cfc6b4", cabin: "#6f7a62" } as Record<string, string>)[b.id] ?? "#555",
           walk: (i) => {
             const tk = this.textures.exists(`${key}-walk`) ? `${key}-walk` : `${key}-rot`;
             if (!this.textures.exists(tk)) return null;
             const fr = this.textures.getFrame(tk, tk.endsWith("-walk") ? dirIndex(-Math.PI / 2) * 8 + i : dirIndex(-Math.PI / 2));
             return { img: fr.source.image as CanvasImageSource, sx: fr.cutX, sy: fr.cutY, sw: fr.cutWidth, sh: fr.cutHeight, foot: feetOf(base) };
-          } }).then(() => { f.classList.remove("on"); setTimeout(() => f.classList.remove("door"), 250); this.roomCard(b); });
+          } }).then(() => { if (!mine()) return; swap(); lift(); this.roomCard(b); });
         return;
       }
       this.roomCard(b);
     }
-    setTimeout(() => { this.roomSnap = true; this.roomShown = this.roomId; }, 120);
-    setTimeout(() => { f.classList.remove("on"); setTimeout(() => f.classList.remove("door"), 250); }, 170);
   }
   /** The lead or fix you've chosen to follow (Hitman's tracked mission story). Optional, one at a time. */
   tracked: Tracked | null = null;
@@ -1020,64 +1040,38 @@ class StadiumScene extends Phaser.Scene {
   /** Holding Instinct: what you can use, who matters, where they're looking. */
   instinct = false;
   instLabels: Phaser.GameObjects.Text[] = [];
-  /** The pinned plan (Option E): one mission, the step he's on, how far it is; tap for the cards. And what
-   *  the plans have done to the match, as small tags under the score. */
-  planT: { x: number; y: number } | null = null;
-  planAt = 0; planHtml = ""; planBigUntil = 0; planFlashUntil = 0; planAsked = false; fstHtml = "";
+  /** The two objectives (Option F): a chip under the score with both, the one he's on lit, and its one line
+   *  for a few seconds whenever it changes (at the very start: both, big, for ten). Tap it for the menu.
+   *  And what the preparations have done to the match, as small tags under it. */
+  planAt = 0; planHtml = ""; planBigUntil = 0; planLine = ""; planLineUntil = 0; fstHtml = "";
   updatePlan(now: number): void {
     const el = $("plan"), st = this.s.stadium!, pc = this.pc;
-    if (!st.missions || !PACE.calm || !pc) { el.hidden = true; this.planT = null; return; }
-    const p = pinned(this.w);
-    this.planT = p?.where && !pc.hiddenIn && !st.custody ? p.where : null;
+    if (!st.missions || !PACE.calm || !pc || !this.started) { el.hidden = true; return; }
     if (now - this.planAt < 250) return;
     this.planAt = now;
-    let html: string;
-    if (p) {
-      const d = p.where ? Math.round(Math.hypot(p.where.x - pc.x, p.where.y - pc.y)) : 0;
-      html = `${now < this.planBigUntil ? "<em>Before kick-off: give England an advantage</em>" : ""}<b><u>${esc(p.title)}</u><u>${p.n + 1}/${p.of}</u></b><span>${esc(p.text)}${d > 3 ? `<i>${d} m</i>` : ""}</span>`;
-    } else {
-      const n = cards(this.w).length;
-      html = n ? `<b><u>Plans</u><u>${n} on offer</u></b><span>Pick your next plan<i>▸</i></span>` : `<b><u>Plans</u></b><span>Nothing left to arrange. Watch.</span>`;
-    }
+    if (!this.planBigUntil) this.planBigUntil = now + 10000;
+    const [gin, gwin] = objectives(this.w), cur = gin.done || this.s.match!.phase !== "pre" ? gwin : gin;
+    if (cur.line !== this.planLine) { this.planLine = cur.line; this.planLineUntil = now + 8000; }
+    const big = now < this.planBigUntil;
+    const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
+    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${big || now < this.planLineUntil ? `<span>${esc(cur.line)}</span>` : ""}`;
     if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
-    el.classList.toggle("ask", !p);
-    el.classList.toggle("new", now < this.planFlashUntil);
-    // (Nothing to show until there's a plan on the table or one's been pulled off.)
-    el.hidden = this.sceneOn || !!st.custody || !!st.recover || (!p && !cards(this.w).length && !Object.keys(st.missions.done).length);
-    // The place name gives way to the plan (it comes back when he's somewhere he shouldn't be).
+    el.classList.toggle("big", big);
+    el.hidden = this.sceneOn || !!st.custody || !!st.recover;
     // The match states.
     const bs = badges(this.w), fEl = $("fst");
     const fh = bs.map((b) => `<button class="${b.team === undefined ? "ref" : `t${b.team}`}" data-fst="${esc(b.text)}">${b.team === undefined ? "" : esc(this.s.match!.teams[b.team].short) + " "}${esc(b.short)}</button>`).join("");
     if (fh !== this.fstHtml) { this.fstHtml = fh; fEl.innerHTML = fh; }
     fEl.hidden = !fh || this.sceneOn;
   }
-  openPlans(): void {
-    const cs = cards(this.w), st = this.s.stadium!, m = this.s.match!;
-    const waits = PACE.soft && !st.flags.koGo && m.phase === "pre";
-    const card = (c: ReturnType<typeof cards>[number]) => `<div class="plancard${c.active ? " on" : ""}"><h3>${esc(c.title)}</h3><p>${esc(c.goal)}</p><p class="buys"><b>BUYS</b>${esc(c.buys)}</p><ol>${c.steps.map((x) => `<li class="${x.done ? "done" : x.now ? "now" : ""}">${esc(x.text)}</li>`).join("")}</ol>${c.with.map((t) => `<p class="with">+ ${esc(t)}</p>`).join("")}${c.active ? `<p class="onit">On it</p>` : `<button class="primary" data-plan="${c.id}">Do this one</button>`}</div>`;
-    const done = achieved(this.w), bs = badges(this.w);
-    this.sheet("plans", `<h2>Plans</h2><p class="small">One at a time. Each does something to the match. Two of them together do something else.</p>${cs.map(card).join("") || "<p>Nothing left to arrange. Go and watch it.</p>"}
-      ${bs.length ? `<h2>In the match</h2><div class="log">${bs.map((b) => `<p><b>${esc(b.short)}</b> ${esc(b.text)}</p>`).join("")}</div>` : ""}
-      ${done.length ? `<h2>Pulled off</h2><div class="log">${done.map((d) => `<p><b>✓ ${esc(d.title)}</b> ${esc(d.buys)}</p>`).join("")}</div>` : ""}
-      ${waits ? `<h2>Kick-off</h2><p>It waits for you. The countdown starts when you go into the ground, or now if you say so.</p><div class="list"><button data-headin="1">Start it now: kick-off in ${fmtTime(Math.max(0, (m.phaseUntil - this.s.tick) / 60))}</button></div>` : ""}`);
-    this.planAsked = true;
-  }
   missionEvent(e: any): void {
-    const now = performance.now();
     switch (e.type) {
-      case "mission_stage":
-        this.planFlashUntil = now + 1500; this.planAt = 0;
-        // The very first one is the banner: what the day is for, then the first thing to do.
-        if (e.picked && e.n === 0 && this.s.tick < 60 * 30) this.planBigUntil = now + 9000;
-        if (!e.picked) this.audio.blip("step");
-        break;
-      case "mission_pick": this.planFlashUntil = now + 1500; this.planAt = 0; break;
+      // (Quietly: a note, and a dot on the menu button. The moment already has the button's line and his mutter.)
+      case "prep_start": this.audio.blip("note"); $("menuBtn").classList.add("dot"); break;
       case "mission_done":
-        this.planAt = 0; this.planFlashUntil = now + 1500;
-        this.stripLine(e.ok ? "✓ DONE" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
+        this.planAt = 0;
+        this.stripLine(e.ok ? "✓ READY" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
         if (e.ok) this.audio.blip("done");
-        // The first time, the cards come up by themselves (the first moment of choice); after that the bar asks.
-        if (e.ok && !this.planAsked) this.planDue = now + 5200;
         break;
       case "fstate": if (e.on) { this.stripLine(e.short, e.text, 5200); this.planAt = 0; } break;
       case "fcombo": this.stripLine("TOGETHER", e.text, 6500); this.audio.blip("done", 0.8); break;
@@ -1085,12 +1079,10 @@ class StadiumScene extends Phaser.Scene {
       case "ko_go": this.stripLine("KICK-OFF", e.why === "late" ? "They've waited long enough. Four minutes." : "Four minutes.", 4200); break;
     }
   }
-  planDue = 0;
   /** The HUD bits that guide without nagging: the tracked line and the notepad of nearby jobs. */
   updateGuides() {
     const pc = this.pc, now = performance.now();
     this.updatePlan(now);
-    if (this.planDue && now > this.planDue && !this.sceneOn && !this.sheetKind && !pc.heldBy && !this.callOn && !this.inTrouble()) { this.planDue = 0; if (!this.planAsked && cards(this.w).length) this.openPlans(); }
     const tEl = $("track");
     this.trackT = this.tracked ? trackTarget(this.w, this.tracked) : null;
     if (this.tracked && this.trackT?.done) { this.toastTick(`✓ ${this.trackT.label}`); this.tracked = null; this.trackT = null; }
@@ -1227,7 +1219,8 @@ class StadiumScene extends Phaser.Scene {
     const g = this.roomMask.clear();
     if (!room) return;
     const P = this.P, v = this.cameras.main.worldView, r = room.rect, pad = 40;
-    const x0 = P.sx(r.x0, 0) - 2, x1 = P.sx(r.x1, 0) + 2, y0 = P.sy(0, r.y0) - 3.2 * P.S, y1 = P.sy(0, r.y1) + 4;
+    // (Down to his feet if he's on the doorstep: he's still counted as in until he's a stride clear.)
+    const pc = this.pc, x0 = P.sx(r.x0, 0) - 2, x1 = P.sx(r.x1, 0) + 2, y0 = P.sy(0, r.y0) - 3.2 * P.S, y1 = Math.max(P.sy(0, r.y1) + 4, pc ? P.sy(0, pc.y) + 6 : -Infinity);
     const X0 = v.x - pad, X1 = v.right + pad, Y0 = v.y - pad, Y1 = v.bottom + pad;
     g.fillStyle(0x07080b, 1);
     g.fillRect(X0, Y0, X1 - X0, Math.max(0, y0 - Y0));
@@ -2466,11 +2459,8 @@ class StadiumScene extends Phaser.Scene {
           const ik = this.textures.exists(`icoW-${it.def}`) ? `icoW-${it.def}` : `ico-${it.def}`;
           if (!im) { im = this.add.image(0, 0, ik); this.worldSprites.set(`item-${id}`, im); }
           this.worldSeen.add(`item-${id}`);
-          const rolling = it.def === "keg" && s.stadium!.rolling?.some((r) => r.id === id);
-          // The loose one teeters on the edge of the stack (a push-me, not a prompt) until a keg's been rolled.
-          const teeter = it.def === "keg" && it.home && Math.abs(Math.abs(it.home.x) - 30.1) < 0.05 && !this.rules.has("post") && !s.stadium!.chain && Math.hypot(it.home.x - x, it.home.y - y) < 0.1;
-          im.setTexture(ik).setOrigin(0.5, 0.9).setScale(it.def === "keg" ? 0.75 : 0.5).setPosition(Math.round(P.sx(x, y)), Math.round(P.sy(x, y, z))).setDepth(dep).setVisible(true).setAlpha(1).setAngle(l.k === "air" ? (tick * 12) % 360 : rolling ? Math.sin(tick * 0.9) * 14 : teeter ? (tick % 120 < 50 ? Math.sin(tick * 0.5) * 9 : 0) : 0);
-          if (this.relevant.has(`item-${id}`) || teeter) this.rim(`item-${id}`, im, dep);
+          im.setTexture(ik).setOrigin(0.5, 0.9).setScale(it.def === "keg" ? 0.75 : 0.5).setPosition(Math.round(P.sx(x, y)), Math.round(P.sy(x, y, z))).setDepth(dep).setVisible(true).setAlpha(1).setAngle(l.k === "air" ? (tick * 12) % 360 : 0);
+          if (this.relevant.has(`item-${id}`)) this.rim(`item-${id}`, im, dep);
         } });
         if (near && l.k === "ground") things.push({ d: y + 1e-4, x, draw: () => g.lineStyle(3, 0xf2c94c, 0.5 + 0.4 * Math.sin(tick * 0.15)).strokeCircle(P.sx(x, y), P.sy(x, y) - P.S * 0.2, P.S * 0.55) });
         continue;
@@ -2957,7 +2947,7 @@ class StadiumScene extends Phaser.Scene {
         ui.fillStyle(col, pulse).fillTriangle(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y);
       }
       // The tracked lead: a gold star over it on screen, or one at the edge pointing the way.
-      const tt = this.trackT ?? (this.planT && Math.hypot(this.planT.x - pc.x, this.planT.y - pc.y) > 2.6 ? this.planT : null);
+      const tt = this.trackT;
       if (tt) {
         const ax = P.sx(tt.x, tt.y), ay = P.sy(tt.x, tt.y) - P.S * 2.4, r = 9 * u2, bob = Math.sin(tick * 0.12) * 3 * u2;
         const on = ax > v.x + pad && ax < v.right - pad && ay > v.y + padT && ay < v.bottom - padB;
@@ -3254,9 +3244,16 @@ class StadiumScene extends Phaser.Scene {
     if (pc) ty -= (this.liftOf(pc) * (pc.roof ? 1 : 0.75) + (pc.chute ? 3 * 0.75 : 0)) * P.S;
     // Indoors (Stardew's and Zelda's rooms): through the door is a fade, then the room on its own,
     // framed in the middle of the screen, with the street blacked out round it.
-    const inNow = pc && !pc.roof && !pc.hiddenIn ? this.blds.find((b2) => pc.x > b2.rect.x0 - 0.3 && pc.x < b2.rect.x1 + 0.3 && pc.y > b2.rect.y0 - 0.3 && pc.y < b2.rect.y1 + 0.3) : undefined;
+    // In at a step past the door frame; out only a good stride clear of it, so a man dithering on the doorstep
+    // (or nudged back by the frame) isn't dipped to black on every wobble.
+    const inR = (b2: BuildingSpec, m: number) => !!pc && pc.x > b2.rect.x0 - m && pc.x < b2.rect.x1 + m && pc.y > b2.rect.y0 - m && pc.y < b2.rect.y1 + m;
+    const was = this.roomId ? this.blds.find((b2) => b2.id === this.roomId) : undefined;
+    const inNow = pc && !pc.roof && !pc.hiddenIn ? (was && inR(was, StadiumScene.ROOM_OUT) ? was : this.blds.find((b2) => inR(b2, StadiumScene.ROOM_IN))) : undefined;
     if ((inNow?.id ?? null) !== this.roomId) this.enterRoom(inNow?.id ?? null);
     const room = this.blds.find((b2) => b2.id === this.roomShown);
+    // The room's just changed (behind the dip to black): its zoom at once, so it isn't still easing in once
+    // the picture's back, and so the framing below is worked out at the zoom it'll be seen at.
+    if ((room?.id ?? null) !== this.framedRoom) { this.framedRoom = room?.id ?? null; cam.setZoom(this.targetZoom()); }
     if (room && pc && this.stage) {
       // In 3D: the room in the middle of the screen if all of it fits (its floor and three metres of back wall), else follow him.
       const r = room.rect, vw = cam.width / cam.zoom, vh = cam.height / cam.zoom;
@@ -5029,15 +5026,17 @@ class StadiumScene extends Phaser.Scene {
 
   // ---------- Sheets ----------
   /** Rummaging in the bag, changing, on the phone: the world waits (the speed it was going at comes back after). */
-  static readonly PAUSING = new Set(["menu", "bag", "wardrobe", "phone", "jobs", "plans"]);
+  static readonly PAUSING = new Set(["menu", "notebook", "goback", "settings", "bag", "wardrobe", "phone", "jobs"]);
+  /** The pause menu and the sheets off it. */
+  static readonly MENUS = new Set(["menu", "notebook", "goback", "settings"]);
   pausedFrom: number | null = null;
-  sheet(kind: string, html: string) {
+  sheet(kind: string, html: string, close = true) {
     this.closeRing();
     if (StadiumScene.PAUSING.has(kind)) { if (this.pausedFrom === null && this.speed !== 0) { this.pausedFrom = this.speed; this.setSpeed(0); } }
     else this.unpauseSheet();
     const el = $("sheet");
     this.sheetKind = kind; crumb("sheet", kind);
-    el.innerHTML = html + `<button class="close" data-close="1">Close</button>`;
+    el.innerHTML = html + (close ? `<button class="close" data-close="1">Close</button>` : "");
     el.hidden = false;
   }
   closeSheet() { if (this.sheetKind) crumb("sheet", "closed"); $("sheet").hidden = true; this.sheetKind = null; this.unpauseSheet(); }
@@ -5235,7 +5234,7 @@ class StadiumScene extends Phaser.Scene {
       // A shopkeeper's first thing is the shop (whatever they've got to tell you, they tell you over
       // the counter), so Buy is the big button and there's no separate Talk.
       out.push({ label: "Attack", icon: act("attack"), kind: "attack", main: !n?.shop });
-      if (n && n.job !== "player" && n.job !== "official" && !n.shop) out.push({ label: "Talk", icon: act("talk"), kind: "talk" });
+      if (n && !n.shop && hasWord(this.w, pc, a)) out.push({ label: "Talk", icon: act("talk"), kind: "talk" });
       if (n && n.job !== "player" && n.job !== "official" && !n.shop) out.push({ label: "Pickpocket", icon: act("pickpocket"), kind: "pickpocket" });
       const why = bribeWhy(this.w, pc, a);
       if (pc.money > 0 && why) out.push({ label: why === "snitch" ? "Pay off" : why === "ticket" ? "Buy ticket" : "Bribe", icon: act("money"), kind: "bribe" });
@@ -5497,7 +5496,7 @@ class StadiumScene extends Phaser.Scene {
 
   /** Tapped the ground: walk there, round whatever's in the way. */
   walkTo: { x: number; y: number; path: number[]; pathAt: number; until: number; blocked?: boolean; then?: { x: number; y: number; r: number; go: () => void } } | null = null;
-  /** Tap a contraption or a keg: walk up to it and do it (one tap, the Goose's grammar). */
+  /** Tap a contraption: walk up to it and do it (one tap, the Goose's grammar). */
   tapThing(gx: number, gy: number): boolean {
     const pc = this.pc, s = this.s;
     if (!pc || pc.heldBy || pc.hiddenIn || pc.seated || this.inCab()) return false;
@@ -5514,15 +5513,6 @@ class StadiumScene extends Phaser.Scene {
       const h = hoseAt();
       this.setWalk(h.x, h.y + 0.5);
       this.walkTo!.then = { x: h.x, y: h.y, r: 2, go: () => { dispatch(this.w, { verb: "hose", actor: pc.id }); } };
-      return true;
-    }
-    const kegD = (i: Item): number => { const l = i.loc as { x: number; y: number }, [kx, ky] = this.tapRel(gx, gy, l.x, l.y); return Math.abs(kx - l.x) < 0.8 && ky > l.y - 1.4 && ky < l.y + 0.6 ? Math.hypot(l.x - kx, l.y - 0.4 - ky) : Infinity; };
-    const keg = Object.values(s.items).filter((i) => i.def === "keg" && i.loc.k === "ground" && kegD(i) < Infinity).sort((p, q) => kegD(p) - kegD(q))[0];
-    if (keg && keg.loc.k === "ground") {
-      const l = keg.loc, dd = Math.hypot(pc.x - l.x, pc.y - l.y) || 1;
-      // Up to it from the side you're on (not through the stack).
-      this.setWalk(l.x + ((pc.x - l.x) / dd) * 1.1, l.y + ((pc.y - l.y) / dd) * 1.1);
-      this.walkTo!.then = { x: l.x, y: l.y, r: 1.7, go: () => { pc.facing = Math.atan2(l.y - pc.y, l.x - pc.x); dispatch(this.w, { verb: "shove", actor: pc.id, item: keg.id }); } };
       return true;
     }
     return false;
@@ -5554,15 +5544,6 @@ class StadiumScene extends Phaser.Scene {
       if (hasBeerLine() && (s.stadium!.beer?.hose ?? "lorry") === "lorry") {
         const h = hoseAt();
         offer(h.x, h.y, 0, 1.0, 1.1, null, () => { this.setWalk(h.x, h.y + 0.5); this.walkTo!.then = { x: h.x, y: h.y, r: 2, go: () => { dispatch(this.w, { verb: "hose", actor: pc.id }); } }; });
-      }
-      for (const id in s.items) {
-        const keg = s.items[id], l = keg.loc;
-        if (keg.def !== "keg" || l.k !== "ground" || Math.abs(l.x - pc.x) > 30 || Math.abs(l.y - pc.y) > 40) continue;
-        offer(l.x, l.y, 0.1, 0.75, 0.62, null, () => {
-          const dd = Math.hypot(pc.x - l.x, pc.y - l.y) || 1;
-          this.setWalk(l.x + ((pc.x - l.x) / dd) * 1.1, l.y + ((pc.y - l.y) / dd) * 1.1);
-          this.walkTo!.then = { x: l.x, y: l.y, r: 1.7, go: () => { pc.facing = Math.atan2(l.y - pc.y, l.x - pc.x); dispatch(this.w, { verb: "shove", actor: pc.id, item: keg.id }); } };
-        });
       }
     }
     return { who, act };
@@ -6066,18 +6047,12 @@ class StadiumScene extends Phaser.Scene {
     el.querySelector(".st")!.textContent = "Call ended"; el.classList.add("off");
     await wait(600); this.endCall(el);
   }
-  /** Who rings when: Shezleigh once you've been seen doing something big, Kev at half-time with a
-   *  whisper about a fix you haven't heard of, Ricky early on with his number. */
+  /** Who rings when: Kev at half-time with a whisper about a fix you haven't heard of, Ricky early on with
+   *  his number. Never Shezleigh: her unsolicited calls are gone (owner, Option F s23); she's only rung by
+   *  him, and in her authored scenes. Nobody rings while he's in trouble (incomingCall waits). */
   callTriggers(e: any) {
-    const s = this.s, st = s.stadium!, pcId = st.pc, m = s.match!;
+    const s = this.s, st = s.stadium!;
     const later = (ms: number, f: () => void) => setTimeout(f, ms);
-    if (e.type === "incident" && e.by === pcId && e.severity >= 2 && e.seen >= 3 && !this.incoming.shez) {
-      const frock = inDragSim(this.w, this.pc);
-      later(9000, () => void this.incomingCall("shez", "Shezleigh", "shez", [
-        ["r", frock ? "Why's our Tracey just sent me a photo of you in a fucking DRESS?! Is that MY dress?! You fat—" : "Grozz! You're all over fucking Facebook! Me mum's seen it! The whole street's seen it! You fat embarrassing—", frock ? "v_in_shez_dress" : "v_in_shez_tv"],
-        ["g", "Can't talk. Busy saving England.", "v_ph_gbusy"],
-      ]));
-    }
     if (e.type === "fb_period_end" && e.period === 1) {
       if (this.incoming.kev) return;
       const f = st.flags, pickFix = !f.fix_keeper ? "keeper" : !f.fix_ref ? "ref" : !f.fix_star ? "star" : null;
@@ -6157,6 +6132,9 @@ class StadiumScene extends Phaser.Scene {
       case "snitch_stopped": if (e.how !== "down") this.hint(e.how === "paid" ? `${nm(e.by)} never saw a thing.` : `${nm(e.by)} has seen sense.`); this.tick("grass"); break;
       case "crime_reported": if (e.who === pcId) this.hint(`${nm(e.by)} grassed you up. Here they come.`); break;
       case "phone_result": if (this.callOn) this.pendingCallText = e.text; else this.hint(e.text); break;
+      // Ricky's errand: he says when he's here, and whichever way it ends (phone.ts) one line says so.
+      case "dealer_here": this.hint("Spliff Ricky's here. Buy off him before he gets bored."); this.audio.blip("note"); break;
+      case "dealer_end": if (e.why !== "sold") this.hint(e.text); break;
       case "traced": this.hint("They've traced the call to your phone. Every copper in the area knows where you're stood. Move."); this.audio.play("siren", 0.6); break;
       case "burner_snapped": setTimeout(() => this.toast("burner", "You snap the SIM in half", "Gone"), 2600); break;
       case "bomb_threat": this.tick("bomb"); setTimeout(() => this.hint(e.pre ? "Kick-off's on hold while they sweep the ground." : "They've stopped the match. Stewards are checking under the seats."), 3200); break;
@@ -6259,15 +6237,43 @@ class StadiumScene extends Phaser.Scene {
       <div class="log">${hidden > 0 ? "" : ""}${shown.map(({ m }) => { const done = this.mayhemDone.has(m.id), un = StadiumScene.UNLOCKS[m.id];
         return `<p>${done ? "<b>✓</b> <s>" + esc(m.text) + "</s>" : "☐ " + esc(m.text)} <span class="pay">£${REWARDS[m.id] ?? 0}</span>${un && !done ? `<br><small class="dim">Unlocks: ${esc(ITEM_DEFS[un]?.name ?? un)}</small>` : ""}</p>`; }).join("")}${hidden > 0 ? `<p class="dim">…and ${hidden} more daft things nobody's told you about. Go and find them.</p>` : ""}</div>`);
   }
+  /** The pause menu (Option F): on one screen. The two objectives with where each stands, what's been
+   *  prepared (what changed, who it hits, whether it's ready, when it lands), and four ways on: the notebook,
+   *  going back to a checkpoint, settings, diagnostics. */
   openMenu() {
-    const cps = this.game2.checkpoints;
-    this.sheet("menu", `${PACE.calm && cards(this.w).length ? `<div class="list"><button data-plans="1" class="primary">Plans</button></div>` : ""}${notebook(this.w).map((n) => `<h2>${esc(n.title)}</h2><div class="log scheme">${n.lines.map((l) => `<p class="${l.ok ? "ok" : "q"}"><b>${l.ok ? "✓" : "?"}</b> ${esc(l.text)}</p>`).join("")}</div>`).join("")}<h2>Paused</h2><p>Go back to a checkpoint. Everything since then is undone, and the match will not play out the same way.</p>
-      <div class="list">${cps.map((c) => `<button data-cp="${c.id}">${esc(c.label)}</button>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Keep a save here (half-time)</button>` : ""}${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-new="1">Start a new match day</button><button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-diag="1">Diagnostics${allReports().length ? ` (${allReports().length})` : ""}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>
+    $("menuBtn").classList.remove("dot");
+    const st = this.s.stadium!, m = this.s.match!;
+    const waits = PACE.soft && !st.flags.koGo && m.phase === "pre";
+    const goals = objectives(this.w).map((o) => `<div class="goal${o.done ? " done" : ""}"><i>${o.icon}</i><div><b>${esc(o.title)}</b><p>${esc(o.line)}</p></div>${o.id === "win" && waits ? `<button class="go" data-headin="1">Kick off<br>now</button>` : `<s>${o.done ? "✓" : ""}</s>`}</div>`).join("");
+    const all = preparations(this.w), preps = all.slice(-3);
+    const tag: Record<Prep["state"], string> = { "under way": "UNDER WAY", ready: "READY", landed: "IN THE MATCH", off: "OFF" };
+    const line = (p: Prep) => (p.state === "under way" ? `Next: ${p.note}` : p.state === "off" ? p.note : p.state === "ready" ? `${p.what} ${p.note}` : p.what);
+    const prepHtml = preps.length ? preps.map((p) => `<div class="prep s-${p.state.replace(" ", "")}"><b>${esc(p.title)}<em>${tag[p.state]}</em></b><p><span class="who">${esc(p.who)}</span> ${esc(line(p))}</p></div>`).join("")
+      : `<p class="none">Nothing yet. Whatever you do to them before kick-off turns up here.</p>`;
+    const bs = badges(this.w);
+    const n = allReports().length;
+    this.sheet("menu", `<h2>Paused</h2><div class="goals">${goals}</div>
+      <h3 class="mh">Prepared${all.length > 3 ? ` <small>· latest 3 of ${all.length}</small>` : ""}</h3><div class="preps">${prepHtml}${bs.length ? `<p class="tags">${bs.map((b) => `<span>${b.team === undefined ? "" : esc(m.teams[b.team].short) + " "}${esc(b.short)}</span>`).join("")}</p>` : ""}</div>
+      <div class="mgrid"><button data-menu="notes">Notebook</button><button data-menu="back">Checkpoints</button><button data-menu="settings">Settings</button></div>
+      <div class="mfoot"><button class="diag" data-diag="1">Diagnostics${n ? ` (${n})` : ""}</button><button class="close" data-close="1">Close</button></div>`, false);
+  }
+  /** Everything he's heard and found out: the schemes' notes, ideas, fixes, ways in, side jobs, the log. */
+  openNotebook() {
+    const preps = preparations(this.w);
+    this.sheet("notebook", `<h2>Notebook</h2><div class="list"><button data-menu="menu">‹ Back</button></div>${preps.length ? `<h2>Prepared</h2><div class="log">${preps.map((p) => `<p><b>${esc(p.title)}</b> ${esc(p.who)}: ${esc(p.state === "under way" ? `under way. Next: ${p.note}` : p.state === "off" ? `off. ${p.note}` : `${p.what} ${p.state === "ready" ? p.note : "In the match."}`)}</p>`).join("")}</div>` : ""}${notebook(this.w).map((n) => `<h2>${esc(n.title)}</h2><div class="log scheme">${n.lines.map((l) => `<p class="${l.ok ? "ok" : "q"}"><b>${l.ok ? "✓" : "?"}</b> ${esc(l.text)}</p>`).join("")}</div>`).join("")}
       <h2>Your notes</h2><div class="log">${[...this.rules].map((r) => `<p><b>Rule</b> ${esc(r === "post" ? "People leave their post to fix a problem." : r === "food" ? "Ronson goes for food." : r)}</p>`).join("")}${CURIOS.filter((c) => this.curios.has(c.id)).map((c) => `<p><b>Idea</b> ${esc(c.text)}</p>`).join("") || (this.rules.size ? "" : "<p>Nothing yet. Have a look round.</p>")}</div>
       <h2>Fixes (${fixesDone(this.w)}/${FIXES.length})</h2><div class="log">${this.fixesHtml()}</div>
       <h2>Side jobs (${this.mayhemDone.size}/${StadiumScene.MAYHEM.length})</h2><div class="list"><button data-jobs="1" class="primary">Side jobs: what pays ▸</button></div>
       <h2>Ways in you've heard about</h2><div class="log">${LEADS.filter((l) => this.s.stadium!.flags[`lead_${l.id}`]).map((l) => `<p><b>${esc(l.title)}</b> ${esc(l.how)} ${this.s.stadium!.admitted ? "" : `<button class="trk${this.tracked?.kind === "lead" && this.tracked.id === l.id ? " on" : ""}" data-track="lead:${l.id}">${this.tracked?.kind === "lead" && this.tracked.id === l.id ? "Tracking" : "Track"}</button>`}</p>`).join("") || "<p>Nothing yet. Talk to people: locals, staff, the man at the shed.</p>"}</div>
       <h2>What you've heard</h2><div class="log">${this.log.slice(-12).reverse().map((l) => `<p><b>${esc(l.src)}</b> ${esc(l.text)}</p>`).join("") || "<p>Nothing yet.</p>"}</div>`);
+  }
+  openGoBack() {
+    const cps = this.game2.checkpoints;
+    this.sheet("goback", `<h2>Checkpoints</h2><div class="list"><button data-menu="menu">‹ Back</button></div><p>Back to a checkpoint. Everything since then is undone, and the match will not play out the same way.</p>
+      <div class="list">${cps.map((c) => `<button data-cp="${c.id}">${esc(c.label)}</button>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Keep a save here (half-time)</button>` : ""}<button data-new="1">Start a new match day</button></div>`);
+  }
+  openSettings() {
+    this.sheet("settings", `<h2>Settings</h2><div class="list"><button data-menu="menu">‹ Back</button>${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>`);
   }
 
   /** The fixes you've heard about, the ways in you know, and what's done. Nothing you haven't heard. */
@@ -6461,7 +6467,7 @@ class StadiumScene extends Phaser.Scene {
     window.addEventListener("keyup", (e) => { if (e.key.toLowerCase() === "i") instOff(); });
     // Folded: open it out. Open: Side jobs opens the jobs sheet, anywhere else folds it again.
     $("refBar").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; const o = b ? this.refOpts[Number(b.dataset.ref)] : null; if (o) { this.run(o); this.buzz(30); } });
-    $("plan").addEventListener("click", () => (this.sheetKind === "plans" ? this.closeSheet() : this.openPlans()));
+    $("plan").addEventListener("click", () => (this.sheetKind === "menu" ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
     $("fst").addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (t?.dataset.fst) this.hint(t.dataset.fst); });
     $("todo").addEventListener("click", (e) => {
       const now = performance.now();
@@ -6504,14 +6510,14 @@ class StadiumScene extends Phaser.Scene {
     $("viewBtn").textContent = this.driveView === "chase" ? "Chase" : this.driveView === "cab" ? "Cab" : "Map";
     $("viewBtn").addEventListener("click", () => this.cycleDriveView());
     $("hornBtn").addEventListener("click", () => this.honk());
-    $("menuBtn").addEventListener("click", () => (this.sheetKind === "menu" ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
+    $("menuBtn").addEventListener("click", () => (StadiumScene.MENUS.has(this.sheetKind ?? "") ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
     for (const n of [1, 2, 4]) $("sp" + n).addEventListener("click", () => this.setSpeed(n));
     const onSheetClick = (ev: Event) => {
       const b = (ev.target as HTMLElement).closest("button") as HTMLButtonElement | null;
       if (!b) return;
       const d = b.dataset;
       if (!d.buy && !d.bag) this.audio.play("tap", 0.5);
-      if (d.close) { if (this.sheetKind === "menu") this.setSpeed(1); this.closeSheet(); return; }
+      if (d.close) { if (StadiumScene.MENUS.has(this.sheetKind ?? "")) this.setSpeed(1); this.closeSheet(); return; }
       if (d.opt) { this.run(((this as any).moreOpts as Option[])[+d.opt]); this.closeSheet(); return; }
       if (d.pm) { const m = this.personItems[+d.pm]; this.closeSheet(); if (m) this.choosePerson(m); return; }
       if (d.buy) {
@@ -6583,18 +6589,17 @@ class StadiumScene extends Phaser.Scene {
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }
-      if (d.extras) { setExtras(!EXTRAS); try { localStorage.setItem("kd-extras", EXTRAS ? "1" : "0"); } catch { /* */ } if (!EXTRAS && this.fp?.on) this.toggleFirstPerson(); this.openMenu(); return; }
-      if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's in the menu now if it all goes wrong."); this.openMenu(); return; }
+      if (d.extras) { setExtras(!EXTRAS); try { localStorage.setItem("kd-extras", EXTRAS ? "1" : "0"); } catch { /* */ } if (!EXTRAS && this.fp?.on) this.toggleFirstPerson(); this.openSettings(); return; }
+      if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's under Checkpoints now if it all goes wrong."); this.openGoBack(); return; }
       if (d.new) { this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; return; }
       if (d.next) { this.continueTournament(); return; }
-      if (d.mute) { this.audio.toggleMute(); this.openMenu(); return; }
+      if (d.mute) { this.audio.toggleMute(); this.openSettings(); return; }
       if (d.jobs) { this.openJobs(); return; }
-      if (d.mini) { this.miniOn = !this.miniOn; try { localStorage.setItem("kd-mini", this.miniOn ? "1" : "0"); } catch { /* */ } this.openMenu(); return; }
-      if (d.buzz) { this.buzzOn = !this.buzzOn; try { localStorage.setItem("kd-buzz", this.buzzOn ? "1" : "0"); } catch { /* */ } this.buzz(40); this.openMenu(); return; }
-      if (d.lefty) { const on = document.body.classList.toggle("lefty"); try { localStorage.setItem("kd-lefty", on ? "1" : "0"); } catch { /* */ } this.openMenu(); return; }
-      if (d.plan) { const r = dispatch(this.w, { verb: "mission", actor: this.pc.id, arg: d.plan }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); this.setSpeed(1); this.audio.play("tap", 0.6); return; }
+      if (d.mini) { this.miniOn = !this.miniOn; try { localStorage.setItem("kd-mini", this.miniOn ? "1" : "0"); } catch { /* */ } this.openSettings(); return; }
+      if (d.buzz) { this.buzzOn = !this.buzzOn; try { localStorage.setItem("kd-buzz", this.buzzOn ? "1" : "0"); } catch { /* */ } this.buzz(40); this.openSettings(); return; }
+      if (d.lefty) { const on = document.body.classList.toggle("lefty"); try { localStorage.setItem("kd-lefty", on ? "1" : "0"); } catch { /* */ } this.openSettings(); return; }
       if (d.headin) { dispatch(this.w, { verb: "headin", actor: this.pc.id }); this.closeSheet(); this.setSpeed(1); return; }
-      if (d.plans) { this.openPlans(); return; }
+      if (d.menu) { if (d.menu === "notes") this.openNotebook(); else if (d.menu === "back") this.openGoBack(); else if (d.menu === "settings") this.openSettings(); else this.openMenu(); return; }
       if (d.track) {
         const [kind, id, way] = d.track.split(":");
         const same = this.tracked && this.tracked.kind === kind && this.tracked.id === id && (this.tracked.way ?? "") === (way ?? "");
@@ -6603,9 +6608,9 @@ class StadiumScene extends Phaser.Scene {
         if (this.tracked) { const t = trackTarget(this.w, this.tracked); if (t) this.hint(`Tracking: ${t.label}. Follow the star.`); }
         return;
       }
-      if (d.zoom) { this.cycleZoom(); this.openMenu(); return; }
+      if (d.zoom) { this.cycleZoom(); this.openSettings(); return; }
       // Graphics: 3D to classic takes effect at once; classic to 3D on the next start (the world is built at load).
-      if (d.gfx) { if (this.stage) { remember3D(false); this.gfxNote = ""; this.drop3D(); } else { remember3D(true); this.gfxNote = "3D next start"; } this.openMenu(); return; }
+      if (d.gfx) { if (this.stage) { remember3D(false); this.gfxNote = ""; this.drop3D(); } else { remember3D(true); this.gfxNote = "3D next start"; } this.openSettings(); return; }
       if (d.fp) { this.toggleFirstPerson(); this.closeSheet(); this.setSpeed(1); return; }
     };
     $("sheet").addEventListener("click", onSheetClick);

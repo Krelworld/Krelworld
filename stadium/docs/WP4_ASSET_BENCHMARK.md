@@ -64,7 +64,7 @@ them darker, blurrier and outline-less than the pictures; brightness matching an
 Known faults left: the bus shelter covers the BUS STOP road lettering; the skip's load came out gold not
 brown; the grit bin's lid is flat yellow. Cost in view: about +2 draw calls per kind on screen; the merged
 bins span the whole map, so they are always drawn (worth splitting by district if adopted). Not seen on
-a real phone. Meshy spent on props: 361 credits (22 references, 22 models, plus the first five).
+a real phone. Meshy spent on props: 369 credits (21 references and 19 models after the first five; 4,852 left).
 Rejected models are kept in `assets/bench/props/rejected/`, the Meshy originals in `raw/` (Meshy deletes
 its copies after three days).
 

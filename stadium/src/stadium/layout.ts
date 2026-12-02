@@ -189,6 +189,24 @@ export const PLANT = {
   homeLeg: { x: -25.15, y: 62.3 }, awayLeg: { x: -22.3, y: 64.75 },
   dock: { x: 75.05, y: -13.2 }, homeEnd: { x: -24.5, y: -58.5 },
 };
+/** The ball works (balls.ts): a vending machine of official experimental balls and a feeder in the top corner
+ *  of the pub yard, west of the hydration plant; a lift up the feeder's back; an overhead cage run north over
+ *  the plaza and the outer wall into the ground; a hatch on the south concourse; and a launcher on the south
+ *  verge that flings the next ball onto the pitch at a kick-off, goal kick or corner. Quarter-final
+ *  coordinates (`ballSpots()` mirrors them for the semi-final). `run` is [x, y, height] from the top of the
+ *  lift to the launcher's cup. Only the vending machine and the feeder are solid. */
+export const BALLWORKS = {
+  vend: { x0: -33.6, y0: 64.2, x1: -31.2, y1: 65.0, h: 2.1 },
+  /** Window x for each ball, and the line to stand on in front of them. */
+  windows: { exploding: -33.3, magnetic: -32.7, decoy: -32.1, chocolate: -31.5 },
+  windowY: 65.8,
+  feeder: { x0: -30.9, y0: 64.2, x1: -29.5, y1: 65.2, h: 1.6 },
+  mouth: { x: -30.5, y: 65.2 }, lever: { x: -29.8, y: 65.2 }, feedStand: { x: -30.2, y: 66.0 },
+  lift: { x: -30.2, y: 64.5, h: 6.2 },
+  run: [[-30.2, 64.5, 6.2], [-30.2, 45.5, 6.0], [-9, 45.5, 5.8], [-9, 38.8, 5.6], [-9, 28.6, 2.6], [-9, 27.7, 1.9]] as [number, number, number][],
+  hatch: { x: -9.0, y: 39.0 }, hatchStand: { x: -9, y: 39.9 },
+  launcher: { x: -9.0, y: 27.7, w: 1.4, d: 0.7 },
+};
 const QF_PROPS: Wall[] = [
   ...[-9, -3, 3, 9].map((x) => prop(x, 50.6, 2.4, 0.3)),
   ...[-52, -39, -26, -13, 13, 26, 39, 52].map((x) => prop(x, 60.7, 0.4, 0.4)),

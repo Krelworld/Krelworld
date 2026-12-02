@@ -207,6 +207,8 @@ export interface StadiumState {
   /** The ball's come to Grozz (out of play, into the stand). */
   ballOut?: import("./ballout").BallOut;
   ballOutCool?: number;
+  /** The ball works (balls.ts): what's in the feeder, on its way, in the pitch-side magazine, in the air. */
+  balls?: import("./balls").BallsState;
   /** Where the ball was last tick while in play (where it went out). */
   lastBall?: { x: number; y: number };
   /** People coming to the pawn shop for something of theirs that's turned up in the window. */

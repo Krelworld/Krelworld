@@ -41,6 +41,11 @@ const T: Record<string, ItemVerb[]> = {
   rifle: ["tool"],
   parachute: ["tool"],
   whistle: ["tool"],
+  ball_exploding: ["tool"],
+  ball_magnetic: ["tool"],
+  ball_decoy: ["tool"],
+  ball_chocolate: ["tool"],
+  magnet: ["tool"],
 };
 
 export function itemVerbs(it: Item): ItemVerb[] {

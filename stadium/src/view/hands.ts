@@ -339,9 +339,13 @@ export class Hands {
     // (Where the slot's piece ends, measured: a three-line strap is taller than a one-line tip.)
     this.noteBottom = note ? Math.max(0, ...up.filter((el) => el.isConnected && !el.hidden).map((el) => el.getBoundingClientRect().bottom)) : 0;
     const ticker = $("ticker"), strip = $("custody");
-    const want = note ? "hidden" : "";
+    // (Nor does the commentary lie under the referee's row of rulings: the buttons are what he's there for.)
+    const bar = $("refBar");
+    let barred = false;
+    if (bar && !bar.hidden && ticker.childElementCount > 0) { const a = ticker.getBoundingClientRect(), b = bar.getBoundingClientRect(); barred = b.height > 0 && a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right; }
+    const want = note || barred ? "hidden" : "";
     if (ticker.style.visibility !== want) ticker.style.visibility = want;
-    const tickerUp = !note && ticker.childElementCount > 0;
+    const tickerUp = !note && !barred && ticker.childElementCount > 0;
     const stripUp = !strip.hidden && strip.classList.contains("strip");
     const world = sc.talkN > 0 || (sc.pcLine && sc.pcLine.until > now) || sc.boards.some((b) => b.visible);
     const pieces = (note ? 1 : 0) + (tickerUp ? 1 : 0) + (stripUp ? 1 : 0) + (world ? 1 : 0);

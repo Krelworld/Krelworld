@@ -4268,7 +4268,7 @@ export class StadiumScene extends Phaser.Scene {
   sceneOn = false;
   /** A short run of camera beats with captions. Tap to skip. Never while you're being chased. */
   playScene(steps: StadiumScene["sceneQ"]): void {
-    if (this.sceneOn || this.pursuers.length || this.cine) return;
+    if (this.sceneOn || this.pursuers.length || this.cine || this.callOn) return; // (nor behind a ringing phone)
     this.sceneQ = steps.slice(); this.sceneOn = true; this.nextBeat();
   }
   nextBeat(): void {

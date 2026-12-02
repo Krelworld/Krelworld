@@ -180,7 +180,7 @@ export function received(w: World, m: MatchState, a: Actor, from: Id): void {
   if (m.chain && m.chain.team === fb.team) {
     m.chain.n++;
     const team = playing(s, m, fb.team);
-    if (m.chain.n >= 6 && m.chain.n % 3 === 0 && team.some((o) => manOf(m, o)?.talk === "team")) ev(w, "fb_pass_chain", { team: fb.team, n: m.chain.n });
+    if (m.chain.n >= 4 && m.chain.n % 3 === 1 && team.some((o) => manOf(m, o)?.talk === "team")) ev(w, "fb_pass_chain", { team: fb.team, n: m.chain.n });
   }
   celebrate(w, m, passer, "pass");
 }

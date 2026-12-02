@@ -168,7 +168,7 @@ function carrierThink(w: World, m: MatchState, a: Actor, mates: Actor[], opps: A
       return;
     }
     // ME ME ME: from anywhere at all.
-    if (mm.talk === "me") bar = 0.03;
+    if (mm.talk === "me") bar = 0.016;
     // TEAMWORK: nobody shoots until it's been round everybody.
     if (mm.talk === "team" && chainOf(m, fb.team) < 6) bar = 9;
   }
@@ -216,7 +216,8 @@ function carrierThink(w: World, m: MatchState, a: Actor, mates: Actor[], opps: A
   // ME ME ME: he passes when there's nothing else left in the world to do.
   if (mm?.talk === "me" && fb.role !== "GK" && pass && !(pressure && held > 40)) pass = null;
   // TEAMWORK: any pass at all beats keeping it.
-  if (mm?.talk === "team" && pass) pass.u += 0.4;
+  // TEAMWORK: any pass at all beats keeping it, and the sooner the better.
+  if (mm?.talk === "team" && fb.role !== "GK") { if (!pass && held >= 10) pass = bestPass(w, m, a, mates, opps, offLine); if (pass) pass.u += 0.8; }
   // Confused: he's sure somebody was meant to be there. He passes to whoever is.
   if (tm && tm.lost > 0 && pass && mates.length > 2 && chance(rng, 0.3 * tm.lost)) {
     const o = mates[Math.floor(rnd(rng) * mates.length)];

@@ -246,7 +246,8 @@ function stepLure(w: World): void {
   if (tick % 30 || !pc || pc.seated || pc.hiddenIn || !untried(w) || (m && m.phase !== "pre")) return;
   const op = Object.values(s.actors).find((a) => a.name === OPERATIVE && a.npc && !a.dead && a.downUntil <= tick && !a.hiddenIn);
   // The Operative: the first time Grozz comes within shouting distance, and again later if he's still not been.
-  if (op && !op.npc!.bubble && (f.prOpCalls ?? 0) < CALLS.length && tick >= (f.prOpNext ?? 0)) {
+  // (Not over the first ten seconds' "two things to do today".)
+  if (op && !op.npc!.bubble && (f.prOpCalls ?? 0) < CALLS.length && tick >= Math.max(f.prOpNext ?? 0, 60 * 12)) {
     const d = Math.hypot(op.x - pc.x, op.y - pc.y);
     if (d < 16 && d > 2.5) {
       op.facing = Math.atan2(pc.y - op.y, pc.x - op.x);

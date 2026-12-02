@@ -127,6 +127,29 @@ test("after half-time the same magnet scores for the other side", () => {
   assert.ok(n >= 3, `${n} of 4`);
 });
 
+test("a magnetic ball that goes dead with a magnet about goes again at the restart", () => {
+  let scored = 0;
+  for (let k = 0; k < 4; k++) {
+    const { w, m, ev } = match(`dead${k}`);
+    toRestart(w, m);
+    specialBall(w, "magnetic");
+    setPull(w, { x: 37.2, y: 0 });
+    assert.ok(until(w, () => m.ball.kicked !== undefined, 60 * 20), "kicked");
+    // Play stops before the magnet has it (somebody on the pitch): a drop ball in the middle.
+    beginRestart(w, m, "drop_ball", 0, 0, 0, 2);
+    stepWorld(w); stepWorld(w);
+    assert.equal(m.ball.kind, "magnetic", "still that ball");
+    assert.ok(!ev.some((e) => e.type === "fb_ball_plain"), "not thrown away");
+    const t0 = w.state.tick;
+    assert.ok(until(w, () => !m.ball.kind, 60 * 50), "and it ends: a goal, or its time");
+    if (ev.some((e) => e.type === "fb_goal" && e.t > t0)) scored++;
+    until(w, () => m.phase !== "goal_pause", 60 * 30);
+    assert.deepEqual(plainMatch(w, m), []);
+    assert.equal(m.ball.first, undefined);
+  }
+  assert.ok(scored >= 3, `${scored} of 4 scored after the stoppage`);
+});
+
 test("a magnetic ball with no magnet is just a ball", () => {
   const { w, m, ev } = match("nomag");
   toRestart(w, m);

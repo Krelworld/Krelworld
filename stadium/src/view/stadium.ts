@@ -83,7 +83,7 @@ const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, hydroEvent } from "./hydroView";
-import { ballsEvent, ballsOwnBall, ballsSeat, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
+import { ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import type { Paint3D } from "./three/gfx";
 import { PITCH as PITCH3, YAW as YAW3, forced3D, proven3D, remember3D, want3D } from "./three/cam";
 import { CAP, ensureFloor, setQuietFloors, ensureMaterials, facade, floodlight, matOf, adBoard, banner, pixelText as pixelTextOn, PPM, roof, TILE_FILES, type BuildingSpec } from "./build";
@@ -1727,6 +1727,7 @@ export class StadiumScene extends Phaser.Scene {
     if (a.roof) { const r = roofOf(a); return r ? this.roofLift(r, a.y) : roofHeight(a); }
     if (a.bike) return 0.3; // up on the saddle
     if (a.chute) { const c = a.chute, k = Math.min(1, (this.s.tick - c.t0) / (c.t1 - c.t0)); return 8 * (1 - k * k); }
+    if (a.fb) { const th = ballsThrown(this, a.id); if (th && th.lift > 0) return th.lift; } // (thrown by the exploding ball)
     return this.stage?.world?.standLift(a.x, a.y) ?? 0; // up on the 3D world's terracing (0 anywhere else, and in 2D)
   }
   /** How high to draw someone (or something) standing on this roof at depth y. A painted building's
@@ -2314,7 +2315,7 @@ export class StadiumScene extends Phaser.Scene {
   styleOf(a: Actor): FigureStyle {
     const s = this.s, tick = s.tick, m = s.match!;
     const skin = SKIN[Math.abs(hash(a.id)) % SKIN.length];
-    const down = !!a.dead || (a.downUntil > tick && !((a.effects.carving ?? 0) > tick)) || (a.fb ? a.fb.stunUntil > tick + 20 : false);
+    const down = !!a.dead || (a.downUntil > tick && !((a.effects.carving ?? 0) > tick)) || (a.fb ? a.fb.stunUntil > tick + 20 && !((a.fb.full ?? 0) > tick) : false);
     if (a.fb && a.fb.controlled) {
       // Him, in the kit: same belly, new colours.
       const team = m.teams[a.fb.team];
@@ -2732,7 +2733,7 @@ export class StadiumScene extends Phaser.Scene {
       if (st2.ring) sh.lineStyle(3, st2.ring, 1).strokeEllipse(gx, gy, Wd * 2.9, Wd * (P.standing ? 1.25 : 2.9));
       seenSprites.add(a.id);
       // Up on the stand roof, or floating down under a canopy: drawn above everything.
-      things.push({ d: a.roof || this.liftOf(a) > 0 ? 1e5 + a.y : a.y, draw: () => {}, spr: (depth) => this.placeSprite(a, st2, shiver, moving, depth) });
+      things.push({ d: a.roof || this.liftOf(a) > 0 ? 1e5 + a.y : a.y, draw: () => {}, spr: (depth) => { this.placeSprite(a, st2, shiver, moving, depth); if (a.fb && ballsThrown(this, a.id)) this.spritePool.get(a.id)?.setTint(0x5a4a42).setTintMode(Phaser.TintModes.MULTIPLY); } });
       // Starkers: the telly's pixelated blur over the crotch (a little mosaic of skin tones that
       // shimmers as he moves), not drawn from behind.
       if (isNaked(a) && !st2.down && !a.seated && dirIndex(a.facing) !== 4) things.push({ d: a.y + 0.0004, x: a.x, y: a.y, draw: () => {
@@ -4094,7 +4095,7 @@ export class StadiumScene extends Phaser.Scene {
       // Loop the bent-over half of the cycle; the first half is him straightening up.
       const n = this.frames(`${key}-drag`), h0 = Math.floor(n / 2), f = h0 + (moving ? Math.floor((tick + Math.abs(hash(a.id)) % 50) * 0.12) % (n - h0) : 0);
       sp.setTexture(`${key}-drag`, dirIndex(Math.atan2(dragged.y - a.y, dragged.x - a.x)) * n + f);
-    } else if (a.fb?.intent === "eat") {
+    } else if (a.fb?.intent === "eat" || (a.fb?.full ?? 0) > tick) {
       // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing; without that sheet, bent double over it.
       if (has("fall")) { const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4)); } else sp.setTexture(`${key}-rot`, di).setAngle(Math.cos(a.facing) < 0 ? -50 : 50);
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
@@ -4127,7 +4128,7 @@ export class StadiumScene extends Phaser.Scene {
     } else sp.setTexture(`${key}-rot`, Math.sin(a.facing) < 0 ? 4 : 0);
     // Throwing a punch: the punch frames (or a lunge) for a fifth of a second.
     const lg = this.lunge.get(a.id), la = lg ? (now - lg.at) / 220 : 1;
-    let lx = 0, ly = a.fb?.intent === "eat" ? -(Math.floor(tick / 9) % 2) * 2 : 0;
+    let lx = 0, ly = a.fb?.intent === "eat" ? -(Math.floor(tick / 9) % 2) * 2 : (a.fb?.full ?? 0) > tick ? -(Math.floor(tick / 20) % 2) * 3 : 0;
     // The double-take starts with a little jump, cartoon-style: the body says "eh?!" before the head turns.
     if (re && re.sheet === "notice" && now - re.at < re.dur * 0.35 && !a.seated) ly -= Math.round(Math.sin(((now - re.at) / (re.dur * 0.35)) * Math.PI) * 6);
     if (lg && la < 1 && !a.seated) {

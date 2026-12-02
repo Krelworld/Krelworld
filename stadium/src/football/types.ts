@@ -30,6 +30,8 @@ export interface Footballer {
   tackleLock: number;
   /** Tick until which he is beaten, fouled or on the floor. */
   stunUntil: number;
+  /** Tick until which he is stuffed with chocolate: out of it like `stunUntil`, but bent double, not flat. */
+  full?: number;
   /** Tick he gained the ball, for how long he has held it. */
   gotBallAt: number;
   // --- goalkeeper ---
@@ -95,6 +97,8 @@ export interface Ball {
   origin?: { type: RestartType; team: TeamIdx; x: number; y: number };
   /** Magnetic: the tick the pull first took it. */
   pulled?: number;
+  /** Magnetic: its very first kick, kept when it goes dead and is kicked again (its time runs from here). */
+  first?: number;
   x: number; y: number; z: number;
   vx: number; vy: number; vz: number;
   owner: Id | null;

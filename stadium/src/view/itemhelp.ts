@@ -9,6 +9,7 @@ import { windows } from "../stadium/missiles";
 import { roofs } from "../stadium/roofs";
 import { itemAt } from "./guide";
 import { specialTargets } from "../stadium/scheme_special";
+import { ballTargets } from "../stadium/balls";
 
 const WEAR = "Wear it (Bag). They won't know your face.";
 export const ITEM_TIPS: Record<string, string> = {
@@ -51,7 +52,16 @@ export const ITEM_TIPS: Record<string, string> = {
   sleepy_syrup: "One spoonful and goodnight. It goes in a pipe.",
   dodgy_electrolytes: "Best before 1991. It goes in a pipe.",
   ronson_filth: "Ronson's. Still warm. The machine takes anything.",
+  // (The balls say what the machine's buttons say.)
+  ball_exploding: "Goes off at its first kick. Whoever kicks it goes with it.",
+  ball_magnetic: "Kicked, it flies to the magnet. The magnet comes with it.",
+  magnet: "The magnetic ball flies to it, wherever it's lying.",
 };
+const OPPN: Record<string, string> = { POR: "Portugal", BRA: "Brazil", ARG: "Argentina" };
+Object.defineProperties(ITEM_TIPS, {
+  ball_decoy: { enumerable: true, get: () => `A second ball. ${OPPN[VENUE.opp] ?? "They"} think it's the match ball. Goals with it don't count.` },
+  ball_chocolate: { enumerable: true, get: () => `A second ball, all chocolate. ${OPPN[VENUE.opp] ?? "They"} stop and eat it.` },
+});
 
 export interface ItemTarget { x: number; y: number; label: string }
 
@@ -66,6 +76,7 @@ export function itemTargets(w: World, pc: Actor, it: Item): ItemTarget[] {
     if (def === "powder") for (const a of Object.values(s.actors)) if (a.npc?.job === "police" && !a.dead) add(a, "A copper to tip off");
   }
   for (const t of specialTargets(w, pc, it)) add(t, t.label);
+  for (const t of ballTargets(w, pc, it)) add(t, t.label);
   if (def === "brick" || def === "bottle" || def === "pint_glass") for (const p of windows()) add(p, "A window");
   if (def === "wrench") add((SPOTS as any).cellar, "The cellar hatch");
   if (def === "ticket" && !st.admitted) for (const p of SPOTS.turnstiles) add(p, "Turnstiles");

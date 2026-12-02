@@ -1,10 +1,10 @@
 # Project handover
 
-**Updated 2 Dec 2026, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that is merged on the main branch and NOT deployed: the live game is still the 17:56 build.** Update this file at the end of every package.
+**Updated 2 Dec 2026, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 ## Where things stand
 
-- **Not live yet (on the main branch, waiting for the owner's word to deploy):** everything in the five sections
+- **Live since 23:22 UTC, 2 Dec (no source map uploaded), awaiting the owner's phone:** everything in the five sections
   below headed "From the owner's phone", "Controls and clutter pass", "Arms, legs and heads", "Preparations moved
   into the ground" and "The pub's waste vat". Two helpers built the last two on worktree branches; both are merged
   (`f510b4f`, `7c2055a`). On the combined build: type-check clean; all nineteen fast suites pass, run one at a time
@@ -914,7 +914,7 @@ copy of the build.
 
 ## Next actions
 
-0. **Ask the owner whether to deploy.** Everything since the 17:56 build is on the main branch and not live. Then his
+0. **Deployed 23:22 UTC on the owner's word. Next is his
    phone: the health bar, loot, the fist and weapon slot, skip to kick-off, arms/legs/heads, the knife, hard throws,
    the rooms that replaced the Preparation Centre, the vat. He is also owed an answer on the crash in the players'
    tunnel (unexplained; ask for menu, Diagnostics, Copy report if it happens again) and a judgement on the pub

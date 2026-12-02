@@ -4,18 +4,21 @@
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ is still the WP2 build (Build 2026-12-02 01:33 UTC). WP3 is
-  **not deployed**: the owner has not yet said to.
+- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 13:55 UTC** (packs `e35d0e2c25`): WP3,
+  WP5 and WP6 together, with the fixes from the owner's phone of 2 Dec, deployed on his word ("Go for it"). No
+  source map was uploaded (no Sentry CLI in this container), so stacks in Sentry for this build are unreadable.
+  Before it: every fast suite, `stress-capture`, `stress-chase`, `stress-faults`, `rampage` and `balls-buy` passed
+  on the build; the slow suites were last run in full before the WP5 critic's revisions.
 - **Branch:** `claude/determined-lamport-hhdywr`, pushed. WP4 (the art benchmark) runs in another session on the
   same branch: fetch and merge before every push, never force-push, and leave its files alone (Blender, Meshy,
   the benchmark assets).
 - **WP3 (hands-on quality) is built, played on a phone-sized screen and through its critic: awaiting the
   owner's phone.** The critic ran two rounds (CRITIC_LOG.md, 2 Dec): six major findings in the first, all acted on; its second look left text-on-text, the shooting and a mis-stepped custody replay, fixed afterwards and checked by the builder only. Next for WP3 is the owner's phone (he will test it together with WP5).
 - **WP5 (special footballs and the delivery machine) is built, played on a phone-sized screen and through its
-  critic (CRITIC_LOG.md, 2 Dec): awaiting the owner's phone**, with WP3, as he asked. Not deployed.
+  critic (CRITIC_LOG.md, 2 Dec): awaiting the owner's phone**, with WP3, as he asked. Deployed 2 Dec 13:55 UTC.
 - WP1 and WP2 are closed (owner's iPhone, 2 Dec).
 - **WP6 (commentary and match presentation) is built, played on a phone-sized screen and through its critic
-  (CRITIC_LOG.md, 2 Dec): awaiting the owner's ear and phone.** Not deployed. It was built in its own session
+  (CRITIC_LOG.md, 2 Dec): awaiting the owner's ear and phone.** Deployed 2 Dec 13:55 UTC with WP3 and WP5. It was built in its own session
   beside WP5 on the same branch; the two were merged on 2 Dec (a special ball's close-up takes the seated
   camera before the broadcast's cuts).
 
@@ -273,7 +276,7 @@ pub and use it; open the menu again: it should say what you did, to whom, and th
 flicker. Talk to a few people: Talk should disappear from someone once they've nothing left to say. Shezleigh
 should never ring you. If anything freezes: menu, Diagnostics, Copy report.
 
-## From the owner's phone, 2 Dec (after WP6): three bugs, fixed, not deployed
+## From the owner's phone, 2 Dec (after WP6): three bugs, fixed, deployed 2 Dec 13:55 UTC
 
 1. **"Arrested for a knife I didn't have."** Most likely the turnstile: anyone with blood on him was recorded as
    "carrying a weapon at the gate" (severity 2, which brings a chase and an arrest) with nothing in his hands,

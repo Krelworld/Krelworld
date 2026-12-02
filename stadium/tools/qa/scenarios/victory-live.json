@@ -1,0 +1,153 @@
+{
+ "name": "victory-live",
+ "seed": "qa-victory-live",
+ "about": "WP6: the same ending played straight through at its own speed (a scripted browser draws a few frames a second): a frame every two seconds, and the commentators' lines in the event log with their times.",
+ "everyMs": 60000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[2,0]; return 'score set'"
+  },
+  {
+   "do": "fast",
+   "s": 3000
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "2s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "4s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "6s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "8s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "10s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "12s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "14s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "16s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "18s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "20s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "22s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "24s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "26s"
+  }
+ ]
+}

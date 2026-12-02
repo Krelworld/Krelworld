@@ -1,0 +1,59 @@
+// The commentary booth in the game (WP6): hands the booth's lines (football/booth.ts) to the sound and to the
+// one line of writing at the top of the screen, and decides where they can be heard at all. Commentary is
+// heard in the ground and on the pub's telly, nowhere else; outside, a goal is a roar from inside.
+import type { World } from "../core/world";
+import { Booth, parseBank, type Said } from "../football/booth";
+import { areaAt } from "../stadium/layout";
+import type { Clip } from "./audio";
+import { guarded } from "./health";
+import type { StadiumScene } from "./stadium";
+import BANK_JSON from "../../assets/audio/commentary.json";
+import DUR_JSON from "../../assets/audio/commentary.dur.json";
+
+const BANK = parseBank(BANK_JSON as unknown as { lines: Record<string, string[]>; tags: Record<string, string> });
+const DUR = DUR_JSON as Record<string, number>;
+const KEEP = "kd-booth";
+const now = () => performance.now() / 1000;
+
+export class BoothView {
+  booth: Booth;
+  private off: () => void;
+  constructor(private sc: StadiumScene, private w: World) {
+    let recent: string[] = [];
+    try { recent = JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { /* none kept */ }
+    this.booth = new Booth(BANK, DUR, {
+      say: (u) => this.say(u),
+      cut: () => { sc.audio.hush(); sc.clearLine("Commentary"); },
+      prepare: (clips) => { if (this.where() !== "out") sc.audio.prepare(clips); },
+      ready: (clip) => this.where() === "out" || sc.audio.has(clip),
+    }, { seed: `booth:${Date.now()}`, recent: Array.isArray(recent) ? recent : [] });
+    this.off = w.bus.on(guarded("booth", (e) => this.booth.hear(e, w, now())));
+  }
+  stop(): void { this.off(); this.booth.hush(); }
+  /** Once a frame. */
+  frame(): void {
+    const m = this.w.state.match;
+    this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending);
+  }
+  /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */
+  cue(key: string, onlyIfQuiet = false): void { if (!onlyIfQuiet || !this.booth.busy) this.booth.cue({ key, rank: 5 }, now()); }
+
+  private where(): "in" | "pub" | "out" {
+    const pc = this.sc.pc;
+    if (!pc) return "out";
+    const ar = areaAt(pc.x, pc.y);
+    return ar.id === "pub" ? "pub" : !ar.outside ? "in" : "out";
+  }
+  private say(u: Said): void {
+    const at = this.where();
+    (globalThis as any).__qa?.events?.push({ type: "commentary", t: this.w.state.tick, who: u.who, key: u.key, rank: u.rank, text: u.text, heard: at, ms: Math.round(performance.now()), dur: u.dur });
+    if (u.first) try { localStorage.setItem(KEEP, JSON.stringify(this.booth.recent)); } catch { /* storage may be blocked */ }
+    if (at === "out") {
+      if (u.first && /^(goal_|og_)/.test(u.key)) this.sc.say("A roar from inside the ground.", "Outside", true);
+      return;
+    }
+    // What is said is also written, once, where the one passing line goes (a phone is often on silent).
+    this.sc.say(u.text, at === "pub" ? "Pub telly" : "Commentary", u.rank >= 4, true, u.dur * 1000 + 700);
+    this.sc.audio.commentary(u.clip as Clip, at === "pub" ? 0.75 : 1, at === "pub" ? 0.3 : 0);
+  }
+}

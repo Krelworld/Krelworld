@@ -7,7 +7,9 @@ import type { Action, Actor, Item } from "../core/types";
 import { dispatch, possibleVerbs } from "../core/verbs";
 import { clamp } from "../core/vec";
 import { bribePlayer, biasReferee, distractReferee, floorReferee } from "../football/api";
-import { Commentator } from "../football/commentary";
+import { Afterparty } from "./afterparty";
+import { BoothView } from "./boothView";
+import { Broadcast, type Shot } from "./broadcast";
 import { HL, HW, PITCH } from "../football/config";
 import { clockLabel } from "../football/match";
 import type { TeamIdx } from "../football/types";
@@ -319,7 +321,9 @@ export class StadiumScene extends Phaser.Scene {
     { const c = document.getElementById("custody"); if (c) c.hidden = true; this.stripOn = ""; this.hands.setCombat(false); this.finale.reset(); document.body.classList.remove("grab"); document.getElementById("fade")?.classList.remove("on", "mine"); }
     this.d3?.buildCrowd(this.s.match!.teams[1]);
     const w = this.w;
-    new Commentator(w, w.bus, (l) => this.matchLine(l.text, l.big));
+    // (WP6: the two commentators, recorded. The old written commentary stays for the tests and the text player.)
+    this.boothView?.stop();
+    this.boothView = new BoothView(this, w);
     const TANNOY: Record<string, Clip> = { welcome: VENUE.id === "qf" ? "tannoy_welcome" : VENUE.id === "final" ? "tannoy_welcome_final" : "tannoy_welcome_sf", facerec: "tannoy_facerec", detector: "tannoy_detector", lorry: "tannoy_lorry", pitch: "tannoy_pitch", "2min": "tannoy_2min", teams: "tannoy_teams", cleaner: "tannoy_cleaner", flares: "tannoy_flares", cameras: "tannoy_cameras",
       delay_late: "tannoy_delay_late", delay_ref: "tannoy_delay_ref", delay_pitch: "tannoy_delay_pitch", delay_safety: "tannoy_delay_safety", delay_again: "tannoy_delay_again",
       alarm: "tannoy_alarm", breach: "tannoy_breach", forfeit: "tannoy_forfeit", incident: "tannoy_incident",
@@ -335,6 +339,8 @@ export class StadiumScene extends Phaser.Scene {
     (this as any).announcer = ann;
     // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
     w.bus.on(guarded("sounds", (e) => this.sounds(e)));
+    this.broadcast.reset(); this.shotNow = null;
+    w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speed, !!this.pc?.seated && !this.s.stadium!.ending)));
     w.bus.on(guarded("events", (e) => {
       this.reactTo(e);
       this.rigEvent(e); prankEvent(this, e);
@@ -1385,10 +1391,10 @@ export class StadiumScene extends Phaser.Scene {
     const w = this.scale.width, h = this.scale.height;
     // Sat watching: a TV camera on the ball, close enough to read the players (34 m across); the zoom
     // button steps in closer (26 m) or out to the whole pitch (60 m).
-    if (this.pc?.seated) { const span = ballsSeat(this)?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
+    if (this.pc?.seated) { const span = ballsSeat(this)?.span ?? this.shotNow?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
     // Whole screen pixels per art pixel, so every pixel of the art is the same size; a bigger screen shows more.
     const steps = zoomSteps();
-    if (this.cine && !this.pc?.seated) return steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd;
+    if (this.cine && !this.pc?.seated) return Math.max(1, steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd);
     // Up on a roof you see more (the reports: a roof is where the district makes sense): one step wider.
     if (this.pc?.roof && !this.pc.seated && !this.cine) return Math.max(1, steps[Math.min(this.zoomLevel, steps.length - 1)] - 1);
     // Indoors: step in as far as the room still fits the screen (small shops fill it; the pub doesn't need to).
@@ -1465,9 +1471,15 @@ export class StadiumScene extends Phaser.Scene {
     if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.showEnding()); }
     if (!st.ending) { this.endingShown = false; this.finale.reset(); }
     guard("finale", () => this.finale.step());
+    guard("after", () => this.afterparty.step());
     guard("draw", () => this.finale.staged(() => this.draw(dms)));
     guard("hud", () => this.frameHud());
+    guard("booth", () => this.boothView?.frame());
   }
+  boothView: BoothView | null = null;
+  afterparty = new Afterparty(this);
+  broadcast = new Broadcast();
+  shotNow: Shot | null = null;
   /** The rest of the frame after the world is drawn: the HUD and the close-ups. */
   frameHud(): void {
     const st = this.s.stadium!;
@@ -1930,6 +1942,7 @@ export class StadiumScene extends Phaser.Scene {
     }
     // The cuffs going on, in a capture (finale.ts).
     this.finale.paint(g, p3 ? (x, y, b) => p3.at(x, y, b) : null, (x, y) => P.sx(x, y), (x, y, z) => P.sy(x, y, z), u);
+    this.afterparty.paint(g, p3 ? (x, y, b) => p3.at(x, y, b) : null, (x, y) => P.sx(x, y), (x, y, z) => P.sy(x, y, z), u);
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && this.pc) {
       const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.pc;
@@ -2926,7 +2939,7 @@ export class StadiumScene extends Phaser.Scene {
         }
       }
       const hx = P.sx(pc.x, pc.y), hy = headTop(P, pc.x, pc.y, 1.75) - 4 * u - (this.stage ? this.liftOf(pc) * P.S : 0);
-      if (!this.finale.on) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
+      if (!this.finale.on && !this.afterparty.on) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
       // What the red button would act on.
       const at = this.primaryAt;
       if (at) {
@@ -3199,7 +3212,7 @@ export class StadiumScene extends Phaser.Scene {
     for (let i = instI; i < this.instLabels.length; i++) this.instLabels[i].setVisible(false);
 
     // Speech bubbles near the player.
-    const pcTalk = this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn ? this.pcLine.text : null;
+    const pcTalk = this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet ? this.pcLine.text : null;
     // Nearest first (you, then whoever's closest), at most six, and never on top of each other.
     const near0 = (a: Actor) => (pc ? Math.hypot(a.x - pc.x, a.y - pc.y) : 0);
     // What gets a full bubble (GTA and Hitman subtitle only what's aimed at you or matters; The Sims
@@ -3209,7 +3222,7 @@ export class StadiumScene extends Phaser.Scene {
     // (In a cut, nearest to what the camera's on, and only what's being said now.)
     const cut = this.cine?.focus;
     const nearC = (a: Actor) => (cut ? Math.hypot(a.x - cut.x, a.y - cut.y) : near0(a));
-    const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && !a.hiddenIn && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
+    const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman
     // and his keg; and never more than two other people's lines on screen at once (one while Grozz talks).
@@ -3279,7 +3292,13 @@ export class StadiumScene extends Phaser.Scene {
       const two = ballsSeat(this), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = Math.max(0, HL + 4 - span / 2);
       const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
+      // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.
+      // (A special ball's own moment, ballsView's, comes first: the two never fight over the picture.)
+      const shot = this.shotNow = two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
+      if (shot) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
+      if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
     } else if (pc) {
+      if (this.shotNow) { this.shotNow = null; this.broadcast.reset(); }
       // Lead where you're going, and lean toward anyone chasing you, so they're on screen sooner.
       let lx = pc.vx * 0.55, ly = pc.vy * 0.55;
       const ch = this.pursuers.filter((a) => Math.hypot(a.x - pc.x, a.y - pc.y) < 28);
@@ -4883,25 +4902,20 @@ export class StadiumScene extends Phaser.Scene {
   /** Everything said, for the menu's log. Only the newest line is ever on screen. */
   log: { text: string; src: string }[] = [];
   lineTimer = 0;
-  say(text: string, src: string, big: boolean, show = true) {
+  /** Take a source's line off the screen now (the commentator has been cut off). */
+  clearLine(src: string): void { if (this.lines[0]?.src === src) { clearTimeout(this.lineTimer); this.lines = []; this.renderTicker(); } }
+  say(text: string, src: string, big: boolean, show = true, ms?: number) {
     this.log.push({ text, src });
     if (this.log.length > 30) this.log.shift();
     if (!show) return;
     // A minor line never pushes a big one off the screen early.
     const cur = this.lines[0];
-    if (cur?.big && !big && performance.now() < (this as any).lineShownAt + 2500) return;
+    if (cur?.big && !big && cur.src !== src && performance.now() < (this as any).lineShownAt + 2500) return;
     this.lines = [{ text, src, big }];
     (this as any).lineShownAt = performance.now();
     this.renderTicker();
     clearTimeout(this.lineTimer);
-    this.lineTimer = window.setTimeout(() => { this.lines = []; this.renderTicker(); }, big ? 6000 : 4000);
-  }
-  /** Match commentary is only heard where there is a telly, a radio or a crowd. */
-  matchLine(text: string, big: boolean) {
-    const pc = this.pc, area = pc ? areaAt(pc.x, pc.y) : null;
-    const inGround = pc && VENUE.inside(pc.x, pc.y);
-    if (inGround || area?.id === "pub") this.say(text, area?.id === "pub" ? "Pub telly" : "Commentary", big);
-    else if (/scores|own net|given/.test(text)) this.say("A roar from inside the ground.", "Outside", true);
+    this.lineTimer = window.setTimeout(() => { this.lines = []; this.renderTicker(); }, ms ?? (big ? 6000 : 4000));
   }
   renderTicker() {
     const el = $("ticker");

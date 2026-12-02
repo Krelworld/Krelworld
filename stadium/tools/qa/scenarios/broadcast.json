@@ -1,0 +1,135 @@
+{
+ "name": "broadcast",
+ "seed": "qa-broadcast",
+ "about": "WP6: sat in the South Stand from before kick-off. The commentators' lines as the one passing line; the broadcast camera's cuts on a booking and a goal (the scorer, then the keeper he beat, then back to the ball).",
+ "everyMs": 60000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "shot",
+   "name": "kick-off"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "kick-off-line"
+  },
+  {
+   "do": "until",
+   "event": "commentary",
+   "max": 120
+  },
+  {
+   "do": "shot",
+   "name": "a-line"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 900,
+   "speed": 2
+  },
+  {
+   "do": "shot",
+   "name": "goal-cut-to-scorer"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "goal-2s"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "goal-4s"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "goal-7s-back-on-the-ball"
+  },
+  {
+   "do": "until",
+   "event": "fb_foul",
+   "max": 300
+  },
+  {
+   "do": "shot",
+   "name": "foul"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "foul-2s"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_end",
+   "max": 900,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "half-time"
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(sc.broadcast.shown.map(s=>s.key))"
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(sc.boothView.booth.log.filter(l=>l.dropped&&l.obvious))"
+  }
+ ]
+}

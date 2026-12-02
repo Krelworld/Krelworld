@@ -38,6 +38,8 @@
   body.cine .lb { height: 11vh; }
   #cineCap { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 4; color: #fff; font: 800 22px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-shadow: 0 2px 0 #000; }
   body.cine #cineCap { opacity: 1; }
+  /* The film after the whistle (afterparty.ts): the only writing is what the commentators say. */
+  body.after #hint, body.after #chainStrap, body.after #itemCard, body.after #toast, body.after .ticked { display: none !important; }
   #hurt { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; box-shadow: inset 0 0 120px 40px rgba(170, 0, 0, 0.75); }
   #hurt.on { animation: hurt 0.45s ease-out; }
   @keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }

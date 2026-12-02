@@ -19,7 +19,7 @@ import { dirIndex, feetOf, cellOf } from "./sprites";
 import type { StadiumScene } from "./stadium";
 import type { Clip } from "./audio";
 
-type Pose = "stand" | "walk" | "hit" | "bent" | "fall" | "lying";
+type Pose = "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
 type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital";
 const DUR: Record<Kind, number> = { grab: 1500, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300 };
@@ -49,9 +49,10 @@ export class Finale {
   /** Lend the puppets' places to one frame's drawing. */
   staged(draw: () => void): void {
     if (!this.puppets.size) { draw(); return; }
-    const s = this.sc.s, saved: [Actor, number, number, number][] = [];
-    for (const [id, p] of this.puppets) { const a = s.actors[id]; if (!a) continue; saved.push([a, a.x, a.y, a.facing]); a.x = p.x; a.y = p.y; a.facing = p.facing; }
-    try { draw(); } finally { for (const [a, x, y, f] of saved) { a.x = x; a.y = y; a.facing = f; } }
+    // (A puppet is never drawn sat down, whatever he was doing when the film began.)
+    const s = this.sc.s, saved: [Actor, number, number, number, Actor["seated"]][] = [];
+    for (const [id, p] of this.puppets) { const a = s.actors[id]; if (!a) continue; saved.push([a, a.x, a.y, a.facing, a.seated]); a.x = p.x; a.y = p.y; a.facing = p.facing; a.seated = false; }
+    try { draw(); } finally { for (const [a, x, y, f, sat] of saved) { a.x = x; a.y = y; a.facing = f; a.seated = sat; } }
   }
 
   /** The picture for a puppet (called by placeSprite once it has sized and placed the sprite). */
@@ -66,6 +67,20 @@ export class Finale {
         if (has("fall")) { const m = n("fall"); sp.setTexture(`${key}-fall`, d * m + (p.pose === "lying" ? m - 1 : Math.min(m - 1, Math.floor(p.k * m)))); }
         else sp.setTexture(`${key}-rot`, 2).setOrigin(0.5, 0.5).setAngle(90);
         break;
+      // (The crowd's pictures are made only as memory allows: without one, the standing figure hops, or leans in.)
+      case "run": if (has("run")) sp.setTexture(`${key}-run`, d * n("run") + (Math.floor(performance.now() / 85) % n("run"))); else sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 70) % 8)); break;
+      case "cheer": {
+        const sheet = has("cheer") ? "cheer" : has("rage") ? "rage" : "";
+        if (sheet) { const m = n(sheet); sp.setTexture(`${key}-${sheet}`, d * m + (Math.floor(performance.now() / 120 + p.k * 7) % m)); }
+        else sp.setTexture(`${key}-rot`, d).setPosition(x, y - Math.abs(Math.sin(performance.now() / 170 + p.k * 6.3)) * 7 * sp.scaleY);
+        break;
+      }
+      case "punch": case "kick": {
+        const sheet = p.pose === "kick" && has("kick") ? "kick" : has("punch") ? "punch" : "";
+        if (sheet) { const m = n(sheet); sp.setTexture(`${key}-${sheet}`, d * m + Math.min(m - 1, Math.floor(p.k * m))); }
+        else sp.setTexture(`${key}-rot`, d).setAngle((p.k < 0.5 ? p.k : 1 - p.k) * 36 * (d >= 1 && d <= 3 ? 1 : -1));
+        break;
+      }
       default: sp.setTexture(`${key}-rot`, d);
     }
   }
@@ -239,10 +254,12 @@ export class Finale {
   /** The day has ended: may the paper come up yet? Starts the ending's moment the first time it is asked. */
   endReady(kind: string): boolean {
     try {
+      // England through, and he is there to see it: the pitch fills up, and then it turns (afterparty.ts).
+      if (kind === "through") { if (this.endKind !== kind) { this.endKind = kind; this.endDone = false; if (this.act) this.finish(); this.sc.afterparty.begin(); } return this.sc.afterparty.done; }
       if (this.endKind !== kind) { this.endKind = kind; this.endDone = false; if (this.act) this.finish(); this.endDone = false; if (kind in DUR && kind !== "grab") this.start(kind as Kind); else this.endDone = true; }
       return this.endDone;
     } catch { this.act = null; this.puppets.clear(); return true; }
   }
   /** No ending in force (a new day, a checkpoint): forget the last one. */
-  reset(): void { if (this.endKind) { this.endKind = null; this.endDone = false; if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); } } }
+  reset(): void { if (this.endKind) { this.sc.afterparty.reset(); this.endKind = null; this.endDone = false; if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); } } }
 }

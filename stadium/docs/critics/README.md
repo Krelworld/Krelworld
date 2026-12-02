@@ -11,7 +11,8 @@ Evidence bundles come from `tools/qa/session.cjs` (a folder under `qa-out/`): `s
 `metrics.md`, `steps.log` (what the scripted player did), and `session.json`.
 The naive-player critic plays through `tools/qa/textplay.ts` instead.
 
-Rubrics: [visual-mobile.md](visual-mobile.md), [systemic.md](systemic.md), [comedy.md](comedy.md).
+Rubrics: [visual-mobile.md](visual-mobile.md), [systemic.md](systemic.md), [comedy.md](comedy.md),
+[hands-on.md](hands-on.md) (responsiveness and mobile controls; written for WP3 from the owner's own demands).
 
 Trust: critics are trusted only after their findings have been compared with real first-time players (see
 `docs/playtest-observer.md`). Until then their findings are leads, not verdicts.

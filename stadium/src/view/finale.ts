@@ -109,7 +109,7 @@ export class Finale {
     sc.closeRing(); if (sc.sheetKind) sc.closeSheet();
     sc.walkTo = null; sc.pursue = null;
     document.body.classList.toggle("grab", kind === "grab");
-    sc.startCine(act.dur + 400, { focus: act.focus, zoomAdd: kind === "grab" ? 0.6 : 1, caption: "" });
+    sc.startCine(act.dur + 400, { focus: act.focus, zoomAdd: kind === "grab" ? 0.6 : kind === "shot" ? 0.4 : 1, caption: "" });
     this.step();
   }
 
@@ -118,7 +118,7 @@ export class Finale {
     const a = this.act, sc = this.sc;
     if (!a) return;
     const now = performance.now(), t = this.freeze ?? now - a.t0, pc = sc.pc;
-    if (this.freeze !== undefined) sc.startCine(1e5, { focus: a.focus, zoomAdd: a.kind === "grab" ? 0.6 : 1, caption: "" });
+    if (this.freeze !== undefined) sc.startCine(1e5, { focus: a.focus, zoomAdd: a.kind === "grab" ? 0.6 : a.kind === "shot" ? 0.4 : 1, caption: "" });
     const once = (name: string, at: number, f: () => void) => { if (t >= at && !a.done.has(name)) { a.done.add(name); try { f(); } catch { /* an effect is never worth a stuck ending */ } } };
     const ease = (k: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
     const play = (c: string, v: number) => sc.audio.play(c as Clip, v);
@@ -156,7 +156,7 @@ export class Finale {
       // Three rounds, then down, then still.
       const from = a.from ?? { x: p0.x - 6, y: p0.y }, away = Math.atan2(p0.y - from.y, p0.x - from.x), dx = Math.cos(away), dy = Math.sin(away);
       if (a.g) grabber(a.g.x0, a.g.y0, away, "stand");
-      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { this.tracer = { x0: from.x, y0: from.y, x1: p0.x, y1: p0.y, at: performance.now() }; play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
+      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { this.tracer = { x0: from.x, y0: from.y, x1: p0.x, y1: p0.y, at: performance.now(), ms: at }; play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
       if (t < 560) P.set(pc.id, { x: p0.x + dx * 0.12 * (t / 560), y: p0.y + dy * 0.12 * (t / 560), facing: away + Math.PI, pose: "hit", k: ((t % 190) / 190) * 0.99 });
       else if (t < 980) P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "fall", k: (t - 560) / 420 });
       else P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "lying", k: 1 });
@@ -207,12 +207,12 @@ export class Finale {
 
   /** The cuffs going on: one bracelet, then the other, behind his back, with a glint as each one shuts. */
   private cuffs: { x: number; y: number; on: number; at: number } | null = null;
-  private tracer: { x0: number; y0: number; x1: number; y1: number; at: number } | null = null;
+  private tracer: { x0: number; y0: number; x1: number; y1: number; at: number; ms: number } | null = null;
   /** Drawn with the other marks that stand on people (the scene's drawFaces). `u` is a thirty-second of a metre on screen. */
   paint(g: Phaser.GameObjects.Graphics, at: ((x: number, y: number, bias?: number) => unknown) | null, sx: (x: number, y: number) => number, sy: (x: number, y: number, z?: number) => number, u: number): void {
     const tr = this.tracer;
     if (tr) {
-      const age = (this.freeze !== undefined ? 40 : performance.now() - tr.at);
+      const age = this.freeze !== undefined ? this.freeze - tr.ms : performance.now() - tr.at;
       if (age < 150) {
         at?.((tr.x0 + tr.x1) / 2, Math.max(tr.y0, tr.y1), 0.2);
         const ax = sx(tr.x0, tr.y0), ay = sy(tr.x0, tr.y0, 1.35), bx = sx(tr.x1, tr.y1), by = sy(tr.x1, tr.y1, 1.2), k = 1 - age / 150;

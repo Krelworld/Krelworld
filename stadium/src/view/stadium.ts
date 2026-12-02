@@ -1806,7 +1806,8 @@ export class StadiumScene extends Phaser.Scene {
       let t = this.edgeT[i];
       if (!t) { t = this.add.text(0, 0, "", { fontFamily: "system-ui, sans-serif", fontStyle: "bold", fontSize: "11px", color: "#f6f3ea", backgroundColor: "#000000c0", padding: { x: 4, y: 2 } }).setDepth(1e7 + 2).setResolution(2); this.edgeT[i] = t; }
       const left = dx < 0;
-      t.setText(p.text).setOrigin(left ? 0 : 1, 0.5).setScale(px).setPosition(x + (left ? 15 : -15) * px, y).setVisible(true);
+      // (The arrow always; its words only when nothing else is being said.)
+      t.setText(p.text).setOrigin(left ? 0 : 1, 0.5).setScale(px).setPosition(x + (left ? 15 : -15) * px, y).setVisible(!this.hands.slotBusy && this.talkN === 0);
     });
   }
   /** Taking a man's face off, at the length it deserves: close in, the wrong knife, six goes at it, a pool

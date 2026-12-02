@@ -10,14 +10,14 @@
   same branch: fetch and merge before every push, never force-push, and leave its files alone (Blender, Meshy,
   the benchmark assets).
 - **WP3 (hands-on quality) is built, played on a phone-sized screen and through its critic: awaiting the
-  owner's phone.** CRITIC_PLACEHOLDER
+  owner's phone.** The critic ran two rounds (CRITIC_LOG.md, 2 Dec): six major findings in the first, all acted on; its second look left text-on-text, the shooting and a mis-stepped custody replay, fixed afterwards and checked by the builder only. Next for WP3 is the owner's phone (he will test it together with WP5).
 - WP1 and WP2 are closed (owner's iPhone, 2 Dec).
 
 ## WP3: what was done
 
 1. **The HUD is about half the size.** Measured with the same script before and after (`hudsize.json`, eight
-   states): 30.7, 16.5, 18.6, 14.1, 16.6, 33.1, 30.2, 17.4 per cent of the screen before; 17.7, 6.3, 10.3, 6.3,
-   7.4, 15.9, 16.3, 10.2 after (41 to 62 per cent less). The top is one row. Nothing you press has a target under
+   states): 30.7, 16.5, 18.6, 14.1, 16.6, 33.1, 30.2, 17.4 per cent of the screen before; 17.7, 7.6, 10.5, 7.6,
+   7.6, 16.0, 9.4, 11.4 after (34 to 69 per cent less; the one under 40 is in the ground with a two-line objectives strip). The top is one row. Nothing you press has a target under
    44 points (invisible margins, `.hit44`).
 2. **No pixel typefaces for words** (owner, 2 Dec: "final" read as "anal"): Barlow Condensed for labels, Barlow
    for sentences, everywhere, speech bubbles and world labels included.
@@ -26,8 +26,9 @@
    percentile (the WP2 critic counted five or six). The WP2 critic's other leftovers are done: no permanent PUNCH
    button, labels kept whole on screen, the third preparation's line in full (menu 513 px in a 513 px sheet).
 4. **Fight mode** (the fist by the main button, or it comes on by itself when blows are traded): a tap on a man
-   is a blow, the main button is the blow at the man it names, a held finger keeps him swinging. `rampage.json`:
-   four to seven blows, three knockouts, a burst head, no sheet and no ring opened.
+   is a blow, the main button is the blow at the man it names (a red arrowhead over him, a ring under him), a
+   held finger on the button or on a man keeps him swinging. `rampage.json`: 13 blows, 8 knockouts, 2 burst
+   heads, no sheet and no ring opened.
 5. **The bag is two tabs.** Items: tap a thing and the obvious happens (a pie is eaten, a pint drunk and its
    glass left in his hand, a brick closes the bag with the windows and people lit). Wardrobe: him on a lit
    stage, "They see: ...", what it gets him into, clothes on a rail. Restyled after the owner called the first
@@ -138,6 +139,8 @@ should never ring you. If anything freezes: menu, Diagnostics, Copy report.
    (430 ms a blow), the 1.5 s capture and the endings' timings are first guesses to be tuned on the owner's phone.
 2. Fight mode comes on by itself when blows are traded and stays on for seven quiet seconds: a tap on a
    shopkeeper in that time is a punch. The screen edge is red and the fist is lit while it's on.
+   The critic's leftovers: people are still kind about the worn face (once each; the standing joke, owner to
+   say if it goes); the paper's body text is a serif; the dog's orders vanish for the second he is running back.
 3. Ronson set on somebody, or let off, can be caught by stewards and is then gone for the day (as before WP3);
    with Get and Guard now one press away this will happen more often.
 4. A loose Ronson with nobody else near goes for Grozz (as before).
@@ -215,9 +218,8 @@ Commit messages end with the attribution lines the session specifies.
 
 Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`, `scheme_bent`,
 `phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8). **All pass on the WP3 build (2 Dec).**
-Slow (`stadium`, `new`): on the WP3 build only the tests whose names touch the dog, capture, custody, the
-locker, disguises, faces, stewards, police, Lenny and drinks were run: **33 of 33 and 11 of 11**. The full slow
-suites have not been run on the WP3 build: run them before a deploy if there is time (tens of minutes each).
+Slow (`stadium`, `new`): **both pass in full on the WP3 build (2 Dec): 73 of 73 and 36 of 36** (run before the
+critic's view-only fixes; the one sim change since is game-build only).
 Stress, run before a deploy that touches the view: **all six pass in 3D on the WP3 build (2 Dec)**.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
 WP3 scenarios: `hudsize`, `rampage`, `bag`, `face`, `ronson`, `caught`, `arrested`, `shot`, `fell`, `custody`

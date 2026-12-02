@@ -315,6 +315,8 @@ export class Hands {
   /** How far down the screen (CSS px) the top row and whatever is in the message slot reach: speech in the world stays below it. */
   bandBottom(): number { return Math.max(this.noteTop || 74, this.noteBottom); }
   private noteBottom = 0;
+  /** Is something in the message slot just now? (Lesser labels in the world wait for it.) */
+  get slotBusy(): boolean { return this.noteUp; }
   /** Who Ronson would be set on, for the mark over the man (only while he's on the lead). */
   dogMark(): Actor | null { const d = this.sc.s.stadium!.dog; return d?.state === "led" && this.dogKey.startsWith("led") ? this.dogFoe() : null; }
   private quiet(): void {

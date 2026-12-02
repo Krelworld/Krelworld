@@ -35,6 +35,13 @@ punch button that walks in; QA harness with replay.
 | WP12 | **Future Stadium** (final v Argentina): production line, rules factory, exchange, adverts, about five contraptions | 15 | WP11 | FH designs, OH builds | Not started | Full critic set | Needs owner's rules and contraption choices first |
 | WP13 | Horse feel, jetpack assessment, crowd variety, lighting and grounding | 11, 16 | WP4 verdict | OH / OM | Not started | FM: visual | |
 
+**Between packages (2 Dec, from the owner's phone after WP8; merged on the main branch, awaiting his word to deploy
+and then his phone; no critic has seen any of it):** a health meter and loot on the ground (the cash drops of WP9,
+early); armed police arrest only by walking up; the fist as the attack button with a weapon slot; one-tap searching;
+the game pauses while choosing; skip to kick-off; arms, legs and heads; a hundred new fight lines; the Preparation
+Centre's effects moved into rooms in the ground; the pub's waste vat and the beer line's cut-aways. Detail in the
+handover.
+
 Owner stops: after WP1 (phone test, passed 2 Dec), WP2 (deploy and phone check, passed 2 Dec), WP3 with WP5 (phone test together, owner's word 2 Dec), WP4 (art decision: agreed 2 Dec, being built out in another session), WP7 (is the quarter-final fun), WP8 (the evening: his ear and his phone), then each stadium.
 The owner's rule from Option F stands: do not expand the campaign until one stadium is demonstrably
 stable, intuitive and entertaining.

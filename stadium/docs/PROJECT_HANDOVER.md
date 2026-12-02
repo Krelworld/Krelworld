@@ -71,7 +71,12 @@ vomiting on the pitch (with accompanying funny commentary)."
   drayman's hose down the drain now cuts away to the pub gents (a man on the pan, the flush), the slug going up the
   hose and into the kegs; and when the first foul pint is pulled inside the ground the camera goes to the concourse
   bar, the pint going brown, and the man who drinks it. Each plays once. During any cut-away the buttons are hidden.
-- **Balance** (`tools/vat-balance.ts N`, whole days, about three minutes each, run it alone): see "Tests".
+- **Balance** (`npx tsx tools/vat-balance.ts 6`, whole days, about three minutes each, run it alone), on the merged
+  build: untouched, England won 3 of 6 (goals 10-5); with the visitors on the pub waste, 6 of 6 (15-2), nine or ten
+  men down in each and three or four off, between about 15 seconds and four and a half minutes of the match. Two of
+  those six were 1-0. **Six days is a small sample and 6 of 6 is over the "about 90 per cent" line the preparations
+  are held to: the owner to judge whether it is too strong** (the dial to turn is how many go off, in the `sick`
+  state in `fstates.ts`).
 - **Seen:** `vat.json` (the walk to the vat, the gush, filling, the bag, the pipe's line, served, the first man down,
   the back line, a close look from the touchline) and `vat-beer.json` (both cut-aways as the game plays them), in 3D
   at phone size, by the builder. **Not seen by a critic. Not heard by anybody** (the new commentary, the gush).

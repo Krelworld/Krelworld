@@ -24,8 +24,8 @@
    after a goal ("Two-one, England."). No names, minutes or opponents in the words ("the visitors"), so the
    same set serves every round. Written by a helper to a brief, read and trimmed by the builder.
 2. **The booth** (`football/booth.ts`): a queue by rank; one voice at a time; a goal, a ruling or a big payoff
-   cuts across lesser talk, and a line that mattered is come back to once; a reply is dropped if something
-   bigger is waiting; a stale line is dropped, not said late; no recording twice in a match; the least recently
+   cuts across lesser talk; a reply is dropped if something
+   bigger is waiting (a line cut off is not said again); a stale line is dropped, not said late; no recording twice in a match; the least recently
    heard first across matches, and routine talk heard in the last match or two is let go by; routine events
    called some of the time; five remarks at most in quiet spells. B's rattled replies are only used once the
    afternoon has earned them (in a clean match he stays a composed summariser), and once he has gone he is not
@@ -39,10 +39,11 @@
    visitors score, England's keeper after him), the man booked or sent off, the player bolting or led away, the referee on the floor, a side
    that has been got at; then back to the ball. One shot at a time, nothing queued. On his feet, the camera
    stays with Grozz as before.
-6. **After an England win, in the ground** (`view/afterparty.ts`): a film before the paper, about 25 seconds.
+6. **After an England win, in the ground** (`view/afterparty.ts`): a film before the paper, 22 to 26 seconds.
    The supporters come over the barriers, confetti, the chant, Grozz punching the air (six seconds); he
-   glasses the man beside him and goes back to singing; a cut to Lenny waving, close; they arrive and kick him
-   in a ring. The commentators treat it as routine. The cut to the lion waits until they have finished with
+   glasses the man beside him (the pint has been in his fist throughout) and goes back to singing; a cut to
+   Lenny waving, close; they arrive and kick him in a ring; the dark comes down as the commentators hand back
+   to the studio. The commentators treat it as routine. The cut to the lion waits until they have finished with
    the glass, and the paper until they have handed back to the studio (each with a limit, and a hard stop at 45 s).
    A tap after 2.5 s skips it. Nothing of the HUD is on screen during it. While he is sat watching, the job
    banner and the "up you get" nag now wait for a goal's picture and words to finish. Outside the ground, or after a defeat, the paper comes at once as before (defeat is WP8).
@@ -107,6 +108,8 @@ own events (no referee, the impostor's rulings, streakers), which have lines but
     Guard, Let off, and Here! once he's off it. Every bite shows.
 
 Built by this session with two helpers in their own worktrees (the role table; the cabin), merged.
+(WP6 was built by one session on Fable with two helpers at medium effort: the writer of the lines, and the critic.
+The roadmap's Opus builders were not used.)
 
 ## What was and was not seen
 
@@ -192,6 +195,20 @@ flicker. Talk to a few people: Talk should disappear from someone once they've n
 should never ring you. If anything freezes: menu, Diagnostics, Copy report.
 
 ## Known bugs and risks
+
+WP6 (the critic's leftovers are in CRITIC_LOG.md, 2 Dec):
+- Nobody has heard the commentary. The voices, the levels against the crowd and the pub's muffle are guesses.
+- The shoot-out is called without sides or a tally; a penalty has no outcome line; these want new lines
+  (edit `commentary.json`, add keys in `present.ts`, run `tools/commentary.py`).
+- A clean match repeats about 15 per cent of the exchanges of the match before: the straight half of the bank
+  is thin for the commonest events (bookings, added time, substitutions). More lines is the cure.
+- The objective line under the score repeats the score, and scheme notes or the half-time ticker can sit over a
+  commentary caption (older systems; the job banner, the nag and Kev's call now wait while he is sat down).
+- The film is 22 to 26 seconds and has only been seen held still and at a few frames a second.
+- The recordings add 6.9 MB to the audio pack (now about 28 MB, fetched whole at start-up).
+- Commentary for the other venues uses the same recordings ("the visitors"); nothing says Brazil or Argentina.
+
+Earlier packages:
 
 1. Nothing in WP3 has been seen in motion at a phone's frame rate, or on a real iPhone: fight mode's rhythm
    (430 ms a blow), the 1.5 s capture and the endings' timings are first guesses to be tuned on the owner's phone.

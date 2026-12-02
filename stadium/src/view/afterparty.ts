@@ -54,6 +54,8 @@ export class Afterparty {
       const ang = i * 2.399, r = 1.7 + Math.sqrt(i) * 1.3;
       const home = i === 0 ? { x: c.x + 0.95, y: c.y + 0.1 } : { x: c.x + Math.cos(ang) * r * 1.25, y: c.y + Math.sin(ang) * r * 0.8 };
       const sd = hash(i, 1) < 0.75 ? side : -side;
+      // (Nobody stands between the camera and the lion: he has to be seen waving.)
+      if (l && Math.abs(home.x - l.x) < 2.4 && home.y > l.y - 0.4 && home.y < l.y + 5) home.x = l.x + (home.x >= l.x ? 2.6 : -2.6) + (hash(i, 7) - 0.5);
       return { id: a.id, home, from: { x: home.x + (hash(i, 2) - 0.5) * 8, y: sd * (HW + 2 + hash(i, 3) * 3) }, go: 100 + i * 60 };
     });
     // Whoever is going to be kicked gets most of them round him.
@@ -82,9 +84,11 @@ export class Afterparty {
       if (held) a.lennyAt = T.lennyHeld;
       else if (a.lennyAt === undefined && t >= T.glass + 3600 && (!booth?.busy || t >= T.glass + 9500)) a.lennyAt = t;
     }
-    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 5600) : t - T.glass - 3600;
+    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 4800) : t - T.glass - 3600;
     if (!held && a.endCued === undefined && sinceTurn >= 0 && (!booth?.busy || sinceTurn > 7000)) { a.endCued = t; sc.boothView?.cue("riot_end"); }
-    if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 1500 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 450;
+    // (The dark comes down as they hand back to the studio; the paper when they have said good night.)
+    if (a.endCued !== undefined && t >= a.endCued + 2600) document.getElementById("fade")?.classList.add("on", "mine");
+    if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 3000 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 100;
     if (held) a.endAt = a.l ? T.endHeld : T.glass + 6000;
     const tl = a.lennyAt ?? Infinity, te = a.endAt ?? Infinity;
     const P = sc.finale.puppets, s = sc.s;
@@ -93,8 +97,8 @@ export class Afterparty {
     const ease = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
     const turned = t >= tl && !!a.l;
     // The camera: the pitch filling up; then close on him; then the lion.
-    const focus = turned && !a.pcIsLenny ? a.l! : a.c, zoomAdd = t >= T.glass && t < tl ? 1 : turned ? (a.pcIsLenny || t < tl + 1900 ? 0 : -1) : -2;
-    const shot = turned && !a.pcIsLenny ? (t < tl + 1900 ? 2 : 3) : t >= T.glass ? 1 : 0;
+    const focus = turned && !a.pcIsLenny ? a.l! : a.c, zoomAdd = t >= T.glass && t < tl ? 1 : turned ? 0 : -2;
+    const shot = turned && !a.pcIsLenny ? 2 : t >= T.glass ? 1 : 0;
     if (shot !== a.cutAt) { a.cutAt = shot; sc.roomSnap = true; }
     sc.startCine(held ? 1e5 : Math.min(5000, te - t + 400), { focus, zoomAdd, caption: "" });
     if (sc.roomSnap) sc.setZoom();
@@ -166,8 +170,9 @@ export class Afterparty {
     at?.(mid.x, mid.y + 9, 0.2);
     // The glass: in his fist from the moment he turns, until it is in the man's face.
     const tg = t * 1000 - T.glass;
-    if (tg > -900 && tg < 700) {
-      const k = Math.max(0, Math.min(1, (tg - 350) / 350)), gx = a.c.x + 0.34 + k * 0.42, gy = a.c.y + 0.06, gz = 1.25 + 0.3 * Math.sin(Math.min(1, Math.max(0, (tg + 300) / 650)) * Math.PI);
+    if (tg > 2700 - T.glass && tg < 700) {
+      // (Up in his fist while he sings; down and across as he turns.)
+      const k = Math.max(0, Math.min(1, (tg - 350) / 350)), up = Math.max(0, Math.min(1, -tg / 400)), gx = a.c.x + 0.34 + k * 0.42 + up * 0.08, gy = a.c.y + 0.06, gz = 1.3 + up * 0.5 + 0.25 * Math.sin(Math.min(1, Math.max(0, (tg + 300) / 650)) * Math.PI) * (1 - up);
       const x = sx(gx, gy), y = sy(gx, gy, gz);
       at?.(gx, gy, 0.3);
       g.fillStyle(0x1a1208, 1).fillRect(x - 2.6 * u, y - 4.6 * u, 5.2 * u, 8.2 * u);

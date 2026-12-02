@@ -125,8 +125,6 @@ export class Booth {
       if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3 && now < c.ends - 0.25) {
         // Something that matters, over something that does not: stop talking.
         this.io.cut();
-        // (If what he was cut off from saying mattered, he comes back to it once: nothing obvious goes unsaid.)
-        if (c.cue.rank >= 3 && c.i === 0 && !c.cue.again) this.queue.push({ ...c.cue, again: true, at: now, until: now + TTL[4] });
         this.cur = null; this.lastEnd = now - BREATH + 0.12;
       } else if (now >= c.ends) {
         // The next voice of the exchange, unless something more important is waiting to be said.

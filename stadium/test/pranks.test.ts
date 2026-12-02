@@ -292,7 +292,8 @@ test("the tannoy: Grozz's battery of lines in turn, each saying first what it se
     if (L.kind === "panic") {
       const p = ev.filter((e) => e.type === "tannoy_panic" && e.t >= said.t).pop();
       assert.ok(p && p.n >= 10, `a stampede (${p?.n})`);
-      if (inPlay) assert.ok(ev.some((e) => e.type === "fb_halted" && e.reason === "evacuation" && e.t >= said.t - 200), "the match stops");
+      // (Unless a goal went in between the press and the panic: the match was stopped already.)
+      if (inPlay && !ev.some((e) => e.type === "fb_goal_line" && e.t >= said.t)) assert.ok(ev.some((e) => e.type === "fb_halted" && e.reason === "evacuation" && e.t >= said.t - 200), `the match stops (${s.match!.phase}, halted ${s.match!.halted}; ${ev.filter((e) => e.t >= said.t && /^fb_(halted|resumed|goal|period)|^tannoy/.test(e.type)).map((e) => `${e.type}:${e.reason ?? ""}`).join(" ")})`);
       assert.ok(ev.some((e) => e.type === "incident" && /threatening the crowd/.test(e.what) && e.severity === 2 && e.t >= said.t), "and it's a crime");
     }
     st.custody = undefined; st.detainedUntil = 0; // (whoever comes for him, the test carries on)

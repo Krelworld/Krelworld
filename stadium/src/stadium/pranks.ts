@@ -111,7 +111,7 @@ export const SAY: Record<string, readonly string[]> = {
   tannoyFiesta: ["That's MY car! That's my Fiesta!", "Car on fire? Mine's in the car park!", "Not the Fiesta. NOT the Fiesta!", "I've only just had it valeted!"],
   tannoySilly: ["Was that the TANNOY?", "Who's on the mic?!", "Get him off it!", "Best announcement they've ever done.", "That's going on the telly, that is."],
   tannoyChant: ["INGERLAND! INGERLAND!", "Ingerland! Ingerlaaaand!", "Here we go! Here we go!", "Ten German bombers! Er. Ingerland!"],
-  tannoyWho: ["Right. Who's been on that microphone?", "Who said that? Who's on the tannoy?", "Step away from the microphone."],
+  tannoyWho: ["Right. Who's been on that microphone?", "Who said that? Who's on the tannoy?", "Step away from the microphone.", "That's not a public microphone, sir."],
   tannoyPanic: ["BOMB! BOMB!", "We're all gonna die!", "Get out! GET OUT!", "Mind the kids! MIND THE KIDS!", "Out the way! OUT THE WAY!"],
   tannoyFire: ["There's no fire. There's not even a Fiesta.", "Car park's fine. Who rang that in?", "Not so much as a warm bonnet.", "I ran for that. There's nothing."],
   tannoyChild: ["Has anyone seen Mike Hunt? ...Oh, very good. Very funny.", "Mike Hunt? Anybody? ...Why are you all laughing?", "Calling Mike Hunt. Has anyone... oh. Oh, I see.", "Mike Hunt! Is Mike Hunt here? ...Right. Who wrote this?"],
@@ -446,6 +446,11 @@ function panic(w: World, c: RigCtx, cause: number): void {
   if (stop(w, "evacuation")) c.link("THE MATCH IS STOPPED", { x: 0, y: 0 });
   linkCause(w, cause, `${crowd.length} SUPPORTERS STAMPEDE FOR THE EXITS`, { x: 0, y: 40 }, "belief");
   w.bus.emit({ type: "tannoy_panic", t: s.tick, n: crowd.length, x: c.at.x, y: c.at.y });
+  // The camera goes to where most of them are, for a few seconds: the stand emptying.
+  if (crowd.length) {
+    const cx = crowd.reduce((t, a) => t + a.x, 0) / crowd.length, cy = crowd.reduce((t, a) => t + a.y, 0) / crowd.length;
+    w.bus.emit({ type: "scheme_play", t: s.tick, scheme: "tannoy", variant: "panic", beats: [{ at: 0.4, ms: 4200, cut: true, caption: "MEANWHILE: THE STANDS", x: cx, y: cy }] });
+  }
 }
 /** The tannoy microphone on the concourse wall. Twelve things to say into it, in turn; people believe a tannoy. */
 const tannoy: RigDef = {

@@ -114,6 +114,13 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   Grozz unbidden except Ricky once (with his number) and Kev at half-time, never while he's in trouble; the
   wife only when he rings her. Ricky's errand (`stepDealer`) follows Grozz wherever he is, in the ground too,
   and every ending is said (`dealer_here`, `dealer_end`: sold, bored, nicked, flattened, couldn't reach you).
+- **After the match (WP8):** `aftermath.ts`, sim side, no drawing. `watchDay(w)` (called when the day is made)
+  counts the day's newsworthy events into `flags` as `tl_*` (saved with the state). `digest(w)` turns the
+  finished day into facts, worst first, plus how he looked at the end. `bulletin(digest, salt)` picks the Krunch
+  News lines (`LINES`: every line of the evening, with who says it and a direction for the recording; recorded
+  by `tools/evening.py` as `audio/ev_<key>.mp3`). `HomeResult`, `kidsScene`, `homeNews`, `homeCarry`,
+  `applyHome`: the home interlude's outcomes and what they carry to the next match (`Campaign.home`). The film
+  after the whistle sets `flags.riotGlass` and `flags.riotLion`, which the bulletin and the paper read.
 - **Talk:** `hasWord(w, pc, a)` in `rules.ts` decides whether Talk is offered at all: only while somebody has
   something left to say (their own lines, a few exchanges for the crowd, a hidden story, the chief while he's
   holding you).
@@ -138,6 +145,17 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
   them). Any Phaser Image or Sprite made from one must be drawn by the miniature (depth under 9e6: `sync3D`
   hands it over) and never by this canvas. One made late in a frame is caught by `shield3D` before the
   canvas draws; make it invisible or `cam.ignore` it at birth all the same.
+- **The evening (WP8), `view/evening.ts`**: Krunch News, the coach and (after a win) the playable home scene,
+  between the final whistle (or the film after it) and the paper. `eveningThen()` in the scene starts it for
+  the endings `through` and `eliminated` only; while it runs `scene.evening` is set and `update()` returns at
+  once, so the ground stands still under it. It is not Phaser: one 400 by 300 canvas (drawn at three times
+  that) in a fixed overlay, the game's own pictures through `assetURL`, the game's own `Audio` (`playCut` for
+  a line, so nothing waits on sound), words and buttons in the page. Scenes are `async` functions; a skipped
+  scene's timers and tweens belong to an old generation (`gen`) and never answer. Choices are buttons that say
+  what they do (`data-ev="<id>"`); doing nothing in the bedroom is a choice with a bar that runs out.
+  `?noevening` goes straight to the paper (scripted sessions do, unless the scenario says `"evening": true`).
+  `window.__evening({...})` plays it by itself over any day; `tools/qa/evening.cjs` drives one branch and keeps
+  a frame of every line and choice.
 - **Hands (WP3), `view/hands.ts`**, called from a few hooks in the scene (`frameHud`, the tap handlers, `struck`):
   - *Fight mode.* The fist switch (`#combatBtn`, `F`). On: `body.combat`; the main button is the blow at
     `hands.target()` (the man he's facing or last hit, within 6.5 m; failing that a man on the floor at his feet),

@@ -31,9 +31,9 @@ export const VOICES: Record<string, string> = VOICES_JSON as Record<string, stri
 /** The player's own voice: what he shouts when he hits, knocks out, robs, rides, jumps. */
 import PC_JSON from "../../assets/audio/pcvoices.json";
 /** Voices (his, the crowd's, the phone) sit a touch above the effects so they read over the din. */
-const voiceBoost = (name: string) => (/^(pc_|v_|cm_)/.test(name) ? 1.25 : 1);
+const voiceBoost = (name: string) => (/^(pc_|v_|cm_|ev_)/.test(name) ? 1.25 : 1);
 export const PC_LINES: Record<string, [string, string][]> = PC_JSON as unknown as Record<string, [string, string][]>;
-export type Clip = (typeof CLIPS)[number] | `v_${string}` | `pc_${string}` | `cm_${string}`;
+export type Clip = (typeof CLIPS)[number] | `v_${string}` | `pc_${string}` | `cm_${string}` | `ev_${string}` | `evs_${string}`;
 
 export class Audio {
   ctx: AudioContext | null = null;

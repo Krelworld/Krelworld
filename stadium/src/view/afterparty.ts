@@ -21,13 +21,19 @@ import type { StadiumScene } from "./stadium";
 
 // The glass is on the clock. What follows waits for the commentators: the cut to the lion comes when they have
 // finished with the glass, and the paper when they have handed back to the studio (each with a limit).
-const T = { glass: 4500, lennyHeld: 9000, endHeld: 17000, stop: 40000 };
+const T0 = { tits: -1, glass: 4500, lennyHeld: 9000, endHeld: 17000, stop: 40000 };
+// With two women among the supporters there is a scene before the glass (owner, 2 Dec): the lads shout for them
+// to get them out, they do (bars), Grozz asks for milk, and gets it, and so does everybody. Everything after it
+// is that much later.
+const MILK = 9300, TITS = 4300;
 const hash = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-interface Fan { id: string; from: { x: number; y: number }; home: { x: number; y: number }; go: number; ring?: { x: number; y: number } }
+interface Fan { girl?: number; id: string; from: { x: number; y: number }; home: { x: number; y: number }; go: number; ring?: { x: number; y: number } }
 
 export class Afterparty {
   constructor(private sc: StadiumScene) {}
   done = true;
+  private T = { ...T0 };
+  private girls: string[] = [];
   /** For looking at it: hold the film at this many milliseconds in (a test session's camera). */
   freeze: number | undefined;
   private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
@@ -45,13 +51,20 @@ export class Afterparty {
     const crowd = Object.values(s.actors).filter((a) => a.npc?.job === "fan" && up(a))
       .sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y)).slice(0, 34);
     if (crowd.length < 6) return;
+    // Two women for the scene before the glass: from those nearest, or from anywhere in the ground.
+    const women = [...crowd.filter((x) => x.female), ...Object.values(s.actors).filter((x) => x.npc?.job === "fan" && x.female && up(x) && !crowd.includes(x))].slice(0, 2);
+    const milk = women.length === 2;
+    this.T = milk ? { tits: TITS, glass: T0.glass + MILK, lennyHeld: T0.lennyHeld + MILK, endHeld: T0.endHeld + MILK, stop: T0.stop + MILK } : { ...T0 };
+    this.girls = milk ? women.map((x) => x.id) : [];
+    if (milk) { for (const wm of women) { const i = crowd.indexOf(wm); if (i >= 0) crowd.splice(i, 1); } crowd.splice(1, 0, ...women); crowd.length = Math.min(crowd.length, 34); }
     const side = pc.y >= 0 ? 1 : -1;
     const mascot = Object.values(s.actors).find((a) => a.npc?.job === "mascot" && !a.hiddenIn && appearance(s, a).role === "mascot");
     const pcIsLenny = appearance(s, pc).role === "mascot";
     const l = pcIsLenny ? c : mascot ? { x: c.x + (c.x > 0 ? -7.5 : 7.5), y: c.y - 1.2 } : null;
     const fans: Fan[] = crowd.map((a, i) => {
       // The first is the man beside him. The rest are scattered round, further out as they go.
-      const ang = i * 2.399, r = 1.7 + Math.sqrt(i) * 1.3;
+      const ang = i * 2.399, r = 1.7 + Math.sqrt(i) * 1.3, girl = this.girls.indexOf(a.id);
+      if (girl >= 0) return { id: a.id, girl, home: { x: c.x - 1.55 - girl * 1.05, y: c.y + 0.8 - girl * 0.15 }, from: { x: c.x - 4 - girl, y: side * (HW + 2.5) }, go: 150 + girl * 120 };
       const home = i === 0 ? { x: c.x + 0.95, y: c.y + 0.1 } : { x: c.x + Math.cos(ang) * r * 1.25, y: c.y + Math.sin(ang) * r * 0.8 };
       const sd = hash(i, 1) < 0.75 ? side : -side;
       // (Nobody stands between the camera and the lion: he has to be seen waving.)
@@ -59,7 +72,7 @@ export class Afterparty {
       return { id: a.id, home, from: { x: home.x + (hash(i, 2) - 0.5) * 8, y: sd * (HW + 2 + hash(i, 3) * 3) }, go: 100 + i * 60 };
     });
     // Whoever is going to be kicked gets most of them round him.
-    if (l) { const ring = fans.slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 0.97 + (j / Math.max(1, ring.length - 1)) * Math.PI * 1.06, r = 1.3 + (j % 4) * 0.5; f.ring = { x: l.x + Math.cos(a) * r * 1.15, y: l.y + Math.sin(a) * r * 0.75 }; }); }
+    if (l) { const ring = fans.filter((f) => f.girl === undefined).slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 0.97 + (j / Math.max(1, ring.length - 1)) * Math.PI * 1.06, r = 1.3 + (j % 4) * 0.5; f.ring = { x: l.x + Math.cos(a) * r * 1.15, y: l.y + Math.sin(a) * r * 0.75 }; }); }
     const skip = () => { const a = this.act; if (a && performance.now() - a.t0 > 2500 && this.freeze === undefined && a.endAt === undefined) { a.endAt = performance.now() - a.t0 + 450; sc.boothView?.booth.hush(); } };
     this.act = { t0: performance.now(), c, l, lenny: pcIsLenny ? pc.id : mascot?.id ?? null, pcIsLenny, fans, victim: fans[0]?.id ?? null, from: { x: c.x - 3, y: side * (HW + 2) }, done: new Set(), cutAt: 0, skip };
     this.done = false; this.quiet = true;
@@ -77,19 +90,19 @@ export class Afterparty {
     const a = this.act, sc = this.sc;
     if (!a) return;
     const pc = sc.pc, t = this.freeze ?? performance.now() - a.t0;
-    if (!pc || !sc.s.stadium!.ending || t > T.stop) { this.finish(); return; }
+    if (!pc || !sc.s.stadium!.ending || t > this.T.stop) { this.finish(); return; }
     // The beats that wait for the words (held still for a test's camera, they are where they would usually fall).
     const booth = sc.boothView?.booth, held = this.freeze !== undefined;
     if (a.l) {
-      if (held) a.lennyAt = T.lennyHeld;
-      else if (a.lennyAt === undefined && t >= T.glass + 3600 && (!booth?.busy || t >= T.glass + 9500)) a.lennyAt = t;
+      if (held) a.lennyAt = this.T.lennyHeld;
+      else if (a.lennyAt === undefined && t >= this.T.glass + 3600 && (!booth?.busy || t >= this.T.glass + 9500)) a.lennyAt = t;
     }
-    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 3800) : t - T.glass - 3600;
+    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 3800) : t - this.T.glass - 3600;
     if (!held && a.endCued === undefined && sinceTurn >= 0 && (!booth?.busy || sinceTurn > 7000)) { a.endCued = t; sc.boothView?.cue("riot_end"); }
     // (The dark comes down as they hand back to the studio; the paper when they have said good night.)
     if (a.endCued !== undefined && t >= a.endCued + 700) document.getElementById("fade")?.classList.add("on", "mine");
     if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 3000 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 100;
-    if (held) a.endAt = a.l ? T.endHeld : T.glass + 6000;
+    if (held) a.endAt = a.l ? this.T.endHeld : this.T.glass + 6000;
     const tl = a.lennyAt ?? Infinity, te = a.endAt ?? Infinity;
     const P = sc.finale.puppets, s = sc.s;
     const once = (name: string, at: number, f: () => void) => { if (t >= at && !a.done.has(name)) { a.done.add(name); try { f(); } catch { /* an effect is never worth a stuck ending */ } } };
@@ -97,10 +110,12 @@ export class Afterparty {
     const ease = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
     const turned = t >= tl && !!a.l;
     // The camera: the pitch filling up; then close on him; then the lion.
-    const focus = turned && !a.pcIsLenny ? a.l! : a.c, zoomAdd = t >= T.glass && t < tl ? 1 : turned ? 0 : -2;
-    const shot = turned && !a.pcIsLenny ? 2 : t >= T.glass ? 1 : 0;
+    const TT = this.T.tits, inMilk = TT >= 0 && t >= TT && t < this.T.glass - 250, dm = t - TT;
+    const focus = turned && !a.pcIsLenny ? a.l! : inMilk ? { x: a.c.x - 1.5, y: a.c.y + 0.3 } : a.c, zoomAdd = (t >= this.T.glass && t < tl) || inMilk ? 1 : turned ? 0 : -2;
+    const cap = !inMilk ? "" : dm >= 300 && dm < 2400 ? "“Get your fucking tits out!”" : dm >= 4300 && dm < 5800 ? "“'Ow about some breast milk!”" : dm >= 5900 && dm < 7300 ? "“Yeah! Breast milk!”" : "";
+    const shot = turned && !a.pcIsLenny ? 2 : t >= this.T.glass ? 1 : 0;
     if (shot !== a.cutAt) { a.cutAt = shot; sc.roomSnap = true; }
-    sc.startCine(held ? 1e5 : Math.min(5000, te - t + 400), { focus, zoomAdd, caption: "" });
+    sc.startCine(held ? 1e5 : Math.min(5000, te - t + 400), { focus, zoomAdd, caption: cap });
     if (sc.roomSnap) sc.setZoom();
 
     // The supporters: over the barriers at a run, then where they stand, arms up.
@@ -115,8 +130,13 @@ export class Afterparty {
         facing = Math.atan2(a.l.y - y, a.l.x - x);
         pose = k2 < 1 ? "run" : i % 2 ? "kick" : "punch"; kk = ((t + i * 137) % 520) / 520;
       }
-      if (f.id === a.victim && t >= T.glass + 700) {
-        const d = t - T.glass - 700;
+      if (inMilk && k >= 1) {
+        // The two of them face the camera, arms up; every man near enough has turned to look.
+        if (f.girl !== undefined) { facing = Math.PI / 2; pose = "cheer"; kk = ((t + f.girl * 300) % 700) / 700; }
+        else if (Math.hypot(x - a.c.x, y - a.c.y) < 6) { facing = Math.atan2(a.c.y + 0.75 - y, a.c.x - 2.1 - x); pose = "cheer"; }
+      }
+      if (f.id === a.victim && t >= this.T.glass + 700) {
+        const d = t - this.T.glass - 700;
         pose = d < 260 ? "hit" : d < 700 ? "fall" : "lying"; kk = d < 260 ? d / 260 : Math.min(1, (d - 260) / 440); facing = Math.PI;
         x = f.home.x + Math.min(0.35, d / 1500); y = f.home.y;
       }
@@ -125,7 +145,9 @@ export class Afterparty {
     // Grozz: onto the pitch with the rest, and both fists in the air.
     const kG = ease(t / 2200);
     let g: Puppet = { x: a.from.x + (a.c.x - a.from.x) * kG, y: a.from.y + (a.c.y - a.from.y) * kG, facing: kG < 1 ? Math.atan2(a.c.y - a.from.y, a.c.x - a.from.x) : Math.PI / 2, pose: kG < 1 ? "run" : "cheer", k: 0 };
-    if (t >= T.glass + 350 && t < T.glass + 1250) g = { x: a.c.x, y: a.c.y, facing: 0, pose: "punch", k: Math.min(0.99, (t - T.glass - 350) / 520) };
+    if (t >= this.T.glass + 350 && t < this.T.glass + 1250) g = { x: a.c.x, y: a.c.y, facing: 0, pose: "punch", k: Math.min(0.99, (t - this.T.glass - 350) / 520) };
+    // He points and bellows, twice.
+    if (inMilk && kG >= 1) { const sh = (dm >= 300 && dm < 1000) || (dm >= 4300 && dm < 5000); g = { x: a.c.x, y: a.c.y, facing: Math.PI * 0.86, pose: sh ? "punch" : "cheer", k: sh ? Math.min(0.99, ((dm >= 4300 ? dm - 4300 : dm - 300)) / 600) : 0 }; }
     if (a.pcIsLenny && t >= tl + 1900) { const d = t - tl - 1900; g = { x: a.c.x, y: a.c.y, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450) }; }
     P.set(pc.id, g);
     // Lenny: waving at everybody, until they arrive.
@@ -138,19 +160,30 @@ export class Afterparty {
     once("roar", 0, () => { play("goal_roar", 0.9); sc.buzz(40); });
     once("chant", 700, () => play("chant_eng", 0.9));
     once("clap", 2600, () => play("chant_clap", 0.8));
-    once("glass", T.glass + 700, () => {
+    if (TT >= 0) {
+      once("m_hush", TT + 150, () => sc.boothView?.booth.hush());
+      once("m_tits", TT + 300, () => { play("ev_ap_tits_g", 1); sc.buzz(30); });
+      once("m_tits2", TT + 700, () => play("ev_ap_tits_lads", 0.9));
+      once("m_out", TT + 2600, () => { play("ev_ap_goon", 1); play("goal_roar", 0.5); sc.cameras.main.shake(160, 0.005); s.stadium!.flags.riotMilk = 1; });
+      once("m_milk", TT + 4300, () => play("ev_ap_milk_g", 1));
+      once("m_milk2", TT + 5900, () => play("ev_ap_milk_lads", 0.9));
+      once("m_squirt", TT + 6900, () => { play("evs_squirt", 1); play("goal_roar", 0.45); sc.buzz([30, 40, 30]); });
+    }
+    once("glass", this.T.glass + 700, () => {
       const v = a.fans[0];
       play("glass_smash", 1); play("hit2", 0.8);
+      // (For the evening news: it happened.)
+      sc.s.stadium!.flags.riotGlass = 1;
       if (v) { sc.spray(v.home.x, v.home.y, 1.55, 1, 0.1, 26, 1.5); sc.pools.push({ x: v.home.x + 0.4, y: v.home.y + 0.12, r: 0.1, max: 1.3, grow: 0.5 }); }
       sc.cameras.main.shake(220, 0.009); sc.buzz([40, 30, 60]); sc.hitStopUntil = performance.now() + 110;
     });
-    once("down", T.glass + 1350, () => play("bodyfall", 0.8));
-    once("say2", T.glass + 700, () => sc.boothView?.cue("riot_glass"));
-    once("chant2", T.glass + 1700, () => play("chant_eng", 0.8));
+    once("down", this.T.glass + 1350, () => play("bodyfall", 0.8));
+    once("say2", this.T.glass + 700, () => sc.boothView?.cue("riot_glass"));
+    once("chant2", this.T.glass + 1700, () => play("chant_eng", 0.8));
     if (a.l && tl < Infinity) {
       const l = a.l;
       once("say3", tl + 1500, () => sc.boothView?.cue("riot_lenny"));
-      once("first", tl + 1900, () => { play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
+      once("first", tl + 1900, () => { sc.s.stadium!.flags.riotLion = 1; play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
       for (let n = 0; n < 60; n++) once(`boot${n}`, tl + 2300 + n * 265, () => {
         const an = hash(n, 9) * Math.PI * 2;
         play(["hit1", "hit2", "hit3", "weaponhit"][n % 4], 0.55); sc.spray(l.x, l.y, 0.35, Math.cos(an), Math.sin(an), 7, 1.1);
@@ -169,14 +202,51 @@ export class Afterparty {
     const mid = a.l && !a.pcIsLenny ? { x: (a.c.x + a.l.x) / 2, y: a.c.y } : a.c;
     at?.(mid.x, mid.y + 9, 0.2);
     // The glass: in his fist from the moment he turns, until it is in the man's face.
-    const tg = t * 1000 - T.glass;
-    if (tg > 2300 - T.glass && tg < 700) {
+    const tg = t * 1000 - this.T.glass;
+    if (tg > 2300 - this.T.glass && tg < 700) {
       // (Up in his fist while he sings; down and across as he turns.)
       const k = Math.max(0, Math.min(1, (tg - 350) / 350)), up = Math.max(0, Math.min(1, -tg / 400)), gx = a.c.x + 0.34 + k * 0.42 + up * 0.08, gy = a.c.y + 0.06, gz = 1.3 + up * 0.5 + 0.25 * Math.sin(Math.min(1, Math.max(0, (tg + 300) / 650)) * Math.PI) * (1 - up);
       const x = sx(gx, gy), y = sy(gx, gy, gz);
       at?.(gx, gy, 0.3);
       g.fillStyle(0x1a1208, 1).fillRect(x - 2.6 * u, y - 4.6 * u, 5.2 * u, 8.2 * u);
       g.fillStyle(0xd9a441, 1).fillRect(x - 1.9 * u, y - 2.6 * u, 3.8 * u, 5.5 * u).fillStyle(0xf6f1df, 1).fillRect(x - 1.9 * u, y - 3.9 * u, 3.8 * u, 1.5 * u);
+      at?.(mid.x, mid.y + 9, 0.2);
+    }
+    // The scene before the glass: the tops go up, the bars come down, and then the milk.
+    const TT = this.T.tits, dm = t * 1000 - TT, P = this.sc.finale.puppets, pg = P.get(this.sc.pc?.id ?? "");
+    if (TT >= 0 && dm >= 2600) {
+      const girls = this.girls.map((id) => P.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
+      const men = a.fans.filter((f) => f.girl === undefined && f.id !== a.victim).slice(0, 7).map((f) => P.get(f.id)).filter((p): p is NonNullable<typeof p> => !!p);
+      const targets = [...(pg ? [pg] : []), ...men];
+      const spraying = dm >= 6900 && t * 1000 < this.T.glass - 300, wet = Math.max(0, Math.min(1, (dm - 6900) / 1800));
+      girls.forEach((gp, gi) => {
+        at?.(gp.x, gp.y, 0.35);
+        const x = sx(gp.x, gp.y), y = sy(gp.x, gp.y, 1.22), bob = Math.sin(t * 9 + gi) * 0.6 * u;
+        if (dm < 3500) { const k = (dm - 2600) / 900, tx = sx(gp.x, gp.y) + (gi ? -9 : 9) * u * k, ty = sy(gp.x, gp.y, 1.4 + 3.2 * Math.sin(k * Math.PI)); g.fillStyle(gi ? 0xd7263d : 0xffffff, 1).fillRect(tx - 5 * u, ty - 3 * u, 10 * u, 6 * u); }
+        g.fillStyle(0xffffff, 1).fillRect(x - 8.5 * u, y - 3.5 * u + bob, 17 * u, 7 * u);
+        g.fillStyle(0x000000, 1).fillRect(x - 7.5 * u, y - 2.5 * u + bob, 15 * u, 5 * u);
+        if (spraying) for (let j = 0; j < 2; j++) {
+          // Two jets each, swept back and forth across the lads.
+          const tg = targets[Math.floor((t * 1.7 + gi * 2 + j * 3) % Math.max(1, targets.length))] ?? pg;
+          if (!tg) continue;
+          const sw = Math.sin(t * 6 + gi + j * 2) * 0.5;
+          for (let n = 0; n <= 16; n++) {
+            const k = (n + ((t * 14) % 1)) / 17, px = gp.x + (j ? 0.16 : -0.16) + (tg.x + sw - gp.x) * k, py = gp.y + (tg.y - gp.y) * k, pz = 1.22 + (0.35 + j * 0.15) * k + 2.2 * k * (1 - k);
+            g.fillStyle(0xffffff, 0.97).fillRect(sx(px, py) - 2 * u, sy(px, py, pz) - 2 * u, 4 * u, 4 * u);
+            if (n % 2) g.fillRect(sx(px, py) + (hash(n, gi + 31) - 0.5) * 6 * u, sy(px, py, pz - 0.12) - u, 2.4 * u, 2.4 * u);
+          }
+          // Where it lands: in his face, mostly.
+          for (let n = 0; n < 9; n++) { const an = hash(n + Math.floor(t * 20), gi * 7 + j) * 6.3, r = (0.1 + hash(n, j + 40) * 0.45), hx = tg.x + sw + Math.cos(an) * r; g.fillStyle(0xffffff, 0.95).fillRect(sx(hx, tg.y) - 1.6 * u, sy(hx, tg.y, 1.5 + Math.sin(an) * r) - 1.6 * u, 3.2 * u, 3.2 * u); }
+        }
+      });
+      // Soaked: it runs off them for the rest of the film.
+      if (wet > 0) targets.forEach((tp, i) => {
+        at?.(tp.x, tp.y, 0.36);
+        for (let n = 0; n < Math.round(20 * wet); n++) {
+          const dx = (hash(i * 13 + n, 21) - 0.5) * 0.7, z0 = 0.5 + hash(i * 13 + n, 22) * 1.2, fall = ((t * (0.5 + hash(i * 13 + n, 23))) % 1) * 0.35;
+          g.fillStyle(0xffffff, 0.92).fillRect(sx(tp.x + dx, tp.y) - 1.4 * u, sy(tp.x + dx, tp.y, z0 - fall) - 2.4 * u, 2.8 * u, 4.8 * u);
+        }
+      });
       at?.(mid.x, mid.y + 9, 0.2);
     }
     for (let i = 0; i < 110; i++) {
@@ -201,5 +271,5 @@ export class Afterparty {
     if (f) { f.classList.add("on", "mine"); setTimeout(() => f.classList.remove("on", "mine"), 500); }
   }
   /** A new day, a checkpoint: nothing of it left. */
-  reset(): void { if (this.act) { document.removeEventListener("pointerdown", this.act.skip, true); this.act = null; this.sc.cine = null; document.body.classList.remove("cine"); } this.done = true; this.quiet = false; this.freeze = undefined; document.body.classList.remove("after"); }
+  reset(): void { if (this.act) { document.removeEventListener("pointerdown", this.act.skip, true); this.act = null; this.sc.cine = null; document.body.classList.remove("cine"); } this.done = true; this.quiet = false; this.freeze = undefined; this.T = { ...T0 }; this.girls = []; document.body.classList.remove("after"); }
 }

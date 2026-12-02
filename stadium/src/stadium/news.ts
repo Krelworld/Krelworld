@@ -62,6 +62,10 @@ export function newsReport(w: World): Bulletin {
   if (f.maulings) lines.push(`A dog mauled ${f.maulings === 1 ? "one person" : `${f.maulings} people`}. Witnesses say it was "following instructions" from a heavy-set man in an England shirt.`);
   if (f.serviceDog) lines.push(`Stadium staff have been reminded that a Staffordshire bull terrier in a Stone Island collar is not an assistance animal.`);
   if (f.flares) lines.push(`${f.flares === 1 ? "A smoke flare was" : `${f.flares} smoke flares were`} let off. The army surplus store next to the ground says it "only sells them for boats".`);
+  // (WP8: what the supporters did after the whistle, which the paper used to know nothing about.)
+  if (f.riotGlass && f.riotLion) lines.push(`After the whistle a supporter was glassed and Lenny the Lion, the England mascot, was kicked by around sixty people. Police describe the mood as "good-natured".`);
+  else if (f.riotGlass) lines.push(`After the whistle a supporter received a pint glass to the face. Police say it was thrown "in a spirit of joy".`);
+  if (f.riotMilk) lines.push(`Two supporters sprayed the crowd with breast milk, on request. Trading standards say it "should have been pasteurised".`);
   if (f.pitchInvasions) lines.push(`A spectator ran onto the pitch${f.pitchInvasions > 1 ? ` ${f.pitchInvasions} times` : ""}. He was described as "large" and "not quick".`);
 
   // Blame.

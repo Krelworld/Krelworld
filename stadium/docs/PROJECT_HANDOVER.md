@@ -1,16 +1,19 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 7 (built, played on a phone-sized screen, through its critic; not deployed).** Update this file at the end of every package.
+**Updated 2 Dec 2026, end of work package 8 (built, merged and deployed; WP3, WP5, WP6 and WP8 are live and await the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 13:55 UTC** (packs `e35d0e2c25`): WP3,
-  WP5 and WP6 together, with the fixes from the owner's phone of 2 Dec, deployed on his word ("Go for it"). No
-  source map was uploaded (no Sentry CLI in this container), so stacks in Sentry for this build are unreadable.
-  Before it: every fast suite, `stress-capture`, `stress-chase`, `stress-faults`, `rampage` and `balls-buy` passed
-  on the build, and the slow `stadium` suite in full on the same code (73 of 73, finished just after the deploy);
-  `new` was last run in full before the WP5 critic's revisions.
-- **Branch:** `claude/determined-lamport-hhdywr`, pushed (WP7 is on `claude/nice-hawking-6it488`: see below). WP4 (the art benchmark) runs in another session on the
+- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 15:46 UTC** (packs `5729164f7f`): WP3,
+  WP5, WP6 and WP8 together, deployed on the owner's word ("Yes"). No source map was uploaded (no Sentry CLI in
+  this container), so stacks in Sentry for this build are unreadable. Before it: every fast suite, `new` (36 of
+  36) and `stadium` (73 of 73) in full, three stress sessions and `victory` in 3D (all before the critic's
+  revision of the evening; the ten scripted plays of the evening and its unit tests after it).
+- **WP8 (after the match) is built, played on a phone-sized screen in every branch and through a critic, merged
+  into the main branch and deployed (2 Dec 15:46 UTC): awaiting the owner, its judge by the roadmap.** It was
+  built on `claude/work-package-8-91vuew` (the session was first only allowed to push there) and merged back by
+  fast-forward on his word; that branch can be left alone.
+- **Branch:** `claude/determined-lamport-hhdywr`, pushed. WP4 (the art benchmark) runs in another session on the
   same branch: fetch and merge before every push, never force-push, and leave its files alone (Blender, Meshy,
   the benchmark assets).
 - **WP3 (hands-on quality) is built, played on a phone-sized screen and through its critic: awaiting the
@@ -106,6 +109,113 @@ the PA effect, "please remain calm", the re-recorded tannoy announcement for the
 6. A decoy ball with celebrations, or with a VAR complaint: the routine; VAR gridlock.
 7. Inside the ground, the tannoy microphone on the west concourse: press it a few times. Does the PA sound right?
    Try the bomb.
+## WP8: what was done
+
+After the final whistle (and the film on the pitch, if he was in the ground for a win) the evening now plays
+before the paper comes up. A tap is "next line"; "Skip scene" moves on; the paper, with its buttons, is where it
+always was, at the end.
+
+1. **Krunch News, made from what happened.** Penelope Gristle (the opening's newsreader) reads the result as the
+   story; Clive Bladder of Krunch Sport, down the line from the ground in a box, is beside himself. Then "In other
+   news from the ground": the two worst things that happened that day, each read deadpan with a small second strap
+   under the headline ("ALSO: MATCH BALL EXPLODES"; the result stays the headline), Clive brushing the first aside
+   ("Passion, Penelope! You can't coach that!"), and good night. Twenty-eight things the day can
+   contain have a line: deaths, the referee or a footballer killed, a worn face, the glass and the lion, each
+   special ball, the wall, the dog, no referee, two referees, the unappointed one, the twelfth man, the drinks, an
+   arrested player, the bus, a streak, the pie, the alarm, flares, being thrown out, a big bet; a day with nothing
+   in it is "being treated as suspicious". Different lines for each round, for penalties and for a forfeit.
+2. **The coach.** Grozz in his seat with a can; his phone, big enough to see, has Krunch News on it. "Police would
+   like to speak to a fat, bald England fan" (in a dress, in somebody else's face, dressed as a lion, wearing
+   nothing: whatever he ended the day as). He smirks, belches and drinks. Shezleigh rings about her nails money; he is vile; there is a knock at her
+   end; it is the police; "Ooh. 'Ello, officer. You'd better come in."; the line goes dead. He stops swaying and sweats. "...Someone must've
+   framed me."
+3. **Home, which is played.** "LATER. BASILDON." The front room: the kids have heard noises and Mum won't answer;
+   the ceiling thumps and sheds dust. Buttons that say what they do: **Take the shotgun** (on the sofa, glinting),
+   **Go upstairs**, **Talk to the kids**; a tap on the carpet walks him about. While there is a choice the buttons
+   sit straight under the picture.
+4. **The bedroom.** Nothing is shown: the bed bounces under a block of big squares, a helmet hangs on the
+   bedpost, his radio asks whether he is "still taking that statement in Basildon". Then:
+   - **Say nothing** (or wait twelve seconds: the bar on the button runs out): he gets his crisps out. "Hmm. Things
+     just got interesting." She sees him; the officer (thin, pale, a moustache; nothing on but his helmet and a long black bar that swings as he runs) goes out through the window;
+     a scream, a splat. "Finally warming up, are ya?"
+   - **Shout "OI!"**: they stop; the officer stands by the bed taking "a statement". Then **Tell him to get out**
+     ("And leave the helmet"; he goes, past Grozz, without it), or shoot.
+   - **Shoot him / Shoot her** (only with the shotgun): a flash, the head gone, the wall and the pillow red, and a
+     second choice about whoever is left ("Shoot her too" / "Leave it"; "Shoot him too" / "Let him run", and if he
+     runs it is through the window).
+5. **Downstairs afterwards**, blood on him if he fired. A child asks ("Dad, who was that man?", "something fell past
+   the window", "was that a bang?", "where's Mum?") and he lies, differently for each outcome ("She's left us. She
+   wanted different kids. Better ones."). The children are in none of the bedroom and are told nothing true.
+5a. **If the officer went out of the window, the last thing shown is the back garden** (owner, 2 Dec: "a grotesque
+   over the top scene... Ronson feasting on his twisted corpse"). No words. He lies in a dent in the patio with his
+   head on backwards, a leg over his own chest and the bar still on. He twitches once. Ronson trots in, sniffs,
+   opens him up, backs off with a rope of gut until it snaps, goes back in, takes a leg and shakes it about, takes
+   the head (it rolls down the patio and stops face up), then gets hold of the long bar, which stretches a long way
+   before it comes; he sits down with it and belches. About thirteen seconds. Built after the deploy of 15:46:
+   **not yet live**, and seen by the builder only (two replayed branches, a frame every half second), not by a critic.
+5b. **A scene in the film on the pitch, before the glass** (owner, 2 Dec; `afterparty.ts`), when there are two women
+   among the supporters (there were in every session played; with fewer the film is as it was). Grozz and the lads
+   bellow "Get your fucking tits out!"; the two of them throw their tops in the air and oblige, under black bars;
+   Grozz: "'Ow about some breast milk!"; the lads: "Yeah! Breast milk!"; and they get it, in thick white jets swept
+   across all of them, Grozz first, soaked and dripping for the rest of the film. Then he glasses the man beside
+   him as before. It adds nine seconds (the glass is now at about 14.5 s; a tap after 2.5 s still skips the lot).
+   Krunch News and the paper have a line for it. Shouts recorded by `tools/afterparty-voices.py` (Grozz's own
+   voice; the lads and the women are library voices laid over each other): unheard. Seen held still at eight
+   moments in 3D (`victory-milk`), by the builder only; **not yet live**. The old `victory` scenario's stills are
+   now nine seconds early for everything after the victory.
+6. **What carries to the next match** (`Campaign.home`): whether Shezleigh is alive, whether the officer is, and
+   how wanted Grozz is. One step more wanted for each person he shot; one step less if he sent the officer out
+   (who has it dropped), and then the police helmet is in his bag for the semi-final. The bag screen and the next
+   match's start card say which it was in a sentence. If she is dead, ringing her rings out ("Then you remember"),
+   and a later win has no call and no home scene.
+7. **Defeat has its own ending.** The news in mourning ("Flags are at half mast. Several have been set on fire."),
+   Clive in pieces, the day's incidents overshadowed, "who is to blame... a fat, bald England fan". On a darker
+   coach: "That's slander, that. I'm big-boned." Shezleigh rings to say it is on the telly; "It's FIFA!"; "Four
+   years. Four fucking years. And I'll be ready." ENGLAND ARE OUT. Then the paper.
+8. **The paper knows more.** It reports the glass and the lion (it used to show a photograph of the glassing over
+   "Incidents: 0"), has a line about Basildon after a win, and no longer repeats the score under the title.
+
+108 recorded lines (under nine minutes in all; a win plays about two minutes untapped, a defeat about one; 3.4 MB
+added to the audio pack), five new sound effects, three new pictures
+(the bedroom, the shotgun, Clive). Written and built by this one session on Fable; the critic was a helper on Fable at medium effort.
+The roadmap's Opus builder was not used.
+
+## WP8: what was and was not seen (and not heard)
+
+**Nobody has heard any of it.** The session cannot listen. The opening's voices were recovered from the account's
+history and reused; Clive, the officer and his radio were cast by description; sixteen recordings were read back
+as text by a transcriber and all said their lines. Whether Shezleigh and the kids sound as they do in the opening
+(their pitch treatment was a guess) is for the owner's ear.
+
+Seen (phone-sized headless Chromium, 390 by 664): the evening by itself in ten scripted plays, a frame of every
+line and of every choice (`tools/qa/evening.cjs`; runs `watch`, `idle`, `spared`, `nogun`, `him`, `oi-both`,
+`her-run`, `her-him`, `widow`, `lose`): every outcome of the bedroom reached, each with its own scene downstairs;
+the news for a quarter-final, a semi-final, a final, penalties, a defeat and a day with nothing in it; the
+description for plain, a worn face, the lion and nothing on; a later win when she is dead. And once in the real
+game, in 3D (`evening-e2e`): a win watched from a seat, the film on the pitch, the evening starting by itself, the
+shotgun, "OI!", the officer sent out, the paper with Basildon in it, the bag screen saying he has a police helmet,
+and the semi-final's start card saying so too, with the helmet in his stash and no page errors. Skipping the home
+scene part-way was pressed once (it ends as "said nothing").
+
+Not seen or heard: any of it on a real iPhone; any sound; anything in motion (the scripted player takes a frame
+as each line starts and moves on, so the walk, the dive through the window, the shots and the falling body were
+seen only as stills either side of them); a landscape screen; a defeat or a second and third evening in the real
+game (played only by itself); "Skip scene" in the news and on the coach; ringing a dead Shezleigh at the
+semi-final (unit of code read, not played); the evening over the 2D fallback of the ground. After the critic the
+revision was looked at by the builder only.
+
+## For the owner's phone and ear (WP8)
+
+1. Win a match from a seat in the ground. After the film on the pitch the news should start by itself. Are the
+   three "other news" items things you actually did?
+2. On the coach: does the description match how you ended the day (try it in the dress)? Do Grozz, Shezleigh and
+   the newsreader sound like the opening's?
+3. At home, play it four times: say nothing; shout and send him out; take the shotgun and shoot one; shoot both.
+   The kids' question and his lie should differ each time.
+4. Continue to the semi-final: the bag screen and the start card should say what happened in Basildon. After
+   sending the officer out you should own a police helmet. If you shot her, ring Shezleigh from the phone.
+5. Lose a match (sit and do nothing until England go out): the news, the coach, ENGLAND ARE OUT, the paper.
+6. Say whether it is too long. Each scene can be skipped; a tap moves a line on.
 
 ## WP6: what was done
 
@@ -427,6 +537,18 @@ checked by the builder and the tests only):
 - The tannoy is the west concourse microphone, inside the ground: the bomb threat cannot be made from outside.
 - The tannoy's chime goes against the old "no tannoy jingle" rule: on the owner's word, before Grozz's own lines only.
 - 21,000 ElevenLabs characters used this package (993,013 of 1,159,799; the month resets 13 Dec).
+WP8 (CRITIC_LOG.md, 2 Dec):
+- The officer's new look and long bar (owner's note, 2 Dec) were seen in four replayed branches by the builder only, after the critic.
+- Nobody has heard it. The treatment that makes Shezleigh and the kids sound as they do in the opening was guessed.
+- On the coach there is one picture of Grozz and one of Shezleigh whatever is said; after a defeat the lads behind
+  him still have their fists in the air. The front room is whole again, though he smashed it in the opening.
+- The call and the bedroom are the same after every win (the later rounds are to be rebuilt in WP11 and WP12).
+- "Skip scene" at home ends the evening as if he had said nothing: the officer dies. Nothing says so on the button.
+- The paper repeats in print two things the bulletin has just said.
+- The shotgun cannot be taken to the next match (weapons are WP9). The helmet can.
+- The audio pack is now about 33 MB, fetched whole at start-up.
+- The ground is put to sleep under the evening (`loop.sleep()`), and woken for the paper: seen working in a
+  desktop browser only.
 
 WP6 (CRITIC_LOG.md, 2 Dec; the leftovers were closed the same day on the owner's word, see item 7 above):
 - Nobody has heard the commentary. The voices, the levels against the crowd and the pub's muffle are guesses.
@@ -539,6 +661,11 @@ Commit messages end with the attribution lines the session specifies.
 
 ## Tests
 
+Since WP8 `aftermath` (10: the bulletin for every kind of day, every line recorded as written, the tally, the
+outcomes, the flags carried to a semi-final). **On the WP8 build (2 Dec): all fifteen fast suites pass; `new` in
+full (36 of 36); `stress-capture`, `stress-faults` and `stress-chase` pass in 3D and `victory` plays to the paper
+with no page errors; and `stadium` in full (73 of 73).** (The stress sessions and the slow suites were run before the critic's
+revision, which changed only `evening.ts`, the bulletin's length and the tests of it.)
 Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`, `scheme_bent`,
 `phone`, and since WP3 `hands` (7), `roles` (9), `custody` (8); since WP5 `balls` (26); since WP6 `booth` (5: the
 line bank, ten matches through the booth, priorities and expiry, the broadcast camera, the shoot-out and penalties). **All pass on the merged
@@ -566,9 +693,9 @@ copy of the build.
 3. WP4 is running in another session; its verdict decides whether the worn face and the capture animations are
    redone on rigs.
 4. WP7's leftovers (CRITIC_LOG.md): see "Known bugs and risks". The owner's stop after WP7 is "is the quarter-final fun".
-5. Next to build: WP8 (after the match: Krunch News, the coach, home, the defeat endings; the film in `afterparty.ts`
-   is where its story starts, and the news will want to know that the glass, the lion, a bomb threat over the tannoy
-   and whatever the Preparation Centre did happened: nothing records them yet).
+5. WP7 and WP8 meet: the news (`aftermath.ts`) knows nothing yet of the Preparation Centre or of a bomb threat over the
+   tannoy; each wants a fact there and a line for Penelope if the news should mention it.
+6. Next to build: WP9 (weapons and money).
 
 ## To resume in a fresh session
 

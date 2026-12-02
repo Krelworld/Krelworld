@@ -7,6 +7,7 @@ import type { Actor, WorldState } from "../core/types";
 import { createWorld, spawnActor, stepWorld, type World } from "../core/world";
 import { createMatch, TEAMS } from "../football/setup";
 import { arrivalSpot, BOUNDS, KICKOFF_AT, KO_HOLD, KO_HOLD_MAX, PACE, rushAt, setBreaches, setKickoff, setVenue, SOLID, SPOTS, VENUE, type Venue } from "./layout";
+import { watchDay } from "./aftermath";
 import { newCampaign, type Campaign } from "./campaign";
 import { mayPass, newNpc, resetPathBudget, say, secs, spawnFan, spawnStaff, stepNpc } from "./npc";
 import { installBetting, installSettlement } from "./betting";
@@ -284,6 +285,8 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
     w.bus.emit({ type: "heat_shed", t: s.tick, who: v.id });
   });
   installSettlement(w);
+  // (WP8: the evening news is made from what happens today.)
+  watchDay(w);
   const g: Game = { w, checkpoints: [], opp: oppKey, venue: venueId, campaign };
   saveCheckpoint(g, "arrival", "Arrival outside the ground");
   if (typeof window !== "undefined") startRecording(g, seed);

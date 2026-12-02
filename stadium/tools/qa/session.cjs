@@ -16,6 +16,9 @@
 // that waits on audio). "audioHang": true makes sound decoding never answer, as an iPhone's can: from the
 // start, or from the moment a step sets window.__hang = true if "audioHang" is "later".
 //
+// "evening": true plays the evening after the match (Krunch News, the coach, home) before the paper; otherwise
+// a scripted session goes straight to the paper, as it did before there was an evening.
+//
 // Needs a built game served somewhere (default: it serves dist/stadium itself on a free port).
 // A scenario is { name, seed, steps: [...] }. Steps:
 //   { "do": "wait", "s": 5 }                       let the game run
@@ -87,7 +90,7 @@ function serve(dir) {
     const real = AC.prototype.decodeAudioData;
     AC.prototype.decodeAudioData = function (...a) { if (window.__hang) return new Promise(() => {}); return real.apply(this, a); };
   }, hang !== "later");
-  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}`;
+  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}${scen.evening ? "" : "&noevening"}`;
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
   await p.click("#start");

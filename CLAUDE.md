@@ -40,6 +40,7 @@ The owner's original briefs are in `stadium/docs/briefs/` as text. Do not reread
 - `test/stadium.test.ts` and `test/new.test.ts` are slow (tens of minutes): use `--test-name-pattern`.
 - Play it on a phone-sized screen: `node tools/qa/session.cjs tools/qa/scenarios/<name>.json --3d` (frames in `qa-out/`).
 - Play it as text: `npx tsx tools/qa/textplay.ts --seed s --cmds file.txt`
+- Play the evening after the match by itself: `node tools/qa/evening.cjs NAME '{"win":true,"facts":["riot"]}' 'gun,up,oi,out'` (frames in `qa-out/evening-NAME/`).
 - Deploy (after tests): see PROJECT_HANDOVER.md. Live at https://krelworld.github.io/Glory-Quest/
 
 ## Names (canonical)

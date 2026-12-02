@@ -3292,7 +3292,7 @@ export class StadiumScene extends Phaser.Scene {
       }
       // Ronson set on somebody: the picture takes in him and his man as well as Grozz (it used to happen off screen).
       { const dg = st.dog, dog = dg && dg.state === "sicced" ? s.actors[dg.id] : undefined;
-        if (dog && !this.cine) { const d = Math.hypot(dog.x - pc.x, dog.y - pc.y); if (d < 20) { const f = d < 9 ? 0.5 : 4.5 / d + 0.2, fx = pc.x + (dog.x - pc.x) * f, fy = pc.y + (dog.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; } } }
+        if (dog && !this.cine) { const d = Math.hypot(dog.x - pc.x, dog.y - pc.y); if (d < 20) { const f = d < 9 ? 0.62 : 5.6 / d + 0.2, fx = pc.x + (dog.x - pc.x) * f, fy = pc.y + (dog.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; } } }
       if (this.cine?.focus) { tx = P.sx(this.cine.focus.x, this.cine.focus.y); ty = P.sy(this.cine.focus.x, this.cine.focus.y) - P.S; }
       else if (this.cine?.lead) { tx = P.sx(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y); ty = P.sy(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y) - P.S; }
     }

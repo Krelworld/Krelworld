@@ -94,10 +94,11 @@ export class Finale {
       if (g) {
         const dx = g.x - pc.x, dy = g.y - pc.y, l = Math.hypot(dx, dy) || 1;
         // (A man on a horse stops a horse's length off.)
-        const off = g.npc?.mounted ? 1.7 : 0.8;
-        act.g = { id: g.id, x0: g.x, y0: g.y, ax: pc.x + (dx / l) * off, ay: pc.y + (dy / l) * off };
+        // He takes him from the side he came from and a touch behind, so Grozz is never hidden by the man who has him.
+        const off = g.npc?.mounted ? 1.7 : 0.85, side = dx >= 0 ? 1 : -1;
+        act.g = { id: g.id, x0: g.x, y0: g.y, ax: pc.x + side * off, ay: pc.y - 0.14 };
         // Dragged off the way the man came.
-        act.away = { x: dx / l, y: dy / l };
+        act.away = { x: side * 0.97, y: 0.24 };
         act.from = { x: g.x, y: g.y };
       }
     }

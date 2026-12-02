@@ -170,6 +170,9 @@ const QF_WALLS: Wall[] = [
   // Stewards' cabin, door on the west side facing the service road.
   wall(76, 50, 88, 50.5, 2.8, CABIN, 0x8a9a7a), wall(76, 57.5, 88, 58, 2.8, CABIN, 0x8a9a7a),
   wall(76, 50, 76.5, 52, 2.8, CABIN, 0x8a9a7a), wall(76, 55, 76.5, 58, 2.8, CABIN, 0x8a9a7a), wall(87.5, 50, 88, 58, 2.8, CABIN, 0x8a9a7a),
+  // Its doorway: open to everyone, except to a man the stewards are holding in there while the custody
+  // steward is up and watching (npc.ts mayPass). Nothing is drawn for it.
+  wall(76, 52, 76.5, 55, 2.8, CABIN, 0x8a9a7a, "cabindoor"),
 ];
 
 /** Street furniture you bump into: queue barriers, bins, bollards, lamp posts, the vans. */
@@ -337,6 +340,16 @@ const QF_SPOTS = {
   kiosk: { x: 30, y: 43.2 },
   kioskCounter: { x: 30, y: 40.8 },
   cabinDoor: { x: 75, y: 53.5 },
+  /** Held in the stewards' cabin (the game's detention, outside the ground): the bench along the front
+   *  where he's sat, the other detainee's end of it, the custody steward's chair behind the desk, the
+   *  confiscation locker in the corner, where the steward takes his radio calls (round the side, out of
+   *  sight of the door), and where he skives when there's nobody to hold (round the back). */
+  cabinBench: { x: 80.2, y: 56.7 },
+  cabinMate: { x: 78, y: 56.8 },
+  cabinDesk: { x: 83, y: 52.4 },
+  cabinLocker: { x: 86.2, y: 51.4 },
+  cabinCall: { x: 79, y: 47.6 },
+  cabinBack: { x: 89.7, y: 54.6 },
   policeVan: { x: 32, y: 54.5 },
   hotelLobby: { x: 83, y: -24 },
   dogPost: { x: -50.5, y: 82.4 },

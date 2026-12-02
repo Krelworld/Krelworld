@@ -19,7 +19,7 @@ const lorryOf = (w: World, cargo: string | undefined) => Object.values(w.state.s
 /** One line on what pressing it will do. Empty when the label already says it all. */
 export function whatItDoes(w: World, pc: Actor, o: Option): string {
   const s = w.state, st = s.stadium!, tick = s.tick, a = o.action, L = o.label;
-  if (o.sheet) return o.sheet.kind === "rumour" ? "It needn't be true. It'll get round." : o.sheet.kind === "report" ? "The copper goes and searches whoever you name." : o.sheet.kind === "bribe" ? "Money for a favour. Some won't take it." : o.sheet.kind === "loot" ? "His money, and anything he's carrying." : "";
+  if (o.sheet) return o.sheet.kind === "rumour" ? "It needn't be true. It'll get round." : o.sheet.kind === "report" ? "The copper goes and searches whoever you name." : o.sheet.kind === "bribe" ? (st.custody && w.state.actors[o.sheet.who]?.npc?.job === "warden" ? "Enough, and he forgets you were ever in here." : "Money for a favour. Some won't take it.") : o.sheet.kind === "loot" ? "His money, and anything he's carrying." : "";
   if (!a) return "";
   const t = a.target?.k === "actor" ? s.actors[a.target.id] : undefined;
   const it = a.item ? s.items[a.item] : undefined;
@@ -97,7 +97,7 @@ export function statusOf(w: World, pc: Actor): Status | null {
   if (st.custody || st.recover) return null; // those have their own strip
   if (pc.heldBy) {
     const i = s.actors[pc.heldBy]?.npc?.intent;
-    return { title: "GOT YOU", text: i === "warn" ? "A warning. He's walking you back out." : i === "detain" ? "He's taking you to the security cabin." : i === "eject" ? "He's putting you out of the ground." : i === "arrest" ? "You're nicked." : "He's got hold of you.", wait: false };
+    return { title: "GOT YOU", text: i === "warn" ? "A warning. He's walking you back out." : i === "detain" ? (PACE.calm ? "He's taking you to the stewards' cabin, outside the ground." : "He's taking you to the security office.") : i === "eject" ? "He's putting you out of the ground." : i === "arrest" ? "You're nicked." : "He's got hold of you.", wait: false };
   }
   if (pc.hiddenIn && pc.hiddenIn !== "car") {
     const v = lorryOf(w, pc.hiddenIn), it = s.items[pc.hiddenIn];

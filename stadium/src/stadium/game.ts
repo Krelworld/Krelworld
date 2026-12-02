@@ -94,7 +94,9 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
 
   const w = createWorld(seed);
   const s = w.state, r = s.rng.world;
-  const locker = spawnItem(s, "locker", { k: "ground", x: SPOTS.locker.x, y: SPOTS.locker.y });
+  // The confiscation locker. In the game it lives in the stewards' cabin outside the ground, where they hold people.
+  const lockAt = PACE.calm ? SPOTS.cabinLocker : SPOTS.locker;
+  const locker = spawnItem(s, "locker", { k: "ground", x: lockAt.x, y: lockAt.y });
   const st: StadiumState = {
     pc: "pc", arrivedAt: 0, gates: {}, vehicles: {}, banned: [], wanted: [], incidents: [], admitted: false, warnings: 0,
     ending: null, flags: {}, doorPass: null, detainedUntil: 0, policeCalled: false, locker: locker.id, dosed: {}, smoke: [], breaches: [], tipoffs: [], dog: null,
@@ -188,6 +190,9 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   spawnBricks(w);
   // The gate and door stewards carry their own radios in the game (worth nicking, worth pawning).
   if (PACE.calm) for (const id in s.actors) { const a = s.actors[id]; if (a.npc && ["turnstile", "doorguard", "gateguard"].includes(a.npc.job)) spawnItem(s, "radio", { k: "pocket", a: a.id }); }
+  // In the game, the custody steward: skiving round the back of the stewards' cabin until there's somebody
+  // to hold in it (security.ts). From there he can't see in, or see the door.
+  if (PACE.calm) staff("warden", "steward", "Steward Malcolm", SPOTS.cabinBack, VENUE.id === "sf" ? W : E);
   // Things to hit people with: empties on the pub tables and round the bins, chairs in the pub,
   // pint glasses on the concourse bar, and the corner flags.
   const mx = (x: number) => (VENUE.id === "sf" ? -x : x);

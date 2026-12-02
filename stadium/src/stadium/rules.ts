@@ -19,7 +19,7 @@ import { endPeriod } from "../football/match";
 import { beginRestart } from "../football/restarts";
 import { areaAt, SPOTS, TURNSTILES, VENUE, WALLS, PACE } from "./layout";
 import { FAN_POOL, say, STAFF_LINES } from "./npc";
-import { alert, crime, isSecurity, struggle, wantedMatch, witnessesOf } from "./security";
+import { alert, crime, isSecurity, letOut, struggle, wantedMatch, witnessesOf } from "./security";
 import { inDrag, isCreep, selfDefence } from "./drag";
 import { cargoOpen } from "./vehicles";
 import { holdOpen } from "./bus";
@@ -69,8 +69,8 @@ export function pawnOffer(def: string): number {
 }
 
 const near = (a: Actor, b: { x: number; y: number }, r: number) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
-/** Held in the security office, the chief's always within earshot. */
-const heldBy = (w: World, a: Actor, t: Actor) => !!w.state.stadium!.detainedUntil && a.id === w.state.stadium!.pc && t.npc?.job === "chief" && Math.hypot(a.x - t.x, a.y - t.y) < 12;
+/** Held in the security office (or, in the game, the stewards' cabin), the man holding you is always within earshot. */
+const heldBy = (w: World, a: Actor, t: Actor) => a.id === w.state.stadium!.pc && Math.hypot(a.x - t.x, a.y - t.y) < 12 && ((!!w.state.stadium!.detainedUntil && t.npc?.job === "chief") || (!!w.state.stadium!.custody && t.npc?.job === "warden"));
 const targetActor = (w: World, act: Action) => (act.target?.k === "actor" ? w.state.actors[act.target.id] : undefined);
 const targetItem = (w: World, act: Action) => (act.target?.k === "item" ? w.state.items[act.target.id] : undefined);
 
@@ -98,6 +98,7 @@ export function hasWord(w: World, pc: Actor, t: Actor): boolean {
   if (!n || t.fb || t.off || n.job === "player" || n.job === "official" || n.job === "dog" || t.dead) return false;
   if (st.scenarioTalk?.[t.id]) return true;
   if (n.job === "chief" && st.detainedUntil && pc.id === st.pc) return true;
+  if (n.job === "warden" && st.custody && pc.id === st.pc) return !st.flags.sobStory;
   if ((n.grudge?.[pc.id] ?? 0) >= 1) return false;
   const own = !!n.lines?.length && n.lines !== STAFF_LINES.local && n.lines !== FAN_POOL;
   if (n.job === "fan" || n.job === "local") return n.shop ? (own && (n.said ?? 0) < n.lines!.length) : (own && (n.said ?? 0) < n.lines!.length) || (n.talked ?? 0) < 3;
@@ -205,13 +206,15 @@ export function installRules(): void {
       const t = targetActor(w, act)!, n = t.npc!;
       // Held in his office: a sob story. Once. He might just be sick of the sight of you.
       const st0 = w.state.stadium!;
-      if (n.job === "chief" && st0.detainedUntil && actor.id === st0.pc) {
+      if (((n.job === "chief" && st0.detainedUntil) || (n.job === "warden" && st0.custody)) && actor.id === st0.pc) {
         // In a frock, he's a patronising arse about it.
         const frock = inDrag(w, actor);
         if (st0.flags.sobStory) { say(w, t, pick(w.state.rng.world, frock ? ["Oh, don't cry, love, your mascara'll run.", "Calm down, sweetheart. Deep breaths.", "Is it that time of the month, darling?"] : ["Heard it.", "Save it for the magistrate.", "No."]), 3); return; }
         st0.flags.sobStory = 1;
         if (!st0.policeCalled && chance(w.state.rng.world, 0.3)) {
-          say(w, t, frock ? "...Oh, go on then, love. Off you pop. And leave the football to the men, eh?" : "...Oh, for God's sake. Go on. Get out of my sight before I change my mind.", 4);
+          const line = frock ? "...Oh, go on then, love. Off you pop. And leave the football to the men, eh?" : "...Oh, for God's sake. Go on. Get out of my sight before I change my mind.";
+          if (st0.custody) { letOut(w, line); return; }
+          say(w, t, line, 4);
           st0.detainedUntil = 0; st0.gates.officedoor = { until: w.state.tick + 600, for: actor.id };
           w.bus.emit({ type: "released", t: w.state.tick, who: actor.id });
         } else say(w, t, pick(w.state.rng.world, frock ? ["Aww. Did the big scary football get too much for you, love?", "Don't you worry your pretty little head. The police'll sort it.", "Does your husband know you're out, sweetheart?"] : ["Your nan's not ill. Sit down.", "Crying won't help. It's making it worse, if anything.", "That's the third dead grandad today."]), 4);
@@ -542,7 +545,7 @@ function bribe(w: World, by: Actor, t: Actor, amount: number): void {
   }
   if (isSecurity(t)) {
     if (n.job === "police") return refuse("Bribing a police officer. That's a new one.", 3);
-    const need = n.job === "chief" ? 50 : 20;
+    const need = n.job === "chief" ? 50 : n.job === "warden" && st.custody ? 40 : 20;
     if (amount < need) return refuse("That won't even buy me a pint.", 0);
     if (chance(r, n.job === "chief" ? 0.4 : 0.55)) {
       accept("I didn't see anything.");
@@ -551,6 +554,8 @@ function bribe(w: World, by: Actor, t: Actor, amount: number): void {
       if (n.job === "turnstile") { const g = turnstileNear(t) ?? turnstileNear(by); if (g?.gate) st.gates[g.gate] = { until: s.tick + 240, for: by.id }; }
       if (n.job === "doorguard") { st.doorPass = by.id; st.gates.staffdoor = { until: s.tick + 240, for: by.id }; }
       if (n.job === "chief" && st.detainedUntil) { st.detainedUntil = 0; st.policeCalled = false; st.gates.officedoor = { until: s.tick + 600, for: by.id }; }
+      // A paid custody steward: the cabin door's yours, and nobody saw you go.
+      if (n.job === "warden" && st.custody && by.id === st.pc) letOut(w, "Door's that way. I was never here. Neither were you.");
       return;
     }
     return refuse("Are you trying to bribe me?", 1);

@@ -366,12 +366,12 @@ class StadiumScene extends Phaser.Scene {
         setTimeout(() => { $("fade").classList.remove("on"); this.cutDone = false; }, 420);
       }
       if (e.type === "broke_free" && e.who === this.s.stadium!.pc) this.hint("You broke free. Run!");
-      // Detained: a place, not a screen. You're put in the holding room behind a fade (no march), the
-      // score stays up, you can move, and a strip says how long is left with a button to sit it out.
+      // Detained: a place, not a screen. You're put in the stewards' cabin outside the ground behind a fade
+      // (no march), the score stays up, you can move, and a strip says how long is left with a button to sit it out.
       if (e.type === "custody" && e.who === this.s.stadium!.pc) {
         const el = $("custody");
         el.className = "strip";
-        el.innerHTML = `<b>DETAINED</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
+        el.innerHTML = `<b>HELD IN THE CABIN</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
         el.hidden = false; this.closeRing(); this.closeSheet(); $("roomCard").hidden = true;
         el.querySelector("button")!.addEventListener("click", () => { this.setSpeed(6); this.audio.play("tap", 0.5); });
         const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500);
@@ -383,7 +383,7 @@ class StadiumScene extends Phaser.Scene {
       if (e.type === "custody_end" && e.who === this.s.stadium!.pc) {
         $("custody").hidden = true; this.setSpeed(1);
         if (!e.escaped) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 450); this.roomSnap = true; }
-        this.hint(e.escaped ? "Out. He'll notice you've gone." : "Let out. The world's moved on while you were in there.");
+        this.hint(e.bribed ? "Out of the cabin, and nobody saw a thing. You're outside the ground." : e.escaped ? "Out of the cabin. He'll notice you've gone." : "Let out of the stewards' cabin, outside the ground. The world's moved on.");
       }
       if (e.type === "action" && e.action.actor === this.s.stadium!.pc && e.action.verb === "take" && e.action.item) {
         const it = this.s.items[e.action.item];
@@ -1260,7 +1260,8 @@ class StadiumScene extends Phaser.Scene {
       turnstile: vest ? "Turnstile. In that vest, just flash it at the turnstile steward: you're working." : "Turnstile. Show a ticket (the ticket office, or the tout by the plaza), flash a press pass, wear a steward's hi-vis, or tell them the dog's a service dog.",
       staffdoor: ap.role === "steward" || ap.role === "catering" || ap.role === "cleaner" ? "Staff door. The doorman lets staff in: walk up to him looking like you belong." : "Staff door: staff only. Dress as a steward, a cleaner or catering (the charity shop, or someone's clothes), and the doorman waves you in.",
       playersdoor: "Players' entrance: it takes the kit man's swipe card. Wally's got it on him. Or hide in his laundry hamper by the door and get wheeled in.",
-      officedoor: "Security office. A staff pass gets you in, or flatten the chief. Being caught gets you in too.",
+      officedoor: "Security office. A staff pass gets you in, or flatten the chief.",
+      cabindoor: "He's watching the door. Wait till he's called out, sign his form, or make it worth his while.",
       servicegate: "Service gate: it opens for deliveries. Hide in the back of the delivery lorry, or drive something big through it.",
     };
     for (const wl of SOLID) {
@@ -2304,6 +2305,7 @@ class StadiumScene extends Phaser.Scene {
     const world = sprites ? this.worldThings(things, onScreen) : { hides: (_w: unknown) => false, low: (_w: unknown) => null as BuildingSpec | null };
     this.wallSeen = new Set();
     for (const wl of SOLID) {
+      if (wl.gate === "cabindoor") continue; // an open doorway (only shut on a man being held in there)
       if (!onScreen(wl.x + wl.w / 2, wl.y + wl.h / 2, 200 + Math.max(wl.w, wl.h) * P.S / 2)) continue;
       if ((!this.stage && world.hides(wl)) || (sprites && wl.prop)) continue;
       const open = wl.gate && st.gates[wl.gate] && st.gates[wl.gate].until > tick;
@@ -4569,7 +4571,7 @@ class StadiumScene extends Phaser.Scene {
     if (area.name !== this.lastArea) { this.lastArea = area.name; this.areaShownAt = performance.now(); }
     const fresh = performance.now() - this.areaShownAt < 2200;
     const where = busV?.drivenBy === pc.id ? `Driving the ${m.teams[1].name} team bus` : pc.hiddenIn === "car" ? `Driving a nicked ${st.myCar?.kind === "policecar" ? "police car" : st.myCar?.kind === "taxi" ? "black cab" : "motor"}` : pc.hiddenIn ? (pc.hiddenIn === busV?.cargo ? "Hiding in the bus's luggage hold" : `Hiding in the back of the ${VENUE.delivery.name}`) : pc.heldBy ? "Being frogmarched"
-      : bad ? `${area.name} · you shouldn't be here` : "";
+      : bad && !st.custody ? `${area.name} · you shouldn't be here` : "";
     void fresh;
     const wEl = $("where");
     const lorryV = statusOf(this.w, pc);

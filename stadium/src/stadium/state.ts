@@ -2,7 +2,7 @@
 import type { Id, Role } from "../core/types";
 
 export type Job =
-  | "dog" | "fan" | "local" | "turnstile" | "doorguard" | "gateguard" | "pitchsteward" | "patrol" | "corridor" | "chief"
+  | "dog" | "fan" | "local" | "turnstile" | "doorguard" | "gateguard" | "pitchsteward" | "patrol" | "corridor" | "chief" | "warden"
   | "police" | "barman" | "seller" | "cleaner" | "driver" | "worker" | "cook" | "player" | "official" | "armed" | "kitman" | "groundsman" | "press" | "mascot" | "para" | "cleanup";
 
 export type Task =
@@ -189,8 +189,11 @@ export interface StadiumState {
   fstates?: import("./fstates").FState[];
   loos?: import("./social").Loo[];
   stims?: import("./machine").Stim[]; problems?: import("./machine").Problem[]; machineSeq?: number;
-  /** Held by security (the game's detention): time passes, then he's let out. */
-  custody?: { until: number; taken: string[]; away?: number; mate?: Id; said?: number; goals?: number; eng?: number; nicked?: boolean; signed?: boolean };
+  /** Held by security (the game's detention, in the stewards' cabin outside the ground): time passes, then
+   *  he's let out by the cabin door. `had` is what he was carrying once they'd emptied his pockets and `mine`
+   *  what went in the locker (anything else he picks up in there while watched is taken off him again);
+   *  `bribed` is set once the custody steward has been paid, talked round or otherwise looked the other way. */
+  custody?: { until: number; taken: string[]; away?: number; mate?: Id; said?: number; goals?: number; eng?: number; nicked?: boolean; signed?: boolean; had?: Id[]; mine?: Id[]; bribed?: boolean };
   /** Out cold in the medical room until this tick. */
   recover?: { until: number; calmed?: boolean };
   /** A fan's pint left on the wall while he's away (lulls.ts). */

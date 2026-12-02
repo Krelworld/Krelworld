@@ -10,10 +10,10 @@ import { DT, type Actor, type Id } from "../core/types";
 import type { World } from "../core/world";
 import { areaAt, arrivalSpot, BOUNDS, PACE, SPOTS, VENUE, type Area } from "./layout";
 import { findPath, GH, GW, lineOfSight, navGrid } from "./nav";
-import { follow, goTo, say } from "./npc";
+import { follow, goTo, say, wardenOf, wardenWatching } from "./npc";
 import type { Npc } from "./state";
 
-export const SECURITY_JOBS = new Set(["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "police"]);
+export const SECURITY_JOBS = new Set(["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "police", "warden"]);
 export const isSecurity = (a: Actor) => !!a.npc && SECURITY_JOBS.has(a.npc.job);
 
 /** People the stadium keeps an eye on: the player, and later his echoes. */
@@ -169,7 +169,7 @@ export function crime(w: World, by: Actor, what: string, severity: number, victi
 
 /** What stewards say at each step: a few ways of saying it, so it isn't the same line every time. */
 export const STW_LINES = {
-  detain: ["You're coming with me.", "Right, you. Office. Now.", "Got you, you little sod.", "That's enough of that. You're coming with me."],
+  detain: ["You're coming with me.", "Right, you. That's you held.", "Got you, you little sod.", "That's enough of that. You're coming with me."],
   eject: ["Right. Out you go.", "You're done, pal. Out.", "Come on. Out. Now."],
   warn: ["You can't be in here, pal. Come on.", "Wrong way, mate. Back you go.", "Staff only, sunshine. Out."],
   arrest: ["You're nicked, sunshine."],
@@ -459,11 +459,11 @@ function escort(w: World, g: Actor): void {
 function resolveNow(w: World, g: Actor, t: Actor): void {
   const s = w.state, st = s.stadium!, n = g.npc!, intent = n.intent;
   // Already being held, and caught at something in the room: he's sat back down and it's ten minutes more.
-  if (st.custody && t.id === st.pc && areaAt(t.x, t.y).id === "security") {
+  if (st.custody && t.id === st.pc && areaAt(t.x, t.y).id === "cabin") {
     t.heldBy = undefined;
     say(w, g, "Sit DOWN. That's another ten minutes on your stay.", 3.5);
     st.custody.until += 60 * 10;
-    t.x = SPOTS.holding.x; t.y = SPOTS.holding.y;
+    t.x = SPOTS.cabinBench.x; t.y = SPOTS.cabinBench.y;
     calmDown(w, t, 20);
     setMode(w, g, "routine");
     if (n.post) n.plan.push({ k: "go", ...n.post });
@@ -481,32 +481,11 @@ function resolveNow(w: World, g: Actor, t: Actor): void {
   } else if (intent === "eject") {
     eject(w, g, t);
   } else {
-    // Detained. Bad enough and the police take him (the day's over); otherwise he's held while time
-    // passes, anything dodgy taken off him, and let out by the office door to find the world moved on.
-    if (n.crime >= 3 || st.incidents.some((i) => i.by === t.id && i.severity >= 3)) { finishArrest(w, t, "The police collected him from the security office."); return; }
-    const taken: string[] = [];
-    for (const id of [t.hand, ...t.pockets]) {
-      if (!id) continue;
-      const it = s.items[id];
-      if (hasProp(it, "weapon") || hasProp(it, "illicit") || hasProp(it, "substance")) { moveItem(s, id, { k: "in", c: st.locker }); taken.push(defOf(it).name.toLowerCase()); }
-    }
-    // Held in the security office: a room, not a screen. He can sit it out, or not.
-    t.x = SPOTS.holding.x; t.y = SPOTS.holding.y; t.facing = 0; t.seated = false; t.moveX = t.moveY = 0;
-    st.custody = { until: s.tick + 60 * 45, taken };
-    st.detainedUntil = 0; st.policeCalled = false;
-    calmDown(w, t, 70);
-    const chief = Object.values(s.actors).find((a) => a.npc?.job === "chief" && !a.dead);
-    if (chief?.npc && chief.npc.mode === "routine") { chief.npc.plan = [{ k: "go", ...SPOTS.chiefDesk }]; say(w, chief, "Sit there. Don't touch anything. Especially that locker.", 4); }
-    // You're not the only one in today: a supporter who's been in here a while, with opinions.
-    const mate = Object.values(s.actors).filter((a) => a.npc?.job === "fan" && a.npc.mode === "routine" && !a.dead && !a.hiddenIn && !a.seated && a.downUntil <= s.tick && !a.npc.duty && !a.npc.need)
-      .sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0];
-    if (mate?.npc) {
-      mate.x = SPOTS.holding.x - 1.8; mate.y = SPOTS.holding.y + 1.3; mate.npc.group = undefined;
-      mate.npc.plan = [{ k: "wait", s: 70 }];
-      mate.npc.lines = ["They leave that locker wide open when the chief's on his radio. Just saying.", "My mate walked out of here once. Just walked. Nobody looked up.", "Sign his form and he knocks a bit off. Sign it 'M. Mouse' and he doesn't even read it."];
-      st.custody.mate = mate.id;
-    }
-    w.bus.emit({ type: "custody", t: s.tick, who: t.id, until: st.custody.until, taken });
+    // Detained. Bad enough and the police take him (the day's over); otherwise he's held in the stewards'
+    // cabin, outside the ground, while time passes, anything dodgy taken off him, and let out by the cabin
+    // door to find the world moved on. Whichever way it ends he's outside: being held is never a way in.
+    if (n.crime >= 3 || st.incidents.some((i) => i.by === t.id && i.severity >= 3)) { finishArrest(w, t, "The police collected him from the stewards' cabin."); return; }
+    holdInCabin(w, t);
   }
   setMode(w, g, "routine");
   if (n.post) n.plan.push({ k: "go", ...n.post });
@@ -592,20 +571,92 @@ export function struggle(w: World, t: Actor): boolean {
   return true;
 }
 
-/** The chief's form. Sign it and he knocks a bit off (he doesn't read what you put). */
+/** Held in the stewards' cabin, outside the ground (the game's detention): a room, not a screen. Anything
+ *  dodgy goes in the locker, he's sat on the bench, the custody steward is fetched to his desk (behind the
+ *  fade) and another supporter is in with him. He can sit it out, or not. */
+function holdInCabin(w: World, t: Actor): void {
+  const s = w.state, st = s.stadium!;
+  const taken: string[] = [];
+  for (const id of [t.hand, ...t.pockets]) {
+    if (!id) continue;
+    const it = s.items[id];
+    if (hasProp(it, "weapon") || hasProp(it, "illicit") || hasProp(it, "substance")) { moveItem(s, id, { k: "in", c: st.locker }); taken.push(defOf(it).name.toLowerCase()); }
+  }
+  const b = SPOTS.cabinBench, d = SPOTS.cabinDesk;
+  t.x = b.x; t.y = b.y; t.facing = Math.atan2(d.y - b.y, d.x - b.x); t.seated = false; t.moveX = t.moveY = 0;
+  // What he has on him now, and what's his in the locker: anything else he picks up in here in front of the
+  // steward is taken off him again.
+  const had = [t.hand, ...t.pockets, ...Object.values(t.worn)].filter((id): id is Id => !!id);
+  const mine = Object.values(s.items).filter((i) => i.loc.k === "in" && i.loc.c === st.locker).map((i) => i.id);
+  st.custody = { until: s.tick + 60 * 45, taken, had, mine };
+  st.detainedUntil = 0; st.policeCalled = false;
+  calmDown(w, t, 70);
+  const wd = wardenOf(w);
+  if (wd?.npc && !wd.heldBy && !wd.hiddenIn) {
+    setMode(w, wd, "routine");
+    wd.x = d.x; wd.y = d.y; wd.moveX = wd.moveY = 0; wd.npc.goal = null; wd.npc.path = [];
+    wd.npc.post = { x: d.x, y: d.y }; wd.npc.face = Math.PI / 2; wd.facing = Math.PI / 2; wd.npc.plan = [{ k: "wait", s: 3 }];
+    wd.npc.nextBark = st.custody.until; // (his idle chat is for his break: in here he has his own lines)
+    if (wd.downUntil <= s.tick) say(w, wd, "Bench. Sit. Your stuff's in that locker, and that's where it's staying.", 4);
+  }
+  // You're not the only one in today: a supporter who's been in here a while, with opinions.
+  const mate = Object.values(s.actors).filter((a) => a.npc?.job === "fan" && a.npc.mode === "routine" && !a.dead && !a.hiddenIn && !a.seated && a.downUntil <= s.tick && !a.npc.duty && !a.npc.need)
+    .sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0];
+  if (mate?.npc) {
+    mate.x = SPOTS.cabinMate.x; mate.y = SPOTS.cabinMate.y; mate.facing = t.facing; mate.npc.group = undefined;
+    mate.npc.plan = [{ k: "wait", s: 70 }];
+    mate.npc.lines = ["They leave that locker wide open when he's on his radio. Just saying.", "My mate walked out of here once. Just walked. Matey was round the side on the phone.", "Sign his form and he knocks a bit off. Sign it 'M. Mouse' and he doesn't even read it.", "Twenty quid and he goes deaf. Forty and he goes blind."];
+    mate.npc.said = 0; mate.npc.nextBark = st.custody.until;
+    st.custody.mate = mate.id;
+  }
+  w.bus.emit({ type: "custody", t: s.tick, who: t.id, until: st.custody.until, taken });
+}
+
+/** Just outside the cabin door, facing away from it: where every way out of the cabin leaves him. */
+export function cabinOutside(): { x: number; y: number; facing: number } {
+  const o = SPOTS.cabinDoor, c = SPOTS.cabinDesk;
+  return { x: o.x, y: o.y, facing: o.x < c.x ? Math.PI : 0 };
+}
+
+/** The custody steward looks the other way (paid, or talked round): the door's his for the walking, and
+ *  walking through it isn't a crime. */
+export function letOut(w: World, line: string): void {
+  const st = w.state.stadium!, c = st.custody;
+  if (!c) return;
+  c.bribed = true;
+  const wd = wardenOf(w);
+  if (wd) say(w, wd, line, 4);
+  w.bus.emit({ type: "released", t: w.state.tick, who: st.pc });
+}
+
+/** Custody's over, however it ended: the other one and the steward go back to what they were doing. */
+function endCustody(w: World, pc: Actor, how: "served" | "walked"): void {
+  const s = w.state, st = s.stadium!, c = st.custody!;
+  st.custody = undefined; st.detainedUntil = 0;
+  const mate = c.mate ? s.actors[c.mate] : undefined;
+  if (mate?.npc && !mate.dead) mate.npc.plan = [{ k: "wait", s: how === "served" ? 6 : 20 }, { k: "go", ...SPOTS.cabinDoor }, { k: "go", x: SPOTS.ejectPoint.x, y: SPOTS.ejectPoint.y + 4 }];
+  const wd = wardenOf(w);
+  if (wd?.npc) {
+    wd.npc.post = { ...SPOTS.cabinBack }; wd.npc.face = SPOTS.cabinBack.x > SPOTS.cabinDesk.x ? 0 : Math.PI;
+    if (wd.npc.mode === "routine") wd.npc.plan = [{ k: "wait", s: how === "served" ? 4 : 2 }];
+  }
+  w.bus.emit({ type: "custody_end", t: s.tick, who: pc.id, taken: c.taken, escaped: how === "walked", bribed: !!c.bribed });
+}
+
+/** The custody steward's form. Sign it and he knocks a bit off (he doesn't read what you put). */
 export function installCustody(): void {
   registerVerb("form", {
     check: (w, _act, actor) => {
       const st = w.state.stadium!, c = st.custody;
       if (!c || actor.id !== st.pc || c.signed) return "nothing to sign";
-      const chief = Object.values(w.state.actors).find((a) => a.npc?.job === "chief" && !a.dead);
-      if (!chief || chief.downUntil > w.state.tick || Math.hypot(chief.x - actor.x, chief.y - actor.y) > 3.4) return "nobody to give it to";
+      const wd = wardenOf(w);
+      if (!wd || wd.downUntil > w.state.tick || Math.hypot(wd.x - actor.x, wd.y - actor.y) > 3.4) return "nobody to give it to";
       return null;
     },
     perform: (w) => {
-      const s = w.state, c = s.stadium!.custody!, chief = Object.values(s.actors).find((a) => a.npc?.job === "chief")!;
+      const s = w.state, c = s.stadium!.custody!, wd = wardenOf(w)!;
       c.signed = true; c.until -= 60 * 12;
-      say(w, chief, pick(s.rng.world, ["'M. Mouse.' Thank you, Mr Mouse. That's the paperwork done.", "Right. That's you processed. Twelve seconds off for good behaviour.", "'Occupation: legend.' ...Fine."]), 4);
+      say(w, wd, pick(s.rng.world, ["'M. Mouse.' Thank you, Mr Mouse. That's the paperwork done.", "Right. That's you processed. Twelve seconds off for good behaviour.", "'Occupation: legend.' ...Fine."]), 4);
       w.bus.emit({ type: "form_signed", t: s.tick });
     },
   });
@@ -619,45 +670,56 @@ export function stepDetention(w: World): void {
     if (!st.recover.calmed) { st.recover.calmed = true; calmDown(w, pc, 45); }
     if (s.tick >= st.recover.until) { st.recover = undefined; pc.downUntil = Math.min(pc.downUntil, s.tick); w.bus.emit({ type: "recovered", t: s.tick, who: pc.id }); }
   }
-  // Held (the game's detention): let out when the time's up, by the security office door.
+  // Held in the stewards' cabin (the game's detention): let out when the time's up, by the cabin door.
   if (st.custody && pc) {
-    const c = st.custody, tick = s.tick, inOffice = areaAt(pc.x, pc.y).id === "security";
-    const chief = Object.values(s.actors).find((a) => a.npc?.job === "chief" && !a.dead);
-    if (!inOffice && !pc.hiddenIn) {
-      // He's walked out. If the chief saw him go, that's a matter of its own.
-      const m0 = c.mate ? s.actors[c.mate] : undefined; if (m0?.npc) m0.npc.plan = [{ k: "wait", s: 20 }, { k: "go", x: 34, y: -46.6 }, { k: "go", x: 0, y: -43 }];
-      st.custody = undefined; st.detainedUntil = 0;
-      w.bus.emit({ type: "custody_end", t: tick, who: pc.id, taken: c.taken, escaped: true });
-      if (chief && chief.downUntil <= tick && canSee(w, chief, pc, 16)) crime(w, pc, "walking out of custody", 2);
+    const c = st.custody, tick = s.tick, inCabin = (a: Actor) => areaAt(a.x, a.y).id === "cabin";
+    const wd = wardenOf(w), up = !!wd?.npc && wd.downUntil <= tick && !wd.hiddenIn && !wd.heldBy, inRoom = up && inCabin(wd!);
+    if (!inCabin(pc) && !pc.hiddenIn) {
+      // He's out of the door: while the steward's out on a call, or flat on the floor, or paid to look the
+      // other way. If he saw him go (and wasn't paid not to), that's a matter of its own.
+      const saw = up && !c.bribed && canSee(w, wd!, pc, 16);
+      endCustody(w, pc, "walked");
+      if (saw) crime(w, pc, "walking out of custody", 2);
       return;
     }
-    // A quarter of a minute in, the radio goes and the chief has to step out: half a minute with the
-    // room (and the locker) to yourself. What you do with it is up to you.
-    if (!c.away && tick >= c.until - 60 * 30 && chief?.npc && chief.npc.mode === "routine" && chief.downUntil <= tick) {
+    // A quarter of a minute in, the radio goes and the steward has to step out: half a minute with the
+    // cabin (and the locker) to yourself. What you do with it is up to you.
+    if (!c.away && tick >= c.until - 60 * 30 && inRoom && wd!.npc!.mode === "routine") {
       c.away = tick;
-      say(w, chief, "Chief to the tunnel? Now? ...Right. YOU. Don't move.", 4);
-      chief.npc.plan = [{ k: "wait", s: 1.5 }, { k: "go", ...SPOTS.corridorPost }, { k: "wait", s: 14 }, { k: "go", ...SPOTS.chiefDesk }];
+      say(w, wd!, "Go for Malcolm. ...A what? In the car park? ...Right. YOU. Don't move.", 4);
+      wd!.npc!.plan = [{ k: "wait", s: 1.5 }, { k: "go", ...SPOTS.cabinDoor, run: true }, { k: "go", ...SPOTS.cabinCall, run: true }, { k: "wait", s: 12 }, { k: "go", ...SPOTS.cabinDoor }, { k: "go", ...SPOTS.cabinDesk }];
       w.bus.emit({ type: "custody_beat", t: tick, who: pc.id });
     }
     const mate = c.mate ? s.actors[c.mate] : undefined;
-    // The match goes on without you, and you hear about it second-hand.
+    // In front of him, he doesn't let you help yourself: anything new on you goes back where it came from.
+    if (tick % 20 === 0 && inRoom && !c.bribed && canSee(w, wd!, pc, 12)) {
+      const keep = new Set([...(c.had ?? []), ...(c.mine ?? [])]);
+      for (const id of [pc.hand, ...pc.pockets, ...Object.values(pc.worn)]) {
+        if (!id || keep.has(id) || !s.items[id]) continue;
+        const name = defOf(s.items[id]).name.toLowerCase();
+        moveItem(s, id, { k: "ground", x: SPOTS.cabinHook.x, y: SPOTS.cabinHook.y });
+        say(w, wd!, `Oi. That ${name}'s not yours. Back where it was.`, 3.5);
+        break;
+      }
+    }
+    // The match goes on without you, and you hear about it second-hand, on his radio.
     const m = s.match, goals = m ? m.score[0] + m.score[1] : 0;
     if (c.goals === undefined) c.goals = goals;
-    if (goals !== c.goals && chief?.npc && chief.downUntil <= tick) { const eng = m!.score[0] > (c.eng ?? 0); c.goals = goals; c.eng = m!.score[0]; say(w, chief, eng ? "GET IN! ...I mean. Sit down. One of yours has scored." : "Oh, you are joking. They've scored. I blame you, personally.", 4); }
-    // Him and the chief, and the forms. It doesn't need you.
-    else if (tick % (60 * 6) === 0 && chief?.npc && chief.npc.mode === "routine" && Math.hypot(chief.x - pc.x, chief.y - pc.y) < 10) {
+    if (goals !== c.goals && up) { const eng = m!.score[0] > (c.eng ?? 0); c.goals = goals; c.eng = m!.score[0]; say(w, wd!, eng ? "GET IN! ...I mean. Sit down. One of yours has scored." : "Oh, you are joking. They've scored. I blame you, personally.", 4); }
+    // Him and the steward, and the forms. It doesn't need you.
+    else if (tick % (60 * 6) === 0 && inRoom && wd!.npc!.mode === "routine") {
       const TALK: ["c" | "m", string][] = [["m", "I only asked the linesman if he wanted a pie."], ["c", "At his head."], ["m", "It was a gesture."], ["c", "It was a steak and kidney."],
         ["c", "Sign here. And here. And initial that."], ["m", "I've signed that one."], ["c", "That was the form to request this form."],
         ["m", "Can we have the match on?"], ["c", "Telly's broke. I'll tell you if anything happens."], ["c", "...Nothing's happened."],
         ["m", "What's the big lad in for?"], ["c", "Where do I start."]];
-      for (let k = 0; k < TALK.length; k++) {
-        const [who, line] = TALK[((c.said ?? 0) + k) % TALK.length], sp = who === "c" ? chief : mate;
-        if (!sp?.npc || sp.npc.bubble || sp.downUntil > tick || (who === "c" && c.away && tick - c.away < 60 * 18)) continue;
+      for (let k = 0; k < TALK.length && (c.said ?? 0) + k < TALK.length; k++) {
+        const [who, line] = TALK[(c.said ?? 0) + k], sp = who === "c" ? wd : mate;
+        if (!sp?.npc || sp.npc.bubble || sp.downUntil > tick || !inCabin(sp)) continue;
         say(w, sp, line, 3.6); c.said = (c.said ?? 0) + k + 1; break;
       }
     }
-    // A property dispute: with the chief out of the room, the other one helps himself to something of yours.
-    if (c.away && !c.nicked && tick - c.away > 60 * 4 && mate?.npc && mate.downUntil <= tick) {
+    // A property dispute: with the steward out of the room, the other one helps himself to something of yours.
+    if (c.away && !c.nicked && tick - c.away > 60 * 4 && !inRoom && mate?.npc && mate.downUntil <= tick && inCabin(mate)) {
       c.nicked = true;
       const mine = Object.values(s.items).find((i) => i.loc.k === "in" && i.loc.c === st.locker);
       if (mine) {
@@ -667,11 +729,10 @@ export function stepDetention(w: World): void {
       } else say(w, mate, "Nothing in that locker worth having. I've looked.", 3.5);
     }
     if (tick >= c.until) {
-      pc.x = 34; pc.y = -46.6; pc.facing = Math.PI / 2;
-      st.custody = undefined; st.detainedUntil = 0;
-      if (chief?.npc && Math.hypot(chief.x - SPOTS.chiefDesk.x, chief.y - SPOTS.chiefDesk.y) < 6) say(w, chief, "Go on. Hop it. And behave.", 3);
-      if (mate?.npc) mate.npc.plan = [{ k: "wait", s: 6 }, { k: "go", x: 34, y: -46.6 }, { k: "go", x: 0, y: -43 }];
-      w.bus.emit({ type: "custody_end", t: tick, who: pc.id, taken: c.taken });
+      const o = cabinOutside();
+      pc.x = o.x; pc.y = o.y; pc.facing = o.facing; pc.moveX = pc.moveY = 0;
+      if (inRoom) say(w, wd!, "Go on. Hop it. And behave.", 3);
+      endCustody(w, pc, "served");
     }
     return;
   }

@@ -119,8 +119,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (!pc.seated) for (const o of schemeOptions(w, pc)) push(o.label, o.priority, { verb: "scheme", ...base, arg: o.arg });
   // The drayman's filling hose, and the drain beside it.
   if (hasBeerLine() && !pc.seated && (s.stadium!.beer?.hose ?? "lorry") === "lorry" && Math.hypot(hoseAt().x - pc.x, hoseAt().y - pc.y) < 2.2) push("Hose into the drain", 77, { verb: "hose", ...base });
-  // The chief's form, while you're being held.
-  if (s.stadium!.custody && !s.stadium!.custody.signed) push("Sign the chief's form", 44, { verb: "form", ...base });
+  // The custody steward's form, while you're being held in the cabin.
+  if (s.stadium!.custody && !s.stadium!.custody.signed) push("Sign his custody form", 44, { verb: "form", ...base });
   // The door of the gents: a sign's a sign.
   { const loo = !pc.seated ? looNear(w, pc, 2.2) : undefined; if (loo) push(loo.shut ? "Take the OUT OF ORDER sign down" : "Hang up OUT OF ORDER", 38, { verb: "loosign", ...base }); }
   // Stand like you're queuing (machine.ts): never the main thing, always there outdoors.

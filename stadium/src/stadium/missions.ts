@@ -138,7 +138,7 @@ export function objectives(w: World): Objective[] {
   let winLine: string, won = false;
   if (m.phase === "pre") {
     const left = Math.max(0, (m.phaseUntil - s.tick) / 60);
-    winLine = PACE.soft && !st.flags.koGo ? "Kick-off waits till you're in. Get at them before it starts." : `Kick-off in ${mmss(left)}. Get at them before it starts.`;
+    winLine = PACE.soft && !st.flags.koGo ? "The clock stops at 4:00 till you go in. Get at them before kick-off." : `Kick-off in ${mmss(left)}. Get at them before it starts.`;
   } else if (m.phase === "finished" || m.phase === "shootout") {
     won = m.phase === "finished" && m.winner === 0;
     winLine = m.phase === "shootout" ? `${sc}. Penalties.` : won ? `${sc}. England win.` : `${sc}. England lose.`;

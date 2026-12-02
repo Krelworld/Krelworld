@@ -419,7 +419,7 @@ class StadiumScene extends Phaser.Scene {
     $("introRound").textContent = `World Cup ${VENUE.round} · ${VENUE.ground}`;
     $("introKo").textContent = PACE.soft ? "KO when you're in" : `KO in ${Math.floor(KICKOFF_AT / 60)}:${String(KICKOFF_AT % 60).padStart(2, "0")}`;
     $("introText").textContent = c.fixture === 0
-      ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "Kick-off waits until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
+      ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
       : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
     $("intro").hidden = false;
     this.started = false;
@@ -1064,7 +1064,8 @@ class StadiumScene extends Phaser.Scene {
   }
   missionEvent(e: any): void {
     switch (e.type) {
-      case "prep_start": this.stripLine("PREPARING", `${e.title}. It's in the menu.`, 4200); this.audio.blip("step"); break;
+      // (Quietly: a note, and a dot on the menu button. The moment already has the button's line and his mutter.)
+      case "prep_start": this.audio.blip("note"); $("menuBtn").classList.add("dot"); break;
       case "mission_done":
         this.planAt = 0;
         this.stripLine(e.ok ? "✓ READY" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
@@ -6210,6 +6211,7 @@ class StadiumScene extends Phaser.Scene {
    *  prepared (what changed, who it hits, whether it's ready, when it lands), and four ways on: the notebook,
    *  going back to a checkpoint, settings, diagnostics. */
   openMenu() {
+    $("menuBtn").classList.remove("dot");
     const st = this.s.stadium!, m = this.s.match!;
     const waits = PACE.soft && !st.flags.koGo && m.phase === "pre";
     const goals = objectives(this.w).map((o) => `<div class="goal${o.done ? " done" : ""}"><i>${o.icon}</i><div><b>${esc(o.title)}</b><p>${esc(o.line)}</p></div>${o.id === "win" && waits ? `<button class="go" data-headin="1">Kick off<br>now</button>` : `<s>${o.done ? "✓" : ""}</s>`}</div>`).join("");
@@ -6222,7 +6224,7 @@ class StadiumScene extends Phaser.Scene {
     const n = allReports().length;
     this.sheet("menu", `<h2>Paused</h2><div class="goals">${goals}</div>
       <h3 class="mh">Prepared${all.length > 3 ? ` <small>· latest 3 of ${all.length}</small>` : ""}</h3><div class="preps">${prepHtml}${bs.length ? `<p class="tags">${bs.map((b) => `<span>${b.team === undefined ? "" : esc(m.teams[b.team].short) + " "}${esc(b.short)}</span>`).join("")}</p>` : ""}</div>
-      <div class="mgrid"><button data-menu="notes">Notebook</button><button data-menu="back">Go back</button><button data-menu="settings">Settings</button></div>
+      <div class="mgrid"><button data-menu="notes">Notebook</button><button data-menu="back">Checkpoints</button><button data-menu="settings">Settings</button></div>
       <div class="mfoot"><button class="diag" data-diag="1">Diagnostics${n ? ` (${n})` : ""}</button><button class="close" data-close="1">Close</button></div>`, false);
   }
   /** Everything he's heard and found out: the schemes' notes, ideas, fixes, ways in, side jobs, the log. */
@@ -6237,7 +6239,7 @@ class StadiumScene extends Phaser.Scene {
   }
   openGoBack() {
     const cps = this.game2.checkpoints;
-    this.sheet("goback", `<h2>Go back</h2><div class="list"><button data-menu="menu">‹ Back</button></div><p>Back to a checkpoint. Everything since then is undone, and the match will not play out the same way.</p>
+    this.sheet("goback", `<h2>Checkpoints</h2><div class="list"><button data-menu="menu">‹ Back</button></div><p>Back to a checkpoint. Everything since then is undone, and the match will not play out the same way.</p>
       <div class="list">${cps.map((c) => `<button data-cp="${c.id}">${esc(c.label)}</button>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Keep a save here (half-time)</button>` : ""}<button data-new="1">Start a new match day</button></div>`);
   }
   openSettings() {
@@ -6558,7 +6560,7 @@ class StadiumScene extends Phaser.Scene {
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }
       if (d.extras) { setExtras(!EXTRAS); try { localStorage.setItem("kd-extras", EXTRAS ? "1" : "0"); } catch { /* */ } if (!EXTRAS && this.fp?.on) this.toggleFirstPerson(); this.openSettings(); return; }
-      if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's under Go back now if it all goes wrong."); this.openGoBack(); return; }
+      if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's under Checkpoints now if it all goes wrong."); this.openGoBack(); return; }
       if (d.new) { this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; return; }
       if (d.next) { this.continueTournament(); return; }
       if (d.mute) { this.audio.toggleMute(); this.openSettings(); return; }

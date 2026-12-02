@@ -255,7 +255,11 @@ function stepDealer(w: World, P: PhoneState): void {
     if (stalled && g?.k === "go") { const a = (tick / 30) % 6; d.npc!.plan = [{ k: "go", x: to.x + Math.cos(a) * 0.4, y: to.y + Math.sin(a) * 0.4, run }]; return; }
     if (!g || g.k !== "go" || Math.hypot(g.x - to.x, g.y - to.y) > 1) d.npc!.plan = [{ k: "go", x: to.x, y: to.y, run }];
   };
-  const stand = () => { if (d.npc!.plan[0]?.k !== "wait") d.npc!.plan = [{ k: "wait", s: 2 }]; d.facing = Math.atan2(pc.y - d.y, pc.x - d.x); };
+  // Stood still a step off him; never on top of him (a man who walks into Ricky gets a Ricky who steps back).
+  const stand = () => {
+    if (dist < 0.8) { if (d.npc!.plan[0]?.k !== "go") d.npc!.plan = [{ k: "go", x: to.x, y: to.y }]; return; }
+    if (d.npc!.plan[0]?.k !== "wait") d.npc!.plan = [{ k: "wait", s: 2 }]; d.facing = Math.atan2(pc.y - d.y, pc.x - d.x);
+  };
   if (E.stage === "coming") {
     if (dist < 2.4 && !away) {
       E.stage = "here"; E.hereAt = tick;

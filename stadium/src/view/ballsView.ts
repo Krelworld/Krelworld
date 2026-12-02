@@ -294,7 +294,7 @@ export function drawBalls(h: BallsHost): void {
     } else v.trail.length = 0;
     // Stuck to the magnet after it went in, through the goal pause.
     if (v.stuck && mg && !b.kind) {
-      if (m.phase === "live" || now - v.stuck.t0 > 20000) v.stuck = null;
+      if (m.phase !== "goal_pause" || now - v.stuck.t0 > 20000) v.stuck = null;
       else { const dx = mg.x > 0 ? -0.25 : 0.25; pen.at(mg.x + dx, mg.y + 0.05, 0.12); ballPic(pen, "magnetic", 0.35, atLeast(0.45, 11), tsec, v.frame); const t = (now - v.stuck.t0) / 1000; if (t < 1.4) { fxp.at(mg.x + dx, mg.y, 0.2); sparks(fxp, 0, 18, t, 10); } }
     } else if (v.stuck && !mg) v.stuck = null;
     // A second ball.
@@ -420,7 +420,13 @@ export function ballsEvent(h: BallsHost, e: any): void {
       for (const id in h.s.actors) { const p = h.s.actors[id]; if (p.fb && Math.hypot(p.x - e.x, p.y - e.y) < 8 && !h.react.has(id)) h.react.set(id, { sheet: "notice", at: now, dur: 900, face: { x: e.x, y: e.y } }); }
       break;
     }
-    case "fb_goal": if (v.pulledAt && h.s.stadium?.balls?.magnet) { const mg = h.s.items[h.s.stadium.balls.magnet]; if (mg) { v.stuck = { t0: now }; a.play("barrier_clang", 0.6); } } v.pulledAt = 0; break;
+    case "fb_goal": {
+      // Pulled into the net the magnet's lying in: it slams into it and stays stuck there through the goal pause.
+      const mg = v.pulledAt && h.s.stadium?.balls?.magnet ? h.s.items[h.s.stadium.balls.magnet] : undefined, b = h.s.match?.ball;
+      if (mg && mg.loc.k === "ground" && b && Math.hypot(b.x - mg.loc.x, b.y - mg.loc.y) < 6) { v.stuck = { t0: now }; a.play("barrier_clang", 0.6); }
+      v.pulledAt = 0;
+      break;
+    }
     case "fb_ball_plain": if (e.why !== "goal") v.pulledAt = 0; break;
     case "fb_decoy_goal": a.play("crowd_jeer", 0.6); break;
     case "fb_choc_bite": a.play("munch", 0.55); later(700, () => a.play("munch", 0.5)); later(1500, () => a.play("munch", 0.5)); break;
@@ -443,7 +449,7 @@ export function ballsOwnBall(h: BallsHost): boolean {
   const m = h.s.match;
   if (m?.ball.kind) return true;
   const v = VIEWS.get(h);
-  return !!v?.stuck && !!m && m.phase !== "live";
+  return !!v?.stuck && !!m && m.phase === "goal_pause";
 }
 
 /** Sat watching while there are two balls on the pitch: the whole width, centred between them. */

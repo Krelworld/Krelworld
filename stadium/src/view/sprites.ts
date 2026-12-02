@@ -21,9 +21,13 @@ const BENCH_SHEETS: Record<string, string[]> = {
   horsem: ["rot", "idle", "walk", "run"],
 };
 export const BENCH: string | null = (() => {
-  try { const b = new URLSearchParams(globalThis.location?.search ?? "").get("bench"); return b && /^meshy(22|a)?$/.test(b) ? b : null; } catch { return null; }
+  try { const b = new URLSearchParams(globalThis.location?.search ?? "").get("bench"); return b && /^meshy(22|a|d)?$/.test(b) ? b : null; } catch { return null; }
 })();
-if (BENCH) for (const k of BENCH_BASES) EXTRA[k] = BENCH_SHEETS[k];
+if (BENCH && BENCH !== "meshyd") for (const k of BENCH_BASES) EXTRA[k] = BENCH_SHEETS[k];
+/** `?bench=meshyd`: sheets of the existing cast redrawn by PixelLab in the poses of a Meshy motion, which
+ *  replace the cast's own (so every recolour, Grozz's bald head and every kit, still applies). */
+const BENCH_REPLACES: Record<string, string[]> = { meshyd: ["fan-punch"] };
+const replaced = (k: string) => !!BENCH && (BENCH_REPLACES[BENCH] ?? []).includes(k);
 
 export const CELL = 88;
 export const BASES = ["fan", "steward", "england", "portugal", "referee", "fanbare", "fandress", "fannaked", "lad", "woman", "oldboy", "police", "suit", "bigman", "horse", "horsefree", "horsefan", "mascot", ...BENCH_BASES] as const;
@@ -293,7 +297,7 @@ export class SpriteBank {
     const img = new Image();
     img.onload = () => SpriteBank.lazy.set(k, img);
     img.onerror = () => SpriteBank.lazy.set(k, "none");
-    img.src = (BENCH_BASES as readonly string[]).includes(base) ? `bench/${BENCH}/${base}-${sheet}.png` : assetURL(`art/${base}-${sheet}.png`);
+    img.src = (BENCH_BASES as readonly string[]).includes(base) || replaced(k) ? `bench/${BENCH}/${base}-${sheet}.png` : assetURL(`art/${base}-${sheet}.png`);
     return null;
   }
   /** What each variant key was made from, so its other sheets can be painted when wanted. */

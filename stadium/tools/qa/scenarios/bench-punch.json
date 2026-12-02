@@ -1,0 +1,160 @@
+{
+ "name": "bench-punch",
+ "seed": "qa-look",
+ "query": "bench=meshyd",
+ "maxShots": 200,
+ "about": "WP4: Grozz's punch sheet played slowly where he stands, facing south then east: current v PixelLab redrawn in the Meshy motion.",
+ "everyMs": 0,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.facing=1.5708; sc.react.set(pc.id,{sheet:'punch',at:performance.now()+400,dur:4000}); return 'go'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "s0"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s1"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s2"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s3"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s4"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s5"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s6"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "s7"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.facing=0.0; sc.react.set(pc.id,{sheet:'punch',at:performance.now()+400,dur:4000}); return 'go'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "e0"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e1"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e2"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e3"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e4"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e5"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e6"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "e7"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "wait",
+   "s": 1
+  }
+ ]
+}

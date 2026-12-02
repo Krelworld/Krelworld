@@ -46,7 +46,10 @@ for spec in a.extra:
     nm, f = spec.split("=", 1)
     before_o, before_a = set(bpy.data.objects), set(bpy.data.actions)
     bpy.ops.import_scene.gltf(filepath=f)
-    for x in set(bpy.data.actions) - before_a: x.name = nm; x.use_fake_user = True
+    new = list(set(bpy.data.actions) - before_a)
+    for x in new:
+        # One clip in the file: it takes the given name; several: they keep their own, after the name.
+        x.name = nm if len(new) == 1 else f"{nm}:{x.name}"; x.use_fake_user = True
     for o in set(bpy.data.objects) - before_o: bpy.data.objects.remove(o, do_unlink=True)
 acts = [x for x in bpy.data.actions]
 if a.list:

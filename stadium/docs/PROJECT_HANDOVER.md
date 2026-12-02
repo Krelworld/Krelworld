@@ -140,11 +140,11 @@ Stress, run before a deploy that touches the view:
 
 1. The owner's 30 minutes on the phone (build 2026-12-02 00:05 UTC or later). Finish Sentry (see Tools).
 2. If he reports a freeze: read his Diagnostics report first. If he reports none: mark WP1 Validated.
-3. Faces (see "Follow-up" in `docs/WP4_ASSET_BENCHMARK.md`): D (PixelLab redraws Grozz in the Meshy poses)
-   is the route for Grozz; A (a drawn head stamped on a rendered body) is rejected for Grozz (the owner saw
-   pasted, broken heads at full size, worst when lying down) and is at most for upright footballer motions.
-   Next, with the owner's yes: D on the knock-down and the punch (two directions each, about 12 PixelLab
-   generations) and judge every frame at 4x; only then the larger batch.
+3. WP4 outcome after the strict frame-by-frame re-check (see that section of `docs/WP4_ASSET_BENCHMARK.md`):
+   no generated character sprite is adoptable; keep the hand-made PixelLab cast. Keep Meshy plus Blender for
+   machinery and props as live meshes (WP5). For new character motions (WP3), try PixelLab's own animation
+   tools on the existing sprites first, and judge every frame at 4x. The owner has said spend is not a
+   constraint; still record it (`tools/bench/ledger.jsonl`, PixelLab balance).
 4. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the remaining questions at its end. If he wants to
    see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
    `?bench=meshy22`.

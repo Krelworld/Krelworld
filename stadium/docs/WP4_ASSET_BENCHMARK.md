@@ -11,7 +11,7 @@ pixel pass, are the ones in the table; where the builder's view differs it says 
 
 | Asset | What was made | Verdict |
 |---|---|---|
-| **Police horse** (idle, walk, canter) | Meshy model from its sprite, four-legged rig, motions, rendered by Blender to the game's sheets | **Adopt.** After the revision it reads as a police horse with an empty saddle, separates from the road, and the canter is better than anything in the game now. It also fixes a real fault: today a riderless horse is drawn with the officer still on it (there is no `horsefree` walk sheet, so the game falls back to the mounted sprite) while the officer lies on the floor. Minor: front and back views are narrow (a horse head-on is narrow; the PixelLab one cheats it wider). Do not warm the colour further. |
+| **Police horse** (idle, walk, canter) | Meshy model from its sprite, four-legged rig, motions, rendered by Blender to the game's sheets | **Was "adopt"; withdrawn after the strict re-check below (the walk is broken).** After the revision it reads as a police horse with an empty saddle, separates from the road, and the canter is better than anything in the game now. It also fixes a real fault: today a riderless horse is drawn with the officer still on it (there is no `horsefree` walk sheet, so the game falls back to the mounted sprite) while the officer lies on the floor. Minor: front and back views are narrow (a horse head-on is narrow; the PixelLab one cheats it wider). Do not warm the colour further. |
 | **Footballer** (walk, run, kick, slide tackle, celebration) | Same route, humanoid rig | **Adopt with changes, close to adopt.** Revised, he is crisp and outlined beside the current players; the face is plainer than PixelLab's, which does not matter at pitch distance. Condition: convert both teams and the officials together, or the pitch has two styles. The kick and slide tackle are motions the cast does not have. |
 | **Grozz** (eight paid motions plus walk and run) | Same route | **Adopt with changes; not as he is.** The body is more him (belly, slouch, tattooed arms) and the motions have real weight, but at 88 px there is **no face and no crest**: a pink dome over a blank white T-shirt. Filters cannot fix that; it needs a hand-painted head and crest over each frame, or a different texture. The 38-degree render is worse (all crown, stumpy legs). The builder agrees: keep the PixelLab Grozz until a head pass has been tried. |
 | **Pub with interior** | Meshy image-to-3D of a cutaway pub, loaded as a live mesh | **Reject as made.** Blocker: inside it Grozz turns into a translucent ghost, because the game's see-through-walls treatment thinks the model's walls hide him. Its near-black photographic texture is the worst style clash in the set, and from outside nothing says "pub". It costs 20,000 triangles (two thirds of a normal frame). Keep architecture in code from `layout.ts`, where roofs lift and walls cut; use Meshy for furniture and props. |
@@ -38,6 +38,33 @@ of the pixel pass (`pixelate.py --hard`: sharpen before reducing, more contrast,
 outline; the horse `--lift 1.3` and drawn larger) fixed the horse, mostly fixed the footballer and partly
 fixed Grozz's style clash; it could not give him a face. Frames: `docs/wp4/revision-*.{png,jpg}`. The
 `?bench=meshy22` build now carries the revised sheets; `?bench=meshy` keeps the first 38-degree pass.
+
+## Strict re-check (2 Dec, after the owner rejected option A on sight)
+
+The owner looked at frames full size and found faults both judges had passed from scaled-down sheets. From
+then on every frame was judged singly at 4x to 6x, by the builder and by a fresh critic told to treat any
+malformed frame as a defect. Results:
+
+- **D at the game's own size** (`pl_skeleton.py` with the in-game `fan` sprite as reference, 88 px): crisp and in
+  the cast's style, and because it is drawn from the cast's own sheet the game's recolours (Grozz's bald head,
+  kits, disguises) apply to it unchanged (seen in game, `?bench=meshyd`). **But rejected for both motions
+  tried.** Punch, all eight directions: the boxing stance turns him off his facing in most rows, and nearly
+  every row has a frame that flips to another facing, loses a leg or a fist, or smears; a second attempt
+  fixed almost nothing. Knock-down ("Shot and Fall Forward"): every direction has malformed frames in its
+  second half (no feet, legless lumps, a head on the shoulder, a hand growing from the head). The current
+  hand-made punch and fall are better in seven of eight directions. Frames: `docs/wp4/faces-D88-*`.
+- **Horse** (`docs/wp4/horse-strict-*`): the canter in the side views is good; the walk is broken (a squat,
+  nearly legless body; Meshy's free walking clip does not suit the four-legged rig), front and rear views
+  are thin, and it is smaller than the current horse. **Not adoptable as made.**
+- Footballer: not re-checked at this standard; expect the same class of fault in lying and diving frames.
+
+**Revised conclusion.** For characters, nothing generated in WP4 beats the hand-made PixelLab sheets frame for
+frame. Meshy plus Blender is worth keeping for **machinery and props as live 3D meshes** (the machine section
+passed). New character motions should first be tried with PixelLab's own animation tools on the existing
+sprites (the route that made the current cast), judged the same strict way. The Meshy-driven skeleton route
+(D) is shelved: it gets the look right and the anatomy wrong too often.
+
+Spend to date: Meshy 173 credits (incl. 9 for three fall motions); PixelLab about 81 generations.
 
 ## Follow-up: getting the faces back (2 Dec, the owner's chosen trial)
 

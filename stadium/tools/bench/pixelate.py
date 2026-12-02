@@ -22,6 +22,9 @@ ap.add_argument("--hard", action="store_true", help="the cast's look: sharpen be
 ap.add_argument("--lift", type=float, default=1.0, help="brighten (mid-tones) by this much")
 ap.add_argument("--name")
 ap.add_argument("--dirshift", type=int, default=0, help="the render's direction k is sheet direction k - dirshift (a model that faced the wrong way)")
+ap.add_argument("--heads", help="a heads strip from heads.py: stamp the drawn head on each frame where the render's head was")
+ap.add_argument("--headk", type=float, default=1.0, help="scale the stamped heads")
+ap.add_argument("--headdy", type=float, default=4.0, help="pixels below the skull's base joint where the drawn head's collar sits")
 ap.add_argument("--scale", type=float, default=1.0, help="shrink or grow about the feet (to match the cast's size on screen)")
 a = ap.parse_args()
 man = json.load(open(os.path.join(a.src, "manifest.json")))
@@ -91,6 +94,38 @@ if not a.raw:
             q[ring] = (col[ring] * ko + np.array([12, 10, 14]) * (1 - ko)).astype(np.uint8)
             al = np.where(ring, 255, al)
         frames[k] = Image.fromarray(np.dstack([q, al]).astype(np.uint8), "RGBA")
+
+if a.heads:
+    import math
+    strip = Image.open(a.heads).convert("RGBA"); hj = json.load(open(a.heads.replace(".png", ".json")))
+    cw, ch = hj["cw"], hj["ch"]
+    fx, fy = C / 2, man["feet"]
+    def sc(p): return (fx + (p[0] - fx) * a.scale, fy + (p[1] - fy) * a.scale)
+    for (sheet, di, i), im in list(frames.items()):
+        h = man.get("heads", {}).get(f"{sheet}_{di}_{i}")
+        if not h: continue
+        base, top = sc(h["base"]), sc(h["top"])
+        d = (h["dir"] + a.dirshift) % 8
+        # Lean: the skull's line on screen (base to crown) against the vertical.
+        ang = math.degrees(math.atan2(top[0] - base[0], base[1] - top[1]))
+        if h.get("up", 1) < 0.45:
+            # Lying down: the skull is flat even if it looks upright from up here (pointing at the camera
+            # or away); lay the head down towards whichever side its crown is, and show the crown.
+            ang = 90 if top[0] >= base[0] else -90
+            if abs(top[0] - base[0]) < 2: d = 4
+        head = strip.crop((d * cw, 0, d * cw + cw, ch))
+        ax, ay = hj["heads"][d]["ax"], hj["heads"][d]["ay"]
+        if a.headk != 1:
+            head = head.resize((round(cw * a.headk), round(ch * a.headk)), Image.NEAREST); ax *= a.headk; ay *= a.headk
+        px_, py_ = base[0], base[1] + a.headdy * a.scale
+        if abs(ang) > 18:
+            # Turn the head about its collar point (towards which way he leans), in steps so it stays crisp.
+            q = round(ang / 15) * 15
+            big = Image.new("RGBA", (head.width * 3, head.height * 3)); ox, oy = head.width * 1.5 - ax, head.height * 1.5 - ay
+            big.alpha_composite(head, (round(ox), round(oy)))
+            head = big.rotate(-q, resample=Image.NEAREST, center=(head.width * 1.5, head.height * 1.5)); ax, ay = head.width / 2, head.height / 2
+        out = im.copy(); out.alpha_composite(head, (round(px_ - ax), round(py_ - ay)))
+        frames[(sheet, di, i)] = out
 
 sizes = {}
 for sheet, info in man["sheets"].items():

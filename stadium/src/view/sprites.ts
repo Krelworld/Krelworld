@@ -10,7 +10,8 @@ import EXTRAS from "../../assets/art/extras.json";
 export const EXTRA: Record<string, string[]> = EXTRAS as Record<string, string[]>;
 
 /** The art benchmark (WP4): Meshy models rendered to sheets by tools/bench/. Off unless the address
- *  says `?bench=meshy` (or `meshy22` for the low-angle render); then Grozz in his own clothes, the
+ *  says `?bench=meshy` (or `meshy22` for the low-angle render, `meshya` for those bodies with the
+ *  characters' own drawn heads stamped on); then Grozz in his own clothes, the
  *  England players and the riderless police horse use these sheets. They are not in the packs: they
  *  load from `bench/<set>/` only when asked for, so normal play costs nothing. */
 export const BENCH_BASES = ["grozzm", "englandm", "horsem"] as const;
@@ -20,7 +21,7 @@ const BENCH_SHEETS: Record<string, string[]> = {
   horsem: ["rot", "idle", "walk", "run"],
 };
 export const BENCH: string | null = (() => {
-  try { const b = new URLSearchParams(globalThis.location?.search ?? "").get("bench"); return b && /^meshy(22)?$/.test(b) ? b : null; } catch { return null; }
+  try { const b = new URLSearchParams(globalThis.location?.search ?? "").get("bench"); return b && /^meshy(22|a)?$/.test(b) ? b : null; } catch { return null; }
 })();
 if (BENCH) for (const k of BENCH_BASES) EXTRA[k] = BENCH_SHEETS[k];
 

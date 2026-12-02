@@ -140,10 +140,15 @@ Stress, run before a deploy that touches the view:
 
 1. The owner's 30 minutes on the phone (build 2026-12-02 00:05 UTC or later). Finish Sentry (see Tools).
 2. If he reports a freeze: read his Diagnostics report first. If he reports none: mark WP1 Validated.
-3. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the five questions at its end. If he wants to
+3. Faces (owner chose the trial on 2 Dec; see "Follow-up" in `docs/WP4_ASSET_BENCHMARK.md`): critic ranks D
+   (PixelLab redraws Grozz in the Meshy poses) first for Grozz and A (his drawn head stamped on a rendered
+   body) for footballers and crowd. Next: D for Grozz's walk, run, idle and punch in all eight directions
+   (about 100 PixelLab generations; ask the owner), fix the south stride and crest flicker, play it; A for
+   both teams and the officials together. `?bench=meshya` shows A in the game.
+4. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the remaining questions at its end. If he wants to
    see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
    `?bench=meshy22`.
-4. Then WP2 as written in the roadmap. If the art decision is yes: the horse first (it also fixes bug 9),
+5. Then WP2 as written in the roadmap. If the art decision is yes: the horse first (it also fixes bug 9),
    then footballers (both teams and officials together), then a Grozz head-pass trial.
 
 ## To resume in a fresh session

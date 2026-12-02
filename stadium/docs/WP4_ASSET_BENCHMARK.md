@@ -39,6 +39,38 @@ outline; the horse `--lift 1.3` and drawn larger) fixed the horse, mostly fixed 
 fixed Grozz's style clash; it could not give him a face. Frames: `docs/wp4/revision-*.{png,jpg}`. The
 `?bench=meshy22` build now carries the revised sheets; `?bench=meshy` keeps the first 38-degree pass.
 
+## Follow-up: getting the faces back (2 Dec, the owner's chosen trial)
+
+The owner's main complaint was faces lost in the generated sprites. More Meshy credits do not help: the
+model has a face; it is lost when a 1.8 m figure becomes 60 pixels, where an eye is one pixel. PixelLab draws
+heads about 40 per cent larger than life and paints features on; that is why its faces read. Four fixes
+were tried on Grozz, all from the existing models (no Meshy credits):
+
+- **A. Drawn head on the generated body.** Blender renders the body without its head and records, per
+  frame, where the skull is, which way the face points and how it leans; `pixelate.py --heads` stamps the
+  character's own PixelLab head (`tools/bench/heads.py` cuts the eight from his sheet) there, turned with it.
+  Free, automatic, works for any character with a PixelLab sheet. In the game as `?bench=meshya`.
+- **B. A bigger head** (head bone scaled 1.25 before rendering). Free. Barely helps.
+- **C. A cartoon render** (Blender Workbench: flat colour, one hard shadow, outlines) with B. Free. Barely
+  helps at this size.
+- **D. PixelLab redraws the sprite in the 3D motion's poses** (`tools/bench/pl_skeleton.py`: the 18 joints
+  with real depth from Blender, fitted onto PixelLab's estimate of the sprite's skeleton, sent to
+  `animate-with-skeleton-v3`). 3 PixelLab generations per direction per motion (the subscription has
+  10,000 a month); tried on the walk, south and east (about 6 generations).
+
+Frames: `docs/wp4/faces-*`. Judged by the same independent critic:
+
+| | Faces at phone size | Verdict |
+|---|---|---|
+| **D** PixelLab redraw | The only one fully Grozz: scowl, crest, collar, tattoos, belly in one hand | **Take forward for Grozz**, if it holds up over all motions and directions. Faults: the south walk barely moves (a glide), the crest flickers between frames, slightly soft at game size (give it the outline pass). Only the walk in two directions was made |
+| **A** drawn head stamped on | A readable face in every pose and in the game | **Take forward for footballers and the crowd** (crisp, close to the current art). On Grozz the head was cut from his HD intro sprite, which has grey stubble and reads as an older man than the in-game Grozz; its skin is oranger than the body's; lying heads keep upright lighting; raised fists go behind the face |
+| B bigger head | Still a blank egg | Drop |
+| C cartoon render | Blank head, and the body loses its shading | Drop |
+
+So: **Grozz by D** (about 264 PixelLab generations for all eleven motions in eight directions; the fallback
+is A with his in-game head, colour-matched), **footballers and crowd by A** (free once each has a PixelLab
+sheet), **horse as revised** (no face problem).
+
 ## What was compared
 
 Three builds of the same scenario (`tools/qa/scenarios/bench.json`), same seed, phone-sized screen

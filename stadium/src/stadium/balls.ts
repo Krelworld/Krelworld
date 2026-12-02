@@ -552,8 +552,9 @@ function liveLine(w: World): Partial<Pick<Prep, "what" | "who" | "state" | "note
   const s = w.state, b = bs(w), m = s.match;
   if (!b || !m) return {};
   const opp = oppName(w), all = line(w);
-  const next = all[0] ?? (Object.entries(b.fired).sort((p, q) => (q[1] ?? 0) - (p[1] ?? 0))[0]?.[0] as AnyKind | undefined);
-  if (!next) return {};
+  const next = all[0];
+  // Nothing more on its way: the summary's own line, landed (or off at full time).
+  if (!next) return b.used > 0 ? { state: m.phase === "finished" ? "off" : "landed" } : {};
   const rest = all.slice(1);
   const what = NEXT[next](opp) + (rest.length ? ` Then: ${rest.join(", ")}.` : "");
   let who: string;

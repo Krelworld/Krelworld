@@ -7,7 +7,7 @@ import { stepOfficials } from "./authority";
 import { stepBall, type DeadBall } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import { beginRestart, queueSub, stepRestart, takePenalty } from "./restarts";
-import { stepSpecial } from "./special";
+import { clearSpecial, stepSpecial } from "./special";
 import type { MatchState, TeamIdx } from "./types";
 import { dirOf, keeperOf, other, playing } from "./util";
 
@@ -86,6 +86,8 @@ export function endPeriod(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick;
   w.bus.emit({ type: "fb_period_end", t: tick, period: m.period, score: [...m.score] });
   m.restart = null; m.pending = [];
+  // Whatever special ball was on goes with the period (special.ts). Nothing at all in a match without one.
+  if (m.ball.kind || m.ball.kicked !== undefined || m.second) clearSpecial(w, m, "play_stopped");
   m.ball.owner = null; m.ball.held = false; m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0; m.ball.shot = null;
   const level = m.score[0] === m.score[1];
   if (m.period === 2 && (!m.cfg.knockout || !level)) return finish(w, m);

@@ -4,8 +4,8 @@
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:05 UTC: the WP1 build, deployed
-  on the owner's word on 2 Dec. It has no Sentry DSN in it (see Tools).
+- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:13 UTC: the WP1 build, deployed
+  on the owner's word on 2 Dec, reporting faults to Sentry (see Tools).
 - **Branch:** `claude/determined-lamport-hhdywr`, clean and pushed. (WP1 was built on
   `claude/work-package-1-setup-3c8jc6`, the branch that session was given; the two are kept identical.)
 - **Phase:** WP1 is implemented and passes its stress scripts; it is **awaiting validation on the owner's
@@ -45,7 +45,9 @@ Three separate ways the game stopped. All reproduced on the old build in scripte
 - **Diagnostics** in the menu (works even when the game is frozen): live state, what has been recorded on this
   phone (kept across reloads), **Copy report**, **Unstick the game**. `?diag` on the address adds a one-line
   strip at the top of the screen for a test session.
-- **Sentry** is in the build and sends reports once a DSN is built in. There is none yet (see Tools).
+- **Sentry** is in the build and live: the published game sends every recorded fault to the owner's project
+  `krelmor-bastion/knockout-day`, with readable stacks (the source map is uploaded at deploy). A build opened
+  anywhere else, and every scripted session, sends nothing (`?sentry` on the address overrides, for a test).
 - The ghost is handed to the 3D layer at birth, and `shield3D` takes a last look before the 2D canvas draws.
 - Calls: buttons live before any sound; nobody rings, and the plans do not open themselves, while he is in
   trouble; a call that stops moving for 15 s is ended. Sound is never waited on (1.5 s for a line, 8 s for a
@@ -67,7 +69,8 @@ graphics. The audio stall was imitated (decoding made never to answer), not obse
 Play for 30 minutes and cause trouble: set Ronson on stewards, get chased, hide through the countdown, get
 caught. If it stops or stutters to a halt: wait three seconds (the watch may free it and say "Jammed. Freed."),
 then menu, Diagnostics, Copy report, and paste it to the next session. A report copied after a reload still
-has what happened before it.
+has what happened before it. Anything the watch or the guards caught is also in Sentry by then:
+`sentry issue list krelmor-bastion/knockout-day --period 24h` (needs the CLI signed in, see Tools).
 
 ## Known bugs and risks
 
@@ -89,14 +92,19 @@ has what happened before it.
 ## Tools
 
 See TOOL_INTEGRATIONS.md. In short: Meshy, PixelLab and ElevenLabs work through the proxy with dummy keys.
-**Sentry has no DSN**, so reports stay on the phone. Fastest route: the owner makes a Browser JavaScript
-project at sentry.io and pastes its DSN (a public address, not a secret); put it in `stadium/sentry.dsn`,
-rebuild, deploy. The Sentry CLI is not installed in a fresh container and is not needed for that.
+**Sentry works**: project `knockout-day` in the owner's organisation `krelmor-bastion`; its DSN is in
+`stadium/sentry.dsn` (a public address, committed). Sending needs nothing else. Reading issues and uploading
+source maps need the Sentry CLI signed in, and a fresh container has neither the CLI nor the sign-in: ask the
+owner to start a handoff at sentry.io (he pastes a prompt with a code), run its installer **without piping
+its output through anything** (it prints an approval link he must open, and a pipe hides it), or run
+`sentry auth login` and give him the link it prints.
 Blender is approved but not installed.
 
 ## How to deploy (after tests pass)
 
-From `stadium/`: `node build.mjs`, then
+From `stadium/`: `node build.mjs`, then (if the Sentry CLI is signed in; skip it otherwise and the stacks in
+Sentry for that build will be unreadable) `sentry sourcemap upload dist/stadium --ignore 'vistest/**'`, which
+also stamps `game.js` with the map's id, then
 `DEPLOY_TRAILER=$'Co-Authored-By: <attribution line>\nClaude-Session: <session url>' tools/deploy-repo.sh /home/user/Glory-Quest`
 (the clone's folder name varies by session: check `ls /home/user`). It pushes to `main` of Glory-Quest.
 Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.
@@ -113,8 +121,9 @@ Stress, run before a deploy that touches the view:
 
 ## Next actions
 
-1. The owner's 30 minutes on the phone (build 2026-12-02 00:05 UTC or later). Finish Sentry (see Tools).
-2. If he reports a freeze: read his Diagnostics report first. If he reports none: mark WP1 Validated.
+1. The owner's 30 minutes on the phone (build 2026-12-02 00:13 UTC or later).
+2. If he reports a freeze: read his Diagnostics report and the Sentry issues first. If he reports none:
+   look at Sentry anyway (the watch may have freed something he did not notice), then mark WP1 Validated.
 3. Then WP2 as written in the roadmap. WP4 may run alongside (Blender install, Meshy benchmark), with at
    most two helpers at once.
 

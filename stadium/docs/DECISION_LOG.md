@@ -9,7 +9,9 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 | 2 Dec | Nothing in the game waits on sound: a line not ready in 1.5 s is skipped, a decode gives up after 8 s | An iPhone whose audio has been interrupted can leave a decode unanswered for ever (also seen in Chef Marina) |
 | 2 Dec | The health watch may undo any pause that has nothing on screen to show for it, end a call that stops moving, and restart the frame loop; it says so in one hint line and records it | Stability is priority zero; a wrongly freed pause costs less than a frozen game |
 | 2 Dec | Sentry through its browser SDK with only three integrations, no wrapping of timers, events, fetch or console; the DSN is treated as public and may be committed | The build already answers fetch and XHR from its packs; Sentry documents DSNs as safe to publish |
-| 2 Dec | The source map is built but not deployed | It is 4.6 MB a build in the site's repository; stacks can be read from `dist/` |
+| 2 Dec | Only the published game reports to Sentry; local builds and scripted sessions never do (`?sentry` for a deliberate test) | The first stress run after the DSN went in filled the owner's new project with its deliberate faults |
+| 2 Dec | Sentry gets errors only: no tracing, session replay or user feedback until the owner asks | Lean phone build; the health watch's own trail does the job of breadcrumbs |
+| 2 Dec | The source map is built but not deployed | It is 4.6 MB a build in the site's repository; it is uploaded to Sentry at deploy instead, and stacks can also be read from `dist/` |
 | 1 Dec | Brain-eating and zombies stay in scope | Owner: "keep" |
 | 1 Dec | Keg puzzle removed; lorry, drayman and stowing away kept | Owner (Option F s14): confusing, poor feedback |
 | 1 Dec | Semi-final is Jungle Stadium v Brazil; final is Future Stadium v Argentina | Owner; the "future semi-final" brief becomes the final |

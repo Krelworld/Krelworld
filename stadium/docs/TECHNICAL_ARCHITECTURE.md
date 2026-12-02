@@ -88,8 +88,9 @@ the game for good. Now:
   call that has stopped moving on (`call`), a cutscene flagged on with no shot (`scene`). `healthFix` puts
   each right and records it.
 - `report(kind, msg, state)` keeps the fault with a trail of what led up to it (`crumb`): in memory, in
-  `localStorage` (`kd-health`, so it survives the reload a frozen game gets) and to Sentry when a DSN is
-  built in (`view/sentry.ts`; `SENTRY_DSN=... node build.mjs` or one line in `stadium/sentry.dsn`).
+  `localStorage` (`kd-health`, so it survives the reload a frozen game gets) and to Sentry (`view/sentry.ts`;
+  the DSN is the one line in `stadium/sentry.dsn`, or `SENTRY_DSN=...`). Only the published game sends
+  (`sentryOn`: a `github.io` host, or `?sentry`); `session.cjs` blocks the Sentry hosts as well.
 - Menu, Diagnostics: the live state, what has been recorded, Copy report, Unstick the game. `?diag` adds a
   one-line strip at the top (clock, speed, frames a second, what is pausing, sound state, fault count).
 - `window.__health` (`reports()`, `state()`, `unstick()`) is what the stress scripts read.

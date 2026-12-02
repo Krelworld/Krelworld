@@ -11,7 +11,14 @@ import type { Report } from "./health";
 
 declare const __SENTRY_DSN__: string;
 
-export function sentryOn(): boolean { return typeof __SENTRY_DSN__ === "string" && __SENTRY_DSN__.length > 0; }
+/** Reports are sent from the published game only (or with `?sentry` on the address, for a deliberate test):
+ *  a build opened locally, and every scripted QA session, keeps its faults to itself. */
+export function sentryOn(): boolean {
+  if (typeof __SENTRY_DSN__ !== "string" || !__SENTRY_DSN__.length) return false;
+  return /\.github\.io$/.test(location.hostname) || new URLSearchParams(location.search).has("sentry");
+}
+/** What each kind of jam is called in the issue list (a jam has no exception of its own to be named after). */
+const NAMES: Record<string, string> = { pause: "StrandedPause", loop: "FrameLoopStopped", sim: "SimStalled", call: "CallStalled", scene: "CutsceneStuck", audio: "AudioDecodeStalled", gfx: "SheetWithoutCardCopy", unstick: "UnstuckByHand" };
 
 /** Start it (if there is an address) and return where reports go. */
 export function startSentry(build: string): ((r: Report, err?: unknown) => void) | null {
@@ -40,8 +47,11 @@ export function startSentry(build: string): ((r: Report, err?: unknown) => void)
       scope.setExtra("trail", r.crumbs.map((c) => `${(c.at / 1000).toFixed(1)}s ${c.k}${c.d ? `(${c.d})` : ""}`));
       // Jams of one kind are one issue, whatever the numbers in the message.
       scope.setFingerprint([r.kind, r.msg.replace(/\d+/g, "#")]);
-      if (err instanceof Error) captureException(err);
-      else captureMessage(`${r.kind}: ${r.msg}`, r.kind === "error" ? "error" : "warning");
+      if (err instanceof Error) { captureException(err); return; }
+      if (!NAMES[r.kind]) { captureMessage(`${r.kind}: ${r.msg}`, "error"); return; }
+      scope.setLevel("warning");
+      const jam = new Error(r.msg); jam.name = NAMES[r.kind];
+      captureException(jam);
     });
   };
 }

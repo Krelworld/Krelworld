@@ -9,8 +9,23 @@ import EXTRAS from "../../assets/art/extras.json";
 /** Extra animation sheets each base has (punch, hit, fall, ...): one row per direction, frames across. */
 export const EXTRA: Record<string, string[]> = EXTRAS as Record<string, string[]>;
 
+/** The art benchmark (WP4): Meshy models rendered to sheets by tools/bench/. Off unless the address
+ *  says `?bench=meshy` (or `meshy22` for the low-angle render); then Grozz in his own clothes, the
+ *  England players and the riderless police horse use these sheets. They are not in the packs: they
+ *  load from `bench/<set>/` only when asked for, so normal play costs nothing. */
+export const BENCH_BASES = ["grozzm", "englandm", "horsem"] as const;
+const BENCH_SHEETS: Record<string, string[]> = {
+  grozzm: ["rot", "idle", "walk", "run", "punch", "kick", "throw", "hit", "fall", "drink", "cheer"],
+  englandm: ["rot", "idle", "walk", "run", "kick", "cheer"],
+  horsem: ["rot", "idle", "walk", "run"],
+};
+export const BENCH: string | null = (() => {
+  try { const b = new URLSearchParams(globalThis.location?.search ?? "").get("bench"); return b && /^meshy(22)?$/.test(b) ? b : null; } catch { return null; }
+})();
+if (BENCH) for (const k of BENCH_BASES) EXTRA[k] = BENCH_SHEETS[k];
+
 export const CELL = 88;
-export const BASES = ["fan", "steward", "england", "portugal", "referee", "fanbare", "fandress", "fannaked", "lad", "woman", "oldboy", "police", "suit", "bigman", "horse", "horsefree", "horsefan", "mascot"] as const;
+export const BASES = ["fan", "steward", "england", "portugal", "referee", "fanbare", "fandress", "fannaked", "lad", "woman", "oldboy", "police", "suit", "bigman", "horse", "horsefree", "horsefan", "mascot", ...BENCH_BASES] as const;
 export type Base = (typeof BASES)[number];
 /** Pixel rows (within a cell) of the figure's feet and the top of the head. */
 export const FEET = 73, HEAD = 13;
@@ -205,10 +220,12 @@ function classify(base: Base, r: number, g: number, b: number, y: number, lying 
       if (y >= 26 && y <= 50 && l < 0.3) return "shirt";
       return null;
   }
+  return null;
 }
 
 /** Reference lightness of each part on each base, so shading maps across. */
 const REF: Record<Base, Partial<Record<keyof Recolour, number>>> = {
+  grozzm: {}, englandm: {}, horsem: {},
   fan: { shirt: 0.93, trim: 0.15, legs: 0.5, skin: 0.7 },
   england: { shirt: 0.95, trim: 0.15, legs: 0.15, skin: 0.7 },
   portugal: { shirt: 0.38, legs: 0.25, skin: 0.7 },
@@ -275,7 +292,7 @@ export class SpriteBank {
     const img = new Image();
     img.onload = () => SpriteBank.lazy.set(k, img);
     img.onerror = () => SpriteBank.lazy.set(k, "none");
-    img.src = assetURL(`art/${base}-${sheet}.png`);
+    img.src = (BENCH_BASES as readonly string[]).includes(base) ? `bench/${BENCH}/${base}-${sheet}.png` : assetURL(`art/${base}-${sheet}.png`);
     return null;
   }
   /** What each variant key was made from, so its other sheets can be painted when wanted. */

@@ -4,7 +4,7 @@
 // screen, where everyone was, the input recording, and a contact sheet. Critics and metrics work from this
 // folder, never from the code.
 //
-//   node tools/qa/session.cjs tools/qa/scenarios/yard.json [--3d] [--landscape] [--out DIR] [--url URL] [--sound] [--audio-hang]
+//   node tools/qa/session.cjs tools/qa/scenarios/yard.json [--3d] [--landscape] [--out DIR] [--url URL] [--sound] [--audio-hang] [--query k=v&...]
 //
 // Stress scenarios (a "stress" block in the scenario) are judged, and the exit code says pass or fail:
 //   "stress": { "maxStill": 12, "expect": ["audio"], "allowErrors": false }
@@ -79,7 +79,7 @@ function serve(dir) {
     const real = AC.prototype.decodeAudioData;
     AC.prototype.decodeAudioData = function (...a) { if (window.__hang) return new Promise(() => {}); return real.apply(this, a); };
   }, hang !== "later");
-  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}`;
+  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}${(opt("--query") ?? scen.query) ? "&" + (opt("--query") ?? scen.query) : ""}`;
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
   await p.click("#start");

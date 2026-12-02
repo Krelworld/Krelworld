@@ -1,0 +1,202 @@
+{
+ "name": "bench",
+ "seed": "qa-look",
+ "query": "bench=meshy",
+ "about": "WP4 art benchmark: run with --query bench=meshy, bench=meshy22 or bench=0 (current art) for side-by-side frames.",
+ "everyMs": 0,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "g-stand"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'g-stand '+(i?JSON.stringify({calls:i.calls,tris:i.triangles,tex:i.textures,texMB:Math.round(i.texMB),geo:i.geometries}):'2d')",
+   "ms": 200
+  },
+  {
+   "do": "walk",
+   "x": -26.6,
+   "y": 71.5,
+   "r": 0.6,
+   "max": 12
+  },
+  {
+   "do": "shot",
+   "name": "g-walk"
+  },
+  {
+   "do": "tp",
+   "x": -11,
+   "y": 82.5
+  },
+  {
+   "do": "shot",
+   "name": "machine"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "machine-b"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'machine '+(i?JSON.stringify({calls:i.calls,tris:i.triangles,tex:i.textures,texMB:Math.round(i.texMB),geo:i.geometries}):'2d')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": 0.5,
+   "y": 73.5
+  },
+  {
+   "do": "shot",
+   "name": "pub-new"
+  },
+  {
+   "do": "tp",
+   "x": 1.5,
+   "y": 67,
+   "settle": 5
+  },
+  {
+   "do": "shot",
+   "name": "pub-in"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'pub-new '+(i?JSON.stringify({calls:i.calls,tris:i.triangles,tex:i.textures,texMB:Math.round(i.texMB),geo:i.geometries}):'2d')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": -46,
+   "y": 83.5
+  },
+  {
+   "do": "shot",
+   "name": "pub-old"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'pub-old '+(i?JSON.stringify({calls:i.calls,tris:i.triangles,tex:i.textures,texMB:Math.round(i.texMB),geo:i.geometries}):'2d')",
+   "ms": 200
+  },
+  {
+   "do": "tp",
+   "x": -14,
+   "y": 89,
+   "settle": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s,o=Object.values(s.actors).find(a=>a.npc&&a.npc.mounted&&!a.dead); const pc=sc.pc; if(o){o.npc.mounted=false; o.downUntil=s.tick+900; o.x=pc.x-3; o.y=pc.y+1.5;} s.stadium.horse={x:pc.x+2.2,y:pc.y-0.6,facing:Math.PI,speed:0,rider:null,officer:o?o.id:null}; return 'horse '+(o?o.id:'none')",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "horse-stand"
+  },
+  {
+   "do": "eval",
+   "js": "const h=sc.s.stadium.horse; h.speed=1.2; h.facing=0; return 'walk'",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "horse-walk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.horse=null; sc.s.stadium.flags.koGo = 1; return 'go'"
+  },
+  {
+   "do": "fast",
+   "s": 560
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const p=Object.values(sc.s.actors).filter(a=>a.fb&&a.id.startsWith('ENG')&&a.fb.status!=='gone'&&!a.dead).sort((a,b)=>Math.abs(a.y)-Math.abs(b.y))[0]; if(!p) return 'no players'; sc.pc.x=p.x+2; sc.pc.y=p.y+4; sc.s.stadium.admitted=true; return 'near '+p.id",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "sel": ".ans .no"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "shot",
+   "name": "match-1"
+  },
+  {
+   "do": "eval",
+   "js": "const i=sc.stage&&sc.stage.info(); return 'match-1 '+(i?JSON.stringify({calls:i.calls,tris:i.triangles,tex:i.textures,texMB:Math.round(i.texMB),geo:i.geometries}):'2d')",
+   "ms": 200
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "match-2"
+  },
+  {
+   "do": "tp",
+   "x": -6,
+   "y": 42.5,
+   "settle": 4
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "strike",
+   "ms": 250
+  },
+  {
+   "do": "shot",
+   "name": "g-punch"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "g-after"
+  }
+ ],
+ "maxShots": 200
+}

@@ -57,7 +57,7 @@ import { inDrag as inDragSim } from "../stadium/drag";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
-import { CELL, cellOf, dirIndex, FEET, feetOf, HEAD, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
+import { BENCH, CELL, cellOf, dirIndex, FEET, feetOf, HEAD, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
 import { BLD_ART, buildings, placements, WorldArt, type Placement } from "./world";
 import { Stall } from "./stall";
 import { Fx } from "./fx";
@@ -2601,7 +2601,7 @@ class StadiumScene extends Phaser.Scene {
     // The police horse on its own (riderless, or with you up top).
     const hs = st.horse;
     if (hs && sprites && onScreen(hs.x, hs.y, 200)) {
-      const base: Base = hs.rider ? (this.bank.has("horsefan") ? "horsefan" : "horse") : this.bank.has("horsefree") ? "horsefree" : "horse";
+      const base: Base = hs.rider ? (this.bank.has("horsefan") ? "horsefan" : "horse") : BENCH && this.bank.has("horsem") ? "horsem" : this.bank.has("horsefree") ? "horsefree" : "horse";
       if (this.bank.has(base)) {
         this.shadowG.fillStyle(0x000000, 0.3).fillEllipse(Math.round(P.sx(hs.x, hs.y)), Math.round(P.sy(hs.x, hs.y)), 2.6 * P.S, 0.9 * P.S);
         things.push({ d: hs.y, draw: () => {}, spr: (dep) => {
@@ -3787,6 +3787,11 @@ class StadiumScene extends Phaser.Scene {
     // whichever way he turns and however he moves.
     // Grozz himself is bald, whatever he's wearing.
     if (a.id === this.s.stadium!.pc && ["fan", "fanbare", "fandress", "fannaked", "england", "steward", "referee", "police"].includes(out.base)) out.rc = { ...out.rc, bald: 1 };
+    // The art benchmark (?bench=meshy): Grozz in his own clothes and the England players from the Meshy renders.
+    // Only in their own clothes: kits and disguises are recolours of the PixelLab sheets, which these do not take.
+    const ownClothes = !out.rc.shirt && !out.rc.trim && !out.rc.legs && !out.rc.vest && out.rc.naked === undefined;
+    if (BENCH && ownClothes && a.id === this.s.stadium!.pc && out.base === "fan" && this.bank.has("grozzm")) { out.base = "grozzm"; out.rc = {}; }
+    else if (BENCH && ownClothes && out.base === "england" && this.bank.has("englandm")) { out.base = "englandm"; out.rc = {}; }
     if (!out.base.startsWith("horse") && out.base !== "mascot") {
       const head = a.worn.head ? this.s.items[a.worn.head]?.def : undefined, face = a.worn.face ? this.s.items[a.worn.face]?.def : undefined;
       if (face === "moustache") out.rc = { ...out.rc, tache: ITEM_DEFS.moustache.colour ?? 0x3a2a1a };
@@ -3986,7 +3991,7 @@ class StadiumScene extends Phaser.Scene {
       sp.setTexture(`${key}-run`, di * n + Math.floor((tick + Math.abs(hash(a.id)) % 50) * 0.22) % n);
     } else if (moving && !a.seated) {
       // The walk cycle, paced to how fast they're going.
-      const rate = Math.min(1.6, Math.hypot(a.vx, a.vy) / 2.2) * (base === "fan" || base === "fanbare" || base === "fandress" || base === "fannaked" || base === "bigman" ? 0.13 : 0.18);
+      const rate = Math.min(1.6, Math.hypot(a.vx, a.vy) / 2.2) * (base === "fan" || base === "fanbare" || base === "fandress" || base === "fannaked" || base === "bigman" || base === "grozzm" ? 0.13 : 0.18);
       const f = Math.floor((tick + Math.abs(hash(a.id)) % 50) * rate) % 8;
       sp.setTexture(`${key}-walk`, di * 8 + f);
     } else if (!a.seated) {

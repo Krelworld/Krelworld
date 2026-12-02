@@ -1,15 +1,30 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 1 (awaiting the owner's phone).** Update this file at the end of every package.
+**Updated 2 Dec 2026, end of work package 4 (awaiting the owner: his phone test of WP1, and the art decision
+from WP4).** Update this file at the end of every package.
 
 ## Where things stand
 
 - **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 00:05 UTC: the WP1 build, deployed
-  on the owner's word on 2 Dec. It has no Sentry DSN in it (see Tools).
-- **Branch:** `claude/determined-lamport-hhdywr`, clean and pushed. (WP1 was built on
-  `claude/work-package-1-setup-3c8jc6`, the branch that session was given; the two are kept identical.)
-- **Phase:** WP1 is implemented and passes its stress scripts; it is **awaiting validation on the owner's
-  iPhone** (30 minutes of trouble with no freeze). WP2 does not start until he has done that.
+  on the owner's word on 2 Dec. It has no Sentry DSN in it (see Tools). **WP4 is not deployed** (see below).
+- **Branch:** WP4 was built on `claude/work-package-4-harc5v` (the branch that session was given), starting
+  from `claude/determined-lamport-hhdywr` at 2629ab5. It is pushed; `claude/determined-lamport-hhdywr` has
+  not been moved. Fast-forward it to the WP4 branch when the owner agrees (nothing else has touched it).
+- **Phase:** WP1 is implemented and **awaiting validation on the owner's iPhone**. WP4 (the asset
+  benchmark) is done and **awaiting the owner's art decision**: read `docs/WP4_ASSET_BENCHMARK.md`. WP2 does
+  not start until the phone test is done.
+
+## WP4: the asset benchmark, in brief
+
+Meshy made five assets from the game's own art (Grozz, an England footballer, the police horse, a cutaway
+pub, a ball-machine section), 164 credits of the approved 250; Blender (installed per session, see Tools)
+rendered the three characters to the game's sheets; the two buildings went into the 3D world as live meshes.
+`?bench=meshy22` (or `meshy`, the 38-degree first pass) shows them in the game; normal play is unchanged and
+does not download them. Played three ways in phone-sized sessions and judged by an independent Fable critic
+with one revision round. Verdicts: **horse adopt; footballer and machine adopt with changes; Grozz adopt with
+changes (no face at 88 px, needs a head pass); pub reject (buildings stay in code)**. Render sprites at 22
+degrees, not 38. Five decisions for the owner are at the end of the benchmark page. Tools: `tools/bench/`.
+Found on the way: a riderless police horse is drawn with the officer still on it (bug 9 below).
 
 ## What the owner decided on 1 Dec
 
@@ -85,6 +100,12 @@ has what happened before it.
 7. The Diagnostics button is a long way down the menu (the menu is three screens; WP2 shortens it).
 8. A scripted player who punches stewards is arrested within a minute, which ends the day: the stress
    scripts start a new day when that happens.
+9. **A riderless police horse is drawn with the officer on it.** `horsefree` has only `idle` and `rot`, and
+   `SpriteBank.has` wants `rot` and `walk`, so the horse falls back to the mounted `horse` sheet while the
+   unseated officer lies on the floor. Fix: a `horsefree-walk` sheet (the WP4 Meshy horse would do), or let
+   `has` accept `idle`. Seen in `qa-out/bench-0` (WP4).
+10. Kits and disguises are recolours of the PixelLab sheets by body region; sheets rendered from 3D models
+   do not take them. Anything adopted from WP4 needs its outfits rendered (or the recolour rules redone).
 
 ## Tools
 
@@ -92,7 +113,9 @@ See TOOL_INTEGRATIONS.md. In short: Meshy, PixelLab and ElevenLabs work through 
 **Sentry has no DSN**, so reports stay on the phone. Fastest route: the owner makes a Browser JavaScript
 project at sentry.io and pastes its DSN (a public address, not a secret); put it in `stadium/sentry.dsn`,
 rebuild, deploy. The Sentry CLI is not installed in a fresh container and is not needed for that.
-Blender is approved but not installed.
+Blender is approved; it is installed per session (two commands, in TOOL_INTEGRATIONS.md), not kept by a fresh
+container. Meshy's balance rose to about 5,300 credits on 2 Dec (apparently the tier upgrade); only the
+approved benchmark was spent (ledger: `tools/bench/ledger.jsonl`).
 
 ## How to deploy (after tests pass)
 
@@ -106,6 +129,8 @@ Commit messages end with the attribution lines the session specifies.
 
 Fast, run always: `health`, `core`, `football`, `option_e`, `special` (2 known failures, above), `pranks`,
 `scheme_pitch`, `scheme_bent`. Together they take about twenty minutes here; `health` takes a second.
+WP4 changed no sim file. Run for it: type check, `health` (12 pass), `core` (9 pass), and the
+`stress-hide` and `stress-chase` scripts in 3D (both PASS), plus the benchmark sessions (no page errors).
 Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (54). Last full pass:
 28 Nov on the merged build. WP1 changed no sim file, so they were not rerun.
 Stress, run before a deploy that touches the view:
@@ -115,8 +140,11 @@ Stress, run before a deploy that touches the view:
 
 1. The owner's 30 minutes on the phone (build 2026-12-02 00:05 UTC or later). Finish Sentry (see Tools).
 2. If he reports a freeze: read his Diagnostics report first. If he reports none: mark WP1 Validated.
-3. Then WP2 as written in the roadmap. WP4 may run alongside (Blender install, Meshy benchmark), with at
-   most two helpers at once.
+3. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the five questions at its end. If he wants to
+   see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
+   `?bench=meshy22`.
+4. Then WP2 as written in the roadmap. If the art decision is yes: the horse first (it also fixes bug 9),
+   then footballers (both teams and officials together), then a Grozz head-pass trial.
 
 ## To resume in a fresh session
 

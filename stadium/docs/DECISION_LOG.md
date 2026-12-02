@@ -5,6 +5,8 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2 Dec | Benchmark art loads only with `?bench=`, from `bench/` beside the game, never from the packs; Grozz uses it only in his own clothes | Normal play must not download or change anything; kits are recolours the rendered sheets do not take |
+| 2 Dec | Sprites from 3D models are rendered at 22 degrees, not the world's 38, with the hard pixel pass | Both judges: at 38 heads become domes and the figures stop matching the cast |
 | 2 Dec | Nobody rings Grozz, and the plans never open themselves, while he is in trouble (chased, held, hiding, down, in custody, or heat at caution or above); a call waits for a quiet moment, up to three minutes | A call pauses the world; the wife's call nine seconds after a witnessed incident landed mid-chase |
 | 2 Dec | Nothing in the game waits on sound: a line not ready in 1.5 s is skipped, a decode gives up after 8 s | An iPhone whose audio has been interrupted can leave a decode unanswered for ever (also seen in Chef Marina) |
 | 2 Dec | The health watch may undo any pause that has nothing on screen to show for it, end a call that stops moving, and restart the frame loop; it says so in one hint line and records it | Stability is priority zero; a wrongly freed pause costs less than a frozen game |

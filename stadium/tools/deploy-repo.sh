@@ -14,6 +14,8 @@ cp dist/stadium/game.js "$SITE/"
 cp -r dist/stadium/packs "$SITE/packs"
 # The separate look test (the 3D miniature of the pub yard), if it's been built.
 [ -d dist/stadium/vistest ] && cp -r dist/stadium/vistest "$SITE/vistest"
+# The art benchmark's sheets (?bench=meshy), fetched only when that switch is on.
+[ -d dist/stadium/bench ] && cp -r dist/stadium/bench "$SITE/bench"
 touch "$SITE/.nojekyll"
 cat > "$REPO/README.md" <<'MD'
 # Knockout Day

@@ -20,7 +20,12 @@ Consistent light direction and contact shadows; assets must look like they belon
 - Still weak in 3D: service alley, east road, car park, kitchen, medical and kit rooms, hotel lobby carpet;
   pylons, phone box, bus shelter and queue barriers are still sprites; the burger van is a picture.
 
-## Pipeline to be proved (WP4), then adopted or dropped
+## Pipeline benchmarked (WP4, 2 Dec): awaiting the owner's decision
+
+Result and recommendation: `docs/WP4_ASSET_BENCHMARK.md`. In short: good for the horse, footballers and
+machinery; Grozz loses his face at 88 px (needs a head pass); buildings stay in code. Tools in
+`tools/bench/` (Meshy client with a credit ledger, Blender sprite renderer, pixel pass, mesh prep). Render at
+**22 degrees** with `pixelate.py --hard`. The steps as planned before the benchmark:
 
 1. Reference: existing Grozz art, front and side.
 2. **Meshy**: image to textured 3D (30 credits); rig (5); motions from its library (3 each) or described in

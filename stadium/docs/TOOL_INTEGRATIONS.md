@@ -7,7 +7,7 @@ or anywhere in the repository; keys are injected by the environment's proxy (use
 
 | Tool | How | State on 1 Dec | Approved use |
 |---|---|---|---|
-| **Meshy** (3D models, rigging, animation) | REST at `api.meshy.ai/openapi/v1`, proxy-injected key. The MCP server is not needed. | 394 credits, monthly reset 14 Dec. Owner will upgrade the tier when asked. | Benchmark of about 250 credits approved 1 Dec. Bulk generation needs a new yes. |
+| **Meshy** (3D models, rigging, animation) | REST at `api.meshy.ai/openapi/v1` (v2 for text-to-3D), proxy-injected key. Client: `tools/bench/meshy.py` (logs every charge to `tools/bench/ledger.jsonl`). The MCP server is not needed. Docs for agents: `https://docs.meshy.ai/llms-full.txt`. | 2 Dec: about 5,230 credits (the balance rose from 269 to about 5,300 mid-session on 2 Dec, apparently the tier upgrade; monthly reset now 1 Jan). WP4 spent 164. | Benchmark of about 250 credits approved 1 Dec (164 used). Production use needs a new yes from the owner. |
 | **PixelLab** (pixel art) | REST at `api.pixellab.ai`, proxy-injected key. Scripts `tools/pl_*.py`. | $15.13 balance. | Existing workflow. |
 | **ElevenLabs** (voices, sound effects) | REST at `api.elevenlabs.io`, proxy-injected key. | Pro tier. Owner added credits 1 Dec (was 952,092 of 977,981 characters used; resets 13 Dec). Check `GET /v1/user/subscription` before a big batch. | Stock or library voices only. |
 | **Playwright** | Installed (1.63), Chromium only. `tools/qa/session.cjs`. Do not reinstall. | Working. | Free. |
@@ -17,11 +17,14 @@ Meshy prices (its documentation, 1 Dec): textured model 30 credits; rigging 5 (h
 animals; must be textured; under 380,000 triangles); animation 3 per action from its library; text-to-motion
 3 or 10; remesh 5; retexture 10. A rigged character with eight motions is about 60.
 
-## Approved, not yet installed
+## Installed per session (not kept by a fresh container)
 
-- **Blender** (free): the Python build `bpy` 5.3.0 resolves for this Python (3.13) in a dry run. Approved
-  1 Dec. Rendering untested. No EGL library seen, so plan on the CPU renderer. Alternative needing no
-  install: render sprite sheets with Three.js in headless Chromium at the game's own camera.
+- **Blender** (free, approved 1 Dec) as the Python module `bpy` 5.3.0. A fresh container needs, about two
+  minutes: `apt-get install -y libegl1` (bpy will not even start without libEGL), then
+  `python3 -m venv /opt/blender-venv && /opt/blender-venv/bin/pip install bpy==5.3.0`. Render with
+  **Cycles on the CPU** (an 88 px cell at 4x takes about half a second a frame on four cores); Workbench and
+  EEVEE run but are slow or fussy without a GPU. Scripts: `tools/bench/render_sprites.py` (sprite sheets),
+  `tools/bench/prep_mesh.py` (meshes for the 3D world). Run them with `/opt/blender-venv/bin/python3`.
 
 ## Considered and not recommended (do not reopen without a new reason)
 

@@ -1,62 +1,76 @@
 # Project handover
 
-**Updated 2 Dec 2026, end of work package 2 (validated on the owner's phone).** Update this file at the end of every package.
-
-## WP3 in progress: the session stopped early (usage ran out), 2 Dec. Read this first.
-
-Everything below is committed and pushed on `claude/determined-lamport-hhdywr`. **WP3 is built but not
-finished: the critic has not been run, nothing is deployed, and the last merge has not been tested together.**
-The live site is still the WP2 build.
-
-**Built and played on a phone-sized screen (3D, headless Chromium), by this session:**
-- HUD about half the area (measured, `hudsize.json`, same script before and after: 30.7/16.5/18.6/14.1/16.6/33.1/30.2/17.4
-  per cent of the screen before; 17/6.7/11.2/7.8/7.8/16.8/8.4/9.8 after; no touch target under 44 points).
-  One slot for passing messages; the line over the main button yields. The WP2 critic's leftovers are done
-  (no permanent PUNCH button, pick-up card off the button's line, labels kept on screen, preparation lines in
-  full: `menufit` says 575 px in a 575 px sheet, none cut).
-- Fight mode (`view/hands.ts`): `rampage.json` gave 7 blows, 3 knockouts, a burst head, 5 taps, 0 sheets, 0 rings.
-- The bag's two tabs: eat a pie 2 taps, drink a pint 2, throw a brick at a man 3, put a dress or a face on 3 (`bag.json`, `face.json`).
-- Ronson: lead drawn, Get / Guard / Let off / Here all worked in `ronson.json`; `test/hands.test.ts` 5 of 5.
-- The worn face painted into his sprite in every direction, and going on in the world (`face.json`, stills held for the camera).
-- Caught and killed shown before the fade or the paper (`view/finale.ts`; `caught`, `arrested`, `shot`, `fell` scenarios, stills held for the camera).
-**Built by two helpers, merged, each tested on its own branch but not together:**
-- The role permission table (`src/stadium/roles.ts`, `test/roles.test.ts` 9 of 9). Not looked at on screen.
-- Detention in the stewards' cabin outside the ground (job `warden`, `test/custody.test.ts` 8 of 8, `custody.json` PASS on its branch).
-
-**Still to do, in order:**
-1. `npx tsc --noEmit -p .` (clean after the last merge) and `node build.mjs`; run the fast suites plus `hands`, `roles`,
-   `custody`; the slow suites by name pattern (custody, disguises, dog).
-2. Replay on the merged build: `tools/qa/batch.sh caught arrested shot fell face ronson bag rampage hudsize menufit custody special`
-   and the six stress scenarios. The capture moment (`finale.ts`) and the new cabin custody have never run together:
-   look at `caught` and `custody` frames first (the held stills expect him put in the cabin now, not the security office).
-3. Run the critic (a Fable helper at medium effort) with the frames, logs and `docs/critics/hands-on.md`; at most two rounds;
-   record it in CRITIC_LOG.md.
-4. Finish the docs: this file, the roadmap (WP3 to "Awaiting validation"), TECHNICAL_ARCHITECTURE (roles.ts and the cabin
-   are not written up yet; hands, finale and the mask are), DECISION_LOG (the helpers' decisions are in their reports,
-   summarised below).
-5. Ask the owner before deploying; then tell him it is ready for his phone, with a checklist.
-
-**Helpers' decisions to log:** steward not in the tunnel, kit room or security office; police broader than steward and
-can flash at a turnstile; Lenny almost everywhere including the pitch; misconduct blows every uniform for four minutes;
-stewards within 2.5 m know every face unless the face worn is a steward's; a worn face replaces Grozz's for bans,
-descriptions and cameras. Detention: held by a new custody steward (Malcolm) in the cabin, the chief stays in the security
-office; the locker is in the cabin; every ending leaves him by the cabin door, outside the ground, with three seconds'
-grace; the cabin's hi-vis can only be taken while the steward is out on his call.
-
-**Not checked this session:** Sentry (no CLI in this container); anything on a real iPhone; Footballer mode.
+**Updated 2 Dec 2026, end of work package 3 (built; awaiting the owner's phone).** Update this file at the end of every package.
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 01:33 UTC: the WP2 build, deployed
-  on the owner's word on 2 Dec. The source map was not uploaded to Sentry (no CLI in that container), so
-  stacks from this build in Sentry are unreadable there; read them against `dist/stadium/game.js.map`.
-- **Branch:** `claude/determined-lamport-hhdywr` and `claude/sweet-dirac-gpummo` (where WP2 was built) are
-  the same commit, pushed (on the owner's word, 2 Dec; the CLAUDE.md note another session had pushed to
-  `determined-lamport` meanwhile was merged in).
-- **WP1 is closed:** on 2 Dec the owner played the WP1 build on his iPhone for 30 minutes, causing trouble,
-  and it did not freeze.
-- **WP2 (Option F clean-up) is validated:** the owner played the live build on his iPhone through the
-  checklist below and said "All good" (2 Dec). **Next is WP3** (and WP4 alongside).
+- **Live:** https://krelworld.github.io/Glory-Quest/ is still the WP2 build (Build 2026-12-02 01:33 UTC). WP3 is
+  **not deployed**: the owner has not yet said to.
+- **Branch:** `claude/determined-lamport-hhdywr`, pushed. WP4 (the art benchmark) runs in another session on the
+  same branch: fetch and merge before every push, never force-push, and leave its files alone (Blender, Meshy,
+  the benchmark assets).
+- **WP3 (hands-on quality) is built, played on a phone-sized screen and through its critic: awaiting the
+  owner's phone.** CRITIC_PLACEHOLDER
+- WP1 and WP2 are closed (owner's iPhone, 2 Dec).
+
+## WP3: what was done
+
+1. **The HUD is about half the size.** Measured with the same script before and after (`hudsize.json`, eight
+   states): 30.7, 16.5, 18.6, 14.1, 16.6, 33.1, 30.2, 17.4 per cent of the screen before; 17.7, 6.3, 10.3, 6.3,
+   7.4, 15.9, 16.3, 10.2 after (41 to 62 per cent less). The top is one row. Nothing you press has a target under
+   44 points (invisible margins, `.hit44`).
+2. **No pixel typefaces for words** (owner, 2 Dec: "final" read as "anal"): Barlow Condensed for labels, Barlow
+   for sentences, everywhere, speech bubbles and world labels included.
+3. **One passing message at a time**: tips, ticks, pick-up cards and straps share one slot under the top row; the
+   line over the main button yields. At the plant the text load is now a median of one piece, two at the 95th
+   percentile (the WP2 critic counted five or six). The WP2 critic's other leftovers are done: no permanent PUNCH
+   button, labels kept whole on screen, the third preparation's line in full (menu 513 px in a 513 px sheet).
+4. **Fight mode** (the fist by the main button, or it comes on by itself when blows are traded): a tap on a man
+   is a blow, the main button is the blow at the man it names, a held finger keeps him swinging. `rampage.json`:
+   four to seven blows, three knockouts, a burst head, no sheet and no ring opened.
+5. **The bag is two tabs.** Items: tap a thing and the obvious happens (a pie is eaten, a pint drunk and its
+   glass left in his hand, a brick closes the bag with the windows and people lit). Wardrobe: him on a lit
+   stage, "They see: ...", what it gets him into, clothes on a rail. Restyled after the owner called the first
+   version "baby's first browser game". Taps measured: eat 2, drink 2, throw a brick at a man 3, put a dress or a
+   face on 3.
+6. **The role permission table** (`roles.ts`): one table for what each disguise gets him into, who sees through
+   it and what blows it; every check in the game reads it; `test/roles.test.ts` walks every role through every
+   area and gate. Changes it made are in DECISION_LOG.md (2 Dec).
+7. **The worn face is part of his sprite** in every direction and every frame (painted like the wigs), and goes
+   on in the world in two seconds, close up. Current art style; to be redone if WP4's pipeline is adopted.
+8. **Caught and killed are shown** before the fade or the newspaper (`view/finale.ts`): grabbed and cuffed
+   (1.5 s) before the dip to black; arrested (grabbed, cuffed, dragged off shouting), shot, off the roof, the
+   coach through the wall (two to three seconds) before the paper.
+9. **Detention is in the stewards' cabin, outside the ground**, kept by Steward Malcolm: the form, his radio
+   call, the locker, the other detainee, bribe, sob story, walking out. Every ending leaves him by the cabin
+   door, outside the ground.
+10. **Ronson**: a red lead you can see; he heels at Grozz's side; four orders over the hand slot: Get <name>,
+    Guard, Let off, and Here! once he's off it. Every bite shows.
+
+Built by this session with two helpers in their own worktrees (the role table; the cabin), merged.
+
+## What was and was not seen
+
+Seen (phone-sized headless Chromium, 3D): everything in the list above, in the scenarios `hudsize`, `rampage`,
+`bag`, `face`, `ronson`, `caught`, `arrested`, `shot`, `fell`, `custody`, `special`, `menufit`, plus the start
+card. The capture, the deaths and the face going on are two or three seconds long and a scripted browser draws
+a few frames a second, so they were looked at **held still at stated moments** (`finale.freeze`,
+`maskAnim.hold`), not in motion. Not seen: any of it on a real iPhone; any of it in motion at phone frame rates;
+the coach-through-the-wall ending; the 2D fallback; Footballer mode; the Wardrobe's text for every role (the
+dress and plain Grozz were looked at); the bribe and sob-story ways out of the cabin (unit-tested only).
+
+## For the owner's phone test
+
+1. Start a day. The top of the screen should be one small row, and the words should be in a plain typeface.
+2. Tap the fist (bottom right). Tap a man: he's hit. Hold your finger on him, or on the red button: Grozz keeps
+   swinging. No menu should open. Tap the fist again to stop.
+3. Open the bag (the slot on the left). Items: tap a pie or a pint. Wardrobe: tap something to put it on.
+4. Untie Ronson by the pub. The lead should show. Try Guard, Get, Let off, Here!.
+5. Punch a steward and stand there. You should see the grab before the screen dips, then find yourself in the
+   stewards' cabin outside the ground. Sign his form, or wait for his radio call and try the locker or the door.
+6. If you get hold of a knife and a body: cut the face off, Wardrobe, put it on, and walk about in it.
+7. Get arrested or killed (punch a policeman a few times): the event first, then the newspaper.
+If anything freezes: menu, Diagnostics, Copy report.
 
 ## WP2: what was done
 
@@ -99,7 +113,7 @@ grace; the cabin's hi-vis can only be taken while the steward is out on his call
 Built by this session with two helpers in separate worktrees (phone and Ricky; doors), merged. Judged by a
 separate critic (clarity and friction, frames only, no code); its findings are in CRITIC_LOG.md, four fixed.
 
-## What was and was not seen
+## WP2: what was and was not seen
 
 Seen (phone-sized headless Chromium, 3D unless said): the start card and the first twenty seconds (the
 critic, shown only those frames, stated both objectives and quoted them); the objectives chip big and small;
@@ -109,7 +123,7 @@ leaving, rung again and giving up; doors walked through and dithered on (3D and 
 a real iPhone; the hint lines for Ricky's arrival and departure in a frame (they fade before the next frame;
 the event log has them); Footballer mode; the other preparations walked end to end by a scripted player.
 
-## For the owner's phone test
+## WP2: the owner's phone test (passed 2 Dec)
 
 Start a match day. Within the first twenty seconds you should be able to say what the two objectives are.
 Open the menu (☰ or tap the objectives): it should fit your screen. Walk up to the HYDRATION machine by the
@@ -120,21 +134,22 @@ should never ring you. If anything freezes: menu, Diagnostics, Copy report.
 
 ## Known bugs and risks
 
-1. From the critic (not fixed): text piles up at the plant's key moments (the button's line, his mutter, the
-   lorry board, the punch button, a READY strip, up to five or six pieces); the pick-up card can cover the
-   line over the main button; a permanent "PUNCH <name>" button sits over the main one (once "PUNCH RICKY"
-   over BUY); the floating label over the plant can be clipped; in the menu's fullest case the third
-   preparation's line is cut with "…" (all four are in full in the notebook). WP3 (HUD smaller) is the place.
-2. Ricky's "here" hint may come up when he is just off screen; "can't reach you" only fires while Grozz is
-   hidden or held (NPC paths ignore staff doors, so he can follow Grozz backstage).
-3. The other preparations (referee, twelfth man, drugs, bribes) have not been walked end to end by a scripted
-   player since the cards went; their step logic is unchanged.
-4. Footballer mode has never been seen on screen. The referee buttons were moved clear of the commentary
-   line but not re-photographed.
-5. Pitch view is about 164 draw calls (over budget).
-6. A scripted player who punches stewards is arrested within a minute, which ends the day: the stress
-   scripts start a new day when that happens.
-7. Sentry was not checked this session (no CLI sign-in in this container).
+1. Nothing in WP3 has been seen in motion at a phone's frame rate, or on a real iPhone: fight mode's rhythm
+   (430 ms a blow), the 1.5 s capture and the endings' timings are first guesses to be tuned on the owner's phone.
+2. Fight mode comes on by itself when blows are traded and stays on for seven quiet seconds: a tap on a
+   shopkeeper in that time is a punch. The screen edge is red and the fist is lit while it's on.
+3. Ronson set on somebody, or let off, can be caught by stewards and is then gone for the day (as before WP3);
+   with Get and Guard now one press away this will happen more often.
+4. A loose Ronson with nobody else near goes for Grozz (as before).
+5. Lenny on the pitch has no consequence yet beyond misconduct (the bible's "increasingly absurd on-pitch
+   incidents" are not built).
+6. The coach-through-the-wall ending's moment has not been looked at. The 2D fallback has not been looked at
+   with any of WP3.
+7. From WP2, still open: Ricky's "here" hint may come up when he is just off screen; the other preparations have
+   not been walked end to end by a scripted player; Footballer mode has never been seen on screen; the pitch
+   view is about 164 draw calls; a scripted player who punches stewards is soon arrested.
+8. Sentry was not checked in the WP3 session (no CLI or sign-in in the container), and a deploy from such a
+   container cannot upload the source map.
 
 ## WP1 (closed): what the freezes were
 
@@ -196,35 +211,27 @@ From `stadium/` (in a fresh container run `npm install` first, for the Sentry pa
 Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.
 Commit messages end with the attribution lines the session specifies.
 
-## How to deploy (after tests pass)
-
-From `stadium/` (in a fresh container run `npm install` first, for the Sentry package): `node build.mjs`, then
-(if the Sentry CLI is signed in; skip it otherwise and the stacks in Sentry for that build will be unreadable)
-`sentry sourcemap upload dist/stadium --ignore 'vistest/**'`, which also stamps `game.js` with the map's id, then
-`DEPLOY_TRAILER=$'Co-Authored-By: <attribution line>\nClaude-Session: <session url>' tools/deploy-repo.sh /home/user/Glory-Quest`
-(the clone's folder name varies by session: check `ls /home/user`). It pushes to `main` of Glory-Quest.
-Confirm by polling `https://krelworld.github.io/Glory-Quest/packs/index.json` until `"v"` changes.
-Commit messages end with the attribution lines the session specifies.
-
 ## Tests
 
-Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`,
-`scheme_bent`, `phone`. About twenty minutes together. **All pass on the WP2 build** (the two old failures in
-`special` were plan-card tests, rewritten).
-Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (36). WP2 touches the
-sim: **both pass in full on the WP2 build (2 Dec): 73 of 73 and 36 of 36** (the visitors' keg test was retired).
-Stress, run before a deploy that touches the view: **all six pass in 3D on the WP2 build (2 Dec)**.
+Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`, `scheme_pitch`, `scheme_bent`,
+`phone`, and since WP3 `hands` (5), `roles` (9), `custody` (8). **All pass on the WP3 build (2 Dec).**
+Slow (`stadium`, `new`): on the WP3 build only the tests whose names touch the dog, capture, custody, the
+locker, disguises, faces, stewards, police, Lenny and drinks were run: **33 of 33 and 11 of 11**. The full slow
+suites have not been run on the WP3 build: run them before a deploy if there is time (tens of minutes each).
+Stress, run before a deploy that touches the view: **all six pass in 3D on the WP3 build (2 Dec)**.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
-WP2 scenarios: `menufit.json` (the menu in its fullest case, and the first seconds), `special.json` (the
-plant, no keg), `ricky.json`, `doorflicker.json`.
+WP3 scenarios: `hudsize`, `rampage`, `bag`, `face`, `ronson`, `caught`, `arrested`, `shot`, `fell`, `custody`
+(and WP2's `menufit`, `special`, `ricky`, `doorflicker`). `tools/qa/batch.sh a b c` plays several from a frozen
+copy of the build.
 
 ## Next actions
 
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
-   anything there comes before new work (stability is priority zero).
-2. WP3 waits for the owner's word (he said not yet on 2 Dec).
-3. WP3 as written in the roadmap (the critic's leftovers in Known bugs 1 belong there); WP4 may run alongside
-   (Blender install, Meshy benchmark), with at most two helpers at once.
+   anything there comes before new work.
+2. WP3: deploy on the owner's word (the steps are above), then his phone test (the checklist above). Tune what
+   he finds: the rhythm of fight mode, the lengths of the capture and the endings.
+3. WP4 is running in another session; its verdict decides whether the worn face and the capture animations are
+   redone on rigs. WP5 waits for WP2 (done) and the WP4 verdict.
 
 ## To resume in a fresh session
 

@@ -34,10 +34,12 @@ srv.listen(0, async () => {
     const st = await p.evaluate(() => (window.__eveningDone !== undefined ? { over: true, home: window.__eveningDone } : { ...window.__ev.state, cap: document.querySelector("#evening")?.innerText ?? "" }));
     if (st.over) { log.push(`OUTCOME ${JSON.stringify(st.home)}`); break; }
     if (st.said.length > said) {
+      for (const k of st.said.slice(said, -1)) log.push(`  said ${k} (no frame: it was moved on before one was taken)`);
       said = st.said.length;
-      await p.waitForTimeout(450);
+      await p.waitForTimeout(250);
       await shot(`${st.mark}--${st.said[said - 1]}`);
       log.push(`  said ${st.said[said - 1]}`);
+      await p.waitForTimeout(300);
       if (!real) await p.click("[data-ev=next]").catch(() => {});
     } else if (st.choices.length && st.choices.join() + st.mark !== lastChoice) {
       lastChoice = st.choices.join() + st.mark;

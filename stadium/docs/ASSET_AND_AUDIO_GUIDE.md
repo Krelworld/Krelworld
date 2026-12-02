@@ -57,8 +57,8 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   (22 kHz, 32 kbps, 9.3 MB, 39 minutes), made by `tools/commentary.py` from `assets/audio/commentary.json`;
   about 40,500 characters of text. To change a line, edit the JSON and run the script: only that line is
   recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
-- **The evening (WP8, 2 Dec; nobody has heard it):** 112 recordings `ev_<key>.mp3` (24 kHz mono, 48 kbps, 3.4 MB, a little
-  over nine minutes), made by `tools/evening.py` from the lines in `src/stadium/aftermath.ts` (`npx tsx
+- **The evening (WP8, 2 Dec; nobody has heard it):** 108 recordings `ev_<key>.mp3` (24 kHz mono, 48 kbps, 3.4 MB, under
+  nine minutes), made by `tools/evening.py` from the lines in `src/stadium/aftermath.ts` (`npx tsx
   tools/evening-lines.ts > lines.json`, then the script; a line whose words have changed is recorded again, and
   `assets/audio/evening.rec.json` says what each recording is of). The newer model with a direction in square
   brackets, as the opening's lines were made. Voices (found by reading the account's generation history, since

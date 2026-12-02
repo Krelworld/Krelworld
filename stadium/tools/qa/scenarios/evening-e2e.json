@@ -40,7 +40,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.s.match.score=[2,0]; sc.w.bus.emit({type:'fb_ball_exploded',t:sc.s.tick}); sc.s.stadium.flags.flares=1; return 'score set'"
+   "js": "sc.s.match.score=[2,0]; sc.s.stadium.flags.tl_ballExploding=1; sc.s.stadium.flags.flares=1; return 'score set'"
   },
   {
    "do": "fast",

@@ -6501,9 +6501,18 @@ export class StadiumScene extends Phaser.Scene {
     if (this.sheetKind) this.closeSheet();
     this.closeRing();
     this.boothView?.booth.hush();
+    // The ground is put to sleep under it (a phone should not draw two pictures at once), and the evening's own
+    // frames tell the health watch that the page is alive.
+    const loop = this.game.loop as unknown as { sleep(): void; wake(seamless?: boolean): void };
+    try { loop.sleep(); } catch { /* it will stand still under the evening all the same */ }
     this.evening = playEvening({
       audio: this.audio, digest: digest(this.w), salt: this.s.tick + this.game2.campaign.fixture, shez: this.game2.campaign.home?.shez ?? true,
-      done: (home) => { this.evening = null; this.homeResult = home; crumb("evening", "done"); guard("ending", then); },
+      alive: () => { this.frameAt = performance.now(); },
+      done: (home) => {
+        this.evening = null; this.homeResult = home; crumb("evening", "done");
+        try { loop.wake(true); } catch { /* the watch restarts a loop that will not wake */ }
+        guard("ending", then);
+      },
     });
   }
 

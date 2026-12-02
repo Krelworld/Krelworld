@@ -49,8 +49,6 @@ export interface Digest {
   facts: string[];
   /** How the police would describe him at the end of the day. */
   look: "plain" | "dress" | "face" | "lion" | "naked";
-  /** He did enough that he thinks he won it himself. */
-  busy: boolean;
 }
 
 export function digest(w: World): Digest {
@@ -94,7 +92,7 @@ export function digest(w: World): Digest {
     look = pc.naked ? "naked" : ap.role === "mascot" ? "lion" : pc.worn?.face ? "face" : pc.worn?.outer && s.items[pc.worn.outer]?.def === "dress" ? "dress" : "plain";
   }
   const round = (VENUE.id === "sf" ? "sf" : VENUE.id === "final" ? "final" : "qf") as Round;
-  return { round, win: m.winner === 0, pens: !!m.shootout, forfeit: !!f.forfeit, facts, look, busy: facts.filter((k) => k !== "riot" && k !== "glass").length >= 2 };
+  return { round, win: m.winner === 0, pens: !!m.shootout, forfeit: !!f.forfeit, facts, look };
 }
 
 // ---------- The lines ----------
@@ -161,8 +159,7 @@ export const LINES: Record<string, Line> = {
   brush_d: { who: "clive", dir: C + ", cheerful", text: "We've all done it! What a night!" },
   brush_lose_a: { who: "clive", dir: "British sports reporter, hollow, numb", text: "It doesn't matter now, Penelope. Nothing does." },
   brush_lose_b: { who: "clive", dir: "British sports reporter, hollow, numb", text: "I'd swap all of it for a goal." },
-  // --- The description, and good night (heard on the coach, from his phone) ---
-  routine: { who: "pen", dir: N, text: "All of it is being treated as routine." },
+  // --- Good night; and the description (heard on the coach, from his phone) ---
   seek_plain: { who: "pen", dir: N, text: "Police would like to speak to a fat, bald England fan. They have asked callers to be more specific than that." },
   seek_dress: { who: "pen", dir: N, text: "Police would like to speak to a fat, bald England fan in a dress. They have asked callers to be more specific than that." },
   seek_face: { who: "pen", dir: N, text: "Police would like to speak to a fat, bald England fan, last seen in somebody else's face. They have asked callers to be more specific than that." },
@@ -175,13 +172,10 @@ export const LINES: Record<string, Line> = {
 
   // --- The coach ---
   co_smirk: { who: "g", dir: G + ", smug, chuckling", text: "Fat. Bald. Heh. Could be fuckin' anyone." },
-  co_busy: { who: "g", dir: G + ", smug", text: "I won that. Me. With me own brain. They'll never put it in the paper, but I did." },
-  co_idle: { who: "g", dir: G + ", smug", text: "Never lifted a finger and we still won. That's leadership, that." },
   co_nails: { who: "w", dir: W + ", furious, down a phone", text: "Grozz! Where's me fucking nails money?! I've got Chantelle booked for Thursday!" },
   co_spent: { who: "g", dir: G + ", bellowing down a phone", text: "Spent it! On England! Which is more than you've ever done for this country, you grasping fucking moose!" },
   co_door: { who: "w", dir: W + ", furious, then distracted", text: "You fat, useless... 'Ang on. There's someone at the door." },
   co_bill: { who: "w", dir: W + ", panicking, shouting from across a room", text: "It's the Old Bill, Grozz! What've you fucking done?!" },
-  co_dead: { who: "g", dir: G + ", panicking, hissing", text: "Nothing! Don't let 'em in, you dozy cow! Tell 'em I'm dead!" },
   co_comein: { who: "w", dir: "thick East End cockney, suddenly sweet, flirtatious, purring", text: "Ooh. 'Ello, officer. You'd better come in." },
   co_framed: { who: "g", dir: G + ", quiet, wounded, baffled", text: "...Someone must've framed me." },
   // --- The coach, after a defeat ---
@@ -256,20 +250,19 @@ export function bulletin(d: Digest, salt = 0): { studio: Beat[]; phone: Beat[] }
   if (d.pens && !d.forfeit) studio.push({ key: d.win ? "pens_win" : "pens_lose" });
   if (!d.win) studio.push({ key: "mourn" });
   studio.push({ key: d.win ? pickBy(["clive_win_a", "clive_win_b", "clive_win_c"], salt) : pickBy(["clive_lose_a", "clive_lose_b"], salt) });
-  // The afterthoughts: the top three after a win, two after a defeat, each one brushed off or let go by.
-  const facts = d.facts.slice(0, d.win ? 3 : 2);
+  // The afterthoughts: the two worst things of the day, the first of them brushed off.
+  const facts = d.facts.slice(0, 2);
   studio.push({ key: d.win ? "other" : "other_lose" });
   if (!facts.length) studio.push({ key: "f_none", fact: "none" });
   const brush = d.win ? ["brush_a", "brush_b", "brush_c", "brush_d"] : ["brush_lose_a", "brush_lose_b"];
   facts.forEach((k, i) => {
     studio.push({ key: `f_${k}`, fact: k });
-    // (He answers the first and the last; the one between is let go by, so they never fall into a rhythm.)
-    if (i === 0 || (i === facts.length - 1 && d.win)) studio.push({ key: pickBy(brush, salt + i) });
+    // (He answers the first; the second is let go by, so they never fall into a rhythm.)
+    if (i === 0) studio.push({ key: pickBy(brush, salt + i) });
   });
-  if (d.win) studio.push({ key: "routine" });
-  const phone: Beat[] = d.win
-    ? [{ key: `seek_${d.look}` }, { key: d.round === "final" ? "bye_final" : "bye_win" }]
-    : [{ key: "blame" }, { key: "bye_lose" }];
+  studio.push({ key: d.win ? (d.round === "final" ? "bye_final" : "bye_win") : "bye_lose" });
+  // What he hears on the coach: himself, described.
+  const phone: Beat[] = [{ key: d.win ? `seek_${d.look}` : "blame" }];
   return { studio, phone };
 }
 

@@ -94,12 +94,14 @@ export interface EveningOpts {
   salt: number;
   /** Is Shezleigh alive to ring him? (Not if an earlier evening went that way: then there is no call and no home.) */
   shez: boolean;
+  /** Called every frame the evening draws (the game underneath is asleep, and this says the page is alive). */
+  alive?: () => void;
   done: (home: HomeResult | null) => void;
 }
 
 export class Evening {
   private host: HTMLDivElement; private cv: HTMLCanvasElement; private c: CanvasRenderingContext2D;
-  private capName: HTMLDivElement; private capText: HTMLDivElement; private opts: HTMLDivElement; private bar: HTMLDivElement;
+  private cap!: HTMLDivElement; private nxt!: HTMLButtonElement; private capName: HTMLDivElement; private capText: HTMLDivElement; private opts: HTMLDivElement; private bar: HTMLDivElement;
   private nodes: Node[] = [];
   private imgs = new Map<string, Img>();
   private gen = 0; private raf = 0; private over = false;
@@ -127,7 +129,7 @@ export class Evening {
     // As wide as the screen in portrait; on a wide screen, as tall as leaves room for the words and the buttons.
     Object.assign(cv.style, { width: "min(100vw, calc((100dvh - 250px) * 1.3333), 720px)", aspectRatio: "4 / 3", imageRendering: "pixelated", flex: "0 0 auto", background: "#000" });
     this.c = cv.getContext("2d")!;
-    const cap = document.createElement("div");
+    const cap = (this.cap = document.createElement("div"));
     Object.assign(cap.style, { width: "min(100vw, 720px)", boxSizing: "border-box", padding: "10px 16px 4px", minHeight: "96px", flex: "0 0 auto" });
     this.capName = document.createElement("div");
     Object.assign(this.capName.style, { font: '700 15px "Barlow Condensed", "Arial Narrow", sans-serif', letterSpacing: ".06em", textTransform: "uppercase", minHeight: "18px" });
@@ -135,11 +137,11 @@ export class Evening {
     Object.assign(this.capText.style, { font: '500 19px/1.25 "Barlow", system-ui, sans-serif', marginTop: "2px" });
     cap.append(this.capName, this.capText);
     this.opts = document.createElement("div");
-    Object.assign(this.opts.style, { width: "min(100vw, 720px)", boxSizing: "border-box", padding: "4px 16px", display: "flex", flexDirection: "column", gap: "8px", flex: "1 1 auto", justifyContent: "flex-start" });
+    Object.assign(this.opts.style, { width: "min(100vw, 720px)", boxSizing: "border-box", padding: "8px 16px 0", display: "flex", flexDirection: "column", gap: "6px", flex: "1 1 auto", justifyContent: "flex-start" });
     this.bar = document.createElement("div");
     Object.assign(this.bar.style, { display: "flex", gap: "10px", justifyContent: "center", flex: "0 0 auto", padding: "6px 0 0" });
     const BTN = { font: '700 16px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "12px 14px", minWidth: "96px", minHeight: "44px", background: "#2a2a2a", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.15)" };
-    const nxt = document.createElement("button"); nxt.textContent = "Next ▸"; nxt.dataset.ev = "next"; Object.assign(nxt.style, BTN);
+    const nxt = (this.nxt = document.createElement("button")); nxt.textContent = "Next ▸"; nxt.dataset.ev = "next"; Object.assign(nxt.style, BTN);
     const skip = document.createElement("button"); skip.textContent = "Skip scene ▸▸"; skip.dataset.ev = "skip"; Object.assign(skip.style, BTN, { background: "#14213d" });
     nxt.addEventListener("click", () => this.next());
     skip.addEventListener("click", () => this.skipScene());
@@ -199,6 +201,7 @@ export class Evening {
   }
   private frame(): void {
     const now = performance.now(), c = this.c;
+    this.o.alive?.();
     for (const t of this.tweens.slice()) {
       const k = Math.min(1, (now - t.t0) / t.ms), e = t.lin ? k : ease(k);
       for (const p in t.to) t.o[p] = t.from[p] + (t.to[p] - t.from[p]) * e;
@@ -281,7 +284,7 @@ export class Evening {
     });
   }
   next(): void {
-    if (this.nextLine && performance.now() - this.lineAt > 220) this.nextLine();
+    if (this.nextLine && performance.now() - this.lineAt > 450) this.nextLine();
     else if (!this.nextLine && this.skipWait) this.skipWait();
   }
 
@@ -290,10 +293,13 @@ export class Evening {
   private choices(list: Option[], timeout?: { ms: number; id: string }): void {
     this.opts.textContent = "";
     this.state.choices = list.map((o) => o.id);
+    // (While there is something to choose, the buttons come straight under the picture and Next is put away.)
+    this.cap.style.display = list.length ? "none" : "";
+    this.nxt.style.visibility = list.length ? "hidden" : "";
     for (const o of list) {
       const b = document.createElement("button");
       b.dataset.ev = o.id;
-      Object.assign(b.style, { position: "relative", overflow: "hidden", textAlign: "left", padding: "9px 14px", minHeight: "52px", background: o.id.startsWith("shoot") ? "#8e1626" : "#1d2b4f", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.14)" });
+      Object.assign(b.style, { position: "relative", overflow: "hidden", textAlign: "left", padding: "7px 14px", minHeight: "48px", background: o.id.startsWith("shoot") ? "#8e1626" : "#1d2b4f", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.14)" });
       const a = document.createElement("div"); a.textContent = o.label; Object.assign(a.style, { font: '700 19px "Barlow Condensed", "Arial Narrow", sans-serif', letterSpacing: ".02em", position: "relative" });
       const h = document.createElement("div"); h.textContent = o.hint; Object.assign(h.style, { font: '500 13.5px "Barlow", system-ui, sans-serif', opacity: ".85", position: "relative" });
       if (timeout && timeout.id === o.id) {
@@ -311,6 +317,7 @@ export class Evening {
   /** Offer some things to do and wait for one. Each says what it does. */
   private choose(list: Option[], timeout?: { ms: number; id: string }): Promise<string> {
     const g = this.gen;
+    if (list.length === 1) return Promise.resolve(list[0].id);
     this.caption(null, "");
     this.choices(list, timeout);
     return new Promise((res) => {
@@ -371,7 +378,8 @@ export class Evening {
     this.pic("scenes/tv_studio_bg.png", 0, Y, 0);
     // Penelope at her desk: the camera-facing frames, cut off where the desk begins.
     const pen = this.img("art/penelope-talk.png");
-    let talking = false, clive = false, strap = d.win ? (d.round === "final" ? "England are world champions" : d.round === "sf" ? "England in the final" : "England in the semi-finals") : "England are out";
+    let talking = false, clive = false, sub = "";
+    const strap = d.win ? (d.round === "final" ? "England are world champions" : d.round === "sf" ? "England in the final" : "England in the semi-finals") : "England are out";
     this.paint(5, (c, now) => {
       if (!pen?.naturalWidth) return;
       const n = Math.max(1, Math.floor(pen.naturalWidth / 128)), f = talking ? Math.floor(now / 125) % n : 0, s = 1.04;
@@ -387,9 +395,11 @@ export class Evening {
       c.fillStyle = "#111"; c.fillRect(98, Y + 10, 34, 20);
       if (Math.floor(now / 600) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(102, Y + 17, 6, 6); }
       this.text(c, "LIVE", 111, Y + 25, 13, "#fff");
-      c.fillStyle = "rgba(10,16,48,.94)"; c.fillRect(0, Y + 182, LW, 30);
-      c.fillStyle = "#c8102e"; c.fillRect(0, Y + 182, 8, 30);
-      this.text(c, strap.toUpperCase(), 16, Y + 203, 19, "#fff");
+      c.fillStyle = "rgba(10,16,48,.94)"; c.fillRect(0, Y + 170, LW, 30);
+      c.fillStyle = "#c8102e"; c.fillRect(0, Y + 170, 8, 30);
+      this.text(c, strap.toUpperCase(), 16, Y + 191, 19, "#fff");
+      // (The result stays the headline. Whatever else happened goes underneath, smaller.)
+      if (sub) { c.fillStyle = "rgba(0,0,0,.82)"; c.fillRect(0, Y + 200, LW, 18); this.text(c, "ALSO: " + sub.toUpperCase(), 16, Y + 214, 13, "#f2c94c"); }
       if (clive && cl?.naturalWidth) {
         // Down the line from the ground: his picture in a box.
         c.fillStyle = "#000"; c.fillRect(294, Y + 40, 96, 104);
@@ -406,7 +416,7 @@ export class Evening {
     for (const beat of b.studio) {
       const l = LINES[beat.key];
       if (!l) continue;
-      if (beat.fact) strap = STRAPS[beat.fact] ?? strap;
+      sub = beat.fact ? STRAPS[beat.fact] ?? "" : l.who === "clive" ? sub : "";
       this.mark(`news:${beat.key}`);
       clive = l.who === "clive";
       await this.say(beat.key, null, { act: (on) => { talking = on && l.who === "pen"; } });
@@ -450,7 +460,7 @@ export class Evening {
         const jig = screen.kind === "ring" ? Math.round(Math.sin(now / 40) * 1.5) : screen.talk ? Math.round(Math.sin(now / 70) * 1) : 0;
         if (shez?.naturalWidth) c.drawImage(shez, 0, 0, 64, 64, x + 16 + jig, y + 26, 80, 80);
         this.text(c, "SHEZLEIGH", x + w / 2, y + 17, 14, "#ff9ee0", { align: "center" });
-        this.text(c, screen.kind === "ring" ? "CALLING…" : "ON THE PHONE", x + w / 2, y + 126, 11, screen.kind === "ring" ? "#7dffa8" : "#bbb", { align: "center" });
+        this.text(c, screen.kind === "ring" ? "CALLING…" : "ON THE PHONE", x + w / 2, y + 128, 14, screen.kind === "ring" ? "#7dffa8" : "#bbb", { align: "center" });
       }
     });
     const G = { x: 150, y: Y + 118 }, P = { x: 318, y: Y + 50 };
@@ -467,7 +477,7 @@ export class Evening {
   }
 
   private async coach(): Promise<void> {
-    const d = this.o.digest, b = bulletin(d, this.o.salt);
+    const b = bulletin(this.o.digest, this.o.salt);
     const s = await this.coachSet(true);
     this.dark = 1;
     this.music(null); this.sfx("chant_eng", 0.35);
@@ -479,8 +489,6 @@ export class Evening {
       if (beat.key.startsWith("seek")) { s.chuckle(); await this.say("co_smirk", s.G); await s.belch(); }
     }
     await s.swig();
-    this.mark("coach:boast");
-    await this.say(d.busy ? "co_busy" : "co_idle", s.G);
     if (!this.o.shez) {
       // Nobody rings. He looks at the phone for a while.
       s.freeze();
@@ -502,7 +510,6 @@ export class Evening {
     await this.wait(1100);
     await shez("co_bill");
     this.jolt(150);
-    await this.say("co_dead", s.G);
     await shez("co_comein");
     s.screen.kind = "dead"; this.sfx("v_ph_hangup", 0.6);
     s.freeze();
@@ -540,6 +547,7 @@ export class Evening {
     await this.say("cl_ready", s.G, { hold: 500 });
     await this.fade(1, 700);
     this.clear(); this.dark = 0;
+    this.caption("g", LINES.cl_ready.text);
     this.mark("out");
     this.paint(10, (c) => {
       this.text(c, "ENGLAND ARE OUT", LW / 2, LH / 2 - 4, 38, "#fff", { align: "center" });
@@ -587,13 +595,13 @@ export class Evening {
   private async frontRoom(): Promise<boolean> {
     this.mark("home:front");
     this.pic("scenes/room.png", 0, 0, 0);
-    void this.look(200, 150, 1.14);
+    void this.look(238, 158, 1.36);
     const jr = this.person("grozzyjr", 126, 140, DIR.E), scr = this.person("screnton", 158, 140, DIR.W);
     jr.face(DIR.E); scr.face(DIR.W);
     const g = this.grozz(352, 100, DIR.S);
-    const gunIm = this.pic("scenes/shotgun.png", 60, 190, 90).set({ ox: 0.5, oy: 0.5, scale: 0.5, rot: 0.5 });
+    const gunIm = this.pic("scenes/shotgun.png", 200, 192, 90).set({ ox: 0.5, oy: 0.5, scale: 0.62, rot: 0.25 });
     // A glint on it, so that it is seen.
-    const glint = this.paint(91, (c, now) => { const k = (now % 1300) / 1300; if (k > 0.4) return; const s = Math.sin((k / 0.4) * Math.PI) * 8; c.fillStyle = "#fff"; c.fillRect(66 - s, 182.5, s * 2, 1.5); c.fillRect(65.5, 183 - s, 1.5, s * 2); c.fillRect(66 - s / 3, 183 - s / 3, s / 1.5, s / 1.5); });
+    const glint = this.paint(91, (c, now) => { const k = (now % 1300) / 1300; if (k > 0.4) return; const s = Math.sin((k / 0.4) * Math.PI) * 8; c.fillStyle = "#fff"; c.fillRect(208 - s, 184.5, s * 2, 1.5); c.fillRect(207.5, 185 - s, 1.5, s * 2); c.fillRect(208 - s / 3, 185 - s / 3, s / 1.5, s / 1.5); });
     // The ceiling: a thump every so often, the bulb swinging, dust coming down.
     const thump = () => { this.sfx("evs_creak", 0.45); for (let i = 0; i < 4; i++) setTimeout(() => this.state.mark.startsWith("home:front") && !this.over && this.bits(rnd(120, 300), 8, 5, ["#d8cbb0", "#a89878"], { vx: 0, vy: 20, spread: 10, g: 90, life: 1500, size: 2, z: 1200 }), i * 420); };
     thump();
@@ -626,22 +634,21 @@ export class Evening {
     let has = false, talked = false, carried: Paint | null = null;
     for (;;) {
       const list: Option[] = [];
-      if (!has) list.push({ id: "gun", label: "Take the shotgun", hint: "It's on the sofa. It's loaded." });
+      if (!has) list.push({ id: "gun", label: "Take the shotgun", hint: "It's on the sofa. It's loaded. It comes upstairs with you." });
       list.push({ id: "up", label: "Go upstairs", hint: has ? "With the shotgun. See what the noise is." : "See what the noise is." });
-      if (!talked) list.push({ id: "kids", label: "Talk to the kids", hint: "They want something." });
+      if (!talked) list.push({ id: "kids", label: "Talk to the kids", hint: "Hear what they want, and say no." });
       this.mark("home:front:choose");
       const pick = await this.choose(list);
       walking++; this.tweens = this.tweens.filter((t) => t.o !== g);
       const tap: ((x: number, y: number) => void) | null = this.onTap; this.onTap = null;
       if (pick === "gun") {
-        await goTo(112, 168); await g.walk(104, 186, 80);
-        g.face(DIR.W); g.play("punch", false, 12);
+        await goTo(200, 168);
+        g.face(DIR.S); g.play("punch", false, 12);
         await this.wait(260);
         gunIm.on = false; glint.on = false; has = true;
         carried = this.carry(g);
         this.sfx("evs_rack", 0.9);
         await this.say("h_gun", g.head);
-        await g.walk(112, 168, 80);
       } else if (pick === "kids") {
         talked = true;
         await goTo(190, 150);
@@ -726,16 +733,18 @@ export class Evening {
 
     // ----- what the branches are made of -----
     const stopIt = () => { going = false; heads = true; this.stop(creaks); };
-    const flashAt = (x: number, y: number) => {
+    const flashAt = (x: number, y: number, inBed = true) => {
       // The shot: a flash, a bang, and where the head was, nothing.
       g.play("punch", false, 14);
       this.flash = performance.now() + 160; this.jolt(420);
       this.sfx("evs_shotgun", 1); this.sfx("gore_burst", 0.9);
       this.bits(x, y, 70, ["#c8102e", "#8e1626", "#e8475a", "#f3d9c6", "#5a0b16"], { vx: -90, vy: -90, spread: 130, g: 420, life: 1100, size: 4 });
       this.bits(x, y, 26, ["#8e1626", "#5a0b16", "#c8102e"], { vx: -40, vy: -40, spread: 60, g: 300, size: 3, z: 45, stay: true });
+      setTimeout(() => { if (!this.over) this.sfx("gore_spurt", 0.6); }, 350);
       // Up the wall behind the bed.
       const sp = Array.from({ length: 40 }, () => ({ x: x + rnd(-34, 20), y: y - rnd(8, 46), s: rnd(1, 4) }));
       this.paint(21, (c) => { c.fillStyle = "#8e1626"; for (const p of sp) c.fillRect(p.x, p.y, p.s, p.s); });
+      if (!inBed) return;
       // What is left on the pillow, and running down the duvet.
       const drips = Array.from({ length: 7 }, (_, i) => ({ dx: -10 + i * 3.4 + rnd(-1, 1), len: rnd(6, 26) }));
       const born = performance.now();
@@ -745,7 +754,6 @@ export class Evening {
         c.fillStyle = "#a3122a"; c.beginPath(); c.ellipse(x - 1, y + 3, 9, 5, 0, 0, 6.3); c.fill();
         for (const d of drips) c.fillRect(x + d.dx, y + 8, 2, d.len * k);
       });
-      setTimeout(() => { if (!this.over) this.sfx("gore_spurt", 0.6); }, 350);
     };
     let cop: Person | null = null, bar: Paint | null = null, lid: Paint | null = null;
     /** The officer out of bed: nothing on but the helmet, and a bar. */
@@ -783,7 +791,7 @@ export class Evening {
       if (cop) {
         const p = cop;
         g.dir = p.x < g.x ? DIR.W : DIR.E;
-        flashAt(p.x, p.y - 62);
+        flashAt(p.x, p.y - 62, false);
         // What is left of him stands a moment, then goes over like a wardrobe.
         p.cropTop = 26; p.face(DIR.S); p.play("rot");
         if (bar) (bar as Paint).on = false;
@@ -824,7 +832,7 @@ export class Evening {
 
     const first: Option[] = [{ id: "oi", label: "Shout “OI!”", hint: "They stop." }];
     if (gun) first.push({ id: "shoot_him", label: "Shoot him", hint: "The policeman. In the head." }, { id: "shoot_her", label: "Shoot her", hint: "Shezleigh. In the head." });
-    first.push({ id: "watch", label: "Say nothing", hint: "Stand there and see what happens." });
+    first.push({ id: "watch", label: "Say nothing", hint: "Stand and watch. Waiting does this too." });
     this.mark("home:bedroom:choose");
     void this.look(232, 118, 1.6, 900);
     let pick = await this.choose(first, { ms: 12000, id: "watch" });

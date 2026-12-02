@@ -8,7 +8,7 @@ import { createGame, stepGame } from "../src/stadium/game";
 import { newsReport } from "../src/stadium/news";
 
 const FACTS = Object.keys(STRAPS).filter((k) => k !== "none");
-const base = (o: Partial<Digest> = {}): Digest => ({ round: "qf", win: true, pens: false, forfeit: false, facts: [], look: "plain", busy: false, ...o });
+const base = (o: Partial<Digest> = {}): Digest => ({ round: "qf", win: true, pens: false, forfeit: false, facts: [], look: "plain", ...o });
 const OUTCOMES: HomeResult[] = [
   { how: "watched", shez: true, officer: false, shots: 0 },
   { how: "spared", shez: true, officer: true, shots: 0 },
@@ -30,7 +30,7 @@ test("every bulletin is made only of recorded lines, whatever the day was", () =
       for (const beat of [...b.studio, ...b.phone]) { assert.ok(LINES[beat.key], `bulletin uses a line that does not exist: ${beat.key}`); n++; }
       // England's result is the story: it comes first, and what else happened is kept to a few afterthoughts.
       assert.match(b.studio[0].key, /^head_/);
-      assert.ok(b.studio.filter((x) => x.fact && x.fact !== "none").length <= (win ? 3 : 2));
+      assert.ok(b.studio.filter((x) => x.fact && x.fact !== "none").length <= 2);
       // Nobody speaks twice running with the same line, and no line is read twice in one bulletin.
       const keys = [...b.studio, ...b.phone].map((x) => x.key);
       assert.equal(new Set(keys).size, keys.length, `a line repeats: ${keys.join(" ")}`);
@@ -47,14 +47,15 @@ test("after a win the police seek a fat, bald England fan, described as he was l
   const out = bulletin(base({ win: false }));
   assert.equal(out.phone[0].key, "blame");
   assert.match(LINES.blame.text, /fat, bald England fan/);
-  assert.equal(bulletin(base({ round: "final" })).phone[1].key, "bye_final");
+  const fin = bulletin(base({ round: "final" })).studio;
+  assert.equal(fin[fin.length - 1].key, "bye_final");
 });
 
 test("a quiet day is reported as suspicious; a busy one leads with the worst of it", () => {
   assert.ok(bulletin(base()).studio.some((b) => b.key === "f_none"));
   const b = bulletin(base({ facts: ["killed_many", "riot", "flares", "bet"] }));
-  assert.deepEqual(b.studio.filter((x) => x.fact).map((x) => x.fact), ["killed_many", "riot", "flares"]);
-  assert.equal(b.studio[b.studio.length - 1].key, "routine");
+  assert.deepEqual(b.studio.filter((x) => x.fact).map((x) => x.fact), ["killed_many", "riot"]);
+  assert.equal(b.studio[b.studio.length - 1].key, "bye_win");
 });
 
 test("every line has its recording, and the recording is of the line as written", () => {
@@ -78,7 +79,6 @@ test("the day's events are counted as they happen, and the digest puts the worst
   assert.equal(st.flags.tl_stamped, 2);
   const d = digest(w);
   assert.deepEqual(d.facts, ["killed_many", "face", "riot", "ball_exploding", "ball_chocolate", "flares"]);
-  assert.equal(d.busy, true);
   assert.equal(d.round, "qf");
   // The tally is part of the saved day: a checkpoint keeps it.
   assert.equal(structuredClone(w.state).stadium!.flags.tl_flayed, 1);
@@ -89,7 +89,6 @@ test("a day on which he did nothing has nothing to report, and the paper still c
   for (let i = 0; i < 600; i++) stepGame(g);
   const d = digest(g.w);
   assert.deepEqual(d.facts, []);
-  assert.equal(d.busy, false);
   assert.equal(d.look, "plain");
   assert.ok(newsReport(g.w).lines.length > 0);
 });

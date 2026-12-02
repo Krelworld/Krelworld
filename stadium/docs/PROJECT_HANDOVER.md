@@ -4,8 +4,9 @@
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ , Build 2026-12-02 01:33 UTC: the WP2 build, deployed
-  on the owner's word on 2 Dec. The source map was not uploaded to Sentry (no CLI in that container), so
+- **Live:** https://krelworld.github.io/Glory-Quest/ , packs version 5201fc32b7 (2 Dec, afternoon): the WP2
+  build plus WP4's 19 3D props and the PixelLab explosion and gore effects, deployed on the owner's word.
+  Before that: Build 2026-12-02 01:33 UTC, the WP2 build, deployed on the owner's word on 2 Dec. The source map was not uploaded to Sentry (no CLI in that container), so
   stacks from this build in Sentry are unreadable there; read them against `dist/stadium/game.js.map`.
 - **Branch:** `claude/determined-lamport-hhdywr` and `claude/sweet-dirac-gpummo` (where WP2 was built) are
   the same commit, pushed (on the owner's word, 2 Dec; the CLAUDE.md note another session had pushed to

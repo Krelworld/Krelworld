@@ -34,7 +34,7 @@ export class Announcer {
     if (t > 22 && VENUE.features.faceCameras && known) this.once("facerec", "Supporters are advised that facial recognition cameras are in operation at every turnstile. Stewards are looking for a fat, bald man in his fifties. If you are a fat, bald man in his fifties, please make yourself known to a steward.");
     else if (t > 40 && VENUE.features.faceCameras) this.once("cameras", "Supporters are reminded that facial recognition is in operation at all turnstiles.");
     if (t > 60 && VENUE.features.penisDetector) this.once("detector", "Following recent incidents, a penis detector is now in operation at all turnstiles. Gentlemen, please have your penis ready for inspection. Thank you for your cooperation.");
-    if (t > 45 && st.prep) this.once("prep", "The Football Association Preparation Centre, opposite the turnstiles, is now open to all supporters. Both teams served. The Association accepts no responsibility for the outcome.");
+    if (t > 45 && st.prep) this.once("prep", "The Football Association Preparation Centre, beside the Three Lions, is now open to all supporters. Both teams served. The Association accepts no responsibility for the outcome.");
     if (t > 90) this.once("lorry", "Supporters are reminded that the service road is for deliveries only.");
     if (t > 150) this.once("pitch", "Supporters are reminded that entering the field of play is a criminal offence.");
     if (t > KICKOFF_AT - 120) this.once("2min", "Kick-off is in two minutes. Please make your way to your seats.");

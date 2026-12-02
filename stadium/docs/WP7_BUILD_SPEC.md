@@ -5,16 +5,19 @@ their parts. The contract for this package's code; where the build departs from 
 
 ## The place: the Preparation Centre
 
-A row of five Heath Robinson machines in the open gap between Second Hand Rose and the Army & Navy Surplus,
-straight across the plaza from the turnstiles (x -4 to 8, y 62 to 72, quarter-final coordinates; the
-semi-final mirrors x like everything else). Over them a gantry sign: **PREPARATION CENTRE**, and under it in
-small letters "Matchday Operations. Both Teams Served." The machines face south (the camera's side); Grozz
-stands in front of them. From the back of the row a bundle of brass pneumatic tubes rises on a mast and runs
-north over the plaza and the outer wall into the ground, like the ball run. Every product goes up that tube
-in a capsule: the capsule can be seen going (the view), and where it lands is shown by a cut-away the first
-time each machine is used (the hydration plant's "MEANWHILE" beats).
+A works building of its own (owner, 2 Dec: "a factory type building"; bible s11: "a dedicated building of absurd,
+over-engineered football machinery"): brick and corrugated iron, a north-light roof, a chimney, pipes and gauges on
+the outside, on the plaza just north of the pub (x -42.5 to -31, y 47.5 to 56.5, quarter-final coordinates; the
+semi-final mirrors x). Its big doors open on the street everybody walks along from the coach to the turnstiles, and
+it is straight up the screen in the first frame off the coach, across the street from the hydration plant (its first
+machine). Over the doors: **PREPARATION CENTRE**, and under it "Matchday Operations. Both Teams Served." Outside the
+doors the Operative, in a brown warehouse coat, calls to whoever walks past. Inside, five Heath Robinson machines
+along the north wall facing south (the camera's side); Grozz stands in front of them. From the back a brass
+pneumatic tube rises on a mast and runs north over the outer wall into the ground. Every product goes up that tube in
+a capsule: the capsule can be seen going (the view), and where it lands is shown by a cut-away the first time each
+machine is used (the hydration plant's "MEANWHILE" beats).
 
-In front of the row, in the middle, the **dial**: a big brass wheel on a post, marked WHO GETS IT, pointing
+Inside, in front of the middle machine, the **dial**: a big brass wheel on a post, marked WHO GETS IT, pointing
 at one of ten plates. Everything the machines make goes to whoever the dial points at when the lever is
 pulled. Default: PORTUGAL: THE LOT. Pressing at the dial turns it one plate on.
 

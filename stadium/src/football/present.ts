@@ -127,13 +127,13 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_second_end": return e.kind === "decoy" && e.why === "out" ? { key: "decoy_out", rank: 2 } : e.kind === "chocolate" && e.why === "eaten" ? { key: "choc_gone", rank: 2 } : null;
     case "fb_intruder_kick": return w.state.actors[e.actor]?.fb ? null : { key: "intruder_kick", rank: 3, weird: 1, who: e.actor };
     // ---- The Preparation Centre (WP7). ----
-    case "fb_spring_leap": return { key: "spring_leap", rank: 2, p: 0.5, weird: 1, who: e.by };
+    case "fb_spring_leap": return { key: "spring_leap", rank: 2, p: 0.35, weird: 1, who: e.by };
     case "fb_spring_fall": return { key: "spring_fall", rank: 2, p: 0.6, weird: 1, who: e.by };
-    case "fb_spring_header": return { key: "spring_header", rank: 2, p: 0.6, who: e.by };
-    case "fb_celebrate": return e.kind === "pile" ? { key: "celebrate_pile", rank: 2, p: 0.6, weird: 1, who: e.by } : e.why === "nothing" ? { key: "celebrate_nothing", rank: 2, p: 0.5, weird: 1, who: e.by } : { key: "celebrate_pass", rank: 1, p: 0.35, who: e.by };
-    case "fb_polite": return { key: "polite", rank: 1, p: 0.35, who: e.by };
+    case "fb_spring_header": return { key: "spring_header", rank: 2, p: 0.4, who: e.by };
+    case "fb_celebrate": return e.kind === "pile" ? { key: "celebrate_pile", rank: 2, p: 0.6, weird: 1, who: e.by } : e.why === "nothing" ? { key: "celebrate_nothing", rank: 2, p: 0.5, weird: 1, who: e.by } : { key: "celebrate_pass", rank: 2, p: 0.3, who: e.by };
+    case "fb_polite": return { key: "polite", rank: 2, p: 0.35, who: e.by };
     case "fb_pass_chain": return { key: "pass_chain", rank: 2, p: 0.7 };
-    case "fb_greedy": return { key: "greedy", rank: 1, p: 0.5, who: e.by };
+    case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };
     case "fb_var_start": return e.what === "penalty" ? null : { key: "var_start", rank: 5, weird: 1, who: m.officials.referee };
     case "fb_var_end": return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
     case "fb_orbit": return { key: "orbit", rank: 4, weird: 2, who: e.by };
@@ -141,7 +141,7 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_routine": return { key: "routine", rank: 4, weird: 2, who: (m.teams[e.team as 0 | 1]?.squad ?? []).find((id) => w.state.actors[id]?.fb?.role === "GK" && w.state.actors[id].fb!.status === "playing") };
     case "fb_var_gridlock": return { key: "gridlock", rank: 4, weird: 2, who: m.officials.referee };
     case "fb_var_gridlock_end": return { key: "gridlock_end", rank: 5, weird: 1 };
-    case "fb_trampoline": return { key: "trampoline", rank: 3, weird: 1, who: e.by };
+    case "fb_trampoline": return { key: "trampoline", rank: 3, p: 0.35, weird: 1, who: e.by };
     case "prep_seen": return (e.team === 0 || e.team === 1) ? { key: `pr_${e.machine === "springs" ? "springs" : e.machine === "party" ? "party" : e.kind}_${side(e.team)}`, rank: 3, weird: 1 } : null;
     // ---- From the stadium round the match. ----
     case "noref": return e.on ? { key: "noref_on", rank: 5, weird: 2 } : { key: "noref_off", rank: 5 };

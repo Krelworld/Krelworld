@@ -143,7 +143,7 @@ function doShoot(w: World, m: MatchState, a: Actor, opps: Actor[], pressure: boo
   // Springs: he gets everything behind it, and has no idea where it's going.
   const speed = rndRange(rng, 19, 23) + fb.shooting * 3 + (mm?.spring ? 3 : 0);
   const spread = (pressure ? 1.35 : 1) * (1 + d / 60) * (mm?.spring ? 1.3 : 1);
-  if (mm?.talk === "me" && d > 25) w.bus.emit({ type: "fb_greedy", t: s0(w), by: a.id, team: fb.team });
+  if (mm?.talk === "me" && d > 18) w.bus.emit({ type: "fb_greedy", t: s0(w), by: a.id, team: fb.team });
   shootAt(w, m, a, dir, aimY, rndRange(rng, 0.15, 1.5), speed, "shot", tm ? spread * (0.6 + 0.4 * aimOf(tm, a)) : spread);
 }
 
@@ -170,7 +170,7 @@ function carrierThink(w: World, m: MatchState, a: Actor, mates: Actor[], opps: A
     // ME ME ME: from anywhere at all.
     if (mm.talk === "me") bar = 0.03;
     // TEAMWORK: nobody shoots until it's been round everybody.
-    if (mm.talk === "team" && chainOf(m, fb.team) < 8) bar = 9;
+    if (mm.talk === "team" && chainOf(m, fb.team) < 6) bar = 9;
   }
   if (tm) {
     // Up for it: he'll have a go from further out than is wise.

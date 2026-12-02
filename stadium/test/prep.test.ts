@@ -226,9 +226,10 @@ test("at each window the button says what it does to whom; the dial turns; it la
   const on = ev.find((e) => e.type === "prep_on");
   assert.ok(on.ids.length >= 3 && on.ids.every((id: string) => s.actors[id].fb!.role === "DEF" && s.actors[id].fb!.team === 1));
   // The pause menu says so.
-  const p = preparations(w).find((x) => x.id === "prep_press");
+  const p = preparations(w).find((x) => x.id === "prep");
   assert.ok(p, "in the summary");
-  assert.equal(p!.who, plateLabel(w, 1));
+  assert.equal(p!.what, `SPRINGS → ${plateLabel(w, 1)}.`);
+  assert.equal(p!.state, "ready");
   // A team talk for England's attack (five more turns of the dial).
   at(pc, sp.dial.stand);
   for (let i = 0; i < 7; i++) dispatch(w, opt(g, pc, /^Turn the dial$/)!.action!);

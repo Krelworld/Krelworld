@@ -53,6 +53,7 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "f
 
 // Events worth a frame: something Grozz set off, a scheme moving, the match, trouble.
 const TRIGGERS = new Set(["fb_spring_leap", "fb_trampoline", "fb_celebrate", "fb_orbit", "fb_orbit_back", "fb_routine", "fb_var_start", "fb_var_end", "fb_var_gridlock", "fb_var_gridlock_end", "fb_polite", "fb_greedy", "fb_keeper_panic", "prep_call", "prep_overheard", "prep_landed", "chain", "scheme_clue", "scheme_cond", "scheme_play", "scheme_news", "scheme_did", "fb_goal", "fb_removed", "caught", "custody_start", "spew", "flayed", "hose", "kegs_foul", "tipoff_arrest", "bribed", "drawn", "post_left", "lorry_no", "keg_shoved", "ejected", "arrested"]);
+const LATER = new Set(["fb_spring_leap", "fb_celebrate", "fb_polite", "fb_orbit", "fb_trampoline", "fb_routine"]);
 const QUIET = new Set(["action_failed", "tick", "step"]);
 
 function serve(dir) {
@@ -136,7 +137,12 @@ function serve(dir) {
   const watch = async () => {
     const ev = await p.evaluate((n) => window.__qa.events.slice(n), seen);
     seen += ev.length;
-    for (const e of ev) if (TRIGGERS.has(e.type) && Date.now() - lastShot > 1200) { lastShot = Date.now(); await shot(`t${Math.round(e.t / 60)}-${e.type}`); }
+    for (const e of ev) if (TRIGGERS.has(e.type) && Date.now() - lastShot > 1200) {
+      lastShot = Date.now();
+      // (A man going up on springs, a celebration, a backflip: a moment later, when there is something to see.)
+      if (LATER.has(e.type)) await p.waitForTimeout(650);
+      await shot(`t${Math.round(e.t / 60)}-${e.type}`);
+    }
     return ev;
   };
   let periodic = Date.now();

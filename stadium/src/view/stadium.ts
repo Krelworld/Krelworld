@@ -332,7 +332,7 @@ export class StadiumScene extends Phaser.Scene {
     const ann = new Announcer(w, (a) => {
       // Voiced tannoy lines are heard, not read (it's all in the log); only the ones that change what
       // you should do get a caption: an alarm, a breach, the cameras, the detector.
-      const voiced = !!a.key && !!TANNOY[a.key], matters = ["alarm", "breach", "facerec", "detector", "forfeit", "incident", "lager", "prep"].includes(a.key ?? "");
+      const voiced = !!a.key && !!TANNOY[a.key], matters = ["alarm", "breach", "facerec", "detector", "forfeit", "incident", "lager"].includes(a.key ?? "");
       this.say(a.text, a.src === "tannoy" ? "Tannoy" : "Commentary", a.big, !voiced || matters);
       const clip = a.key ? (TANNOY[a.key] ?? (a.key.startsWith("cam") ? "tannoy_supervisor" : undefined)) : undefined;
       if (clip && !(VENUE.id === "sf" && a.key === "lorry")) this.audio.tannoy(clip, this.hearsMatch() ? 0.9 : 0.5, this.hearsMatch() ? 0 : 0.6);
@@ -1088,6 +1088,7 @@ export class StadiumScene extends Phaser.Scene {
       case "prep_start": this.audio.blip("note"); $("menuBtn").classList.add("dot"); break;
       case "mission_done":
         this.planAt = 0;
+        if (e.mission === "prep") break; // (the Preparation Centre says SENT at each send, with who and when: prepView.ts)
         this.stripLine(e.ok ? "✓ READY" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
         if (e.ok) this.audio.blip("done");
         break;

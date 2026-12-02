@@ -196,7 +196,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   // to hold in it (security.ts). From there he can't see in, or see the door.
   if (PACE.calm) staff("warden", "steward", "Steward Malcolm", SPOTS.cabinBack, VENUE.id === "sf" ? W : E);
   // And the man at the Preparation Centre who calls out to passers-by (prepcentre.ts). Last, so ids don't shift.
-  if (PACE.calm) { const sp = operativeSpot(); staff("seller", "none", OPERATIVE, sp, S, { lines: OPERATIVE_LINES }); }
+  if (PACE.calm) { const sp = operativeSpot(); staff("seller", "none", OPERATIVE, sp, S, { lines: OPERATIVE_LINES, nextBark: Number.MAX_SAFE_INTEGER }); }
   // Things to hit people with: empties on the pub tables and round the bins, chairs in the pub,
   // pint glasses on the concourse bar, and the corner flags.
   const mx = (x: number) => (VENUE.id === "sf" ? -x : x);

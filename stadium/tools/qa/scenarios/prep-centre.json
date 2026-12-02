@@ -3,7 +3,7 @@
  "seed": "qa-prep-centre",
  "about": "WP7: the Preparation Centre used by its buttons. From the coach to the dial; springs for Portugal (the lot); the dial to Portugal's defence, ALL OUT ATTACK; back round to Portugal (the lot), the celebration programme; Portugal's midfield, MANNERS; Portugal (the lot), a VAR complaint. The first use of each machine cuts to the far end. The pause menu. Then sat in the South Stand from kick-off for about two minutes of play.",
  "everyMs": 600000,
- "maxShots": 50,
+ "maxShots": 140,
  "steps": [
   {
    "do": "wait",
@@ -12,14 +12,14 @@
   {
    "do": "walk",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "settle": 2
   },
   {
@@ -33,14 +33,14 @@
   {
    "do": "walk",
    "x": -40.95,
-   "y": 50.0,
+   "y": 48.8,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -40.95,
-   "y": 50.0,
+   "y": 48.8,
    "settle": 2
   },
   {
@@ -74,14 +74,14 @@
   {
    "do": "walk",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "settle": 2
   },
   {
@@ -99,14 +99,14 @@
   {
    "do": "walk",
    "x": -39.55,
-   "y": 50.0,
+   "y": 48.8,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -39.55,
-   "y": 50.0,
+   "y": 48.8,
    "settle": 2
   },
   {
@@ -132,14 +132,14 @@
   {
    "do": "walk",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "settle": 2
   },
   {
@@ -221,14 +221,14 @@
   {
    "do": "walk",
    "x": -36.95,
-   "y": 50.0,
+   "y": 48.8,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -36.95,
-   "y": 50.0,
+   "y": 48.8,
    "settle": 2
   },
   {
@@ -246,14 +246,14 @@
   {
    "do": "walk",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "settle": 2
   },
   {
@@ -279,14 +279,14 @@
   {
    "do": "walk",
    "x": -35.65,
-   "y": 50.0,
+   "y": 48.8,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -35.65,
-   "y": 50.0,
+   "y": 48.8,
    "settle": 2
   },
   {
@@ -296,7 +296,7 @@
   {
    "do": "tp",
    "x": -33.85,
-   "y": 50.0,
+   "y": 48.8,
    "settle": 1.5
   },
   {
@@ -306,7 +306,7 @@
   {
    "do": "tp",
    "x": -35.65,
-   "y": 50.0,
+   "y": 48.8,
    "settle": 1.5
   },
   {
@@ -320,14 +320,14 @@
   {
    "do": "walk",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -36.95,
-   "y": 53.2,
+   "y": 52.0,
    "settle": 2
   },
   {
@@ -401,14 +401,14 @@
   {
    "do": "walk",
    "x": -33.45,
-   "y": 53.8,
+   "y": 52.6,
    "r": 0.5,
    "max": 40
   },
   {
    "do": "tp",
    "x": -33.45,
-   "y": 53.8,
+   "y": 52.6,
    "settle": 2
   },
   {

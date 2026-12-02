@@ -18,6 +18,7 @@ export interface Shot { x: number; y: number; span: number }
 export class Broadcast {
   private plan: { rank: Rank; parts: Part[]; i: number; until: number; key: string } | null = null;
   private cutFlag = false;
+  private smallAt = -1e9;
   /** For the QA log: what was shown. */
   shown: { key: string; rank: Rank; at: number }[] = [];
 
@@ -42,7 +43,12 @@ export class Broadcast {
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
     // The Preparation Centre's (WP7): a man in the air, a pile, a man going over the boards, the routine, VAR.
-    else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|trampoline|orbit_back)$/.test(k)) parts.push({ who, span: 13, ms: 2200 });
+    // (Close: from the seat's wide view a man on springs or celebrating is twelve pixels tall.)
+    else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|celebrate_pass|polite|greedy|trampoline|orbit_back)$/.test(k)) {
+      // (Not every one: a close look every quarter of a minute or so, or the match is all close-ups.)
+      if (now - this.smallAt < 14000) return;
+      this.smallAt = now; parts.push({ who, span: 9, ms: 2400 });
+    }
     else if (k === "orbit") parts.push({ who, span: 17, ms: 3600 });
     else if (k === "routine") parts.push({ who, span: 18, ms: 4500 });
     else if (/^(var_start|var_off|var_pen_off|gridlock)$/.test(k)) parts.push({ who, span: 15, ms: 2600 });

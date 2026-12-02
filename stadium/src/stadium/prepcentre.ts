@@ -62,7 +62,7 @@ const DOES: Record<string, string> = {
   keeper: "They stand round the other side's keeper. All game.",
   party: "They celebrate passes, throw-ins and nothing at all, and stop playing to do it.",
   polite: "Manners: they wait their turn to tackle and hand the ball over if asked.",
-  team: "Teamwork: nobody shoots till they've strung eight passes together.",
+  team: "Teamwork: nobody shoots till they've strung six passes together.",
   me: "Me me me: nobody passes. Shots from anywhere.",
   kill: "Kill: they go in like animals. Fouls, cards.",
   drill: "Discipline: they hold their places like soldiers. Nobody chases anything.",
@@ -143,7 +143,7 @@ export function prepSpots() {
     /** The tube, [x, y, height], from the top of the mast into the outer wall. */
     run: P.run.map(([x, y, z]) => [mx(x), y, z] as [number, number, number]),
     /** Where each product comes out inside the ground (the cut-away looks here): the dressing rooms, the officials' room. */
-    rooms: { home: { x: flip ? 19.35 : -19.35, y: -57.5 }, away: { x: flip ? -14.65 : 14.65, y: -57.5 }, ref: { x: -1.12, y: -55 } },
+    rooms: { home: { x: flip ? 19.35 : -19.35, y: -59.6 }, away: { x: flip ? -14.65 : 14.65, y: -59.6 }, ref: { x: -1.12, y: -56.6 } },
   };
 }
 const roomFor = (kind: string, team: TeamIdx) => { const r = prepSpots().rooms; return kind === "var" ? r.ref : team === 0 ? r.home : r.away; };
@@ -170,9 +170,9 @@ const refuse = (w: World, pc: Actor, arg: string, reason: string): void => {
 
 // ------------------------------------------------------------------ doing it
 
-function turnDial(w: World): void {
+function turnDial(w: World, by = 1): void {
   const p = ps(w)!;
-  p.dial = (p.dial + 1) % PLATES; p.dialAt = w.state.tick;
+  p.dial = (p.dial + by + PLATES) % PLATES; p.dialAt = w.state.tick;
   w.bus.emit({ type: "prep_dial", t: w.state.tick, plate: p.dial, label: plateLabel(w, p.dial) });
 }
 
@@ -190,9 +190,9 @@ function send(w: World, pc: Actor, kind: string): void {
   p.workAt[machine] = tick;
   w.bus.emit({ type: "prep_sent", t: tick, machine, kind, plate: p.dial, label, t0: tick, t1, first });
   w.bus.emit({ type: "scheme_did", t: tick, scheme: "prep", what: kind, x: at.x, y: at.y });
-  if (first) {
-    p.used[machine] = tick;
-    // The first time each machine is used: the camera follows it up the tube and out at the far end.
+  // The very first send of the day: the camera follows it up the tube and out at the far end. After that the capsule
+  // going up the tube, and the strip, say it.
+  if (first && !Object.keys(p.used).length) {
     const room = roomFor(kind, team), side = (sideName(w, team) || "THEIR").toUpperCase();
     const cap = kind === "var" ? "MEANWHILE: THE VAR ROOM" : `MEANWHILE: ${side}'S DRESSING ROOM`;
     w.bus.emit({ type: "scheme_play", t: tick, scheme: "prep", variant: kind, beats: [
@@ -200,6 +200,7 @@ function send(w: World, pc: Actor, kind: string): void {
       { at: (t1 - tick) / 60 - 0.8, ms: CUT_ROOM * 1000, cut: true, caption: cap, x: room.x, y: room.y },
     ] });
   }
+  if (first) p.used[machine] = tick;
 }
 
 /** Into force: the men named now, the state written. */
@@ -347,6 +348,9 @@ function actions(): SchemeAction[] {
   out.push({ id: "dial", label: "Turn the dial", hint: "", priority: 82,
     can: (w, pc) => (on(w) && free(w, pc) && atDial(pc) ? null : "no"),
     run: (w) => turnDial(w) });
+  out.push({ id: "dialback", label: "Turn the dial back", hint: "", priority: 0,
+    can: (w, pc) => (on(w) && free(w, pc) && atDial(pc) ? null : "no"),
+    run: (w) => turnDial(w, -1) });
   return out;
 }
 
@@ -364,7 +368,7 @@ export function prepHint(w: World, _pc: Actor, arg: string | undefined): string 
   if (sid !== "prep") return null;
   const p = ps(w);
   if (!p) return "";
-  if (aid === "dial") { const n = (p.dial + 1) % PLATES, k = plateMen(w, n).length; return `Points it at ${plateLabel(w, n)}${k > 1 ? ` (${k} men)` : ""}. Now: ${plateLabel(w, p.dial)}.`; }
+  if (aid === "dial" || aid === "dialback") { const n = (p.dial + (aid === "dial" ? 1 : PLATES - 1)) % PLATES, k = plateMen(w, n).length; return `Points it at ${plateLabel(w, n)}${k > 1 ? ` (${k} men)` : ""}. Now: ${plateLabel(w, p.dial)}.`; }
   const kind = /^send_(\w+)$/.exec(aid ?? "")?.[1];
   if (!kind) return "";
   return `${plateLabel(w, p.dial)}. ${DOES[kind]} ${whenLands(w, kind)}`;
@@ -389,51 +393,37 @@ const DEF: SchemeDef = {
   },
 };
 
-const BUYS: Record<Machine, string> = {
-  press: "Springs in their boots. They bounce, they fly, they fall over.",
-  printer: "A formation printed and pinned up. They play it to the letter.",
-  programmer: "They celebrate everything, and stop playing to do it.",
-  gramophone: "They heard a team talk. They do exactly what it said.",
-  telex: "VAR reviews every goal they score.",
-};
-const TITLE: Record<Machine, string> = { press: "Spring-Loaded Boots", printer: "The Tactics Printer", programmer: "The Celebration Programme", gramophone: "The Wrong Team Talk", telex: "VAR Complaint" };
-const hitsOf = (team: TeamIdx) => (team === 0 ? "us" : "them");
-/** The latest product from this machine, wherever it has got to. */
-function latest(w: World, machine: Machine): (Product & { where: "tube" | "waiting" | "done"; ids?: Id[] }) | null {
+/** Every product he's sent, newest last: where it has got to. One line each, short. */
+function products(w: World): (Product & { where: "tube" | "waiting" | "done" })[] {
   const p = ps(w);
-  if (!p) return null;
-  const all = [...p.tube.map((q) => ({ ...q, where: "tube" as const })), ...p.waiting.map((q) => ({ ...q, where: "waiting" as const })), ...p.done.map((q) => ({ ...q, where: "done" as const }))]
-    .filter((q) => q.machine === machine).sort((a, b) => b.t0 - a.t0);
-  return all[0] ?? null;
+  if (!p) return [];
+  return [...p.done.map((q) => ({ ...q, where: "done" as const })), ...p.waiting.map((q) => ({ ...q, where: "waiting" as const })), ...p.tube.map((q) => ({ ...q, where: "tube" as const }))].sort((a, b) => a.t0 - b.t0);
 }
-function liveLine(machine: Machine) {
-  return (w: World): Partial<Pick<Prep, "what" | "who" | "state" | "note">> => {
-    const q = latest(w, machine), m = w.state.match;
-    if (!q) return {};
-    const team = plateTeam(q.plate), who = plateLabel(w, q.plate);
-    const what = `${CARD[q.kind]}. ${DOES[q.kind]}`;
-    if (q.where === "done") return { what, who, state: m?.phase === "finished" ? "off" : "landed" };
-    if (q.where === "tube") return { what, who, state: "under way", note: "On its way up the tube." };
-    void team;
-    return { what, who, state: "ready", note: m?.phase === "pre" ? "In their dressing room. In force from kick-off." : "In their dressing room. In force from the next break." };
-  };
+/** The pause menu's one entry for all of it: each thing sent, at whom, and when it is in force. */
+function liveLine(w: World): Partial<Pick<Prep, "what" | "who" | "state" | "note">> {
+  const m = w.state.match, all = products(w);
+  if (!all.length || !m) return {};
+  const pre = m.phase === "pre", over = m.phase === "finished";
+  const what = all.map((q) => `${CARD[q.kind]} → ${plateLabel(w, q.plate)}`).join("; ") + ".";
+  const sides = [...new Set(all.map((q) => plateTeam(q.plate)))].map((t) => sideName(w, t)).join(" and ");
+  const going = all.some((q) => q.where === "tube"), waiting = all.some((q) => q.where === "waiting");
+  const state: Prep["state"] = over ? "off" : going ? "under way" : pre || waiting ? "ready" : "landed";
+  const note = going ? "On its way up the tube." : pre ? "In force from kick-off (VAR from now)." : waiting ? "In force from the next break." : "In the match. A formation or a team talk lasts the half.";
+  return { what, who: sides, state, note };
 }
 function missions(): void {
-  for (const machine of MACHINES) {
-    defineMission({
-      id: `prep_${machine}`, scheme: "prep", title: TITLE[machine],
-      buys: BUYS[machine],
-      hits: "them", lands: machine === "telex" ? "at once" : "at kick-off, or the next break",
-      on: () => PACE.calm,
-      stages: [
-        { text: `Send something from ${MACHINE_NAME[machine].toLowerCase().replace(/^the /, "the ")}`, done: (w) => !!latest(w, machine) },
-        { text: "Wait for it to be put in force", done: (w) => latest(w, machine)?.where === "done" },
-      ],
-      over: (w) => w.state.match?.phase === "finished",
-      live: (w) => { const out = liveLine(machine)(w), q = latest(w, machine); return q ? { ...out, who: out.who } : out; },
-    });
-  }
+  defineMission({
+    id: "prep", scheme: "prep", title: "The Preparation Centre",
+    buys: "Whatever you sent, they play with it.",
+    hits: "them", lands: "at kick-off, or the next break; VAR at once",
+    on: () => PACE.calm,
+    stages: [
+      { text: "Send something from one of the machines", done: (w) => products(w).length > 0 },
+      { text: "Wait for kick-off", done: (w) => products(w).some((q) => q.where === "done") && w.state.match?.phase !== "pre" },
+    ],
+    over: (w) => w.state.match?.phase === "finished",
+    live: liveLine,
+  });
 }
-void hitsOf;
 
 export function installPrep(): void { defineScheme(DEF); missions(); }

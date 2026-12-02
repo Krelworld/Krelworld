@@ -180,7 +180,7 @@ export function received(w: World, m: MatchState, a: Actor, from: Id): void {
   if (m.chain && m.chain.team === fb.team) {
     m.chain.n++;
     const team = playing(s, m, fb.team);
-    if (m.chain.n >= 8 && m.chain.n % 4 === 0 && team.some((o) => manOf(m, o)?.talk === "team")) ev(w, "fb_pass_chain", { team: fb.team, n: m.chain.n });
+    if (m.chain.n >= 6 && m.chain.n % 3 === 0 && team.some((o) => manOf(m, o)?.talk === "team")) ev(w, "fb_pass_chain", { team: fb.team, n: m.chain.n });
   }
   celebrate(w, m, passer, "pass");
 }
@@ -200,7 +200,7 @@ export function stepPrep(w: World, m: MatchState): void {
       const mm = manOf(m, a), fb = a.fb!;
       if (!mm || fb.controlled || fb.boltAt || busy(a, tick) || isDown(a, tick) || (m.second && lured(m, a))) continue;
       // Springs: at full tilt, now and then, up he goes.
-      if (mm.spring && fb.role !== "GK" && Math.hypot(a.vx, a.vy) > 4.3 && chance(r, LEAP_P)) leap(w, m, a, rndRange(r, 3, 6), { fall: chance(r, 0.35), ball: m.ball.owner === a.id });
+      if (mm.spring && fb.role !== "GK" && Math.hypot(a.vx, a.vy) > 4.3 && chance(r, LEAP_P)) leap(w, m, a, rndRange(r, 3.5, 6), { fall: chance(r, 0.35), ball: m.ball.owner === a.id });
       // Celebrate everything: including nothing.
       else if (mm.party && chance(r, 1 / (60 * 90))) celebrate(w, m, a, "nothing");
     }

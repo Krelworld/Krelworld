@@ -52,6 +52,11 @@ export function prepLift(s: WorldState, a: Actor): number {
     const ph = (tick + (hashOf(a.id) % 40)) * 0.32;
     return 0.32 * Math.abs(Math.sin(ph));
   }
+  // A celebration starts with a jump, arms or no arms (the first half-second).
+  if (fb.partyKind && fb.partyKind !== "routine" && fb.partyKind !== "pile" && (fb.partyUntil ?? 0) > tick) {
+    const since = tick - ((fb.partyNext ?? 0) - 18 * 60);
+    if (since >= 0 && since < 32) return 0.55 * Math.sin((since / 32) * Math.PI);
+  }
   // The routine: a hop on the beat.
   if (fb.partyKind === "routine" && (fb.partyUntil ?? 0) > tick) return Math.floor(tick / 18) % 2 ? 0.12 : 0;
   if (fb.partyKind === "flag" && (fb.partyUntil ?? 0) > tick && Math.hypot((fb.partyX ?? a.x) - a.x, (fb.partyY ?? a.y) - a.y) < 1.5) return 0.2 * Math.abs(Math.sin(tick * 0.25));
@@ -131,8 +136,13 @@ export function drawPrep(h: PrepHost): void {
     const near = (!!pc && Math.hypot(pc.x - sp.dial.x, pc.y - sp.dial.y) < 28) || (!!cine?.focus && Math.hypot(cine.focus.x - sp.dial.x, cine.focus.y - sp.dial.y) < 28);
     if (h.stage) drawPrepWorks(h.s, new Pen(g, g as unknown as Paint3D, P), near); }
   // The capsule's pop at the far end: a puff for a second.
-  v.landed = v.landed.filter((q) => now - q.t0 < 1200);
-  for (const q of v.landed) { const k = (now - q.t0) / 1200; pen.at(q.x, q.y, 0.3).dot(0, 40 + k * 30, 8 + k * 14, 0xf0e6c8, 0.7 * (1 - k)); }
+  // At the far end: a puff at the outlet's mouth and the brass capsule dropping out of it onto the floor (it stays a while).
+  v.landed = v.landed.filter((q) => now - q.t0 < 6000);
+  for (const q of v.landed) {
+    const k = Math.min(1, (now - q.t0) / 450), up = 46 * (1 - k * k), pf = (now - q.t0) / 1200;
+    if (pf < 1) pen.at(q.x, q.y, 0.3).dot(0, 48 + pf * 26, 7 + pf * 14, 0xf0e6c8, 0.75 * (1 - pf));
+    pen.at(q.x, q.y + 0.35, 0.3).box(0, up, 14, 7, 0x15171a).box(0, up + 1, 12, 5, 0xe8cc78).box(0, up + 2, 2, 3, 0xff4a30);
+  }
 }
 
 const VAR_LEAD: Record<string, string> = { goal: "VAR · CHECKING", penalty: "VAR · CHECKING PENALTY" };
@@ -145,7 +155,8 @@ export function prepEvent(h: PrepHost, e: any): void {
       const sp = prepSpots(), mc = sp.machines.find((q) => q.id === e.machine), x = mc ? (mc.x0 + mc.x1) / 2 : 0, vol = near(x, sp.y1, 16);
       const snd: Record<Machine, "press_thump" | "printer_chatter" | "pianola" | "gramophone" | "telex_stamp"> = { press: "press_thump", printer: "printer_chatter", programmer: "pianola", gramophone: "gramophone", telex: "telex_stamp" };
       if (vol > 0) { a.play(snd[e.machine as Machine], 0.4 + vol * 0.5); setTimeout(() => a.play("tube_whoosh", 0.3 + vol * 0.5), 900); }
-      // (What went and to whom is the cause strip's; when it lands, the READY strip's: nothing more is written here.)
+      // What went, to whom, and when it is in force: every send, the first included.
+      h.stripLine("SENT", `${CARD[e.kind]} for ${e.label}. ${e.kind === "var" ? "In force now." : s.match?.phase === "pre" ? "In force from kick-off." : "In force from the next break."}`, 4600);
       break;
     }
     case "prep_landed": a.play("tube_pop", 0.25 + near(e.x, e.y, 14) * 0.6); v.landed.push({ x: e.x, y: e.y, t0: performance.now() }); break;
@@ -159,7 +170,7 @@ export function prepEvent(h: PrepHost, e: any): void {
       v.var = null;
       h.stripLine(e.given ? "VAR · GOAL STANDS" : e.pen ? "VAR · NO PENALTY" : "VAR · NO GOAL", e.given ? (e.pen ? "Penalty stands." : "The goal stands.") : e.reason ? cap(e.reason) + "." : "", 6500, 99);
       break;
-    case "fb_var_gridlock": h.stripLine("VAR", "STILL CHECKING: WHICH BALL", 9000, 99); break;
+    case "fb_var_gridlock": h.stripLine("VAR GRIDLOCK", "Your complaint and your decoy: VAR can't decide which ball. Nothing is given till the break.", 9000, 99); break;
     case "fb_var_gridlock_end": h.stripLine("VAR · RULED", `${e.given?.[0] ?? 0} given to England, ${e.given?.[1] ?? 0} to them, ${e.struck ?? 0} struck off.`, 7000, 99); break;
   }
   void MACHINE_NAME; void plateLabel;

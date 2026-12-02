@@ -585,9 +585,11 @@ export function stepStates(w: World): void {
   let c = ctxOf(w);
   const live = m.phase === "live" && m.period <= 4;
   // The Preparation Centre's: the first time each shows in play, the commentators notice. Once.
-  if (live) {
-    for (const x of st.mstates ?? []) if (!x.seen) { x.seen = s.tick; w.bus.emit({ type: "prep_seen", t: s.tick, machine: x.id, kind: x.kind, team: x.team, group: x.group, who: x.who }); }
-    for (const x of st.vstates ?? []) if (!x.seen) { x.seen = s.tick; w.bus.emit({ type: "prep_seen", t: s.tick, machine: "var", kind: "var", team: x.team, group: x.group, who: x.who }); }
+  // (One at a time, twenty seconds apart: five noticed at once were four lines dropped by the booth.)
+  if (live && s.tick - (st.flags.prSeenAt ?? -1e9) >= 60 * 20) {
+    const x = (st.mstates ?? []).find((q) => !q.seen && (q.upto === undefined || m.period <= q.upto)), v = (st.vstates ?? []).find((q) => !q.seen);
+    if (x) { x.seen = s.tick; st.flags.prSeenAt = s.tick; w.bus.emit({ type: "prep_seen", t: s.tick, machine: x.id, kind: x.kind, team: x.team, group: x.group, who: x.who }); }
+    else if (v) { v.seen = s.tick; st.flags.prSeenAt = s.tick; w.bus.emit({ type: "prep_seen", t: s.tick, machine: "var", kind: "var", team: v.team, group: v.group, who: v.who }); }
   }
   for (const x of [...(st.fstates ?? [])]) {
     // The first time it shows in play, the commentators notice. Once.

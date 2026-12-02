@@ -94,6 +94,7 @@ const QF_AREAS: Area[] = [
   { id: "charity", name: "Second Hand Rose (charity shop)", access: "public", floor: 0x4a3f38, outside: true, ...r(-18, 62, -4, 72) },
   { id: "surplus", name: "Army & Navy Surplus", access: "public", floor: 0x3d4434, outside: true, ...r(8, 62, 22, 72) },
   { id: "bookies", name: "Cash Kings Pawnbrokers", access: "public", floor: 0x3d3350, outside: true, ...r(28, 62, 44, 72) },
+  { id: "prepcentre", name: "Preparation Centre", access: "public", floor: 0x4a4a44, outside: true, ...r(-42, 48, -31.5, 56) },
 ];
 
 const WALL = 0x8a8f96, WALLTOP = 0xb4b9bf, BRICK = 0x7a4a3a, BRICKTOP = 0x9a6a55, CABIN = 0x6f7a62;
@@ -154,6 +155,9 @@ const QF_WALLS: Wall[] = [
   wall(-50, 66, -38, 67.2, 1.1, 0x6b4a33, 0x8a6a50), // the bar
   // Ticket office booth and merch stall.
   wall(16, 47, 26, 48, 2.6, 0x4a5a70, 0x6a7a90), wall(-26, 47, -16, 48, 1.4, 0x3f5a73, 0x5f7a93),
+  // The Preparation Centre (prepcentre.ts): a works building, doors on the street.
+  wall(-42.5, 47.5, -31, 48, 4.5, 0x6a4a3a, 0x8a6a55), wall(-42.5, 48, -42, 56.5, 4.5, 0x6a4a3a, 0x8a6a55), wall(-31.5, 48, -31, 56.5, 4.5, 0x6a4a3a, 0x8a6a55),
+  wall(-42, 56, -38.5, 56.5, 4.5, 0x6a4a3a, 0x8a6a55), wall(-35, 56, -31.5, 56.5, 4.5, 0x6a4a3a, 0x8a6a55),
   // Charity shop and army surplus: shopfronts on the road side, shopkeepers behind counters at the back.
   wall(-18.5, 61.5, -3.5, 62, 3, 0x6a5a4a, 0x8a7a6a),
   wall(-18.5, 62, -18, 72.5, 3, 0x6a5a4a, 0x8a7a6a), wall(-4, 62, -3.5, 72.5, 3, 0x6a5a4a, 0x8a7a6a),
@@ -207,27 +211,29 @@ export const BALLWORKS = {
   hatch: { x: -9.0, y: 39.0 }, hatchStand: { x: -9, y: 39.9 },
   launcher: { x: -9.0, y: 27.7, w: 1.4, d: 0.7 },
 };
-/** The Preparation Centre (prepcentre.ts, WP7): five machines in a row in the gap between Second Hand Rose
- *  and the Army & Navy Surplus, across the plaza from the turnstiles, facing south (Grozz stands in front of
- *  them at `standY`); a gantry sign over them; the dial (WHO GETS IT) in front of the middle; a tube mast at
- *  the back whose run goes north over the plaza and into the outer wall. Quarter-final coordinates
- *  (`prepSpots()` mirrors them for the semi-final). Each machine: its body (x0..x1, y0..y1, height h) and the
- *  x of each window. Only the bodies, the dial's post and the mast are solid. */
+/** The Preparation Centre (prepcentre.ts, WP7): a works building on the plaza just north of the pub, its doors on the
+ *  street everybody walks along to the turnstiles, across the street from the hydration plant (its first machine).
+ *  Inside, five machines along the north wall facing south (Grozz stands in front of them at `standY`); the VAR telex
+ *  on its own east of the dial; the dial (WHO GETS IT) in front of the middle; a tube up a mast at the back whose run
+ *  goes north over the outer wall into the ground. `building` is its outline (walls 0.5 m thick, a doorway in the south
+ *  wall at `door`); the sign is on the south facade over the doors. Quarter-final coordinates (`prepSpots()` mirrors
+ *  them for the semi-final). Each machine: its body (x0..x1, y0..y1, height h) and the x of each window. */
 export const PREPCENTRE = {
-  y0: 62.6, y1: 63.6, standY: 64.4,
+  building: { x0: -42.5, y0: 47.5, x1: -31, y1: 56.5, h: 4.5, door: { x0: -38.5, x1: -35 } },
+  y0: 48.2, y1: 49.2, standY: 50.0,
   machines: {
-    press: { x0: -3.15, x1: -1.85, h: 2.4, windows: [-2.5] },
-    printer: { x0: -1.4, x1: 0.5, h: 2.2, windows: [-1.05, -0.45, 0.15] },
-    programmer: { x0: 0.95, x1: 2.25, h: 2.0, windows: [1.6] },
-    gramophone: { x0: 2.7, x1: 5.6, h: 1.5, windows: [2.95, 3.55, 4.15, 4.75, 5.35] },
-    // (The telex stands on its own east of the dial, out from under the Army & Navy's roof, which hid it in the row.)
-    telex: { x0: 4.4, x1: 5.5, h: 1.5, windows: [4.95], y0: 67.3, y1: 68.0, standY: 68.8 },
+    press: { x0: -41.6, x1: -40.3, h: 2.4, windows: [-40.95] },
+    printer: { x0: -39.9, x1: -38.0, h: 2.2, windows: [-39.55, -38.95, -38.35] },
+    programmer: { x0: -37.6, x1: -36.3, h: 2.0, windows: [-36.95] },
+    gramophone: { x0: -35.9, x1: -33.0, h: 1.5, windows: [-35.65, -35.05, -34.45, -33.85, -33.25] },
+    // (The telex stands on its own, east of the dial.)
+    telex: { x0: -34.0, x1: -32.9, h: 1.5, windows: [-33.45], y0: 52.3, y1: 53.0, standY: 53.8 },
   } as Record<string, { x0: number; x1: number; h: number; windows: number[]; y0?: number; y1?: number; standY?: number }>,
-  /** The sign's gantry: two posts at the back corners, the board between them at height 3.3 to 4.3. */
-  gantry: { x0: -3.3, x1: 7.3, y: 62.35, z0: 3.3, z1: 4.3 },
-  dial: { x: 1.6, y: 67.0, stand: { x: 1.6, y: 67.8 } },
-  /** The tube: up the mast behind the row, then [x, y, height] north over the plaza and into the outer wall. */
-  run: [[2.0, 62.3, 5.4], [2.0, 56.0, 6.6], [12.0, 50.0, 6.6], [12.0, 45.2, 6.2], [12.0, 44.6, 5.0]] as [number, number, number][],
+  /** The facade sign over the doors (outside, on the south wall), and its height. */
+  gantry: { x0: -40.5, x1: -33, y: 56.5, z0: 4.6, z1: 5.8 },
+  dial: { x: -36.95, y: 52.4, stand: { x: -36.95, y: 53.2 } },
+  /** The tube: up the mast at the back, then [x, y, height] north over the outer wall into the ground. */
+  run: [[-37.0, 47.6, 6.4], [-37.0, 46.0, 7.2], [-37.0, 45.3, 7.0], [-37.0, 44.5, 5.6]] as [number, number, number][],
 };
 const QF_PROPS: Wall[] = [
   ...[-9, -3, 3, 9].map((x) => prop(x, 50.6, 2.4, 0.3)),
@@ -235,7 +241,7 @@ const QF_PROPS: Wall[] = [
   ...[-84, -60, -36, -12, 12, 36, 60, 84].map((x) => prop(x, 83.7, 0.35, 0.35, 3)),
   prop(-2, 73.5, 0.9, 0.7), prop(23.6, 73.5, 0.9, 0.7), prop(-33, 81.7, 0.9, 0.7), prop(45.6, 73.5, 0.9, 0.7),
   prop(46, 53, 6.2, 2.2, 2.6), prop(32, 55.6, 5.6, 2.2, 2.4),
-  prop(-34, 50, 2.2, 0.9), prop(-30, 83.4, 1.2, 1.1, 2.5),
+  prop(-30, 83.4, 1.2, 1.1, 2.5),
   // The hydration plant: its body, the foot of each pipe, and the visitors' crate on the hotel's dock.
   prop((PLANT.x0 + PLANT.x1) / 2, PLANT.y1, PLANT.x1 - PLANT.x0, PLANT.y1 - PLANT.y0, 2),
   prop(PLANT.homeLeg.x, PLANT.homeLeg.y + 0.3, 0.6, 0.6, 2), prop(PLANT.awayLeg.x, PLANT.awayLeg.y + 0.3, 0.6, 0.6, 2),
@@ -491,7 +497,7 @@ const QF_LABELS: Venue["labels"] = [
   ["SECURITY", 34, -51], ["ENGLAND", -17, -50], ["AWAY", 17, -50], ["OFFICIALS", 0, -50.5], ["KITCHEN", -34, -50],
   ["SECOND HAND ROSE", -11, 64.5], ["ARMY & NAVY", 15, 64.5], ["CASH KINGS", 36, 69.5], ["SNACKS", 30, 40.4],
   ["BAR", -13, 40.6], ["GENTS", 10, 39.6], ["CAR PARK", 43, 72], ["TOILETS", -58, 67], ["TEAM HOTEL", 83, -30, 12],
-  ["PREPARATION CENTRE", 2, 70.5, 11],
+  ["PREPARATION CENTRE", -36.75, 58.2, 11],
 ];
 
 const VENUES_QF: Venue = {

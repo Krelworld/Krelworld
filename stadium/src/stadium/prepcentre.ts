@@ -1,5 +1,5 @@
-// THE PREPARATION CENTRE (WP7, bible section 11; docs/WP7_BUILD_SPEC.md). Five machines in a row across the
-// plaza from the turnstiles, and a dial that says who gets what they make:
+// THE PREPARATION CENTRE (WP7, bible section 11; docs/WP7_BUILD_SPEC.md). A works building on the plaza by the pub:
+// five machines inside, and a dial that says who gets what they make:
 //
 //   MACHINE          WINDOWS (main button)                                  STATE IT WRITES (fstates.ts)
 //   boot press       Spring the boots                                       springs
@@ -133,8 +133,11 @@ export function prepSpots() {
       windows: mc.windows.map((x, i) => ({ kind: WINDOWS[id][i], x: mx(x), y: y1, stand: { x: mx(x), y: standY } })),
     };
   });
+  const B = P.building;
   return {
     flip, y0: P.y0, y1: P.y1, standY: P.standY, machines,
+    /** The building's outline and its doorway (in the south wall). */
+    building: { x0: Math.min(mx(B.x0), mx(B.x1)), x1: Math.max(mx(B.x0), mx(B.x1)), y0: B.y0, y1: B.y1, h: B.h, door: { x0: Math.min(mx(B.door.x0), mx(B.door.x1)), x1: Math.max(mx(B.door.x0), mx(B.door.x1)), y: B.y1 } },
     gantry: { x0: Math.min(mx(P.gantry.x0), mx(P.gantry.x1)), x1: Math.max(mx(P.gantry.x0), mx(P.gantry.x1)), y: P.gantry.y, z0: P.gantry.z0, z1: P.gantry.z1 },
     dial: { x: mx(P.dial.x), y: P.dial.y, stand: { x: mx(P.dial.stand.x), y: P.dial.stand.y } },
     /** The tube, [x, y, height], from the top of the mast into the outer wall. */
@@ -229,14 +232,13 @@ export const OPERATIVE_LINES = [
 ];
 const CALLS = ["Preparation Centre, sir! Round here! Both teams served! Springs, tactics, team talks!", "Go on. Point the dial at Portugal and press something.", "Spring-loaded boots! Ten men in a ring round their keeper! All above board!"];
 const OVERHEARD = [
-  "That Preparation Centre opposite the turnstiles'll do anything to anybody. You point the dial and press.",
+  "That Preparation Centre next to the Three Lions'll do anything to anybody. You point the dial and press.",
   "Some bloke sent springs to the Belgians' boots from that shed. They were still bouncing on the coach.",
   "My cousin played the Dutch a team talk off that gramophone. Manners. We walked it in.",
-  "You can file a VAR complaint at that shed by the turnstiles. Anybody can. It's the FA.",
+  "You can file a VAR complaint at that works by the pub. Anybody can. It's the FA.",
 ];
-/** Where the Operative stands: in the mouth of the gap on the street side, where everybody walking to the turnstiles
- *  passes him, beside the corner of the charity shop. */
-export function operativeSpot() { return { x: VENUE.id === "sf" ? 2.6 : -2.6, y: 61.0 }; }
+/** Where the Operative stands: outside the doors, on the street everybody walks along to the turnstiles. */
+export function operativeSpot() { const b = PREPCENTRE.building; return { x: mx(b.door.x1 + 1.4), y: b.y1 + 0.9 }; }
 /** He hasn't used it yet. */
 export const untried = (w: World) => { const p = ps(w); return !!p && !p.tube.length && !p.waiting.length && !p.done.length; };
 function stepLure(w: World): void {

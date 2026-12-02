@@ -50,7 +50,7 @@ export function prepLift(s: WorldState, a: Actor): number {
   // On springs: a hop in every stride.
   if (menOf(s, a)?.spring && fb.status === "playing" && Math.hypot(a.vx, a.vy) > 1.2 && fb.stunUntil <= tick) {
     const ph = (tick + (hashOf(a.id) % 40)) * 0.32;
-    return 0.16 * Math.abs(Math.sin(ph));
+    return 0.32 * Math.abs(Math.sin(ph));
   }
   // The routine: a hop on the beat.
   if (fb.partyKind === "routine" && (fb.partyUntil ?? 0) > tick) return Math.floor(tick / 18) % 2 ? 0.12 : 0;

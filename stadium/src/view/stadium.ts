@@ -4099,7 +4099,7 @@ export class StadiumScene extends Phaser.Scene {
       sp.setTexture(`${key}-drag`, dirIndex(Math.atan2(dragged.y - a.y, dragged.x - a.x)) * n + f);
     } else if (a.fb?.intent === "eat" || (a.fb?.full ?? 0) > tick) {
       // Eating the chocolate ball: down on all fours at it (the fall's on-all-fours frame), bobbing; without that sheet, bent double over it.
-      if (has("fall")) { const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4)); } else sp.setTexture(`${key}-rot`, di).setAngle(Math.cos(a.facing) < 0 ? -50 : 50);
+      if (has("fall")) { const n = this.frames(`${key}-fall`); sp.setTexture(`${key}-fall`, di * n + Math.max(0, n - 4)); } else { const c = Math.cos(a.facing); sp.setTexture(`${key}-rot`, di).setAngle(58 * c).setScale(scale, scale * (0.74 + 0.26 * Math.abs(c))); } // (bent to it from the sides; crouched to it from behind and in front)
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
       const n = this.frames(`${key}-search`);
       const h0 = Math.floor(n / 2);

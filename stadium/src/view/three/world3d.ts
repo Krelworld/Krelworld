@@ -14,6 +14,7 @@ import { Atlas, BRICK_DARK, BRICK_RED, BRICK_STOCK, H, PXM, brick, grain, pixTex
 import { buildInteriors, wallPlan } from "./interiors";
 import { buildStands, Stands } from "./stands";
 import { buildHydro } from "./hydro";
+import { buildBallWorks } from "./ballworks";
 import { awning, buildDressing, cabinDressing, flatRoofClutter, groundPaint, hotelDressing, pubDressing, shopFrontDressing, shopSide } from "./dressing";
 
 export interface WorldHost {
@@ -87,6 +88,7 @@ export class World3D {
     safe("interiors", () => buildInteriors(this));
     safe("dressing", () => buildDressing(this));
     safe("hydro", () => buildHydro(this));
+    safe("ballworks", () => buildBallWorks(this));
     groundPaint(this);
     this.cropAtlas();
     this.atlasTex.needsUpdate = true;

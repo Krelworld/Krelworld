@@ -18,6 +18,7 @@ export interface Shot { x: number; y: number; span: number }
 export class Broadcast {
   private plan: { rank: Rank; parts: Part[]; i: number; until: number; key: string } | null = null;
   private cutFlag = false;
+  private smallAt = -1e9;
   /** For the QA log: what was shown. */
   shown: { key: string; rank: Rank; at: number }[] = [];
 
@@ -41,7 +42,17 @@ export class Broadcast {
     else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
-    else if (/^st_.*_(eng|opp)$/.test(k)) {
+    // The Preparation Centre's (WP7): a man in the air, a pile, a man going over the boards, the routine, VAR.
+    // (Close: from the seat's wide view a man on springs or celebrating is twelve pixels tall.)
+    else if (/^(spring_leap|spring_header|spring_fall|celebrate_pile|celebrate_nothing|celebrate_pass|polite|greedy|trampoline|orbit_back|pass_chain|drill_hold)$/.test(k)) {
+      // (Not every one: a close look every quarter of a minute or so, or the match is all close-ups.)
+      if (now - this.smallAt < 14000) return;
+      this.smallAt = now; parts.push({ who, span: 9, ms: 2400 });
+    }
+    else if (k === "orbit") parts.push({ who, span: 15, ms: 5200 });
+    else if (k === "routine") parts.push({ who, span: 18, ms: 4500 });
+    else if (/^(var_start|var_off|var_pen_off|gridlock)$/.test(k)) parts.push({ who, span: 15, ms: 2600 });
+    else if (/^(st|pr)_.*_(eng|opp)$/.test(k)) {
       // A side that has been got at: the nearest of them to the ball, close enough to see what is wrong with him.
       const t = k.endsWith("_eng") ? 0 : 1, b = m.ball;
       const near = playing(w.state, m, t).filter((a) => a.fb!.role !== "GK").sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
@@ -68,6 +79,9 @@ export class Broadcast {
     const part = p.parts[p.i], a = part.who ? w.state.actors[part.who] : undefined;
     if (part.at) return { ...part.at, span: part.span };
     if (!a || a.hiddenIn) { this.plan = null; this.cutFlag = true; return null; }
+    // A man in the air on springs: look up with him (a height reads on screen as a distance up the pitch).
+    const l = a.fb?.leap, t = w.state.tick;
+    if (l && l.until > t) { const k = (t - l.from) / Math.max(1, l.until - l.from); return { x: a.x, y: a.y - l.h * 4 * k * (1 - k) * 0.9, span: part.span }; }
     return { x: a.x, y: a.y, span: part.span };
   }
   /** True once after every change of shot: the camera jumps, it does not travel. */

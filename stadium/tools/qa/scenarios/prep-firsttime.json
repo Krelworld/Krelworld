@@ -1,0 +1,105 @@
+{
+ "name": "prep-firsttime",
+ "seed": "qa-prep-first",
+ "about": "WP7, the owner's ask: would a first-timer miss the Preparation Centre? He gets off the coach and walks the obvious way to the turnstiles, a frame every three seconds: does the centre come on screen, does the Operative call out to him, do the supporters on the approach mention it, does the tannoy read it out, and does the objective line say where it is (the menu)? Then he turns back to look at it.",
+ "everyMs": 3000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "off-the-coach"
+  },
+  {
+   "do": "walk",
+   "x": -12,
+   "y": 60.5,
+   "r": 1.2,
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "on-the-street"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 47,
+   "r": 1.2,
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "at-the-turnstiles"
+  },
+  {
+   "do": "wait",
+   "s": 45
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "walk",
+   "x": -36.75,
+   "y": 59.5,
+   "r": 1.0,
+   "max": 30
+  },
+  {
+   "do": "shot",
+   "name": "looking-across"
+  },
+  {
+   "do": "walk",
+   "x": -36.95,
+   "y": 51.4,
+   "r": 0.8,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-the-centre"
+  },
+  {
+   "do": "tapwho",
+   "job": "seller",
+   "s": 0
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Talk"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "talking-to-the-operative"
+  }
+ ]
+}

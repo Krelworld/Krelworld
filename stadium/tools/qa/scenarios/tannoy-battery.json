@@ -1,0 +1,254 @@
+{
+ "name": "tannoy-battery",
+ "seed": "qa-tannoy",
+ "sound": true,
+ "about": "Owner, 2 Dec: Grozz on the stadium tannoy. Inside the ground at the concourse microphone once the match is on, he says the first five lines in turn: free pints, 'Penis mode: activated', a car on fire, 'I've got a stiff boner!', and 'I've got a bomb! You're all going to die!' (the stands empty, the match stops). Each preceded by the chime and put through the PA (sound on: audio.json records what played). Anyone who comes for him is let off between lines by the test.",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 545 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "admit": true,
+   "settle": 8
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "at-the-mic"
+  },
+  {
+   "do": "option",
+   "match": "Tannoy:"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "line-0-said"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "line-0-after"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "line-0-later"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.custody = undefined; return 'n ' + (sc.s.stadium.rigs.tannoy && sc.s.stadium.rigs.tannoy.n)"
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "settle": 1
+  },
+  {
+   "do": "option",
+   "match": "Tannoy:"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "line-1-said"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "line-1-after"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "line-1-later"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.custody = undefined; return 'n ' + (sc.s.stadium.rigs.tannoy && sc.s.stadium.rigs.tannoy.n)"
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "settle": 1
+  },
+  {
+   "do": "option",
+   "match": "Tannoy:"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "line-2-said"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "line-2-after"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "line-2-later"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.custody = undefined; return 'n ' + (sc.s.stadium.rigs.tannoy && sc.s.stadium.rigs.tannoy.n)"
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "settle": 1
+  },
+  {
+   "do": "option",
+   "match": "Tannoy:"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "line-3-said"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "line-3-after"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "line-3-later"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.custody = undefined; return 'n ' + (sc.s.stadium.rigs.tannoy && sc.s.stadium.rigs.tannoy.n)"
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "settle": 1
+  },
+  {
+   "do": "option",
+   "match": "Tannoy:"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "line-4-said"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "line-4-after"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "line-4-later"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.custody = undefined; return 'n ' + (sc.s.stadium.rigs.tannoy && sc.s.stadium.rigs.tannoy.n)"
+  },
+  {
+   "do": "tp",
+   "x": -54.6,
+   "y": 2.2,
+   "settle": 1
+  }
+ ]
+}

@@ -49,6 +49,7 @@ import { installDrugs } from "./scheme_drugs";
 import { installBribe } from "./scheme_bribe";
 import { installSpecial } from "./scheme_special";
 import { installBalls, installBallsWatch, stepBalls } from "./balls";
+import { installPrep, installPrepWatch, OPERATIVE, OPERATIVE_LINES, operativeSpot, stepPrep } from "./prepcentre";
 import { installSocial, installSocialWatch, stepSocial } from "./social";
 import { installBallOut, installBallWatch, stepBallOut } from "./ballout";
 import { spawnBootBag, stepBootBag } from "./bootbag";
@@ -84,7 +85,7 @@ export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -195,6 +196,8 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   // In the game, the custody steward: skiving round the back of the stewards' cabin until there's somebody
   // to hold in it (security.ts). From there he can't see in, or see the door.
   if (PACE.calm) staff("warden", "steward", "Steward Malcolm", SPOTS.cabinBack, VENUE.id === "sf" ? W : E);
+  // And the man at the Preparation Centre who calls out to passers-by (prepcentre.ts). Last, so ids don't shift.
+  if (PACE.calm) { const sp = operativeSpot(); staff("seller", "none", OPERATIVE, sp, S, { lines: OPERATIVE_LINES, nextBark: Number.MAX_SAFE_INTEGER }); }
   // Things to hit people with: empties on the pub tables and round the bins, chairs in the pub,
   // pint glasses on the concourse bar, and the corner flags.
   const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
@@ -257,6 +260,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   installChainHooks(w);
   installBallWatch(w);
   installBallsWatch(w);
+  installPrepWatch(w);
   installLulls(w);
   installMachine(w);
   installBeerWatch(w);
@@ -475,6 +479,7 @@ function stepInner(g: Game): void {
   stepMissions(w);
   stepStates(w);
   stepBalls(w);
+  stepPrep(w);
   stepDeadpan(w);
   stepSocial(w);
   stepPawnSeek(w);

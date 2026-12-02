@@ -13,7 +13,8 @@
 import type { World } from "../core/world";
 import type { Actor, Id } from "../core/types";
 import { spawnItem } from "../core/items";
-import { chance, pick } from "../core/rng";
+import { chance, pick, rnd } from "../core/rng";
+import { crime } from "./security";
 import { areaAt, PACE, SPOTS, VENUE } from "./layout";
 import { say, spawnStaff } from "./npc";
 import { carry, linkCause } from "./cause";
@@ -108,6 +109,10 @@ export const SAY: Record<string, readonly string[]> = {
   barRow: ["One at a time! It's only lager!", "Back from the bar! BACK from the bar!", "Nobody's dying of thirst! Queue!", "It's a bar, not a lifeboat!"],
   tannoyMaid: ["Free? Who said FREE?", "Nothing's free! Who told you free?", "Free pints? In THIS ground?", "I never said free. I've never said free."],
   tannoyFiesta: ["That's MY car! That's my Fiesta!", "Car on fire? Mine's in the car park!", "Not the Fiesta. NOT the Fiesta!", "I've only just had it valeted!"],
+  tannoySilly: ["Was that the TANNOY?", "Who's on the mic?!", "Get him off it!", "Best announcement they've ever done.", "That's going on the telly, that is."],
+  tannoyChant: ["INGERLAND! INGERLAND!", "Ingerland! Ingerlaaaand!", "Here we go! Here we go!", "Ten German bombers! Er. Ingerland!"],
+  tannoyWho: ["Right. Who's been on that microphone?", "Who said that? Who's on the tannoy?", "Step away from the microphone.", "That's not a public microphone, sir."],
+  tannoyPanic: ["BOMB! BOMB!", "We're all gonna die!", "Get out! GET OUT!", "Mind the kids! MIND THE KIDS!", "Out the way! OUT THE WAY!"],
   tannoyFire: ["There's no fire. There's not even a Fiesta.", "Car park's fine. Who rang that in?", "Not so much as a warm bonnet.", "I ran for that. There's nothing."],
   tannoyChild: ["Has anyone seen Mike Hunt? ...Oh, very good. Very funny.", "Mike Hunt? Anybody? ...Why are you all laughing?", "Calling Mike Hunt. Has anyone... oh. Oh, I see.", "Mike Hunt! Is Mike Hunt here? ...Right. Who wrote this?"],
   lights: ["It's the big red one. ...Which big red one?", "Who's got a torch? Has ANYONE got a torch?", "Don't touch anything. I said DON'T touch it.", "It says floodlights. Somebody's pulled it clean out."],
@@ -399,19 +404,92 @@ const gas: RigDef = {
   },
 };
 
-/** What goes out over the tannoy, and the four words of it that fit on the button. */
-export const TANNOY = ["Free pints at the concourse bar", "There is a car on fire in the car park", "Would Mike Hunt come to the stewards' point"];
-const TANNOY_SHORT = ["Free pints", "Car on fire", "Lost: Mike Hunt"];
-const TANNOY_DOES = ["Fans leave their seats for the bar. There are no free pints.", "A copper and the telly run to the car park. Half a minute.", "A steward leaves the touchline to ask for him. Out loud."];
-/** The tannoy microphone on the concourse wall. Three things to say into it, one after another; people believe a tannoy. */
+/** What Grozz says over the tannoy (owner, 2 Dec: "a battery of phrases Grozz can say over the tannoy"), one a press, in
+ *  turn: what goes out, the few words of it on the button, what it sets off (said over the button first), and its kind.
+ *  `clip`: his own voice, recorded (tools/grozz_tannoy.py); the view puts the chime before it and the PA on it. */
+export interface TannoyLine { text: string; short: string; does: string; kind: "pints" | "fire" | "child" | "silly" | "chant" | "panic"; clip: string }
+export const TANNOY_LINES: TannoyLine[] = [
+  { text: "Free pints at the concourse bar!", short: "Free pints", does: "Fans leave their seats for the bar. There are no free pints.", kind: "pints", clip: "gt_pints" },
+  { text: "Penis mode: activated.", short: "Penis mode", does: "The whole ground hears it. Stewards come looking for whoever's on the mic.", kind: "silly", clip: "gt_penis" },
+  { text: "There is a car on fire in the car park!", short: "Car on fire", does: "A copper and the telly run to the car park. Half a minute.", kind: "fire", clip: "gt_fire" },
+  { text: "I've got a stiff boner!", short: "Stiff boner", does: "The whole ground hears it. Stewards come looking for whoever's on the mic.", kind: "silly", clip: "gt_boner" },
+  { text: "I've got a bomb! You're all going to die!", short: "I've got a bomb", does: "Panic: the stands empty for the exits and the match stops. A serious crime if you're seen.", kind: "panic", clip: "gt_bomb" },
+  { text: "Would Mike Hunt come to the stewards' point. Mike Hunt.", short: "Lost: Mike Hunt", does: "A steward leaves the touchline to ask for him. Out loud.", kind: "child", clip: "gt_hunt" },
+  { text: "Attention. The referee is a wanker. That is all.", short: "The referee", does: "The whole ground hears it. Stewards come looking for whoever's on the mic.", kind: "silly", clip: "gt_ref" },
+  { text: "There's a lion loose in the South Stand! It's eaten a steward!", short: "Lion loose", does: "Panic: the stands empty for the exits and the match stops. A serious crime if you're seen.", kind: "panic", clip: "gt_lion" },
+  { text: "Ladies and gentlemen, I have shat myself. Thank you.", short: "Shat myself", does: "The whole ground hears it. Stewards come looking for whoever's on the mic.", kind: "silly", clip: "gt_shat" },
+  { text: "Ingerland! Ingerland! Ingerland!", short: "Ingerland!", does: "The ground sings it back.", kind: "chant", clip: "gt_ingerland" },
+  { text: "Everybody out! The roof's coming down!", short: "Roof's coming down", does: "Panic: the stands empty for the exits and the match stops. A serious crime if you're seen.", kind: "panic", clip: "gt_roof" },
+  { text: "Would the visiting goalkeeper report to the gents. Alone. No questions.", short: "Their keeper", does: "The whole ground hears it. Stewards come looking for whoever's on the mic.", kind: "silly", clip: "gt_keeper" },
+];
+/** (The three that do something particular, by their old numbers: free pints 0, the fire 1, Mike Hunt 2.) */
+export const TANNOY = TANNOY_LINES.filter((l) => l.kind === "pints" || l.kind === "fire" || l.kind === "child").map((l) => l.text);
+const lineOf = (w: World) => TANNOY_LINES[(w.state.stadium!.rigs?.tannoy?.n ?? 0) % TANNOY_LINES.length];
+/** Where people run to when the tannoy tells them to: the nearest way out of the ground. */
+const EXITS = [{ x: -6, y: 46 }, { x: 0, y: 46 }, { x: 6, y: 46 }, { x: 59.5, y: 52 }];
+/** The stampede: everybody in reach of a tannoy horn who can run, runs for the nearest exit, shouting; the stands empty. */
+function panic(w: World, c: RigCtx, cause: number): void {
+  const s = w.state, pr = mine(w), r = s.rng.world;
+  const crowd = people(w, { x: 0, y: 0 }, 70, (a) => (a.npc!.job === "fan" || a.npc!.job === "local") && VENUE.inside(a.x, a.y) && !a.hiddenIn).slice(0, 48);
+  crowd.forEach((a, i) => {
+    const n = a.npc!, ex = EXITS.map((e) => ({ x: mx(e.x), y: e.y })).sort((p, q) => dist(p, a) - dist(q, a))[0];
+    a.seated = false; n.sitting = false; n.stage = 2; n.group = undefined;
+    n.plan = [{ k: "wait", s: 0.2 + (i % 5) * 0.25 }, { k: "go", x: ex.x + (rnd(r) - 0.5) * 5, y: ex.y + rnd(r) * 3, run: true }, { k: "wait", s: 8 + rnd(r) * 8 }];
+    n.why = "angry"; n.whyUntil = s.tick + 60 * 20; // (running and shouting: "angry" is what gets their lines shown)
+    if (i < 3) cue(w, c.id, a, SAY.tannoyPanic, 1.2 + i);
+    if (!pr.strays.includes(a.id)) pr.strays.push(a.id);
+  });
+  pr.until = Math.max(pr.until, s.tick + 60 * 90);
+  // The stewards go to the exits; the match stops till it's calmed down.
+  const stewards = people(w, { x: 0, y: 40 }, 80, job("patrol", "pitchsteward")).slice(0, 4);
+  stewards.forEach((a, i) => { const ex = EXITS[i % 3]; a.npc!.plan = [{ k: "go", x: mx(ex.x), y: ex.y - 1.5, run: true }, { k: "wait", s: 15 }]; });
+  if (stop(w, "evacuation")) c.link("THE MATCH IS STOPPED", { x: 0, y: 0 });
+  linkCause(w, cause, `${crowd.length} SUPPORTERS STAMPEDE FOR THE EXITS`, { x: 0, y: 40 }, "belief");
+  w.bus.emit({ type: "tannoy_panic", t: s.tick, n: crowd.length, x: c.at.x, y: c.at.y });
+  // The camera goes to where most of them are, for a few seconds: the stand emptying.
+  if (crowd.length) {
+    // (The stand with most of them in it, not the middle of all of them: that's the pitch.)
+    const by = new Map<string, Actor[]>();
+    for (const a of crowd) { const k = areaAt(a.x, a.y).id; by.set(k, [...(by.get(k) ?? []), a]); }
+    const most = [...by.values()].sort((p, q) => q.length - p.length)[0];
+    const cx = most.reduce((t, a) => t + a.x, 0) / most.length, cy = most.reduce((t, a) => t + a.y, 0) / most.length;
+    w.bus.emit({ type: "scheme_play", t: s.tick, scheme: "tannoy", variant: "panic", beats: [{ at: 0.4, ms: 4200, cut: true, caption: "MEANWHILE: THE STANDS", x: cx, y: cy }] });
+  }
+}
+/** The tannoy microphone on the concourse wall. Twelve things to say into it, in turn; people believe a tannoy. */
 const tannoy: RigDef = {
-  label: "Use the tannoy", first: "GROZZ GETS ON THE TANNOY", r: 2, cool: 45, at: () => P(-55.2, 2), on: game,
-  says: (w) => `Tannoy: "${TANNOY_SHORT[(w.state.stadium!.rigs?.tannoy?.n ?? 0) % 3]}"`,
-  does: (w) => TANNOY_DOES[(w.state.stadium!.rigs?.tannoy?.n ?? 0) % 3], offence: "misusing the tannoy",
+  label: "Use the tannoy", first: "GROZZ GETS ON THE TANNOY", r: 2, cool: 20, at: () => P(-55.2, 2), on: game,
+  says: (w) => `Tannoy: "${lineOf(w).short}"`,
+  does: (w) => lineOf(w).does, offence: "misusing the tannoy",
   step: (w, c) => {
-    const msg = (c.r.n ?? 0) % 3;
-    if (c.step === 1) { c.emit({ msg, text: TANNOY[msg] }); attention(w, c.at, 10, 2.5); c.next(1.8); return; }
-    if (c.step > 2) { barRow(w, c, "THERE ARE NO FREE PINTS, AND IT'S HER FAULT"); c.r.n = (c.r.n ?? 0) + 1; c.done(); return; }
+    const n0 = c.r.n ?? 0, L = TANNOY_LINES[n0 % TANNOY_LINES.length], old = TANNOY.indexOf(L.text);
+    const msg = old >= 0 ? old : -1;
+    if (c.step === 1) { c.emit({ msg, text: L.text, kind: L.kind, clip: L.clip, line: n0 % TANNOY_LINES.length }); attention(w, c.at, 10, 2.5); c.next(L.kind === "panic" ? 2.6 : 1.8); return; }
+    if (c.step > 2) { barRow(w, c, "THERE ARE NO FREE PINTS, AND IT'S HER FAULT"); c.r.n = n0 + 1; c.done(); return; }
+    const pc = w.state.actors[w.state.stadium!.pc];
+    if (L.kind === "panic") {
+      // A threat over the tannoy: everybody runs, the match stops, and it's a proper crime if anybody saw who said it.
+      const cause = c.link(`"${L.text.toUpperCase()}"`);
+      panic(w, c, cause);
+      if (pc) crime(w, pc, "threatening the crowd over the tannoy", 2, undefined, false);
+      c.r.n = n0 + 1;
+      c.hold(22, 4);
+      return;
+    }
+    if (L.kind === "silly" || L.kind === "chant") {
+      // The ground heard that. The chant they sing back; the rest they jeer, and a steward comes to see who it was.
+      const cause = c.link(`"${L.text.toUpperCase()}" OVER THE TANNOY`);
+      const near = people(w, c.at, 30, (a) => a.npc!.job === "fan" && idle(w, a)).slice(0, 2);
+      near.forEach((a, i) => cue(w, c.id, a, L.kind === "chant" ? SAY.tannoyChant : SAY.tannoySilly, 1 + i * 1.6));
+      if (L.kind === "silly") {
+        const stw = nearest(w, c.at, job("patrol", "turnstile"));
+        if (stw) { problem(w, "fallen", { x: c.at.x + 0.8, y: c.at.y }, { owner: stw.id, key: `${c.id}_who`, cause, fixSecs: 5, label: `${SUR(stw)} COMES TO SEE WHO'S ON THE MIC` }); cue(w, c.id, `${c.id}_who`, SAY.tannoyWho); }
+      }
+      w.bus.emit({ type: "tannoy_heard", t: w.state.tick, kind: L.kind, line: L.short });
+      c.r.n = n0 + 1;
+      c.done();
+      return;
+    }
     if (msg === 0) {
       // Free pints: whoever fancies one goes to the bar. There aren't any, which is the barmaid's problem.
       const e = stim(w, "freebie", { x: SPOTS.barS.x, y: 38.7 }, { r: 60, secs: 22, cap: 7, cause: c.link("\"FREE PINTS AT THE BAR\"", SPOTS.barS), what: "free pints" });
@@ -443,9 +521,10 @@ const tannoy: RigDef = {
         cue(w, c.id, `${c.id}_child`, SAY.tannoyChild);
       }
     }
-    c.r.n = (c.r.n ?? 0) + 1;
+    c.r.n = n0 + 1;
     c.done();
   },
+  undo: (w) => restart(w, "evacuation"),
 };
 
 /** The floodlight fuse on the concourse wall: lights out, play stopped, and a steward hunting for the switch. */

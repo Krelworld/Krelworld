@@ -6,6 +6,7 @@ import type { World } from "../core/world";
 import { HL, HW, PITCH, TUNE } from "./config";
 import type { MatchState, TeamIdx } from "./types";
 import { dirOf, inBox, isDown, keeperOf, lured, other, playing, setOwner } from "./util";
+import { busy, leap, manOf, received } from "./prep";
 
 export type KickKind = "pass" | "shot" | "clear" | "cross" | "header" | "throw" | "penalty";
 
@@ -200,8 +201,23 @@ function contact(w: World, m: MatchState): void {
       const fb = a.fb!;
       if (fb.kickLock > tick || isDown(a, tick) || fb.boltAt) continue;
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d > 2) continue;
+      if (d > 2 && !(q?.men && d < 3)) continue;
       if (m.second && lured(m, a)) continue; // he's after the other ball
+      const mm = q?.men ? manOf(m, a) : undefined;
+      if (mm && busy(a, tick) && !(fb.leap && mm.spring && !fb.orbitUntil)) continue; // celebrating, or in the crowd
+      // THE TRAMPOLINE: springs, in his own box with the bus: a shot that comes near him, he goes up like a rocket.
+      if (mm?.spring && mm.shape === "bus" && b.shot && b.shot.team === other(t) && !fb.leap && d < 2.4 && b.z < 4.5 && inBox(a.x, a.y, -dirOf(m, t))) {
+        fb.kickLock = tick + 40;
+        if (chance(rng, 0.5)) {
+          leap(w, m, a, Math.max(1.2, b.z + 0.6), {});
+          b.vx = -b.vx * 0.5; b.vy = b.vy * 0.5 + gauss(rng) * 4; b.vz = rndRange(rng, 5, 8); b.z = Math.max(b.z, 0.5);
+          b.lastTouch = a.id; b.lastTouchTeam = t; b.freeUntil = tick + 12; b.shot = null; m.offside = null;
+          w.bus.emit({ type: "fb_trampoline", t: tick, by: a.id, team: t });
+          return;
+        }
+        continue;
+      }
+      if (d > 2) continue;
       let kind = "";
       const ownGoalDir = -dirOf(m, t);
       if (fb.role === "GK" && b.z < 2.6 && (shootout ? t !== m.shootout!.turn : inBox(a.x, a.y, ownGoalDir))) {
@@ -209,6 +225,8 @@ function contact(w: World, m: MatchState): void {
       } else if (shootout) continue;
       if (!kind) {
         if (b.z <= TUNE.controlHeight && d < TUNE.controlReach * grab) kind = "control";
+        // Springs: anything up to four metres is his.
+        else if (mm?.spring && b.z > TUNE.headHeight && b.z <= 4.2 && d < 1.3 && fb.role !== "GK") kind = "header";
         else if (b.z > TUNE.controlHeight && b.z <= TUNE.headHeight && d < 0.85 && b.vz < -1) {
           // Let it drop unless he is under pressure or in either penalty area.
           let crowded = inBox(a.x, a.y, 1) || inBox(a.x, a.y, -1);
@@ -282,6 +300,10 @@ function contact(w: World, m: MatchState): void {
 
   if (bestKind === "header") {
     w.bus.emit({ type: "fb_header", t: tick, by: best.id });
+    if (b.z > TUNE.headHeight && m.mods?.team[fb.team].men?.[best.id]?.spring) {
+      if (!fb.leap) leap(w, m, best, b.z - 0.9, {});
+      w.bus.emit({ type: "fb_spring_header", t: tick, by: best.id, team: fb.team });
+    }
     m.possession = fb.team;
     // Resolved by the player's brain next tick: it is his ball in the air.
     headBall(w, m, best);
@@ -310,9 +332,12 @@ function contact(w: World, m: MatchState): void {
     w.bus.emit({ type: "fb_heavy_touch", t: tick, by: best.id, team: fb.team });
     return;
   }
+  const from = b.lastTouch, fromTeam = b.lastTouchTeam;
   setOwner(m, best, tick);
   b.shot = null;
   if (m.passTo === best.id) m.passTo = null;
+  // A pass has arrived (the pass chain; a man who celebrates everything celebrates it).
+  if (m.mods?.team[fb.team].men && from && from !== best.id && fromTeam === fb.team && m.phase === "live") received(w, m, best, from);
 }
 
 function deflect(m: MatchState, keep: number, rng: import("../core/rng").RngState): void {

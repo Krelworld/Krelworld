@@ -242,7 +242,7 @@ export interface BuildingSpec {
   roof: "slate" | "felt" | "ribbed";
   /** Gaps in the front wall, world x. */
   doors: Door[];
-  front: "pub" | "charity" | "surplus" | "bookies" | "hotel" | "cabin";
+  front: "pub" | "charity" | "surplus" | "bookies" | "hotel" | "cabin" | "works";
   sign?: { text: string; bg: number; fg: number };
   awning?: [number, number];
   chimney?: boolean;

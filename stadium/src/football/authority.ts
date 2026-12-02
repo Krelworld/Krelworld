@@ -9,6 +9,7 @@ import { HL, HW } from "./config";
 import { beginRestart, queueSub } from "./restarts";
 import type { Candidate, MatchState, TeamIdx } from "./types";
 import { dirOf, inBox, other, playing } from "./util";
+import { stepVarPen, varGoal, varPenalty } from "./prep";
 
 const available = (a: Actor | undefined, tick: number): boolean =>
   !!a && !!a.off && !a.off.incapacitated && a.downUntil <= tick;
@@ -67,6 +68,7 @@ function ruleFoul(w: World, m: MatchState, c: Candidate): void {
     if (leaves) queueSub(w, m, victim, "injured");
   }
   beginRestart(w, m, penalty ? "penalty" : "free_kick", other(c.team), c.x, c.y, penalty ? 5 : card !== "none" ? 4 : 2.4);
+  if (penalty && m.mods?.var && !c.phantom) varPenalty(w, m, other(c.team), c.victim);
   if (m.mods && offender?.fb && victim?.fb && !c.phantom) confront(w, m, offender, victim, card !== "none");
 }
 
@@ -148,6 +150,8 @@ function ruleGoal(w: World, m: MatchState, c: Candidate): boolean {
     if (tick < c.t + 240) return false;
     by = s.actors[m.officials.fourth];
   }
+  // VAR (WP7): this side's goals are being looked at. With nobody's being looked at, this is "give" at once.
+  if (m.mods?.var || m.gridlock || m.review) { const v = varGoal(w, m, c); if (v === "wait") return false; if (v === "off") return true; }
   const scorer = c.actor ? s.actors[c.actor] : undefined;
   const legit = !!scorer?.fb && scorer.fb.status === "playing";
   if (!legit) {
@@ -209,6 +213,7 @@ function moveTo(a: Actor, tx: number, ty: number, speed: number): void {
 
 export function stepOfficials(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick, b = m.ball;
+  if (m.review?.pen) stepVarPen(w, m);
 
   // Rulings.
   if (m.pending.length) {

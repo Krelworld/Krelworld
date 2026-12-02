@@ -60,8 +60,8 @@ export function present(e: GameEvent, w: World): Cue | null {
       // A goal that changes who is going through is called as that: the lead taken, or the equaliser.
       { const mine = m.score[e.team as 0 | 1], theirs = m.score[e.team === 0 ? 1 : 0];
         return { key: `goal_${side(e.team)}${mine === theirs ? "_level" : mine === theirs + 1 ? "_lead" : ""}`, rank: 5, who: e.by, tag }; }
-    case "fb_no_goal": return { key: e.reason === "unrecognised" ? "nogoal_unrec" : "nogoal_dis", rank: 5, weird: 1 };
-    case "fb_goal_pending": return { key: "goal_pending", rank: 4, weird: 1, who: e.by };
+    case "fb_no_goal": return e.reason === "var" ? null : { key: e.reason === "unrecognised" ? "nogoal_unrec" : "nogoal_dis", rank: 5, weird: 1 };
+    case "fb_goal_pending": return e.var ? { key: "gridlock", rank: 4, weird: 1 } : { key: "goal_pending", rank: 4, weird: 1, who: e.by };
     case "fb_foul_unjudged": return (e.severity ?? 0) > 0.8 ? { key: "foul_unjudged", rank: 1, p: 0.5 } : null;
     case "fb_clattered": {
       const p = e.power ?? 0;
@@ -126,6 +126,25 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_choc_bite": return { key: "choc_bite", rank: 3, weird: 1 };
     case "fb_second_end": return e.kind === "decoy" && e.why === "out" ? { key: "decoy_out", rank: 2 } : e.kind === "chocolate" && e.why === "eaten" ? { key: "choc_gone", rank: 2 } : null;
     case "fb_intruder_kick": return w.state.actors[e.actor]?.fb ? null : { key: "intruder_kick", rank: 3, weird: 1, who: e.actor };
+    // ---- The Preparation Centre (WP7). ----
+    case "fb_spring_leap": return { key: "spring_leap", rank: 2, p: 0.35, weird: 1, who: e.by };
+    case "fb_spring_fall": return { key: "spring_fall", rank: 2, p: 0.6, weird: 1, who: e.by };
+    case "fb_spring_header": return { key: "spring_header", rank: 2, p: 0.4, who: e.by };
+    case "fb_celebrate": return e.kind === "pile" ? { key: "celebrate_pile", rank: 2, p: 0.3, weird: 1, who: e.by } : e.why === "nothing" ? { key: "celebrate_nothing", rank: 2, p: 0.2, weird: 1, who: e.by } : { key: "celebrate_pass", rank: 2, p: 0.12, who: e.by };
+    case "fb_polite": return { key: "polite", rank: 2, p: 0.35, who: e.by };
+    case "fb_pass_chain": return { key: "pass_chain", rank: 2, p: 0.7, who: m.ball.owner ?? undefined };
+    // (DISCIPLINE: a man stood still in his place as it goes past him. The camera's, not the booth's: no lines.)
+    case "fb_drill": return { key: "drill_hold", rank: 2, p: 0, who: e.by };
+    case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };
+    case "fb_var_start": return e.what === "penalty" ? null : { key: "var_start", rank: 5, weird: 1, who: m.officials.referee };
+    case "fb_var_end": return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
+    case "fb_orbit": return { key: "orbit", rank: 4, weird: 2, who: e.by };
+    case "fb_orbit_back": return { key: "orbit_back", rank: 2, who: e.by };
+    case "fb_routine": return { key: "routine", rank: 4, weird: 2, who: (m.teams[e.team as 0 | 1]?.squad ?? []).find((id) => w.state.actors[id]?.fb?.role === "GK" && w.state.actors[id].fb!.status === "playing") };
+    case "fb_var_gridlock": return { key: "gridlock", rank: 4, weird: 2, who: m.officials.referee };
+    case "fb_var_gridlock_end": return { key: "gridlock_end", rank: 5, weird: 1 };
+    case "fb_trampoline": return { key: "trampoline", rank: 3, p: 0.35, weird: 1, who: e.by };
+    case "prep_seen": return (e.team === 0 || e.team === 1) ? { key: `pr_${e.machine === "springs" ? "springs" : e.machine === "party" ? "party" : e.kind}_${side(e.team)}`, rank: 3, weird: 1 } : null;
     // ---- From the stadium round the match. ----
     case "noref": return e.on ? { key: "noref_on", rank: 5, weird: 2 } : { key: "noref_off", rank: 5 };
     case "fstate_seen": return e.id === "biased" ? { key: "st_biased", rank: 3, weird: 1 } : STATES.has(e.id) && (e.team === 0 || e.team === 1) ? { key: `st_${e.id}_${side(e.team)}`, rank: 3, weird: 1 } : null;

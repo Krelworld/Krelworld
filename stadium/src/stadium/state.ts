@@ -187,6 +187,9 @@ export interface StadiumState {
   missions?: import("./missions").MissionState;
   /** Football states the plans have written (fstates.ts): the match reads these, never the plans. */
   fstates?: import("./fstates").FState[];
+  /** What has been done to men by name (the Preparation Centre, WP7), and whose goals VAR is reviewing. */
+  mstates?: import("./fstates").ManState[];
+  vstates?: import("./fstates").VarState[];
   loos?: import("./social").Loo[];
   stims?: import("./machine").Stim[]; problems?: import("./machine").Problem[]; machineSeq?: number;
   /** Held by security (the game's detention, in the stewards' cabin outside the ground): time passes, then
@@ -209,6 +212,8 @@ export interface StadiumState {
   ballOutCool?: number;
   /** The ball works (balls.ts): what's in the feeder, on its way, in the pitch-side magazine, in the air. */
   balls?: import("./balls").BallsState;
+  /** The Preparation Centre (prepcentre.ts, WP7). */
+  prep?: import("./prepcentre").PrepState;
   /** Where the ball was last tick while in play (where it went out). */
   lastBall?: { x: number; y: number };
   /** People coming to the pawn shop for something of theirs that's turned up in the window. */

@@ -15,6 +15,7 @@ import { buildInteriors, wallPlan } from "./interiors";
 import { buildStands, Stands } from "./stands";
 import { buildHydro } from "./hydro";
 import { buildBallWorks } from "./ballworks";
+import { buildPrepCentre, buildPrepHall } from "./prepcentre";
 import { awning, buildDressing, cabinDressing, flatRoofClutter, groundPaint, hotelDressing, pubDressing, shopFrontDressing, shopSide } from "./dressing";
 
 export interface WorldHost {
@@ -76,7 +77,7 @@ export class World3D {
     this.finish(base, false);
     for (const b of host.blds) {
       const p = this.part(b.id);
-      if (b.front === "pub") this.pub(p, b); else if (b.front === "hotel") this.hotel(p, b); else if (b.front === "cabin") this.cabin(p, b); else this.shop(p, b);
+      if (b.front === "works") buildPrepHall(this, p, b); else if (b.front === "pub") this.pub(p, b); else if (b.front === "hotel") this.hotel(p, b); else if (b.front === "cabin") this.cabin(p, b); else this.shop(p, b);
       const { x0, y0, x1, y1 } = b.rect;
       this.shaders.push([x0, y0, x1, y1, b.height + 1]); // (its walls darken the ground at their feet; the floor inside stays clean)
       this.finish(p, true);
@@ -89,6 +90,7 @@ export class World3D {
     safe("dressing", () => buildDressing(this));
     safe("hydro", () => buildHydro(this));
     safe("ballworks", () => buildBallWorks(this));
+    safe("prepcentre", () => buildPrepCentre(this));
     groundPaint(this);
     this.cropAtlas();
     this.atlasTex.needsUpdate = true;

@@ -6,7 +6,8 @@ import type { World } from "../core/world";
 import { maybePhantomFoul } from "./authority";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH, TUNE } from "./config";
-import type { MatchState, TeamIdx, TeamMods } from "./types";
+import { busy, celebrate, chainOf, stepBusy } from "./prep";
+import type { ManMods, MatchState, TeamIdx, TeamMods } from "./types";
 import { dirOf, hash01, inBox, intercept, isDown, keeperOf, lured, other, playing, topSpeed } from "./util";
 
 const tmp = { x: 0, y: 0 };
@@ -57,7 +58,7 @@ export function slotTarget(m: MatchState, a: Actor, attacking: boolean, offLine:
 }
 
 /** Move towards the player's target with limited acceleration. */
-export function steer(a: Actor, tick: number, speedScale = 1, arrive = 1.2): void {
+export function steer(a: Actor, tick: number, speedScale = 1, arrive = 1.2, accelScale = 1): void {
   const fb = a.fb!;
   if (fb.controlled) return; // whoever is at the controls moves him
   if (isDown(a, tick)) { a.vx *= 0.8; a.vy *= 0.8; a.x += a.vx * DT; a.y += a.vy * DT; return; }
@@ -65,7 +66,7 @@ export function steer(a: Actor, tick: number, speedScale = 1, arrive = 1.2): voi
   const max = topSpeed(a, tick) * (fb.sprint ? 1 : TUNE.jog) * speedScale;
   const want = d < 0.08 ? 0 : Math.min(max, (d / arrive) * max + 0.4);
   const wx = d > 0 ? (dx / d) * want : 0, wy = d > 0 ? (dy / d) * want : 0;
-  const ax = wx - a.vx, ay = wy - a.vy, al = Math.hypot(ax, ay), lim = TUNE.accel * DT;
+  const ax = wx - a.vx, ay = wy - a.vy, al = Math.hypot(ax, ay), lim = TUNE.accel * DT * accelScale;
   if (al > lim) { a.vx += (ax / al) * lim; a.vy += (ay / al) * lim; } else { a.vx = wx; a.vy = wy; }
   a.x += a.vx * DT; a.y += a.vy * DT;
   const sp = Math.hypot(a.vx, a.vy);
@@ -138,10 +139,16 @@ function doShoot(w: World, m: MatchState, a: Actor, opps: Actor[], pressure: boo
   const side = gk ? (gk.y > 0 ? -1 : 1) : chance(rng, 0.5) ? 1 : -1;
   const aimY = (chance(rng, 0.78) ? side : -side) * rndRange(rng, PITCH.goalW / 2 - 1.3, PITCH.goalW / 2 - 0.55);
   const d = Math.hypot(dir * HL - a.x, a.y);
-  const speed = rndRange(rng, 19, 23) + fb.shooting * 3;
-  const spread = (pressure ? 1.35 : 1) * (1 + d / 60), tm = m.mods ? m.mods.team[fb.team] : null;
+  const tm = m.mods ? m.mods.team[fb.team] : null, mm = tm?.men?.[a.id];
+  // Springs: he gets everything behind it, and has no idea where it's going.
+  const speed = rndRange(rng, 19, 23) + fb.shooting * 3 + (mm?.spring ? 3 : 0);
+  // (ME ME ME from distance: blasted, and mostly nowhere near.)
+  const spread = (pressure ? 1.35 : 1) * (1 + d / 60) * (mm?.spring ? 1.3 : 1) * (mm?.talk === "me" && d > 18 ? 2.2 : 1);
+  if (mm?.talk === "me" && d > 18) w.bus.emit({ type: "fb_greedy", t: s0(w), by: a.id, team: fb.team });
   shootAt(w, m, a, dir, aimY, rndRange(rng, 0.15, 1.5), speed, "shot", tm ? spread * (0.6 + 0.4 * aimOf(tm, a)) : spread);
 }
+
+const s0 = (w: World) => w.state.tick;
 
 /** The man on the ball chooses: shoot, pass, run with it, or get rid. */
 function carrierThink(w: World, m: MatchState, a: Actor, mates: Actor[], opps: Actor[], offLine: number): void {
@@ -152,8 +159,20 @@ function carrierThink(w: World, m: MatchState, a: Actor, mates: Actor[], opps: A
   const pressure = dn < 2.7;
   const xg = shotValue(a.x, a.y, dir, opps);
   const ment = team.mentality;
-  const tm = m.mods ? m.mods.team[fb.team] : null;
+  const tm = m.mods ? m.mods.team[fb.team] : null, mm: ManMods | undefined = tm?.men?.[a.id];
   let bar = 0.105 - ment * 0.02;
+  if (mm && fb.role !== "GK") {
+    // MANNERS: somebody close wants it, and it would be rude not to.
+    if (mm.talk === "polite" && nearest && dn < 1.5 && chance(rng, 0.04)) {
+      m.ball.owner = nearest.id; m.ball.lastTouch = nearest.id; m.ball.lastTouchTeam = nearest.fb!.team; m.possession = nearest.fb!.team; nearest.fb!.gotBallAt = tick; m.passTo = null;
+      w.bus.emit({ type: "fb_polite", t: tick, by: a.id, on: nearest.id, team: fb.team, kind: "give" });
+      return;
+    }
+    // ME ME ME: from anywhere at all.
+    if (mm.talk === "me") bar = 0.016;
+    // TEAMWORK: nobody shoots until it's been round everybody.
+    if (mm.talk === "team" && chainOf(m, fb.team) < 6) bar = 9;
+  }
   if (tm) {
     // Up for it: he'll have a go from further out than is wise.
     bar -= 0.03 * tm.keen + 0.02 * tm.hyper;
@@ -195,6 +214,11 @@ function carrierThink(w: World, m: MatchState, a: Actor, mates: Actor[], opps: A
   const settle = 26 + ((a.fb!.number * 13 + fb.gotBallAt) % 40);
   const look = held >= (pressure ? 16 : settle);
   let pass = look || held >= 22 ? bestPass(w, m, a, mates, opps, offLine) : null;
+  // ME ME ME: he passes when there's nothing else left in the world to do.
+  if (mm?.talk === "me" && fb.role !== "GK" && pass && !(pressure && held > 40)) pass = null;
+  // TEAMWORK: any pass at all beats keeping it.
+  // TEAMWORK: any pass at all beats keeping it, and the sooner the better.
+  if (mm?.talk === "team" && fb.role !== "GK") { if (!pass && held >= 10) pass = bestPass(w, m, a, mates, opps, offLine); if (pass) pass.u += 0.8; }
   // Confused: he's sure somebody was meant to be there. He passes to whoever is.
   if (tm && tm.lost > 0 && pass && mates.length > 2 && chance(rng, 0.3 * tm.lost)) {
     const o = mates[Math.floor(rnd(rng) * mates.length)];
@@ -251,7 +275,12 @@ function clatter(w: World, m: MatchState, a: Actor, victim: Actor, power: number
 
 function tackle(w: World, m: MatchState, a: Actor, carrier: Actor, tm: TeamMods | null = null, lunge = false): void {
   const s = w.state, tick = s.tick, fb = a.fb!, cf = carrier.fb!, rng = s.rng.match, b = m.ball;
-  if (tm) return tackleMod(w, m, a, carrier, tm, lunge);
+  if (tm) {
+    const had = b.owner;
+    tackleMod(w, m, a, carrier, tm, lunge);
+    if (tm.men && b.owner === a.id && had !== a.id) celebrate(w, m, a, "tackle");
+    return;
+  }
   fb.tackleLock = tick + TUNE.tackleCooldown;
   const wired = fb.wiredUntil > tick;
   // Coming from behind is harder to win and likelier to foul.
@@ -290,16 +319,21 @@ function tackleMod(w: World, m: MatchState, a: Actor, carrier: Actor, tm: TeamMo
   const s = w.state, tick = s.tick, fb = a.fb!, cf = carrier.fb!, rng = s.rng.match, b = m.ball;
   const law = m.mods!.lawless ? Math.min(1, m.mods!.lawless * (1 + 0.5 * tm.hyper)) : 0;
   const clumsy = tm.clumsy.length > 0 && tm.clumsy.includes(a.id);
+  const mm = tm.men?.[a.id], gentle = mm?.talk === "polite";
   fb.tackleLock = tick + Math.round(TUNE.tackleCooldown * (1 - 0.2 * tm.hyper + 0.6 * tm.slow - 0.1 * tm.keen));
-  const wired = fb.wiredUntil > tick;
+  const wired = fb.wiredUntil > tick, rage = mm?.talk === "kill" && !gentle;
   const cdir = Math.atan2(carrier.vy, carrier.vx), toMe = Math.atan2(a.y - carrier.y, a.x - carrier.x);
   const behind = Math.hypot(carrier.vx, carrier.vy) > 1.5 && Math.abs(Math.atan2(Math.sin(toMe - cdir), Math.cos(toMe - cdir))) > 2.1;
   const pWin = clamp(0.3 + 0.5 * (fb.tackling - cf.control) + (behind ? -0.12 : 0.06) + (cf.star ? -0.06 : 0)
     + 0.03 * tm.hyper + 0.06 * tm.keen - 0.1 * tm.slow - 0.08 * tm.lost - (clumsy ? 0.15 : 0) - (lunge ? 0.12 : 0), 0.06, 0.8);
   let pFoul = clamp(0.1 + 0.26 * fb.aggression + (behind ? 0.16 : 0) - 0.14 * fb.tackling + 0.08 * tm.hyper + 0.05 * tm.keen + (lunge ? 0.04 : 0) + (clumsy ? 0.1 : 0), 0.03, 0.85);
+  // MANNERS: a tackle like a handshake.
+  if (gentle) pFoul = 0.01;
   // Defenders are careful in their own area. Less so the more wound up they are.
   if (inBox(carrier.x, carrier.y, -dirOf(m, fb.team))) pFoul *= Math.min(1, 0.4 + 0.45 * tm.hyper + 0.1 * tm.keen);
-  if (wired) pFoul = Math.min(0.8, pFoul + 0.35);
+  if (wired && !gentle) pFoul = Math.min(0.8, pFoul + 0.35);
+  // KILL: he goes in to hurt.
+  if (rage) pFoul = Math.min(0.6, pFoul + 0.07);
   // Nobody to blow up for it: they stop pretending to go for the ball.
   if (law) pFoul = Math.max(pFoul, 0.4 + 0.5 * law);
   if (lunge) {
@@ -320,14 +354,14 @@ function tackleMod(w: World, m: MatchState, a: Actor, carrier: Actor, tm: TeamMo
     m.offside = null; m.passTo = null;
     maybePhantomFoul(w, m, a, carrier);
   } else if (r < pWin + (1 - pWin) * pFoul) {
-    const severity = clamp(rnd(rng) * rnd(rng) * 1.3 + fb.aggression * 0.25 + (behind ? 0.2 : 0) + (wired ? 0.45 : 0) + 0.05 * tm.hyper + 0.03 * tm.keen + (lunge ? 0.03 : 0) + 0.6 * law, 0, 1.9);
+    const severity = clamp(rnd(rng) * rnd(rng) * 1.3 + fb.aggression * 0.25 + (behind ? 0.2 : 0) + (wired ? 0.45 : 0) + (rage ? 0.1 : 0) + 0.05 * tm.hyper + 0.03 * tm.keen + (lunge ? 0.03 : 0) + 0.6 * law, 0, 1.9);
     cf.stunUntil = tick + 50 + Math.floor(severity * 60);
     fb.stunUntil = tick + (law ? 8 : 20);
     b.owner = null; b.vx = carrier.vx * 0.4; b.vy = carrier.vy * 0.4; b.freeUntil = tick + 6;
     if (law) clatter(w, m, a, carrier, law, false);
     m.pending.push({ kind: "foul", t: tick, x: carrier.x, y: carrier.y, team: fb.team, actor: a.id, victim: carrier.id, severity });
   } else {
-    fb.stunUntil = tick + (lunge ? 70 : 30); // sold, and if he dived in he's still sliding
+    fb.stunUntil = tick + (lunge ? 70 : 30) + (mm?.spring && lunge ? 40 : 0); // sold, and if he dived in he's still sliding (on springs, a long way)
   }
 }
 
@@ -349,6 +383,14 @@ function keeperLogic(w: World, m: MatchState, a: Actor, mates: Actor[], opps: Ac
     if (b.held) {
       fb.tx = gx + dir * 5; fb.ty = a.y * 0.9; fb.sprint = false;
       if (tick >= fb.releaseAt) {
+        // Crowded by men stood round him on somebody's orders (WP7): he panics and gives it to one of them.
+        if (m.mods && opps.filter((o) => Math.hypot(o.x - a.x, o.y - a.y) < 3.5 && m.mods!.team[o.fb!.team].men?.[o.id]?.shape === "keeper").length >= 3 && chance(rng, 0.35)) {
+          const o = opps.filter((q) => Math.hypot(q.x - a.x, q.y - a.y) < 3.5).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+          kick(w, m, a, o.x, o.y, 6, 0.5, "throw");
+          w.bus.emit({ type: "fb_keeper_panic", t: tick, by: a.id, to: o.id, team: fb.team });
+          steer(a, tick, 0.6);
+          return;
+        }
         const p = bestPass(w, m, a, mates, opps, offLine, { maxD: 24, noOffside: true });
         if (p && p.u > 0.25 && !p.loft && !fb.bribed) { passTo(w, m, a, p.x, p.y, { kind: "throw", maxSpeed: 13 }); m.passTo = p.mate.id; }
         else {
@@ -409,6 +451,7 @@ export function stepPlayers(w: World, m: MatchState): void {
         const fb = a.fb!;
         if (fb.boltAt) continue;
         if (m.second && lured(m, a)) continue; // after the other ball
+        if (tm?.men && (busy(a, tick) || !willChase(m, a, tm.men[a.id], dir))) continue;
         let time: number;
         if (owner) time = Math.hypot(owner.x - a.x, owner.y - a.y) / topSpeed(a, tick);
         else time = intercept(b, a, topSpeed(a, tick), tmp) - (m.passTo === a.id ? 0.6 : 0);
@@ -436,6 +479,8 @@ export function stepPlayers(w: World, m: MatchState): void {
     for (const a of mates) {
       const fb = a.fb!;
       if (fb.controlled) continue;
+      // In the air, celebrating, or in the crowd (prep.ts moves him).
+      if ((fb.leap || fb.partyKind || fb.orbitUntil !== undefined) && stepBusy(w, m, a)) continue;
       if (m.second && lured(m, a)) continue; // special.ts moves him
       if (fb.boltAt) {
         // Caught short: off towards the tunnel as fast as he can manage, and nothing else matters.
@@ -448,7 +493,9 @@ export function stepPlayers(w: World, m: MatchState): void {
       if (fb.role === "GK") { keeperLogic(w, m, a, mates, opps, chaser === a, offLine); continue; }
       if (isDown(a, tick)) { steer(a, tick); continue; }
       const clumsy = tm !== null && tm.clumsy.length > 0 && tm.clumsy.includes(a.id);
-      const sp = clumsy ? pace * 0.9 : pace;
+      const mm = tm?.men?.[a.id];
+      // Springs: quicker in a straight line, hopeless at turning.
+      const sp = (clumsy ? pace * 0.9 : pace) * (mm?.spring ? 1.15 : 1), acc = mm?.spring ? 0.85 : 1;
       // Wrong boots: every so often, at full tilt, his feet go from under him.
       if (clumsy && Math.hypot(a.vx, a.vy) > 4.2 && chance(s.rng.match, 0.0008)) {
         fb.stunUntil = tick + 60;
@@ -461,7 +508,7 @@ export function stepPlayers(w: World, m: MatchState): void {
       if (b.owner === a.id) {
         fb.intent = "carry";
         if (tick >= fb.thinkAt) { fb.thinkAt = tick + think; carrierThink(w, m, a, mates, opps, offLine); }
-        if (b.owner === a.id) steer(a, tick, TUNE.carrySlow * sp, 0.6); else steer(a, tick, sp);
+        if (b.owner === a.id) steer(a, tick, TUNE.carrySlow * sp, 0.6, acc); else steer(a, tick, sp, 1.2, acc);
         continue;
       }
       if (chaser === a) {
@@ -475,16 +522,22 @@ export function stepPlayers(w: World, m: MatchState): void {
           fb.tx = b.x + owner.vx * 0.2 + ((gx - owner.x) / gd) * lead;
           fb.ty = b.y + owner.vy * 0.2 + ((0 - owner.y) / gd) * lead;
           if (!b.held && tick >= fb.tackleLock) {
-            const bd = Math.hypot(b.x - a.x, b.y - a.y);
-            if (bd < reach) tackle(w, m, a, owner, tm, bd >= TUNE.tackleReach);
+            const bd = Math.hypot(b.x - a.x, b.y - a.y), rch = reach;
+            // MANNERS: he waits his turn before he goes in.
+            if (mm?.talk === "polite" && bd < rch + 1) {
+              if (!fb.politeAt) { fb.politeAt = tick; if (chance(s.rng.match, 0.35)) w.bus.emit({ type: "fb_polite", t: tick, by: a.id, on: owner.id, team: t, kind: "wait" }); }
+              if (tick - fb.politeAt < 60) { fb.tx = a.x; fb.ty = a.y; }
+              else if (bd < rch) { fb.politeAt = 0; tackle(w, m, a, owner, tm, bd >= TUNE.tackleReach); }
+            } else if (bd < rch) tackle(w, m, a, owner, tm, bd >= TUNE.tackleReach);
           }
         } else {
           fb.intent = attacking ? "receive" : "chase";
           intercept(b, a, topSpeed(a, tick), tmp); fb.tx = tmp.x; fb.ty = tmp.y;
         }
-        steer(a, tick, sp, 0.35);
+        steer(a, tick, sp, 0.35, acc);
         continue;
       }
+      if (fb.politeAt) fb.politeAt = 0;
       if (cover === a && owner) {
         if (tm && tm.hyper >= 0.5) {
           // Relentless: the second man doesn't hold off and cover, he goes in as well.
@@ -508,7 +561,7 @@ export function stepPlayers(w: World, m: MatchState): void {
         const p = slotTarget(m, a, attacking, offLine);
         // His wrong idea of the moment, if his side has been got at: a steady number per man per few seconds.
         const whim = tm && (tm.lost > 0 || tm.ragged > 0 || tm.swarm > 0) ? hash01(fb.number * 31 + t, Math.floor((tick + fb.number * 37) / 260)) : 1;
-        const marks = !tm || (whim >= 0.9 * tm.lost && whim >= 0.75 * tm.ragged);
+        const marks = (!tm || (whim >= 0.9 * tm.lost && whim >= 0.75 * tm.ragged)) && !(mm && (mm.shape === "attack" || mm.shape === "keeper"));
         if (!attacking && fb.role !== "FWD" && marks) {
           // Pick up the nearest runner in my area, goal-side.
           let mark: Actor | null = null, md = 8;
@@ -551,6 +604,7 @@ export function stepPlayers(w: World, m: MatchState): void {
           const d = Math.hypot(p.x - owner.x, p.y - owner.y);
           if (d < 9) { p.x += -dir * (9 - d); }
         }
+        if (mm) placeMan(w, m, a, mm, p, dir, offLine, attacking, opps);
         if (tm) { p.x = clamp(p.x, -HL + 1.5, HL - 1.5); p.y = clamp(p.y, -HW + 1, HW - 1); }
         fb.tx = p.x; fb.ty = p.y;
         const d = Math.hypot(p.x - a.x, p.y - a.y);
@@ -565,7 +619,64 @@ export function stepPlayers(w: World, m: MatchState): void {
           }
         }
       }
-      steer(a, tick, sp);
+      steer(a, tick, sp, 1.2, acc);
+    }
+  }
+}
+
+/** Will this man go for the ball at all, given what he's been told (WP7)? */
+function willChase(m: MatchState, a: Actor, mm: ManMods | undefined, dir: number): boolean {
+  if (!mm || a.fb!.role === "GK") return true;
+  const b = m.ball, d = Math.hypot(b.x - a.x, b.y - a.y), bx = b.x * dir;
+  // (ALL OUT ATTACK: they come back when it's in their own third, which is too late.)
+  if (mm.shape === "attack") return bx > -4 || d < 4 || bx < -HL + 20;
+  if (mm.shape === "bus") return bx < -HL + PITCH.boxL + 10 || d < 5;
+  if (mm.shape === "keeper") return d < 6;
+  if (mm.talk === "drill") { const q = slotTarget(m, a, false, 0, 0, 0); return Math.hypot(b.x - q.x, b.y - q.y) < 10; }
+  return true;
+}
+
+/** Where a man who has been told something stands (WP7): the printed shape, the drill, manners, the kill. */
+function placeMan(w: World, m: MatchState, a: Actor, mm: ManMods, p: { x: number; y: number }, dir: number, offLine: number, attacking: boolean, opps: Actor[]): void {
+  const s = w.state, tick = s.tick, fb = a.fb!, rng = s.rng.match;
+  const slot = FORMATIONS[m.teams[fb.team].formation][fb.slot] ?? { x: 0, y: 0 };
+  if (mm.shape === "attack") {
+    // ALL OUT ATTACK: up on their last man, spread across, and never back past halfway.
+    const bx = m.ball.x * dir, panic = !attacking && bx < -HL + 20;
+    const fx = attacking ? Math.max(offLine - 0.8, HL * 0.4) : panic ? Math.max(bx + 4, -HL + 4) : Math.max(p.x * dir, HL * 0.45);
+    p.x = Math.min(fx - (fb.number % 3) * 1.5, HL - 6) * dir; p.y = (slot.y * HW * 0.75 + (fb.number % 3 - 1) * 2) * dir;
+  } else if (mm.shape === "bus") {
+    // PARK THE BUS: in the box, the lot of them, across it; each with an eye on whoever comes into his bit of it.
+    const depth = -HL + 2 + ((fb.number * 7) % 4) * 2.2;
+    p.x = depth * dir; p.y = clamp(slot.y * (PITCH.boxW / 2 - 1.5) + ((fb.number % 2) - 0.5) * 1.6, -PITCH.boxW / 2 + 1, PITCH.boxW / 2 - 1) * dir;
+    let mk: Actor | null = null, md = 7;
+    for (const o of opps) { if (o.fb!.role === "GK" || !inBox(o.x, o.y, -dir)) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < md) { md = d; mk = o; } }
+    if (mk) { const gx = -dir * HL; p.x += (mk.x + (gx - mk.x) * 0.12 - p.x) * 0.6; p.y += (mk.y - p.y) * 0.6; }
+  } else if (mm.shape === "keeper") {
+    // MARK THEIR KEEPER: a ring round him.
+    const gk = opps.find((o) => o.fb!.role === "GK");
+    const gx = gk ? gk.x : dir * (HL - 1), gy = gk ? gk.y : 0, ang = (fb.number * 2.39) % (Math.PI * 2);
+    p.x = gx - dir * Math.abs(Math.cos(ang)) * 2.6; p.y = gy + Math.sin(ang) * 2.6;
+  } else if (mm.talk === "drill") {
+    // DISCIPLINE: his slot, exactly, and he gets there square: along the line first, then across.
+    const q = slotTarget(m, a, attacking, offLine, 0, 0);
+    p.x = q.x; p.y = Math.abs(q.x - a.x) > 0.6 ? a.y : q.y;
+  }
+  if (mm.talk === "polite") {
+    // MANNERS: one of theirs on the floor nearby, he goes and helps him up.
+    const down = opps.find((o) => o.fb!.stunUntil > tick + 20 && Math.hypot(o.x - a.x, o.y - a.y) < 6);
+    if (down) {
+      p.x = down.x + 0.8; p.y = down.y;
+      if (Math.hypot(down.x - a.x, down.y - a.y) < 1.2 && chance(rng, 0.2)) { down.fb!.stunUntil = Math.min(down.fb!.stunUntil, tick + 10); w.bus.emit({ type: "fb_polite", t: tick, by: a.id, on: down.id, team: fb.team, kind: "help" }); }
+    }
+  } else if (mm.talk === "kill" && m.phase === "live" && chance(rng, 0.012)) {
+    // KILL: whoever's standing nearest gets it, ball or no ball. The referee may see.
+    for (const o of opps) {
+      if (o.fb!.role === "GK" || isDown(o, tick) || Math.hypot(o.x - a.x, o.y - a.y) > 1.9) continue;
+      if (m.ball.owner === o.id) { m.ball.owner = null; m.ball.vx = o.vx * 0.4; m.ball.vy = o.vy * 0.4; m.ball.freeUntil = tick + 6; }
+      clatter(w, m, a, o, 0.55, true);
+      m.pending.push({ kind: "foul", t: tick, x: o.x, y: o.y, team: fb.team, actor: a.id, victim: o.id, severity: rndRange(rng, 0.3, 0.9) });
+      break;
     }
   }
 }

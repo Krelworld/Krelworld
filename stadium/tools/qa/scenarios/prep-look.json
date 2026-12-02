@@ -1,0 +1,204 @@
+{
+ "name": "prep-look",
+ "seed": "qa-look",
+ "about": "A look at the Preparation Centre's static model: the works building from the coach drop (as it comes and one zoom step out), from the street in front of it (one step out), from the plaza to its east (the roof, the chimney, the tube), at its doors; inside, at each machine's middle window and at the dial; and the tube's outlet in the three rooms (stood a little north and east of each room's middle, so the outlet shows over the HUD on a 1x frame). Phone calls are switched off so nothing covers a frame.",
+ "everyMs": 60000,
+ "steps": [
+  {
+   "do": "eval",
+   "js": "sc.incomingCall = async () => {}; return 'calls off'"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "tp",
+   "x": -26.6,
+   "y": 65.6
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "coach-drop"
+  },
+  {
+   "do": "eval",
+   "js": "sc.zoomLevel = 1; sc.setZoom(); return 'zoomed out one step'"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "coach-drop-wide"
+  },
+  {
+   "do": "tp",
+   "x": -30.5,
+   "y": 59.5
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "street-wide"
+  },
+  {
+   "do": "eval",
+   "js": "sc.zoomLevel = 0; sc.setZoom(); return 'zoom back'"
+  },
+  {
+   "do": "tp",
+   "x": -29.5,
+   "y": 52
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "east-side"
+  },
+  {
+   "do": "tp",
+   "x": -36.75,
+   "y": 55.9
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "door"
+  },
+  {
+   "do": "tp",
+   "x": -40.95,
+   "y": 48.8
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "press"
+  },
+  {
+   "do": "tp",
+   "x": -38.95,
+   "y": 48.8
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "printer"
+  },
+  {
+   "do": "tp",
+   "x": -36.95,
+   "y": 48.8
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "programmer"
+  },
+  {
+   "do": "tp",
+   "x": -34.45,
+   "y": 48.8
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "gramophone"
+  },
+  {
+   "do": "tp",
+   "x": -36.95,
+   "y": 52.0
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "dial"
+  },
+  {
+   "do": "tp",
+   "x": -33.45,
+   "y": 52.6
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "telex"
+  },
+  {
+   "do": "tp",
+   "x": -17.2,
+   "y": -57,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "room-home"
+  },
+  {
+   "do": "tp",
+   "x": 16.8,
+   "y": -57,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "room-away"
+  },
+  {
+   "do": "tp",
+   "x": 1.0,
+   "y": -54.2,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "room-ref"
+  }
+ ]
+}

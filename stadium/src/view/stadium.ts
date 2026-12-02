@@ -87,6 +87,7 @@ import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, hydroEvent } from "./hydroView";
 import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
+import { drawPrep, prepEvent, prepLift, prepPose, type Pose } from "./prepView";
 import type { Paint3D } from "./three/gfx";
 import { PITCH as PITCH3, YAW as YAW3, forced3D, proven3D, remember3D, want3D } from "./three/cam";
 import { CAP, ensureFloor, setQuietFloors, ensureMaterials, facade, floodlight, matOf, adBoard, banner, pixelText as pixelTextOn, PPM, roof, TILE_FILES, type BuildingSpec } from "./build";
@@ -332,7 +333,7 @@ export class StadiumScene extends Phaser.Scene {
     const TANNOY: Record<string, Clip> = { welcome: VENUE.id === "qf" ? "tannoy_welcome" : VENUE.id === "final" ? "tannoy_welcome_final" : "tannoy_welcome_sf", facerec: "tannoy_facerec", detector: "tannoy_detector", lorry: "tannoy_lorry", pitch: "tannoy_pitch", "2min": "tannoy_2min", teams: "tannoy_teams", cleaner: "tannoy_cleaner", flares: "tannoy_flares", cameras: "tannoy_cameras",
       delay_late: "tannoy_delay_late", delay_ref: "tannoy_delay_ref", delay_pitch: "tannoy_delay_pitch", delay_safety: "tannoy_delay_safety", delay_again: "tannoy_delay_again",
       alarm: "tannoy_alarm", breach: "tannoy_breach", forfeit: "tannoy_forfeit", incident: "tannoy_incident",
-      display_off: "tannoy_display_off", lenny: "tannoy_lenny", lenny_off: "tannoy_lenny_off", card: "tannoy_card", press: "tannoy_press", lager: "tannoy_lager" };
+      display_off: "tannoy_display_off", lenny: "tannoy_lenny", lenny_off: "tannoy_lenny_off", card: "tannoy_card", press: "tannoy_press", lager: "tannoy_lager", prep: "tannoy_prep" };
     const ann = new Announcer(w, (a) => {
       // Voiced tannoy lines are heard, not read (it's all in the log); only the ones that change what
       // you should do get a caption: an alarm, a breach, the cameras, the detector.
@@ -354,6 +355,7 @@ export class StadiumScene extends Phaser.Scene {
       this.missionEvent(e);
       hydroEvent(this, e);
       ballsEvent(this, e);
+      prepEvent(this, e);
       if (this.pt) { const sa = e.type === "say" ? this.s.actors[e.by] : null; this.pt.event(e, this.s.stadium!.pc, !sa || !this.pc || Math.hypot(sa.x - this.pc.x, sa.y - this.pc.y) < 8); }
       if (e.type === "say" && e.by !== this.s.stadium!.pc) {
         // Only what is said close by, and only once.
@@ -1079,7 +1081,9 @@ export class StadiumScene extends Phaser.Scene {
     el.classList.toggle("big", big);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
     // The match states.
-    const bs = badges(this.w), fEl = $("fst");
+    const all = badges(this.w), fEl = $("fst");
+    // (One row at most: past three, the rest fold into a "+N" that says them all when tapped.)
+    const bs = all.length > 3 ? [...all.slice(0, 2), { id: "more", team: undefined, short: `+${all.length - 2}`, text: all.slice(2).map((x) => x.text).join(" ") }] : all;
     const fh = bs.map((b) => `<button class="${b.team === undefined ? "ref" : `t${b.team}`}" data-fst="${esc(b.text)}">${b.team === undefined ? "" : esc(this.s.match!.teams[b.team].short) + " "}${esc(b.short)}</button>`).join("");
     if (fh !== this.fstHtml) { this.fstHtml = fh; fEl.innerHTML = fh; }
     fEl.hidden = !fh || this.sceneOn;
@@ -1090,11 +1094,12 @@ export class StadiumScene extends Phaser.Scene {
       case "prep_start": this.audio.blip("note"); $("menuBtn").classList.add("dot"); break;
       case "mission_done":
         this.planAt = 0;
+        if (e.mission === "prep") break; // (the Preparation Centre says SENT at each send, with who and when: prepView.ts)
         this.stripLine(e.ok ? "✓ READY" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
         if (e.ok) this.audio.blip("done");
         break;
       case "fstate": if (e.on) { this.stripLine(e.short, e.text, 5200); this.planAt = 0; } break;
-      case "fcombo": this.stripLine("TOGETHER", e.text, 6500); this.audio.blip("done", 0.8); break;
+      case "fcombo": this.stripLine("TOGETHER", e.text, 6500, e.prep ? 99 : 0); this.audio.blip("done", 0.8); break; // (a combination of his own: now, not after whatever else is talking)
       case "ko_wait": this.stripLine("KICK-OFF", "It waits for you. It starts when you go in.", 6500); break;
       case "ko_go": this.stripLine("KICK-OFF", e.why === "late" ? "They've waited long enough. Four minutes." : "Four minutes.", 4200); break;
     }
@@ -1729,6 +1734,7 @@ export class StadiumScene extends Phaser.Scene {
     if (a.bike) return 0.3; // up on the saddle
     if (a.chute) { const c = a.chute, k = Math.min(1, (this.s.tick - c.t0) / (c.t1 - c.t0)); return 8 * (1 - k * k); }
     if (a.fb) { const th = ballsThrown(this, a.id); if (th && th.lift > 0) return th.lift; } // (thrown by the exploding ball)
+    if (a.fb) { const pl = prepLift(this.s, a); if (pl > 0) return pl + (this.stage?.world?.standLift(a.x, a.y) ?? 0); } // (springs, the routine: prepView.ts)
     return this.stage?.world?.standLift(a.x, a.y) ?? 0; // up on the 3D world's terracing (0 anywhere else, and in 2D)
   }
   /** How high to draw someone (or something) standing on this roof at depth y. A painted building's
@@ -2998,6 +3004,7 @@ export class StadiumScene extends Phaser.Scene {
       this.drawBeer();
       drawHydro(this);
       drawBalls(this);
+      drawPrep(this);
       this.drawFaces();
       this.drawBoards();
       this.drawEdgePips();
@@ -3345,7 +3352,9 @@ export class StadiumScene extends Phaser.Scene {
     // Background chatter never gets a full bubble (it was most of the text on screen and none of it
     // mattered): the nearest two or three get a chat dot, and that's all.
     const shownChat: Actor[] = [];
-    const others = [...key, ...shownChat].slice(0, pcTalk ? 1 : 2);
+    // (Sat watching with the commentators on something: the crowd's chatter waits, so their caption isn't covered.)
+    const hush = !!this.pc?.seated && this.boothHolds();
+    const others = [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local"))).slice(0, pcTalk ? 1 : 2);
     const talkers = [...(pcTalk ? [pc!] : []), ...others].slice(0, this.bubbles.length);
     // The text budget (two pieces at most): speech comes first; boards and the button's line give way to it.
     this.talkN = talkers.length;
@@ -3670,7 +3679,7 @@ export class StadiumScene extends Phaser.Scene {
     const m = VENUE.id === "sf" ? -1 : 1, flip = (d: string) => (m === 1 ? d : d === "e" ? "w" : d === "w" ? "e" : d);
     const pub = VENUE.features.fanZone ? "FAN ZONE" : "PUB";
     const raw: { x: number; y: number; rows: [string, string][] }[] = VENUE.id === "final" ? [] : [
-      { x: -24.6, y: 60.3, rows: [["n", "ENTRANCE"], ["w", pub], ["e", "SHOPS"]] },
+      { x: -24.6, y: 60.3, rows: [["n", "ENTRANCE"], ["w", "PREP CENTRE"], ["w", pub], ["e", "SHOPS"]] },
       { x: 24.5, y: 60.2, rows: [["w", "ENTRANCE"], ["n", "TICKETS"], ["e", "STAFF"]] },
       { x: 57, y: 60.4, rows: [["n", "STAFF DOOR"], ["e", "HOTEL 3 MIN"], ["s", "CAR PARK"]] },
       { x: 73.4, y: 47, rows: [["n", "TEAM HOTEL"], ["n", "LOADING BAY"], ["w", "ENTRANCE"]] },
@@ -4086,6 +4095,7 @@ export class StadiumScene extends Phaser.Scene {
     if ((shop === "bookies" || shop === "pawn") && this.bank.has("suit")) return { base: "suit", rc: { skin: rc.skin }, h: 1.75 };
     if ((a.name === "Barmaid" || a.female) && a.npc?.job === "barman" && this.bank.has("woman")) return { base: "woman", rc: { shirt: 0x222222, trim: 0x222222, skin: rc.skin }, h: 1.6 };
     if (job === "barman" || job === "seller" || job === "cook") { rc.shirt = 0xf0ece2; rc.trim = 0x333333; rc.legs = 0x2a2a2a; }
+    if (a.name === "The Operative") { rc.shirt = 0x6a4a2a; rc.trim = 0xc8a040; } // a brown warehouse coat, brass buttons
     if (job === "driver") { rc.shirt = 0x2d5a8a; rc.trim = 0x1a3050; rc.legs = 0x2a3340; }
     if (job === "worker") { rc.shirt = 0xf08a24; rc.trim = 0x8a4a10; rc.legs = 0x2a3340; }
     if (job === "cleaner") { rc.shirt = 0x6a7a8a; rc.trim = 0x445566; rc.legs = 0x445566; }
@@ -4205,7 +4215,10 @@ export class StadiumScene extends Phaser.Scene {
     const dragged = a.dragging ? this.s.actors[a.dragging] : null, choke = this.choking.get(a.id) ?? 0;
     const re = this.react.get(a.id);
     if (re && now - re.at >= re.dur) this.react.delete(a.id);
-    if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
+    // Celebrating, in the air on springs, or in the crowd (prepView.ts).
+    const pose: Pose | null = a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null;
+    if (pose) { sp.setTexture(pose.tex, pose.frame); if (pose.angle) sp.setAngle(pose.angle); }
+    else if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
       const n = this.frames(`${key}-${re.sheet}`), k = (now - re.at) / re.dur;
       const d = re.face ? dirIndex(Math.atan2(re.face.y - a.y, re.face.x - a.x)) : di;
@@ -4275,7 +4288,8 @@ export class StadiumScene extends Phaser.Scene {
       // Only the top half shows over the seat in front.
       sp.setCrop(0, 0, CELL, 52);
       sp.setPosition(x, y + (FEET - 52) * scale * 0.8);
-    } else { sp.setCrop(); sp.setPosition(x + lx, y + ly); }
+    } else if (pose?.crop) { sp.setCrop(0, 0, CELL, pose.crop); sp.setPosition(x, y + (FEET - pose.crop) * scale * 0.8); } // (a knee slide: on his knees)
+    else { sp.setCrop(); sp.setPosition(x + lx, y + ly); }
     if (!a.seated && this.relevant.has(a.id)) this.rim(a.id, sp, depth);
   }
   /** Background crowd (the report: lower-detail silhouettes, compressed palette): an ordinary fan who's no

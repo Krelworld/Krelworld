@@ -4,11 +4,15 @@
 
 ## Where things stand
 
-- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 15:46 UTC** (packs `5729164f7f`): WP3,
-  WP5, WP6 and WP8 together, deployed on the owner's word ("Yes"). No source map was uploaded (no Sentry CLI in
-  this container), so stacks in Sentry for this build are unreadable. Before it: every fast suite, `new` (36 of
-  36) and `stadium` (73 of 73) in full, three stress sessions and `victory` in 3D (all before the critic's
-  revision of the evening; the ten scripted plays of the evening and its unit tests after it).
+- **Live:** https://krelworld.github.io/Glory-Quest/ is **Build 2026-12-02 17:56 UTC** (packs `6de6f25ff0`): WP3,
+  WP5, WP6, WP7 and WP8, with the day's later additions (the officer's new look and long bar, Ronson in the garden,
+  the scene before the glass with the shirts and the milk, pools drawn as pools), deployed on the owner's word.
+  WP7 was built and deployed by another session from `claude/nice-hawking-6it488` at 17:28 while this one was
+  getting ready to deploy; its branch was merged into the main branch here (cleanly) before this deploy, as its
+  handover asked, so both are in this build and on the main branch. No source map was uploaded. Before it, on the
+  merged build: `prep`, `aftermath`, `booth`, `hands`, `health`, `phone`; `stress-capture` and `stress-faults` in
+  3D; `victory-milk` and one play of the evening. On this session's build just before the merge: all fifteen fast
+  suites and four stress sessions. The slow suites were last run in full before the evening's critic revision.
 - **WP8 (after the match) is built, played on a phone-sized screen in every branch and through a critic, merged
   into the main branch and deployed (2 Dec 15:46 UTC): awaiting the owner, its judge by the roadmap.** It was
   built on `claude/work-package-8-91vuew` (the session was first only allowed to push there) and merged back by
@@ -26,6 +30,93 @@
   beside WP5 on the same branch; the two were merged on 2 Dec (a special ball's close-up takes the seated
   camera before the broadcast's cuts).
 
+- **WP7 (the other preparations) is built, played on a phone-sized screen and through its critic (CRITIC_LOG.md, 2 Dec),
+  its leftovers amended, and deployed (Build 2 Dec 17:28 UTC, packs `v` e3fe8e428e) on the owner's word: awaiting his
+  phone.** Built in a session working on branch `claude/nice-hawking-6it488` (the branch that session was given). The
+  deployed build is that branch with `claude/determined-lamport-hhdywr` merged up to `382f86d` (WP8 and everything live
+  at 15:46). Not in it: `23adb5e` and `1d73955` (the film's shirts, the liquids), undeployed work of another session.
+  **Whoever deploys next from `claude/determined-lamport-hhdywr` must first merge `claude/nice-hawking-6it488`, or WP7
+  disappears from the live game.**
+  Also in it, on the owner's word mid-package: the Preparation Centre is a factory building (it was first an open row of
+  machines), it is made hard to miss, and Grozz has a battery of things to say over the tannoy.
+
+## WP7: what was done
+
+1. **The Preparation Centre** (`stadium/prepcentre.ts`, `view/three/prepcentre.ts`, `view/prepView.ts`, `view/prepWorks.ts`):
+   a brick works with a sawtooth roof and a chimney on the plaza just north of the pub (owner: "a factory type
+   building"), its doors on the street from the coach to the turnstiles, across the street from the hydration plant.
+   Inside, five Heath Robinson machines along the back wall, each with a window per product (the main button names it;
+   the line over it says what it does, to whom, and when): THE BOOT PRESS (springs), THE TACTICS PRINTER (ALL OUT
+   ATTACK, PARK THE BUS, MARK THEIR KEEPER), THE CELEBRATION PROGRAMMER, THE TEAM TALK GRAMOPHONE (MANNERS, TEAMWORK,
+   ME ME ME, KILL, DISCIPLINE) and THE VAR TELEX. No money, no items: the choice is what and at whom.
+2. **The dial** (WHO GETS IT): ten plates, Portugal or England, the lot, defence, midfield, attack, or their star.
+   One press turns it on; "Turn the dial back" is under "...". The line over the button says where it will point and
+   how many men.
+3. **The route**: each product goes up a brass tube on a mast and over the outer wall in a capsule (seen going); the
+   first send of the day cuts to the far end (a dressing room, or the officials' room for VAR) and the capsule drops
+   out. In force at kick-off, or once the match is on at the next break; VAR at once. A printed formation or a team
+   talk lasts the half it lands for; springs, celebrations and VAR the match.
+4. **On the pitch** (`football/prep.ts`, `ai.ts`, `authority.ts`; per-man words `TeamMods.men`, VAR `MatchMods.var`,
+   written by states in `fstates.ts`): springs (a bounce in every stride, leaps of three to six metres, faces in the
+   turf, headers up to four metres); the three formations; celebrations of passes, throw-ins, tackles and nothing
+   (slides, the aeroplane, the corner flag, shirt over the head, badge kiss, pile-ons, a jump at the start); manners
+   (they wait to tackle, hand the ball over, help men up); teamwork (no shot till six passes, passing for its own
+   sake); me me me (no passing, long shots); kill (fouls, off the ball too); discipline (their places, exactly);
+   VAR (a goal held, checks shown on the strap, struck off six times in ten for a reason of its own; penalties
+   overturned half the time).
+5. **Four combinations**, told once with TOGETHER: springs and celebrations, INTO THE CROWD (a backflip over the
+   boards, out for forty seconds); celebrations and a decoy ball, THE ROUTINE (all eleven at the corner flag, keeper
+   too, for 25 seconds while the real ball is in play); VAR and a decoy, VAR GRIDLOCK (nothing given till the break,
+   then VAR rules on the lot); springs and the bus, THE TRAMPOLINE (shots met by men going straight up).
+6. **The commentators** notice each one once, twenty seconds apart (240 new exchanges, 438 recordings), and the
+   broadcast camera cuts in close on a leap, a celebration, manners or a long shot (at most one every fourteen
+   seconds) and looks up with a man in the air. The pause menu has one entry listing everything sent, to whom, and
+   when it is in force; the scoreboard tags fold past three into "+N".
+7. **So nobody walks past it** (owner: "make sure it's unlikely the player won't miss the preparation room"): PREP
+   CENTRE on the fingerpost by the yard; the Operative (brown warehouse coat) outside its doors, who comes out to find
+   Grozz in his first minute and calls to him ("Preparation Centre, sir! Round here! Both teams served!"), and explains
+   it if talked to; two supporters on the approach mention it; the tannoy reads it out once; the objective line for
+   England says where it is until it's used. Seen in `prep-firsttime`: a first-timer walking straight to the
+   turnstiles gets all of these within a minute.
+8. **Grozz on the tannoy** (owner, mid-package): the concourse microphone (west concourse, inside the ground) says
+   twelve things in turn, one a press, in Grozz's voice ("Brinkley", the library voice of his "'Ave it!"), each after
+   a synthesised ding-dong and through a PA effect made when played (`audio.ts`: `pa`, `chime()`): free pints, a car on
+   fire, Mike Hunt (as before, now voiced); "Penis mode: activated.", "I've got a stiff boner!", the referee, "I have
+   shat myself", the visiting keeper (jeered; a steward comes to see who's on the mic); "Ingerland!" (sung back); and
+   three panics, "I've got a bomb! You're all going to die!", a lion loose, the roof coming down: up to 48 supporters
+   stampede for the exits, the stewards run to the gates, the match stops for about twenty seconds, the camera cuts to
+   the stand emptying, the announcer asks everybody to remain calm, and it is a serious crime (severity 2) if anybody
+   saw who said it. `pranks.ts` (`TANNOY_LINES`), recorded by `tools/grozz_tannoy.py`.
+
+Balance (`tools/prep-balance.ts`, 30 seeded matches each, the game playing itself; aimed at Portugal, the lot):
+untouched 13; ALL OUT ATTACK 26 (the highest alone, at the ceiling); MARK THEIR KEEPER 24; KILL 24; celebrations 23;
+MANNERS 23; DISCIPLINE 23; VAR 22; springs 20; PARK THE BUS 19; ME ME ME 18 (after the critic: twice the shots, mostly
+nowhere near; it was 13, no help); TEAMWORK 16 (12 matches since its change: 9 of 12). Springs and celebrations together 27; springs and the bus aimed at England 9.
+
+## WP7: what was and was not seen (and not heard)
+
+Seen (phone-sized headless Chromium, 3D): `prep-centre` (every machine used by its buttons, the dial, the menu, then
+the match), `prep-firsttime`, `prep-talks` (three talks to three groups), `prep-drill`, `prep-var` (a Portugal goal
+held, checked and given), `prep-keeper`, `prep-england` (springs and the bus on England: the trampoline), `prep-routine`,
+`prep-gridlock`, `prep-look` (the building and the three rooms), `tannoy-battery` and `tannoy-bomb` (sound on: the
+audio log has the chime, each line, the crowd's answer, the screams and "please remain calm" in order). Tested:
+`test/prep.test.ts` (12), the new tannoy test in `pranks` (28 in all), every fast suite. Not seen: anything on a real
+iPhone; anything in motion at a phone's frame rate (the leaps and celebrations were judged from stills taken a moment
+after); the semi-final's mirrored centre; INTO THE CROWD in a frame (it happened, and was commented on, after a
+session's frames ended); PARK THE BUS aimed at Portugal; the 2D fallback of the building (slabs). **Not heard by
+anyone:** the 438 commentary recordings, the eight machine and spring sounds, the twelve tannoy lines, the chime and
+the PA effect, "please remain calm", the re-recorded tannoy announcement for the centre.
+
+## For the owner's phone (WP7)
+
+1. From the coach: the PREP CENTRE sign by the yard; the man in the brown coat coming to find you. Is it obvious?
+2. Go in. Turn the dial (and back, under "..."). Stand at a window, read the line, press. Watch the capsule go.
+3. Menu: one Preparation Centre entry with everything you sent.
+4. Sit in the stand from kick-off: can you tell springs, celebrations and a team talk apart without the tags?
+5. Springs and celebrations on Portugal together: watch for a man going over the boards into the crowd.
+6. A decoy ball with celebrations, or with a VAR complaint: the routine; VAR gridlock.
+7. Inside the ground, the tannoy microphone on the west concourse: press it a few times. Does the PA sound right?
+   Try the bomb.
 ## WP8: what was done
 
 After the final whistle (and the film on the pitch, if he was in the ground for a win) the evening now plays
@@ -69,7 +160,7 @@ always was, at the end.
    opens him up, backs off with a rope of gut until it snaps, goes back in, takes a leg and shakes it about, takes
    the head (it rolls down the patio and stops face up), then gets hold of the long bar, which stretches a long way
    before it comes; he sits down with it and belches. About thirteen seconds. Built after the deploy of 15:46:
-   **not yet live**, and seen by the builder only (two replayed branches, a frame every half second), not by a critic.
+   **live since 17:56**, and seen by the builder only (two replayed branches, a frame every half second), not by a critic.
 5b. **A scene in the film on the pitch, before the glass** (owner, 2 Dec; `afterparty.ts`), when there are two women
    among the supporters (there were in every session played; with fewer the film is as it was). Grozz and the lads
    bellow "Get your fucking tits out!"; the two of them take their shirts off, properly (hem up, over the head, off, one a moment after the other: a new `strip` sheet for the `woman` body, then the new shirtless body `womanbare` in each one's own skin, arms up), black bars across them from the moment the shirt passes, the shirts thrown in the air;
@@ -78,13 +169,13 @@ always was, at the end.
    him as before. It adds nine seconds (the glass is now at about 14.5 s; a tap after 2.5 s still skips the lot).
    Krunch News and the paper have a line for it. Shouts recorded by `tools/afterparty-voices.py` (Grozz's own
    voice; the lads and the women are library voices laid over each other): unheard. Seen held still at twelve
-   moments in 3D (`victory-milk`), by the builder only; **not yet live**. The old `victory` scenario's stills are
+   moments in 3D (`victory-milk`), by the builder only; live since 17:56. The old `victory` scenario's stills are
    now nine seconds early for everything after the victory.
 5c. **Liquids look like liquids** (owner, 2 Dec; `view/liquid.ts`). Every pool of blood in the game (the ground's,
    the film's, the garden's) is now an uneven shape that stays the same from frame to frame, with a dark rim, a
    wetter middle, a glint of light, a few runs along the ground and drops that landed clear, where it was a flat
    oval. The milk is tapering streams that break into drops, a burst where they land, long runs down the lads and
-   pale puddles on the grass. Seen in stills (`victory-milk`, `gore`, the garden) by the builder only; not yet live.
+   pale puddles on the grass. Seen in stills (`victory-milk`, the garden) by the builder only; live since 17:56.
 6. **What carries to the next match** (`Campaign.home`): whether Shezleigh is alive, whether the officer is, and
    how wanted Grozz is. One step more wanted for each person he shot; one step less if he sent the officer out
    (who has it dropped), and then the police helmet is in his bag for the semi-final. The bag screen and the next
@@ -440,6 +531,30 @@ to a critic. Not seen: any of it in motion at phone frame rates, or on a real iP
 
 ## Known bugs and risks
 
+WP7 (and the critic's leftovers, CRITIC_LOG.md, 2 Dec: two rounds, pass with leftovers; the fixes after round two
+checked by the builder and the tests only):
+- Nothing new has been heard by anyone (commentary, machine sounds, the tannoy, the chime, the PA).
+- Closed after the critic (owner, 2 Dec: "amend the critic leftovers"): the dial turns back when Grozz stands on its
+  left side (the hint says so; no menu); the pause menu says what each preparation does and for how long; the
+  Operative stays quiet while Grozz is at a window or the dial; sat watching, crowd bubbles wait while the
+  commentators speak; DISCIPLINE and TEAMWORK get close cuts; the shot of a man going into the crowd holds on where he
+  lands. Seen on the final build in `prep-bus` (the bus for Portugal, the dial back, the menu wording),
+  `prep-centre` (dial both ways), `prep-keeper` (the ring), `prep-england` (springs and the bus, TOGETHER, the
+  trampoline), `prep-routine` (the decoy, the line by the flag, England scoring while they dance) and
+  `prep-gridlock` (the strap naming both causes). The Operative's silence and the crowd hush: tests only.
+- Still open: INTO THE CROWD happened in `prep-orbit` but the close shot does not clearly show the man in the air;
+  no struck-off goal has been caught in a frame (`prep-var2`'s seed ended 1-0 to England, Portugal never scored,
+  so there was nothing to strike off; it wants another seed).
+- From the seat's wide view the men are about twelve pixels tall: the shapes made of many men (the keeper ring, the
+  bus, the routine) read; a single man's springs or celebration needs the close cut, which comes at most every
+  fourteen seconds. The leaps and celebrations have only been judged from stills.
+- ALL OUT ATTACK alone wins 26 of 30 and springs with celebrations 27 of 30: at the roadmap's ceiling. ME ME ME
+  now helps England (18 of 30), though the side it's aimed at shoots twice as often.
+- The audio pack is about 36 MB now (the commentary 15.3 MB of it), fetched whole at start-up.
+- The pub's roof still hides part of the street in front of the works' doors from the camera.
+- The tannoy is the west concourse microphone, inside the ground: the bomb threat cannot be made from outside.
+- The tannoy's chime goes against the old "no tannoy jingle" rule: on the owner's word, before Grozz's own lines only.
+- 21,000 ElevenLabs characters used this package (993,013 of 1,159,799; the month resets 13 Dec).
 WP8 (CRITIC_LOG.md, 2 Dec):
 - The officer's new look and long bar (owner's note, 2 Dec) were seen in four replayed branches by the builder only, after the critic.
 - Nobody has heard it. The treatment that makes Shezleigh and the kids sound as they do in the opening was guessed.
@@ -590,13 +705,16 @@ copy of the build.
 
 1. Check Sentry at the start of each session (`sentry issue list krelmor-bastion/knockout-day --period 7d`);
    anything there comes before new work.
-2. WP3, WP5 and WP6 wait for the owner: deploy on his word (the steps are above), then his phone test (the
-   checklists above), and for WP6 his ear. Tune what he finds: the voices, how much is said, the film's length.
+2. Merge WP7 (branch `claude/nice-hawking-6it488`, deployed 17:28) into `claude/determined-lamport-hhdywr` (fetch
+   first: other sessions work there); not yet done, it waits for the owner's word. WP3, WP5, WP6 and WP7 wait for his
+   phone (the checklists above) and his ear (the commentary, the tannoy lines, the PA and the chime: none heard yet).
+   Before this deploy: all sixteen fast suites and the six stress sessions passed in 3D on the merged code.
 3. WP4 is running in another session; its verdict decides whether the worn face and the capture animations are
    redone on rigs.
-4. Next to build: WP7 (the other preparations; each needs lines in `commentary.json`, a cue in `present.ts` and,
-   where there is somebody to look at, a shot in `broadcast.ts`; and, since WP8, a fact in `aftermath.ts` with a
-   line for Penelope if the news should mention it).
+4. WP7's leftovers (CRITIC_LOG.md): see "Known bugs and risks". The owner's stop after WP7 is "is the quarter-final fun".
+5. WP7 and WP8 meet: the news (`aftermath.ts`) knows nothing yet of the Preparation Centre or of a bomb threat over the
+   tannoy; each wants a fact there and a line for Penelope if the news should mention it.
+6. Next to build: WP9 (weapons and money).
 
 ## To resume in a fresh session
 

@@ -8,6 +8,8 @@ import { stepBall, type DeadBall } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import { beginRestart, queueSub, stepRestart, takePenalty } from "./restarts";
 import { clearSpecial, stepSpecial } from "./special";
+import { celebrate, endGridlock, manOf, stepBusy, stepPrep } from "./prep";
+import { settleUnrecognised } from "./authority";
 import type { MatchState, TeamIdx } from "./types";
 import { dirOf, keeperOf, other, playing } from "./util";
 
@@ -52,6 +54,11 @@ function handleDead(w: World, m: MatchState, dead: DeadBall): void {
   }
   const to: TeamIdx = b.lastTouchTeam === -1 ? (m.possession === 0 ? 1 : 0) : other(b.lastTouchTeam);
   beginRestart(w, m, "throw_in", to, dead.x, dead.y, 2);
+  // A throw-in won: the nearest man who celebrates everything celebrates it.
+  if (m.mods?.team[to].men) {
+    const near = playing(s, m, to).filter((a) => manOf(m, a)?.party).sort((p, q) => Math.hypot(p.x - dead.x, p.y - dead.y) - Math.hypot(q.x - dead.x, q.y - dead.y))[0];
+    if (near && Math.hypot(near.x - dead.x, near.y - dead.y) < 20) celebrate(w, m, near, "throw");
+  }
 }
 
 function updateManagers(w: World, m: MatchState): void {
@@ -85,7 +92,9 @@ function finish(w: World, m: MatchState): void {
 export function endPeriod(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick;
   w.bus.emit({ type: "fb_period_end", t: tick, period: m.period, score: [...m.score] });
-  m.restart = null; m.pending = [];
+  m.restart = null; m.pending = []; delete m.review;
+  // VAR stuck on the orange ball comes out of it at the break and rules on everything at once.
+  if (m.gridlock) endGridlock(w, m, (give) => settleUnrecognised(w, m, m.officials.referee, give));
   // Whatever special ball was on goes with the period (special.ts). Nothing at all in a match without one.
   if (m.ball.kind || m.ball.kicked !== undefined || m.second) clearSpecial(w, m, "play_stopped");
   m.ball.owner = null; m.ball.held = false; m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0; m.ball.shot = null;
@@ -192,14 +201,16 @@ function idle(w: World, m: MatchState, tx?: (a: Actor, t: TeamIdx, i: number) =>
   const s = w.state;
   for (const t of [0, 1] as TeamIdx[]) playing(s, m, t).forEach((a, i) => {
     if (a.fb!.boltAt) { steer(a, s.tick, 1.05); return; } // off to the tunnel, whatever everyone else is doing
+    if ((a.fb!.leap || a.fb!.partyKind || a.fb!.orbitUntil !== undefined) && stepBusy(w, m, a)) return; // (prep.ts)
     if (tx) tx(a, t, i); a.fb!.sprint = false; steer(a, s.tick, 0.85, 0.8);
   });
 }
 
 export function stepMatch(w: World): void {
   const s = w.state, m = s.match!, tick = s.tick;
-  // Special balls first (special.ts): with none on, this returns at once.
+  // Special balls first (special.ts): with none on, this returns at once. Then the Preparation Centre's (prep.ts): the same.
   stepSpecial(w, m);
+  stepPrep(w, m);
   switch (m.phase) {
     case "pre":
       idle(w, m);

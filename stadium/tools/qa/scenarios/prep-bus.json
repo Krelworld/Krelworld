@@ -1,0 +1,278 @@
+{
+ "name": "prep-bus",
+ "seed": "qa-prep-bus",
+ "about": "WP7: the dial turned forward (to Portugal's defence) and back again from its left side (to Portugal: the lot); PARK THE BUS printed for Portugal; the pause menu; watched from the stand.",
+ "everyMs": 600000,
+ "maxShots": 50,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "walk",
+   "x": -36.95,
+   "y": 52.0,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -36.95,
+   "y": 52.0,
+   "settle": 2
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "dial-forward-to-defence"
+  },
+  {
+   "do": "tp",
+   "x": -37.7,
+   "y": 52.0,
+   "settle": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "left-of-the-dial"
+  },
+  {
+   "do": "option",
+   "match": "Turn the dial back"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "dial-back-to-the-lot"
+  },
+  {
+   "do": "eval",
+   "js": "return 'dial ' + sc.s.stadium.prep.dial"
+  },
+  {
+   "do": "walk",
+   "x": -38.95,
+   "y": 48.8,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "tp",
+   "x": -38.95,
+   "y": 48.8,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "at-park-the-bus"
+  },
+  {
+   "do": "option",
+   "match": "Print PARK THE BUS"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 12
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-00"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-01"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-02"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-03"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-04"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-05"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-06"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-07"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-08"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-09"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-10"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-11"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-12"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-13"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-14"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-15"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-16"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "watch-17"
+  }
+ ]
+}

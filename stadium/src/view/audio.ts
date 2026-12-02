@@ -21,6 +21,8 @@ export const CLIPS = [
   "tannoy_lager", "tannoy_teamnews", "saw_flesh", "peel_face", "spew", "sewer_gush",
   "pigeon_flap", "gas_whoomph", "barrier_clang", "chalk_scrawl",
   "stomp_crunch", "gore_burst", "flesh_rip", "dog_savage", "gore_spurt",
+  "fall_scream", "gt_pints", "gt_penis", "gt_fire", "gt_boner", "gt_bomb", "gt_hunt", "gt_ref", "gt_lion", "gt_shat", "gt_ingerland", "gt_roof", "gt_keeper", "tannoy_calm",
+  "tannoy_prep", "spring_boing", "tube_whoosh", "tube_pop", "press_thump", "printer_chatter", "pianola", "gramophone", "telex_stamp",
 ] as const;
 /** Voiced lines (ElevenLabs stock British voices): what's said -> clip; a woman says the `_f` take. */
 import { crumb, report } from "./health";
@@ -179,7 +181,7 @@ export class Audio {
   }
 
   /** Play a clip. `muffle` (0..1) dulls it, as heard from outside the ground. */
-  play(name: Clip, volume = 1, opts: { muffle?: number; rate?: number; minGap?: number } = {}): number {
+  play(name: Clip, volume = 1, opts: { muffle?: number; rate?: number; minGap?: number; pa?: boolean } = {}): number {
     // A voice never talks over itself: the same spoken line can't start again within a couple of seconds, nor
     // the same tannoy announcement within ten, whatever asks for it (a guard against anything that loops).
     // (The refusal buzz is the one sound a confused player hears most: quiet, and not twice in a second.)
@@ -200,14 +202,26 @@ export class Audio {
     }
     return this.start(b, name, volume, opts);
   }
-  private start(b: AudioBuffer, name: Clip, volume: number, opts: { muffle?: number; rate?: number }): number {
+  private start(b: AudioBuffer, name: Clip, volume: number, opts: { muffle?: number; rate?: number; pa?: boolean }): number {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = b;
     src.playbackRate.value = opts.rate ?? 1;
     const g = ctx.createGain();
     g.gain.value = volume * voiceBoost(name);
-    if (opts.muffle) {
+    if (opts.pa) {
+      // Through the stadium's public address: no bass, no top, a little grit, and the slap of it off the far stand.
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 420;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+      const mid = ctx.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 1500; mid.gain.value = 6;
+      const sh = ctx.createWaveShaper(), curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) { const x = (i / 255) * 2 - 1; curve[i] = Math.tanh(2.2 * x) / Math.tanh(2.2); }
+      sh.curve = curve;
+      const dl = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+      dl.delayTime.value = 0.23; fb.gain.value = 0.32; wet.gain.value = 0.45;
+      src.connect(hp).connect(lp).connect(mid).connect(sh).connect(g);
+      sh.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(g);
+    } else if (opts.muffle) {
       const f = ctx.createBiquadFilter();
       f.type = "lowpass"; f.frequency.value = 300 + (1 - opts.muffle) * 8000;
       src.connect(f).connect(g);
@@ -215,6 +229,22 @@ export class Audio {
     g.connect(this.master);
     src.start();
     return b.duration;
+  }
+  /** The public address's two-note "ding dong" before an announcement (only before Grozz's own: owner, 2 Dec). Synthesised,
+   *  bell-like, about a second. Returns how long it lasts. */
+  chime(volume = 0.6): number {
+    const lg = (globalThis as any).__audioLog as [string, number, number][] | undefined; if (lg) lg.push(["chime", (globalThis as any).__scene?.s?.tick ?? 0, volume]);
+    if (!this.ctx || this.muted) return 1.1;
+    const ctx = this.ctx, t0 = ctx.currentTime + 0.02;
+    for (const [f, at] of [[659.3, 0], [523.3, 0.42]] as const) {
+      for (const [mult, amp] of [[1, 1], [2.76, 0.25], [5.4, 0.08]] as const) {
+        const o = ctx.createOscillator(), gg = ctx.createGain();
+        o.type = "sine"; o.frequency.value = f * mult;
+        gg.gain.setValueAtTime(0, t0 + at); gg.gain.linearRampToValueAtTime(volume * amp * 0.5, t0 + at + 0.01); gg.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 1.1);
+        o.connect(gg).connect(this.master); o.start(t0 + at); o.stop(t0 + at + 1.2);
+      }
+    }
+    return 1.1;
   }
 
   /** Play a clip you can cut off (a phone call hung up mid-sentence). Loads it first if need be. */

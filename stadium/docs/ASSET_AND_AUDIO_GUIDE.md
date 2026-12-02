@@ -48,7 +48,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
 
 - ElevenLabs through the proxy. **Stock or library voices only.** Sound effects: `POST /v1/sound-generation`.
 - Voice identities must stay fixed per character. Shezleigh: East End Cockney, the intro voice is definitive.
-  Scronson: thick Yorkshire. Tannoy: "Daniel - Steady Broadcaster" (`onwK4e9ZLuTAKqWW03F9`). Grozz has a
+  Scronson: thick Yorkshire. Tannoy: "Daniel - Steady Broadcaster" (`onwK4e9ZLuTAKqWW03F9`). Grozz on the tannoy (WP7):
+  "Brinkley" (`fd3xykIzMlxTNRrqlsdo`, cockney, library; the voice of his "'Ave it!"), `gt_*.mp3` by `tools/grozz_tannoy.py`;
+  the PA sound and the ding-dong are made when played (`audio.ts`), never baked in. Grozz has a
   normal voice and a strained falsetto set for the dress. The other voice ids are in the generation scripts
   and clip names (`v_`, `pc_`, `stw_`, `op_`, `gh_` prefixes); record any new one here when it is chosen.
 - Commentators (WP6, cast 2 Dec by description, awaiting the owner's ear): A, the lead, "Russell - Dramatic British

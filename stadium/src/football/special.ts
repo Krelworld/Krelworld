@@ -338,7 +338,8 @@ function stepChocolate(w: World, m: MatchState, men: Actor[]): void {
   if (sec.eatFrom === undefined) { sec.eatFrom = tick; ev(w, "fb_choc_bite", { n: men.length, team: sec.team }); }
   sec.eaten = Math.min(1, sec.eaten + 1 / (EAT_SECS * 60));
   if (sec.eaten >= 1) {
-    for (const a of eaters) { a.fb!.stunUntil = Math.max(a.fb!.stunUntil, tick + 90); a.fb!.full = tick + 150; a.fb!.fatigue = Math.min(1, a.fb!.fatigue + 0.1); }
+    // (Three and a half seconds stuffed, on their hands and knees: long enough to see three of them bring it up.)
+    for (const a of eaters) { a.fb!.stunUntil = Math.max(a.fb!.stunUntil, tick + 210); a.fb!.full = tick + 210; a.fb!.fatigue = Math.min(1, a.fb!.fatigue + 0.1); }
     endSecond(w, m, "eaten");
   }
 }

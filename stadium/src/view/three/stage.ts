@@ -29,7 +29,7 @@ export class Stage3D {
   private hud: HTMLDivElement | null = null; private hudAt = 0;
   /** The ground from a long way up (sat watching the match, or the whole-pitch view): its tiles at a half or a quarter of
    *  the size on one sheet, one draw call, instead of forty to a hundred full-size tiles. */
-  private far: { tex: THREE.FramebufferTexture; handle: WebGLTexture; mesh: THREE.Mesh; mat: THREE.MeshLambertMaterial; slot: Map<string, { i: number; t: number }>; scratch: HTMLCanvasElement; sctx: CanvasRenderingContext2D; used: number; cell: number; tick: number } | null = null;
+  private far: { tex: THREE.FramebufferTexture; handle: WebGLTexture; mesh: THREE.Mesh; mat: THREE.MeshLambertMaterial; slot: Map<string, { i: number; t: number }>; scratch: HTMLCanvasElement; sctx: CanvasRenderingContext2D; used: number; cell: number; tick: number; born?: number } | null = null;
   private farOn = false;
   /** Off while something else has the whole screen (first person, the cab, the drain): nothing is drawn. */
   active = true;
@@ -232,7 +232,8 @@ export class Stage3D {
     }
     f.used = performance.now(); f.tick++;
     // A sheet just begun (first sat down, or the camera crossed to the other size): fill it fast, or the pitch is holes.
-    if (f.slot.size < 6) budget = Math.max(budget, 12);
+    if (f.slot.size < 6) f.born = f.used;
+    if (f.used - (f.born ?? 0) < 400) budget = Math.max(budget, 12);
     const c0x = Math.floor(x0 / CHUNK_M), c1x = Math.floor(x1 / CHUNK_M), c0z = Math.floor(z0 / CHUNK_M), c1z = Math.floor(z1 / CHUNK_M);
     let changed = false;
     for (let cz = c0z; cz <= c1z; cz++) for (let cx = c0x; cx <= c1x; cx++) {

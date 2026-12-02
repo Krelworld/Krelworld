@@ -97,6 +97,8 @@ export class Finale {
         // He takes him from the side he came from and a touch behind, so Grozz is never hidden by the man who has him.
         const off = g.npc?.mounted ? 1.7 : 0.85, side = dx >= 0 ? 1 : -1;
         act.g = { id: g.id, x0: g.x, y0: g.y, ax: pc.x + side * off, ay: pc.y - 0.14 };
+        // (The man who shot him stays where he fired from; if that is a long way off, the picture leans his way.)
+        if (kind === "shot") { act.g.ax = g.x; act.g.ay = g.y; const lean = Math.min(0.4, 2.2 / l); act.focus = { x: pc.x + dx * lean, y: pc.y + dy * lean }; }
         // Dragged off the way the man came.
         act.away = { x: side * 0.97, y: 0.24 };
         act.from = { x: g.x, y: g.y };
@@ -153,6 +155,7 @@ export class Finale {
     } else if (a.kind === "shot") {
       // Three rounds, then down, then still.
       const from = a.from ?? { x: p0.x - 6, y: p0.y }, away = Math.atan2(p0.y - from.y, p0.x - from.x), dx = Math.cos(away), dy = Math.sin(away);
+      if (a.g) grabber(a.g.x0, a.g.y0, away, "stand");
       [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { this.tracer = { x0: from.x, y0: from.y, x1: p0.x, y1: p0.y, at: performance.now() }; play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
       if (t < 560) P.set(pc.id, { x: p0.x + dx * 0.12 * (t / 560), y: p0.y + dy * 0.12 * (t / 560), facing: away + Math.PI, pose: "hit", k: ((t % 190) / 190) * 0.99 });
       else if (t < 980) P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "fall", k: (t - 560) / 420 });
@@ -209,12 +212,16 @@ export class Finale {
   paint(g: Phaser.GameObjects.Graphics, at: ((x: number, y: number, bias?: number) => unknown) | null, sx: (x: number, y: number) => number, sy: (x: number, y: number, z?: number) => number, u: number): void {
     const tr = this.tracer;
     if (tr) {
-      const age = (this.freeze !== undefined ? 60 : performance.now() - tr.at);
-      if (age < 130) {
+      const age = (this.freeze !== undefined ? 40 : performance.now() - tr.at);
+      if (age < 150) {
         at?.((tr.x0 + tr.x1) / 2, Math.max(tr.y0, tr.y1), 0.2);
-        const ax = sx(tr.x0, tr.y0), ay = sy(tr.x0, tr.y0, 1.35), bx = sx(tr.x1, tr.y1), by = sy(tr.x1, tr.y1, 1.2), k = 1 - age / 130;
-        g.lineStyle(2.2 * u, 0xfff2a0, 0.9 * k).lineBetween(ax, ay, bx, by);
-        g.fillStyle(0xfff6c8, k).fillCircle(ax, ay, 5 * u * k + 2 * u).fillStyle(0xffb84d, k).fillCircle(ax, ay, 3 * u * k + 1 * u);
+        const ax = sx(tr.x0, tr.y0), ay = sy(tr.x0, tr.y0, 1.35), bx = sx(tr.x1, tr.y1), by = sy(tr.x1, tr.y1, 1.2), k = 1 - age / 150;
+        g.lineStyle(5 * u, 0xffb84d, 0.55 * k).lineBetween(ax, ay, bx, by);
+        g.lineStyle(2.4 * u, 0xfffbe0, Math.min(1, 0.5 + k)).lineBetween(ax, ay, bx, by);
+        // The flash at the gun, and the round arriving: a white star on him.
+        g.fillStyle(0xfff6c8, Math.min(1, 0.4 + k)).fillCircle(ax, ay, 7 * u * k + 3 * u).fillStyle(0xffb84d, k).fillCircle(ax, ay, 4 * u * k + 1.5 * u);
+        g.fillStyle(0xffffff, Math.min(1, 0.4 + k)).fillRect(bx - 9 * u * k - 2 * u, by - 1.2 * u, 18 * u * k + 4 * u, 2.4 * u).fillRect(bx - 1.2 * u, by - 9 * u * k - 2 * u, 2.4 * u, 18 * u * k + 4 * u);
+        g.fillStyle(0xd7263d, k).fillCircle(bx, by, 3.5 * u);
       }
     }
     const c = this.cuffs;

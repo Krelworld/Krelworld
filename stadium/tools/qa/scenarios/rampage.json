@@ -1,15 +1,107 @@
-{ "name": "rampage", "seed": "qa-rampage", "about": "A rampage with no menus (WP3): the fist switch on, a tap on a man is a blow, a held finger keeps him swinging through whoever's next, and the main button does the same. The log counts every sheet and ring that opened: there should be none.", "everyMs": 600000, "maxShots": 40,
-  "steps": [
-    { "do": "wait", "s": 12 },
-    { "do": "walk", "x": -47, "y": 74.5, "r": 1.5, "max": 60 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "before" },
-    { "do": "menus", "name": "before", "reset": true },
-    { "do": "click", "sel": "#combatBtn" }, { "do": "wait", "s": 1 }, { "do": "shot", "name": "fight-mode-on" },
-    { "do": "tapwho", "after": 900 }, { "do": "shot", "name": "tap-one" },
-    { "do": "tapwho", "after": 900 }, { "do": "shot", "name": "tap-two" },
-    { "do": "tapwho", "s": 3.5, "after": 300 }, { "do": "shot", "name": "held-on-a-man" },
-    { "do": "press", "sel": "#act", "s": 5 }, { "do": "shot", "name": "held-the-button" },
-    { "do": "wait", "s": 2 }, { "do": "shot", "name": "after" },
-    { "do": "menus", "name": "rampage" },
-    { "do": "eval", "js": "const ev = window.__qa.events; return 'blows landed by Grozz: ' + ev.filter((e) => e.type === 'struck' && e.by === sc.pc.id).length + ', knockouts: ' + ev.filter((e) => e.type === 'knockout' && e.by === sc.pc.id).length + ', heads burst: ' + ev.filter((e) => e.type === 'headsplat').length + ', fight mode ' + (sc.hands.combat ? 'on' : 'off')" },
-    { "do": "click", "sel": "#combatBtn" }, { "do": "wait", "s": 1 }, { "do": "shot", "name": "fight-mode-off" }
-  ] }
+{
+ "name": "rampage",
+ "seed": "qa-rampage",
+ "about": "A rampage with no menus (WP3): the fist switch on, a tap on a man is a blow, a held finger keeps him swinging through whoever's next, and the main button does the same. The log counts every sheet and ring that opened: there should be none.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "walk",
+   "x": -47,
+   "y": 74.5,
+   "r": 1.5,
+   "max": 60
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "menus",
+   "name": "before",
+   "reset": true
+  },
+  {
+   "do": "click",
+   "sel": "#combatBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "fight-mode-on"
+  },
+  {
+   "do": "tapwho",
+   "s": 4,
+   "after": 300
+  },
+  {
+   "do": "shot",
+   "name": "held-on-a-man"
+  },
+  {
+   "do": "tapwho",
+   "after": 900
+  },
+  {
+   "do": "shot",
+   "name": "tap-one"
+  },
+  {
+   "do": "tapwho",
+   "after": 900
+  },
+  {
+   "do": "shot",
+   "name": "tap-two"
+  },
+  {
+   "do": "press",
+   "sel": "#act",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "held-the-button"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "menus",
+   "name": "rampage"
+  },
+  {
+   "do": "eval",
+   "js": "const ev = window.__qa.events; return 'blows landed by Grozz: ' + ev.filter((e) => e.type === 'struck' && e.by === sc.pc.id).length + ', knockouts: ' + ev.filter((e) => e.type === 'knockout' && e.by === sc.pc.id).length + ', heads burst: ' + ev.filter((e) => e.type === 'headsplat').length + ', fight mode ' + (sc.hands.combat ? 'on' : 'off')"
+  },
+  {
+   "do": "click",
+   "sel": "#combatBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "fight-mode-off"
+  }
+ ]
+}

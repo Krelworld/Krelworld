@@ -108,7 +108,8 @@ export class Hands {
     this.chain++;
     const heavy = this.chain % 3 === 0;
     if (d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) } }); }
-    else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + 6000, path: [], pathAt: 0 });
+    // (With a finger held down he gives up a man who's running after a second and a half and takes whoever's nearer.)
+    else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + (this.hold ? 1500 : 6000), path: [], pathAt: 0 });
     this.nextSwing = now + SWING_MS;
     const act = $("act"); act.classList.add("swing"); setTimeout(() => act.classList.remove("swing"), 110);
   }
@@ -312,7 +313,8 @@ export class Hands {
   private seen = new Map<Element, number>();
   private noteTop = 0; private noteN = 0; private noteUp = false;
   /** How far down the screen (CSS px) the top row and whatever is in the message slot reach: speech in the world stays below it. */
-  bandBottom(): number { return (this.noteTop || 74) + (this.noteUp ? 40 : 0); }
+  bandBottom(): number { return Math.max(this.noteTop || 74, this.noteBottom); }
+  private noteBottom = 0;
   /** Who Ronson would be set on, for the mark over the man (only while he's on the lead). */
   dogMark(): Actor | null { const d = this.sc.s.stadium!.dog; return d?.state === "led" && this.dogKey.startsWith("led") ? this.dogFoe() : null; }
   private quiet(): void {
@@ -320,7 +322,7 @@ export class Hands {
     // The slot sits just under the top row, however many lines the objectives chip is showing.
     if (this.noteN++ % 10 === 0) { const b = Math.round($("top").getBoundingClientRect().bottom + 6); if (b > 20 && b !== this.noteTop) { this.noteTop = b; document.documentElement.style.setProperty("--note-top", `${b}px`); } }
     const up: HTMLElement[] = [];
-    for (const id of ["hint", "chainStrap", "itemCard", "toast"]) { const el = $(id); if (el && !el.hidden) up.push(el); }
+    for (const id of ["hint", "chainStrap", "itemCard", "toast", "roomCard"]) { const el = $(id); if (el && !el.hidden) up.push(el); }
     for (const el of document.querySelectorAll<HTMLElement>(".ticked")) up.push(el);
     for (const el of up) if (!this.seen.has(el)) this.seen.set(el, now);
     for (const el of [...this.seen.keys()]) if (!up.includes(el as HTMLElement)) this.seen.delete(el);
@@ -332,6 +334,8 @@ export class Hands {
     if (sc.sheetKind) for (const el of up) { if (el.id === "hint") continue; if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     const note = up.some((el) => el.isConnected && !el.hidden);
     this.noteUp = note;
+    // (Where the slot's piece ends, measured: a three-line strap is taller than a one-line tip.)
+    this.noteBottom = note ? Math.max(0, ...up.filter((el) => el.isConnected && !el.hidden).map((el) => el.getBoundingClientRect().bottom)) : 0;
     const ticker = $("ticker"), strip = $("custody");
     const want = note ? "hidden" : "";
     if (ticker.style.visibility !== want) ticker.style.visibility = want;

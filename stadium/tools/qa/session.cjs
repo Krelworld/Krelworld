@@ -154,7 +154,7 @@ function serve(dir) {
   const toClient = (x, y) => p.evaluate(([x, y]) => { const sc = window.__scene, cam = sc.cameras.main, P = sc.P, d = window.devicePixelRatio || 1; return { cx: (P.sx(x, y) - cam.worldView.x) * cam.zoom / d, cy: (P.sy(x, y) - cam.worldView.y) * cam.zoom / d }; }, [x, y]);
   const setSpeed = (n) => p.evaluate((n) => window.__scene.setSpeed(n), n);
 
-  let prevSeen = 0, curSeen = 0;
+  let prevSeen = 0, curSeen = 0, untilMark = 0;
   for (const st of scen.steps) {
     const t0 = Date.now();
     prevSeen = curSeen; curSeen = seen;
@@ -241,9 +241,12 @@ function serve(dir) {
       const stopAt = (await tick()) + (st.max ?? 300) * 60;
       // (And a limit in real time: if the day ends or the clock is held, game seconds stop coming.)
       // (It may already have happened while the step before this one was settling: that counts.)
-      let hit = (await p.evaluate((n) => window.__qa.events.slice(n).map((e) => e.type), prevSeen)).includes(st.event); const giveUp = Date.now() + (st.max ?? 300) * 4000 + 60000;
+      // (Anything since the last wait counts, wherever in the steps between it fell.)
+      const past = await p.evaluate((n) => window.__qa.events.slice(n).map((e) => e.type), untilMark), at = past.indexOf(st.event);
+      let hit = at >= 0; if (hit) untilMark += at + 1; const giveUp = Date.now() + (st.max ?? 300) * 4000 + 60000;
       while (!hit && (await tick()) < stopAt && Date.now() < giveUp) hit = await run(3000, (e) => e.type === st.event);
       if (st.speed) await setSpeed(1);
+      if (at < 0) untilMark = seen;
       fs.appendFileSync(path.join(OUT, "steps.log"), `until ${st.event}: ${hit ? "reached" : "NOT reached"}\n`);
     }
     fs.appendFileSync(path.join(OUT, "steps.log"), `${JSON.stringify(st)} ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);

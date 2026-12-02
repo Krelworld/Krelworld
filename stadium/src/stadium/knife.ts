@@ -243,7 +243,8 @@ export function stepDeadpan(w: World): void {
   const s = w.state, st = s.stadium!, tick = s.tick;
   if (!PACE.calm || tick % 60 !== 0 || tick < (st.flags.niceAt ?? 0)) return;
   const pc = s.actors[st.pc], f = pc?.worn.face ? s.items[pc.worn.face] : undefined;
-  if (!pc || !f || f.def !== "face" || pc.hiddenIn || pc.heldBy) return;
+  if (!pc || !f || f.def !== "face" || pc.hiddenIn || pc.heldBy) { if (st.flags.faceOnAt) st.flags.faceOnAt = 0; return; }
+  if (!st.flags.faceOnAt) { st.flags.faceOnAt = tick; st.flags.niceAt = Math.max(st.flags.niceAt ?? 0, tick + 60 * 14); return; }
   const owner = f.of ? s.actors[f.of] : undefined, n = (owner?.name ?? "mate").split(" ").pop()!;
   // (Each person says his kind word once: the same man admiring him three times in a minute was a running commentary.)
   const near = Object.values(s.actors).filter((a) => a.npc && !st.flags[`nice_${a.id}`] && !a.dead && !a.hiddenIn && a.downUntil <= tick && a.npc.mode === "routine" && a.npc.job !== "player" && !a.npc.bubble && Math.hypot(a.x - pc.x, a.y - pc.y) < 3.6)

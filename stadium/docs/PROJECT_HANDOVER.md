@@ -171,7 +171,7 @@ Fast, run always: `health`, `core`, `football`, `option_e`, `special`, `pranks`,
 `special` were plan-card tests, rewritten).
 Slow, run before a deploy that touches the sim: `stadium` (73 tests) and `new` (about 50). WP2 touches the
 sim. SLOW_RESULT
-Stress, run before a deploy that touches the view: STRESS_RESULT
+Stress, run before a deploy that touches the view: **all six pass in 3D on the WP2 build (2 Dec)**.
 `for s in chase alert hide capture soak faults; do node tools/qa/session.cjs tools/qa/scenarios/stress-$s.json --3d; done`
 WP2 scenarios: `menufit.json` (the menu in its fullest case, and the first seconds), `special.json` (the
 plant, no keg), `ricky.json`, `doorflicker.json`.

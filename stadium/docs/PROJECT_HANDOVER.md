@@ -145,6 +145,19 @@ Stress, run before a deploy that touches the view:
    machinery and props as live meshes (WP5). For new character motions (WP3), try PixelLab's own animation
    tools on the existing sprites first, and judge every frame at 4x. The owner has said spend is not a
    constraint; still record it (`tools/bench/ledger.jsonl`, PixelLab balance).
+3b. **In progress when the session ended (2 Dec): 3D props from Meshy.** The owner has many Meshy credits
+   and wants them used where appropriate. About 70 kinds of street and room objects are still flat pictures
+   in the 3D world (list: run `sc.placed.list` keys; bins x22, benches, bollards, lamp posts, phone box, bus
+   stop, burger van, crates, cones, pub furniture...). Plan: Meshy low-poly models (reference from the
+   current kit picture by image-to-image, 4 credits; image-to-3D smart topology t2.5 with n1 texture, 15),
+   then `tools/bench/prep_prop.py` (scale to metres, decimate, re-unwrap and bake the colour at the world's
+   32 texels a metre, palette-reduce, nearest filtering), then load them in the world and mark the pictures
+   replaced (`World3D.replace(key, x, y)`; merge each kind into one mesh to save draw calls), behind a
+   switch first, judged at 4x in game, then on by default if it passes. Pilot done so far: phone box, bus
+   shelter, burger van prepared (`assets/bench/props/*.glb`); bin and bench made by Meshy
+   (`assets/bench/props/raw/`) but `prep_prop.py` segfaults on them in Blender (after the bake, probably the
+   image reload; save the baked image and reopen it in a second Blender run instead). Not yet loaded in the
+   game or judged. Meshy spent on props: 95 credits (ledger).
 4. The owner reads `docs/WP4_ASSET_BENCHMARK.md` and decides the remaining questions at its end. If he wants to
    see it on his phone, deploy the current branch (normal play unchanged) and send him the address with
    `?bench=meshy22`.

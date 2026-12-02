@@ -15,3 +15,13 @@
 {"t": "2026-12-02 00:18:50", "ep": "animations", "id": "01a2341e-48ca-733e-b65e-be0d499a160c", "label": "anim footballer", "charged": 9, "balance": 5236}
 {"t": "2026-12-02 00:18:51", "ep": "animations", "id": "01a2341e-4bc3-75af-817f-7727503e30a4", "label": "anim horse", "charged": 6, "balance": 5230}
 {"t": "2026-12-02 02:17:37", "ep": "animations", "id": "01a2348b-08be-77be-8151-10c3cb77e370", "label": "anim grozz falls", "charged": 9, "balance": 5221}
+{"t": "2026-12-02 02:42:56", "ep": "image-to-image", "id": "01a234a2-3862-75a5-bbbb-033a608f6fbe", "label": "prop ref phonebox", "charged": 4, "balance": 5217}
+{"t": "2026-12-02 02:42:58", "ep": "image-to-image", "id": "01a234a2-3cae-73e4-a8db-acba7c79df67", "label": "prop ref bin", "charged": 4, "balance": 5213}
+{"t": "2026-12-02 02:42:59", "ep": "image-to-image", "id": "01a234a2-4152-753c-9d64-7d2db4c0afb4", "label": "prop ref bench", "charged": 4, "balance": 5209}
+{"t": "2026-12-02 02:43:00", "ep": "image-to-image", "id": "01a234a2-462a-72c4-8ddb-d4207dbef7d6", "label": "prop ref busstop", "charged": 4, "balance": 5205}
+{"t": "2026-12-02 02:43:01", "ep": "image-to-image", "id": "01a234a2-4a7a-74ed-bc17-58a5354d0e0f", "label": "prop ref burgervan", "charged": 4, "balance": 5201}
+{"t": "2026-12-02 02:43:49", "ep": "image-to-3d", "id": "01a234a3-06b3-76b9-8d4b-0b2b797c78fc", "label": "prop 3d phonebox", "charged": 15, "balance": 5186}
+{"t": "2026-12-02 02:43:51", "ep": "image-to-3d", "id": "01a234a3-0baa-751f-aee3-70081d14ce2e", "label": "prop 3d bin", "charged": 15, "balance": 5171}
+{"t": "2026-12-02 02:43:52", "ep": "image-to-3d", "id": "01a234a3-1182-7089-913e-98c472f10d89", "label": "prop 3d bench", "charged": 15, "balance": 5156}
+{"t": "2026-12-02 02:43:53", "ep": "image-to-3d", "id": "01a234a3-1633-7541-bdc8-bbd7306cc245", "label": "prop 3d busstop", "charged": 15, "balance": 5141}
+{"t": "2026-12-02 02:43:55", "ep": "image-to-3d", "id": "01a234a3-1bc9-7541-983c-5d0b13daeb68", "label": "prop 3d burgervan", "charged": 15, "balance": 5126}

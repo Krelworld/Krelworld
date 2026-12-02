@@ -2690,8 +2690,11 @@ export class StadiumScene extends Phaser.Scene {
     // The police horse on its own (riderless, or with you up top).
     const hs = st.horse;
     if (hs && sprites && onScreen(hs.x, hs.y, 200)) {
-      const base: Base = hs.rider ? (this.bank.has("horsefan") ? "horsefan" : "horse") : this.bank.has("horsefree") ? "horsefree" : "horse";
-      if (this.bank.has(base)) {
+      // (These two pictures have no walking sheet, which the usual test asks for: it always failed, and the horse
+      // was drawn with the officer still in the saddle, riderless or with Grozz up. Until its own picture has
+      // arrived it is not drawn at all rather than drawn with the wrong man on it.)
+      const base: Base = hs.rider ? "horsefan" : "horsefree";
+      if (this.bank.hasRot(base)) {
         this.shadowG.fillStyle(0x000000, 0.3).fillEllipse(Math.round(P.sx(hs.x, hs.y)), Math.round(P.sy(hs.x, hs.y)), 2.6 * P.S, 0.9 * P.S);
         things.push({ d: hs.y, draw: () => {}, spr: (dep) => {
           const key = this.bank.variant(base, {});
@@ -3944,12 +3947,15 @@ export class StadiumScene extends Phaser.Scene {
     }
     if (a.off) return { base: "referee", rc: a.off.job === "referee" ? {} : { shirt: 0xd9e021 }, h: 1.8 };
     const job = a.npc?.job;
-    if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "cleanup"].includes(job)) return { base: "steward", rc: {}, h: 1.8 };
+    // Somebody whose clothes have been taken off him (combat.ts, loot) is drawn without them: a steward out of
+    // his vest is a man in a grey shirt, and whoever was in the lion is a man in his trousers.
+    const stripped = !isPc && (a.effects.stripped ?? 0) > s.tick;
+    if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "cleanup"].includes(job) && !(stripped && !a.worn.outer)) return { base: "steward", rc: {}, h: 1.8 };
     if (job === "police" && a.npc?.mounted && this.bank.has("horse")) return { base: "horse", rc: {}, h: 2.6 };
     if (job === "police") return { base: "police", rc: {}, h: 1.85 };
     if (job === "armed") return { base: "steward", rc: { vest: 0x2a2d33, legs: 0x1a1a1a }, h: 1.85 };
     // Lenny the Lion, or whoever's in his costume now.
-    if ((job === "mascot" || (a.worn.outer && s.items[a.worn.outer]?.def === "mascot_suit")) && this.bank.has("mascot")) return { base: "mascot", rc: {}, h: 1.95 };
+    if (((job === "mascot" && !stripped) || (a.worn.outer && s.items[a.worn.outer]?.def === "mascot_suit")) && this.bank.has("mascot")) return { base: "mascot", rc: {}, h: 1.95 };
     // Everyone else is built on the fat fan, in their own colours.
     const outer = a.worn.outer ? defOf(s.items[a.worn.outer]) : undefined;
     const inner = a.worn.inner ? defOf(s.items[a.worn.inner]) : undefined;
@@ -3996,7 +4002,9 @@ export class StadiumScene extends Phaser.Scene {
     // Women: the woman's body, in their own colours.
     if (a.female && !isPc && this.bank.has("woman")) return { base: "woman", rc: { shirt: rc.shirt, trim: rc.trim, skin: rc.skin }, h: 1.6 };
     // Shirt off: the belly.
-    if (!outer && !a.worn.inner && !a.fb && (isPc || job === "fan")) { delete rc.shirt; delete rc.trim; return { base: "fanbare", rc, h: big }; }
+    if (!outer && !a.worn.inner && !a.fb && (isPc || job === "fan" || (stripped && job === "mascot"))) { delete rc.shirt; delete rc.trim; return { base: "fanbare", rc, h: big }; }
+    // (Staff out of their vest: the plain shirt that was under it.)
+    if (stripped && !outer && job !== "fan") { rc.shirt = 0x8a8f96; rc.trim = 0x5a5f66; rc.legs = 0x23262b; }
     // Not everyone is the same fat bloke: lads, old boys and big lads too.
     if (!isPc && (job === "fan" || job === "local") && !outer) {
       const n = Math.abs(hash(a.id + "b")) % 17;

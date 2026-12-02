@@ -723,7 +723,19 @@ function turnstileCheck(w: World, act: Action): void {
   // On the lookout for someone matching the description going round (an outfit, a face up close).
   if (st.wanted.some((wd) => wd.until > s.tick) && wantedMatch(w, t, by) >= 0.5) { n.sus[by.id] = Math.max(n.sus[by.id] ?? 0, 0.7); return void say(w, t, "Hold on. You look like the one on the radio. Step aside."); }
   if (by.hand && s.items[by.hand].def === "pint") { moveItem(s, by.hand, { k: "gone" }); say(w, t, "No drinks inside. I'll have that."); }
-  if (ap.alarming) { crime(w, by, "carrying a weapon at the gate", 2); return; }
+  if (ap.alarming) {
+    // Something in his hand that is a weapon: named for what it is. Blood on him and nothing in his hands is not
+    // a weapon (he used to be done for "carrying a weapon" with empty hands): he is turned away to clean up.
+    const held = by.hand ? s.items[by.hand] : undefined;
+    if (held && hasProp(held, "weapon")) {
+      const what = defOf(held).name.toLowerCase();
+      say(w, t, `Not with ${/^[aeiou]/.test(what) ? "an" : "a"} ${what} in your hand, you're not.`, 4);
+      crime(w, by, `turning up at the gate holding ${/^[aeiou]/.test(what) ? "an" : "a"} ${what}`, 2);
+      return;
+    }
+    n.sus[by.id] = Math.max(n.sus[by.id] ?? 0, 0.5);
+    return void say(w, t, "You've got blood all down you, mate. Not like that, you're not. Go and clean yourself up.", 4);
+  }
   // A pat-down misses some of what is in pockets; a metal detector misses nothing metal.
   const hidden = by.pockets.map((id) => s.items[id]).find((i) => hasProp(i, "weapon") || (hasProp(i, "smoke")));
   const detected = hidden && (VENUE.features.metalDetectors && hasProp(hidden, "metal") ? true : chance(r, VENUE.features.patDown));
@@ -731,8 +743,10 @@ function turnstileCheck(w: World, act: Action): void {
   if (hidden && detected) {
     moveItem(s, hidden.id, { k: "in", c: st.locker });
     n.sus[by.id] = 1;
-    say(w, t, "What's this, then? You're not coming in with that.", 4);
-    crime(w, by, "carrying a weapon at the gate", 1);
+    // (Said and recorded as what it was: a flare is not "a weapon", and he should know what they took off him.)
+    const what = defOf(hidden).name.toLowerCase();
+    say(w, t, `What's this, then? ${what.charAt(0).toUpperCase()}${what.slice(1)}? You're not coming in with that.`, 4);
+    crime(w, by, `trying to take ${/^[aeiou]/.test(what) ? "an" : "a"} ${what} through the gate`, 1);
     return;
   }
   it.used = true; it.usedBy = by.id;

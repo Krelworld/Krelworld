@@ -114,6 +114,8 @@ export function installCombat(): void {
       const s = w.state, t = s.actors[(act.target as { id: string }).id];
       const take = (it: Item) => {
         it.stolenFrom = t.id;
+        // (Clothes taken off his back: he is seen without them from now on.)
+        if (it.loc.k === "worn" && (it.loc.slot === "outer" || it.loc.slot === "inner")) t.effects.stripped = Number.MAX_SAFE_INTEGER;
         if (canPocket(actor, it)) moveItem(s, it.id, { k: "pocket", a: actor.id });
         else if (!actor.hand) moveItem(s, it.id, { k: "hand", a: actor.id });
         else moveItem(s, it.id, { k: "ground", x: actor.x, y: actor.y });

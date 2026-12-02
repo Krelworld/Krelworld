@@ -1,0 +1,141 @@
+{
+ "name": "ownerbugs",
+ "seed": "qa-ownerbugs",
+ "about": "From the owner's phone (2 Dec): the man out of the lion suit is drawn without it; the police horse is drawn with nobody on it once the officer is off, and with Grozz on it when he rides.",
+ "everyMs": 60000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const m=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='mascot'); window.__m=m.id; const pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return m.name+' at '+m.x.toFixed(0)+','+m.y.toFixed(0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "lenny-before"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; pc.x=m.x+0.8; pc.y=m.y; return JSON.stringify(window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:m.id}}))"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.actors[window.__m], pc=sc.pc; return 'down '+(m.downUntil>sc.s.tick)+' loot '+JSON.stringify(window.__dispatch({verb:'loot',actor:pc.id,target:{k:'actor',id:m.id},arg:m.worn.outer}))+' stripped '+(m.effects.stripped>0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "lenny-without-his-suit"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc, it=Object.values(sc.s.items).find(i=>i.def==='mascot_suit'); return JSON.stringify(window.__dispatch({verb:'wear',actor:pc.id,item:it.id}))"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "grozz-in-the-suit-beside-him"
+  },
+  {
+   "do": "eval",
+   "js": "const o=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.mounted), pc=sc.pc; o.x=0; o.y=57; o.facing=1.57; o.npc.plan=[{k:'wait',s:120}]; o.npc.post={x:0,y:57}; pc.x=2.2; pc.y=57.6; window.__o=o.id; return 'officer moved'"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "officer-mounted"
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.s.actors[window.__o], pc=sc.pc; pc.x=o.x+1.2; pc.y=o.y+0.4; const r=window.__dispatch({verb:'unseat',actor:pc.id}); const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*600; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return JSON.stringify(r)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "horse-with-nobody-on-it"
+  },
+  {
+   "do": "eval",
+   "js": "const h=sc.s.stadium.horse, pc=sc.pc; pc.x=h.x+0.6; pc.y=h.y; const r=window.__dispatch({verb:'mount',actor:pc.id}); const st=sc.s.stadium; st.flags.graceUntil=sc.s.tick+60*600; for(const a of Object.values(sc.s.actors)){ if(a.npc){ a.npc.sus={}; if(a.npc.target===sc.pc.id){a.npc.target=null;a.npc.mode='routine';a.npc.intent=null;a.npc.crime=0;} } } return JSON.stringify(r)"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "grozz-on-the-horse"
+  }
+ ]
+}

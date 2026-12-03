@@ -1,6 +1,51 @@
 # Project handover
 
-**Updated 2 Dec 2026, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Updated 3 Dec 2026: the overhaul after the owner's deep-research report is on the work branch, not deployed (next section). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+## The overhaul after the deep-research report (3 Dec; on the work branch, NOT deployed)
+
+The owner uploaded a ChatGPT deep-research report ("Option G overhaul") on the build of 2 Dec 23:22 and confirmed
+the section-1 problems were ones he had seen himself. His words: the head ripping and throwing "didn't feel good,
+and it spawned a load of silly looking heads. So just remove that. We'll add some version of it back in when we do
+swordplay in the next level"; the cut-scenes "are intrusive and break immersion. There should be some cause and
+effect, but the cutscene is too long and distracting". Work branch `claude/work-package-8-91vuew` (pushed), ten
+commits `a99a79e` to `1642886`; not merged into the main branch, not deployed.
+
+- **Heads:** the `rip` verb, the head item and thrown heads are gone (`maim.ts` keeps arms and legs). A man with an
+  arm and a leg broken gets the boot. A verb that no longer exists is refused, not a crash (`verbs.ts`).
+- **The dead:** nobody dead speaks or is picked for idle chatter (`npc.ts say`, `rules.ts`). `test/lifecycle.test.ts`
+  runs a rampage and fails on anything a corpse says or does, or an arrest with no living officer near. The
+  report's "police arrest after death" was not reproduced: every arrest path already needs a living officer.
+- **Fight target:** a blow locks the marker on that man for 1.5 s (a beat for a plain look); the yellow throw
+  crosshair in fight mode shows only on the man the next press would throw at (`hands.ts`, `brawl-target.json`).
+- **Camera:** caught and detained is one dip to black after the grab (`finale.playing` guards the escort fades);
+  sitting down and standing up are one cut, zoom and place together; the match broadcast holds a shot 1.5 s before
+  anything but a goal takes it, and stays quiet 3 s after sitting (`broadcast.ts`). Sessions: `custody-cam`,
+  `caught-cam`, `stand-cam`, `seated-cam`, `walkin-cam` (a rAF sampler of camera, zoom, fade, room).
+- **Pick-up:** walking over a small thing picks it up, one of a kind at a time; not what he has just dropped or
+  thrown until he has been a few strides off (`Item.leftByPc`, `vitals.ts watchLetGo`), not in custody.
+  A knife on the floor has a pale ring and a glint every few seconds (`knife-floor.json`).
+- **The lorry:** the ground's clad outer wall had no way in where the lorry drives into the loading bay, so from
+  outside it drove through the cladding; there is now an opening with a lintel and striped jambs (`world3d.ts`,
+  `stadium()`). Hidden in the lorry inside the ground now counts as inside, so no roof is drawn over it in the bay
+  (`lorry-ride.json`, `lorry-bay.json`). A floodlight pylon stands in front of the parked lorry from the camera: it
+  overlaps the picture but does not pass through it.
+- **Screams:** all screams (stab, snapped limb, a body found, an incident seen) go through one governor
+  (`StadiumScene.scream`): only within about 28 m, quieter further off, a different pitch each time, and none within
+  7 to 12 s of the last; a gasp instead (`minGap` 1.5 s, varied pitch). Knife session: 6 screams in 45 s before, 4
+  after; held brawl 7 in 20 s before, 2 after. Still one scream recording: more takes would need paid generation.
+- **Cut-aways** (`playScene`, `scheme_play` in `stadium.ts`): nothing already on screen (within 9 m) is cut to; of
+  the rest only the last look, the effect, at the moment it happens, at most 2.6 s (the special ball going off, 4 s).
+  Beats in one place count as one look, ending on the payoff. The hose: one look at the pub gents (the kegs are
+  already beside him), instead of the machine's look at the kegs plus the scheme's three beats (7.2 s). The bar: one
+  look at the drinker bringing it back up, instead of 6.8 s of beats and then a second "meanwhile". No black bars
+  when the camera stays on Grozz. Own-action beats shortened (detector 1.4 s, parachute 2 s, drain and roof 1.6 s,
+  stretcher 1.8 s, tunnel 2.4 s, pitch invader 1.8 s). **The doorway card is gone** (the animated walk in under the
+  sign): going indoors is one dip and the room, with its name card once the room is on screen (`doorflicker.json`:
+  6 dips for 6 doors, card over the wrong room 0 frames).
+
+Not done from the report (next): the special-ball machine is still far from the start; door signage (open or
+locked) not changed; combat movement feel and the vomit animations not touched; one scream recording.
 
 ## Where things stand
 

@@ -322,6 +322,8 @@ export interface MatchState {
   conduct?: { c: Candidate; until: number; next: number; step: number };
   /** The tick each side last went back to stamp on a head (ai.ts strike): one now and then. */
   stampAt?: [number, number];
+  /** The tick the last of those reviews ended. */
+  conductEnd?: number;
   /** The tick the last of those reviews began (one now and then, not one per body). */
   conductAt?: number;
   /** A goal under VAR review: the candidate, when the review ends, and the next check's tick. */

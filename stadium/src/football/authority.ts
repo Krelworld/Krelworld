@@ -233,7 +233,8 @@ function conductReview(w: World, m: MatchState, c: Candidate): boolean {
   const s = w.state, tick = s.tick;
   if (m.conduct || m.review || m.gridlock || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
   if (tick - (m.conductAt ?? -1e9) < 60 * 150 || !chance(s.rng.match, 0.6)) return false;
-  m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 14, 20) * 60), next: tick + 150, step: 0 };
+  // (About ten seconds, three or four checks: at 15 to 20 it was a long look at nothing. Critic, 3 Dec.)
+  m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 10, 13) * 60), next: tick + 120, step: 0 };
   m.conductAt = tick;
   m.halted = "var";
   w.bus.emit({ type: "fb_halted", t: tick, reason: "var" });
@@ -242,9 +243,9 @@ function conductReview(w: World, m: MatchState, c: Candidate): boolean {
 }
 function stepConduct(w: World, m: MatchState): void {
   const cr = m.conduct!, s = w.state, tick = s.tick, r = s.rng.match;
-  if (tick >= cr.next && tick < cr.until) { cr.step++; cr.next = tick + Math.round(rndRange(r, 3.2, 4.6) * 60); w.bus.emit({ type: "fb_var_check", t: tick, team: cr.c.team, text: CONDUCT_CHECKS[(cr.step - 1) % CONDUCT_CHECKS.length] }); }
+  if (tick >= cr.next && tick < cr.until) { cr.step++; cr.next = tick + Math.round(rndRange(r, 2.6, 3.2) * 60); w.bus.emit({ type: "fb_var_check", t: tick, team: cr.c.team, text: CONDUCT_CHECKS[(cr.step - 1) % CONDUCT_CHECKS.length] }); }
   if (tick < cr.until) return;
-  delete m.conduct;
+  delete m.conduct; m.conductEnd = tick;
   w.bus.emit({ type: "fb_var_end", t: tick, team: cr.c.team, by: cr.c.actor, on: cr.c.victim, given: false, conduct: true, reason: CONDUCT_WHY[Math.floor(rnd(r) * CONDUCT_WHY.length)] });
   if (m.halted === "var") { m.halted = null; w.bus.emit({ type: "fb_resumed", t: tick }); }
 }

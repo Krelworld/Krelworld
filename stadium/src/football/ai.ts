@@ -297,17 +297,25 @@ function finishOff(w: World, m: MatchState, a: Actor, sp: number): boolean {
   const s = w.state, tick = s.tick, fb = a.fb!, f = fb.finish!, v = s.actors[f.on];
   // (Gone, got up, or he's been at it too long: he leaves it.)
   if (!v || v.splat || v.hiddenIn || !v.fb || tick > f.until || (!v.dead && v.fb.status === "playing" && !isDown(v, tick))) { fb.finish = undefined; return false; }
-  if (tick < f.at) { fb.tx = a.x; fb.ty = a.y; steer(a, tick, 0.2); return true; }
+  // (Beats, so it reads: he steps off him, looks, walks back; three stamps half a second apart; stands over it.
+  // Critic, 3 Dec: "over in under a second; you cannot say who did it".)
+  if (tick < f.at) {
+    const dx = a.x - v.x, dy = a.y - v.y, dd = Math.hypot(dx, dy) || 1;
+    fb.tx = v.x + (dx / dd) * 2; fb.ty = v.y + (dy / dd) * 2; fb.sprint = false; steer(a, tick, 0.35, 0.6);
+    if (tick > f.at - 20) a.facing = Math.atan2(v.y - a.y, v.x - a.x);
+    return true;
+  }
   const d = Math.hypot(v.x - a.x, v.y - a.y);
-  if (d > 0.85) { fb.intent = "press"; fb.sprint = false; fb.tx = v.x; fb.ty = v.y; steer(a, tick, sp * 0.8, 0.3); return true; }
+  if (d > 0.85) { fb.intent = "press"; fb.sprint = false; fb.tx = v.x; fb.ty = v.y; steer(a, tick, 0.45, 0.3); return true; }
   a.vx = a.vy = 0; a.facing = Math.atan2(v.y - a.y, v.x - a.x);
   if (tick < f.next) return true;
   const last = f.n >= 2;
   fb.strike = { kind: "kick", until: tick + 22, on: v.id };
   w.bus.emit({ type: "fb_headstamp", t: tick, by: a.id, on: v.id, team: fb.team, n: f.n, final: last, x: v.x, y: v.y });
-  if (!last) { f.n++; f.next = tick + 26; return true; }
+  if (!last) { f.n++; f.next = tick + 34; return true; }
   v.splat = tick; v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60 * 40); v.vx = v.vy = 0;
-  fb.finish = undefined; fb.assaultAt = tick + 60 * 4;
+  // (And he stands over it a moment before he goes.)
+  fb.finish = undefined; fb.assaultAt = tick + 60 * 4; fb.strike = { kind: "kick", until: tick + 75, on: v.id };
   m.pending.push({ kind: "foul", t: tick + 120, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: 2.4 });
   return true;
 }
@@ -340,7 +348,8 @@ function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
   // the view knows to stay on it.)
   const mm = m.mods?.team[a.fb!.team].men?.[a.id];
   const stays = chance(w.state.rng.match, mm?.talk === "kill" ? 0.55 : 0.35);
-  if (stays) a.fb!.butcher = { on: victim.id, until: tick + Math.round(rndRange(w.state.rng.match, 5, 8) * 60), next: tick + 40, n: 0 };
+  // (A second between the thrust and the first cut: the stab gets its own beat. Critic, 3 Dec.)
+  if (stays) a.fb!.butcher = { on: victim.id, until: tick + Math.round(rndRange(w.state.rng.match, 7, 9) * 60), next: tick + 60, n: 0 };
   w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y, stays });
   // (The referee stops it a few seconds later, when he's taken in what he's seen: the man on the floor first.)
   if (!stays) m.pending.push({ kind: "foul", t: tick + 150, x: victim.x, y: victim.y, team: a.fb!.team, actor: a.id, victim: victim.id, severity: 2.4 });
@@ -438,7 +447,7 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor): void {
   // the man's on the floor he goes back and stamps on his head till it goes. Likelier on the KILL talk.
   // (At most one a side every 40 s: three in a minute in the first phone session.)
   else if (tick - (m.stampAt?.[fb.team] ?? -1e9) > 60 * 40 && chance(rng, out > 1 ? 0.25 : 0.1)) {
-    fb.finish = { on: v.id, at: tick + 34, n: 0, next: tick + 34, until: tick + 60 * 6 };
+    fb.finish = { on: v.id, at: tick + 70, n: 0, next: tick + 70, until: tick + 60 * 7 };
     (m.stampAt ??= [-1e9, -1e9])[fb.team] = tick;
   }
   v.vx = (dx / dd) * (kind === "kick" ? 7 : 5.5); v.vy = (dy / dd) * (kind === "kick" ? 7 : 5.5);

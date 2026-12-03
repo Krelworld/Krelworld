@@ -2,8 +2,8 @@
  "name": "atrocity-watch",
  "seed": "qa-rage",
  "about": "Owner, 3 Dec: 'add the head stomping/crushing mechanic to potentially play when players are on coke, and sometimes they'll continue stabbing/mutilating players when they're dead as the commentators are like oh no he's cutting off his face! And then there's like sometimes a pause in play for VAR review and it can come back like saying VAR can't find a specific rule against this so play continues'. England coked, on the KILL talk, one with a knife; watched from a seat.",
- "everyMs": 8000,
- "maxShots": 80,
+ "everyMs": 12000,
+ "maxShots": 140,
  "steps": [
   {
    "do": "wait",

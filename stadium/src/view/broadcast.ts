@@ -54,9 +54,11 @@ export class Broadcast {
     // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
     // (A knifeman who stays at the body: the shot stays with him through it, 5 to 8 s; it had gone back to the ball.)
     if (stab) parts.push({ who, span: 8, ms: e.type === "fb_stabbed" && e.stays ? 6500 : 3400 });
-    // VAR on it: the body while they look; then the man who did it, staying on.
-    else if (k === "var_conduct") parts.push({ who, span: 12, ms: 3200 });
-    else if (k === "var_conduct_end") parts.push({ who, span: 11, ms: 3000 });
+    // VAR on it: the body, the man who did it, the body again, for the whole look; the verdict over the body.
+    // (Critic, 3 Dec: "15-20 s of a static wide shot with the body as a dot; the verdict over an irrelevant bit of
+    // pitch".)
+    else if (k === "var_conduct") parts.push({ who, span: 11, ms: 4500 }, ...(e.by ? [{ who: e.by, span: 10, ms: 3500 }] : []), { who, span: 12, ms: 5000 });
+    else if (k === "var_conduct_end") parts.push({ who, span: 11, ms: 3500 });
     else if (/^(goal_eng(_lead|_level)?|pen_in_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
     else if (/^(goal_opp(_lead|_level)?|pen_in_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });

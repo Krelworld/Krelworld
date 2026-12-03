@@ -331,7 +331,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Yesterday's blood: off the ground, out of the air (a new day, or back to a checkpoint). */
   clearGore(): void {
     try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
-    this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear();
+    this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0;
   }
   newGame(campaign: Campaign = newCampaign()) {
     // Everything you've unlocked is in the stash to choose from.
@@ -369,6 +369,10 @@ export class StadiumScene extends Phaser.Scene {
       this.reactTo(e);
       this.rigEvent(e); prankEvent(this, e);
       this.machineEvent(e);
+      // (While VAR is looking, and while its verdict is up, other lines wait: a tick line took the banner's place
+      // mid-review. Critic, 3 Dec.)
+      if (e.type === "fb_var_start") this.varOn = true;
+      else if (e.type === "fb_var_end") { this.varOn = false; this.varUntil = performance.now() + 6500; }
       if (e.type === "fb_stabbed") { const t0 = performance.now(); this.stabbedAt.set(e.on, t0); this.fellAt.set(e.on, t0 + StadiumScene.STAB_STAND); }
       this.causeCam(e);
       this.schemeEvent(e);
@@ -512,9 +516,13 @@ export class StadiumScene extends Phaser.Scene {
     const c = document.getElementById("curtain");
     if (!c || c.classList.contains("up")) return;
     c.classList.add("up");
-    // (The card comes up as the title goes, not through it. Critic, 3 Dec.)
-    const card = $("intro"); card.classList.add("out"); setTimeout(() => card.classList.remove("out"), 520);
-    setTimeout(() => c.remove(), 600);
+    // (The card comes up once the title has gone, not through it: on a slow phone the timers ran ahead of the fade
+    // and both were up at once. Critic, 3 Dec. So: when the curtain's fade has actually finished.)
+    const card = $("intro"); card.classList.add("out");
+    let done = false;
+    const after = () => { if (done) return; done = true; c.remove(); requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("out"))); };
+    c.addEventListener("transitionend", after, { once: true });
+    setTimeout(after, 1200);
   }
 
   introFor(c: Campaign) {
@@ -654,6 +662,7 @@ export class StadiumScene extends Phaser.Scene {
             this.spray(at.x, at.y, 0.15, dx / d, dy / d, 14, 1.3);
             this.gibs(at.x, at.y, e.part === "face" ? 10 : 4);
             this.pools.push({ x: v.x, y: v.y, r: 0.2, max: 1.6, grow: 0.25 });
+            if (e.part === "face") this.faceless.add(v.id);
             if (e.part === "face" && !this.peel) { this.peel = { x0: head.x, y0: head.y, t0: performance.now(), ms: 420, to: by.id }; a.play("peel_face" as Clip, 0.4 + k * 0.6); setTimeout(() => { if (this.peel?.to === by.id) this.peel = null; }, 900); }
           }), 300);
         }
@@ -2198,6 +2207,18 @@ export class StadiumScene extends Phaser.Scene {
       g.fillStyle(0xffffff, 0.16).fillEllipse(x, y, 22 * u, 11 * u);
       if (tw < 1) { const s2 = Math.sin(tw * Math.PI) * 9 * u; g.fillStyle(0xffffff, 0.95).fillRect(x - s2, y - 2 * u - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x - 0.7 * u, y - 2 * u - s2, 1.4 * u, s2 * 2); }
     }
+    // A man whose face has been cut off (fb_mutilate "face"): raw where it was, the eyes and teeth showing.
+    // (Critic, 3 Dec: "the face is still drawn on the corpse after it has been cut off and held up".)
+    for (const id of this.faceless) {
+      const a = this.s.actors[id];
+      if (!a || a.hiddenIn || a.splat) continue;
+      const h = this.headOf(a), x = P.sx(h.x, h.y), y = P.sy(h.x, h.y, 0.12);
+      p3?.at(h.x, h.y, 0.12);
+      g.fillStyle(0x4a0608, 1).fillEllipse(x, y, 9 * u, 7.5 * u);
+      g.fillStyle(0xa3121a, 1).fillEllipse(x, y - 0.4 * u, 7.4 * u, 6 * u);
+      g.fillStyle(0xe8d9c4, 1).fillEllipse(x - 1.8 * u, y - 1 * u, 1.9 * u, 1.9 * u).fillEllipse(x + 1.8 * u, y - 1 * u, 1.9 * u, 1.9 * u).fillRect(x - 2 * u, y + 1.4 * u, 4 * u, 1.1 * u);
+      g.fillStyle(0x120406, 1).fillCircle(x - 1.8 * u, y - 1 * u, 0.7 * u).fillCircle(x + 1.8 * u, y - 1 * u, 0.7 * u);
+    }
     // A footballer's stab (fb_assault "stab"): the sheet barely shows the blade, so draw it, out at the man and
     // catching the light while the thrust is held (critic, 3 Dec: "no blade or thrust is visible").
     for (const [id, re] of this.react) {
@@ -2216,7 +2237,8 @@ export class StadiumScene extends Phaser.Scene {
       g.fillStyle(0x14161a, 1).fillTriangle(b0.x + nx * (wd + u), b0.y + ny * (wd + u), b0.x - nx * (wd + u), b0.y - ny * (wd + u), tip.x + (tip.x - b0.x) / bl * u, tip.y + (tip.y - b0.y) / bl * u);
       g.fillStyle(0xdfe6ee, 1).fillTriangle(b0.x + nx * wd, b0.y + ny * wd, b0.x - nx * wd, b0.y - ny * wd, tip.x, tip.y);
       g.lineStyle(1.6 * u, 0x8a8f96, 1).lineBetween(b0.x + nx * 3 * u, b0.y + ny * 3 * u, b0.x - nx * 3 * u, b0.y - ny * 3 * u);
-      if (t >= re.hold.from) { const s2 = 7 * u * Math.sin(Math.min(1, (t - re.hold.from) / 260) * Math.PI); g.fillStyle(0xffffff, 0.95).fillRect(x1 - s2, y1 - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x1 - 0.7 * u, y1 - s2, 1.4 * u, s2 * 2); }
+      // (The glint runs along the blade: a cross read as a cursor. Critic, 3 Dec.)
+      if (t >= re.hold.from) { const k = Math.min(1, (t - re.hold.from) / 260), gx = b0.x + (tip.x - b0.x) * k, gy = b0.y + (tip.y - b0.y) * k; g.lineStyle(1.6 * u, 0xffffff, 0.9 * Math.sin(k * Math.PI)).lineBetween(gx - (tip.x - b0.x) * 0.18, gy - (tip.y - b0.y) * 0.18, gx, gy); }
     }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && (this.peel.to ? this.s.actors[this.peel.to] : this.pc)) {
@@ -2233,8 +2255,11 @@ export class StadiumScene extends Phaser.Scene {
   /** One line under the score, where the chain count goes. */
   /** Sat watching, with the broadcast on a cut or the commentators on something: other writing waits its turn. */
   boothHolds(): boolean { return !!this.pc?.seated && (this.broadcast.on || !!this.boothView?.booth.busy); }
+  varOn = false;
+  varUntil = 0;
   stripLine(mark: string, text: string, ms = 3600, tries = 0): void {
     if (this.boothHolds() && tries < 8) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
+    if ((this.varOn || performance.now() < this.varUntil) && !/^VAR/.test(mark) && tries < 14) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
     if (this.sceneOn) { setTimeout(() => this.stripLine(mark, text, ms), 2500); return; }
     const el = $("chainStrap");
     el.innerHTML = `<b>${esc(mark)}</b><span><i>${esc(text)}</i></span>`;
@@ -5085,6 +5110,8 @@ export class StadiumScene extends Phaser.Scene {
   fellAt = new Map<string, number>();
   /** When each man was stabbed (view time): he stands through the thrust before he drops. */
   stabbedAt = new Map<string, number>();
+  /** Men whose faces have been cut off on the pitch (fb_mutilate "face"). */
+  faceless = new Set<string>();
   static readonly STAB_STAND = 420;
   /** Frames per direction in an animation sheet. */
   frames(key: string): number { const src = this.textures.get(key).getSourceImage() as HTMLCanvasElement; return Math.max(1, Math.round(src.width / (src.height / 8 >= 120 ? 128 : CELL))); }

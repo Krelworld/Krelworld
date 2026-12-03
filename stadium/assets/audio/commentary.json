@@ -1125,7 +1125,10 @@
    "A: He has put a knife into him. In open play. | B: There was a ball. I want it noted that there was a ball.",
    "A: That is a blade. He has stabbed him. | B: He is not getting up. I have seen enough football to know that.",
    "A: A knife, and the man is down. He is very still. | B: The referee has his notebook out. I do not know what he can write in it.",
-   "[1] A: He has stabbed him. There was a ball. Nobody is looking at it. | B: I have stopped asking what the plan is. There is no plan. There is a knife."
+   "[1] A: He has stabbed him. There was a ball. Nobody is looking at it. | B: I have stopped asking what the plan is. There is no plan. There is a knife.",
+   "A: He has stabbed him. There is a great deal of blood. | B: I would like to see the replay. No. No, I would not.",
+   "A: The knife goes in, and the man goes down. | B: We are a long way from football now.",
+   "A: He has knifed him, right in front of the officials. | B: The referee has seen it. He is looking at his watch."
   ],
   "stabbed_ref": [
    "A: He has stabbed the referee. | B: Whatever he gave against them, it was not worth this.",
@@ -1135,12 +1138,14 @@
    "A: He is stamping on him. On the head. | B: Oh, no. Oh, it has gone. The head has gone.",
    "A: He has gone back to the man on the floor, and he has stamped on his head. | B: There is nothing there now. There is grass, and some of him.",
    "A: Down comes the boot. And again. And again. | B: I am going to ask the director not to show that again. He is showing it again.",
-   "[1] A: He has stamped on his head until it burst. | B: The groundsman will be out with a shovel at half-time. Not for the divots."
+   "[1] A: He has stamped on his head until it burst. | B: The groundsman will be out with a shovel at half-time. Not for the divots.",
+   "A: He has walked back to the man on the floor. He is lifting his foot. | B: Oh, no. No, no, no. Oh. There it goes.",
+   "A: The boot comes down on the head. Three times. | B: That was a head. I want people at home to know that was a head."
   ],
   "mutilate": [
    "A: He is still going. The man is dead, and he is still going. | B: Oh no. He is cutting his face off. He is cutting off his face.",
    "A: He has knelt down beside the body. What is he doing? | B: He is taking the face. Oh, he is taking the face off him.",
-   "A: The knife is still going in. The referee is watching it. | B: He has the ear. He is holding up the ear. Somebody stop him.",
+   "A: The knife is still going in. The referee is watching it. | B: That is his face. He is holding up the man's face. Somebody stop him.",
    "[1] A: He is kneeling over the body with the knife. | B: Not the face. Please, not the face. It is the face."
   ],
   "mutilate_more": [
@@ -1158,6 +1163,37 @@
    "A: The review is over. Nothing in the laws covers it. Play on. | B: He stays on the pitch. He has still got the knife. Play on.",
    "A: No action from VAR. There is no rule against what we have just seen. | B: I have read the laws of the game. I have read them twice. They are right. It is not in there.",
    "[1] A: VAR finds no law against it. Play goes on. | B: They have looked it up. They have looked it up twice. It is not there."
+  ],
+  "stabbed_stays": [
+   "A: A knife. He has stabbed him.",
+   "A: That is a blade. He has put it in him.",
+   "A: He has stabbed him, and he is not finished.",
+   "A: A knife. And he is staying with the body.",
+   "A: He has stabbed him. He is kneeling down."
+  ],
+  "mutilate_ear": [
+   "A: Now the ear. | B: He has taken the ear. He is putting it in his sock.",
+   "A: He is at the side of the head. | B: That is an ear. He has the ear."
+  ],
+  "mutilate_nose": [
+   "A: Now the nose. | B: He has had the nose off. I cannot watch this. I am watching it.",
+   "A: He is working at the middle of the face. | B: The nose. What is left of it."
+  ],
+  "mutilate_fingers": [
+   "A: Now the hands. | B: The fingers. One at a time. He is being thorough.",
+   "A: He has taken hold of the hand. | B: He is counting the fingers as he goes."
+  ],
+  "mutilate_eyes": [
+   "A: He has gone for the eyes now. | B: Oh, not the eyes. There is nothing to look out of.",
+   "A: The knife is at the eyes. | B: I am closing mine. Somebody tell me when it is over."
+  ],
+  "mutilate_throat": [
+   "A: Now the throat. | B: As if there were any doubt. Belt and braces.",
+   "A: He has opened the throat. | B: He was dead. He is now very dead."
+  ],
+  "mutilate_scalp": [
+   "A: He is at the top of the head. | B: The scalp. He is holding it up to the crowd.",
+   "A: Now he is taking the scalp. | B: Like something out of a Western. With a worse ending."
   ]
  },
  "tags": {

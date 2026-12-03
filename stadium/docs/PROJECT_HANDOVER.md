@@ -25,6 +25,14 @@ find a specific rule against this so play continues". All of it autonomous (`foo
 - **Camera**: the first stamp and the first cut are shot close and held like a stabbing; VAR is on the body, then on the
   man who did it. Away from a seat, the cut-away covers the stamp, and a stabbing's caption says "AND KEEPS GOING".
 - Checks: `test/atrocity.test.ts`; `tools/rageprobe.ts` counts them; session `atrocity-watch`.
+- **After the critic's first round** (rubric `critics/atrocities-and-leftovers.md`): a stabbing never falls back to a
+  shove line (seven knife lines; once they are used up, nothing); a knifeman who stays gets a short line
+  (`stabbed_stays`) and a second before the first cut, so "He is cutting his face off" comes while he is; the third
+  cut names the part (`mutilate_ear` ... `mutilate_scalp`); the corpse is drawn faceless once the face is taken; the
+  stamp has beats (he steps back two metres, turns, walks back, three stamps 0.57 s apart, stands over it 1.25 s; one
+  a side every 40 s); VAR is 10 to 13 s, the camera on the body, the man who did it, the body, and the verdict over
+  the body; no card line for 10 s after a verdict; other strip lines wait while a VAR banner is up; the blade's glint
+  runs along it (the cross read as a cursor); the intro card waits for the curtain's fade to finish.
 
 ## The start of a match, and the critic's leftovers (3 Dec, late; on the work branch, NOT deployed)
 

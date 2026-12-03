@@ -67,7 +67,9 @@ const FALLBACK: Record<string, string> = {
   held: "save", bar: "post", og_eng: "goal_opp", og_opp: "goal_eng", second_yellow: "red", dissent_second: "second_yellow", dissent_yellow: "yellow",
   clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", assault: "clatter_heavy", offside_wrong: "offside", injury_off: "injury_down",
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
-  stabbed: "clatter_mid", stabbed_ref: "ref_down", stamp: "clatter_heavy", mutilate: "mutilate_more", mutilate_more: "mutilate",
+  // (Never a shove for a stabbing: with the knife lines used up, nothing. Critic, 3 Dec.)
+  stabbed_stays: "stabbed", mutilate: "mutilate_more", mutilate_more: "mutilate",
+  mutilate_ear: "mutilate_more", mutilate_nose: "mutilate_more", mutilate_fingers: "mutilate_more", mutilate_eyes: "mutilate_more", mutilate_throat: "mutilate_more", mutilate_scalp: "mutilate_more",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };
 const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 45, FILLERS = 5;

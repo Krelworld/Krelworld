@@ -80,6 +80,9 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_woodwork": return { key: e.bar ? "bar" : "post", rank: 2 };
     case "fb_foul":
       if (e.phantom) return e.penalty ? { key: "phantom_pen", rank: 5, weird: 1 } : { key: "phantom_fk", rank: 3, weird: 1 };
+      // (Not straight after VAR has found no law against a killing: "He has been sent off" read as the game going back
+      // on its verdict, though it was another man. Critic, 3 Dec.)
+      if ((e.card === "red" || e.card === "second_yellow") && m.conductEnd !== undefined && w.state.tick - m.conductEnd < 600) return null;
       if (e.card === "red") return { key: "red", rank: 5, who: e.by };
       if (e.card === "second_yellow") return { key: "second_yellow", rank: 5, who: e.by };
       if (e.penalty) return { key: `pen_${side(e.team === 0 ? 1 : 0)}`, rank: 5 };
@@ -90,9 +93,11 @@ export function present(e: GameEvent, w: World): Cue | null {
     // A head stamped (ai.ts finishOff): the last time the boot comes down. Carrying on at a body (ai.ts butcher): the
     // first cut, then now and then.
     case "fb_headstamp": return e.final ? { key: "stamp", rank: 5, weird: 2, who: e.on } : null;
-    case "fb_mutilate": return e.n === 0 ? { key: "mutilate", rank: 5, weird: 2, who: e.on } : e.n === 2 ? { key: "mutilate_more", rank: 3, weird: 2, who: e.on } : null;
+    // (The third cut: the booth says what he's at, from the part. Critic, 3 Dec: "no line ever says what he is doing".)
+    case "fb_mutilate": return e.n === 0 ? { key: "mutilate", rank: 5, weird: 2, who: e.on } : e.n === 2 ? { key: `mutilate_${e.part}`, rank: 4, weird: 2, who: e.on } : null;
     // (Its own lines: "He is down and needs treatment. He is moving." went over a dead man. Critic, 3 Dec.)
-    case "fb_stabbed": return { key: e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : "stabbed", rank: 4, weird: 2, who: e.on };
+    // (Staying at the body: a short line, so the one about what he does next comes while he's doing it.)
+    case "fb_stabbed": return { key: e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : e.stays ? "stabbed_stays" : "stabbed", rank: 4, weird: 2, who: e.on };
     // Got at (ai.ts assault): a man goes after one of the other lot, or an official. (A blade: fb_stabbed above.)
     case "fb_assault": return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on } : { key: "assault", rank: 3, weird: 1, who: e.on };
     case "fb_injury": return e.leaves ? { key: "injury_off", rank: 3, who: e.id } : { key: "injury_down", rank: 2, who: e.id };
@@ -149,7 +154,7 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };
     // VAR on a man done to death (authority.ts conductReview): it looks, and finds no law against it.
     case "fb_var_start": return e.what === "penalty" ? null : e.what === "conduct" ? { key: "var_conduct", rank: 5, weird: 2, who: e.on ?? e.by } : { key: "var_start", rank: 5, weird: 1, who: m.officials.referee };
-    case "fb_var_end": if (e.conduct) return { key: "var_conduct_end", rank: 5, weird: 2, who: e.by }; return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
+    case "fb_var_end": if (e.conduct) return { key: "var_conduct_end", rank: 5, weird: 2, who: e.on ?? e.by }; return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
     case "fb_orbit": return { key: "orbit", rank: 4, weird: 2, who: e.by };
     case "fb_orbit_back": return { key: "orbit_back", rank: 2, who: e.by };
     case "fb_routine": return { key: "routine", rank: 4, weird: 2, who: (m.teams[e.team as 0 | 1]?.squad ?? []).find((id) => w.state.actors[id]?.fb?.role === "GK" && w.state.actors[id].fb!.status === "playing") };

@@ -123,7 +123,9 @@ function runPlan(w: World, a: Actor): void {
       a.moveX = a.moveY = 0; n.sitting = true; a.seated = true; n.plan.shift();
       return;
     case "say":
-      say(w, a, t.text); n.plan.shift();
+      // (A routine's line is said once a day: the kit man's socks and the steward's break came round every lap.
+      // Critic, 3 Dec: "no line said twice".)
+      sayOnce(w, a, t.text); n.plan.shift();
       return;
     case "despawn":
       for (const id of [a.hand, ...a.pockets, ...Object.values(a.worn)]) if (id) delete w.state.items[id];

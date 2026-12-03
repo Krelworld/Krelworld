@@ -2071,6 +2071,16 @@ export class StadiumScene extends Phaser.Scene {
       g.fillStyle(0xf2c94c, 1).fillCircle(x + 8 * u, y + 4 * u, 1.9 * u).fillCircle(x - 8.5 * u, y + 2.5 * u, 1.6 * u);
       if (tw < 1) { const s2 = Math.sin(tw * Math.PI) * 8 * u; g.fillStyle(0xffffff, 0.95).fillRect(x - s2, y - 4 * u - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x - 0.7 * u, y - 4 * u - s2, 1.4 * u, s2 * 2); }
     }
+    // A blade on the floor catches the light (owner, 3 Dec: "the knife is hard to see and pick up"): a pale ring under
+    // it and a glint every few seconds, the way the money does. Walking over it picks it up (vitals.ts).
+    if (this.pc) for (const it of Object.values(this.s.items)) {
+      const l = it.loc;
+      if (it.def !== "knife" || l.k !== "ground" || it.onRoof || Math.hypot(l.x - this.pc.x, l.y - this.pc.y) > 16) continue;
+      p3?.at(l.x, l.y, 0.08);
+      const x = P.sx(l.x, l.y), y = P.sy(l.x, l.y), k = [...it.id].reduce((n, ch) => n + ch.charCodeAt(0), 0), tw = (performance.now() / 320 + k * 0.37) % 3.4;
+      g.fillStyle(0xffffff, 0.16).fillEllipse(x, y, 22 * u, 11 * u);
+      if (tw < 1) { const s2 = Math.sin(tw * Math.PI) * 9 * u; g.fillStyle(0xffffff, 0.95).fillRect(x - s2, y - 2 * u - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x - 0.7 * u, y - 2 * u - s2, 1.4 * u, s2 * 2); }
+    }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && this.pc) {
       const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.pc;

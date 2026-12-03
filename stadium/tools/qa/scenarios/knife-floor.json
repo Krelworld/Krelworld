@@ -1,0 +1,23 @@
+{
+ "name": "knife-floor",
+ "seed": "qa-knife",
+ "about": "A knife lying on the floor: can you see it (the glint), and does walking over it pick it up? (owner, 3 Dec: the knife is hard to see and pick up)",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); window.__give('knife','hand'); const id=sc.pc.hand, it=sc.s.items[id]; it.loc={k:'ground',x:sc.pc.x+2.6,y:sc.pc.y+0.6}; sc.pc.hand=null; delete it.leftByPc; window.__kn=id; return 'knife on the floor at '+it.loc.x.toFixed(1)+','+it.loc.y.toFixed(1)" },
+  { "do": "wait", "s": 0.6 },
+  { "do": "shot", "name": "floor-a" },
+  { "do": "wait", "s": 0.4 },
+  { "do": "shot", "name": "floor-b" },
+  { "do": "wait", "s": 0.4 },
+  { "do": "shot", "name": "floor-c" },
+  { "do": "wait", "s": 0.4 },
+  { "do": "shot", "name": "floor-d" },
+  { "do": "eval", "js": "const l=sc.s.items[window.__kn].loc; sc.pc.x=l.x-0.3; sc.pc.y=l.y; return 'stood on it'" },
+  { "do": "wait", "s": 0.8 },
+  { "do": "eval", "js": "const it=sc.s.items[window.__kn]; return 'knife now '+JSON.stringify(it.loc)" },
+  { "do": "shot", "name": "picked-up" }
+ ]
+}

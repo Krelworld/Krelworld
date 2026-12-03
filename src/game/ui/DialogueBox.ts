@@ -177,6 +177,7 @@ export class DialogueBox {
     };
     window.addEventListener("keydown", this.keyHandler);
     scene.input.on("pointerdown", this.ptrHandler);
+    scene.events.on("update", this.padPoll, this);
     scene.events.once("shutdown", () => this.destroy());
     scene.events.once("destroy", () => this.destroy());
   }
@@ -187,8 +188,57 @@ export class DialogueBox {
     this.destroyed = true;
     window.removeEventListener("keydown", this.keyHandler);
     this.scene.input?.off("pointerdown", this.ptrHandler);
+    this.scene.events?.off("update", this.padPoll, this);
     this.typeTimer?.remove();
     this.root.destroy();
+  }
+
+  // ---- a game controller (the user's friend: "I can select things with the controller but cannot exit any dialog
+  // window without using mouse/keyboard"): A or B moves the conversation on (and closes it after the last line),
+  // Y skips like Tab; with choices up, the d-pad or left stick moves a highlight and A picks it
+  private padPrev: boolean[] = [];
+  private padStickAt = 0;
+  private choiceSel = 0;
+  private choiceMark: ((i: number) => void) | null = null;
+  private choiceCount = 0;
+  private padPoll() {
+    const gp = this.scene.input?.gamepad;
+    const pad = gp && gp.total ? gp.getPad(0) : null;
+    if (!pad) return;
+    const now = pad.buttons.map((b) => !!b && b.pressed);
+    const prev = this.padPrev;
+    const hit = (i: number) => !!now[i] && !prev[i];
+    const prevFresh = prev.length > 0;
+    this.padPrev = now;
+    // (the first poll after the box opens only records what is already held: a press that opened it is not ours)
+    if (!prevFresh || !this.active || this.destroyed || this.scene.sys.isPaused() || this.scene.scene.isActive("Menu")) return;
+    if (this.choiceHandler) {
+      const n = this.choiceCount;
+      if (!n) return;
+      let step = 0;
+      if (hit(12) || hit(14)) step = -1;
+      if (hit(13) || hit(15)) step = 1;
+      const sx = pad.leftStick.x;
+      const sy = pad.leftStick.y;
+      const t = this.scene.time.now;
+      if (!step && Math.max(Math.abs(sx), Math.abs(sy)) > 0.6 && t > this.padStickAt) {
+        step = Math.abs(sy) >= Math.abs(sx) ? Math.sign(sy) : Math.sign(sx);
+        this.padStickAt = t + 260;
+      }
+      if (Math.max(Math.abs(sx), Math.abs(sy)) < 0.3) this.padStickAt = 0;
+      if (step) {
+        this.choiceSel = (this.choiceSel + step + n) % n;
+        this.choiceMark?.(this.choiceSel);
+      }
+      if (hit(0)) this.choiceHandler(this.choiceSel);
+      return;
+    }
+    if (hit(3)) {
+      this.skipping = true;
+      this.advance();
+      return;
+    }
+    if (hit(0) || hit(1)) this.advance();
   }
 
   /** Skip the rest of the script and shut the voice up. */
@@ -393,10 +443,18 @@ export class DialogueBox {
       const pick = (i: number) => {
         if (i < 0 || i >= options.length) return;
         synth.play("select");
+        this.choiceMark = null;
+        this.choiceCount = 0;
         this.clearOverlay();
         res(i);
       };
       this.choiceHandler = pick;
+      // (a controller: the d-pad moves this highlight, A picks; only drawn once a pad is connected)
+      const bgs = items.filter((o): o is Phaser.GameObjects.Rectangle => o instanceof Phaser.GameObjects.Rectangle);
+      this.choiceCount = options.length;
+      this.choiceSel = 0;
+      this.choiceMark = (k: number) => bgs.forEach((b, j) => b.setFillStyle(j === k ? 0x2d3360 : 0x1b1e33, j === k ? 1 : 0.96).setStrokeStyle(j === k ? 3 : 2, j === k ? 0xffd23f : UI.accent));
+      if (this.scene.input?.gamepad?.total) this.choiceMark(0);
     });
   }
 
@@ -447,7 +505,17 @@ export class DialogueBox {
         items.push(circle, label, num);
       });
       this.overlay.add(items);
-      this.choiceHandler = pick;
+      this.choiceHandler = (i: number) => {
+        this.choiceMark = null;
+        this.choiceCount = 0;
+        pick(i);
+      };
+      // (a controller: the d-pad moves a ring round the reactions, A picks)
+      const circles = items.filter((o): o is Phaser.GameObjects.Arc => o instanceof Phaser.GameObjects.Arc);
+      this.choiceCount = opts.length;
+      this.choiceSel = 0;
+      this.choiceMark = (k: number) => circles.forEach((c, j) => c.setStrokeStyle(j === k ? 4 : 2, j === k ? 0xffd23f : 0xd0d3d9));
+      if (this.scene.input?.gamepad?.total) this.choiceMark(0);
     });
   }
 

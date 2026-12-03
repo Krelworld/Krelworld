@@ -83,7 +83,7 @@ export interface PadLike { buttons: { value: number; pressed?: boolean }[] }
 /** A button counts when it's pressed, or a trigger's past a third of the way down. */
 export function btnDown(pad: PadLike | null | undefined, i: number): boolean {
   const b = pad?.buttons?.[i];
-  return !!b && (b.pressed || b.value > 0.3);
+  return !!b && (b.pressed || b.value > 0.3) && !padConsumed.has(i);
 }
 export function padHeld(pad: PadLike | null | undefined, action: string): boolean {
   if (!pad) return false;
@@ -95,3 +95,10 @@ export function firstDown(pad: PadLike | null | undefined): number {
   for (let i = 0; i < pad.buttons.length; i++) if (btnDown(pad, i)) return i;
   return -1;
 }
+
+/**
+ * Buttons the controller menu layer (systems/padNav.ts) has just used to confirm, close or skip something: they read
+ * as up for everyone else until they're let go, so the A that closes a dialogue doesn't also throw a punch.
+ * (Always empty with no controller connected.)
+ */
+export const padConsumed = new Set<number>();

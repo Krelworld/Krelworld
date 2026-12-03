@@ -10,6 +10,7 @@ import { runGroupWonk } from "./combat/GroupWonk";
 import { forcedKreltality, kreltality, type Finisher } from "./combat/Kreltality";
 import { vsSplash } from "./gfx/VsSplash";
 import { krelCinema } from "./combat/KrelCinema";
+import { padFocusInfo } from "./systems/padNav";
 
 /**
  * Debug hooks for testing (window.__krel). Not shown anywhere in the UI.
@@ -24,6 +25,8 @@ export function installDebug(game: Phaser.Game) {
     voice,
     recordingFor,
     active: () => game.scene.getScenes(true).map((s) => s.scene.key),
+    /** the controller layer that has the pad right now, and what it has highlighted (pad tests) */
+    padFocus: padFocusInfo,
     /** play just the 3D epilogue over whatever scene is running (loads three.js on demand) */
     k3: async () => (await import("./scenes/ending/krelworld3d")).krelworld3d(game.scene.getScenes(true)[0]),
     newRun: (p: PlayableId = "FLENKY", ngPlus = 0) => G.newRun(p, ngPlus),

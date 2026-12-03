@@ -17,6 +17,7 @@ import { kruncherVictim, sanmikActive } from "../systems/sanmik";
 import { sanmikify } from "../systems/sanmikify";
 import { CINE, playCine as playBeat } from "../gfx/Cine";
 import { krelCue } from "../scenes/KrelCueScene";
+import { GLYPH, padId, padLayer, padOn, stepIndex } from "../systems/padNav";
 
 /** SanMik isn't in CHARACTERS (he's Mikey in a wig): his name colour. */
 const SANMIK_COLOR = 0xb0c4ff;
@@ -177,6 +178,31 @@ export class DialogueBox {
     };
     window.addEventListener("keydown", this.keyHandler);
     scene.input.on("pointerdown", this.ptrHandler);
+    // a controller: A / X / B next line, Y / View skip (Tab), d-pad or stick + A for choices, Start pauses where Esc does
+    const next = () => (this.choiceHandler ? this.padPick() : this.advance());
+    padLayer({
+      scene,
+      id: padId("dialogue"),
+      prio: 10,
+      alive: () => !this.destroyed,
+      when: () => this.active && !this.scene.sys.isPaused() && !this.scene.scene.isActive("Menu"),
+      on: {
+        A: next,
+        X: next,
+        B: () => (this.choiceHandler ? true : this.advance()),
+        Y: () => this.padSkip(),
+        VIEW: () => this.padSkip(),
+        START: () => {
+          if (!PAUSABLE.has(this.scene.scene.key)) return false;
+          this.scene.scene.launch("Menu", { mode: "pause", caller: this.scene.scene.key });
+          this.scene.scene.pause();
+        },
+        UP: () => this.padMove(-1),
+        LEFT: () => this.padMove(-1),
+        DOWN: () => this.padMove(1),
+        RIGHT: () => this.padMove(1),
+      },
+    });
     scene.events.once("shutdown", () => this.destroy());
     scene.events.once("destroy", () => this.destroy());
   }
@@ -207,6 +233,40 @@ export class DialogueBox {
     const r = this.advanceResolve;
     this.advanceResolve = null;
     r?.();
+  }
+
+  // ---- controller: a highlight over the choices / reactions
+  private padItems: { on: () => void; off: () => void }[] = [];
+  private padFocus = -1;
+
+  private padSkip() {
+    if (this.choiceHandler) return true;
+    this.skipping = true;
+    this.advance();
+  }
+
+  private padMove(by: number) {
+    if (!this.choiceHandler || !this.padItems.length) return false;
+    this.padItems[this.padFocus]?.off();
+    this.padFocus = stepIndex(this.padFocus, this.padItems.length, by);
+    this.padItems[this.padFocus]?.on();
+    synth.play("select");
+  }
+
+  private padPick() {
+    if (!this.choiceHandler) return;
+    if (this.padFocus < 0) return this.padMove(1);
+    this.choiceHandler(this.padFocus);
+  }
+
+  /** New choices on screen: with a pad connected the first one starts highlighted. */
+  private padChoices(items: { on: () => void; off: () => void }[]) {
+    this.padItems = items;
+    this.padFocus = -1;
+    if (padOn() && items.length) {
+      this.padFocus = 0;
+      items[0].on();
+    }
   }
 
   private talkKey: string | null = null;
@@ -335,6 +395,8 @@ export class DialogueBox {
     this.overlay.removeAll(true);
     this.overlay.setY(0);
     this.choiceHandler = null;
+    this.padItems = [];
+    this.padFocus = -1;
   }
 
   /** Messenger-style notification bubble at the top. */
@@ -375,6 +437,7 @@ export class DialogueBox {
     return new Promise((res) => {
       this.clearOverlay();
       const items: Phaser.GameObjects.GameObject[] = [];
+      const padItems: { on: () => void; off: () => void }[] = [];
       const top = 360 - options.length * 40 - (title ? 30 : 0);
       if (title) items.push(this.scene.add.text(W / 2, top - 6, title, { fontFamily: FONT, fontSize: "15px", color: "#ffd23f", fontStyle: "bold" }).setOrigin(0.5, 1));
       options.forEach((o, i) => {
@@ -388,6 +451,7 @@ export class DialogueBox {
           pick(i);
         });
         items.push(bg, t);
+        padItems.push({ on: () => bg.setFillStyle(0x2d3360, 1).setStrokeStyle(3, 0xffffff), off: () => bg.setFillStyle(0x1b1e33, 0.96).setStrokeStyle(2, UI.accent) });
       });
       this.overlay.add(items);
       const pick = (i: number) => {
@@ -397,6 +461,7 @@ export class DialogueBox {
         res(i);
       };
       this.choiceHandler = pick;
+      this.padChoices(padItems);
     });
   }
 
@@ -423,8 +488,9 @@ export class DialogueBox {
       if (key) items.push(this.scene.add.image(x + 40, 190, key).setDisplaySize(44, 44));
       items.push(this.scene.add.text(x + 70, 128, CHARACTERS[from]?.name ?? from, { fontFamily: FONT, fontSize: "14px", color: "#65676b", fontStyle: "bold" }));
       items.push(this.scene.add.text(x + 88, 172, message, { fontFamily: PIXEL_FONT, fontSize: "16px", color: "#050505", wordWrap: { width: bw - 140, useAdvancedWrap: true } }));
-      items.push(this.scene.add.text(W / 2, 272, "REACT  (1-5 or click)", { fontFamily: FONT, fontSize: "12px", color: "#65676b" }).setOrigin(0.5, 0));
+      items.push(this.scene.add.text(W / 2, 272, padOn() ? `REACT  (◀ ▶  then ${GLYPH.A})` : "REACT  (1-5 or click)", { fontFamily: FONT, fontSize: "12px", color: "#65676b" }).setOrigin(0.5, 0));
       const opts = options.length ? options : (["LIKE", "LOVE", "LAUGH", "ANGRY", "SEEN"] as ReactionChoice[]);
+      const padItems: { on: () => void; off: () => void }[] = [];
       const pick = (i: number) => {
         if (i < 0 || i >= opts.length) return;
         this.clearOverlay();
@@ -445,9 +511,20 @@ export class DialogueBox {
         });
         circle.on("pointerdown", () => pick(i));
         items.push(circle, label, num);
+        padItems.push({
+          on: () => {
+            circle.setScale(1.15).setStrokeStyle(3, 0x0084ff);
+            label.setScale(1.15);
+          },
+          off: () => {
+            circle.setScale(1).setStrokeStyle(2, 0xd0d3d9);
+            label.setScale(1);
+          },
+        });
       });
       this.overlay.add(items);
       this.choiceHandler = pick;
+      this.padChoices(padItems);
     });
   }
 
@@ -457,6 +534,8 @@ export class DialogueBox {
     this.active = true;
     this.skipping = false;
     this.root.setVisible(true);
+    // (the hint names the pad's buttons only while one is connected)
+    if (padOn()) this.hint.setText(`▼ ${GLYPH.A} next   ·   ${GLYPH.Y} skip`);
     const s = G.s;
     // the banter level as the script starts (a change in the pause menu kicks in from the next one)
     const banter = clampBanter(s.banter);

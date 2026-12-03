@@ -5,6 +5,7 @@ import { fitTall, heightId, isHeightKey } from "../../data/heights";
 import { installHdScale, type ArtManifest } from "../gfx/HD";
 import { WONK_ART } from "../gfx/Censor";
 import { loadVfx, makeVfxAnims, type VfxDef } from "../gfx/Vfx";
+import { attachPadNav } from "../systems/padNav";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -65,6 +66,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
+    // controller menu navigation (does nothing until a pad is connected)
+    attachPadNav(this.game);
     // Opened straight from a downloaded file: the browser won't let the page load its art and music,
     // so everything falls back to the old placeholder graphics. Say so, rather than just looking broken.
     if (location.protocol === "file:" && !this.textures.exists("bld_TOWN_HALL")) {

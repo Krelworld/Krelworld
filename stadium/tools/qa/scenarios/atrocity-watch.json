@@ -179,7 +179,7 @@
   {
    "do": "until",
    "event": "fb_var_start",
-   "max": 30
+   "max": 60
   },
   {
    "do": "shot",

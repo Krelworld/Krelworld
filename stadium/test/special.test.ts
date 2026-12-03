@@ -343,8 +343,10 @@ test("three lines and a knife: give it him and, in play, he stabs one of theirs 
     const st = ev.find((e) => e.type === "fb_stabbed")!;
     assert.ok(st && st.by === man.id, "he used it");
     assert.ok(s.actors[st.on].dead, "and the other one's dead (owner, 3 Dec: \"if you give them a weapon it gets fatal\")");
-    run(g, 3);
-    // (Seen, missed, or nobody to see it: the rest of them are out for blood too, and the referee may be on the floor.)
-    assert.ok(ev.some((e) => /^fb_foul(_missed|_unjudged)?$/.test(e.type) && e.by === man.id), `a foul, seen or not: ${ev.filter((e) => /foul|ref_down|halt|stabbed/.test(e.type)).map((e) => e.type + ":" + e.by).join(" ")} phase ${s.match!.phase}`);
+    // (He may stay and carry on at the body first, 5 to 8 s: the ruling comes after. Owner, 3 Dec.)
+    for (let i = 0; i < 14 * 60 && !ev.some((e) => (/^fb_foul(_missed|_unjudged)?$/.test(e.type) || e.type === "fb_var_start" && e.what === "conduct") && e.by === man.id); i++) stepGame(g);
+    // (Seen, missed, nobody to see it, or VAR looking at it: the rest of them are out for blood too, and the referee
+    // may be on the floor.)
+    assert.ok(ev.some((e) => (/^fb_foul(_missed|_unjudged)?$/.test(e.type) || e.type === "fb_var_start" && e.what === "conduct") && e.by === man.id), `a foul, seen or not: ${ev.filter((e) => /foul|ref_down|halt|stabbed|var/.test(e.type)).map((e) => e.type + ":" + e.by).join(" ")} phase ${s.match!.phase}`);
   } finally { setPace({ kickoffAt: 330, calm: false }); }
 });

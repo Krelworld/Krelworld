@@ -52,7 +52,8 @@ export class Broadcast {
     const who = c.who, k = c.key, parts: Part[] = [];
     const keeper = (t: 0) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
     // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
-    if (stab) parts.push({ who, span: 8, ms: e.type === "fb_mutilate" ? 4600 : 3400 });
+    // (A knifeman who stays at the body: the shot stays with him through it, 5 to 8 s; it had gone back to the ball.)
+    if (stab) parts.push({ who, span: 8, ms: e.type === "fb_stabbed" && e.stays ? 6500 : 3400 });
     // VAR on it: the body while they look; then the man who did it, staying on.
     else if (k === "var_conduct") parts.push({ who, span: 12, ms: 3200 });
     else if (k === "var_conduct_end") parts.push({ who, span: 11, ms: 3000 });

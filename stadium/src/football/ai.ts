@@ -436,7 +436,11 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor): void {
   if (chance(rng, finish)) { w.bus.emit({ type: "fb_injury", t: tick, id: v.id, team: vf.team, leaves: true }); queueSub(w, m, v, "injured"); }
   // (Owner, 3 Dec: the head stamp, "to potentially play when players are on coke".) Now and then he isn't done: once
   // the man's on the floor he goes back and stamps on his head till it goes. Likelier on the KILL talk.
-  else if (chance(rng, out > 1 ? 0.3 : 0.12)) fb.finish = { on: v.id, at: tick + 34, n: 0, next: tick + 34, until: tick + 60 * 6 };
+  // (At most one a side every 40 s: three in a minute in the first phone session.)
+  else if (tick - (m.stampAt?.[fb.team] ?? -1e9) > 60 * 40 && chance(rng, out > 1 ? 0.25 : 0.1)) {
+    fb.finish = { on: v.id, at: tick + 34, n: 0, next: tick + 34, until: tick + 60 * 6 };
+    (m.stampAt ??= [-1e9, -1e9])[fb.team] = tick;
+  }
   v.vx = (dx / dd) * (kind === "kick" ? 7 : 5.5); v.vy = (dy / dd) * (kind === "kick" ? 7 : 5.5);
   // The referee may see it (it's off the ball: often he doesn't). Seen, it's a booking; the head, nearer a red.
   m.pending.push({ kind: "foul", t: tick + 40, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: kind === "headbutt" ? 1.05 : kind === "kick" ? 0.7 : 0.75, offBall: Math.hypot(b.x - v.x, b.y - v.y) > 6 });

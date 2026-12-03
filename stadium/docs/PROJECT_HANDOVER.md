@@ -2,6 +2,30 @@
 
 **Updated 3 Dec 2026: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## Head stamps, carrying on at a body, and VAR finding no law (3 Dec, night; on the work branch, NOT deployed)
+
+The owner: "add the head stomping/crushing mechanic to potentially play when players are on coke, and sometimes
+they'll continue stabbing/mutilating players when they're dead as the commentators are like oh no he's cutting off
+his face! And then there's like sometimes a pause in play for VAR review and it can come back like saying VAR can't
+find a specific rule against this so play continues". All of it autonomous (`football/ai.ts`, `authority.ts`):
+- **Head stamp** (`finishOff`): a got-at man who has floored somebody (not off injured) sometimes goes back and stamps
+  on his head: 12% wired, 30% on the KILL talk. Three stamps (`fb_headstamp` n 0..2); the third bursts it (`v.splat`);
+  `knife.ts` kills him and emits `headsplat`, so the view's own stamp (boot, crunch, head burst, bits, pool) plays.
+- **Carrying on at the body** (`butcher`): after a stabbing, 35% (55% on the KILL talk) the knifeman stays 5 to 8 s
+  cutting (`fb_mutilate`: the face first, which comes away into his hand in the view, then ear, nose, fingers, eyes,
+  throat, scalp). He sees it through a stoppage (`unfinished`, asked by `restarts.ts` too: at a free kick he had been
+  walking off to his place). The referee takes it in 2.5 s after he's done (severity 2.4: a red, if seen).
+- **VAR** (`conductReview`): a ruling on a stabbing or a stamp (severity 2 or more), 60% of the time and at most once
+  every 150 s, goes to VAR instead: play halts (`halted: "var"`), checks every 3 to 5 s ("LAW 12: READING IT
+  AGAIN"...), then `fb_var_end` with `conduct`: "No specific law against this. Play continues." No card.
+- **Commentary**: new keys `stabbed`, `stabbed_ref`, `stamp`, `mutilate` ("He is cutting his face off. He is cutting off
+  his face."), `mutilate_more`, `var_conduct`, `var_conduct_end`, recorded with the existing library voices (56
+  recordings, under 3,000 characters). Tier-1 lines must not assume a repeat: the tier is how strange the match has
+  got, reached early in a coked one.
+- **Camera**: the first stamp and the first cut are shot close and held like a stabbing; VAR is on the body, then on the
+  man who did it. Away from a seat, the cut-away covers the stamp, and a stabbing's caption says "AND KEEPS GOING".
+- Checks: `test/atrocity.test.ts`; `tools/rageprobe.ts` counts them; session `atrocity-watch`.
+
 ## The start of a match, and the critic's leftovers (3 Dec, late; on the work branch, NOT deployed)
 
 The owner sent a phone screenshot: a black screen with the bare HUD on it ("ENG 0-0 OPP 0:00", "Outside the

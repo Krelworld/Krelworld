@@ -320,6 +320,8 @@ export interface MatchState {
   chain?: { team: TeamIdx; n: number };
   /** VAR looking at something done to a man on the floor (authority.ts conduct): play is stopped while it looks. */
   conduct?: { c: Candidate; until: number; next: number; step: number };
+  /** The tick each side last went back to stamp on a head (ai.ts strike): one now and then. */
+  stampAt?: [number, number];
   /** The tick the last of those reviews began (one now and then, not one per body). */
   conductAt?: number;
   /** A goal under VAR review: the candidate, when the review ends, and the next check's tick. */

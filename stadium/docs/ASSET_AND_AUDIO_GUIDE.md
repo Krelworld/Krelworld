@@ -72,6 +72,9 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   the officer "Julian" (`7p1Ofvcwsv7UBPoFNcpI`); his radio "Sally Ford" (`kBag1HOZlaVBH7ICPE8x`). The pitch and
   tone treatments for Shezleigh and the kids are this session's guess at the opening's, which were not recorded.
   Sound effects (ElevenLabs, unheard): `evs_belch`, `evs_knock`, `evs_creak`, `evs_rack`, `evs_shotgun`.
+- **The coach's later lines (3 Dec, unheard):** `op_c_k14` to `op_c_k17`, `op_c_g9`, `op_c_g10` (44.1 kHz mono, 96 kbps, levelled to the
+  scene's first set), made by `tools/coach_lines.py`: Kev "Eastend Steve", Grozz "KD GROZZ", the newer model with a short direction in
+  brackets (a long one gets read out), each take read back by speech-to-text. To add a line: the script's table, `LINES` and `coach()` in `opening.ts`.
 - **Grozz's fight lines (2 Dec, unheard):** 50 more in `pcvoices.json` (`strike`, `ko`, `stomp`, and new pools `snap`, `rip`, `throwhead`, `gloat`), 100 recordings
   `pc_*.mp3` and `pc_*_drag.mp3`, made by `tools/grozz_barks.py` in "KD GROZZ" on the newer model with a direction in brackets; the falsetto takes are
   nudged up two semitones with the formants kept. About 8,800 characters.

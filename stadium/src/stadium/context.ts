@@ -25,7 +25,7 @@ import { defOf, hasProp } from "../core/items";
 import type { Action, Actor, Item } from "../core/types";
 import { possibleVerbs } from "../core/verbs";
 import type { World } from "../core/world";
-import { areaAt, dogPost, SPOTS, VENUE } from "./layout";
+import { areaAt, dogPost, PACE, SPOTS, VENUE } from "./layout";
 import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS } from "./rules";
 import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
@@ -276,8 +276,12 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     for (const a of Object.values(s.actors)) {
       if (!a.dead || Math.hypot(a.x - pc.x, a.y - pc.y) > 1.8) continue;
       const name = personName(a);
-      push(`Cut off ${name}'s face`, 46, { verb: "flay", ...base, arg: "face", target: { k: "actor", id: a.id } });
-      push(`Cut off ${name}'s hands`, 44, { verb: "flay", ...base, arg: "hands", target: { k: "actor", id: a.id } });
+      // A man in a uniform, or one of the match: his face is the point of him, so with a blade out it is the big
+      // button, above going through his pockets (owner, 3 Dec: "more heavy hints in-game"). Short, so the button
+      // shows all of it ("Cut off Steward Dennis's face" lost its last word); the marker says whose.
+      const worth = !!a.off || !!a.fb || a.npc?.role === "steward" || a.npc?.role === "police";
+      if (!s.stadium!.flags[`face_${a.id}`]) push(worth && PACE.calm ? "Cut the face off" : `Cut off ${name}'s face`, worth && PACE.calm ? 58 : 46, { verb: "flay", ...base, arg: "face", target: { k: "actor", id: a.id } });
+      if (!s.stadium!.flags[`hands_${a.id}`]) push(`Cut off ${name}'s hands`, 44, { verb: "flay", ...base, arg: "hands", target: { k: "actor", id: a.id } });
     }
   }
 

@@ -1,6 +1,63 @@
 # Project handover
 
-**Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Since the deploy below (3 Dec, NOT merged, NOT deployed): the face hints and a playability audit's findings, the first two sections, on branch `claude/playability-intuition-audit-1i595l`.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+## The face, hinted (3 Dec, after the deploy; on branch `claude/playability-intuition-audit-1i595l`, NOT merged, NOT deployed)
+
+The owner: "Game should also hint at the player about cutting the faces off of officials and wearing them. Maybe some
+more open hints could be added to the opening cutscene conversation between Grozz and the other guy on the coach about
+playstyles. And some more heavy hints in-game". Built in the audit session, which may only push to its own branch:
+**merge `claude/playability-intuition-audit-1i595l` into `claude/determined-lamport-hhdywr` before the next deploy.**
+- **The coach** (`opening.ts coach()`, after "fair means or foul"): six new voiced lines. Kev: a uniform only gets you
+  so far, they know each other's faces; his mate Terry cut the face off a dead linesman, wore it, ran the line all
+  afternoon, "Got a commendation"; Grozz: "What, you just cut the face off and wear it?"; Kev: dead first, and a proper
+  blade, the army surplus shop sells knives; Grozz: "Kill 'em. Cut the face off. Wear it. Got it."; Kev: or get at the
+  match itself (their drinks, the ball, the whistle, "Could be you in the black, son. Could be you in the shirt.").
+  `op_c_k14..k17`, `op_c_g9`, `op_c_g10`, recorded by `tools/coach_lines.py` (Kev "Eastend Steve", Grozz "KD GROZZ"),
+  each take read back by speech-to-text; four takes redone (three spoke their direction aloud, one slurred "does 'em",
+  reworded to "sells knives"). About 2,000 characters. The scene is roughly 45 s longer.
+- **In the game** (game build only, no dice):
+  - A lead, "A dead man's face" (`entries.ts LEADS`), written down when any of the below is heard; tracking it points
+    at the surplus shop's counter, or at a steward once he has a knife.
+  - Three overheard tips (`chatter.ts TIPS`): a dead steward's face, the referee's, a copper's.
+  - Over a body with no blade out, Grozz has the thought in his own bubble (`knife.ts stepFaceThought`): once for a
+    man in a uniform or of the match ("Steward's face, that. If I had a blade I'd have it off him. Then I'm him."),
+    once for anybody else. Not voiced.
+  - In a steward's vest with his own face, the steward who sees through it says so ("That's one of our vests. That's
+    not one of our faces.", `security.ts`); a real copper likewise (`police.ts`); thrown out within 90 s of that, the
+    hint says the clothes were right and the face wasn't.
+  - With a blade out over a dead steward, copper, official or footballer the big button is "Cut the face off" (above
+    Search; `context.ts`), with "A face you can wear. In his clothes, you're him." The body is ringed as somewhere the
+    knife is some use (`itemhelp.ts`).
+  - The cards for the knife, the hi-vis, the police uniform and the referee's kit, and the line before putting a
+    uniform on (`outcomes.ts`), each say what a face adds.
+- Checks: `test/facehint.test.ts` (4); `roles`, `custody`, `hands`, `gobs`, `lifecycle`, `blades`, `core`, `phone`,
+  `scheme_bent`, `health`, `vitals`, `maim` pass. Session `face-hints` (the thought, the lead, the ring, the button,
+  the cutting: seen on an emulated iPhone 13, 0 page errors). The coach scene stepped through line by line in the
+  same browser: all six lines seen in order over the right speaker, 0 page errors. **Not seen:** the steward's and
+  the copper's lines on screen (test only); the ejection hint. **Nothing heard by anyone. No critic has been run on
+  this.** The slow suites (`stadium`, `new`) were not run in full, nor the stress sessions.
+
+## Playability audit against the second deep-research report (3 Dec; findings only, nothing built)
+
+The owner uploaded "Knockout Day: Quarter-Final Focus" (ChatGPT) and asked for a cross-check; its sections 8, 9 and 13
+(thirty gameplay ideas, combinations, playthroughs) are rejected as whimsical. Checked against the code by probe:
+1. **No rule for a destroyed team once play has started.** All of Portugal and each substitute killed mid-match:
+   England scored 28 into an empty net to full time. Both sides wiped out: the clock ran on over an empty pitch.
+   The forfeit under seven (`kickoff.ts`) is before kick-off only. Suggested: the same rule mid-match, through VAR
+   and Law 3, deadpan. Owner to decide what happens with both sides under seven, and whether it makes coke and a
+   knife too sure a win.
+2. **A dead substitute comes on.** `knife.ts kill` only removes a man who is `playing`; one killed on the bench stays
+   `bench` and `restarts.ts queueSub` picks him. Small fix.
+3. **Footballers and officials see nothing off the pitch.** Six England players stabbed in their dressing room with
+   ten team-mates present: no witnesses, nobody spoke or moved (`security.ts witnessesOf` leaves out players and
+   officials; `rules.ts` reactions are fans and locals only). Either they react or it is made a visible joke.
+4. **No first-time human has played** (`docs/playtest-observer.md`, `?playtest`: unused).
+5. Start money £40, ticket £45, special balls £50 to £95: deliberate, but the bible's "buys a ticket, drinks a pint
+   and watches" is not possible at the start. Owner's call.
+6. The magnetic ball (27 of 30) and ALL OUT ATTACK (26 of 30) are at the win-rate ceiling.
+Smaller: the wayfinding post at the start is cropped at the screen edge on arrival; door signage (open or locked)
+still open. Awaiting the owner's decisions; none of 1 to 6 is built.
 
 ## The end of him, saves, Quick start, footage on the news, the crowd's lip (3 Dec, late night; deployed 3 Dec 17:24 UTC)
 

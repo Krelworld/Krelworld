@@ -1,0 +1,27 @@
+{
+ "name": "face-hints",
+ "seed": "qa-face",
+ "about": "The face, hinted in the game (owner, 3 Dec): over a dead steward with no blade out Grozz has the thought and a lead is written down; with a knife out the body is marked as a face to take, the knife's card says so, and the button offers it.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s, pc=sc.pc; const a=Object.values(s.actors).filter(x=>x.npc&&x.npc.role==='steward'&&!x.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; a.x=pc.x+1.2; a.y=pc.y+0.3; a.dead=true; a.downUntil=Number.MAX_SAFE_INTEGER; a.moveX=a.moveY=0; a.npc.plan=[]; a.npc.goal=null; a.npc.bubble=null; s.stadium.flags['found_'+a.id]=1; window.__body=a.id; return 'dead steward '+a.name" },
+  { "do": "wait", "s": 1.2 },
+  { "do": "shot", "name": "thought" },
+  { "do": "wait", "s": 1.2 },
+  { "do": "shot", "name": "thought-b" },
+  { "do": "wait", "s": 4 },
+  { "do": "eval", "js": "window.__give('knife','hand'); return 'knife in hand'" },
+  { "do": "wait", "s": 0.8 },
+  { "do": "shot", "name": "knife-card" },
+  { "do": "wait", "s": 3 },
+  { "do": "shot", "name": "knife-out" },
+  { "do": "option", "match": "face" },
+  { "do": "wait", "s": 1.5 },
+  { "do": "shot", "name": "cutting" },
+  { "do": "wait", "s": 6 },
+  { "do": "shot", "name": "after" },
+  { "do": "eval", "js": "return JSON.stringify({lead: !!sc.s.stadium.flags.lead_faces, face: Object.values(sc.s.items).some(i=>i.def==='face')})" }
+ ]
+}

@@ -430,7 +430,7 @@ export class StadiumScene extends Phaser.Scene {
       this.newsEvents(e);
       this.callTriggers(e);
       if (e.type === "stole") this.hint(e.what === "ticket" ? "You lifted a ticket." : `You lifted £${e.amount}.`);
-      if (e.type === "ejected" && e.who === this.s.stadium!.pc) this.hint(e.soft ? "Walked back to the coach. Nothing taken, nobody's remembered you. Try something else." : e.taken.length ? `Thrown out. They took your ${e.taken.join(", ")}.` : "Thrown out. They'll know your face now.");
+      if (e.type === "ejected" && e.who === this.s.stadium!.pc) this.hint(e.soft ? "Walked back to the coach. Nothing taken, nobody's remembered you. Try something else." : this.s.tick - (this.s.stadium!.flags.seenThroughAt ?? -1e9) < 60 * 90 ? "Thrown out. The clothes were right. The face wasn't: one of theirs, cut off and worn, would have done it." : e.taken.length ? `Thrown out. They took your ${e.taken.join(", ")}.` : "Thrown out. They'll know your face now.");
       // Frogmarched: fade to black first; the move happens in the dark; the camera's already there when it lifts.
       // (Not while the grab is being shown: it ends in its own dip, and the cut happens in that. Two dips, with the
       // grab lit between them, was the "flashes through three or four views" the owner saw on 3 Dec.)

@@ -3,7 +3,8 @@ import { shrugOff } from "./coke";
 import { maybeSnitch } from "./witness";
 import { climb, ladderNear, roofOf, roofs } from "./roofs";
 import { appearance, looksPermitted } from "../core/identity";
-import { blowCover, coverBlown, outOfPlace } from "./roles";
+import { blowCover, coverBlown, outOfPlace, seesThrough } from "./roles";
+import { hearLead } from "./entries";
 import { defOf, hasProp, moveItem } from "../core/items";
 import { registerVerb } from "../core/verbs";
 import { chance, pick } from "../core/rng";
@@ -289,6 +290,13 @@ export function stepSecurity(w: World, g: Actor): void {
         // The police are not interested in who is allowed where; only in crimes.
         const tr = n.job === "police" ? 0 : trespass(w, t, area, g);
         if (tr) rate += tr * (Math.hypot(t.vx, t.vy) > 3 ? 1.6 : 1);
+        // The clothes are right and the face is wrong (roles.ts seesThrough): he says so, which is how the player
+        // learns a uniform wants its owner's face (owner, 3 Dec). Once every couple of minutes, from whoever sees it.
+        if (tr && PACE.calm && t.id === st.pc && tick > (st.flags.seenThroughSaid ?? 0) && !coverBlown(w, t) && seesThrough(w, g, t)) {
+          st.flags.seenThroughSaid = tick + 60 * 120; st.flags.seenThroughAt = tick;
+          const text = "That's one of our vests. That's not one of our faces.";
+          say(w, g, text, 5); hearLead(w, text);
+        }
         if (appearance(s, t).alarming) rate += 1.4;
         rate += wantedMatch(w, g, t);
         // Gate staff only worry about people near their post.

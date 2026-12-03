@@ -1,6 +1,85 @@
 # Project handover
 
-**Since the deploy below (3 Dec, NOT merged, NOT deployed): the face hints and a playability audit's findings, the first two sections, on branch `claude/playability-intuition-audit-1i595l`.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Since the deploy below (3 Dec, NOT merged, NOT deployed): the owner's rulings on the playability audit built (the first section), and the face hints (the second), on branch `claude/playability-intuition-audit-1i595l`. Merge it into `claude/determined-lamport-hhdywr` before the next deploy.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+## The audit's rulings built: a side wiped out, dead substitutes, witnesses, £50, balance, Ideas (3 Dec, late; on branch `claude/playability-intuition-audit-1i595l`, NOT merged, NOT deployed)
+
+The owner uploaded "Knockout Day: Quarter-Final Focus" (ChatGPT) and asked for a cross-check; its sections 8, 9 and 13
+(thirty gameplay ideas, combinations, playthroughs) are rejected as whimsical. Six findings went to him; he ruled on each,
+asked for a general playability and balance audit to carry on ("not totally overwhelm the player with interactivity"),
+and for a chime with something to press when a way in or a way at the match is started. **Another session was building
+on the game at the same time: the work branch had not moved (still `fee9219`) when this was pushed. Fetch and merge.**
+
+1. **A side killed to a man is still beaten on the pitch** (his ruling: "Seems good that England just decimate it…
+   with added commentary bits either expressing bafflement about their absence (if they've been killed elsewhere) or
+   horror (if it's on pitch) and special lines in the post match broadcast"). No rule ends the match; England have to score.
+   - `football/match.ts headcount()`: once per step down per side (short of eleven by three, or with two dead; under
+     seven; none), `fb_headcount { team, n, level, where }`; where is "pitch" if half the missing are lying on it, else
+     "gone". A red card or two is not "short". It waits for pending substitutions.
+   - `football/present.ts`: `men_short_{opp,eng}`, `men_few_{opp,eng}_{pitch,gone}`, `men_none_{opp,eng}_{pitch,gone}`;
+     `kill_pitch` (somebody who is not a footballer kills one on the pitch in play, at most one call in nine seconds);
+     `goal_empty_{eng,opp}` (a goal against a side with nobody on the pitch, six times in ten, until the lines run out).
+     52 new exchanges in `commentary.json`, 103 recordings (`tools/commentary.py`), a sample read back by speech-to-text.
+   - The evening (`aftermath.ts digest`): facts `opp_wiped_pitch`, `opp_wiped_gone`, `opp_few`, `eng_wiped_pitch`,
+     `eng_wiped_gone`, `eng_few`, ahead of everything else, each with Penelope's line and a strap ("Opposing team dead on
+     pitch"); "a footballer was killed" is not read as well. Six recordings (`tools/evening.py`), all read back.
+   - A side that never took the field is still the forfeit before kick-off (`kickoff.ts`), unchanged.
+2. **A dead man is never sent on** ("Fix the dead substitutes thing"): `knife.ts kill` takes a man killed on the bench off
+   the sheet and out of any pending change; `restarts.ts` never picks or brings on the dead. The dead are replaced by
+   the living at the next stoppage, as before.
+3. **Footballers and officials see what is done in front of them** ("Fix it"): `security.ts offDuty` (before the match,
+   at a break, after it, or not playing) makes them witnesses (`witnessesOf`); `rules.ts` on a blow or a killing within
+   nine metres and in sight: the nearest says so ("That's Pickles. That's Pickles's insides."), and up to eighteen get
+   away from it at a run to somewhere they can reach (`npc.ts teamWalk`, `Npc.scared`), 22 s for a killing, 7 for a
+   blow; substitutes walk back to their bench after. Men in play still see nothing. **Consequence: a killing in a full
+   dressing room is now a witnessed murder (armed police).** Before this it was free.
+4. **First-time play:** the owner says he has played it. The observer tooling (`docs/playtest-observer.md`) is still unused.
+5. **He starts with £50** ("£50 sure. That works"): `campaign.ts`. Del's ticket (£45) is in reach at once and leaves a
+   fiver; a knife (£25) and a laxative (£12) is the other way to spend it. The opening's "+£50", the coach's two lines
+   (`op_c_g5` "I've only got fifty quid.", `op_c_k9` "Fifty quid? Ticket office wants sixty. There's a fella called Del
+   does 'em for forty-five, and then you're skint. Or keep your money and get creative…") and Shezleigh's cut-off phone
+   line (`v_ph_shez_cut2`, "Where's my fifty quid") re-recorded and read back. A saved game keeps what it had.
+6. **Single preparations slightly less overpowered** (`tools/prep-balance.ts`, `tools/ball-balance.ts`, 30 seeded
+   matches; untouched England win 13):
+   - **Magnetic ball: 28 to 23.** The goal still goes in every time (30 of 30). The side it went in against are "up for
+     it" (the existing football state `motivated`) for 90 seconds (`balls.ts`). Up for it to half-time was 17, to the end
+     14: that state is strong.
+   - **ALL OUT ATTACK: 26 to 21.** It lasts until it has cost them a goal: their manager tears the sheet down
+     (`preparations.ts installPrepWatch`, `prep_off`, the strap "TORN DOWN"); the line before pinning it says so. Torn
+     down after two goals was still 27; coming back sooner made no difference.
+   - Springs alone 20. Springs with celebrations (two preparations) was 27 and is untouched.
+7. **Ideas** (his words: "a cool microtonal Japanese chip tune sound effect (vary these) with an onscreen thing that you
+   can press that suggest what you can maybe do with said item… not too obnoxious or repetitive or spammy… some way of
+   seeing ideas and what to do with items that's intuitive and not too much of a text dump… produced in eleven labs").
+   **This overrides "no jingles" for this one sound, on his word.**
+   - Six chimes, `idea_1` to `idea_6` (ElevenLabs sound effects, about a second each, quiet: played at half volume),
+     chosen from eight by their spectrograms. **Nobody has heard them.** All six play before any comes again; never two
+     inside 25 seconds (an idea sooner than that gets the old quiet note). `stadium.ts ideaChime`.
+   - The chip (`#ideaChip`, left edge, above the bag): the thing's picture and name, ten seconds, then gone. Shown when
+     something in `itemhelp.ts WAY_ITEMS` (34 things that open a way in or a way at the match; not things that are only
+     weapons) first comes into his hands that match day, and when a way in is overheard (in place of the "New lead" toast).
+   - Pressed: the bag opens at a third tab, **Ideas** (`hands.ts openIdeas`): what he has on him and a line for what
+     each is for; then up to six ways in he has heard about, newest first, a line each, with "Show me" (tracks it). Tap
+     a thing: it comes out and where it works lights up. Nothing he hasn't got or heard is listed. The start card's last
+     line says where it is. The Notebook is unchanged.
+8. **The "…" list is about one person** (found by the audit: sampled at 110 people and places, the game offers a
+   median of 3 actions, but in a queue 14 or 15, every action three times over for the three nearest people).
+   `stadium.ts moreList`: the place, and whoever the main button is about, else the nearest; anyone else has their own
+   ring (tap them). A knot of supporters with a pint in hand: 9 offered, 5 listed.
+- Also: the tannoy says "an England supporter".
+- **Checks.** `test/wipeout.test.ts` (6), `test/ideas.test.ts` (4), new cases in `prep` and `balls`; see the test line
+  at the end of this section. Sessions on an emulated iPhone 13, 0 page errors each: `wipeout` (eleven dead in their
+  blood on the pitch, "England are passing it round the bodies. Lovely triangles. God forgive me." on the commentary
+  strap, England score, "It is shooting practice…"), `dressing-room` (the room empties inside a second of the stabbing;
+  the shout is in the event log, off the frame; the tannoy follows), `ideas` (chip for the wrench, Ideas tab, a lead's
+  chip, "Show me" tracking it, the chip gone after ten seconds; sound log: one chime then two quiet notes), `more-crowd`,
+  the evening with `opp_wiped_pitch` (the strap and Penelope's line), the coach scene stepped through (both money lines).
+  **Not seen:** `men_*_gone`, `kill_pitch` and England's versions on screen (test only); TORN DOWN and the visitors
+  "up for it" after a magnet goal on screen (test only). **Nothing heard by anyone. No critic has been run on any of
+  this** (to save usage; the owner was told).
+- **Still open from the audit:** the wayfinding post at the start is cropped at the screen edge on arrival; door
+  signage (open or locked). Both sides wiped out: the clock still runs on over an empty pitch (each side's absence is
+  called once). Substitutes sit in the dressing room all match; that is how it was.
 
 ## The face, hinted (3 Dec, after the deploy; on branch `claude/playability-intuition-audit-1i595l`, NOT merged, NOT deployed)
 
@@ -37,27 +116,6 @@ playstyles. And some more heavy hints in-game". Built in the audit session, whic
   same browser: all six lines seen in order over the right speaker, 0 page errors. **Not seen:** the steward's and
   the copper's lines on screen (test only); the ejection hint. **Nothing heard by anyone. No critic has been run on
   this.** The slow suites (`stadium`, `new`) were not run in full, nor the stress sessions.
-
-## Playability audit against the second deep-research report (3 Dec; findings only, nothing built)
-
-The owner uploaded "Knockout Day: Quarter-Final Focus" (ChatGPT) and asked for a cross-check; its sections 8, 9 and 13
-(thirty gameplay ideas, combinations, playthroughs) are rejected as whimsical. Checked against the code by probe:
-1. **No rule for a destroyed team once play has started.** All of Portugal and each substitute killed mid-match:
-   England scored 28 into an empty net to full time. Both sides wiped out: the clock ran on over an empty pitch.
-   The forfeit under seven (`kickoff.ts`) is before kick-off only. Suggested: the same rule mid-match, through VAR
-   and Law 3, deadpan. Owner to decide what happens with both sides under seven, and whether it makes coke and a
-   knife too sure a win.
-2. **A dead substitute comes on.** `knife.ts kill` only removes a man who is `playing`; one killed on the bench stays
-   `bench` and `restarts.ts queueSub` picks him. Small fix.
-3. **Footballers and officials see nothing off the pitch.** Six England players stabbed in their dressing room with
-   ten team-mates present: no witnesses, nobody spoke or moved (`security.ts witnessesOf` leaves out players and
-   officials; `rules.ts` reactions are fans and locals only). Either they react or it is made a visible joke.
-4. **No first-time human has played** (`docs/playtest-observer.md`, `?playtest`: unused).
-5. Start money £40, ticket £45, special balls £50 to £95: deliberate, but the bible's "buys a ticket, drinks a pint
-   and watches" is not possible at the start. Owner's call.
-6. The magnetic ball (27 of 30) and ALL OUT ATTACK (26 of 30) are at the win-rate ceiling.
-Smaller: the wayfinding post at the start is cropped at the screen edge on arrival; door signage (open or locked)
-still open. Awaiting the owner's decisions; none of 1 to 6 is built.
 
 ## The end of him, saves, Quick start, footage on the news, the crowd's lip (3 Dec, late night; deployed 3 Dec 17:24 UTC)
 

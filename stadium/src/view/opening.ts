@@ -478,7 +478,7 @@ class OpeningScene extends Phaser.Scene {
     await this.say("g5", "Then I'll take your fucking benefit money, you fucking slag. Which I deserve anyway, for being a good dad.", grozz);
     grozz.play("punch", false, 12);
     this.sound.play("kaching");
-    this.popup(grozz.sp.x, grozz.sp.y - 130, "+£40", "#f2c94c");
+    this.popup(grozz.sp.x, grozz.sp.y - 130, "+£50", "#f2c94c");
     await this.wait(500);
     shez.play("shout");
     await this.say("w3", "That's me NAILS money! I'm 'aving me nails done Thursday! You fat... fucking... CUNT!", shez);
@@ -658,7 +658,7 @@ class OpeningScene extends Phaser.Scene {
   /** On the coach to the ground: Grozz in the front seat with Kev, a fat cockney he's never met,
    *  both on the cans and farting, the rest of the coach singing. Kev, without meaning to, tells
    *  him how the day could go: their number 10, their keeper, the ref; that you can do all sorts;
-   *  that forty quid won't get you a ticket; and that he'll tie Ronson up outside the Three Lions. */
+   *  that fifty quid gets him a ticket off Del and nothing else; and that he'll tie Ronson up outside the Three Lions. */
   async coach() {
     this.mark("coach");
     // Clear the house away: its flickering bulb, the fag smoke, the crying.
@@ -726,8 +726,8 @@ class OpeningScene extends Phaser.Scene {
     await say("g10", G, "Kill 'em. Cut the face off. Wear it. Got it.");
     await say("k17", K, "Or get at the match itself. What goes in their drinks. What ball they're kicking. Who's got the whistle. Could be you in the black, son. Could be you in the shirt.");
     swig(gz);
-    await say("g5", G, "I've only got forty quid.");
-    await say("k9", K, "Forty quid? That won't get you a ticket, son. Ticket office wants sixty. There's a fella called Del does 'em cheaper. Or get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
+    await say("g5", G, "I've only got fifty quid.");
+    await say("k9", K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint. Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
     await say("k10", K, "And there's a pawn shop by the ground. Whatever you happen to... find... he'll give you cash for. No questions.");
     await fart(gz, "fart_wet");
     await say("g6", G, "Ohhh. That's a wet one.");

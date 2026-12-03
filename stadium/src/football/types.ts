@@ -155,6 +155,10 @@ export interface TeamState {
   mentality: number;
   subsLeft: number;
   pendingSubs: { off: Id; on: Id }[];
+  /** How far short this side has been said to be (match.ts headcount): 0 eleven, 1 short, 2 under seven, 3 nobody. */
+  shortSaid?: number;
+  /** Where the missing were when that was said: lying on the pitch, or simply not there. */
+  shortWhere?: "pitch" | "gone";
 }
 
 export type Phase = "pre" | "live" | "restart" | "goal_pause" | "break" | "shootout" | "finished";

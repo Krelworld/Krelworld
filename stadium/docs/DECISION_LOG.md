@@ -5,6 +5,12 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 3 Dec | A side killed to a man mid-match is not awarded against: England just score. The booth and the evening news say so (baffled if they are simply gone, horror if they are on the pitch) | Owner: "Seems good that England just decimate it" |
+| 3 Dec | He starts with £50, not £40 | Owner: "£50 sure. That works"; Del's ticket was a fiver out of reach in the first minute |
+| 3 Dec | One idea sound is allowed: six short chiptune figures, never two inside 25 seconds, with a chip to press and an Ideas tab in the bag. Every other "no jingles" rule stands | Owner asked for it, and for it not to be "obnoxious or repetitive or spammy" |
+| 3 Dec | A single preparation makes England favourites (20 to 23 wins in 30), not near-certain: the magnet's victims are up for it for 90 s; ALL OUT ATTACK is torn down at the first goal it costs | Owner: "Make single preparations slightly less OP" |
+| 3 Dec | Footballers and officials who are not in play are witnesses like anybody else | Owner: "Fix it"; six stabbed in a full dressing room and nobody looked up |
+| 3 Dec | "…" lists the place and one person; everybody else is a tap away | Owner: "not totally overwhelm the player with interactivity" |
 | 3 Dec | No front page after full time either: through with a round to come goes straight to packing for it; out, or the Cup won, ends on the one-word card (GOING HOME, CHAMPIONS) with the score and the ways back. The front page and its photograph are gone from the code | Owner: "Remove front page after match - this info will be communicated via news broadcast" |
 | 3 Dec | The crowd's lip: sixteen lines, "fat cunt" on three of them, the rest an image ("You've got your own postcode, you.", "The Hindenburg's come in an England shirt") | Owner: "Vary the offense line a bit"; the critic: half the lines were the same joke |
 | 3 Dec | The game is called **Quest of Glory** (title card, film, curtain, loading bar, tab). Internal names (the save store "knockout-day", the error-reporting release tag, the `stadium/` folder) stay, so saves and reports carry on | Owner: "The game should also be renamed \"Quest of Glory\"" |

@@ -75,6 +75,14 @@ tackling and celebrating; a horse; one building with interior; one animated mach
 - **The coach's later lines (3 Dec, unheard):** `op_c_k14` to `op_c_k17`, `op_c_g9`, `op_c_g10` (44.1 kHz mono, 96 kbps, levelled to the
   scene's first set), made by `tools/coach_lines.py`: Kev "Eastend Steve", Grozz "KD GROZZ", the newer model with a short direction in
   brackets (a long one gets read out), each take read back by speech-to-text. To add a line: the script's table, `LINES` and `coach()` in `opening.ts`.
+- **The idea chimes (3 Dec, unheard):** `idea_1` to `idea_6` (44.1 kHz mono, 96 kbps, 1.0 to 1.4 s, mean level about -20 dB), ElevenLabs sound
+  effects (`POST /v1/sound-generation`, 1.6 s, prompt influence 0.55: "Very short retro video game notification stinger, 8-bit chiptune, Famicom
+  sound chip, microtonal Japanese scale, dry, no drums, no voice, no reverb" and a figure each: a koto-like pluck, an in-sen arpeggio, a
+  shakuhachi slide, a miyako-bushi figure, a strum, a shamisen twang, a trill). Eight made, six kept on their spectrograms; cut at the end
+  of the sound, faded, levelled. The owner asked for these (3 Dec): the one exception to "no jingles". Played at half volume, never two inside
+  25 seconds, all six before any again (`stadium.ts ideaChime`).
+- **3 Dec, the £50 start (unheard):** `op_c_g5`, `op_c_k9` (`tools/coach_lines.py`) and `v_ph_shez_cut2` (Ruby B, stability 0, the evening's
+  treatment for Shezleigh) made again; the wiped-out side: 103 `cm_*` and six `ev_f_*`.
 - **Grozz's fight lines (2 Dec, unheard):** 50 more in `pcvoices.json` (`strike`, `ko`, `stomp`, and new pools `snap`, `rip`, `throwhead`, `gloat`), 100 recordings
   `pc_*.mp3` and `pc_*_drag.mp3`, made by `tools/grozz_barks.py` in "KD GROZZ" on the newer model with a direction in brackets; the falsetto takes are
   nudged up two semitones with the formants kept. About 8,800 characters.
@@ -96,7 +104,7 @@ tackling and celebrating; a horse; one building with interior; one animated mach
 - Gore (2 Dec, ElevenLabs sound effects, unheard): `stomp_crunch`, `gore_burst`, `gore_spurt` (the stamp), `dog_savage`,
   `flesh_rip` (Ronson). Painted at load like the wigs: blood on a body (`Recolour.blood`), and the headless body made
   from a man's own lying picture (`SpriteBank.headless`, head positions in `assets/art/heads.json`).
-- Rules (owner, 28 Nov): no jingles; the tannoy is the voice alone; nothing loops or re-fires on a timer;
+- Rules (owner, 28 Nov; one exception, his, 3 Dec: the idea chimes above): no jingles; the tannoy is the voice alone; nothing loops or re-fires on a timer;
   alarm-type sounds at least ten seconds apart; a voiced line not again for 25 seconds; nobody says what was
   just said. UI confirmation is `audio.blip()`, a soft synthesised note.
 - Measure before and after any audio change: `tools/qa/sounds.py` on a `noise.json` session.

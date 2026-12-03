@@ -19,6 +19,9 @@ LINES = {
  "g9": (GROZZ, G + ", amazed", "What, you just cut the face off and wear it?"),
  "k16": (KEV, K + ", as if it were obvious", "He's got to be dead first, obviously. And you want a proper blade. The army surplus shop by the ground sells knives."),
  "g10": (GROZZ, G + ", counting it off on his fingers, pleased with himself", "Kill 'em. Cut the face off. Wear it. Got it."),
+ # The start is £50 (owner, 3 Dec): the two lines about his money, made again.
+ "g5": (GROZZ, G + ", glum", "I've only got fifty quid."),
+ "k9": (KEV, K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint. Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming."),
  "k17": (KEV, K + ", conspiratorial", "Or get at the match itself. What goes in their drinks. What ball they're kicking. Who's got the whistle. Could be you in the black, son. Could be you in the shirt."),
 }
 def tts(text, voice):

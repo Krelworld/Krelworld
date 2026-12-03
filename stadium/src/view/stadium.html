@@ -253,6 +253,24 @@
   #itemCard { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 150px); transform: translateX(-50%); z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 10px; width: min(360px, calc(100% - 32px));
     padding: 9px 12px; background: #f3ecd6; color: #2a2418; border: 3px solid #000; box-shadow: 4px 4px 0 rgba(0,0,0,.55); text-align: left; }
   #itemCard[hidden] { display: none; }
+  /* An idea (a way in, a way at the match) just had: pressed, the bag opens at Ideas. Left-hand edge, clear of the thumb. */
+  #ideaChip { position: absolute; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 196px); z-index: 6; display: flex; align-items: center; gap: 8px;
+    min-height: 44px; max-width: min(230px, calc(100% - 120px)); padding: 5px 12px 5px 6px; background: #f3ecd6; color: #2a2418; border: 3px solid #000; border-radius: 0; box-shadow: 4px 4px 0 rgba(0,0,0,.55); text-align: left; text-transform: none; letter-spacing: 0; }
+  #ideaChip[hidden] { display: none; }
+  #ideaChip img, #ideaChip canvas, #ideaChip .ico { flex: 0 0 auto; width: 30px; height: 30px; image-rendering: pixelated; }
+  #ideaChip .bulb, .sheet .ideas .bulb { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border: 3px solid #000; border-radius: 50%; background: #f2c94c; color: #111; font: 900 18px/1 var(--display); font-style: normal; }
+  #ideaChip span { min-width: 0; font: 800 14px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ideaChip small { display: block; font: 800 10px/1 var(--display); letter-spacing: .14em; color: #8e1626; margin-bottom: 2px; }
+  #ideaChip.in { animation: ideaIn 10s ease both; }
+  @keyframes ideaIn { 0% { transform: translateX(-110%); } 3% { transform: translateX(0) scale(1.06); } 6% { transform: none; } 94% { transform: none; opacity: 1; } 100% { transform: translateX(-20%); opacity: 0; } }
+  body.after #ideaChip, body.refmode #ideaChip, body.fbmode #ideaChip { display: none !important; }
+  .sheet .ideas { display: flex; flex-direction: column; gap: 6px; }
+  .sheet .ideas .idea { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 6px 8px; text-align: left; text-transform: none; letter-spacing: 0; border-radius: 10px; background: #141a23 !important; box-shadow: inset 0 0 0 1px #232b37 !important; }
+  .sheet .ideas .idea.new { outline: 2px solid #f2c94c; outline-offset: -2px; }
+  .sheet .ideas .idea img, .sheet .ideas .idea canvas, .sheet .ideas .idea .ico { flex: 0 0 auto; width: 34px; height: 34px; image-rendering: pixelated; }
+  .sheet .ideas .idea span { flex: 1 1 auto; min-width: 0; font: 500 13px/1.25 var(--body); color: #b9c2ce; }
+  .sheet .ideas .idea b { display: block; font: 700 13px/1.1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #f4f1e8; margin-bottom: 2px; }
+  .sheet .ideas .idea em { flex: 0 0 auto; font: 700 11px/1 var(--display); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #f2c94c; }
   #itemCard img, #itemCard canvas { flex: 0 0 auto; width: 44px; height: 44px; image-rendering: pixelated; }
   #itemCard div { min-width: 0; }
   #itemCard .bulb { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid #000; border-radius: 50%; background: #f2c94c; color: #111; font: 900 24px/1 var(--display); font-style: normal; }
@@ -993,6 +1011,7 @@
   <div id="fade"></div>
   <div id="roomCard" hidden></div>
   <div id="itemCard" hidden></div>
+  <button id="ideaChip" hidden aria-label="An idea"></button>
   <div id="chainStrap" hidden></div>
   <div id="custody" hidden></div>
   <div id="cokeFx"></div>
@@ -1016,7 +1035,7 @@
         <li><b>Gold coins</b> mark people selling things. <b>Red marks</b> mean someone's coming for you.</li>
         <li class="keys">Throw <kbd>Q</kbd>, punch <kbd>F</kbd>, bag <kbd>Tab</kbd>, zoom <kbd>Z</kbd>. Tap or click someone to aim at them.</li>
       </ul>
-      <p>Nobody will tell you how. Listen to people, watch what goes on, and try things.</p>
+      <p>Nobody will tell you how. Listen, watch, and try things. What you pick up and overhear is kept under <b>Ideas</b>, in your bag.</p>
       <div class="row"><button id="start" class="primary">Start</button></div>
       <p style="margin-top:8px;opacity:.55;font:500 11px system-ui,sans-serif;text-align:center">Build __BUILD__</p>
     </div>

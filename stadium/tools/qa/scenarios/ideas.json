@@ -1,0 +1,31 @@
+{
+ "name": "ideas",
+ "seed": "qa-ideas",
+ "about": "Ideas (owner, 3 Dec): a thing that opens a way, newly in his hands, sounds the idea chime and puts a chip at the left edge; pressed, the bag opens at Ideas with that thing on top and a line for what it is for; a way in overheard does the same and can be shown; a second idea inside 25 s gets the quiet note, not a second chime.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); window.__audioLog=[]; sc.seenItems.add('wrench'); sc.seenItems.add('laxative'); window.__give('wrench','pocket'); return 'wrench in pocket'" },
+  { "do": "wait", "s": 1.6 },
+  { "do": "shot", "name": "chip-wrench" },
+  { "do": "eval", "js": "document.getElementById('ideaChip').click(); return 'pressed'" },
+  { "do": "wait", "s": 0.8 },
+  { "do": "shot", "name": "ideas-wrench" },
+  { "do": "eval", "js": "sc.closeSheet(); const st=sc.s.stadium; sc.w.bus.emit({type:'say',t:sc.s.tick,by:sc.pc.id,text:'x'}); const E=sc.w; st.flags.lead_drain=sc.s.tick; E.bus.emit({type:'lead',t:sc.s.tick,id:'drain',title:'The old drain'}); return 'lead heard'" },
+  { "do": "wait", "s": 1.2 },
+  { "do": "shot", "name": "chip-lead" },
+  { "do": "eval", "js": "window.__give('laxative','pocket'); return 'laxative'" },
+  { "do": "wait", "s": 1.6 },
+  { "do": "shot", "name": "chip-laxative" },
+  { "do": "eval", "js": "document.getElementById('ideaChip').click(); return 'pressed'" },
+  { "do": "wait", "s": 0.8 },
+  { "do": "shot", "name": "ideas-all" },
+  { "do": "eval", "js": "const b=document.querySelector('#sheet .idea.lead'); b.click(); return 'show me'" },
+  { "do": "wait", "s": 1.5 },
+  { "do": "shot", "name": "tracking" },
+  { "do": "wait", "s": 11 },
+  { "do": "shot", "name": "chip-gone" },
+  { "do": "eval", "js": "return JSON.stringify({sounds: window.__audioLog.filter(x=>/idea_|blip_note/.test(x[0])).map(x=>x[0]), chipHidden: document.getElementById('ideaChip').hidden, tracked: sc.tracked})" }
+ ]
+}

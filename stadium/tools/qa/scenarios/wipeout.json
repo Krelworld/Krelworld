@@ -1,0 +1,27 @@
+{
+ "name": "wipeout",
+ "seed": "qa-wipe",
+ "about": "The visitors killed to a man in play (owner, 3 Dec: England just score, with commentary 'expressing bafflement about their absence or horror if it's on pitch'). From a seat: the whole visiting side is struck dead where it stands; the booth says so; England score into the empty half and that is called as what it is.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); window.__audioLog=[]; sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 560 - sc.s.tick / 60)); return 'to kick-off'", "ms": 1500 },
+  { "do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 4 },
+  { "do": "until", "event": "fb_period_start", "max": 200, "speed": 4 },
+  { "do": "option", "match": "Sit down" },
+  { "do": "wait", "s": 6 },
+  { "do": "shot", "name": "before" },
+  { "do": "eval", "js": "const s=sc.s; let n=0; for (const id of s.match.teams[1].squad) { const a=s.actors[id]; a.dead=true; a.downUntil=Number.MAX_SAFE_INTEGER; a.moveX=a.moveY=0; a.vx=a.vy=0; if (a.fb.status==='playing') n++; a.fb.status='gone'; a.fb.goneReason='killed'; } s.match.teams[1].pendingSubs=[]; return n+' struck dead on the pitch'" },
+  { "do": "wait", "s": 5 },
+  { "do": "shot", "name": "dead-5s" },
+  { "do": "wait", "s": 5 },
+  { "do": "shot", "name": "dead-10s" },
+  { "do": "until", "event": "fb_goal", "max": 240, "speed": 2 },
+  { "do": "wait", "s": 3 },
+  { "do": "shot", "name": "goal" },
+  { "do": "wait", "s": 6 },
+  { "do": "shot", "name": "goal-6s" },
+  { "do": "eval", "js": "return JSON.stringify({score: sc.s.match.score, phase: sc.s.match.phase, said: sc.s.match.teams[1].shortSaid, where: sc.s.match.teams[1].shortWhere, clips: window.__audioLog.filter(x=>/^cm_/.test(x[0])).map(x=>x[0])})" }
+ ]
+}

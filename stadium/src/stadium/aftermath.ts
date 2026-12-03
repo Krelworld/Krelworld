@@ -58,8 +58,18 @@ export function digest(w: World): Digest {
   const add = (on: unknown, key: string) => { if (on) facts.push(key); };
   const deaths = n("killings") + n("tl_stamped") + n("tl_sniped");
   // Most newsworthy first; the bulletin reads the top few.
+  // A side that ran out of men in the match (football/match.ts headcount; a side that never took the field is the
+  // forfeit headline instead). Where they went is what the commentators said at the time.
+  const gone = (t: 0 | 1, who: string): boolean => {
+    const team = m.teams[t], lvl = team.shortSaid ?? 0;
+    if (lvl >= 3) facts.push(`${who}_wiped_${team.shortWhere === "pitch" ? "pitch" : "gone"}`);
+    else if (lvl === 2) facts.push(`${who}_few`);
+    return lvl >= 3 && team.shortWhere === "pitch";
+  };
+  const oppDead = gone(1, "opp"), engDead = gone(0, "eng");
   add(n("tl_refKilled"), "ref_killed");
-  add(n("tl_playerKilled"), "player_killed");
+  // (Eleven of them dead on the pitch has been said: "a footballer was killed" after it is the same news, smaller.)
+  add(n("tl_playerKilled") && !oppDead && !engDead, "player_killed");
   add(deaths >= 2, "killed_many");
   add(deaths === 1 && !n("tl_refKilled") && !n("tl_playerKilled"), "killed_one");
   add(n("tl_flayed") || n("trophies"), "face");
@@ -124,6 +134,12 @@ export const LINES: Record<string, Line> = {
   // --- The afterthoughts ---
   other: { who: "pen", dir: N + ", brisk, moving on", text: "In other news from the ground." },
   other_lose: { who: "pen", dir: N + ", brisk", text: "The defeat has overshadowed a number of other matters." },
+  f_opp_wiped_pitch: { who: "pen", dir: N, text: "England's opponents were all killed on the pitch during the match. The result stands. England have been praised for keeping their concentration." },
+  f_opp_wiped_gone: { who: "pen", dir: N, text: "England played much of the match against nobody, after the opposing team stopped being there. Their federation has asked for them back." },
+  f_opp_few: { who: "pen", dir: N, text: "England's opponents finished the match with fewer than seven players. Their manager has blamed a lack of depth in the squad." },
+  f_eng_wiped_pitch: { who: "pen", dir: N, text: "The England team died on the pitch during the match. The Football Association says the players gave everything." },
+  f_eng_wiped_gone: { who: "pen", dir: N, text: "England finished the match without any players. The Football Association has described it as a selection issue." },
+  f_eng_few: { who: "pen", dir: N, text: "England finished the match with fewer than seven players. The manager says the ones who stayed showed real character." },
   f_ref_killed: { who: "pen", dir: N, text: "The referee died during the match. He is expected to miss the next round." },
   f_player_killed: { who: "pen", dir: N, text: "A footballer was killed during the match. His manager says he will learn from it." },
   f_killed_many: { who: "pen", dir: N, text: "Several people were killed at the ground. The match was not stopped." },
@@ -232,6 +248,8 @@ export const LINES: Record<string, Line> = {
 export interface Beat { key: string; fact?: string }
 /** A short strap for each fact, shown under the newsreader while she reads it. */
 export const STRAPS: Record<string, string> = {
+  opp_wiped_pitch: "Opposing team dead on pitch", opp_wiped_gone: "Opposing team missing", opp_few: "Opponents run out of men",
+  eng_wiped_pitch: "England team dead on pitch", eng_wiped_gone: "England team missing", eng_few: "England run out of men",
   ref_killed: "Referee dies", player_killed: "Footballer killed", killed_many: "Deaths at the ground", killed_one: "Death at the ground",
   face: "Man in another man's face", riot: "Mascot kicked by sixty", glass: "Supporter glassed", milk: "Crowd sprayed with milk", ball_exploding: "Match ball explodes",
   breach: "Coach through wall", mauled: "Dog mauls several", ball_chocolate: "Team eats football", ball_magnetic: "Magnet found in goal",

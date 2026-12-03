@@ -97,6 +97,15 @@ export function wantedMatch(w: World, v: Actor, t: Actor): number {
 /** Staff who would object to minor things that a passing fan would not care about. */
 const STAFFISH = new Set(["worker", "driver", "barman", "cook", "cleaner", "seller"]);
 
+/** A footballer or an official who is not at this moment playing or refereeing: before kick-off, at a break,
+ *  after full time, or sat on the bench. */
+export function offDuty(w: World, a: Actor): boolean {
+  const m = w.state.match;
+  if (!m || (!a.fb && !a.off)) return false;
+  if (m.phase === "pre" || m.phase === "break" || m.phase === "finished") return true;
+  return !!a.fb && a.fb.status !== "playing";
+}
+
 /** Who could see a spot. `everyone` false means only staff and security care. */
 export function witnessesOf(w: World, x: number, y: number, exclude: Id[], everyone = true, of?: Actor): Actor[] {
   const out: Actor[] = [];
@@ -104,7 +113,11 @@ export function witnessesOf(w: World, x: number, y: number, exclude: Id[], every
   for (const id in w.state.actors) {
     const a = w.state.actors[id];
     if (!a.npc || exclude.includes(id) || a.downUntil > w.state.tick) continue;
-    if (a.npc.job === "player" || a.npc.job === "official" || a.npc.job === "cleanup") continue; // the clean-up crew saw nothing
+    if (a.npc.job === "cleanup") continue; // the clean-up crew saw nothing
+    // Footballers and officials have eyes when they are not at work (in the dressing rooms, the hotel, the tunnel,
+    // on the bench): six men stabbed in front of ten team-mates used to be seen by nobody (audit, 3 Dec). In play
+    // they are looking at the ball, and the stewards round the pitch are the witnesses.
+    if ((a.npc.job === "player" || a.npc.job === "official") && (a.dead || !offDuty(w, a))) continue;
     if (!everyone && !isSecurity(a) && !STAFFISH.has(a.npc.job)) continue;
     if (canSee(w, a, probe, 16)) out.push(a);
   }

@@ -23,8 +23,10 @@ export interface Campaign {
 export const FIXTURES: Venue["id"][] = ["qf", "sf", "final"];
 
 export function newCampaign(): Campaign {
-  // Not enough for a ticket (£60): you'll have to find another way in, or the money.
-  return { fixture: 0, money: 40, stash: ["shirt_eng"], loadout: ["shirt_eng"], notoriety: 0, history: [] };
+  // (£50 since 3 Dec, the owner's ruling on the audit: £40 was a fiver under Del's £45, so the plainest way in was
+  // shut in the first minute.) Short of the ticket office's £60; enough for Del's, and then he is skint: a ticket or a
+  // knife and change, not both.
+  return { fixture: 0, money: 50, stash: ["shirt_eng"], loadout: ["shirt_eng"], notoriety: 0, history: [] };
 }
 
 /** Things that never come home: they belong to one match, or they're eaten. */

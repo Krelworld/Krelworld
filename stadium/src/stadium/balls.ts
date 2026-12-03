@@ -41,6 +41,7 @@ import { dirOf, other } from "../football/util";
 import { BALLWORKS, PACE, VENUE } from "./layout";
 import { matchfx } from "./matchfx";
 import { linkCause, rootCause } from "./cause";
+import { setState } from "./fstates";
 import { defineMission, type Prep } from "./missions";
 import { defineScheme, type SchemeAction, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 import { SHOPS } from "./rules";
@@ -344,7 +345,11 @@ export function installBallsWatch(w: World): void {
         if (e.restart === "kickoff" || e.restart === "goal_kick" || e.restart === "corner") b.wantAt = tick + 1;
         break;
       case "fb_ball_exploded": blast(w, e as any); if (b.live) linkCause(w, b.live.cause, `${nameUp(w, e.by)} KICKS IT. IT EXPLODES`, { x: e.x, y: e.y }, "process"); break;
-      case "fb_goal_line": if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process"); } break;
+      case "fb_goal_line": if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process");
+        // The goal stands, and the side it went in against have seen how: up for it for a minute and a half. (Until 3 Dec
+        // it cost them nothing more, and one magnetic ball took England from 13 wins in 30 to 28; the owner: "slightly
+        // less OP". Now 23: tools/ball-balance.ts.)
+        setState(w, "motivated", def, 90, "a football that flew into their net by itself"); } break;
       case "fb_decoy_goal": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE WRONG BALL`, { x: e.x, y: e.y }, "process"); break;
       case "fb_decoy_ruled": { const sec = s.match?.second; if (b.live) linkCause(w, b.live.cause, "NO GOAL. IT ISN'T THE MATCH BALL", sec ? { x: sec.x, y: sec.y } : undefined, "process"); break; }
       case "fb_choc_bite": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team ?? 1).toUpperCase()} STOP TO EAT THE BALL`, undefined, "process"); break;

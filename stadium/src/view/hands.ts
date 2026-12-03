@@ -16,6 +16,7 @@ import { doseAsk } from "../stadium/scheme_special";
 import { incapacitated } from "../stadium/combat";
 import { itemName, itemOptions, personName, type Option } from "../stadium/context";
 import { icon, type StadiumScene } from "./stadium";
+import { LEADS } from "../stadium/entries";
 import { ITEM_TIPS, type ItemTarget } from "./itemhelp";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -330,9 +331,10 @@ export class Hands {
   // lists of verbs, no "are you sure". Wardrobe (the scene's openWardrobe): him in the mirror and
   // everything that goes on a body; tap to put it on or take it off.
   tab: "items" | "wardrobe" = "items";
-  tabs(on: "items" | "wardrobe"): string {
-    this.tab = on;
-    return `<div class="tabs"><button data-tab="items" aria-pressed="${on === "items"}">Items</button><button data-tab="wardrobe" aria-pressed="${on === "wardrobe"}">Wardrobe</button><span class="cash">£${this.sc.pc.money}</span><button class="x" data-close="1" aria-label="Close">✕</button></div>`;
+  tabs(on: "items" | "wardrobe" | "ideas"): string {
+    // (Ideas is somewhere you look, not somewhere the bag opens next time.)
+    if (on !== "ideas") this.tab = on;
+    return `<div class="tabs"><button data-tab="items" aria-pressed="${on === "items"}">Items</button><button data-tab="wardrobe" aria-pressed="${on === "wardrobe"}">Wardrobe</button><button data-tab="ideas" aria-pressed="${on === "ideas"}">Ideas</button><span class="cash">£${this.sc.pc.money}</span><button class="x" data-close="1" aria-label="Close">✕</button></div>`;
   }
   /** What a tap on this thing does, in a word or two, and how. */
   obvious(it: Item): { say: string; go: "eat" | "use" | "hold" | "opt" | "phone"; opt?: Option } {
@@ -369,6 +371,39 @@ export class Hands {
       b.addEventListener("pointerdown", () => { clearTimeout(timer); if (droppable) timer = window.setTimeout(() => { b.dataset.dropped = "1"; this.drop(id); }, 520); });
       for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => clearTimeout(timer));
     }
+  }
+  /** Ideas (owner, 3 Dec: "some way of seeing ideas and what to do with items that's intuitive and not too much of
+   *  a text dump"): what he has on him and what each is for, a line apiece; then the ways in he has heard about, a
+   *  line apiece, newest first. Tap a thing to get it out (where it works lights up); tap a way in to be shown it.
+   *  Nothing he hasn't got or hasn't heard is listed, so it is never long. `fresh`: the one just had, at the top. */
+  openIdeas(fresh?: string): void {
+    const sc = this.sc, s = sc.s, pc = sc.pc, st = s.stadium!;
+    const seen = new Set<string>();
+    const mine = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).map((id) => s.items[id])
+      .filter((it) => it && ITEM_TIPS[it.def] && !seen.has(it.def) && !!seen.add(it.def));
+    const first = (t: string) => t.split(/(?<=[.!?])\s+/)[0];
+    const rows: { key: string; html: string }[] = mine.map((it) => ({ key: `item:${it.def}`,
+      html: `<button class="idea" data-idea="${it.id}">${icon(it.def)}<span><b>${esc(itemName(it))}</b>${esc(ITEM_TIPS[it.def])}</span></button>` }));
+    if (!st.admitted) {
+      const heard = LEADS.filter((l) => st.flags[`lead_${l.id}`]).sort((a, b) => st.flags[`lead_${b.id}`] - st.flags[`lead_${a.id}`]).slice(0, 6);
+      for (const l of heard) {
+        const on = sc.tracked?.kind === "lead" && sc.tracked.id === l.id;
+        rows.push({ key: `lead:${l.id}`, html: `<button class="idea lead" data-track="lead:${l.id}"><i class="bulb">!</i><span><b>${esc(l.title)}</b>${esc(first(l.how))}</span><em>${on ? "Showing" : "Show me"}</em></button>` });
+      }
+    }
+    rows.sort((a, b) => (a.key === fresh ? -1 : b.key === fresh ? 1 : 0));
+    const html = rows.map((r) => (r.key === fresh ? r.html.replace('class="idea', 'class="idea new') : r.html)).join("");
+    sc.sheet("bag", `${this.tabs("ideas")}<div class="ideas">${html || `<p class="dim">Nothing yet. Pick things up. Listen to what people say.</p>`}</div>`, false);
+  }
+  /** A thing tapped in Ideas: out it comes, and where it would be some use lights up. (Clothes: to the wardrobe.) */
+  useIdea(id: string): void {
+    const sc = this.sc, pc = sc.pc, it = sc.s.items[id];
+    if (!it || it.loc.k === "gone") return;
+    if (defOf(it).slot) { sc.openBag("wardrobe"); return; }
+    if (pc.hand !== id) { const r = dispatch(sc.w, { verb: "hold", actor: pc.id, item: id }); if (!r.ok) { sc.audio.play("nope", 0.8); if (r.reason) sc.hint(r.reason); return; } }
+    sc.audio.play("tap", 0.7);
+    sc.closeSheet();
+    if (ITEM_TIPS[it.def]) sc.hint(ITEM_TIPS[it.def]);
   }
   private drop(id: string): void {
     const sc = this.sc, it = sc.s.items[id];

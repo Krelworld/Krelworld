@@ -352,3 +352,22 @@ test("who belongs in which room is the role table's; seen at it by somebody who 
   assert.ok(inc.length === 1 && inc[0].seenBy >= 1, JSON.stringify(inc));
   assert.ok(coverBlown(w, pc), "the uniform is blown");
 }));
+
+// (3 Dec, the owner on the audit: "make single preparations slightly less OP". ALL OUT ATTACK alone won England 26 in 30.)
+test("ALL OUT ATTACK says it lasts until it costs them a goal, and their manager tears it down when it does", () => calm(() => {
+  const { g, w, m, ev } = start("attack-cost");
+  assert.match(press(g, "attack", 1, /^Pin ALL OUT ATTACK$/), /until it costs them a goal/);
+  kickOff(g, () => m.phase === "live" && m.clock > 2);
+  const shaped = () => Object.values(m.mods?.team[1].men ?? {}).filter((x) => x.shape === "attack").length;
+  assert.ok(shaped() >= 9, `they are all up front (${shaped()})`);
+  assert.equal(prepCurrent(w, "board", 1)?.kind, "attack");
+  // A goal for them changes nothing; one against them ends it.
+  w.bus.emit({ type: "fb_goal", t: w.state.tick, team: 1, by: m.teams[1].squad[9] });
+  run(g, 1);
+  assert.ok(shaped() >= 9, "their own goal leaves it up");
+  w.bus.emit({ type: "fb_goal", t: w.state.tick, team: 0, by: m.teams[0].squad[9] });
+  run(g, 1);
+  assert.equal(shaped(), 0, "the sheet is off the board");
+  assert.equal(prepCurrent(w, "board", 1), null);
+  assert.equal(ev.filter((e) => e.type === "prep_off" && e.kind === "attack" && e.team === 1).length, 1);
+}));

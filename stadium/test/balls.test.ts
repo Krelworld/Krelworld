@@ -22,6 +22,7 @@ import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
 import { schemeState } from "../src/stadium/schemes";
 import { ballSpots, ballsClean, ballsView, qaFill, type AnyKind } from "../src/stadium/balls";
+import { hasState } from "../src/stadium/fstates";
 
 // ------------------------------------------------------------------ the football on its own
 
@@ -489,6 +490,27 @@ test("there is one magnet", () => calm(() => {
 
 type Role = "seat" | "ref" | "eng" | "opp" | "lenny" | "invader";
 const WEAR: Partial<Record<Role, string>> = { ref: "ref_kit", eng: "kit_eng", opp: "kit_opp", lenny: "mascot_suit" };
+// (3 Dec, the owner on the audit: "make single preparations slightly less OP". One magnetic ball took England from
+// 13 wins in 30 to 28. The goal still always goes in; what it costs is a minute and a half of the other lot's temper.)
+test("a magnetic ball's goal stands, and the side it went in against are up for it for a minute and a half", () => calm(() => {
+  const { g, w, s, st, ev, b } = game("magnet-stung");
+  while (s.match!.phase === "pre") stepGame(g);
+  const m = s.match!;
+  st.admitted = true;
+  const mg = spawnItem(s, "magnet", { k: "ground", x: dirOf(m, 0) * 37.2, y: 0 }); b.magnet = mg.id;
+  qaFill(w, ["magnetic"]);
+  if (m.phase !== "restart" && m.phase !== "live") until(w, () => m.phase === "live" || m.phase === "restart");
+  beginRestart(w, m, "kickoff", 0, 0, 0, 3);
+  const before = m.score[0];
+  for (let i = 0; i < 60 * 45 && m.score[0] === before; i++) stepGame(g);
+  assert.equal(m.score[0], before + 1, "it flies in and counts");
+  assert.ok(hasState(w, "motivated", 1), "the visitors have seen how that went in");
+  assert.ok(!hasState(w, "motivated", 0));
+  assert.ok(ev.some((e) => e.type === "fstate" && e.id === "motivated" && e.team === 1 && e.on));
+  run(g, 95);
+  assert.ok(!hasState(w, "motivated", 1), "and it wears off");
+}));
+
 const PAYOFF: Record<AnyKind, RegExp> = { exploding: /^fb_ball_exploded$/, magnetic: /^fb_ball_pulled$/, decoy: /^fb_decoy_(shot|goal)$/, chocolate: /^fb_choc_bite$/ };
 
 test("every ball in every role", () => calm(() => {

@@ -206,8 +206,27 @@ function idle(w: World, m: MatchState, tx?: (a: Actor, t: TeamIdx, i: number) =>
   });
 }
 
+/** A side that is short, under seven or gone altogether (owner, 3 Dec: the match carries on, and England "just
+ *  decimate it"; the booth and the news say so). Said once per step down, a few seconds after it happens, and not
+ *  while a substitute is on his way. `where`: most of the missing are lying dead on the pitch, or are not there. */
+function headcount(w: World, m: MatchState): void {
+  const s = w.state;
+  for (const t of [0, 1] as TeamIdx[]) {
+    const team = m.teams[t], n = playing(s, m, t).length, level = n === 0 ? 3 : n < 7 ? 2 : n < 11 ? 1 : 0;
+    if (level <= (team.shortSaid ?? 0) || team.pendingSubs.length) continue;
+    const squad = team.squad.map((id) => s.actors[id]);
+    // A man or two short is what red cards do, and the cards have been called: "short" is for three gone, or the dead.
+    if (level === 1 && n > 8 && squad.filter((a) => a.dead).length < 2) continue;
+    const onPitch = squad.filter((a) => a.dead && Math.abs(a.x) < HL + 3 && Math.abs(a.y) < HW + 3).length;
+    team.shortSaid = level;
+    team.shortWhere = onPitch * 2 >= 11 - n ? "pitch" : "gone";
+    w.bus.emit({ type: "fb_headcount", t: s.tick, team: t, n, level, where: team.shortWhere });
+  }
+}
+
 export function stepMatch(w: World): void {
   const s = w.state, m = s.match!, tick = s.tick;
+  if (tick % 120 === 60 && m.cfg.venue && (m.phase === "live" || m.phase === "restart") && m.clock > 4) headcount(w, m);
   // Special balls first (special.ts): with none on, this returns at once. Then the preparations' (prep.ts): the same.
   stepSpecial(w, m);
   stepPrep(w, m);

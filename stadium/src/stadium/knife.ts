@@ -58,6 +58,11 @@ export function kill(w: World, t: Actor, by?: Actor): void {
   if (t.npc) { t.npc.plan = []; t.npc.goal = null; t.npc.path = []; t.npc.mode = "routine"; t.npc.bubble = null; }
   // Taken off the team sheet, but the body stays where it fell.
   if (t.fb && t.fb.status === "playing") { const x = t.x, y = t.y; removePlayer(w, t.id, "killed"); t.x = x; t.y = y; }
+  // A substitute killed on the bench is off it for good (he used to be brought on, dead: audit, 3 Dec).
+  else if (t.fb && t.fb.status === "bench") {
+    t.fb.status = "gone"; t.fb.goneReason = "killed";
+    const m = s.match; if (m) m.teams[t.fb.team].pendingSubs = m.teams[t.fb.team].pendingSubs.filter((p) => p.on !== t.id);
+  }
   if (t.off) t.off.incapacitated = true;
   // Anyone he was holding is free.
   for (const id in s.actors) if (s.actors[id].heldBy === t.id) s.actors[id].heldBy = undefined;

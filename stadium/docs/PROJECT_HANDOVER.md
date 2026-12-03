@@ -37,6 +37,17 @@ Played on the deployed build (2 Dec 23:22), so some of it was already changed on
   whole match at 4x with the sound on in the phone-sized browser, no page errors, heap 97 MB. Sentry has the answer
   if it reported; this container has no Sentry sign-in (ask the owner for the handoff).
 
+Found on the way (the test run, not the owner): **the keep-off-the-pitch paths (last round) sent people through doors
+they can't open.** A copper given a tip-off went round to the tunnel by the staff door and stood at it for good,
+so the referee drugs test never ran (`scheme_bent` failed since `79ef95e`). `nav.ts findPath` now takes the walker's
+gate rights (`npc.ts` passes `mayPass`): a way round uses only gates he may pass, else the old way. A weighted search
+keeps the way round cheap (average sim tick unchanged at about 1.9 ms; the worst tick in ten minutes 33 ms against
+12.5 before). New `test/pitchwalk.test.ts`: nobody on the grass who shouldn't be from the gates opening into the
+first half (the old code: 23 at half-time), nobody stood a minute at a gate. `lifecycle.test.ts`: the rampage
+carries on in a fresh world when a living officer ends it early (the ball works moving changed who stood where).
+Not ours, seen while testing: fans and locals pressed against the pub's back wall and at the south bar for minutes on
+end (the same before this round).
+
 ## The owner's notes on the overhaul (3 Dec, later; on the work branch, NOT deployed)
 
 Six notes from the owner after playing; all built on `claude/work-package-8-91vuew` on top of the overhaul below

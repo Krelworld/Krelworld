@@ -51,7 +51,9 @@ Played on the deployed build (2 Dec 23:22), so some of it was already changed on
   a line said to nobody in particular waits four minutes before anyone says it again (`npc.ts say`; a steward said
   "Stay in your seat, please" 16 times), to Grozz's face as before; the visitors' team-mate falls on open paving;
   the fourth line's row says it's the same as three; assistants go to their touchlines before kick-off
-  (`authority.ts`); Lenny goes round the pitch's corners, not across them. Left: the stab reads as a man crouched
+  (`authority.ts`); Lenny goes round the pitch's corners, not across them; a routine's line (a plan's `say` step) is
+  said once a day. On the final commit: the 22 fast test files, `new` (36) and `stadium` (73) all pass; `watch-4x` to
+  full time with halves of 164 s and 174 s of wall time (was 235 and 296), 0 page errors, heap 116 MB. Left: the stab reads as a man crouched
   over a body; text piles up for a moment straight after a cut-away; the tunnel shot of a man walking off can sit
   under the next commentary line.
 

@@ -102,9 +102,11 @@ export class Afterparty {
     }
     const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 3800) : t - this.T.glass - 3600;
     if (!held && a.endCued === undefined && sinceTurn >= 0 && (!booth?.busy || sinceTurn > 7000)) { a.endCued = t; sc.boothView?.cue("riot_end"); }
-    // (The dark comes down as they hand back to the studio; the paper when they have said good night.)
-    if (a.endCued !== undefined && t >= a.endCued + 700) document.getElementById("fade")?.classList.add("on", "mine");
-    if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 3000 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 100;
+    // (The picture stays up while they hand back to the studio; the dark comes down only as the film ends, a moment
+    // before the news. It used to come down with the hand-back, and the critic sat through seconds of black with only
+    // the commentary in it, 3 Dec.)
+    if (!held && a.endAt === undefined && a.endCued !== undefined && t >= a.endCued + 3000 && (!booth?.busy || t >= a.endCued + 9000)) a.endAt = t + 450;
+    if (!held && a.endAt !== undefined && t >= a.endAt - 450) document.getElementById("fade")?.classList.add("on", "mine");
     if (held) a.endAt = a.l ? this.T.endHeld : this.T.glass + 6000;
     const tl = a.lennyAt ?? Infinity, te = a.endAt ?? Infinity;
     const P = sc.finale.puppets, s = sc.s;

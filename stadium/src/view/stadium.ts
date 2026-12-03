@@ -33,7 +33,7 @@ import { TEAMS } from "../football/setup";
 import { canBetHere, prices } from "../stadium/betting";
 import { newsReport } from "../stadium/news";
 import { applyHome, digest, homeCarry, homeNews, type HomeResult } from "../stadium/aftermath";
-import { playEvening, type Evening } from "./evening";
+import { playEvening, preloadEvening, type Evening } from "./evening";
 import { pool as drawPool } from "./liquid";
 import { health } from "../stadium/vitals";
 import { mayPass, secs } from "../stadium/npc";
@@ -204,6 +204,7 @@ export class StadiumScene extends Phaser.Scene {
   crowdJump = 0;
   speed = 1;
   endingShown = false;
+  evePre = false;
   audio = new Audio("audio/");
 
   get w() { return this.game2.w; }
@@ -1795,6 +1796,9 @@ export class StadiumScene extends Phaser.Scene {
     // get their few seconds (finale.ts), then the paper. Any other ending, the paper at once.
     // (The end of him: from its first frame, nobody speaks and the buttons go; the animation and then the card are all.)
     { const him = !!st.ending && st.ending.kind !== "through" && st.ending.kind !== "eliminated"; if (document.body.classList.contains("ending-him") !== him) document.body.classList.toggle("ending-him", him); }
+    // (A result: the evening's pictures start coming now, under the full-time scenes, so the news opens on its studio.)
+    if (st.ending && !st.ending.kind.match(/^(arrested|shot|beaten|fell|hospital)$/) && !this.evePre) { this.evePre = true; guard("evening", () => preloadEvening()); }
+    if (!st.ending) this.evePre = false;
     if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.eveningThen(() => this.showEnding())); }
     if (!st.ending) { this.endingShown = false; this.homeResult = null; this.finale.reset(); }
     guard("finale", () => this.finale.step());
@@ -3286,7 +3290,8 @@ export class StadiumScene extends Phaser.Scene {
       // Shadow and ring on the ground, the sprite, then anything worn on the head.
       const sh = this.shadowG, Wd = 0.5 * (st2.girth ?? 1) * P.S, gx = P.sx(a.x, a.y), gy = P.sy(a.x, a.y);
       if (!a.seated) sh.fillStyle(0x000000, 0.28).fillEllipse(gx, gy, Wd * 2.2, Wd * 0.9 * (P.standing ? 1 : 2));
-      if (st2.ring) sh.lineStyle(3, st2.ring, 1).strokeEllipse(gx, gy, Wd * 2.9, Wd * (P.standing ? 1.25 : 2.9));
+      // (The ring goes with the game's other rings on the ground, which the news' footage leaves out.)
+      if (st2.ring) ((this.ringG as unknown as Phaser.GameObjects.Graphics | null) ?? sh).lineStyle(3, st2.ring, 1).strokeEllipse(gx, gy, Wd * 2.9, Wd * (P.standing ? 1.25 : 2.9));
       seenSprites.add(a.id);
       // Up on the stand roof, or floating down under a canopy: drawn above everything.
       things.push({ d: a.roof || this.liftOf(a) > 0 ? 1e5 + a.y : a.y, draw: () => {}, spr: (depth) => { this.placeSprite(a, st2, shiver, moving, depth); if (a.fb && ballsThrown(this, a.id)) this.spritePool.get(a.id)?.setTint(0x5a4a42).setTintMode(Phaser.TintModes.MULTIPLY); } });
@@ -3843,6 +3848,14 @@ export class StadiumScene extends Phaser.Scene {
         const rx0 = v.x + (radarR.left * DPR) / zz, ry1 = v.y + (radarR.bottom * DPR) / zz, ry0 = v.y + (radarR.top * DPR) / zz;
         if (bx + w2 / 2 > rx0 - 4 * px && by - h2 < ry1 && by > ry0) bx = Math.max(v.x + w2 / 2 + 8 * px, rx0 - 6 * px - w2 / 2);
       }
+      // (The top edge and the radar can push it back on to one already placed: then under that one, or, if that
+      // clashes too, not at all. Two lines printed over each other are worse than one line; critic, 3 Dec.)
+      const clash = (y: number) => placed.filter((r) => bx - w2 / 2 < r.x1 + 4 * px && bx + w2 / 2 > r.x0 - 4 * px && y - h2 < r.y1 + 6 * px && y > r.y0 - 6 * px);
+      const on = clash(by);
+      if (on.length) {
+        by = Math.max(...on.map((r) => r.y1)) + h2 + 10 * px;
+        if (clash(by).length || by > v.bottom - 8 * px) { bt.setVisible(false); return; }
+      }
       placed.push({ x0: bx - w2 / 2, y0: by - h2, x1: bx + w2 / 2, y1: by });
       bt.setPosition(bx, by);
       const sec = !!a.npc && a.npc.mode !== "routine" && a.npc.mode !== "escort";
@@ -4113,11 +4126,15 @@ export class StadiumScene extends Phaser.Scene {
     // Rain where the picture is, not where he is: a cut to a room indoors is dry.
     const cf = this.cine?.focus, ch = cf ? areaAt(cf.x, cf.y) : null;
     const wet = cf ? !!(ch?.outside || ch?.seats || ch?.pitch) && !inB(cf.x, cf.y) : this.outdoorsNow && !this.roomShown;
+    // (A frame of footage for the news is the world alone, as a phone in the crowd would have it: drawn once without
+    // the rings on the ground, read, then drawn again with them for the screen. The game's marks never get into it.)
+    // (The full-time film is a film too: none of the game's rings in it. Critic, 3 Dec.)
+    const footage = this.hl.due(), rings = this.ringG, film = document.body.classList.contains("after");
+    if (rings) rings.setHidden(footage || film);
     st.render({ midX: cam.scrollX + cam.width / 2, midY: cam.scrollY + cam.height / 2, width: cam.width, height: cam.height, zoom: cam.zoom,
       room: this.roomShown, inside: this.insNow, outdoors: wet, time: performance.now() / 1000,
       gateOpen: (id) => !!stad.gates[id] && stad.gates[id].until > s.tick });
-    // (Footage for the news: the world's half of a frame is read here, while it can be.)
-    if (this.hl.due()) this.hl.under(st.canvas);
+    if (footage) { this.hl.under(st.canvas); if (rings && !film) { rings.setHidden(false); st.redraw(); } }
   }
 
   // ---------- The world ----------

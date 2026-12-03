@@ -1,0 +1,42 @@
+{
+ "name": "footage-clean",
+ "seed": "qa-foot",
+ "query": "quickstart",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "eval",
+   "js": "sc.hl.reset(); sc.hl.want(['probe'], sc.s.tick, 0); return 'want'"
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "screen"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.hl.clips[0].frames.filter(Boolean)[1]; const fr=new FileReader(); fr.onload=()=>{window.__d=fr.result}; fr.readAsDataURL(b); return 'reading'"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "return 'DATA '+window.__d"
+  }
+ ],
+ "about": "A still of the news' viewer footage taken mid-match, next to the screen: the footage has no rings, markers or labels; the screen keeps them. The still comes back as base64 in steps.log (DATA ...)."
+}

@@ -5,6 +5,9 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 3 Dec | The news' viewer footage is the 3D world alone, drawn without the game's rings for that frame; nothing from the 2D layer | A phone in the crowd never caught the game's markers; blood is in the 3D world, so nothing is lost; a second draw only on the few footage frames, not a flicker on screen |
+| 3 Dec | The dark after the full-time film comes down only as it ends | Seconds of black with only a caption read as broken (critic, twice) |
+| 3 Dec | A bubble that can't be placed clear of the others is not shown | Two lines printed over each other are worse than one |
 | 3 Dec | No front page after full time either: through with a round to come goes straight to packing for it; out, or the Cup won, ends on the one-word card (GOING HOME, CHAMPIONS) with the score and the ways back. The front page and its photograph are gone from the code | Owner: "Remove front page after match - this info will be communicated via news broadcast" |
 | 3 Dec | The crowd's lip: sixteen lines, "fat cunt" on three of them, the rest an image ("You've got your own postcode, you.", "The Hindenburg's come in an England shirt") | Owner: "Vary the offense line a bit"; the critic: half the lines were the same joke |
 | 3 Dec | The game is called **Quest of Glory** (title card, film, curtain, loading bar, tab). Internal names (the save store "knockout-day", the error-reporting release tag, the `stadium/` folder) stay, so saves and reports carry on | Owner: "The game should also be renamed \"Quest of Glory\"" |

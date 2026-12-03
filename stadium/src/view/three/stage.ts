@@ -208,6 +208,8 @@ export class Stage3D {
     }
   }
   private first = true;
+  /** The same frame drawn again (after drawing it once with something hidden, for the news' footage). */
+  redraw(): void { if (this.active) this.renderer.render(this.scene, this.camera); }
   /** The picture as it stands (drawn again this instant, so it can be read): for the newspaper's photograph. */
   snapshot(): HTMLCanvasElement | null {
     try { this.renderer.render(this.scene, this.camera); const cv = document.createElement("canvas"); cv.width = this.canvas.width; cv.height = this.canvas.height; cv.getContext("2d")!.drawImage(this.canvas, 0, 0); return cv; } catch { return null; }

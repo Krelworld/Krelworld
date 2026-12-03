@@ -11,7 +11,7 @@ const W = 240, H = 180, FRAMES = 17, EVERY = 140, MAX = 5;
 
 export class Highlights {
   clips: Clip[] = [];
-  private cur: { clip: Clip; next: number; under: boolean } | null = null;
+  private cur: { clip: Clip; next: number } | null = null;
   private cv: HTMLCanvasElement | null = null;
   private cx: CanvasRenderingContext2D | null = null;
   /** Off for good after a fault (a tainted canvas, no 2D context): the day goes on without footage. */
@@ -23,7 +23,7 @@ export class Highlights {
     if (this.off || this.cur || this.clips.length >= MAX || this.clips.some((c) => c.facts.some((f) => facts.includes(f)))) return;
     const clip: Clip = { facts, tick, frames: [] };
     this.clips.push(clip);
-    this.cur = { clip, next: performance.now() + delay, under: false };
+    this.cur = { clip, next: performance.now() + delay };
   }
   /** Is a frame wanted now? */
   due(): boolean { return !!this.cur && performance.now() >= this.cur.next; }
@@ -37,26 +37,22 @@ export class Highlights {
     const sw = src.width, sh = Math.min(src.height, Math.round((sw * H) / W)), sy = Math.max(0, Math.round((src.height - sh) / 2));
     c.drawImage(src, 0, sy, sw, sh, 0, 0, W, H);
   }
-  /** The 3D world, straight after it is drawn (before the page shows it, while it can still be read). */
-  under(src: HTMLCanvasElement): void {
+  /** The 3D world, straight after it is drawn without the game's marks (before the page shows it, while it can
+   *  still be read): that is the whole frame. Blood is in the 3D world; what is drawn over it in 2D is only the
+   *  game talking to the player (markers, rings, bubbles), which a phone in the crowd would never have caught. */
+  under(src: HTMLCanvasElement): void { this.keep(src); }
+  /** Without the 3D world (the flat fallback), the 2D picture after it is drawn. */
+  over(src: HTMLCanvasElement, has3d: boolean): void { if (!has3d) this.keep(src); }
+  private keep(src: HTMLCanvasElement): void {
     const cur = this.cur, c = this.ctx();
     if (!cur || !c || !this.due()) return;
-    try { c.fillStyle = "#000"; c.fillRect(0, 0, W, H); this.lay(c, src); cur.under = true; } catch { this.off = true; this.cur = null; }
-  }
-  /** What is drawn over it (people's words, blood in 2D), after that is drawn; the frame is then kept. */
-  over(src: HTMLCanvasElement, has3d: boolean): void {
-    const cur = this.cur, c = this.ctx();
-    if (!cur || !c || !this.due()) return;
-    // (With the 3D world on, a frame needs its 3D half from this same frame.)
-    if (has3d && !cur.under) return;
     try {
-      if (!has3d) { c.fillStyle = "#000"; c.fillRect(0, 0, W, H); }
+      c.fillStyle = "#000"; c.fillRect(0, 0, W, H);
       this.lay(c, src);
       const i = cur.clip.frames.length;
       cur.clip.frames.push(null);
       this.cv!.toBlob((b) => { cur.clip.frames[i] = b; }, "image/jpeg", 0.62);
     } catch { this.off = true; this.cur = null; return; }
-    cur.under = false;
     cur.next = performance.now() + EVERY;
     if (cur.clip.frames.length >= FRAMES) this.cur = null;
   }

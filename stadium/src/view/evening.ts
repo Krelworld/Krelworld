@@ -159,7 +159,11 @@ export class Evening {
     nxt.addEventListener("click", () => this.next());
     skip.addEventListener("click", () => this.skipScene());
     this.bar.append(nxt, skip);
-    host.append(cv, cap, this.opts, this.bar);
+    // (On a tall phone the picture and its words sit lower than the top edge, with the most room left below for the
+    // choices. With everything at the top, the news used the top 40% of the screen and black under it.)
+    // (A fixed amount, so the picture doesn't jump when a list of choices comes up under it.)
+    const lead = document.createElement("div"); Object.assign(lead.style, { flex: "0 0 auto", height: "clamp(0px, calc(100dvh - 620px), 64px)" });
+    host.append(lead, cv, cap, this.opts, this.bar);
     document.body.appendChild(host);
     cv.addEventListener("pointerdown", (e) => this.tapped(e));
     cap.addEventListener("pointerdown", () => this.next());
@@ -173,11 +177,16 @@ export class Evening {
   img(path: string): Img | undefined { return this.imgs.get(path); }
   private load(paths: string[]): Promise<void> {
     // A picture that will not load is not waited for beyond a few seconds: the scene plays without it.
-    const all = paths.filter((p) => !this.imgs.has(p)).map((p) => new Promise<void>((res) => {
-      const im = new Image(); this.imgs.set(p, im);
-      im.onload = () => res(); im.onerror = () => res();
-      im.src = assetURL(p);
-    }));
+    // (One already fetched at the whistle, by preloadEvening, is taken as it is.)
+    const all = paths.filter((p) => !this.imgs.has(p)).map((p) => {
+      const pre = PRE.get(p);
+      if (pre) { this.imgs.set(p, pre.im); return pre.ready; }
+      return new Promise<void>((res) => {
+        const im = new Image(); this.imgs.set(p, im);
+        im.onload = () => res(); im.onerror = () => res();
+        im.src = assetURL(p);
+      });
+    });
     return Promise.race([Promise.all(all).then(() => {}), new Promise<void>((r) => setTimeout(r, 6000))]);
   }
   private add<T extends Node>(n: T): T { this.nodes.push(n); return n; }
@@ -1168,3 +1177,17 @@ export class Evening {
 
 /** Play the evening over the page. `done` is called once, when it is over or skipped. */
 export function playEvening(o: EveningOpts): Evening { return new Evening(o); }
+
+/** The pictures the evening opens with (the news, then the coach), fetched while the full-time scenes are still on,
+ *  so the bulletin does not open on a black screen while they arrive (critic, 3 Dec: several seconds of black with
+ *  only the commentary). Called once the day has ended in a result; harmless to call again. */
+const PRE = new Map<string, { im: HTMLImageElement; ready: Promise<void> }>();
+export function preloadEvening(): void {
+  for (const p of ["scenes/tv_studio_bg.png", "scenes/tv_studio_front.png", "art/penelope-talk.png", "scenes/codec_clive.png", "scenes/coach_bg.png", "scenes/grozz_seat.png", "scenes/codec_shez.png"]) {
+    if (PRE.has(p)) continue;
+    const im = new Image();
+    const ready = new Promise<void>((res) => { im.onload = () => res(); im.onerror = () => { PRE.delete(p); res(); }; });
+    im.src = assetURL(p);
+    PRE.set(p, { im, ready });
+  }
+}

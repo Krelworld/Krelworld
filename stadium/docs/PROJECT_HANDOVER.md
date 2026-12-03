@@ -2,6 +2,32 @@
 
 **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## The critic's leftovers from WP8d (3 Dec, evening; on the work branch, NOT deployed)
+
+The owner: "fix the critic leftovers". All five, played on a phone-sized screen (emulated iPhone 13; nothing heard):
+- **No game marks in the news' footage** (`highlights.ts`, `stadium.ts` render, `three/stage.ts redraw`): a footage frame is
+  the 3D world alone, drawn once with the rings on the ground hidden (the selection ring, the fight marker's ring, the
+  footballers' star and ball rings, which moved from the shadow layer to the ring layer for this), read, then drawn again with
+  them for the screen. The 2D layer (markers, the red pointer, bubbles) is no longer in it; blood is in the 3D world, so it stays.
+  Seen: a real match through to the news, the footage clean.
+- **No black screen before the news** (`afterparty.ts`): the dark used to come down as the commentators handed back to the
+  studio, about five seconds of black with only their caption. It now comes down 0.45 s before the film ends. The evening's
+  opening pictures are also fetched at the whistle (`preloadEvening`), so the studio is ready. Seen: one dark frame, then the studio.
+- **Bubbles never print over each other** (`stadium.ts` bubble layout): after the nudges, the top edge and the radar, a bubble
+  that still lands on another goes under it, or if that clashes too, is not shown.
+- **The bright pint in the grey**: the death cards (BATTERED, BROWN BREAD, NICKED) replayed; the pint is grey with the rest
+  (the hint glints went with the rings in WP8d).
+- **The news' layout** (`evening.ts`): on a tall phone the picture sits a fixed amount lower (up to 64 px) rather than at the
+  very top, so the evening is less top-heavy; fixed so it never jumps when the choices come up.
+- **After the critic** (one round, `critics/wp8d-leftovers.md`, pass with leftovers): the full-time film also hides the
+  game's rings (a star player's ring sat under a Portugal player through it), and the commentary caption goes dark with the
+  film instead of standing alone on the black. Still open (minor): the news' picture is smaller and higher than the
+  evening's other scenes, with dead black under its line; the picture changes size between the news and the coach; four
+  choices leave about 8 px above "Skip scene" (check with Safari's bar showing); "LIVE" beside "VIEWER FOOTAGE"; the
+  beaten body hard to make out behind the bunting on the BATTERED card; a gob whose speaker is behind a roof. Two people
+  speaking at once was not in the bundle, so the overprint fix is seen only as no overlap in three single-speaker frames.
+  Tests: the 23 fast files pass; stress (chase, alert, hide, capture, soak, faults) all pass.
+
 ## The end of him, saves, Quick start, footage on the news, the crowd's lip (3 Dec, late night; deployed 3 Dec 17:24 UTC)
 
 **Found by the soak just before the deploy, and fixed:** "Restart the tournament" on the death card left the new day's

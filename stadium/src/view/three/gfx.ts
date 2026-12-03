@@ -196,11 +196,14 @@ export class Paint3D {
 
   /** Send what was drawn this frame to the card. */
   flush(): void {
-    this.mesh.visible = this.n > 0;
+    this.mesh.visible = this.n > 0 && !this.hidden;
     if (!this.dirty) return;
     this.dirty = false;
     this.geo.setDrawRange(0, this.n);
     for (const k of ["position", "color"]) { const at = this.geo.getAttribute(k) as THREE.BufferAttribute; at.clearUpdateRanges(); at.addUpdateRange(0, this.n * at.itemSize); at.needsUpdate = true; }
   }
+  /** Left out of the picture for now, marks and all (the news' footage is drawn without the game's rings). */
+  hidden = false;
+  setHidden(h: boolean): void { this.hidden = h; this.mesh.visible = this.n > 0 && !h; }
   dispose(): void { this.geo.dispose(); this.mat.dispose(); this.mesh.removeFromParent(); }
 }

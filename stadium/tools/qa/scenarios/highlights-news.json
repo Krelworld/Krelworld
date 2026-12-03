@@ -4,7 +4,7 @@
  "about": "Owner, 3 Dec: the news after the match plays footage of the chaos he caused. England coked, one with a knife, watched from a seat until a stabbing and a stamp have been filmed; then on to full time and the evening's news.",
  "evening": true,
  "everyMs": 1000,
- "maxShots": 320,
+ "maxShots": 420,
  "steps": [
   {
    "do": "wait",

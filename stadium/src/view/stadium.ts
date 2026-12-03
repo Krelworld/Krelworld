@@ -522,6 +522,16 @@ export class StadiumScene extends Phaser.Scene {
     return !ar.outside || ar.id === "pub";
   }
   distTo(x: number, y: number): number { const pc = this.pc; return pc ? Math.hypot(pc.x - x, pc.y - y) : 99; }
+  /** Screams (there is one recording): only from somewhere near, quieter further off, a different pitch each
+   *  time, and never one on the heels of another (owner, 3 Dec: "repeated screams in brawls"). Says whether it did. */
+  screamQuiet = 0;
+  scream(x: number, y: number, loud: number, r = 28): boolean {
+    const k = Math.max(0, 1 - this.distTo(x, y) / r), now = performance.now();
+    if (k < 0.08 || now < this.screamQuiet) return false;
+    this.screamQuiet = now + 7000 + Math.random() * 5000;
+    this.audio.play("scream", loud * (0.35 + 0.65 * k), { rate: 0.8 + Math.random() * 0.45, minGap: 0 });
+    return true;
+  }
 
   sounds(e: { type: string; [k: string]: any }) {
     const a = this.audio, s = this.s, pcId = s.stadium!.pc;
@@ -584,7 +594,7 @@ export class StadiumScene extends Phaser.Scene {
         if (mine) this.fp.punchAt = now;
         this.flashAt.set(e.who, now);
         if (e.part === "gut") {
-          a.play("stab", 0.5 + v * 0.5, { rate: 1.15 }); a.play("gasp", 0.7);
+          a.play("stab", 0.5 + v * 0.5, { rate: 1.15 }); a.play("gasp", 0.7, { minGap: 1.5, rate: 0.85 + Math.random() * 0.3 });
           this.spray(who.x, who.y, 0.95, e.dx, e.dy, 14, 1.3); this.spray(who.x, who.y, 0.95, -e.dx, -e.dy, 6, 0.8);
           if (mine) { this.hitStopUntil = Math.max(this.hitStopUntil, now + 80); this.kick = { x: e.dx * 5, y: e.dy * 5 }; this.trauma = Math.min(1, this.trauma + 0.3); this.buzz([15, 15, 40]); this.bark("knife", 1.2); }
           // He leaks where he stands until it is over.
@@ -605,7 +615,7 @@ export class StadiumScene extends Phaser.Scene {
           if (mine) { this.hitStopUntil = Math.max(this.hitStopUntil, now + 150); this.trauma = Math.min(1, this.trauma + 0.5); this.buzz([70, 20, 40]); setTimeout(() => this.bark("knife", 1, true), 250); }
         } else {
           // Thrown, and in to the handle.
-          a.play("stab", 0.6 + v * 0.4, { rate: 0.85 }); a.play("scream", 0.5, { rate: 1.2 });
+          a.play("stab", 0.6 + v * 0.4, { rate: 0.85 }); if (!this.scream(who.x, who.y, 0.6)) a.play("gasp", 0.4 + near(who.x, who.y) * 0.4, { minGap: 1.5, rate: 0.85 + Math.random() * 0.3 });
           this.spray(who.x, who.y, 1.3, e.dx, e.dy, 22, 2);
           if (mine) { this.slowUntil = now + 400; this.buzz([30, 20, 60]); }
         }
@@ -708,7 +718,7 @@ export class StadiumScene extends Phaser.Scene {
       // Worse things (maim.ts). Each lands like a blow: a crack, a jolt, a held instant, and on with the fight.
       case "snapped": {
         const who = s.actors[e.who]; if (!who) break;
-        a.play("stomp_crunch", 1, { rate: e.part === "arm" ? 1.5 : 1.15 }); a.play("scream", 0.55, { rate: 1.1 });
+        a.play("stomp_crunch", 1, { rate: e.part === "arm" ? 1.5 : 1.15 }); if (!this.scream(who.x, who.y, 0.65)) a.play("gasp", 0.4 + near(who.x, who.y) * 0.4, { minGap: 1.5, rate: 0.8 + Math.random() * 0.3 });
         this.spray(who.x, who.y, e.part === "arm" ? 1.2 : 0.4, Math.random() - 0.5, Math.random() - 0.5, 10, 1.1);
         this.cameras.main.shake(140, 0.008); this.buzz([25, 20, 45]); this.hitStopUntil = performance.now() + 90;
         if (e.by === pcId) { this.trauma = Math.min(1, this.trauma + 0.25); this.bark("snap", 1.3); }
@@ -734,9 +744,9 @@ export class StadiumScene extends Phaser.Scene {
         }
         break;
       }
-      case "body_found": a.play("scream", 0.3 + near(e.x, e.y, 40) * 0.5, { minGap: 10 }); break;
+      case "body_found": this.scream(e.x, e.y, 0.8, 40); break;
       // Somebody saw something terrible: that's when you hear a scream (not when nobody's about).
-      case "incident": if (e.seen > 0 && e.severity >= 3) { const by = s.actors[e.by]; if (by) a.play("scream", 0.3 + near(by.x, by.y, 30) * 0.5, { minGap: 10 }); } break;
+      case "incident": if (e.seen > 0 && e.severity >= 3) { const by = s.actors[e.by]; if (by) this.scream(by.x, by.y, 0.8, 30); } break;
       case "armed_challenge": { const o = s.actors[e.by]; if (o) a.play("armed_police", 0.4 + near(o.x, o.y, 35) * 0.6, { minGap: 3 }); break; }
       case "disarmed": a.play("stw_knife", 1); break;
       case "glory_hole": this.stall.event(e.what); break;

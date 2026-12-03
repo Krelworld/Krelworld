@@ -159,7 +159,7 @@ export function installCombat(): void {
     // Stamp on his head while he's down: it goes everywhere.
     check: (w, act, actor) => {
       const t = act.target?.k === "actor" ? w.state.actors[act.target.id] : undefined;
-      return t && incapacitated(w, t) && !t.splat && !t.hiddenIn && Math.hypot(t.x - actor.x, t.y - actor.y) < 1.8 ? null : "not down";
+      return t && (incapacitated(w, t) || !!t.effects.legBroken) && !t.splat && !t.hiddenIn && Math.hypot(t.x - actor.x, t.y - actor.y) < 1.8 ? null : "not down";
     },
     perform: (w, act, actor) => {
       const s = w.state, t = s.actors[(act.target as { id: string }).id];

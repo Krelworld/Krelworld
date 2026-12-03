@@ -208,6 +208,8 @@ export function dispatch(w: World, a: Action): DispatchResult {
   const item = a.item ? w.state.items[a.item] : undefined;
   if (a.item && (!item || item.loc.k === "gone")) return { ok: false, reason: "that is gone" };
   const verb = VERBS[a.verb];
+  // (A verb that no longer exists, from an old recording or a stale button, is refused, not a crash.)
+  if (!verb) return { ok: false, reason: "no such thing" };
   const reason = verb.check(w, a, actor, item);
   if (reason) {
     w.bus.emit({ type: "action_failed", t: w.state.tick, action: a, reason });

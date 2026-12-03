@@ -60,7 +60,6 @@ export const ITEM_DEFS: Record<string, ItemDef> = Object.fromEntries(
     { id: "tea_urn", name: "Referee's tea urn", props: ["spikable"], size: "huge", colour: 0xa0a0a0 },
     { id: "betslip", name: "Betting slip", props: ["valuable"], size: "small", colour: 0xf5e6a8 },
     // Taken from the dead.
-    { id: "head", name: "Somebody's head", props: ["weapon", "throwable"], size: "large", colour: 0xd9a47e, range: 12 },
     { id: "wrench", name: "Big wrench", props: ["weapon", "metal", "throwable"], size: "small", colour: 0x8a8f96 },
     { id: "bottle", name: "Empty bottle", props: ["weapon", "throwable", "breakable"], size: "small", colour: 0x5a3a1a },
     { id: "pint_glass", name: "Empty pint glass", props: ["weapon", "throwable", "breakable"], size: "small", colour: 0xd8d8c8 },

@@ -28,7 +28,7 @@ const CALM_SECS = 7;
 /** The rhythm of a held swing, in milliseconds. */
 const SWING_MS = 430, STAMP_MS = 650, SNAP_MS = 380, KNIFE_MS = 300;
 /** What the fist throws at a man out of reach rather than carrying over to him. */
-const LOBBED = new Set(["head", "brick", "bottle", "pint_glass"]);
+const LOBBED = new Set(["brick", "bottle", "pint_glass"]);
 
 export class Hands {
   constructor(private sc: StadiumScene) {}
@@ -91,9 +91,9 @@ export class Hands {
     const pc = this.sc.pc, held = pc.hand ? this.sc.s.items[pc.hand] : undefined, w = held && hasProp(held, "weapon");
     const km = w && hasProp(held!, "sharp") ? knifeMove(this.sc.w, pc, t, this.chain % 2 === 1) : null;
     if (km) return km === "gut" ? `Gut ${short(personName(t))}` : km === "throat" ? `Slit ${short(personName(t))}'s throat` : `Knife ${short(personName(t))} in the head`;
-    if (w && LOBBED.has(held!.def) && this.lobs(t)) return `${held!.def === "head" ? "Throw the head at" : held!.def === "brick" ? "Brick" : "Glass"} ${short(personName(t))}`;
+    if (w && LOBBED.has(held!.def) && this.lobs(t)) return `${held!.def === "brick" ? "Brick" : "Glass"} ${short(personName(t))}`;
     const fl = this.floorMove(t);
-    if (fl) return fl === "snaparm" ? `Snap ${short(personName(t))}'s arm` : fl === "snapleg" ? `Snap ${short(personName(t))}'s leg` : fl === "rip" ? `Rip ${short(personName(t))}'s head off` : `Stamp on ${short(personName(t))}`;
+    if (fl) return fl === "snaparm" ? `Snap ${short(personName(t))}'s arm` : fl === "snapleg" ? `Snap ${short(personName(t))}'s leg` : `Stamp on ${short(personName(t))}`;
     return `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Hit"} ${short(personName(t))}`;
   }
 
@@ -116,14 +116,13 @@ export class Hands {
 
   /** What the fist does to a man on the floor, in order: his arm, his leg, his head off (it is then in Grozz's hand
    *  to throw); and if a head is already in his hand, the boot. Null for a man on his feet. */
-  floorMove(t: Actor | null): "snaparm" | "snapleg" | "rip" | "stamp" | null {
+  floorMove(t: Actor | null): "snaparm" | "snapleg" | "stamp" | null {
     if (!t || t.splat) return null;
     const sc = this.sc, down = incapacitated(sc.w, t) || !!t.effects.legBroken;
     if (!down) return null;
     if (!t.effects.armBroken) return "snaparm";
     if (!t.effects.legBroken) return "snapleg";
-    const held = sc.pc.hand ? sc.s.items[sc.pc.hand] : undefined;
-    return held?.def === "head" && incapacitated(sc.w, t) ? "stamp" : "rip";
+    return "stamp";
   }
 
   /** Is this man one to throw what is in his hand at: on his feet, and out of reach but not out of range. */
@@ -151,7 +150,7 @@ export class Hands {
     // A head, a brick, a bottle or a glass in his hand and the next man out of reach: he throws it, hard.
     const held0 = pc.hand ? sc.s.items[pc.hand] : undefined;
     if (held0 && LOBBED.has(held0.def) && this.lobs(t)) {
-      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow(); sc.bark(held0.def === "head" ? "throwhead" : "lob", 1, held0.def === "head");
+      sc.picked = t.id; (sc as unknown as { throwAt: Actor | null }).throwAt = t; sc.throwNow(); sc.bark("lob", 1);
       this.chain++; this.nextSwing = now + SWING_MS; return;
     }
     sc.picked = t.id;
@@ -168,10 +167,10 @@ export class Hands {
     const fl = this.floorMove(t);
     if (fl) {
       // A man on the floor: an arm, a leg, then his head (to throw); with a head already in his hand, the boot.
-      const action = fl === "snaparm" ? { verb: "snap", ...base, arg: "arm" } : fl === "snapleg" ? { verb: "snap", ...base, arg: "leg" } : fl === "rip" ? { verb: "rip", ...base } : { verb: "finish", ...base };
+      const action = fl === "snaparm" ? { verb: "snap", ...base, arg: "arm" } : fl === "snapleg" ? { verb: "snap", ...base, arg: "leg" } : { verb: "finish", ...base };
       if (d < 1.7) { sc.pursue = null; sc.run({ label: "", priority: 1, action }); }
       else sc.setPursue({ id: t.id, kind: fl, until: now + 5000, path: [], pathAt: 0 });
-      this.nextSwing = now + (fl === "stamp" || fl === "rip" ? STAMP_MS : SNAP_MS); return;
+      this.nextSwing = now + (fl === "stamp" ? STAMP_MS : SNAP_MS); return;
     }
     if (t.splat) return;
     this.chain++;

@@ -129,7 +129,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 interface TickerLine { text: string; src: string; big: boolean }
 
 /** A PixelLab picture of an item, if there is one. */
-const ICONS = new Set(["head", "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
+const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
   "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet"]);
 interface RingItem { label: string; icon: string; kind: string; item?: string; arg?: string; main?: boolean; glyph?: string; opt?: Option }
 export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
@@ -553,11 +553,11 @@ export class StadiumScene extends Phaser.Scene {
       case "fb_intruder_kick": a.play("kick", 0.9); break;
       case "item_hit": {
         const v = near(e.x, e.y, 30);
-        const sp = Math.hypot(e.vx ?? 0, e.vy ?? 0), hard = sp > 12 && ["brick", "bottle", "pint_glass", "hammer", "wrench", "knife", "head", "corner_flag"].includes(e.itemDef);
+        const sp = Math.hypot(e.vx ?? 0, e.vy ?? 0), hard = sp > 12 && ["brick", "bottle", "pint_glass", "hammer", "wrench", "knife", "corner_flag"].includes(e.itemDef);
         if (v > 0) a.play(e.itemDef === "pie" || e.itemDef === "pint" ? "splat" : hard ? "weaponhit" : "punch", 0.4 + v * 0.6);
         if (hard) {
           // Thrown hard and it found a face: the same held instant and jolt as a blow of his own, along the throw.
-          const dx = e.vx / sp, dy = e.vy / sp, heavy = e.itemDef === "brick" || e.itemDef === "head";
+          const dx = e.vx / sp, dy = e.vy / sp, heavy = e.itemDef === "brick";
           this.impact(e.by, e.target, dx, dy, heavy ? 2 : 1.6, v);
           this.spray(e.x, e.y, 1.6, dx, dy, heavy ? 26 : 16, 2.2);
           if (heavy) { a.play("stomp_crunch", 0.8, { rate: 1.3 }); a.play("bodyfall", 0.8); this.gibs(e.x + dx * 0.2, e.y + dy * 0.2, 3); }
@@ -709,23 +709,6 @@ export class StadiumScene extends Phaser.Scene {
         this.spray(who.x, who.y, e.part === "arm" ? 1.2 : 0.4, Math.random() - 0.5, Math.random() - 0.5, 10, 1.1);
         this.cameras.main.shake(140, 0.008); this.buzz([25, 20, 45]); this.hitStopUntil = performance.now() + 90;
         if (e.by === pcId) { this.trauma = Math.min(1, this.trauma + 0.25); this.bark("snap", 1.3); }
-        break;
-      }
-      case "beheaded": {
-        const who = s.actors[e.who]; if (!who) break;
-        a.play("flesh_rip", 1); a.play("gore_burst", 0.9); setTimeout(() => a.play("gore_spurt", 0.8), 260);
-        for (let i = 0; i < 6; i++) { const an = (i / 6) * Math.PI * 2; this.spray(who.x, who.y, 0.5, Math.cos(an) * 0.6, Math.sin(an) * 0.6, 16, 1.9); }
-        this.gibs(who.x, who.y, 7);
-        this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.15, max: 1.9, grow: 1.1 });
-        this.cameras.main.shake(320, 0.014); this.buzz([60, 30, 90]); this.hitStopUntil = performance.now() + 150; this.slowUntil = performance.now() + 500;
-        this.trauma = Math.min(1, this.trauma + 0.5);
-        if (e.by === pcId) setTimeout(() => this.bark("rip", 1, true), 350);
-        break;
-      }
-      case "head_hit": {
-        a.play("head_splat", 0.9); a.play("bodyfall", 0.8);
-        this.spray(e.x, e.y, 1.4, Math.random() - 0.5, Math.random() - 0.5, 20, 1.6);
-        this.cameras.main.shake(200, 0.009); this.buzz([40, 30]); this.hitStopUntil = performance.now() + 100;
         break;
       }
       case "radio_call": {
@@ -5118,7 +5101,7 @@ export class StadiumScene extends Phaser.Scene {
       this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
       const thr = $("throw");
       const ta = (this as any).throwAt as Actor | null;
-      const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass", "head"]);
+      const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass"]);
       const canThrow = !!pc.hand && !pc.heldBy && !pc.hiddenIn && can(this.s.items[pc.hand], "throw") && (fighting || MISSILE.has(this.s.items[pc.hand]?.def ?? ""));
       thr.hidden = !canThrow;
       // Short labels: the verb and the last word of their name ("Big Kev" is Kev, "Steward Pauline" is Pauline).
@@ -5895,7 +5878,7 @@ export class StadiumScene extends Phaser.Scene {
     const u = this.pendingUse!, pc = this.pc, s = this.s, it = s.items[u.item], now = performance.now();
     if (!it || it.loc.k === "gone" || now > u.until || pc.heldBy) { this.pendingUse = null; return false; }
     const d = Math.hypot(u.x - pc.x, u.y - pc.y);
-    const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass", "head"]);
+    const MISSILE = new Set(["brick", "fart_can", "flare", "bottle", "pint_glass"]);
     if (MISSILE.has(it.def) && d < 11 && d > 2.2) {
       this.walkTo = null; this.pendingUse = null; pc.moveX = pc.moveY = 0;
       if (pc.hand !== it.id) dispatch(this.w, { verb: "hold", actor: pc.id, item: it.id });
@@ -6016,7 +5999,7 @@ export class StadiumScene extends Phaser.Scene {
       if (o.action) { const { verb, ...rest } = o.action; can = possibleVerbs(this.w, rest).includes(verb); }
       if (can) { pc.moveX = pc.moveY = 0; this.pursue = null; this.run(o); return; }
     }
-    const reach = p.kind === "opt" ? 1.3 : p.kind === "talk" ? 2.6 : p.kind === "radio" ? 11 : p.kind === "bribe" ? 2 : ["loot", "drag", "stamp", "flay", "snaparm", "snapleg", "rip"].includes(p.kind) ? 1.4 : 1.25;
+    const reach = p.kind === "opt" ? 1.3 : p.kind === "talk" ? 2.6 : p.kind === "radio" ? 11 : p.kind === "bribe" ? 2 : ["loot", "drag", "stamp", "flay", "snaparm", "snapleg"].includes(p.kind) ? 1.4 : 1.25;
     const d = Math.hypot(t.x - pc.x, t.y - pc.y);
     const sneak = p.kind === "takedown";
     // Behind him, near enough (the strike forgives a half turn, so this does too).
@@ -6039,7 +6022,6 @@ export class StadiumScene extends Phaser.Scene {
         p.kind === "stamp" ? { verb: "finish", ...base } :
         p.kind === "snaparm" ? { verb: "snap", ...base, arg: "arm" } :
         p.kind === "snapleg" ? { verb: "snap", ...base, arg: "leg" } :
-        p.kind === "rip" ? { verb: "rip", ...base } :
         p.kind === "radio" ? { verb: "radio", ...base } :
         p.kind === "flay" ? { verb: "flay", ...base, arg: p.arg, item: pc.hand ?? undefined } : null;
       this.pursue = null;

@@ -268,7 +268,7 @@ function serve(dir) {
     const t0 = await tick(); await run(3000); const t1 = await tick();
     // (A day that has just ended is shown ending for a few seconds before the paper comes up.)
     for (let i = 0; i < 8 && (await p.evaluate(() => !!window.__scene.s.stadium.ending && document.getElementById("ending").hidden)); i++) await run(1000);
-    const h = await p.evaluate(() => ({ still: window.__qa.still, reports: window.__health ? window.__health.reports().map((r) => ({ kind: r.kind, msg: r.msg, n: r.n, tick: r.tick, state: r.state, stack: r.stack })) : null, state: window.__health ? window.__health.state() : null, ending: !!window.__scene.s.stadium.ending, endingShown: !document.getElementById("ending").hidden }));
+    const h = await p.evaluate(() => ({ still: window.__qa.still, reports: window.__health ? window.__health.reports().map((r) => ({ kind: r.kind, msg: r.msg, n: r.n, tick: r.tick, state: r.state, stack: r.stack })) : null, state: window.__health ? window.__health.state() : null, ending: !!window.__scene.s.stadium.ending, endingShown: !document.getElementById("ending").hidden || !(document.getElementById("dead")?.hidden ?? true) }));
     const cfg = scen.stress, fails = [];
     if (cfg) {
       const expect = new Set([...(cfg.expect ?? []), ...(flag("--3d") ? cfg.expect3d ?? [] : [])]), seen = new Set((h.reports ?? []).map((r) => r.kind));

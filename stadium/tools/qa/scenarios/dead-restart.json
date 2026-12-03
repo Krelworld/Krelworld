@@ -1,0 +1,21 @@
+{
+ "name": "dead-restart",
+ "seed": "qa-dead-restart",
+ "about": "Nicked, then 'Restart the tournament' from the card: the new day's opening must be there and work (it was left dimmed and untouchable).",
+ "everyMs": 1000,
+ "maxShots": 60,
+ "steps": [
+  {"do": "wait", "s": 2},
+  {"do": "eval", "js": "sc.s.stadium.ending = { kind: 'arrested', title: 'Arrested', text: 'Nicked.' }; return 'nicked'"},
+  {"do": "wait", "s": 7},
+  {"do": "shot", "name": "card"},
+  {"do": "click", "sel": "#deadWays [data-new]"},
+  {"do": "wait", "s": 3},
+  {"do": "shot", "name": "new-day-opening"},
+  {"do": "eval", "js": "const i=document.getElementById('intro'); return JSON.stringify({introShown: !i.hidden, opacity: getComputedStyle(i).opacity, pe: getComputedStyle(i).pointerEvents, body: document.body.className})"},
+  {"do": "click", "sel": "#start"},
+  {"do": "wait", "s": 4},
+  {"do": "eval", "js": "return 'tick '+sc.s.tick+' started '+sc.started"},
+  {"do": "shot", "name": "playing-again"}
+ ]
+}

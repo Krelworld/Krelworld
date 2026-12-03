@@ -7198,7 +7198,9 @@ export class StadiumScene extends Phaser.Scene {
     if (e.kind !== "through") { this.audio.play("punch", 1, { rate: 0.55 }); this.audio.play("bodyfall", 0.8, { rate: 0.7 }); this.buzz([60, 40, 120]); }
     setTimeout(() => { if (!el.hidden) void this.audio.music(e.kind === "through" ? "mus_win" : "mus_lose", false); }, e.kind === "through" ? 200 : 700);
   }
-  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying"); }
+  // (Also the end-of-him dimming: before the match starts the frame loop never gets as far as clearing it, and it
+  // would leave the new day's opening invisible and untouchable.)
+  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying", "ending-him"); }
 
   showEnding() {
     const st = this.s.stadium!, e = st.ending!;

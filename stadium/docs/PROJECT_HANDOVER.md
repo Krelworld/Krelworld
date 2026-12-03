@@ -33,9 +33,18 @@ Played on the deployed build (2 Dec 23:22), so some of it was already changed on
 - **Ball works** ("where did the ball delivery system go? It should be proximate to the drink pipes"): it was 7 m west
   of the plant, out of the coach's first frame. Now right beside it (`BALLWORKS` 3 m east, 0.3 m back off the coach's
   drop spot). Scenarios moved with it.
-- **Crash at 4x** ("Game also just crashed while watching the match at 4x speed"): not reproduced. `watch-4x`: the
-  whole match at 4x with the sound on in the phone-sized browser, no page errors, heap 97 MB. Sentry has the answer
-  if it reported; this container has no Sentry sign-in (ask the owner for the handoff).
+- **Crash at 4x** ("Game also just crashed while watching the match at 4x speed"): not reproduced. `watch-4x`: three
+  lines in England's pipe, sat in the stand, the whole match asked for at 4x with the sound on in the phone-sized
+  browser: to full time (7-2), no page errors, heap 131 MB. The critic found the first run never really ran at 4x:
+  with a wired side, the view's automatic drops to 1x (a shot, a floored referee, a goal) never went back. Now they
+  return to the chosen speed after 5 s (9 for a goal; `view/stadium.ts dropSpeed`, any speed button cancels it).
+  `speed-probe`: forced 4x holds 239 ticks a second at 14 fps, worst frame 143 ms. Sentry has the answer if it
+  reported; this container has no Sentry sign-in (ask the owner for the handoff).
+- **Seeing the blows** (critic, round one: "no frame shows a blow being thrown"): the first blow by a got-at man, and
+  one every 15 s, is shown close by the broadcast whatever else is on (at 4x too, rank 4 in `broadcast.ts`); the
+  thrower holds the moment it lands for about half a second (`react.hold`), so the cut catches the arm out. The strip
+  saying what was fixed waits for the cut to end; the visitors' cut-away hides the parked coach so the floored
+  team-mate is seen; the coke bag says how many lines are left; the delivery men's and gate guard's lines once a day.
 
 Found on the way (the test run, not the owner): **the keep-off-the-pitch paths (last round) sent people through doors
 they can't open.** A copper given a tip-off went round to the tunnel by the staff door and stood at it for good,

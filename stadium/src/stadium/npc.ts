@@ -60,7 +60,7 @@ export function follow(w: World, a: Actor): boolean {
   if (!n.path.length) {
     if (pathBudget <= 0) { a.moveX = a.moveY = 0; return false; }
     pathBudget--;
-    n.path = findPath(a.x, a.y, n.goal.x, n.goal.y);
+    n.path = findPath(a.x, a.y, n.goal.x, n.goal.y, (gate) => mayPass(w, a, gate));
     n.pathI = 0;
     if (!n.path.length) { n.goal = null; a.moveX = a.moveY = 0; return true; }
   }

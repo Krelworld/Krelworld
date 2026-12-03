@@ -9,8 +9,20 @@ import { createGame, stepGame } from "../src/stadium/game";
 import { isSecurity } from "../src/stadium/security";
 
 test("after a rampage, nobody dead speaks, moves, holds anyone or arrests anyone", () => {
-  const g = createGame("dead-b"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
+  // A rampage can be cut short by a living officer who does his job (that's fine): it carries on in a fresh
+  // world until it's a rampage, and the dead are watched in every world it went through.
   const bad: string[] = [];
+  let killed = 0;
+  for (const seed of ["dead-b", "dead-c", "dead-d", "dead-e", "dead-f"]) {
+    if (killed > 20) break;
+    killed += rampage(seed, bad);
+  }
+  assert.ok(killed > 20, `a rampage (${killed} dead)`);
+  assert.deepEqual([...new Set(bad)].slice(0, 10), []);
+});
+
+function rampage(seed: string, bad: string[]): number {
+  const g = createGame(seed), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
   w.bus.on((e) => {
     const by = "by" in e && typeof e.by === "string" ? s.actors[e.by] : undefined;
     if (by?.dead && (e.type === "say" || e.type === "caught" || e.type === "armed_challenge" || e.type === "gunshot" || e.type === "radioed" || e.type === "crime_reported")) bad.push(`${e.type} by dead ${by.id}`);
@@ -32,6 +44,5 @@ test("after a rampage, nobody dead speaks, moves, holds anyone or arrests anyone
       if (pc.heldBy === a.id) bad.push(`held by dead ${a.id}`);
     }
   }
-  assert.ok(killed > 20, `a rampage (${killed} dead)`);
-  assert.deepEqual([...new Set(bad)].slice(0, 10), []);
-});
+  return killed;
+}

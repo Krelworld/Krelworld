@@ -6,27 +6,34 @@ import { HL, HW } from "../football/config";
  *  many people additional to the players on the pitch"): a path that neither starts nor ends on it goes round,
  *  unless there is no way round, and then it pays dearly for every metre of grass. */
 const onField = (x: number, y: number) => Math.abs(x) < HL + 5 && Math.abs(y) < HW + 5;
-const FIELD_COST = 12;
+const FIELD_COST = 12, HEUR_ROUND = 2.5;
 
 const CELL = 1;
 export const GW = Math.ceil(BOUNDS.w / CELL), GH = Math.ceil(BOUNDS.h / CELL);
 let grid: Uint8Array | null = null;
 let gridFor = "";
+/** The cells each gate covers (by `gateIds`), and a buffer for the grid with some of them shut. */
+let gateCells: number[][] = [];
+let gateIds: string[] = [];
+let work = new Uint8Array(0);
 
 /** 1 = blocked. Gates count as open: the people using paths are allowed through, or they wait. */
 export function navGrid(): Uint8Array {
   if (grid && gridFor === solidKey) return grid;
   gridFor = solidKey;
-  grid = new Uint8Array(GW * GH);
+  grid = new Uint8Array(GW * GH); work = new Uint8Array(GW * GH); gateIds = []; gateCells = [];
   const pad = 0.45;
   for (const w of SOLID) {
-    if (w.gate) continue;
+    let k = -1;
+    if (w.gate) { k = gateIds.indexOf(w.gate); if (k < 0) { k = gateIds.push(w.gate) - 1; gateCells.push([]); } }
     const x0 = Math.floor((w.x - pad - BOUNDS.x) / CELL), x1 = Math.ceil((w.x + w.w + pad - BOUNDS.x) / CELL);
     const y0 = Math.floor((w.y - pad - BOUNDS.y) / CELL), y1 = Math.ceil((w.y + w.h + pad - BOUNDS.y) / CELL);
     for (let gy = Math.max(0, y0); gy < Math.min(GH, y1); gy++) for (let gx = Math.max(0, x0); gx < Math.min(GW, x1); gx++) {
       // Only block a cell if its centre is really inside the padded wall.
       const cx = BOUNDS.x + (gx + 0.5) * CELL, cy = BOUNDS.y + (gy + 0.5) * CELL;
-      if (cx > w.x - pad && cx < w.x + w.w + pad && cy > w.y - pad && cy < w.y + w.h + pad) grid[gy * GW + gx] = 1;
+      if (cx > w.x - pad && cx < w.x + w.w + pad && cy > w.y - pad && cy < w.y + w.h + pad) {
+        if (k < 0) grid[gy * GW + gx] = 1; else gateCells[k].push(gy * GW + gx);
+      }
     }
   }
   return grid;
@@ -86,14 +93,32 @@ function pop(): number {
   return top;
 }
 
-/** A list of waypoints [x0, y0, x1, y1, ...] from a to b, smoothed. Empty if unreachable. */
-export function findPath(ax: number, ay: number, bx: number, by: number): number[] {
+/** A list of waypoints [x0, y0, x1, y1, ...] from a to b, smoothed. Empty if unreachable. `may` says which
+ *  gates the walker can go through (npc.ts passes mayPass): a way round the pitch only uses those, since a
+ *  steward's door is no way round for a copper. Without it, or with no such way round, the old way: every
+ *  gate open, grass and all. */
+export function findPath(ax: number, ay: number, bx: number, by: number, may?: (gate: string) => boolean): number[] {
   const g = navGrid();
+  if (may && !onField(ax, ay) && !onField(bx, by)) {
+    // A gateway he can't use counts as wall.
+    let wg = g;
+    for (let k = 0; k < gateIds.length; k++) {
+      if (may(gateIds[k])) continue;
+      if (wg === g) { work.set(g); wg = work; }
+      for (const c of gateCells[k]) work[c] = 1;
+    }
+    const p = search(wg, ax, ay, bx, by, true);
+    if (p.length) return p;
+  }
+  return search(g, ax, ay, bx, by, false);
+}
+
+function search(g: Uint8Array, ax: number, ay: number, bx: number, by: number, keepOff: boolean): number[] {
   const start = nearestOpen(g, toCell(ax, ay)), goal = nearestOpen(g, toCell(bx, by));
   gen++;
   heap.length = 0; heapF.length = 0;
-  const h = (c: number) => Math.hypot(cx(c) - cx(goal), cy(c) - cy(goal));
-  const keepOff = !onField(ax, ay) && !onField(bx, by);
+  // Going round, the straight-line guess is far short of the way: weighted, it looks at a tenth of the ground.
+  const hw = keepOff ? HEUR_ROUND : 1, h = (c: number) => hw * Math.hypot(cx(c) - cx(goal), cy(c) - cy(goal));
   stamp[start] = gen; gScore[start] = 0; came[start] = -1;
   push(start, h(start));
   let found = false, iter = 0;

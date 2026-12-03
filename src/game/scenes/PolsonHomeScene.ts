@@ -12,6 +12,7 @@ import { clueAt, clueTex, takeClue } from "../systems/trails";
 import { shinyColours, shinyPickup, trailPropScale } from "../gfx/shiny";
 import { Controls } from "../combat/Controls";
 import { FONT } from "../ui/theme";
+import { padPrompt } from "../systems/padNav";
 
 /**
  * Popping round Polson Towers (after Chapter 3): his front room, the sofa bed out, the curtains drawn.
@@ -59,7 +60,7 @@ export class PolsonHomeScene extends Phaser.Scene {
       if (!shiny || !clue) return;
       // walk up to it, then it's yours on E (or a tap)
       this.tweens.add({ targets: me, x: shiny.x - 70, duration: 500 });
-      const prompt = this.add.text(shiny.x, shiny.y + 64, `E: Pick up: ${clue.trail.item}`, { fontFamily: FONT, fontSize: "15px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(1500);
+      const prompt = this.add.text(shiny.x, shiny.y + 64, padPrompt(`E: Pick up: ${clue.trail.item}`, true), { fontFamily: FONT, fontSize: "15px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(1500);
       this.tweens.add({ targets: prompt, y: prompt.y - 5, yoyo: true, repeat: -1, duration: 500 });
       controls.swallow();
       await new Promise<void>((res) => {
@@ -70,7 +71,7 @@ export class PolsonHomeScene extends Phaser.Scene {
           ev.remove();
           res();
         };
-        const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => controls.interact() && go() });
+        const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => controls.interact(true) && go() });
         this.input.once("pointerdown", go);
       });
       prompt.destroy();

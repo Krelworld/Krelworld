@@ -34,6 +34,7 @@ import { shinyColours, shinyPickup, trailPropScale } from "../gfx/shiny";
 import { addPantsPoster } from "./home/pantsPoster";
 import { addRuinSpots, dressRuin, homeRuined, RUIN_AMMO_MULT, wreckFurniture } from "./home/ruinedHome";
 import { RUIN_ARRIVE, RUIN_SLEEP, RUIN_TV, RUIN_WINDOW } from "../../content/ruinedHome";
+import { GLYPH, padId, padLayer, padPrompt, padSkip, padText, type PadBtn, type PadHandler } from "../systems/padNav";
 
 /** Your house: walk about, watch the telly, sleep. New games start here. */
 
@@ -313,6 +314,7 @@ export class HomeScene extends Phaser.Scene {
       if (e.key === "Tab") skipped = true;
     };
     window.addEventListener("keydown", onKey);
+    const padOff = padSkip(this);
     const wait = (ms: number) =>
       new Promise<void>((r) => {
         if (skipped) return r();
@@ -456,6 +458,7 @@ export class HomeScene extends Phaser.Scene {
     await lines(KR_BRICK_AFTER);
     // tidy up: the hole and the brick stay; if it was skipped before the crash, they're just there
     window.removeEventListener("keydown", onKey);
+    padOff();
     this.events.off("update", cropOutside);
     if (skipped) {
       voice.stop();
@@ -525,11 +528,11 @@ export class HomeScene extends Phaser.Scene {
       }
     }
     if (best) {
-      this.prompt.setText(best.label).setVisible(true);
+      this.prompt.setText(padPrompt(best.label, true)).setVisible(true);
       // keep it on screen at the edges of the room
       const half = this.prompt.width / 2 + 4;
       this.prompt.setPosition(Phaser.Math.Clamp(this.me.x, half, 960 - half), this.me.y - this.me.displayHeight - 12);
-      if (this.controls.interact()) void best.use();
+      if (this.controls.interact(true)) void best.use();
     } else {
       this.prompt.setVisible(false);
       this.controls.interact();
@@ -595,7 +598,7 @@ export class HomeScene extends Phaser.Scene {
     // SKIP: close the book and stop the author mid-sentence
     let skipped = false;
     const skip = this.add
-      .text(944, 186, "SKIP ▶▶  (Tab)", { fontFamily: FONT, fontSize: "14px", color: "#ffffff", fontStyle: "bold", backgroundColor: "#7a1d1dee", padding: { x: 10, y: 6 } })
+      .text(944, 186, padText("SKIP ▶▶  (Tab)", `SKIP ▶▶  (${GLYPH.Y})`), { fontFamily: FONT, fontSize: "14px", color: "#ffffff", fontStyle: "bold", backgroundColor: "#7a1d1dee", padding: { x: 10, y: 6 } })
       .setOrigin(1, 0)
       .setScrollFactor(0)
       .setDepth(2100)
@@ -614,8 +617,10 @@ export class HomeScene extends Phaser.Scene {
       if (e.key === "Tab") doSkip();
     };
     window.addEventListener("keydown", onKey);
+    const padOff = padSkip(this);
     await this.talk([dir("You open Dark Autism - An Erotic Memoir at a random page."), DARK_AUTISM_PASSAGES[i]]);
     window.removeEventListener("keydown", onKey);
+    padOff();
     skip.destroy();
     if (skipped) voice.stop();
     cover?.destroy();
@@ -750,7 +755,7 @@ export class HomeScene extends Phaser.Scene {
   // ------------------------------------------------------------------ panels
 
   /** A full-screen panel. Returns its container and a close function. */
-  private panel(title: string, color = "#ffd23f"): { root: Phaser.GameObjects.Container; close: () => void } {
+  private panel(title: string, color = "#ffd23f"): { root: Phaser.GameObjects.Container; close: () => void; pad: Partial<Record<PadBtn, PadHandler>> } {
     this.busy = true;
     this.openPanels++;
     this.prompt.setVisible(false);
@@ -779,9 +784,13 @@ export class HomeScene extends Phaser.Scene {
     const x = this.add.text(905, 40, "✕", { fontFamily: FONT, fontSize: "24px", color: "#ffffff", backgroundColor: "#00000088", padding: { x: 8, y: 2 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     x.on("pointerdown", close);
     root.add(x);
-    root.add(this.add.text(480, 505, "ESC or ✕ to close", { fontFamily: FONT, fontSize: "11px", color: "#64748b" }).setOrigin(0.5));
+    root.add(this.add.text(480, 505, padText("ESC or ✕ to close", `${GLYPH.B} to close`), { fontFamily: FONT, fontSize: "11px", color: "#64748b" }).setOrigin(0.5));
     this.input.keyboard?.on("keydown-ESC", close);
-    return { root, close };
+    // a controller: the d-pad / stick move a highlight over the panel's buttons, A presses, B closes (a panel can add
+    // its own buttons to `pad`)
+    const pad: Partial<Record<PadBtn, PadHandler>> = { B: close };
+    padLayer({ scene: this, id: padId("panel"), prio: 5, focus: true, alive: () => !closed, on: pad });
+    return { root, close, pad };
   }
 
   private button(root: Phaser.GameObjects.Container, x: number, y: number, w: number, h: number, label: string, fn: () => void, fill = 0x1e293b, size = 13) {
@@ -815,7 +824,9 @@ export class HomeScene extends Phaser.Scene {
   private gunRackPanel(sel?: string) {
     const s = G.s;
     s.guns = s.guns ?? {};
-    const { root, close } = this.panel("THE GUN RACK", "#67e8f9");
+    const { root, close, pad } = this.panel("THE GUN RACK", "#67e8f9");
+    // a controller: LB / RB move the picked gun up / down the order, Y buys ammo
+    Object.assign(pad, { LB: "[", RB: "]", Y: "b" });
     // in the wreckage there are no shops left: ammo's at salvage prices (half the Exchange's)
     const ammoMult = this.ruined ? RUIN_AMMO_MULT : 1;
     const prevThreshold = this.input.dragDistanceThreshold;
@@ -1095,7 +1106,7 @@ export class HomeScene extends Phaser.Scene {
       this.input.keyboard?.off("keydown", onKey);
       this.input.dragDistanceThreshold = prevThreshold;
     });
-    root.add(this.add.text(48, 494, `↑↓ pick · SHIFT+↑↓ move · B buy ammo${this.ruined ? " · no shops left: ammo's HALF PRICE" : ""}`, { fontFamily: FONT, fontSize: "10px", color: "#64748b" }).setOrigin(0, 0.5));
+    root.add(this.add.text(48, 494, `${padText("↑↓ pick · SHIFT+↑↓ move · B buy ammo", `${GLYPH.A} pick · LB/RB move · ${GLYPH.Y} buy ammo`)}${this.ruined ? " · no shops left: ammo's HALF PRICE" : ""}`, { fontFamily: FONT, fontSize: "10px", color: "#64748b" }).setOrigin(0, 0.5));
     renderList();
     renderDetail();
   }

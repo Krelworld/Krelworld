@@ -69,6 +69,7 @@ import { beatenBosses, bossEscorts, bossWaveHp, breatherSec, gauntletBossFor, ga
 import type { PitResult } from "../G";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
+import { padPrompt } from "../systems/padNav";
 
 interface Shot {
   spr: Phaser.GameObjects.Image;
@@ -4554,7 +4555,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       }
     }
     if (best && !this.busy) {
-      this.prompt.setText(`E: ${best.label}`).setPosition(this.player.x, this.player.y - 48).setVisible(true);
+      this.prompt.setText(padPrompt(`E: ${best.label}`)).setPosition(this.player.x, this.player.y - 48).setVisible(true);
       if (this.controls.interact()) {
         this.prompt.setVisible(false);
         best.use();

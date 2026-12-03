@@ -10,6 +10,7 @@ import { FONT, title } from "../ui/theme";
 import { dir, say } from "../../content/dsl";
 import { animateWalker, backdrop, playPerf } from "../gfx/HD";
 import { bump } from "../systems/stats";
+import { padPrompt } from "../systems/padNav";
 
 /** SanMik & SanChz's back catalogue (the files are ggg1..ggg13). */
 export const SANMIK_SONGS: { id: string; title: string; album: string }[] = [
@@ -260,16 +261,16 @@ export class VenueScene extends Phaser.Scene {
     const near = this.performers.find((p) => p.hits < 4 && Phaser.Math.Distance.Between(p.spr.x, p.spr.y, this.me.x, this.me.y) < 80);
     const atExit = this.me.y > 495 && Math.abs(this.me.x - 480) < 70;
     if (near) {
-      this.prompt.setText(`E / ATTACK: hit ${near.name}`).setPosition(this.me.x, this.me.y - 50).setVisible(true);
+      this.prompt.setText(padPrompt(`E / ATTACK: hit ${near.name}`)).setPosition(this.me.x, this.me.y - 50).setVisible(true);
       if (this.controls.interact() || this.controls.attackHeld()) this.hit(near);
     } else if (atExit) {
-      this.prompt.setText("E: Leave the back room").setPosition(this.me.x, this.me.y - 50).setVisible(true);
+      this.prompt.setText(padPrompt("E: Leave the back room")).setPosition(this.me.x, this.me.y - 50).setVisible(true);
       if (this.controls.interact()) this.leave();
     } else {
       this.prompt.setVisible(false);
       this.controls.interact();
     }
-    if (this.controls.pause()) this.leave();
+    if (this.controls.pause() && !this.controls.padPause()) this.leave();
   }
 
   private leave() {

@@ -19,8 +19,9 @@ import Phaser from "phaser";
  * fingerprint stays the same). The per-frame poll is attached to the game loop's callback, not an event listener.
  */
 
-import { BTN, DIRS, DIR_VEC, PadEdges, PAD_OWNERS, keyInfo, nearest, readRaw, topRank, type Dir, type LayerRank, type PadBtn, type Spot } from "./padNavCore";
+import { BTN, DIRS, DIR_VEC, GLYPH, PadEdges, PAD_OWNERS, keyInfo, nearest, readRaw, topRank, type Dir, type LayerRank, type PadBtn, type Spot } from "./padNavCore";
 import { padConsumed as consumed } from "./padbinds";
+import { isMobile } from "../mobile/flag";
 export * from "./padNavCore";
 
 /** Press and release a key, as if typed (reaches window listeners and Phaser's keyboard alike). */
@@ -68,6 +69,8 @@ interface Layer extends Omit<PadLayerDef, "prio">, LayerRank {
   key: string;
   ignore: Set<number>;
   focused: Phaser.GameObjects.GameObject | null;
+  /** Where the highlight last was on screen (to stay put when the screen redraws its buttons). */
+  lastSpot?: Spot;
   box?: Phaser.GameObjects.Graphics;
 }
 
@@ -104,6 +107,15 @@ export function padText(kb: string, pad: string): string {
   return padOn() ? pad : kb;
 }
 
+/**
+ * An interact prompt ("E: Watch TV") with the pad's button instead of E while a controller is connected on a computer
+ * (phones word their prompts themselves). `aToo`: this place also takes A for USE.
+ */
+export function padPrompt(label: string, aToo = false): string {
+  if (!/^E(?=[: /])/.test(label) || isMobile() || !padOn()) return label;
+  return label.replace(/^E/, aToo ? `${GLYPH.A}/${GLYPH.X}` : GLYPH.X).replace(/ \/ ATTACK:/, " / RT:");
+}
+
 /** Register a layer; returns a function that removes it. */
 export function padLayer(def: PadLayerDef): () => void {
   const key = `${def.scene.sys.settings.key}:${def.id ?? "main"}`;
@@ -114,6 +126,16 @@ export function padLayer(def: PadLayerDef): () => void {
   const l: Layer = { ...def, key, prio: def.prio ?? 0, seq: ++seq, sceneIndex: 0, ignore, focused: null };
   layers.push(l);
   return () => drop(l);
+}
+
+/**
+ * While a cutscene or set piece plays: Y / View (and any `extra` buttons) tap the key the keyboard skips it with
+ * (Tab, Esc...). Under a dialogue box, whose own Y taps Tab, so a Tab skip works through it too. Returns off().
+ */
+export function padSkip(scene: Phaser.Scene, key = "Tab", extra: PadBtn[] = [], prio = 9): () => void {
+  const on: Partial<Record<PadBtn, PadHandler>> = { Y: key, VIEW: key };
+  for (const b of extra) on[b] = key;
+  return padLayer({ scene, id: padId("skip"), prio, on });
 }
 
 /** A unique id for layers made by a widget (dialogue boxes), so they don't replace each other. */
@@ -132,6 +154,7 @@ function hideBox(l: Layer) {
   if (l.box && l.box.active) l.box.destroy();
   l.box = undefined;
   l.focused = null;
+  l.lastSpot = undefined;
 }
 
 function running(sc: Phaser.Scene): boolean {
@@ -353,16 +376,33 @@ function showFocus(l: Layer, _want: boolean): Phaser.GameObjects.GameObject | nu
     if (l.box) l.box.setVisible(false);
     return null;
   }
-  if (!l.focused || !list.includes(l.focused)) {
+  if (!l.focused || !list.includes(l.focused) || !l.focused.active) {
     const f = typeof l.focus === "object" ? l.focus : {};
-    const init = f.initial?.();
     const ss = spots(l, list);
     let first = 0;
-    ss.forEach((s, i) => {
-      if (s.y < ss[first].y - 8 || (Math.abs(s.y - ss[first].y) <= 8 && s.x < ss[first].x)) first = i;
-    });
-    setFocus(l, init && list.includes(init) ? init : list[first]);
+    const was = l.lastSpot;
+    if (was) {
+      // the highlighted thing was redrawn (a list re-rendered after a press): stay where it was
+      let bd = Infinity;
+      ss.forEach((s, i) => {
+        const d = Math.hypot(s.x - was.x, s.y - was.y);
+        if (d < bd) {
+          bd = d;
+          first = i;
+        }
+      });
+      l.focused = null;
+      setFocus(l, list[first]);
+    } else {
+      const init = f.initial?.();
+      ss.forEach((s, i) => {
+        if (s.y < ss[first].y - 8 || (Math.abs(s.y - ss[first].y) <= 8 && s.x < ss[first].x)) first = i;
+      });
+      setFocus(l, init && list.includes(init) ? init : list[first]);
+    }
   }
+  const fb = l.focused ? boundsOf(l.focused) : null;
+  if (l.focused && fb) l.lastSpot = screenOf(l.scene, l.focused, fb);
   drawBox(l);
   return l.focused;
 }
@@ -370,7 +410,7 @@ function showFocus(l: Layer, _want: boolean): Phaser.GameObjects.GameObject | nu
 function setFocus(l: Layer, o: Phaser.GameObjects.GameObject | null) {
   if (l.focused === o) return;
   const old = l.focused as unknown as Phaser.Events.EventEmitter | null;
-  if (old && (old as unknown as Phaser.GameObjects.GameObject).active) old.emit("pointerout", fakePointer(l.scene, 0, 0));
+  if (old && (old as unknown as Phaser.GameObjects.GameObject).active && (old as unknown as Phaser.GameObjects.GameObject).scene) old.emit("pointerout", fakePointer(l.scene, 0, 0));
   l.focused = o;
   if (o) (o as unknown as Phaser.Events.EventEmitter).emit("pointerover", fakePointer(l.scene, 0, 0), 0, 0, { stopPropagation() {} });
 }

@@ -17,7 +17,7 @@ import { kruncherVictim, sanmikActive } from "../systems/sanmik";
 import { sanmikify } from "../systems/sanmikify";
 import { CINE, playCine as playBeat } from "../gfx/Cine";
 import { krelCue } from "../scenes/KrelCueScene";
-import { GLYPH, padId, padLayer, padOn, stepIndex } from "../systems/padNav";
+import { GLYPH, padId, padLayer, padOn, stepIndex, tapKey } from "../systems/padNav";
 
 /** SanMik isn't in CHARACTERS (he's Mikey in a wig): his name colour. */
 const SANMIK_COLOR = 0xb0c4ff;
@@ -239,10 +239,10 @@ export class DialogueBox {
   private padItems: { on: () => void; off: () => void }[] = [];
   private padFocus = -1;
 
+  /** Y / View: the same as Tab (which also reaches a scene's own Tab skip, like home's brick through the window). */
   private padSkip() {
     if (this.choiceHandler) return true;
-    this.skipping = true;
-    this.advance();
+    tapKey("Tab");
   }
 
   private padMove(by: number) {

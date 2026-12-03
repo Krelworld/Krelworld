@@ -25,6 +25,7 @@ import { CHARACTERS, LADS } from "../../data/characters";
 import { TOUCH } from "../ui/TouchControls";
 import { SANMIK_SONGS } from "./VenueScene";
 import { playCloseup } from "./club/ClubCloseup";
+import { padPrompt } from "../systems/padNav";
 
 /**
  * THE WONKY POLE: a cabaret club. Dancers dance round the pole and, the more you tip, take it all off (a smooth
@@ -696,14 +697,14 @@ export class ClubScene extends Phaser.Scene {
     if (target && this.controls.attackHeld() && time - this.lastSwing > 280) this.hitTarget(target);
     this.closeBtn?.setVisible(TOUCH.enabled && atStage && !atToken && !this.onBreak && !this.dancerDown);
     if (label) {
-      this.prompt.setText(label).setPosition(this.me.x, this.me.y - 50).setVisible(true);
+      this.prompt.setText(padPrompt(label)).setPosition(this.me.x, this.me.y - 50).setVisible(true);
       if (this.controls.interact() && act) act();
     } else {
       this.prompt.setVisible(false);
       this.controls.interact();
     }
     this.updateDerek(dt);
-    if (this.controls.pause()) this.leave();
+    if (this.controls.pause() && !this.controls.padPause()) this.leave();
   }
 
   // ------------------------------------------------------------------ BRAWL

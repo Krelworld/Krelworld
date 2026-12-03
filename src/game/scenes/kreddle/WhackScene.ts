@@ -7,6 +7,7 @@ import { TOUCH } from "../../ui/TouchControls";
 import { vfx } from "../../gfx/Vfx";
 import { LADS } from "../../../data/characters";
 import { addKrokens, krokens, WHACK_COST, WHACK_JACKPOT, WHACK_SECONDS, whackKrokens } from "../../systems/kreddle";
+import { GLYPH, padLayer, padText } from "../../systems/padNav";
 
 /**
  * WHACK-A-DRONGUS: the Krazy Kreddle Arcade's newest cabinet. Nine neon pipes; heads pop up; you twat them with a
@@ -159,6 +160,8 @@ export class WhackScene extends Phaser.Scene {
     this.drawBoard();
     this.drawHud();
     this.bindInput();
+    // a controller: the d-pad / stick move the mallet, A whacks (and PLAY / AGAIN), B leaves (or bottles it mid-game)
+    padLayer({ scene: this, on: { UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight", A: "Space", X: "Space", B: "Escape", START: "Escape" } });
     this.attract();
   }
 
@@ -372,7 +375,7 @@ export class WhackScene extends Phaser.Scene {
     const ins = this.add.text(480, 462, `INSERT ${WHACK_COST} KREZZCOIN`, { fontFamily: "Impact, sans-serif", fontSize: "28px", color: "#ffffff", stroke: "#12001f", strokeThickness: 6 }).setOrigin(0.5);
     this.tweens.add({ targets: ins, alpha: 0.25, yoyo: true, repeat: -1, duration: 420 });
     L.add(ins);
-    const keys = TOUCH.enabled ? "Tap the pipes to whack." : "Q W E / A S D / Z X C (or numpad, or click) to whack · ESC to leave";
+    const keys = TOUCH.enabled ? "Tap the pipes to whack." : padText("Q W E / A S D / Z X C (or numpad, or click) to whack · ESC to leave", `d-pad to aim · ${GLYPH.A} to whack · ${GLYPH.B} to leave`);
     L.add(this.add.text(480, 490, keys, { fontFamily: FONT, fontSize: "12px", color: "#e9d5ff" }).setOrigin(0.5));
     const play = button(this, 380, 520, `▶ PLAY (${WHACK_COST} 💰)`, () => this.insertCoin(), { w: 200, h: 36, size: 15, color: 0x166534 });
     const back = button(this, 600, 520, "◀ BACK TO THE STRIP", () => this.exit(), { w: 200, h: 36, size: 14, color: 0x7f1d1d });
@@ -832,7 +835,7 @@ export class WhackScene extends Phaser.Scene {
     const again = button(this, 360, 440, `▶ AGAIN (${WHACK_COST} 💰)`, () => this.insertCoin(), { w: 200, h: 40, size: 15, color: 0x166534 });
     const back = button(this, 600, 440, "◀ BACK TO THE STRIP", () => this.exit(), { w: 220, h: 40, size: 14, color: 0x7f1d1d });
     L.add([again, back]);
-    if (!TOUCH.enabled) L.add(this.add.text(480, 472, "SPACE: again  ·  ESC: back to the Strip", { fontFamily: FONT, fontSize: "11px", color: "#c4b5fd" }).setOrigin(0.5));
+    if (!TOUCH.enabled) L.add(this.add.text(480, 472, padText("SPACE: again  ·  ESC: back to the Strip", `${GLYPH.A}: again  ·  ${GLYPH.B}: back to the Strip`), { fontFamily: FONT, fontSize: "11px", color: "#c4b5fd" }).setOrigin(0.5));
     this.hud.root.setVisible(true);
     this.updateHud();
   }

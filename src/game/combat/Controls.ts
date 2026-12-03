@@ -214,13 +214,29 @@ export class Controls {
     const l3 = !!p && btnDown(p, PAD_BIKE) && !PAD_BIKE_CLASH.some((a) => padFor(a).includes(PAD_BIKE));
     return this.edge("bike", this.down("bike") || l3);
   }
-  interact(): boolean {
+  /** USE. `aToo`: places with nothing to hit (home, the Kreddle Strip) also take the pad's A, the button menus confirm with. */
+  interact(aToo = false): boolean {
     const p = this.pad();
-    return this.edge("interact", this.down("interact") || padHeld(p, "interact"));
+    return this.edge("interact", this.down("interact") || padHeld(p, "interact") || (aToo && btnDown(p, 0)));
   }
+  /** Was the last pause() the pad's Start (not Esc)? Places where Esc means "leave" pause on Start instead. */
+  pausedByPad = false;
   pause(): boolean {
     const p = this.pad();
-    return this.edge("pause", this.keys.ESC.isDown || !!btnDown(p, PAD_START));
+    const start = !!btnDown(p, PAD_START);
+    const hit = this.edge("pause", this.keys.ESC.isDown || start);
+    if (hit) this.pausedByPad = start && !this.keys.ESC.isDown;
+    return hit;
+  }
+
+  /** Start on a pad: the pause menu over this scene (where Esc leaves instead: the Strip, the Club, the Venue). */
+  padPause(): boolean {
+    if (!this.pausedByPad) return false;
+    const sc = this.scene;
+    sc.scene.launch("Menu", { mode: "pause", caller: sc.scene.key });
+    sc.scene.bringToTop("Menu");
+    sc.scene.pause();
+    return true;
   }
 }
 

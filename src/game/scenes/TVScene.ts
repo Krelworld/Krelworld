@@ -16,6 +16,7 @@ import { addKrokens } from "../systems/kreddle";
 import { PovDirector } from "./TVPov";
 import { NewsDirector } from "./TVNews";
 import { makeShowDirector, type ShowDirector } from "./tv";
+import { GLYPH, padLayer, padText } from "../systems/padNav";
 
 const DUNGEON_MUSIC: Record<string, string> = Object.fromEntries(Object.values(DUNGEONS).map((d) => [d.id, d.music]));
 
@@ -167,6 +168,9 @@ export class TVScene extends Phaser.Scene {
     this.input.on("wheel", (_p: unknown, _o: unknown, _dx: number, dy: number) => this.mode === "episodes" && this.moveGuide(dy > 0 ? 1 : -1));
     this.keyHandler = (e) => this.onKey(e);
     window.addEventListener("keydown", this.keyHandler);
+    // a controller: A next line / watch, B switch off (on demand: back to whatever's on), d-pad the guide (← rewinds a
+    // show), RB next show, Y on demand, X pause, Start switches off from anywhere
+    padLayer({ scene: this, on: { A: "Enter", B: "Escape", UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight", RB: "Tab", Y: "d", X: "p", START: () => this.back() } });
     this.events.once("shutdown", () => {
       window.removeEventListener("keydown", this.keyHandler);
       this.beatTimer?.remove();
@@ -276,10 +280,10 @@ export class TVScene extends Phaser.Scene {
       this.playBtns.push(c);
     };
     this.playBtns = [];
-    mk(130, "▶", "NEXT LINE", "Space / click", () => this.skipBeat());
-    mk(236, "⏭", "NEXT SHOW", "Tab", () => this.skipShow());
-    if (!this.once) mk(342, "☰", "ON DEMAND", "D", () => this.openDemand());
-    mk(this.once ? 342 : 448, "⏻", "SWITCH OFF", "Esc", () => this.switchOff());
+    mk(130, "▶", "NEXT LINE", padText("Space / click", GLYPH.A), () => this.skipBeat());
+    mk(236, "⏭", "NEXT SHOW", padText("Tab", "RB"), () => this.skipShow());
+    if (!this.once) mk(342, "☰", "ON DEMAND", padText("D", GLYPH.Y), () => this.openDemand());
+    mk(this.once ? 342 : 448, "⏻", "SWITCH OFF", padText("Esc", `${GLYPH.B} / Start`), () => this.switchOff());
     this.setPlayBtns(false);
   }
 
@@ -469,7 +473,7 @@ export class TVScene extends Phaser.Scene {
       : `📺 Seen ${seenN} of ${avail.length} · 🎁 ${avail.length - seenN} Kreddle gift${avail.length - seenN === 1 ? "" : "s"} to claim${locked ? ` · 🔒 ${locked} unlock later` : ""}`;
     add(this.add.rectangle(SX, SY + SH - 40, SW, 40, 0x0d1438).setOrigin(0));
     txt(SX + SW / 2, SY + SH - 29, log, 11, "#facc15", false).setOrigin(0.5);
-    txt(SX + SW / 2, SY + SH - 13, "↑↓ pick · ←→ channel · ENTER watch · ESC whatever's on", 10, "#7f8cc0", false).setOrigin(0.5);
+    txt(SX + SW / 2, SY + SH - 13, padText("↑↓ pick · ←→ channel · ENTER watch · ESC whatever's on", `↑↓ pick · ←→ channel · ${GLYPH.A} watch · ${GLYPH.B} whatever's on · Start off`), 10, "#7f8cc0", false).setOrigin(0.5);
   }
 
   // ---------------------------------------------------------- playback

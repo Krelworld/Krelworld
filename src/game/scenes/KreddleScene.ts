@@ -29,6 +29,7 @@ import { kreddleLife, neonBuzz } from "./kreddle/kreddleLife";
 import { calm, loopProp } from "../gfx/ambient";
 import { clueAt, clueTex, takeClue } from "../systems/trails";
 import { shinyColours, shinyPickup, trailPropScale } from "../gfx/shiny";
+import { GLYPH, padLayer, padOn, padPrompt, padText, tapKey } from "../systems/padNav";
 
 /**
  * KREDDLE: the casino/arcade universe over the bridge. Always night. Always neon.
@@ -150,6 +151,28 @@ export class KreddleScene extends Phaser.Scene {
     this.prompt = this.add.text(0, 0, "", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#1a0b24dd", padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(3000).setVisible(false);
     this.coinText = this.add.text(950, 10, "", { fontFamily: FONT, fontSize: "15px", color: "#ffd23f", fontStyle: "bold", stroke: "#000", strokeThickness: 4 }).setOrigin(1, 0).setScrollFactor(0).setDepth(4000);
     this.controls = new Controls(this);
+    // a controller in the machines and counters: A = SPACE (spin, drop, deal, collect) or presses the highlighted button,
+    // B / Start = Esc, the d-pad = the arrows where the machine uses them (else it moves the highlight),
+    // X = bank (Kards), LB / RB = the shop's tabs
+    const has = (k: string) => this.panelKeys.some(([n]) => n === `keydown-${k}`);
+    padLayer({
+      scene: this,
+      id: "panel",
+      focus: true,
+      when: () => !!this.panelRoot || this.prizeUp,
+      on: {
+        A: () => (has("SPACE") || this.prizeUp ? tapKey("Space") : false),
+        B: "Escape",
+        START: "Escape",
+        UP: () => (has("UP") ? tapKey("ArrowUp") : false),
+        DOWN: () => (has("DOWN") ? tapKey("ArrowDown") : false),
+        LEFT: () => (has("LEFT") ? tapKey("ArrowLeft") : false),
+        RIGHT: () => (has("RIGHT") ? tapKey("ArrowRight") : false),
+        X: () => (has("B") ? tapKey("b") : false),
+        LB: () => (has("Q") ? tapKey("q") : false),
+        RB: () => (has("R") ? tapKey("r") : false),
+      },
+    });
     // back from the Krezzcoin counter (the Menu scene)
     this.events.off("ui-resume");
     this.events.on("ui-resume", () => {
@@ -427,7 +450,8 @@ export class KreddleScene extends Phaser.Scene {
       return;
     }
     if (this.controls.pause() && time - this.closedAt > 500) {
-      void this.leave();
+      // (a pad's Start pauses; Esc walks you back over the bridge)
+      if (!this.controls.padPause()) void this.leave();
       return;
     }
     const mv = this.controls.move();
@@ -464,8 +488,8 @@ export class KreddleScene extends Phaser.Scene {
       if (d < 60 && (!best || d < best.d)) best = { label: `E: Talk to ${n.name}`, use: () => void this.talkTo(n), d };
     }
     if (best) {
-      this.prompt.setText(best.label).setPosition(this.me.x, this.me.y - 56).setVisible(true);
-      if (this.controls.interact()) {
+      this.prompt.setText(padPrompt(best.label, true)).setPosition(this.me.x, this.me.y - 56).setVisible(true);
+      if (this.controls.interact(true)) {
         // a machine, a counter or a chat: off the bike first
         if (this.bike?.riding) this.bike.dismount(this.me);
         best.use();
@@ -661,6 +685,9 @@ export class KreddleScene extends Phaser.Scene {
     this.panelKeys.push([k, fn]);
   }
 
+  /** The YOU WON card is up. */
+  private prizeUp = false;
+
   private closePanel() {
     for (const [k, fn] of this.panelKeys) this.input.keyboard?.off(k, fn);
     this.panelKeys = [];
@@ -707,7 +734,7 @@ export class KreddleScene extends Phaser.Scene {
       const icon = this.add.text(480, 222, p.icon, { fontSize: "64px" }).setOrigin(0.5);
       const name = this.add.text(480, 290, p.name, { fontFamily: "Impact, sans-serif", fontSize: "26px", color: "#ff4fd8", stroke: "#000", strokeThickness: 5 }).setOrigin(0.5);
       const desc = this.add.text(480, 345, text.replace(`${p.name}: `, "").replace(/^\(level[^)]*\): /, ""), { fontFamily: FONT, fontSize: "14px", color: "#ffffff", align: "center", wordWrap: { width: 500 } }).setOrigin(0.5);
-      const hint = this.add.text(480, 405, "SPACE / tap to collect", { fontFamily: FONT, fontSize: "12px", color: "#c4b5fd" }).setOrigin(0.5);
+      const hint = this.add.text(480, 405, padText("SPACE / tap to collect", `${GLYPH.A} to collect`), { fontFamily: FONT, fontSize: "12px", color: "#c4b5fd" }).setOrigin(0.5);
       root.add([head, icon, name, desc, hint]);
       // drawn confetti (PixelLab VFX), the rectangles are the fallback
       const conf = [0, 1, 2].map((i) => vfx(this, "vfx_confetti", 300 + i * 180, 300, { scale: 2.4, fixed: true, depth: 7000, delay: i * 160 })).filter((c): c is Phaser.GameObjects.Sprite => !!c);
@@ -719,9 +746,11 @@ export class KreddleScene extends Phaser.Scene {
       this.tweens.add({ targets: icon, scale: { from: 0.3, to: 1 }, duration: 400, ease: "Back.out" });
       this.pin(root);
       let done = false;
+      this.prizeUp = true;
       const close = () => {
         if (done) return;
         done = true;
+        this.prizeUp = false;
         this.input.keyboard?.off("keydown-SPACE", close);
         this.input.keyboard?.off("keydown-E", close);
         root.destroy(true);
@@ -1437,7 +1466,7 @@ export class KreddleScene extends Phaser.Scene {
       c.add(this.add.text(-250, 0, icon, { fontFamily: FONT, fontSize: "44px", padding: { x: 4, y: 4 } }).setOrigin(0, 0.5));
       c.add(this.add.text(-180, -14, head, { fontFamily: FONT, fontSize: "24px", color: "#ffffff", fontStyle: "bold", stroke: "#000", strokeThickness: 3 }).setOrigin(0, 0.5));
       c.add(this.add.text(-180, 18, sub, { fontFamily: FONT, fontSize: "15px", color: "#e9d5ff" }).setOrigin(0, 0.5));
-      if (!TOUCH.enabled) c.add(this.add.text(250, 0, key, { fontFamily: FONT, fontSize: "14px", color: "#c4b5fd", fontStyle: "bold" }).setOrigin(1, 0.5));
+      if (!TOUCH.enabled && !padOn()) c.add(this.add.text(250, 0, key, { fontFamily: FONT, fontSize: "14px", color: "#c4b5fd", fontStyle: "bold" }).setOrigin(1, 0.5));
       this.pin(c);
     };
     big(170, "🎟", "PRIZE COUNTER", "Spend Krokens on Kreddle prizes", 0x3b0764, () => (this.closePanel(), this.prizeCounter()), "1");

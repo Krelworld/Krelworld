@@ -64,6 +64,7 @@ import { dawnShot, riseShot, ruinRevealShot } from "./hub/hub3d";
 import { pitOpen, pitRecord } from "../systems/pit";
 import { PIT_LOCKED } from "../../content/pit";
 import { bombingShot } from "./hub/bombing3d";
+import { padPrompt } from "../systems/padNav";
 
 /** The first line over the whiteness. */
 const FD_WAKE_FIRST = FB.FD_WAKE.slice(0, 1);
@@ -3419,7 +3420,7 @@ You are required by law to sign the Sex Offenders Register.`, {
       }
     }
     if (best && !this.busy && !this.cutscene) {
-      this.prompt.setText(`E: ${best.label()}`).setVisible(true);
+      this.prompt.setText(padPrompt(`E: ${best.label()}`)).setVisible(true);
       // keep the whole label on screen (doors at the world's edges, like Polson Towers)
       {
         const v = this.cameras.main.worldView;

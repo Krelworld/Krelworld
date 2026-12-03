@@ -27,6 +27,7 @@ import { tokenTrail } from "../systems/arcs";
 /** Is a batch of the Cronster's cuddle tokens waiting in the Wonky Pole? */
 const clubHasTokens = () => !!tokenTrail(G.s)?.indoorLeft.some(({ sp }) => sp.inside === "CLUB");
 import { shinyColours, shinyPickup, trailPropScale, type Shiny } from "../gfx/shiny";
+import { GLYPH, padLayer, padText } from "../systems/padNav";
 
 /** Krokens for each riff, the first time you hear it. */
 const RIFF_KROKENS = 3;
@@ -120,6 +121,9 @@ export class PubScene extends Phaser.Scene {
     const onMenuKey = (e: KeyboardEvent) => this.menuKey(e);
     this.input.keyboard?.on("keydown", onMenuKey);
     this.events.once("shutdown", () => this.input.keyboard?.off("keydown", onMenuKey));
+    // a controller: the d-pad / stick move round the board, A picks (and swings in a brawl, and NEXT CONVO),
+    // B leaves / ends the convo / BACK TO THE BAR, Y skips the convo (the dialogue box itself takes A / Y while it talks)
+    padLayer({ scene: this, on: { UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight", A: "Space", X: "Space", B: "Escape", Y: "Tab" } });
     // back from the telly
     this.events.off("resume");
     this.events.on("resume", () => {
@@ -213,7 +217,7 @@ export class PubScene extends Phaser.Scene {
       group: "leave",
       icon: "pubicon_door",
       label: "Leave",
-      sub: "Esc",
+      sub: padText("Esc", GLYPH.B),
       run: () => {
         synth.play("door");
         fadeThen(this, 250, () => switchTo(this, "Hub", { at: "PUB" }));
@@ -540,9 +544,9 @@ export class PubScene extends Phaser.Scene {
     barBg.fillStyle(0x000000, 0.55).fillRoundedRect(96, 316, 768, 42, 10);
     bar.add([
       barBg,
-      this.chip(276, 337, 340, 34, "▶  NEXT LINE", "Space / E / click", 0xffd23f, null),
-      this.chip(578, 337, 252, 34, "⏭  SKIP THIS CONVO", "Tab", 0x7dd3fc, skip),
-      this.chip(784, 337, 150, 34, "✕  END", "Esc", 0xf87171, end),
+      this.chip(276, 337, 340, 34, "▶  NEXT LINE", padText("Space / E / click", GLYPH.A), 0xffd23f, null),
+      this.chip(578, 337, 252, 34, "⏭  SKIP THIS CONVO", padText("Tab", GLYPH.Y), 0x7dd3fc, skip),
+      this.chip(784, 337, 150, 34, "✕  END", padText("Esc", GLYPH.B), 0xf87171, end),
     ]);
     // the end card (built when a convo finishes)
     let card: Phaser.GameObjects.Container | null = null;
@@ -635,8 +639,8 @@ export class PubScene extends Phaser.Scene {
       if (paid && !G.meta?.settings?.calmFlash) this.tweens.add({ targets: p, scale: { from: 1.35, to: 1 }, duration: 300, ease: "Back.out" });
     }
     c.add([
-      this.chip(480 - 122, y0 + 178, 226, 46, "▶  NEXT CONVO", "Enter", 0x7ee787, () => choose(true)),
-      this.chip(480 + 122, y0 + 178, 226, 46, "✕  BACK TO THE BAR", "Esc", 0xf87171, () => choose(false)),
+      this.chip(480 - 122, y0 + 178, 226, 46, "▶  NEXT CONVO", padText("Enter", GLYPH.A), 0x7ee787, () => choose(true)),
+      this.chip(480 + 122, y0 + 178, 226, 46, "✕  BACK TO THE BAR", padText("Esc", GLYPH.B), 0xf87171, () => choose(false)),
     ]);
     return c;
   }
@@ -666,7 +670,7 @@ export class PubScene extends Phaser.Scene {
       return spr;
     });
     layer.add([hero, ...foes]);
-    const hud = this.add.text(480, 170, "BRAWL! Tap / SPACE to swing", { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#ff6b6b", stroke: "#000", strokeThickness: 6 }).setOrigin(0.5).setDepth(600);
+    const hud = this.add.text(480, 170, padText("BRAWL! Tap / SPACE to swing", `BRAWL! ${GLYPH.A} to swing`), { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#ff6b6b", stroke: "#000", strokeThickness: 6 }).setOrigin(0.5).setDepth(600);
     synth.play("roar");
     let landed = 0;
     let taken = 0;

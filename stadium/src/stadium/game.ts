@@ -8,7 +8,7 @@ import { createWorld, spawnActor, stepWorld, type World } from "../core/world";
 import { createMatch, TEAMS } from "../football/setup";
 import { arrivalSpot, BOUNDS, KICKOFF_AT, KO_HOLD, KO_HOLD_MAX, PACE, rushAt, setBreaches, setKickoff, setVenue, SOLID, SPOTS, VENUE, type Venue } from "./layout";
 import { watchDay } from "./aftermath";
-import { stepVitals, watchVitals } from "./vitals";
+import { stepVitals, watchLetGo, watchVitals } from "./vitals";
 import { installMaim } from "./maim";
 import { installBlades, stepBlades, watchBlades } from "./blades";
 import { newCampaign, type Campaign } from "./campaign";
@@ -290,6 +290,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   // (WP8: the evening news is made from what happens today.)
   watchDay(w);
   watchVitals(w);
+  watchLetGo(w);
   watchBlades(w);
   const g: Game = { w, checkpoints: [], opp: oppKey, venue: venueId, campaign };
   saveCheckpoint(g, "arrival", "Arrival outside the ground");

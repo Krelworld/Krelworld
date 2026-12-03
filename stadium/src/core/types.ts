@@ -70,6 +70,9 @@ export interface Item {
   usedBy?: Id;
   /** Who slipped this into someone else's pocket. */
   plantedBy?: Id;
+  /** He put it down or threw it himself: not picked straight back up by walking over it (vitals.ts) until he
+   *  has been a few strides away from it. */
+  leftByPc?: boolean;
   /** Whose it was (a face, a pair of hands). */
   of?: Id;
   /** A name of its own, e.g. "Steward Alan's face". */

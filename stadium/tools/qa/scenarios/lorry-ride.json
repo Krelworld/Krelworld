@@ -1,0 +1,515 @@
+{
+ "name": "lorry-ride",
+ "seed": "qa-lorry",
+ "about": "Stowed away in the beer lorry, its whole route to the ground watched in 3D (owner, 3 Dec: the lorry clips through a wall en route).",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const d=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='worker'); return 'ok'"
+  },
+  {
+   "do": "tp",
+   "x": -29.5,
+   "y": 71.6,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Ride in the lorry"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; l.until=sc.s.tick+30; return 'go '+l.state+' pc hidden '+!!sc.pc.hiddenIn"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-00"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-01"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-02"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-03"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-04"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-05"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-06"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-07"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-08"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-09"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-10"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-11"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-12"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-13"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-14"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-15"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-16"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-17"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-18"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-19"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-20"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-21"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-22"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-23"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-24"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-25"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-26"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-27"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-28"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-29"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-30"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-31"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-32"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-33"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-34"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-35"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-36"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-37"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-38"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "drive-39"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; return l.state+' '+l.x.toFixed(1)+','+l.y.toFixed(1)+' f'+l.facing.toFixed(2)"
+  }
+ ]
+}

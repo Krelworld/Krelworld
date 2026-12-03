@@ -98,4 +98,30 @@ export function stepVitals(w: World): void {
     }
     st.spilt = keep;
   }
+  // Anything small lying about that he walks over comes with him (owner, 3 Dec: "walk over and pick up common items
+  // intuitively"; the knife was hard to see and to get), one of a kind at a time: a man with a brick in his pocket
+  // walks past the next brick. Not what he has just put down or thrown, till he has been a few strides off it; not
+  // in the cabin, where the steward puts things back where they were.
+  if (tick % 6 === 0 && !st.custody) {
+    const has = new Set([pc.hand, ...pc.pockets].filter((id): id is Id => !!id).map((id) => s.items[id]?.def));
+    for (const id in s.items) {
+      const it = s.items[id], l = it.loc;
+      if (l.k !== "ground") continue;
+      const d = Math.hypot(l.x - pc.x, l.y - pc.y);
+      if (it.leftByPc) { if (d > 2.5) it.leftByPc = undefined; continue; }
+      if (d > 0.9 || has.has(it.def) || !canPocket(pc, it) || it.void) continue;
+      moveItem(s, id, { k: "pocket", a: pc.id }); has.add(it.def);
+      w.bus.emit({ type: "scooped", t: tick, item: id });
+    }
+  }
+}
+
+/** What he lets go of himself is not scooped straight back up (see stepVitals). */
+export function watchLetGo(w: World): void {
+  w.bus.on((e) => {
+    const s = w.state, pc = s.stadium?.pc;
+    if (!pc) return;
+    if (e.type === "action" && e.action.actor === pc && e.action.item && ["drop", "throw", "place", "plant", "give", "show"].includes(e.action.verb)) { const it = s.items[e.action.item]; if (it) it.leftByPc = true; }
+    if ((e.type === "item_landed" || e.type === "item_hit") && e.by === pc) { const it = s.items[e.item]; if (it) it.leftByPc = true; }
+  });
 }

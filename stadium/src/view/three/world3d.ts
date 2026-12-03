@@ -443,7 +443,26 @@ export class World3D {
       g.setAttribute("position", new THREE.Float32BufferAttribute([gx0, 0, z, gx1, 0, z, gx1, y1, z, gx0, y1, z], 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
       const mat = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5 }), mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; p.group.add(mesh); this.disposables.push(t, g, mat);
     } else clad(gx0, 45 + e, gx1, 45 + e, 0xffffff);
-    clad(gx1 + e, 45, gx1 + e, -61, 0xd8d8d8); clad(gx1, -61 - e, gx0, -61 - e, 0xb0b0b0); clad(gx0 - e, -61, gx0 - e, 45, 0xc0c0c0);
+    // The loading bay's way in, in the side wall on the service gate's side: the delivery lorry drives
+    // through a hole in the cladding, not through the cladding (owner, 3 Dec: "the lorry clips a wall").
+    const dz0 = -46.5, dz1 = -39.5, dH = 4.4;
+    if (!m) { clad(gx1 + e, 45, gx1 + e, dz1, 0xd8d8d8); clad(gx1 + e, dz0, gx1 + e, -61, 0xd8d8d8); }
+    else clad(gx1 + e, 45, gx1 + e, -61, 0xd8d8d8);
+    clad(gx1, -61 - e, gx0, -61 - e, 0xb0b0b0);
+    if (m) { clad(gx0 - e, -61, gx0 - e, dz0, 0xc0c0c0); clad(gx0 - e, dz1, gx0 - e, 45, 0xc0c0c0); }
+    else clad(gx0 - e, -61, gx0 - e, 45, 0xc0c0c0);
+    {
+      const wx = m ? gx0 - e : gx1 + e, s = m ? -1 : 1, inX = wx - s * 0.5, x0 = Math.min(wx, inX), x1 = Math.max(wx, inX);
+      // over the hole: cladding, then the rolled-up shutter's box
+      for (const [za, zb] of [[dz1, (dz0 + dz1) / 2], [(dz0 + dz1) / 2, dz0]] as const) {
+        const [pa, pb] = s > 0 ? [za, zb] : [zb, za];
+        A.quad([wx, dH, pa], [wx, dH, pb], [wx, Hh, pb], [wx, Hh, pa], { r: bay[0], uv: [0, dH / Hh, 0.875, 1], c: s > 0 ? 0xd8d8d8 : 0xc0c0c0 });
+      }
+      A.box(x0, dH - 0.55, dz0, x1, dH, dz1, { all: col(0x2a2e34, 0x3a3f46) });
+      // jambs, hazard-striped at lorry height, and the dark of the bay behind them
+      for (const z of [dz0, dz1]) A.box(x0 - 0.05, 0, z - 0.25, x1 + 0.05, dH, z + 0.25, { all: col(0x3a3f46, 0x4a505a), [s > 0 ? "e" : "w"]: col(0xd9b92a, 0x15171a) });
+      A.box(Math.min(inX, inX - s * 6), 0.02, dz0, Math.max(inX, inX - s * 6), 0.04, dz1, { all: col(0x1a1c20), top: col(0x24272c, 0x2e3238) });
+    }
     // The club's blue fascia round the top, and a roof over each block, higher at the pitch side.
     const band = (x0: number, z0: number, x1: number, z1: number) => { A.box(x0, Hh - 1.25, z0, x1, Hh, z1, { all: col(0x16225a, 0x1b2a6b), top: null }); A.box(x0 - 0.02, Hh - 1.25, z0 - 0.02, x1 + 0.02, Hh - 1.12, z1 + 0.02, { all: col(0xf4f4f4), top: null }); };
     band(gx0 - 0.1, 45, gx1 + 0.1, 45.14); band(gx1, -61, gx1 + 0.14, 45); band(gx0 - 0.14, -61, gx0, 45); band(gx0 - 0.1, -61.14, gx1 + 0.1, -61);

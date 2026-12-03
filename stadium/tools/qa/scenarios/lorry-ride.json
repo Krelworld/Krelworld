@@ -20,8 +20,8 @@
    "settle": 2
   },
   {
-   "do": "option",
-   "match": "Ride in the lorry"
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; sc.pc.hiddenIn=l.cargo; const g=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='gateguard'); if(g){g.npc.job='steward_off';} return 'in the back, guard '+(g?g.id:'none')"
   },
   {
    "do": "wait",

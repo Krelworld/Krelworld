@@ -4019,7 +4019,8 @@ export class StadiumScene extends Phaser.Scene {
     // The ground from outside: a roofed ring of stands behind a clad facade, the turnstiles let into it.
     // (A cut to somewhere inside the ground takes the roof off too.)
     const cf = this.cine?.focus;
-    const ins = (!!pc && !pc.roof && (VENUE.inside(pc.x, pc.y) || !!pc.seated) && !pc.hiddenIn) || (!!cf && VENUE.inside(cf.x, cf.y));
+    // (Hidden in the back of the lorry in the loading bay is inside too: no roof drawn over the top of him.)
+    const ins = (!!pc && !pc.roof && (VENUE.inside(pc.x, pc.y) || !!pc.seated)) || (!!cf && VENUE.inside(cf.x, cf.y));
     const H = 9;
     const gx0 = VENUE.id !== "sf" ? -57 : -56.5, gx1 = VENUE.id !== "sf" ? 56.5 : 57;
     const blocks = [

@@ -1,0 +1,117 @@
+{
+ "name": "lorry-bay",
+ "seed": "qa-lorry",
+ "about": "The beer lorry parked in the loading bay, looked at from inside the bay, from the gate and from the street (owner, 3 Dec: the lorry clips through a wall).",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const l=sc.s.stadium.vehicles.lorry; l.x=50.3; l.y=-44; l.facing=-2.98; l.state='unloading'; l.until=sc.s.tick+60*900; return Object.keys(l).join(',')"
+  },
+  {
+   "do": "tp",
+   "x": 55,
+   "y": -52,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "bay-inside"
+  },
+  {
+   "do": "tp",
+   "x": 47,
+   "y": -40,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "bay-front"
+  },
+  {
+   "do": "tp",
+   "x": 66,
+   "y": -38,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "gate-outside"
+  },
+  {
+   "do": "tp",
+   "x": 70,
+   "y": -48,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "street-south"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; l.x=60; l.y=-43; l.facing=Math.PI; return 'in the gate'"
+  },
+  {
+   "do": "tp",
+   "x": 66,
+   "y": -38,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "through-gate-outside"
+  },
+  {
+   "do": "tp",
+   "x": 56,
+   "y": -50,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "through-gate-inside"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; l.x=58; l.y=-43; l.facing=Math.PI; return 'half in'"
+  },
+  {
+   "do": "tp",
+   "x": 63.6,
+   "y": -41,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "half-in-north"
+  },
+  {
+   "do": "tp",
+   "x": 63.6,
+   "y": -49,
+   "settle": 2
+  },
+  {
+   "do": "shot",
+   "name": "half-in-south"
+  },
+  {
+   "do": "eval",
+   "js": "const l=sc.s.stadium.vehicles.lorry; l.x=50.3; l.y=-44; sc.pc.hiddenIn=l.cargo; return 'hidden in it, parked'"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "hidden-parked"
+  }
+ ]
+}

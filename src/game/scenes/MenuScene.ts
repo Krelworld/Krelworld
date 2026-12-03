@@ -183,6 +183,7 @@ export class MenuScene extends Phaser.Scene {
 
   /** The game frame this menu last read the pad on (a gap means it was paused under the save slots). */
   private padFrame = 0;
+  private padWakeUntil = 0;
   /** The Ban Tribunal officer is talking: the dialogue box has the pad, not the (hidden) buttons. */
   private officerTalking = false;
 
@@ -190,9 +191,11 @@ export class MenuScene extends Phaser.Scene {
     const gp = this.input.gamepad?.total ? this.input.gamepad.getPad(0) : null;
     if (!gp) return;
     // back from being paused (SAVE GAME's slots): the B that closed them is still down, and isn't ours
+    // (a few frames: the pad object this scene reads is only refreshed a frame after the scene wakes)
     const frame = this.game.loop.frame;
-    if (frame - this.padFrame > 2) this.padPrimed = false;
+    if (frame - this.padFrame > 2) this.padWakeUntil = frame + 3;
     this.padFrame = frame;
+    if (frame <= this.padWakeUntil) this.padPrimed = false;
     if (this.officerTalking) {
       this.padPrimed = false;
       return;

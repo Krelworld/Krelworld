@@ -51,6 +51,25 @@ async function talkThrough(pad, max = 80) {
   throw new Error("the conversation never ended on A");
 }
 
+/**
+ * Arriving somewhere: 3D shots, intro cards and opening conversations can follow each other for a few seconds.
+ * A skips / advances each one; done once nothing has come up for `quiet` ms.
+ */
+async function settle(pad, quiet = 3500) {
+  let calm = 0;
+  for (let i = 0; i < 400 && calm < quiet; i++) {
+    const a = await pad.active();
+    const busy = (await boxUp(pad)) || a.some((k) => /^__p3d|^DungeonIntro$|^Dialogue$/.test(k));
+    if (busy) {
+      await pad.tap(A, 80, 250);
+      calm = 0;
+    } else {
+      await sleep(250);
+      calm += 250;
+    }
+  }
+}
+
 /** Move the highlight with the d-pad until its label matches. */
 async function focusTo(pad, rx, dir = DOWN, max = 16) {
   for (let i = 0; i < max; i++) {
@@ -155,7 +174,7 @@ const STEPS = {
       await pad.ev(() => { window.__krel.newRun("FLENKY"); window.__krel.go("Home"); });
       await pad.scene("Home");
     }
-    await sleep(1500);
+    await pad.until(() => /^dialogue/.test(window.__krel.padFocus()?.id ?? ""), null, 15000, "a conversation at home").catch(() => 0);
     check("a conversation is up at home, and it has the pad", await boxUp(pad), await focus(pad));
     const first = await pad.ev(() => window.__krel.game.scene.getScene("Home").box.bodyText.text);
     await pad.tap(A, 80, 300);
@@ -202,9 +221,15 @@ const STEPS = {
 
   async shop(pad) {
     await pad.ev(() => { const k = window.__krel; k.newRun("FLENKY"); k.setChapter(2, { kreddle_open: true }); k.go("Kreddle"); });
-    await pad.scene("Kreddle");
-    await sleep(2500);
-    await talkThrough(pad);
+    // the walk over the bridge (a 3D shot): A skips it
+    await pad.until(() => window.__krel.active().some((k) => /^__p3d/.test(k)), null, 20000, "the bridge shot");
+    await sleep(1200);
+    await pad.tap(A);
+    await pad.until(() => window.__krel.active().includes("Kreddle") && !window.__krel.active().some((k) => /^__p3d/.test(k)), null, 8000, "the shot skipped");
+    check("A skips the 3D shot over the bridge", true);
+    // (stand by the counter first: the arrival spot is the way back over the bridge, which A would take)
+    await standAt(pad, "Kreddle", 352, 540);
+    await settle(pad);
     await standAt(pad, "Kreddle", 352, 540);
     await sleep(300);
     await pad.tap(A);
@@ -220,7 +245,8 @@ const STEPS = {
     await sleep(800);
     await pad.tap(START);
     await sleep(500);
-    check("Start on the Strip pauses (it doesn't walk you home)", (await pad.active()).includes("Menu") && (await pad.active()).includes("Kreddle") === false ? true : (await pad.active()).includes("Menu"), await pad.active());
+    const paused = await pad.ev(() => ({ menu: window.__krel.active().includes("Menu"), strip: window.__krel.game.scene.isPaused("Kreddle") }));
+    check("Start on the Strip pauses (it doesn't walk you home)", paused.menu && paused.strip, paused);
     await pad.tap(START);
     await pad.gone("Menu");
     check("Start again resumes the Strip", (await pad.active()).includes("Kreddle"));
@@ -268,9 +294,8 @@ const STEPS = {
   async fight(pad) {
     await pad.ev(() => { const k = window.__krel; k.newRun("FLENKY"); k.setChapter(1); k.go("Dungeon", { dungeon: "wildern", room: 1 }); });
     await pad.scene("Dungeon", 40000);
-    await sleep(2500);
-    for (let i = 0; i < 3; i++) if ((await pad.active()).includes("Dialogue")) await talkThrough(pad);
-    await sleep(500);
+    await sleep(1500);
+    await settle(pad);
     await pad.tap(START);
     await pad.scene("Menu");
     check("Start pauses the fight", true);
@@ -308,8 +333,8 @@ const STEPS = {
   async finisher(pad) {
     await pad.ev(() => { const k = window.__krel; k.newRun("FLENKY"); k.setChapter(1); k.go("Dungeon", { dungeon: "wildern", room: 1 }); });
     await pad.scene("Dungeon", 40000);
-    await sleep(2500);
-    for (let i = 0; i < 3; i++) if ((await pad.active()).includes("Dialogue")) await talkThrough(pad);
+    await sleep(1500);
+    await settle(pad);
     await pad.ev(() => window.__krel.krel());
     await sleep(1500);
     const before = await pad.ev(() => window.__krel.active());
@@ -327,15 +352,20 @@ const STEPS = {
   async minigame(pad) {
     await pad.ev(() => { const k = window.__krel; k.newRun("FLENKY"); k.setChapter(1); k.go("Minigame", { mode: "bully", returnAt: "TOWN_HALL" }); });
     await pad.scene("Minigame", 30000);
-    await sleep(1500);
-    await talkThrough(pad);
-    const hits0 = await pad.ev(() => window.__krel.game.scene.getScene("Minigame").hud.text);
-    for (let i = 0; i < 8; i++) await pad.tap(A, 50, 60);
-    const hits1 = await pad.ev(() => window.__krel.game.scene.getScene("Minigame").hud.text);
-    check("the minigame plays on A", hits1 !== hits0, { hits0, hits1 });
+    await sleep(1000);
+    await settle(pad, 1500);
     await pad.tap(START);
     await pad.scene("Menu");
     check("Start pauses the minigame", await pad.ev(() => window.__krel.game.scene.getScene("Minigame").sys.isPaused()));
+    await sleep(400);
+    await pad.tap(START);
+    await pad.gone("Menu");
+    const hits0 = await pad.ev(() => window.__krel.game.scene.getScene("Minigame").hud.text);
+    for (let i = 0; i < 8; i++) await pad.tap(A, 50, 60);
+    const hits1 = await pad.ev(() => window.__krel.game.scene.getScene("Minigame").hud.text);
+    check("Start resumes it, and it plays on A", hits1 !== hits0, { hits0, hits1 });
+    await pad.tap(START);
+    await pad.scene("Menu");
     await sleep(400);
     await menuTo(pad, /^QUIT TO TITLE/);
     await pad.tap(A);

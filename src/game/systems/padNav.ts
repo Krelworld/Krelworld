@@ -215,6 +215,9 @@ export function attachPadNav(game: Phaser.Game) {
 }
 
 let frames = 0;
+/** In a layer's ignore set: a direction (d-pad or stick) held as it took the pad. */
+const DIR_CODE = 100;
+const dirCode = (b: PadBtn) => DIR_CODE + (DIRS as readonly string[]).indexOf(b);
 
 function tick(game: Phaser.Game, now: number) {
   // (now and then, forget layers whose owner has gone: dialogue boxes and panels come and go all game)
@@ -244,7 +247,8 @@ function tick(game: Phaser.Game, now: number) {
   for (const l of live) l.sceneIndex = game.scene.getIndex(l.scene);
   const held = () => {
     const ig = new Set(raw.buttons.map((b, i) => (b ? i : -1)).filter((i) => i >= 0));
-    if (DIRS.some((d) => edges.dirHeld(raw, d))) ig.add(-1);
+    // (a direction held on the stick: its own code, so holding the d-pad's SWAP doesn't block the stick)
+    DIRS.forEach((d, i) => edges.dirHeld(raw, d) && ig.add(DIR_CODE + i));
     return ig;
   };
   // a layer that has just come to life (or to the top): whatever is held now (the press that opened it) doesn't count
@@ -263,7 +267,7 @@ function tick(game: Phaser.Game, now: number) {
   }
   for (const l of layers) {
     for (const i of [...l.ignore]) if (i >= 0 && !raw.buttons[i]) l.ignore.delete(i);
-    if (l.ignore.has(-1) && !DIRS.some((d) => edges.dirHeld(raw, d))) l.ignore.delete(-1);
+    DIRS.forEach((d, i) => l.ignore.has(DIR_CODE + i) && !edges.dirHeld(raw, d) && l.ignore.delete(DIR_CODE + i));
   }
   // the top layer gets each press; one marked passDown hands on what it doesn't use to the layer under it
   const chain: Layer[] = [];
@@ -283,7 +287,7 @@ function tick(game: Phaser.Game, now: number) {
     const want = new Map<string, boolean>();
     for (const [b, key] of Object.entries(l.hold ?? {}) as [PadBtn, string][]) {
       const isDir = (DIRS as readonly string[]).includes(b);
-      const on = (isDir ? edges.dirHeld(raw, b as Dir) && !l.ignore.has(-1) : !!raw.buttons[BTN[b]]) && !l.ignore.has(BTN[b]);
+      const on = (isDir ? edges.dirHeld(raw, b as Dir) && !l.ignore.has(dirCode(b)) : !!raw.buttons[BTN[b]] && !l.ignore.has(BTN[b]));
       want.set(key, !!want.get(key) || on);
       if (on && !isDir) consumed.add(BTN[b]);
     }
@@ -304,10 +308,10 @@ function tick(game: Phaser.Game, now: number) {
     const isDir = (DIRS as readonly string[]).includes(b);
     for (const l of chain) {
       if (!layers.includes(l)) continue;
-      if (isDir ? l.ignore.has(-1) || l.ignore.has(BTN[b]) : l.ignore.has(BTN[b])) break;
+      if (isDir ? l.ignore.has(dirCode(b)) : l.ignore.has(BTN[b])) break;
       if (handle(l, b)) {
         consumed.add(BTN[b]);
-        if (isDir) l.ignore.delete(-1);
+        if (isDir) l.ignore.delete(dirCode(b));
         break;
       }
     }

@@ -17,6 +17,15 @@
 - **Insults only from people he can see** (`chatter.ts stepGobs`): same area, nothing in between (`lineOfSight`).
 - **Two people at once** (`tools/qa/scenarios/two-speakers.json`): played; the bubbles stack clear, with Grozz's line too, and a
   tail now stops short of a bubble below it instead of running through its words.
+- **Critic, round two** (`critics/wp8e-round2.md`; pass with leftovers). Then fixed without a third round (the rule allows
+  two): thumb-sized hit areas round the top buttons, the footage run down behind the news straps, the coach's phone fully in
+  view, the bunting down on NICKED too. Still open (minor): two bubbles stacked can hide the upper one's tail, so who said it
+  is unclear; a bubble whose speaker has walked mostly off the screen; a crowded moment under the top row (two-line objective,
+  the kick-off notice, a sign and a bubble); blood greyed nearly to nothing on BROWN BREAD; black above and below the
+  evening's picture on a tall phone.
+- **Merging with the other session** (`claude/playability-intuition-audit-1i595l`, the audit's rulings): a trial merge on
+  3 Dec at 20:24 had conflicts only in the docs' new rows and in the bubble tail code, where both fixed the tail (theirs: only
+  downwards; this one: stops short of a bubble below); keep both. Deploy once, from the merge.
 
 The owner: "fix the critic leftovers". All five, played on a phone-sized screen (emulated iPhone 13; nothing heard):
 - **No game marks in the news' footage** (`highlights.ts`, `stadium.ts` render, `three/stage.ts redraw`): a footage frame is

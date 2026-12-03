@@ -25,6 +25,7 @@ import { BOOTH_NAME, boothTarget } from "../systems/sanmik";
 import { BOOTH_ALT } from "../../content/alt";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
+import { GLYPH, padLayer, padPauseMenu, padText, pressBack } from "../systems/padNav";
 
 const MIKEY_BARKS = [
   "Mikey here.",
@@ -100,6 +101,18 @@ export class MinigameScene extends Phaser.Scene {
       cannon: () => this.cannon(),
       gig: () => (G.s.player === "KREBON" ? this.gig() : this.gigWatch()),
     };
+    // a controller: A = SPACE (mash, fire, prance, chomp...), X = E (punch, fix), the d-pad / stick held = the arrows
+    // (lanes, steering, picking), B presses a LEAVE / END button where there is one, Start pauses (as phones do);
+    // the answer games (girlfriends, the Facebrook trolls) put a highlight over the answers
+    padLayer({
+      scene: this,
+      id: "game",
+      on: { A: "Space", RT: "Space", X: "e", B: () => pressBack(this), START: () => padPauseMenu(this) },
+      hold: { UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight" },
+    });
+    // (RuneScape: X drops all, Y calls Gary, LB / RB the bank chest, B quits)
+    padLayer({ scene: this, id: "runescape", prio: 2, passDown: true, when: () => this.mode === "runescape", on: { X: "d", Y: "g", LB: "b", RB: "b", B: "Escape" } });
+    padLayer({ scene: this, id: "answers", prio: 1, focus: true, passDown: true, when: () => ["girlfriends", "facebook", "modulator"].includes(this.mode) && !this.box.active && !this.ended });
     (modes[this.mode] ?? (() => this.finish(false)))();
   }
 
@@ -209,7 +222,7 @@ export class MinigameScene extends Phaser.Scene {
       this.add.rectangle(480, 470, 960, 140, 0x2a1a0a);
     }
     title(this, 480, 70, `TAKE OUT YOUR FRUSTRATION ON ${alt ? altName.toUpperCase() : name}`, 26, "#ff6b6b");
-    this.add.text(480, 100, "Tap / SPACE to vent. The group chat has been a lot this week.", { fontFamily: FONT, fontSize: "14px", color: "#d6d6d6" }).setOrigin(0.5);
+    this.add.text(480, 100, padText("Tap / SPACE to vent. The group chat has been a lot this week.", `Tap ${GLYPH.A} to vent. The group chat has been a lot this week.`), { fontFamily: FONT, fontSize: "14px", color: "#d6d6d6" }).setOrigin(0.5);
     const bag = this.add.sprite(480, 330, `spr_${bagId}`, 0).setScale(6).setDepth(10);
     const chain = this.add.rectangle(480, 150, 4, 70, 0x888888);
     const meterBg = this.add.rectangle(480, 500, 400, 20, 0x333333).setStrokeStyle(2, 0xffffff);
@@ -272,7 +285,7 @@ export class MinigameScene extends Phaser.Scene {
   private deadlift() {
     if (!backdrop(this, "bg_gym", { dim: 0.2, depth: -10 })) this.add.tileSprite(0, 0, 960, 540, "tile_industrial").setOrigin(0);
     title(this, 480, 70, "DEADLIFT: 300KG (RECORD: 280)", 28);
-    this.add.text(480, 102, "Mash Tap / SPACE. Don't stop. The HGH is doing most of the work.", { fontFamily: FONT, fontSize: "14px", color: "#d6d6d6" }).setOrigin(0.5);
+    this.add.text(480, 102, padText("Mash Tap / SPACE. Don't stop. The HGH is doing most of the work.", `Mash ${GLYPH.A}. Don't stop. The HGH is doing most of the work.`), { fontFamily: FONT, fontSize: "14px", color: "#d6d6d6" }).setOrigin(0.5);
     const lifter = this.add.sprite(480, 380, playerKey(this), 0).setScale(5).setDepth(10);
     const bar = this.add.image(480, 420, "p_barbell").setScale(3.2).setDepth(11);
     const prog = this.add.rectangle(140, 480, 0, 22, 0x22c55e).setOrigin(0, 0.5).setDepth(5);
@@ -443,7 +456,7 @@ export class MinigameScene extends Phaser.Scene {
   private renovate() {
     if (!backdrop(this, "bg_fixer", { dim: 0.15, depth: -10 })) this.add.tileSprite(0, 0, 960, 540, "tile_mansion").setOrigin(0);
     title(this, 480, 44, "FLIP IT: ADD £1,500,000 IN 45 SECONDS", 26);
-    this.add.text(480, 74, "Click problems before they ROT (or arrows/WASD to pick, SPACE/E to fix). Fix them quickly in a row for a multiplier.", { fontFamily: FONT, fontSize: "14px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5);
+    this.add.text(480, 74, padText("Click problems before they ROT (or arrows/WASD to pick, SPACE/E to fix). Fix them quickly in a row for a multiplier.", `Fix problems before they ROT (d-pad to pick, ${GLYPH.A} to fix). Fix them quickly in a row for a multiplier.`), { fontFamily: FONT, fontSize: "14px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5);
     const kinds = [
       { t: "DAMP", c: 0x4a6a4a },
       { t: "HOLE", c: 0x111111 },
@@ -709,7 +722,7 @@ export class MinigameScene extends Phaser.Scene {
     const repT = this.add.text(480, 52, "0", { fontFamily: PIXEL_BOLD, fontSize: "34px", color: "#ffffff", stroke: "#000", strokeThickness: 4 }).setOrigin(0.5).setDepth(102);
     const repOf = this.add.text(480, 80, "/ 8 REPS", { fontFamily: FONT, fontSize: "11px", color: "#cbd5e1", fontStyle: "bold" }).setOrigin(0.5).setDepth(102);
     const tut = this.add
-      .text(480, 122, "Ring closes → ▼ DOWN to drop · ▲ UP at the bottom to explode   (↓ ↑ / S W / Space / tap ▼ ▲)", { fontFamily: FONT, fontSize: "14px", color: "#ffffff", fontStyle: "bold", stroke: "#000", strokeThickness: 4 })
+      .text(480, 122, padText("Ring closes → ▼ DOWN to drop · ▲ UP at the bottom to explode   (↓ ↑ / S W / Space / tap ▼ ▲)", `Ring closes → ▼ DOWN to drop · ▲ UP at the bottom to explode   (d-pad ↓ ↑ / ${GLYPH.A})`), { fontFamily: FONT, fontSize: "14px", color: "#ffffff", fontStyle: "bold", stroke: "#000", strokeThickness: 4 })
       .setOrigin(0.5)
       .setDepth(102);
     const comboT = this.add.text(RX, RY + 88, "", { fontFamily: PIXEL_BOLD, fontSize: "26px", color: "#ffd23f", stroke: "#000", strokeThickness: 5 }).setOrigin(0.5).setDepth(120);
@@ -1342,7 +1355,7 @@ export class MinigameScene extends Phaser.Scene {
         return c;
       });
     title(this, 480, 26, "TWITCHER MUTINY · LIVE AT THE KREZZ ARMS", 22, "#ffd23f").setDepth(200);
-    this.add.text(480, 52, "A/D or ← → (or hold left/right of the screen) to move · SPACE / tap Benn to prance", { fontFamily: FONT, fontSize: "12px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(200);
+    this.add.text(480, 52, padText("A/D or ← → (or hold left/right of the screen) to move · SPACE / tap Benn to prance", `d-pad / stick to move · ${GLYPH.A} to prance`), { fontFamily: FONT, fontSize: "12px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(200);
     synth.music("twitcher", true);
     const start = this.time.now;
     const GIG_LEN = 90;
@@ -1515,7 +1528,7 @@ export class MinigameScene extends Phaser.Scene {
     const me = this.add.sprite(480, 440, playerKey(this), 0).setScale(2.4).setDepth(40);
     this.add.text(480, 404, "YOU", { fontFamily: FONT, fontSize: "11px", color: "#ffd23f", fontStyle: "bold", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(41);
     title(this, 480, 26, "TWITCHER MUTINY · KREBON LIVE AT THE KREZZ ARMS", 21, "#ffd23f").setDepth(200);
-    this.add.text(480, 52, "Move A/D or drag low · SPACE / tap high to throw underwear at Krebon · F / tap a mosher to PUNCH · knock stage invaders off with a throw", { fontFamily: FONT, fontSize: "12px", color: "#ffffff", stroke: "#000", strokeThickness: 3, align: "center", wordWrap: { width: 900 } }).setOrigin(0.5).setDepth(200);
+    this.add.text(480, 52, padText("Move A/D or drag low · SPACE / tap high to throw underwear at Krebon · F / tap a mosher to PUNCH · knock stage invaders off with a throw", `Move with the d-pad / stick · ${GLYPH.A} to throw underwear at Krebon · ${GLYPH.X} to PUNCH a mosher · knock stage invaders off with a throw`), { fontFamily: FONT, fontSize: "12px", color: "#ffffff", stroke: "#000", strokeThickness: 3, align: "center", wordWrap: { width: 900 } }).setOrigin(0.5).setDepth(200);
     synth.music("twitcher", true);
     const start = this.time.now;
     let points = 0;
@@ -1766,7 +1779,7 @@ export class MinigameScene extends Phaser.Scene {
     const WIN = { perfect: 0.09, early: 0.22, late: 0.3 };
     if (!backdrop(this, "bg_gig", { dim: 0.35, depth: -10 })) this.add.rectangle(480, 270, 960, 540, 0x10241a);
     title(this, 480, 22, "DO THE CROCODILE", 26, "#86efac").setDepth(200);
-    this.add.text(480, 46, "SanMik ft. the entire cabinet · ← / A = LEFT HAND · → / D = RIGHT HAND · ↑ / W / SPACE = CHOMP", { fontFamily: FONT, fontSize: "11px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(200);
+    this.add.text(480, 46, padText("SanMik ft. the entire cabinet · ← / A = LEFT HAND · → / D = RIGHT HAND · ↑ / W / SPACE = CHOMP", `SanMik ft. the entire cabinet · ← = LEFT HAND · → = RIGHT HAND · ↑ / ${GLYPH.A} = CHOMP`), { fontFamily: FONT, fontSize: "11px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(200);
     // ---- the dancers: everyone, in a line, extremely serious
     const me = G.s.player;
     const crew = [...LADS.filter((id) => id !== me), ...(G.s.flags.polson_dead ? [] : ["POLSON"]), "PROCTUS"].filter((id) => this.textures.exists(`spr_${id}`));
@@ -2091,7 +2104,7 @@ export class MinigameScene extends Phaser.Scene {
     }
     title(this, 480, 24, "BOARD FLIGHT KR-069", 26, "#ffd23f").setDepth(200);
     // the instruction on a dark pill so it reads over any sky
-    const tip = this.add.text(480, 54, "SPACE / TAP: ANGLE, then POWER. Grab coins mid-air: every miss, the seagulls nick more of them.", { fontFamily: FONT, fontSize: "13px", color: "#ffffff" }).setOrigin(0.5).setDepth(201);
+    const tip = this.add.text(480, 54, padText("SPACE / TAP: ANGLE, then POWER. Grab coins mid-air: every miss, the seagulls nick more of them.", `${GLYPH.A}: ANGLE, then POWER. Grab coins mid-air: every miss, the seagulls nick more of them.`), { fontFamily: FONT, fontSize: "13px", color: "#ffffff" }).setOrigin(0.5).setDepth(201);
     this.add.rectangle(480, 54, tip.width + 28, 26, 0x0b0614, 0.7).setStrokeStyle(1, 0xffd23f, 0.6).setDepth(200);
     // the on-screen offer: which try this is and what hitting it now is worth
     const offer = this.add

@@ -30,6 +30,10 @@ import { shootout, splat, tripodRig, type Victim } from "./tvnews/Shootout";
 import * as Juice from "../gfx/Juice";
 import { createFlightView } from "./vignette/flightView";
 import { goreDeath } from "../gfx/GoreDeath";
+import { GLYPH, padLayer, padPauseMenu, padText } from "../systems/padNav";
+
+/** A "Tap / SPACE" hint, with the pad's A instead while a controller is connected. */
+const padSpace = (t: string) => padText(t, t.replace(/(TAP|Tap) \/ SPACE|SPACE/, GLYPH.A));
 import {
   KB_ORDER, KB_QUEUE, KB_SHOT, KP_KLERBLE, KP_LAST, KP_PARTY, KP_PROTOCOL, KP_RUINS, KT_AFTER, KT_ARRIVE, KT_DEPART, KT_DRIVER, KT_KRUNCHERS, KT_OPEN, PE_RAIN,
   RM_ACTUALLY, RM_ARMS, RM_CAUTION, RM_CHEM, RM_END, RM_GOT_GUN, RM_HANDS, RM_JENKO, RM_KREBLIS, RM_LUKE, RM_NUKE, RM_OPEN, RM_PISS, RM_POLSON,
@@ -98,6 +102,14 @@ export class VignetteScene extends Phaser.Scene {
     this.cast = new Map();
     this.cameras.main.fadeIn(400);
     this.box = new DialogueBox(this, 1000, 0.1);
+    // a controller in the mini-moments: A / X = SPACE (mash, shove, eject), the stick / d-pad held = the arrows
+    // (steering the plane), Y / View = Tab (skip the advert), Start pauses (as Esc does while someone's talking)
+    padLayer({
+      scene: this,
+      id: "vignette",
+      on: { A: "Space", X: "Space", Y: "Tab", VIEW: "Tab", START: () => padPauseMenu(this) },
+      hold: { UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight" },
+    });
     Juice.pinDialogue(this, this.box);
     const run: Record<string, () => Promise<void>> = {
       kreltower_fall: () => this.kreltower(false),
@@ -818,7 +830,7 @@ export class VignetteScene extends Phaser.Scene {
     const ui = this.add.container(0, 0).setDepth(60);
     ui.add(this.add.rectangle(480, 270, 960, 540, 0x1a0010, 0.6));
     ui.add(this.add.text(480, 80, "WONK IT (OVER THE PUDDING)", { fontFamily: "Impact, sans-serif", fontSize: "34px", color: "#ff9ad5", stroke: "#2a0030", strokeThickness: 7 }).setOrigin(0.5));
-    ui.add(this.add.text(480, 116, "Tap / SPACE to flap it up. Keep it in the zone. Mm fuck yes.", { fontFamily: FONT, fontSize: "14px", color: "#ffffff" }).setOrigin(0.5));
+    ui.add(this.add.text(480, 116, padSpace("Tap / SPACE to flap it up. Keep it in the zone. Mm fuck yes."), { fontFamily: FONT, fontSize: "14px", color: "#ffffff" }).setOrigin(0.5));
     const GX = 700;
     const GY = 150;
     const GH = 300;
@@ -1599,7 +1611,7 @@ export class VignetteScene extends Phaser.Scene {
       const NEED = 14;
       const bar = this.add.rectangle(330, 200, 0, 18, 0x22c55e).setOrigin(0, 0.5).setDepth(60);
       this.add.rectangle(480, 200, 304, 24).setStrokeStyle(3, 0xffffff).setDepth(60);
-      const help = this.add.text(480, 165, "TAP / SPACE to shove Polson through the turnstile", { fontFamily: FONT, fontSize: "14px", color: "#ffd23f", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(60);
+      const help = this.add.text(480, 165, padSpace("TAP / SPACE to shove Polson through the turnstile"), { fontFamily: FONT, fontSize: "14px", color: "#ffd23f", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(60);
       me.setPosition(400, 390);
       const shove = () => {
         if (this.box.active || pushes >= NEED) return;
@@ -1843,7 +1855,7 @@ export class VignetteScene extends Phaser.Scene {
       say("SANMIK", "I'm gonna rub it like I rubbed one out last night, yee. Hehehe."),
       say(this.youTo("SANCHZ"), "Please don't say it like that."),
     ]);
-    await this.mashFor(12, G.s.player === "MIKEY" ? "TAP / SPACE: rub the lamp (sorry)" : "TAP / SPACE: help SanMik rub the lamp (sorry)", (n) => {
+    await this.mashFor(12, padSpace(G.s.player === "MIKEY" ? "TAP / SPACE: rub the lamp (sorry)" : "TAP / SPACE: help SanMik rub the lamp (sorry)"), (n) => {
       synth.play(n % 2 ? "select" : "hit");
       lamp.setAngle(n % 2 ? -8 : 8);
       mik.x = 400 + (n % 2) * 8;
@@ -2071,7 +2083,7 @@ export class VignetteScene extends Phaser.Scene {
       gabor("Use me. Use me as a plunger. I'm begging you. I'm begging you not to. I'm begging you."),
     ]);
     let done = 0;
-    await this.mashFor(18, "TAP / SPACE: unblock the jets (3 of them, 6 good jabs each)", (n) => {
+    await this.mashFor(18, padSpace("TAP / SPACE: unblock the jets (3 of them, 6 good jabs each)"), (n) => {
       const j = jets[Math.min(2, Math.floor((n - 1) / 6))];
       j.clear++;
       j.gunk.setScale(Math.max(0, 1 - j.clear / 6));
@@ -2838,7 +2850,7 @@ export class VignetteScene extends Phaser.Scene {
     ]);
     synth.music("crobley", true);
     const advert = this.add.text(20, 20, "ADVERTISEMENT", { fontFamily: FONT, fontSize: "12px", color: "#fff", backgroundColor: "#00000088", padding: { x: 4, y: 2 } }).setDepth(800);
-    const skipHint = this.add.text(940, 520, "TAB: skip advert", { fontFamily: FONT, fontSize: "11px", color: "#fff", backgroundColor: "#00000066", padding: { x: 4, y: 2 } }).setOrigin(1, 1).setDepth(800);
+    const skipHint = this.add.text(940, 520, padText("TAB: skip advert", `${GLYPH.Y}: skip advert`), { fontFamily: FONT, fontSize: "11px", color: "#fff", backgroundColor: "#00000066", padding: { x: 4, y: 2 } }).setOrigin(1, 1).setDepth(800);
     await new Promise<void>((resolve) => {
       for (const [t, fn] of plan) later(t * 1000, fn);
       const done = () => {
@@ -3599,7 +3611,7 @@ export class VignetteScene extends Phaser.Scene {
   private takeDrugs() {
     return new Promise<void>((resolve) => {
       const t = title(this, 480, 150, "TAKE DRUGS FOR CONFIDENCE", 34, "#ff4fd8").setDepth(300);
-      const btn = this.add.text(480, 230, "💊  PRESS  D", { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#ffffff", backgroundColor: "#7e1d6b", padding: { x: 18, y: 10 } }).setOrigin(0.5).setDepth(300).setInteractive({ useHandCursor: true });
+      const btn = this.add.text(480, 230, padText("💊  PRESS  D", `💊  PRESS  ${GLYPH.A}`), { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#ffffff", backgroundColor: "#7e1d6b", padding: { x: 18, y: 10 } }).setOrigin(0.5).setDepth(300).setInteractive({ useHandCursor: true });
       this.tweens.add({ targets: [t, btn], scale: { from: 1, to: 1.08 }, yoyo: true, repeat: -1, duration: 420 });
       let done = false;
       const take = () => {
@@ -3619,6 +3631,8 @@ export class VignetteScene extends Phaser.Scene {
       };
       this.input.keyboard?.on("keydown-D", take);
       btn.on("pointerdown", take);
+      // (a controller: A, X or Start)
+      padLayer({ scene: this, id: "drugs", prio: 6, alive: () => !done, on: { A: take, X: take, START: take } });
     });
   }
 
@@ -3676,7 +3690,7 @@ export class VignetteScene extends Phaser.Scene {
         help.setText("");
         hud.setText("");
         const p = title(this, 480, 230, "⚠ HIT THE EJECTOR SEAT ⚠", 36, "#ff4d4d").setDepth(60);
-        const b = this.add.text(480, 300, "PARACHUTE TO FREEDOM  [ E / SPACE / TAP ]", { fontFamily: "Impact, sans-serif", fontSize: "22px", color: "#ffffff", backgroundColor: "#b91c1c", padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(60).setInteractive({ useHandCursor: true });
+        const b = this.add.text(480, 300, padText("PARACHUTE TO FREEDOM  [ E / SPACE / TAP ]", `PARACHUTE TO FREEDOM  [ ${GLYPH.A} ]`), { fontFamily: "Impact, sans-serif", fontSize: "22px", color: "#ffffff", backgroundColor: "#b91c1c", padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(60).setInteractive({ useHandCursor: true });
         this.tweens.add({ targets: [p, b], scale: { from: 1, to: 1.08 }, yoyo: true, repeat: -1, duration: 300 });
         const go = () => {
           if (phase !== "eject") return;
@@ -3905,7 +3919,7 @@ export class VignetteScene extends Phaser.Scene {
       const sx0 = pol.scaleX;
       const sy0 = pol.scaleY;
       const hud = this.add.text(480, 130, "", { fontFamily: "Impact, sans-serif", fontSize: "22px", color: "#ffffff", stroke: "#000", strokeThickness: 5 }).setOrigin(0.5).setDepth(100);
-      const help = this.add.text(480, 160, "Tap / SPACE when the food reaches his mouth. NOT the salad.", { fontFamily: FONT, fontSize: "13px", color: "#ffd23f", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(100);
+      const help = this.add.text(480, 160, padSpace("Tap / SPACE when the food reaches his mouth. NOT the salad."), { fontFamily: FONT, fontSize: "13px", color: "#ffd23f", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(100);
       const zone = this.add.rectangle(MOUTH_X, 300, 60, 60).setStrokeStyle(3, 0xffd23f).setDepth(30);
       const menu = [
         { e: "🍔", name: "BURGER", good: true },

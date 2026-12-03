@@ -12,7 +12,7 @@ import * as FB from "../../content/finaleKrelford";
 import { finalePreload, finaleReady, ssjKey, ssjPortraitKey, ssjSwap, youCutKey, youEyesKey } from "./finale/finaleArt";
 import * as Juice from "../gfx/Juice";
 import { SsjBrawl } from "./finale/SsjBrawl";
-import { padSkip, padText } from "../systems/padNav";
+import { padLayer, padSkip, padText } from "../systems/padNav";
 
 /**
  * THE KRELWORLD FINALE, part B: the side-on cutscenes in Krelford.
@@ -1185,7 +1185,7 @@ export class FinaleScene extends Phaser.Scene {
       const core = this.add.graphics().setDepth(67);
       const L = Juice.layer(this, 1050);
       const prompt = this.add.text(480, 448, "MASH!", { fontFamily: "Impact, sans-serif", fontSize: "44px", color: "#ffe066", stroke: "#000", strokeThickness: 8 }).setOrigin(0.5);
-      const hint = this.add.text(480, 486, "any key · click · tap", { fontFamily: FONT, fontSize: "14px", color: "#fff4c2", stroke: "#000", strokeThickness: 4 }).setOrigin(0.5);
+      const hint = this.add.text(480, 486, padText("any key · click · tap", "mash any button"), { fontFamily: FONT, fontSize: "14px", color: "#fff4c2", stroke: "#000", strokeThickness: 4 }).setOrigin(0.5);
       const barBack = this.add.rectangle(480, 512, 420, 14, 0x000000, 0.75).setStrokeStyle(2, 0xffd23f, 0.9);
       const barDark = this.add.rectangle(270, 512, 420, 10, 0x6d28d9, 1).setOrigin(0, 0.5);
       const barGold = this.add.rectangle(690, 512, 210, 10, 0xffe066, 1).setOrigin(1, 0.5);
@@ -1212,6 +1212,8 @@ export class FinaleScene extends Phaser.Scene {
       };
       this.input.keyboard?.on("keydown", onKey);
       this.input.on("pointerdown", push);
+      // (a controller: any face button or a trigger)
+      padLayer({ scene: this, id: "clash", prio: 6, alive: () => !done, on: { A: push, B: push, X: push, Y: push, RT: push, LT: push } });
       let shoutI = 0;
       // the lads yelling encouragement: more often, and louder, as it builds
       let nextShout = 0;

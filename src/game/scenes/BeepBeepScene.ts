@@ -8,6 +8,7 @@ import { runChain, switchTo, fadeThen } from "../Flow";
 import { dir, say } from "../../content/dsl";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
+import { padLayer, padPauseMenu } from "../systems/padNav";
 
 // Pseudo-3D road (OutRun style): the track is a list of segments, each with a curve and a height (hills);
 // every frame we project the ones in front of you, front-to-back for hill occlusion, then draw back-to-front.
@@ -167,6 +168,14 @@ export class BeepBeepScene extends Phaser.Scene {
     this.buildHud();
     this.keys = this.input.keyboard!.addKeys("A,D,W,S,E,H,LEFT,RIGHT,UP,DOWN,SPACE,SHIFT") as Record<string, Phaser.Input.Keyboard.Key>;
     this.box = new DialogueBox(this, 1000, 0.3);
+    // a controller: the stick / d-pad steer (↑ gas, ↓ brake too), A or RT gas, B or LT brake, RB or X boost, Y honks,
+    // Start pauses
+    padLayer({
+      scene: this,
+      id: "drive",
+      on: { Y: "e", START: () => padPauseMenu(this) },
+      hold: { LEFT: "ArrowLeft", RIGHT: "ArrowRight", UP: "ArrowUp", DOWN: "ArrowDown", A: "w", RT: "w", B: "s", LT: "s", RB: "Shift", X: "Shift" },
+    });
     // the song kicks in straight away, under the briefing
     // start where the drums come in (20.0s of 240.6s), not on the long intro
     synth.music("beepbeep", true, 19.95 / 240.64);

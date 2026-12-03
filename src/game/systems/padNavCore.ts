@@ -179,6 +179,7 @@ const KEYS: Record<string, { key: string; code: string; keyCode: number }> = {
   Escape: { key: "Escape", code: "Escape", keyCode: 27 },
   Space: { key: " ", code: "Space", keyCode: 32 },
   Tab: { key: "Tab", code: "Tab", keyCode: 9 },
+  Shift: { key: "Shift", code: "ShiftLeft", keyCode: 16 },
   Backspace: { key: "Backspace", code: "Backspace", keyCode: 8 },
   Delete: { key: "Delete", code: "Delete", keyCode: 46 },
   ArrowUp: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },

@@ -124,9 +124,20 @@ export class Controls {
     return this.scene.cameras.main.getWorldPoint(ptr.x, ptr.y);
   }
 
+  /**
+   * Side-scrolling rooms: the pad's A is JUMP there (attack stays on RT), unless A is the attack button you chose.
+   * Set by the player every frame.
+   */
+  aJumps = false;
+  private aIsJump(): boolean {
+    return this.aJumps && padFor("attack")[0] !== 0;
+  }
+
   attackHeld(): boolean {
     const ptr = this.scene.input.activePointer;
-    const p = this.pad();
+    const p0 = this.pad();
+    // (A jumps in a side-scrolling room: it doesn't also swing)
+    const p = p0 && this.aIsJump() && btnDown(p0, 0) ? { buttons: p0.buttons.map((b, i) => (i === 0 ? { value: 0, pressed: false } : b)) } : p0;
     if (TOUCH.enabled && TOUCH.attack) return true;
     if (ptr.wasTouch && TOUCH.enabled) return this.down("attack") || padHeld(p, "attack");
     return (ptr.isDown && ptr.leftButtonDown()) || this.down("attack") || padHeld(p, "attack");
@@ -206,7 +217,7 @@ export class Controls {
     const k = this.keys;
     const p = this.pad();
     const stickUp = (TOUCH.enabled && TOUCH.my < -0.6) || !!(p && p.leftStick.y < -0.6);
-    return this.edge("jump", this.down("up") || stickUp);
+    return this.edge("jump", this.down("up") || stickUp || (this.aIsJump() && btnDown(p, 0)));
   }
   /** Get on / off the bike (town only): the key, the left stick's click, or the phone's BIKE button. */
   bike(): boolean {

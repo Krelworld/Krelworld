@@ -14,6 +14,7 @@ import { TOUCH } from "../ui/TouchControls";
 import { Drawbridge } from "./drive/Drawbridge";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
+import { firstPad, padLayer, padPauseMenu } from "../systems/padNav";
 
 type FoeKind = "cop" | "unmarked" | "swat" | "heli" | "spikes" | "tank" | "ramp";
 type Foe = {
@@ -315,6 +316,9 @@ export class DriveScene extends Phaser.Scene {
       if (p.rightButtonDown()) this.fireRocket();
     });
     this.box = new DialogueBox(this, 1000, 0.3);
+    // a controller: RT fires the gun (the right stick aims, or it picks the nearest target), A / Y / LT fire a rocket
+    // (A also mashes the gears), RB the Sloppy Surprise, Start pauses
+    padLayer({ scene: this, id: "drive", on: { A: "Space", Y: "f", LT: "f", RB: "r", START: () => padPauseMenu(this) } });
     // the song starts straight away, under the getaway
     synth.music("night_of_freedom", true);
     this.box
@@ -1120,13 +1124,21 @@ export class DriveScene extends Phaser.Scene {
     const gy = this.truck.y + this.gun.y;
     let aimX = ptr.worldX;
     let aimY = ptr.worldY;
+    // a controller (on a computer): RT held fires, the right stick aims
+    const pad = !isMobile() && !this.box.active ? firstPad() : null;
+    const padFire = !!pad && ((pad.buttons[7]?.value ?? 0) > 0.3 || !!pad.buttons[7]?.pressed);
+    const padStick = !!pad && Math.hypot(pad.axes[2] ?? 0, pad.axes[3] ?? 0) > 0.5;
     const phoneAim = isMobile() ? (phoneHooks()?.gunAim?.(this, ptr) ?? null) : null;
     if (phoneAim) {
       aimX = phoneAim.x;
       aimY = phoneAim.y;
-    } else if (ptr.wasTouch) {
+    } else if (ptr.wasTouch || (pad && (padStick || padFire))) {
+      // (a controller: the right stick aims; with it let go, the gun picks the nearest target, as for touch)
       const target = this.foes.filter((f) => !f.dead && f.kind !== "spikes" && f.kind !== "ramp").sort((a, b) => Math.abs(a.spr.x - gx) - Math.abs(b.spr.x - gx))[0];
-      if (target) {
+      if (padStick && pad) {
+        aimX = gx + pad.axes[2] * 400;
+        aimY = gy + pad.axes[3] * 400;
+      } else if (target) {
         aimX = target.spr.x;
         aimY = target.spr.y - 30;
       }
@@ -1135,7 +1147,7 @@ export class DriveScene extends Phaser.Scene {
     this.gun.setRotation(aim).setScale(1, Math.cos(aim) < 0 ? -1 : 1);
     this.me.setFlipX(Math.cos(aim) < 0);
     // the machine gun: never runs out
-    if (ptr.isDown && !ptr.rightButtonDown() && now >= this.nextShot && !(ptr.y > 420 && (ptr.x < 110 || ptr.x > 850))) {
+    if (((ptr.isDown && !ptr.rightButtonDown() && !(ptr.y > 420 && (ptr.x < 110 || ptr.x > 850))) || padFire) && now >= this.nextShot) {
       this.nextShot = now + 70;
       this.shotN++;
       const tip = this.gunTip();

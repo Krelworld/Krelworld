@@ -5,6 +5,7 @@ import { button, FONT, panel, title } from "../ui/theme";
 import { CHARACTERS } from "../../data/characters";
 import { isTouchDevice } from "../ui/TouchControls";
 import { synth } from "../audio/Synth";
+import { padLayer } from "../systems/padNav";
 
 /** The first time you ever enter a dungeon: the game pauses and this explains how to fight. */
 export class TutorialScene extends Phaser.Scene {
@@ -27,6 +28,8 @@ export class TutorialScene extends Phaser.Scene {
     this.input.keyboard?.on("keydown-SPACE", next);
     this.input.keyboard?.on("keydown-E", next);
     this.input.keyboard?.on("keydown-ESC", () => this.close());
+    // a controller: A / Start next page, B closes
+    padLayer({ scene: this, on: { A: "Enter", START: "Enter", B: "Escape" } });
   }
 
   private k(action: string) {

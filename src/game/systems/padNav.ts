@@ -24,16 +24,20 @@ import { padConsumed as consumed } from "./padbinds";
 import { isMobile } from "../mobile/flag";
 export * from "./padNavCore";
 
-/** Press and release a key, as if typed (reaches window listeners and Phaser's keyboard alike). */
-export function tapKey(name: string) {
+/** A key going down or up, as if typed (reaches window listeners and Phaser's keyboard alike). */
+export function sendKey(name: string, type: "keydown" | "keyup") {
   const k = keyInfo(name);
   if (!k || typeof window === "undefined") return;
-  for (const type of ["keydown", "keyup"]) {
-    const ev = new KeyboardEvent(type, { key: k.key, code: k.code, bubbles: true, cancelable: true });
-    Object.defineProperty(ev, "keyCode", { get: () => k.keyCode });
-    Object.defineProperty(ev, "which", { get: () => k.keyCode });
-    window.dispatchEvent(ev);
-  }
+  const ev = new KeyboardEvent(type, { key: k.key, code: k.code, bubbles: true, cancelable: true });
+  Object.defineProperty(ev, "keyCode", { get: () => k.keyCode });
+  Object.defineProperty(ev, "which", { get: () => k.keyCode });
+  window.dispatchEvent(ev);
+}
+
+/** Press and release a key, as if typed. */
+export function tapKey(name: string) {
+  sendKey(name, "keydown");
+  sendKey(name, "keyup");
 }
 
 // ------------------------------------------------------------------ the live part
@@ -65,6 +69,8 @@ export interface PadLayerDef {
   focus?: boolean | FocusOpts;
   /** Presses this layer has no use for go on to the layer under it (a skip button over a dialogue box). */
   passDown?: boolean;
+  /** Keys held down for as long as a button or direction is held (games that steer with held keys). */
+  hold?: Partial<Record<PadBtn, string>>;
 }
 
 interface Layer extends Omit<PadLayerDef, "prio">, LayerRank {
@@ -72,6 +78,8 @@ interface Layer extends Omit<PadLayerDef, "prio">, LayerRank {
   ignore: Set<number>;
   focused: Phaser.GameObjects.GameObject | null;
   wasLive?: boolean;
+  /** Keys this layer is holding down (hold). */
+  down?: Set<string>;
   /** Where the highlight last was on screen (to stay put when the screen redraws its buttons). */
   lastSpot?: Spot;
   box?: Phaser.GameObjects.Graphics;
@@ -151,8 +159,15 @@ export function padId(prefix: string) {
 function drop(l: Layer) {
   const i = layers.indexOf(l);
   if (i >= 0) layers.splice(i, 1);
+  releaseHeld(l);
   hideBox(l);
   if (current === l) current = null;
+}
+
+/** Let go of every key a layer is holding. */
+function releaseHeld(l: Layer) {
+  for (const k of l.down ?? []) sendKey(k, "keyup");
+  l.down?.clear();
 }
 
 function hideBox(l: Layer) {
@@ -202,6 +217,7 @@ export function attachPadNav(game: Phaser.Game) {
 function tick(game: Phaser.Game, now: number) {
   const p = firstPad();
   if (!p) {
+    for (const l of layers) releaseHeld(l);
     if (current) hideBox(current);
     current = null;
     edges.reset();
@@ -236,14 +252,40 @@ function tick(game: Phaser.Game, now: number) {
     for (const i of [...l.ignore]) if (i >= 0 && !raw.buttons[i]) l.ignore.delete(i);
     if (l.ignore.has(-1) && !DIRS.some((d) => edges.dirHeld(raw, d))) l.ignore.delete(-1);
   }
-  if (!top) return;
-  if (top.focus) showFocus(top, false);
   // the top layer gets each press; one marked passDown hands on what it doesn't use to the layer under it
   const chain: Layer[] = [];
   for (const l of order) {
     chain.push(l);
     if (!l.passDown) break;
   }
+  // held keys: only while the layer has the pad
+  for (const l of layers) {
+    if (!l.hold && !l.down?.size) continue;
+    if (!chain.includes(l)) {
+      releaseHeld(l);
+      continue;
+    }
+    l.down = l.down ?? new Set();
+    // (several buttons can hold the same key: it's down while any of them is)
+    const want = new Map<string, boolean>();
+    for (const [b, key] of Object.entries(l.hold ?? {}) as [PadBtn, string][]) {
+      const isDir = (DIRS as readonly string[]).includes(b);
+      const on = (isDir ? edges.dirHeld(raw, b as Dir) && !l.ignore.has(-1) : !!raw.buttons[BTN[b]]) && !l.ignore.has(BTN[b]);
+      want.set(key, !!want.get(key) || on);
+      if (on && !isDir) consumed.add(BTN[b]);
+    }
+    for (const [key, on] of want) {
+      if (on && !l.down.has(key)) {
+        l.down.add(key);
+        sendKey(key, "keydown");
+      } else if (!on && l.down.has(key)) {
+        l.down.delete(key);
+        sendKey(key, "keyup");
+      }
+    }
+  }
+  if (!top) return;
+  if (top.focus) showFocus(top, false);
   for (const b of st.pressed) {
     if (current !== top) break; // a handler closed this layer: the rest of this frame's presses aren't its
     const isDir = (DIRS as readonly string[]).includes(b);
@@ -290,7 +332,25 @@ function handle(l: Layer, b: PadBtn): boolean {
   return false;
 }
 
-const BACK_RX = /^\s*[◀←]?\s*(✕|×|✖|x$|back|close|cancel|leave|exit|done)/i;
+const BACK_RX = /^\s*[◀←[(]?\s*(✕|×|✖|x$|back|close|cancel|leave|exit|done|end\b)/i;
+
+/** Press the visible ✕ / BACK / CLOSE / CANCEL / LEAVE / END button in a scene, if it has one. */
+export function pressBack(sc: Phaser.Scene): boolean {
+  const b = autoItems(sc).find((o) => BACK_RX.test(labelOf(o)));
+  if (!b) return false;
+  pressObject(sc, b);
+  return true;
+}
+
+/** Start on a pad, where the keyboard has no pause (minigames): the pause menu over the scene, as on a phone. */
+export function padPauseMenu(sc: Phaser.Scene): boolean {
+  const mgr = sc.game.scene;
+  if (mgr.isActive("Menu") || mgr.isPaused("Menu") || !sc.sys.isActive()) return false;
+  sc.scene.launch("Menu", { mode: "pause", caller: sc.scene.key });
+  sc.scene.bringToTop("Menu");
+  sc.scene.pause();
+  return true;
+}
 
 /** The words on a clickable thing (its own text, or its button container's label). */
 export function labelOf(o: Phaser.GameObjects.GameObject): string {

@@ -217,6 +217,8 @@ export class Player {
     }
     this.spr.setAngle(0);
     const side = !!this.world.side;
+    // (side-scrolling rooms: the pad's A jumps, RT attacks)
+    c.aJumps = side;
     if (side) body.setAllowGravity(now >= this.dodgeUntil);
     if (now < this.dodgeUntil) {
       const ds = 520 * (this.id === "FLENKY" && s.upgrades.fl1 ? 1.4 : 1);

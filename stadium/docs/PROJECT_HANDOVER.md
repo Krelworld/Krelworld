@@ -1,6 +1,49 @@
 # Project handover
 
-**Updated 3 Dec 2026: the overhaul after the owner's deep-research report is on the work branch, not deployed (next section). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Updated 3 Dec 2026: the overhaul after the owner's deep-research report, and his six notes on it, are on the work branch, not deployed (next two sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+## The owner's notes on the overhaul (3 Dec, later; on the work branch, NOT deployed)
+
+Six notes from the owner after playing; all built on `claude/work-package-8-91vuew` on top of the overhaul below
+(commits `5183b58`, `79ef95e` and after). Not merged, not deployed.
+
+- **Referee disguise** ("randomly getting arrested after killing the ref, putting on his outfit and face ... waiting
+  for ages with no problem then get arrested"): the face slipped the instant the fourth official came within 3 m,
+  wherever play took them. Now he says so first from 9 m ("Ref? Over here a sec. Your face looks... loose."), the
+  marker over him says "looks at faces up close: keep off him", and it takes about a second within 3 m (timed: the
+  scheme steps twice a second, so a count of steps had been 37 s). `tools/refprobe.ts` stands Grozz at the centre,
+  touchline, tunnel or on the ball for ten minutes: no arrest unless he goes and stands by the fourth official.
+- **Coke into a pipe** ("select cocaine in the inventory you automatically do a line"): at an open hatch the bag's
+  tap, the bag list and the big button all open a sheet: one line (wired till half-time), two (all match), three
+  (all match and out for blood: the KILL team talk), all four. What's left stays in the bag (`doseAsk`, `DOSE_MAX`).
+- **The pipe's payoff** ("poured into drinks ... the captain saying 'now it's time for our special drink' and
+  drinking it, showing the instant after effects"): one sequence, played whole (`scheme_play` with `whole`):
+  Grozz's line at the hatch (2 s), poured into three cups at the far end (2.4 s), then before kick-off their captain
+  and one team-mate come out to it (the hotel dock east of the crate, where the hotel sign doesn't hide them; in
+  England's dressing room by the cooler) and he says the toast (1.8 s), drinks, and the after-line with its effect
+  (2.2 s): three lines, "I wish someone would give me a knife. Then England win. Guaranteed." (theirs: "Somebody give
+  me a knife. I will finish these English myself.") and he decks the team-mate (no punch sheet for footballers: the
+  team-mate falls, blood, a thud); filth, he heaves; the rest, a line each. In play he drinks where he stands. The
+  drinks are served the moment he drinks (`SERVE_SECS` 6.2 s), so **the flush lever is gone**. The chain strap
+  waits till the cut ends. Sessions `pipe-coke`, `pipe-home`. The visitors' man falls partly behind the parked
+  coach's roof; readable, not perfect.
+- **Grozz's spiking lines** ("enjoy your piss and shit, you fucking foreign cunts"): 22 lines by pipe and token in
+  his own voice (KD GROZZ, stock), with the dress versions, 3,898 characters (`tools/grozz_barks.py`, pools
+  `spike_*` in `pcvoices.json`).
+- **People on the pitch:** during play a dozen fans were crossing the field of play at kick-off and twenty-odd at
+  half-time, and two dozen walking the verge, all on the way to their seats. The pathfinder now makes any path that
+  neither starts nor ends on the pitch or verge go round (`nav.ts onField`, cost 12 per metre if there is no way
+  round). `tools/pitchprobe.ts`: on the pitch area during play now only the 22, four officials, eight pitchside
+  stewards and Lenny. Fans take a little longer to sit (110 seated at kick-off, was 130; 217 a minute in, was 223).
+- **Showing what he did to the match** ("players attacking each other; stabbing each other"): a man on the KILL talk
+  with a blade in his hand stabs instead of clattering (`ai.ts stab`): the other lies in his blood, carried off at a
+  stoppage after 12 s; the referee rules 2.5 s later (red if seen). "Give him the knife" next to such a man.
+  `causeCam` (`stadium.ts`): a stabbing is always cut to (3.8 s, "X STABS Y") when out of his sight; a KILL-talk
+  clattering or a heave, at most one every 40 s. Sat watching, no cut: the broadcast camera frames it (rank 4) and
+  then the red card. Sessions `pitch-stab` (seated), `pitch-stab-out` (outside).
+
+Seen on a phone-sized screen (emulated, not a real phone): every item above except the referee warning (played as
+text by the probe and the test only). Not seen: the voiced lines heard (the audio log records them; nobody listened).
 
 ## The overhaul after the deep-research report (3 Dec; on the work branch, NOT deployed)
 

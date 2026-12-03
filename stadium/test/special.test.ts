@@ -70,7 +70,7 @@ test("the Visitors' Special: walk up to the plant and press the big button; no k
   assert.ok(r.doneAt > 0 && r.doneAt < 120, `served at ${r.doneAt.toFixed(1)}s`);
   // Every press said what it would do first, briefly.
   for (const p of r.pressed) { assert.ok(p.hint.length > 8 && p.hint.length <= 72, `"${p.label}": "${p.hint}"`); assert.ok(!/—/.test(p.hint + p.label)); }
-  assert.equal(r.pressed.find((p) => p.label === "Put in VISITORS pipe")!.hint, "Portugal drink the Rocket Tonic. Wired till half-time. Wired men foul.");
+  assert.equal(r.pressed.find((p) => p.label === "Put in VISITORS pipe")!.hint, "Portugal drink the Rocket Tonic. Wired till half-time: they lump people.");
   // What he was told in plain English, and what he made of it.
   assert.ok(ev.some((e) => e.type === "scheme_cond" && e.text === "Whatever goes in here reaches Portugal's drinks."));
   assert.ok(ev.some((e) => e.type === "scheme_clue" && e.scheme === "special" && e.mutter === "Useful."));
@@ -200,7 +200,7 @@ test("the plant: nobody minds it (WP2): with the drayman stood watching, looking
   dispatch(w, main(g, pc)!.action!);
   assert.equal(w.state.items[pc.hand!]?.def, "rocket_tonic", "the free tin");
   stand("away");
-  assert.equal(whatItDoes(w, pc, main(g, pc)!), "Portugal drink the Rocket Tonic. Wired till half-time. Wired men foul.");
+  assert.equal(whatItDoes(w, pc, main(g, pc)!), "Portugal drink the Rocket Tonic. Wired till half-time: they lump people.");
   dispatch(w, main(g, pc)!.action!);
   assert.ok(plantView(w)!.pipes.away, "it's in");
   assert.ok(!ev.some((e) => e.type === "special_no"));

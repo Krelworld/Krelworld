@@ -311,9 +311,9 @@ export function specialHint(w: World, pc: Actor, arg: string | undefined): strin
     if (!tk) return "";
     const st = tk[pipe];
     // (Said plainly: what, to whom, and where he will see it.)
-    if (tk.def === "powder") return `${side} drink the ${tk.name}. One line: wired a half. Three: out for blood all match.`;
+    if (tk.def === "powder") return `${side} drink the ${tk.name}. One line: fists for a half. Three: out for blood all match, ref too.`;
     if (st === "sick") return `${side} drink the ${tk.name}. They spew and shit themselves on the pitch, a few at a time.`;
-    return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}.${st === "hyper" ? " Wired men foul." : ""}`;
+    return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}${st === "hyper" ? ": they lump people" : ""}.`;
   }
   return DEF.actions.find((a) => a.id === aid)?.hint ?? "";
 }

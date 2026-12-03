@@ -6285,7 +6285,8 @@ export class StadiumScene extends Phaser.Scene {
   }  /** How much of the bag goes in the pipe: a line at a time, up to the four in a bag, each saying what it does. */
   openDose(dz: { pipe: "home" | "away"; max: number; arg: string }): void {
     const eng = dz.pipe === "home";
-    const what = ["", "wired till half-time", "wired all match", "wired all match, and out for blood", "the whole bag. Wired all match, out for blood"];
+    // (What it does on the pitch: football/ai.ts rageOf. Wired, they go round lumping theirs; out for blood, the referee too.)
+    const what = ["", "wired till half-time: they go round lumping people", "wired all match: lumping people all match", "out for blood all match: theirs and the referee", "the whole bag. Out for blood all match: theirs and the referee"];
     const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All four lines" : `${["", "One line", "Two lines", "Three lines"][n]}`}: ${what[n]}</button>`).join("");
     this.sheet("dose", `<h2>Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
   }

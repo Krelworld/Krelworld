@@ -5,7 +5,7 @@
   "everyMs": 600000,
   "steps": [
     { "do": "wait", "s": 4 }, { "do": "shot", "name": "opening" },
-    { "do": "walk", "x": -29.0, "y": 67.0, "r": 0.6, "max": 30 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "between" },
-    { "do": "walk", "x": -32.4, "y": 66.2, "r": 0.6, "max": 30 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "at-machine" }
+    { "do": "walk", "x": -26.0, "y": 67.0, "r": 0.6, "max": 30 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "between" },
+    { "do": "walk", "x": -29.4, "y": 65.9, "r": 0.6, "max": 30 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "at-machine" }
   ]
 }

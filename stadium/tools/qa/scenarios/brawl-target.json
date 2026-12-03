@@ -1,0 +1,88 @@
+{
+ "name": "brawl-target",
+ "seed": "qa-brawl",
+ "about": "How often the fight target and the throw crosshair change in a held brawl with a knife in hand (owner, 3 Dec: the ring flickers).",
+ "everyMs": 60000,
+ "maxShots": 20,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,7); fs.forEach((a,i)=>{const an=i*0.9; a.x=pc.x+Math.cos(an)*(1.6+i*0.35); a.y=pc.y+Math.sin(an)*(1.4+i*0.3);}); Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); return 'ring of seven'",
+   "ms": 800
+  },
+  {
+   "do": "eval",
+   "js": "window.__said=[]; const b0=sc.bark.bind(sc); sc.bark=(k,c,f)=>{const before=sc.lastBark; b0(k,c,f); if(sc.lastBark!==before&&sc.pcLine) window.__said.push(k+': '+sc.pcLine.text);}; return 'listening'"
+  },
+  {
+   "do": "eval",
+   "js": "window.__tg=[]; const loop=()=>{ const t=sc.hands.target(), x=sc.throwAt; window.__tg.push([(t&&t.id)||'-', (x&&x.id)||'-']); window.__tgRaf=requestAnimationFrame(loop); }; loop(); return 'sampling'"
+  },
+  {
+   "do": "eval",
+   "js": "window.__give('knife','hand'); return 'knife'"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "b-0"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "b-1"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "b-2"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "b-3"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "b-4"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "b-5"
+  },
+  {
+   "do": "eval",
+   "js": "cancelAnimationFrame(window.__tgRaf); const T=window.__tg; let a=0,b=0,shown=0,back=0; const seq=[]; for(let i=1;i<T.length;i++){ if(T[i][0]!==T[i-1][0]) { a++; seq.push([i,T[i][0]]); } if(T[i][1]!==T[i-1][1]) b++; if(T[i][1]!=='-') shown++; } for(let k=2;k<seq.length;k++) if(seq[k][1]===seq[k-2][1] && seq[k][0]-seq[k-2][0]<40) back++; return 'frames '+T.length+' target changes '+a+' flip-backs '+back+' crosshair changes '+b+' crosshair shown frames '+shown+' | '+seq.map(x=>x[1]).join(' ')"
+  }
+ ]
+}

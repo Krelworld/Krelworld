@@ -3182,7 +3182,8 @@ export class StadiumScene extends Phaser.Scene {
     /** Rings that lie on the ground: in 3D they are painted on it, under feet and behind walls. */
     const gr = (this.ringG as unknown as Phaser.GameObjects.Graphics | null) ?? ui;
     if (pc && !pc.hiddenIn) {
-      const tgt = (pc.hand && hasProp(s.items[pc.hand], "throwable") || (pc.hand && defOf(s.items[pc.hand]).size === "small")) && (this.picked || this.fightOn()) ? throwTarget(this.w, pc, this.picked) : null;
+      // (In fight mode the fist decides: the crosshair is on whoever the next press throws at, or nowhere.)
+      const tgt = this.hands.combat ? this.hands.throwMark() : (pc.hand && hasProp(s.items[pc.hand], "throwable") || (pc.hand && defOf(s.items[pc.hand]).size === "small")) && (this.picked || this.fightOn()) ? throwTarget(this.w, pc, this.picked) : null;
       (this as any).throwAt = tgt;
       if (tgt) {
         const tx = P.sx(tgt.x, tgt.y), ty = P.sy(tgt.x, tgt.y) - (P.standing ? 0.9 * P.KZ * P.S : 0);

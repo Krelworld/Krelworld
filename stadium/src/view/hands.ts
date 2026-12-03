@@ -68,8 +68,16 @@ export class Hands {
   /** Who the main button would hit: somebody standing within a few strides (the one he's facing, or the one
    *  he last tapped or hit, before the one who's merely nearest); failing that, a man on the floor at his feet. */
   target(): Actor | null {
-    const sc = this.sc, pc = sc.pc, s = sc.s;
+    const sc = this.sc, pc = sc.pc, s = sc.s, now = performance.now();
     if (!this.able()) return null;
+    // Whoever he is laying into stays the target while he is still up and still about (owner, 3 Dec: the ring
+    // "flickers wildly in big brawls, jumping between targets"). A blow locks him for a second and a half; the
+    // ring itself holds whoever it last showed for a beat, so people shuffling past do not snatch it.
+    if (this.lock && now < this.lock.until) {
+      const a = s.actors[this.lock.id];
+      if (a && !a.dead && !a.hiddenIn && !a.heldBy && !incapacitated(sc.w, a) && !a.effects.legBroken && sc.liftOf(a) === sc.liftOf(pc) && Math.hypot(a.x - pc.x, a.y - pc.y) < REACH + 1.2) return a;
+      this.lock = null;
+    }
     const fx = Math.cos(pc.facing), fy = Math.sin(pc.facing), lift = sc.liftOf(pc), fightId = sc.fight && performance.now() < sc.fight.until ? sc.fight.id : null;
     let best: Actor | null = null, bs = 1e9, floor: Actor | null = null, fd = 2.6;
     for (const id in s.actors) {
@@ -82,8 +90,19 @@ export class Hands {
       const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0);
       if (score < bs) { bs = score; best = a; }
     }
+    if (best) this.lock = { id: best.id, until: now + 450 };
     return best ?? floor;
   }
+  /** In a fight, the man the next press would throw at (what is in his hand is for throwing, and the target is out
+   *  of reach); else null. The crosshair shows only this, so it does not wander about the crowd. */
+  throwMark(): Actor | null {
+    const pc = this.sc.pc, held = pc.hand ? this.sc.s.items[pc.hand] : undefined;
+    if (!held || !LOBBED.has(held.def)) return null;
+    const t = this.target();
+    return t && this.lobs(t) ? t : null;
+  }
+  /** Who the target is held on, and till when (see target()). */
+  private lock: { id: string; until: number } | null = null;
 
   /** What the main button says in fight mode. */
   label(t: Actor | null): string {
@@ -154,6 +173,7 @@ export class Hands {
       this.chain++; this.nextSwing = now + SWING_MS; return;
     }
     sc.picked = t.id;
+    if (!(incapacitated(sc.w, t) || t.effects.legBroken)) this.lock = { id: t.id, until: now + 1500 };
     const base = { actor: pc.id, target: { k: "actor" as const, id: t.id } }, d = Math.hypot(t.x - pc.x, t.y - pc.y);
     // A blade out: the belly, the throat, the top of the head, whichever he is offering.
     const km = held0 && hasProp(held0, "sharp") && hasProp(held0, "weapon") ? knifeMove(sc.w, pc, t, this.chain % 2 === 1) : null;
@@ -173,6 +193,7 @@ export class Hands {
       this.nextSwing = now + (fl === "stamp" ? STAMP_MS : SNAP_MS); return;
     }
     if (t.splat) return;
+    this.lock = { id: t.id, until: now + 1500 };
     this.chain++;
     const heavy = this.chain % 3 === 0;
     // On a man still on his feet: the third blow of a run breaks his arm (he stops hitting back), and if he is

@@ -30,7 +30,7 @@ export const obvious = (c: Cue): boolean => c.rank >= 3 && c.p === undefined;
 
 /** A penalty in open play, from the kick until its outcome is called, and the run of shoot-out kicks not
  *  scored: the only things the ranking has to remember. Kept beside the world, not in it (nothing is saved). */
-const MEMO = new WeakMap<World, { pen?: { at: number; team: number }; dry: number }>();
+const MEMO = new WeakMap<World, { pen?: { at: number; team: number }; dry: number; killAt?: number }>();
 const memo = (w: World) => { let m = MEMO.get(w); if (!m) MEMO.set(w, (m = { dry: 0 })); return m; };
 
 const STATES = new Set(["hyper", "lethargic", "confused", "sick", "late", "kitchaos", "motivated"]);
@@ -56,6 +56,9 @@ export function present(e: GameEvent, w: World): Cue | null {
       if (e.late) return { key: "goal_late", rank: 5, weird: 2, tag };
       if (e.legit && e.by === "pc") return { key: "goal_pc", rank: 5, weird: 2, who: e.by, tag };
       if (!e.legit) return { key: "goal_odd", rank: 5, weird: 2, tag };
+      // Scored against a side with nobody left on the pitch (the owner: England "just decimate it"): called as that,
+      // some of the time, for as long as there are ways left of saying it.
+      if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, p: 0.6, weird: 1, who: e.by };
       if (e.og) return { key: e.team === 0 ? "og_opp" : "og_eng", rank: 5, who: e.by, tag };
       // A goal that changes who is going through is called as that: the lead taken, or the equaliser.
       { const mine = m.score[e.team as 0 | 1], theirs = m.score[e.team === 0 ? 1 : 0];
@@ -110,6 +113,22 @@ export function present(e: GameEvent, w: World): Cue | null {
     // body. A man carried off: the injury line, not the walk-off one. Critic, 3 Dec.)
     case "fb_removed": return e.reason === "killed" ? null
       : { key: e.reason === "arrested" ? "removed_arrested" : e.reason === "injured" ? "injury_off" : "removed", rank: 4, weird: 1, who: e.id };
+    // A side short, under seven, or gone (match.ts headcount): baffled when they are simply not there, something
+    // else when they are lying on the pitch.
+    case "fb_headcount": {
+      if (e.team !== 0 && e.team !== 1) return null;
+      const key = e.level === 1 ? `men_short_${side(e.team)}` : `men_${e.level === 3 ? "none" : "few"}_${side(e.team)}_${e.where === "pitch" ? "pitch" : "gone"}`;
+      return { key, rank: e.level === 1 ? 4 : 5, weird: e.level === 1 ? 1 : 3 };
+    }
+    // Somebody who is not a footballer has killed one on the pitch, in play (a footballer doing it is fb_stabbed).
+    case "killed": {
+      const v = w.state.actors[e.who], by = e.by ? w.state.actors[e.by] : undefined;
+      if (!v?.fb || !by || by.fb || e.fall || (m.phase !== "live" && m.phase !== "restart" && m.phase !== "goal_pause")) return null;
+      if (Math.abs(v.x) > HL + 3 || Math.abs(v.y) > HW + 3) return null;
+      if (mem.killAt !== undefined && e.t - mem.killAt < 60 * 9) return null;
+      mem.killAt = e.t;
+      return { key: "kill_pitch", rank: 4, weird: 2, who: e.who };
+    }
     case "fb_emergency_keeper": return { key: "keeper_emergency", rank: 3, weird: 1, who: e.id };
     case "fb_added": return { key: "added", rank: 2 };
     case "fb_period_end":

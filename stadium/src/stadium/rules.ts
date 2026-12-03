@@ -8,7 +8,7 @@ import { appearance } from "../core/identity";
 import { canPocket, defOf, hasProp, ITEM_DEFS, moveItem, spawnItem } from "../core/items";
 import { chance, pick, rnd, rndRange } from "../core/rng";
 import { can as roleCan, coverBlown, invades, opens } from "./roles";
-import { lineOfSight } from "./nav";
+import { findPath, lineOfSight } from "./nav";
 import type { Action, Actor, Id, Item } from "../core/types";
 import { registerVerb, VERBS } from "../core/verbs";
 import type { World } from "../core/world";
@@ -19,7 +19,7 @@ import { endPeriod } from "../football/match";
 import { beginRestart } from "../football/restarts";
 import { areaAt, SPOTS, TURNSTILES, VENUE, WALLS, PACE } from "./layout";
 import { FAN_POOL, say, STAFF_LINES } from "./npc";
-import { alert, crime, isSecurity, letOut, struggle, wantedMatch, witnessesOf } from "./security";
+import { alert, crime, isSecurity, letOut, offDuty, struggle, wantedMatch, witnessesOf } from "./security";
 import { inDrag, isCreep, selfDefence } from "./drag";
 import { cargoOpen } from "./vehicles";
 import { holdOpen } from "./bus";
@@ -48,8 +48,8 @@ export const SHOPS: Record<string, { name: string; stock: Record<string, number>
 
 export const fruitNear = (a: Actor) => VENUE.furniture.some((f) => f.key === "fruitmachine" && f.room === "pub" && Math.hypot(f.x - a.x, f.y + 0.6 - a.y) < 1.8);
 
-/** What each thing on the to-do list pays. Starting with £40 and a ticket at £45-60, two or three
- *  easy ones get you in; a bent referee (£150) takes a proper afternoon's work. Roughly: the
+/** What each thing on the to-do list pays. Starting with £50 and a ticket at £45-60, Del's is in reach at once (and leaves a fiver);
+ *  two or three easy ones pay for the rest; a bent referee (£150) takes a proper afternoon's work. Roughly: the
  *  easier and more repeatable, the less; the big set pieces (the bus, a parachute, a streak) most. */
 export const REWARDS: Record<string, number> = {
   in: 20, ko_stw: 15, horse: 25, car: 20, pitch: 15, dog: 15, splat: 10, slap: 5, bus: 40, chute: 30, lenny: 20, evade: 15,
@@ -623,6 +623,38 @@ export function installReactions(w: World): void {
             { k: "wait", s: rndRange(r, 6, 14) }];
           np.gawk = { until: s.tick + 60 * 16, x: v.x, y: v.y, filming };
         }
+      }
+    }
+    if ((e.type === "struck" || e.type === "killed") && !e.fall) {
+      // Footballers and officials who are not at work (security.ts offDuty) see it too: the nearest says so, and
+      // the lot of them get away from it. Each man once per incident; back to their places when it has gone quiet.
+      const v = s.actors[e.who];
+      if (v && e.by && e.by !== e.who) {
+        let said = false;
+        const near = Object.values(s.actors).filter((a) => (a.npc?.job === "player" || a.npc?.job === "official") && a.id !== e.who && a.id !== e.by && !a.dead && !a.hiddenIn && a.downUntil <= s.tick && offDuty(w, a) && (e.type === "killed" ? !a.npc!.scared?.kill || a.npc!.scared.until < s.tick : (a.npc!.scared?.until ?? -1e9) < s.tick - 60 * 3) && Math.hypot(a.x - v.x, a.y - v.y) < 9 && lineOfSight(a.x, a.y, v.x, v.y))
+          .sort((p, q) => Math.hypot(p.x - v.x, p.y - v.y) - Math.hypot(q.x - v.x, q.y - v.y)).slice(0, 18);
+        const killed = e.type === "killed", who = (v.name ?? "him").split(" ").pop()!;
+        const LINES_KILL = v.fb ? [`He's killed ${who}! Gaffer! He's killed ${who}!`, `That's ${who}. That's ${who}'s insides.`, `Lads. Lads. ${who}'s dead. He's actually dead.`] : v.off ? ["He's done the referee. He's done the fucking referee.", "That's an official, that. That's a ban."] : ["There's a fat bloke killing people. In here.", "Get security. Get anyone."];
+        const LINES_HIT = ["Oi! Who let him in?", "Security! There's a fan in here!", "Get off him, you fat prick!", "Not the legs! He's worth sixty million!"];
+        near.forEach((a, i) => {
+          // Away from it, to somewhere he can actually get to (in a dressing room "thirteen metres that way" is
+          // through a wall): the furthest of a few places that has a way to it; failing all, the corner he is in.
+          const away = Math.atan2(a.y - v.y, a.x - v.x), far = killed ? 13 : 5;
+          let to = { x: a.x, y: a.y }, best = 0;
+          for (const dist of [far, far * 0.65, far * 0.4]) {
+            for (const turn of [i % 2 ? 0.5 : -0.5, 0, i % 2 ? -0.9 : 0.9, i % 2 ? 1.4 : -1.4]) {
+              const x = a.x + Math.cos(away + turn) * dist, y = a.y + Math.sin(away + turn) * dist, gain = Math.hypot(x - v.x, y - v.y);
+              if (gain > best + 0.5 && findPath(a.x, a.y, x, y).length) { best = gain; to = { x, y }; }
+            }
+            if (best) break;
+          }
+          // He looks first: a beat of standing there, the nearest soonest, and then he goes (critic, 3 Dec: the room
+          // emptied before anybody could be seen to have noticed). A man already running does not stop to look again.
+          const was = a.npc!.scared, from = was && was.until > s.tick ? was.from : s.tick + 28 + i * 6;
+          a.npc!.scared = { until: s.tick + 60 * (killed ? 22 : 7), x: to.x, y: to.y, kill: killed, from, home: a.npc!.scared?.home ?? (a.fb && a.fb.status !== "playing" ? { x: a.x, y: a.y } : undefined) };
+          a.facing = Math.atan2(v.y - a.y, v.x - a.x);
+          if (!said && !a.npc!.bubble) { said = true; const pool = killed ? LINES_KILL : LINES_HIT; say(w, a, pool[(s.tick + i) % pool.length], 4); a.npc!.told = s.tick + 60 * 4; }
+        });
       }
     }
     if ((e.type === "item_landed" || e.type === "item_hit") && e.itemDef === "flare") {

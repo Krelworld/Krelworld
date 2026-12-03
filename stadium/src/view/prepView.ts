@@ -241,6 +241,7 @@ export function prepEvent(h: PrepHost, e: any): void {
       setTimeout(() => h.stripLine(DONE_WORD[src], `${what}${e.first ? ` ${e.when}` : ""}`, e.first ? 5200 : 3600), 120);
       break;
     }
+    case "prep_off": h.stripLine("TORN DOWN", `${CARD[e.kind]}: it has cost ${e.label} a goal. Their manager rips it off the board.`, 4600); break;
     case "prep_wasted": h.stripLine("WASTED", `${CARD[e.kind]} for ${e.label}: ${e.why}.`, 4200); break;
     case "fb_spring_leap": { const b = s.actors[e.by]; if (b) a.play("spring_boing", 0.2 + near(b.x, b.y, 30) * 0.6, { minGap: 0.3, rate: 0.85 + Math.random() * 0.3 }); break; }
     case "fb_trampoline": { const b = s.actors[e.by]; if (b) a.play("spring_boing", 0.3 + near(b.x, b.y, 30) * 0.6, { minGap: 0.2, rate: 0.7 }); break; }

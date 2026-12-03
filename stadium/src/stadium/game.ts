@@ -44,7 +44,7 @@ import { initMissions, installMissions, stepMissions } from "./missions";
 import { installMissionDefs } from "./mission_defs";
 import { stepStates } from "./fstates";
 import { recordTick, startRecording, stepping } from "./replay";
-import { stepDeadpan } from "./knife";
+import { stepDeadpan, stepFaceThought } from "./knife";
 import { DEADPAN } from "../core/identity";
 import { installReferee } from "./scheme_referee";
 import { installTwelfth } from "./scheme_twelfth";
@@ -487,6 +487,7 @@ function stepInner(g: Game): void {
   stepBalls(w);
   stepPrep(w);
   stepDeadpan(w);
+  stepFaceThought(w);
   stepSocial(w);
   stepPawnSeek(w);
   stepPawnBack(w);

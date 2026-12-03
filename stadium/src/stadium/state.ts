@@ -68,6 +68,8 @@ export interface Npc {
   fetch?: Id;
   /** Rubbernecking a fight until this tick; `filming` if they've got their phone out. */
   gawk?: { until: number; x: number; y: number; filming: boolean };
+  /** A footballer or official getting away from something done in front of him, off duty (rules.ts). */
+  scared?: { until: number; x: number; y: number; kill?: boolean; /** He stands and looks until this tick, then goes. */ from?: number; /** Where he was (a substitute walks back to it; nothing else moves him). */ home?: { x: number; y: number } };
   // Security.
   mode: Mode;
   /** How suspicious this person is of each suspect, 0..2. */

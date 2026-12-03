@@ -57,7 +57,7 @@ const LABEL: Record<string, string> = {
 /** What it does to the side whose it is. */
 const DOES: Record<string, string> = {
   springs: "Springs in their boots: they bounce, they fly, they land on their faces. Headers are theirs.",
-  attack: "They play up front and never come back.",
+  attack: "They play up front and never come back, until it costs them a goal.",
   bus: "They stand in their own box and never leave it.",
   keeper: "They stand round the other side's keeper. All game.",
   party: "They celebrate passes, throw-ins and nothing at all, and stop playing to do it.",
@@ -259,6 +259,18 @@ export function installPrepWatch(w: World): void {
   hooked.add(w.bus);
   w.bus.on((e) => {
     const c = COMBO[e.type], st = w.state.stadium;
+    // ALL OUT ATTACK lasts until it has cost them a goal: their manager tears the sheet off the board. (Until 3 Dec it
+    // lasted the half whatever happened, and England won 26 matches in 30 against it alone; the owner: "make single
+    // preparations slightly less OP". Now 21 in 30: tools/prep-balance.ts.)
+    if (e.type === "fb_goal" && st?.prep && (e.team === 0 || e.team === 1)) {
+      const lost = (e.team === 0 ? 1 : 0) as TeamIdx, period = w.state.match?.period ?? 1;
+      const x = (st.mstates ?? []).find((q) => q.id === "shape" && q.kind === "attack" && q.team === lost && (q.upto === undefined || period <= q.upto));
+      if (x) {
+        x.upto = 0;
+        for (const d of st.prep.done) if (d.source === "board" && d.kind === "attack" && d.team === lost) d.upto = 0;
+        w.bus.emit({ type: "prep_off", t: w.state.tick, source: "board", kind: "attack", team: lost, label: label(w, lost) });
+      }
+    }
     if (!c || !st?.prep) return;
     const k = `prC_${e.type}`;
     if (st.flags[k]) return;
@@ -327,7 +339,7 @@ function products(w: World): (Product & { where: "waiting" | "done" })[] {
 }
 /** What each does, in the fewest words (the menu's line). */
 const EFFECT: Record<string, string> = {
-  springs: "they bounce, fly and fall over", attack: "up front, never back", bus: "all in their own box", keeper: "stood round the other keeper",
+  springs: "they bounce, fly and fall over", attack: "up front, never back, till it costs a goal", bus: "all in their own box", keeper: "stood round the other keeper",
   party: "celebrate everything", polite: "too polite to tackle", team: "pass, won't shoot", me: "won't pass, shoot from anywhere",
   kill: "out to hurt people", drill: "stand in their places", var: "every goal reviewed",
 };

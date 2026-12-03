@@ -14,7 +14,7 @@ const PRES = { studio: { feet: 0.63, scale: 2.5 }, presser: { feet: 0.76, scale:
 const ROOM_SCALE = 1.8, ROOM_X = (W - 400 * ROOM_SCALE) / 2;
 const R = (x: number, y: number) => ({ x: ROOM_X + x * ROOM_SCALE, y: y * ROOM_SCALE });
 const LINES = ["n1", "n2", "s1", "s2", "s3", "n3", "g1", "g2", "k1", "k2", "k3", "g3", "w1", "g4", "w2", "g5", "w3", "k4", "k5", "w5", "k6", "k7", "k8", "g10", "g6", "g7", "w4", "g8", "g9", "g11", "g12", "w6",
-  ...["k1", "g1", "k2", "g2", "k3", "g3", "k4", "k5", "k6", "g4", "k7", "k8", "g5", "k9", "k10", "g6", "k11", "g7", "k12", "g8", "k13"].map((k) => `c_${k}`)];
+  ...["k1", "g1", "k2", "g2", "k3", "g3", "k4", "k5", "k6", "g4", "k7", "k8", "k14", "k15", "g9", "k16", "g10", "k17", "g5", "k9", "k10", "g6", "k11", "g7", "k12", "g8", "k13"].map((k) => `c_${k}`)];
 const SFX = ["sting", "tvsmash", "snap", "wail", "door", "pubcheer", "crisps", "fart_wet", "fart_long", "fart_squeak"];
 const CAST = ["fan", "shezleigh", "grozzyjr", "screnton"];
 const ANIMS = ["walk", "idle", "punch", "cheer", "rage", "snap", "throw", "shout", "cry", "tug"];
@@ -478,7 +478,7 @@ class OpeningScene extends Phaser.Scene {
     await this.say("g5", "Then I'll take your fucking benefit money, you fucking slag. Which I deserve anyway, for being a good dad.", grozz);
     grozz.play("punch", false, 12);
     this.sound.play("kaching");
-    this.popup(grozz.sp.x, grozz.sp.y - 130, "+£40", "#f2c94c");
+    this.popup(grozz.sp.x, grozz.sp.y - 130, "+£50", "#f2c94c");
     await this.wait(500);
     shez.play("shout");
     await this.say("w3", "That's me NAILS money! I'm 'aving me nails done Thursday! You fat... fucking... CUNT!", shez);
@@ -658,7 +658,7 @@ class OpeningScene extends Phaser.Scene {
   /** On the coach to the ground: Grozz in the front seat with Kev, a fat cockney he's never met,
    *  both on the cans and farting, the rest of the coach singing. Kev, without meaning to, tells
    *  him how the day could go: their number 10, their keeper, the ref; that you can do all sorts;
-   *  that forty quid won't get you a ticket; and that he'll tie Ronson up outside the Three Lions. */
+   *  that fifty quid gets him a ticket off Del and nothing else; and that he'll tie Ronson up outside the Three Lions. */
   async coach() {
     this.mark("coach");
     // Clear the house away: its flickering bulb, the fag smoke, the crying.
@@ -717,9 +717,17 @@ class OpeningScene extends Phaser.Scene {
     await say("g4", G, "So I sort out all three of 'em.");
     await say("k7", K, "I never said that. I'm just saying. Keep your ears open round the ground, people talk. How you do it's your business, innit.");
     await say("k8", K, "You could do all sorts. Change your clobber and nobody knows you. Get up on a roof. Get on the blower. A brick, a bung, a bit of chaos. Get yourself in the ground, fair means or foul.");
+    // The faces (owner, 3 Dec: "hint at the player about cutting the faces off of officials and wearing them"), and
+    // that the match itself can be got at: said plainly, by a man who thinks it's ordinary.
+    await say("k14", K, "Mind you, a uniform only gets you so far. Stewards, coppers, referees: they all know each other's faces.");
+    await say("k15", K, "Mate of mine, Terry. Cut the face off a dead linesman, put it on, ran the line all afternoon. Nobody said a word. Got a commendation.");
+    await say("g9", G, "What, you just cut the face off and wear it?");
+    await say("k16", K, "He's got to be dead first, obviously. And you want a proper blade. The army surplus shop by the ground sells knives.");
+    await say("g10", G, "Kill 'em. Cut the face off. Wear it. Got it.");
+    await say("k17", K, "Or get at the match itself. What goes in their drinks. What ball they're kicking. Who's got the whistle. Could be you in the black, son. Could be you in the shirt.");
     swig(gz);
-    await say("g5", G, "I've only got forty quid.");
-    await say("k9", K, "Forty quid? That won't get you a ticket, son. Ticket office wants sixty. There's a fella called Del does 'em cheaper. Or get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
+    await say("g5", G, "I've only got fifty quid.");
+    await say("k9", K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint. Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
     await say("k10", K, "And there's a pawn shop by the ground. Whatever you happen to... find... he'll give you cash for. No questions.");
     await fart(gz, "fart_wet");
     await say("g6", G, "Ohhh. That's a wet one.");

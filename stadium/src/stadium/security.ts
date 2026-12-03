@@ -3,7 +3,8 @@ import { shrugOff } from "./coke";
 import { maybeSnitch } from "./witness";
 import { climb, ladderNear, roofOf, roofs } from "./roofs";
 import { appearance, looksPermitted } from "../core/identity";
-import { blowCover, coverBlown, outOfPlace } from "./roles";
+import { blowCover, coverBlown, outOfPlace, seesThrough } from "./roles";
+import { hearLead } from "./entries";
 import { defOf, hasProp, moveItem } from "../core/items";
 import { registerVerb } from "../core/verbs";
 import { chance, pick } from "../core/rng";
@@ -96,6 +97,15 @@ export function wantedMatch(w: World, v: Actor, t: Actor): number {
 /** Staff who would object to minor things that a passing fan would not care about. */
 const STAFFISH = new Set(["worker", "driver", "barman", "cook", "cleaner", "seller"]);
 
+/** A footballer or an official who is not at this moment playing or refereeing: before kick-off, at a break,
+ *  after full time, or sat on the bench. */
+export function offDuty(w: World, a: Actor): boolean {
+  const m = w.state.match;
+  if (!m || (!a.fb && !a.off)) return false;
+  if (m.phase === "pre" || m.phase === "break" || m.phase === "finished") return true;
+  return !!a.fb && a.fb.status !== "playing";
+}
+
 /** Who could see a spot. `everyone` false means only staff and security care. */
 export function witnessesOf(w: World, x: number, y: number, exclude: Id[], everyone = true, of?: Actor): Actor[] {
   const out: Actor[] = [];
@@ -103,7 +113,11 @@ export function witnessesOf(w: World, x: number, y: number, exclude: Id[], every
   for (const id in w.state.actors) {
     const a = w.state.actors[id];
     if (!a.npc || exclude.includes(id) || a.downUntil > w.state.tick) continue;
-    if (a.npc.job === "player" || a.npc.job === "official" || a.npc.job === "cleanup") continue; // the clean-up crew saw nothing
+    if (a.npc.job === "cleanup") continue; // the clean-up crew saw nothing
+    // Footballers and officials have eyes when they are not at work (in the dressing rooms, the hotel, the tunnel,
+    // on the bench): six men stabbed in front of ten team-mates used to be seen by nobody (audit, 3 Dec). In play
+    // they are looking at the ball, and the stewards round the pitch are the witnesses.
+    if ((a.npc.job === "player" || a.npc.job === "official") && (a.dead || !offDuty(w, a))) continue;
     if (!everyone && !isSecurity(a) && !STAFFISH.has(a.npc.job)) continue;
     if (canSee(w, a, probe, 16)) out.push(a);
   }
@@ -151,7 +165,8 @@ export function crime(w: World, by: Actor, what: string, severity: number, victi
       }
       shouted = true;
       // (More ways of saying it in the game; the tests' day keeps its two lines and its dice.)
-      say(w, wtn, !PACE.calm ? (severity >= 2 ? "Oi! Somebody stop him!" : "Oi! Did you see that?") : pick(s.rng.world, severity >= 2 ? ["Oi! Somebody stop him!", "He's gone mad!", "Get security! Now!", "Somebody do something!", "Jesus Christ!"] : ["Oi! Did you see that?", "Cheeky sod.", "You can't do that!", "Here! Pack it in!"]));
+      // (A footballer or an official who is not at work has his own words for it: rules.ts. One shout, not two.)
+      if (!((wtn.npc?.job === "player" || wtn.npc?.job === "official") && offDuty(w, wtn))) say(w, wtn, !PACE.calm ? (severity >= 2 ? "Oi! Somebody stop him!" : "Oi! Did you see that?") : pick(s.rng.world, severity >= 2 ? ["Oi! Somebody stop him!", "He's gone mad!", "Get security! Now!", "Somebody do something!", "Jesus Christ!"] : ["Oi! Did you see that?", "Cheeky sod.", "You can't do that!", "Here! Pack it in!"]));
       for (const g of heard) alert(w, g, by, severity, 1.1);
     }
     n.nextBark = s.tick + (PACE.calm ? 900 : 300);
@@ -289,6 +304,13 @@ export function stepSecurity(w: World, g: Actor): void {
         // The police are not interested in who is allowed where; only in crimes.
         const tr = n.job === "police" ? 0 : trespass(w, t, area, g);
         if (tr) rate += tr * (Math.hypot(t.vx, t.vy) > 3 ? 1.6 : 1);
+        // The clothes are right and the face is wrong (roles.ts seesThrough): he says so, which is how the player
+        // learns a uniform wants its owner's face (owner, 3 Dec). Once every couple of minutes, from whoever sees it.
+        if (tr && PACE.calm && t.id === st.pc && tick > (st.flags.seenThroughSaid ?? 0) && !coverBlown(w, t) && seesThrough(w, g, t)) {
+          st.flags.seenThroughSaid = tick + 60 * 120; st.flags.seenThroughAt = tick;
+          const text = "That's one of our vests. That's not one of our faces.";
+          say(w, g, text, 5); hearLead(w, text);
+        }
         if (appearance(s, t).alarming) rate += 1.4;
         rate += wantedMatch(w, g, t);
         // Gate staff only worry about people near their post.

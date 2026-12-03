@@ -199,6 +199,9 @@ const TIPS: string[] = [
   "Dropped my old pay-as-you-go round the back of the pub bins. Cheap thing. Can't be traced.",
   "If you grass on someone to the Old Bill, use a phone they can't trace back to you. Trust me.",
   "Stewards all carry walkies. Get on one and they think you're a steward too.",
+  "Stewards all know each other's faces. Bloke last season wore a dead steward's face over his own. Did the full shift. Got the overtime.",
+  "You can nick the ref's kit, but they know it's not his face. You'd want to cut his face off and wear that an' all. Need a knife for that.",
+  "Copper's uniform's no good on its own. Real ones ask what station you're from. Wear a dead copper's face with it and they just nod.",
 ];
 const SHRUG = ["I've told you everything, mate.", "Are you following me?", "Leave it, eh?", "Go and bother someone else.", "Still here?", "I've got nothing else, honest.", "You again."];
 const GIFTS: Exchange[] = [

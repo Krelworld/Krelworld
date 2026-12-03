@@ -392,6 +392,30 @@ function teamWalk(w: World, a: Actor): void {
     return;
   }
   if (a.hiddenIn && a.fb) return;
+  // Something was done in front of him (rules.ts): he gets away from it, at a run, and comes back when he dares.
+  if (n.scared && n.scared.until > s.tick && m.phaseUntil - s.tick > 60 * 20) {
+    if (n.scared.from && s.tick < n.scared.from) { if (a.fb) { a.fb.tx = a.x; a.fb.ty = a.y; a.fb.sprint = false; } a.moveX = a.moveY = 0; return; }
+    if (!n.goal || Math.hypot(n.goal.x - n.scared.x, n.goal.y - n.scared.y) > 0.5) goTo(a, n.scared.x, n.scared.y, true);
+    const done = follow(w, a), wx = done ? a.x : n.path[n.pathI] ?? a.x, wy = done ? a.y : n.path[n.pathI + 1] ?? a.y;
+    // (The match steers the men who are playing; a substitute or an official goes on his own legs.)
+    if (a.fb && a.fb.status === "playing") { a.fb.tx = wx; a.fb.ty = wy; a.fb.sprint = true; }
+    else { const dx = wx - a.x, dy = wy - a.y, d = Math.hypot(dx, dy); if (d > 0.05) { const stp = Math.min(d, 3.4 * DT); a.x += (dx / d) * stp; a.y += (dy / d) * stp; a.facing = Math.atan2(dy, dx); } }
+    a.moveX = a.moveY = 0;
+    return;
+  }
+  // It has gone quiet: a substitute walks back to where he was sitting (the match moves nobody who is not playing).
+  if (n.scared?.home && n.scared.until <= s.tick && a.fb && a.fb.status !== "playing") {
+    const h = n.scared.home;
+    if (Math.hypot(a.x - h.x, a.y - h.y) < 0.4) { delete n.scared; n.goal = null; n.path = []; }
+    else {
+      if (!n.goal || Math.hypot(n.goal.x - h.x, n.goal.y - h.y) > 0.5) goTo(a, h.x, h.y);
+      const done = follow(w, a), wx = done ? h.x : n.path[n.pathI] ?? h.x, wy = done ? h.y : n.path[n.pathI + 1] ?? h.y;
+      const dx = wx - a.x, dy = wy - a.y, d = Math.hypot(dx, dy);
+      if (d > 0.05) { const stp = Math.min(d, 2.2 * DT); a.x += (dx / d) * stp; a.y += (dy / d) * stp; a.facing = Math.atan2(dy, dx); }
+      a.moveX = a.moveY = 0;
+      return;
+    }
+  }
   const left = (m.phaseUntil - s.tick) / 60;
   const out = left < (m.phase === "pre" ? 55 : 30) || (m.phase === "break" && m.period !== 1);
   let tx: number, ty: number, lo: ReturnType<typeof loiter> | null = null, lk = 0;

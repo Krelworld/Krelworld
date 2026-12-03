@@ -41,6 +41,7 @@ export const LEADS: { id: string; title: string; how: string; hint: RegExp }[] =
   { id: "smoker", title: "The staff door", how: "The steward on the staff door nips out for a smoke and props it open.", hint: /having a fag|nips out/i },
   { id: "stretcher", title: "The stretcher", how: "Get knocked out inside the ground and the first-aiders take you to the medical room, next to the dressing rooms.", hint: /woke up next to the dressing rooms/i },
   { id: "rush", title: "The gate rush", how: "Just before kick-off the whole crowd piles into the turnstiles at once. In the middle of that crush the stewards can't see past their noses.", hint: /rammed|in that crush/i },
+  { id: "faces", title: "A dead man's face", how: "A uniform says what you are. A face says who. Kill a steward, a copper or the referee, cut his face off with a blade, wear it with his clothes, and his own lot take you for him.", hint: /face off|dead (steward|copper|man)'s face|know (every|each other's) face|not (his|one of our) faces?|wasn't his face/i },
   { id: "tout", title: "Dodgy Del", how: "Del sells real tickets cheap, and keeps the cash in his pocket.", hint: /tickets, tickets/i },
 ];
 

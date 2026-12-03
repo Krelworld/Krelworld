@@ -47,7 +47,7 @@ import { Audio, PC_LINES, VOICES, type Clip } from "./audio";
 import { Doorway } from "./doorway";
 import { playMini, type MiniKind } from "./minigame";
 import { instinctMarks, itemAt, todoSpot, trackTarget, type Tracked } from "./guide";
-import { ITEM_TIPS, itemTargets, type ItemTarget } from "./itemhelp";
+import { ITEM_TIPS, itemTargets, WAY_ITEMS, type ItemTarget } from "./itemhelp";
 import { curioHere, CURIOS } from "./curios";
 import { PlayTest } from "./playtest";
 import { can } from "../stadium/affordances";
@@ -151,7 +151,7 @@ function shortLabel(o: Option): string {
   if (o.sheet?.kind === "loot") return "Search";
   const map: Record<string, string> = { talk: "Talk", show: "Show ticket", drive: "Drive the bus", getout: "Get out", hide: "Hide inside", unhide: "Climb out", sit: "Sit down", stand: "Stand up",
     untie: "Untie Ronson", release: "Let Ronson go", leash: "Grab Ronson", sic: "Set Ronson on him", servicedog: "\"Service dog\"", alarm: "Pull the fire alarm", vault: "Climb over",
-    struggle: "Struggle", wear: "Put it on", take: "Pick up", takeout: "Take it", horn: "Beep", arrest: "Arrest", pickpocket: "Pickpocket", tamper: "Tamper with it" };
+    struggle: "Struggle", wear: "Put it on", take: "Pick up", takeout: "Take it", horn: "Beep", arrest: "Arrest", pickpocket: "Pickpocket", tamper: "Tamper with it", plant: "Plant it on him" };
   if (v && map[v]) return map[v];
   return L.split(" ").slice(0, 4).join(" ");
 }
@@ -431,7 +431,7 @@ export class StadiumScene extends Phaser.Scene {
       this.newsEvents(e);
       this.callTriggers(e);
       if (e.type === "stole") this.hint(e.what === "ticket" ? "You lifted a ticket." : `You lifted £${e.amount}.`);
-      if (e.type === "ejected" && e.who === this.s.stadium!.pc) this.hint(e.soft ? "Walked back to the coach. Nothing taken, nobody's remembered you. Try something else." : e.taken.length ? `Thrown out. They took your ${e.taken.join(", ")}.` : "Thrown out. They'll know your face now.");
+      if (e.type === "ejected" && e.who === this.s.stadium!.pc) this.hint(e.soft ? "Walked back to the coach. Nothing taken, nobody's remembered you. Try something else." : this.s.tick - (this.s.stadium!.flags.seenThroughAt ?? -1e9) < 60 * 90 ? "Thrown out. The clothes were right. The face wasn't: one of theirs, cut off and worn, would have done it." : e.taken.length ? `Thrown out. They took your ${e.taken.join(", ")}.` : "Thrown out. They'll know your face now.");
       // Frogmarched: fade to black first; the move happens in the dark; the camera's already there when it lifts.
       // (Not while the grab is being shown: it ends in its own dip, and the cut happens in that. Two dips, with the
       // grab lit between them, was the "flashes through three or four views" the owner saw on 3 Dec.)
@@ -1011,7 +1011,7 @@ export class StadiumScene extends Phaser.Scene {
       case "stench": a.play("fart", 0.4 + near(e.x, e.y, 40) * 0.6, { minGap: 0.3 }); if (e.by === pcId) this.tick("stench"); break;
       case "chute_open": if (e.by === pcId) { a.play("chute", 1); this.bark("chute", 1, true); this.startCine(2000, { zoomAdd: 0, slow: 700, caption: "Geronimo" }); } break;
       case "chute_land": { a.play("goal_roar", 0.8); a.play("bodyfall", 0.7); this.popup(e.x, e.y, "TOUCHDOWN", "#f2c94c"); this.trauma = Math.min(1, this.trauma + 0.4); break; }
-      case "lead": this.toast("lead", e.title, "New lead"); a.blip("note"); break;
+      case "lead": this.idea(`lead:${e.id}`, e.title, "Heard"); break;
       case "hamper_ride": if (e.by === pcId) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 700); this.startCine(1500, { zoomAdd: 1, caption: "Wheeled into the kit room" }); } break;
       case "crawled": case "roof_run": case "stretchered": {
         if ((e.by ?? e.who) !== pcId) break;
@@ -1405,7 +1405,7 @@ export class StadiumScene extends Phaser.Scene {
   missionEvent(e: any): void {
     switch (e.type) {
       // (Quietly: a note, and a dot on the menu button. The moment already has the button's line and his mutter.)
-      case "prep_start": this.audio.blip("note"); $("menuBtn").classList.add("dot"); break;
+      case "prep_start": this.ideaChime(); $("menuBtn").classList.add("dot"); break;
       case "mission_done":
         this.planAt = 0;
         if (e.mission === "prep") break; // (the Preparation Centre says SENT at each send, with who and when: prepView.ts)
@@ -1441,6 +1441,14 @@ export class StadiumScene extends Phaser.Scene {
     if (!this.callOn && !this.sheetKind && !pc.heldBy && now - this.itemCardAt > 8000) {
       const mine = [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => this.s.items[id]).filter((it) => it && ITEM_TIPS[it.def] && !this.seenItems.has(it.def));
       if (mine[0]) this.itemCard(mine[0]);
+    }
+    // A way in, or a way of getting at the match, newly in his hands this match day: the chime, and a chip to press.
+    // (What he set out with is not news. The first time ever, the card above has just said it: the chime will do.)
+    {
+      const carried = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).map((id) => this.s.items[id]).filter((it) => it && WAY_ITEMS.has(it.def));
+      if (this.ideasFor !== this.game2) { this.ideasFor = this.game2; this.ideasHad = new Set(carried.map((it) => `item:${it.def}`)); for (const l of LEADS) if (this.s.stadium!.flags[`lead_${l.id}`]) this.ideasHad.add(`lead:${l.id}`); $("ideaChip").hidden = true; }
+      const fresh = this.callOn || this.sheetKind || pc.heldBy ? undefined : carried.find((it) => !this.ideasHad.has(`item:${it.def}`));
+      if (fresh) this.idea(`item:${fresh.def}`, itemName(fresh), "Idea", fresh.def, now - this.itemCardAt < 200);
     }
     // Ideas: the first time you're near something with possibilities, a thought for the notes.
     if (this.curiosFor !== this.game2) { this.curiosFor = this.game2; this.curios = new Set(); }
@@ -2375,11 +2383,16 @@ export class StadiumScene extends Phaser.Scene {
       case "scheme_clue":
         this.schemeNew++;
         // (Not on top of whoever he's just learnt it from.)
-        if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) this.pcLine = { text: e.mutter, until: performance.now() + 2600 };
+        if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) {
+          // Somebody beside him is saying something about what he has just done: he lets them finish. (Critic, 3 Dec:
+          // a man is stabbed in the dressing room and the only words on the screen were Grozz's own.)
+          const text = e.mutter;
+          this.whenQuiet(() => { if (!this.sceneOn && this.talkN === 0) this.pcLine = { text, until: performance.now() + 2600 }; });
+        }
         break;
       // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
       // Critic, 3 Dec.)
-      case "scheme_cond": if (e.on && !this.condShown.has(e.text)) { this.condShown.add(e.text); this.stripLine("✓", e.text); this.audio.blip("step"); } break;
+      case "scheme_cond": if (e.on && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { this.stripLine("✓", text); this.audio.blip("step"); }); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
         // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
@@ -2546,6 +2559,38 @@ export class StadiumScene extends Phaser.Scene {
     el.innerHTML = `${icon(it.def)}<div><b>${esc(itemName(it))}</b><span>${esc(ITEM_TIPS[it.def])}</span></div>`;
     el.hidden = false; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
     clearTimeout(this.itemCardTimer); this.itemCardTimer = window.setTimeout(() => { el.hidden = true; }, 5200);
+  }
+  // ---------- Ideas (owner, 3 Dec) ----------
+  ideasHad = new Set<string>();
+  ideasFor: unknown = null;
+  ideaKey = "";
+  ideaTimer = 0;
+  ideaChimeAt = -1e9;
+  ideaChimeN = Math.floor(Math.random() * 6);
+  /** The idea sound: one of six short chiptune figures (recorded: ASSET_AND_AUDIO_GUIDE.md), never the same one twice
+   *  running, and never two inside twenty-five seconds: an idea that comes sooner than that gets the game's quiet
+   *  note instead, as a lead always did. */
+  ideaChime(): void {
+    const now = performance.now();
+    if (now - this.ideaChimeAt < 25000) { this.audio.blip("note"); return; }
+    this.ideaChimeAt = now;
+    // (Five at a time round six: all six before any comes again.)
+    this.ideaChimeN = (this.ideaChimeN + 5) % 6;
+    this.audio.play(`idea_${this.ideaChimeN + 1}` as "idea_1", 0.5);
+  }
+  /** Something that opens a way (a thing picked up, a thing overheard): the chime, and a chip at the screen's edge
+   *  with its picture and its name. Pressed, the bag opens at Ideas with this one on top: what it is for, in a line.
+   *  Left alone it goes after ten seconds, and is in Ideas all the same. Once per thing per match day. */
+  idea(key: string, name: string, kind: "Idea" | "Heard", def?: string, quiet = false): void {
+    if (this.ideasHad.has(key)) return;
+    this.ideasHad.add(key);
+    this.ideaChime();
+    if (quiet) return;
+    const el = $("ideaChip");
+    el.innerHTML = `${def ? icon(def) : `<i class="bulb">!</i>`}<span><small>${kind}</small>${esc(name)}</span>`;
+    this.ideaKey = key;
+    el.hidden = false; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+    clearTimeout(this.ideaTimer); this.ideaTimer = window.setTimeout(() => { el.hidden = true; }, 10000);
   }
   itemTgts: ItemTarget[] = [];
   itemTgtFor = "";
@@ -3866,12 +3911,15 @@ export class StadiumScene extends Phaser.Scene {
       bg.fillStyle(0x000000, 1).fillRect(x0 - 2 * px, y0 - 2 * px, w2 + 4 * px, h2 + 4 * px).fillRect(x0, y0 - 4 * px, w2, h2 + 8 * px);
       bg.fillStyle(fill, 1).fillRect(x0, y0, w2, h2).fillRect(x0 + 2 * px, y0 - 2 * px, w2 - 4 * px, h2 + 4 * px);
       // The tail points at the speaker's head, wherever the bubble had to go; a long one if it was pushed up.
-      // (It stops short of a bubble below it, rather than running through that one's words. Critic, 3 Dec.)
+      // (It stops short of a bubble below it, rather than running through that one's words; and only downwards: a bubble
+      // held down off the top row with its speaker above it had its tail drawn up through its own words. Critic, 3 Dec.)
       const tailX = Phaser.Math.Clamp(tx, x0 + 8 * px, x0 + w2 - 8 * px), tx0 = Math.min(tailX - 6 * px, tx - 2 * px), tx1 = Math.max(tailX + 4 * px, tx - 2 * px);
       const under = placed.filter((r) => r.y0 > by && r.x0 < tx1 && r.x1 > tx0).map((r) => r.y0 - 4 * px);
-      const tipY = Math.max(by + 5 * px, Math.min(ty0 - lift + 10 * px, by + 40 * px, ...under));
-      bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tipY);
-      bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tipY - 4 * px);
+      const tipY = Math.min(ty0 - lift + 10 * px, by + 40 * px, ...under);
+      if (tipY > by + 3 * px) {
+        bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tipY);
+        bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tipY - 4 * px);
+      }
     });
 
     // Camera: follow the player; sitting down gives the TV view of the pitch.
@@ -5522,7 +5570,7 @@ export class StadiumScene extends Phaser.Scene {
       bb.hidden = !!h || busy || !carrying || !this.uiShown.bag;
       if (h && ub.dataset.item !== h.id) { ub.dataset.item = h.id; ub.innerHTML = `${icon(h.def)}<span>${esc(itemName(h))}</span>`; }
       // "…" only when there's something besides the big button.
-      const alts = this.opts.filter((o) => (brawl || o !== p) && o.priority > -50).length;
+      const alts = this.moreList().filter((o) => (brawl || o !== p) && o.priority > -50).length;
       $("moreBtn").hidden = alts === 0 || busy || !!this.ring;
       // In a fight, the hit button sticks to the one you're fighting (and goes to Stamp once he's down).
       const hit = $("hit"), hitOpt = hitFirst;
@@ -6480,9 +6528,42 @@ export class StadiumScene extends Phaser.Scene {
     pc.moveX = (dx / l) * mag; pc.moveY = (dy / l) * mag;
   }
 
-  openMore() {
+  /** What "…" lists: the things to do with this place, and with one person: whoever the main button is about, else
+   *  whoever he has picked, else the nearest. Everybody else has their own ring (tap them). (The audit of 3 Dec, the
+   *  owner: "not totally overwhelm the player with interactivity". In a queue the list ran to fifteen lines, every
+   *  thing said three times over, once for each of the three nearest people.) */
+  moreList(): Option[] {
     const opts = this.opts.filter((o) => o.action || o.sheet);
-    const html = `<h2>What do you want to do?</h2><div class="list">${opts.length ? opts.map((o, i) => { const h = whatItDoes(this.w, this.pc, o).replace(/(\d+):(\d\d)/, (_m, a, b) => { const t = Math.ceil((+a * 60 + +b) / 10) * 10; return `about ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }); return `<button data-opt="${i}">${esc(o.label)}${h ? `<small>${esc(h)}</small>` : ""}</button>`; }).join("") : "<p>Nothing nearby. Walk up to people and things.</p>"}</div>`;
+    const who = (o: Option | null | undefined) => (o?.action?.target?.k === "actor" ? o.action.target.id : o?.sheet?.who);
+    const ids = [...new Set(opts.map(who).filter((x): x is string => !!x && !!this.s.actors[x]))];
+    this.moreWho = ids.length === 1 ? ids[0] : null;
+    if (ids.length < 2) return opts;
+    const pc = this.pc, d = (id: string) => Math.hypot(this.s.actors[id].x - pc.x, this.s.actors[id].y - pc.y);
+    const main = who(this.mainOpt);
+    const focus = main && ids.includes(main) ? main : this.picked && ids.includes(this.picked) ? this.picked : ids.sort((a, b) => d(a) - d(b))[0];
+    // (Somebody who has hold of him, a shop's counter, the turnstile he is at: those are the place, whoever is nearer.)
+    const place = (o: Option) => !!o.sheet && o.sheet.kind !== "rumour" || ["show", "servicedog", "colleague", "struggle", "arrest", "rule"].includes(o.action?.verb ?? "");
+    this.moreWho = focus;
+    return opts.filter((o) => { const t = who(o); return !t || t === focus || place(o); });
+  }
+  /** Do it once nobody beside him is in the middle of a line that matters (a witness's shout, a scheme's line): the
+   *  tick and his own mutter wait their turn. Six seconds at most. (Critic, 3 Dec, twice: the chip and the bubble up
+   *  together at the one moment that mattered.) */
+  whenQuiet(fn: () => void): void {
+    const go = (tries: number) => {
+      const pc = this.pc, t = this.s.tick;
+      const busy = !!pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && !!a.npc?.bubble && a.npc.bubble.until > t && (a.npc.told ?? 0) > t && Math.hypot(a.x - pc.x, a.y - pc.y) < 16);
+      if (busy && tries > 0) setTimeout(() => go(tries - 1), 700); else fn();
+    };
+    setTimeout(() => go(8), 300);
+  }
+  /** Whom the list is about, if anyone: his name heads it (critic, 3 Dec: "nothing marks which figure is Wolfie"). */
+  moreWho: string | null = null;
+  trackTold = false;
+  openMore() {
+    const opts = this.moreList();
+    const head = this.moreWho && opts.some((o) => o.action?.target?.k === "actor" && o.action.target.id === this.moreWho) ? `${esc(personName(this.s.actors[this.moreWho]))}${opts.some((o) => !(o.action?.target?.k === "actor" && o.action.target.id === this.moreWho) && o.sheet?.who !== this.moreWho) ? " · here" : ""}` : "What do you want to do?";
+    const html = `<h2>${head}</h2><div class="list">${opts.length ? opts.map((o, i) => { const h = whatItDoes(this.w, this.pc, o).replace(/(\d+):(\d\d)/, (_m, a, b) => { const t = Math.ceil((+a * 60 + +b) / 10) * 10; return `about ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }); return `<button data-opt="${i}">${esc(o.label)}${h ? `<small>${esc(h)}</small>` : ""}</button>`; }).join("") : "<p>Nothing nearby. Walk up to people and things.</p>"}</div>`;
     const prev = $("sheet").innerHTML;
     if (this.sheetKind === "more" && prev.startsWith(html.slice(0, 200)) && prev.includes(html.slice(-60))) return;
     (this as any).moreOpts = opts;
@@ -6929,7 +7010,7 @@ export class StadiumScene extends Phaser.Scene {
     ln.innerHTML = `<b>Grozz</b> ${esc(ins[0])}`; this.codecTalk(el, "l");
     const g = await this.audio.playCut(ins[1] as Clip, 1); await wait(Math.max(1100, g.dur * 1000 + 150));
     if (!this.callLine(el)) return;
-    const rep = [["Don't you dare talk to me like that, you fat piece of—", "v_ph_shez_cut1"], ["Where's my forty quid, you thieving little—", "v_ph_shez_cut2"], ["The kids are asking where their dad's gone, you useless—", "v_ph_shez_cut3"], ["Oh, it's YOU. Listen here, you fat waste of—", "v_ph_shez_cut4"]][n % 4];
+    const rep = [["Don't you dare talk to me like that, you fat piece of—", "v_ph_shez_cut1"], ["Where's my fifty quid, you thieving little—", "v_ph_shez_cut2"], ["The kids are asking where their dad's gone, you useless—", "v_ph_shez_cut3"], ["Oh, it's YOU. Listen here, you fat waste of—", "v_ph_shez_cut4"]][n % 4];
     ln.innerHTML = `<b>Shezleigh</b> ${esc(rep[0])}`; this.codecTalk(el, "r");
     const sh = await this.audio.playCut(rep[1] as Clip, 1);
     // Click. Mid-sentence.
@@ -6941,7 +7022,7 @@ export class StadiumScene extends Phaser.Scene {
   }
 
   /** The bag: Items and Wardrobe, two tabs (hands.ts). It opens on the one he used last. */
-  openBag(tab?: "items" | "wardrobe") { if ((tab ?? this.hands.tab) === "wardrobe") this.openWardrobe(); else this.hands.openItems(); }
+  openBag(tab?: "items" | "wardrobe" | "ideas") { const t = tab ?? this.hands.tab; if (t === "wardrobe") this.openWardrobe(); else if (t === "ideas") this.hands.openIdeas(); else this.hands.openItems(); }
 
   /** What the newer systems have to say: grasses, the phone, the hidden stories, the streak. */
   newsEvents(e: any) {
@@ -7319,6 +7400,7 @@ export class StadiumScene extends Phaser.Scene {
     try { if (localStorage.getItem("kd-lefty") === "1") document.body.classList.add("lefty"); } catch { /* */ }
     $("lineBtn").addEventListener("click", (ev) => { ev.stopPropagation(); const r = dispatch(this.w, { verb: "line", actor: this.pc.id }); if (!r.ok) this.hint(r.reason ?? ""); $("lineBtn").hidden = true; });
     $("bagBtn").addEventListener("click", () => (this.sheetKind === "bag" ? this.closeSheet() : this.openBag()));
+    $("ideaChip").addEventListener("click", (ev) => { ev.stopPropagation(); clearTimeout(this.ideaTimer); $("ideaChip").hidden = true; this.audio.play("tap", 0.7); this.hands.openIdeas(this.ideaKey); });
     $("phoneBtn").addEventListener("click", () => (this.sheetKind === "phone" ? this.closeSheet() : this.openPhone()));
     $("scopeFire").addEventListener("pointerdown", (e) => { e.stopPropagation(); this.fire(); });
     $("scopeExit").addEventListener("click", () => this.exitScope());
@@ -7388,7 +7470,8 @@ export class StadiumScene extends Phaser.Scene {
       }
       if (d.dose) { const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: d.arg!, amount: +d.dose }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.bribe) { const r = dispatch(this.w, { verb: "bribe", actor: this.pc.id, target: { k: "actor", id: d.who! }, amount: +d.bribe }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
-      if (d.tab) { this.openBag(d.tab as "items" | "wardrobe"); return; }
+      if (d.tab) { this.openBag(d.tab as "items" | "wardrobe" | "ideas"); return; }
+      if (d.idea) { this.hands.useIdea(d.idea); return; }
       if (d.tile) { this.hands.useTile(d.tile, b); return; }
       if (d.bag) {
         const o = ((this as any)[`bag_${d.bag}`] as Option[])[+d.i!];
@@ -7449,7 +7532,8 @@ export class StadiumScene extends Phaser.Scene {
         const same = this.tracked && this.tracked.kind === kind && this.tracked.id === id && (this.tracked.way ?? "") === (way ?? "");
         this.tracked = same ? null : { kind: kind as Tracked["kind"], id, way: way || undefined };
         this.closeSheet(); this.setSpeed(1);
-        if (this.tracked) { const t = trackTarget(this.w, this.tracked); if (t) this.hint(`Tracking: ${t.label}. Follow the star.`); }
+        // (Said once. After that the star and the line under the objectives say it: critic, 3 Dec, the same words twice.)
+        if (this.tracked && !this.trackTold) { const t = trackTarget(this.w, this.tracked); if (t) { this.trackTold = true; this.hint(`Tracking: ${t.label}. Follow the star.`); } }
         return;
       }
       if (d.zoom) { this.cycleZoom(); this.openSettings(); return; }

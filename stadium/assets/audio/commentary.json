@@ -1194,6 +1194,84 @@
   "mutilate_scalp": [
    "A: He is at the top of the head. | B: The scalp. He is holding it up to the crowd.",
    "A: Now he is taking the scalp. | B: Like something out of a Western. With a worse ending."
+  ],
+  "men_short_opp": [
+   "A: The visitors are short of a full side. Nobody has been sent off. | B: I have counted them twice. You do not mislay a full-back.",
+   "A: The visitors have men missing. No card, no substitution, no explanation. | B: Somebody on their bench should be asking where everybody is.",
+   "[1] A: The visitors are playing short, and the referee's book is empty. | B: They came out with eleven. I watched them come out. Did I?"
+  ],
+  "men_short_eng": [
+   "A: England are short of a full side. Nobody has been sent off. | B: I have counted twice. You do not mislay an England international.",
+   "A: England have men missing. No card, no substitution, no explanation. | B: Flabbergast is looking at his bench. His bench is looking at the floor.",
+   "[1] A: England are playing short, and the referee's book is empty. | B: They were all here for the anthem. I was here for the anthem."
+  ],
+  "men_few_opp_gone": [
+   "A: The visitors have fewer than seven on the field. In the laws, that is not a team. | B: Where are they? That is a serious question. Where are the visitors?",
+   "[1] A: The visitors are down to a handful. There is no word from their dressing room. | B: Somebody should go down there. Not me. Somebody.",
+   "[2] A: Most of the visiting side is simply not here. | B: You do not lose half a football team. They are somewhere. They are in a state, somewhere."
+  ],
+  "men_few_opp_pitch": [
+   "A: The visitors have fewer than seven men standing. The rest are on the pitch. They are not getting up. | B: Those are bodies. We are broadcasting bodies.",
+   "[1] A: There are more of the visitors lying down than standing up. | B: Nobody is treating them. There is nothing to treat.",
+   "[2] A: The visitors have a few men standing. The others are where they fell. | B: They are playing round them. They are playing round the dead."
+  ],
+  "men_few_eng_gone": [
+   "A: England have fewer than seven on the field. In the laws, that is not a team. | B: Where are they? Where is the England football team?",
+   "[1] A: England are down to a handful. No cards, and nothing from the dressing room. | B: Forty years I have followed England. I have never had to count them.",
+   "[2] A: Most of the England side is not here. | B: They were on the coach. I watched them get off the coach. Where are they?"
+  ],
+  "men_few_eng_pitch": [
+   "A: England have fewer than seven men standing. The rest are on the turf, and they are not moving. | B: Those are England players. Those are dead England players.",
+   "[1] A: There are more England shirts lying down than standing up. | B: You plan for injuries. Nobody plans for this. There is no session for this.",
+   "[2] A: What is left of England is playing on among their own. | B: He has just stepped over his captain. He stepped over him and asked for the ball."
+  ],
+  "men_none_opp_gone": [
+   "A: The visitors have no players on the field. None. The match has not been stopped. | B: England are attacking an empty half. Somebody tell them. No. Do not tell them.",
+   "[1] A: There is no visiting team. There was one. There is not one now. | B: Thirty years in this game, and I have never been asked to find the opposition.",
+   "[2] A: England have the ball, and the pitch, to themselves. | B: Eleven men do not vanish. Eleven men get taken somewhere. I do not want to know where."
+  ],
+  "men_none_opp_pitch": [
+   "A: Every one of the visitors is down. None of them is moving. Play has been waved on. | B: That is a football team. That was a football team.",
+   "[1] A: The visitors have nobody left standing. Their half is covered in them. | B: England are passing it round the bodies. Lovely triangles. God forgive me.",
+   "[2] A: There is no visiting side left alive on this pitch. | B: I counted them at the anthem. I have counted them now. It is the same number. They are just lower."
+  ],
+  "men_none_eng_gone": [
+   "A: England have no players on the field. Not one. | B: A World Cup quarter-final, and nobody has come out for England.",
+   "[1] A: There is no England team on this pitch. The visitors are playing against grass. | B: Ring somebody. Ring the hotel. Ring their mothers.",
+   "[2] A: England have vanished. That is the only word I have for it. | B: All those years of hurt, and now this. They are not even here to lose."
+  ],
+  "men_none_eng_pitch": [
+   "A: Every England player is down. None of them is getting up. | B: That is the England team. All of it. On the floor of a quarter-final.",
+   "[1] A: England have nobody left standing. The visitors are walking the ball through them. | B: Do not show the children. Whoever is directing this, do not show the children.",
+   "[2] A: There is no England side left alive on this pitch. | B: There will be an inquiry. Eleven funerals, an inquiry, and a new manager."
+  ],
+  "kill_pitch": [
+   "A: A player is down, and he has not been tackled. A man has walked on and killed him. | B: Killed him. On the pitch. With the game going on.",
+   "A: There is a man on the field who is not a footballer, and a footballer who is no longer alive. | B: The stewards are watching. That is all they are doing.",
+   "A: He has killed him. In the middle of a World Cup quarter-final. | B: I thought he was a stretcher bearer. He was not a stretcher bearer.",
+   "A: A player has just been murdered, in open play, by a man who should not be on the pitch. | B: Sixty thousand witnesses. Not one of them has moved.",
+   "[1] A: A footballer has been killed where he stood. Play has gone on around it. | B: Nobody has blown for it. What would you blow for? There is no signal for it.",
+   "[1] A: There is a dead footballer on this pitch, and the man who did it is still out there. | B: I do not have a football word for that. I have looked.",
+   "[2] A: A footballer is dead. The man who killed him is walking away. | B: I have stopped writing the names down. It was starting to look like a list.",
+   "[2] A: He has killed a player. Quite calmly. | B: He is good at it. I am sorry. He is. He is very good at it."
+  ],
+  "goal_empty_eng": [
+   "A: England score. There was nobody to stop them. There is nobody at all. | B: They all count. That is what they will say. They all count.",
+   "A: Into an empty net, past an empty defence, in an empty half. | B: He has celebrated. I would not have celebrated.",
+   "A: England again. The visitors have not replied. | B: They are not going to reply.",
+   "A: England add another, unopposed. | B: That is in the book as a goal. Somebody is writing these down.",
+   "[1] A: Another for England. There is still no opposition. | B: He beat nobody, and then he beat nobody again. Clinical.",
+   "[1] A: England score again. | B: By the letter of the law that is offside. You need two defenders. There are none. Nobody cares.",
+   "[1] A: England walk it in. | B: It is shooting practice. You do not get a medal for shooting practice. You do, apparently.",
+   "[2] A: England have another. | B: Stop counting. Please. There is no dignity in the number.",
+   "[2] A: It is in again. | B: I would like the record to show that I asked for this to be stopped."
+  ],
+  "goal_empty_opp": [
+   "A: The visitors score. England had nobody back. England have nobody. | B: You cannot defend with no defenders. That is not opinion. That is arithmetic.",
+   "A: Into an empty England net. There is no England to speak of. | B: He did not even smile. Credit to him.",
+   "A: The visitors walk it in. Nobody in an England shirt within sixty yards. | B: Nobody in an England shirt at all.",
+   "[1] A: The visitors again, unopposed. | B: This will go in the book as an England defeat. It should go in a different book.",
+   "[2] A: Another for the visitors. | B: I am not doing the score. You can see the score."
   ]
  },
  "tags": {

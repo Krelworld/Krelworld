@@ -13,6 +13,7 @@ import { PACE, SPOTS, VENUE } from "./layout";
 import { follow, goTo, say, spawnStaff } from "./npc";
 import { alert, canSee, crime, finishArrest, isSecurity } from "./security";
 import { hasKey } from "./roles";
+import { hearLead } from "./entries";
 
 /** Seconds from the call to armed officers arriving. */
 const ARMED_DELAY = 40;
@@ -57,6 +58,11 @@ export function kill(w: World, t: Actor, by?: Actor): void {
   if (t.npc) { t.npc.plan = []; t.npc.goal = null; t.npc.path = []; t.npc.mode = "routine"; t.npc.bubble = null; }
   // Taken off the team sheet, but the body stays where it fell.
   if (t.fb && t.fb.status === "playing") { const x = t.x, y = t.y; removePlayer(w, t.id, "killed"); t.x = x; t.y = y; }
+  // A substitute killed on the bench is off it for good (he used to be brought on, dead: audit, 3 Dec).
+  else if (t.fb && t.fb.status === "bench") {
+    t.fb.status = "gone"; t.fb.goneReason = "killed";
+    const m = s.match; if (m) m.teams[t.fb.team].pendingSubs = m.teams[t.fb.team].pendingSubs.filter((p) => p.on !== t.id);
+  }
   if (t.off) t.off.incapacitated = true;
   // Anyone he was holding is free.
   for (const id in s.actors) if (s.actors[id].heldBy === t.id) s.actors[id].heldBy = undefined;
@@ -271,6 +277,36 @@ export function installKnife(): void {
       if (seen) callArmed(w, actor.x, actor.y);
     },
   });
+}
+
+/** Stood over a body with no blade out, Grozz has the thought (owner, 3 Dec: "hint at the player about cutting the
+ *  faces off of officials and wearing them"). Once for somebody in a uniform, once for anybody else; said in his
+ *  own bubble and written down as a lead. Game build only; no dice. */
+const WANTS_FACE = {
+  steward: "Steward's face, that. If I had a blade I'd have it off him. Then I'm him.",
+  police: "Copper's face. Blade through that and it's mine. Then I'm the law.",
+  referee: "The ref's face. Cut that off, put it on, and I'm the fucking referee.",
+  official: "Official's face, that. A blade'd have it off. Then I'm him.",
+  footballer: "His face'd fit. If I had a blade. Then I'm on the team sheet.",
+  anyone: "Nice face. Shame to waste it. Wants a knife, that.",
+};
+export function stepFaceThought(w: World): void {
+  const s = w.state, st = s.stadium!, tick = s.tick;
+  if (!PACE.calm || tick % 30 !== 0 || st.ending || tick < (st.flags.faceThoughtAt ?? 0)) return;
+  const pc = s.actors[st.pc];
+  if (!pc || pc.dead || pc.heldBy || pc.hiddenIn || pc.downUntil > tick || sharpInHand(w, pc) || st.flags.trophies) return;
+  for (const id in s.actors) {
+    const b = s.actors[id];
+    if (!b.dead || b.id === pc.id || st.flags[`face_${b.id}`] || Math.hypot(b.x - pc.x, b.y - pc.y) > 1.8) continue;
+    const kind = b.off ? (b.off.job === "referee" ? "referee" : "official") : b.fb ? "footballer" : b.npc?.role === "steward" ? "steward" : b.npc?.role === "police" ? "police" : "anyone";
+    const k = kind === "anyone" ? "faceThoughtAny" : "faceThoughtUniform";
+    if (st.flags[k]) continue;
+    st.flags[k] = tick; st.flags.faceThoughtAt = tick + 60 * 20;
+    const text = WANTS_FACE[kind as keyof typeof WANTS_FACE];
+    w.bus.emit({ type: "pc_say", t: tick, by: pc.id, text });
+    hearLead(w, "a dead man's face");
+    return;
+  }
 }
 
 /** Wearing a man's face: it's on crooked, it's the wrong colour and it's stitched on with a bootlace, and

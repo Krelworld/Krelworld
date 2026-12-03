@@ -151,7 +151,7 @@ test("a word in his ear: their keeper. Short, he names his price; in company, 'N
   const offer = (amount: number) => dispatch(g.w, { verb: "bribe", actor: pc.id, target: { k: "actor", id: k.id }, amount });
   // Short.
   assert.equal(offer(40).ok, true);
-  assert.equal(pc.money, 40, "he keeps his forty");
+  assert.equal(pc.money, 50, "he keeps his money");
   assert.ok(ev.some((e) => e.type === "say" && e.by === k.id && /throw-in/.test(e.text)), "he names his price, as an insult");
   assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "short"));
   run(g, 4);
@@ -199,7 +199,7 @@ test("a word in his ear: the wrong man shouts the place down; and the fourth off
   const bung = act("bribe:bung");
   assert.ok(bung, "he can be slipped a note (the money sheet never offered him one)");
   assert.equal(dispatch(g.w, bung!.action!).ok, true);
-  assert.equal(pc.money, 20); assert.equal(sc.vars.fourthPaid, 1); assert.equal(sc.vars.fourth, 1);
+  assert.equal(pc.money, 30); assert.equal(sc.vars.fourthPaid, 1); assert.equal(sc.vars.fourth, 1);
   assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "fourth"));
   run(g, 9);
   assert.ok(!sc.variant, "and the others are still for sale");

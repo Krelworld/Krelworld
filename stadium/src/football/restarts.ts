@@ -14,7 +14,7 @@ import { stepBusy } from "./prep";
 export function queueSub(w: World, m: MatchState, off: Actor, reason: string): void {
   const s = w.state, fb = off.fb!, team = m.teams[fb.team];
   const reserved = new Set(team.pendingSubs.map((p) => p.on));
-  const bench = team.squad.map((id) => s.actors[id]).filter((a) => a.fb!.status === "bench" && !reserved.has(a.id));
+  const bench = team.squad.map((id) => s.actors[id]).filter((a) => a.fb!.status === "bench" && !a.dead && !reserved.has(a.id));
   const pick = bench.find((a) => a.fb!.role === fb.role) ?? bench.find((a) => (a.fb!.role === "GK") === (fb.role === "GK")) ?? (fb.role === "GK" ? bench[0] : undefined);
   fb.goneReason = reason;
   if (team.subsLeft - team.pendingSubs.length > 0 && pick) team.pendingSubs.push({ off: off.id, on: pick.id });
@@ -27,7 +27,8 @@ function processSubs(w: World, m: MatchState): void {
     const team = m.teams[t], dir = dirOf(m, t);
     for (const sub of team.pendingSubs) {
       const off = s.actors[sub.off], on = s.actors[sub.on];
-      if (on.fb!.status !== "bench") continue;
+      // (A man killed on the bench since he was told to warm up does not come on: his side plays short.)
+      if (on.fb!.status !== "bench" || on.dead) { if (off.fb!.goneReason !== "tactical" && off.fb!.status === "playing") off.fb!.status = "gone"; continue; }
       on.fb!.status = "playing"; on.fb!.slot = off.fb!.slot;
       if (off.fb!.role === "GK") on.fb!.role = "GK";
       else if (on.fb!.role === "GK") on.fb!.role = off.fb!.role;
@@ -43,7 +44,7 @@ function processSubs(w: World, m: MatchState): void {
     if (!keeperOf(s, m, t)) {
       const out = playing(s, m, t);
       if (!out.length) continue;
-      const benchGk = team.squad.map((id) => s.actors[id]).find((a) => a.fb!.status === "bench" && a.fb!.role === "GK");
+      const benchGk = team.squad.map((id) => s.actors[id]).find((a) => a.fb!.status === "bench" && !a.dead && a.fb!.role === "GK");
       if (benchGk && team.subsLeft > 0) {
         const sac = out.filter((a) => a.fb!.role === "FWD").pop() ?? out[out.length - 1];
         sac.fb!.status = "gone"; sac.fb!.goneReason = "subbed"; sac.x = -dir * 8; sac.y = -HW - 4.5;

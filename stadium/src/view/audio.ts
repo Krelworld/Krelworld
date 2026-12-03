@@ -10,6 +10,7 @@ export const CLIPS = [
   "tannoy_alarm", "tannoy_breach", "tannoy_forfeit",
   "gunshot", "dog_maul", "scream", "tannoy_incident", "armed_police", "stw_knife",
   "pit_growl", "pit_bark", "pit_gnash",
+  "idea_1", "idea_2", "idea_3", "idea_4", "idea_5", "idea_6",
   "kaching", "bag", "wear", "munch", "gulp", "nope", "tap", "pickup",
   "hit1", "hit2", "hit3", "whoosh", "bodyfall", "weaponhit", "stab", "gasp",
   "chant_eng", "chant_clap", "crowd_ooh", "crowd_jeer", "pub_bed", "siren",

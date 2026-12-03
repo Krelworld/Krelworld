@@ -15,7 +15,7 @@ const WEAR = "Wear it (Bag). They won't know your face.";
 export const ITEM_TIPS: Record<string, string> = {
   pint: "Drink it, chuck it, or slip something in it first.",
   pie: "Eat it. Lace it. Or drop it by a steward and let Ronson go and get it.",
-  knife: "Serious. Their bus tyres, or worse. Everyone remembers a knife.",
+  knife: "Tyres. Throats. And a dead man's face: cut it off, wear it, and you're him.",
   whistle: "Blow it on the pitch and see who listens.",
   ticket: "Show it at the turnstiles. The honest way in.",
   bicycle: "Faster than walking. Leave it and anyone can have it.",
@@ -30,7 +30,7 @@ export const ITEM_TIPS: Record<string, string> = {
   staff_pass: "Flash it at the staff door.",
   kit_card: "Swipes you through the staff door.",
   press_pass: "Flash it: the press get in anywhere.",
-  hivis: "Wear it. Nobody stops a man in hi-vis.",
+  hivis: "Wear it. Nobody stops a man in hi-vis. Except other stewards: they know it's not a steward's face.",
   hammer: "Hit things. Or do their bus.",
   flare: "Smoke. Cover to slip through, or just chaos.",
   wrench: "Prises open the pub's cellar hatch. There's a drain down there.",
@@ -40,8 +40,8 @@ export const ITEM_TIPS: Record<string, string> = {
   pool_cue: "Hit someone with it. Long reach.", corner_flag: "Hit someone with it.",
   parachute: "Off the top of the stand, onto the pitch.",
   censored_bar: "For the detector at the final. Don't ask.",
-  police_uniform: "Wear it. You're the law now.", police_hat: "Wear it with the uniform.",
-  ref_kit: "Wear it, then walk onto the pitch like you own it.",
+  police_uniform: "Wear it. You're the law now. A dead copper's face on top and real ones stop asking.", police_hat: "Wear it with the uniform.",
+  ref_kit: "Wear it, then walk onto the pitch like you own it. With the referee's own face on, you are him.",
   kit_eng: "Wear it and walk out with the team.", kit_opp: "Wear it and walk out with the team.",
   mascot_suit: "Wear it. Nobody checks inside the lion.",
   dress: "Wear it. A different kind of attention.", long_wig: "Wear it. A different kind of attention.",
@@ -57,6 +57,11 @@ export const ITEM_TIPS: Record<string, string> = {
   ball_magnetic: "Kicked, it flies to the magnet. The magnet comes with it.",
   magnet: "The magnetic ball flies to it, wherever it's lying.",
 };
+/** The things that open a way into the ground, or a way of getting at the match (owner, 3 Dec: "if you start any of
+ *  those ways" there is a chime and something to press). Not the things that are only for hitting people with. */
+export const WAY_ITEMS = new Set(["ticket", "wrench", "kit_card", "staff_pass", "press_pass", "hivis", "police_uniform", "ref_kit", "kit_eng", "kit_opp",
+  "mascot_suit", "parachute", "knife", "face", "whistle", "laxative", "powder", "radio", "rifle", "hammer", "flare", "fart_can", "boot_bag", "burner",
+  "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet", "censored_bar"]);
 const OPPN: Record<string, string> = { POR: "Portugal", BRA: "Brazil", ARG: "Argentina" };
 Object.defineProperties(ITEM_TIPS, {
   ball_decoy: { enumerable: true, get: () => `A second ball. ${OPPN[VENUE.opp] ?? "They"} think it's the match ball. Goals with it don't count.` },
@@ -82,6 +87,8 @@ export function itemTargets(w: World, pc: Actor, it: Item): ItemTarget[] {
   if (def === "ticket" && !st.admitted) for (const p of SPOTS.turnstiles) add(p, "Turnstiles");
   if (def === "staff_pass" || def === "kit_card" || def === "hivis" || def === "press_pass") add(SPOTS.staffDoor, "The staff door");
   if ((def === "knife" || def === "hammer") && st.vehicles.bus) add(st.vehicles.bus, "Their bus");
+  // A blade: the dead nearby who still have a face on them (a uniform's worth more with the right one).
+  if (hasProp(it, "sharp")) for (const a of Object.values(s.actors)) if (a.dead && a.id !== pc.id && !st.flags[`face_${a.id}`]) add(a, a.off || a.npc?.role === "steward" || a.npc?.role === "police" ? "His face: cut it off, wear it" : "A face to cut off");
   if (def === "rifle") for (const r of roofs()) for (const l of r.ladders) add({ x: l.bx, y: l.by }, "Up high");
   if (def === "fart_can" || def === "flare") { add(SPOTS.pubBar, "A packed pub"); for (const p of SPOTS.turnstiles.slice(0, 1)) add(p, "The queue"); }
   // Food and a dog: by a steward at his post, Ronson does the rest.

@@ -1,0 +1,15 @@
+{
+ "name": "more-crowd",
+ "seed": "qa-more",
+ "about": "The \"...\" list in a crowd (audit, 3 Dec): it is about the place and one person, not every action three times over for the three nearest people. Stood in a knot of supporters with a pint in hand, the list is opened; then a different person is tapped and has a ring of his own.",
+ "everyMs": 600000,
+ "maxShots": 12,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s, pc=sc.pc; const fans=Object.values(s.actors).filter(a=>a.npc&&(a.npc.job==='fan'||a.npc.job==='local')&&!a.dead&&!a.hiddenIn); let best=null,bn=0; for(const a of fans){const n=fans.filter(b=>Math.hypot(a.x-b.x,a.y-b.y)<2.6).length; if(n>bn){bn=n;best=a;}} pc.x=best.x+0.8; pc.y=best.y+0.3; window.__give('pint','hand'); return 'beside '+best.name+' with '+bn+' close'" },
+  { "do": "wait", "s": 1.5 },
+  { "do": "eval", "js": "const all=sc.opts.filter(o=>o.action||o.sheet).length, shown=sc.moreList().length; document.getElementById('moreBtn').click(); return JSON.stringify({offeredByTheGame: all, listed: shown, labels: sc.moreList().map(o=>o.label)})" },
+  { "do": "wait", "s": 0.8 },
+  { "do": "shot", "name": "more-open" }
+ ]
+}

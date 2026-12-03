@@ -36,9 +36,11 @@ export function trackTarget(w: World, t: Tracked): Target | null {
       t.id === "drain" ? (furn("hatch") ?? null) : t.id === "card" ? pos(byName(w, "Wally the kit man")) : t.id === "hamper" ? itemDef(w, "laundry")
       : t.id === "scaffold" ? (furn("scaffold") ?? null) : t.id === "ladder" ? (furn("ladder_stand") ?? null) : t.id === "chute" ? itemDef(w, "kitbag")
       : t.id === "mascot" ? pos(byJob(w, "mascot")) : t.id === "press" ? pos(byName(w, "Reporter")) : t.id === "lorry" ? (st.vehicles.lorry ? { x: st.vehicles.lorry.x, y: st.vehicles.lorry.y } : null)
-      : t.id === "smoker" ? SPOTS.staffDoor : t.id === "tout" ? pos(byName(w, "Dodgy Del")) : null;
+      : t.id === "smoker" ? SPOTS.staffDoor : t.id === "tout" ? pos(byName(w, "Dodgy Del"))
+      // A face wants a blade first (the surplus shop), then somebody in a uniform.
+      : t.id === "faces" ? (Object.values(w.state.items).some((i) => i.def === "knife" && (i.loc.k === "hand" || i.loc.k === "pocket") && i.loc.a === st.pc) ? pos(byJob(w, "steward") ?? byJob(w, "turnstile")) : (furn("armycounter") ?? null)) : null;
     if (!at) return null;
-    return { x: at.x, y: at.y, label: lead.title, text: lead.how, done: !!st.admitted };
+    return { x: at.x, y: at.y, label: lead.title, text: lead.how, done: t.id === "faces" ? !!f.trophies : !!st.admitted };
   }
   const fx = FIXES.find((x) => x.id === t.id);
   if (!fx) return null;

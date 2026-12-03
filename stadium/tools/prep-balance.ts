@@ -7,11 +7,13 @@ import { createMatch, TEAMS } from "../src/football/setup";
 import type { ManMods, MatchMods, TeamIdx, TeamMods } from "../src/football/types";
 
 const blank = (): TeamMods => ({ hyper: 0, slow: 0, lost: 0, ragged: 0, keen: 0, swarm: 0, feed: 0, clumsy: [], shun: null });
-type Setting = { name: string; men?: (role: string, star: boolean) => ManMods | null; team?: TeamIdx; var?: boolean; both?: ManMods; half?: boolean };
+type Setting = { name: string; /** Torn up once it has cost them this many goals (the game: preparations.ts). */ cap?: number; men?: (role: string, star: boolean) => ManMods | null; team?: TeamIdx; var?: boolean; both?: ManMods; half?: boolean };
 export const SETTINGS: Setting[] = [
   { name: "untouched" },
   { name: "springs", men: () => ({ spring: true }) },
-  { name: "attack", half: true, men: (r) => (r === "GK" ? null : { shape: "attack" }) },
+  // (As the game has it since 3 Dec: torn down at the first goal it costs them. Uncapped, for comparison: 26 in 30.)
+  { name: "attack", half: true, cap: 1, men: (r) => (r === "GK" ? null : { shape: "attack" }) },
+  { name: "attack-uncapped", half: true, men: (r) => (r === "GK" ? null : { shape: "attack" }) },
   { name: "bus", half: true, men: (r) => (r === "GK" ? null : { shape: "bus" }) },
   { name: "keeper", half: true, men: (r) => (r === "GK" ? null : { shape: "keeper" }) },
   { name: "party", men: () => ({ party: true }) },
@@ -45,6 +47,7 @@ export function play(seed: string, st: Setting) {
     }
     // (Substitutes coming on later get nothing, as in the game.)
     // (A printed shape or a team talk lasts the first half: the manager sorts it out at the break.)
+    if (st.cap && m.mods?.team[team].men && m.score[team ? 0 : 1] >= st.cap) { delete m.mods.team[team].men; setMods(w, null); }
     if (st.half && m.mods?.team[team].men && m.period > 1) { delete m.mods.team[team].men; if (!st.var) setMods(w, null); }
     if (m.mods?.team[team].men && st.men && w.state.tick % 30 === 0) { const men = m.mods.team[team].men!; for (const id of Object.keys(men)) if (w.state.actors[id].fb!.status !== "playing") delete men[id]; }
   }

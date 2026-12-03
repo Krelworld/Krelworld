@@ -107,5 +107,11 @@
 "k_where": "[whiny spoilt little child, frightened] Dad, where's Mum?",
 "k_left": "[gravelly, slurring, thick-headed, thick Cockney, flat, bored] She's left us. She wanted different kids. Better ones. Off to bed. Daddy drinks beer now.",
 "k_copdid": "[gravelly, slurring, thick-headed, thick Cockney, flat, bored] And if anyone asks, a policeman did it. To himself.",
-"f_milk": "[crisp, formal British TV newsreader, completely deadpan] During the celebrations two supporters sprayed the crowd with breast milk, on request. Trading standards say it should have been pasteurised."
+"f_milk": "[crisp, formal British TV newsreader, completely deadpan] During the celebrations two supporters sprayed the crowd with breast milk, on request. Trading standards say it should have been pasteurised.",
+"f_opp_wiped_pitch": "[crisp, formal British TV newsreader, completely deadpan] England's opponents were all killed on the pitch during the match. The result stands. England have been praised for keeping their concentration.",
+"f_opp_wiped_gone": "[crisp, formal British TV newsreader, completely deadpan] England played much of the match against nobody, after the opposing team stopped being there. Their federation has asked for them back.",
+"f_opp_few": "[crisp, formal British TV newsreader, completely deadpan] England's opponents finished the match with fewer than seven players. Their manager has blamed a lack of depth in the squad.",
+"f_eng_wiped_pitch": "[crisp, formal British TV newsreader, completely deadpan] The England team died on the pitch during the match. The Football Association says the players gave everything.",
+"f_eng_wiped_gone": "[crisp, formal British TV newsreader, completely deadpan] England finished the match without any players. The Football Association has described it as a selection issue.",
+"f_eng_few": "[crisp, formal British TV newsreader, completely deadpan] England finished the match with fewer than seven players. The manager says the ones who stayed showed real character."
 }

@@ -7,7 +7,8 @@ import type { Action, Actor, Id, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import type { World } from "../core/world";
 import { removePlayer } from "../football/api";
-import { areaAt, SPOTS } from "./layout";
+import { areaAt, PACE, SPOTS } from "./layout";
+import { hearLead } from "./entries";
 import { say } from "./npc";
 import { canSee, crime, isSecurity } from "./security";
 import { can as roleCan, faceOfOne } from "./roles";
@@ -89,7 +90,8 @@ export function installPolice(): void {
       // A real officer who sees it knows a fake when he sees one: unless the face is one of theirs (roles.ts).
       const realCop = !faceOfOne(w, ap.faceId, "police") && Object.values(s.actors).find((a) => a.npc?.job === "police" && canSee(w, a, actor, 18));
       if (realCop) {
-        say(w, realCop, "Oi! Which station are you from?");
+        say(w, realCop, PACE.calm ? "Which station are you from? I know every copper's face here. That's not one of them." : "Oi! Which station are you from?", 5);
+        if (PACE.calm) { hearLead(w, "know every face"); s.stadium!.flags.seenThroughAt = s.tick; }
         crime(w, actor, "impersonating a police officer", 2);
         return;
       }

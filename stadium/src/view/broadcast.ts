@@ -19,6 +19,12 @@ export class Broadcast {
   private plan: { rank: Rank; parts: Part[]; i: number; until: number; key: string } | null = null;
   private cutFlag = false;
   private smallAt = -1e9;
+  /** When the picture last changed, and until when nothing short of a goal may change it again (owner, 3 Dec: the
+   *  view "flashes through three or four views"). A shot is held a second and a half before anything but a goal
+   *  takes it over; back on the ball, it stays there two seconds; sitting down, three. */
+  private cutAt = -1e9;
+  private quietUntil = -1e9;
+  quiet(now: number, ms: number): void { this.quietUntil = Math.max(this.quietUntil, now + ms); }
   /** For the QA log: what was shown. */
   shown: { key: string; rank: Rank; at: number }[] = [];
 
@@ -27,6 +33,7 @@ export class Broadcast {
     const c = present(e, w), m = w.state.match;
     if (!c || !m || c.rank < 2) return;
     if (this.plan && c.rank <= this.plan.rank) return;
+    if (c.rank < 4 && (now < this.quietUntil || now - this.cutAt < (this.plan ? 1500 : 2000))) return;
     // Fast-forwarding: only what matters, and briefly.
     if (speed >= 4 && c.rank < 4) return;
     const who = c.who, k = c.key, parts: Part[] = [];
@@ -65,7 +72,7 @@ export class Broadcast {
     if (!ok.length) return;
     for (const p of ok) p.ms /= Math.max(1, Math.min(speed, 3));
     this.plan = { rank: c.rank, parts: ok, i: 0, until: now + ok[0].ms, key: k };
-    this.cutFlag = true;
+    this.cutFlag = true; this.cutAt = now;
     this.shown.push({ key: k, rank: c.rank, at: now });
   }
 
@@ -75,7 +82,7 @@ export class Broadcast {
     if (!p) return null;
     if (!watching) { this.plan = null; return null; }
     while (now >= p.until) {
-      p.i++; this.cutFlag = true;
+      p.i++; this.cutFlag = true; this.cutAt = now;
       if (p.i >= p.parts.length) { this.plan = null; return null; }
       p.until += p.parts[p.i].ms;
     }

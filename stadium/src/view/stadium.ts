@@ -1094,6 +1094,8 @@ export class StadiumScene extends Phaser.Scene {
   roomSnap = false;
   /** What's drawn as inside: changes while the screen is black, not before. */
   roomShown: string | null = null;
+  /** Was he sat down last frame (see the camera: a change is one cut). */
+  wasSeated = false;
   roomMask: Phaser.GameObjects.Graphics | null = null;
   /** One per trip through a door. A timer or a doorway beat from an earlier trip that finds a newer one under
    *  way does nothing: two trips in quick succession are one dip, never a dip with a blink in the middle. */
@@ -3619,6 +3621,9 @@ export class StadiumScene extends Phaser.Scene {
       tx = rx1 - rx0 <= vw * 0.92 ? (rx0 + rx1) / 2 : clamp(tx, rx0 + vw * 0.46, rx1 - vw * 0.46);
       ty = ry1 - ry0 <= vh * 0.8 ? (ry0 + ry1) / 2 : clamp(ty, ry0 + vh * 0.4, ry1 - vh * 0.4);
     }
+    // Sat down or stood up: one clean cut to the new picture (zoom and place together), not a snap of the zoom and
+    // a swoop across the ground after it; and the match's own cuts wait a moment.
+    if (pc && !!pc.seated !== this.wasSeated) { this.wasSeated = !!pc.seated; this.roomSnap = true; cam.setZoom(this.targetZoom()); if (pc.seated) this.broadcast.quiet(performance.now(), 3000); }
     const k = 1 - Math.pow(0.004, Math.min(dms, 100) / 1000);
     if (this.roomSnap) { this.roomSnap = false; this.camX = tx; this.camY = ty; }
     this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;

@@ -1,0 +1,91 @@
+{
+ "name": "walkin-cam",
+ "seed": "qa-walkin",
+ "about": "Walked in through the turnstile with a ticket, across the concourse and into the South Stand and out again, the camera sampled every frame.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__give('ticket'); return 'ticket'"
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 49,
+   "settle": 3
+  },
+  {
+   "do": "eval",
+   "js": "window.__cam=[]; const cam=sc.cameras.main; const f=document.getElementById('fade'); const loop=()=>{ window.__cam.push({t:performance.now()|0, x:cam.midPoint.x|0, y:cam.midPoint.y|0, z:+cam.zoom.toFixed(2), fade:f.className, room:sc.roomShown||'-', cine:!!sc.cine, scene:!!sc.sceneOn, tick:sc.s.tick}); window.__camRaf=requestAnimationFrame(loop); }; loop(); return 'cam sampling'"
+  },
+  {
+   "do": "shot",
+   "name": "outside"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 42.5,
+   "r": 0.6,
+   "max": 25
+  },
+  {
+   "do": "shot",
+   "name": "turnstile"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.map(o=>o.label).join(' | ')+' admitted '+sc.s.stadium.admitted"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 36,
+   "r": 0.8,
+   "max": 25
+  },
+  {
+   "do": "shot",
+   "name": "concourse"
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 31,
+   "r": 0.8,
+   "max": 25
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "in-the-stand"
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 36,
+   "r": 0.8,
+   "max": 25
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "back-out"
+  },
+  {
+   "do": "eval",
+   "js": "cancelAnimationFrame(window.__camRaf); const C=window.__cam; const W=sc.cameras.main.width; const ev=[]; for(let i=1;i<C.length;i++){ const a=C[i-1], b=C[i]; const j=Math.hypot(b.x-a.x,b.y-a.y)*b.z; if(j>W*0.15) ev.push(b.tick+':cut'+(j|0)+(b.fade.includes('on')?'(dark)':'')); if(Math.abs(b.z-a.z)>0.08) ev.push(b.tick+':zoom'+a.z+'>'+b.z); if(b.room!==a.room) ev.push(b.tick+':room '+b.room); if(b.fade!==a.fade) ev.push(b.tick+':fade['+b.fade+']'); if(b.cine!==a.cine) ev.push(b.tick+':cine '+b.cine); if(b.scene!==a.scene) ev.push(b.tick+':scene '+b.scene); } return 'frames '+C.length+' | '+ev.join(' ')"
+  }
+ ]
+}

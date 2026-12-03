@@ -1,0 +1,59 @@
+{
+ "name": "seated-cam",
+ "seed": "qa-seated",
+ "about": "Ninety seconds of match from a seat with the camera sampled every frame: how often the picture cuts.",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "window.__bs0=sc.broadcast.shown.length; window.__bt0=performance.now(); return 'shown so far '+window.__bs0"
+  },
+  {
+   "do": "eval",
+   "js": "window.__cam=[]; const cam=sc.cameras.main; const f=document.getElementById('fade'); const loop=()=>{ window.__cam.push({t:performance.now()|0, x:cam.midPoint.x|0, y:cam.midPoint.y|0, z:+cam.zoom.toFixed(2), fade:f.className, room:sc.roomShown||'-', cine:!!sc.cine, scene:!!sc.sceneOn, tick:sc.s.tick}); window.__camRaf=requestAnimationFrame(loop); }; loop(); return 'cam sampling'"
+  },
+  {
+   "do": "wait",
+   "s": 90
+  },
+  {
+   "do": "shot",
+   "name": "seated"
+  },
+  {
+   "do": "eval",
+   "js": "cancelAnimationFrame(window.__camRaf); const S=sc.broadcast.shown.slice(window.__bs0); return 'broadcast shots '+S.length+' in '+((performance.now()-window.__bt0)/1000|0)+'s: '+S.map(x=>x.key+'@'+((x.at-window.__bt0)/1000).toFixed(1)).join(' ')"
+  }
+ ]
+}

@@ -22,7 +22,7 @@ import type { Clip } from "./audio";
 type Pose = "strip" | "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
 type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital" | "beaten";
-const DUR: Record<Kind, number> = { grab: 1500, arrested: 3500, shot: 3000, fell: 2900, hospital: 2300, beaten: 2800 };
+const DUR: Record<Kind, number> = { grab: 1500, arrested: 2900, shot: 3000, fell: 2900, hospital: 2300, beaten: 3000 };
 const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
 
 export class Finale {
@@ -145,14 +145,19 @@ export class Finale {
     const p0 = a.pc0, P = this.puppets;
     const toG = a.g ? Math.atan2(a.g.ay - p0.y, a.g.ax - p0.x) : p0.facing;
     const grabber = (x: number, y: number, facing: number, pose: Pose) => { if (a.g) P.set(a.g.id, { x, y, facing, pose, k: 0 }); };
-    const fade = (at: number) => once("fade", at, () => { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); });
+    // A grab ends in a dip to black (the cut happens in the dark). An ending does not: the picture greys and holds,
+    // and the word lands on it (owner, 3 Dec: "a short animation of death or arrest, similar to GTA", no newspaper).
+    const fade = (at: number) => once("fade", at, () => { if (a.kind === "grab") { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); } else document.body.classList.add("dying"); });
 
     if (a.kind === "grab" || a.kind === "arrested") {
       // Grabbed: he's on him in a stride; Grozz rocks back.
       const kIn = ease(t / 170);
       if (a.g) grabber(a.g.x0 + (a.g.ax - a.g.x0) * kIn, a.g.y0 + (a.g.ay - a.g.y0) * kIn, toG + Math.PI, t < 170 ? "walk" : "stand");
       once("grab", 150, () => { play("punch", 0.7); play("bodyfall", 0.5); sc.cameras.main.shake(180, 0.006); sc.buzz(40); sc.hitStopUntil = performance.now() + 70; });
-      const cuffAt = a.kind === "grab" ? 480 : 520, dragAt = a.kind === "grab" ? 1e9 : 1350;
+      // (An arrest ends with him bent over in the cuffs, the copper's hand on him, where it happened: dragged off, he
+      // went behind the bunting and the word landed on a flag. Owner, 3 Dec: "similar to GTA".)
+      const cuffAt = a.kind === "grab" ? 480 : 520, dragAt = 1e9;
+      if (a.kind === "arrested") once("shout", 1250, () => { sc.pcLine = { text: SHOUTS[Math.floor(Math.random() * SHOUTS.length)], until: performance.now() + 1500 }; play("bodyfall", 0.4); });
       if (t < cuffAt) P.set(pc.id, { x: p0.x, y: p0.y, facing: toG, pose: "hit", k: Math.min(0.99, t / 420) });
       else if (t < dragAt) {
         // Cuffed: bent over with his back to him, two clicks.
@@ -175,19 +180,29 @@ export class Finale {
       // Three rounds, then down, then still.
       const from = a.from ?? { x: p0.x - 6, y: p0.y }, away = Math.atan2(p0.y - from.y, p0.x - from.x), dx = Math.cos(away), dy = Math.sin(away);
       if (a.g) grabber(a.g.x0, a.g.y0, away, "stand");
-      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => { this.tracer = { x0: from.x, y0: from.y, x1: p0.x, y1: p0.y, at: performance.now(), ms: at }; play("gunshot", 0.8); sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 16 + i * 6, 1.3); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50; }));
+      [0, 190, 380].forEach((at, i) => once(`shot${i}`, at, () => {
+        this.tracer = { x0: from.x, y0: from.y, x1: p0.x, y1: p0.y, at: performance.now(), ms: at }; play("gunshot", 0.8);
+        sc.spray(p0.x, p0.y, 1.1 + i * 0.1, dx, dy, 22 + i * 10, 1.6); sc.cameras.main.shake(140, 0.007); sc.buzz(30); sc.hitStopUntil = performance.now() + 50;
+        // (The third is the head: out of the back of it, in bits.)
+        if (i === 2) { play("head_splat", 0.9); play("gore_burst", 0.8); sc.spray(p0.x, p0.y, 1.65, dx, dy, 46, 2.2); sc.gibs(p0.x + dx * 0.3, p0.y + dy * 0.3, 7); }
+      }));
       if (t < 560) P.set(pc.id, { x: p0.x + dx * 0.12 * (t / 560), y: p0.y + dy * 0.12 * (t / 560), facing: away + Math.PI, pose: "hit", k: ((t % 190) / 190) * 0.99 });
       else if (t < 980) P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "fall", k: (t - 560) / 420 });
       else P.set(pc.id, { x: p0.x + dx * 0.3, y: p0.y + dy * 0.3, facing: away + Math.PI, pose: "lying", k: 1 });
-      once("down", 960, () => { play("bodyfall", 0.9); sc.pools.push({ x: p0.x + dx * 0.3, y: p0.y + dy * 0.3 + 0.1, r: 0.12, max: 1.5, grow: 0.5 }); sc.cameras.main.shake(200, 0.004); });
+      once("down", 960, () => { play("bodyfall", 0.9); sc.pools.push({ x: p0.x + dx * 0.3, y: p0.y + dy * 0.3 + 0.1, r: 0.14, max: 2.1, grow: 0.7 }); sc.cameras.main.shake(200, 0.004); });
+      once("gurgle", 1500, () => play("gasp", 0.6));
       fade(a.dur - 450);
     } else if (a.kind === "beaten") {
       // The last one lands; he goes over like a wardrobe, and stays there.
-      once("last", 0, () => { play("haymaker", 1); play("hit3", 0.9); sc.spray(p0.x, p0.y, 1.5, 1, 0.1, 22, 1.5); sc.cameras.main.shake(260, 0.01); sc.buzz([50, 30, 80]); sc.hitStopUntil = performance.now() + 120; });
-      if (t < 420) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "hit", k: Math.min(0.99, t / 420) });
-      else if (t < 900) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "fall", k: (t - 420) / 480 });
+      // (Owner, 3 Dec: "gory if appropriate". Three more as he reels, then the last, then the boot when he's down.)
+      const side = Math.cos(p0.facing) >= 0 ? 1 : -1;
+      [0, 230, 460].forEach((at, i) => once(`blow${i}`, at, () => { play(i === 1 ? "hit2" : "hit3", 0.9); sc.spray(p0.x, p0.y, 1.45, side * (i % 2 ? -1 : 1), 0.1, 18 + i * 8, 1.4); sc.cameras.main.shake(160, 0.007); sc.buzz(35); sc.hitStopUntil = performance.now() + 60; }));
+      once("last", 700, () => { play("haymaker", 1); play("hit3", 0.9); sc.spray(p0.x, p0.y, 1.5, side, 0.1, 36, 1.9); sc.gibs(p0.x + side * 0.3, p0.y, 3); sc.cameras.main.shake(260, 0.01); sc.buzz([50, 30, 80]); sc.hitStopUntil = performance.now() + 120; });
+      if (t < 700) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "hit", k: ((t % 230) / 230) * 0.99 });
+      else if (t < 1180) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "fall", k: (t - 700) / 480 });
       else P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "lying", k: 1 });
-      once("down", 880, () => { play("bodyfall", 1); sc.pools.push({ x: p0.x, y: p0.y + 0.1, r: 0.12, max: 1.6, grow: 0.45 }); sc.cameras.main.shake(200, 0.005); });
+      once("down", 1160, () => { play("bodyfall", 1); sc.pools.push({ x: p0.x, y: p0.y + 0.1, r: 0.14, max: 2, grow: 0.6 }); sc.cameras.main.shake(200, 0.005); });
+      once("stamp", 1700, () => { play("stomp_crunch", 0.9); play("gore_spurt", 0.7); for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; sc.spray(p0.x, p0.y, 0.25, Math.cos(an), Math.sin(an), 10, 1.4); } sc.cameras.main.shake(180, 0.008); sc.buzz(40); });
       fade(a.dur - 450);
     } else if (a.kind === "fell") {
       // The last second of the drop, and what the ground made of him.
@@ -227,8 +242,10 @@ export class Finale {
       setTimeout(() => { sc.roomSnap = true; f.classList.remove("on", "mine"); }, 260);
     } else {
       this.endDone = true;
-      // (The paper comes up over the dark; then the dark goes.)
-      setTimeout(() => f.classList.remove("on", "mine"), 500);
+      // (No dip: the camera stays on him, grey, under the word, until he goes back to a checkpoint.)
+      f.classList.remove("on", "mine");
+      document.body.classList.add("dying");
+      sc.startCine(1e9, { focus: a.focus, zoomAdd: a.kind === "shot" ? 0.4 : 1, caption: "" });
     }
   }
 
@@ -273,5 +290,12 @@ export class Finale {
     } catch { this.act = null; this.puppets.clear(); return true; }
   }
   /** No ending in force (a new day, a checkpoint): forget the last one. */
-  reset(): void { if (this.endKind) { this.sc.afterparty.reset(); this.endKind = null; this.endDone = false; if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); } } }
+  reset(): void {
+    if (!this.endKind) return;
+    this.sc.afterparty.reset(); this.endKind = null; this.endDone = false;
+    if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); }
+    // (The held, grey picture of the end goes with it.)
+    document.body.classList.remove("dying");
+    if (this.sc.cine && this.sc.cine.until - performance.now() > 1e8) { this.sc.cine = null; document.body.classList.remove("cine", "cinenear"); }
+  }
 }

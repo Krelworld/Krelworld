@@ -1,0 +1,26 @@
+{
+ "name": "dead-card",
+ "seed": "qa-dead",
+ "about": "The end of him, three ways: beaten to death, shot, nicked. The animation, the grey hold, the word and the ways back. Then back to a checkpoint.",
+ "everyMs": 300,
+ "maxShots": 140,
+ "steps": [
+  { "do": "wait", "s": 2 },
+  { "do": "eval", "js": "sc.s.stadium.ending = { kind: 'beaten', title: 'Beaten to death', text: 'Gary Dunn hit you until you stopped. Witnesses have described it as \"about time\".' }; return 'beaten'" },
+  { "do": "wait", "s": 6 },
+  { "do": "shot", "name": "beaten-card" },
+  { "do": "eval", "js": "return JSON.stringify({dead: !document.getElementById('dead').hidden, word: document.getElementById('deadWord').textContent, ways: [...document.querySelectorAll('#deadWays button')].map(b=>b.textContent), ending: !document.getElementById('ending').hidden})" },
+  { "do": "click", "sel": "#deadWays [data-cp=arrival]" },
+  { "do": "wait", "s": 3 },
+  { "do": "shot", "name": "back-to-arrival" },
+  { "do": "eval", "js": "return JSON.stringify({dead: !document.getElementById('dead').hidden, ending: sc.s.stadium.ending, dying: document.body.classList.contains('dying'), cine: !!sc.cine})" },
+  { "do": "eval", "js": "sc.s.stadium.ending = { kind: 'shot', title: 'Shot dead', text: 'Armed police. The inquest heard that you had been asked to stand still several times.' }; return 'shot'" },
+  { "do": "wait", "s": 6 },
+  { "do": "shot", "name": "shot-card" },
+  { "do": "click", "sel": "#deadWays [data-cp=arrival]" },
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.s.stadium.ending = { kind: 'arrested', title: 'Arrested', text: 'The police found a knife on you.' }; return 'nicked'" },
+  { "do": "wait", "s": 7 },
+  { "do": "shot", "name": "nicked-card" }
+ ]
+}

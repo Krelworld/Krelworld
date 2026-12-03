@@ -159,7 +159,7 @@ export function drawPranks(h: PrankHost): void {
   for (const id of PRANK_IDS) {
     const def = RIGS[id];
     if (!def || (def.on && !def.on(h.w) && !st.rigs?.[id]?.step)) continue;
-    const at = def.at(), r = st.rigs?.[id], on = !!r?.step, ready = !on && rigReady(h.w, id);
+    const at = def.at(), r = st.rigs?.[id], on = !!r?.step, ready = !on && !st.ending && rigReady(h.w, id);
     if (!onScreen(at.x, at.y)) continue;
     const since = (now - Math.abs(v.at.get(id) ?? -1e9)) / 1000, near = !!pc && !pc.hiddenIn && Math.hypot(at.x - pc.x, at.y - pc.y) < 9;
     // Where to hang the glint that says "this does something" (art pixels from the foot).

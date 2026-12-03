@@ -1,0 +1,36 @@
+{
+ "name": "footage-3d",
+ "seed": "qa-foot",
+ "about": "Highlights: a clip filmed in the 3D view is the world, not a black or empty frame.",
+ "everyMs": 600000,
+ "maxShots": 6,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "window.__hl.want(['player_killed'], sc.s.tick, 0); return 'filming'"
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "screen"
+  },
+  {
+   "do": "eval",
+   "js": "const c=window.__hl.clips[0]; window.__n=c.frames.length; const fr=new FileReader(); fr.onload=()=>{window.__d=fr.result}; fr.readAsDataURL(c.frames.filter(Boolean)[6]); return 'reading'"
+  },
+  {
+   "do": "eval",
+   "js": "return 'n='+window.__n+' '+window.__d"
+  }
+ ]
+}

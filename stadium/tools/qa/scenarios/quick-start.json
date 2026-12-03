@@ -1,0 +1,15 @@
+{
+ "name": "quick-start",
+ "seed": "qa-quick",
+ "about": "The title screen's quick start: a ticket, a seat in the South Stand, the day run on to kick-off, the match on the broadcast.",
+ "query": "quickstart",
+ "everyMs": 1500,
+ "maxShots": 60,
+ "steps": [
+  { "do": "eval", "js": "return JSON.stringify({x: sc.pc.x.toFixed(1), y: sc.pc.y.toFixed(1), seated: sc.pc.seated, skipping: sc.skipping, tick: sc.s.tick, ticket: sc.pc.pockets.map(id=>sc.s.items[id].def)})" },
+  { "do": "until", "event": "fb_period_start", "max": 200 },
+  { "do": "eval", "js": "return JSON.stringify({seated: sc.pc.seated, skipping: sc.skipping, tick: sc.s.tick, phase: sc.s.match.phase, cps: sc.game2.checkpoints.map(c=>c.id), admitted: sc.s.stadium.admitted})" },
+  { "do": "wait", "s": 20 },
+  { "do": "shot", "name": "match-on" }
+ ]
+}

@@ -90,7 +90,7 @@ function serve(dir) {
     const real = AC.prototype.decodeAudioData;
     AC.prototype.decodeAudioData = function (...a) { if (window.__hang) return new Promise(() => {}); return real.apply(this, a); };
   }, hang !== "later");
-  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}${scen.evening ? "" : "&noevening"}`;
+  const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}${scen.evening ? "" : "&noevening"}${scen.query ? "&" + scen.query : ""}`;
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
   await p.click("#start");

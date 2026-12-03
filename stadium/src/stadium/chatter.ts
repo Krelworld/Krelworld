@@ -15,6 +15,7 @@ import { spawnItem, moveItem, canPocket } from "../core/items";
 import { say } from "./npc";
 import { hearLead } from "./entries";
 import { isWoman } from "./lech";
+import { appearance } from "../core/identity";
 
 type Line = [who: "t" | "g", text: string];
 type Exchange = { k: "comic" | "tip" | "gift" | "scam" | "number" | "hostile"; lines: Line[]; give?: string; money?: number; take?: number; contact?: string };
@@ -335,4 +336,52 @@ function pickFresh(w: World, pool: Line[][], a: Actor): Line[] {
   const first = pool.map((p) => p[0][1]);
   const line = fresh(w, first, a);
   return pool[first.indexOf(line)];
+}
+
+// ---------- Gobby ones ----------
+/** What the ones with a mouth on them say as he goes past (owner, 3 Dec: "make certain NPCs get gobby with Grozz,
+ *  call him a fat cunt"). Each line once a match; every one of them recorded (tools/crowd_gobs.py, voices.json). */
+export const GOBS = [
+  "Oi! Fat cunt!",
+  "Look at the state of this fat cunt.",
+  "Fuck me, it's a bouncy castle in a shirt.",
+  "Who ate all the pies? You did, you fat cunt.",
+  "Mind out, lads. Fat cunt coming through.",
+  "Christ, mate. Have a salad.",
+  "Oi, baldy! Your head's sweating.",
+  "You stink of piss, you fat cunt.",
+  "Waddle on, fatso. Waddle on.",
+  "Is that your head or your arse, mate?",
+  "Go on, fuck off, you fat bald cunt.",
+  "State of him. Fat cunt.",
+];
+const idHash = (id: string) => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h); };
+/** About one fan or local in four has a mouth on him: as Grozz comes past, looking like himself, he gets told.
+ *  One at a time, at least twenty seconds apart, never the same line twice in a match, and no dice thrown (it
+ *  changes nothing that happens after it). */
+export function stepGobs(w: World): void {
+  const s = w.state, st = s.stadium!, f = st.flags;
+  if (!PACE.calm || s.tick % 30 !== 0 || st.ending || st.custody) return;
+  if ((f.gobN ?? 0) >= GOBS.length || s.tick - (f.gobAt ?? -1e9) < 60 * 22) return;
+  const pc = s.actors[st.pc];
+  if (!pc || pc.hiddenIn || pc.heldBy || pc.dead) return;
+  // (In somebody else's clothes he is somebody else: a steward or a lion gets no lip.)
+  const role = appearance(s, pc).role;
+  if (role !== "fan" && role !== "none") return;
+  for (const id in s.actors) {
+    const a = s.actors[id], n = a.npc;
+    if (!n || n.gobbed || a.dead || a.hiddenIn || a.downUntil > s.tick || n.mode !== "routine") continue;
+    if ((n.job !== "fan" && n.job !== "local") || idHash(a.id) % 4 !== 1) continue;
+    const d = Math.hypot(a.x - pc.x, a.y - pc.y);
+    if (d > 4 || d < 0.7) continue;
+    if (f.gobN === undefined) f.gobOff = idHash(a.id) % GOBS.length;
+    const text = GOBS[((f.gobOff ?? 0) + (f.gobN ?? 0)) % GOBS.length];
+    n.gobbed = true; f.gobAt = s.tick; f.gobN = (f.gobN ?? 0) + 1;
+    a.facing = Math.atan2(pc.y - a.y, pc.x - a.x);
+    // (A proper bubble, not a chat dot: it is said to him.)
+    n.told = s.tick + 200;
+    say(w, a, text, 3.2);
+    w.bus.emit({ type: "gob", t: s.tick, by: a.id, text });
+    return;
+  }
 }

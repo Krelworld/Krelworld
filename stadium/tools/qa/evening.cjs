@@ -11,7 +11,7 @@
 // Frames, the lines said and the outcome go to qa-out/evening-NAME/.
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path"), http = require("http");
-const [name, dj = "{}", picks = ""] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const [name, dj = "{}", picks = ""] = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--film");
 const real = process.argv.includes("--real"), sound = process.argv.includes("--sound");
 const ROOT = path.resolve(__dirname, "../.."), OUT = path.join(ROOT, "qa-out", `evening-${name}`);
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -25,6 +25,9 @@ srv.listen(0, async () => {
   await p.goto(`http://127.0.0.1:${srv.address().port}/local.html?noopening${sound ? "" : "&mute"}&noswoop&seed=qa-evening&3d=0&noevening`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
   await p.click("#start"); await p.waitForTimeout(2600);
+  // --film FACT: two and a half seconds of whatever is on screen kept as footage of FACT first (highlights.ts), so the
+  // news has something to play while that fact is read.
+  { const fi = process.argv.indexOf("--film"); if (fi > 0) { await p.evaluate((f) => window.__hl.want([f], 0, 0), process.argv[fi + 1]); await p.waitForTimeout(3500); } }
   await p.evaluate((d) => window.__evening(d), JSON.parse(dj));
   const todo = picks.split(",").filter(Boolean), log = [];
   let n = 0, said = 0, lastChoice = "", t0 = Date.now(), lastMark = "";

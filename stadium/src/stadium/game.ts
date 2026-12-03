@@ -30,7 +30,7 @@ import { installDetector } from "./detector";
 import { installCoverup, stepCoverups } from "./coverup";
 import { FEMALE_LOCALS } from "./npc";
 import { installLech } from "./lech";
-import { stepChat } from "./chatter";
+import { stepChat, stepGobs } from "./chatter";
 import { clampToRoof, installRoofs } from "./roofs";
 import { installMissiles, spawnBricks, stepStench } from "./missiles";
 import { installChainHooks, stepDrayman, stepPawnBack, stepPawnSeek } from "./kegs";
@@ -499,6 +499,7 @@ function stepInner(g: Game): void {
   stepEntries(w);
   stepCoverups(w);
   stepChat(w);
+  stepGobs(w);
   stepStench(w);
   stepFixes(w);
   stepSnitches(w);

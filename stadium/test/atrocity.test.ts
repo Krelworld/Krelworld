@@ -22,7 +22,9 @@ function run(seed: string, knife: boolean, mins: number) {
 }
 
 test("a knifeman carries on at the body, the face first; VAR looks and finds no law, play goes on", () => {
-  const { ev, s } = run("b", true, 5);
+  // (Seeded: on "b", since the crowd started giving Grozz lip, the knifeman stabs one and is sent off before he can
+  // carry on, which is a fair match too. "b3" is a day he is left at it.)
+  const { ev, s } = run("b3", true, 5);
   const cuts = ev.filter((e) => e.type === "fb_mutilate");
   assert.ok(cuts.length >= 3, `cuts ${cuts.length}`);
   assert.equal(cuts[0].part, "face");

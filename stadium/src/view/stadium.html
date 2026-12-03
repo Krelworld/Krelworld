@@ -227,6 +227,21 @@
   #useBanner button { min-height: 36px; min-width: 36px; padding: 0 8px; font: 800 16px var(--display); background: #2a2418; color: #fff; border: 2px solid #000; }
   #lower { display: flex; gap: 6px; grid-column: 1 / 3; justify-content: flex-end; flex-wrap: wrap; }
   #hit { background: #5a0f1a; border-bottom-color: var(--red); color: #ffd0d6; }
+  /* The end of him (owner, 3 Dec: no newspaper for a death or an arrest): the picture greys and holds, one word lands
+     on it, a line under it, and the ways back. */
+  body.dying #game canvas { filter: grayscale(.85) contrast(1.15) brightness(.8); transition: filter 1.2s; }
+  #dead { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; padding: 16px max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,.72) 100%); pointer-events: auto; }
+  #dead[hidden] { display: none; }
+  .cprow { display: flex; gap: 8px; } .cprow > button:first-child { flex: 1; } .cprow > button:last-child { flex: 0 0 auto; }
+  body.deadcard #app > *:not(#game):not(#dead) { opacity: 0 !important; pointer-events: none !important; transition: opacity .4s; }
+  /* (The word high, the line and the ways low: he is in the middle, and he is the picture.) */
+  #dead .word { margin-top: 13vh; font: 700 clamp(56px, 17vw, 120px)/.9 var(--display); letter-spacing: .01em; text-align: center; color: #d7263d; -webkit-text-stroke: 3px #000; text-shadow: 5px 5px 0 #000; transform: rotate(-4deg); animation: deadIn .38s cubic-bezier(.2,1.6,.4,1) both; }
+  #dead.nick .word { color: #f2f4f7; text-shadow: 5px 5px 0 #14213d; }
+  #dead p { max-width: 30em; margin: auto 0 0; text-align: center; font: 600 15px/1.35 var(--body); color: #eceff3; text-shadow: 0 2px 4px #000; opacity: 0; animation: deadUp .5s ease-out .9s both; }
+  #dead .ways { display: flex; flex-direction: column; gap: 8px; width: min(100%, 320px); opacity: 0; animation: deadUp .5s ease-out 1.6s both; }
+  #dead .ways button { width: 100%; }
+  @keyframes deadIn { 0% { opacity: 0; transform: rotate(-4deg) scale(2.4); } 100% { opacity: 1; transform: rotate(-4deg) scale(1); } }
+  @keyframes deadUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
   #fade { position: absolute; inset: 0; z-index: 5; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s; }
   #fade.on { opacity: 1; }
   #fade.door { transition: opacity .12s; }
@@ -1015,6 +1030,7 @@
     </div>
   </div>
 
+  <div id="dead" hidden><div class="word" id="deadWord"></div><p id="deadText"></p><div class="ways" id="deadWays"></div></div>
   <div id="ending" class="overlay" hidden>
     <div class="card panel">
       <p class="eyebrow"><span>Full time</span><span id="endScore"></span></p>

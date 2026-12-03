@@ -92,7 +92,7 @@ export function drawHydro(sc: Host): void {
     for (const p of ["home", "away"] as Pipe[]) {
       const pv = v.pipes[p], m = mouth(p);
       // Nobody's looking and he's close: the hoppers catch the light.
-      if (!pv && near({ x: sp.cx, y: sp.y1 }, 6) && !pc.hiddenIn) { const k = 0.5 + 0.5 * Math.sin(now / 280); p3?.at(m.x, m.y + 0.2, 0.08); g.lineStyle(2 * u, 0xffd75a, 0.3 + 0.4 * k).strokeEllipse(X(m), Y(m) + 2 * u, (26 + k * 3) * u, (12 + k * 2) * u); }
+      if (!pv && near({ x: sp.cx, y: sp.y1 }, 6) && !pc.hiddenIn && !sc.w.state.stadium?.ending) { const k = 0.5 + 0.5 * Math.sin(now / 280); p3?.at(m.x, m.y + 0.2, 0.08); g.lineStyle(2 * u, 0xffd75a, 0.3 + 0.4 * k).strokeEllipse(X(m), Y(m) + 2 * u, (26 + k * 3) * u, (12 + k * 2) * u); }
       if (!pv) continue;
       // Loaded: the token sat in the mouth of the hopper, till the lump's set off with it.
       if (pv.since > 0.25) { p3?.at(m.x, m.y + 0.05, 0.06); glyph(g, pv.token, X(m), Y(m) - 5 * u, u * 0.7); }

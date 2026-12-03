@@ -105,6 +105,8 @@ export interface EveningOpts {
   salt: number;
   /** Is Shezleigh alive to ring him? (Not if an earlier evening went that way: then there is no call and no home.) */
   shez: boolean;
+  /** Footage of a fact, if the day kept any (highlights.ts): played while it is read. */
+  footage?: (fact: string) => Blob[] | null;
   /** Called every frame the evening draws (the game underneath is asleep, and this says the page is alive). */
   alive?: () => void;
   done: (home: HomeResult | null) => void;
@@ -390,6 +392,15 @@ export class Evening {
     // Penelope at her desk: the camera-facing frames, cut off where the desk begins.
     const pen = this.img("art/penelope-talk.png");
     let talking = false, clive = false, sub = "";
+    // Footage of what he did, when the fact being read has any (owner, 3 Dec: "play some highlights of the match chaos
+    // that you specifically did"). It takes the picture while she reads it and while Clive answers.
+    let foot: { imgs: HTMLImageElement[]; urls: string[]; t0: number } | null = null;
+    const dropFoot = () => { if (foot) for (const u of foot.urls) URL.revokeObjectURL(u); foot = null; };
+    const loadFoot = async (blobs: Blob[]) => {
+      const urls = blobs.map((b) => URL.createObjectURL(b));
+      const imgs = await Promise.all(urls.map((u) => new Promise<HTMLImageElement>((r) => { const im = new Image(); im.onload = im.onerror = () => r(im); im.src = u; setTimeout(() => r(im), 1500); })));
+      return { imgs: imgs.filter((im) => im.naturalWidth), urls, t0: performance.now() };
+    };
     const strap = d.win ? (d.round === "final" ? "England are world champions" : d.round === "sf" ? "England in the final" : "England in the semi-finals") : "England are out";
     this.paint(5, (c, now) => {
       if (!pen?.naturalWidth) return;
@@ -400,6 +411,19 @@ export class Evening {
     this.pic("scenes/tv_studio_front.png", 0, Y, 6);
     const cl = this.img("scenes/codec_clive.png");
     this.paint(20, (c, now) => {
+      if (foot && foot.imgs.length) {
+        // Viewer footage: the clip at about seven a second, round again with a beat on its last frame.
+        const n = foot.imgs.length, per = 140, loop = n * per + 700, k = (now - foot.t0) % loop, im = foot.imgs[Math.min(n - 1, Math.floor(k / per))];
+        // (Shot on a phone: the picture in the middle, itself enlarged and darkened down either side, as the news does.)
+        const fw = Math.round((im.naturalWidth / im.naturalHeight) * 170), fx = Math.round((LW - fw) / 2), bh = (im.naturalWidth * 170) / LW;
+        c.fillStyle = "#000"; c.fillRect(0, Y, LW, 170);
+        c.globalAlpha = 0.35; c.drawImage(im, 0, (im.naturalHeight - bh) / 2, im.naturalWidth, bh, 0, Y, LW, 170); c.globalAlpha = 1;
+        c.drawImage(im, fx, Y, fw, 170);
+        c.fillStyle = "rgba(0,0,0,.5)"; c.fillRect(fx - 2, Y, 2, 170); c.fillRect(fx + fw, Y, 2, 170);
+        c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(LW - 132, Y + 10, 122, 20);
+        if (Math.floor(now / 500) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(LW - 126, Y + 17, 6, 6); }
+        this.text(c, "VIEWER FOOTAGE", LW - 115, Y + 25, 13, "#f2c94c");
+      }
       // The channel's furniture: its name, LIVE, and one strap saying what she is on.
       c.fillStyle = "#c8102e"; c.fillRect(10, Y + 10, 86, 20);
       this.text(c, "KRUNCH NEWS", 15, Y + 25, 15, "#fff");
@@ -427,6 +451,10 @@ export class Evening {
     for (const beat of b.studio) {
       const l = LINES[beat.key];
       if (!l) continue;
+      // (A fact with footage puts it up; the next fact, or the sign-off, takes it down. Clive answers over it.)
+      if (beat.fact || !/^brush/.test(beat.key)) dropFoot();
+      const fb = beat.fact ? this.o.footage?.(beat.fact) : null;
+      if (fb) { try { const f = await loadFoot(fb); if (f.imgs.length >= 4) { foot = f; this.mark(`news:footage:${beat.fact}`); } else for (const u of f.urls) URL.revokeObjectURL(u); } catch { /* no footage, then */ } }
       sub = beat.fact ? STRAPS[beat.fact] ?? "" : l.who === "clive" ? sub : "";
       this.mark(`news:${beat.key}`);
       clive = l.who === "clive";
@@ -435,6 +463,7 @@ export class Evening {
     }
     clive = false;
     await this.fade(1, 450);
+    dropFoot();
   }
 
   // ---------- The coach ----------

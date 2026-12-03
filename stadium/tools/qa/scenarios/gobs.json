@@ -1,0 +1,72 @@
+{
+ "name": "gobs",
+ "seed": "qa-gobs",
+ "about": "Owner, 3 Dec: 'make certain NPCs get gobby with Grozz, call him a fat cunt'. Grozz put beside one fan or local after another; he stands still while each one has a go, so the line can be read.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "window.__gobs=[]; window.__hold=false; sc.w.bus.on(e=>{ if(e.type==='gob'){ window.__gobs.push(e.text); window.__gobBy=e.by; window.__hold=true; } }); window.__gi=0; window.__hopF=()=>{ const s=sc.s, pc=sc.pc; if (sc.s.stadium.ending||window.__hold) return; const folk=Object.values(s.actors).filter(a=>a.npc&&(a.npc.job==='fan'||a.npc.job==='local')&&!a.dead&&!a.hiddenIn&&Math.hypot(a.x-pc.x,a.y-pc.y)<40); const a=folk[(window.__gi++)%Math.max(1,folk.length)]; if(a){ pc.x=a.x+1.3; pc.y=a.y+0.2; pc.moveX=pc.moveY=0; } }; window.__hop=setInterval(window.__hopF, 1200); return 'hopping'"
+  },
+  {
+   "do": "until",
+   "event": "gob",
+   "max": 120
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "gob-1"
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__gobBy]; const b=a&&a.npc.bubble; const r=JSON.stringify({by:window.__gobBy, bubble:b&&b.text, until:b&&b.until, tick:sc.s.tick, d:a&&Math.hypot(a.x-sc.pc.x,a.y-sc.pc.y).toFixed(1), talkN:sc.talkN}); window.__hold=false; return r"
+  },
+  {
+   "do": "until",
+   "event": "gob",
+   "max": 120
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "gob-2"
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__gobBy]; const b=a&&a.npc.bubble; const r=JSON.stringify({by:window.__gobBy, bubble:b&&b.text, until:b&&b.until, tick:sc.s.tick, d:a&&Math.hypot(a.x-sc.pc.x,a.y-sc.pc.y).toFixed(1), talkN:sc.talkN}); window.__hold=false; return r"
+  },
+  {
+   "do": "until",
+   "event": "gob",
+   "max": 120
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "gob-3"
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__gobBy]; const b=a&&a.npc.bubble; const r=JSON.stringify({by:window.__gobBy, bubble:b&&b.text, until:b&&b.until, tick:sc.s.tick, d:a&&Math.hypot(a.x-sc.pc.x,a.y-sc.pc.y).toFixed(1), talkN:sc.talkN}); window.__hold=false; return r"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hop); return JSON.stringify(window.__gobs)"
+  }
+ ]
+}

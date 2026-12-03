@@ -78,6 +78,8 @@ const isSecurityJob = (j: string) => SECURITY_JOBS.has(j);
 import { findPath } from "../stadium/nav";
 import { LEADS } from "../stadium/entries";
 import { playOpening } from "./opening";
+import { Highlights } from "./highlights";
+import { BOOT, savedGame, saveLabel, writeSave, type BootChoice, type Save } from "./saves";
 import { assetURL, loadPacks } from "./packs";
 import { Watch, Panel, crumb, report, guard, guarded, protectLoop, restartLoop, watchErrors, setSink, setTickSource, earlier, allReports, type Finding } from "./health";
 import { startSentry, sentryOn } from "./sentry";
@@ -233,10 +235,13 @@ export class StadiumScene extends Phaser.Scene {
     (window as any).__dispatch = (a: any) => dispatch(this.w, a);
     (window as any).__give = (def: string, where: "pocket" | "hand" = "pocket") => spawnItem(this.s, def, where === "hand" ? { k: "hand", a: this.pc.id } : { k: "pocket", a: this.pc.id }).id; // for scripted sessions
     // (For looking at the evening by itself: a test session gives the day it wants the news to be about.)
-    (window as any).__evening = (d: Record<string, unknown> = {}) => { this.evening = playEvening({ audio: this.audio, digest: { ...digest(this.w), ...d } as any, salt: Number(d.salt ?? 0), shez: d.shez !== false, done: (home) => { this.evening = null; this.homeResult = home; (window as any).__eveningDone = home ?? "out"; } }); };
+    (window as any).__evening = (d: Record<string, unknown> = {}) => { this.evening = playEvening({ audio: this.audio, digest: { ...digest(this.w), ...d } as any, footage: (f) => this.hl.forFact(f), salt: Number(d.salt ?? 0), shez: d.shez !== false, done: (home) => { this.evening = null; this.homeResult = home; (window as any).__eveningDone = home ?? "out"; } }); };
     (window as any).__fast = (secs: number) => { for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
     this.startHealth();
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
+    // (Footage for the news: what is drawn over the world, read straight after it is drawn.)
+    this.game.events.on(Phaser.Core.Events.POST_RENDER, () => { if (this.hl.due()) guard("footage", () => this.hl.over(this.game.canvas, !!this.stage?.active)); });
+    (window as any).__hl = this.hl;
     this.bank = new SpriteBank(this);
     this.world = new WorldArt(this);
     // One density everywhere: 32 art pixels to the metre, a square floor and upright faces.
@@ -310,7 +315,13 @@ export class StadiumScene extends Phaser.Scene {
         padding: { x: 7 * DPR, y: 4 * DPR }, wordWrap: { width: 170 * DPR }, align: "center", lineSpacing: 1 * DPR,
       }).setOrigin(0.5, 1).setDepth(1e7 + 1).setVisible(false));
     }
-    this.newGame();
+    // (The title screen's choice: a save is its own day built once, not a new one and then that one.)
+    { const ch = BOOT.choice;
+      // (The quick start's day is a short one: a minute to kick-off, not nine. Run on at sixteen times, nine minutes of
+      // the world took forty seconds on a fast computer; the world's own pace is the limit, not the drawing.)
+      const quick = ch.kind === "quick" || location.search.includes("quickstart");
+      if (ch.kind === "load") { this.newGame(structuredClone(ch.save.campaign), ch.save.kickoffAt ?? 540); this.restoreSave(ch.save); }
+      else { this.newGame(undefined, quick ? 60 : 540); if (quick) this.quickIntro(); } }
     this.keys = this.input.keyboard!.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT") as Record<string, Phaser.Input.Keyboard.Key>;
     this.scale.on("resize", () => this.setZoom());
     // The host frame can change size after load (phones especially): keep the canvas filling it.
@@ -333,10 +344,12 @@ export class StadiumScene extends Phaser.Scene {
     try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
     this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0;
   }
-  newGame(campaign: Campaign = newCampaign()) {
+  /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
+  newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
+    this.quickPending = false; this.hideDead?.(); this.hl.reset();
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
-    setPace({ kickoffAt: 540, calm: true, soft: true });
+    setPace({ kickoffAt, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
     this.clearGore();
     this.introFor(campaign);
@@ -375,6 +388,7 @@ export class StadiumScene extends Phaser.Scene {
       else if (e.type === "fb_var_end") { this.varOn = false; this.varUntil = performance.now() + 6500; }
       if (e.type === "fb_stabbed") { const t0 = performance.now(); this.stabbedAt.set(e.on, t0); this.fellAt.set(e.on, t0 + StadiumScene.STAB_STAND); }
       this.causeCam(e);
+      this.hlEvent(e);
       this.schemeEvent(e);
       this.missionEvent(e);
       hydroEvent(this, e);
@@ -497,6 +511,7 @@ export class StadiumScene extends Phaser.Scene {
     void this.audio.unlock();
     this.started = true;
     this.easeInAt = performance.now();
+    if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
     for (const t of this.bootTimers) clearTimeout(t);
     // (The picture alone for a second; then the top, with the objectives as the small strip, not the big panel the
@@ -509,6 +524,60 @@ export class StadiumScene extends Phaser.Scene {
     ];
   }
   easeInAt = -1e9;
+  /** Quick start from the title screen (owner, 3 Dec: "a quick start button … taking you straight to the match"). */
+  quickPending = false;
+  /** Footage of what he did, for the news after the match. */
+  hl = new Highlights();
+  /** Something he caused that the news can read out: keep a few seconds of it. Which facts it is footage of
+   *  (aftermath.ts `digest`): the clip plays while the newsreader reads that one. */
+  hlEvent(e: any): void {
+    const s = this.s, st = s.stadium!, m = s.match, pcId = st.pc;
+    if (st.ending || !this.started) return;
+    const who = (id: string) => (m && (id === m.officials.referee) ? ["ref_killed"] : s.actors[id]?.fb ? ["player_killed"] : ["killed_one", "killed_many"]);
+    let f: string[] | null = null;
+    switch (e.type) {
+      // (On the pitch it is his doing: the coke and the blades only get there through him.)
+      case "fb_stabbed": f = who(e.on); break;
+      case "fb_headstamp": if (e.n === 0) f = who(e.on); break;
+      case "killed": if (!e.fall && e.by === pcId) f = who(e.who); break;
+      case "flayed": f = ["face"]; break;
+      case "mauled": f = ["mauled"]; break;
+      case "dog_bite": f = ["dog"]; break;
+      case "streak": f = ["streak"]; break;
+      case "pitch_invasion": f = ["invasion"]; break;
+      case "fb_ball_exploded": f = ["ball_exploding"]; break;
+      case "fb_choc_bite": f = ["ball_chocolate"]; break;
+      case "fb_decoy_goal": f = ["ball_decoy"]; break;
+      case "breach": f = ["breach"]; break;
+      case "item_hit": if (m && e.target === m.officials.referee) f = ["ref_hit"]; break;
+      case "smoke": f = ["flares"]; break;
+      case "fb_goal": if (e.by === pcId) f = ["twelfth"]; break;
+    }
+    if (f) this.hl.want(f, s.tick, e.type.startsWith("fb_") ? 320 : 150);
+  }
+  /** The quick start's run to kick-off is under way (no calls ring through it). */
+  quickSkip = false;
+  quickIntro(): void {
+    this.quickPending = true;
+    $("introTitle").textContent = `Quick start: England v ${this.s.match!.teams[1].name}`;
+    $("introText").textContent = "Straight to a seat in the South Stand with a ticket in your pocket, a minute before kick-off (it runs on fast; a tap stops it). Nothing has been fixed: the result is down to the football, and to you from here.";
+  }
+  /** Sat down in the South Stand with a ticket, and the day run on to kick-off at sixteen times. */
+  quickSeat(): void {
+    const s = this.s, pc = this.pc;
+    if (!pc || s.match?.phase !== "pre") return;
+    crumb("boot", "quick");
+    if (!pc.pockets.some((id) => s.items[id]?.def === "ticket")) spawnItem(s, "ticket", { k: "pocket", a: pc.id });
+    // (A seat near the halfway line on the home side; else the nearest seat to it.)
+    let spot = { x: -3, y: 30.6 };
+    if (!areaAt(spot.x, spot.y).seats) for (let r = 0.5; r < 12; r += 0.5) { const t = [[r, 0], [-r, 0], [0, r], [0, -r]].map(([dx, dy]) => ({ x: spot.x + dx, y: spot.y + dy })).find((p) => areaAt(p.x, p.y).seats); if (t) { spot = t; break; } }
+    pc.x = spot.x; pc.y = spot.y; pc.moveX = pc.moveY = 0; pc.facing = -Math.PI / 2; pc.hiddenIn = undefined;
+    this.walkTo = null; this.pursue = null;
+    dispatch(this.w, { verb: "sit", actor: pc.id });
+    this.camX = this.P.sx(pc.x, pc.y); this.camY = this.P.sy(pc.x, pc.y); this.roomSnap = true;
+    this.skipToKickoff();
+    this.quickSkip = this.skipping;
+  }
   bootTimers: ReturnType<typeof setTimeout>[] = [];
   bootFrames = 0;
   /** The ground has drawn itself: lift the curtain (once; between matches the intro card is enough). */
@@ -783,6 +852,11 @@ export class StadiumScene extends Phaser.Scene {
         if (e.fall) { this.bark("fall", 1, true); setTimeout(() => { a.play("splat", 1); a.play("bodyfall", 1); }, 1300); this.trauma = 1; }
         else a.play("stab", 0.9);
         const who = s.actors[e.who], by = e.by ? s.actors[e.by] : null;
+        // His last noise (owner, 3 Dec: "scream etc when you kill them"): a scream, a plea, or his mum; a woman's own.
+        if (who && !e.fall) {
+          const v = near(e.x ?? who.x, e.y ?? who.y, 30), k = "abcd"[Math.abs(hash(e.who)) % 4], woman = this.spriteFor(who).base === "woman";
+          if (v > 0.05) a.play(`v_die_${k}${woman ? "_f" : ""}` as Clip, 0.35 + v * 0.65, { minGap: 0.4 });
+        }
         if (who) {
           const dx = by ? who.x - by.x : 0, dy = by ? who.y - by.y : 1, l = Math.hypot(dx, dy) || 1;
           this.impact(e.by ?? e.who, e.who, dx / l, dy / l, 2.2, near(e.x, e.y, 35));
@@ -1327,7 +1401,8 @@ export class StadiumScene extends Phaser.Scene {
       case "fstate": if (e.on) { this.stripLine(e.short, e.text, 5200); this.planAt = 0; } break;
       case "fcombo": this.stripLine("TOGETHER", e.text, 6500, e.prep ? 99 : 0); this.audio.blip("done", 0.8); break; // (a combination of his own: now, not after whatever else is talking)
       case "ko_wait": this.stripLine("KICK-OFF", "It waits for you. It starts when you go in.", 6500); break;
-      case "ko_go": this.stripLine("KICK-OFF", e.why === "late" ? "They've waited long enough. Four minutes." : "Four minutes.", 4200); break;
+      // (Say how long it really is: on the quick start's short day it is under a minute, and the run to it says enough.)
+      case "ko_go": { const left = Math.round(KICKOFF_AT - this.s.tick / 60); if (left >= 90 && !this.quickSkip) this.stripLine("KICK-OFF", `${e.why === "late" ? "They've waited long enough. " : ""}${left >= 210 ? "Four minutes." : `${Math.round(left / 60)} minutes.`}`, 4200); break; }
     }
   }
   /** The HUD bits that guide without nagging: the tracked line and the notepad of nearby jobs. */
@@ -1693,7 +1768,8 @@ export class StadiumScene extends Phaser.Scene {
       const choosing = !!this.ring;
       const slow = now < this.reflexUntil ? 0.22 : now < this.slowUntil ? 0.3 : eye ? 0.2 : 1;
       // (Skipping to kick-off: as many steps as fit in most of a frame, whatever the phone can manage.)
-      if (this.skipping && !choosing) { const t0 = performance.now(); let k = 0; while (k++ < 240 && performance.now() - t0 < 24 && this.skipping && !st.ending && this.s.match?.phase === "pre") { stepGame(this.game2); ann.tick(); this.applyInput(); } }
+      // (The quick start's run to kick-off takes more of each frame: nothing is worth watching at that speed.)
+      if (this.skipping && !choosing) { const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === "pre") { stepGame(this.game2); ann.tick(); this.applyInput(); } }
       else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow) / 1000, () => { stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
     });
@@ -2790,7 +2866,7 @@ export class StadiumScene extends Phaser.Scene {
       shirt, trim, shorts: 0x2b3b55, skin: skin2, down: down || !!a.dead, vest: job === "armed" ? 0x2a2d33 : vest, hat: job === "armed" ? 0x15171a : hat, face: borrowed ? null : face,
       girth: isPc ? 1.75 : a.npc?.job === "fan" || a.npc?.job === "local" ? 1.1 + (Math.abs(hash(a.id)) % 5) * 0.08 : 1,
       height: a.seated ? 1.2 : isPc ? 1.75 : 1.8,
-      ring: isPc ? 0xffffff : null,
+      ring: isPc && !this.s.stadium!.ending ? 0xffffff : null,
     };
   }
 
@@ -3408,9 +3484,11 @@ export class StadiumScene extends Phaser.Scene {
         }
       }
       const hx = P.sx(pc.x, pc.y), hy = headTop(P, pc.x, pc.y, 1.75) - 4 * u - (this.stage ? this.liftOf(pc) * P.S : 0);
-      if (!this.finale.on && !this.afterparty.quiet) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
+      // (Not over the end of him: the day is over, and the marker stood where the sim had him, not where he lay.)
+      const over = !!this.s.stadium!.ending;
+      if (!this.finale.on && !this.afterparty.quiet && !over) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
       // What the red button would act on.
-      const at = this.primaryAt;
+      const at = over ? null : this.primaryAt;
       if (at) {
         const pulse = 0.6 + 0.4 * Math.sin(tick * 0.18);
         // (A dark line under the red one, so it reads on a red carpet as well as on tarmac.)
@@ -3552,7 +3630,7 @@ export class StadiumScene extends Phaser.Scene {
     } else if (this.tele) this.tele = null;
     // The match's job: whoever it names gets a warm ring at their feet (the rim alone is lost at the wide
     // spectating zoom).
-    if (pc && this.job?.target && !this.instinct && !this.afterparty.quiet) {
+    if (pc && this.job?.target && !this.instinct && !this.afterparty.quiet && !st.ending) {
       const ja = s.actors[this.job.target];
       if (ja && !ja.dead && ja.fb?.status !== "gone" && onScreen(ja.x, ja.y)) {
         const k = 0.5 + 0.5 * Math.sin(tick * 0.12), u6 = DPR / cam.zoom, jx = P.sx(ja.x, ja.y), jy = P.sy(ja.x, ja.y);
@@ -3567,8 +3645,8 @@ export class StadiumScene extends Phaser.Scene {
       if (at) { const pulse = 0.5 + 0.5 * Math.sin(tick * 0.15); ui.lineStyle(3 * DPR / cam.zoom, 0xf2c94c, 0.4 + 0.5 * pulse).strokeCircle(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * (0.8 + 0.3 * pulse)); }
     }
     // What's in your hand is for: those places pulse (the nearest with its name), or an arrow at the
-    // edge points the way to the nearest. Worked out a few times a second.
-    if (pc && !pc.roof) {
+    // edge points the way to the nearest. Worked out a few times a second. (Not once he's dead or nicked.)
+    if (pc && !pc.roof && !st.ending) {
       if (tick % 15 === 0 || this.itemTgtFor !== (pc.hand ?? "")) { this.itemTgtFor = pc.hand ?? ""; const h = pc.hand ? s.items[pc.hand] : undefined; this.itemTgts = h ? itemTargets(this.w, pc, h) : []; if (h && this.useMode?.item === h.id) this.itemTgts = [...this.itemTgts, ...this.hands.peopleFor(h)]; }
       const v = cam.worldView, u2 = DPR / cam.zoom, pad = 30 * u2, padT = 90 * u2, padB = 150 * u2;
       let labelled = false;
@@ -3707,7 +3785,8 @@ export class StadiumScene extends Phaser.Scene {
     // (Sat watching with the commentators on something: the crowd's chatter waits, so their caption isn't covered.)
     const hush = !!this.pc?.seated && this.boothHolds();
     const others = [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local"))).slice(0, pcTalk ? 1 : 2);
-    const talkers = [...(pcTalk ? [pc!] : []), ...others].slice(0, this.bubbles.length);
+    // (Under the end-of-him card nobody speaks: the word and its one line are the writing.)
+    const talkers = document.body.classList.contains("deadcard") ? [] : [...(pcTalk ? [pc!] : []), ...others].slice(0, this.bubbles.length);
     // The text budget (two pieces at most): speech comes first; boards and the button's line give way to it.
     this.talkN = talkers.length;
     const dots = chatter.filter((a) => near0(a) < 9).slice(0, 3);
@@ -4020,6 +4099,8 @@ export class StadiumScene extends Phaser.Scene {
     st.render({ midX: cam.scrollX + cam.width / 2, midY: cam.scrollY + cam.height / 2, width: cam.width, height: cam.height, zoom: cam.zoom,
       room: this.roomShown, inside: this.insNow, outdoors: wet, time: performance.now() / 1000,
       gateOpen: (id) => !!stad.gates[id] && stad.gates[id].until > s.tick });
+    // (Footage for the news: the world's half of a frame is read here, while it can be.)
+    if (this.hl.due()) this.hl.under(st.canvas);
   }
 
   // ---------- The world ----------
@@ -4982,7 +5063,7 @@ export class StadiumScene extends Phaser.Scene {
         this.rigChalk.setPosition(im.x, im.y - im.displayHeight * 0.55).setDepth(dep + 0.1).setScale(1 / Math.max(0.5, this.cameras.main.zoom / DPR) * 0.9).setVisible(true);
         this.rigChalkSeen = true;
       }
-      if (ready && pc && !pc.hiddenIn && Math.hypot(p.x - pc.x, p.y - pc.y) < 13) {
+      if (ready && pc && !pc.hiddenIn && !this.s.stadium!.ending && Math.hypot(p.x - pc.x, p.y - pc.y) < 13) {
         this.rim(`rig-${id}`, im, dep);
         // The gold ring is for the first time only (a teaching example); once you know the sort of thing, the rim's enough.
         if (this.rules.has(`rig_${id.replace(/_[we]$/, "")}`) || [...this.rules].filter((q) => q.startsWith("rig_")).length >= 2) continue;
@@ -5568,7 +5649,7 @@ export class StadiumScene extends Phaser.Scene {
   private skipStop: (() => void) | null = null;
   stopSkip(): void {
     if (!this.skipping) return;
-    this.skipping = false; this.skipStop?.(); this.skipStop = null;
+    this.skipping = false; this.skipStop?.(); this.skipStop = null; this.quickSkip = false;
     $("skipStrap").hidden = true;
     // (Unless something has paused the world meanwhile, a call or a sheet: that pause is its own.)
     if (this.speed === 16) this.setSpeed(1);
@@ -6716,7 +6797,7 @@ export class StadiumScene extends Phaser.Scene {
   incoming: Record<string, number> = {};
   callWaiting: Record<string, boolean> = {};
   async incomingCall(key: string, name: string, face: string, lines: [string, string, string][], tip = "", tries = 0) {
-    if (this.incoming[key] || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
+    if (this.incoming[key] || this.quickSkip || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
     // Nobody rings in the middle of a chase, a hiding place or another call: the phone stopping the world
     // while they are after him is the last thing wanted. It waits for a quiet moment (up to three minutes,
     // then it is not worth ringing about).
@@ -6985,10 +7066,43 @@ export class StadiumScene extends Phaser.Scene {
       <h2>Ways in you've heard about</h2><div class="log">${LEADS.filter((l) => this.s.stadium!.flags[`lead_${l.id}`]).map((l) => `<p><b>${esc(l.title)}</b> ${esc(l.how)} ${this.s.stadium!.admitted ? "" : `<button class="trk${this.tracked?.kind === "lead" && this.tracked.id === l.id ? " on" : ""}" data-track="lead:${l.id}">${this.tracked?.kind === "lead" && this.tracked.id === l.id ? "Tracking" : "Track"}</button>`}</p>`).join("") || "<p>Nothing yet. Talk to people: locals, staff, the man at the shed.</p>"}</div>
       <h2>What you've heard</h2><div class="log">${this.log.slice(-12).reverse().map((l) => `<p><b>${esc(l.src)}</b> ${esc(l.text)}</p>`).join("") || "<p>Nothing yet.</p>"}</div>`);
   }
-  openGoBack() {
+  openGoBack(note = "") {
     const cps = this.game2.checkpoints;
-    this.sheet("goback", `<h2>Checkpoints</h2><div class="list"><button data-menu="menu">‹ Back</button></div><p>Back to a checkpoint. Everything since then is undone, and the match will not play out the same way.</p>
-      <div class="list">${cps.map((c) => `<button data-cp="${c.id}">${esc(c.label)}</button>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Keep a save here (half-time)</button>` : ""}<button data-new="1">Start a new match day</button></div>`);
+    // (Owner, 3 Dec: "a save feature (can save from the checkpoints)". Each checkpoint can be kept on the phone; the
+    // title screen and the end of him offer it back.)
+    this.sheet("goback", `<h2>Checkpoints</h2><div class="list"><button data-menu="menu">‹ Back</button></div><p>Go back to one: everything since then is undone, and the match will not play out the same way. Or save one on this phone, to carry on from it another time.</p>
+      <div class="list">${cps.map((c) => `<div class="cprow"><button data-cp="${c.id}">Back to: ${esc(c.label)}</button><button data-savecp="${c.id}">Save on phone</button></div>`).join("")}${this.s.match!.phase === "break" && this.s.match!.period === 1 && !cps.some((c) => c.id === "halftime") ? `<button data-keepht="1" class="primary">Make half-time a checkpoint</button>` : ""}<span id="loadSlot"></span><button data-new="1">Start a new match day</button></div><p class="small" id="saveNote">${esc(note)}</p>`);
+    void savedGame().then((sv) => {
+      const n = document.getElementById("saveNote"), slot = document.getElementById("loadSlot");
+      if (n && !note) n.textContent = sv ? `Saved on this phone: ${saveLabel(sv)}.` : "Nothing saved on this phone yet.";
+      if (slot && sv) slot.outerHTML = `<button data-loadsave="1">Load your save: ${esc(saveLabel(sv))}</button>`;
+    });
+  }
+  /** Keep a checkpoint on the phone, with the ones before it. */
+  async saveAt(id: string): Promise<void> {
+    const order = ["arrival", "admission", "kickoff", "halftime"], cps = this.game2.checkpoints.filter((c) => order.indexOf(c.id) <= order.indexOf(id)), cp = cps.find((c) => c.id === id);
+    if (!cp) return;
+    const ok = await writeSave({ v: 1, at: Date.now(), id: cp.id, label: cp.label, round: VENUE.round, campaign: structuredClone(this.game2.campaign), cps, kickoffAt: PACE.base });
+    crumb("save", ok ? `saved ${id}` : "save failed");
+    this.audio.play(ok ? "chime" : "nope", 0.6);
+    if (this.sheetKind === "goback") this.openGoBack(ok ? `Saved on this phone: ${cp.label}. Carry on from it on the title screen, or from the end of a bad day.` : "Couldn't save: this phone won't let the game keep anything (a private window?).");
+  }
+  /** Back to the saved checkpoint: its day built afresh, then the state put back as it was. */
+  loadSave(sv: Save): void {
+    crumb("save", `load ${sv.id}`);
+    this.hideDead(); $("ending").hidden = true; this.closeSheet();
+    this.newGame(structuredClone(sv.campaign), sv.kickoffAt ?? 540);
+    this.restoreSave(sv);
+  }
+  /** (The day for its fixture is already built.) */
+  restoreSave(sv: Save): void {
+    this.game2.checkpoints = sv.cps.map((c) => ({ ...c }));
+    loadCheckpoint(this.game2, sv.id);
+    this.clearGore(); this.setSpeed(1);
+    { const pc0 = this.pc; if (pc0) { $("money").textContent = `£${pc0.money}`; this.camX = this.P.sx(pc0.x, pc0.y); this.camY = this.P.sy(pc0.x, pc0.y); } }
+    $("introTitle").textContent = `Your save: ${sv.label}`;
+    $("introText").textContent = `England v ${this.s.match!.teams[1].name}, the ${sv.round}. Saved ${saveLabel(sv).split(", ").pop()}. You carry on from ${sv.label.toLowerCase()}; the match will not play out the same way.`;
+    this.setZoom();
   }
   openSettings() {
     this.sheet("settings", `<h2>Settings</h2><div class="list"><button data-menu="menu">‹ Back</button>${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>`);
@@ -7025,7 +7139,7 @@ export class StadiumScene extends Phaser.Scene {
     const loop = this.game.loop as unknown as { sleep(): void; wake(seamless?: boolean): void };
     try { loop.sleep(); } catch { /* it will stand still under the evening all the same */ }
     this.evening = playEvening({
-      audio: this.audio, digest: digest(this.w), salt: this.s.tick + this.game2.campaign.fixture, shez: this.game2.campaign.home?.shez ?? true,
+      audio: this.audio, digest: digest(this.w), footage: (f) => this.hl.forFact(f), salt: this.s.tick + this.game2.campaign.fixture, shez: this.game2.campaign.home?.shez ?? true,
       alive: () => { this.frameAt = performance.now(); },
       done: (home) => {
         this.evening = null; this.homeResult = home; crumb("evening", "done");
@@ -7035,8 +7149,37 @@ export class StadiumScene extends Phaser.Scene {
     });
   }
 
+  /** Dead, or nicked (owner, 3 Dec: "remove the front page when you die … a short animation of death or arrest,
+   *  similar to GTA, and allowing you to restart from the checkpoints"). The animation has played (finale.ts) and
+   *  holds, grey; one word lands on it, the day's one line under it, then the ways back. */
+  static DEAD_WORD: Record<string, string> = { shot: "BROWN BREAD", beaten: "BROWN BREAD", fell: "BROWN BREAD", hospital: "WRITTEN OFF", arrested: "NICKED" };
+  showDead() {
+    const st = this.s.stadium!, e = st.ending!, el = $("dead");
+    crumb("ending", `dead:${e.kind}`);
+    $("deadWord").textContent = StadiumScene.DEAD_WORD[e.kind] ?? "DONE";
+    $("deadText").textContent = e.text;
+    el.classList.toggle("nick", e.kind === "arrested");
+    const ways = $("deadWays"); ways.textContent = "";
+    const add = (label: string, data: Record<string, string>, primary = false) => {
+      const b = document.createElement("button"); b.textContent = label; if (primary) b.className = "primary";
+      Object.assign(b.dataset, data); ways.appendChild(b); return b;
+    };
+    // The latest checkpoint first and loudest: that is the one anybody wants.
+    const cps = this.game2.checkpoints.slice().reverse();
+    cps.forEach((c, i) => add(`Back to: ${c.label}`, { cp: c.id }, i === 0));
+    void savedGame().then((sv) => { if (!sv || el.hidden) return; const b = document.createElement("button"); b.textContent = `Load your save: ${saveLabel(sv)}`; b.dataset.loadsave = "1"; ways.insertBefore(b, ways.lastChild); });
+    add("Restart the tournament", { new: "1" }, !cps.length);
+    el.hidden = false; document.body.classList.add("deadcard");
+    // (A thump as the word lands; the music after it.)
+    this.audio.play("punch", 1, { rate: 0.55 }); this.audio.play("bodyfall", 0.8, { rate: 0.7 });
+    this.buzz([60, 40, 120]);
+    setTimeout(() => { if (!el.hidden) void this.audio.music("mus_lose", false); }, 700);
+  }
+  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying"); }
+
   showEnding() {
     const st = this.s.stadium!, e = st.ending!;
+    if (e.kind !== "through" && e.kind !== "eliminated") { this.showDead(); return; }
     $("endTitle").textContent = e.title;
     { const m = this.s.match!; $("endScore").textContent = `${m.teams[0].short} ${m.score[0]}–${m.score[1]} ${m.teams[1].short}`; }
     // (The score is in the line above and in the paper below: it is not said a third time here.)
@@ -7340,13 +7483,15 @@ export class StadiumScene extends Phaser.Scene {
         if (d.ph === "police" || d.ph === "boxer") { this.openPhoneTargets(d.ph); return; }
         void this.placeCall(d.ph); return;
       }
-      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
+      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.hl.dropAfter(this.s.tick); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.hideDead(); this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }
       if (d.extras) { setExtras(!EXTRAS); try { localStorage.setItem("kd-extras", EXTRAS ? "1" : "0"); } catch { /* */ } if (!EXTRAS && this.fp?.on) this.toggleFirstPerson(); this.openSettings(); return; }
       if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's under Checkpoints now if it all goes wrong."); this.openGoBack(); return; }
-      if (d.new) { this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; return; }
+      if (d.new) { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; return; }
+      if (d.savecp) { void this.saveAt(d.savecp); return; }
+      if (d.loadsave) { void savedGame().then((sv) => { if (sv) this.loadSave(sv); else this.hint("Nothing saved on this phone."); }); return; }
       if (d.next) { this.continueTournament(); return; }
       if (d.mute) { this.audio.toggleMute(); this.openSettings(); return; }
       if (d.jobs) { this.openJobs(); return; }
@@ -7371,6 +7516,7 @@ export class StadiumScene extends Phaser.Scene {
     };
     $("sheet").addEventListener("click", onSheetClick);
     $("ending").addEventListener("click", onSheetClick);
+    $("dead").addEventListener("click", onSheetClick);
 
     // E or space: on release, a swing (a haymaker if held), or whatever the main button does.
     window.addEventListener("keyup", (e) => {
@@ -7543,7 +7689,7 @@ const host = $("game");
     // The film first (skippable; ?noopening for tools), and only then the ground: building both at
     // once, two pictures' worth of memory at the same time, was more than a phone would stand.
     if (location.search.includes("noopening")) startGame();
-    else playOpening(startGame);
+    else playOpening((choice) => { if (choice) BOOT.choice = choice; startGame(); });
   });
 }
 

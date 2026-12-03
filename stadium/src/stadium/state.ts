@@ -56,6 +56,8 @@ export interface Npc {
   staged?: number;
   /** What he's just said is part of a scheme: it gets a proper bubble until this tick. */
   told?: number;
+  /** Has had his say about Grozz's size (chatter.ts `stepGobs`): once each. */
+  gobbed?: boolean;
   /** Standing about with others: the middle of the group, and what they're doing (chat, drink, smoke, cheer, idle). */
   group?: { x: number; y: number };
   act?: "chat" | "drink" | "smoke" | "cheer" | "idle";

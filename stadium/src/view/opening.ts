@@ -4,6 +4,7 @@
 // crisps, and the front door. Its own little Phaser game laid over the page, 960 x 540, skippable.
 import Phaser from "phaser";
 import { BRANDS, NewsChrome } from "./newschrome";
+import { savedGame, saveLabel, type BootChoice } from "./saves";
 
 const W = 960, H = 540;
 /** Where the desk and the microphones start in the TV sets (picture rows, of 224), and where the
@@ -747,7 +748,7 @@ function lowRateContext(): AudioContext | undefined {
   try { return new Ctx({ sampleRate: 24000 }); } catch { return undefined; }
 }
 
-export function playOpening(done: () => void): void {
+export function playOpening(done: (choice?: BootChoice) => void): void {
   const host = document.createElement("div");
   host.id = "opening";
   Object.assign(host.style, { position: "fixed", inset: "0", zIndex: "50", background: "#000", display: "flex", alignItems: "center", justifyContent: "center" });
@@ -800,6 +801,23 @@ export function playOpening(done: () => void): void {
   host.appendChild(card);
   let game: Phaser.Game;
   play.addEventListener("click", () => { card.remove(); start(); });
+  // (Owner, 3 Dec: a save to carry on from, and "a quick start button … taking you straight to the match". Both skip
+  // the film; each says where it puts you.)
+  const small = { font: '700 17px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "11px 18px", background: "#14213d", color: "#fff", border: "3px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.15)", maxWidth: "min(88vw, 420px)" };
+  const leave = (choice: BootChoice) => { if (over) return; over = true; host.remove(); done(choice); };
+  const quick = document.createElement("button");
+  quick.textContent = "Quick start: straight to your seat at kick-off ▸";
+  Object.assign(quick.style, small);
+  quick.addEventListener("click", () => leave({ kind: "quick" }));
+  card.appendChild(quick);
+  void savedGame().then((sv) => {
+    if (!sv || !card.isConnected) return;
+    const cont = document.createElement("button");
+    cont.textContent = `Continue your save: ${saveLabel(sv)} ▸`;
+    Object.assign(cont.style, small, { background: "#c8102e" });
+    cont.addEventListener("click", () => leave({ kind: "load", save: sv }));
+    card.insertBefore(cont, play.nextSibling);
+  });
   const start = () => { game = new Phaser.Game({
     type: location.search.includes("opcanvas") ? Phaser.CANVAS : Phaser.AUTO, parent: holder, backgroundColor: "#000000", pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H },

@@ -79,6 +79,8 @@ async function openGame(url, { headless = true } = {}) {
   page.setDefaultTimeout(120000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
+  // (the game's crash guard catches errors in the loop and logs them: those count too)
+  page.on("console", (m) => m.type() === "error" && /\[krel\] caught/.test(m.text()) && errors.push(m.text().slice(0, 300)));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   const pad = new Pad(page);
   await pad.until(() => !!window.__krel && window.__krel.active().includes("Enter"), null, 240000, "the Enter gate");

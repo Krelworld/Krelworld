@@ -1,6 +1,6 @@
 # Project handover
 
-**Updated 3 Dec 2026, late night: WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams) is on the work branch, not deployed (first section). Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Updated 3 Dec 2026, late night: the game is now called Quest of Glory (owner). WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams) is on the work branch, not deployed (first section). Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 ## The end of him, saves, Quick start, footage on the news, the crowd's lip (3 Dec, late night; on the work branch, NOT deployed)
 
@@ -38,6 +38,18 @@ certain NPCs get gobby with Grozz, call him a fat cunt, and to scream etc when y
 - Checks: `test/gobs.test.ts`; sessions `dead-card`, `quick-start`, `gobs`, `highlights-news` (a real match through to
   the news), `footage-3d`; `atrocity.test.ts` moved its knife test to seed "b3" (on "b", since the crowd's lip shifts
   the day, the knifeman is sent off after one stab: a fair match, not a fault).
+- **The name:** the owner renamed the game **Quest of Glory**: the title card, the film's title, the curtain, the
+  pack-loading bar, the browser tab, the newspaper footer and the diagnostics headers. The save store ("knockout-day"),
+  the error-reporting release tag and the `stadium/` folder keep the old name on purpose (saves and reports carry on).
+  The film's own title frame was not seen (skipping the film passes it).
+- **Critic** (Fable, medium, two rounds; CRITIC_LOG.md): pass with leftovers. After round 1: a gob waits until nobody
+  within 7 m of Grozz is speaking and then has the floor; BATTERED for a beating (BROWN BREAD for shot and fell); the
+  HUD and other people's words go from the first frame of the end of him (his own shout stays); the caption on a dark
+  band; "Saved ✓"; a save or Quick start counts as in ("You're in", struck through, no false reward). After round 2:
+  Continue was £20 short (the save is the checkpoint a breath before the entry reward): the reward is paid quietly on
+  load, once a match. Leftovers: the pint on the ground stays bright in the grey; game markers inside viewer footage;
+  a black second before the news after a full-time riot; ordinary bubbles can still overprint (older than this);
+  the blows of a beating not resolved frame by frame in a slow capture.
 - Seen on an emulated iPhone 13 only (headless Chromium); nothing heard.
 
 ## Head stamps, carrying on at a body, and VAR finding no law (3 Dec, night; on the work branch, NOT deployed)

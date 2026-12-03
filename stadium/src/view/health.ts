@@ -200,7 +200,7 @@ const fmtAgo = (iso: string) => { const s = Math.max(0, Math.round((Date.now() -
 export function reportText(build: string, live: Record<string, unknown>, old: Report[]): string {
   const one = (r: Report) => `[${r.when}] ${r.kind}${r.n > 1 ? ` x${r.n}` : ""} at tick ${r.tick}: ${r.msg}\n  state ${JSON.stringify(r.state)}${r.stack ? `\n  ${r.stack.replace(/\n/g, "\n  ")}` : ""}\n  trail ${r.crumbs.map((c) => `${(c.at / 1000).toFixed(1)}s ${c.k}${c.d ? `(${c.d})` : ""}`).join(" > ")}`;
   return [
-    `Knockout Day diagnostics, build ${build}`,
+    `Quest of Glory diagnostics, build ${build}`,
     `${new Date().toISOString()}  ${navigator.userAgent}`,
     `screen ${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}  ${location.search || "(no switches)"}`,
     `now ${JSON.stringify(live)}`,

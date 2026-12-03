@@ -565,9 +565,14 @@ export class StadiumScene extends Phaser.Scene {
     $("introText").textContent = "Straight to a seat in the South Stand with a ticket in your pocket, a minute before kick-off (it runs on fast; a tap stops it). Nothing has been fixed: the result is down to the football, and to you from here.";
   }
   /** Carrying on from inside (a save, or Quick start): the first objective is shown done and is not paid again. */
-  alreadyIn(yes: boolean): void {
+  alreadyIn(yes: boolean, pay = false): void {
     document.querySelector("#intro .goals2 li")?.classList.toggle("done", yes);
-    if (yes) this.mayhemDone.add("in");
+    if (!yes) return;
+    this.mayhemDone.add("in");
+    $("introKo").textContent = "You're in";
+    // (A save is the checkpoint from the moment he got in, a breath before the reward for it: it is paid now, quietly,
+    // so Continue gives back what he had when he saved. Once a match: the sim refuses it if it was paid already.)
+    if (pay && this.pc) { dispatch(this.w, { verb: "payout", actor: this.pc.id, arg: "in" }); $("money").textContent = `£${this.pc.money}`; }
   }
   /** Sat down in the South Stand with a ticket, and the day run on to kick-off at sixteen times. */
   quickSeat(): void {
@@ -7111,9 +7116,9 @@ export class StadiumScene extends Phaser.Scene {
   restoreSave(sv: Save): void {
     this.game2.checkpoints = sv.cps.map((c) => ({ ...c }));
     loadCheckpoint(this.game2, sv.id);
-    this.alreadyIn(!!this.s.stadium!.admitted);
     this.clearGore(); this.setSpeed(1);
     { const pc0 = this.pc; if (pc0) { $("money").textContent = `£${pc0.money}`; this.camX = this.P.sx(pc0.x, pc0.y); this.camY = this.P.sy(pc0.x, pc0.y); } }
+    this.alreadyIn(!!this.s.stadium!.admitted, true);
     $("introTitle").textContent = `Your save: ${sv.label}`;
     $("introText").textContent = `England v ${this.s.match!.teams[1].name}, the ${sv.round}. Saved ${saveLabel(sv).split(", ").pop()}. You carry on from ${sv.label.toLowerCase()}; the match will not play out the same way.`;
     this.setZoom();
@@ -7291,7 +7296,7 @@ export class StadiumScene extends Phaser.Scene {
       for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, q = k % 2 ? 6.5 : 15; c.lineTo(cx2 + Math.cos(a) * q, cy2 + Math.sin(a) * q); }
       c.closePath(); c.fillStyle = i < stars ? "#c8102e" : "#d8d2c2"; c.fill(); c.strokeStyle = "#111"; c.lineWidth = 1.5; c.stroke();
     }
-    c.fillStyle = "#555"; c.font = "italic 13px Georgia, serif"; c.fillText("Knockout Day", W2 - 110, H2 - 14);
+    c.fillStyle = "#555"; c.font = "italic 13px Georgia, serif"; c.fillText("Quest of Glory", W2 - 124, H2 - 14);
     cv.className = "fp"; host.appendChild(cv);
     const row = document.createElement("div"); row.className = "row";
     const share = document.createElement("button"); share.textContent = "Share the front page"; share.className = "primary";
@@ -7692,7 +7697,7 @@ const host = $("game");
   const bar = document.createElement("div");
   bar.id = "packload";
   Object.assign(bar.style, { position: "fixed", inset: "0", zIndex: "60", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", background: "#000", color: "#f2c94c", font: "700 18px 'Barlow Condensed', 'Arial Narrow', sans-serif" });
-  bar.innerHTML = `<div>KNOCKOUT DAY</div><div style="width:min(70vw,360px);height:14px;border:3px solid #f2c94c"><div id="packfill" style="height:100%;width:0;background:#c8102e"></div></div><div id="packtxt" style="font:600 15px 'Barlow',system-ui,sans-serif;color:#ddd">Loading…</div>`;
+  bar.innerHTML = `<div>QUEST OF GLORY</div><div style="width:min(70vw,360px);height:14px;border:3px solid #f2c94c"><div id="packfill" style="height:100%;width:0;background:#c8102e"></div></div><div id="packtxt" style="font:600 15px 'Barlow',system-ui,sans-serif;color:#ddd">Loading…</div>`;
   document.body.appendChild(bar);
   void loadPacks((d, t) => {
     const f = document.getElementById("packfill"), tx = document.getElementById("packtxt");

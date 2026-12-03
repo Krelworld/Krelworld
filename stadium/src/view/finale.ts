@@ -22,7 +22,7 @@ import type { Clip } from "./audio";
 type Pose = "strip" | "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
 type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital" | "beaten";
-const DUR: Record<Kind, number> = { grab: 1500, arrested: 2900, shot: 3000, fell: 2900, hospital: 2300, beaten: 3000 };
+const DUR: Record<Kind, number> = { grab: 1500, arrested: 2900, shot: 3000, fell: 2900, hospital: 2300, beaten: 3600 };
 const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
 
 export class Finale {
@@ -196,13 +196,14 @@ export class Finale {
       // The last one lands; he goes over like a wardrobe, and stays there.
       // (Owner, 3 Dec: "gory if appropriate". Three more as he reels, then the last, then the boot when he's down.)
       const side = Math.cos(p0.facing) >= 0 ? 1 : -1;
-      [0, 230, 460].forEach((at, i) => once(`blow${i}`, at, () => { play(i === 1 ? "hit2" : "hit3", 0.9); sc.spray(p0.x, p0.y, 1.45, side * (i % 2 ? -1 : 1), 0.1, 18 + i * 8, 1.4); sc.cameras.main.shake(160, 0.007); sc.buzz(35); sc.hitStopUntil = performance.now() + 60; }));
-      once("last", 700, () => { play("haymaker", 1); play("hit3", 0.9); sc.spray(p0.x, p0.y, 1.5, side, 0.1, 36, 1.9); sc.gibs(p0.x + side * 0.3, p0.y, 3); sc.cameras.main.shake(260, 0.01); sc.buzz([50, 30, 80]); sc.hitStopUntil = performance.now() + 120; });
-      if (t < 700) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "hit", k: ((t % 230) / 230) * 0.99 });
-      else if (t < 1180) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "fall", k: (t - 700) / 480 });
+      // (Spaced so each one is seen: a blow, a stagger and a spurt, three times, before the last.)
+      [0, 420, 840].forEach((at, i) => once(`blow${i}`, at, () => { play(i === 1 ? "hit2" : "hit3", 0.9); sc.spray(p0.x, p0.y, 1.45, side * (i % 2 ? -1 : 1), 0.1, 18 + i * 8, 1.4); sc.cameras.main.shake(160, 0.007); sc.buzz(35); sc.hitStopUntil = performance.now() + 60; }));
+      once("last", 1250, () => { play("haymaker", 1); play("hit3", 0.9); sc.spray(p0.x, p0.y, 1.5, side, 0.1, 36, 1.9); sc.gibs(p0.x + side * 0.3, p0.y, 3); sc.cameras.main.shake(260, 0.01); sc.buzz([50, 30, 80]); sc.hitStopUntil = performance.now() + 120; });
+      if (t < 1250) P.set(pc.id, { x: p0.x + side * 0.12 * Math.min(1, (t % 420) / 160) * (Math.floor(t / 420) % 2 ? -1 : 1), y: p0.y, facing: p0.facing, pose: "hit", k: ((t % 420) / 420) * 0.99 });
+      else if (t < 1730) P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "fall", k: (t - 1250) / 480 });
       else P.set(pc.id, { x: p0.x, y: p0.y, facing: p0.facing, pose: "lying", k: 1 });
-      once("down", 1160, () => { play("bodyfall", 1); sc.pools.push({ x: p0.x, y: p0.y + 0.1, r: 0.14, max: 2, grow: 0.6 }); sc.cameras.main.shake(200, 0.005); });
-      once("stamp", 1700, () => { play("stomp_crunch", 0.9); play("gore_spurt", 0.7); for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; sc.spray(p0.x, p0.y, 0.25, Math.cos(an), Math.sin(an), 10, 1.4); } sc.cameras.main.shake(180, 0.008); sc.buzz(40); });
+      once("down", 1710, () => { play("bodyfall", 1); sc.pools.push({ x: p0.x, y: p0.y + 0.1, r: 0.14, max: 2, grow: 0.6 }); sc.cameras.main.shake(200, 0.005); });
+      once("stamp", 2250, () => { play("stomp_crunch", 0.9); play("gore_spurt", 0.7); for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; sc.spray(p0.x, p0.y, 0.25, Math.cos(an), Math.sin(an), 10, 1.4); } sc.cameras.main.shake(180, 0.008); sc.buzz(40); });
       fade(a.dur - 450);
     } else if (a.kind === "fell") {
       // The last second of the drop, and what the ground made of him.

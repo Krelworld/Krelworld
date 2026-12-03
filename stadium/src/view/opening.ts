@@ -645,7 +645,7 @@ class OpeningScene extends Phaser.Scene {
     this.sound.stopAll();
     this.tune = null;
     this.music("mus_title", 0.6, false);
-    const title = this.add.text(W / 2, H / 2 - 20, "KNOCKOUT DAY", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "64px", color: "#ffffff", stroke: "#c8102e", strokeThickness: 8 }).setOrigin(0.5).setDepth(4001).setAlpha(0);
+    const title = this.add.text(W / 2, H / 2 - 20, "QUEST OF GLORY", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "64px", color: "#ffffff", stroke: "#c8102e", strokeThickness: 8 }).setOrigin(0.5).setDepth(4001).setAlpha(0);
     const sub = this.add.text(W / 2, H / 2 + 46, "Grozz is going to the match.", { fontFamily: '"Barlow", system-ui, sans-serif', fontSize: "24px", color: "#f2c94c" }).setOrigin(0.5).setDepth(4001).setAlpha(0);
     this.tweens.add({ targets: [title, sub], alpha: 1, duration: 600 });
     await this.wait(2600);
@@ -792,7 +792,7 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   // A title card with a Play button first: phones only allow sound after a tap.
   const card = document.createElement("div");
   Object.assign(card.style, { position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "18px", background: "radial-gradient(circle at 50% 40%, #2a0d10, #000 70%)", zIndex: "1" });
-  card.innerHTML = `<div style="font:700 clamp(40px,9vw,84px)/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #c8102e">KNOCKOUT DAY</div>
+  card.innerHTML = `<div style="font:700 clamp(40px,9vw,84px)/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #c8102e">QUEST OF GLORY</div>
     <div style="font:600 clamp(16px,2.6vw,22px) 'Barlow',system-ui,sans-serif;color:#f2c94c;text-align:center;padding:0 16px">England are in the quarter-finals. Grozz has had enough.</div>`;
   const play = document.createElement("button");
   play.textContent = "Play ▸";

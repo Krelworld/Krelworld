@@ -5,6 +5,7 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 3 Dec | The game is called **Quest of Glory** (title card, film, curtain, loading bar, tab, footer). Internal names (the save store "knockout-day", the error-reporting release tag, the `stadium/` folder) stay, so saves and reports carry on | Owner: "The game should also be renamed \"Quest of Glory\"" |
 | 3 Dec | The end of him (beaten, shot, fell, hospital, nicked) plays out, holds in grey and stamps one word (BROWN BREAD, WRITTEN OFF, NICKED) with the checkpoints under it, latest first; the newspaper front page stays only for full time | Owner: "Remove the front page mechanic when you die… similar to GTA" |
 | 3 Dec | One save slot on the phone, in IndexedDB (a structured copy of the checkpoint, the ones before it and the tournament); written only when he presses "Save on phone"; any storage fault means no save, never a fault | localStorage is too small for a world's state; one slot keeps the title card simple |
 | 3 Dec | Quick start: the quarter-final with a one-minute build-up, Grozz given a ticket and sat in his seat, the clock run to kick-off with calls held off | Owner: "straight to match stream"; the full nine-minute build-up took 38 s to run through |

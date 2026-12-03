@@ -117,7 +117,7 @@ export class PlayTest {
   static clear(): void { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
 
   static text(all: PtSession[]): string {
-    const out: string[] = [`Knockout Day playtests: ${all.length} tester(s)`, ""];
+    const out: string[] = [`Quest of Glory playtests: ${all.length} tester(s)`, ""];
     all.forEach((s, i) => {
       out.push(`Tester ${i + 1} (${s.at}), ${Math.round(s.secs)} s played`);
       for (const [k, label, target] of TARGETS) { const v = s[k] as number | undefined; out.push(`  ${label}: ${v === undefined ? "never" : v + " s"} (target < ${target} s) ${v !== undefined && v <= target ? "PASS" : "MISS"}`); }

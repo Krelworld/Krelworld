@@ -1,4 +1,4 @@
-# Knockout Day (in `stadium/`)
+# Quest of Glory (in `stadium/`; called Knockout Day until 3 Dec)
 
 A darkly comic, adult British football-hooligan sandbox for phones (portrait iPhone first, mobile browser).
 You are Grozz: fat, bald, late forties, exceptionally stupid, morally bankrupt. Two objectives, always:

@@ -1,0 +1,100 @@
+{
+ "name": "blow-probe",
+ "seed": "qa-rage",
+ "about": "Does a footballer who hits somebody play his strike sheet (punch, kick, headbutt, stab), or fall back to the lunge? Same set-up as rage-watch; 90 s of play, then the record.",
+ "everyMs": 600000,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__give('powder','pocket'); return 'bag in pocket'"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 66.1,
+   "r": 0.4,
+   "max": 40
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Put in HOME pipe"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"3\"]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "const eng=sc.s.match.teams[0].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'); const p=eng[6]; const id=window.__give('knife','hand'); const it=sc.s.items[id]; sc.pc.hand=null; it.loc={k:'hand',a:p.id}; p.hand=id; return 'knife to '+p.name"
+  },
+  {
+   "do": "eval",
+   "js": "window.__blows=[]; sc.w.bus.on((e)=>{ if(e.type!=='fb_assault'||e.fatal) return; const by=sc.s.actors[e.by]; setTimeout(()=>{ const r=sc.react.get(e.by), l=sc.lunge.get(e.by); window.__blows.push({kind:e.kind, react: r? r.sheet: null, lunge: !!l && !r}); }, 30); }); return 'hooked'"
+  },
+  {
+   "do": "wait",
+   "s": 90
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(window.__blows)"
+  }
+ ]
+}

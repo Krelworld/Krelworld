@@ -192,7 +192,8 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
   const cap = `MEANWHILE: ${sideName(w, teamOf(pipe)).toUpperCase()}'S DRINKS`, cap2 = drinker(w, pipe), toasts = (sc.vars[`toasts_${pipe}`] = (sc.vars[`toasts_${pipe}`] ?? 0) + 1);
   const who = cap2 ? cap2.name.split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()!.toUpperCase() : "";
   // (Fetched, the camera sits between him and the lad beside him.)
-  const ds = cap2 && fetched(w, cap2) ? { x: drinkSpot(pipe).x + 0.5, y: drinkSpot(pipe).y } : cap2 ? { x: cap2.x, y: cap2.y } : end;
+  // (At the hotel, framed up toward the wall where the lad goes down: lower, the parked coach's roof took half of it.)
+  const ds = cap2 && fetched(w, cap2) ? (pipe === "away" ? { x: drinkSpot(pipe).x + 0.8, y: drinkSpot(pipe).y - 0.8 } : { x: drinkSpot(pipe).x + 0.5, y: drinkSpot(pipe).y }) : cap2 ? { x: cap2.x, y: cap2.y } : end;
   if (cap2 && fetched(w, cap2)) sc.vars[`fetch_${pipe}`] = tick + Math.round((CUT_HATCH + CUT_END) * 60) - 6;
   const beats = [
     ...(first ? [{ at: 0, ms: CUT_HATCH * 1000, cut: true, caption: "", x: h.x, y: h.y - 0.6 }] : []),

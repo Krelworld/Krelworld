@@ -556,6 +556,13 @@ export class StadiumScene extends Phaser.Scene {
         else { a.play("groan", vol, { muffle, minGap: 2 }); a.play("goal_roar", vol * 0.25, { muffle: 0.5, minGap: 0.1 }); }
         break;
       case "fb_kickoff": case "fb_period_start": a.play("whistle", vol * 0.8, { muffle, minGap: 1 }); break;
+      case "fb_rage": {
+        // He's on his way to somebody: have the files for the blow here before he gets there (the first blow of
+        // the match otherwise asks for them as it lands, and gets the lunge).
+        const by = s.actors[e.by];
+        if (by) { const { base } = this.spriteFor(by); for (const k of ["punch", "kick", "headbutt", "stab"]) this.bank.srcOf(base, k); }
+        break;
+      }
       case "fb_assault": {
         // A man got at hits somebody (football/ai.ts strike): he throws it (his own punch, kick, head or stab sheet
         // if the footballers have one; else the lunge at him), the blow, the crowd, a little blood; the thud.
@@ -2872,9 +2879,13 @@ export class StadiumScene extends Phaser.Scene {
       g.fillStyle(top, alpha).fillPoints(pts.map((p) => scr(p, P.standing ? h : 0)) as any, true);
       g.lineStyle(1, 0x000000, 0.35 * alpha).strokePoints(pts.map((p) => scr(p, P.standing ? h : 0)) as any, true);
     };
+    // (A cut-away to the hotel's dock looks over the parked coach: its roof hid the lad who goes down there.
+    // While the cut is on, the coach stays out of the picture.)
+    const cutAt = this.sceneOn ? this.cine?.focus : null;
     for (const v of Object.values(st.vehicles)) {
       if (!onScreen(v.x, v.y, 220)) continue;
       const isBus = v.kind === "bus";
+      if (isBus && cutAt && !v.drivenBy && Math.hypot(cutAt.x - v.x, cutAt.y - v.y) < 12 && cutAt.y < v.y - 2) continue;
       const len = isBus ? BUS_LEN : LORRY_LEN, wid = isBus ? BUS_WID : LORRY_WID, h = isBus ? 3.2 : 3;
       const team = isBus ? m.teams[1] : null;
       const depth = v.y + Math.abs(Math.sin(v.facing)) * len / 2 + Math.abs(Math.cos(v.facing)) * wid / 2;

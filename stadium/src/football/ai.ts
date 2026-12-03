@@ -4,6 +4,8 @@ import { DT, type Actor } from "../core/types";
 import { clamp, pointSegment } from "../core/vec";
 import type { World } from "../core/world";
 import { maybePhantomFoul } from "./authority";
+import { hasProp } from "../core/items";
+import { queueSub } from "./restarts";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH, TUNE } from "./config";
 import { busy, celebrate, chainOf, stepBusy } from "./prep";
@@ -273,6 +275,19 @@ function clatter(w: World, m: MatchState, a: Actor, victim: Actor, power: number
   w.bus.emit({ type: "fb_clattered", t: tick, by: a.id, on: victim.id, team: a.fb!.team, power, offBall });
 }
 
+/** In him, in the middle of play. He goes down and stays down; he's carried off at the next stoppage, and the referee,
+ *  if he sees it, sends the other one off (with the knife still in his hand). */
+function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
+  const tick = w.state.tick, vf = victim.fb!;
+  vf.stunUntil = Math.max(vf.stunUntil, tick + 60 * 40);
+  victim.vx = victim.vy = 0;
+  w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y });
+  // (The referee stops it a few seconds later, when he's taken in what he's seen: the man on the floor first.)
+  m.pending.push({ kind: "foul", t: tick + 150, x: victim.x, y: victim.y, team: a.fb!.team, actor: a.id, victim: victim.id, severity: 2.4 });
+  // (Not straight off: he lies there a good while first. Carried off at the first stoppage after that.)
+  vf.carryAt = tick + 60 * 12;
+}
+
 function tackle(w: World, m: MatchState, a: Actor, carrier: Actor, tm: TeamMods | null = null, lunge = false): void {
   const s = w.state, tick = s.tick, fb = a.fb!, cf = carrier.fb!, rng = s.rng.match, b = m.ball;
   if (tm) {
@@ -431,6 +446,8 @@ export function stepPlayers(w: World, m: MatchState): void {
   const ownerTeam: number = owner?.fb ? owner.fb.team : -1;
   const mods = m.mods;
 
+  // The stabbed, once they've lain there long enough: carried off at the next stoppage.
+  for (const l of lists) for (const a of l) if (a.fb!.carryAt && tick >= a.fb!.carryAt) { a.fb!.carryAt = 0; a.fb!.stunUntil = Math.max(a.fb!.stunUntil, tick + 60 * 60); queueSub(w, m, a, "stabbed"); }
   for (const t of [0, 1] as TeamIdx[]) {
     const mates = lists[t], opps = lists[other(t)], dir = dirOf(m, t);
     const offLine = offsideLine(m, opps, dir);
@@ -674,6 +691,9 @@ function placeMan(w: World, m: MatchState, a: Actor, mm: ManMods, p: { x: number
     for (const o of opps) {
       if (o.fb!.role === "GK" || isDown(o, tick) || Math.hypot(o.x - a.x, o.y - a.y) > 1.9) continue;
       if (m.ball.owner === o.id) { m.ball.owner = null; m.ball.vx = o.vx * 0.4; m.ball.vy = o.vy * 0.4; m.ball.freeUntil = tick + 6; }
+      // Somebody gave him a blade (stadium/scheme_special.ts): he uses it.
+      const blade = a.hand ? w.state.items[a.hand] : undefined;
+      if (blade && blade.loc.k === "hand" && hasProp(blade, "sharp")) { stab(w, m, a, o); break; }
       clatter(w, m, a, o, 0.55, true);
       m.pending.push({ kind: "foul", t: tick, x: o.x, y: o.y, team: fb.team, actor: a.id, victim: o.id, severity: rndRange(rng, 0.3, 0.9) });
       break;

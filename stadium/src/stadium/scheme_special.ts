@@ -281,7 +281,23 @@ function actions(): SchemeAction[] {
     // (There was a lever to flush the wrong pipe while the drinks waited. They don't wait now: owner, 3 Dec, the
     // pipe's payoff runs straight on into the drinks being poured and drunk.)
   }
+  // He asked for one (afterLine): a man out for blood, a knife in Grozz's pocket, and a yard between them.
+  out.push({ id: "arm", label: "Give him the knife", hint: "He keeps it for the match. Whoever's nearest of theirs gets it.", priority: 74,
+    can: (w, pc) => (pc.id === w.state.stadium!.pc && bladeOf(w, pc) && armable(w, pc) ? null : "no"),
+    run: (w, pc) => {
+      const k = bladeOf(w, pc)!, f = armable(w, pc)!;
+      moveItem(w.state, k.id, { k: "hand", a: f.id });
+      if (f.npc) say0(w, f, f.fb!.team === 0 ? "Now we win. Now we definitely win." : "Thank you, English. Very kind.", 3);
+      w.bus.emit({ type: "special_armed", t: w.state.tick, by: pc.id, to: f.id, team: f.fb!.team, item: k.id });
+    } });
   return out;
+}
+const bladeOf = (w: World, pc: Actor): Item | undefined => carried(w, pc).find((i) => i.def === "knife");
+/** A footballer on the KILL talk (what three lines do), hands empty, within reach. */
+function armable(w: World, pc: Actor): Actor | undefined {
+  const s = w.state, l = s.stadium?.mstates ?? [];
+  const killers = new Set(l.filter((x) => x.id === "talk" && x.kind === "kill").flatMap((x) => x.who));
+  return [...killers].map((id) => s.actors[id]).filter((a) => a?.fb && a.fb.status === "playing" && !a.dead && !a.hand && !a.hiddenIn && dist(a, pc) < 1.8).sort((p, q) => dist(p, pc) - dist(q, pc))[0];
 }
 
 /** What pressing it will do, for the line over the button (outcomes.ts). Null: not one of this file's. */

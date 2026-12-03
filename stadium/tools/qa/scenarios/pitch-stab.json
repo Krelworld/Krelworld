@@ -1,0 +1,145 @@
+{
+ "name": "pitch-stab",
+ "seed": "qa-stab",
+ "about": "Owner, 3 Dec: what Grozz has done to the match shown as it happens. An England man on the KILL talk with a knife; from a seat in the South Stand, the cut-away to the stabbing.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s; const eng=s.match.teams[0].squad.map(id=>s.actors[id]).filter(a=>a.fb.status==='playing'&&a.fb.role!=='GK'); s.stadium.mstates=[{id:'talk',kind:'kill',team:0,who:eng.map(a=>a.id),group:'special',from:s.tick,cause:'Home Advantage'}]; window.__give('knife','hand'); const k=sc.pc.hand; sc.pc.hand=null; const man=eng[6]; s.items[k].loc={k:'hand',a:man.id}; man.hand=k; window.__man=man.id; s.stadium.flags.koGo = s.tick; window.__fast(Math.max(0, 560 - s.tick / 60)); return 'armed '+man.name",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 28.0,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 30.6,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "seated"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, man=s.actors[window.__man]; const opp=s.match.teams[1].squad.map(id=>s.actors[id]).find(a=>a.fb.status==='playing'&&a.fb.role!=='GK'); window.__opp=opp.id; clearInterval(window.__iv); window.__iv=setInterval(()=>{ if (s.match.phase==='live' && !opp.fb.stunUntil) {} if (s.match.phase==='live') { opp.x=man.x+1; opp.y=man.y; } }, 30); return 'opp '+opp.name+' kept by '+man.name+' phase '+s.match.phase"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 90
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__iv); return 'stabbed'"
+  },
+  {
+   "do": "shot",
+   "name": "cut-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-1"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-2"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-3"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-4"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-5"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-6"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-7"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-8"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "shot",
+   "name": "cut-9"
+  },
+  {
+   "do": "wait",
+   "s": 0.45
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

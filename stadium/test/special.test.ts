@@ -314,3 +314,36 @@ test("the Visitors' Special is the same every time for the same seed", () => cal
   assert.equal(a, b);
   assert.ok(JSON.parse(a).r.doneAt > 0);
 }, true));
+
+test("three lines and a knife: give it him and, in play, he stabs the nearest of theirs; the ref sends him off", () => {
+  setPace({ kickoffAt: 20, calm: true });
+  try {
+    const g = createGame("special-knife"), w = g.w, s = w.state, pc = s.actors[s.stadium!.pc], ev = events(g);
+    const eng = s.match!.teams[0].squad.map((id) => s.actors[id]).filter((a) => a.fb!.status === "playing" && a.fb!.role !== "GK");
+    let man = eng[5];
+    // (What three lines down England's pipe leave them on: fstates.ts's KILL team talk.)
+    s.stadium!.mstates = [{ id: "talk", kind: "kill", team: 0, who: eng.map((a) => a.id), group: "special", from: s.tick, cause: "Home Advantage" }];
+    const knife = spawnItem(s, "knife", { k: "pocket", a: pc.id });
+    pc.x = man.x + 1; pc.y = man.y;
+    const o = options(w, pc, null).find((x) => x.label === "Give him the knife");
+    assert.ok(o, options(w, pc, null).map((x) => x.label).join(" | "));
+    assert.equal(whatItDoes(w, pc, o!), "He keeps it for the match. Whoever's nearest of theirs gets it.");
+    assert.equal(dispatch(w, o!.action!).ok, true);
+    assert.equal(knife.loc.k, "hand"); man = s.actors[(knife.loc as any).a];
+    assert.ok(man.fb && man.fb.team === 0 && Math.hypot(man.x - pc.x, man.y - pc.y) < 1.8, "the nearest of them");
+    pc.x = -60; pc.y = 60;
+    let k = 0;
+    while (s.match!.phase !== "live" && k++ < 60 * 900) stepGame(g);
+    assert.equal(s.match!.phase, "live", "kicked off");
+    assert.equal(man.hand, knife.id, "still got it");
+    // In play: keep one of theirs at his elbow till it happens.
+    const opp = s.match!.teams[1].squad.map((id) => s.actors[id]).find((a) => a.fb!.status === "playing" && a.fb!.role !== "GK")!;
+    let n = 0;
+    while (!ev.some((e) => e.type === "fb_stabbed") && n++ < 60 * 30) { if (s.match!.phase === "live") { opp.x = man.x + 1; opp.y = man.y; } stepGame(g); }
+    const st = ev.find((e) => e.type === "fb_stabbed")!;
+    assert.ok(st && st.by === man.id, "he used it");
+    assert.ok(s.actors[st.on].fb!.stunUntil > s.tick + 60 * 20, "and the other one's going nowhere");
+    run(g, 3);
+    assert.ok(ev.some((e) => e.type === "fb_foul" && e.by === man.id) || ev.some((e) => e.type === "fb_foul_missed" && e.by === man.id), "a foul, seen or not");
+  } finally { setPace({ kickoffAt: 330, calm: false }); }
+});

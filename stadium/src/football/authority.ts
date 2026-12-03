@@ -219,6 +219,8 @@ export function stepOfficials(w: World, m: MatchState): void {
   if (m.pending.length) {
     const keep: Candidate[] = [];
     for (const c of m.pending) {
+      // (One that's to be ruled on in a moment: the referee takes it in first.)
+      if (c.t > tick) { keep.push(c); continue; }
       if (c.kind === "goal") { if (!ruleGoal(w, m, c)) keep.push(c); }
       else if (m.phase !== "live") { /* play had already stopped */ }
       else if (m.mods && m.mods.lawless) {

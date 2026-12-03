@@ -17,6 +17,7 @@ interface Host {
   add: Phaser.GameObjects.GameObjectFactory;
   audio: { play(name: any, volume?: number, opts?: { rate?: number; minGap?: number }): number };
   pcLine: { text: string; until: number } | null;
+  bark(kind: string, chance?: number, force?: boolean): void;
   /** Reaction animations (stadium.ts): who, which sheet, facing what. */
   react: Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number } }>;
   trauma: number;
@@ -60,26 +61,11 @@ function kit(sc: Host): Kit {
   return k;
 }
 
-const said = new Map<string[], number>();
-const AWAY: Record<string, string[]> = {
-  filth: ["Enjoy your piss and shit, you fucking foreign cunts.", "There you go, lads. Proper English hospitality.", "Get that down you, you continental shitbags."],
-  powder: ["Bit of Bolivian for the Bolivians. Or whoever you are.", "Have a bit of that, you greasy bastards.", "Go on. Go fucking mental, you foreign wankers."],
-  rocket_tonic: ["Drink up, you foreign ponces.", "Cheers, you cunts."],
-  sleepy_syrup: ["Night night, you foreign cunts.", "Sweet dreams, you slags."],
-  dodgy_electrolytes: ["Have a sip of that, you dozy twats.", "Electrolytes. Whatever the fuck they are."],
-};
-const HOME: Record<string, string[]> = {
-  filth: ["...Shit. That's ours. Builds character, that.", "It's only a bit of shit, lads. Toughen you up."],
-  powder: ["Proper English breakfast for the lads.", "Bit of marching powder. For the boys.", "Go on, lads. Fucking kill 'em."],
-  rocket_tonic: ["Get that down you, lads.", "That's for England, that."],
-  sleepy_syrup: ["...Was that ours? That was ours.", "They'll be fine. Probably."],
-  dodgy_electrolytes: ["Brain food, lads.", "...Which pipe was that?"],
-};
-function spikeLines(token: string, pipe: Pipe, dose: number): string[] {
-  const k = token === "ronson_filth" || token === "pint_filth" ? "filth" : token;
-  const pool = (pipe === "home" ? HOME : AWAY)[k] ?? ["In you go."];
-  // (Coke: the heavy end of the bag gets the heavy end of the pool.)
-  return token === "powder" && dose >= 3 ? pool.slice(-1) : token === "powder" ? pool.slice(0, -1) : pool;
+/** Which of his voiced pools (assets/audio/pcvoices.json, tools/grozz_barks.py) goes with what he's putting in where. */
+function spikePool(token: string, pipe: Pipe): string {
+  const k = token === "ronson_filth" || token === "pint_filth" ? "filth" : token === "powder" ? "coke" : token;
+  if (pipe === "home") return k === "filth" || k === "coke" ? `spike_home_${k}` : "spike_home_other";
+  return `spike_away_${({ rocket_tonic: "tonic", sleepy_syrup: "syrup", dodgy_electrolytes: "lytes" } as Record<string, string>)[k] ?? k}`;
 }
 /** Their captain with it in his hand: who, what, and when it's at his lips. */
 let drinking: { id: string; token: string; t0: number } | null = null;
@@ -223,13 +209,8 @@ export function hydroEvent(sc: Host, e: any): void {
       later(300, () => a.play("gulp", 0.5));
       later(STAMP_SECS * 1000, () => a.play("detector_ok", 0.45));
       break;
-    case "special_spike": {
-      // What he says as it goes in (owner, 3 Dec: "a little phrase when he spikes the pump"). Never the same twice running.
-      const pool = spikeLines(e.token, e.pipe, e.dose ?? 0), k = (said.get(pool) ?? -1) + 1;
-      said.set(pool, k);
-      sc.pcLine = { text: pool[k % pool.length], until: performance.now() + 2400 };
-      break;
-    }
+    // What he says as it goes in, in his own voice (owner, 3 Dec: "a little phrase when he spikes the pump").
+    case "special_spike": sc.bark(spikePool(e.token, e.pipe), 1, true); break;
     case "scheme_play":
       if (e.scheme === "special" && e.whole && e.drinker) drinking = { id: e.drinker, token: e.token, t0: performance.now() + e.drinkAt * 1000 };
       break;

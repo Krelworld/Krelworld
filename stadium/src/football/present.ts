@@ -87,6 +87,8 @@ export function present(e: GameEvent, w: World): Cue | null {
       return { key: "freekick", rank: 1, p: 0.2 };
     case "fb_foul_missed": return (e.severity ?? 0) > 0.7 ? { key: "foul_missed", rank: 2 } : null;
     case "fb_offside": return e.wrong ? { key: "offside_wrong", rank: 2 } : { key: "offside", rank: 1, p: 0.35 };
+    // (No line bank of its own: the booth calls the man on the floor, deadpan, and the card that follows.)
+    case "fb_stabbed": return { key: "injury_down", rank: 4, weird: 2, who: e.on };
     case "fb_injury": return e.leaves ? { key: "injury_off", rank: 3, who: e.id } : { key: "injury_down", rank: 2, who: e.id };
     case "fb_sub": return e.reason === "arrested" ? { key: "sub_arrested", rank: 3, weird: 1 } : { key: "sub", rank: 1, p: 0.6 };
     case "fb_removed": return { key: e.reason === "arrested" ? "removed_arrested" : "removed", rank: 4, weird: 1, who: e.id };

@@ -1,5 +1,12 @@
 // Walkability grid and A* for people who are not the player.
 import { BOUNDS, SOLID, solidKey } from "./layout";
+import { HL, HW } from "../football/config";
+
+/** The playing surface and the pitchside verge round it (layout.ts zones "pitch" and "verge"). Nobody walks across it to get somewhere else (owner, 3 Dec: "so
+ *  many people additional to the players on the pitch"): a path that neither starts nor ends on it goes round,
+ *  unless there is no way round, and then it pays dearly for every metre of grass. */
+const onField = (x: number, y: number) => Math.abs(x) < HL + 5 && Math.abs(y) < HW + 5;
+const FIELD_COST = 12;
 
 const CELL = 1;
 export const GW = Math.ceil(BOUNDS.w / CELL), GH = Math.ceil(BOUNDS.h / CELL);
@@ -86,6 +93,7 @@ export function findPath(ax: number, ay: number, bx: number, by: number): number
   gen++;
   heap.length = 0; heapF.length = 0;
   const h = (c: number) => Math.hypot(cx(c) - cx(goal), cy(c) - cy(goal));
+  const keepOff = !onField(ax, ay) && !onField(bx, by);
   stamp[start] = gen; gScore[start] = 0; came[start] = -1;
   push(start, h(start));
   let found = false, iter = 0;
@@ -102,7 +110,7 @@ export function findPath(ax: number, ay: number, bx: number, by: number): number
       const n = ny * GW + nx;
       if (g[n] || closed[n] === gen) continue;
       if (dx && dy && (g[y * GW + nx] || g[ny * GW + x])) continue; // no corner cutting
-      const ng = gc + (dx && dy ? 1.414 : 1);
+      const ng = gc + (dx && dy ? 1.414 : 1) * (keepOff && onField(cx(n), cy(n)) ? FIELD_COST : 1);
       if (stamp[n] === gen && gScore[n] <= ng) continue;
       stamp[n] = gen; gScore[n] = ng; came[n] = c;
       push(n, ng + h(n));
@@ -116,19 +124,21 @@ export function findPath(ax: number, ay: number, bx: number, by: number): number
   const out: number[] = [];
   let anchor = 0;
   for (let i = 2; i < cells.length; i++) {
-    if (!clearLine(g, cells[anchor], cells[i])) { anchor = i - 1; out.push(cx(cells[anchor]), cy(cells[anchor])); }
+    if (!clearLine(g, cells[anchor], cells[i], keepOff)) { anchor = i - 1; out.push(cx(cells[anchor]), cy(cells[anchor])); }
   }
   out.push(bx, by);
   return out;
 }
 
-function clearLine(g: Uint8Array, a: number, b: number): boolean {
+function clearLine(g: Uint8Array, a: number, b: number, keepOff = false): boolean {
   const x0 = cx(a), y0 = cy(a), x1 = cx(b), y1 = cy(b);
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
   for (let i = 1; i < n; i++) {
     const t = i / n;
     const c = toCell(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
     if (g[c]) return false;
+    // (Nor a corner cut across the grass that the path itself went round.)
+    if (keepOff && onField(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) && !(onField(x0, y0) && onField(x1, y1))) return false;
     // Check the width of a person too.
     const px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t;
     if (g[toCell(px + 0.4, py)] || g[toCell(px - 0.4, py)] || g[toCell(px, py + 0.4)] || g[toCell(px, py - 0.4)]) return false;

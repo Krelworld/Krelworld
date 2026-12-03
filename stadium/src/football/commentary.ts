@@ -124,6 +124,9 @@ export class Commentator {
         if (e.wrong) this.out(e, "The flag is up. He looked level.");
         else if (this.maybe(0.35)) this.out(e, `Offside against ${this.name(e.by)}.`);
         break;
+      case "fb_stabbed":
+        this.out(e, `${this.name(e.by)} has stabbed ${this.name(e.on)}. In open play. With a knife.`, true);
+        break;
       case "fb_injury":
         this.out(e, e.leaves ? `${this.name(e.id)} cannot continue.` : `${this.name(e.id)} is down and receiving treatment.`, true);
         break;

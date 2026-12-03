@@ -10,6 +10,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 AUDIO = os.path.join(ROOT, "assets", "audio"); BANK = os.path.join(AUDIO, "pcvoices.json")
 GROZZ = "nXDhKLupEAaHUCxelCNx"
 D = "bellowing, gleeful, vindictive, gravelly thick Cockney"
+SPK = "gleeful, sneering, gravelly thick Cockney, under his breath"
 LINES = {
  "strike": [("'Ave a bit of that, you soppy cunt!", D), ("Go on, cry about it!", D + ", mocking"), ("That's your nose gone, sweetheart!", D), ("I've 'ad dinners 'arder than you!", D + ", laughing"),
             ("Tell your mum I said 'ello!", D), ("Oh, I'm enjoyin' this!", "delighted, breathless, gravelly thick Cockney"), ("Bleed, you cunt! Bleed!", D), ("That's for lookin' at me!", D),
@@ -29,6 +30,15 @@ LINES = {
            ("Keep that in there, it suits ya!", D + ", laughing"), ("Shh, shh, shh. Nearly done.", "low, soothing, pleased with himself, gravelly thick Cockney"), ("Carvin' the Sunday roast!", D + ", laughing"),
            ("Sharp, innit? I done it meself!", "proud, gleeful, gravelly thick Cockney"), ("'Ave a shave, son!", D)],
  "lob": [("Catch this, you cunt!", D), ("'Ave a brick!", D), ("Cop that!", D), ("'Ere's your pint back!", D + ", laughing"), ("Fore!", D), ("Right in the fuckin' teeth!", D + ", laughing"), ("One 'undred and eighty!", "bellowing like a darts caller, gleeful, gravelly thick Cockney"), ("Duck! ...Too late!", D + ", laughing")],
+ # Spiking a pipe at the hydration plant (owner, 3 Dec: "a little phrase when he spikes the pump"). By pipe and what goes in.
+ "spike_away_filth": [("Enjoy your piss and shit, you fucking foreign cunts.", SPK), ("There you go, lads. Proper English hospitality.", SPK + ", mock-polite"), ("Get that down you, you continental shitbags.", SPK)],
+ "spike_away_coke": [("Bit of Bolivian for the Bolivians. Or whoever you are.", SPK), ("Have a bit of that, you greasy bastards.", SPK), ("Go on. Go fucking mental, you foreign wankers.", SPK + ", laughing")],
+ "spike_away_tonic": [("Drink up, you foreign ponces.", SPK), ("Cheers, you cunts.", SPK + ", raising an imaginary glass")],
+ "spike_away_syrup": [("Night night, you foreign cunts.", SPK + ", sing-song"), ("Sweet dreams, you slags.", SPK)],
+ "spike_away_lytes": [("Have a sip of that, you dozy twats.", SPK), ("Electrolytes. Whatever the fuck they are.", "puzzled, then shrugging, gravelly thick Cockney")],
+ "spike_home_filth": [("Shit. That's ours. Builds character, that.", "dismayed, then shrugging, gravelly thick Cockney"), ("It's only a bit of shit, lads. Toughen you up.", "reassuring himself, gravelly thick Cockney")],
+ "spike_home_coke": [("Proper English breakfast for the lads.", "proud, gravelly thick Cockney"), ("Bit of marching powder. For the boys.", "proud, conspiratorial, gravelly thick Cockney"), ("Go on, lads. Fucking kill 'em.", "low, fierce, gravelly thick Cockney")],
+ "spike_home_other": [("Get that down you, lads.", "proud, gravelly thick Cockney"), ("Was that ours? That was ours.", "dawning dismay, gravelly thick Cockney"), ("Brain food, lads.", "proud, gravelly thick Cockney"), ("That's for England, that.", "proud, gravelly thick Cockney")],
  "gloat": [("Is that all of ya? I've barely started!", D), ("Form a queue, you cunts! One at a time!", D), ("Best day of me fuckin' life!", "bellowing, overjoyed, gravelly thick Cockney"),
            ("This is better than Christmas!", "bellowing, overjoyed, gravelly thick Cockney"), ("England! England! England! ...Who's next?", "chanting, then low and menacing, gravelly thick Cockney")],
 }

@@ -562,5 +562,105 @@
    "Duck! ...Too late!",
    "pc_duck_too_late"
   ]
+ ],
+ "spike_away_filth": [
+  [
+   "Enjoy your piss and shit, you fucking foreign cunts.",
+   "pc_enjoy_your_piss_and_shit_you_f"
+  ],
+  [
+   "There you go, lads. Proper English hospitality.",
+   "pc_there_you_go_lads_proper_engli"
+  ],
+  [
+   "Get that down you, you continental shitbags.",
+   "pc_get_that_down_you_you_continen"
+  ]
+ ],
+ "spike_away_coke": [
+  [
+   "Bit of Bolivian for the Bolivians. Or whoever you are.",
+   "pc_bit_of_bolivian_for_the_bolivi"
+  ],
+  [
+   "Have a bit of that, you greasy bastards.",
+   "pc_have_a_bit_of_that_you_greasy_"
+  ],
+  [
+   "Go on. Go fucking mental, you foreign wankers.",
+   "pc_go_on_go_fucking_mental_you_fo"
+  ]
+ ],
+ "spike_away_tonic": [
+  [
+   "Drink up, you foreign ponces.",
+   "pc_drink_up_you_foreign_ponces"
+  ],
+  [
+   "Cheers, you cunts.",
+   "pc_cheers_you_cunts"
+  ]
+ ],
+ "spike_away_syrup": [
+  [
+   "Night night, you foreign cunts.",
+   "pc_night_night_you_foreign_cunts"
+  ],
+  [
+   "Sweet dreams, you slags.",
+   "pc_sweet_dreams_you_slags"
+  ]
+ ],
+ "spike_away_lytes": [
+  [
+   "Have a sip of that, you dozy twats.",
+   "pc_have_a_sip_of_that_you_dozy_tw"
+  ],
+  [
+   "Electrolytes. Whatever the fuck they are.",
+   "pc_electrolytes_whatever_the_fuck"
+  ]
+ ],
+ "spike_home_filth": [
+  [
+   "Shit. That's ours. Builds character, that.",
+   "pc_shit_that_s_ours_builds_charac"
+  ],
+  [
+   "It's only a bit of shit, lads. Toughen you up.",
+   "pc_it_s_only_a_bit_of_shit_lads_t"
+  ]
+ ],
+ "spike_home_coke": [
+  [
+   "Proper English breakfast for the lads.",
+   "pc_proper_english_breakfast_for_t"
+  ],
+  [
+   "Bit of marching powder. For the boys.",
+   "pc_bit_of_marching_powder_for_the"
+  ],
+  [
+   "Go on, lads. Fucking kill 'em.",
+   "pc_go_on_lads_fucking_kill_em"
+  ]
+ ],
+ "spike_home_other": [
+  [
+   "Get that down you, lads.",
+   "pc_get_that_down_you_lads"
+  ],
+  [
+   "Was that ours? That was ours.",
+   "pc_was_that_ours_that_was_ours"
+  ],
+  [
+   "Brain food, lads.",
+   "pc_brain_food_lads"
+  ],
+  [
+   "That's for England, that.",
+   "pc_that_s_for_england_that"
+  ]
  ]
 }

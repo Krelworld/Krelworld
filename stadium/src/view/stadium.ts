@@ -360,6 +360,7 @@ export class StadiumScene extends Phaser.Scene {
       this.reactTo(e);
       this.rigEvent(e); prankEvent(this, e);
       this.machineEvent(e);
+      this.causeCam(e);
       this.schemeEvent(e);
       this.missionEvent(e);
       hydroEvent(this, e);
@@ -1825,7 +1826,7 @@ export class StadiumScene extends Phaser.Scene {
     const [text, clip] = pool[pickI];
     this.barked.push(text); if (this.barked.length > Math.min(3, pool.length - 1)) this.barked.shift();
     this.lastBark = now;
-    this.pcLine = { text, until: now + 1700 };
+    this.pcLine = { text, until: now + Math.max(1700, text.length * 50) }; // (long enough to read a long one)
     // In a dress (or a wig): the same lines, in his best strained lady's voice.
     this.audio.play((this.inDrag() ? `${clip}_drag` : clip) as Clip, kind === "takedown" ? 0.7 : 1, { minGap: 0.2 });
   }
@@ -4631,6 +4632,33 @@ export class StadiumScene extends Phaser.Scene {
     this.sceneQ = [{ ...last, ms: Math.min(last.ms, last.long ? 4000 : StadiumScene.CUT_MAX) }]; this.sceneOn = true; document.body.classList.add("scene"); this.nextBeat();
   }
   static CUT_MAX = 2600;
+  /** What he's done to the match, shown as it happens (owner, 3 Dec: "events that you have triggered need to be shown
+   *  on screen, even if it means pausing your control ... players attacking each other; stabbing each other"): a
+   *  look at it, out of the play itself, when it's somewhere he can't see. A stabbing every time; a man on the KILL
+   *  talk flattening somebody, or a man heaving where he stands, now and then (not every one: that's the whole match). */
+  causeAt = 0;
+  causeCam(e: any): void {
+    const s = this.s, m = s.match, st = s.stadium!;
+    if (!m || !/^fb_(stabbed|clattered|heave)$/.test(e.type)) return;
+    if (document.body.classList.contains("refmode") || document.body.classList.contains("fbmode")) return;
+    if (m.phase !== "live" && m.phase !== "restart") return;
+    const nm = (id: string) => (s.actors[id]?.name ?? "").split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()?.toUpperCase() ?? "";
+    const killers = new Set((st.mstates ?? []).filter((x) => x.id === "talk" && x.kind === "kill").flatMap((x) => x.who));
+    let x = e.x as number, y = e.y as number, cap = "";
+    if (e.type === "fb_stabbed") cap = `${nm(e.by)} STABS ${nm(e.on)}`;
+    else if (e.type === "fb_clattered") {
+      const v = s.actors[e.on];
+      if (!e.offBall || !killers.has(e.by) || !v) return;
+      x = v.x; y = v.y; cap = `OUT FOR BLOOD: ${nm(e.by)} FLATTENS ${nm(e.on)}`;
+    } else cap = `${nm(e.id)} BRINGS IT UP`;
+    const now = performance.now(), stab = e.type === "fb_stabbed";
+    if (stab) { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, 150); } }
+    // (Sat watching, the broadcast camera's already on it: present.ts ranks it with the big payoffs.)
+    if ((!stab && now - this.causeAt < 40000) || this.distTo(x, y) < 9 || this.pc?.seated) return;
+    this.causeAt = now;
+    if (this.speed > 1) this.setSpeed(1);
+    this.playScene([{ ms: stab ? 3800 : 2600, focus: { x, y }, caption: cap, zoomAdd: 1, long: stab }]);
+  }
   nextBeat(): void {
     const b = this.sceneQ.shift();
     if (!b) { this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; return; }

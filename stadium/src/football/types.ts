@@ -30,6 +30,8 @@ export interface Footballer {
   tackleLock: number;
   /** Tick until which he is beaten, fouled or on the floor. */
   stunUntil: number;
+  /** Stabbed (ai.ts stab): he lies where he fell, and is carried off at the first stoppage after this tick. */
+  carryAt?: number;
   /** Tick until which he is stuffed with chocolate: out of it like `stunUntil`, but bent double, not flat. */
   full?: number;
   /** Tick until which he is being ill where he stands (on his knees, bringing it up): out of it like `stunUntil`. */

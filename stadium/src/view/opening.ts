@@ -172,6 +172,7 @@ class OpeningScene extends Phaser.Scene {
   /** A shade quicker than the voices were recorded. */
   static readonly RATE = 1.07;
   say(k: string, text: string, who: Person | null, opts: { gap?: number; sub?: boolean } = {}): Promise<void> {
+    (window as unknown as { __opline?: string }).__opline = k; // (for a test session to see which line is up)
     const snd = this.cache.audio.exists(`op_${k}`) ? this.sound.add(`op_${k}`, { rate: OpeningScene.RATE }) : null;
     const objs: Phaser.GameObjects.GameObject[] = [];
     if (who) objs.push(...this.bubble(who, text));

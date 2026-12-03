@@ -1427,7 +1427,7 @@ export class StadiumScene extends Phaser.Scene {
     this.trackT = this.tracked ? trackTarget(this.w, this.tracked) : null;
     if (this.tracked && this.trackT?.done) { this.toastTick(`✓ ${this.trackT.label}`); this.tracked = null; this.trackT = null; }
     if (this.trackT) {
-      const d = Math.round(Math.hypot(this.trackT.x - pc.x, this.trackT.y - pc.y)), short = this.trackT.text.length > 64 ? this.trackT.text.slice(0, 62).replace(/\s+\S*$/, "") + "…" : this.trackT.text;
+      const d = Math.round(Math.hypot(this.trackT.x - pc.x, this.trackT.y - pc.y)), short = this.trackT.text.length > 64 ? (this.trackT.text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? this.trackT.text) : this.trackT.text; // (A whole first sentence, never one cut off with "…": critic, 3 Dec.)
       const html = `<b>★ ${esc(this.trackT.label)}</b> <i>${d} m</i><span>${esc(short)}</span>`;
       if (tEl.innerHTML !== html) tEl.innerHTML = html;
       tEl.hidden = false;
@@ -3872,12 +3872,18 @@ export class StadiumScene extends Phaser.Scene {
     }
     const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
     const rb = $("radarBox"), radarR = rb.hidden ? null : rb.getBoundingClientRect();
+    // (Under the top row, a hint up there counts as the top: a bubble stacked into it made four pieces of writing in a
+    // heap, critic, 3 Dec.)
+    const hn = $("hint"), topBand = Math.max(this.hands.bandBottom(), hn.hidden ? 0 : hn.getBoundingClientRect().bottom);
     this.bubbles.forEach((bt, i) => {
       const a = talkers[i];
       if (!a) { bt.setVisible(false); return; }
       // A comic bubble: same size on screen whatever the zoom, a black pixel outline and a tail.
       const tx = Math.round(P.sx(a.x, a.y)), ty0 = Math.round(headTop(P, a.x, a.y) - 10 * px);
       const lift = this.liftOf(a) * P.S;
+      // (Nobody speaks from off the edge: a speaker who has walked off the side has his bubble go with him, rather than
+      // one pinned to the edge for somebody you can't see. Critic, 3 Dec.)
+      { const v0 = this.cameras.main.worldView; if (a.npc && (tx < v0.x + 4 * px || tx > v0.right - 4 * px || ty0 - lift > v0.bottom)) { bt.setVisible(false); return; } }
       const ambient = !!a.npc && shownChat.includes(a), hintLine = !!a.npc && isHint(a.npc.bubble!.text);
       bt.setVisible(true).setText(a.npc ? a.npc.bubble!.text : pcTalk!).setScale((ambient ? 0.85 : 1) / zz).setAlpha(ambient ? 0.92 : 1);
       const w2 = bt.displayWidth, h2 = bt.displayHeight;
@@ -3888,9 +3894,14 @@ export class StadiumScene extends Phaser.Scene {
       for (let k = 0; k < 6; k++) {
         const hit = placed.find((r) => bx - w2 / 2 < r.x1 + 4 * px && bx + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px);
         if (!hit) break;
+        // Beside it first, on the speaker's side, if that fits on the screen and clear: stacked on top, the upper one's
+        // tail had to stop short at the lower one's words, so you couldn't tell who said it (critic, 3 Dec).
+        const side = tx < (hit.x0 + hit.x1) / 2 ? [hit.x0 - 6 * px - w2 / 2, hit.x1 + 6 * px + w2 / 2] : [hit.x1 + 6 * px + w2 / 2, hit.x0 - 6 * px - w2 / 2];
+        const fits = side.find((x) => x - w2 / 2 >= v.x + 8 * px && x + w2 / 2 <= v.right - 8 * px && !placed.some((r) => x - w2 / 2 < r.x1 + 4 * px && x + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px));
+        if (fits !== undefined && Math.abs(fits - tx) < w2 / 2 + 40 * px) { bx = fits; break; }
         by = hit.y0 - 8 * px;
       }
-      by = Math.max(by, v.y + h2 + (this.hands.bandBottom() + 6) * px);
+      by = Math.max(by, v.y + h2 + (topBand + 6) * px);
       // Not under the radar: slide left of it.
       if (radarR) {
         const rx0 = v.x + (radarR.left * DPR) / zz, ry1 = v.y + (radarR.bottom * DPR) / zz, ry0 = v.y + (radarR.top * DPR) / zz;
@@ -5457,6 +5468,9 @@ export class StadiumScene extends Phaser.Scene {
     // The pinned plan has the place name's spot; it comes back when he's somewhere he shouldn't be.
     wEl.hidden = !where || !!lorryV || (!$("plan").hidden && !(bad && !pc.hiddenIn));
     wEl.classList.toggle("bad", bad && !pc.hiddenIn);
+    // (Somewhere he shouldn't be, the warning has the plan's spot: the objectives over it made three or four pieces of
+    // writing in a dressing room. Critic, 3 Dec.)
+    document.body.classList.toggle("outofplace", !wEl.hidden && bad && !pc.hiddenIn);
     this.updateGuides();
     // One indicator for all of security: the worst attention you are getting.
     let worst = 0;
@@ -7304,7 +7318,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   // (Also the end-of-him dimming: before the match starts the frame loop never gets as far as clearing it, and it
   // would leave the new day's opening invisible and untouchable.)
-  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying", "ending-him"); const bg = this.stage?.world?.bunting; if (bg) bg.visible = true; }
+  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying", "bled", "ending-him"); const bg = this.stage?.world?.bunting; if (bg) bg.visible = true; }
 
   showEnding() {
     const st = this.s.stadium!, e = st.ending!;

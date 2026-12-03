@@ -147,7 +147,7 @@ export class Finale {
     const grabber = (x: number, y: number, facing: number, pose: Pose) => { if (a.g) P.set(a.g.id, { x, y, facing, pose, k: 0 }); };
     // A grab ends in a dip to black (the cut happens in the dark). An ending does not: the picture greys and holds,
     // and the word lands on it (owner, 3 Dec: "a short animation of death or arrest, similar to GTA", no newspaper).
-    const fade = (at: number) => once("fade", at, () => { if (a.kind === "grab") { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); } else document.body.classList.add("dying"); });
+    const fade = (at: number) => once("fade", at, () => { if (a.kind === "grab") { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); } else document.body.classList.add("dying", ...(a.kind === "arrested" ? [] : ["bled"])); });
 
     if (a.kind === "grab" || a.kind === "arrested") {
       // Grabbed: he's on him in a stride; Grozz rocks back.
@@ -245,7 +245,7 @@ export class Finale {
       this.endDone = true;
       // (No dip: the camera stays on him, grey, under the word, until he goes back to a checkpoint.)
       f.classList.remove("on", "mine");
-      document.body.classList.add("dying");
+      document.body.classList.add("dying", ...(a.kind === "arrested" ? [] : ["bled"]));
       sc.startCine(1e9, { focus: a.focus, zoomAdd: a.kind === "shot" ? 0.4 : 1, caption: "" });
     }
   }
@@ -296,7 +296,7 @@ export class Finale {
     this.sc.afterparty.reset(); this.endKind = null; this.endDone = false;
     if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); }
     // (The held, grey picture of the end goes with it.)
-    document.body.classList.remove("dying");
+    document.body.classList.remove("dying", "bled");
     if (this.sc.cine && this.sc.cine.until - performance.now() > 1e8) { this.sc.cine = null; document.body.classList.remove("cine", "cinenear"); }
   }
 }

@@ -14,7 +14,7 @@ const PRES = { studio: { feet: 0.63, scale: 2.5 }, presser: { feet: 0.76, scale:
 const ROOM_SCALE = 1.8, ROOM_X = (W - 400 * ROOM_SCALE) / 2;
 const R = (x: number, y: number) => ({ x: ROOM_X + x * ROOM_SCALE, y: y * ROOM_SCALE });
 const LINES = ["n1", "n2", "s1", "s2", "s3", "n3", "g1", "g2", "k1", "k2", "k3", "g3", "w1", "g4", "w2", "g5", "w3", "k4", "k5", "w5", "k6", "k7", "k8", "g10", "g6", "g7", "w4", "g8", "g9", "g11", "g12", "w6",
-  ...["k1", "g1", "k2", "g2", "k3", "g3", "k4", "k5", "k6", "g4", "k7", "k8", "k14", "k15", "g9", "k16", "g10", "k17", "g5", "k9", "k10", "g6", "k11", "g7", "k12", "g8", "k13"].map((k) => `c_${k}`)];
+  ...["k1", "g1", "k2", "g2", "k3", "g3", "k4", "k5", "k6", "g4", "k7", "k8", "k14", "k15", "g9", "k16", "g10", "k17", "g5", "k9", "k9b", "k10", "g6", "k11", "g7", "k12", "g8", "k13"].map((k) => `c_${k}`)];
 const SFX = ["sting", "tvsmash", "snap", "wail", "door", "pubcheer", "crisps", "fart_wet", "fart_long", "fart_squeak"];
 const CAST = ["fan", "shezleigh", "grozzyjr", "screnton"];
 const ANIMS = ["walk", "idle", "punch", "cheer", "rage", "snap", "throw", "shout", "cry", "tug"];
@@ -727,7 +727,9 @@ class OpeningScene extends Phaser.Scene {
     await say("k17", K, "Or get at the match itself. What goes in their drinks. What ball they're kicking. Who's got the whistle. Could be you in the black, son. Could be you in the shirt.");
     swig(gz);
     await say("g5", G, "I've only got fifty quid.");
-    await say("k9", K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint. Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
+    // (One recording, heard in two halves at his own pause: six sentences in one bubble was a wall. Critic, 3 Dec.)
+    await say("k9", K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint.");
+    await say("k9b", K, "Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
     await say("k10", K, "And there's a pawn shop by the ground. Whatever you happen to... find... he'll give you cash for. No questions.");
     await fart(gz, "fart_wet");
     await say("g6", G, "Ohhh. That's a wet one.");

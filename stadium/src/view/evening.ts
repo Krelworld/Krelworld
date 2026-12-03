@@ -163,7 +163,12 @@ export class Evening {
     // choices. With everything at the top, the news used the top 40% of the screen and black under it.)
     // (A fixed amount, so the picture doesn't jump when a list of choices comes up under it.)
     const lead = document.createElement("div"); Object.assign(lead.style, { flex: "0 0 auto", height: "clamp(0px, calc(100dvh - 620px), 64px)" });
-    host.append(lead, cv, cap, this.opts, this.bar);
+    // (Behind it all, the picture itself, blurred and dark, rather than dead black above and below it on a tall phone:
+    // as the news fills round a phone's footage. Critic, 3 Dec.)
+    const amb = (this.amb = document.createElement("canvas")); amb.width = 40; amb.height = 30;
+    Object.assign(amb.style, { position: "absolute", inset: "0", width: "100%", height: "100%", zIndex: "-1", filter: "blur(28px) brightness(.32) saturate(1.15)", transform: "scale(1.25)", pointerEvents: "none" });
+    host.style.isolation = "isolate"; host.style.overflow = "hidden";
+    host.append(amb, lead, cv, cap, this.opts, this.bar);
     document.body.appendChild(host);
     cv.addEventListener("pointerdown", (e) => this.tapped(e));
     cap.addEventListener("pointerdown", () => this.next());
@@ -241,7 +246,10 @@ export class Evening {
     c.setTransform(K, 0, 0, K, 0, 0);
     if (this.flash > now) { c.fillStyle = `rgba(255,255,255,${Math.min(0.85, (this.flash - now) / 160)})`; c.fillRect(0, 0, LW, LH); }
     if (this.dark > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, this.dark)})`; c.fillRect(0, 0, LW, LH); }
+    if (now - this.ambAt > 180) { this.ambAt = now; try { this.amb?.getContext("2d")?.drawImage(this.cv, 0, 0, 40, 30); } catch { /* not this frame */ } }
   }
+  private amb: HTMLCanvasElement | null = null;
+  private ambAt = 0;
   private pointer: { x: number; y: number; col: string } | null = null;
   private async fade(to: number, ms = 600): Promise<void> { await this.tween(this, { dark: to }, ms); }
   private jolt(ms = 220) { this.shake = performance.now() + ms; }

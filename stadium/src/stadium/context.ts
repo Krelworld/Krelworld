@@ -211,7 +211,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     // Tell him something (belief.ts): it'll get round.
     if (n && d < 3 && (n.job === "fan" || n.job === "local" || n.job === "press" || isSecurity(a)) && n.mode === "routine" && !n.shop) out.push({ label: `Tell ${name} something`, priority: 9, sheet: { kind: "rumour", who: a.id } });
     if (n && n.job !== "player" && n.job !== "official" && !n.shop) push(`Pickpocket ${name}`, 6, { verb: "pickpocket", ...base, target: { k: "actor", id: a.id } });
-    if (hand && can(hand, "give") && d < 1.7) push(`Give ${lc(itemName(hand))} to ${name}`, 3, { verb: "give", ...base, item: hand.id, target: { k: "actor", id: a.id } });
+    if (hand && can(hand, "give") && d < 1.7) push(`Hand ${name} the ${lc(itemName(hand))}`, 3, { verb: "give", ...base, item: hand.id, target: { k: "actor", id: a.id } });
     for (const sid of [pc.hand, ...pc.pockets]) {
       const it = sid ? s.items[sid] : undefined;
       if (it && can(it, "plant") && d < 1.5) push(`Slip the ${lc(itemName(it))} into ${name}'s pocket`, 4, { verb: "plant", ...base, item: it.id, target: { k: "actor", id: a.id } });

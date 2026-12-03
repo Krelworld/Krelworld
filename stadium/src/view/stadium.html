@@ -234,6 +234,8 @@
   /* The end of him (owner, 3 Dec: no newspaper for a death or an arrest): the picture greys and holds, one word lands
      on it, a line under it, and the ways back. */
   body.dying #game canvas { filter: grayscale(.85) contrast(1.15) brightness(.8); transition: filter 1.2s; }
+  /* (Dead, the blood keeps some of its red: greyed to .85 it was nearly nothing on BROWN BREAD. Critic, 3 Dec.) */
+  body.dying.bled #game canvas { filter: grayscale(.5) sepia(.15) contrast(1.15) brightness(.8); }
   #dead { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; padding: 16px max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,.72) 100%); pointer-events: auto; }
   #dead[hidden] { display: none; }
   .cprow { display: flex; gap: 8px; } .cprow > button:first-child { flex: 1; } .cprow > button:last-child { flex: 0 0 auto; }
@@ -418,6 +420,7 @@
   #todo p { margin: 1px 0; font-size: 11.5px !important; line-height: 1.2; font-weight: 600; }
   #todo i { font-style: normal; font-weight: 800; color: #1e5a1e; }
   #todo[hidden], #track[hidden] { display: none; }
+  body.outofplace #plan { display: none; }
   #todo.shut { padding: 4px 7px 3px; opacity: .82; transform: rotate(-1.2deg) scale(.95); transform-origin: left top; }
   #todo.shut b { margin: 0; }
   #instBtn.on { background: #f2c94c; color: #111; }

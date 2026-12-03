@@ -67,7 +67,7 @@
   {
    "do": "until",
    "event": "fb_period_start",
-   "max": 200,
+   "max": 400,
    "speed": 4
   },
   {
@@ -89,7 +89,7 @@
   {
    "do": "until",
    "event": "fb_period_end",
-   "max": 420,
+   "max": 800,
    "speed": 4
   },
   {
@@ -99,7 +99,7 @@
   {
    "do": "until",
    "event": "fb_period_start",
-   "max": 200,
+   "max": 400,
    "speed": 4
   },
   {
@@ -109,7 +109,7 @@
   {
    "do": "until",
    "event": "fb_period_end",
-   "max": 420,
+   "max": 800,
    "speed": 4
   },
   {

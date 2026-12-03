@@ -1,7 +1,7 @@
 {
  "name": "blow-probe",
  "seed": "qa-rage",
- "about": "Does a footballer who hits somebody play his strike sheet (punch, kick, headbutt, stab), or fall back to the lunge? Same set-up as rage-watch; 90 s of play, then the record.",
+ "about": "Does a footballer who hits somebody play his strike sheet, and is the broadcast close on him while he throws it? Same set-up as rage-watch; 90 s of play, then the record (at 60, 250 and 500 ms after each blow: the sheet playing, whether the picture is on him).",
  "everyMs": 600000,
  "steps": [
   {
@@ -86,7 +86,7 @@
   },
   {
    "do": "eval",
-   "js": "window.__blows=[]; sc.w.bus.on((e)=>{ if(e.type!=='fb_assault'||e.fatal) return; const by=sc.s.actors[e.by]; setTimeout(()=>{ const r=sc.react.get(e.by), l=sc.lunge.get(e.by); window.__blows.push({kind:e.kind, react: r? r.sheet: null, lunge: !!l && !r}); }, 30); }); return 'hooked'"
+   "js": "window.__blows=[]; sc.w.bus.on((e)=>{ if(e.type!=='fb_assault'||e.fatal) return; const rec={kind:e.kind,t:e.t??sc.s.tick,look:[]}; window.__blows.push(rec); for (const ms of [60,250,500]) setTimeout(()=>{ const r=sc.react.get(e.by), l=sc.lunge.get(e.by), pl=sc.broadcast.plan, part=pl&&pl.parts[pl.i]; rec.look.push({ms, sheet: r? r.sheet: (l?'lunge':null), close: !!(pl&&pl.key==='assault'&&part&&part.who===e.by), shot: pl? pl.key: null}); }, ms); }); return 'hooked'"
   },
   {
    "do": "wait",

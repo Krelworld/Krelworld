@@ -569,7 +569,9 @@ export class StadiumScene extends Phaser.Scene {
         const by = s.actors[e.by];
         if (by) {
           const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now();
-          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: e.kind === "kick" ? 760 : 700, face: { x: e.x, y: e.y } }); }
+          // (The arm out held half a second at the moment it lands: the broadcast's cut takes a beat to arrive, and a
+          // swing played straight through is over before anybody sees it. Critic, 3 Dec: "no frame shows a blow".)
+          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: 1150, face: { x: e.x, y: e.y }, hold: { from: 380, ms: 550 } }); }
           else this.lunge.set(by.id, { dx: e.x - by.x, dy: e.y - by.y, at: now });
         }
         if (e.fatal) break;
@@ -4441,9 +4443,12 @@ export class StadiumScene extends Phaser.Scene {
     if (pose) { sp.setTexture(pose.tex, pose.frame); if (pose.angle) sp.setAngle(pose.angle); }
     else if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
-      const n = this.frames(`${key}-${re.sheet}`), k = (now - re.at) / re.dur;
+      const n = this.frames(`${key}-${re.sheet}`), t = now - re.at, h = re.hold;
+      // (A blow: up to the frame it lands on, held there, then the rest.)
+      const c = Math.min(n - 2, Math.round(n * 0.68)), f = !h ? Math.floor((t / re.dur) * n)
+        : t < h.from ? Math.floor((t / h.from) * c) : t < h.from + h.ms ? c : c + 1 + Math.floor(((t - h.from - h.ms) / Math.max(1, re.dur - h.from - h.ms)) * (n - c - 1));
       const d = re.face ? dirIndex(Math.atan2(re.face.y - a.y, re.face.x - a.x)) : di;
-      sp.setTexture(`${key}-${re.sheet}`, d * n + Math.min(n - 1, Math.floor(k * n)));
+      sp.setTexture(`${key}-${re.sheet}`, d * n + Math.max(0, Math.min(n - 1, f)));
     } else if (choke > performance.now() && has("choke")) {
       // The takedown: an arm round the neck from behind until he goes limp.
       const n = this.frames(`${key}-choke`), left = (choke - performance.now()) / 750;
@@ -4934,7 +4939,7 @@ export class StadiumScene extends Phaser.Scene {
     this.rimSeen.add(id);
   }
   /** Reaction animations (the report's highest-value art): who's mid-reaction, which sheet, facing what. */
-  react = new Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number } }>();
+  react = new Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number }; hold?: { from: number; ms: number } }>();
   reactTo(e: any): void {
     const s = this.s, pcA = s.actors[s.stadium!.pc];
     const play = (id: string, sheet: string, dur: number, face?: { x: number; y: number }) => {

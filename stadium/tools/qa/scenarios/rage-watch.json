@@ -3,7 +3,7 @@
  "seed": "qa-rage",
  "about": "Owner, 3 Dec: 'I gave England cocaine and a knife, there was no notable aggression from the team. If you give them coke they're supposed to immediately start lumping the other team, maybe even the ref, and if you give them a weapon it gets fatal' and 'give players attack animations'. Three lines down England's pipe, a knife in one of their hands at kick-off, watched from a seat; then 4x.",
  "everyMs": 3000,
- "maxShots": 90,
+ "maxShots": 110,
  "steps": [
   {
    "do": "wait",
@@ -116,6 +116,11 @@
   },
   {
    "do": "until",
+   "event": "qa_none",
+   "max": 0.05
+  },
+  {
+   "do": "until",
    "event": "fb_assault",
    "max": 60
   },
@@ -145,6 +150,11 @@
   },
   {
    "do": "until",
+   "event": "qa_none",
+   "max": 0.05
+  },
+  {
+   "do": "until",
    "event": "fb_assault",
    "max": 40
   },
@@ -170,6 +180,11 @@
   },
   {
    "do": "until",
+   "event": "qa_none",
+   "max": 0.05
+  },
+  {
+   "do": "until",
    "event": "fb_assault",
    "max": 40
   },
@@ -192,6 +207,11 @@
   {
    "do": "wait",
    "s": 2
+  },
+  {
+   "do": "until",
+   "event": "qa_none",
+   "max": 0.05
   },
   {
    "do": "until",

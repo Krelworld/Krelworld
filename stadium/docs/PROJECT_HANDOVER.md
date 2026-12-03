@@ -4,6 +4,20 @@
 
 ## The critic's leftovers from WP8d (3 Dec, evening; on the work branch, NOT deployed)
 
+**Second round (owner: "Fix all the still open issues", and the top row too small and washed out at the top):**
+- **The top row** (`stadium.html`): the score bug, money and buttons about a quarter bigger (30 px tall, 32 px buttons). The
+  grey wash over them was the world's haze and vignette, which sat above the whole interface; `#game` is now its own stacking
+  context (`isolation: isolate`), so they stay over the world only. Seen outside and in the stand; nothing under it crowded.
+- **The evening's picture is one box** (`evening.ts`): the news and the coach close the camera on their pictures, so they fill
+  the same 400×300 box as the home scenes (they had sat small in black bands, and the size changed between scenes). The
+  news' furniture sits inside what the camera sees (`L`..`Rt`); the coach's phone moved in to stay in view.
+- **No LIVE over viewer footage.** **Four or more choices** are a little tighter, clear of "Skip scene".
+- **The body on the death card** (`three/dressing.ts`, `world3d.ts bunting`): the street's bunting is one group of its own, and
+  it comes down while he lies dead (beaten, shot, fell, hospital), back when the card goes.
+- **Insults only from people he can see** (`chatter.ts stepGobs`): same area, nothing in between (`lineOfSight`).
+- **Two people at once** (`tools/qa/scenarios/two-speakers.json`): played; the bubbles stack clear, with Grozz's line too, and a
+  tail now stops short of a bubble below it instead of running through its words.
+
 The owner: "fix the critic leftovers". All five, played on a phone-sized screen (emulated iPhone 13; nothing heard):
 - **No game marks in the news' footage** (`highlights.ts`, `stadium.ts` render, `three/stage.ts redraw`): a footage frame is
   the 3D world alone, drawn once with the rings on the ground hidden (the selection ring, the fight marker's ring, the

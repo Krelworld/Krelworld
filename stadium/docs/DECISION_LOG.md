@@ -5,6 +5,9 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 3 Dec | The world's haze and vignette sit under the interface (`#game` isolated); the top row is a quarter bigger | The owner found the top row tiny and washed out on his phone |
+| 3 Dec | Every evening scene fills one 400×300 box: the camera closes on the news and the coach | The picture changed size between scenes and the news sat in black bands (critic) |
+| 3 Dec | The bunting comes down while he lies dead | It hid his body on the card; bunting overhead for a moment is missed by nobody |
 | 3 Dec | The news' viewer footage is the 3D world alone, drawn without the game's rings for that frame; nothing from the 2D layer | A phone in the crowd never caught the game's markers; blood is in the 3D world, so nothing is lost; a second draw only on the few footage frames, not a flicker on screen |
 | 3 Dec | The dark after the full-time film comes down only as it ends | Seconds of black with only a caption read as broken (critic, twice) |
 | 3 Dec | A bubble that can't be placed clear of the others is not shown | Two lines printed over each other are worse than one |

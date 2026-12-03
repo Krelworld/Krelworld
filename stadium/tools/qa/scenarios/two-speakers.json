@@ -1,0 +1,18 @@
+{
+ "name": "two-speakers",
+ "seed": "qa-two",
+ "about": "Two people beside Grozz say something at the same moment, shoulder to shoulder, and then a third with Grozz himself: no line may be printed over another (critic, 3 Dec).",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  {"do": "wait", "s": 4},
+  {"do": "eval", "js": "sc.closeSheet && sc.closeSheet(); const s=sc.s, pc=sc.pc; const ns=Object.values(s.actors).filter(a=>a.npc&&!a.dead&&(a.npc.job==='fan'||a.npc.job==='local')).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,2); if(ns.length<2) return 'not enough people'; const T=s.tick+900; ns[0].x=pc.x+1.2; ns[0].y=pc.y-0.2; ns[1].x=pc.x+1.7; ns[1].y=pc.y-0.1; ns[0].npc.bubble={text:'Here, is that the bloke off the telly? The one they want for the thing?',until:T}; ns[1].npc.bubble={text:'Leave it, Dave. He stinks of piss.',until:T}; ns[0].npc.told=T; ns[1].npc.told=T; window.__two=ns.map(a=>a.id); return 'two: '+window.__two.join(',')"},
+  {"do": "wait", "s": 0.6},
+  {"do": "shot", "name": "two-at-once"},
+  {"do": "eval", "js": "const bs=sc.bubbles.filter(b=>b.visible).map(b=>{const r=b.getBounds(); return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]}); const hit=bs.some((p,i)=>bs.some((q,j)=>j>i&&p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3])); return JSON.stringify({shown:bs.length, overlap:hit, boxes:bs})"},
+  {"do": "eval", "js": "sc.pcLine={text:'Who are you calling Dave?',until:performance.now()+4000}; return 'grozz too'"},
+  {"do": "wait", "s": 0.6},
+  {"do": "shot", "name": "with-grozz"},
+  {"do": "eval", "js": "const bs=sc.bubbles.filter(b=>b.visible).map(b=>{const r=b.getBounds(); return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]}); const hit=bs.some((p,i)=>bs.some((q,j)=>j>i&&p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3])); return JSON.stringify({shown:bs.length, overlap:hit, boxes:bs})"}
+ ]
+}

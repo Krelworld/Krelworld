@@ -1796,6 +1796,9 @@ export class StadiumScene extends Phaser.Scene {
     // get their few seconds (finale.ts), then the paper. Any other ending, the paper at once.
     // (The end of him: from its first frame, nobody speaks and the buttons go; the animation and then the card are all.)
     { const him = !!st.ending && st.ending.kind !== "through" && st.ending.kind !== "eliminated"; if (document.body.classList.contains("ending-him") !== him) document.body.classList.toggle("ending-him", him); }
+    // (Lying dead in the street, he was hidden behind the bunting overhead on the card: it comes down while he lies there.
+    // Critic, 3 Dec.)
+    { const bg = this.stage?.world?.bunting, lying = !!st.ending && ["beaten", "shot", "fell", "hospital", "arrested"].includes(st.ending.kind); if (bg && bg.visible === lying) bg.visible = !lying; }
     // (A result: the evening's pictures start coming now, under the full-time scenes, so the news opens on its studio.)
     if (st.ending && !st.ending.kind.match(/^(arrested|shot|beaten|fell|hospital)$/) && !this.evePre) { this.evePre = true; guard("evening", () => preloadEvening()); }
     if (!st.ending) this.evePre = false;
@@ -3863,7 +3866,10 @@ export class StadiumScene extends Phaser.Scene {
       bg.fillStyle(0x000000, 1).fillRect(x0 - 2 * px, y0 - 2 * px, w2 + 4 * px, h2 + 4 * px).fillRect(x0, y0 - 4 * px, w2, h2 + 8 * px);
       bg.fillStyle(fill, 1).fillRect(x0, y0, w2, h2).fillRect(x0 + 2 * px, y0 - 2 * px, w2 - 4 * px, h2 + 4 * px);
       // The tail points at the speaker's head, wherever the bubble had to go; a long one if it was pushed up.
-      const tailX = Phaser.Math.Clamp(tx, x0 + 8 * px, x0 + w2 - 8 * px), tipY = Math.min(ty0 - lift + 10 * px, by + 40 * px);
+      // (It stops short of a bubble below it, rather than running through that one's words. Critic, 3 Dec.)
+      const tailX = Phaser.Math.Clamp(tx, x0 + 8 * px, x0 + w2 - 8 * px), tx0 = Math.min(tailX - 6 * px, tx - 2 * px), tx1 = Math.max(tailX + 4 * px, tx - 2 * px);
+      const under = placed.filter((r) => r.y0 > by && r.x0 < tx1 && r.x1 > tx0).map((r) => r.y0 - 4 * px);
+      const tipY = Math.max(by + 5 * px, Math.min(ty0 - lift + 10 * px, by + 40 * px, ...under));
       bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tipY);
       bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tipY - 4 * px);
     });
@@ -7217,7 +7223,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   // (Also the end-of-him dimming: before the match starts the frame loop never gets as far as clearing it, and it
   // would leave the new day's opening invisible and untouchable.)
-  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying", "ending-him"); }
+  hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying", "ending-him"); const bg = this.stage?.world?.bunting; if (bg) bg.visible = true; }
 
   showEnding() {
     const st = this.s.stadium!, e = st.ending!;

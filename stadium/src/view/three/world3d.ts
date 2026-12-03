@@ -157,6 +157,8 @@ export class World3D {
       pane: a.paint(24, 32, (c, w, h) => { rect(c, 0, 0, w, h, H(0xa9c4d4)); c.fillStyle = "rgba(240,248,252,0.6)"; c.beginPath(); c.moveTo(0, h * 0.7); c.lineTo(w * 0.6, 0); c.lineTo(w, 0); c.lineTo(0, h); c.fill(); rect(c, 0, 0, w, 1, H(0x3a3f46)); rect(c, 0, h - 1, w, 1, H(0x3a3f46)); }),
     };
   }
+  /** The street's bunting, all in one group (dressing.ts), to be hidden for a moment. */
+  bunting: THREE.Group | null = null;
   part(id: string): Part {
     const s = this.atlas.size, h = this.atlas.height;
     return { id, A: new Builder(s, h, this.white), U: new Builder(s, h, this.white), GL: new Builder(64, 64, { x: 0, y: 0, w: 64, h: 64 }), group: new THREE.Group() };

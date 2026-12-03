@@ -6,7 +6,8 @@
 // Talking to someone is an exchange, not a line. It can be funny, useful (a tip, a lead, a phone
 // number), a gift, a scam, or trouble, weighted so it is mostly comedy and sometimes the thing you
 // needed (Yakuza substories; Hitman's overheard leads).
-import { PACE } from "./layout";
+import { PACE, areaAt } from "./layout";
+import { lineOfSight } from "./nav";
 import { isHint } from "./fixes";
 import type { World } from "../core/world";
 import type { Actor } from "../core/types";
@@ -378,6 +379,9 @@ export function stepGobs(w: World): void {
     if ((n.job !== "fan" && n.job !== "local") || idHash(a.id) % 4 !== 1) continue;
     const d = Math.hypot(a.x - pc.x, a.y - pc.y);
     if (d > 4 || d < 0.7) continue;
+    // (Where he can see who said it: in the same place, nothing in between. One shouted from behind a roof had its
+    // bubble's tail pointing at a wall. Critic, 3 Dec.)
+    if (areaAt(a.x, a.y).id !== areaAt(pc.x, pc.y).id || !lineOfSight(a.x, a.y, pc.x, pc.y)) continue;
     // (Never over somebody else's words: a clue muttered nearby, or Grozz's own. It waits for a clear moment.)
     if (Object.values(s.actors).some((o) => o !== a && o.npc?.bubble && o.npc.bubble.until > s.tick && Math.hypot(o.x - pc.x, o.y - pc.y) < 7)) return;
     if (f.gobN === undefined) f.gobOff = idHash(a.id) % GOBS.length;

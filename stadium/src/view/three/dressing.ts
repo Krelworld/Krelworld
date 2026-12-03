@@ -243,6 +243,8 @@ export function buildDressing(w: World3D): void {
   const t = tex(w), m = w.mirror, mx = (x: number) => (m ? -x : x), v = w.host.venue, hasPub = w.host.blds.some((b) => b.id === "pub");
   const west = w.part("street-w"), mid = w.part("street-c"), east = w.part("street-e"), out = w.part("street-out");
   const partFor = (x: number) => (mx(x) < -20 ? west : mx(x) < 26 ? mid : east);
+  // (The bunting in a part of its own, so it can be taken down for a moment: it hung over his body on the death card.)
+  const bunt = w.part("bunting");
 
   // ---- The pub yard (or the fan zone's corner): poles down the street side, bunting and bulbs over, flags.
   const ya = w.host.areas.find((q) => q.id === "pub_yard"), pub = w.host.blds.find((b) => b.id === "pub");
@@ -255,7 +257,7 @@ export function buildDressing(w: World3D): void {
     if (!pub) for (const q of anchors) pole(A, q[0], q[2], q[1]);
     // (Owner, 2 Dec: visual noise. The yard had three strings of bunting and three of bulbs across it, over the heads of
     // everyone in it; it keeps the middle string with the big flag, and one string of bulbs along the street side.)
-    bunting(w, A, anchors[1], poles[1], 0.9);
+    bunting(w, bunt.A, anchors[1], poles[1], 0.9);
     festoon(w, p, poles[0], poles[1], 0.55);
     // the big flag, hung from the middle line
     { const a0 = anchors[1], b0 = poles[1], at = (tt: number): V3 => [a0[0] + (b0[0] - a0[0]) * tt, a0[1] + (b0[1] - a0[1]) * tt - Math.sin(tt * Math.PI) * 0.9 - 0.36, a0[2] + (b0[2] - a0[2]) * tt]; const q0 = at(0.42), q1 = at(0.6); A.quad([q0[0], q0[1] - 1.25, q0[2]], [q1[0], q1[1] - 1.25, q1[2]], q1, q0, t.flag, { double: true, normal: [0, 0.6, 1] }); }
@@ -290,7 +292,7 @@ export function buildDressing(w: World3D): void {
   // ---- The approach: lamp columns standing where four of the bollards are, bunting from one to the next and up to the ground.
   const cols = [-39, -26, -13, 13, 26, 39], cz = 60.45, ch = 5.4;
   cols.forEach((x, i) => lampColumn(w, partFor(m ? -x : x), x, cz, ch, i));
-  for (let i = 0; i < cols.length - 1; i++) { if (i === 2) continue; bunting(w, partFor(m ? -cols[i] : cols[i]).A, [cols[i], ch - 0.6, cz], [cols[i + 1], ch - 0.6, cz], 0.9); }
+  for (let i = 0; i < cols.length - 1; i++) { if (i === 2) continue; bunting(w, bunt.A, [cols[i], ch - 0.6, cz], [cols[i + 1], ch - 0.6, cz], 0.9); }
   // (The strings from the columns up to the ground and across to the yard are gone: they hung over the whole approach.)
 
   // ---- The ring road: what the lamp posts throw, a beacon at each end of each crossing.
@@ -341,6 +343,7 @@ export function buildDressing(w: World3D): void {
   for (const [x, z] of [[-63.5, -30], [-63.5, 4], [-63.5, 38], [-63.5, 70]]) { const p = partFor(x); w.pool(p, mx(x), z, 3.2, 2.8, 0xffe2b0, 0.1); }
 
   for (const p of [west, mid, east]) w.finish(p, false);
+  w.finish(bunt, false); w.bunting = bunt.group;
   w.finish(out, false, "outside");
   void v;
 }

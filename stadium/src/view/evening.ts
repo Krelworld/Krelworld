@@ -318,10 +318,13 @@ export class Evening {
     // (While there is something to choose, the buttons come straight under the picture and Next is put away.)
     this.cap.style.display = list.length ? "none" : "";
     this.nxt.style.visibility = list.length ? "hidden" : "";
+    // (Four or more: a little tighter, so the last one keeps clear of Skip on a short screen. Critic, 3 Dec.)
+    const tight = list.length >= 4;
+    this.opts.style.gap = tight ? "4px" : "6px";
     for (const o of list) {
       const b = document.createElement("button");
       b.dataset.ev = o.id;
-      Object.assign(b.style, { position: "relative", overflow: "hidden", textAlign: "left", padding: "7px 14px", minHeight: "48px", background: o.id.startsWith("shoot") ? "#8e1626" : "#1d2b4f", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.14)" });
+      Object.assign(b.style, { position: "relative", overflow: "hidden", textAlign: "left", padding: tight ? "4px 14px" : "7px 14px", minHeight: tight ? "44px" : "48px", background: o.id.startsWith("shoot") ? "#8e1626" : "#1d2b4f", color: "#fff", border: "2px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.4), inset 3px 3px 0 rgba(255,255,255,.14)" });
       const a = document.createElement("div"); a.textContent = o.label; Object.assign(a.style, { font: '700 19px "Barlow Condensed", "Arial Narrow", sans-serif', letterSpacing: ".02em", position: "relative" });
       const h = document.createElement("div"); h.textContent = o.hint; Object.assign(h.style, { font: '500 13.5px "Barlow", system-ui, sans-serif', opacity: ".85", position: "relative" });
       if (timeout && timeout.id === o.id) {
@@ -397,6 +400,10 @@ export class Evening {
   private async news(): Promise<void> {
     const d = this.o.digest, Y = 38, b = bulletin(d, this.o.salt);
     await this.load(["scenes/tv_studio_bg.png", "scenes/tv_studio_front.png", "art/penelope-talk.png", "scenes/codec_clive.png"]);
+    // (The studio fills the evening's picture, the same box as the scenes after it: the camera closes on it, and the
+    // channel's furniture sits inside what it sees, L to Rt. It used to sit small in black bands. Critic, 3 Dec.)
+    const ZN = LH / 224, L = Math.round(LW / 2 - LW / 2 / ZN), Rt = LW - L;
+    void this.look(LW / 2, Y + 112, ZN);
     this.pic("scenes/tv_studio_bg.png", 0, Y, 0);
     // Penelope at her desk: the camera-facing frames, cut off where the desk begins.
     const pen = this.img("art/penelope-talk.png");
@@ -425,31 +432,36 @@ export class Evening {
         const n = foot.imgs.length, per = 140, loop = n * per + 700, k = (now - foot.t0) % loop, im = foot.imgs[Math.min(n - 1, Math.floor(k / per))];
         // (Shot on a phone: the picture in the middle, itself enlarged and darkened down either side, as the news does.)
         const fw = Math.round((im.naturalWidth / im.naturalHeight) * 170), fx = Math.round((LW - fw) / 2), bh = (im.naturalWidth * 170) / LW;
-        c.fillStyle = "#000"; c.fillRect(0, Y, LW, 170);
-        c.globalAlpha = 0.35; c.drawImage(im, 0, (im.naturalHeight - bh) / 2, im.naturalWidth, bh, 0, Y, LW, 170); c.globalAlpha = 1;
+        // (Down to the foot of the picture behind the straps, so no studio shows under them. Critic, 3 Dec.)
+        c.fillStyle = "#000"; c.fillRect(0, Y, LW, 224);
+        c.globalAlpha = 0.35; c.drawImage(im, 0, (im.naturalHeight - bh) / 2, im.naturalWidth, bh, 0, Y, LW, 224); c.globalAlpha = 1;
         c.drawImage(im, fx, Y, fw, 170);
         c.fillStyle = "rgba(0,0,0,.5)"; c.fillRect(fx - 2, Y, 2, 170); c.fillRect(fx + fw, Y, 2, 170);
-        c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(LW - 132, Y + 10, 122, 20);
-        if (Math.floor(now / 500) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(LW - 126, Y + 17, 6, 6); }
-        this.text(c, "VIEWER FOOTAGE", LW - 115, Y + 25, 13, "#f2c94c");
+        c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(Rt - 98, Y + 8, 92, 16);
+        if (Math.floor(now / 500) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(Rt - 93, Y + 13, 5, 5); }
+        this.text(c, "VIEWER FOOTAGE", Rt - 85, Y + 20, 10, "#f2c94c");
       }
       // The channel's furniture: its name, LIVE, and one strap saying what she is on.
-      c.fillStyle = "#c8102e"; c.fillRect(10, Y + 10, 86, 20);
-      this.text(c, "KRUNCH NEWS", 15, Y + 25, 15, "#fff");
-      c.fillStyle = "#111"; c.fillRect(98, Y + 10, 34, 20);
-      if (Math.floor(now / 600) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(102, Y + 17, 6, 6); }
-      this.text(c, "LIVE", 111, Y + 25, 13, "#fff");
-      c.fillStyle = "rgba(10,16,48,.94)"; c.fillRect(0, Y + 170, LW, 30);
-      c.fillStyle = "#c8102e"; c.fillRect(0, Y + 170, 8, 30);
-      this.text(c, strap.toUpperCase(), 16, Y + 191, 19, "#fff");
+      c.fillStyle = "#c8102e"; c.fillRect(L + 6, Y + 8, 66, 16);
+      this.text(c, "KRUNCH NEWS", L + 10, Y + 20, 11.5, "#fff");
+      // (Not LIVE over viewer footage of something that has already happened. Critic, 3 Dec.)
+      if (!foot?.imgs.length) {
+        c.fillStyle = "#111"; c.fillRect(L + 74, Y + 8, 27, 16);
+        if (Math.floor(now / 600) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(L + 77, Y + 13, 5, 5); }
+        this.text(c, "LIVE", L + 84, Y + 20, 10, "#fff");
+      }
+      c.fillStyle = "rgba(10,16,48,.94)"; c.fillRect(L, Y + 172, Rt - L, 24);
+      c.fillStyle = "#c8102e"; c.fillRect(L, Y + 172, 6, 24);
+      this.text(c, strap.toUpperCase(), L + 12, Y + 189, 15, "#fff");
       // (The result stays the headline. Whatever else happened goes underneath, smaller.)
-      if (sub) { c.fillStyle = "rgba(0,0,0,.82)"; c.fillRect(0, Y + 200, LW, 18); this.text(c, "ALSO: " + sub.toUpperCase(), 16, Y + 214, 13, "#f2c94c"); }
+      if (sub) { c.fillStyle = "rgba(0,0,0,.82)"; c.fillRect(L, Y + 196, Rt - L, 15); this.text(c, "ALSO: " + sub.toUpperCase(), L + 12, Y + 207.5, 10.5, "#f2c94c"); }
       if (clive && cl?.naturalWidth) {
         // Down the line from the ground: his picture in a box.
-        c.fillStyle = "#000"; c.fillRect(294, Y + 40, 96, 104);
-        c.drawImage(cl, 0, 0, 64, 64, 300 + Math.round(Math.sin(now / 90) * 0.8), Y + 46, 84, 84);
-        c.fillStyle = "#f2c94c"; c.fillRect(294, Y + 128, 96, 16);
-        this.text(c, "CLIVE BLADDER", 342, Y + 141, 13, "#111", { align: "center" });
+        const cx = Rt - 80;
+        c.fillStyle = "#000"; c.fillRect(cx, Y + 34, 74, 82);
+        c.drawImage(cl, 0, 0, 64, 64, cx + 5 + Math.round(Math.sin(now / 90) * 0.8), Y + 38, 64, 64);
+        c.fillStyle = "#f2c94c"; c.fillRect(cx, Y + 103, 74, 13);
+        this.text(c, "CLIVE BLADDER", cx + 37, Y + 113.5, 10, "#111", { align: "center" });
       }
       c.fillStyle = "rgba(0,0,0,.1)";
       for (let y = Y; y < Y + 224; y += 3) c.fillRect(0, y, LW, 1);
@@ -481,6 +493,8 @@ export class Evening {
   private async coachSet(win: boolean) {
     const Y = 30;
     await this.load(["scenes/coach_bg.png", "scenes/grozz_seat.png", "scenes/tv_studio_bg.png", "scenes/codec_shez.png", "art/penelope-talk.png"]);
+    // (The coach fills the evening's picture too: the camera closes on it. Critic, 3 Dec.)
+    void this.look(LW / 2, Y + 120, LH / 240);
     const bg = this.pic("scenes/coach_bg.png", 0, Y, 0);
     this.every(60, () => { bg.y = Y + Math.sin(performance.now() / 290) * 1.2; });
     if (!win) this.paint(2, (c) => { c.fillStyle = "rgba(8,14,40,.45)"; c.fillRect(0, Y, LW, 240); });
@@ -491,7 +505,7 @@ export class Evening {
     const screen = { kind: "news" as "news" | "ring" | "call" | "dead", talk: false };
     const studio = this.img("scenes/tv_studio_bg.png"), pen = this.img("art/penelope-talk.png"), shez = this.img("scenes/codec_shez.png");
     this.paint(200, (c, now) => {
-      const x = 262, y = Y + 58, w = 112, h = 150;
+      const x = 236, y = Y + 58, w = 112, h = 150;
       c.fillStyle = "#0b0b0d"; c.fillRect(x - 5, y - 9, w + 10, h + 20);
       c.fillStyle = "#1c1c20"; c.fillRect(x - 3, y - 7, w + 6, h + 16);
       c.fillStyle = "#000"; c.fillRect(x, y, w, h);

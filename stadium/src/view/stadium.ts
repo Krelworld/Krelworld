@@ -776,7 +776,7 @@ export class StadiumScene extends Phaser.Scene {
       case "mounted": a.play("whinny", 0.8); if (e.by === pcId) { this.startCine(1600, { zoomAdd: 0, caption: "Tally ho" }); setTimeout(() => this.bark("horse", 1, true), 500); } break;
       case "smashed": { a.play(e.what === "chair" ? "chair_smash" : "glass_smash", 1); this.popup(e.x, e.y, e.what === "chair" ? "CHAIRED!" : "GLASSED!", "#ff4d5e"); this.trauma = Math.min(1, this.trauma + 0.3); break; }
       case "countered": this.popup(e.x, e.y, "COUNTER!", "#f2c94c"); break;
-      case "detector_wait": if (e.by === pcId) this.startCine(2200, { zoomAdd: 1, caption: "The penis detector" }); break;
+      case "detector_wait": if (e.by === pcId) this.startCine(1400, { zoomAdd: 1, caption: "The penis detector" }); break;
       case "detector": {
         const p = s.actors[e.by];
         if (e.result === "caught") { a.play("detector_alarm", 1); if (p) this.popup(p.x, p.y, "MATCH FOUND", "#ff4d5e"); this.trauma = Math.min(1, this.trauma + 0.4); }
@@ -797,18 +797,18 @@ export class StadiumScene extends Phaser.Scene {
       case "window_smashed": a.play("glass_smash", 0.5 + near(e.x, e.y, 40) * 0.5); this.tick("window"); if (e.by === pcId) this.hint("Smashed. Climb through before the stewards come and look."); break;
       case "climbed_window": if (e.by === pcId && e.inside) this.hint("In through the window."); break;
       case "stench": a.play("fart", 0.4 + near(e.x, e.y, 40) * 0.6, { minGap: 0.3 }); if (e.by === pcId) this.tick("stench"); break;
-      case "chute_open": if (e.by === pcId) { a.play("chute", 1); this.bark("chute", 1, true); this.startCine(3000, { zoomAdd: 0, slow: 900, caption: "Geronimo" }); } break;
+      case "chute_open": if (e.by === pcId) { a.play("chute", 1); this.bark("chute", 1, true); this.startCine(2000, { zoomAdd: 0, slow: 700, caption: "Geronimo" }); } break;
       case "chute_land": { a.play("goal_roar", 0.8); a.play("bodyfall", 0.7); this.popup(e.x, e.y, "TOUCHDOWN", "#f2c94c"); this.trauma = Math.min(1, this.trauma + 0.4); break; }
       case "lead": this.toast("lead", e.title, "New lead"); a.blip("note"); break;
-      case "hamper_ride": if (e.by === pcId) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 700); this.startCine(2000, { zoomAdd: 1, caption: "Wheeled into the kit room" }); } break;
+      case "hamper_ride": if (e.by === pcId) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 700); this.startCine(1500, { zoomAdd: 1, caption: "Wheeled into the kit room" }); } break;
       case "crawled": case "roof_run": case "stretchered": {
         if ((e.by ?? e.who) !== pcId) break;
         // The long way round: a fade to black, the sound of it, and a caption.
         const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 700);
-        if (e.type === "crawled") { a.play("drain", 1); this.startCine(2200, { zoomAdd: 1, caption: e.to === "grate" ? "Up through the shower drain" : "Back down the drain" }); }
+        if (e.type === "crawled") { a.play("drain", 1); this.startCine(1600, { zoomAdd: 1, caption: e.to === "grate" ? "Up through the shower drain" : "Back down the drain" }); }
         if (e.type === "crawled" && e.by === pcId) this.startDrain();
-        else if (e.type === "roof_run") { a.play("ladder", 1); this.startCine(2200, { zoomAdd: 1, caption: "Over the roof and down the tunnel ladder" }); }
-        else { a.play("groan", 1); this.startCine(2600, { zoomAdd: 1, caption: "Stretchered to the medical room" }); }
+        else if (e.type === "roof_run") { a.play("ladder", 1); this.startCine(1600, { zoomAdd: 1, caption: "Over the roof and down the tunnel ladder" }); }
+        else { a.play("groan", 1); this.startCine(1800, { zoomAdd: 1, caption: "Stretchered to the medical room" }); }
         break;
       }
       case "hid_body": a.play(e.where?.startsWith("bin") ? "zip_bin" : "bag", 1); this.say(e.where?.startsWith("bin") ? "Into the bin he goes." : "Out of sight.", "", false); break;
@@ -1127,12 +1127,13 @@ export class StadiumScene extends Phaser.Scene {
     // changes once the screen is black (when the fade gets there, or after 200 ms whatever), and not before.
     const f = $("fade");
     f.classList.add("door", "on");
-    let swapped = false, beat = false;
+    let swapped = false, cardB: BuildingSpec | undefined;
     const lift = () => { if (!mine()) return; f.classList.remove("on"); setTimeout(() => { if (mine()) f.classList.remove("door"); }, 250); };
     const swap = () => {
       if (swapped || !mine()) return;
       swapped = true; this.roomSnap = true; this.roomShown = this.roomId;
-      if (!beat) setTimeout(lift, 60);
+      if (cardB) this.roomCard(cardB); // (its name once it's the room on screen, not over the street it's leaving)
+      setTimeout(lift, 60);
     };
     f.addEventListener("transitionend", swap, { once: true });
     setTimeout(swap, 200);
@@ -1146,25 +1147,9 @@ export class StadiumScene extends Phaser.Scene {
       const snd: Record<string, Clip> = { charity: "shop_bell", surplus: "shop_bell", bookies: "door_chime", hotel: "desk_bell", pub: "pub_bed" };
       if (snd[b.id]) setTimeout(() => this.audio.play(snd[b.id], b.id === "pub" ? 0.5 : 0.7, { minGap: 2 }), 90);
       if (b.id === "pub") this.nextPub = performance.now() + 14500;
-      // Walking in through the front (not back out, not dragged, not twice in quick succession):
-      // the little doorway beat, with the lights coming up on the room behind it.
-      const now = performance.now(), pc = this.pc;
-      if (b.sign && !pc.heldBy && !pc.dragging && now - (this.lastDoorway[b.id] ?? -1e9) > 20000) {
-        this.lastDoorway[b.id] = now;
-        const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`, kind = b.doors[0]?.kind;
-        const door = kind === "pub" ? "door_pub" : kind === "shop" ? "door_shop" : kind === "glass" ? "door_steel" : "door_shut";
-        const { base, rc } = this.spriteFor(pc), key = this.bank.variant(base, rc);
-        beat = true;
-        void this.doorway.play({ door, sign: b.sign.text, bg: hex(b.sign.bg), fg: hex(b.sign.fg), wall: ({ pub: "#1f3b2a", charity: "#7da597", surplus: "#55603f", bookies: "#2e3a2e", hotel: "#cfc6b4", cabin: "#6f7a62" } as Record<string, string>)[b.id] ?? "#555",
-          walk: (i) => {
-            const tk = this.textures.exists(`${key}-walk`) ? `${key}-walk` : `${key}-rot`;
-            if (!this.textures.exists(tk)) return null;
-            const fr = this.textures.getFrame(tk, tk.endsWith("-walk") ? dirIndex(-Math.PI / 2) * 8 + i : dirIndex(-Math.PI / 2));
-            return { img: fr.source.image as CanvasImageSource, sx: fr.cutX, sy: fr.cutY, sw: fr.cutWidth, sh: fr.cutHeight, foot: feetOf(base) };
-          } }).then(() => { if (!mine()) return; swap(); lift(); this.roomCard(b); });
-        return;
-      }
-      this.roomCard(b);
+      // (No doorway beat any more, the little animated card of him walking in under the sign: owner, 3 Dec, entering
+      // a building is a dip and the room. Its name still comes down, below.)
+      cardB = b; if (swapped) this.roomCard(b);
     }
   }
   /** The lead or fix you've chosen to follow (Hitman's tracked mission story). Optional, one at a time. */
@@ -2122,8 +2107,20 @@ export class StadiumScene extends Phaser.Scene {
       case "scheme_cond": if (e.on) { this.stripLine("✓", e.text); this.audio.blip("step"); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
-        const cuts = (e.beats as { ms: number; cut: boolean; caption: string; x: number; y: number }[]).filter((b) => b.cut);
-        if (cuts.length) { if (this.speed > 1) this.setSpeed(1); this.playScene(cuts.map((b) => ({ ms: b.ms, focus: { x: b.x, y: b.y }, caption: b.caption, zoomAdd: 0 }))); }
+        // Only the last look, and only when it happens (the beats before it play out in the world, unwatched):
+        // runs of beats in the one place count as one look, up to three seconds of it.
+        const cuts = (e.beats as { at: number; ms: number; cut: boolean; caption: string; x: number; y: number }[]).filter((b) => b.cut && this.distTo(b.x, b.y) > 9);
+        if (cuts.length) {
+          let i = cuts.length - 1;
+          while (i > 0 && Math.hypot(cuts[i - 1].x - cuts[i].x, cuts[i - 1].y - cuts[i].y) < 3) i--;
+          // (The look ends where the run ends, on the payoff, not three seconds into its build-up.)
+          const last = cuts[cuts.length - 1], first = cuts[i], end = (last.at ?? 0) + last.ms / 1000;
+          const from = Math.max(first.at ?? 0, end - StadiumScene.CUT_MAX / 1000), ms = Math.round((end - from) * 1000);
+          const cap = cuts.slice(i).filter((b) => (b.at ?? 0) <= from + 0.3).pop()?.caption || last.caption;
+          if (this.speed > 1) this.setSpeed(1);
+          const go = () => this.playScene([{ ms, focus: { x: last.x, y: last.y }, caption: cap, zoomAdd: 0 }]);
+          if (from > 0.05) setTimeout(go, from * 1000); else go();
+        }
         break;
       }
       case "scheme_line": this.pcLine = { text: e.text, until: performance.now() + 2600 }; break;
@@ -2367,6 +2364,9 @@ export class StadiumScene extends Phaser.Scene {
     this.cine = { until: now + ms, focus: opts.focus ?? null, lead: opts.lead ?? null, zoomAdd: opts.zoomAdd ?? 1 };
     if (opts.slow) this.slowUntil = Math.max(this.slowUntil, now + opts.slow);
     document.body.classList.add("cine");
+    // Black bars only when the camera goes somewhere else; a beat on Grozz himself keeps the screen whole
+    // (owner, 3 Dec: the cut-scenes break immersion).
+    document.body.classList.toggle("cinenear", !opts.focus || this.distTo(opts.focus.x, opts.focus.y) < 9);
     $("cineCap").textContent = opts.caption ?? "";
   }
   stepCine(): void {
@@ -2384,13 +2384,13 @@ export class StadiumScene extends Phaser.Scene {
     // Walking out of the tunnel: the camera pushes in behind you and looks up the pitch; the noise rises.
     if (ar.id === "tunnel" && pc.vy > 0.5 && !this.cineDone.has(key + "tunnel")) {
       this.cineDone.add(key + "tunnel");
-      this.startCine(3800, { lead: { x: 0, y: 7 }, zoomAdd: 1, caption: "Out of the tunnel" });
+      this.startCine(2400, { lead: { x: 0, y: 7 }, zoomAdd: 1, caption: "Out of the tunnel" });
       this.audio.play("goal_roar", 0.35, { minGap: 5 }); this.audio.play("chant_eng", 0.6, { minGap: 5 });
     }
     // Onto the pitch while the game's on: slow motion, a push-in, the whole ground reacting.
     if (ar.pitch && ar.id === "pitch" && live && !this.cineDone.has(key + "invade")) {
       this.cineDone.add(key + "invade");
-      this.startCine(2600, { focus: { x: pc.x + pc.vx * 0.8, y: pc.y + pc.vy * 0.8 }, zoomAdd: 1, slow: 1400, caption: "Pitch invader" });
+      this.startCine(1800, { focus: { x: pc.x + pc.vx * 0.8, y: pc.y + pc.vy * 0.8 }, zoomAdd: 1, slow: 900, caption: "Pitch invader" });
       this.audio.play("crowd_jeer", 0.9, { minGap: 5 }); this.audio.play("goal_roar", 0.5, { minGap: 5 });
     }
   }
@@ -4592,13 +4592,21 @@ export class StadiumScene extends Phaser.Scene {
   // ---- The beer line, the sick, and the one cutscene (a line broken is worth a look; everything else just happens). ----
   beerG?: Phaser.GameObjects.Graphics;
   spews: { x: number; y: number; t0: number }[] = [];
-  sceneQ: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void }[] = [];
+  /** (`long`: a payoff that needs its time on screen, the special ball going off: up to four seconds.) */
+  sceneQ: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void; long?: boolean }[] = [];
   sceneOn = false;
   /** A short run of camera beats with captions. Tap to skip. Never while you're being chased. */
   playScene(steps: StadiumScene["sceneQ"]): void {
     if (this.sceneOn || this.pursuers.length || this.cine || this.callOn) return; // (nor behind a ringing phone)
-    this.sceneQ = steps.slice(); this.sceneOn = true; document.body.classList.add("scene"); this.nextBeat();
+    // Short (owner, 3 Dec: "there should be some cause and effect, but the cutscene is too long and distracting"):
+    // nothing that's already on screen, and of the rest only the last look (the effect), a couple of seconds.
+    const far = steps.filter((b) => this.distTo(b.focus.x, b.focus.y) > 9);
+    if (!far.length) { for (const b of steps) b.go?.(); return; }
+    for (const b of steps) if (b !== far[far.length - 1]) b.go?.();
+    const last = far[far.length - 1];
+    this.sceneQ = [{ ...last, ms: Math.min(last.ms, last.long ? 4000 : StadiumScene.CUT_MAX) }]; this.sceneOn = true; document.body.classList.add("scene"); this.nextBeat();
   }
+  static CUT_MAX = 2600;
   nextBeat(): void {
     const b = this.sceneQ.shift();
     if (!b) { this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; return; }
@@ -4613,6 +4621,9 @@ export class StadiumScene extends Phaser.Scene {
       case "hose": {
         const h = hoseAt(), kx = VENUE.id === "sf" ? 31 : -31;
         this.rules.add("hose");
+        // The first time with the vat scheme on, its own look at the kegs comes when the muck gets there: not two.
+        const vc = this.s.stadium!.schemes?.vat?.vars.hoseCut;
+        if (vc !== undefined && Math.abs(this.s.tick - vc) < 30) { a.play("sewer_gush", 1); this.pcLine = { text: "Heh heh heh.", until: performance.now() + 1800 }; break; }
         this.playScene([
           { ms: 1900, focus: h, caption: "", zoomAdd: 0, go: () => { a.play("sewer_gush", 1); this.pcLine = { text: "Heh heh heh.", until: performance.now() + 1800 }; } },
           { ms: 2100, focus: { x: kx, y: 68.9 }, caption: "KEGS FOR THE GROUND", zoomAdd: 0, go: () => this.cameras.main.shake(260, 0.003) },

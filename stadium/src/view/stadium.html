@@ -36,6 +36,7 @@
   .lb { position: absolute; left: 0; right: 0; height: 0; background: #000; z-index: 3; transition: height 0.35s ease; pointer-events: none; }
   #lbTop { top: 0; } #lbBot { bottom: 0; }
   body.cine .lb { height: 11vh; }
+  body.cine.cinenear .lb { height: 0; }
   #cineCap { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 4; color: #fff; font: 800 22px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-shadow: 0 2px 0 #000; }
   body.cine #cineCap { opacity: 1; }
   /* A cut-away (playScene) is watched, not played: nothing to press but the picture. */

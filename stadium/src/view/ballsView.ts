@@ -25,7 +25,7 @@ export interface BallsHost {
   lookAt: { x: number; y: number; until: number; max?: number } | null;
   spews: { x: number; y: number; t0: number }[];
   react: Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number } }>;
-  playScene(steps: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void }[]): void;
+  playScene(steps: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void; long?: boolean }[]): void;
 }
 /** A held moment, for a test session's camera: the flight at `flight` (0..1 of the way), the blast at `blast` seconds. */
 export interface BallsHold { flight?: number; blast?: number }
@@ -418,7 +418,7 @@ export function ballsEvent(h: BallsHost, e: any): void {
       a.play("whoosh", byDist(e.fx, e.fy, 0.6, 70));
       v.armAt = now; v.fired = { kind: e.kind, fx: e.fx, fy: e.fy, tx: e.tx, ty: e.ty };
       // Outside the ground when it goes: a look at it, launcher then landing (a tap skips; never while he's chased).
-      if (pc && !pc.seated && !VENUE.inside(pc.x, pc.y)) h.playScene([{ ms: 1200, focus: { x: e.fx, y: e.fy }, caption: "", zoomAdd: 0 }, { ms: e.kind === "exploding" || e.kind === "magnetic" ? 4800 : 3400, focus: { x: e.tx, y: e.ty }, caption: "", zoomAdd: 0 }]); // (long enough to see it kicked: the bang, or the pull)
+      if (pc && !pc.seated && !VENUE.inside(pc.x, pc.y)) h.playScene([{ ms: 1200, focus: { x: e.fx, y: e.fy }, caption: "", zoomAdd: 0 }, { ms: e.kind === "exploding" || e.kind === "magnetic" ? 4000 : 2600, focus: { x: e.tx, y: e.ty }, caption: "", zoomAdd: 0, long: true }]); // (long enough to see it kicked: the bang, or the pull)
       break;
     }
     case "fb_ball_in": a.play("kick", byDist(e.x, e.y, 0.55, 70)); break;

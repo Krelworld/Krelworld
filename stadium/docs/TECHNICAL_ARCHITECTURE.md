@@ -137,6 +137,16 @@ Many game-only behaviours are gated on `PACE.calm` so the older tests keep their
 
 ## View
 
+- **Since 3 Dec (WP8d):** `view/saves.ts`: one save slot in IndexedDB ("knockout-day", store "saves", key "slot1"):
+  a structured copy of the chosen checkpoint, those before it and the campaign; `BOOT` carries the title card's choice
+  (new, load, quick) into the scene. `view/highlights.ts`: viewer footage for the news, 17 stills of 240x180 JPEG
+  140 ms apart after something Grozz caused, at most five clips, one per news fact; the 3D canvas is read straight after
+  it is drawn (`under`), the 2D overlay at Phaser's `POST_RENDER` (`over`); `evening.ts news()` plays a clip under its
+  story. The end of him (`showDead`, `#dead` in `stadium.html`) replaces the front page for every ending: the
+  finale's puppet animation, the grey hold (`body.dying`), one word, the line and the ways back; through with a round
+  to come goes straight to `continueTournament`. The game is called Quest of Glory on screen; internal names keep
+  "knockout-day".
+
 - `view/stadium.ts`: the scene. HUD is DOM (`stadium.html`): score, the objectives chip (`#plan`, big for the
   first ten seconds), state tags, the main button with its hint line, "…", the fist switch, throw, the hand
   slot, the dog's orders, sheets (the one-screen pause menu and its notebook, go back and settings sheets; the

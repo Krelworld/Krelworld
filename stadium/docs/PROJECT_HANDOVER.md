@@ -15,8 +15,12 @@ certain NPCs get gobby with Grozz, call him a fat cunt, and to scream etc when y
   one word stamps in high up (BROWN BREAD, WRITTEN OFF, NICKED) with the one line and the ways back low down: the
   checkpoints latest first, "Load your save" if there is one, "Restart the tournament". A punch and a body fall, then
   the losing music. Nothing else stays on screen (speech, the action ring, the red marker, hint rings, the prank glint,
-  the pump's ring, the job ring all go under `st.ending`). **Full time (through, eliminated) still has the front page**:
-  ask the owner whether that goes too.
+  the pump's ring, the job ring all go under `st.ending`). **Full time has no front page either** (owner, 3 Dec: "this info
+  will be communicated via news broadcast"): after the evening, England through with a round to come goes straight to
+  packing for it; out ends on GOING HOME and the Cup won on CHAMPIONS (gold), each with the score and the ways back.
+  `frontPage` and `spinHeadline` are gone; the `#ending` markup is unused. Sessions `fulltime-lose`, `fulltime-win`.
+  After its critic (CRITIC_LOG.md, "3 Dec (last)"): CHAMPIONS has one button, a new tournament; "Pack your bag" opens
+  with the score and names the right next round (it had said Brazil and the semi-final before the final too).
 - **Saves** (`saves.ts`): one slot in IndexedDB ("knockout-day"), a structured copy of the chosen checkpoint, the ones
   before it and the tournament. "Save on phone" beside each "Back to:" row of the checkpoint sheet; "Make half-time a
   checkpoint" too; a note says it worked. The title card offers "Continue your save: Kick-off, quarter-final, 3 Dec
@@ -30,11 +34,12 @@ certain NPCs get gobby with Grozz, call him a fat cunt, and to scream etc when y
   The bulletin shows a clip pillarboxed 4:3 over a blown-up dimmed copy, "VIEWER FOOTAGE" and a red dot, while its
   story and the following line are read. Back to a checkpoint drops clips from after it. A fault turns it off for the
   day. `tools/qa/evening.cjs NAME '{…}' '' --film FACT` films the screen as footage of FACT for a check.
-- **The crowd's lip** (`chatter.ts GOBS`, `stepGobs`): one fan or local in four, 0.7 to 4 m from him, has a go: twelve
-  lines ("Oi! Fat cunt!", "State of him. Fat cunt."...), each once a day, 22 s apart at least, a proper bubble aimed at
+- **The crowd's lip** (`chatter.ts GOBS`, `stepGobs`): one fan or local in four, 0.7 to 4 m from him, has a go: sixteen
+  lines (owner: "vary the offense line a bit": "fat cunt" on three, the rest an image: "You've got your own postcode,
+  you.", "Look, lads. The Hindenburg's come in an England shirt."), each once a day, 22 s apart at least, a proper bubble aimed at
   him; never at a man in a steward's coat or a costume; no random numbers. **Death screams**: a killed NPC plays one of
   four screams (`v_die_a..d`, a woman's `_f` take for women) by distance. All recorded by `tools/crowd_gobs.py` with the
-  existing library voices, every take checked by speech-to-text (2,022 characters).
+  existing library voices, every take checked by speech-to-text (2,022 characters, then 514 for the eight new lines).
 - Checks: `test/gobs.test.ts`; sessions `dead-card`, `quick-start`, `gobs`, `highlights-news` (a real match through to
   the news), `footage-3d`; `atrocity.test.ts` moved its knife test to seed "b3" (on "b", since the crowd's lip shifts
   the day, the knifeman is sent off after one stab: a fair match, not a fault).

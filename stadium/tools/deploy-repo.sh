@@ -16,9 +16,9 @@ cp -r dist/stadium/packs "$SITE/packs"
 [ -d dist/stadium/vistest ] && cp -r dist/stadium/vistest "$SITE/vistest"
 touch "$SITE/.nojekyll"
 cat > "$REPO/README.md" <<'MD'
-# Knockout Day
+# Quest of Glory
 
-A darkly comic football-day sandbox. Play it at https://krelworld.github.io/Glory-Quest/
+A darkly comic football-day sandbox (called Knockout Day until 3 Dec). Play it at https://krelworld.github.io/Glory-Quest/
 
 This repo only holds the built game in `site/`; the source is in `stadium/` on the
 `claude/determined-lamport-hhdywr` branch of Krelworld/Krelworld, deployed here by
@@ -27,7 +27,7 @@ MD
 cd "$REPO"
 git add -A
 git diff --cached --quiet && { echo "nothing changed"; exit 0; }
-git commit -q -m "Deploy Knockout Day build${DEPLOY_TRAILER:+
+git commit -q -m "Deploy Quest of Glory build${DEPLOY_TRAILER:+
 
 $DEPLOY_TRAILER}"
 git push -q -u origin HEAD:main && echo "pushed: https://krelworld.github.io/Glory-Quest/"

@@ -343,16 +343,20 @@ function pickFresh(w: World, pool: Line[][], a: Actor): Line[] {
  *  call him a fat cunt"). Each line once a match; every one of them recorded (tools/crowd_gobs.py, voices.json). */
 export const GOBS = [
   "Oi! Fat cunt!",
-  "Look at the state of this fat cunt.",
+  "You've got your own postcode, you.",
   "Fuck me, it's a bouncy castle in a shirt.",
-  "Who ate all the pies? You did, you fat cunt.",
-  "Mind out, lads. Fat cunt coming through.",
+  "Who ate all the pies? Look at him. All of them.",
+  "Mind out, lads. Wide load coming through.",
   "Christ, mate. Have a salad.",
   "Oi, baldy! Your head's sweating.",
-  "You stink of piss, you fat cunt.",
+  "You smell like a bin that's been sick in.",
   "Waddle on, fatso. Waddle on.",
   "Is that your head or your arse, mate?",
   "Go on, fuck off, you fat bald cunt.",
+  "Your shirt's screaming for help, mate.",
+  "Somebody's eaten a whole other bloke.",
+  "Does your mum know you're out, you bald twat?",
+  "Look, lads. The Hindenburg's come in an England shirt.",
   "State of him. Fat cunt.",
 ];
 const idHash = (id: string) => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h); };

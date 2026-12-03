@@ -641,7 +641,8 @@ export class StadiumScene extends Phaser.Scene {
       list.appendChild(lab);
     });
     if (!list.children.length) list.textContent = "You came home with nothing but the shirt on your back.";
-    $("prepText").textContent = `England play ${TEAMS["BRA"].name} in the semi-final. You have £${next.money}. ${notorietyText(next.notoriety)}${next.home ? " " + homeCarry(next.home) : ""} Choose what to bring. The England shirt comes anyway.`;
+    $("prepGo").textContent = next.fixture >= 2 ? "Travel to the final" : "Travel to the semi-final";
+    { const m = this.s.match!; $("prepText").textContent = `${m.teams[0].name} ${m.score[0]}–${m.score[1]} ${m.teams[1].name}${m.shootout ? ` (${m.shootout.scored[0]}–${m.shootout.scored[1]} on penalties)` : ""}. England play ${next.fixture >= 2 ? `${TEAMS["ARG"].name} in the final` : `${TEAMS["BRA"].name} in the semi-final`}. You have £${next.money}. ${notorietyText(next.notoriety)}${next.home ? " " + homeCarry(next.home) : ""} Choose what to bring. The England shirt comes anyway.`; }
     const check = () => {
       const picked = ["shirt_eng", ...next.stash.filter((_, i) => ($(`prep${i}`) as HTMLInputElement | null)?.checked)];
       const problem = loadoutProblem(picked);
@@ -7171,144 +7172,42 @@ export class StadiumScene extends Phaser.Scene {
   /** Dead, or nicked (owner, 3 Dec: "remove the front page when you die … a short animation of death or arrest,
    *  similar to GTA, and allowing you to restart from the checkpoints"). The animation has played (finale.ts) and
    *  holds, grey; one word lands on it, the day's one line under it, then the ways back. */
-  static DEAD_WORD: Record<string, string> = { shot: "BROWN BREAD", beaten: "BATTERED", fell: "BROWN BREAD", hospital: "WRITTEN OFF", arrested: "NICKED" };
+  static DEAD_WORD: Record<string, string> = { shot: "BROWN BREAD", beaten: "BATTERED", fell: "BROWN BREAD", hospital: "WRITTEN OFF", arrested: "NICKED", eliminated: "GOING HOME", through: "CHAMPIONS" };
   showDead() {
     const st = this.s.stadium!, e = st.ending!, el = $("dead");
     crumb("ending", `dead:${e.kind}`);
     $("deadWord").textContent = StadiumScene.DEAD_WORD[e.kind] ?? "DONE";
-    $("deadText").textContent = e.text;
+    const fullTime = e.kind === "through" || e.kind === "eliminated", m = this.s.match!;
+    const score = `${m.teams[0].name} ${m.score[0]}–${m.score[1]} ${m.teams[1].name}${m.shootout ? ` (${m.shootout.scored[0]}–${m.shootout.scored[1]} on penalties)` : ""}.`;
+    $("deadText").textContent = !fullTime ? e.text : e.kind === "through" ? `${score} England have won the World Cup. You were there. In a manner of speaking.` : `${score} ${st.flags.forfeit ? e.text : "England are out of the World Cup."}`;
     el.classList.toggle("nick", e.kind === "arrested");
+    el.classList.toggle("won", e.kind === "through");
     const ways = $("deadWays"); ways.textContent = "";
     const add = (label: string, data: Record<string, string>, primary = false) => {
       const b = document.createElement("button"); b.textContent = label; if (primary) b.className = "primary";
       Object.assign(b.dataset, data); ways.appendChild(b); return b;
     };
     // The latest checkpoint first and loudest: that is the one anybody wants.
-    const cps = this.game2.checkpoints.slice().reverse();
+    // (The Cup won: one way on, a new tournament; no rewinding the best day of his life.)
+    const cps = e.kind === "through" ? [] : this.game2.checkpoints.slice().reverse();
     cps.forEach((c, i) => add(`Back to: ${c.label}`, { cp: c.id }, i === 0));
     void savedGame().then((sv) => { if (!sv || el.hidden) return; const b = document.createElement("button"); b.textContent = `Load your save: ${saveLabel(sv)}`; b.dataset.loadsave = "1"; ways.insertBefore(b, ways.lastChild); });
-    add("Restart the tournament", { new: "1" }, !cps.length);
+    add(e.kind === "through" ? "Win it again: a new tournament" : "Restart the tournament", { new: "1" }, !cps.length);
     el.hidden = false; document.body.classList.add("deadcard");
-    // (A thump as the word lands; the music after it.)
-    this.audio.play("punch", 1, { rate: 0.55 }); this.audio.play("bodyfall", 0.8, { rate: 0.7 });
-    this.buzz([60, 40, 120]);
-    setTimeout(() => { if (!el.hidden) void this.audio.music("mus_lose", false); }, 700);
+    // (A thump as the word lands; the music after it. The Cup won gets its music and no thump.)
+    if (e.kind !== "through") { this.audio.play("punch", 1, { rate: 0.55 }); this.audio.play("bodyfall", 0.8, { rate: 0.7 }); this.buzz([60, 40, 120]); }
+    setTimeout(() => { if (!el.hidden) void this.audio.music(e.kind === "through" ? "mus_win" : "mus_lose", false); }, e.kind === "through" ? 200 : 700);
   }
   hideDead() { $("dead").hidden = true; document.body.classList.remove("deadcard", "dying"); }
 
   showEnding() {
     const st = this.s.stadium!, e = st.ending!;
-    if (e.kind !== "through" && e.kind !== "eliminated") { this.showDead(); return; }
-    $("endTitle").textContent = e.title;
-    { const m = this.s.match!; $("endScore").textContent = `${m.teams[0].short} ${m.score[0]}–${m.score[1]} ${m.teams[1].short}`; }
-    // (The score is in the line above and in the paper below: it is not said a third time here.)
-    $("endText").textContent = (e.kind === "through" || e.kind === "eliminated") && !st.flags.forfeit ? "" : e.text;
-    const news = newsReport(this.w);
-    // (The late edition: what happened in Basildon.)
-    if (this.homeResult) news.lines.splice(Math.max(0, news.lines.length - 1), 0, homeNews(this.homeResult));
-    $("newsHead").textContent = news.headline;
-    const nl = $("newsList"); nl.textContent = "";
-    for (const line of news.lines) { const li = document.createElement("li"); li.textContent = line; nl.appendChild(li); }
-    const inc = st.incidents.filter((i) => i.by === st.pc);
-    const list = $("endList");
-    list.textContent = "";
-    const did = inc.map((i) => `${i.what}${i.seenBy ? `, seen by ${i.seenBy}` : ", unseen"}${i.blamed && i.blamed !== "ENG" ? ` (blamed on ${i.blamed} fans)` : ""}`);
-    // (WP8: what he did after the whistle counts too.)
-    if (st.flags.riotGlass) did.push("glassing the man beside you, for no reason, seen by everybody");
-    const items = did.length ? did : ["You didn't do anything anyone noticed."];
-    for (const t of items.slice(-8)) { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); }
-    void this.frontPage(this.spinHeadline() ?? news.headline, e.title);
-    const cps = $("endCps");
-    cps.textContent = "";
-    if (e.kind === "through" && this.game2.campaign.fixture < FIXTURES.length - 1) {
-      const go = document.createElement("button"); go.textContent = this.game2.campaign.fixture === 0 ? "Continue to the semi-final" : "Continue to the final"; go.className = "primary"; go.dataset.next = "1"; cps.appendChild(go);
-    } else if (e.kind === "through") {
-      const p = document.createElement("p"); p.textContent = "England have won the World Cup. You were there. In a manner of speaking."; cps.appendChild(p);
-    }
-    for (const c of this.game2.checkpoints) { const b = document.createElement("button"); b.textContent = `Back to: ${c.label}`; b.dataset.cp = c.id; cps.appendChild(b); }
-    const nb = document.createElement("button"); nb.textContent = "Restart the tournament"; nb.dataset.new = "1"; cps.appendChild(nb);
-    $("ending").hidden = false;
-    void this.audio.music(e.kind === "through" ? "mus_win" : "mus_lose", false);
+    // (Owner, 3 Dec: no front page after the match either: the news has said it. Through, and there is another round:
+    // straight on to what to bring. Out, or the Cup won: the one-word card, the score, and the ways back.)
+    if (e.kind === "through" && this.game2.campaign.fixture < FIXTURES.length - 1) { crumb("ending", "through: on"); this.continueTournament(); return; }
+    this.showDead();
   }
 
-  /** The day on one front page: Krunch News, your worst moment as the headline, a photo of the
-   *  scene, the day's tally and a star rating. Something to share (or at least to look at). */
-  /** The paper leads on the day's biggest chain, if there was one worth the name, and spins it. */
-  spinHeadline(): string | null {
-    const b = this.s.stadium!.chainBest;
-    if (!b || b.links.length < 3) return null;
-    const f = b.links[0];
-    return f === "KEG" ? "Beer keg carnage at the Three Lions: drayman blames 'fat bloke'"
-      : /ON THE FLOOR/.test(f) ? "Pie-crazed XL bully runs riot at England match"
-      : f === "STEVE'S CHUTE GONE" ? "Half-time parachute display axed after chute 'theft'"
-      : f === "LENNY MISSING" ? "Mascot mystery: where was Lenny the Lion?"
-      : f === "WALLY'S CARD GONE" ? "Kit man's card nicked, players' door left wide open"
-      : f === "PRESS PASS GONE" ? "TV reporter robbed in broad daylight at the ground"
-      : f === "GROZZ PUTS IT IN" ? "Fan 'scores' for England. Officials baffled."
-      : `Chaos at the ground: ${f.toLowerCase()}`;
-  }
-  async frontPage(headline: string, title: string) {
-    const host = $("frontPage");
-    host.innerHTML = "";
-    let shot = await new Promise<HTMLImageElement | null>((r) => { try { this.game.renderer.snapshot((im) => r(im instanceof HTMLImageElement ? im : null)); } catch { r(null); } });
-    if (shot && !shot.complete) await new Promise((r) => (shot!.onload = r));
-    // In 3D this canvas holds only what floats over the world: the photograph is the world with that laid over it.
-    const under = this.stage?.active ? this.stage.snapshot() : null;
-    if (under && shot) {
-      const both = document.createElement("canvas"); both.width = shot.width; both.height = shot.height;
-      const bc = both.getContext("2d")!; bc.drawImage(under, 0, 0, both.width, both.height); bc.drawImage(shot, 0, 0);
-      shot = both as unknown as HTMLImageElement;
-    }
-    const W2 = 540, H2 = 720, cv = document.createElement("canvas"); cv.width = W2; cv.height = H2;
-    const c = cv.getContext("2d")!, m = this.s.match!, st = this.s.stadium!;
-    c.fillStyle = "#f3efe4"; c.fillRect(0, 0, W2, H2);
-    c.fillStyle = "#c8102e"; c.fillRect(0, 0, W2, 86);
-    c.fillStyle = "#fff"; c.font = "900 54px Impact, 'Arial Black', sans-serif"; c.textAlign = "center"; c.fillText("KRUNCH NEWS", W2 / 2, 62);
-    c.fillStyle = "#111"; c.font = "700 14px Georgia, serif"; c.fillText(`${VENUE.ground.toUpperCase()} · ${m.teams[0].short} ${m.score[0]}–${m.score[1]} ${m.teams[1].short}`, W2 / 2, 108);
-    // The headline, wrapped, as big as it'll go.
-    c.font = "900 38px Impact, 'Arial Black', sans-serif"; c.textAlign = "left";
-    const words = headline.toUpperCase().split(" "), linesOut: string[] = []; let line = "";
-    for (const wd of words) { const t2 = line ? line + " " + wd : wd; if (c.measureText(t2).width > W2 - 40) { linesOut.push(line); line = wd; } else line = t2; }
-    if (line) linesOut.push(line);
-    linesOut.slice(0, 4).forEach((l, i) => c.fillText(l, 20, 152 + i * 40));
-    const py = 152 + Math.min(4, linesOut.length) * 40 - 14;
-    if (shot) { const ph = 250, sw = shot.width, sh2 = Math.min(shot.height, sw * (ph / (W2 - 40))); c.drawImage(shot, 0, (shot.height - sh2) / 2, sw, sh2, 20, py, W2 - 40, ph); c.strokeStyle = "#111"; c.lineWidth = 3; c.strokeRect(20, py, W2 - 40, 250); }
-    // The day's best chain, as the paper tells it, and Grozz taking the credit.
-    const best = st.chainBest;
-    if (best && best.links.length >= 3) {
-      const yb = py + 250 - 46;
-      c.fillStyle = "rgba(243,239,228,0.93)"; c.fillRect(22, yb, W2 - 44, 44);
-      c.fillStyle = "#111"; c.font = "italic 700 15px Georgia, serif"; c.textAlign = "left";
-      c.fillText("\u201cIt was all part of the plan,\u201d says local man, 48.", 30, yb + 18, W2 - 60);
-      c.font = "11px Georgia, serif"; c.fillStyle = "#8e1626"; c.fillText(best.links.join(" \u2192 "), 30, yb + 36, W2 - 60);
-    }
-    // The tally and the rating.
-    const fx = fixesDone(this.w), jobs = this.mayhemDone.size, cash = Object.keys(REWARDS).filter((k) => st.flags[`paid_${k}`]).reduce((t, k) => t + REWARDS[k], 0);
-    const stars = Math.max(1, Math.min(5, Math.round(fx * 1.2 + jobs * 0.35 + (title.toLowerCase().includes("through") || st.ending?.kind === "through" ? 1 : 0))));
-    let ty = py + 280;
-    c.fillStyle = "#111"; c.font = "800 18px Georgia, serif";
-    for (const t2 of [`Fixes sorted: ${fx} of ${FIXES.length}`, `Things done: ${jobs} of ${StadiumScene.MAYHEM.length}`, `Earned on the day: £${cash}`, `Incidents: ${st.incidents.filter((i) => i.by === st.pc).length + (st.flags.riotGlass ? 1 : 0) + (st.flags.riotLion ? 1 : 0)}`]) { c.fillText(t2, 24, ty); ty += 28; }
-    c.font = '800 30px "Barlow Condensed", Impact, sans-serif'; c.fillStyle = "#c8102e"; c.fillText("GROZZ RATING", 24, ty + 18);
-    const starX = 24 + c.measureText("GROZZ RATING").width + 30;
-    // Stars drawn, not typed (fonts disagree about the hollow one).
-    for (let i = 0; i < 5; i++) {
-      const cx2 = starX + i * 34, cy2 = ty + 7; c.beginPath();
-      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, q = k % 2 ? 6.5 : 15; c.lineTo(cx2 + Math.cos(a) * q, cy2 + Math.sin(a) * q); }
-      c.closePath(); c.fillStyle = i < stars ? "#c8102e" : "#d8d2c2"; c.fill(); c.strokeStyle = "#111"; c.lineWidth = 1.5; c.stroke();
-    }
-    c.fillStyle = "#555"; c.font = "italic 13px Georgia, serif"; c.fillText("Quest of Glory", W2 - 124, H2 - 14);
-    cv.className = "fp"; host.appendChild(cv);
-    const row = document.createElement("div"); row.className = "row";
-    const share = document.createElement("button"); share.textContent = "Share the front page"; share.className = "primary";
-    share.addEventListener("click", () => cv.toBlob(async (b) => {
-      if (!b) return;
-      const file = new File([b], "krunch-news.png", { type: "image/png" });
-      const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
-      try { if (nav.canShare?.({ files: [file] })) { await nav.share({ files: [file], title: "Krunch News" }); return; } } catch { /* cancelled */ }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "krunch-news.png"; a.click();
-    }));
-    row.appendChild(share); host.appendChild(row);
-  }
 
   // ---------- Wiring ----------
   wireHud() {

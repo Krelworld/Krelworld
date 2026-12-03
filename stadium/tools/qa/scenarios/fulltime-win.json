@@ -1,0 +1,380 @@
+{
+ "name": "fulltime-win",
+ "seed": "qa-ft",
+ "about": "Owner, 3 Dec: no front page after the match. England through: the evening, then straight on to what to bring to the semi-final.",
+ "evening": true,
+ "query": "quickstart",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[4,0]; window.__fast(7000); return JSON.stringify({phase: sc.s.match.phase, score: sc.s.match.score, ending: sc.s.stadium.ending && sc.s.stadium.ending.kind})",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "s": 30
+  },
+  {
+   "do": "shot",
+   "name": "after-whistle"
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "evening-7"
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "evening-15"
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "evening-23"
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "evening-31"
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const ev=document.querySelector('#evening'); if(!ev||ev.hidden) return 'no evening'; const sk=ev.querySelector('[data-ev=skip]'); if(sk&&sk.offsetParent){sk.click(); return 'skip';} const nx=ev.querySelector('[data-ev=next]'); if(nx&&nx.offsetParent){nx.click(); return 'next';} const ch=[...ev.querySelectorAll('[data-ev]')].find(b=>b.offsetParent&&!['next','skip'].includes(b.dataset.ev)); if(ch){ch.click(); return 'choice '+ch.dataset.ev;} return 'nothing';"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "evening-39"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "what-follows"
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify({dead: !document.getElementById('dead').hidden, word: document.getElementById('deadWord').textContent, text: document.getElementById('deadText').textContent, ways:[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent), ending: !document.getElementById('ending').hidden, prep: !!document.getElementById('prep') && !document.getElementById('prep').hidden, evening: !!document.querySelector('#evening') && !document.querySelector('#evening').hidden})"
+  }
+ ]
+}

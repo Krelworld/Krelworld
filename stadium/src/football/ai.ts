@@ -275,15 +275,75 @@ function clatter(w: World, m: MatchState, a: Actor, victim: Actor, power: number
   w.bus.emit({ type: "fb_clattered", t: tick, by: a.id, on: victim.id, team: a.fb!.team, power, offBall });
 }
 
+/** A man stamping on a head or carrying on at a body sees it through, whistle or no whistle (restarts.ts asks
+ *  this too: at a stoppage he was walking off to his place for the free kick, leaving the body). True while he is. */
+export function unfinished(w: World, m: MatchState, a: Actor, sp = 1): boolean {
+  const fb = a.fb!;
+  if (m.phase !== "live" && m.phase !== "restart") { fb.finish = undefined; if (fb.butcher) butcherDone(w, m, a); return false; }
+  if (fb.finish && finishOff(w, m, a, sp)) return true;
+  if (fb.butcher && butcher(w, m, a)) return true;
+  return false;
+}
+function butcherDone(w: World, m: MatchState, a: Actor): void {
+  const tick = w.state.tick, fb = a.fb!, v = w.state.actors[fb.butcher!.on];
+  // (Done: now the referee takes it in. Or VAR. A moment after, so the booth has finished with it first.)
+  if (v) m.pending.push({ kind: "foul", t: tick + 150, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: 2.4 });
+  fb.butcher = undefined; fb.assaultAt = tick + 60 * 5;
+}
+
+/** Back to the man he floored, and the boot comes down on his head: twice, and the third time it goes (the stadium
+ *  hears `fb_headstamp` final and he's dead, knife.ts). The referee, or VAR, takes it in afterwards. */
+function finishOff(w: World, m: MatchState, a: Actor, sp: number): boolean {
+  const s = w.state, tick = s.tick, fb = a.fb!, f = fb.finish!, v = s.actors[f.on];
+  // (Gone, got up, or he's been at it too long: he leaves it.)
+  if (!v || v.splat || v.hiddenIn || !v.fb || tick > f.until || (!v.dead && v.fb.status === "playing" && !isDown(v, tick))) { fb.finish = undefined; return false; }
+  if (tick < f.at) { fb.tx = a.x; fb.ty = a.y; steer(a, tick, 0.2); return true; }
+  const d = Math.hypot(v.x - a.x, v.y - a.y);
+  if (d > 0.85) { fb.intent = "press"; fb.sprint = false; fb.tx = v.x; fb.ty = v.y; steer(a, tick, sp * 0.8, 0.3); return true; }
+  a.vx = a.vy = 0; a.facing = Math.atan2(v.y - a.y, v.x - a.x);
+  if (tick < f.next) return true;
+  const last = f.n >= 2;
+  fb.strike = { kind: "kick", until: tick + 22, on: v.id };
+  w.bus.emit({ type: "fb_headstamp", t: tick, by: a.id, on: v.id, team: fb.team, n: f.n, final: last, x: v.x, y: v.y });
+  if (!last) { f.n++; f.next = tick + 26; return true; }
+  v.splat = tick; v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60 * 40); v.vx = v.vy = 0;
+  fb.finish = undefined; fb.assaultAt = tick + 60 * 4;
+  m.pending.push({ kind: "foul", t: tick + 120, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: 2.4 });
+  return true;
+}
+
+const PARTS = ["ear", "nose", "fingers", "eyes", "throat", "scalp"] as const;
+/** The man he's killed: he stays over him and carries on with the blade. Play goes on round him. */
+function butcher(w: World, m: MatchState, a: Actor): boolean {
+  const s = w.state, tick = s.tick, fb = a.fb!, b = fb.butcher!, v = s.actors[b.on], rng = s.rng.match;
+  if (!v || v.hiddenIn || tick > b.until) { butcherDone(w, m, a); return false; }
+  const d = Math.hypot(v.x - a.x, v.y - a.y);
+  if (d > 0.8) { fb.tx = v.x; fb.ty = v.y; steer(a, tick, 2.5, 0.3); return true; }
+  a.vx = a.vy = 0; a.facing = Math.atan2(v.y - a.y, v.x - a.x);
+  if (tick < b.next) return true;
+  // (The face first, so the booth has something to say; then wherever.)
+  const part = b.n === 0 ? "face" : PARTS[Math.floor(rnd(rng) * PARTS.length)];
+  fb.strike = { kind: "stab", until: tick + 24, on: v.id };
+  w.bus.emit({ type: "fb_mutilate", t: tick, by: a.id, on: v.id, team: fb.team, n: b.n, part, x: v.x, y: v.y });
+  b.n++; b.next = tick + Math.round(rndRange(rng, 26, 44));
+  return true;
+}
+
 /** In him, in the middle of play. He goes down and stays down; he's carried off at the next stoppage, and the referee,
  *  if he sees it, sends the other one off (with the knife still in his hand). */
 function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
   const tick = w.state.tick, vf = victim.fb!;
   vf.stunUntil = Math.max(vf.stunUntil, tick + 60 * 40);
   victim.vx = victim.vy = 0;
-  w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y });
+  // (Owner, 3 Dec: "sometimes they'll continue stabbing/mutilating players when they're dead".) Now and then he
+  // stays and carries on at the body; the referee takes it all in when he's done. (Decided before it's said, so
+  // the view knows to stay on it.)
+  const mm = m.mods?.team[a.fb!.team].men?.[a.id];
+  const stays = chance(w.state.rng.match, mm?.talk === "kill" ? 0.55 : 0.35);
+  if (stays) a.fb!.butcher = { on: victim.id, until: tick + Math.round(rndRange(w.state.rng.match, 5, 8) * 60), next: tick + 40, n: 0 };
+  w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y, stays });
   // (The referee stops it a few seconds later, when he's taken in what he's seen: the man on the floor first.)
-  m.pending.push({ kind: "foul", t: tick + 150, x: victim.x, y: victim.y, team: a.fb!.team, actor: a.id, victim: victim.id, severity: 2.4 });
+  if (!stays) m.pending.push({ kind: "foul", t: tick + 150, x: victim.x, y: victim.y, team: a.fb!.team, actor: a.id, victim: victim.id, severity: 2.4 });
   // (Not straight off: he lies there a good while first. Carried off at the first stoppage after that.) The stadium
   // hears `fb_stabbed` and he's dead (scheme_special.ts): the body stays where it fell, and that's who's carried.
   vf.carryAt = tick + 60 * 12;
@@ -306,6 +366,8 @@ const RAGE_REACH = [0, 8, 12, 16];
 function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods, mm: ManMods | undefined, sp: number): boolean {
   const s = w.state, tick = s.tick, fb = a.fb!, rng = s.rng.match;
   // (Not the keeper, unless he's got a blade: a coked keeper went to the centre circle to hit people at 0:16.)
+  // (Unfinished business first: a man on the floor to stamp on, a body to carry on at.)
+  if (unfinished(w, m, a, sp)) return true;
   const lvl0 = m.phase === "live" ? rageOf(w, a, tm, mm) : 0, lvl = fb.role === "GK" && lvl0 < 3 ? 0 : lvl0;
   if (!lvl) { fb.assault = undefined; return false; }
   let tgt = fb.assault ? s.actors[fb.assault.on] : undefined;
@@ -372,6 +434,9 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor): void {
   // Some of them don't get up again: off injured (and once the bench is empty, his side plays a man short).
   const finish = (kind === "headbutt" ? 0.35 : kind === "kick" ? 0.15 : 0.06) * (out > 1 ? 1.8 : 1);
   if (chance(rng, finish)) { w.bus.emit({ type: "fb_injury", t: tick, id: v.id, team: vf.team, leaves: true }); queueSub(w, m, v, "injured"); }
+  // (Owner, 3 Dec: the head stamp, "to potentially play when players are on coke".) Now and then he isn't done: once
+  // the man's on the floor he goes back and stamps on his head till it goes. Likelier on the KILL talk.
+  else if (chance(rng, out > 1 ? 0.3 : 0.12)) fb.finish = { on: v.id, at: tick + 34, n: 0, next: tick + 34, until: tick + 60 * 6 };
   v.vx = (dx / dd) * (kind === "kick" ? 7 : 5.5); v.vy = (dy / dd) * (kind === "kick" ? 7 : 5.5);
   // The referee may see it (it's off the ball: often he doesn't). Seen, it's a booking; the head, nearer a red.
   m.pending.push({ kind: "foul", t: tick + 40, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: kind === "headbutt" ? 1.05 : kind === "kick" ? 0.7 : 0.75, offBall: Math.hypot(b.x - v.x, b.y - v.y) > 6 });

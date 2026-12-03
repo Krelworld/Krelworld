@@ -394,7 +394,7 @@ export class StadiumScene extends Phaser.Scene {
       // a change, the ref going down), so you never miss the moment.
       // (At 4x only what he did and the first floored referee: with a wired side the shots, saves and floorings came
       // so often that 4x ran at 2x. Critic, 3 Dec.)
-      const big = ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
+      const big = (e.type === "fb_mutilate" || e.type === "fb_headstamp") && e.n === 0 || ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
       if (e.type === "fb_ref_down") this.refDownSeen = true;
       if (this.speed > 1 && !this.s.stadium!.custody && (big || this.speed < 4 && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_save"].includes(e.type))) this.dropSpeed(5000);
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
@@ -620,6 +620,43 @@ export class StadiumScene extends Phaser.Scene {
         if (v > 0) { a.play(e.kind === "kick" ? "kick" : "punch", 0.35 + v * 0.65); setTimeout(() => a.play("bodyfall", 0.25 + v * 0.6), 220); }
         a.play("crowd_ooh", vol * 0.6, { muffle, minGap: 2.5 });
         if (by && this.distTo(e.x, e.y) < 30) { const dx = e.x - by.x, dy = e.y - by.y, d = Math.hypot(dx, dy) || 1; this.spray(e.x, e.y, e.kind === "kick" ? 0.5 : 1.5, dx / d, dy / d, e.kind === "headbutt" ? 16 : 9, 1.2); }
+        break;
+      }
+      case "fb_headstamp": {
+        // A footballer stamping on a floored man's head (football/ai.ts finishOff): the boot up and held a moment as
+        // it lands, a crunch, a spurt. The last one is the burst (headsplat, stamp()).
+        const by = s.actors[e.by], v = s.actors[e.on], now = performance.now();
+        if (by && v) {
+          const head = this.headOf(v), { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc);
+          if (this.bank.sheetReady(key, "kick")) { this.react.delete(by.id); this.react.set(by.id, { sheet: "kick", at: now, dur: 700, face: head, hold: { from: 260, ms: 260 } }); }
+          if (!e.final) setTimeout(guarded("headstamp", () => {
+            const k = near(head.x, head.y, 40);
+            if (k > 0) { a.play("stomp_crunch", 0.4 + k * 0.6, { rate: 1.1 + e.n * 0.1 }); a.play("punch", 0.3 * k, { rate: 0.6 }); }
+            const dx = head.x - by.x, dy = head.y - by.y, d = Math.hypot(dx, dy) || 1;
+            this.spray(head.x, head.y, 0.2, dx / d, dy / d, 10 + e.n * 8, 1.4);
+            this.pools.push({ x: head.x, y: head.y, r: 0.1, max: 0.6 + e.n * 0.3, grow: 0.6 });
+          }), 260);
+        }
+        break;
+      }
+      case "fb_mutilate": {
+        // A knifeman carrying on at the body (football/ai.ts butcher): the blade in and held, the wet sound, more of
+        // it on the grass each time; the face comes away into his hand.
+        const by = s.actors[e.by], v = s.actors[e.on], now = performance.now();
+        if (by && v) {
+          const head = this.headOf(v), at = e.part === "face" || e.part === "eyes" || e.part === "nose" || e.part === "ear" ? head : { x: v.x, y: v.y };
+          const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc);
+          if (this.bank.sheetReady(key, "stab")) { this.react.delete(by.id); this.react.set(by.id, { sheet: "stab", at: now, dur: 800, face: at, hold: { from: 300, ms: 350 } }); }
+          setTimeout(guarded("mutilate", () => {
+            const k = near(at.x, at.y, 40);
+            if (k > 0) { a.play("stab" as Clip, 0.35 + k * 0.5, { rate: 0.9 + Math.random() * 0.25 }); a.play("flesh_rip", 0.3 + k * 0.5, { minGap: 0.2, rate: 0.8 + Math.random() * 0.3 }); }
+            const dx = at.x - by.x, dy = at.y - by.y, d = Math.hypot(dx, dy) || 1;
+            this.spray(at.x, at.y, 0.15, dx / d, dy / d, 14, 1.3);
+            this.gibs(at.x, at.y, e.part === "face" ? 10 : 4);
+            this.pools.push({ x: v.x, y: v.y, r: 0.2, max: 1.6, grow: 0.25 });
+            if (e.part === "face" && !this.peel) { this.peel = { x0: head.x, y0: head.y, t0: performance.now(), ms: 420, to: by.id }; a.play("peel_face" as Clip, 0.4 + k * 0.6); setTimeout(() => { if (this.peel?.to === by.id) this.peel = null; }, 900); }
+          }), 300);
+        }
         break;
       }
       case "fb_foul": case "fb_offside": case "fb_halted":
@@ -2047,7 +2084,7 @@ export class StadiumScene extends Phaser.Scene {
       setTimeout(() => { this.pcLine = { text: pick2(["Lovely bit of face, that.", "Came off like a sock.", "Bit of a shave and that's a keeper."]), until: performance.now() + 2600 }; this.peel = null; }, ms + 150);
     } else setTimeout(() => { this.pcLine = { text: "Hands. Always handy.", until: performance.now() + 2400 }; }, ms + 150);
   }
-  peel: { x0: number; y0: number; t0: number; ms: number } | null = null;
+  peel: { x0: number; y0: number; t0: number; ms: number; to?: string } | null = null;
   /** Putting a face on (WP3): two seconds, close up, played straight. He turns to us, brings the wet thing up,
    *  presses it on too high and crooked, drags it down into place, pulls the lace tight. Blood, a shudder, a
    *  remark. Nobody near him bats an eyelid. The in-between pictures are sprite frames (spriteFor). */
@@ -2182,8 +2219,8 @@ export class StadiumScene extends Phaser.Scene {
       if (t >= re.hold.from) { const s2 = 7 * u * Math.sin(Math.min(1, (t - re.hold.from) / 260) * Math.PI); g.fillStyle(0xffffff, 0.95).fillRect(x1 - s2, y1 - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x1 - 0.7 * u, y1 - s2, 1.4 * u, s2 * 2); }
     }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
-    if (this.peel && this.pc) {
-      const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.pc;
+    if (this.peel && (this.peel.to ? this.s.actors[this.peel.to] : this.pc)) {
+      const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.peel.to ? this.s.actors[this.peel.to] : this.pc!;
       const px = this.peel.x0 + (pc.x - this.peel.x0) * k, py = this.peel.y0 + (pc.y - this.peel.y0) * k, z = 0.25 + Math.sin(k * Math.PI) * 0.9 + k * 0.9;
       p3?.at(px, py, 0.3);
       const x = P.sx(px, py), y = P.sy(px, py, z), wob = Math.sin(now / 70) * 1.5 * u;
@@ -4757,7 +4794,8 @@ export class StadiumScene extends Phaser.Scene {
   causeAt = 0;
   causeCam(e: any): void {
     const s = this.s, m = s.match, st = s.stadium!;
-    if (!m || !/^fb_(stabbed|clattered|heave|assault)$/.test(e.type)) return;
+    if (!m || !/^fb_(stabbed|clattered|heave|assault|headstamp)$/.test(e.type)) return;
+    if (e.type === "fb_headstamp" && e.n !== 0) return;
     if (document.body.classList.contains("refmode") || document.body.classList.contains("fbmode")) return;
     if (m.phase !== "live" && m.phase !== "restart") return;
     const nm = (id: string) => (s.actors[id]?.name ?? "").split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()?.toUpperCase() ?? "";
@@ -4769,17 +4807,20 @@ export class StadiumScene extends Phaser.Scene {
       const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" };
       cap = e.official ? `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} ${nm(e.on)}`;
     } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} STABS ${nm(e.on)}`;
+    else if (e.type === "fb_headstamp") { const v = s.actors[e.on]; if (v) { x = v.x; y = v.y; } cap = `${nm(e.by)} STAMPS ON ${nm(e.on)}'S HEAD`; }
     else if (e.type === "fb_clattered") {
       const v = s.actors[e.on];
       if (!e.offBall || !killers.has(e.by) || !v) return;
       x = v.x; y = v.y; cap = `OUT FOR BLOOD: ${nm(e.by)} FLATTENS ${nm(e.on)}`;
     } else cap = `${nm(e.id)} BRINGS IT UP`;
-    const now = performance.now(), stab = e.type === "fb_stabbed";
-    if (stab) { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, StadiumScene.STAB_STAND); } }
+    const now = performance.now(), stab = e.type === "fb_stabbed" || e.type === "fb_headstamp";
+    if (e.type === "fb_stabbed") { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, StadiumScene.STAB_STAND); } }
     // (Sat watching, the broadcast camera's already on it: present.ts ranks it with the big payoffs.)
     if ((!stab && now - this.causeAt < 40000) || this.distTo(x, y) < 9 || this.pc?.seated) return;
     this.causeAt = now;
     if (this.speed > 1) this.setSpeed(1);
+    // (He stays to carry on at the body: the caption says so; the cut stays short, owner 3 Dec.)
+    if (e.type === "fb_stabbed" && e.stays) cap += ", AND KEEPS GOING";
     this.playScene([{ ms: stab ? 3800 : 2600, focus: { x, y }, caption: cap, zoomAdd: 1, long: stab }]);
   }
   nextBeat(): void {

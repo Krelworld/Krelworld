@@ -1,0 +1,278 @@
+{
+ "name": "atrocity-watch",
+ "seed": "qa-rage",
+ "about": "Owner, 3 Dec: 'add the head stomping/crushing mechanic to potentially play when players are on coke, and sometimes they'll continue stabbing/mutilating players when they're dead as the commentators are like oh no he's cutting off his face! And then there's like sometimes a pause in play for VAR review and it can come back like saying VAR can't find a specific rule against this so play continues'. England coked, on the KILL talk, one with a knife; watched from a seat.",
+ "everyMs": 8000,
+ "maxShots": 80,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__give('powder','pocket'); return 'bag in pocket'"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 66.1,
+   "r": 0.4,
+   "max": 40
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Put in HOME pipe"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"3\"]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "const eng=sc.s.match.teams[0].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'); const p=eng[6]; const id=window.__give('knife','hand'); const it=sc.s.items[id]; sc.pc.hand=null; it.loc={k:'hand',a:p.id}; p.hand=id; return 'knife to '+p.name"
+  },
+  {
+   "do": "shot",
+   "name": "kickoff"
+  },
+  {
+   "do": "eval",
+   "js": "window.__stabT=null; sc.w.bus.on(e=>{ if(e.type==='fb_stabbed'&&window.__stabT==null) window.__stabT=performance.now(); }); return 'hooked'"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 90
+  },
+  {
+   "do": "eval",
+   "js": "return 'since stab ms '+Math.round(performance.now()-window.__stabT)",
+   "ms": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab0"
+  },
+  {
+   "do": "eval",
+   "js": "return 'since stab ms '+Math.round(performance.now()-window.__stabT)",
+   "ms": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab1"
+  },
+  {
+   "do": "eval",
+   "js": "return 'since stab ms '+Math.round(performance.now()-window.__stabT)",
+   "ms": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab2"
+  },
+  {
+   "do": "eval",
+   "js": "return 'since stab ms '+Math.round(performance.now()-window.__stabT)",
+   "ms": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab3"
+  },
+  {
+   "do": "eval",
+   "js": "return 'since stab ms '+Math.round(performance.now()-window.__stabT)",
+   "ms": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab4"
+  },
+  {
+   "do": "until",
+   "event": "fb_mutilate",
+   "max": 15
+  },
+  {
+   "do": "shot",
+   "name": "cut-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "cut-b"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "cut-c"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "cut-d"
+  },
+  {
+   "do": "until",
+   "event": "fb_var_start",
+   "max": 30
+  },
+  {
+   "do": "shot",
+   "name": "var-a"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "var-b"
+  },
+  {
+   "do": "until",
+   "event": "fb_var_end",
+   "max": 30
+  },
+  {
+   "do": "shot",
+   "name": "var-end-a"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "var-end-b"
+  },
+  {
+   "do": "until",
+   "event": "qa_none",
+   "max": 0.05
+  },
+  {
+   "do": "until",
+   "event": "fb_headstamp",
+   "max": 240
+  },
+  {
+   "do": "shot",
+   "name": "stamp-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "stamp-b"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "stamp-c"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "stamp-d"
+  },
+  {
+   "do": "until",
+   "event": "fb_var_start",
+   "max": 120
+  },
+  {
+   "do": "shot",
+   "name": "var2-a"
+  },
+  {
+   "do": "until",
+   "event": "fb_var_end",
+   "max": 30
+  },
+  {
+   "do": "shot",
+   "name": "var2-end"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

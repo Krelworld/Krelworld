@@ -3,7 +3,7 @@ import { chance, rnd, rndRange } from "../core/rng";
 import type { Actor } from "../core/types";
 import { clamp } from "../core/vec";
 import type { World } from "../core/world";
-import { bestPass, offsideLine, slotTarget, steer } from "./ai";
+import { bestPass, offsideLine, slotTarget, steer, unfinished } from "./ai";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import type { MatchState, Restart, RestartType, TeamIdx } from "./types";
@@ -274,6 +274,8 @@ export function stepRestart(w: World, m: MatchState): void {
   for (const t of [0, 1] as TeamIdx[]) for (const a of playing(s, m, t)) {
     // In the air, celebrating or in the crowd (prep.ts): he carries on with that.
     if ((a.fb!.leap || a.fb!.partyKind || a.fb!.orbitUntil !== undefined) && stepBusy(w, m, a)) continue;
+    // Stamping on a head, or carrying on at a body: he finishes first (ai.ts unfinished).
+    if ((a.fb!.finish || a.fb!.butcher) && unfinished(w, m, a)) continue;
     if (!(m.second && lured(m, a))) steer(a, tick, 1, 0.6);
   }
   // Play is stopped: a dead ball can still be kicked about by whoever stopped it.

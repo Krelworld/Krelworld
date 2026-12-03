@@ -34,7 +34,7 @@ export class Broadcast {
 
   hear(e: GameEvent, w: World, now: number, speed: number, watching: boolean): void {
     if (!watching) return;
-    const c0 = present(e, w), m = w.state.match;
+    const c0 = present(e, w) ?? (e.type === "fb_headstamp" && e.n === 0 ? { key: "stamp_go", rank: 5 as Rank, who: e.on } : null), m = w.state.match;
     // (A man walking off or carried off: if the ball goes at goal meanwhile, back to the ball. The tunnel was on
     // screen under "Skewed away from goal". Critic, 3 Dec.)
     if (this.plan && /^(removed|injury_off|bolted)/.test(this.plan.key) && /^fb_(shot|miss|save|woodwork|block|goal|assault|foul)$/.test(e.type)) { this.plan = null; this.cutFlag = true; this.cutAt = now; }
@@ -42,7 +42,8 @@ export class Broadcast {
     // A blow: the first, and then one every quarter of a minute, shown close whatever else is on (at 4x too);
     // the rest when there's nothing better, like any heavy challenge.
     // A stabbing: close and held, over anything (critic, 3 Dec: from the seat it was a man crouched in blood, wide).
-    const stab = e.type === "fb_stabbed";
+    // (And the boot coming down on a man's head, the first cut at a body: the same, close and held.)
+    const stab = e.type === "fb_stabbed" || (e.type === "fb_headstamp" || e.type === "fb_mutilate") && e.n === 0;
     const c = stab ? { ...c0, rank: 5 as Rank } : c0.key === "assault" && now - this.blowAt > 15000 ? { ...c0, rank: 4 as Rank } : c0;
     if (this.plan && c.rank <= this.plan.rank) return;
     if (c.rank < 4 && (now < this.quietUntil || now - this.cutAt < (this.plan ? 1500 : 2000))) return;
@@ -51,7 +52,10 @@ export class Broadcast {
     const who = c.who, k = c.key, parts: Part[] = [];
     const keeper = (t: 0) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
     // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
-    if (stab) parts.push({ who, span: 8, ms: 3400 });
+    if (stab) parts.push({ who, span: 8, ms: e.type === "fb_mutilate" ? 4600 : 3400 });
+    // VAR on it: the body while they look; then the man who did it, staying on.
+    else if (k === "var_conduct") parts.push({ who, span: 12, ms: 3200 });
+    else if (k === "var_conduct_end") parts.push({ who, span: 11, ms: 3000 });
     else if (/^(goal_eng(_lead|_level)?|pen_in_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
     else if (/^(goal_opp(_lead|_level)?|pen_in_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });

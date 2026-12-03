@@ -1,7 +1,7 @@
 // The officials. Things physically happen on the pitch; they only count once an
 // official has seen them and ruled. The scoreboard, cards and restarts all come
 // from rulings, never directly from the physics.
-import { chance, gauss } from "../core/rng";
+import { chance, gauss, rnd, rndRange } from "../core/rng";
 import { DT, type Actor } from "../core/types";
 import { clamp } from "../core/vec";
 import type { World } from "../core/world";
@@ -223,9 +223,36 @@ function moveTo(a: Actor, tx: number, ty: number, speed: number): void {
   a.x += (dx / d) * st; a.y += (dy / d) * st; a.facing = Math.atan2(dy, dx);
 }
 
+/** What VAR looks at, when it looks at a man done to death on the pitch. */
+const CONDUCT_CHECKS = ["CHECKING: VIOLENT CONDUCT", "CONSULTING THE LAWS", "LAW 12: READING IT AGAIN", "CHECKING: WAS THE BALL IN PLAY", "CHECKING: IS THERE A LAW", "CONTACTING THE GOVERNING BODY", "CHECKING: INTENT", "CHECKING: THE HANDBOOK"];
+const CONDUCT_WHY = ["no specific law against this", "no specific law against this", "nothing in the laws covers it", "the laws do not mention it"];
+/** A stabbing or a head stamped flat, about to be ruled on: now and then VAR takes it instead. Play stops while it
+ *  looks; it finds no law against it, and play goes on: no card. (Owner, 3 Dec: "sometimes a pause in play for VAR
+ *  review and it can come back like saying VAR can't find a specific rule against this so play continues".) */
+function conductReview(w: World, m: MatchState, c: Candidate): boolean {
+  const s = w.state, tick = s.tick;
+  if (m.conduct || m.review || m.gridlock || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
+  if (tick - (m.conductAt ?? -1e9) < 60 * 150 || !chance(s.rng.match, 0.6)) return false;
+  m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 14, 20) * 60), next: tick + 150, step: 0 };
+  m.conductAt = tick;
+  m.halted = "var";
+  w.bus.emit({ type: "fb_halted", t: tick, reason: "var" });
+  w.bus.emit({ type: "fb_var_start", t: tick, team: c.team, by: c.actor, on: c.victim, what: "conduct", x: c.x, y: c.y });
+  return true;
+}
+function stepConduct(w: World, m: MatchState): void {
+  const cr = m.conduct!, s = w.state, tick = s.tick, r = s.rng.match;
+  if (tick >= cr.next && tick < cr.until) { cr.step++; cr.next = tick + Math.round(rndRange(r, 3.2, 4.6) * 60); w.bus.emit({ type: "fb_var_check", t: tick, team: cr.c.team, text: CONDUCT_CHECKS[(cr.step - 1) % CONDUCT_CHECKS.length] }); }
+  if (tick < cr.until) return;
+  delete m.conduct;
+  w.bus.emit({ type: "fb_var_end", t: tick, team: cr.c.team, by: cr.c.actor, on: cr.c.victim, given: false, conduct: true, reason: CONDUCT_WHY[Math.floor(rnd(r) * CONDUCT_WHY.length)] });
+  if (m.halted === "var") { m.halted = null; w.bus.emit({ type: "fb_resumed", t: tick }); }
+}
+
 export function stepOfficials(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick, b = m.ball;
   if (m.review?.pen) stepVarPen(w, m);
+  if (m.conduct) stepConduct(w, m);
 
   // Rulings.
   if (m.pending.length) {
@@ -234,6 +261,7 @@ export function stepOfficials(w: World, m: MatchState): void {
       // (One that's to be ruled on in a moment: the referee takes it in first.)
       if (c.t > tick) { keep.push(c); continue; }
       if (c.kind === "goal") { if (!ruleGoal(w, m, c)) keep.push(c); }
+      else if (c.kind === "foul" && (c.severity ?? 0) >= 2 && !(m.mods && m.mods.lawless) && conductReview(w, m, c)) continue;
       else if (m.phase !== "live") {
         // Play had already stopped. Violent conduct (a stabbing) is still a red at the stoppage, if he saw it.
         if (c.kind === "foul" && (c.severity ?? 0) >= 2 && !(m.mods && m.mods.lawless)) lateRed(w, m, c);

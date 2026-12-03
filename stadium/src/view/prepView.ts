@@ -226,7 +226,7 @@ function slab(pen: Pen, f: Fixture): void {
   }
 }
 
-const VAR_LEAD: Record<string, string> = { goal: "VAR · CHECKING", penalty: "VAR · CHECKING PENALTY" };
+const VAR_LEAD: Record<string, string> = { goal: "VAR · CHECKING", penalty: "VAR · CHECKING PENALTY", conduct: "VAR · CHECKING" };
 /** Noises, the strap, and the puff at the far end. */
 export function prepEvent(h: PrepHost, e: any): void {
   const v = view(h), a = h.audio, s = h.s;
@@ -245,10 +245,12 @@ export function prepEvent(h: PrepHost, e: any): void {
     case "fb_spring_leap": { const b = s.actors[e.by]; if (b) a.play("spring_boing", 0.2 + near(b.x, b.y, 30) * 0.6, { minGap: 0.3, rate: 0.85 + Math.random() * 0.3 }); break; }
     case "fb_trampoline": { const b = s.actors[e.by]; if (b) a.play("spring_boing", 0.3 + near(b.x, b.y, 30) * 0.6, { minGap: 0.2, rate: 0.7 }); break; }
     case "fb_orbit": a.play("crowd_ooh", 0.6, { minGap: 2 }); break;
-    case "fb_var_start": v.var = VAR_LEAD[e.what] ?? "VAR"; h.stripLine(v.var, e.what === "penalty" ? "Possible penalty" : "Goal", 3600, 99); break;
+    case "fb_var_start": v.var = VAR_LEAD[e.what] ?? "VAR"; h.stripLine(v.var, e.what === "penalty" ? "Possible penalty" : e.what === "conduct" ? "What happened to the man on the floor" : "Goal", 3600, 99); break;
     case "fb_var_check": h.stripLine("VAR", e.text, 4200, 99); break;
     case "fb_var_end":
       v.var = null;
+      // (A man done to death: no law against it. Owner, 3 Dec.)
+      if (e.conduct) { h.stripLine("VAR · PLAY ON", `${cap(e.reason ?? "no specific law against this")}. Play continues.`, 6500, 99); break; }
       h.stripLine(e.given ? "VAR · GOAL STANDS" : e.pen ? "VAR · NO PENALTY" : "VAR · NO GOAL", e.given ? (e.pen ? "Penalty stands." : "The goal stands.") : e.reason ? cap(e.reason) + "." : "", 6500, 99);
       break;
     case "fb_var_gridlock": h.stripLine("VAR GRIDLOCK", "Your complaint and your decoy: VAR can't decide which ball. Nothing is given till the break.", 9000, 99); break;

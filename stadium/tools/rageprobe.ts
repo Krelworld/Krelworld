@@ -16,7 +16,9 @@ if (lvl === "knife") { const k = spawnItem(s, "knife", { k: "hand", a: men[4] })
 const c: Record<string, number> = {}; const first: Record<string, number> = {}; const t0 = s.tick;
 w.bus.on((e: any) => {
   const k = e.type === "fb_assault" ? `assault_${e.official ? "official" : e.kind}` : e.type === "fb_foul" ? `foul_${e.card}` : e.type;
-  if (!/^(assault_|foul_|fb_stabbed|killed|fb_ref_down|fb_goal|fb_rage|fb_sub)/.test(k)) return;
+  if (e.type === "fb_headstamp" && !e.final || e.type === "fb_mutilate" && e.n > 0) return;
+  if (e.type === "fb_var_start" && e.what !== "conduct") return;
+  if (!/^(assault_|foul_|fb_stabbed|killed|fb_ref_down|fb_goal|fb_rage|fb_sub|fb_headstamp|fb_mutilate|fb_var_start|fb_var_end)/.test(k)) return;
   c[k] = (c[k] ?? 0) + 1; if (first[k] === undefined) first[k] = +((s.tick - t0) / 60).toFixed(1);
 });
 for (let i = 0; i < mins * 60 * 60 && m.phase !== "finished"; i++) stepGame(g);

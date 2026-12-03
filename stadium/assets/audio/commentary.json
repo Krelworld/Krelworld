@@ -1120,6 +1120,44 @@
   ],
   "heave_carry_eng": [
    "[1] A: The England man is back up and he wants the ball. | B: That is the spirit. Somebody hose him down at the break."
+  ],
+  "stabbed": [
+   "A: He has put a knife into him. In open play. | B: There was a ball. I want it noted that there was a ball.",
+   "A: That is a blade. He has stabbed him. | B: He is not getting up. I have seen enough football to know that.",
+   "A: A knife, and the man is down. He is very still. | B: The referee has his notebook out. I do not know what he can write in it.",
+   "[1] A: He has stabbed him. There was a ball. Nobody is looking at it. | B: I have stopped asking what the plan is. There is no plan. There is a knife."
+  ],
+  "stabbed_ref": [
+   "A: He has stabbed the referee. | B: Whatever he gave against them, it was not worth this.",
+   "A: The referee is down, and there is a knife involved. | B: Somebody will have to take the whistle off him. Not yet. Give it a moment."
+  ],
+  "stamp": [
+   "A: He is stamping on him. On the head. | B: Oh, no. Oh, it has gone. The head has gone.",
+   "A: He has gone back to the man on the floor, and he has stamped on his head. | B: There is nothing there now. There is grass, and some of him.",
+   "A: Down comes the boot. And again. And again. | B: I am going to ask the director not to show that again. He is showing it again.",
+   "[1] A: He has stamped on his head until it burst. | B: The groundsman will be out with a shovel at half-time. Not for the divots."
+  ],
+  "mutilate": [
+   "A: He is still going. The man is dead, and he is still going. | B: Oh no. He is cutting his face off. He is cutting off his face.",
+   "A: He has knelt down beside the body. What is he doing? | B: He is taking the face. Oh, he is taking the face off him.",
+   "A: The knife is still going in. The referee is watching it. | B: He has the ear. He is holding up the ear. Somebody stop him.",
+   "[1] A: He is kneeling over the body with the knife. | B: Not the face. Please, not the face. It is the face."
+  ],
+  "mutilate_more": [
+   "A: He is still at it. | B: There is less of the man every time I look.",
+   "A: Play has gone up the other end. He has not. | B: He is working very carefully. I hate that he is working carefully.",
+   "A: Still kneeling over him. Still cutting. | B: I think that was a finger. I am almost sure that was a finger."
+  ],
+  "var_conduct": [
+   "A: The referee has stopped play. He is going to VAR. | B: Good. Somebody needs to look at that. Properly.",
+   "A: We are waiting on VAR. They are looking at the incident. | B: The incident. A man has been taken apart, and they are calling it the incident.",
+   "A: Play is held up. The video officials are reviewing it. | B: They will want to see it from several angles. There is a lot of it to see."
+  ],
+  "var_conduct_end": [
+   "A: VAR has looked at it, and cannot find a specific law against it. Play continues. | B: No law against it. Well. There is a precedent now.",
+   "A: The review is over. Nothing in the laws covers it. Play on. | B: He stays on the pitch. He has still got the knife. Play on.",
+   "A: No action from VAR. There is no rule against what we have just seen. | B: I have read the laws of the game. I have read them twice. They are right. It is not in there.",
+   "[1] A: VAR finds no law against it. Play goes on. | B: They have looked it up. They have looked it up twice. It is not there."
   ]
  },
  "tags": {

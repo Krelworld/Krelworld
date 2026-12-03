@@ -68,6 +68,16 @@ export function kill(w: World, t: Actor, by?: Actor): void {
  *  happened; the dying is the stadium's (the body stays where it fell; no description of Grozz goes round). */
 export function installKnifeWatch(w: World): void {
   w.bus.on((e: any) => {
+    // A head stamped flat by a footballer (football/ai.ts finishOff): he's dead, and the view bursts it (headsplat).
+    if (e.type === "fb_headstamp" && e.final) {
+      const t = w.state.actors[e.on], by = w.state.actors[e.by];
+      if (!t) return;
+      if (by) by.effects.bloody = w.state.tick + 60 * 240;
+      if (!t.dead) kill(w, t, by);
+      w.bus.emit({ type: "headsplat", t: w.state.tick, who: t.id, by: e.by, x: t.x, y: t.y });
+      w.state.stadium!.flags[`found_${t.id}`] = 1;
+      return;
+    }
     if (e.type !== "fb_stabbed") return;
     const t = w.state.actors[e.on], by = w.state.actors[e.by];
     if (!t || t.dead) return;

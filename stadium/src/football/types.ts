@@ -36,6 +36,11 @@ export interface Footballer {
   assault?: { on: string; until: number };
   /** Tick before which he won't go after anybody again. */
   assaultAt?: number;
+  /** Got at, he has floored a man and goes back to stamp on his head (ai.ts finishOff): who, from when, how many
+   *  times the boot has come down, the next one, and when he gives up. */
+  finish?: { on: string; at: number; n: number; next: number; until: number };
+  /** With a blade, he has killed a man and stays to carry on at the body (ai.ts butcher). */
+  butcher?: { on: string; until: number; next: number; n: number };
   /** He has just hit somebody: what with (the view plays it), until this tick. */
   strike?: { kind: "punch" | "kick" | "headbutt" | "stab"; until: number; on: string };
   /** Tick until which he is stuffed with chocolate: out of it like `stunUntil`, but bent double, not flat. */
@@ -313,6 +318,10 @@ export interface MatchState {
   pull?: { x: number; y: number };
   /** Passes strung together by each side since they last won the ball (kept only while somebody's TEAMWORK). */
   chain?: { team: TeamIdx; n: number };
+  /** VAR looking at something done to a man on the floor (authority.ts conduct): play is stopped while it looks. */
+  conduct?: { c: Candidate; until: number; next: number; step: number };
+  /** The tick the last of those reviews began (one now and then, not one per body). */
+  conductAt?: number;
   /** A goal under VAR review: the candidate, when the review ends, and the next check's tick. */
   review?: { c: Candidate; until: number; next: number; step: number; pen?: boolean };
   /** DISCIPLINE: the tick a man last stood his ground for the camera. */

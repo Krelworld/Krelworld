@@ -106,10 +106,9 @@ on the game at the same time: the work branch had not moved (still `fee9219`) wh
   called once). Substitutes sit in the dressing room all match; that is how it was.
 - **Tests, on the finished code unless said:** wipeout 6, ideas 4, facehint 4, roles 9, custody 8, aftermath 10,
   lifecycle 1, atrocity 2, pitchwalk 1, hands 7, core 9, gobs 3, maim 3, scheme_pitch 11, scheme_bent 5, special 11,
-  health 12, booth 5, prep 15, balls 27, new 36, all passing. Before the critic's fixes: stadium 73, vitals 5,
-  phone 9, blades 7, vat 6, football 8, option_e 6, pranks 28.
-  The slow stadium suite on the finished code: running when this was written (a first run was lost when the container
-  restarted); result in the line after this one when it lands.
+  health 12, booth 5, prep 15, balls 27, new 36, stadium 73 (the whole slow suite, run again after the critic's
+  fixes), all passing. Before the critic's fixes and not run again: vitals 5, phone 9, blades 7, vat 6, football 8,
+  option_e 6, pranks 28.
 
 ## The face, hinted (3 Dec, after the deploy; on branch `claude/playability-intuition-audit-1i595l`, NOT merged, NOT deployed)
 

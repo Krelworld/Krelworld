@@ -1,4 +1,5 @@
 // The playable match day. Draws the stadium, turns input into actions, shows what is going on.
+import { GOBS } from "../stadium/chatter";
 import Phaser from "phaser";
 import { appearance } from "../core/identity";
 import { defOf, hasProp, ITEM_DEFS, spawnItem } from "../core/items";
@@ -346,7 +347,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
   newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
-    this.quickPending = false; this.hideDead?.(); this.hl.reset();
+    this.quickPending = false; this.hideDead?.(); this.hl.reset(); document.querySelector("#intro .goals2 li")?.classList.remove("done");
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     setPace({ kickoffAt, calm: true, soft: true });
@@ -559,8 +560,14 @@ export class StadiumScene extends Phaser.Scene {
   quickSkip = false;
   quickIntro(): void {
     this.quickPending = true;
+    this.alreadyIn(true);
     $("introTitle").textContent = `Quick start: England v ${this.s.match!.teams[1].name}`;
     $("introText").textContent = "Straight to a seat in the South Stand with a ticket in your pocket, a minute before kick-off (it runs on fast; a tap stops it). Nothing has been fixed: the result is down to the football, and to you from here.";
+  }
+  /** Carrying on from inside (a save, or Quick start): the first objective is shown done and is not paid again. */
+  alreadyIn(yes: boolean): void {
+    document.querySelector("#intro .goals2 li")?.classList.toggle("done", yes);
+    if (yes) this.mayhemDone.add("in");
   }
   /** Sat down in the South Stand with a ticket, and the day run on to kick-off at sixteen times. */
   quickSeat(): void {
@@ -1780,6 +1787,8 @@ export class StadiumScene extends Phaser.Scene {
     guard("detain", () => this.updateDetain());
     // The end of the day is shown before it is reported: arrested, shot, off the roof, the coach through the wall
     // get their few seconds (finale.ts), then the paper. Any other ending, the paper at once.
+    // (The end of him: from its first frame, nobody speaks and the buttons go; the animation and then the card are all.)
+    { const him = !!st.ending && st.ending.kind !== "through" && st.ending.kind !== "eliminated"; if (document.body.classList.contains("ending-him") !== him) document.body.classList.toggle("ending-him", him); }
     if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.eveningThen(() => this.showEnding())); }
     if (!st.ending) { this.endingShown = false; this.homeResult = null; this.finale.reset(); }
     guard("finale", () => this.finale.step());
@@ -3784,9 +3793,11 @@ export class StadiumScene extends Phaser.Scene {
     const shownChat: Actor[] = [];
     // (Sat watching with the commentators on something: the crowd's chatter waits, so their caption isn't covered.)
     const hush = !!this.pc?.seated && this.boothHolds();
-    const others = [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local"))).slice(0, pcTalk ? 1 : 2);
+    // (Somebody having a go at him has the floor while it lasts: nobody else's words beside it.)
+    const gob = key.find((a) => a.npc!.gobbed && GOBS.includes(a.npc!.bubble!.text));
+    const others = gob ? [gob] : [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local"))).slice(0, pcTalk ? 1 : 2);
     // (Under the end-of-him card nobody speaks: the word and its one line are the writing.)
-    const talkers = document.body.classList.contains("deadcard") ? [] : [...(pcTalk ? [pc!] : []), ...others].slice(0, this.bubbles.length);
+    const talkers = document.body.classList.contains("deadcard") ? [] : document.body.classList.contains("ending-him") ? (pcTalk ? [pc!] : []) : [...(pcTalk && !gob ? [pc!] : []), ...others].slice(0, this.bubbles.length);
     // The text budget (two pieces at most): speech comes first; boards and the button's line give way to it.
     this.talkN = talkers.length;
     const dots = chatter.filter((a) => near0(a) < 9).slice(0, 3);
@@ -7086,6 +7097,8 @@ export class StadiumScene extends Phaser.Scene {
     crumb("save", ok ? `saved ${id}` : "save failed");
     this.audio.play(ok ? "chime" : "nope", 0.6);
     if (this.sheetKind === "goback") this.openGoBack(ok ? `Saved on this phone: ${cp.label}. Carry on from it on the title screen, or from the end of a bad day.` : "Couldn't save: this phone won't let the game keep anything (a private window?).");
+    const b = ok ? document.querySelector<HTMLButtonElement>(`[data-savecp="${id}"]`) : null;
+    if (b) { b.textContent = "Saved ✓"; b.classList.add("primary"); }
   }
   /** Back to the saved checkpoint: its day built afresh, then the state put back as it was. */
   loadSave(sv: Save): void {
@@ -7098,6 +7111,7 @@ export class StadiumScene extends Phaser.Scene {
   restoreSave(sv: Save): void {
     this.game2.checkpoints = sv.cps.map((c) => ({ ...c }));
     loadCheckpoint(this.game2, sv.id);
+    this.alreadyIn(!!this.s.stadium!.admitted);
     this.clearGore(); this.setSpeed(1);
     { const pc0 = this.pc; if (pc0) { $("money").textContent = `£${pc0.money}`; this.camX = this.P.sx(pc0.x, pc0.y); this.camY = this.P.sy(pc0.x, pc0.y); } }
     $("introTitle").textContent = `Your save: ${sv.label}`;
@@ -7152,7 +7166,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Dead, or nicked (owner, 3 Dec: "remove the front page when you die … a short animation of death or arrest,
    *  similar to GTA, and allowing you to restart from the checkpoints"). The animation has played (finale.ts) and
    *  holds, grey; one word lands on it, the day's one line under it, then the ways back. */
-  static DEAD_WORD: Record<string, string> = { shot: "BROWN BREAD", beaten: "BROWN BREAD", fell: "BROWN BREAD", hospital: "WRITTEN OFF", arrested: "NICKED" };
+  static DEAD_WORD: Record<string, string> = { shot: "BROWN BREAD", beaten: "BATTERED", fell: "BROWN BREAD", hospital: "WRITTEN OFF", arrested: "NICKED" };
   showDead() {
     const st = this.s.stadium!, e = st.ending!, el = $("dead");
     crumb("ending", `dead:${e.kind}`);

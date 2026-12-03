@@ -1,6 +1,44 @@
 # Project handover
 
-**Updated 3 Dec 2026, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Updated 3 Dec 2026, late night: WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams) is on the work branch, not deployed (first section). Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+## The end of him, saves, Quick start, footage on the news, the crowd's lip (3 Dec, late night; on the work branch, NOT deployed)
+
+The owner: "Remove the front page mechanic when you die… Replace it with a short animation of death (should be gory
+if appropriate) or arrest, similar to GTA, and allowing you to restart from the checkpoints… add a save feature (can
+save from the checkpoints) and a quick start button in opening menu taking you straight to match stream… in the news
+report after the match, for the show to play some highlights of the match chaos that you specifically did… make
+certain NPCs get gobby with Grozz, call him a fat cunt, and to scream etc when you kill them".
+- **The end of him** (`finale.ts`, `stadium.ts showDead`, `stadium.html #dead`): beaten, shot, fell, hospital and
+  nicked play their puppet animation (beaten: three blows with spray, gibs, the fall, a pool and a boot stamp; shot: the
+  third round bursts the head; nicked: held bent over in cuffs), the world goes grey and the camera holds on him, then
+  one word stamps in high up (BROWN BREAD, WRITTEN OFF, NICKED) with the one line and the ways back low down: the
+  checkpoints latest first, "Load your save" if there is one, "Restart the tournament". A punch and a body fall, then
+  the losing music. Nothing else stays on screen (speech, the action ring, the red marker, hint rings, the prank glint,
+  the pump's ring, the job ring all go under `st.ending`). **Full time (through, eliminated) still has the front page**:
+  ask the owner whether that goes too.
+- **Saves** (`saves.ts`): one slot in IndexedDB ("knockout-day"), a structured copy of the chosen checkpoint, the ones
+  before it and the tournament. "Save on phone" beside each "Back to:" row of the checkpoint sheet; "Make half-time a
+  checkpoint" too; a note says it worked. The title card offers "Continue your save: Kick-off, quarter-final, 3 Dec
+  21:04 ▸". Storage refused means no save, never a fault.
+- **Quick start** (title card, or `?quickstart`): the quarter-final with a one-minute build-up; Grozz gets a ticket and
+  his seat, and the clock runs to kick-off (calls held off, a bigger skip budget). 5.1 s to kick-off on the test
+  machine. The kick-off strip only shows with 90 s or more to go.
+- **Footage on the news** (`highlights.ts`, `evening.ts news()`): after something he caused (a stabbing, a head stamp,
+  a kill, a mauling, a streak, a pitch invasion, a breach, the referee hit, smoke, a goal of his), 17 stills 140 ms
+  apart, 240x180 JPEG (about 4 KB each) off the drawn screen; at most five clips, one per fact the news can read out.
+  The bulletin shows a clip pillarboxed 4:3 over a blown-up dimmed copy, "VIEWER FOOTAGE" and a red dot, while its
+  story and the following line are read. Back to a checkpoint drops clips from after it. A fault turns it off for the
+  day. `tools/qa/evening.cjs NAME '{…}' '' --film FACT` films the screen as footage of FACT for a check.
+- **The crowd's lip** (`chatter.ts GOBS`, `stepGobs`): one fan or local in four, 0.7 to 4 m from him, has a go: twelve
+  lines ("Oi! Fat cunt!", "State of him. Fat cunt."...), each once a day, 22 s apart at least, a proper bubble aimed at
+  him; never at a man in a steward's coat or a costume; no random numbers. **Death screams**: a killed NPC plays one of
+  four screams (`v_die_a..d`, a woman's `_f` take for women) by distance. All recorded by `tools/crowd_gobs.py` with the
+  existing library voices, every take checked by speech-to-text (2,022 characters).
+- Checks: `test/gobs.test.ts`; sessions `dead-card`, `quick-start`, `gobs`, `highlights-news` (a real match through to
+  the news), `footage-3d`; `atrocity.test.ts` moved its knife test to seed "b3" (on "b", since the crowd's lip shifts
+  the day, the knifeman is sent off after one stab: a fair match, not a fault).
+- Seen on an emulated iPhone 13 only (headless Chromium); nothing heard.
 
 ## Head stamps, carrying on at a body, and VAR finding no law (3 Dec, night; on the work branch, NOT deployed)
 

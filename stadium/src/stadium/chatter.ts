@@ -374,6 +374,8 @@ export function stepGobs(w: World): void {
     if ((n.job !== "fan" && n.job !== "local") || idHash(a.id) % 4 !== 1) continue;
     const d = Math.hypot(a.x - pc.x, a.y - pc.y);
     if (d > 4 || d < 0.7) continue;
+    // (Never over somebody else's words: a clue muttered nearby, or Grozz's own. It waits for a clear moment.)
+    if (Object.values(s.actors).some((o) => o !== a && o.npc?.bubble && o.npc.bubble.until > s.tick && Math.hypot(o.x - pc.x, o.y - pc.y) < 7)) return;
     if (f.gobN === undefined) f.gobOff = idHash(a.id) % GOBS.length;
     const text = GOBS[((f.gobOff ?? 0) + (f.gobN ?? 0)) % GOBS.length];
     n.gobbed = true; f.gobAt = s.tick; f.gobN = (f.gobN ?? 0) + 1;

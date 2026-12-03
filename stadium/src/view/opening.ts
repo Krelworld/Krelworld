@@ -793,14 +793,16 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   const card = document.createElement("div");
   Object.assign(card.style, { position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "18px", background: "radial-gradient(circle at 50% 40%, #2a0d10, #000 70%)", zIndex: "1" });
   card.innerHTML = `<div style="font:700 clamp(40px,9vw,84px)/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #c8102e">KNOCKOUT DAY</div>
-    <div style="font:600 clamp(16px,2.6vw,22px) 'Barlow',system-ui,sans-serif;color:#f2c94c">England are in the quarter-finals. Grozz has had enough.</div>`;
+    <div style="font:600 clamp(16px,2.6vw,22px) 'Barlow',system-ui,sans-serif;color:#f2c94c;text-align:center;padding:0 16px">England are in the quarter-finals. Grozz has had enough.</div>`;
   const play = document.createElement("button");
   play.textContent = "Play ▸";
   Object.assign(play.style, { font: '700 22px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "14px 28px", background: "#c8102e", color: "#fff", border: "3px solid #000", boxShadow: "inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.2)" });
   card.appendChild(play);
   host.appendChild(card);
+  // (The film's controls are for the film: not under the title card's buttons.)
+  bar.style.visibility = "hidden";
   let game: Phaser.Game;
-  play.addEventListener("click", () => { card.remove(); start(); });
+  play.addEventListener("click", () => { card.remove(); bar.style.visibility = ""; start(); });
   // (Owner, 3 Dec: a save to carry on from, and "a quick start button … taking you straight to the match". Both skip
   // the film; each says where it puts you.)
   const small = { font: '700 17px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "11px 18px", background: "#14213d", color: "#fff", border: "3px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.15)", maxWidth: "min(88vw, 420px)" };
@@ -814,7 +816,7 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
     if (!sv || !card.isConnected) return;
     const cont = document.createElement("button");
     cont.textContent = `Continue your save: ${saveLabel(sv)} ▸`;
-    Object.assign(cont.style, small, { background: "#c8102e" });
+    Object.assign(cont.style, small, { background: "#1d4d2f" });
     cont.addEventListener("click", () => leave({ kind: "load", save: sv }));
     card.insertBefore(cont, play.nextSibling);
   });

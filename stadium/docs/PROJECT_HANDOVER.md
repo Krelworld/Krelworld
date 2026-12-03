@@ -2,6 +2,24 @@
 
 **Updated 3 Dec 2026: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## The start of a match, and the critic's leftovers (3 Dec, late; on the work branch, NOT deployed)
+
+The owner sent a phone screenshot: a black screen with the bare HUD on it ("ENG 0-0 OPP 0:00", "Outside the
+ground", £150): "when you start a match you get this screenshot randomly. And I don't like how abruptly everything
+starts." Reproduced with the processor slowed six times (`scratchpad boot.cjs`, not in the repo): between the film
+and the ground's first frame the page showed its HUD placeholders for about 13 s while the ground was built.
+- **The curtain** (`stadium.html #curtain`, lifted by `liftCurtain` on the scene's fourth frame drawn before Start):
+  black, KNOCKOUT DAY, "Getting off the coach…"; after 45 s it says the ground is still building and to reload if it
+  stays. The HUD is hidden under `#app.boot` until Start.
+- **Start** (`begin()`): the intro card fades (0.45 s), the camera pushes in on Grozz from 0.72 of the zoom over about
+  two seconds, the top bar and objectives come in at 0.35 s, the buttons at 0.9 s. Between matches the intro card
+  puts the HUD away again (no curtain).
+- **Leftovers:** a footballer's stab draws its blade (out at the man, a glint while the thrust is held), and the
+  broadcast shows a stabbing close (8 m) for 3.4 s over anything; the button's hint waits the first 2.6 s of a
+  strip; a man walking off is left for the ball when it goes at goal, and an event that outranks the shot but has
+  none of its own (a penalty given) goes back to the ball; the wayfinding post at the hotel is left out of a cut-away
+  in front of it (the visitors' cups).
+
 ## The owner's second round of notes (3 Dec, evening; on the work branch, NOT deployed)
 
 Played on the deployed build (2 Dec 23:22), so some of it was already changed on the work branch. Five notes:

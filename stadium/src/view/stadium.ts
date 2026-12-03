@@ -482,6 +482,35 @@ export class StadiumScene extends Phaser.Scene {
   }
 
   // ---------- Between matches ----------
+  /** Start pressed: the card fades off the picture, the camera eases in on Grozz from a little further out, and the
+   *  HUD follows it in (the top, then the buttons) rather than everything at once. */
+  begin(): void {
+    if (this.started) return;
+    const card = $("intro"), app = $("app");
+    card.classList.add("out");
+    setTimeout(() => { card.hidden = true; card.classList.remove("out"); }, 450);
+    void this.audio.unlock();
+    this.started = true;
+    this.easeInAt = performance.now();
+    const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
+    for (const t of this.bootTimers) clearTimeout(t);
+    this.bootTimers = [
+      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); }, 350),
+      setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 900),
+      setTimeout(() => app.classList.remove("hud2"), 1400),
+    ];
+  }
+  easeInAt = -1e9;
+  bootTimers: ReturnType<typeof setTimeout>[] = [];
+  bootFrames = 0;
+  /** The ground has drawn itself: lift the curtain (once; between matches the intro card is enough). */
+  liftCurtain(): void {
+    const c = document.getElementById("curtain");
+    if (!c || c.classList.contains("up")) return;
+    c.classList.add("up");
+    setTimeout(() => c.remove(), 600);
+  }
+
   introFor(c: Campaign) {
     const opp = TEAMS[VENUE.opp].name;
     const kit = c.loadout.filter((d) => d !== "shirt_eng").map(describeDef);
@@ -491,7 +520,9 @@ export class StadiumScene extends Phaser.Scene {
     $("introText").textContent = c.fixture === 0
       ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
       : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)}${c.home ? " " + homeCarry(c.home) : ""} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
-    $("intro").hidden = false;
+    $("intro").hidden = false; $("intro").classList.remove("out");
+    for (const t of this.bootTimers) clearTimeout(t);
+    $("app").classList.remove("hud1", "hud2"); $("app").classList.add("boot");
     this.started = false;
   }
 
@@ -1584,7 +1615,7 @@ export class StadiumScene extends Phaser.Scene {
     if (this.evening) return;
     // (A frame time that is not a number would poison the step clock for good.)
     if (!(dms >= 0)) dms = 16.7;
-    if (!this.started) { this.draw(dms); if (this.stage && this.probe !== 3) this.probe3D(); return; }
+    if (!this.started) { this.draw(dms); if (this.stage && this.probe !== 3) this.probe3D(); if (++this.bootFrames === 4) this.liftCurtain(); return; }
     if (this.pt) { this.pt.frame(this.speed === 0 || !!this.callOn); if (this.s.tick % 600 === 0) this.pt.save(); }
     guard("ui", () => {
       if (this.s.tick % 20 === 0) this.progressiveUI();
@@ -2124,6 +2155,21 @@ export class StadiumScene extends Phaser.Scene {
       g.fillStyle(0xffffff, 0.16).fillEllipse(x, y, 22 * u, 11 * u);
       if (tw < 1) { const s2 = Math.sin(tw * Math.PI) * 9 * u; g.fillStyle(0xffffff, 0.95).fillRect(x - s2, y - 2 * u - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x - 0.7 * u, y - 2 * u - s2, 1.4 * u, s2 * 2); }
     }
+    // A footballer's stab (fb_assault "stab"): the sheet barely shows the blade, so draw it, out at the man and
+    // catching the light while the thrust is held (critic, 3 Dec: "no blade or thrust is visible").
+    for (const [id, re] of this.react) {
+      if (re.sheet !== "stab" || !re.face || !re.hold) continue;
+      const a = this.s.actors[id], t = now - re.at;
+      if (!a || t > re.hold.from + re.hold.ms + 120) continue;
+      const dx = re.face.x - a.x, dy = re.face.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      const out = t < re.hold.from ? 0.12 + 0.3 * (t / re.hold.from) : 0.42, hx = a.x + ux * out, hy = a.y + uy * out, z = 0.95;
+      p3?.at(hx, hy, z);
+      const x0 = P.sx(hx, hy), y0 = P.sy(hx, hy, z), x1 = P.sx(hx + ux * 0.34, hy + uy * 0.34), y1 = P.sy(hx + ux * 0.34, hy + uy * 0.34, z + 0.04);
+      g.lineStyle(4 * u, 0x14161a, 1).lineBetween(x0, y0, x1, y1);
+      g.lineStyle(2.2 * u, 0xdfe6ee, 1).lineBetween(x0, y0, x1, y1);
+      g.fillStyle(0x2a1a10, 1).fillCircle(x0, y0, 2.4 * u);
+      if (t >= re.hold.from) { const s2 = 7 * u * Math.sin(Math.min(1, (t - re.hold.from) / 260) * Math.PI); g.fillStyle(0xffffff, 0.95).fillRect(x1 - s2, y1 - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x1 - 0.7 * u, y1 - s2, 1.4 * u, s2 * 2); }
+    }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
     if (this.peel && this.pc) {
       const k = Math.min(1, (now - this.peel.t0) / Math.max(300, this.peel.ms)), pc = this.pc;
@@ -2145,6 +2191,9 @@ export class StadiumScene extends Phaser.Scene {
     const el = $("chainStrap");
     el.innerHTML = `<b>${esc(mark)}</b><span><i>${esc(text)}</i></span>`;
     el.classList.remove("wide"); el.hidden = false; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+    // (The button's own hint waits the strip's first moments: straight after a cut-away the strip, the chips and the
+    // hint were all up at once. Critic, 3 Dec. Then it comes back: every action says what it does.)
+    this.stripAt = performance.now();
     clearTimeout(this.chainTimer); this.chainTimer = window.setTimeout(() => { el.hidden = true; }, ms);
   }
   /** An authored scheme's side of the screen: what Grozz mutters when he learns something, a tick when a
@@ -3710,7 +3759,9 @@ export class StadiumScene extends Phaser.Scene {
     if (this.roomSnap) { this.roomSnap = false; this.camX = tx; this.camY = ty; }
     this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;
     const zt = this.targetZoom();
-    if (Math.abs(cam.zoom - zt) > 0.001) cam.setZoom(cam.zoom + (zt - cam.zoom) * Math.min(1, k * 1.5));
+    // (Just after Start, the push in on Grozz takes its time: about two seconds.)
+    const easing = performance.now() - this.easeInAt < 2600 ? 0.22 : 1.5;
+    if (Math.abs(cam.zoom - zt) > 0.001) cam.setZoom(cam.zoom + (zt - cam.zoom) * Math.min(1, k * easing));
     cam.centerOn(this.camX, this.camY);
     this.drawRoomMask(this.stage ? undefined : room);
     if (this.trauma > 0 || this.kick.x || this.kick.y) {
@@ -4091,6 +4142,8 @@ export class StadiumScene extends Phaser.Scene {
     // hundred-and-eighty-metre district, so the world has to say what's where, not a map).
     if (!roomR || three) for (const [i, tp] of this.totems().entries()) {
       if (!onScreen(tp.x, tp.y, 260)) continue;
+      // (Not in front of a cut-away's subject: the hotel's post hid the visitors' cups. Critic, 3 Dec.)
+      { const f = this.sceneOn ? this.cine?.focus : null; if (f && Math.hypot(f.x - tp.x, f.y - tp.y) < 9 && f.y < tp.y) continue; }
       const key = `totem-${VENUE.id}-${i}`;
       if (!this.textures.exists(key)) continue;
       this.shadowG.fillStyle(0x000000, 0.28).fillEllipse(Math.round(P.sx(tp.x + 0.1, 0)), Math.round(P.sy(0, tp.y)) - 1, S * 1.5, S * 0.3);
@@ -4946,6 +4999,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** Reaction animations (the report's highest-value art): who's mid-reaction, which sheet, facing what. */
   condShown = new Set<string>();
+  stripAt = -1e9;
   refDownSeen = false;
   react = new Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number }; hold?: { from: number; ms: number } }>();
   reactTo(e: any): void {
@@ -5239,7 +5293,7 @@ export class StadiumScene extends Phaser.Scene {
       $("moreBtn").style.visibility = this.ring ? "hidden" : "";
       { const lab = brawl ? this.hands.label(foe) : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
       // What it'll do, in a line, right over it. (Nothing when the button's own words say it all.)
-      { const hEl = $("actHint"), ht = p && !this.ring && !fighting && !st.custody && !this.cine && this.talkN < 2 ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
+      { const hEl = $("actHint"), strip = !$("chainStrap").hidden && performance.now() - this.stripAt < 2600, ht = p && !this.ring && !fighting && !st.custody && !this.cine && !strip && this.talkN < 2 ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
       this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
       const thr = $("throw");
       const ta = (this as any).throwAt as Actor | null;
@@ -7000,7 +7054,7 @@ export class StadiumScene extends Phaser.Scene {
 
   // ---------- Wiring ----------
   wireHud() {
-    $("start").addEventListener("click", () => { $("intro").hidden = true; void this.audio.unlock(); this.started = true; if (this.pt && !this.pt.running) { this.pt.begin(); this.ptBar(); } });
+    $("start").addEventListener("click", () => { this.begin(); if (this.pt && !this.pt.running) { this.pt.begin(); this.ptBar(); } });
     $("prepGo").addEventListener("click", () => {
       if (!this.pendingCampaign) return;
       $("prep").hidden = true;
@@ -7233,7 +7287,7 @@ export class StadiumScene extends Phaser.Scene {
       this.run(o && held > 380 && o.action?.verb === "strike" && o.action.arg !== "takedown" ? { ...o, action: { ...o.action, arg: "haymaker" } } : o);
     });
     window.addEventListener("keydown", (e) => {
-      if (!this.started) { if (e.key === "Enter") { $("intro").hidden = true; this.started = true; void this.audio.unlock(); } return; }
+      if (!this.started) { if (e.key === "Enter") this.begin(); return; }
       const k = e.key.toLowerCase();
       if ((k === "h" || k === "e") && this.s.stadium!.vehicles.bus?.drivenBy === this.pc.id) { this.honk(); return; }
       if (k === "e" || k === " ") { e.preventDefault(); if (!e.repeat) { this.keyHeldAt = performance.now(); this.hands.pressAct(); } }
@@ -7398,6 +7452,8 @@ const host = $("game");
 }
 
 function startGame(): void {
+// (If the ground never draws, say so on the curtain rather than leave it saying it's getting off the coach.)
+setTimeout(() => { const c = document.getElementById("curtain"); const t = c?.querySelector("span"); if (c && t && !c.classList.contains("up")) t.textContent = "Still building the ground. If it stays like this, reload the page."; }, 45000);
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",

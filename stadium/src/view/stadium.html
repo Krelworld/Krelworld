@@ -893,9 +893,21 @@
   .sheet .tiles .tile i, .sheet .rail .hang i { font-size: 12px; }
   #ending .card { gap: 8px; } #frontPage canvas.fp { width: auto; max-width: 100%; max-height: 52vh; margin: 6px auto; border-width: 2px; }
   #frontPage .row { margin-bottom: 4px; }
+  /* The start (owner, 3 Dec: "I don't like how abruptly everything starts"): a curtain until the ground is drawn; the
+     intro card; then the picture eases in on Grozz and the HUD comes in after it, the top first, the buttons last. */
+  #curtain { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #000; color: #f2c94c; transition: opacity .5s ease; }
+  #curtain b { font: 700 40px/1 var(--display); letter-spacing: .02em; color: #fff; text-shadow: 3px 3px 0 #c8102e; }
+  #curtain span { font: 600 15px/1.2 var(--body); color: #9aa3ad; }
+  #curtain.up { opacity: 0; pointer-events: none; }
+  #app.boot > *:not(#game):not(.overlay):not(#curtain), #app.hud1 > *:not(#game):not(.overlay):not(#curtain):not(#top) { opacity: 0 !important; pointer-events: none !important; }
+  #app.hud1 > *, #app.hud2 > * { transition: opacity .4s ease; }
+  #intro.out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 </style>
 
-<div id="app">
+<div id="app" class="boot">
+  <!-- Until the ground has drawn itself: nothing of the HUD on an empty screen (owner, 3 Dec: a black screen with
+       "OPP" and £150 on it, now and then, starting a match). The scene lifts it. -->
+  <div id="curtain"><b>KNOCKOUT DAY</b><span>Getting off the coach…</span></div>
   <div id="game"></div>
   <div id="joy" hidden><div id="knob"></div></div>
 

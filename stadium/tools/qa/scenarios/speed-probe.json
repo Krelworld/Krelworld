@@ -1,0 +1,54 @@
+{
+ "name": "speed-probe",
+ "seed": "qa-4x",
+ "about": "How fast the match really runs at 1x, 2x and 4x in the phone-sized browser: ticks gained and frames drawn in 20 s of real time each, sat in the stand during play.",
+ "everyMs": 600000,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "window.__sp=[]; const go=(n)=>new Promise(r=>{sc.setSpeed(n); const t0=sc.s.tick, w0=performance.now(); let f=0, worst=0, last=w0, drops=0; const raf=()=>{const now=performance.now(); worst=Math.max(worst, now-last); last=now; f++; if(sc.speed!==n){drops++; sc.setSpeed(n);} if(now-w0<20000) requestAnimationFrame(raf); else r({n, ticksPerSec: Math.round((sc.s.tick-t0)/20), fps: Math.round(f/20), worstFrameMs: Math.round(worst), autoDrops: drops});}; requestAnimationFrame(raf);}); (async()=>{for (const n of [1,2,4]) window.__sp.push(await go(n)); window.__sp.push('heap '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6)+'MB':'?'));})(); return 'started'"
+  },
+  {
+   "do": "wait",
+   "s": 64
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(window.__sp)"
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

@@ -175,7 +175,8 @@ class OpeningScene extends Phaser.Scene {
     (window as unknown as { __opline?: string }).__opline = k; // (for a test session to see which line is up)
     const snd = this.cache.audio.exists(`op_${k}`) ? this.sound.add(`op_${k}`, { rate: OpeningScene.RATE }) : null;
     const objs: Phaser.GameObjects.GameObject[] = [];
-    if (who) objs.push(...this.bubble(who, text));
+    if (OpeningScene.portrait()) objs.push(...this.caption(k, text, who));
+    else if (who) objs.push(...this.bubble(who, text));
     else objs.push(...this.subtitle(text));
     return new Promise((res) => {
       let done = false;
@@ -186,6 +187,38 @@ class OpeningScene extends Phaser.Scene {
       if (snd) { snd.once("complete", () => this.time.delayedCall(gap, end)); snd.play(); }
       else this.time.delayedCall(800 + text.length * 48, end);
     });
+  }
+  /** On a phone held upright the film is a strip across the middle, and its bubbles' words came out about 9 px tall
+   *  (critic, 3 Dec: "unreadable"). There the words go under the picture at reading size, in the black, as the
+   *  evening's do, and the picture keeps only a mark over whoever is speaking. */
+  static portrait(): boolean { return window.innerHeight > window.innerWidth * 1.2; }
+  private static WHO: Record<string, string> = { g: "Grozz", k: "Kev", w: "Shezleigh" };
+  caption(k: string, text: string, p: Person | null): Phaser.GameObjects.GameObject[] {
+    const host = document.getElementById("opening");
+    let el = document.getElementById("opCap");
+    if (!el && host) {
+      el = document.createElement("div"); el.id = "opCap";
+      Object.assign(el.style, { position: "absolute", left: "16px", right: "16px", top: "calc(50% + 28.125vw + 14px)", zIndex: "2", pointerEvents: "none", color: "#fff", textAlign: "left" });
+      host.appendChild(el);
+    }
+    const who = OpeningScene.WHO[k.replace(/^c_/, "").charAt(0)] ?? "";
+    const id = `${k}-${performance.now()}`;
+    if (el) {
+      el.dataset.id = id; el.textContent = "";
+      if (who) { const n = document.createElement("div"); n.textContent = who; Object.assign(n.style, { font: '700 15px "Barlow Condensed", "Arial Narrow", sans-serif', letterSpacing: ".06em", textTransform: "uppercase", color: "#f2c94c", marginBottom: "2px" }); el.appendChild(n); }
+      const t = document.createElement("div"); t.textContent = text; Object.assign(t.style, { font: '500 19px/1.25 "Barlow", system-ui, sans-serif' }); el.appendChild(t);
+    }
+    const z = this.add.zone(0, 0, 1, 1);
+    z.once("destroy", () => { if (el && el.dataset.id === id) el.textContent = ""; });
+    const out: Phaser.GameObjects.GameObject[] = [z];
+    if (p) {
+      // The mark: a small triangle over the speaker's head, as in the evening.
+      const hd = p.head, g = this.add.graphics().setDepth(1999);
+      g.fillStyle(0x000000, 1).fillTriangle(hd.x - 13, hd.y - 30, hd.x + 13, hd.y - 30, hd.x, hd.y - 10);
+      g.fillStyle(0xf6f3ea, 1).fillTriangle(hd.x - 9, hd.y - 28, hd.x + 9, hd.y - 28, hd.x, hd.y - 14);
+      out.push(g);
+    }
+    return out;
   }
   bubble(p: Person, text: string) {
     const t = this.add.text(0, 0, text, { fontFamily: '"Barlow", system-ui, sans-serif', fontSize: "21px", color: "#111111", align: "center", wordWrap: { width: 380 } }).setOrigin(0.5, 1).setDepth(2000);

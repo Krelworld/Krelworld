@@ -2022,7 +2022,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Blood in the air, metres; it lands as spots that stay. */
   drops: { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; c?: number }[] = [];
   /** Pools spreading under the badly hurt. */
-  pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean }[] = [];
+  pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean; seen?: boolean }[] = [];
   /** White flash on a sprite (ms timestamp), and the attacker's lunge. */
   flashAt = new Map<string, number>();
   lunge = new Map<string, { dx: number; dy: number; at: number }>();
@@ -2801,6 +2801,9 @@ export class StadiumScene extends Phaser.Scene {
       return false;
     });
     for (const p of this.pools) {
+      // (Under a dead footballer the pool stops short of his length, so from a seat he is a man in his blood, kit and
+      // legs out on the grass, not a red puddle with a smudge in it. Critic, 3 Dec.)
+      if (!p.seen) { p.seen = true; if (Object.values(this.s.actors).some((a) => a.fb && (a.dead || a.downUntil > this.s.tick) && Math.hypot(a.x - p.x, a.y - p.y) < 1.4)) p.max = Math.min(p.max, 0.75); }
       if (p.r >= p.max) continue;
       p.r = Math.min(p.max, p.r + p.grow * dt);
       if (p.r >= p.max) {
@@ -3951,8 +3954,8 @@ export class StadiumScene extends Phaser.Scene {
           // (Its speaker's head is often right at the lower bubble's bottom edge: the second leg then runs just under it.)
           const hx = tx - 2 * px, hy = Phaser.Math.Clamp(ty0 - lift + 10 * px, bend.y + 8 * px, bend.y + 40 * px);
           tails.push(() => {
-            bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 5 * px, by + 1 * px, bend.x, bend.y + 2 * px).fillTriangle(bend.x - 4 * px, bend.y - 4 * px, bend.x + 4 * px, bend.y - 4 * px, hx, hy);
-            bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 3 * px, by, bend.x, bend.y - 1 * px).fillTriangle(bend.x - 2 * px, bend.y - 5 * px, bend.x + 2 * px, bend.y - 5 * px, hx, hy - 4 * px);
+            bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 5 * px, by + 1 * px, bend.x, bend.y + 2 * px).fillTriangle(bend.x - 3 * px, bend.y - 8 * px, bend.x + 3 * px, bend.y + 6 * px, hx, hy);
+            bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 3 * px, by, bend.x, bend.y - 1 * px).fillTriangle(bend.x - 1 * px, bend.y - 6 * px, bend.x + 1 * px, bend.y + 4 * px, hx - 3 * px, hy - 2 * px);
           });
           caps.push(() => { bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by - 1 * px, tailX + 3 * px, by - 1 * px, tailX - 0.5 * px + (bend.x - tailX) * 0.3, by + (bend.y - by) * 0.3); });
         } else if (tipY > by + 3 * px) {
@@ -7585,7 +7588,7 @@ export class StadiumScene extends Phaser.Scene {
         this.tracked = same ? null : { kind: kind as Tracked["kind"], id, way: way || undefined };
         this.closeSheet(); this.setSpeed(1);
         // (Said once. After that the star and the line under the objectives say it: critic, 3 Dec, the same words twice.)
-        if (this.tracked && !this.trackTold) { const t = trackTarget(this.w, this.tracked); if (t) { this.trackTold = true; this.hint(`Tracking: ${t.label}. Follow the star.`); } }
+        if (this.tracked && !this.trackTold) { const t = trackTarget(this.w, this.tracked); if (t) { this.trackTold = true; this.hint("Follow the star."); /* (The panel above already names it: the name twice was noise. Critic, 3 Dec.) */ } }
         return;
       }
       if (d.zoom) { this.cycleZoom(); this.openSettings(); return; }

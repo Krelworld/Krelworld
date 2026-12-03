@@ -865,7 +865,7 @@ export function stepRules(w: World): void {
   if (tick % 30 === 0 && tick > (st.flags.nextBark ?? 0)) {
     for (const id in s.actors) {
       const a = s.actors[id], n = a.npc;
-      if (!n?.lines?.length || n.mode !== "routine" || n.bubble || tick < n.nextBark || a.hiddenIn) continue;
+      if (!n?.lines?.length || n.mode !== "routine" || n.bubble || tick < n.nextBark || a.hiddenIn || a.dead || a.downUntil > tick) continue;
       if (!near(a, pc, 7) || !chance(r, 0.25)) continue;
       if ((n.job === "fan" || n.job === "local") && !n.shop) banter(w, a);
       else say(w, a, fresh(w, n.lines, a), 5);

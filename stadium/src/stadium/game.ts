@@ -19,7 +19,7 @@ import { createDog, installDog, stepDog } from "./dog";
 import { stepKit } from "./kit";
 import { BUS_LEN, BUS_WID, createBus, driveBus, installBus, stepBus, stepBusSanctions } from "./bus";
 import { installKickoff, stepKickoff } from "./kickoff";
-import { installKnife, stepArmed } from "./knife";
+import { installKnife, stepArmed, installKnifeWatch } from "./knife";
 import { installGloryHole } from "./gloryhole";
 import { stepTraffic } from "./traffic";
 import { installCombat, stepCombat } from "./combat";
@@ -270,6 +270,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   initSchemes(w);
   initMissions(w);
   installSocialWatch(w);
+  installKnifeWatch(w);
   installMissiles(w);
   installFixes(w);
   // A change of clothes out of sight shakes off whoever was after you.

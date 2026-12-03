@@ -30,5 +30,18 @@ or missed. "Can't tell from this evidence" is an answer.
    cut-away short enough not to annoy (the creator earlier: "intrusive and break immersion. There should be some
    cause and effect, but the cutscene is too long and distracting").
 
+Second round, the same day, after playing again:
+
+7. **Coke and a knife:** "I gave England cocaine and a knife, there was no notable aggression from the team. If you
+   give them coke they're supposed to immediately start lumping the other team, maybe even the ref, and if you give
+   them a weapon it gets fatal." How soon after kick-off does it start, how often, who gets it, and is a stabbing
+   fatal? (events.jsonl: `fb_assault`, `fb_stabbed`, `killed`, `fb_ref_down`.)
+8. **Attack animations:** "give players attack animations duh". Can you see a footballer throw a punch, a kick, a
+   headbutt or a knife, and the other one go down?
+9. **Ball works:** "Where did the ball delivery system go? It should be proximate to the drink pipes." Is it beside
+   them, and in the first frame?
+10. **Crash at 4x:** "Game also just crashed while watching the match at 4x speed." Did the 4x run play to full time
+    without errors? (Nobody can see a real phone's memory from here: say what the evidence does and doesn't show.)
+
 Also judge: anything that looks cheap, broken, hidden behind scenery or out of keeping with the art.
 Do not judge whether it is funny. Do not suggest features: the smallest change that would fix what you found.

@@ -1,0 +1,124 @@
+{
+ "name": "watch-4x",
+ "seed": "qa-4x",
+ "about": "Owner, 3 Dec: 'Game also just crashed while watching the match at 4x speed' (after giving England cocaine and a knife). Three lines into England's pipe, sat in the stand, the whole match at 4x with the sound on.",
+ "everyMs": 20000,
+ "maxShots": 80,
+ "sound": true,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__give('powder','pocket'); return 'bag in pocket'"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 66.1,
+   "r": 0.4,
+   "max": 40
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Put in HOME pipe"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"3\"]"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "speed",
+   "n": 4
+  },
+  {
+   "do": "click",
+   "sel": "#sp4"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_end",
+   "max": 420,
+   "speed": 4
+  },
+  {
+   "do": "shot",
+   "name": "half-time"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "click",
+   "sel": "#sp4"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_end",
+   "max": 420,
+   "speed": 4
+  },
+  {
+   "do": "shot",
+   "name": "full-time"
+  },
+  {
+   "do": "eval",
+   "js": "return 'score '+JSON.stringify(sc.s.match.score)+' heap '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6)+'MB':'?')"
+  }
+ ]
+}

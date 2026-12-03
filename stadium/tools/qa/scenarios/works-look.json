@@ -1,0 +1,11 @@
+{
+  "name": "works-look",
+  "seed": "qa-look",
+  "about": "Owner, 3 Dec: 'Where did the ball delivery system go? It should be proximate to the drink pipes.' The opening frame, then stood between the hydration plant and the ball works.",
+  "everyMs": 600000,
+  "steps": [
+    { "do": "wait", "s": 4 }, { "do": "shot", "name": "opening" },
+    { "do": "walk", "x": -29.0, "y": 67.0, "r": 0.6, "max": 30 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "between" },
+    { "do": "walk", "x": -32.4, "y": 66.2, "r": 0.6, "max": 30 }, { "do": "wait", "s": 2 }, { "do": "shot", "name": "at-machine" }
+  ]
+}

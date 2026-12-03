@@ -18,7 +18,7 @@ export function queueSub(w: World, m: MatchState, off: Actor, reason: string): v
   const pick = bench.find((a) => a.fb!.role === fb.role) ?? bench.find((a) => (a.fb!.role === "GK") === (fb.role === "GK")) ?? (fb.role === "GK" ? bench[0] : undefined);
   fb.goneReason = reason;
   if (team.subsLeft - team.pendingSubs.length > 0 && pick) team.pendingSubs.push({ off: off.id, on: pick.id });
-  else if (reason !== "tactical" && fb.status === "playing") { fb.status = "gone"; off.x = 0; off.y = -HW - 8; }
+  else if (reason !== "tactical" && fb.status === "playing") { fb.status = "gone"; if (!off.dead) { off.x = 0; off.y = -HW - 8; } }
 }
 
 function processSubs(w: World, m: MatchState): void {
@@ -33,7 +33,8 @@ function processSubs(w: World, m: MatchState): void {
       else if (on.fb!.role === "GK") on.fb!.role = off.fb!.role;
       on.x = -dir * 3; on.y = -HW; on.fb!.tx = on.x; on.fb!.ty = on.y;
       off.fb!.status = "gone"; off.fb!.goneReason ??= "subbed";
-      off.x = -dir * 8; off.y = -HW - 4.5; off.vx = off.vy = 0;
+      // (The dead stay where they fell: only the living walk off to the bench.)
+      if (!off.dead) { off.x = -dir * 8; off.y = -HW - 4.5; off.vx = off.vy = 0; }
       team.subsLeft--; m.stoppage += 2;
       w.bus.emit({ type: "fb_sub", t: s.tick, team: t, on: on.id, off: off.id, reason: off.fb!.goneReason });
     }

@@ -1,0 +1,234 @@
+{
+ "name": "rage-watch",
+ "seed": "qa-rage",
+ "about": "Owner, 3 Dec: 'I gave England cocaine and a knife, there was no notable aggression from the team. If you give them coke they're supposed to immediately start lumping the other team, maybe even the ref, and if you give them a weapon it gets fatal' and 'give players attack animations'. Three lines down England's pipe, a knife in one of their hands at kick-off, watched from a seat; then 4x.",
+ "everyMs": 3000,
+ "maxShots": 90,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__give('powder','pocket'); return 'bag in pocket'"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 66.1,
+   "r": 0.4,
+   "max": 40
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Put in HOME pipe"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"3\"]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "const eng=sc.s.match.teams[0].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'); const p=eng[6]; const id=window.__give('knife','hand'); const it=sc.s.items[id]; sc.pc.hand=null; it.loc={k:'hand',a:p.id}; p.hand=id; return 'knife to '+p.name"
+  },
+  {
+   "do": "shot",
+   "name": "kickoff"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 90
+  },
+  {
+   "do": "shot",
+   "name": "stab"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "stab-b"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "stab-c"
+  },
+  {
+   "do": "until",
+   "event": "fb_assault",
+   "max": 60
+  },
+  {
+   "do": "shot",
+   "name": "first-blow"
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "first-blow-b"
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "first-blow-c"
+  },
+  {
+   "do": "wait",
+   "s": 30
+  },
+  {
+   "do": "until",
+   "event": "fb_assault",
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "blow0-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "blow0-b"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "until",
+   "event": "fb_assault",
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "blow1-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "blow1-b"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "until",
+   "event": "fb_assault",
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "blow2-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "blow2-b"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "click",
+   "sel": "#sp4"
+  },
+  {
+   "do": "wait",
+   "s": 120
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; const on=t=>m.teams[t].squad.filter(i=>sc.s.actors[i].fb&&sc.s.actors[i].fb.status==='playing').length; return 'score '+m.score.join('-')+' on '+on(0)+' v '+on(1)+' clock '+(m.clock|0)+' heap '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6)+'MB':'?')"
+  }
+ ]
+}

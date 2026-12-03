@@ -40,6 +40,8 @@ const stewards = (w: World) => { const s = w.state; for (const id in s.actors) {
 const news = (w: World, text: string): void => { w.bus.emit({ type: "scheme_news", t: w.state.tick, scheme: ID, text }); };
 const mutter = (w: World, text: string): void => { w.bus.emit({ type: "scheme_line", t: w.state.tick, text }); };
 const has = (sc: SchemeState, id: string) => !!sc.met[id];
+/** Half-second steps of a close look at his face: a word from one of them at the first, found out at the second. */
+const FACE_WARN = 40, FACE_SEEN = 80;
 const hampers = (w: World) => Object.values(w.state.items).filter((i) => i.def === "kit_hamper" && i.loc.k === "ground").map((i) => i.loc as P);
 
 /** Whose kit he's got on, as a side in the match. */
@@ -150,12 +152,21 @@ const DEF: SchemeDef = {
     }
     if (sc.vars.over || !pc.fb) return;
     const v = sc.variant;
-    // With a gap he's that man, until one of his own or the referee has had a proper look at his face.
+    // With a gap he's that man, until one of his own or the referee has had a proper look at his face: about
+    // forty seconds of it, from the referee within 3 m or one of his side within 1.5 m. Half-way, one of them says
+    // so and the marker says who's looking (owner, 3 Dec: "stealthily dressed as Portugal player, got arrested").
+    // A mask, the lion's head, or the face of one of that side's own: nobody ever sees through it.
     if ((v === "eleven" || v === "theirs") && !sc.vars.seen) {
-      const r = s.actors[m.officials.referee], close = (r && !r.dead && dist(r, pc) < 4) || squad(w, mine(sc)).some((a) => a.fb!.status === "playing" && dist(a, pc) < 2);
+      const ap = appearance(s, pc), own = squad(w, mine(sc)).some((a) => a.id === ap.faceId);
+      const r = s.actors[m.officials.referee], mates = squad(w, mine(sc)).filter((a) => a.fb!.status === "playing" && dist(a, pc) < 1.5);
+      const close = (r && !r.dead && dist(r, pc) < 3) || mates.length > 0;
       // In their shirt with the officiating bent or absent (fstates.ts), nobody's looking half as hard.
-      if (close) sc.vars.face = (sc.vars.face ?? 0) + (1 - appearance(s, pc).faceCover) * (leeway(w) ? 0.3 : 1);
-      if ((sc.vars.face ?? 0) >= 24 || (sc.vars.seenAt && tick >= sc.vars.seenAt)) {
+      if (close && !own) sc.vars.face = (sc.vars.face ?? 0) + (1 - ap.faceCover) * (leeway(w) ? 0.3 : 1);
+      if ((sc.vars.face ?? 0) >= FACE_WARN && !sc.vars.warned) {
+        sc.vars.warned = 1;
+        say(w, mates[0] ?? man(w, mine(sc)), mine(sc) ? "Your face. It is... different today. Wider." : "Your face has gone funny, Deano. Stay out of my way.");
+      }
+      if ((sc.vars.face ?? 0) >= FACE_SEEN || (sc.vars.seenAt && tick >= sc.vars.seenAt)) {
         sc.vars.seen = 1;
         say(w, man(w, mine(sc)), mine(sc) ? "That is not him. Who is under there?" : "Ref's looking. We never saw him. Right?");
         stewards(w); linkCause(w, sc.cause, "SOMEBODY GETS A PROPER LOOK AT HIS FACE", pc); news(w, `${name(w, mine(sc)).toUpperCase()}'S BIG LAD ISN'T ON THE TEAM SHEET`);
@@ -170,6 +181,7 @@ const DEF: SchemeDef = {
     const out: Thing[] = [], f = fourth(w);
     if (sc.clues.kit && side(w) === null) for (const p of hampers(w)) out.push({ x: p.x, y: p.y, z: 1.2, mark: "a spare strip" });
     if (sc.clues.count && !sc.vars.over) out.push({ x: f.x, y: f.y, z: 1.9, mark: sc.met.blind ? "not counting" : "counts at restarts" });
+    if (sc.vars.warned && !sc.vars.seen && !sc.vars.over) { const r = w.state.actors[w.state.match!.officials.referee]; if (r && !r.dead) out.push({ x: r.x, y: r.y, z: 1.9, mark: "looks at faces up close: keep off him" }); }
     return out;
   },
 };

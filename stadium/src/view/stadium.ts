@@ -546,6 +546,22 @@ export class StadiumScene extends Phaser.Scene {
         else { a.play("groan", vol, { muffle, minGap: 2 }); a.play("goal_roar", vol * 0.25, { muffle: 0.5, minGap: 0.1 }); }
         break;
       case "fb_kickoff": case "fb_period_start": a.play("whistle", vol * 0.8, { muffle, minGap: 1 }); break;
+      case "fb_assault": {
+        // A man got at hits somebody (football/ai.ts strike): he throws it (his own punch, kick, head or stab sheet
+        // if the footballers have one; else the lunge at him), the blow, the crowd, a little blood; the thud.
+        const by = s.actors[e.by];
+        if (by) {
+          const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now();
+          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: e.kind === "kick" ? 520 : 440, face: { x: e.x, y: e.y } }); }
+          else this.lunge.set(by.id, { dx: e.x - by.x, dy: e.y - by.y, at: now });
+        }
+        if (e.fatal) break;
+        const v = near(e.x, e.y, 40);
+        if (v > 0) { a.play(e.kind === "kick" ? "kick" : "punch", 0.35 + v * 0.65); setTimeout(() => a.play("bodyfall", 0.25 + v * 0.6), 220); }
+        a.play("crowd_ooh", vol * 0.6, { muffle, minGap: 2.5 });
+        if (by && this.distTo(e.x, e.y) < 30) { const dx = e.x - by.x, dy = e.y - by.y, d = Math.hypot(dx, dy) || 1; this.spray(e.x, e.y, e.kind === "kick" ? 0.5 : 1.5, dx / d, dy / d, e.kind === "headbutt" ? 16 : 9, 1.2); }
+        break;
+      }
       case "fb_foul": case "fb_offside": case "fb_halted":
         a.play("whistle", vol * 0.7, { muffle, minGap: 0.6 });
         if (e.type === "fb_foul" && (e.phantom || ((e.card === "red" || e.card === "yellow") && e.team === 0))) a.play("boo", vol * 0.8, { muffle, minGap: 3 });
@@ -4639,13 +4655,18 @@ export class StadiumScene extends Phaser.Scene {
   causeAt = 0;
   causeCam(e: any): void {
     const s = this.s, m = s.match, st = s.stadium!;
-    if (!m || !/^fb_(stabbed|clattered|heave)$/.test(e.type)) return;
+    if (!m || !/^fb_(stabbed|clattered|heave|assault)$/.test(e.type)) return;
     if (document.body.classList.contains("refmode") || document.body.classList.contains("fbmode")) return;
     if (m.phase !== "live" && m.phase !== "restart") return;
     const nm = (id: string) => (s.actors[id]?.name ?? "").split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()?.toUpperCase() ?? "";
     const killers = new Set((st.mstates ?? []).filter((x) => x.id === "talk" && x.kind === "kill").flatMap((x) => x.who));
     let x = e.x as number, y = e.y as number, cap = "";
-    if (e.type === "fb_stabbed") cap = `${nm(e.by)} STABS ${nm(e.on)}`;
+    if (e.type === "fb_assault") {
+      // A punch, a boot, the head: shown now and then (the cut-away's 40-second rule); a blade is fb_stabbed.
+      if (e.fatal) return;
+      const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" };
+      cap = e.official ? `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} ${nm(e.on)}`;
+    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} STABS ${nm(e.on)}`;
     else if (e.type === "fb_clattered") {
       const v = s.actors[e.on];
       if (!e.offBall || !killers.has(e.by) || !v) return;

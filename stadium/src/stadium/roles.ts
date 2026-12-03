@@ -94,8 +94,9 @@ export const ROLES: Record<Role, RoleRule> = {
   },
   mascot: {
     name: "Lenny the Lion", wear: "mascot_suit",
-    // Almost everywhere: not the dressing rooms, the officials' room, the security office or the stewards' cabin.
-    areas: ["verge", "pitch", "tunnel", "kitroom", "medical", "backcorr", "players", "kitchen", "loading", "staffway", "hotel"],
+    // Almost everywhere: not the officials' room, the security office or the stewards' cabin. The dressing rooms
+    // too (owner, 3 Dec: dressed as the lion he was arrested; a mascot pops in for the photos).
+    areas: ["verge", "pitch", "tunnel", "kitroom", "medical", "backcorr", "players", "dress_home", "dress_away", "kitchen", "loading", "staffway", "hotel"],
     ticketless: true, pitch: "tolerated",
     gates: { staffdoor: "The staff door: \"Afternoon, Lenny\"" },
     keys: [], rank: 1, powers: [],
@@ -103,7 +104,7 @@ export const ROLES: Record<Role, RoleRule> = {
     seenThrough: "Nobody: your face is a lion's. Turnstile stewards want the head off.",
     blown: MISBEHAVE, blowable: true, colleagues: false,
     watched: ["Nobody: it's a lion", "Anyone, if you kick off in it"], sus: 2,
-    perk: "Almost everywhere, the pitch included. Not the dressing rooms, the officials' room or the security office. Kids want a hug.",
+    perk: "Almost everywhere, the pitch and the dressing rooms included. Not the officials' room or the security office. Kids want a hug.",
   },
   referee: {
     name: "Referee", wear: "ref_kit",

@@ -32,6 +32,12 @@ export interface Footballer {
   stunUntil: number;
   /** Stabbed (ai.ts stab): he lies where he fell, and is carried off at the first stoppage after this tick. */
   carryAt?: number;
+  /** Got at (ai.ts assault): the man he is going after, ball or no ball, and when he gives up on it. */
+  assault?: { on: string; until: number };
+  /** Tick before which he won't go after anybody again. */
+  assaultAt?: number;
+  /** He has just hit somebody: what with (the view plays it), until this tick. */
+  strike?: { kind: "punch" | "kick" | "headbutt" | "stab"; until: number; on: string };
   /** Tick until which he is stuffed with chocolate: out of it like `stunUntil`, but bent double, not flat. */
   full?: number;
   /** Tick until which he is being ill where he stands (on his knees, bringing it up): out of it like `stunUntil`. */
@@ -174,6 +180,8 @@ export interface Candidate {
   ownGoal?: boolean;
   /** foul: nothing actually happened; a biased referee or a dive. */
   phantom?: boolean;
+  /** foul: off the ball, away from play (ai.ts strike): a referee watching the ball mostly misses it. */
+  offBall?: boolean;
   /** VAR has already looked at it (WP7). */
   reviewed?: boolean;
 }

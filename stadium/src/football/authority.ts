@@ -29,6 +29,16 @@ export function sendOff(w: World, m: MatchState, a: Actor, reason: string): void
   a.x = 0; a.y = -HW - 8; a.vx = a.vy = 0;
 }
 
+/** A red card at a stoppage for something done in play, if the referee is there to see it and it's still his to give. */
+function lateRed(w: World, m: MatchState, c: Candidate): void {
+  const s = w.state, tick = s.tick, ref = s.actors[m.officials.referee], offender = c.actor ? s.actors[c.actor] : undefined;
+  if (!offender?.fb || offender.fb.status !== "playing" || !available(ref, tick)) return;
+  if (!chance(s.rng.match, clamp(1.12 - Math.hypot(ref.x - c.x, ref.y - c.y) / 50, 0.45, 0.95))) { w.bus.emit({ type: "fb_foul_missed", t: tick, by: c.actor, on: c.victim, severity: c.severity, team: c.team }); return; }
+  m.stats[c.team].fouls++; m.stats[c.team].reds++; m.stoppage += 3;
+  sendOff(w, m, offender, "sent_off");
+  w.bus.emit({ type: "fb_foul", t: tick, by: c.actor, on: c.victim, team: c.team, card: "red", penalty: false, phantom: false, late: true });
+}
+
 function ruleFoul(w: World, m: MatchState, c: Candidate): void {
   const s = w.state, tick = s.tick, rng = s.rng.match;
   const ref = s.actors[m.officials.referee];
@@ -37,6 +47,8 @@ function ruleFoul(w: World, m: MatchState, c: Candidate): void {
   const d = Math.hypot(ref.x - c.x, ref.y - c.y);
   let pSee = clamp(1.12 - d / 50 + (c.severity ?? 0) * 0.15, 0.45, 0.985);
   if (!attentive(ref, tick)) pSee *= 0.08;
+  // Off the ball and away from it: he's watching the ball.
+  if (c.offBall) pSee *= d > 14 ? 0.3 : 0.75;
   if (!available(ref, tick)) pSee = 0;
   pSee *= 1 - 0.8 * Math.max(0, fav);
   if (m.mods) pSee = Math.min(0.99, pSee * m.mods.see[c.team]);
@@ -222,7 +234,10 @@ export function stepOfficials(w: World, m: MatchState): void {
       // (One that's to be ruled on in a moment: the referee takes it in first.)
       if (c.t > tick) { keep.push(c); continue; }
       if (c.kind === "goal") { if (!ruleGoal(w, m, c)) keep.push(c); }
-      else if (m.phase !== "live") { /* play had already stopped */ }
+      else if (m.phase !== "live") {
+        // Play had already stopped. Violent conduct (a stabbing) is still a red at the stoppage, if he saw it.
+        if (c.kind === "foul" && (c.severity ?? 0) >= 2 && !(m.mods && m.mods.lawless)) lateRed(w, m, c);
+      }
       else if (m.mods && m.mods.lawless) {
         // Nobody to rule on it. It happened; that's all anyone can say.
         if (c.kind === "foul") w.bus.emit({ type: "fb_foul_unjudged", t: tick, by: c.actor, on: c.victim, severity: c.severity, team: c.team });

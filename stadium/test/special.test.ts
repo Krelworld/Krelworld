@@ -315,7 +315,7 @@ test("the Visitors' Special is the same every time for the same seed", () => cal
   assert.ok(JSON.parse(a).r.doneAt > 0);
 }, true));
 
-test("three lines and a knife: give it him and, in play, he stabs the nearest of theirs; the ref sends him off", () => {
+test("three lines and a knife: give it him and, in play, he stabs one of theirs dead; the ref sends him off", () => {
   setPace({ kickoffAt: 20, calm: true });
   try {
     const g = createGame("special-knife"), w = g.w, s = w.state, pc = s.actors[s.stadium!.pc], ev = events(g);
@@ -327,7 +327,7 @@ test("three lines and a knife: give it him and, in play, he stabs the nearest of
     pc.x = man.x + 1; pc.y = man.y;
     const o = options(w, pc, null).find((x) => x.label === "Give him the knife");
     assert.ok(o, options(w, pc, null).map((x) => x.label).join(" | "));
-    assert.equal(whatItDoes(w, pc, o!), "He keeps it for the match. Whoever's nearest of theirs gets it.");
+    assert.equal(whatItDoes(w, pc, o!), "He's coked up: he goes looking for one of theirs with it, and whoever he gets to is dead.");
     assert.equal(dispatch(w, o!.action!).ok, true);
     assert.equal(knife.loc.k, "hand"); man = s.actors[(knife.loc as any).a];
     assert.ok(man.fb && man.fb.team === 0 && Math.hypot(man.x - pc.x, man.y - pc.y) < 1.8, "the nearest of them");
@@ -342,8 +342,9 @@ test("three lines and a knife: give it him and, in play, he stabs the nearest of
     while (!ev.some((e) => e.type === "fb_stabbed") && n++ < 60 * 30) { if (s.match!.phase === "live") { opp.x = man.x + 1; opp.y = man.y; } stepGame(g); }
     const st = ev.find((e) => e.type === "fb_stabbed")!;
     assert.ok(st && st.by === man.id, "he used it");
-    assert.ok(s.actors[st.on].fb!.stunUntil > s.tick + 60 * 20, "and the other one's going nowhere");
+    assert.ok(s.actors[st.on].dead, "and the other one's dead (owner, 3 Dec: \"if you give them a weapon it gets fatal\")");
     run(g, 3);
-    assert.ok(ev.some((e) => e.type === "fb_foul" && e.by === man.id) || ev.some((e) => e.type === "fb_foul_missed" && e.by === man.id), "a foul, seen or not");
+    // (Seen, missed, or nobody to see it: the rest of them are out for blood too, and the referee may be on the floor.)
+    assert.ok(ev.some((e) => /^fb_foul(_missed|_unjudged)?$/.test(e.type) && e.by === man.id), `a foul, seen or not: ${ev.filter((e) => /foul|ref_down|halt|stabbed/.test(e.type)).map((e) => e.type + ":" + e.by).join(" ")} phase ${s.match!.phase}`);
   } finally { setPace({ kickoffAt: 330, calm: false }); }
 });

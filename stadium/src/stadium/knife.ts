@@ -64,6 +64,21 @@ export function kill(w: World, t: Actor, by?: Actor): void {
   w.bus.emit({ type: "killed", t: tick, who: t.id, by: by?.id, x: t.x, y: t.y, footballer: !!t.fb, referee: t.off?.job === "referee" });
 }
 
+/** A footballer with a blade (football/ai.ts stab, strike): whoever he gets to is dead. The match only says it
+ *  happened; the dying is the stadium's (the body stays where it fell; no description of Grozz goes round). */
+export function installKnifeWatch(w: World): void {
+  w.bus.on((e: any) => {
+    if (e.type !== "fb_stabbed") return;
+    const t = w.state.actors[e.on], by = w.state.actors[e.by];
+    if (!t || t.dead) return;
+    t.effects.bloody = w.state.tick + 60 * 240;
+    if (by) by.effects.bloody = w.state.tick + 60 * 240;
+    kill(w, t, by);
+    // Done in front of forty thousand people and the cameras: nobody "finds" this body, and nobody comes for Grozz.
+    w.state.stadium!.flags[`found_${t.id}`] = 1;
+  });
+}
+
 /** The armed response is on its way. */
 export function callArmed(w: World, x: number, y: number): void {
   const st = w.state.stadium!, tick = w.state.tick;

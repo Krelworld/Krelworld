@@ -37,7 +37,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     }
     case "unhide": { const v = lorryOf(w, pc.hiddenIn); return v && (v.state === "loading" || v.state === "parked") ? "It hasn't gone anywhere yet." : v && (v.state === "driving" || v.state === "gate") ? "It's still moving. You'll be seen." : ""; }
     case "scheme": return specialHint(w, pc, a.arg) ?? ballsHint(w, pc, a.arg) ?? prepHint(w, pc, a.arg) ?? schemeHint(a.arg);
-    case "wear": { const d = it ? ITEM_DEFS[it.def] : undefined; return d?.role ? `People will take you for ${/^[aeiou]/.test(d.role) ? "an" : "a"} ${d.role}.` : it?.def === "face" ? "You'll be him. Nobody will say a word." : d?.faceCover ? "Harder to recognise." : "Changes how you look."; }
+    case "wear": { const d = it ? ITEM_DEFS[it.def] : undefined; return d?.role === "footballer" ? "On the pitch you play for them. Eleven already on: counted at the next restart. One of theirs gone: you're him." : d?.role ? `People will take you for ${/^[aeiou]/.test(d.role) ? "an" : "a"} ${d.role}.` : it?.def === "face" ? "You'll be him. Nobody will say a word." : d?.faceCover ? "Harder to recognise." : "Changes how you look."; }
     case "hose": return "The ground's kegs fill from the drain. It shows up inside, later.";
     case "rig": return ({ pigeons_w: "They go up over the queue. People duck into things.", pigeons_e: "They go up over the copper by the van.", barriers: "They all go over. A steward has to come out to them.", burger: "A bang. Everybody comes to look, and to eat.", board: "Any steward who reads it will stop work to moan." } as Record<string, string>)[a.arg ?? ""] ?? rigDoes(w, a.arg ?? "");
     case "queue": return "Stand still. Somebody will join. Then somebody else.";

@@ -124,8 +124,14 @@ export class Commentator {
         if (e.wrong) this.out(e, "The flag is up. He looked level.");
         else if (this.maybe(0.35)) this.out(e, `Offside against ${this.name(e.by)}.`);
         break;
+      case "fb_assault":
+        if (e.fatal) break;
+        this.out(e, e.official
+          ? this.pick([`${this.name(e.by)} has punched the referee. The referee is on the floor.`, "He has gone for the officials now. All of them, by the look of it.", "The man in charge of this match is face down on the grass."])
+          : this.pick([`${this.name(e.by)} has just punched ${this.name(e.on)} in the face. The ball is forty yards away.`, `A headbutt. ${this.name(e.on)} did not see it coming. Nobody did.`, `${this.name(e.by)} has run thirty yards to kick ${this.name(e.on)}. Not the ball. ${this.name(e.on)}.`, "That is assault. That is just assault.", "They have stopped playing football. They are hunting."]), this.maybe(0.25));
+        break;
       case "fb_stabbed":
-        this.out(e, `${this.name(e.by)} has stabbed ${this.name(e.on)}. In open play. With a knife.`, true);
+        this.out(e, e.official ? `${this.name(e.by)} has stabbed the referee. He is not getting up.` : `${this.name(e.by)} has stabbed ${this.name(e.on)}. In open play. With a knife. He is not getting up.`, true);
         break;
       case "fb_injury":
         this.out(e, e.leaves ? `${this.name(e.id)} cannot continue.` : `${this.name(e.id)} is down and receiving treatment.`, true);

@@ -33,7 +33,7 @@ import { PACE, PLANT, VENUE } from "./layout";
 import { say as say0 } from "./npc";
 import { SHOPS } from "./rules";
 import { linkCause, rootCause } from "./cause";
-import { clearState, setManState, setState, sideName, type TeamIdx, type TeamStateId } from "./fstates";
+import { clearState, hasState, setManState, setState, sideName, type TeamIdx, type TeamStateId } from "./fstates";
 import { defineMission } from "./missions";
 import { defineScheme, learn, type SchemeAction, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 
@@ -282,7 +282,7 @@ function actions(): SchemeAction[] {
     // pipe's payoff runs straight on into the drinks being poured and drunk.)
   }
   // He asked for one (afterLine): a man out for blood, a knife in Grozz's pocket, and a yard between them.
-  out.push({ id: "arm", label: "Give him the knife", hint: "He keeps it for the match. Whoever's nearest of theirs gets it.", priority: 74,
+  out.push({ id: "arm", label: "Give him the knife", hint: "He's coked up: he goes looking for one of theirs with it, and whoever he gets to is dead.", priority: 74,
     can: (w, pc) => (pc.id === w.state.stadium!.pc && bladeOf(w, pc) && armable(w, pc) ? null : "no"),
     run: (w, pc) => {
       const k = bladeOf(w, pc)!, f = armable(w, pc)!;
@@ -293,11 +293,12 @@ function actions(): SchemeAction[] {
   return out;
 }
 const bladeOf = (w: World, pc: Actor): Item | undefined => carried(w, pc).find((i) => i.def === "knife");
-/** A footballer on the KILL talk (what three lines do), hands empty, within reach. */
+/** A footballer on the coke (his side wired, or on the KILL talk: three lines), hands empty, within reach. */
 function armable(w: World, pc: Actor): Actor | undefined {
   const s = w.state, l = s.stadium?.mstates ?? [];
   const killers = new Set(l.filter((x) => x.id === "talk" && x.kind === "kill").flatMap((x) => x.who));
-  return [...killers].map((id) => s.actors[id]).filter((a) => a?.fb && a.fb.status === "playing" && !a.dead && !a.hand && !a.hiddenIn && dist(a, pc) < 1.8).sort((p, q) => dist(p, pc) - dist(q, pc))[0];
+  const wired = ([0, 1] as TeamIdx[]).filter((t) => hasState(w, "hyper", t));
+  return Object.values(s.actors).filter((a) => a.fb && a.fb.status === "playing" && a.fb.role !== "GK" && !a.dead && !a.hand && !a.hiddenIn && (killers.has(a.id) || wired.includes(a.fb.team)) && dist(a, pc) < 1.8).sort((p, q) => dist(p, pc) - dist(q, pc))[0];
 }
 
 /** What pressing it will do, for the line over the button (outcomes.ts). Null: not one of this file's. */

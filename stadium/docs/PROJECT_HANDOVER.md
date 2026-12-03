@@ -1,6 +1,41 @@
 # Project handover
 
-**Updated 3 Dec 2026: the overhaul after the owner's deep-research report, and his six notes on it, are on the work branch, not deployed (next two sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Updated 3 Dec 2026: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+## The owner's second round of notes (3 Dec, evening; on the work branch, NOT deployed)
+
+Played on the deployed build (2 Dec 23:22), so some of it was already changed on the work branch. Five notes:
+
+- **Coke and a knife** ("I gave England cocaine and a knife, there was no notable aggression ... if you give them coke
+  they're supposed to immediately start lumping the other team, maybe even the ref, and if you give them a weapon it
+  gets fatal"): the KILL talk had a 1.2% chance per think of clattering a man already within 1.9 m: nearly never.
+  Now `football/ai.ts assault`/`strike`: a got-at side (`rageOf`: 1 wired, 2 the KILL talk, 3 a blade in a coked
+  man's hand) picks someone and runs at him, ball or no ball, then punches, kicks or headbutts him (`fb_assault`):
+  he's down 6 to 11 s (longer on the KILL talk) and some leave injured; on the KILL talk the officials too (a floored
+  referee: nobody refereeing). A blade: `fb_stabbed`, and the stadium kills him (`knife.ts installKnifeWatch`; no
+  armed police, nobody "finds" him; the dead stay where they fell, `restarts.ts`). Wired men wait till the referee is
+  9 m off; nobody goes hunting while the other lot are coming at his goal (except with a knife); off-ball fouls are
+  mostly missed (`authority.ts offBall`); a stabbing is a red even at a stoppage (`lateRed`). "Give him the knife" now
+  works on any coked footballer. `tools/rageprobe.ts` (8 min of play, four seeds): wired about 30 blows; KILL about
+  50 and the referee down up to 7 times; knife 1 to 7 dead, once the referee. England can still lose (cards take
+  a few of theirs; the hyper side's card relief at seven men is unchanged). Session `rage-watch` (seated): the
+  stabbing, a body in its pool, blows framed by the broadcast camera when it isn't busy (rank 3; nothing at 4x).
+- **Attack animations** ("give players attack animations duh"): punch, kick (templates), headbutt and stab (custom)
+  sheets for the England and Portugal footballers, 8 directions (PixelLab subscription: 9,573 left). The first
+  headbutt drew a second man in the frame: redone solo. Played on the man throwing it (`react`), else a lunge.
+- **Disguises** ("dressed as lion, as Portugal player, got arrested both times"): `tools/disguiseprobe.ts`. Portugal
+  kit with one of theirs dead: the twelfth-man scheme found his face out after about 24 s of brushing past
+  team-mates (within 2 m), with no warning. Now about 40 s within 3 m of the referee or 1.5 m of a team-mate, a word
+  half-way and a marker on the referee; a worn face of one of theirs, or a mask, never. Hamper kit with nobody gone
+  is still counted at the next restart, but the wear line now says so. The lion: not reproduced standing anywhere for
+  five minutes; the likeliest cause is the dressing rooms, which the suit didn't cover (a mascot pops in for the
+  photos: now it does).
+- **Ball works** ("where did the ball delivery system go? It should be proximate to the drink pipes"): it was 7 m west
+  of the plant, out of the coach's first frame. Now right beside it (`BALLWORKS` 3 m east, 0.3 m back off the coach's
+  drop spot). Scenarios moved with it.
+- **Crash at 4x** ("Game also just crashed while watching the match at 4x speed"): not reproduced. `watch-4x`: the
+  whole match at 4x with the sound on in the phone-sized browser, no page errors, heap 97 MB. Sentry has the answer
+  if it reported; this container has no Sentry sign-in (ask the owner for the handoff).
 
 ## The owner's notes on the overhaul (3 Dec, later; on the work branch, NOT deployed)
 

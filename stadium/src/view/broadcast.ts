@@ -19,6 +19,9 @@ export class Broadcast {
   private plan: { rank: Rank; parts: Part[]; i: number; until: number; key: string } | null = null;
   private cutFlag = false;
   private smallAt = -1e9;
+  /** The last blow by a man Grozz got at that was shown close (owner, 3 Dec: "events that you have triggered need
+   *  to be shown on screen ... players attacking each other"). */
+  private blowAt = -1e9;
   /** When the picture last changed, and until when nothing short of a goal may change it again (owner, 3 Dec: the
    *  view "flashes through three or four views"). A shot is held a second and a half before anything but a goal
    *  takes it over; back on the ball, it stays there two seconds; sitting down, three. */
@@ -30,8 +33,11 @@ export class Broadcast {
 
   hear(e: GameEvent, w: World, now: number, speed: number, watching: boolean): void {
     if (!watching) return;
-    const c = present(e, w), m = w.state.match;
-    if (!c || !m || c.rank < 2) return;
+    const c0 = present(e, w), m = w.state.match;
+    if (!c0 || !m || c0.rank < 2) return;
+    // A blow: the first, and then one every quarter of a minute, shown close whatever else is on (at 4x too);
+    // the rest when there's nothing better, like any heavy challenge.
+    const c = c0.key === "assault" && now - this.blowAt > 15000 ? { ...c0, rank: 4 as Rank } : c0;
     if (this.plan && c.rank <= this.plan.rank) return;
     if (c.rank < 4 && (now < this.quietUntil || now - this.cutAt < (this.plan ? 1500 : 2000))) return;
     // Fast-forwarding: only what matters, and briefly.
@@ -46,6 +52,8 @@ export class Broadcast {
     else if (k === "bolted") parts.push({ who, span: 16, ms: 4000 });
     else if (/^removed/.test(k)) parts.push({ who, span: 16, ms: 3500 });
     else if (/^(pulled_up|injury_down|injury_off|keeper_emergency|goal_pending|fluke|clatter_heavy)$/.test(k)) parts.push({ who, span: 14, ms: 2200 });
+    // (Close enough to see the arm go: at the usual 14 m a footballer is ten pixels tall.)
+    else if (k === "assault") parts.push({ who, span: 9, ms: 2400 });
     else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
@@ -73,6 +81,7 @@ export class Broadcast {
     for (const p of ok) p.ms /= Math.max(1, Math.min(speed, 3));
     this.plan = { rank: c.rank, parts: ok, i: 0, until: now + ok[0].ms, key: k };
     this.cutFlag = true; this.cutAt = now;
+    if (k === "assault") this.blowAt = now;
     this.shown.push({ key: k, rank: c.rank, at: now });
   }
 

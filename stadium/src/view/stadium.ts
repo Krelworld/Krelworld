@@ -153,6 +153,15 @@ function shortLabel(o: Option): string {
   return L.split(" ").slice(0, 4).join(" ");
 }
 
+/** An edge pip's few words: three or four, never ending on "the", "a", "of" and the like. */
+function pipWords(text: string): string {
+  const w = text.split(" ").slice(0, 4);
+  while (w.length > 1 && (w.length > 3 || /^(the|a|an|of|to|in|on|at|and|for|his|their|with|from|by|is|it)$/i.test(w[w.length - 1]))) {
+    if (w.length > 3 && !/^(the|a|an|of|to|in|on|at|and|for|his|their|with|from|by|is|it)$/i.test(w[w.length - 1])) break;
+    w.pop();
+  }
+  return w.join(" ");
+}
 export class StadiumScene extends Phaser.Scene {
   /** Fight mode, the one-message slot, Ronson's orders, the bag's two tabs (WP3). */
   hands = new Hands(this);
@@ -377,11 +386,12 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "action_failed" && e.action.actor === this.s.stadium!.pc) this.hint(e.reason);
       if (e.type === "say" && this.detain?.open && this.s.actors[e.by]?.npc?.job === "chief") this.detain.line(e.text);
       if (e.type === "action" && e.action.actor === this.s.stadium!.pc && (e.action.verb === "talk" || e.action.verb === "threaten" || e.action.verb === "bribe") && e.action.target?.k === "actor") this.talkedTo = { id: e.action.target.id, at: performance.now() };
-      if (e.type === "fb_goal" || e.type === "caught" || e.type === "fb_foul" && e.penalty) this.setSpeed(1);
+      if (e.type === "caught") this.setSpeed(1);
+      else if (e.type === "fb_goal" || e.type === "fb_foul" && e.penalty) this.dropSpeed(9000);
       this.finale.event(e);
       // Watching sped up: anything worth seeing brings it back to normal (a shot, the woodwork, a card,
       // a change, the ref going down), so you never miss the moment.
-      if (this.speed > 1 && !this.s.stadium!.custody && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_removed", "fb_save", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type)) this.setSpeed(1);
+      if (this.speed > 1 && !this.s.stadium!.custody && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_removed", "fb_save", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type)) this.dropSpeed(5000);
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
@@ -552,7 +562,7 @@ export class StadiumScene extends Phaser.Scene {
         const by = s.actors[e.by];
         if (by) {
           const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now();
-          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: e.kind === "kick" ? 520 : 440, face: { x: e.x, y: e.y } }); }
+          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: e.kind === "kick" ? 760 : 700, face: { x: e.x, y: e.y } }); }
           else this.lunge.set(by.id, { dx: e.x - by.x, dy: e.y - by.y, at: now });
         }
         if (e.fatal) break;
@@ -1922,7 +1932,7 @@ export class StadiumScene extends Phaser.Scene {
     const d = Math.hypot(e.x - pc.x, e.y - pc.y), v = this.cameras.main.worldView, P = this.P;
     const sx = P.sx(e.x, e.y), sy = P.sy(e.x, e.y), on = sx > v.x + 20 && sx < v.right - 20 && sy > v.y + 60 && sy < v.bottom - 40;
     if (on || d < 9) { if (!this.lookAt || now > this.lookAt.until - 700) this.lookAt = { x: e.x, y: e.y, until: now + 1300 }; }
-    else if (d < 140) { const last: string = e.links[e.links.length - 1] ?? ""; this.edgePips.push({ x: e.x, y: e.y, text: last.split(" ").slice(0, 3).join(" "), until: now + 2400 }); if (this.edgePips.length > 3) this.edgePips.shift(); }
+    else if (d < 140) { const last: string = e.links[e.links.length - 1] ?? ""; this.edgePips.push({ x: e.x, y: e.y, text: pipWords(last), until: now + 2400 }); if (this.edgePips.length > 3) this.edgePips.shift(); }
     // What it teaches, once, and only when you saw it happen.
     if (!on && d > 12) return;
     const rule: string = e.rule;
@@ -1942,6 +1952,8 @@ export class StadiumScene extends Phaser.Scene {
     const g = this.edgeG.clear();
     this.edgePips = this.edgePips.filter((p) => p.until > now);
     this.edgeT.forEach((t) => t.setVisible(false));
+    // (Not inside a cut-away: it has the screen, and its caption is the one piece of writing.)
+    if (this.sceneOn || this.cine) return;
     this.edgePips.forEach((p, i) => {
       const cx = v.centerX, cy = v.centerY, dx = P.sx(p.x, p.y) - cx, dy = P.sy(p.x, p.y) - cy;
       const hw = v.width / 2 - 26 * px, hh = v.height / 2 - 90 * px, k = Math.min(hw / Math.max(1, Math.abs(dx)), hh / Math.max(1, Math.abs(dy)));
@@ -3524,7 +3536,9 @@ export class StadiumScene extends Phaser.Scene {
     for (let i = instI; i < this.instLabels.length; i++) this.instLabels[i].setVisible(false);
 
     // Speech bubbles near the player.
-    const pcTalk = this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet ? this.pcLine.text : null;
+    // (Only while he's in the picture: with the broadcast on the pitch, his bubble was pinned to the corner under
+    // the speed buttons.)
+    const pcTalk = this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet && onScreen(pc.x, pc.y) ? this.pcLine.text : null;
     // Nearest first (you, then whoever's closest), at most six, and never on top of each other.
     const near0 = (a: Actor) => (pc ? Math.hypot(a.x - pc.x, a.y - pc.y) : 0);
     // What gets a full bubble (GTA and Hitman subtitle only what's aimed at you or matters; The Sims
@@ -5239,6 +5253,8 @@ export class StadiumScene extends Phaser.Scene {
       // Fast-forward only while you're sat watching, bottom left, out of the way.
       const canFast = !!pc.seated;
       $("speed").hidden = !canFast; $("speed").classList.toggle("seated", canFast);
+      const back = this.speedBack;
+      if (back && canFast && this.speed === 1 && performance.now() >= back.at && !this.pausers().length && !st.custody && !this.broadcast.on && !this.sceneOn) this.setSpeed(back.to);
       if (!canFast && this.speed > 1 && !st.custody && !this.skipping) this.setSpeed(1); // (fast-forward only; a pause for the bag or a call stays a pause)
       // A skip to kick-off ends at the whistle, or when somebody has hold of him, or the day is over.
       if (this.skipping && (this.speed !== 16 || this.pausers().length > 0 || this.s.match?.phase !== "pre" || !!pc.heldBy || !!st.custody || !!st.ending || !!st.detainedUntil)) this.stopSkip();
@@ -5393,7 +5409,18 @@ export class StadiumScene extends Phaser.Scene {
     // (Unless something has paused the world meanwhile, a call or a sheet: that pause is its own.)
     if (this.speed === 16) this.setSpeed(1);
   }
+  /** Back to normal for a moment worth seeing, then back to the speed he chose (owner, 3 Dec: watching a coked
+   *  side at 4x, it dropped to 1x at every blow on the referee and stayed there). Anything else that sets the
+   *  speed, his own press included, cancels the return. */
+  speedBack: { to: number; at: number } | null = null;
+  dropSpeed(ms: number) {
+    const to = this.speedBack?.to ?? this.speed;
+    if (to <= 1 || to > 4) { if (this.speed > 1) this.setSpeed(1); return; }
+    this.setSpeed(1);
+    this.speedBack = { to, at: performance.now() + ms };
+  }
   setSpeed(n: number) {
+    this.speedBack = null;
     if (n !== this.speed) crumb("speed", String(n));
     this.speed = n; this.stepper.timeScale = n;
     for (const o of [1, 2, 4]) $("sp" + o).setAttribute("aria-pressed", String(o === n));
@@ -6673,7 +6700,14 @@ export class StadiumScene extends Phaser.Scene {
       case "fix_found": break;
       case "fix_found_old": this.toastTick(`★ A fix: ${e.title}`); this.audio.blip("note"); if (!this.fixHinted) { this.fixHinted = true; this.quietHint("Something to fix. It's in your notes (☰). Any way you manage it counts.", 45); } break;
       case "fix_way": this.toastTick("✎ Noted"); break;
-      case "fix_done": this.toastTick(e.ownWay ? `✓ FIXED, YOUR WAY: ${e.title}` : `✓ FIXED: ${e.title}`); this.audio.blip("done"); this.audio.play("crowd_ooh", 0.4, { minGap: 2 }); break;
+      case "fix_done": {
+        // (Not over a cut to something else: a stabbing of their 6 captioned "their number 10" reads as a lie.
+        // It waits till the picture's back on the ball, eight seconds at most.)
+        const say = () => { this.toastTick(e.ownWay ? `✓ FIXED, YOUR WAY: ${e.title}` : `✓ FIXED: ${e.title}`); this.audio.blip("done"); this.audio.play("crowd_ooh", 0.4, { minGap: 2 }); };
+        const until = performance.now() + 8000, wait = () => { if ((this.broadcast.on || this.sceneOn) && performance.now() < until) setTimeout(wait, 400); else say(); };
+        wait();
+        break;
+      }
       case "tipoff": if (e.phone && e.by === pcId) setTimeout(() => this.hint("Control's sending an officer."), 3500); break;
     }
   }

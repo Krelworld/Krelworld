@@ -11,7 +11,7 @@ import type { World } from "../core/world";
 import type { Actor } from "../core/types";
 import { ITEM_DEFS, moveItem } from "../core/items";
 import { PACE } from "./layout";
-import { say } from "./npc";
+import { say, sayOnce } from "./npc";
 import { pick } from "../core/rng";
 import { chainLink, chainStart } from "./cause";
 
@@ -50,7 +50,7 @@ export function stepDrayman(w: World): void {
   const dray = Object.values(s.actors).find((a) => a.npc?.job === "worker" && !a.dead);
   if (dray?.npc && !dray.hiddenIn && dray.npc.mode === "routine" && !dray.npc.duty && !dray.npc.bubble && (tick === 60 * 8 || (tick > 60 * 8 && tick % (60 * 24) === 0))) {
     const lorry = Object.values(st.vehicles).find((v) => v.kind === "lorry");
-    if (lorry && lorry.state === "loading") say(w, dray, pick(s.rng.world, ["Six more for the ground, then I'm round the back with this lot.", "Service gate, straight in. No queueing for me.", "Last run to the ground before kick-off, this.", "Straight into the loading bay, me. Nobody checks a beer lorry."]), 4);
+    if (lorry && lorry.state === "loading") sayOnce(w, dray, pick(s.rng.world, ["Six more for the ground, then I'm round the back with this lot.", "Service gate, straight in. No queueing for me.", "Last run to the ground before kick-off, this.", "Straight into the loading bay, me. Nobody checks a beer lorry."]), 4);
   }
 }
 

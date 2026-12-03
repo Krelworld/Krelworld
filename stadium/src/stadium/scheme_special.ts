@@ -373,7 +373,9 @@ const DEF: SchemeDef = {
         const mate = s.match!.teams[teamOf(p)].squad.map((id) => s.actors[id]).filter((m) => m && m !== a && m.fb?.status === "playing" && !m.dead && fetched(w, m)).sort((m, n) => dist(m, a) - dist(n, a))[0];
         const put = (m: Actor, x: number, y: number, face: number) => { m.x = x; m.y = y; m.vx = m.vy = 0; m.facing = face; m.npc!.staged = tick + Math.round((CUT_DRINK + 1.5) * 60); m.npc!.bubble = null; m.npc!.told = 0; m.npc!.goal = null; m.npc!.path = []; if (m.fb) { m.fb.tx = m.x; m.fb.ty = m.y; } };
         put(a, q.x, q.y, Math.PI / 2);
-        if (mate) put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9);
+        // (At the hotel he stands up toward the wall, so the blow puts him on the dock in front of it: knocked east,
+        // he went down behind the parked coach's roof.)
+        if (mate) { if (p === "away") put(mate, q.x + 0.75, q.y - 0.6, Math.PI * 0.8); else put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9); }
       }
     }
     // The drinks go out.

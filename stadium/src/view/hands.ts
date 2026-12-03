@@ -355,7 +355,7 @@ export class Hands {
     sc.pt?.bag();
     const items = [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && !defOf(it).slot);
     const tiles = items.map((it) => {
-      const o = this.obvious(it), extra = it.def === "ticket" ? (it.void ? " (cancelled)" : it.used ? " (scanned)" : "") : it.spiked ? " (spiked)" : "";
+      const o = this.obvious(it), left = it.uses ?? 4, extra = it.def === "ticket" ? (it.void ? " (cancelled)" : it.used ? " (scanned)" : "") : it.spiked ? " (spiked)" : it.def === "powder" ? ` (${left} line${left === 1 ? "" : "s"} left)` : "";
       return `<button class="tile${pc.hand === it.id ? " hand" : ""}" data-tile="${it.id}" data-def="${it.def}">${pc.hand === it.id ? "<s>In hand</s>" : ""}${icon(it.def)}<b>${esc(itemName(it))}${extra}</b><i>${esc(o.say)}</i></button>`;
     }).join("");
     const worn = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).filter((id) => s.items[id] && defOf(s.items[id]).slot).length;

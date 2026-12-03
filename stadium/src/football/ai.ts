@@ -305,7 +305,8 @@ const RAGE_REACH = [0, 8, 12, 16];
 /** Going after somebody: off he goes at him, and when he gets there he hits him (or worse). True while he's at it. */
 function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods, mm: ManMods | undefined, sp: number): boolean {
   const s = w.state, tick = s.tick, fb = a.fb!, rng = s.rng.match;
-  const lvl = m.phase === "live" ? rageOf(w, a, tm, mm) : 0;
+  // (Not the keeper, unless he's got a blade: a coked keeper went to the centre circle to hit people at 0:16.)
+  const lvl0 = m.phase === "live" ? rageOf(w, a, tm, mm) : 0, lvl = fb.role === "GK" && lvl0 < 3 ? 0 : lvl0;
   if (!lvl) { fb.assault = undefined; return false; }
   let tgt = fb.assault ? s.actors[fb.assault.on] : undefined;
   const gone = (o: Actor | undefined) => !o || o.dead || (o.fb ? o.fb.status !== "playing" || isDown(o, tick) : o.downUntil > tick || !!o.off?.incapacitated);

@@ -5,7 +5,7 @@ import { chance } from "../core/rng";
 import { DT, type Actor } from "../core/types";
 import type { World } from "../core/world";
 import { SPOTS, VENUE } from "./layout";
-import { say } from "./npc";
+import { say, sayOnce } from "./npc";
 import { crime, isSecurity } from "./security";
 import type { Vehicle } from "./state";
 
@@ -40,7 +40,7 @@ export function stepVehicle(w: World, v: Vehicle): void {
         v.ri = 2;
         v.inspected = false;
         if (worker?.npc) { worker.npc.plan = [{ k: "go", ...rearOf(v) }]; }
-        if (driver) say(w, driver, atPub ? "Right, off we go." : "That's the lot.");
+        if (driver) sayOnce(w, driver, atPub ? "Right, off we go." : "That's the lot.");
       }
       break;
     }
@@ -93,7 +93,7 @@ export function stepVehicle(w: World, v: Vehicle): void {
           v.until = tick + 60 * (toBay ? 40 : 55);
           if (!toBay) v.cycle++;
           if (worker) { worker.hiddenIn = undefined; worker.x = rearOf(v).x; worker.y = rearOf(v).y; }
-          if (driver && toBay) say(w, driver, "Delivery for the bars.");
+          if (driver && toBay) sayOnce(w, driver, "Delivery for the bars.");
         }
         break;
       }
@@ -118,8 +118,8 @@ export function stepVehicle(w: World, v: Vehicle): void {
             say(w, guard, "Well, well. What have we got here?");
             crime(w, stow, "stowaway", 1, undefined, false);
             if (isSecurity(guard)) { guard.npc!.sus[stow.id] = 2; guard.npc!.crime = Math.max(guard.npc!.crime, 1); guard.npc!.target = stow.id; guard.npc!.mode = "approach"; }
-          } else say(w, guard, "All right, in you go.");
-        } else say(w, guard, "Go on through.");
+          } else sayOnce(w, guard, "All right, in you go.");
+        } else sayOnce(w, guard, "Go on through.");
       }
       if (tick >= v.until) { v.state = "driving"; st.gates.servicegate = { until: tick + 60 * 8, for: null }; }
       break;

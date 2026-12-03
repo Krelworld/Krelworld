@@ -65,7 +65,7 @@ const FALLBACK: Record<string, string> = {
   match_eng_pens: "match_eng", match_opp_pens: "match_opp", goal_eng_lead: "goal_eng", goal_eng_level: "goal_eng", goal_opp_lead: "goal_opp", goal_opp_level: "goal_opp",
   pen_in_eng: "goal_eng", pen_in_opp: "goal_opp", pen_out_eng: "miss", pen_out_opp: "miss",
   held: "save", bar: "post", og_eng: "goal_opp", og_opp: "goal_eng", second_yellow: "red", dissent_second: "second_yellow", dissent_yellow: "yellow",
-  clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", offside_wrong: "offside", injury_off: "injury_down",
+  clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", assault: "clatter_heavy", offside_wrong: "offside", injury_off: "injury_down",
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };

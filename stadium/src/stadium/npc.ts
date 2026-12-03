@@ -45,6 +45,14 @@ export function say(w: World, a: Actor, text: string, seconds = 3.5): void {
   w.bus.emit({ type: "say", t: w.state.tick, by: a.id, text });
 }
 
+/** A line said once a day at most, by anyone (the delivery men said theirs every run: nine times a match). */
+export function sayOnce(w: World, a: Actor, text: string, seconds = 3.5): void {
+  const st = w.state.stadium!, k = `said:${text}`;
+  if (st.flags[k]) return;
+  st.flags[k] = w.state.tick || 1;
+  say(w, a, text, seconds);
+}
+
 /** Set off towards a point. Returns false if no path could be planned yet. */
 export function goTo(a: Actor, x: number, y: number, run = false): void {
   const n = a.npc!;

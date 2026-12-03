@@ -1,0 +1,116 @@
+{
+ "name": "caught-cam",
+ "seed": "qa-caught",
+ "about": "Caught, shown (WP3): he punches a steward until he's grabbed. The hand on his collar where he stands, bent over and cuffed, the dip to black, and then wherever he has been put. A scripted browser draws too slowly to catch a second or three in the act, so each moment is held still at a few points for the camera (the 'held at' lines in steps.log) and then let run to its end.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "walk",
+   "x": 47,
+   "y": 70.5,
+   "r": 1.5,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, pc=sc.pc; const g=Object.values(s.actors).filter(a=>['patrol','turnstile','doorguard'].includes(a.npc?.job)&&!a.dead&&a.downUntil<=s.tick).sort((a,b)=>Math.hypot(a.x-pc.x,a.y-pc.y)-Math.hypot(b.x-pc.x,b.y-pc.y))[0]; if(!g) return 'no steward'; g.x=pc.x+2.2; g.y=pc.y+0.4; g.npc.plan=[{k:'wait',s:30}]; sc.finale.freeze = 200; return 'a steward beside him: '+g.name",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "eval",
+   "js": "window.__cam=[]; const cam=sc.cameras.main; const f=document.getElementById('fade'); const loop=()=>{ window.__cam.push({t:performance.now()|0, x:cam.midPoint.x|0, y:cam.midPoint.y|0, z:+cam.zoom.toFixed(2), fade:f.className, room:sc.roomShown||'-', cine:!!sc.cine, scene:!!sc.sceneOn, tick:sc.s.tick}); window.__camRaf=requestAnimationFrame(loop); }; loop(); return 'cam sampling'"
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "until",
+   "event": "caught",
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "at-200ms-grabbed"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 420; return 'held at 0.42 s: rocked back'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-420ms-rocked-back"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 700; return 'held at 0.7 s: bent over and cuffed'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-700ms-bent-over-and-cuffed"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = 1000; return 'held at 1 s: held'",
+   "ms": 2200
+  },
+  {
+   "do": "shot",
+   "name": "at-1000ms-held"
+  },
+  {
+   "do": "eval",
+   "js": "sc.finale.freeze = undefined; return 'let run'",
+   "ms": 5000
+  },
+  {
+   "do": "shot",
+   "name": "where-he-was-put"
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium; return 'custody '+!!st.custody+', ending '+(st.ending?st.ending.kind:'none')+', inside the ground '+(sc.pc.y<44&&sc.pc.y>-61&&sc.pc.x>-56&&sc.pc.x<63)",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "cancelAnimationFrame(window.__camRaf); const C=window.__cam; const W=sc.cameras.main.width/sc.cameras.main.zoom; const ev=[]; let fades=0; for(let i=1;i<C.length;i++){ const a=C[i-1], b=C[i]; const j=Math.hypot(b.x-a.x,b.y-a.y); if(j>W*0.25) ev.push('cut@'+b.tick+(b.fade.includes('on')?'(dark)':'(LIT)')+':'+(j|0)); if(b.z!==a.z && Math.abs(b.z-a.z)>0.15) ev.push('zoom@'+b.tick+':'+a.z+'>'+b.z+(b.fade.includes('on')?'(dark)':'(LIT)')); if(b.room!==a.room) ev.push('room@'+b.tick+':'+a.room+'>'+b.room+(b.fade.includes('on')?'(dark)':'(LIT)')); if(b.fade.includes('on')&&!a.fade.includes('on')) fades++; if(b.cine!==a.cine) ev.push('cine@'+b.tick+':'+b.cine); if(b.scene!==a.scene) ev.push('scene@'+b.tick+':'+b.scene); } return 'frames '+C.length+' fades '+fades+' | '+ev.join(' ')"
+  }
+ ]
+}

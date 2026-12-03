@@ -28,6 +28,8 @@ const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!"
 export class Finale {
   constructor(private sc: StadiumScene) {}
   puppets = new Map<string, Puppet>();
+  /** Is a moment (a grab, an arrest, a shooting) playing? */
+  get playing(): boolean { return !!this.act; }
   private act: { kind: Kind; t0: number; dur: number; pc0: { x: number; y: number; facing: number }; g?: { id: string; x0: number; y0: number; ax: number; ay: number }; away: { x: number; y: number }; focus: { x: number; y: number }; done: Set<string>; from?: { x: number; y: number } } | null = null;
   /** Who last got a hand on him (or shot at him), for the ending that follows. */
   private last: { id: string; at: number } | null = null;

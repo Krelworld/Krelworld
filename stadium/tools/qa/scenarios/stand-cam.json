@@ -1,0 +1,114 @@
+{
+ "name": "stand-cam",
+ "seed": "qa-stand",
+ "about": "Into the South Stand from the concourse, sit, stand, back out, with the camera sampled every frame (owner, 3 Dec: the view flicks between views entering the stands).",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ready'"
+  },
+  {
+   "do": "eval",
+   "js": "window.__cam=[]; const cam=sc.cameras.main; const f=document.getElementById('fade'); const loop=()=>{ window.__cam.push({t:performance.now()|0, x:cam.midPoint.x|0, y:cam.midPoint.y|0, z:+cam.zoom.toFixed(2), fade:f.className, room:sc.roomShown||'-', cine:!!sc.cine, scene:!!sc.sceneOn, tick:sc.s.tick}); window.__camRaf=requestAnimationFrame(loop); }; loop(); return 'cam sampling'"
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 28.0,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "concourse"
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 30.6,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "in-the-stand"
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "sitting-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "sitting-1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "sat"
+  },
+  {
+   "do": "option",
+   "match": "Stand up"
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "up-0"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 27.5,
+   "r": 0.6,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "back-out"
+  },
+  {
+   "do": "eval",
+   "js": "cancelAnimationFrame(window.__camRaf); const C=window.__cam; const W=sc.cameras.main.width/sc.cameras.main.zoom; const ev=[]; let fades=0; for(let i=1;i<C.length;i++){ const a=C[i-1], b=C[i]; const j=Math.hypot(b.x-a.x,b.y-a.y); if(j>W*0.25) ev.push('cut@'+b.tick+(b.fade.includes('on')?'(dark)':'(LIT)')+':'+(j|0)); if(b.z!==a.z && Math.abs(b.z-a.z)>0.15) ev.push('zoom@'+b.tick+':'+a.z+'>'+b.z+(b.fade.includes('on')?'(dark)':'(LIT)')); if(b.room!==a.room) ev.push('room@'+b.tick+':'+a.room+'>'+b.room+(b.fade.includes('on')?'(dark)':'(LIT)')); if(b.fade.includes('on')&&!a.fade.includes('on')) fades++; if(b.cine!==a.cine) ev.push('cine@'+b.tick+':'+b.cine); if(b.scene!==a.scene) ev.push('scene@'+b.tick+':'+b.scene); } return 'frames '+C.length+' fades '+fades+' | '+ev.join(' ')"
+  }
+ ]
+}

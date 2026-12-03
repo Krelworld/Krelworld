@@ -396,8 +396,10 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "stole") this.hint(e.what === "ticket" ? "You lifted a ticket." : `You lifted £${e.amount}.`);
       if (e.type === "ejected" && e.who === this.s.stadium!.pc) this.hint(e.soft ? "Walked back to the coach. Nothing taken, nobody's remembered you. Try something else." : e.taken.length ? `Thrown out. They took your ${e.taken.join(", ")}.` : "Thrown out. They'll know your face now.");
       // Frogmarched: fade to black first; the move happens in the dark; the camera's already there when it lifts.
-      if (e.type === "escort_fade" && e.who === this.s.stadium!.pc) $("fade").classList.add("on");
-      if ((e.type === "escort_cut" || e.type === "ejected") && e.who === this.s.stadium!.pc && !this.cutDone) {
+      // (Not while the grab is being shown: it ends in its own dip, and the cut happens in that. Two dips, with the
+      // grab lit between them, was the "flashes through three or four views" the owner saw on 3 Dec.)
+      if (e.type === "escort_fade" && e.who === this.s.stadium!.pc && !this.finale.playing) $("fade").classList.add("on");
+      if ((e.type === "escort_cut" || e.type === "ejected") && e.who === this.s.stadium!.pc && !this.cutDone && !this.finale.playing) {
         this.cutDone = true;
         $("fade").classList.add("on");
         setTimeout(() => { const pc = this.pc; if (pc) { this.camX = this.P.sx(pc.x, pc.y); this.camY = this.P.sy(pc.x, pc.y) - this.P.S; } }, 0);
@@ -412,8 +414,9 @@ export class StadiumScene extends Phaser.Scene {
         el.innerHTML = `<b>HELD · CABIN</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
         el.hidden = false; this.closeRing(); this.closeSheet(); $("roomCard").hidden = true;
         el.querySelector("button")!.addEventListener("click", () => { this.setSpeed(6); this.audio.play("tap", 0.5); });
-        const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500);
-        this.roomSnap = true; this.walkTo = null;
+        // (While the grab is shown, its own dip at the end covers the move: one dip, not two.)
+        if (!this.finale.playing) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500); this.roomSnap = true; }
+        this.walkTo = null;
         this.setSpeed(1);
         setTimeout(() => this.hint(e.taken?.length ? `The stewards' cabin. Your ${e.taken.join(", ")}: in the locker.` : "The stewards' cabin, outside the ground."), 900);
       }

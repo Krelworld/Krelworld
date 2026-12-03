@@ -165,7 +165,8 @@ export function crime(w: World, by: Actor, what: string, severity: number, victi
       }
       shouted = true;
       // (More ways of saying it in the game; the tests' day keeps its two lines and its dice.)
-      say(w, wtn, !PACE.calm ? (severity >= 2 ? "Oi! Somebody stop him!" : "Oi! Did you see that?") : pick(s.rng.world, severity >= 2 ? ["Oi! Somebody stop him!", "He's gone mad!", "Get security! Now!", "Somebody do something!", "Jesus Christ!"] : ["Oi! Did you see that?", "Cheeky sod.", "You can't do that!", "Here! Pack it in!"]));
+      // (A footballer or an official who is not at work has his own words for it: rules.ts. One shout, not two.)
+      if (!((wtn.npc?.job === "player" || wtn.npc?.job === "official") && offDuty(w, wtn))) say(w, wtn, !PACE.calm ? (severity >= 2 ? "Oi! Somebody stop him!" : "Oi! Did you see that?") : pick(s.rng.world, severity >= 2 ? ["Oi! Somebody stop him!", "He's gone mad!", "Get security! Now!", "Somebody do something!", "Jesus Christ!"] : ["Oi! Did you see that?", "Cheeky sod.", "You can't do that!", "Here! Pack it in!"]));
       for (const g of heard) alert(w, g, by, severity, 1.1);
     }
     n.nextBark = s.tick + (PACE.calm ? 900 : 300);

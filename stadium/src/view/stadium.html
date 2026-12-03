@@ -257,6 +257,7 @@
   #ideaChip { position: absolute; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 196px); z-index: 6; display: flex; align-items: center; gap: 8px;
     min-height: 44px; max-width: min(230px, calc(100% - 120px)); padding: 5px 12px 5px 6px; background: #f3ecd6; color: #2a2418; border: 3px solid #000; border-radius: 0; box-shadow: 4px 4px 0 rgba(0,0,0,.55); text-align: left; text-transform: none; letter-spacing: 0; }
   #ideaChip[hidden] { display: none; }
+  #ideaChip::after { content: "\203A"; flex: 0 0 auto; margin-left: 2px; font: 900 22px/1 var(--display); color: #8e1626; }
   #ideaChip img, #ideaChip canvas, #ideaChip .ico { flex: 0 0 auto; width: 30px; height: 30px; image-rendering: pixelated; }
   #ideaChip .bulb, .sheet .ideas .bulb { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border: 3px solid #000; border-radius: 50%; background: #f2c94c; color: #111; font: 900 18px/1 var(--display); font-style: normal; }
   #ideaChip span { min-width: 0; font: 800 14px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

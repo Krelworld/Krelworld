@@ -5,22 +5,96 @@
  "everyMs": 600000,
  "maxShots": 20,
  "steps": [
-  { "do": "wait", "s": 3 },
-  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s; const eng=s.match.teams[0].squad.map(id=>s.actors[id]).filter(a=>a.x>-26&&a.x<-8&&a.y>-60&&a.y<-48); window.__v=eng[0]&&eng[0].id; return eng.length+' England in the dressing room; '+(eng[0]?eng[0].name+' at '+eng[0].x.toFixed(1)+','+eng[0].y.toFixed(1):'nobody')" },
-  { "do": "eval", "js": "const v=sc.s.actors[window.__v]; window.__tp={x:v.x+1.0,y:v.y+0.2}; return JSON.stringify(window.__tp)" },
-  { "do": "tp", "x": -17, "y": -54, "admit": true, "settle": 2 },
-  { "do": "eval", "js": "const v=sc.s.actors[window.__v], pc=sc.pc; pc.x=v.x+0.9; pc.y=v.y+0.2; window.__give('knife','hand'); return 'beside '+v.name" },
-  { "do": "wait", "s": 1.5 },
-  { "do": "shot", "name": "beside" },
-  { "do": "eval", "js": "const v=sc.s.actors[window.__v]; const o=sc.opts.find(q=>/Get it out/.test(q.label)); if(o) sc.run(o); return o?o.label:'knife already out: '+sc.opts.map(q=>q.label).join(' | ')" },
-  { "do": "wait", "s": 1 },
-  { "do": "eval", "js": "const v=sc.s.actors[window.__v], pc=sc.pc; pc.x=v.x+0.8; pc.y=v.y+0.1; let n=0; for(let i=0;i<8&&!v.dead;i++){ const r=window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:v.id}}); n++; window.__fast(0.6); } return JSON.stringify({blows:n,dead:!!v.dead})" },
-  { "do": "wait", "s": 0.6 },
-  { "do": "shot", "name": "stabbed" },
-  { "do": "wait", "s": 1.5 },
-  { "do": "shot", "name": "running" },
-  { "do": "wait", "s": 3 },
-  { "do": "shot", "name": "gone" },
-  { "do": "eval", "js": "const s=sc.s; const eng=s.match.teams[0].squad.map(id=>s.actors[id]); return JSON.stringify({scared: eng.filter(a=>a.npc&&a.npc.scared&&a.npc.scared.until>s.tick).length, heat: s.stadium.heat, wanted: s.stadium.flags.heatMode})" }
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s; const eng=s.match.teams[0].squad.map(id=>s.actors[id]).filter(a=>a.x>-26&&a.x<-8&&a.y>-60&&a.y<-48); window.__v=eng[0]&&eng[0].id; return eng.length+' England in the dressing room; '+(eng[0]?eng[0].name+' at '+eng[0].x.toFixed(1)+','+eng[0].y.toFixed(1):'nobody')"
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v]; window.__tp={x:v.x+1.0,y:v.y+0.2}; return JSON.stringify(window.__tp)"
+  },
+  {
+   "do": "tp",
+   "x": -17,
+   "y": -54,
+   "admit": true,
+   "settle": 2
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v], pc=sc.pc; pc.x=v.x+0.9; pc.y=v.y+0.2; window.__give('knife','hand'); return 'beside '+v.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "beside"
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v]; const o=sc.opts.find(q=>/Get it out/.test(q.label)); if(o) sc.run(o); return o?o.label:'knife already out: '+sc.opts.map(q=>q.label).join(' | ')"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v], pc=sc.pc; pc.x=v.x+0.8; pc.y=v.y+0.1; const r=window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:v.id}}); return 'first blow: '+JSON.stringify(r.ok)"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "they-look"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "they-go"
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v], pc=sc.pc; pc.x=v.x+0.8; pc.y=v.y+0.1; let n=0; for(let i=0;i<8&&!v.dead;i++){ window.__dispatch({verb:'strike',actor:pc.id,target:{k:'actor',id:v.id}}); n++; window.__fast(0.45); } return JSON.stringify({blows:n,dead:!!v.dead})"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "killed"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "running"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "gone"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s; const eng=s.match.teams[0].squad.map(id=>s.actors[id]); return JSON.stringify({scared: eng.filter(a=>a.npc&&a.npc.scared&&a.npc.scared.until>s.tick).length, heat: s.stadium.heat, wanted: s.stadium.flags.heatMode})"
+  }
  ]
 }

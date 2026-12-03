@@ -648,9 +648,12 @@ export function installReactions(w: World): void {
             }
             if (best) break;
           }
-          a.npc!.scared = { until: s.tick + 60 * (killed ? 22 : 7), x: to.x, y: to.y, kill: killed, home: a.npc!.scared?.home ?? (a.fb && a.fb.status !== "playing" ? { x: a.x, y: a.y } : undefined) };
+          // He looks first: a beat of standing there, the nearest soonest, and then he goes (critic, 3 Dec: the room
+          // emptied before anybody could be seen to have noticed). A man already running does not stop to look again.
+          const was = a.npc!.scared, from = was && was.until > s.tick ? was.from : s.tick + 28 + i * 6;
+          a.npc!.scared = { until: s.tick + 60 * (killed ? 22 : 7), x: to.x, y: to.y, kill: killed, from, home: a.npc!.scared?.home ?? (a.fb && a.fb.status !== "playing" ? { x: a.x, y: a.y } : undefined) };
           a.facing = Math.atan2(v.y - a.y, v.x - a.x);
-          if (!said && !a.npc!.bubble) { said = true; const pool = killed ? LINES_KILL : LINES_HIT; say(w, a, pool[(s.tick + i) % pool.length], 4); }
+          if (!said && !a.npc!.bubble) { said = true; const pool = killed ? LINES_KILL : LINES_HIT; say(w, a, pool[(s.tick + i) % pool.length], 4); a.npc!.told = s.tick + 60 * 4; }
         });
       }
     }

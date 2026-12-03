@@ -104,7 +104,7 @@ const DEF: SchemeDef = {
   clues: [
     { id: "kit", note: "A spare strip in each dressing-room hamper, ours and theirs. Wally minds them.", mutter: "Comes in XXL, does it?" },
     { id: "count", note: "The fourth official counts heads at every restart. Unless he's busy.", mutter: "" },
-    { id: "spare", note: "A side with a man gone has a shirt nobody's wearing.", mutter: "A shirt going spare." },
+    { id: "spare", note: "A side with a man gone has a shirt nobody's wearing.", mutter: "He won't be needing his kit." },
     { id: "theirs", note: "In their shirt he's one of theirs. Nobody tackles his own man.", mutter: "Their net's that way." },
   ],
   conds: [

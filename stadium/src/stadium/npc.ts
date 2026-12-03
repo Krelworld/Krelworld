@@ -394,6 +394,7 @@ function teamWalk(w: World, a: Actor): void {
   if (a.hiddenIn && a.fb) return;
   // Something was done in front of him (rules.ts): he gets away from it, at a run, and comes back when he dares.
   if (n.scared && n.scared.until > s.tick && m.phaseUntil - s.tick > 60 * 20) {
+    if (n.scared.from && s.tick < n.scared.from) { if (a.fb) { a.fb.tx = a.x; a.fb.ty = a.y; a.fb.sprint = false; } a.moveX = a.moveY = 0; return; }
     if (!n.goal || Math.hypot(n.goal.x - n.scared.x, n.goal.y - n.scared.y) > 0.5) goTo(a, n.scared.x, n.scared.y, true);
     const done = follow(w, a), wx = done ? a.x : n.path[n.pathI] ?? a.x, wy = done ? a.y : n.path[n.pathI + 1] ?? a.y;
     // (The match steers the men who are playing; a substitute or an official goes on his own legs.)

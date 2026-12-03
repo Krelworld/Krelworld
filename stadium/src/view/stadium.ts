@@ -151,7 +151,7 @@ function shortLabel(o: Option): string {
   if (o.sheet?.kind === "loot") return "Search";
   const map: Record<string, string> = { talk: "Talk", show: "Show ticket", drive: "Drive the bus", getout: "Get out", hide: "Hide inside", unhide: "Climb out", sit: "Sit down", stand: "Stand up",
     untie: "Untie Ronson", release: "Let Ronson go", leash: "Grab Ronson", sic: "Set Ronson on him", servicedog: "\"Service dog\"", alarm: "Pull the fire alarm", vault: "Climb over",
-    struggle: "Struggle", wear: "Put it on", take: "Pick up", takeout: "Take it", horn: "Beep", arrest: "Arrest", pickpocket: "Pickpocket", tamper: "Tamper with it" };
+    struggle: "Struggle", wear: "Put it on", take: "Pick up", takeout: "Take it", horn: "Beep", arrest: "Arrest", pickpocket: "Pickpocket", tamper: "Tamper with it", plant: "Plant it on him" };
   if (v && map[v]) return map[v];
   return L.split(" ").slice(0, 4).join(" ");
 }
@@ -2376,7 +2376,17 @@ export class StadiumScene extends Phaser.Scene {
       case "scheme_clue":
         this.schemeNew++;
         // (Not on top of whoever he's just learnt it from.)
-        if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) this.pcLine = { text: e.mutter, until: performance.now() + 2600 };
+        if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) {
+          // Somebody beside him is saying something about what he has just done: he lets them finish. (Critic, 3 Dec:
+          // a man is stabbed in the dressing room and the only words on the screen were Grozz's own.)
+          const text = e.mutter, go = (tries: number) => {
+            const pc = this.pc, t = this.s.tick;
+            const busy = pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && a.npc?.bubble && a.npc.bubble.until > t && a.npc.bubble.text.length > 3 && Math.hypot(a.x - pc.x, a.y - pc.y) < 9);
+            if (busy && tries > 0) { setTimeout(() => go(tries - 1), 700); return; }
+            if (!this.sceneOn && this.talkN === 0) this.pcLine = { text, until: performance.now() + 2600 };
+          };
+          setTimeout(() => go(8), 300);
+        }
         break;
       // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
       // Critic, 3 Dec.)
@@ -6505,17 +6515,23 @@ export class StadiumScene extends Phaser.Scene {
     const opts = this.opts.filter((o) => o.action || o.sheet);
     const who = (o: Option | null | undefined) => (o?.action?.target?.k === "actor" ? o.action.target.id : o?.sheet?.who);
     const ids = [...new Set(opts.map(who).filter((x): x is string => !!x && !!this.s.actors[x]))];
+    this.moreWho = ids.length === 1 ? ids[0] : null;
     if (ids.length < 2) return opts;
     const pc = this.pc, d = (id: string) => Math.hypot(this.s.actors[id].x - pc.x, this.s.actors[id].y - pc.y);
     const main = who(this.mainOpt);
     const focus = main && ids.includes(main) ? main : this.picked && ids.includes(this.picked) ? this.picked : ids.sort((a, b) => d(a) - d(b))[0];
     // (Somebody who has hold of him, a shop's counter, the turnstile he is at: those are the place, whoever is nearer.)
     const place = (o: Option) => !!o.sheet && o.sheet.kind !== "rumour" || ["show", "servicedog", "colleague", "struggle", "arrest", "rule"].includes(o.action?.verb ?? "");
+    this.moreWho = focus;
     return opts.filter((o) => { const t = who(o); return !t || t === focus || place(o); });
   }
+  /** Whom the list is about, if anyone: his name heads it (critic, 3 Dec: "nothing marks which figure is Wolfie"). */
+  moreWho: string | null = null;
+  trackTold = false;
   openMore() {
     const opts = this.moreList();
-    const html = `<h2>What do you want to do?</h2><div class="list">${opts.length ? opts.map((o, i) => { const h = whatItDoes(this.w, this.pc, o).replace(/(\d+):(\d\d)/, (_m, a, b) => { const t = Math.ceil((+a * 60 + +b) / 10) * 10; return `about ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }); return `<button data-opt="${i}">${esc(o.label)}${h ? `<small>${esc(h)}</small>` : ""}</button>`; }).join("") : "<p>Nothing nearby. Walk up to people and things.</p>"}</div>`;
+    const head = this.moreWho && opts.some((o) => o.action?.target?.k === "actor" && o.action.target.id === this.moreWho) ? `${esc(personName(this.s.actors[this.moreWho]))}${opts.some((o) => !(o.action?.target?.k === "actor" && o.action.target.id === this.moreWho) && o.sheet?.who !== this.moreWho) ? " · here" : ""}` : "What do you want to do?";
+    const html = `<h2>${head}</h2><div class="list">${opts.length ? opts.map((o, i) => { const h = whatItDoes(this.w, this.pc, o).replace(/(\d+):(\d\d)/, (_m, a, b) => { const t = Math.ceil((+a * 60 + +b) / 10) * 10; return `about ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }); return `<button data-opt="${i}">${esc(o.label)}${h ? `<small>${esc(h)}</small>` : ""}</button>`; }).join("") : "<p>Nothing nearby. Walk up to people and things.</p>"}</div>`;
     const prev = $("sheet").innerHTML;
     if (this.sheetKind === "more" && prev.startsWith(html.slice(0, 200)) && prev.includes(html.slice(-60))) return;
     (this as any).moreOpts = opts;
@@ -7484,7 +7500,8 @@ export class StadiumScene extends Phaser.Scene {
         const same = this.tracked && this.tracked.kind === kind && this.tracked.id === id && (this.tracked.way ?? "") === (way ?? "");
         this.tracked = same ? null : { kind: kind as Tracked["kind"], id, way: way || undefined };
         this.closeSheet(); this.setSpeed(1);
-        if (this.tracked) { const t = trackTarget(this.w, this.tracked); if (t) this.hint(`Tracking: ${t.label}. Follow the star.`); }
+        // (Said once. After that the star and the line under the objectives say it: critic, 3 Dec, the same words twice.)
+        if (this.tracked && !this.trackTold) { const t = trackTarget(this.w, this.tracked); if (t) { this.trackTold = true; this.hint(`Tracking: ${t.label}. Follow the star.`); } }
         return;
       }
       if (d.zoom) { this.cycleZoom(); this.openSettings(); return; }

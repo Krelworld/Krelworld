@@ -1213,17 +1213,17 @@
   "men_few_opp_pitch": [
    "A: The visitors have fewer than seven men standing. The rest are on the pitch. They are not getting up. | B: Those are bodies. We are broadcasting bodies.",
    "[1] A: There are more of the visitors lying down than standing up. | B: Nobody is treating them. There is nothing to treat.",
-   "[2] A: The visitors are down to a handful. The others are where they fell. | B: They are playing round them. They are playing round the dead."
+   "[2] A: The visitors have a few men standing. The others are where they fell. | B: They are playing round them. They are playing round the dead."
   ],
   "men_few_eng_gone": [
    "A: England have fewer than seven on the field. In the laws, that is not a team. | B: Where are they? Where is the England football team?",
    "[1] A: England are down to a handful. No cards, and nothing from the dressing room. | B: Forty years I have followed England. I have never had to count them.",
-   "[2] A: Most of the England side is not here. | B: They were on the coach. They were on the cereal boxes. Where are they?"
+   "[2] A: Most of the England side is not here. | B: They were on the coach. I watched them get off the coach. Where are they?"
   ],
   "men_few_eng_pitch": [
    "A: England have fewer than seven men standing. The rest are on the turf, and they are not moving. | B: Those are England players. Those are dead England players.",
    "[1] A: There are more England shirts lying down than standing up. | B: You plan for injuries. Nobody plans for this. There is no session for this.",
-   "[2] A: England, down to a handful, playing on among their own. | B: He has just stepped over his captain. He stepped over him and asked for the ball."
+   "[2] A: What is left of England is playing on among their own. | B: He has just stepped over his captain. He stepped over him and asked for the ball."
   ],
   "men_none_opp_gone": [
    "A: The visitors have no players on the field. None. The match has not been stopped. | B: England are attacking an empty half. Somebody tell them. No. Do not tell them.",
@@ -1236,7 +1236,7 @@
    "[2] A: There is no visiting side left alive on this pitch. | B: I counted them at the anthem. I have counted them now. It is the same number. They are just lower."
   ],
   "men_none_eng_gone": [
-   "A: England have no players on the field. Not one. | B: A World Cup quarter-final, and England have gone home without telling anyone.",
+   "A: England have no players on the field. Not one. | B: A World Cup quarter-final, and nobody has come out for England.",
    "[1] A: There is no England team on this pitch. The visitors are playing against grass. | B: Ring somebody. Ring the hotel. Ring their mothers.",
    "[2] A: England have vanished. That is the only word I have for it. | B: All those years of hurt, and now this. They are not even here to lose."
   ],
@@ -1258,9 +1258,9 @@
   "goal_empty_eng": [
    "A: England score. There was nobody to stop them. There is nobody at all. | B: They all count. That is what they will say. They all count.",
    "A: Into an empty net, past an empty defence, in an empty half. | B: He has celebrated. I would not have celebrated.",
-   "A: England again. The visitors could not be reached for comment. | B: Do not. Do not do jokes.",
-   "A: England add another, unopposed. | B: The scoreboard is working harder than anyone in the stadium.",
-   "[1] A: Another for England. The opposition is, at this stage, theoretical. | B: He beat nobody, and then he beat nobody again. Clinical.",
+   "A: England again. The visitors have not replied. | B: They are not going to reply.",
+   "A: England add another, unopposed. | B: That is in the book as a goal. Somebody is writing these down.",
+   "[1] A: Another for England. There is still no opposition. | B: He beat nobody, and then he beat nobody again. Clinical.",
    "[1] A: England score again. | B: By the letter of the law that is offside. You need two defenders. There are none. Nobody cares.",
    "[1] A: England walk it in. | B: It is shooting practice. You do not get a medal for shooting practice. You do, apparently.",
    "[2] A: England have another. | B: Stop counting. Please. There is no dignity in the number.",

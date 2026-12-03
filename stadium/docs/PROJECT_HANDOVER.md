@@ -70,13 +70,32 @@ on the game at the same time: the work branch had not moved (still `fee9219`) wh
 - **Checks.** `test/wipeout.test.ts` (6), `test/ideas.test.ts` (4), new cases in `prep` and `balls`; see the test line
   at the end of this section. Sessions on an emulated iPhone 13, 0 page errors each: `wipeout` (eleven dead in their
   blood on the pitch, "England are passing it round the bodies. Lovely triangles. God forgive me." on the commentary
-  strap, England score, "It is shooting practice…"), `dressing-room` (the room empties inside a second of the stabbing;
-  the shout is in the event log, off the frame; the tannoy follows), `ideas` (chip for the wrench, Ideas tab, a lead's
-  chip, "Show me" tracking it, the chip gone after ten seconds; sound log: one chime then two quiet notes), `more-crowd`,
-  the evening with `opp_wiped_pitch` (the strap and Penelope's line), the coach scene stepped through (both money lines).
+  strap, England score, "It is shooting practice…"), `dressing-room` (after the critic: half a second after the knife
+  goes in the team-mates are stood looking and one says "That's Pickles. That's Pickles's insides."; by a second and a
+  half they are going; by six the room is empty and the tannoy has followed), `ideas` (chip for the wrench, Ideas tab, a
+  lead's chip, "Show me" tracking it, the chip gone after ten seconds; sound log: one chime then two quiet notes),
+  `more-crowd`, the evening with `opp_wiped_pitch` (the strap and Penelope's line), the coach scene stepped through
+  (both money lines).
   **Not seen:** `men_*_gone`, `kill_pitch` and England's versions on screen (test only); TORN DOWN and the visitors
-  "up for it" after a magnet goal on screen (test only). **Nothing heard by anyone. No critic has been run on any of
-  this** (to save usage; the owner was told).
+  "up for it" after a magnet goal on screen (test only). **Nothing heard by anyone**: the idea chimes were chosen by
+  length, level and spectrogram, the new lines read back by speech-to-text.
+- **The critic** (CRITIC_LOG.md, "3 Dec (audit)"; rubric `critics/audit-rulings.md`; two rounds). Round one, twelve
+  findings, six major. Acted on: the dressing room (the room had emptied before anybody was seen to notice, and the
+  only words on screen were Grozz's own, twice): witnesses now stand and look for half a second, the nearest first
+  (`Npc.scared.from`), the one who speaks gets a proper bubble (`told`), the steward-style "Jesus Christ!" is not also
+  said by a footballer (`security.ts`), Grozz's clue mutter waits for whoever is speaking beside him (`stadium.ts`,
+  the `scheme_clue` case) and no longer repeats the chip ("He won't be needing his kit."); seven commentary lines that
+  winked or went soft reworded and re-recorded ("The visitors have not replied." / "They are not going to reply.");
+  the main button said "SLIP THE KITCHEN KNIFE" and stopped (now "Plant it on him"); the "…" list is headed with the
+  name of whoever it is about ("WOLFIE · HERE"); the idea chip has a chevron; "Tracking: … Follow the star." is said
+  the first time only. **Not acted on:** the dead on the pitch at the seated zoom read as pools more than men (older
+  drawing; a kit-coloured body over each pool is the critic's suggestion); Kev's money line on the coach is five
+  sentences (the last two predate this and the owner has played them); the objectives header with the orange "you
+  shouldn't be here" bar under it is three or four pieces of writing in a dressing room (older HUD); the clue chip
+  "There's a shirt going spare." turns up after any death on a side, a goal later in the scripted session.
+- **Balance, 30 seeded matches a setting** (`tools/prep-balance.ts 30 …`, untouched 13): attack 21, bus 19, keeper
+  24, party 23, polite 23, team 20, me 18, kill 3, drill 23, var 22, springs 20, springs+party 26; magnetic ball 23
+  (`tools/ball-balance.ts`).
 - **Still open from the audit:** the wayfinding post at the start is cropped at the screen edge on arrival; door
   signage (open or locked). Both sides wiped out: the clock still runs on over an empty pitch (each side's absence is
   called once). Substitutes sit in the dressing room all match; that is how it was.

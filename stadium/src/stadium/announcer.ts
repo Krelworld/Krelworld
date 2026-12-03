@@ -242,6 +242,9 @@ export class Announcer {
         break;
       case "killed": {
         const v = s.actors[e.who];
+        // (A footballer's doing, on the pitch: the booth says it, as it happens. This card came up at the instant of
+        // the blow, ahead of the picture, and was gone in under a second. Critic, 3 Dec.)
+        if (e.by && s.actors[e.by]?.fb) break;
         if (e.referee) this.out({ t: e.t, text: "We're hearing the referee has been... I'm being told we can't say what's happened to the referee.", src: "commentary", big: true });
         else if (e.footballer && v) this.out({ t: e.t, text: `${v.name} is down, and he is not getting up. The medical staff have stopped running.`, src: "commentary", big: true });
         break;

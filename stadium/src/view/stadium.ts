@@ -521,7 +521,7 @@ export class StadiumScene extends Phaser.Scene {
     const card = $("intro"); card.classList.add("out");
     let done = false;
     const after = () => { if (done) return; done = true; c.remove(); requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("out"))); };
-    c.addEventListener("transitionend", after, { once: true });
+    c.addEventListener("transitionend", (ev) => { if (ev.target === c) after(); });
     setTimeout(after, 1200);
   }
 
@@ -2339,7 +2339,9 @@ export class StadiumScene extends Phaser.Scene {
     const s = this.s, st = s.stadium!, pc = this.pc, P = this.P, tick = s.tick, px = DPR / this.cameras.main.zoom;
     const out: { x: number; y: number; z: number; text: string; col: string }[] = [];
     const mm = (t: number) => { const sec = Math.max(0, Math.ceil(t / 60)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
-    if (pc && !pc.hiddenIn && !st.custody && !this.cine && this.mainOpt?.action?.verb !== "hide") for (const v of Object.values(st.vehicles)) {
+    // (Not while the camera is still pushing in at the start: the lorry's board flashed for a moment as it left the
+    // picture. Critic, 3 Dec.)
+    if (pc && !pc.hiddenIn && !st.custody && !this.cine && this.mainOpt?.action?.verb !== "hide" && performance.now() - this.easeInAt > 2400) for (const v of Object.values(st.vehicles)) {
       if (v.drivenBy || Math.hypot(v.x - pc.x, v.y - pc.y) > 13) continue;
       // (Only on the lorry itself: pinned to the screen's edge with the lorry out of the picture, it read as whatever else was in it.)
       { const wv = this.cameras.main.worldView, vx = P.sx(v.x, v.y), vy = P.sy(v.x, v.y); if (vx < wv.x || vx > wv.right || vy < wv.y || vy > wv.bottom) continue; }

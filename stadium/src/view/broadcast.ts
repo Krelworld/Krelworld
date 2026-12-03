@@ -53,7 +53,7 @@ export class Broadcast {
     const keeper = (t: 0) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
     // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
     // (A knifeman who stays at the body: the shot stays with him through it, 5 to 8 s; it had gone back to the ball.)
-    if (stab) parts.push({ who, span: 8, ms: e.type === "fb_stabbed" && e.stays ? 6500 : 3400 });
+    if (stab) parts.push({ who, span: 8, ms: e.type === "fb_stabbed" && e.stays ? 9800 : 3400 });
     // VAR on it: the body, the man who did it, the body again, for the whole look; the verdict over the body.
     // (Critic, 3 Dec: "15-20 s of a static wide shot with the body as a dot; the verdict over an irrelevant bit of
     // pitch".)

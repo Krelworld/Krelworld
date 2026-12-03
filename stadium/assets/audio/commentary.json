@@ -1144,9 +1144,9 @@
   ],
   "mutilate": [
    "A: He is still going. The man is dead, and he is still going. | B: Oh no. He is cutting his face off. He is cutting off his face.",
-   "A: He has knelt down beside the body. What is he doing? | B: He is taking the face. Oh, he is taking the face off him.",
-   "A: The knife is still going in. The referee is watching it. | B: That is his face. He is holding up the man's face. Somebody stop him.",
-   "[1] A: He is kneeling over the body with the knife. | B: Not the face. Please, not the face. It is the face."
+   "A: He has bent down over the body. What is he doing? | B: He is taking the face. Oh, he is taking the face off him.",
+   "A: The knife is still going in. Nobody is stopping him. | B: That is his face. He is holding up the man's face. Somebody stop him.",
+   "[1] A: He is bent over the body, at the face with the knife. | B: Not the face. Please, not the face. It is the face."
   ],
   "mutilate_more": [
    "A: He is still at it. | B: There is less of the man every time I look.",
@@ -1169,7 +1169,7 @@
    "A: That is a blade. He has put it in him.",
    "A: He has stabbed him, and he is not finished.",
    "A: A knife. And he is staying with the body.",
-   "A: He has stabbed him. He is kneeling down."
+   "A: He has stabbed him. He is bending over him."
   ],
   "mutilate_ear": [
    "A: Now the ear. | B: He has taken the ear. He is putting it in his sock.",

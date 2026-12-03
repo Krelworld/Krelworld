@@ -88,7 +88,11 @@ export function present(e: GameEvent, w: World): Cue | null {
       if (e.penalty) return { key: `pen_${side(e.team === 0 ? 1 : 0)}`, rank: 5 };
       if (e.card === "yellow") return { key: "yellow", rank: 3, who: e.by };
       return { key: "freekick", rank: 1, p: 0.2 };
-    case "fb_foul_missed": return (e.severity ?? 0) > 0.7 ? { key: "foul_missed", rank: 2 } : null;
+    // (With the referee dead or flat out, nobody "waves play on": the lines with nobody to give it. Critic, 3 Dec.)
+    case "fb_foul_missed": {
+      const ref = m ? w.state.actors[m.officials.referee] : undefined, gone = !ref || ref.dead || !!ref.off?.incapacitated || ref.downUntil > w.state.tick;
+      return (e.severity ?? 0) > 0.7 ? { key: gone ? "foul_unjudged" : "foul_missed", rank: gone ? 1 : 2 } : null;
+    }
     case "fb_offside": return e.wrong ? { key: "offside_wrong", rank: 2 } : { key: "offside", rank: 1, p: 0.35 };
     // A head stamped (ai.ts finishOff): the last time the boot comes down. Carrying on at a body (ai.ts butcher): the
     // first cut, then now and then.

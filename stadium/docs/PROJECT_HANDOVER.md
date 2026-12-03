@@ -1,6 +1,6 @@
 # Project handover
 
-**Updated 3 Dec 2026: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+**Updated 3 Dec 2026, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 ## Head stamps, carrying on at a body, and VAR finding no law (3 Dec, night; on the work branch, NOT deployed)
 
@@ -33,6 +33,11 @@ find a specific rule against this so play continues". All of it autonomous (`foo
   a side every 40 s); VAR is 10 to 13 s, the camera on the body, the man who did it, the body, and the verdict over
   the body; no card line for 10 s after a verdict; other strip lines wait while a VAR banner is up; the blade's glint
   runs along it (the cross read as a cursor); the intro card waits for the curtain's fade to finish.
+- **After round two** (the critic's last; builder only): fouls with the referee dead or down get the "no one to give
+  it" lines, not "the referee waves play on"; the announcer's "X is down, and he is not getting up" card is left to
+  the booth when a footballer did it (it flashed at the instant of the blow); the shot stays with a knifeman 9.8 s;
+  lines that said he kneels say "bent over"; the lorry's board waits while the camera pushes in at Start.
+  Leftovers in CRITIC_LOG.md.
 
 ## The start of a match, and the critic's leftovers (3 Dec, late; on the work branch, NOT deployed)
 

@@ -4740,14 +4740,16 @@ export class StadiumScene extends Phaser.Scene {
       // Lying where they fell: the last frame of the fall.
       const n = this.frames(`${key}-fall`);
       sp.setTexture(`${key}-fall`, dirIndex(a.facing) * n + n - 1).setAngle(0).setOrigin(0.5, feetOf(base) / cellOf(base)).setCrop().setPosition(x, y);
-      sp.setTint(a.dead ? 0xb89a9a : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
+      // (A dead footballer keeps his kit's colour: dulled, the dead on the pitch from a seat read as pools, not men.
+      // Critic, 3 Dec.)
+      sp.setTint(a.dead && !a.fb ? 0xb89a9a : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
       return;
     }
     if (st2.down) {
       // Lying flat: the side-on frame, turned over.
       sp.setTexture(`${key}-rot`, 2).setOrigin(0.5, 0.5).setAngle(a.dead ? -90 : 90).setCrop();
       sp.setPosition(x, y - (FEET - HEAD) * scale * 0.12);
-      sp.setTint(a.dead ? 0xc8b0b0 : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
+      sp.setTint(a.dead && !a.fb ? 0xc8b0b0 : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
       return;
     }
     sp.setAngle(0).setOrigin(0.5, feetOf(base) / cellOf(base)).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);

@@ -19,6 +19,15 @@ and the ground's first frame the page showed its HUD placeholders for about 13 s
   strip; a man walking off is left for the ball when it goes at goal, and an event that outranks the shot but has
   none of its own (a penalty given) goes back to the ball; the wayfinding post at the hotel is left out of a cut-away
   in front of it (the visitors' cups).
+- **After the critic's first round on this** (rubric `critics/start-and-leftovers.md`): Start keeps the broadcast's
+  big shots off for its first seconds and the curtain lifts before the intro card fades in, with a moving bar under
+  "Getting off the coach…"; a shot of a man walking off ends once he is past the touchline (no held shot of an empty
+  tunnel or dugout) and on any foul or blow; after a cut-away the button's hint waits until Grozz moves (or 8 s), so
+  the cut-away's last line is the only writing; a stabbed man stays on his feet through the thrust (0.42 s) before he
+  drops and bleeds, and the blade is drawn with a handle, a guard and a point; the booth no longer says "He has left
+  the field. Nobody sent him." over a body (a man killed gets no walk-off line; a man stretchered off gets the
+  injury line) nor "He is moving" over a stabbing (no recording speaks of a knife: it says a man felled off the
+  ball, or the referee on the floor).
 
 ## The owner's second round of notes (3 Dec, evening; on the work branch, NOT deployed)
 

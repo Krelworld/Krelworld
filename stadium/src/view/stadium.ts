@@ -369,6 +369,7 @@ export class StadiumScene extends Phaser.Scene {
       this.reactTo(e);
       this.rigEvent(e); prankEvent(this, e);
       this.machineEvent(e);
+      if (e.type === "fb_stabbed") { const t0 = performance.now(); this.stabbedAt.set(e.on, t0); this.fellAt.set(e.on, t0 + StadiumScene.STAB_STAND); }
       this.causeCam(e);
       this.schemeEvent(e);
       this.missionEvent(e);
@@ -494,10 +495,13 @@ export class StadiumScene extends Phaser.Scene {
     this.easeInAt = performance.now();
     const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
     for (const t of this.bootTimers) clearTimeout(t);
+    // (The picture alone for a second; then the top, with the objectives as the small strip, not the big panel the
+    // card has just said; then the buttons. Critic, 3 Dec: everything was on screen within a second.)
+    this.planBigUntil = 1;
     this.bootTimers = [
-      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); }, 350),
-      setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 900),
-      setTimeout(() => app.classList.remove("hud2"), 1400),
+      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); }, 1100),
+      setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 1900),
+      setTimeout(() => app.classList.remove("hud2"), 2400),
     ];
   }
   easeInAt = -1e9;
@@ -508,6 +512,8 @@ export class StadiumScene extends Phaser.Scene {
     const c = document.getElementById("curtain");
     if (!c || c.classList.contains("up")) return;
     c.classList.add("up");
+    // (The card comes up as the title goes, not through it. Critic, 3 Dec.)
+    const card = $("intro"); card.classList.add("out"); setTimeout(() => card.classList.remove("out"), 520);
     setTimeout(() => c.remove(), 600);
   }
 
@@ -2164,10 +2170,15 @@ export class StadiumScene extends Phaser.Scene {
       const dx = re.face.x - a.x, dy = re.face.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
       const out = t < re.hold.from ? 0.12 + 0.3 * (t / re.hold.from) : 0.42, hx = a.x + ux * out, hy = a.y + uy * out, z = 0.95;
       p3?.at(hx, hy, z);
-      const x0 = P.sx(hx, hy), y0 = P.sy(hx, hy, z), x1 = P.sx(hx + ux * 0.34, hy + uy * 0.34), y1 = P.sy(hx + ux * 0.34, hy + uy * 0.34, z + 0.04);
-      g.lineStyle(4 * u, 0x14161a, 1).lineBetween(x0, y0, x1, y1);
-      g.lineStyle(2.2 * u, 0xdfe6ee, 1).lineBetween(x0, y0, x1, y1);
-      g.fillStyle(0x2a1a10, 1).fillCircle(x0, y0, 2.4 * u);
+      // A handle in the fist, a guard, then a blade that narrows to a point.
+      const at = (k: number, dz = 0) => ({ x: P.sx(hx + ux * k, hy + uy * k), y: P.sy(hx + ux * k, hy + uy * k, z + dz) });
+      const h0 = at(-0.07), h1 = at(0.05), b0 = at(0.06, 0.005), tip = at(0.4, 0.045);
+      const x1 = tip.x, y1 = tip.y, bl = Math.hypot(tip.x - b0.x, tip.y - b0.y) || 1, nx = -(tip.y - b0.y) / bl, ny = (tip.x - b0.x) / bl, wd = 1.6 * u;
+      g.lineStyle(5 * u, 0x14161a, 1).lineBetween(h0.x, h0.y, h1.x, h1.y);
+      g.lineStyle(3.4 * u, 0x3a2414, 1).lineBetween(h0.x, h0.y, h1.x, h1.y);
+      g.fillStyle(0x14161a, 1).fillTriangle(b0.x + nx * (wd + u), b0.y + ny * (wd + u), b0.x - nx * (wd + u), b0.y - ny * (wd + u), tip.x + (tip.x - b0.x) / bl * u, tip.y + (tip.y - b0.y) / bl * u);
+      g.fillStyle(0xdfe6ee, 1).fillTriangle(b0.x + nx * wd, b0.y + ny * wd, b0.x - nx * wd, b0.y - ny * wd, tip.x, tip.y);
+      g.lineStyle(1.6 * u, 0x8a8f96, 1).lineBetween(b0.x + nx * 3 * u, b0.y + ny * 3 * u, b0.x - nx * 3 * u, b0.y - ny * 3 * u);
       if (t >= re.hold.from) { const s2 = 7 * u * Math.sin(Math.min(1, (t - re.hold.from) / 260) * Math.PI); g.fillStyle(0xffffff, 0.95).fillRect(x1 - s2, y1 - 0.7 * u, s2 * 2, 1.4 * u).fillRect(x1 - 0.7 * u, y1 - s2, 1.4 * u, s2 * 2); }
     }
     // The moment it comes away: a pale wet rag going from his head up to Grozz's hand.
@@ -2672,7 +2683,9 @@ export class StadiumScene extends Phaser.Scene {
   styleOf(a: Actor): FigureStyle {
     const s = this.s, tick = s.tick, m = s.match!;
     const skin = SKIN[Math.abs(hash(a.id)) % SKIN.length];
-    const down = !!a.dead || (a.downUntil > tick && !((a.effects.carving ?? 0) > tick)) || (a.fb ? a.fb.stunUntil > tick + 20 && !((a.fb.full ?? 0) > tick) : false);
+    // (A man stabbed stays on his feet for the moment of the thrust, then goes: from the seat it read as a crouch.
+    // Critic, 3 Dec.)
+    const down = (!!a.dead && !(performance.now() < (this.stabbedAt.get(a.id) ?? -1e9) + StadiumScene.STAB_STAND)) || (a.downUntil > tick && !((a.effects.carving ?? 0) > tick)) || (a.fb ? a.fb.stunUntil > tick + 20 && !((a.fb.full ?? 0) > tick) : false);
     if (a.fb && a.fb.controlled) {
       // Him, in the kit: same belly, new colours.
       const team = m.teams[a.fb.team];
@@ -4762,7 +4775,7 @@ export class StadiumScene extends Phaser.Scene {
       x = v.x; y = v.y; cap = `OUT FOR BLOOD: ${nm(e.by)} FLATTENS ${nm(e.on)}`;
     } else cap = `${nm(e.id)} BRINGS IT UP`;
     const now = performance.now(), stab = e.type === "fb_stabbed";
-    if (stab) { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, 150); } }
+    if (stab) { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, StadiumScene.STAB_STAND); } }
     // (Sat watching, the broadcast camera's already on it: present.ts ranks it with the big payoffs.)
     if ((!stab && now - this.causeAt < 40000) || this.distTo(x, y) < 9 || this.pc?.seated) return;
     this.causeAt = now;
@@ -4771,7 +4784,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   nextBeat(): void {
     const b = this.sceneQ.shift();
-    if (!b) { this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; return; }
+    if (!b) { this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; this.markCutEnd(); return; }
     b.go?.();
     this.roomSnap = true;
     this.startCine(b.ms, { focus: b.focus, zoomAdd: b.zoomAdd ?? 0, caption: b.caption });
@@ -5029,6 +5042,9 @@ export class StadiumScene extends Phaser.Scene {
   }
   knocked = new Set<string>();
   fellAt = new Map<string, number>();
+  /** When each man was stabbed (view time): he stands through the thrust before he drops. */
+  stabbedAt = new Map<string, number>();
+  static readonly STAB_STAND = 420;
   /** Frames per direction in an animation sheet. */
   frames(key: string): number { const src = this.textures.get(key).getSourceImage() as HTMLCanvasElement; return Math.max(1, Math.round(src.width / (src.height / 8 >= 120 ? 128 : CELL))); }
 
@@ -5293,7 +5309,7 @@ export class StadiumScene extends Phaser.Scene {
       $("moreBtn").style.visibility = this.ring ? "hidden" : "";
       { const lab = brawl ? this.hands.label(foe) : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
       // What it'll do, in a line, right over it. (Nothing when the button's own words say it all.)
-      { const hEl = $("actHint"), strip = !$("chainStrap").hidden && performance.now() - this.stripAt < 2600, ht = p && !this.ring && !fighting && !st.custody && !this.cine && !strip && this.talkN < 2 ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
+      { const hEl = $("actHint"), strip = !$("chainStrap").hidden && performance.now() - this.stripAt < 2600, ht = p && !this.ring && !fighting && !st.custody && !this.cine && !strip && !this.afterCut() && this.talkN < 2 ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
       this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
       const thr = $("throw");
       const ta = (this as any).throwAt as Actor | null;
@@ -5665,7 +5681,17 @@ export class StadiumScene extends Phaser.Scene {
     if (!document.querySelector("#app > .mini")) this.miniBusy = false;
     if (this.speed === 0) this.setSpeed(sp || 1);
   }
-  endScene(): void { this.sceneQ = []; this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; }
+  endScene(): void { this.sceneQ = []; this.sceneOn = false; this.cine = null; document.body.classList.remove("cine", "scene"); this.roomSnap = true; this.markCutEnd(); }
+  /** Where Grozz stood when a cut-away ended: the action prompt waits until he moves (or eight seconds), so the
+   *  line the cut-away left on screen is the only writing there. (Critic, 3 Dec.) */
+  cutEnd: { at: number; x: number; y: number } | null = null;
+  markCutEnd(): void { const pc = this.pc; this.cutEnd = pc ? { at: performance.now(), x: pc.x, y: pc.y } : null; }
+  afterCut(): boolean {
+    const c = this.cutEnd, pc = this.pc;
+    if (!c || !pc) return false;
+    if (performance.now() - c.at > 8000 || Math.hypot(pc.x - c.x, pc.y - c.y) > 0.6) { this.cutEnd = null; return false; }
+    return true;
+  }
   /** The button in Diagnostics: let go of everything that could be holding the game, whatever it is. */
   unstick(): void {
     const state = this.healthState();

@@ -899,6 +899,10 @@
   #curtain b { font: 700 40px/1 var(--display); letter-spacing: .02em; color: #fff; text-shadow: 3px 3px 0 #c8102e; }
   #curtain span { font: 600 15px/1.2 var(--body); color: #9aa3ad; }
   #curtain.up { opacity: 0; pointer-events: none; }
+  /* (Something moving while the ground is built: a slow phone sat on a still title for fifteen seconds.) */
+  #curtain i { width: 120px; height: 4px; background: #2a2d33; overflow: hidden; position: relative; }
+  #curtain i::after { content: ""; position: absolute; top: 0; left: 0; width: 36px; height: 100%; background: #c8102e; animation: curtainRun 1.1s ease-in-out infinite alternate; }
+  @keyframes curtainRun { from { transform: translateX(0); } to { transform: translateX(84px); } }
   #app.boot > *:not(#game):not(.overlay):not(#curtain), #app.hud1 > *:not(#game):not(.overlay):not(#curtain):not(#top) { opacity: 0 !important; pointer-events: none !important; }
   #app.hud1 > *, #app.hud2 > * { transition: opacity .4s ease; }
   #intro.out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
@@ -907,7 +911,7 @@
 <div id="app" class="boot">
   <!-- Until the ground has drawn itself: nothing of the HUD on an empty screen (owner, 3 Dec: a black screen with
        "OPP" and £150 on it, now and then, starting a match). The scene lifts it. -->
-  <div id="curtain"><b>KNOCKOUT DAY</b><span>Getting off the coach…</span></div>
+  <div id="curtain"><b>KNOCKOUT DAY</b><span>Getting off the coach…</span><i></i></div>
   <div id="game"></div>
   <div id="joy" hidden><div id="knob"></div></div>
 

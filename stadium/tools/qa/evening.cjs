@@ -24,7 +24,7 @@ srv.listen(0, async () => {
   p.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
   await p.goto(`http://127.0.0.1:${srv.address().port}/local.html?noopening${sound ? "" : "&mute"}&noswoop&seed=qa-evening&3d=0&noevening`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
-  await p.click("#start"); await p.waitForTimeout(1200);
+  await p.click("#start"); await p.waitForTimeout(2600);
   await p.evaluate((d) => window.__evening(d), JSON.parse(dj));
   const todo = picks.split(",").filter(Boolean), log = [];
   let n = 0, said = 0, lastChoice = "", t0 = Date.now(), lastMark = "";

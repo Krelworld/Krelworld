@@ -88,12 +88,17 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_foul_missed": return (e.severity ?? 0) > 0.7 ? { key: "foul_missed", rank: 2 } : null;
     case "fb_offside": return e.wrong ? { key: "offside_wrong", rank: 2 } : { key: "offside", rank: 1, p: 0.35 };
     // (No line bank of its own: the booth calls the man on the floor, deadpan, and the card that follows.)
-    case "fb_stabbed": return { key: "injury_down", rank: 4, weird: 2, who: e.on };
+    // (No recording speaks of a knife. "He is down and needs treatment. He is moving." went over a dead man: the
+    // booth says what it can see, a man felled off the ball, or the referee on the floor. Critic, 3 Dec.)
+    case "fb_stabbed": return { key: e.official && e.on === w.state.match?.officials.referee ? "ref_down" : "clatter_mid", rank: 4, weird: 2, who: e.on };
     // Got at (ai.ts assault): a man goes after one of the other lot, or an official. (A blade: fb_stabbed above.)
     case "fb_assault": return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on } : { key: "assault", rank: 3, weird: 1, who: e.on };
     case "fb_injury": return e.leaves ? { key: "injury_off", rank: 3, who: e.id } : { key: "injury_down", rank: 2, who: e.id };
     case "fb_sub": return e.reason === "arrested" ? { key: "sub_arrested", rank: 3, weird: 1 } : { key: "sub", rank: 1, p: 0.6 };
-    case "fb_removed": return { key: e.reason === "arrested" ? "removed_arrested" : "removed", rank: 4, weird: 1, who: e.id };
+    // (A man stabbed dead: fb_stabbed has already said it. "He has left the field. Nobody sent him." went over the
+    // body. A man carried off: the injury line, not the walk-off one. Critic, 3 Dec.)
+    case "fb_removed": return e.reason === "killed" ? null
+      : { key: e.reason === "arrested" ? "removed_arrested" : e.reason === "injured" ? "injury_off" : "removed", rank: 4, weird: 1, who: e.id };
     case "fb_emergency_keeper": return { key: "keeper_emergency", rank: 3, weird: 1, who: e.id };
     case "fb_added": return { key: "added", rank: 2 };
     case "fb_period_end":

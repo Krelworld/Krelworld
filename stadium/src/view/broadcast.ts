@@ -11,6 +11,7 @@ import type { GameEvent } from "../core/bus";
 import type { World } from "../core/world";
 import { present, type Rank } from "../football/present";
 import { playing } from "../football/util";
+import { HL, HW } from "../football/config";
 
 interface Part { who?: string; at?: { x: number; y: number }; span: number; ms: number }
 export interface Shot { x: number; y: number; span: number }
@@ -36,7 +37,7 @@ export class Broadcast {
     const c0 = present(e, w), m = w.state.match;
     // (A man walking off or carried off: if the ball goes at goal meanwhile, back to the ball. The tunnel was on
     // screen under "Skewed away from goal". Critic, 3 Dec.)
-    if (this.plan && /^(removed|injury_off|bolted)/.test(this.plan.key) && /^fb_(shot|miss|save|woodwork|block|goal)$/.test(e.type)) { this.plan = null; this.cutFlag = true; this.cutAt = now; }
+    if (this.plan && /^(removed|injury_off|bolted)/.test(this.plan.key) && /^fb_(shot|miss|save|woodwork|block|goal|assault|foul)$/.test(e.type)) { this.plan = null; this.cutFlag = true; this.cutAt = now; }
     if (!c0 || !m || c0.rank < 2) return;
     // A blow: the first, and then one every quarter of a minute, shown close whatever else is on (at 4x too);
     // the rest when there's nothing better, like any heavy challenge.
@@ -106,6 +107,9 @@ export class Broadcast {
     const part = p.parts[p.i], a = part.who ? w.state.actors[part.who] : undefined;
     if (part.at) return { ...part.at, span: part.span };
     if (!a || a.hiddenIn) { this.plan = null; this.cutFlag = true; return null; }
+    // (Gone off the pitch into the tunnel or the dugout: back to the ball, not a held shot of an empty doorway.
+    // Critic, 3 Dec.)
+    if (/^(removed|injury_off|bolted|red|second_yellow)/.test(p.key ?? "") && (Math.abs(a.x) > HL + 3 || Math.abs(a.y) > HW + 3)) { this.plan = null; this.cutFlag = true; this.cutAt = now; return null; }
     // A man in the air on springs: look up with him (a height reads on screen as a distance up the pitch).
     const l = a.fb?.leap, t = w.state.tick;
     if (l && l.until > t) { const k = (t - l.from) / Math.max(1, l.until - l.from); return { x: a.x, y: a.y - l.h * 4 * k * (1 - k) * 0.9, span: part.span }; }

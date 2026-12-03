@@ -143,6 +143,8 @@ export class Commentator {
       case "fb_removed":
         this.out(e, e.reason === "arrested"
           ? `${this.name(e.id)} is being led away by police. We'll bring you more when we have it.`
+          : e.reason === "killed" ? `They are putting a coat over ${this.name(e.id)}. He will take no further part in this match, or any other.`
+          : e.reason === "injured" ? `${this.name(e.id)} cannot continue.`
           : `${this.name(e.id)} appears to have left the field.`, true);
         break;
       case "fb_emergency_keeper":

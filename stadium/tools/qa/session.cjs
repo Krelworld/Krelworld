@@ -94,7 +94,8 @@ function serve(dir) {
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
   await p.click("#start");
-  await p.waitForTimeout(1500);
+  // (The HUD comes in over the first two and a half seconds after Start.)
+  await p.waitForTimeout(2600);
   // Listen to the game: events (compact), and once a second the camera, the text on screen and everyone's whereabouts.
   await p.evaluate((quiet) => {
     const sc = window.__scene, Q = new Set(quiet);

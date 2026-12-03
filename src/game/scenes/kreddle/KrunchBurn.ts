@@ -4,6 +4,7 @@ import { synth } from "../../audio/Synth";
 import { vfx } from "../../gfx/Vfx";
 import * as Juice from "../../gfx/Juice";
 import { KRUNCHERS } from "../../../content/kreddle";
+import { GLYPH, padSkip, padText } from "../../systems/padNav";
 
 /**
  * KRUNCHED: the anime cutscene after the last Kreddle Kruncher goes up (Chapter 6 raid). Akira-meets-Mortal-Kombat,
@@ -139,6 +140,8 @@ export function krunchBurn(sc: Phaser.Scene, depth: number): Promise<void> {
   };
   window.addEventListener("keydown", onKey);
   sc.input.on("pointerdown", skip);
+  // (a controller: Y, View or B)
+  const padOff = padSkip(sc, "Tab", { extra: ["B"] });
 
   // ---------------------------------------------------------------- the frame: black, letterboxed, a skip hint
   const black = sc.add.rectangle(480, 270, 1100, 700, 0x000000, 1);
@@ -146,7 +149,7 @@ export function krunchBurn(sc: Phaser.Scene, depth: number): Promise<void> {
   const fx = sc.add.container(0, 0);
   const barTop = sc.add.rectangle(480, 0, 1100, 112, 0x000000);
   const barBot = sc.add.rectangle(480, 540, 1100, 112, 0x000000);
-  const hint = sc.add.text(944, 524, "Tab / tap: skip", { fontFamily: "monospace", fontSize: "11px", color: "#6b7280" }).setOrigin(1, 0.5);
+  const hint = sc.add.text(944, 524, padText("Tab / tap: skip", `${GLYPH.Y} / ${GLYPH.B}: skip`), { fontFamily: "monospace", fontSize: "11px", color: "#6b7280" }).setOrigin(1, 0.5);
   root.add([black, stage, fx, barTop, barBot, hint]);
   synth.duckMusic(true);
 
@@ -680,6 +683,7 @@ export function krunchBurn(sc: Phaser.Scene, depth: number): Promise<void> {
     }
     timers.clear();
     window.removeEventListener("keydown", onKey);
+    padOff();
     sc.input?.off("pointerdown", skip);
     synth.duckMusic(false);
     if (root.active) {

@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import * as Juice from "./Juice";
 import { FONT } from "../ui/theme";
+import { padSkip } from "../systems/padNav";
 
 /**
  * PSEUDO-3D SHOTS: the intro flyover's renderer (scenes/hub/flyover.ts), made reusable for short camera moves in
@@ -889,6 +890,8 @@ class ShotScene extends Phaser.Scene {
       this.input.keyboard?.on("keydown-ESC", skip);
       this.input.keyboard?.on("keydown-ENTER", skip);
       this.input.on("pointerdown", skip);
+      // (a controller: any of A, B, Y, View, Start)
+      padSkip(this, "Escape", { extra: ["A", "B", "START"], alive: () => !this.finished });
     }
     // in: a cross-fade over the caller (or up from black)
     const cam = this.cameras.main;

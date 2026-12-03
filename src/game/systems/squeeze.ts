@@ -4,6 +4,7 @@ import { G } from "../G";
 import { synth } from "../audio/Synth";
 import { dir, say } from "../../content/dsl";
 import { isMobile } from "../mobile/flag";
+import { GLYPH, padId, padLayer, padOn, type PadBtn } from "./padNav";
 
 /**
  * The golden juice squeeze. A woman who's up for it (a dancer's private dance, or one of the new
@@ -71,11 +72,11 @@ export async function squeeze(
   return true;
 }
 
-const SQ_KEYS: { label: string; codes: string[] }[] = [
-  { label: "E", codes: ["KeyE"] },
-  { label: "F", codes: ["KeyF"] },
-  { label: "SPACE", codes: ["Space"] },
-  { label: "R", codes: ["KeyR"] },
+const SQ_KEYS: { label: string; codes: string[]; pad: PadBtn }[] = [
+  { label: "E", codes: ["KeyE"], pad: "X" },
+  { label: "F", codes: ["KeyF"], pad: "Y" },
+  { label: "SPACE", codes: ["Space"], pad: "A" },
+  { label: "R", codes: ["KeyR"], pad: "B" },
 ];
 
 /**
@@ -112,7 +113,9 @@ function squeezeGame(scene: Phaser.Scene, her: Phaser.GameObjects.Sprite, me: Ph
       let k = SQ_KEYS[Math.floor(Math.random() * SQ_KEYS.length)];
       if (k === want) k = SQ_KEYS[(SQ_KEYS.indexOf(k) + 1) % SQ_KEYS.length];
       want = k;
-      btnTxt.setText(phone ? "TAP" : k.label).setFontSize(phone ? 18 : k.label.length > 1 ? 13 : 22);
+      // (a controller connected: the face button instead of the key)
+      const lab = phone ? "TAP" : padOn() ? GLYPH[k.pad] : k.label;
+      btnTxt.setText(lab).setFontSize(phone ? 18 : lab.length > 1 ? 13 : 22);
       btn.setScale(1.3);
       scene.tweens.add({ targets: btn, scale: 1, duration: 120 });
     };
@@ -146,6 +149,9 @@ function squeezeGame(scene: Phaser.Scene, her: Phaser.GameObjects.Sprite, me: Ph
     if (phone) scene.input.on("pointerdown", onTap);
     else btn.on("pointerdown", onTap);
     window.addEventListener("keydown", onKey, true);
+    // a controller: the face button shown (A, B, X or Y); another face button is a wrong key
+    const padHit = (b: PadBtn) => () => hit(want.pad === b);
+    padLayer({ scene, id: padId("squeeze"), prio: 6, alive: () => !done, on: { A: padHit("A"), B: padHit("B"), X: padHit("X"), Y: padHit("Y") } });
     const tick = scene.time.addEvent({
       delay: 50,
       loop: true,

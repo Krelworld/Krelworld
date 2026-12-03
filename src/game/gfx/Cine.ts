@@ -3,6 +3,7 @@ import { synth } from "../audio/Synth";
 import { G } from "../G";
 import * as Juice from "./Juice";
 import { CINE, type CineStep } from "../../content/cine";
+import { GLYPH, padSkip, padText } from "../systems/padNav";
 
 /**
  * Anime "cine beats" for the story moments of chapters 1-5: a short run of drawn stills (`<key>_anim` sheets play
@@ -67,7 +68,9 @@ export function playCine(sc: Phaser.Scene, beat: string | CineStep[], skipped: (
   };
   window.addEventListener("keydown", onKey);
   sc.input?.on("pointerdown", skip);
-  const hint = sc.add.text(944, 528, "click / Tab: skip", { fontFamily: "monospace", fontSize: "11px", color: "#9ca3af" }).setOrigin(1, 1).setAlpha(0.8);
+  // (a controller: Y, View or B)
+  const padOff = padSkip(sc, "Tab", { extra: ["B"] });
+  const hint = sc.add.text(944, 528, padText("click / Tab: skip", `${GLYPH.Y} / ${GLYPH.B}: skip`), { fontFamily: "monospace", fontSize: "11px", color: "#9ca3af" }).setOrigin(1, 1).setAlpha(0.8);
   Juice.layer(sc, D.flash + 1).add(hint);
 
   /** Run one step; resolves when it's done (or when the beat is cut). */
@@ -116,6 +119,7 @@ export function playCine(sc: Phaser.Scene, beat: string | CineStep[], skipped: (
 
   const finish = () => {
     window.removeEventListener("keydown", onKey);
+    padOff();
     sc.input?.off("pointerdown", skip);
     if (!alive(sc)) return;
     hint.destroy();

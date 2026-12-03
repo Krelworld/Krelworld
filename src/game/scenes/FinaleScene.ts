@@ -12,6 +12,7 @@ import * as FB from "../../content/finaleKrelford";
 import { finalePreload, finaleReady, ssjKey, ssjPortraitKey, ssjSwap, youCutKey, youEyesKey } from "./finale/finaleArt";
 import * as Juice from "../gfx/Juice";
 import { SsjBrawl } from "./finale/SsjBrawl";
+import { padSkip, padText } from "../systems/padNav";
 
 /**
  * THE KRELWORLD FINALE, part B: the side-on cutscenes in Krelford.
@@ -80,11 +81,13 @@ export class FinaleScene extends Phaser.Scene {
       if (e.key === "Escape") this.finish(true);
     };
     window.addEventListener("keydown", this.escHandler);
+    // (a controller: View skips the scene; Y still skips the lines)
+    padSkip(this, "Escape", { buttons: ["VIEW"], id: "sceneSkip" });
     if (this.data0.overlay) this.scene.bringToTop();
     this.cameras.main.fadeIn(500);
     this.box = new DialogueBox(this, 1000, 0.1);
     const b = this.data0.beat;
-    this.add.text(W - 10, 8, b === "brawl" ? "Esc: skip fight" : "Esc: skip scene", { fontFamily: FONT, fontSize: "11px", color: "#8a8fa0" }).setOrigin(1, 0).setDepth(1100).setScrollFactor(0);
+    this.add.text(W - 10, 8, b === "brawl" ? padText("Esc: skip fight", "View: skip fight") : padText("Esc: skip scene", "View: skip scene"), { fontFamily: FONT, fontSize: "11px", color: "#8a8fa0" }).setOrigin(1, 0).setDepth(1100).setScrollFactor(0);
     // (the brawl's up in the sky: it draws its own set)
     if (b !== "brawl") this.drawTown();
     this.flash = this.add.rectangle(480, 270, W, 540, 0xe9e4ff, 0).setDepth(900).setBlendMode(Phaser.BlendModes.ADD);

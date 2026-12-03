@@ -7,6 +7,7 @@ import { runOverlay } from "../gfx/Overlay";
 import { playerKey } from "../gfx/sanmikForm";
 import { bump } from "../systems/stats";
 import { CHARACTERS } from "../../data/characters";
+import { padSkip } from "../systems/padNav";
 
 /**
  * A Kreltality offered in the middle of a script, with no fight (a Line's `krel` cue, see DialogueBox): the room
@@ -182,8 +183,11 @@ export class KrelCueScene extends Phaser.Scene {
       this.ff = true;
     };
     kb?.on("keydown", go);
+    // (a controller: Y, View or B)
+    const padOff = padSkip(this, "Tab", { extra: ["B"] });
     return () => {
       kb?.off("keydown", go);
+      padOff();
       this.ff = false;
     };
   }

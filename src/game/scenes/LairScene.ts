@@ -9,6 +9,7 @@ import { FONT, title } from "../ui/theme";
 import { animateWalker, backdrop, charMeta, type CharMeta } from "../gfx/HD";
 import { hasVfx, vfx } from "../gfx/Vfx";
 import * as C7 from "../../content/ch7";
+import { padSkip, padText } from "../systems/padNav";
 
 /**
  * Chapter 7 opens: the top of Da Drongus Dungeon. Drongus, his Council of Machines (three AI rigs and Suno),
@@ -108,13 +109,15 @@ export class LairScene extends Phaser.Scene {
       if (e.key === "Escape") this.finish(true);
     };
     window.addEventListener("keydown", this.escHandler);
+    // (a controller: View skips the scene; Y still skips the lines)
+    padSkip(this, "Escape", { buttons: ["VIEW"], id: "sceneSkip" });
 
     this.prepArt();
     this.cameras.main.fadeIn(600);
     this.box = new DialogueBox(this, 1000, 0.1);
     Juice.pinDialogue(this, this.box);
     this.buildStage();
-    this.add.text(W - 10, 8, "Esc: skip scene", { fontFamily: FONT, fontSize: "11px", color: "#8a8fa0" }).setOrigin(1, 0).setDepth(1100);
+    this.add.text(W - 10, 8, padText("Esc: skip scene", "View: skip scene"), { fontFamily: FONT, fontSize: "11px", color: "#8a8fa0" }).setOrigin(1, 0).setDepth(1100);
     this.events.on("update", () => this.followGun());
     synth.music("wiki");
     synth.weatherSound("storm");

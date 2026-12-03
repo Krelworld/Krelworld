@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { synth } from "../../audio/Synth";
 import { CINE_DEPTH } from "../../gfx/Cine";
 import * as Juice from "../../gfx/Juice";
+import { padSkip } from "../../systems/padNav";
 
 /**
  * The way in to Uncle Rik's colon (after the Genie's shrink ray zaps you, before the rik_colon dungeon):
@@ -89,6 +90,8 @@ export async function playColonEntry(sc: Phaser.Scene, o: ColonEntryOpts): Promi
   };
   window.addEventListener("keydown", onKey);
   sc.input?.on("pointerdown", skip);
+  // (a controller: Y, View or B)
+  const padOff = padSkip(sc, "Tab", { extra: ["B"] });
   /** Wait (real time), cut short by a skip. */
   const wait = (ms: number) =>
     new Promise<void>((r) => {
@@ -433,6 +436,7 @@ export async function playColonEntry(sc: Phaser.Scene, o: ColonEntryOpts): Promi
   } finally {
     for (const id of timers.splice(0)) window.clearInterval(id);
     window.removeEventListener("keydown", onKey);
+    padOff();
     sc.input?.off("pointerdown", skip);
     if (live()) {
       hint.destroy();

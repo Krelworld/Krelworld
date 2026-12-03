@@ -162,6 +162,11 @@ export function topRank<T extends LayerRank>(list: T[]): T | null {
   return best;
 }
 
+/** All of them, the one that gets the pad first. */
+export function rankOrder<T extends LayerRank>(list: T[]): T[] {
+  return [...list].sort((a, b) => b.sceneIndex - a.sceneIndex || b.prio - a.prio || b.seq - a.seq);
+}
+
 /** Scenes that read the pad themselves (their own menus): while one is running, other scenes' layers stand aside. */
 export const PAD_OWNERS = ["Menu", "Slots", "Difficulty", "Banter", "Enter", "PitLoan"];
 

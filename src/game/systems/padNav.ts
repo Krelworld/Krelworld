@@ -19,7 +19,7 @@ import Phaser from "phaser";
  * fingerprint stays the same). The per-frame poll is attached to the game loop's callback, not an event listener.
  */
 
-import { BTN, DIRS, DIR_VEC, GLYPH, PadEdges, PAD_OWNERS, keyInfo, nearest, readRaw, topRank, type Dir, type LayerRank, type PadBtn, type Spot } from "./padNavCore";
+import { BTN, DIRS, DIR_VEC, GLYPH, PadEdges, PAD_OWNERS, keyInfo, nearest, readRaw, rankOrder, type Dir, type LayerRank, type PadBtn, type Spot } from "./padNavCore";
 import { padConsumed as consumed } from "./padbinds";
 import { isMobile } from "../mobile/flag";
 export * from "./padNavCore";
@@ -63,12 +63,15 @@ export interface PadLayerDef {
   /** Move a highlight over clickable things (d-pad / stick) and press it with A. B with no handler presses a
    *  visible ✕ / BACK / CLOSE / CANCEL / LEAVE, or taps Esc. */
   focus?: boolean | FocusOpts;
+  /** Presses this layer has no use for go on to the layer under it (a skip button over a dialogue box). */
+  passDown?: boolean;
 }
 
 interface Layer extends Omit<PadLayerDef, "prio">, LayerRank {
   key: string;
   ignore: Set<number>;
   focused: Phaser.GameObjects.GameObject | null;
+  wasLive?: boolean;
   /** Where the highlight last was on screen (to stay put when the screen redraws its buttons). */
   lastSpot?: Spot;
   box?: Phaser.GameObjects.Graphics;
@@ -130,12 +133,14 @@ export function padLayer(def: PadLayerDef): () => void {
 
 /**
  * While a cutscene or set piece plays: Y / View (and any `extra` buttons) tap the key the keyboard skips it with
- * (Tab, Esc...). Under a dialogue box, whose own Y taps Tab, so a Tab skip works through it too. Returns off().
+ * (Tab, Esc...). It sits over a dialogue box and passes it everything else (the box's own Y taps Tab, so a Tab skip
+ * works through it too). Gone when `alive` says false, or when off() (returned) is called.
  */
-export function padSkip(scene: Phaser.Scene, key = "Tab", extra: PadBtn[] = [], prio = 9): () => void {
-  const on: Partial<Record<PadBtn, PadHandler>> = { Y: key, VIEW: key };
-  for (const b of extra) on[b] = key;
-  return padLayer({ scene, id: padId("skip"), prio, on });
+export function padSkip(scene: Phaser.Scene, key = "Tab", o: { extra?: PadBtn[]; buttons?: PadBtn[]; alive?: () => boolean; id?: string } = {}): () => void {
+  const on: Partial<Record<PadBtn, PadHandler>> = {};
+  for (const b of [...(o.buttons ?? ["Y", "VIEW"]), ...(o.extra ?? [])]) on[b] = key;
+  // (`id`: one per scene for a skip that lasts as long as the scene, so a restart replaces it)
+  return padLayer({ scene, id: o.id ?? padId("skip"), prio: 11, passDown: true, alive: o.alive, on });
 }
 
 /** A unique id for layers made by a widget (dialogue boxes), so they don't replace each other. */
@@ -208,15 +213,24 @@ function tick(game: Phaser.Game, now: number) {
   for (const i of [...consumed]) if (!raw.buttons[i]) consumed.delete(i);
   const live = layers.filter((l) => eligible(game, l));
   for (const l of live) l.sceneIndex = game.scene.getIndex(l.scene);
-  const top = topRank(live);
+  const held = () => {
+    const ig = new Set(raw.buttons.map((b, i) => (b ? i : -1)).filter((i) => i >= 0));
+    if (DIRS.some((d) => edges.dirHeld(raw, d))) ig.add(-1);
+    return ig;
+  };
+  // a layer that has just come to life (or to the top): whatever is held now (the press that opened it) doesn't count
+  // until it's let go
+  for (const l of layers) {
+    const isLive = live.includes(l);
+    if (isLive && !l.wasLive) l.ignore = held();
+    l.wasLive = isLive;
+  }
+  const order = rankOrder(live);
+  const top = order[0] ?? null;
   if (top !== current) {
     if (current) hideBox(current);
     current = top;
-    if (top) {
-      // whatever is held as the layer takes over (the press that opened it) doesn't count until it's let go
-      top.ignore = new Set(raw.buttons.map((b, i) => (b ? i : -1)).filter((i) => i >= 0));
-      if (edges.dirHeld(raw, "UP") || edges.dirHeld(raw, "DOWN") || edges.dirHeld(raw, "LEFT") || edges.dirHeld(raw, "RIGHT")) top.ignore.add(-1);
-    }
+    if (top) top.ignore = held();
   }
   for (const l of layers) {
     for (const i of [...l.ignore]) if (i >= 0 && !raw.buttons[i]) l.ignore.delete(i);
@@ -224,13 +238,23 @@ function tick(game: Phaser.Game, now: number) {
   }
   if (!top) return;
   if (top.focus) showFocus(top, false);
+  // the top layer gets each press; one marked passDown hands on what it doesn't use to the layer under it
+  const chain: Layer[] = [];
+  for (const l of order) {
+    chain.push(l);
+    if (!l.passDown) break;
+  }
   for (const b of st.pressed) {
     if (current !== top) break; // a handler closed this layer: the rest of this frame's presses aren't its
     const isDir = (DIRS as readonly string[]).includes(b);
-    if (isDir ? top.ignore.has(-1) || top.ignore.has(BTN[b]) : top.ignore.has(BTN[b])) continue;
-    if (handle(top, b)) {
-      consumed.add(BTN[b]);
-      if (isDir) top.ignore.delete(-1);
+    for (const l of chain) {
+      if (!layers.includes(l)) continue;
+      if (isDir ? l.ignore.has(-1) || l.ignore.has(BTN[b]) : l.ignore.has(BTN[b])) break;
+      if (handle(l, b)) {
+        consumed.add(BTN[b]);
+        if (isDir) l.ignore.delete(-1);
+        break;
+      }
     }
   }
 }

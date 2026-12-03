@@ -3,6 +3,7 @@ import { vfx } from "../../gfx/Vfx";
 import { G } from "../../G";
 import { synth } from "../../audio/Synth";
 import { FONT, PIXEL_BOLD } from "../../ui/theme";
+import { padSkip } from "../../systems/padNav";
 
 /** What the drawbridge set piece borrows from DriveScene. */
 export interface DrawbridgeHost {
@@ -114,6 +115,7 @@ export class Drawbridge {
   private zoomTarget = 1;
   private resolve: (() => void) | null = null;
   private onSkipKey = () => this.skip();
+  private padOff: (() => void) | null = null;
   private tankSlide = 0;
 
   constructor(host: DrawbridgeHost) {
@@ -297,6 +299,8 @@ export class Drawbridge {
       this.skip();
     });
     s.input.keyboard?.on("keydown-TAB", this.onSkipKey);
+    // (a controller: Y, View or B)
+    this.padOff = padSkip(s, "Tab", { extra: ["B"] });
     return new Promise<void>((res) => (this.resolve = res));
   }
 
@@ -788,6 +792,7 @@ export class Drawbridge {
   destroy() {
     this.phase = "done";
     this.s.input.keyboard?.off("keydown-TAB", this.onSkipKey);
+    this.padOff?.();
     this.s.tweens.killTweensOf(this);
     for (const o of [...this.world, ...this.bars, ...this.extras, ...this.beacons]) {
       this.s.tweens.killTweensOf(o);

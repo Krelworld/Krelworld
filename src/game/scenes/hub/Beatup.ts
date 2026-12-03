@@ -10,6 +10,7 @@ import { bump } from "../../systems/stats";
 import { dir, say } from "../../../content/dsl";
 import type { Line } from "../../../data/types";
 import { isAlt } from "../../variant";
+import { GLYPH, padLayer, padOn } from "../../systems/padNav";
 
 /**
  * Posse encounter: one of the lads walks up and says "let's beat up X". A posse forms, you find
@@ -20,6 +21,8 @@ type Move = "shove" | "punch" | "kick";
 import { WHINES_ALL, WHINES } from "../../../content/beatup";
 const MOVES: Move[] = ["shove", "punch", "kick"];
 const KEY: Record<Move, string> = { shove: "E", punch: "F", kick: "SPACE" };
+/** (shown only while a controller is connected) */
+const PAD_KEY: Record<Move, string> = { shove: GLYPH.X, punch: GLYPH.Y, kick: GLYPH.A };
 const WORDS: Record<Move, string[]> = {
   shove: ["SHOVE!", "BARGE!", "OOF!", "SHUNT!"],
   punch: ["POW!", "WHAM!", "BIFF!", "SMACK!", "BOSH!"],
@@ -269,6 +272,8 @@ export class Beatup {
       else if (k === " " || k === "3") this.press("kick");
     };
     window.addEventListener("keydown", this.keyHandler);
+    // a controller: X shove (left), Y punch (middle), A or B kick (right)
+    padLayer({ scene: h, id: "beatup", prio: 6, alive: () => this.state === "fight", on: { X: () => this.press("shove"), Y: () => this.press("punch"), A: () => this.press("kick"), B: () => this.press("kick") } });
     h.time.delayedCall(700, () => this.nextPrompt());
   }
 
@@ -289,7 +294,7 @@ export class Beatup {
       const x = 330 + i * 150;
       const y = 470;
       const c = h.add.circle(x, y, 48, MOVE_COLOR[m], 0.35).setStrokeStyle(4, MOVE_COLOR[m], 0.9).setInteractive({ useHandCursor: true });
-      const t = h.add.text(x, y, `${m.toUpperCase()}\n[${KEY[m]}]`, { fontFamily: FONT, fontSize: "15px", color: "#ffffff", fontStyle: "bold", align: "center", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5);
+      const t = h.add.text(x, y, `${m.toUpperCase()}\n[${padOn() ? PAD_KEY[m] : KEY[m]}]`, { fontFamily: FONT, fontSize: "15px", color: "#ffffff", fontStyle: "bold", align: "center", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5);
       c.on("pointerdown", () => this.press(m));
       ui.add([c, t]);
       this.btns[m] = { c, t };

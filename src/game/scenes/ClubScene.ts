@@ -25,7 +25,7 @@ import { CHARACTERS, LADS } from "../../data/characters";
 import { TOUCH } from "../ui/TouchControls";
 import { SANMIK_SONGS } from "./VenueScene";
 import { playCloseup } from "./club/ClubCloseup";
-import { padPrompt } from "../systems/padNav";
+import { GLYPH, padLayer, padPrompt, padText } from "../systems/padNav";
 
 /**
  * THE WONKY POLE: a cabaret club. Dancers dance round the pole and, the more you tip, take it all off (a smooth
@@ -1170,7 +1170,7 @@ export class ClubScene extends Phaser.Scene {
       const head = this.add.text(480, 44, "WONK-OFF", { fontFamily: "Impact, sans-serif", fontSize: "54px", color: "#ff9ad5", stroke: "#2a0030", strokeThickness: 9 }).setOrigin(0.5).setScale(0.2);
       ui.add(head);
       this.tweens.add({ targets: head, scale: 1, duration: 300, ease: "Back.out" });
-      ui.add(this.add.text(480, 88, TOUCH.enabled ? "TAP to flap it up! Keep YOUR gauge in the KREZZ ZONE. First to krezz properly wins." : "TAP R / SPACE / CLICK to flap it up! Keep YOUR gauge in the KREZZ ZONE. First to krezz properly wins.", { fontFamily: "sans-serif", fontSize: "14px", color: "#ffffff", fontStyle: "bold" }).setOrigin(0.5));
+      ui.add(this.add.text(480, 88, TOUCH.enabled ? "TAP to flap it up! Keep YOUR gauge in the KREZZ ZONE. First to krezz properly wins." : padText("TAP R / SPACE / CLICK to flap it up! Keep YOUR gauge in the KREZZ ZONE. First to krezz properly wins.", `TAP ${GLYPH.A} to flap it up! Keep YOUR gauge in the KREZZ ZONE. First to krezz properly wins.`), { fontFamily: "sans-serif", fontSize: "14px", color: "#ffffff", fontStyle: "bold" }).setOrigin(0.5));
       // the line-up: you in the middle
       const ids = [...rivalIds];
       ids.splice(Math.floor(ids.length / 2), 0, s.player);
@@ -1245,6 +1245,8 @@ export class ClubScene extends Phaser.Scene {
       };
       window.addEventListener("keydown", onKey);
       this.input.on("pointerdown", press);
+      // a controller: mash A (or X, or RT, or the burst button) like the dungeon's WONK
+      padLayer({ scene: this, id: "wonkoff", prio: 6, alive: () => !done, on: { A: press, X: press, RT: press, LB: press } });
       const finishOne = (r: Rival, res: "perfect" | "over" | "under") => {
         r.result = res;
         r.finishedAt = t;

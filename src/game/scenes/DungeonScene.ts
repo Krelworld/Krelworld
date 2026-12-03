@@ -69,7 +69,7 @@ import { beatenBosses, bossEscorts, bossWaveHp, breatherSec, gauntletBossFor, ga
 import type { PitResult } from "../G";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
-import { padPrompt } from "../systems/padNav";
+import { padPrompt, padSkip } from "../systems/padNav";
 
 interface Shot {
   spr: Phaser.GameObjects.Image;
@@ -4089,6 +4089,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       const t0 = this.time.now;
       this.input.on("pointerdown", skip);
       this.input.keyboard?.on("keydown", skip);
+      // (a controller: A, B, Y, View or Start, after the same grace)
+      padSkip(this, "Escape", { extra: ["A", "B", "START"], alive: () => !done });
       this.time.delayedCall(D, finish);
     });
   }

@@ -3,6 +3,7 @@ import { synth } from "../../audio/Synth";
 import * as Juice from "../../gfx/Juice";
 import { FONT } from "../../ui/theme";
 import { BRIDGE_Y0, BRIDGE_Y1, KE, KGROUND, glowTexture, snapKreddle, type FlyBoard } from "./flyKreddle";
+import { padSkip } from "../../systems/padNav";
 
 /**
  * The first look at Krelford: a 2.5D flyover. The town is snapshotted once into a texture and laid on a ground plane
@@ -902,6 +903,8 @@ export function runFlyover(sc: Phaser.Scene, o: FlyoverOpts): Promise<{ skipped:
     kb?.on("keydown-ESC", skipKey);
     kb?.on("keydown-ENTER", skipKey);
     sc.input.on("pointerdown", skipKey);
+    // (a controller: any of A, B, Y, View, Start)
+    padSkip(sc, "Escape", { extra: ["A", "B", "START"], alive: () => !done });
     const off = () => {
       sc.events.off("update", onUpdate);
       kb?.off("keydown-SPACE", skipKey);

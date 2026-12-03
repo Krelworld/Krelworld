@@ -9,6 +9,7 @@ import { FONT } from "../../ui/theme";
 import { hdFactor } from "../../gfx/HD";
 import { CHARACTERS } from "../../../data/characters";
 import { CLOSEUP_DEREK, CLOSEUP_GASPS, CLOSEUP_MOANS, CLOSEUP_THANKS, CLOSEUP_YOU } from "../../../content/clubCloseup";
+import { GLYPH, padSkip, padText } from "../../systems/padNav";
 
 /**
  * THE WONKY POLE, "watch up close": an anime cut-away. Hard cut and zoom on the dancer in a big manga panel (speed
@@ -571,7 +572,9 @@ export function playCloseup(scene: Phaser.Scene, o: CloseupOpts): Promise<void> 
     };
     window.addEventListener("keydown", onKey);
     scene.input.on("pointerdown", skip);
-    const hint = scene.add.text(W - 10, H - 6, "ESC / CLICK: skip", { fontFamily: FONT, fontSize: "10px", color: "#ffffff", backgroundColor: "#00000088", padding: { x: 4, y: 2 } }).setOrigin(1, 1);
+    // (a controller: Y, View, B or Start)
+    padSkip(scene, "Escape", { extra: ["B", "START"], alive: () => !done });
+    const hint = scene.add.text(W - 10, H - 6, padText("ESC / CLICK: skip", `${GLYPH.Y} / ${GLYPH.B}: skip`), { fontFamily: FONT, fontSize: "10px", color: "#ffffff", backgroundColor: "#00000088", padding: { x: 4, y: 2 } }).setOrigin(1, 1);
     root.add(hint);
 
     function finish(skipped: boolean) {

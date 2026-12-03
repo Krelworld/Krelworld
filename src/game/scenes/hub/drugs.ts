@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { synth } from "../../audio/Synth";
+import { GLYPH, padLayer, padText } from "../../systems/padNav";
 
 // Lulon's way into his own head: a "Press D to take drugs" prompt over the town, then a trip.
 
@@ -31,7 +32,7 @@ export function takeDrugs(sc: Phaser.Scene): Promise<void> {
     );
     const btn = fixed(
       sc,
-      sc.add.text(0, 0, "💊  PRESS  D  TO TAKE DRUGS", { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#ffffff", backgroundColor: "#7e1d6b", padding: { x: 18, y: 10 } }).setOrigin(0.5).setInteractive({ useHandCursor: true }),
+      sc.add.text(0, 0, padText("💊  PRESS  D  TO TAKE DRUGS", `💊  PRESS  ${GLYPH.A}  TO TAKE DRUGS`), { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#ffffff", backgroundColor: "#7e1d6b", padding: { x: 18, y: 10 } }).setOrigin(0.5).setInteractive({ useHandCursor: true }),
       W / 2,
       H / 2 + 10,
     );
@@ -57,6 +58,8 @@ export function takeDrugs(sc: Phaser.Scene): Promise<void> {
     };
     sc.input.keyboard?.on("keydown-D", take);
     btn.on("pointerdown", take);
+    // a controller: A (or X, or Start)
+    padLayer({ scene: sc, id: "drugs", prio: 6, alive: () => !done, on: { A: take, X: take, START: take } });
   });
 }
 

@@ -18,6 +18,7 @@ import { bezier, drawFlow, drawSplash, lighten, Motes, smooth, type Path, type P
 import { FINALE_BOTTLE_AT, FINALE_LOGS_AT, roofPreload, roofReady } from "./RoofArena";
 import { can3d } from "../../gfx/Pseudo3D";
 import { collapseShot } from "./citadel3d";
+import { padSkip } from "../../systems/padNav";
 
 /**
  * The finale's side-on cutscenes (the roof of Da Drongus Dungeon). Started with switchTo(scene, "RoofCutscene", { beat }).
@@ -81,6 +82,8 @@ export class RoofCutscene extends Phaser.Scene {
       if (e.key === "Escape") this.finish(true);
     };
     window.addEventListener("keydown", this.escHandler);
+    // (a controller: View skips the scene; Y still skips the lines)
+    padSkip(this, "Escape", { buttons: ["VIEW"], id: "sceneSkip" });
     (window as unknown as { __roofBeat?: string }).__roofBeat = this.beat;
     this.cameras.main.fadeIn(500);
     this.box = new DialogueBox(this, 1000, 0.1);

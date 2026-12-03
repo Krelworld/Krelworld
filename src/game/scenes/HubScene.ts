@@ -64,7 +64,7 @@ import { dawnShot, riseShot, ruinRevealShot } from "./hub/hub3d";
 import { pitOpen, pitRecord } from "../systems/pit";
 import { PIT_LOCKED } from "../../content/pit";
 import { bombingShot } from "./hub/bombing3d";
-import { padPrompt } from "../systems/padNav";
+import { padLayer, padPrompt, padSkip } from "../systems/padNav";
 
 /** The first line over the whiteness. */
 const FD_WAKE_FIRST = FB.FD_WAKE.slice(0, 1);
@@ -2447,6 +2447,9 @@ You are required by law to sign the Sex Offenders Register.`, {
       }
     };
     this.input.on("pointerup", onUp);
+    // a controller: A (or Start) signs
+    const padSign = () => onUp({ x: 480, y: 360 } as Phaser.Input.Pointer);
+    padLayer({ scene: this, id: "register", prio: 6, alive: () => root.active, on: { A: padSign, START: padSign } });
   }
 
   /** Drongus will take you off the register. For a fee. */
@@ -4732,6 +4735,8 @@ You are required by law to sign the Sex Offenders Register.`, {
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && finish();
     window.addEventListener("keydown", esc);
+    // (a controller: View skips it; Y still skips the lines)
+    padSkip(this, "Escape", { buttons: ["VIEW"], alive: () => !over });
     this.events.once("shutdown", () => window.removeEventListener("keydown", esc));
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, () => r()));
     const talk = async (lines: Line[]) => {

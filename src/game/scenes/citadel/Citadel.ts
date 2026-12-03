@@ -17,6 +17,7 @@ import * as Juice from "../../gfx/Juice";
 import { can3d } from "../../gfx/Pseudo3D";
 import { sanctumSwing, towerShot } from "./citadel3d";
 import { dressFoyer, foyerArt, isFoyer } from "./foyer";
+import { padLayer } from "../../systems/padNav";
 
 /**
  * DA DRONGUS DUNGEON (Chapter 7): the gothic-cyber look (stone, stained glass, server racks, cables, red and purple
@@ -1225,6 +1226,8 @@ export class Citadel {
     btn(640, 494, 160, "LEAVE", 0x7f1d1d, close);
     const esc = sc.input.keyboard?.addKey("ESC");
     esc?.once("down", () => root.active && close());
+    // a controller: a highlight over the prizes and buttons, A presses, B leaves
+    padLayer({ scene: sc, id: "citadelExchange", prio: 6, focus: true, alive: () => root.active, on: { B: () => root.active && close() } });
   }
 
   /** Footsteps in an empty stone room: a thud and its echoes. */

@@ -219,7 +219,8 @@ function handle(l: Layer, b: PadBtn): boolean {
       tapKey(h);
       return true;
     }
-    return h() !== false;
+    // (a handler that says false passes the press on: to the highlight, or to the game)
+    if (h() !== false) return true;
   }
   if (l.focus) {
     if ((DIRS as readonly string[]).includes(b)) {
@@ -242,7 +243,7 @@ function handle(l: Layer, b: PadBtn): boolean {
   return false;
 }
 
-const BACK_RX = /^\s*(✕|×|✖|x$|back|close|cancel|leave|exit|done|◀ back)/i;
+const BACK_RX = /^\s*[◀←]?\s*(✕|×|✖|x$|back|close|cancel|leave|exit|done)/i;
 
 /** The words on a clickable thing (its own text, or its button container's label). */
 export function labelOf(o: Phaser.GameObjects.GameObject): string {

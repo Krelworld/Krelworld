@@ -12,10 +12,13 @@ import { switchTo, fadeThen } from "../Flow";
 import { portraitKey } from "../gfx/Textures";
 import { applyReaction } from "../systems/reactions";
 import { realUniverse } from "./ending/realUniverse";
-import { krelworld3d } from "./ending/krelworld3d";
+import { krelworld3d, skipKrelworld3d } from "./ending/krelworld3d";
+import { GLYPH, padLayer, padText } from "../systems/padNav";
 
 export class EndingScene extends Phaser.Scene {
   private box!: DialogueBox;
+  /** While the credits roll: skip them (a controller button). */
+  private skipCredits: (() => void) | null = null;
 
   constructor() {
     super("Ending");
@@ -32,6 +35,15 @@ export class EndingScene extends Phaser.Scene {
     if (data?.replay && s.ending) synth.stopMusic();
     else synth.music("ending_prompt");
     this.box = new DialogueBox(this, 1000, 0.15);
+    // a controller: d-pad / stick + A on the reaction card, the chat buttons and BACK TO TITLE; A / B / Start skip the
+    // credits; Y / B / Start skip the 3D epilogue
+    this.skipCredits = null;
+    const skip = () => {
+      if (this.skipCredits) return this.skipCredits();
+      skipKrelworld3d();
+      return false;
+    };
+    padLayer({ scene: this, focus: true, on: { A: () => (this.skipCredits ? this.skipCredits() : false), B: skip, START: skip, Y: skip } });
     if (data?.replay && s.ending) {
       this.showEnding(s.ending, dr, true);
       return;
@@ -77,7 +89,7 @@ export class EndingScene extends Phaser.Scene {
         c.add(b);
       });
       c.add(this.add.text(0, 125, "This is the only thing he ever wanted.", { fontFamily: FONT, fontSize: "12px", color: "#65676b", fontStyle: "italic" }).setOrigin(0.5));
-      c.add(this.add.text(0, 141, "(click, or press 1 · 2 · 3 · 4)", { fontFamily: FONT, fontSize: "10px", color: "#8a8d91" }).setOrigin(0.5));
+      c.add(this.add.text(0, 141, padText("(click, or press 1 · 2 · 3 · 4)", `(◀ ▶ then ${GLYPH.A})`), { fontFamily: FONT, fontSize: "10px", color: "#8a8d91" }).setOrigin(0.5));
       c.setScale(0.2);
       this.tweens.add({ targets: c, scale: 1, duration: 500, ease: "Back.out" });
     });
@@ -149,8 +161,14 @@ export class EndingScene extends Phaser.Scene {
           });
         },
       });
-      const skip = this.add.text(940, 520, "click to skip", { fontFamily: FONT, fontSize: "11px", color: "#666" }).setOrigin(1);
+      const skip = this.add.text(940, 520, padText("click to skip", `${GLYPH.A} to skip`), { fontFamily: FONT, fontSize: "11px", color: "#666" }).setOrigin(1);
+      // (a controller's A / B / Start: the same as the click)
+      this.skipCredits = () => {
+        this.skipCredits = null;
+        this.input.emit("pointerdown", this.input.activePointer);
+      };
       this.input.once("pointerdown", () => {
+        this.skipCredits = null;
         skip.destroy();
         this.tweens.killAll();
         t.setY(-9999);
@@ -193,7 +211,7 @@ export class EndingScene extends Phaser.Scene {
       this.input.keyboard?.on("keydown", onKey);
       c.add(button(this, -130, 90, "🗑 DELETE CHAT", () => (this.input.keyboard?.off("keydown", onKey), res()), { w: 220, h: 54, size: 16, color: 0xe41e3f }));
       c.add(button(this, 130, 90, "Keep one message", keep, { w: 220, h: 54, size: 14, color: 0xf0f2f5, textColor: "#050505" }));
-      c.add(this.add.text(0, 140, "(click, or press 1 / 2)", { fontFamily: FONT, fontSize: "10px", color: "#8a8d91" }).setOrigin(0.5));
+      c.add(this.add.text(0, 140, padText("(click, or press 1 / 2)", `(◀ ▶ then ${GLYPH.A})`), { fontFamily: FONT, fontSize: "10px", color: "#8a8d91" }).setOrigin(0.5));
     });
     c.removeAll(true);
     c.add(this.add.rectangle(0, 0, 640, 320, 0xffffff).setStrokeStyle(4, 0xe41e3f));

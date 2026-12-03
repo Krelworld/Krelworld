@@ -10,6 +10,7 @@ import { G } from "../G";
 import { maxHp } from "../systems/stats";
 import { keysFor, prettyKey } from "../systems/keybinds";
 import { loadoutSummary } from "../systems/carry";
+import { padLayer } from "../systems/padNav";
 
 const COLS = 3;
 
@@ -82,6 +83,8 @@ export class CharSelectScene extends Phaser.Scene {
     kb.on("keydown-S", () => this.select((this.sel + COLS) % N));
     kb.on("keydown-ENTER", () => this.confirm());
     kb.on("keydown-ESC", () => fadeThen(this, 200, () => switchTo(this, "Title")));
+    // a controller: d-pad / stick picks, A or Start plays, B goes back (the same as the arrows, Enter and Esc)
+    padLayer({ scene: this, on: { UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight", A: "Enter", START: "Enter", B: "Escape" } });
     button(this, 120, H - 26, "◀ BACK", () => fadeThen(this, 200, () => switchTo(this, "Title")), { w: 140, h: 32, size: 14 });
     // finished the game before: say what's coming with you
     const lo = G.meta.carry;

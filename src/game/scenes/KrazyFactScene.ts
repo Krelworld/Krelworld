@@ -7,6 +7,7 @@ import { advanceChapter, switchTo, fadeThen } from "../Flow";
 import { synth } from "../audio/Synth";
 import { DialogueBox } from "../ui/DialogueBox";
 import { say, dir } from "../../content/dsl";
+import { padLayer } from "../systems/padNav";
 
 /** End-of-chapter Historical Revision: the chosen Krazy Fact becomes law. */
 export class KrazyFactScene extends Phaser.Scene {
@@ -31,6 +32,8 @@ export class KrazyFactScene extends Phaser.Scene {
       return;
     }
     facts.forEach((f, i) => this.card(f, 170 + i * 310, 290));
+    // a controller: ◀ ▶ highlight a card, A enters it into the record
+    padLayer({ scene: this, focus: true, when: () => !this.chosen });
     this.add.text(480, 520, `Active revisions: ${s.revisions.length ? s.revisions.join(", ") : "none"}`, { fontFamily: FONT, fontSize: "11px", color: "#9aa0b4" }).setOrigin(0.5);
     synth.music("meeting");
   }

@@ -26,6 +26,7 @@ import { narrativeActor } from "../systems/narrative";
 import { DialogueBox } from "../ui/DialogueBox";
 import { bindPad, btnDown, firstDown, PAD_DEFAULTS, PAD_FIXED, PAD_START, padFor, padLabel, resetPad } from "../systems/padbinds";
 import { say } from "../../content/dsl";
+import { GLYPH, nearest, padOn } from "../systems/padNav";
 import { ruinHomeHint } from "./home/ruinedHome";
 import { BANTER_LEVELS, BANTER_NOTE, banterDef, banterLabel, clampBanter, DEFAULT_BANTER } from "../systems/banter";
 import type { BanterLevel } from "../../data/types";
@@ -171,22 +172,8 @@ export class MenuScene extends Phaser.Scene {
       this.showFocus();
       return;
     }
-    const cur = list[this.focus];
-    let best = -1;
-    let bestD = Infinity;
-    list.forEach((b, i) => {
-      if (i === this.focus) return;
-      const ox = b.x - cur.x;
-      const oy = b.y - cur.y;
-      const along = ox * dx + oy * dy;
-      if (along <= 4) return;
-      const across = Math.abs(ox * dy - oy * dx);
-      const d = along + across * 2.5;
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
-    });
+    // (the shared rule: the next row of settings beats a button far below in the same column)
+    const best = nearest(list, this.focus, dx, dy);
     if (best >= 0) {
       this.focus = best;
       synth.play("select");
@@ -194,14 +181,32 @@ export class MenuScene extends Phaser.Scene {
     this.showFocus();
   }
 
+  /** The game frame this menu last read the pad on (a gap means it was paused under the save slots). */
+  private padFrame = 0;
+  /** The Ban Tribunal officer is talking: the dialogue box has the pad, not the (hidden) buttons. */
+  private officerTalking = false;
+
   update() {
     const gp = this.input.gamepad?.total ? this.input.gamepad.getPad(0) : null;
     if (!gp) return;
+    // back from being paused (SAVE GAME's slots): the B that closed them is still down, and isn't ours
+    const frame = this.game.loop.frame;
+    if (frame - this.padFrame > 2) this.padPrimed = false;
+    this.padFrame = frame;
+    if (this.officerTalking) {
+      this.padPrimed = false;
+      return;
+    }
     const now = gp.buttons.map((_, i) => btnDown(gp, i));
     if (!this.padPrimed) {
       // whatever is already held (the Start that paused the game) doesn't count until released
       this.padPrev = now;
       this.padPrimed = true;
+      // the highlight is on screen straight away (so the first A presses RESUME rather than just showing where you are)
+      if (this.focus < 0 && !this.listeningPad && this.mode !== "bank" && this.focusables().length) {
+        this.focus = 0;
+        this.showFocus();
+      }
       return;
     }
     const prev = this.padPrev;
@@ -226,6 +231,23 @@ export class MenuScene extends Phaser.Scene {
     const stick = Math.abs(sx) > 0.6 || Math.abs(sy) > 0.6 ? (Math.abs(sx) > Math.abs(sy) ? (sx > 0 ? "R" : "L") : sy > 0 ? "D" : "U") : "";
     const stickHit = stick && stick !== this.stickWas ? stick : "";
     this.stickWas = stick;
+    // the Kreddle Exchange: the d-pad / stick move through the shop's cards, A buys, LB / RB switch tabs,
+    // X / Y change the gun on the mods tab (B still leaves, below)
+    if (this.mode === "bank" && this.shop) {
+      const shop = this.shop;
+      const tab = (d: number) => {
+        const i = BANK_TABS.findIndex((t) => t.id === this.bankTab);
+        this.setBankTab(BANK_TABS[(i + d + BANK_TABS.length) % BANK_TABS.length].id);
+      };
+      if (hit(12) || stickHit === "U") return shop.move(0, -1);
+      if (hit(13) || stickHit === "D") return shop.move(0, 1);
+      if (hit(14) || stickHit === "L") return shop.move(-1, 0);
+      if (hit(15) || stickHit === "R") return shop.move(1, 0);
+      if (hit(0)) return void shop.confirm();
+      if (hit(4)) return tab(-1);
+      if (hit(5)) return tab(1);
+      if (this.bankTab === "mods" && (hit(2) || hit(3))) return this.cycleModGun(hit(2) ? -1 : 1);
+    }
     if (hit(12) || stickHit === "U") this.moveFocus(0, -1);
     else if (hit(13) || stickHit === "D") this.moveFocus(0, 1);
     else if (hit(14) || stickHit === "L") this.moveFocus(-1, 0);
@@ -750,7 +772,7 @@ export class MenuScene extends Phaser.Scene {
     // the keys, in two short lines so they never run under the PRIZES button
     let hintRight = head.x + head.width;
     if (!TOUCH.enabled) {
-      const hint = this.add.text(head.x + head.width + 18, 36, this.bankTab === "mods" ? "E BUY · TAB TABS\nZ/C GUN · ESC LEAVE" : "E BUY · TAB TABS\nESC LEAVE", { fontFamily: PIXEL_FONT, fontSize: "13px", color: "#c4bdf0", stroke: "#12001f", strokeThickness: 4, lineSpacing: -2 }).setOrigin(0, 0.5);
+      const hint = this.add.text(head.x + head.width + 18, 36, padOn() ? (this.bankTab === "mods" ? `${GLYPH.A} BUY · LB/RB TABS\n${GLYPH.X}/${GLYPH.Y} GUN · ${GLYPH.B} LEAVE` : `${GLYPH.A} BUY · LB/RB TABS\n${GLYPH.B} LEAVE`) : this.bankTab === "mods" ? "E BUY · TAB TABS\nZ/C GUN · ESC LEAVE" : "E BUY · TAB TABS\nESC LEAVE", { fontFamily: PIXEL_FONT, fontSize: "13px", color: "#c4bdf0", stroke: "#12001f", strokeThickness: 4, lineSpacing: -2 }).setOrigin(0, 0.5);
       add(hint);
       hintRight = hint.x + hint.width;
     }
@@ -1039,6 +1061,8 @@ export class MenuScene extends Phaser.Scene {
 
   private async officer(id: string) {
     this.root.setVisible(false);
+    this.officerTalking = true;
+    this.focusBox?.setVisible(false);
     const box = new DialogueBox(this, 1000);
     const lines =
       id === "PROCTUS"
@@ -1046,7 +1070,9 @@ export class MenuScene extends Phaser.Scene {
         : [say("FLENKY", "Exile Appeals Officer. Most qualified man in the realm."), say("FLENKY", "Nine removals. Ten with the Queen one. I know every corridor in this chat."), say("FLENKY", "Tip: when he says 'and I mean it', he doesn't. Usually. Get a couple pints down you and appeal.")];
     await box.play(lines);
     box.destroy();
+    this.officerTalking = false;
     this.root.setVisible(true);
+    if (this.focus >= 0) this.showFocus();
   }
 
   /** Why SAVE GAME is locked right now (null = you can save). Town and home only. */

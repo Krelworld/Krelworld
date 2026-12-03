@@ -17,6 +17,7 @@ import { maxHp } from "../systems/stats";
 import { DEFAULT_DIFFICULTY, difficultyDef, MAX_DIFFICULTY } from "../systems/difficulty";
 import { loadoutSummary } from "../systems/carry";
 import { hexStr } from "../ui/theme";
+import { padLayer } from "../systems/padNav";
 
 /**
  * DEBUG · SKIP TO… (from the 🛠 DEBUG button on the title screen).
@@ -54,6 +55,8 @@ export class DebugScene extends Phaser.Scene {
   }
 
   create() {
+    // a controller drives the page's own keyboard navigation: d-pad / stick move, A presses, B back, LB / RB = C / V
+    padLayer({ scene: this, on: { UP: "ArrowUp", DOWN: "ArrowDown", LEFT: "ArrowLeft", RIGHT: "ArrowRight", A: "Enter", B: "Escape", LB: "c", RB: "v" } });
     // (the scene object is reused: coming back from the title opens on the main page, not the boss list you left on)
     this.page = "main";
     if (!this.picked) {

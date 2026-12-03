@@ -10,6 +10,7 @@ import { synth } from "../audio/Synth";
 import { CANON } from "../../content/archive/canonQuotes";
 import { CHARACTERS } from "../../data/characters";
 import { isAlt } from "../variant";
+import { padLayer } from "../systems/padNav";
 
 export class ArchiveScene extends Phaser.Scene {
   private fromTitle = false;
@@ -45,6 +46,8 @@ export class ArchiveScene extends Phaser.Scene {
     this.renderList();
     button(this, 90, 515, "◀ LEAVE", () => this.leave(), { w: 140, h: 30, size: 13 });
     this.input.keyboard?.on("keydown-ESC", () => !this.playing && this.leave());
+    // a controller: d-pad / stick over the records and buttons, A opens / reenacts, LB / RB page, B leaves
+    padLayer({ scene: this, focus: true, when: () => !this.playing, on: { LB: () => this.turn(-1), RB: () => this.turn(1), B: () => this.leave() } });
     synth.music("archive");
   }
 
@@ -88,6 +91,14 @@ export class ArchiveScene extends Phaser.Scene {
     if (!this.detail.list.length) {
       this.detail.add(this.add.text(650, 260, "Select a record.\n\n◆ FGM ULTRA era   ■ Krelworld era   ● Present day", { fontFamily: FONT, fontSize: "14px", color: "#9a8a6a", align: "center" }).setOrigin(0.5));
     }
+  }
+
+  /** Next / previous page of records (LB / RB on a controller). */
+  private turn(by: number) {
+    const pages = Math.ceil(this.entries().length / 13);
+    if (pages < 2) return;
+    this.page = (this.page + by + pages) % pages;
+    this.renderList();
   }
 
   private showEntry(e: ArchiveEntry) {

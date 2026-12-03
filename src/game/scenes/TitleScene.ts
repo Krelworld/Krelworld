@@ -10,6 +10,7 @@ import { formatPlaytime, slotLabel } from "../systems/saveSlots";
 import { LADS } from "../../data/characters";
 import { isMobile } from "../mobile/flag";
 import { homeScreenEntryWanted, openHomeScreenGuide } from "../mobile/boot";
+import { GLYPH, padLayer, padOn } from "../systems/padNav";
 
 const LEAK = ["[citation needed]", "Seen by 9", "Hello?", "KREZZ", "Drongi", "WONK", "pls", "Krebon is coming", "lore withdrawn", "THE KREZZING HOUR", "Krez-ousers", "purple", "Big Bertha", "12 Midday", "cheesegate"];
 
@@ -114,7 +115,7 @@ export class TitleScene extends Phaser.Scene {
     items.push(["WATCH TV", () => fadeThen(this, 200, () => switchTo(this, "TV", { fromTitle: true }))]);
     items.push(["SETTINGS", () => this.scene.launch("Menu", { mode: "settings", caller: "Title" })]);
     const gap = items.length > 6 ? 41 : 46;
-    items.forEach(([t, fn], i) => button(this, W / 2, 218 + i * gap, t, fn, { w: i === 0 && latest ? 460 : 320, h: items.length > 6 ? 36 : 40, size: i === 0 && latest ? 15 : 17 }));
+    const menu = items.map(([t, fn], i) => button(this, W / 2, 218 + i * gap, t, fn, { w: i === 0 && latest ? 460 : 320, h: items.length > 6 ? 36 : 40, size: i === 0 && latest ? 15 : 17 }));
     // the debug menu: hidden from players. Shown on the dev server, or with ?debug on the end of the link.
     const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || new URLSearchParams(location.search).has("debug");
     if (dev) button(this, 90, 24, "🛠 DEBUG", () => switchTo(this, "DebugSkip"), { w: 140, h: 30, size: 13 });
@@ -126,6 +127,8 @@ export class TitleScene extends Phaser.Scene {
     this.input.once("pointerdown", () => synth.unlock());
     this.input.keyboard?.once("keydown", () => synth.unlock());
     synth.music("title");
+    // a controller: the d-pad / stick moves a highlight over the buttons (and the yes / no box), A presses, B cancels
+    padLayer({ scene: this, focus: { initial: () => (menu[0] as unknown as { bg: Phaser.GameObjects.GameObject }).bg }, when: () => !this.pwOpen });
   }
 
   /**
@@ -189,6 +192,31 @@ export class TitleScene extends Phaser.Scene {
     });
     box.add(button(this, 400, 340, "OK", check, { w: 140, h: 34, size: 15, color: 0x166534 }));
     box.add(button(this, 560, 340, "CANCEL", close, { w: 140, h: 34, size: 15 }));
+    // a controller can't type: ↑ ↓ change the letter, → adds one, ← rubs one out, A = OK, B = CANCEL
+    if (padOn()) box.add(this.add.text(480, 372, `↑ ↓ letter  ·  → next  ·  ← delete  ·  ${GLYPH.A} OK  ·  ${GLYPH.B} cancel`, { fontFamily: FONT, fontSize: "12px", color: "#9aa0b4" }).setOrigin(0.5));
+    const AZ = "abcdefghijklmnopqrstuvwxyz";
+    const spin = (by: number) => {
+      const v = inp.value || "a";
+      const i = AZ.indexOf(v.slice(-1));
+      inp.value = v.slice(0, -1) + AZ[(((i < 0 ? 0 : i) + by) % 26 + 26) % 26];
+      synth.play("select");
+    };
+    padLayer({
+      scene: this,
+      id: "password",
+      prio: 5,
+      when: () => this.pwOpen,
+      alive: () => box.active,
+      on: {
+        UP: () => spin(inp.value ? -1 : 0),
+        DOWN: () => spin(inp.value ? 1 : 0),
+        RIGHT: () => (inp.value = (inp.value || "a") + "a"),
+        LEFT: () => (inp.value = inp.value.slice(0, -1)),
+        A: check,
+        START: check,
+        B: close,
+      },
+    });
     this.events.once("shutdown", () => this.pwOpen && close());
   }
   private pwOpen = false;

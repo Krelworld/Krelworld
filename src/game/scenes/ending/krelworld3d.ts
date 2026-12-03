@@ -8,6 +8,13 @@ import { voice } from "../../audio/Voice";
 import { CHARACTERS } from "../../../data/characters";
 import type { Line } from "../../../data/types";
 import { K3_BENN, K3_CHANT, K3_GRONNY_DANCE, K3_KREZMAR, K3_LAND, K3_LUKE, K3_MIKEY, K3_POLSON, K3_REAL, K3_SANMIK, K3_SEQUEL } from "../../../content/krelworld3d";
+import { GLYPH, padOn } from "../../systems/padNav";
+
+/** Skip the 3D epilogue (a controller button, from the Ending scene); null when it isn't playing. */
+let skip3d: (() => void) | null = null;
+export function skipKrelworld3d() {
+  skip3d?.();
+}
 
 /**
  * THE 3D EPILOGUE. Out of the wormhole and into Krelworld, rendered as a PS2-era 3D game: low-res, fogged,
@@ -562,9 +569,11 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
   const fade = mk({ inset: "0", background: "#fff", opacity: "1", transition: "opacity 1.2s" });
   const card = mk({ inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff", textAlign: "center", opacity: "0", transition: "opacity 1s" });
   const skip = mk({ right: "2%", top: "1.5%", color: "#ffffff88", fontSize: "11px", pointerEvents: "auto", cursor: "pointer" });
-  skip.textContent = "skip ▶▶";
+  skip.textContent = padOn() ? `skip ▶▶ (${GLYPH.Y})` : "skip ▶▶";
   let skipped = false;
   skip.onclick = () => (skipped = true);
+  // (a controller skips it too: the Ending scene's pad layer calls this)
+  skip3d = () => (skipped = true);
   void barT;
   void barB;
 

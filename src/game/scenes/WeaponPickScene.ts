@@ -4,6 +4,8 @@ import { synth } from "../audio/Synth";
 import { FONT } from "../ui/theme";
 import { keysFor } from "../systems/keybinds";
 import { ammoLabel, weaponIcon, weaponList, type WeaponEntry } from "../ui/weapons";
+import { firstPad, GLYPH, padLayer, padText, readRaw } from "../systems/padNav";
+import { padFor } from "../systems/padbinds";
 
 /**
  * Hold SWAP: the world drops into slow motion and you pick a weapon.
@@ -42,7 +44,7 @@ export class WeaponPickScene extends Phaser.Scene {
     this.add.rectangle(480, 270, 960, 540, 0x05010c, compact ? 0 : 0.45).setInteractive().on("pointerdown", (_: unknown, __: unknown, ___: unknown, ev?: Phaser.Types.Input.EventData) => ev?.stopPropagation?.());
     if (compact) this.add.rectangle(480, bandY, 960, 78, 0x05010c, 0.55);
     if (!compact) this.add.text(480, 70, "CHOOSE YOUR WEAPON", { fontFamily: "Impact, sans-serif", fontSize: compact ? "20px" : "38px", color: "#67e8f9", stroke: "#001018", strokeThickness: compact ? 4 : 7 }).setOrigin(0.5);
-    if (!compact) this.add.text(480, 108, "(the world's slowed right down) · Tap one · or ←/→ and SPACE · or 1–9 · or let go of SWAP on it · ESC to cancel", { fontFamily: FONT, fontSize: "12px", color: "#cbd5e1" }).setOrigin(0.5);
+    if (!compact) this.add.text(480, 108, padText("(the world's slowed right down) · Tap one · or ←/→ and SPACE · or 1–9 · or let go of SWAP on it · ESC to cancel", `(the world's slowed right down) · ◀ ▶ then ${GLYPH.A} · or let go of SWAP on it · ${GLYPH.B} to cancel`), { fontFamily: FONT, fontSize: "12px", color: "#cbd5e1" }).setOrigin(0.5);
     // (the compact strip stays one row: a second one would fall off the bottom when the strip sits at the foot of the screen)
     const perRow = Math.min(compact ? 30 : 7, this.list.length);
     const rows = Math.ceil(this.list.length / perRow);
@@ -98,7 +100,28 @@ export class WeaponPickScene extends Phaser.Scene {
       const code = ev.code.replace(/^Key/, "").toUpperCase();
       if (names.includes(k) || names.includes(code)) this.pick(this.cur);
     });
+    // a controller: d-pad / stick move, A picks, B or Start cancels; letting go of the pad's SWAP (held to open this) picks
+    padLayer({ scene: this, on: { LEFT: "ArrowLeft", RIGHT: "ArrowRight", UP: "ArrowUp", DOWN: "ArrowDown", A: "Enter", B: () => this.close(), START: () => this.close() } });
+    this.padSwapHeld = this.swapHeldOnPad();
     synth.play("select");
+  }
+
+  /** Was the pad's SWAP button held when the picker opened (it opens on a long hold)? */
+  private padSwapHeld = false;
+
+  private swapHeldOnPad(): boolean {
+    const p = firstPad();
+    if (!p) return false;
+    const b = readRaw(p).buttons;
+    return padFor("swap").some((i) => b[i]);
+  }
+
+  update() {
+    if (!this.padSwapHeld || this.done) return;
+    if (!this.swapHeldOnPad()) {
+      this.padSwapHeld = false;
+      this.pick(this.cur);
+    }
   }
 
   private focus(i: number) {

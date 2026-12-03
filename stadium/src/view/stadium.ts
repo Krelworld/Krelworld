@@ -391,7 +391,11 @@ export class StadiumScene extends Phaser.Scene {
       this.finale.event(e);
       // Watching sped up: anything worth seeing brings it back to normal (a shot, the woodwork, a card,
       // a change, the ref going down), so you never miss the moment.
-      if (this.speed > 1 && !this.s.stadium!.custody && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_removed", "fb_save", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type)) this.dropSpeed(5000);
+      // (At 4x only what he did and the first floored referee: with a wired side the shots, saves and floorings came
+      // so often that 4x ran at 2x. Critic, 3 Dec.)
+      const big = ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
+      if (e.type === "fb_ref_down") this.refDownSeen = true;
+      if (this.speed > 1 && !this.s.stadium!.custody && (big || this.speed < 4 && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_save"].includes(e.type))) this.dropSpeed(5000);
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
@@ -2153,7 +2157,9 @@ export class StadiumScene extends Phaser.Scene {
         // (Not on top of whoever he's just learnt it from.)
         if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) this.pcLine = { text: e.mutter, until: performance.now() + 2600 };
         break;
-      case "scheme_cond": if (e.on) { this.stripLine("✓", e.text); this.audio.blip("step"); } break;
+      // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
+      // Critic, 3 Dec.)
+      case "scheme_cond": if (e.on && !this.condShown.has(e.text)) { this.condShown.add(e.text); this.stripLine("✓", e.text); this.audio.blip("step"); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
         // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
@@ -4939,6 +4945,8 @@ export class StadiumScene extends Phaser.Scene {
     this.rimSeen.add(id);
   }
   /** Reaction animations (the report's highest-value art): who's mid-reaction, which sheet, facing what. */
+  condShown = new Set<string>();
+  refDownSeen = false;
   react = new Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number }; hold?: { from: number; ms: number } }>();
   reactTo(e: any): void {
     const s = this.s, pcA = s.actors[s.stadium!.pc];
@@ -6329,7 +6337,7 @@ export class StadiumScene extends Phaser.Scene {
   openDose(dz: { pipe: "home" | "away"; max: number; arg: string }): void {
     const eng = dz.pipe === "home";
     // (What it does on the pitch: football/ai.ts rageOf. Wired, they go round lumping theirs; out for blood, the referee too.)
-    const what = ["", "wired till half-time: they go round lumping people", "wired all match: lumping people all match", "out for blood all match: theirs and the referee", "the whole bag. Out for blood all match: theirs and the referee"];
+    const what = ["", "wired till half-time: they go round lumping people", "wired all match: lumping people all match", "out for blood all match: theirs and the referee", "same as three, and none left for you"];
     const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All four lines" : `${["", "One line", "Two lines", "Three lines"][n]}`}: ${what[n]}</button>`).join("");
     this.sheet("dose", `<h2>Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
   }

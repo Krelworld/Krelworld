@@ -260,7 +260,12 @@ export function stepOfficials(w: World, m: MatchState): void {
   for (const id of m.officials.assistants) {
     const ar = s.actors[id], off = ar.off!;
     if (!available(ar, tick)) continue;
-    if (m.cfg.venue && (m.phase === "pre" || m.phase === "break")) continue;
+    // (Walked out with the teams, he goes to his touchline before the kick-off, not after it: at kick-off one stood in
+    // the centre circle beside the referee. Critic, 3 Dec. Still in the tunnel or the dressing room, he stays put.)
+    if (m.cfg.venue && (m.phase === "pre" || m.phase === "break")) {
+      if (m.phase === "pre" && Math.abs(ar.x) < HL && Math.abs(ar.y) < HW) moveTo(ar, clamp(ar.x, -HL / 2, HL / 2), off.line * (HW + 1), 3);
+      continue;
+    }
     const defTeam = ([0, 1] as TeamIdx[]).find((t) => dirOf(m, t) === -off.half)!;
     const xs = playing(s, m, defTeam).map((p) => p.x * off.half).sort((p, q) => q - p);
     const line = Math.max(xs.length > 1 ? xs[1] : 0, b.x * off.half, 0);

@@ -193,7 +193,7 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
   const who = cap2 ? cap2.name.split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()!.toUpperCase() : "";
   // (Fetched, the camera sits between him and the lad beside him.)
   // (At the hotel, framed up toward the wall where the lad goes down: lower, the parked coach's roof took half of it.)
-  const ds = cap2 && fetched(w, cap2) ? (pipe === "away" ? { x: drinkSpot(pipe).x + 0.8, y: drinkSpot(pipe).y - 0.8 } : { x: drinkSpot(pipe).x + 0.5, y: drinkSpot(pipe).y }) : cap2 ? { x: cap2.x, y: cap2.y } : end;
+  const ds = cap2 && fetched(w, cap2) ? (pipe === "away" ? { x: drinkSpot(pipe).x + 0.8, y: drinkSpot(pipe).y - 0.2 } : { x: drinkSpot(pipe).x + 0.5, y: drinkSpot(pipe).y }) : cap2 ? { x: cap2.x, y: cap2.y } : end;
   if (cap2 && fetched(w, cap2)) sc.vars[`fetch_${pipe}`] = tick + Math.round((CUT_HATCH + CUT_END) * 60) - 6;
   const beats = [
     ...(first ? [{ at: 0, ms: CUT_HATCH * 1000, cut: true, caption: "", x: h.x, y: h.y - 0.6 }] : []),
@@ -374,9 +374,9 @@ const DEF: SchemeDef = {
         const mate = s.match!.teams[teamOf(p)].squad.map((id) => s.actors[id]).filter((m) => m && m !== a && m.fb?.status === "playing" && !m.dead && fetched(w, m)).sort((m, n) => dist(m, a) - dist(n, a))[0];
         const put = (m: Actor, x: number, y: number, face: number) => { m.x = x; m.y = y; m.vx = m.vy = 0; m.facing = face; m.npc!.staged = tick + Math.round((CUT_DRINK + 1.5) * 60); m.npc!.bubble = null; m.npc!.told = 0; m.npc!.goal = null; m.npc!.path = []; if (m.fb) { m.fb.tx = m.x; m.fb.ty = m.y; } };
         put(a, q.x, q.y, Math.PI / 2);
-        // (At the hotel he stands up toward the wall, so the blow puts him on the dock in front of it: knocked east,
-        // he went down behind the parked coach's roof.)
-        if (mate) { if (p === "away") put(mate, q.x + 0.75, q.y - 0.6, Math.PI * 0.8); else put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9); }
+        // (At the hotel he stands off the captain's shoulder toward the street, so the blow lays him on open paving:
+        // knocked east he went down behind the coach's roof, knocked north behind the flower planter. Critic, 3 Dec.)
+        if (mate) { if (p === "away") put(mate, q.x + 0.85, q.y + 0.55, -Math.PI * 0.8); else put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9); }
       }
     }
     // The drinks go out.

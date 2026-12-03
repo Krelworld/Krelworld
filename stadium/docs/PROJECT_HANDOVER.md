@@ -45,6 +45,15 @@ Played on the deployed build (2 Dec 23:22), so some of it was already changed on
   thrower holds the moment it lands for about half a second (`react.hold`), so the cut catches the arm out. The strip
   saying what was fixed waits for the cut to end; the visitors' cut-away hides the parked coach so the floored
   team-mate is seen; the coke bag says how many lines are left; the delivery men's and gate guard's lines once a day.
+- **The critic's second round** (CRITIC_LOG.md, 3 Dec; checked afterwards by the builder only): at 4x only what Grozz
+  did and the first floored referee drop the speed (`dropSpeed`; at 2x everything as before), since with a wired side
+  4x was running at about 2x; each cue chip once a day (`condShown`: "The real referee's out of it" came up 22 times);
+  a line said to nobody in particular waits four minutes before anyone says it again (`npc.ts say`; a steward said
+  "Stay in your seat, please" 16 times), to Grozz's face as before; the visitors' team-mate falls on open paving;
+  the fourth line's row says it's the same as three; assistants go to their touchlines before kick-off
+  (`authority.ts`); Lenny goes round the pitch's corners, not across them. Left: the stab reads as a man crouched
+  over a body; text piles up for a moment straight after a cut-away; the tunnel shot of a man walking off can sit
+  under the next commentary line.
 
 Found on the way (the test run, not the owner): **the keep-off-the-pitch paths (last round) sent people through doors
 they can't open.** A copper given a tip-off went round to the tunnel by the staff door and stood at it for good,

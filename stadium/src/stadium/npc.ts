@@ -36,10 +36,13 @@ export function say(w: World, a: Actor, text: string, seconds = 3.5): void {
   // in certain alert situations"). A shout isn't heard again from anyone for twelve seconds, any other line
   // for four; the second man keeps his mouth shut and his body says it. Whatever asks, however often.
   if (PACE.calm && text.length > 2) {
-    const st = w.state.stadium!, at = (st.saidAt ??= {}), tick = w.state.tick, last = at[text];
-    if (last !== undefined && tick - last < (text.endsWith("!") ? 720 : 240)) return;
+    // (Said to nobody in particular, a line waits four minutes: a steward said "Stay in your seat, please" sixteen
+    // times in one match. Critic, 3 Dec. Said to Grozz's face, an answer can come again: he asked.)
+    const st = w.state.stadium!, at = (st.saidAt ??= {}), tick = w.state.tick, last = at[text], pc = w.state.actors[st.pc];
+    const toHim = !!pc && Math.hypot(pc.x - a.x, pc.y - a.y) < 2.5;
+    if (last !== undefined && tick - last < (toHim ? (text.endsWith("!") ? 720 : 240) : 14400)) return;
     at[text] = tick;
-    if (tick % 64 === 0) for (const k in at) if (tick - at[k] > 900) delete at[k];
+    if (tick % 64 === 0) for (const k in at) if (tick - at[k] > 14400) delete at[k];
   }
   a.npc.bubble = { text, until: w.state.tick + Math.round(seconds * 60) };
   w.bus.emit({ type: "say", t: w.state.tick, by: a.id, text });
@@ -315,9 +318,12 @@ function routine(w: World, a: Actor): void {
           { k: "go", ...SPOTS.tunnelBottom }, { k: "go", ...SPOTS.tunnelTop });
         return;
       }
+      // (Round the corners, not across them: going straight from a goal line to a touchline he cut through the
+      // corner of the pitch in play. Critic, 3 Dec.)
       const spots = [{ x: -20, y: 26.6 }, { x: 0, y: 26.6 }, { x: 20, y: 26.6 }, { x: 38.6, y: 12 }, { x: 38.6, y: -12 }, { x: 24, y: -26.8 }, { x: -24, y: -26.8 }, { x: -38.6, y: -12 }, { x: -38.6, y: 12 }];
-      const p = spots[n.stage++ % spots.length];
-      later({ k: "go", x: VENUE.id === "sf" ? -p.x : p.x, y: p.y }, { k: "wait", s: rndRange(r, 8, 18) });
+      const i = n.stage++ % spots.length, p = spots[i], q = spots[(i + spots.length - 1) % spots.length], fx = VENUE.id === "sf" ? -1 : 1;
+      const turn = Math.abs(p.x) > 30 !== Math.abs(q.x) > 30 ? [{ k: "go" as const, x: fx * (Math.abs(p.x) > 30 ? p.x : q.x), y: Math.abs(p.x) > 30 ? q.y : p.y }] : [];
+      later(...turn, { k: "go", x: fx * p.x, y: p.y }, { k: "wait", s: rndRange(r, 8, 18) });
       n.act = "cheer";
       return;
     }

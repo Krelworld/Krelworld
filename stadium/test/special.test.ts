@@ -12,7 +12,7 @@ import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
 import { schemeState, schemeThings } from "../src/stadium/schemes";
-import { plantSpots, plantView, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
+import { doseAsk, plantSpots, plantView, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
 
 const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i < seconds * 60; i++) { each?.(); stepGame(g); } };
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
@@ -74,13 +74,18 @@ test("the Visitors' Special: walk up to the plant and press the big button; no k
   // What he was told in plain English, and what he made of it.
   assert.ok(ev.some((e) => e.type === "scheme_cond" && e.text === "Whatever goes in here reaches Portugal's drinks."));
   assert.ok(ev.some((e) => e.type === "scheme_clue" && e.scheme === "special" && e.mutter === "Useful."));
-  // The payoff: a cut of four to six seconds, hatch then hotel dock, captions under fifty characters.
+  // The payoff, played whole (owner, 3 Dec): the hatch, poured at the hotel dock, then their captain drinks it and
+  // shows what it does. Under ten seconds; captions short enough to read.
   const cut = ev.find((e) => e.type === "scheme_play" && e.scheme === "special")!;
   const ms = cut.beats.reduce((n: number, b: any) => n + b.ms, 0);
-  assert.ok(ms >= 4000 && ms <= 6000, `the cut is ${ms} ms`);
-  assert.ok(cut.beats.every((b: any) => b.cut && b.caption.length < 50));
-  assert.equal(cut.beats[cut.beats.length - 1].caption, "MEANWHILE: PORTUGAL'S DRINKS");
-  assert.ok(Math.hypot(cut.beats[1].x - PLANT.dock.x, cut.beats[1].y - PLANT.dock.y) < 0.01, "it ends on the hotel's dock");
+  assert.ok(cut.whole && ms >= 6000 && ms <= 9000, `the cut is ${ms} ms`);
+  assert.ok(cut.beats.every((b: any) => b.cut && b.caption.length < 96));
+  assert.equal(cut.beats[1].caption, "MEANWHILE: PORTUGAL'S DRINKS");
+  assert.ok(Math.hypot(cut.beats[1].x - PLANT.dock.x, cut.beats[1].y - PLANT.dock.y) < 0.01, "poured on the hotel's dock");
+  assert.match(cut.beats[2].caption, /^[A-Z' -]+: "Now it's time for our special drink\."$/);
+  const drunk = ev.find((e) => e.type === "special_drunk")!;
+  assert.ok(drunk && drunk.by === cut.drinker && drunk.team === 1, "and he drinks it");
+  assert.ok(ev.some((e) => e.type === "special_spike" && e.pipe === "away" && e.token === "rocket_tonic"), "with a word from Grozz as it goes in");
   // The state: written when the drinks were served, half a minute after the token went in; announced; and his chain.
   const put = ev.find((e) => e.type === "special_in")!, served = ev.find((e) => e.type === "special_served")!, fs = ev.find((e) => e.type === "fstate" && e.id === "hyper")!;
   assert.ok(served.t - put.t >= SERVE_SECS * 60 && served.t - put.t < SERVE_SECS * 60 + 30, "half a minute after it went in");
@@ -126,7 +131,7 @@ test("the plant: stood at a hatch with a token, the hatch is the big button, and
   fresh.press(/^Take a Rocket Tonic$/);
   assert.deepEqual(board(fresh.w), [], "nor with it in his hand");
   fresh.press(/^Put in VISITORS pipe$/);
-  assert.equal(board(fresh.w).length, 1); assert.match(board(fresh.w)[0], /^VISITORS · SERVED IN 0:(30|29)$/);
+  assert.equal(board(fresh.w).length, 1); assert.match(board(fresh.w)[0], /^VISITORS · SERVED IN 0:0[5-7]$/);
   run(fresh.g, SERVE_SECS + 1);
   assert.deepEqual(board(fresh.w), ["ALSO TAKES SYRUP, POWDER, WORSE"]);
   void sc;
@@ -146,7 +151,7 @@ test("the plant: each token is one football state, on whichever side's pipe it w
     assert.equal(o.label, `Put in ${pipe === "away" ? "VISITORS" : "HOME"} pipe`);
     const hint = whatItDoes(w, pc, o);
     // (Sick says what will be seen and where, which takes a second line: the vat, WP after 8.)
-    assert.ok(hint.startsWith(`${pipe === "away" ? "Portugal" : "England"} drink the ${tk.name}.`) && hint.length <= (id === "sick" ? 96 : 72), hint);
+    assert.ok(hint.startsWith(`${pipe === "away" ? "Portugal" : "England"} drink the ${tk.name}.`) && hint.length <= (id === "sick" || tk.def === "powder" ? 96 : 72), hint);
     if (id === "sick") assert.match(hint, /spew and shit themselves on the pitch/); else assert.equal(/all match/.test(hint), whole, hint);
     assert.equal(dispatch(w, o.action!).ok, true);
     assert.equal(it.loc.k, "gone", "it's gone into the machine");
@@ -163,42 +168,17 @@ test("the plant: each token is one football state, on whichever side's pipe it w
   }
 }));
 
-test("the plant: the wrong pipe does it to England, and the lever undoes it until the drinks are served", () => calm(() => {
-  // Down the wrong pipe and left there: England get it.
+test("the plant: the wrong pipe does it to England, straight away; one token a pipe; the last drink wins", () => calm(() => {
+  // Down the wrong pipe: England get it, there and then (no lever now: they drink it as he watches).
   { const { g, w, pc, ev, stand, give, press } = atPlant("special-wrong-1");
     give("sleepy_syrup"); stand("home");
     assert.equal(press(/^Put in HOME pipe$/).ok, true);
-    run(g, 6);
-    assert.ok(ev.some((e) => e.type === "scheme_line" && /Wrong pipe/.test(e.text)), "he notices");
-    assert.equal(main(g, pc)!.label, "Flush the HOME pipe", "and putting it right is the big button");
-    assert.equal(whatItDoes(w, pc, main(g, pc)!), "It comes back out. Nobody drinks it.");
-    run(g, SERVE_SECS);
+    assert.ok(ev.some((e) => e.type === "special_spike" && e.pipe === "home"), "he says something as it goes in");
+    assert.ok(!opt(g, pc, /^Flush/), "there's no lever");
+    run(g, SERVE_SECS + 1);
     assert.ok(hasState(w, "lethargic", 0), "England are half asleep"); assert.ok(!hasState(w, "lethargic", 1));
     assert.ok(ev.some((e) => e.type === "scheme_news" && /^ENGLAND'S DRESSING ROOM/.test(e.text)));
-    assert.ok(!opt(g, pc, /^Flush/), "too late for the lever");
     assert.ok(preparations(w).some((p) => p.id === "home" && p.who === "England"), "and it's down as England's"); }
-  // Flushed in time: nothing's served, the token's back in his hand, and it can go down the right one.
-  { const { g, w, s, pc, ev, stand, give, press, sc } = atPlant("special-wrong-2");
-    give("sleepy_syrup"); stand("home");
-    press(/^Put in HOME pipe$/);
-    run(g, 10);
-    assert.equal(pc.hand, null);
-    assert.equal(press(/^Flush the HOME pipe$/).ok, true);
-    assert.equal(s.items[pc.hand!]?.def, "sleepy_syrup", "it comes back out");
-    assert.equal(plantView(w)!.pipes.home, null);
-    run(g, SERVE_SECS + 5);
-    assert.ok(!hasState(w, "lethargic", 0) && !(s.stadium!.fstates ?? []).length, "nobody drank anything");
-    assert.ok(!ev.some((e) => e.type === "special_served"));
-    stand("away");
-    assert.equal(main(g, pc)!.label, "Put in VISITORS pipe");
-    dispatch(w, main(g, pc)!.action!);
-    // The lever's there for the right pipe too, but never as the big button: a second tap mustn't undo the first.
-    run(g, 6);
-    assert.ok(opt(g, pc, /^Flush the VISITORS pipe$/)); assert.ok((opt(g, pc, /^Flush the VISITORS pipe$/)!.priority) <= 0);
-    assert.notEqual(main(g, pc)?.label, "Flush the VISITORS pipe");
-    run(g, SERVE_SECS);
-    assert.ok(hasState(w, "lethargic", 1) && !hasState(w, "lethargic", 0));
-    assert.ok(sc.vars.done_away && !sc.vars.done_home); }
   // One token per pipe at a time; a later serving replaces an earlier one.
   { const { g, w, pc, stand, give, press } = atPlant("special-wrong-3");
     give("rocket_tonic"); stand("away"); press(/^Put in VISITORS pipe$/);
@@ -256,10 +236,9 @@ test("Home Advantage: the same plant, England's pipe, any time; it's in his prep
   stand("home");
   assert.equal(main(g, pc)!.label, "Put in HOME pipe");
   dispatch(w, main(g, pc)!.action!);
-  run(g, 8);
-  assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "home" && e.beats[e.beats.length - 1].caption === "MEANWHILE: ENGLAND'S DRINKS"));
-  assert.ok(ev.some((e) => e.type === "scheme_line" && /Get that down you/.test(e.text)));
-  assert.notEqual(main(g, pc)?.label, "Flush the HOME pipe", "on purpose: the lever isn't the big button");
+  run(g, 1);
+  assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "home" && e.beats.some((b: any) => b.caption === "MEANWHILE: ENGLAND'S DRINKS")));
+  assert.ok(ev.some((e) => e.type === "special_spike" && e.pipe === "home" && e.token === "rocket_tonic"));
   // (Looking at the pipes started the Visitors' Special too: that's on his list as under way.)
   assert.deepEqual(preparations(w).filter((p) => p.id === "home").map((p) => [p.id, p.who, p.state]), [["home", "England", "under way"]]);
   run(g, SERVE_SECS);
@@ -295,6 +274,37 @@ test("the plant: Ronson, fed, leaves a token behind; and the yard still works ro
   }
   for (const [from, to] of [[{ x: -28, y: 72 }, { x: -20, y: 55 }], [{ x: -34.8, y: 68 }, { x: -28, y: 69.5 }], [{ x: -28, y: 70 }, { x: 0, y: 50 }], [{ x: 83, y: -7 }, { x: 76.2, y: -12.6 }]])
     assert.ok(findPath(from.x, from.y, to.x, to.y).length > 0, `a way from ${from.x},${from.y} to ${to.x},${to.y}`);
+}));
+
+test("coke at the pipe: he's asked how much (up to the four in a bag); three lines and their captain's out for blood", () => calm(() => {
+  const { g, w, s, pc, ev, stand, give, sc } = atPlant("special-dose");
+  const bag = give("powder"); bag.uses = 4;
+  stand("away");
+  const dz = doseAsk(w, pc)!;
+  assert.deepEqual([dz.pipe, dz.max], ["away", 4]);
+  // Three of the four go in; the last line stays in the bag, in his hand.
+  assert.equal(dispatch(w, { verb: "scheme", actor: pc.id, arg: dz.arg, amount: 3 }).ok, true);
+  assert.equal(bag.uses, 1); assert.equal(pc.hand, bag.id);
+  assert.equal(ev.find((e) => e.type === "special_spike")!.dose, 3);
+  run(g, SERVE_SECS + 1);
+  assert.ok(hasState(w, "hyper", 1));
+  const drunk = ev.find((e) => e.type === "special_drunk")!;
+  assert.equal(drunk.dose, 3);
+  const kill = (s.stadium!.mstates ?? []).find((x) => x.id === "talk" && x.kind === "kill" && x.team === 1);
+  assert.ok(kill && kill.who.length >= 9, "out to hurt people, the lot of them");
+  const play = ev.find((e) => e.type === "scheme_play" && e.scheme === "special")!;
+  assert.match(play.beats[play.beats.length - 1].caption, /knife/);
+  // One line, England's pipe: wired till half-time, nobody hurt.
+  const b = atPlant("special-dose-1"), bag2 = b.give("powder"); bag2.uses = 2;
+  b.stand("home");
+  const d2 = doseAsk(b.w, b.pc)!;
+  assert.equal(d2.max, 2);
+  dispatch(b.w, { verb: "scheme", actor: b.pc.id, arg: d2.arg, amount: 1 });
+  run(b.g, SERVE_SECS + 1);
+  assert.ok(hasState(b.w, "hyper", 0)); assert.equal(b.sc.vars.half_home, 1, "a half's worth");
+  assert.ok(!(b.s.stadium!.mstates ?? []).some((x) => x.kind === "kill"));
+  assert.equal(bag2.uses, 1);
+  void sc;
 }));
 
 test("the Visitors' Special is the same every time for the same seed", () => calm(() => {

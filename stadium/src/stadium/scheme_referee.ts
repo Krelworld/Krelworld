@@ -222,8 +222,16 @@ const DEF: SchemeDef = {
       // Backed, he carries on while the real one's kept off; invited or wearing him, nobody asks at all.
       if (v === "crowned" && sc.done) sc.vars.stands = on && look && !here(how) ? 2 : 0;
       if (v === "invited" || (v === "him" && !sc.vars.slip)) sc.vars.stands = on && look && (v === "invited" || how === "wearing him") ? 2 : 0;
-      // The one thing that makes a borrowed face slip: somebody official looking at it from a yard away.
-      if (v === "him" && !sc.vars.slip && on && f.downUntil <= tick && dist(f, pc) < 3) {
+      // The one thing that makes a borrowed face slip: somebody official looking at it from a yard away, for a
+      // moment. He says so first, from a few strides off, so it never comes out of nowhere (owner, 3 Dec: "I'd be
+      // waiting for ages with no problem then get arrested"); walk away and it passes.
+      if (v === "him" && !sc.vars.slip && on && f.downUntil <= tick && !f.dead) {
+        const d = dist(f, pc);
+        if (d < 9 && (!sc.vars.eye || tick - sc.vars.eye > 60 * 40)) { sc.vars.eye = tick; say(w, f, ["Ref? Over here a sec. Your face looks... loose.", "Hang on, ref. Let me have a proper look at you.", "Ref. Something's up with your face. Come here."][(tick >> 6) % 3], 3.4); }
+        // (When he came within a yard, plus one: this runs twice a second, so it's timed, not counted.)
+        sc.vars.close = d < 3 ? sc.vars.close || tick + 1 : 0;
+      }
+      if (v === "him" && !sc.vars.slip && on && f.downUntil <= tick && !f.dead && sc.vars.close && tick - sc.vars.close >= 50) {
         sc.vars.slip = 1; sc.vars.stands = 0;
         say(w, f, "That's his face. That's not his head.", 4);
         stewards(w, 3); linkCause(w, sc.cause, "THE FOURTH OFFICIAL LOOKS TOO CLOSELY", f); news(w, "THE REFEREE'S FACE COMES AWAY IN THE FOURTH OFFICIAL'S HAND");
@@ -258,6 +266,7 @@ const DEF: SchemeDef = {
     if (up && sc.clues.tea) out.push({ ...up, z: 1.5, mark: urn!.spiked ? "something in it" : "his half-time tea" });
     if (li && sc.clues.whistle && SHOPS.pawn.stock.whistle) out.push({ x: li.x, y: li.y, z: 1.9, mark: "his spare whistle" });
     if (sc.clues.fourth && !sc.done) out.push({ x: f.x, y: f.y, z: 1.9, mark: sc.met.backed ? "would back the fat one" : "can't tell them apart" });
+    if (sc.variant === "him" && !sc.vars.slip && f && !f.dead && looks(w)) out.push({ x: f.x, y: f.y, z: 1.9, mark: "looks at faces up close: keep off him" });
     return out;
   },
 };

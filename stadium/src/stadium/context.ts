@@ -1,6 +1,7 @@
 // What the player could do right now, given where he is and what he holds.
 // The view shows the best one on the action button and the rest in a list.
 import { schemeOptions } from "./schemes";
+import { doseAsk } from "./scheme_special";
 import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { sharpInHand } from "./knife";
@@ -343,6 +344,8 @@ export function itemOptions(w: World, pc: Actor, it: Item): Option[] {
   if (it.loc.k === "worn") add("Take off", "remove");
   if (can(it, "consume")) add(def.props.includes("food") ? "Eat" : "Drink", "consume");
   if (it.def === "powder" && possibleVerbs(w, { actor: pc.id }).includes("line")) out.unshift({ label: `Do a line (${it.uses ?? 4} left)`, priority: 1, action: { verb: "line", actor: pc.id } });
+  // At an open pipe it goes in the pipe first (the scene asks how much).
+  { const dz = it.def === "powder" ? doseAsk(w, pc) : null; if (dz) out.unshift({ label: `Put some in the ${dz.pipe === "home" ? "HOME" : "VISITORS"} pipe`, priority: 2, action: { verb: "scheme", actor: pc.id, arg: dz.arg } }); }
   // Dropping is offered only where it does something (owner, 2 Dec): food on the floor brings the dog; a thing too
   // big for a pocket has to be put down somewhere.
   if (def.props.includes("food")) add("Drop it for the dog", "drop");

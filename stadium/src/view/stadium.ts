@@ -16,6 +16,7 @@ import type { TeamIdx } from "../football/types";
 import { playing } from "../football/util";
 import { Announcer } from "../stadium/announcer";
 import { isNaked } from "../stadium/naked";
+import { doseAsk } from "../stadium/scheme_special";
 import { Drain } from "./drain";
 import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
@@ -2117,6 +2118,15 @@ export class StadiumScene extends Phaser.Scene {
       case "scheme_cond": if (e.on) { this.stripLine("✓", e.text); this.audio.blip("step"); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
+        // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
+        if (e.whole) {
+          const bs = (e.beats as { at: number; ms: number; cut: boolean; caption: string; x: number; y: number }[]).filter((b) => b.cut);
+          if (!bs.length) break;
+          if (this.speed > 1) this.setSpeed(1);
+          const t0 = bs[0].at ?? 0, go = () => this.playScene(bs.map((b, i) => ({ ms: Math.min(b.ms, 4000), focus: { x: b.x, y: b.y }, caption: b.caption, zoomAdd: i ? 1 : 0 })), true);
+          if (t0 > 0.05) setTimeout(go, t0 * 1000); else go();
+          break;
+        }
         // Only the last look, and only when it happens (the beats before it play out in the world, unwatched):
         // runs of beats in the one place count as one look, up to three seconds of it.
         const cuts = (e.beats as { at: number; ms: number; cut: boolean; caption: string; x: number; y: number }[]).filter((b) => b.cut && this.distTo(b.x, b.y) > 9);
@@ -2213,6 +2223,8 @@ export class StadiumScene extends Phaser.Scene {
   chainStrap(links: string[], label?: string, tries = 0) {
     if (links.length < 2) return;
     if (this.boothHolds() && tries < 8) { setTimeout(() => this.chainStrap(links, label, tries + 1), 1500); return; }
+    // (Not over a cut-away's caption: one piece of writing at a time. It waits for the picture to come back.)
+    if (this.sceneOn && tries < 12) { setTimeout(() => this.chainStrap(links, label, tries + 1), 700); return; }
     const el = $("chainStrap");
     // Short: how long it's got, and the last two links (the whole thing is in the replay and the paper).
     const shown = label ? links : links.slice(-1);
@@ -4606,8 +4618,10 @@ export class StadiumScene extends Phaser.Scene {
   sceneQ: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void; long?: boolean }[] = [];
   sceneOn = false;
   /** A short run of camera beats with captions. Tap to skip. Never while you're being chased. */
-  playScene(steps: StadiumScene["sceneQ"]): void {
+  playScene(steps: StadiumScene["sceneQ"], whole = false): void {
     if (this.sceneOn || this.pursuers.length || this.cine || this.callOn) return; // (nor behind a ringing phone)
+    // (Asked for whole: every beat, in order, wherever it is. The pipes' payoff is the only one.)
+    if (whole) { this.sceneQ = steps.slice(); this.sceneOn = true; document.body.classList.add("scene"); this.nextBeat(); return; }
     // Short (owner, 3 Dec: "there should be some cause and effect, but the cutscene is too long and distracting"):
     // nothing that's already on screen, and of the rest only the last look (the effect), a couple of seconds.
     const far = steps.filter((b) => this.distTo(b.focus.x, b.focus.y) > 9);
@@ -5375,6 +5389,8 @@ export class StadiumScene extends Phaser.Scene {
         return;
       }
     }
+    // Coke into a pipe: how much of the bag first (owner, 3 Dec: "ask you how much of the bag to put in there").
+    if (opt.action?.verb === "scheme" && opt.action.amount === undefined) { const dz = doseAsk(this.w, this.pc); if (dz && opt.action.arg === dz.arg) { this.openDose(dz); return; } }
     if (opt.sheet?.kind === "scope") { this.enterScope(); return; }
     if (opt.sheet?.kind === "phone") { this.openPhone(); return; }
     if (opt.sheet) { const k = opt.sheet.kind; k === "shop" ? this.openShop(opt.sheet.who, true) : k === "bet" ? (this.greet(opt.sheet.who), this.openBet()) : k === "rumour" ? this.openRumour(opt.sheet.who) : k === "report" ? this.openReport() : k === "loot" ? this.openLoot(opt.sheet.who) : this.openBribe(opt.sheet.who); return; }
@@ -6217,7 +6233,14 @@ export class StadiumScene extends Phaser.Scene {
     const t = this.s.actors[who];
     const amounts = [10, 20, 50, 100, 200, 400].filter((a) => a <= this.pc.money);
     this.sheet("bribe", `<h2>Offer ${esc(personName(t))} money</h2><p>You have £${this.pc.money}. They might take it. They might not.</p><div class="list">${amounts.map((a) => `<button data-bribe="${a}" data-who="${who}">£${a}</button>`).join("") || "<p>You can't afford anything.</p>"}</div>`);
+  }  /** How much of the bag goes in the pipe: a line at a time, up to the four in a bag, each saying what it does. */
+  openDose(dz: { pipe: "home" | "away"; max: number; arg: string }): void {
+    const eng = dz.pipe === "home";
+    const what = ["", "wired till half-time", "wired all match", "wired all match, and out for blood", "the whole bag. Wired all match, out for blood"];
+    const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All four lines" : `${["", "One line", "Two lines", "Three lines"][n]}`}: ${what[n]}</button>`).join("");
+    this.sheet("dose", `<h2>Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
   }
+
 
   // ---------- The look ----------
   /** What the outfit says about you: what it gets you into, who sees through it, how much you stand out. */
@@ -7019,6 +7042,7 @@ export class StadiumScene extends Phaser.Scene {
         if (d.loot === "all") this.closeSheet(); else this.openLoot(d.who!);
         return;
       }
+      if (d.dose) { const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: d.arg!, amount: +d.dose }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.bribe) { const r = dispatch(this.w, { verb: "bribe", actor: this.pc.id, target: { k: "actor", id: d.who! }, amount: +d.bribe }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.tab) { this.openBag(d.tab as "items" | "wardrobe"); return; }
       if (d.tile) { this.hands.useTile(d.tile, b); return; }

@@ -17,6 +17,10 @@ interface Host {
   add: Phaser.GameObjects.GameObjectFactory;
   audio: { play(name: any, volume?: number, opts?: { rate?: number; minGap?: number }): number };
   pcLine: { text: string; until: number } | null;
+  /** Reaction animations (stadium.ts): who, which sheet, facing what. */
+  react: Map<string, { sheet: string; at: number; dur: number; face?: { x: number; y: number } }>;
+  trauma: number;
+  spray(x: number, y: number, z: number, dx: number, dy: number, n: number, size: number): void;
 }
 type G = Phaser.GameObjects.Graphics;
 type P3 = { x: number; y: number; z: number };
@@ -56,12 +60,38 @@ function kit(sc: Host): Kit {
   return k;
 }
 
+const said = new Map<string[], number>();
+const AWAY: Record<string, string[]> = {
+  filth: ["Enjoy your piss and shit, you fucking foreign cunts.", "There you go, lads. Proper English hospitality.", "Get that down you, you continental shitbags."],
+  powder: ["Bit of Bolivian for the Bolivians. Or whoever you are.", "Have a bit of that, you greasy bastards.", "Go on. Go fucking mental, you foreign wankers."],
+  rocket_tonic: ["Drink up, you foreign ponces.", "Cheers, you cunts."],
+  sleepy_syrup: ["Night night, you foreign cunts.", "Sweet dreams, you slags."],
+  dodgy_electrolytes: ["Have a sip of that, you dozy twats.", "Electrolytes. Whatever the fuck they are."],
+};
+const HOME: Record<string, string[]> = {
+  filth: ["...Shit. That's ours. Builds character, that.", "It's only a bit of shit, lads. Toughen you up."],
+  powder: ["Proper English breakfast for the lads.", "Bit of marching powder. For the boys.", "Go on, lads. Fucking kill 'em."],
+  rocket_tonic: ["Get that down you, lads.", "That's for England, that."],
+  sleepy_syrup: ["...Was that ours? That was ours.", "They'll be fine. Probably."],
+  dodgy_electrolytes: ["Brain food, lads.", "...Which pipe was that?"],
+};
+function spikeLines(token: string, pipe: Pipe, dose: number): string[] {
+  const k = token === "ronson_filth" || token === "pint_filth" ? "filth" : token;
+  const pool = (pipe === "home" ? HOME : AWAY)[k] ?? ["In you go."];
+  // (Coke: the heavy end of the bag gets the heavy end of the pool.)
+  return token === "powder" && dose >= 3 ? pool.slice(-1) : token === "powder" ? pool.slice(0, -1) : pool;
+}
+/** Their captain with it in his hand: who, what, and when it's at his lips. */
+let drinking: { id: string; token: string; t0: number } | null = null;
+const TINT: Record<string, number> = { powder: 0xbfe0ff, ronson_filth: 0x5a3a1a, pint_filth: 0x8a6a24, rocket_tonic: 0xd83424, sleepy_syrup: 0x683eaa, dodgy_electrolytes: 0x28beb8 };
+
 /** Each frame, once the world's drawn. */
 export function drawHydro(sc: Host): void {
   const v = plantView(sc.w);
   if (!v) return;
   const { g, p3, labels } = kit(sc), P = sc.P, pc = sc.pc, sp = plantSpots(), now = performance.now(), u = P.S / 32;
   g.clear();
+  drawCup(sc, g, p3);
   const X = (p: P3) => P.sx(p.x, p.y), Y = (p: P3) => P.sy(p.x, p.y, p.z);
   const near = (p: { x: number; y: number }, r: number) => !!pc && Math.hypot(pc.x - p.x, pc.y - p.y) < r;
   const T = HYDRO.top, zr = (sp.y0 + sp.y1) / 2, mouth = (p: Pipe): P3 => ({ x: sp[p].x, y: sp.y1 + 0.17, z: 1.02 });
@@ -102,6 +132,19 @@ export function drawHydro(sc: Host): void {
       const zb = end.y - 0.8, px = end.x - (sp.flip ? -0.58 : 0.58), t = (pv.since - (STAMP_SECS - 0.9)) / 0.9;
       if (t > 0) { const q = along([{ x: px, y: zb + 0.22, z: 0.1 }, { x: px, y: zb + 0.22, z: 1.25 }, { x: tapX, y: zb + 0.22, z: 1.25 }], t); p3?.at(q.x, q.y + 0.2, 0.3); g.fillStyle(INK, 1).fillEllipse(X(q), Y(q), 17 * u, 16 * u); g.fillStyle(HYDRO.away, 1).fillEllipse(X(q), Y(q), 14 * u, 13 * u); }
     }
+    // Poured: from the tap into a row of cups, once the mark's landed.
+    if (pv && pv.stamped) {
+      const tp = (pv.since - STAMP_SECS) / 1.3, col = TINT[pv.token] ?? 0xffffff;
+      const tap: P3 = { x: tapX, y: end.y + 0.2, z: 1.0 };
+      for (let i = 0; i < 3; i++) {
+        const c: P3 = { x: tapX + (i - 1) * 0.32, y: end.y + 0.5, z: 0.75 }, f = Math.max(0, Math.min(1, tp * 3 - i));
+        p3?.at(c.x, c.y, 0.2);
+        const cx = X(c), cy = Y(c);
+        if (f > 0 && f < 1) { g.lineStyle(3 * u, INK, 1).lineBetween(cx, Y({ ...c, z: 1.0 }), cx, cy - f * 10 * u); g.lineStyle(2 * u, col, 1).lineBetween(cx, Y({ ...c, z: 1.0 }), cx, cy - f * 10 * u); }
+        cup(g, cx, cy, u * 0.8, f, col);
+      }
+      void tap;
+    }
     const mark = pv ? (pv.stamped ? pv.token : "") : v.got[p];
     if (!mark) continue;
     // The mark: lands with a bang, then stays on the crate for as long as that's what they're drinking.
@@ -111,6 +154,30 @@ export function drawHydro(sc: Host): void {
     g.fillStyle(INK, 1).fillCircle(x, y, 10.5 * u * pop); g.fillStyle(0xfff3c4, 1).fillCircle(x, y, 9 * u * pop);
     glyph(g, mark, x, y, u * 0.62 * pop);
   }
+}
+
+/** A plastic pint pot, `full` of the stuff (0..1), at screen x,y (its foot), `tilt` radians off upright. */
+function cup(g: G, x: number, y: number, u: number, full: number, col: number, tilt = 0): void {
+  const pt = (dx: number, dy: number) => ({ x: x + (dx * Math.cos(tilt) - dy * Math.sin(tilt)) * u, y: y + (dx * Math.sin(tilt) + dy * Math.cos(tilt)) * u });
+  const quad = (a: number, b: number, c: number, d: number, top: number, bot: number) => [pt(a, bot), pt(b, bot), pt(c, top), pt(d, top)];
+  const poly = (q: { x: number; y: number }[], fill: number, alpha = 1) => g.fillStyle(fill, alpha).fillPoints(q as unknown as Phaser.Math.Vector2[], true);
+  poly(quad(-4.5, 4.5, 6.5, -6.5, -15, 1), INK);
+  poly(quad(-3.5, 3.5, 5.2, -5.2, -13.8, 0), 0xe6eef2, 0.95);
+  if (full > 0) { const top = -12.5 * full; poly(quad(-3.5, 3.5, 3.5 + 1.7 * full, -3.5 - 1.7 * full, top, 0), col); g.fillStyle(0xffffff, 0.7).fillRect(pt(-2, top + 1).x, pt(-2, top + 1).y, 1.5 * u, 1.5 * u); }
+  g.fillStyle(0xffffff, 0.5).fillRect(pt(-4.5, -12).x, pt(-4.5, -12).y, 1 * u, 9 * u);
+}
+/** The captain's cup: raised as he says it, tipped back as it goes down, then gone. */
+function drawCup(sc: Host, g: G, p3: Paint3D | null): void {
+  if (!drinking) return;
+  const a = sc.w.state.actors[drinking.id], now = performance.now(), age = (now - drinking.t0) / 1000;
+  if (!a || age > 3.2) { if (age > 3.2) drinking = null; return; }
+  if (age < -0.2) return;
+  // Held up at his chest for the toast, then to his mouth and back it goes; then dropped (coke: flung).
+  const P = sc.P, u = P.S / 32, tip = Math.max(0, Math.min(1, (age - 1.3) / 0.5)), gone = Math.max(0, age - 1.9);
+  if (gone > 0.5) return;
+  const ox = 0.32 - 0.22 * tip + (drinking.token === "powder" ? gone * 5 : 0), z = 1.05 + 0.4 * tip + (drinking.token === "powder" ? gone * 2 - gone * gone * 6 : -gone * 2);
+  p3?.at(a.x + ox, a.y + 0.15, 0.2);
+  cup(g, P.sx(a.x + ox, a.y + 0.15), P.sy(a.x + ox, a.y + 0.15, Math.max(0, z)), u * 0.8, 1 - tip, TINT[drinking.token] ?? 0xffffff, -tip * 2.2 - gone * 9);
 }
 
 /** The plant with no 3D world to stand in: boxes and thick lines in its colours, and its three words. */
@@ -155,6 +222,29 @@ export function hydroEvent(sc: Host, e: any): void {
       // (The scene's own scheme handler taps as it goes in: that, a gulp, and one note when the mark lands.)
       later(300, () => a.play("gulp", 0.5));
       later(STAMP_SECS * 1000, () => a.play("detector_ok", 0.45));
+      break;
+    case "special_spike": {
+      // What he says as it goes in (owner, 3 Dec: "a little phrase when he spikes the pump"). Never the same twice running.
+      const pool = spikeLines(e.token, e.pipe, e.dose ?? 0), k = (said.get(pool) ?? -1) + 1;
+      said.set(pool, k);
+      sc.pcLine = { text: pool[k % pool.length], until: performance.now() + 2400 };
+      break;
+    }
+    case "scheme_play":
+      if (e.scheme === "special" && e.whole && e.drinker) drinking = { id: e.drinker, token: e.token, t0: performance.now() + e.drinkAt * 1000 };
+      break;
+    case "special_drunk": {
+      a.play("gulp", 0.8);
+      // Three lines of it: instantly violent. With nobody of his own beside him (the sim floors one if there is),
+      // he lays into the drinks machine: a punch, then a boot.
+      break;
+    }
+    case "fb_clattered":
+      // Three lines down him and he decks the nearest of his own: the crack, the blood, the lad on the floor.
+      if (drinking && e.by === drinking.id) {
+        const v = sc.w.state.actors[e.on], by = sc.w.state.actors[e.by];
+        if (v && by) { const dx = v.x - by.x, dy = v.y - by.y, d = Math.hypot(dx, dy) || 1; later(250, () => { a.play("punch", 1); a.play("bodyfall", 0.8); sc.trauma = Math.min(1, sc.trauma + 0.4); sc.spray(v.x, v.y, 1.6, dx / d, dy / d, 22, 1.4); }); }
+      }
       break;
     case "special_flush": a.play("drain", 0.45); break;
     case "special_take": a.play("pickup", 0.5); break;

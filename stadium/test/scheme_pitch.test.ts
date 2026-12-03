@@ -253,7 +253,7 @@ test("the referee's dead and Grozz is wearing him: nobody asks, until the fourth
   assert.ok(lines(ev).includes("You all right, ref? You look tired."));
   assert.equal(rule("penalty"), true);
   assert.ok(ev.some((e) => e.type === "impostor_ruling" && e.kind === "penalty"), "his word's the referee's");
-  stand(fourth.x + 1.5, fourth.y); run(g, 1, () => stand(fourth.x + 1.5, fourth.y));
+  stand(fourth.x + 1.5, fourth.y); run(g, 2, () => stand(fourth.x + 1.5, fourth.y)); // (a moment up close, after his warning)
   assert.equal(sc.vars.slip, 1);
   assert.ok(lines(ev).includes("That's his face. That's not his head."));
 }));

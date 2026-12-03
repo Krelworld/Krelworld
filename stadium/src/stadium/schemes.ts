@@ -9,7 +9,7 @@
 // actions a scheme adds, the beat sequencer, and what the notebook and Instinct show (only what Grozz has
 // found out; an unknown link is a question mark, never an arrow to the next thing).
 import type { World } from "../core/world";
-import type { Actor } from "../core/types";
+import type { Action, Actor } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import { linkCause, rootCause } from "./cause";
 
@@ -27,7 +27,8 @@ export interface SchemeAction {
   id: string; label: string; hint: string; priority: number;
   /** Null: it's on offer. Anything else: not here, not now. */
   can: (w: World, pc: Actor, sc: SchemeState) => string | null;
-  run: (w: World, pc: Actor, sc: SchemeState) => void;
+  /** (`act`: the action as dispatched, for an amount chosen on a sheet.) */
+  run: (w: World, pc: Actor, sc: SchemeState, act?: Action) => void;
 }
 export interface Beat {
   /** Seconds it holds. */
@@ -86,7 +87,7 @@ export function installSchemes(): void {
     },
     perform: (w, act, actor) => {
       const [sid, aid] = (act.arg ?? "").split(":"), def = DEFS.find((d) => d.id === sid)!, sc = schemeState(w, sid)!;
-      def.actions.find((x) => x.id === aid)!.run(w, actor, sc);
+      def.actions.find((x) => x.id === aid)!.run(w, actor, sc, act);
     },
   });
 }

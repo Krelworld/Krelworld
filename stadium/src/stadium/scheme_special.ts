@@ -14,9 +14,9 @@
 //   Ronson Filth        sick                     sick                      the match
 //   Pint of pub waste   sick                     sick                      the match   (filled at the vat: vat.ts)
 //
-// One token per pipe at a time. The drinks are served half a minute after a pipe is loaded (the board on
-// the plant counts it down); until then the flush lever spits the token back out, so the wrong pipe can be
-// undone. Served is when the state is written and the news says so. A side's drinks carry one thing: a
+// One token per pipe at a time. The drinks are served seconds after a pipe is loaded, and he watches it: in
+// at the hatch, poured at the far end, and their captain drinks it and shows what it does (owner, 3 Dec). Coke
+// goes in by the line, as many as he says (DOSE_MAX). Served is when the state is written and the news says so. A side's drinks carry one thing: a
 // later serving replaces an earlier one. Nobody minds it (WP2: the keg puzzle that used to stand between
 // Grozz and the plant is gone; it is the first thing he can walk up to and use).
 //
@@ -26,13 +26,14 @@
 //   got_away / got_home     the token (1..5, the table's order) that side is playing on, 0 for none;
 //   done_away / done_home   the tick a serving first reached that side.
 import type { World } from "../core/world";
-import type { Actor, Item } from "../core/types";
+import type { Action, Actor, Item } from "../core/types";
+import { sickenPlayer } from "../football/api";
 import { canPocket, moveItem, spawnItem } from "../core/items";
 import { PACE, PLANT, VENUE } from "./layout";
 import { say as say0 } from "./npc";
 import { SHOPS } from "./rules";
 import { linkCause, rootCause } from "./cause";
-import { clearState, setState, sideName, type TeamIdx, type TeamStateId } from "./fstates";
+import { clearState, setManState, setState, sideName, type TeamIdx, type TeamStateId } from "./fstates";
 import { defineMission } from "./missions";
 import { defineScheme, learn, type SchemeAction, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 
@@ -50,12 +51,20 @@ export const TOKENS: Token[] = [
 ];
 const PIPES: Pipe[] = ["away", "home"];
 const PIPE_NAME: Record<Pipe, string> = { home: "HOME", away: "VISITORS" };
-/** Seconds from a pipe being loaded to the drinks being served. Long enough to flush a mistake. */
-export const SERVE_SECS = 30;
-/** How long the first cut holds on the hatch, and how long on the far end. */
-const CUT_HATCH = 1.6, CUT_END = 3.4;
+/** The pipe's payoff, in one go (owner, 3 Dec: after the pipes, "it should show it being poured into drinks ... the
+ *  captain saying 'now it's time for our special drink' and drinking it, showing the instant after effects"): in at
+ *  the hatch, poured out at the far end, and their captain drinks it, where he is. */
+const CUT_HATCH = 2.0, CUT_END = 2.4, CUT_DRINK = 4.0;
+/** Seconds into his beat that the captain has it down him (the drinks are served then). */
+const DRINK_AT = 1.8;
+/** Seconds from a pipe being loaded to the drinks being served: the moment the captain drinks. */
+export const SERVE_SECS = CUT_HATCH + CUT_END + DRINK_AT;
+/** Coke goes in by the line, up to the four in a bag: one, wired till half-time; two, all match; three or four,
+ *  all match and out to hurt people (the KILL team talk, fstates.ts). */
+export const DOSE_MAX = 4;
+const linesOf = (it: Item) => it.uses ?? 4;
 /** Seconds after loading that the far end's crate gets its mark (the view draws it from this). */
-export const STAMP_SECS = CUT_HATCH + 1.1;
+export const STAMP_SECS = CUT_HATCH + 0.9;
 const REACH = 1.7;
 const WORD: Record<TeamStateId, string> = { hyper: "Wired", lethargic: "Half asleep", confused: "Lost", sick: "Sick", motivated: "Up for it", late: "Late", kitchaos: "In the wrong kit" };
 
@@ -87,9 +96,32 @@ const carried = (w: World, a: Actor): Item[] => [a.hand, ...a.pockets].filter((x
 const tokenIdx = (it: Item | undefined) => (it ? TOKENS.findIndex((t) => t.def === it.def) + 1 : 0);
 /** The tokens he could put in just now: the one in his hand if he's holding one, else whatever's in his pockets. */
 function offerable(w: World, pc: Actor): Item[] {
+  const ok = (i: Item | undefined) => !!tokenIdx(i) && (i!.def !== "powder" || linesOf(i!) > 0);
   const hand = pc.hand ? w.state.items[pc.hand] : undefined;
-  if (tokenIdx(hand)) return [hand!];
-  return carried(w, pc).filter((i) => tokenIdx(i));
+  if (ok(hand)) return [hand!];
+  return carried(w, pc).filter(ok);
+}
+/** Their star, who drinks first: the man nearest the far end of the pipe. */
+function drinker(w: World, pipe: Pipe): Actor | undefined {
+  const m = w.state.match, end = farEnd(pipe);
+  if (!m) return undefined;
+  const sq = m.teams[teamOf(pipe)].squad.map((id) => w.state.actors[id]).filter((a) => a?.fb && a.fb.status === "playing" && !a.dead && a.fb.role !== "GK");
+  return sq.find((a) => a.fb!.star) ?? sq.sort((p, q) => dist(p, end) - dist(q, end))[0];
+}
+/** Before kick-off (or at the break) he comes out to the far end for it, and stands for the camera; in play, he
+ *  has it where he is (a bottle off the touchline). */
+const fetched = (w: World, a: Actor) => !!a.npc && !a.hiddenIn && (w.state.match?.phase === "pre" || w.state.match?.phase === "break");
+// (The visitors' man stands east of the crate: west of it, the hotel's tall sign is between him and the camera.)
+const drinkSpot = (pipe: Pipe): P => { const e = farEnd(pipe); return pipe === "away" ? { x: e.x + 1.7, y: e.y + 0.45 } : { x: e.x + 0.9, y: e.y + 1.1 }; };
+/** Standing at a pipe with coke to put in: which pipe, and the most lines that could go in (the view asks how many). */
+export function doseAsk(w: World, pc: Actor): { pipe: Pipe; max: number; arg: string } | null {
+  const sc = w.state.stadium?.schemes?.special;
+  if (!sc || !DEF.on() || !sc.clues.pipes) return null;
+  const pipe = at(w, pc, sc);
+  if (!pipe || sc.vars[`in_${pipe}`]) return null;
+  const l = offerable(w, pc), it = l.find((i) => i.def === "powder");
+  // (The scheme action that would put the bag in: the pipe's own if it's what he'd put in anyway, else the bag by name.)
+  return it ? { pipe, max: Math.max(1, Math.min(DOSE_MAX, linesOf(it))), arg: `special:put_${pipe}${l[0] === it ? "" : `_${TOKENS.findIndex((k) => k.def === "powder") + 1}`}` } : null;
 }
 /** The pipe whose hatch he's stood at, if he's in front of the plant and in reach. The visitors' unless he's
  *  plainly at England's (the left third of the front): the wrong pipe should take walking to. */
@@ -101,36 +133,80 @@ function pipeAt(pc: Actor): Pipe | null {
 }
 /** Something in England's pipe that will do England no good (anything but the tonic): the wrong pipe. */
 const mistake = (_w: World, sc: SchemeState) => { const i = sc.vars.in_home; return !!i && TOKENS[i - 1].home !== "motivated"; };
-function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item): void {
+/** Their captain, before it goes down. (A different line each time that side's drinks come round.) */
+const TOAST = ["Now it's time for our special drink.", "Lads. Special drink. Get it down you.", "Another special drink? Go on, then.", "It's special drink time again, apparently."];
+/** What it does to him, said the instant it's down: coke by the line, the rest by what it is. */
+function afterLine(def: string, pipe: Pipe, dose: number): string {
+  const eng = pipe === "home";
+  if (def === "powder") {
+    if (dose >= 3) return eng ? "I wish someone would give me a knife. Then England win. Guaranteed." : "Somebody give me a knife. I will finish these English myself.";
+    return eng ? "I can see through time, lads. I can see through TIME." : "Why is everybody so slow? WHY IS EVERYBODY SO SLOW?";
+  }
+  return ({
+    ronson_filth: eng ? "That's not Lucozade. That's... that's dog." : "Why does it taste of... dog?",
+    pint_filth: eng ? "It's warm. Why is it warm?" : "This is beer? This is what English drink?",
+    rocket_tonic: eng ? "I would die for this badge. I would die for it TODAY." : "More! MORE! Open the doors, I want to run!",
+    sleepy_syrup: "Lovely. I'm just going to have a little... a little...",
+    dodgy_electrolytes: "Which way are we kicking? Where's the pitch gone?",
+  } as Record<string, string>)[def] ?? "Mm.";
+}
+/** The instant it's down him: the captain shows what the rest of them are in for. */
+function drunk(w: World, sc: SchemeState, pipe: Pipe, def: string): void {
+  const s = w.state, tick = s.tick, team = teamOf(pipe), cap = drinker(w, pipe), dose = sc.vars[`dose_${pipe}`] ?? 0;
+  if (!cap) return;
+  w.bus.emit({ type: "special_drunk", t: tick, pipe, token: def, by: cap.id, dose, team, x: cap.x, y: cap.y });
+  if (def === "ronson_filth" || def === "pint_filth") { sickenPlayer(w, cap.id, 6); return; }
+  if (def !== "powder" || dose < 3) return;
+  // Three lines or the bag: out to hurt people (the KILL team talk) for the match, and he starts on his own side.
+  const m = s.match!, mates = m.teams[team].squad.map((id) => s.actors[id]).filter((a) => a?.fb && a.fb.status === "playing" && !a.dead);
+  setManState(w, "talk", "kill", team, mates.filter((a) => a.fb!.role !== "GK").map((a) => a.id), "special", pipe === "away" ? "The Visitors' Special" : "Home Advantage");
+  const v = mates.filter((a) => a !== cap).sort((p, q) => dist(p, cap) - dist(q, cap))[0];
+  if (v && dist(v, cap) < 6) {
+    const dx = v.x - cap.x, dy = v.y - cap.y, d = Math.hypot(dx, dy) || 1;
+    v.fb!.stunUntil = Math.max(v.fb!.stunUntil, tick + 240);
+    // (In play, sent flying the way a clattering does; before kick-off, put on the floor a stride from where he stood.)
+    if (s.match!.phase === "live") { v.vx = (dx / d) * 30; v.vy = (dy / d) * 30; }
+    else { v.downUntil = Math.max(v.downUntil, tick + 300); v.knock = { vx: (dx / d) * 2.2, vy: (dy / d) * 2.2, from: tick + 15, until: tick + 35 }; }
+    if (m.ball.owner === v.id) { m.ball.owner = null; m.ball.held = false; }
+    w.bus.emit({ type: "fb_clattered", t: tick, by: cap.id, on: v.id, team, power: 0.8, offBall: true });
+  }
+}
+
+function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?: number): void {
   const s = w.state, tick = s.tick, i = tokenIdx(it), tk = TOKENS[i - 1], h = hatch(pipe), end = farEnd(pipe), first = !sc.vars[`cut_${pipe}`];
-  moveItem(s, it.id, { k: "gone" });
+  // Coke by the line: what's left stays in the bag, in his pocket.
+  let n = 0;
+  if (it.def === "powder") { const have = linesOf(it); n = Math.max(1, Math.min(have, DOSE_MAX, Math.round(dose ?? have))); it.uses = have - n; if (it.uses <= 0) moveItem(s, it.id, { k: "gone" }); }
+  else moveItem(s, it.id, { k: "gone" });
+  sc.vars[`dose_${pipe}`] = n;
+  // What he says as it goes in (the view says it in his voice).
+  w.bus.emit({ type: "special_spike", t: tick, by: pc.id, pipe, token: tk.def, dose: n, team: teamOf(pipe) });
   sc.vars[`in_${pipe}`] = i; sc.vars[`at_${pipe}`] = tick; sc.vars[`due_${pipe}`] = tick + SERVE_SECS * 60; sc.vars[`put_${pipe}`] = tick; sc.vars[`cut_${pipe}`] = 1;
   sc.vars[`cause_${pipe}`] = rootCause(w, `GROZZ PUTS ${tk.name.toUpperCase()} IN THE ${PIPE_NAME[pipe]} PIPE`, h, "process");
   learn(w, DEF, sc, "any", true);
   w.bus.emit({ type: "special_in", t: tick, pipe, token: tk.def, first, x: h.x, y: h.y, ex: end.x, ey: end.y });
   w.bus.emit({ type: "scheme_did", t: tick, scheme: "special", what: "load", pipe, x: h.x, y: h.y });
-  // The payoff: the camera follows it in at the hatch, then out at the far end where the crate gets its mark.
-  // (The first time down each pipe. After that, just the far end.)
-  const cap = `MEANWHILE: ${sideName(w, teamOf(pipe)).toUpperCase()}'S DRINKS`;
-  const beats = first ? [{ at: 0, ms: CUT_HATCH * 1000, cut: true, caption: "IN IT GOES", x: h.x, y: h.y - 0.6 }, { at: CUT_HATCH, ms: CUT_END * 1000, cut: true, caption: cap, x: end.x, y: end.y }]
-    : [{ at: 0, ms: CUT_END * 1000, cut: true, caption: cap, x: end.x, y: end.y }];
-  w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats });
-  // What he makes of it, once the picture's back with him.
-  sc.vars.lineAt = tick + Math.round((first ? CUT_HATCH + CUT_END : CUT_END) * 60) + 20;
+  // The payoff, played whole (the view keeps every beat of a `whole` one): in at the hatch, poured out at the far
+  // end, and their captain drinks it where he stands. (The hatch is skipped after the first time down that pipe.)
+  // (What gets said is in the beats' captions: footballers have no bubbles, and only one line is up at a time.)
+  const cap = `MEANWHILE: ${sideName(w, teamOf(pipe)).toUpperCase()}'S DRINKS`, cap2 = drinker(w, pipe), toasts = (sc.vars[`toasts_${pipe}`] = (sc.vars[`toasts_${pipe}`] ?? 0) + 1);
+  const who = cap2 ? cap2.name.split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()!.toUpperCase() : "";
+  // (Fetched, the camera sits between him and the lad beside him.)
+  const ds = cap2 && fetched(w, cap2) ? { x: drinkSpot(pipe).x + 0.5, y: drinkSpot(pipe).y } : cap2 ? { x: cap2.x, y: cap2.y } : end;
+  if (cap2 && fetched(w, cap2)) sc.vars[`fetch_${pipe}`] = tick + Math.round((CUT_HATCH + CUT_END) * 60) - 6;
+  const beats = [
+    ...(first ? [{ at: 0, ms: CUT_HATCH * 1000, cut: true, caption: "", x: h.x, y: h.y - 0.6 }] : []),
+    { at: CUT_HATCH, ms: CUT_END * 1000, cut: true, caption: cap, x: end.x, y: end.y },
+    ...(cap2 ? [
+      { at: CUT_HATCH + CUT_END, ms: DRINK_AT * 1000, cut: true, caption: `${who}: "${TOAST[(toasts - 1) % TOAST.length]}"`, x: ds.x, y: ds.y },
+      { at: CUT_HATCH + CUT_END + DRINK_AT, ms: (CUT_DRINK - DRINK_AT) * 1000, cut: true, caption: `${who}: "${afterLine(tk.def, pipe, n)}"`, x: ds.x, y: ds.y },
+    ] : []),
+  ];
+  w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats, whole: true, drinker: cap2?.id, token: tk.def, pipe, drinkAt: CUT_HATCH + CUT_END });
+  // (Nothing more from him after: he's said his piece going in.)
+  sc.vars.lineAt = 0;
   sc.vars.line = pipe === "away" ? 1 : mistake(w, sc) ? 2 : 3;
   if (sc.vars.line === 2) learn(w, DEF, sc, "wrong", true);
-}
-
-function flush(w: World, pc: Actor, sc: SchemeState, pipe: Pipe): void {
-  const s = w.state, i = sc.vars[`in_${pipe}`], tk = TOKENS[i - 1], h = hatch(pipe);
-  sc.vars[`in_${pipe}`] = 0; sc.vars[`due_${pipe}`] = 0;
-  // A mistake undone is undone: it never counted as put in, and the token comes back out.
-  sc.vars[`put_${pipe}`] = sc.vars[`served_${pipe}`] ?? 0;
-  const it = spawnItem(s, tk.def, { k: "ground", x: pc.x, y: pc.y });
-  if (!pc.hand) moveItem(s, it.id, { k: "hand", a: pc.id }); else if (canPocket(pc, it)) moveItem(s, it.id, { k: "pocket", a: pc.id });
-  linkCause(w, sc.vars[`cause_${pipe}`], "AND FLUSHES IT BACK OUT", h, "process");
-  w.bus.emit({ type: "special_flush", t: s.tick, pipe, token: tk.def, x: h.x, y: h.y });
-  w.bus.emit({ type: "scheme_did", t: s.tick, scheme: "special", what: "flush", pipe, x: h.x, y: h.y });
 }
 
 const NEWS: Record<TeamStateId, string> = {
@@ -153,7 +229,10 @@ function serve(w: World, sc: SchemeState, pipe: Pipe): void {
   sc.vars[`in_${pipe}`] = 0; sc.vars[`due_${pipe}`] = 0; sc.vars[`got_${pipe}`] = i; sc.vars[`served_${pipe}`] = tick;
   sc.vars[`done_${pipe}`] = sc.vars[`done_${pipe}`] || tick;
   // A token that lasts a half runs out at the next half-time (there isn't one after the first).
-  sc.vars[`half_${pipe}`] = !tk.whole && (ph === "pre" || s.match!.period === 1) && ph !== "break" ? 1 : 0;
+  // (Coke, one line of it, is a half's worth.)
+  const whole = tk.whole && !(tk.def === "powder" && (sc.vars[`dose_${pipe}`] ?? 4) < 2);
+  sc.vars[`half_${pipe}`] = !whole && (ph === "pre" || s.match!.period === 1) && ph !== "break" ? 1 : 0;
+  drunk(w, sc, pipe, tk.def);
   linkCause(w, sc.vars[`cause_${pipe}`], `${side.toUpperCase()} DRINK THE ${tk.name.toUpperCase()}`, farEnd(pipe), "process");
   w.bus.emit({ type: "special_served", t: tick, pipe, token: tk.def, state: id, team });
   // In the ground before kick-off he sees it for himself on the big screen; anywhere else, it's word from the hotel.
@@ -191,22 +270,16 @@ function actions(): SchemeAction[] {
     out.push({
       id: `put_${pipe}`, label: `Put in ${PIPE_NAME[pipe]} pipe`, hint: "", priority: 82,
       can: (w, pc, sc) => (open(w, pc, sc) && offerable(w, pc).length ? null : "no"),
-      run: (w, pc, sc) => load(w, pc, sc, pipe, offerable(w, pc)[0]),
+      run: (w, pc, sc, act) => load(w, pc, sc, pipe, offerable(w, pc)[0], act?.amount),
     });
     // With more than one token in his pockets, the others are in the list.
     TOKENS.forEach((tk, k) => out.push({
       id: `put_${pipe}_${k + 1}`, label: `Put in ${PIPE_NAME[pipe]} pipe: ${tk.name}`, hint: "", priority: 0,
       can: (w, pc, sc) => (open(w, pc, sc) && offerable(w, pc).slice(1).some((i) => i.def === tk.def) && offerable(w, pc)[0].def !== tk.def ? null : "no"),
-      run: (w, pc, sc) => load(w, pc, sc, pipe, offerable(w, pc).find((i) => i.def === tk.def)!),
+      run: (w, pc, sc, act) => load(w, pc, sc, pipe, offerable(w, pc).find((i) => i.def === tk.def)!, act?.amount),
     }));
-    // The lever. Never the big button (a second tap would undo the first), except to put the wrong pipe right.
-    const fl = (id: string, priority: number, when: (w: World, sc: SchemeState) => boolean): SchemeAction => ({
-      id, label: `Flush the ${PIPE_NAME[pipe]} pipe`, hint: "", priority,
-      can: (w, pc, sc) => (sc.vars[`in_${pipe}`] && at(w, pc, sc) && when(w, sc) ? null : "no"),
-      run: (w, pc, sc) => flush(w, pc, sc, pipe),
-    });
-    out.push(fl(`flush_${pipe}`, 0, (w, sc) => !(pipe === "home" && mistake(w, sc))));
-    if (pipe === "home") out.push(fl("unflush_home", 79, mistake));
+    // (There was a lever to flush the wrong pipe while the drinks waited. They don't wait now: owner, 3 Dec, the
+    // pipe's payoff runs straight on into the drinks being poured and drunk.)
   }
   return out;
 }
@@ -215,16 +288,16 @@ function actions(): SchemeAction[] {
 export function specialHint(w: World, pc: Actor, arg: string | undefined): string | null {
   const [sid, aid] = (arg ?? "").split(":");
   if (sid !== "special") return null;
-  const put = /^put_(home|away)(?:_(\d))?$/.exec(aid), fl = /flush_(home|away)$/.exec(aid);
+  const put = /^put_(home|away)(?:_(\d))?$/.exec(aid);
   if (put) {
     const pipe = put[1] as Pipe, tk = put[2] ? TOKENS[Number(put[2]) - 1] : TOKENS[tokenIdx(offerable(w, pc)[0]) - 1], side = sideName(w, teamOf(pipe));
     if (!tk) return "";
     const st = tk[pipe];
     // (Said plainly: what, to whom, and where he will see it.)
+    if (tk.def === "powder") return `${side} drink the ${tk.name}. One line: wired a half. Three: out for blood all match.`;
     if (st === "sick") return `${side} drink the ${tk.name}. They spew and shit themselves on the pitch, a few at a time.`;
     return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}.${st === "hyper" ? " Wired men foul." : ""}`;
   }
-  if (fl) return "It comes back out. Nobody drinks it.";
   return DEF.actions.find((a) => a.id === aid)?.hint ?? "";
 }
 
@@ -257,7 +330,7 @@ const DEF: SchemeDef = {
   clues: [
     { id: "pipes", note: "The VISITORS pipe runs to their drinks. The HOME pipe runs to ours.", mutter: "Useful." },
     { id: "any", note: "The machine takes anything. It doesn't ask.", mutter: "" },
-    { id: "wrong", note: "The lever spits it back out, till the drinks are served.", mutter: "" },
+    { id: "wrong", note: "What goes in is drunk straight away. Mind which pipe.", mutter: "" },
     { id: "filth", note: "Feed Ronson and he leaves something behind. The machine takes that too.", mutter: "" },
   ],
   conds: [],
@@ -274,6 +347,18 @@ const DEF: SchemeDef = {
     const s = w.state, st = s.stadium!, tick = s.tick, pc = s.actors[st.pc], m = s.match;
     if (!pc) return;
     sc.vars.off = m?.phase === "finished" ? 1 : 0;
+    // Their captain comes out for his drink, and stands there for it.
+    for (const p of PIPES) if (sc.vars[`fetch_${p}`] && tick >= sc.vars[`fetch_${p}`]) {
+      sc.vars[`fetch_${p}`] = 0;
+      const a = drinker(w, p), q = drinkSpot(p);
+      if (a && fetched(w, a)) {
+        // (And one of the lads with him, for his drink too: coke has him lay into whoever's nearest.)
+        const mate = s.match!.teams[teamOf(p)].squad.map((id) => s.actors[id]).filter((m) => m && m !== a && m.fb?.status === "playing" && !m.dead && fetched(w, m)).sort((m, n) => dist(m, a) - dist(n, a))[0];
+        const put = (m: Actor, x: number, y: number, face: number) => { m.x = x; m.y = y; m.vx = m.vy = 0; m.facing = face; m.npc!.staged = tick + Math.round((CUT_DRINK + 1.5) * 60); m.npc!.bubble = null; m.npc!.told = 0; m.npc!.goal = null; m.npc!.path = []; if (m.fb) { m.fb.tx = m.x; m.fb.ty = m.y; } };
+        put(a, q.x, q.y, Math.PI / 2);
+        if (mate) put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9);
+      }
+    }
     // The drinks go out.
     for (const p of PIPES) if (sc.vars[`in_${p}`] && tick >= sc.vars[`due_${p}`] && !sc.vars.off) serve(w, sc, p);
     // Half-time: what only lasts a half has worn off.

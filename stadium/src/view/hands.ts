@@ -12,6 +12,7 @@ import type { Actor, Item } from "../core/types";
 import { defOf, hasProp } from "../core/items";
 import { dispatch, LUNGE, possibleVerbs } from "../core/verbs";
 import { can } from "../stadium/affordances";
+import { doseAsk } from "../stadium/scheme_special";
 import { incapacitated } from "../stadium/combat";
 import { itemName, itemOptions, personName, type Option } from "../stadium/context";
 import { icon, type StadiumScene } from "./stadium";
@@ -338,6 +339,9 @@ export class Hands {
     const sc = this.sc, pc = sc.pc, def = defOf(it), inHand = pc.hand === it.id;
     if (it.def === "burner") return { say: "Make a call", go: "phone" };
     if (it.def === "knife") { const o = itemOptions(sc.w, pc, it)[0]; return { say: inHand ? "Put it away" : "Get it out", go: "opt", opt: o }; }
+    // At an open pipe, the bag goes in the pipe (how much is asked: stadium.ts openDose), not up his nose.
+    const dz = it.def === "powder" ? doseAsk(sc.w, pc) : null;
+    if (dz) return { say: "Put it in the pipe", go: "opt", opt: { label: "pipe", priority: 1, action: { verb: "scheme", actor: pc.id, arg: dz.arg } } };
     if (it.def === "powder" && possibleVerbs(sc.w, { actor: pc.id }).includes("line")) return { say: "Do a line", go: "opt", opt: { label: "line", priority: 1, action: { verb: "line", actor: pc.id } } };
     if (it.def === "radio") { const o = itemOptions(sc.w, pc, it).find((x) => x.action?.verb === "radio"); if (o) return { say: /dealt/.test(o.label) ? "Call it in" : "Send them away", go: "opt", opt: o }; }
     if (can(it, "consume")) return { say: def.props.includes("food") ? "Eat it" : "Drink it", go: "eat" };

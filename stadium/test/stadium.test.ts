@@ -653,7 +653,8 @@ test("floor it into the outer wall and the bus makes a hole you can walk through
   const g = createGame("breach");
   const s = g.w.state, pc = pcOf(g), st = s.stadium!;
   run(g, 60);
-  const v = busAt(g, -28, 59.5, -Math.PI / 2);
+  // (Its back end clear of the ball works, by the hydration plant since 3 Dec; 6.8 m of run-up, about 8.3 m/s at the wall.)
+  const v = busAt(g, -28, 57.8, -Math.PI / 2);
   const events: any[] = [];
   g.w.bus.on((e) => events.push(e));
   run(g, 4, () => { if (v.drivenBy) { pc.moveX = 0; pc.moveY = -1; } else pc.moveX = pc.moveY = 0; });
@@ -798,7 +799,10 @@ test("drop the knife and stand still for armed police and you're arrested instea
   const o = find(g, (a) => a.npc?.job === "armed");
   // Stand where he's looking, and stay there: one of them has to walk up and put a hand on him (nobody is
   // arrested from across the ground any more).
-  pc.x = o.x + Math.cos(o.facing) * 5; pc.y = o.y + Math.sin(o.facing) * 5;
+  // (In the open, walking his way: where the search had taken him, a tree or a turn of his route could hide
+  // Grozz, which says nothing about armed police.)
+  o.x = 12; o.y = 52; o.facing = 0; pc.x = 17; pc.y = 52;
+  o.npc!.goal = { x: pc.x, y: pc.y, run: false }; o.npc!.path = [];
   run(g, 6, () => { pc.moveX = pc.moveY = 0; });
   if (!st.ending) assert.ok(Object.values(s.actors).some((a) => a.npc?.job === "armed" && Math.hypot(a.x - pc.x, a.y - pc.y) > 1.5), "not yet: nobody has reached him");
   run(g, 20, () => { pc.moveX = pc.moveY = 0; });

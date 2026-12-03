@@ -3870,7 +3870,7 @@ export class StadiumScene extends Phaser.Scene {
       const ph = Math.floor(performance.now() / 300) % 3;
       for (let k = 0; k < 3; k++) bg.fillStyle(k === ph ? 0x12151a : 0x8a8a8a, 1).fillRect(tx + (k - 1) * 5 * px - px, ty - 4.5 * px, 2 * px, 2 * px);
     }
-    const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const placed: { x0: number; y0: number; x1: number; y1: number }[] = [], tails: (() => void)[] = [], bodies: (() => void)[] = [], caps: (() => void)[] = [], later: (() => void)[] = [];
     const rb = $("radarBox"), radarR = rb.hidden ? null : rb.getBoundingClientRect();
     // (Under the top row, a hint up there counts as the top: a bubble stacked into it made four pieces of writing in a
     // heap, critic, 3 Dec.)
@@ -3900,6 +3900,10 @@ export class StadiumScene extends Phaser.Scene {
         const fits = side.find((x) => x - w2 / 2 >= v.x + 8 * px && x + w2 / 2 <= v.right - 8 * px && !placed.some((r) => x - w2 / 2 < r.x1 + 4 * px && x + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px));
         if (fits !== undefined && Math.abs(fits - tx) < w2 / 2 + 40 * px) { bx = fits; break; }
         by = hit.y0 - 8 * px;
+        // Stacked: set off to the speaker's side, so its tail can come down past the lower one's edge (comics do it so).
+        const over = Math.min(64 * px, w2 * 0.4);
+        bx = tx < (hit.x0 + hit.x1) / 2 ? Math.min(bx, hit.x0 - over + w2 / 2) : Math.max(bx, hit.x1 + over - w2 / 2);
+        bx = Phaser.Math.Clamp(bx, v.x + w2 / 2 + 8 * px, v.right - w2 / 2 - 8 * px);
       }
       by = Math.max(by, v.y + h2 + (topBand + 6) * px);
       // Not under the radar: slide left of it.
@@ -3919,19 +3923,51 @@ export class StadiumScene extends Phaser.Scene {
       bt.setPosition(bx, by);
       const sec = !!a.npc && a.npc.mode !== "routine" && a.npc.mode !== "escort";
       const x0 = bx - w2 / 2, y0 = by - h2, fill = a === pc ? 0xd8ecff : sec ? 0xffd166 : hintLine ? 0xfff0b8 : 0xf6f3ea;
-      bg.fillStyle(0x000000, 1).fillRect(x0 - 2 * px, y0 - 2 * px, w2 + 4 * px, h2 + 4 * px).fillRect(x0, y0 - 4 * px, w2, h2 + 8 * px);
-      bg.fillStyle(fill, 1).fillRect(x0, y0, w2, h2).fillRect(x0 + 2 * px, y0 - 2 * px, w2 - 4 * px, h2 + 4 * px);
+      bodies.push(() => {
+        bg.fillStyle(0x000000, 1).fillRect(x0 - 2 * px, y0 - 2 * px, w2 + 4 * px, h2 + 4 * px).fillRect(x0, y0 - 4 * px, w2, h2 + 8 * px);
+        bg.fillStyle(fill, 1).fillRect(x0, y0, w2, h2).fillRect(x0 + 2 * px, y0 - 2 * px, w2 - 4 * px, h2 + 4 * px);
+      });
       // The tail points at the speaker's head, wherever the bubble had to go; a long one if it was pushed up.
-      // (It stops short of a bubble below it, rather than running through that one's words; and only downwards: a bubble
-      // held down off the top row with its speaker above it had its tail drawn up through its own words. Critic, 3 Dec.)
-      const tailX = Phaser.Math.Clamp(tx, x0 + 8 * px, x0 + w2 - 8 * px), tx0 = Math.min(tailX - 6 * px, tx - 2 * px), tx1 = Math.max(tailX + 4 * px, tx - 2 * px);
-      const under = placed.filter((r) => r.y0 > by && r.x0 < tx1 && r.x1 > tx0).map((r) => r.y0 - 4 * px);
-      const tipY = Math.min(ty0 - lift + 10 * px, by + 40 * px, ...under);
-      if (tipY > by + 3 * px) {
-        bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tipY);
-        bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tipY - 4 * px);
-      }
+      // (Only downwards: a bubble held down off the top row with its speaker above it had its tail drawn up through its
+      // own words. And as in a comic, every tail goes behind every bubble: one stacked over another has its tail come
+      // out under the lower one, at its speaker, instead of running through that one's words or stopping short so you
+      // couldn't tell who said it. Critic, 3 Dec.)
+      // (Worked out once every bubble is placed: one placed later can end up under this one.)
+      later.push(() => {
+        let tailX = Phaser.Math.Clamp(tx, x0 + 8 * px, x0 + w2 - 8 * px);
+        const below = placed.find((r) => r.y0 > by && r.x0 < tailX + 6 * px && r.x1 > tailX - 6 * px);
+        // (From the part that sticks out past the bubble below, when there is one.)
+        if (below) { if (below.x0 - x0 > 18 * px && tx < (below.x0 + below.x1) / 2) tailX = Math.max(x0 + 8 * px, below.x0 - 10 * px); else if (x0 + w2 - below.x1 > 18 * px && tx >= (below.x0 + below.x1) / 2) tailX = Math.min(x0 + w2 - 8 * px, below.x1 + 8 * px); }
+        const stacked = !!below;
+        const tipY = Math.min(ty0 - lift + 10 * px, by + (stacked ? 90 : 40) * px);
+        const tail = (tip: number) => {
+          bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tip);
+          bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tip - 4 * px);
+        };
+        // (Stacked, with an edge sticking out: the tail goes down past the lower bubble's corner, then on to the head, a
+        // bend in it like a comic's, so it is seen to reach its speaker.)
+        const bend = below && (tailX < below.x0 || tailX > below.x1) ? { x: tailX < below.x0 ? below.x0 - 3 * px : below.x1 + 3 * px, y: below.y1 + 6 * px } : null;
+        if (bend && ty0 - lift + 10 * px > by + 3 * px) {
+          // (Its speaker's head is often right at the lower bubble's bottom edge: the second leg then runs just under it.)
+          const hx = tx - 2 * px, hy = Phaser.Math.Clamp(ty0 - lift + 10 * px, bend.y + 8 * px, bend.y + 40 * px);
+          tails.push(() => {
+            bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 5 * px, by + 1 * px, bend.x, bend.y + 2 * px).fillTriangle(bend.x - 4 * px, bend.y - 4 * px, bend.x + 4 * px, bend.y - 4 * px, hx, hy);
+            bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 3 * px, by, bend.x, bend.y - 1 * px).fillTriangle(bend.x - 2 * px, bend.y - 5 * px, bend.x + 2 * px, bend.y - 5 * px, hx, hy - 4 * px);
+          });
+          caps.push(() => { bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by - 1 * px, tailX + 3 * px, by - 1 * px, tailX - 0.5 * px + (bend.x - tailX) * 0.3, by + (bend.y - by) * 0.3); });
+        } else if (tipY > by + 3 * px) {
+          tails.push(() => tail(tipY));
+          // (Then over its own bubble's outline, as far as the next bubble down, so it joins its bubble cleanly.)
+          const under = placed.filter((r) => r.y0 > by && r.x0 < Math.max(tailX, tx) + 6 * px && r.x1 > Math.min(tailX, tx) - 6 * px).map((r) => r.y0 - 4 * px);
+          const cap = Math.min(tipY, ...under);
+          caps.push(() => { if (cap >= tipY) tail(tipY); else if (cap > by + 6 * px) { const k = (cap - by) / (tipY - by); bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by - 1 * px, tailX + 2 * px, by - 1 * px, tailX - 1 * px + (tx - 2 * px - tailX + 1 * px) * k, cap); } });
+        }
+      });
     });
+    for (const f of later) f();
+    for (const f of tails) f();
+    for (const f of bodies) f();
+    for (const f of caps) f();
 
     // Camera: follow the player; sitting down gives the TV view of the pitch.
     let tx: number, ty: number;

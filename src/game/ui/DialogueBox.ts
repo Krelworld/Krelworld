@@ -197,11 +197,20 @@ export class DialogueBox {
           this.scene.scene.launch("Menu", { mode: "pause", caller: this.scene.scene.key });
           this.scene.scene.pause();
         },
-        UP: () => this.padMove(-1),
-        LEFT: () => this.padMove(-1),
-        DOWN: () => this.padMove(1),
-        RIGHT: () => this.padMove(1),
+        UP: () => void this.padMove(-1),
+        LEFT: () => void this.padMove(-1),
+        DOWN: () => void this.padMove(1),
+        RIGHT: () => void this.padMove(1),
+        // (the rest do nothing while someone's talking)
+        LB: () => undefined,
+        RB: () => undefined,
+        LT: () => undefined,
+        RT: () => undefined,
+        L3: () => undefined,
+        R3: () => undefined,
       },
+      // (only Start gets past the box: to a scene's own pause, like a minigame's, where Esc wouldn't)
+      passDown: true,
     });
     scene.events.once("shutdown", () => this.destroy());
     scene.events.once("destroy", () => this.destroy());

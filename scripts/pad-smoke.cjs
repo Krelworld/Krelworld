@@ -354,8 +354,11 @@ const STEPS = {
     await pad.scene("Minigame", 30000);
     await sleep(1000);
     await settle(pad, 1500);
+    const before = { focus: await focus(pad), active: await pad.active() };
     await pad.tap(START);
-    await pad.scene("Menu");
+    await pad.scene("Menu", 5000).catch(async (e) => {
+      throw new Error(`${e.message} before ${JSON.stringify(before)} after ${JSON.stringify(await focus(pad))}`);
+    });
     check("Start pauses the minigame", await pad.ev(() => window.__krel.game.scene.getScene("Minigame").sys.isPaused()));
     await sleep(400);
     await pad.tap(START);

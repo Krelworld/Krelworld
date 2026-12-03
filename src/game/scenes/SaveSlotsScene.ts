@@ -6,6 +6,7 @@ import { continueRun } from "../Flow";
 import { portraitKey } from "../gfx/Textures";
 import { btnDown } from "../systems/padbinds";
 import { slotLabel, type SlotId, type SlotSummary } from "../systems/saveSlots";
+import { GLYPH, padOn } from "../systems/padNav";
 
 type Mode = "load" | "save";
 
@@ -68,9 +69,14 @@ export class SaveSlotsScene extends Phaser.Scene {
     add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.78).setOrigin(0).setInteractive());
     add(panel(this, 100, 24, 760, 492));
     add(title(this, 480, 54, this.mode === "load" ? "LOAD GAME" : "SAVE GAME", 26));
-    const hint = this.mode === "load"
-      ? "↑↓ choose · Enter load · Del delete · Esc back   (tap a slot to load it)"
-      : "Pick a slot to save to. AUTO saves itself as you play.   ↑↓ · Enter · Del · Esc";
+    // (the pad's buttons named only while a controller is connected)
+    const hint = padOn()
+      ? this.mode === "load"
+        ? `↑↓ choose · ${GLYPH.A} load · ${GLYPH.X} delete · ${GLYPH.B} back`
+        : `Pick a slot to save to. AUTO saves itself as you play.   ↑↓ · ${GLYPH.A} · ${GLYPH.X} delete · ${GLYPH.B}`
+      : this.mode === "load"
+        ? "↑↓ choose · Enter load · Del delete · Esc back   (tap a slot to load it)"
+        : "Pick a slot to save to. AUTO saves itself as you play.   ↑↓ · Enter · Del · Esc";
     add(this.add.text(480, 80, hint, { fontFamily: FONT, fontSize: "12px", color: UI.dim }).setOrigin(0.5));
     const sums = G.saves.summaries();
     sums.forEach((sum, i) => {

@@ -214,7 +214,20 @@ export function attachPadNav(game: Phaser.Game) {
   loop.callback = wrap(loop.callback);
 }
 
+let frames = 0;
+
 function tick(game: Phaser.Game, now: number) {
+  // (now and then, forget layers whose owner has gone: dialogue boxes and panels come and go all game)
+  if (++frames % 120 === 0) {
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers[i];
+      try {
+        if (l.alive && !l.alive()) drop(l);
+      } catch {
+        drop(l);
+      }
+    }
+  }
   const p = firstPad();
   if (!p) {
     for (const l of layers) releaseHeld(l);

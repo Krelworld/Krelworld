@@ -2379,18 +2379,13 @@ export class StadiumScene extends Phaser.Scene {
         if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) {
           // Somebody beside him is saying something about what he has just done: he lets them finish. (Critic, 3 Dec:
           // a man is stabbed in the dressing room and the only words on the screen were Grozz's own.)
-          const text = e.mutter, go = (tries: number) => {
-            const pc = this.pc, t = this.s.tick;
-            const busy = pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && a.npc?.bubble && a.npc.bubble.until > t && a.npc.bubble.text.length > 3 && Math.hypot(a.x - pc.x, a.y - pc.y) < 9);
-            if (busy && tries > 0) { setTimeout(() => go(tries - 1), 700); return; }
-            if (!this.sceneOn && this.talkN === 0) this.pcLine = { text, until: performance.now() + 2600 };
-          };
-          setTimeout(() => go(8), 300);
+          const text = e.mutter;
+          this.whenQuiet(() => { if (!this.sceneOn && this.talkN === 0) this.pcLine = { text, until: performance.now() + 2600 }; });
         }
         break;
       // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
       // Critic, 3 Dec.)
-      case "scheme_cond": if (e.on && !this.condShown.has(e.text)) { this.condShown.add(e.text); this.stripLine("✓", e.text); this.audio.blip("step"); } break;
+      case "scheme_cond": if (e.on && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { this.stripLine("✓", text); this.audio.blip("step"); }); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
         // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
@@ -3901,8 +3896,12 @@ export class StadiumScene extends Phaser.Scene {
       bg.fillStyle(fill, 1).fillRect(x0, y0, w2, h2).fillRect(x0 + 2 * px, y0 - 2 * px, w2 - 4 * px, h2 + 4 * px);
       // The tail points at the speaker's head, wherever the bubble had to go; a long one if it was pushed up.
       const tailX = Phaser.Math.Clamp(tx, x0 + 8 * px, x0 + w2 - 8 * px), tipY = Math.min(ty0 - lift + 10 * px, by + 40 * px);
-      bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tipY);
-      bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tipY - 4 * px);
+      // (Only downwards. A bubble held down off the top row with its speaker above it had its tail drawn up through
+      // its own words: critic, 3 Dec, "Pickles|insides".)
+      if (tipY > by + 3 * px) {
+        bg.fillStyle(0x000000, 1).fillTriangle(tailX - 6 * px, by + 1 * px, tailX + 4 * px, by + 1 * px, tx - 2 * px, tipY);
+        bg.fillStyle(fill, 1).fillTriangle(tailX - 4 * px, by, tailX + 2 * px, by, tx - 2 * px, tipY - 4 * px);
+      }
     });
 
     // Camera: follow the player; sitting down gives the TV view of the pitch.
@@ -6524,6 +6523,17 @@ export class StadiumScene extends Phaser.Scene {
     const place = (o: Option) => !!o.sheet && o.sheet.kind !== "rumour" || ["show", "servicedog", "colleague", "struggle", "arrest", "rule"].includes(o.action?.verb ?? "");
     this.moreWho = focus;
     return opts.filter((o) => { const t = who(o); return !t || t === focus || place(o); });
+  }
+  /** Do it once nobody beside him is in the middle of a line that matters (a witness's shout, a scheme's line): the
+   *  tick and his own mutter wait their turn. Six seconds at most. (Critic, 3 Dec, twice: the chip and the bubble up
+   *  together at the one moment that mattered.) */
+  whenQuiet(fn: () => void): void {
+    const go = (tries: number) => {
+      const pc = this.pc, t = this.s.tick;
+      const busy = !!pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && !!a.npc?.bubble && a.npc.bubble.until > t && (a.npc.told ?? 0) > t && Math.hypot(a.x - pc.x, a.y - pc.y) < 16);
+      if (busy && tries > 0) setTimeout(() => go(tries - 1), 700); else fn();
+    };
+    setTimeout(() => go(8), 300);
   }
   /** Whom the list is about, if anyone: his name heads it (critic, 3 Dec: "nothing marks which figure is Wolfie"). */
   moreWho: string | null = null;

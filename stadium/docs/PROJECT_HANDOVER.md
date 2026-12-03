@@ -67,8 +67,8 @@ on the game at the same time: the work branch had not moved (still `fee9219`) wh
    `stadium.ts moreList`: the place, and whoever the main button is about, else the nearest; anyone else has their own
    ring (tap them). A knot of supporters with a pint in hand: 9 offered, 5 listed.
 - Also: the tannoy says "an England supporter".
-- **Checks.** `test/wipeout.test.ts` (6), `test/ideas.test.ts` (4), new cases in `prep` and `balls`; see the test line
-  at the end of this section. Sessions on an emulated iPhone 13, 0 page errors each: `wipeout` (eleven dead in their
+- **Checks.** `test/wipeout.test.ts` (6), `test/ideas.test.ts` (4), new cases in `prep` and `balls`; the test line is
+  the last item of this section. Sessions on an emulated iPhone 13, 0 page errors each: `wipeout` (eleven dead in their
   blood on the pitch, "England are passing it round the bodies. Lovely triangles. God forgive me." on the commentary
   strap, England score, "It is shooting practice…"), `dressing-room` (after the critic: half a second after the knife
   goes in the team-mates are stood looking and one says "That's Pickles. That's Pickles's insides."; by a second and a
@@ -93,6 +93,11 @@ on the game at the same time: the work branch had not moved (still `fee9219`) wh
   sentences (the last two predate this and the owner has played them); the objectives header with the orange "you
   shouldn't be here" bar under it is three or four pieces of writing in a dressing room (older HUD); the clue chip
   "There's a shirt going spare." turns up after any death on a side, a goal later in the scripted session.
+  Round two passed all five questions and found two more worth doing, done and re-shot by the builder only: a bubble
+  held down off the top row had its tail drawn up through its own words (a tail is now drawn downwards or not at
+  all), and the clue's tick arrived on top of the witness's line (`stadium.ts whenQuiet`: the tick and Grozz's mutter
+  wait, six seconds at most, for anybody near him who is mid-line with a line that matters). Left from round two: a
+  bubble pinned to the screen edge when its speaker has just run off it; "Give pint of lager to Wolfie" as wording.
 - **Balance, 30 seeded matches a setting** (`tools/prep-balance.ts 30 …`, untouched 13): attack 21, bus 19, keeper
   24, party 23, polite 23, team 20, me 18, kill 3, drill 23, var 22, springs 20, springs+party 26; magnetic ball 23
   (`tools/ball-balance.ts`).

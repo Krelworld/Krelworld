@@ -192,7 +192,7 @@ class OpeningScene extends Phaser.Scene {
    *  (critic, 3 Dec: "unreadable"). There the words go under the picture at reading size, in the black, as the
    *  evening's do, and the picture keeps only a mark over whoever is speaking. */
   static portrait(): boolean { return window.innerHeight > window.innerWidth * 1.2; }
-  private static WHO: Record<string, string> = { g: "Grozz", k: "Kev", w: "Shezleigh" };
+  private static WHO: Record<string, string> = { g: "Grozz", k: "Kev" };
   caption(k: string, text: string, p: Person | null): Phaser.GameObjects.GameObject[] {
     const host = document.getElementById("opening");
     let el = document.getElementById("opCap");
@@ -201,7 +201,9 @@ class OpeningScene extends Phaser.Scene {
       Object.assign(el.style, { position: "absolute", left: "16px", right: "16px", top: "calc(50% + 28.125vw + 14px)", zIndex: "2", pointerEvents: "none", color: "#fff", textAlign: "left" });
       host.appendChild(el);
     }
-    const who = OpeningScene.WHO[k.replace(/^c_/, "").charAt(0)] ?? "";
+    // (By who is speaking, not by the line's letter: in the front room a "k" line is one of the kids, on the coach Kev.)
+    const BASE: Record<string, string> = { grozzhd: "Grozz", grozzyjr: "Grozzy Jr", screnton: "Screnton", shezleigh: "Shezleigh" };
+    const who = (p && BASE[p.base]) ?? (k.startsWith("c_") ? OpeningScene.WHO[k.slice(2).charAt(0)] ?? "" : "");
     const id = `${k}-${performance.now()}`;
     if (el) {
       el.dataset.id = id; el.textContent = "";

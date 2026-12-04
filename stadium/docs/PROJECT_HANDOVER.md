@@ -119,6 +119,13 @@ flickering. Also after it: the blast smoke halved (still a long grey column on t
 while a sheet is open (it sat over the bag's tiles). Refilmed on this build: `sewage-pint`, `bag-strip`,
 `station-sheets`, `van-hole`. The burner's removal was not filmed (tests only).
 
+**The critic's second round** (see CRITIC_LOG; the last allowed): the bag and both station sheets met. Built after
+it, checked by the builder in refilms but not re-judged: the van's blast flash half see-through and 140 ms (it hid
+the bottle going into the wall); the van scorched dark once it has gone off; the jet opaque, twice as fat and held
+2.2 s, its pool opaque; item cards wait out cut-aways; the station tiles bordered as buttons with full-width price
+chips. Left: the hole's smooth black edge with no rubble, no crawl through it, the man hit by the jet not reacting,
+a caption beside Grozz's bubble, the 9 s drinks cut-away, a heckler's bubble with no speaker on screen.
+
 **Not done, for the owner**
 - Weapons and snaps send for the police and end the day; a fist earns the custody cabin. That is the severity scale
   as designed; whether it should be gentler is the owner's call.

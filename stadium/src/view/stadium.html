@@ -42,7 +42,7 @@
   #cineCap { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 4; color: #fff; font: 800 22px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-shadow: 0 2px 0 #000; }
   body.cine #cineCap { opacity: 1; }
   /* A cut-away (playScene) is watched, not played: nothing to press but the picture. */
-  body.scene #controls, body.scene #lookBtn, body.scene #hint, body.scene #ideaChip { visibility: hidden; }
+  body.scene #controls, body.scene #lookBtn, body.scene #hint, body.scene #ideaChip, body.scene #itemCard, body.cine #itemCard { visibility: hidden; }
   /* The film after the whistle (afterparty.ts): the only writing is what the commentators say, and it stays
      readable over the dark as they hand back to the studio. */
   body.after #ticker { z-index: 6; }
@@ -636,6 +636,10 @@
   .ware.poor .pr { background: #3a3a44; color: var(--warn); }
   .ware.poor .pr::before { content: "NEED "; }
   .ware:active { background: #1d2d4b; }
+  /* The two stations: the whole tile is the button, and looks it (critic, round 2: only the small chip looked pressable). */
+  #sheet .ware[data-stock], #sheet .ware[data-plant] { border: 2px solid #4a505c; border-radius: 6px; box-shadow: 0 3px 0 #000; }
+  #sheet .ware[data-stock] .pr, #sheet .ware[data-plant] .pr { justify-self: stretch; text-align: center; }
+  #sheet .ware[data-stock]:active, #sheet .ware[data-plant]:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; border-color: #f2c94c; }
   .item.bagged { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; align-items: center; }
   .item.bagged .col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .item.bagged .row { grid-column: 1 / 3; }

@@ -1488,7 +1488,7 @@ export class StadiumScene extends Phaser.Scene {
     // Something new in your hands or pockets: what it's for, once ever per kind of thing.
     if (this.itemsPrimedFor !== this.game2) { this.itemsPrimedFor = this.game2; for (const id of [pc.hand, ...pc.pockets]) if (id && this.s.items[id]) this.seenItems.add(this.s.items[id].def); }
     // (Not over a fight, nor in the slow seconds after a line: it keeps, and says it when his hands are still. Filmed 4 Dec.)
-    if (!this.callOn && !this.sheetKind && !pc.heldBy && !this.hands?.fighting && !this.ultraWas && now - this.itemCardAt > 8000) {
+    if (!this.callOn && !this.sheetKind && !this.sceneOn && !this.cine && !pc.heldBy && !this.hands?.fighting && !this.ultraWas && now - this.itemCardAt > 8000) {
       const mine = [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => this.s.items[id]).filter((it) => it && ITEM_TIPS[it.def] && !this.seenItems.has(it.def));
       if (mine[0]) this.itemCard(mine[0]);
     }
@@ -5364,21 +5364,22 @@ export class StadiumScene extends Phaser.Scene {
       const k = Math.min(1, (now - q.t0) / 500) * (q.big ? 2.1 : 1), f = 1 - Math.max(0, (now - q.t0 - 38000) / 12000), x = P.sx(q.x, q.y), y = P.sy(q.x, q.y);
       // (The jet's: a good splash of it, with what splashed out round the edge. Critic, 4 Dec: the landing was a small puddle.)
       if (q.big) for (let i = 0; i < 9; i++) { const a = i * 0.7 + q.x, rr = P.S * (0.55 + (i % 3) * 0.22) * k * 0.62; g.fillStyle(i % 2 ? 0x8a7a2a : 0x5a4a16, 0.75 * f).fillCircle(x + Math.cos(a) * rr * 1.25, y + Math.sin(a) * rr * 0.5, P.S * (0.05 + (i % 3) * 0.025)); }
-      g.fillStyle(0x4a3a12, 0.55 * f).fillEllipse(x, y, P.S * 0.95 * k, P.S * 0.42 * k);
-      g.fillStyle(0x8a7a2a, 0.8 * f).fillEllipse(x - P.S * 0.08, y, P.S * 0.6 * k, P.S * 0.26 * k);
+      g.fillStyle(0x4a3a12, (q.big ? 0.9 : 0.55) * f).fillEllipse(x, y, P.S * 0.95 * k, P.S * 0.42 * k);
+      g.fillStyle(q.big ? 0xa8982c : 0x8a7a2a, (q.big ? 0.95 : 0.8) * f).fillEllipse(x - P.S * 0.08, y, P.S * 0.6 * k, P.S * 0.26 * k);
       g.fillStyle(0xb8a84a, 0.8 * f).fillCircle(x + P.S * 0.22 * k, y - P.S * 0.05, P.S * 0.07).fillCircle(x - P.S * 0.3 * k, y + P.S * 0.06, P.S * 0.05);
     }
     // The jet: an arc of it from his mouth to three metres out, thick at first, thinning, a second and a bit.
-    this.jets = this.jets.filter((j) => now - j.t0 < 1300);
+    this.jets = this.jets.filter((j) => now - j.t0 < 2200);
     for (const j of this.jets) {
-      const t = (now - j.t0) / 1300, thick = 1 - t, cx = Math.cos(j.dir), cy = Math.sin(j.dir);
-      for (let i = 0; i < 34; i++) {
-        const u = ((i / 34) + now / 240) % 1, reach = u * 3 * Math.min(1, (now - j.t0) / 350);
+      const t = (now - j.t0) / 2200, thick = 1 - t * t, cx = Math.cos(j.dir), cy = Math.sin(j.dir);
+      for (let i = 0; i < 64; i++) {
+        const u = ((i / 64) + now / 240) % 1, reach = u * 3 * Math.min(1, (now - j.t0) / 350);
         if (reach <= 0.15) continue;
         const qx = j.x + cx * (0.35 + reach), qy = j.y + cy * (0.35 + reach), z = 1.55 - 0.15 * reach - 1.4 * Math.pow(reach / 3, 2);
         p3?.at(qx, qy);
-        const sx2 = P.sx(qx, qy), sy2 = P.sy(qx, qy, Math.max(0.02, z)), r = P.S * (0.12 + 0.08 * thick) * (1 - u * 0.35);
-        g.fillStyle(i % 3 ? 0x9a8a2a : 0x6a5414, 0.95 * thick + 0.05).fillCircle(sx2 + Math.sin(i * 7.3) * r * 0.6, sy2 + Math.cos(i * 5.1) * r * 0.5, r);
+        const sx2 = P.sx(qx, qy), sy2 = P.sy(qx, qy, Math.max(0.02, z)), r = P.S * (0.2 + 0.14 * thick) * (1 - u * 0.4);
+        // (Critic, 4 Dec, round 2: "a sprinkle, not a jet": opaque, continuous, fat at the mouth, held longer.)
+        g.fillStyle(i % 3 ? 0xb8a82c : 0x6a5414, 1).fillCircle(sx2 + Math.sin(i * 7.3) * r * 0.3, sy2 + Math.cos(i * 5.1) * r * 0.25, r);
         if (i % 4 === 0) g.fillStyle(0xc8b85a, 0.9 * thick).fillCircle(sx2 - r * 0.3, sy2 - r * 0.3, r * 0.35);
       }
     }
@@ -5455,6 +5456,8 @@ export class StadiumScene extends Phaser.Scene {
       if (!this.rigPic(id, p)) continue;
       const ready = rigReady(this.w, id);
       if (id.startsWith("pigeons")) im.setVisible(ready);
+      // (Scorched once it has gone off: critic, round 2, "the burger van that just exploded is spotless".)
+      if (id === "burger") { if (this.vanBurnt === this.game2) im.setTint(0x4a3e36); else im.clearTint(); }
       if (id === "board" && !ready) {
         if (!this.rigChalk) this.rigChalk = this.add.text(0, 0, "STEWARDS'\nPAY CUT!", { fontFamily: "monospace", fontSize: "9px", color: "#f4f1ea", align: "center", lineSpacing: -1 }).setOrigin(0.5, 0.5).setResolution(2);
         this.rigChalk.setPosition(im.x, im.y - im.displayHeight * 0.55).setDepth(dep + 0.1).setScale(1 / Math.max(0.5, this.cameras.main.zoom / DPR) * 0.9).setVisible(true);
@@ -5472,6 +5475,7 @@ export class StadiumScene extends Phaser.Scene {
     }
   }
   rigChalkSeen = false;
+  vanBurnt: unknown = null;
   lookAt: { x: number; y: number; until: number; max?: number } | null = null;
   /** How far the camera leans towards a consequence (0 = off; the menu has the switch). */
   camBias = (() => { try { return localStorage.getItem("kd-nolean") === "1" ? 0 : 0.4; } catch { return 0.4; } })();
@@ -5496,6 +5500,7 @@ export class StadiumScene extends Phaser.Scene {
     if (e.rig === "barriers" && e.reset) this.rigFallen.clear();
     if (e.rig === "burger" && e.hiss) { a.play("fart", 0.35, { rate: 0.5 }); this.rigBooms.push({ x: e.x, y: e.y - 0.8, t0: now, hiss: true }); this.pcLine = { text: "Bit more… bit more…", until: now + 1800 }; }
     if (e.rig === "burger" && e.boom) {
+      this.vanBurnt = this.game2;
       a.play("gas_whoomph", 1); this.cameras.main.shake(320, 0.008); this.trauma = Math.min(1, this.trauma + 0.4);
       this.rigBooms.push({ x: e.x, y: e.y - 0.8, t0: now });
       this.boom(e.x, e.y - 1, 5.5);
@@ -5509,9 +5514,9 @@ export class StadiumScene extends Phaser.Scene {
       // and for a frame or two it was black: critic, 4 Dec). The timers run late if the rebuild stalls, so it holds.
       if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 30) {
         const fl = document.createElement("div");
-        fl.style.cssText = "position:fixed;inset:0;background:#fff8e8;opacity:.94;pointer-events:none;z-index:4;transition:opacity .5s ease-out";
+        fl.style.cssText = "position:fixed;inset:0;background:#fff8e8;opacity:.55;pointer-events:none;z-index:4;transition:opacity .35s ease-out"; // (Half see-through, and brief: at .94 it hid the bottle going in. Critic, round 2.)
         document.body.appendChild(fl);
-        setTimeout(() => setTimeout(() => { fl.style.opacity = "0"; setTimeout(() => fl.remove(), 700); }, 250), 120);
+        setTimeout(() => { fl.style.opacity = "0"; setTimeout(() => fl.remove(), 500); }, 140);
       }
       // (The picture leans to it: the point of the bang is the way in it's made.)
       if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 22) this.lookAt = { x: e.x, y: e.y, until: now + 3200, max: 9 };

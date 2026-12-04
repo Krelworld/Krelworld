@@ -30,6 +30,7 @@ import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS } from "./rule
 import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
 import { grudge, looNear } from "./social";
+import { tellsFor } from "./belief";
 
 export interface Option {
   label: string;
@@ -208,8 +209,12 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       if (auth > rk) push(rk ? `Tell ${name}: "Chief wants you. Now."` : `Tell ${name}: "Move along"`, rk ? 16 : 7, { verb: "order", ...base, target: { k: "actor", id: a.id } });
       if (hand?.owner && s.actors[hand.owner]?.npc && hand.owner !== a.id && isSecurity(a)) push(`Hand in the ${lc(itemName(hand))}: "Found this"`, 18, { verb: "handin", ...base, target: { k: "actor", id: a.id } });
     }
-    // Tell him something (belief.ts): it'll get round.
-    if (n && d < 3 && (n.job === "fan" || n.job === "local" || n.job === "press" || isSecurity(a)) && n.mode === "routine" && !n.shop) out.push({ label: `Tell ${name} something`, priority: 9, sheet: { kind: "rumour", who: a.id } });
+    // A lie told to him (belief.ts): only one that lands on him, and each can come home to Grozz. Under "…", never
+    // the main button (owner, 4 Dec: the old "Tell him something" up front felt pointless).
+    if (n && d < 3) for (const tl of tellsFor(w, a)) {
+      const lab = tl.kind === "freebie" ? `Tell ${name}: "Free pints at the Three Lions"` : tl.kind === "paycut" ? `Tell ${name}: "They're cutting your pay"` : tl.kind === "injury" ? `Tell ${name}: "Their No.10's crocked at the hotel"` : `Tell ${name}: "${tl.victim ? personName(tl.victim) : "He"}'s been slagging you off"`;
+      push(lab, 0, { verb: "rumour", ...base, target: { k: "actor", id: a.id }, arg: tl.kind });
+    }
     if (n && n.job !== "player" && n.job !== "official" && !n.shop) push(`Pickpocket ${name}`, 6, { verb: "pickpocket", ...base, target: { k: "actor", id: a.id } });
     if (hand && can(hand, "give") && d < 1.7) push(`Hand ${name} the ${lc(itemName(hand))}`, 3, { verb: "give", ...base, item: hand.id, target: { k: "actor", id: a.id } });
     for (const sid of [pc.hand, ...pc.pockets]) {

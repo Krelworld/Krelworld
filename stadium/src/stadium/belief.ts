@@ -91,6 +91,23 @@ export function hear(w: World, r: Rumour, a: Actor, hops: number): void {
   }
 }
 
+/** Who a wind-up would set him on: whoever's stood nearest him that it could have been. */
+export function slanderVictim(w: World, t: Actor): Actor | undefined {
+  return Object.values(w.state.actors).filter((a) => a.npc && a !== t && !a.npc.shop && !a.fb && !a.off && a.npc.job !== "dog" && free(w, a) && dist(a, t) < 10).sort((p, q) => dist(p, t) - dist(q, t))[0];
+}
+
+/** The lies worth telling this man, now: only one that lands on him (he's the kind it moves), that hasn't just been
+ *  told, and, for a wind-up, only with somebody there to blame. (Owner, 4 Dec: "Tell X" everywhere felt pointless; it
+ *  should only be there when telling him is a risk.) Each one can come back on Grozz (stepBelief). */
+export function tellsFor(w: World, t: Actor): { kind: RumourKind; victim?: Actor }[] {
+  const n = t.npc, out: { kind: RumourKind; victim?: Actor }[] = [];
+  if (!n || n.shop || n.mode !== "routine" || !free(w, t)) return out;
+  const recent = (k: RumourKind) => list(w).some((r) => r.kind === k && w.state.tick - r.born < 60 * 120);
+  for (const k of ["freebie", "paycut", "injury"] as RumourKind[]) if (RUMOURS[k].who(t) && !recent(k)) out.push({ kind: k });
+  if (n.job === "fan" || n.job === "local") { const v = slanderVictim(w, t); if (v) out.push({ kind: "slander", victim: v }); }
+  return out;
+}
+
 export function installBelief(): void {
   registerVerb("rumour", {
     check: (w, act, actor) => {
@@ -106,11 +123,13 @@ export function installBelief(): void {
       const s = w.state, t = s.actors[(act.target as { id: Id }).id], kind = act.arg as RumourKind;
       if (kind === "slander") {
         // Not a rumour: a grudge, planted. He turns on whoever's stood nearest that it could have been.
-        const v = Object.values(s.actors).filter((a) => a.npc && a !== t && !a.npc.shop && !a.fb && !a.off && a.npc.job !== "dog" && free(w, a) && dist(a, t) < 10).sort((p, q) => dist(p, t) - dist(q, t))[0];
+        const v = slanderVictim(w, t);
         if (!v) { say(w, t, "Who has? There's nobody here.", 2.5); return; }
         const c = rootCause(w, `GROZZ STIRS IT: ${SUR(t)} AND ${SUR(v)}`, t, "belief");
         say(w, t, pick(s.rng.world, ["He said WHAT?", "Did he now. DID he.", "Right. Hold my coat."]), 2.5);
         grieve(w, t, v, 1.5, c);
+        // (The risk: any steward or copper stood near enough saw who leant in and whispered.)
+        for (const g of Object.values(s.actors)) if (g.npc && isSecurity(g) && free(w, g) && dist(g, actor) < 9) g.npc.sus[actor.id] = Math.min(1, (g.npc.sus[actor.id] ?? 0) + 0.3);
         w.bus.emit({ type: "rumour", t: s.tick, by: actor.id, kind, to: t.id });
         return;
       }
@@ -147,13 +166,18 @@ export function stepBelief(w: World): void {
         .sort((p, q) => (p.npc!.job === "turnstile" ? 0 : 1) - (q.npc!.job === "turnstile" ? 0 : 1) || dist(p, r) - dist(q, r))[r.acted.length === 0 ? 0 : 1];
       if (g) hear(w, r, g, 0);
     }
-    // Free pints: the first ones there find out, and take it back with them.
-    if (r.kind === "freebie" && !r.bust) {
-      const there = r.acted.map((id) => s.actors[id]).find((a) => a && !a.dead && dist(a, r) < 3.5 && a.npc!.plan[0]?.k === "wait");
-      if (there && age > 6) {
+    // Found out: the first ones there find it isn't so, and take it back with them. Free pints at once; a pay cut once
+    // the newsboard has nothing on it; an injury once the reporter has seen the man doing keepy-uppies.
+    // (Every lie can come home now, not only the pints: owner, 4 Dec, a tell should be a risk.)
+    if (r.kind !== "slander" && !r.bust) {
+      const there = r.acted.map((id) => s.actors[id]).find((a) => a && !a.dead && dist(a, r) < (r.kind === "injury" ? 6 : 3.5) && (a.npc!.plan[0]?.k === "wait" || r.kind !== "freebie"));
+      if (there && age > (r.kind === "freebie" ? 6 : r.kind === "paycut" ? 16 : 20)) {
         r.bust = tick;
-        say(w, there, pick(rng, ["There's no free pints!", "Six quid a pint, same as ever!", "Who said free? WHO SAID FREE?"]), 3);
-        r.cause = linkCause(w, r.cause, "THERE ARE NO FREE PINTS", there, "belief") || r.cause;
+        const L = r.kind === "freebie" ? { say: ["There's no free pints!", "Six quid a pint, same as ever!", "Who said free? WHO SAID FREE?"], head: "THERE ARE NO FREE PINTS" }
+          : r.kind === "paycut" ? { say: ["Nobody's cutting nothing. Who told me that?", "It's not on the board. Somebody's having us on."], head: "THERE IS NO PAY CUT" }
+          : { say: ["He's fine. He's doing keepy-uppies. We've been had.", "There's no injury. Somebody's made a mug of us."], head: "THERE IS NO INJURY" };
+        say(w, there, pick(rng, L.say), 3);
+        r.cause = linkCause(w, r.cause, L.head, there, "belief") || r.cause;
         // Everyone who went holds it against whoever told him (and the first of them, against Grozz).
         for (const id of r.acted) {
           const a = s.actors[id]; if (!a?.npc) continue;
@@ -170,9 +194,11 @@ export function stepBelief(w: World): void {
         r.blamed = true;
         say(w, src, pick(rng, ["It was HIM. The fat one. He told me.", "Him! That's the lying sod there!"]), 3.5);
         r.cause = linkCause(w, r.cause, `${SUR(src)} POINTS AT GROZZ`, src, "belief") || r.cause;
-        const mob = r.acted.map((id) => s.actors[id]).filter((a) => a?.npc && free(w, a) && dist(a, pc) < 14).slice(0, 2);
+        // (Fans come for him with their fists; a steward or the press don't, but security mark him all the harder.)
+        const mob = r.acted.map((id) => s.actors[id]).filter((a) => a?.npc && !isSecurity(a) && a.npc.job !== "press" && free(w, a) && dist(a, pc) < 14).slice(0, 2);
         for (const a of mob) { a.npc!.retaliateAt = tick + 45; a.npc!.retaliateOn = pc.id; }
-        for (const g of Object.values(s.actors)) if (g.npc && isSecurity(g) && free(w, g) && dist(g, pc) < 12) g.npc.sus[pc.id] = Math.min(1, (g.npc.sus[pc.id] ?? 0) + 0.3);
+        const up = r.kind === "freebie" ? 0.3 : 0.5;
+        for (const g of Object.values(s.actors)) if (g.npc && isSecurity(g) && free(w, g) && dist(g, pc) < 12) g.npc.sus[pc.id] = Math.min(1, (g.npc.sus[pc.id] ?? 0) + up);
       }
     }
   }

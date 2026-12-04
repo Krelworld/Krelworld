@@ -259,8 +259,9 @@ export function buildDressing(w: World3D): void {
     // everyone in it; it keeps the middle string with the big flag, and one string of bulbs along the street side.)
     bunting(w, bunt.A, anchors[1], poles[1], 0.9);
     festoon(w, p, poles[0], poles[1], 0.55);
-    // the big flag, hung from the middle line
-    { const a0 = anchors[1], b0 = poles[1], at = (tt: number): V3 => [a0[0] + (b0[0] - a0[0]) * tt, a0[1] + (b0[1] - a0[1]) * tt - Math.sin(tt * Math.PI) * 0.9 - 0.36, a0[2] + (b0[2] - a0[2]) * tt]; const q0 = at(0.42), q1 = at(0.6); A.quad([q0[0], q0[1] - 1.25, q0[2]], [q1[0], q1[1] - 1.25, q1[2]], q1, q0, t.flag, { double: true, normal: [0, 0.6, 1] }); }
+    // the big flag, hung from the middle line, by the pub end of it
+    // (Owner's phone, 4 Dec: in the middle of the line it hung between the camera and where he arrives, over him.)
+    { const a0 = anchors[1], b0 = poles[1], at = (tt: number): V3 => [a0[0] + (b0[0] - a0[0]) * tt, a0[1] + (b0[1] - a0[1]) * tt - Math.sin(tt * Math.PI) * 0.9 - 0.36, a0[2] + (b0[2] - a0[2]) * tt]; const q0 = at(0.1), q1 = at(0.28); A.quad([q0[0], q0[1] - 1.25, q0[2]], [q1[0], q1[1] - 1.25, q1[2]], q1, q0, t.flag, { double: true, normal: [0, 0.6, 1] }); }
     // the yard's own light, on the middle pole, and the pool it throws
     { const q = poles[1]; A.box(q[0] - 0.4 * e - 0.15, q[1] - 0.3, q[2] - 0.1, q[0] - 0.4 * e + 0.15, q[1] - 0.1, q[2] + 0.1, col(0x1a1b1e)); A.bar([q[0], q[1] - 0.2, q[2]], [q[0] - 0.4 * e, q[1] - 0.2, q[2]], 0.05, col(0x4a4f56)); U.box(q[0] - 0.4 * e - 0.12, q[1] - 0.34, q[2] - 0.08, q[0] - 0.4 * e + 0.12, q[1] - 0.3, q[2] + 0.08, { all: col(0xfff4d6), bot: col(0xfff4d6) }); w.halo(p, [q[0] - 0.4 * e, q[1] - 0.3, q[2] + 0.2], 2.2, 0xfff0c8, 0.5); w.pool(p, q[0] - 3.2 * e, q[2] + 0.6, 4.2, 3.4, 0xfff0c8, 0.17); }
     // washing between the first pole and the shop next door: England away, numbers 10, 7 and 4

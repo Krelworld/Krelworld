@@ -586,6 +586,37 @@ test("the machine: a queue for nothing grows by itself and the reporter comes; a
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
 
+test("tells: only the lies that land on him, never the main button, and a pay cut found out comes back on Grozz", async () => {
+  const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
+  const { tellsFor } = await import("../src/stadium/belief");
+  const { grudge } = await import("../src/stadium/social");
+  const before = KICKOFF_AT;
+  setPace({ kickoffAt: 540, calm: true });
+  try {
+    const g = createGame("tells"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
+    for (let i = 0; i < 60 * 30; i++) stepGame(g);
+    const free = (a: Actor) => a.npc?.mode === "routine" && !a.hiddenIn && !a.npc.shop;
+    const fan = Object.values(s.actors).find((a) => a.npc?.job === "fan" && free(a))!;
+    const kinds = (a: Actor) => tellsFor(g.w, a).map((t) => t.kind);
+    const stew = Object.values(s.actors).filter((a) => free(a) && kinds(a).includes("paycut")).sort((p, q) => Math.hypot(p.x + 9.5, p.y - 59) - Math.hypot(q.x + 9.5, q.y - 59))[0];
+    assert.ok(kinds(fan).includes("freebie") && !kinds(fan).includes("paycut"), kinds(fan).join());
+    assert.ok(kinds(stew).includes("paycut") && !kinds(stew).includes("freebie"), kinds(stew).join());
+    pc.x = fan.x + 1; pc.y = fan.y; pc.facing = Math.PI;
+    const opts = options(g.w, pc, fan.id), tells = opts.filter((o) => o.action?.verb === "rumour");
+    assert.ok(tells.length >= 1 && tells.every((o) => o.priority === 0 && /^Tell .+: "/.test(o.label)), tells.map((o) => o.label).join(" | "));
+    assert.ok(!opts.some((o) => /something/.test(o.label)), "no catch-all");
+    // The pay cut: he leaves his post for the board, finds nothing there, and holds it against Grozz.
+    pc.x = stew.x + 1; pc.y = stew.y;
+    assert.equal(dispatch(g.w, { verb: "rumour", actor: pc.id, arg: "paycut", target: { k: "actor", id: stew.id } }).ok, true);
+    assert.equal(tellsFor(g.w, stew).some((t) => t.kind === "paycut"), false, "not offered twice running");
+    pc.x = 80; pc.y = 90;
+    for (let i = 0; i < 60 * 90 && !st.rumours![0].bust; i++) stepGame(g);
+    const links = st.chain!.links;
+    assert.ok(links.includes("THERE IS NO PAY CUT"), links.join(" > "));
+    assert.ok(grudge(stew, pc.id) > 0, "the steward he told holds it against him");
+  } finally { setPace({ kickoffAt: before, calm: false }); }
+});
+
 test("the beer line: not while he's watching; head turned, down the drain, the kegs fill, they reach the ground, and the sick pull stewards about", async () => {
   const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
   const { hoseAt } = await import("../src/stadium/beer");

@@ -1,4 +1,5 @@
 // The playable match day. Draws the stadium, turns input into actions, shows what is going on.
+import { LOOKS, type Look } from "./whatsthat";
 import { GOBS } from "../stadium/chatter";
 import Phaser from "phaser";
 import { appearance } from "../core/identity";
@@ -146,6 +147,8 @@ function shortLabel(o: Option): string {
   if (o.sheet?.kind === "bribe") return "Offer money";
   if (o.sheet?.kind === "report") return "Tip off";
   if (o.sheet?.kind === "rumour") return "Tell him";
+  // The lies (belief.ts): each says which, so two never read the same on the ring.
+  if (v === "rumour") return ({ freebie: "Lie: free pints", paycut: "Lie: pay cut", injury: "Lie: No.10 crocked", slander: "Stir it up" } as Record<string, string>)[o.action?.arg as string] ?? "Tell him";
   if (v === "hide" && /lorry|van/.test(L)) return "Ride in the lorry";
   if (v === "hide" && /hold/.test(L)) return "Ride in the hold";
   if (o.sheet?.kind === "loot") return "Search";
@@ -512,6 +515,8 @@ export class StadiumScene extends Phaser.Scene {
     setTimeout(() => { card.hidden = true; card.classList.remove("out"); }, 450);
     void this.audio.unlock();
     this.started = true;
+    // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
+    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2); }
     this.easeInAt = performance.now();
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
@@ -2541,7 +2546,7 @@ export class StadiumScene extends Phaser.Scene {
     const today = fb.status !== "playing" ? `Off: ${(fb.goneReason ?? fb.status).replace(/_/g, " ")}` : fb.bribed ? "Not himself today. Shifty." : (a.effects.frozen ?? 0) > this.s.tick ? "Sick as a dog." : fb.fatigue > 0.85 ? "Knackered." : fb.yellows ? "On a yellow." : "Looks up for it.";
     const el = $("itemCard");
     el.innerHTML = `<i class="bulb" style="background:#${(team.colour as number).toString(16).padStart(6, "0")};color:#fff">${fb.number}</i><div><b>${esc(a.name)}${fb.star ? " ★" : ""} · ${esc(team.name)}${gk ? " · keeper" : ""}</b><div class="pbs">${stats.map(([l, v]) => bar(l as string, v as number)).join("")}</div><small class="today">${esc(today)}${fb.goals ? ` · ${fb.goals} goal${fb.goals > 1 ? "s" : ""} today` : ""}</small></div>`;
-    el.hidden = false; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+    el.hidden = false; el.classList.remove("in", "look"); void el.offsetWidth; el.classList.add("in");
     this.itemCardAt = performance.now();
     clearTimeout(this.itemCardTimer); this.itemCardTimer = window.setTimeout(() => { el.hidden = true; }, 5200);
   }
@@ -2557,7 +2562,7 @@ export class StadiumScene extends Phaser.Scene {
     try { localStorage.setItem("kd-items", JSON.stringify([...this.seenItems])); } catch { /* ignore */ }
     const el = $("itemCard"), lit = itemTargets(this.w, this.pc, it).length > 0;
     el.innerHTML = `${icon(it.def)}<div><b>${esc(itemName(it))}</b><span>${esc(ITEM_TIPS[it.def])}</span></div>`;
-    el.hidden = false; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+    el.hidden = false; el.classList.remove("in", "look"); void el.offsetWidth; el.classList.add("in");
     clearTimeout(this.itemCardTimer); this.itemCardTimer = window.setTimeout(() => { el.hidden = true; }, 5200);
   }
   // ---------- Ideas (owner, 3 Dec) ----------
@@ -6284,8 +6289,15 @@ export class StadiumScene extends Phaser.Scene {
       b.addEventListener("pointercancel", () => clearTimeout(timer));
       el.appendChild(b);
     });
+    // What the ring's main choice does, in a line over the whole fan of buttons (a lie says how it comes back on him).
+    const rm = out.find((x) => x.main && x.opt)?.opt, ht = rm ? whatItDoes(this.w, this.pc, rm) : "";
+    if (ht) { const says = document.createElement("div"); says.className = "says"; says.textContent = ht; el.appendChild(says); }
     $("app").appendChild(el);
     this.placeRing();
+    // The world stands still while it's open, so the per-tick refresh won't come: put the main button, its line and
+    // its neighbours away now (the ring's own main sits where it was).
+    for (const k of ["act", "fightRow", "moreBtn"]) $(k).style.visibility = "hidden";
+    $("actHint").hidden = true;
   }
 
   /** The context actions aimed at this person that the ring doesn't already have. */
@@ -6307,7 +6319,8 @@ export class StadiumScene extends Phaser.Scene {
         v === "sic" ? ["Set dog", act("dog")] : v === "give" ? ["Give", it ? ico(it.def) || act("give") : act("give")] : v === "plant" ? ["Plant", it ? ico(it.def) || act("pickpocket") : act("pickpocket")]
         : v === "show" ? ["Ticket", ico("ticket")] : v === "servicedog" ? ["Service dog", act("dog")] : v === "colleague" ? ["Vest", ico("hivis")] : v === "arrest" ? ["Arrest", act("cuffs")]
         : v === "lech" ? ["Leer", act("lech")] : v === "shop" ? ["Buy", act("coin")] : v === "bet" ? ["Bet", ico("betslip")] : v === "report" ? ["Tip off", ico("police_hat")]
-        : v === "rule" ? ["Ruling", ico("whistle")] : v === "threaten" ? ["Lean on", act("haymaker")] : [o.label.split(" ").slice(0, 2).join(" "), ""];
+        : v === "rule" ? ["Ruling", ico("whistle")] : v === "threaten" ? ["Lean on", act("haymaker")]
+        : v === "rumour" ? [({ freebie: "Free pints", paycut: "Pay cut", injury: "No.10 hurt", slander: "Wind up" } as Record<string, string>)[o.action!.arg as string] ?? "Tell", act("talk")] : [o.label.split(" ").slice(0, 2).join(" "), ""];
       out.push({ label, icon, kind: "opt", opt: o, glyph: label.slice(0, 1) });
     }
     return out;
@@ -6321,7 +6334,12 @@ export class StadiumScene extends Phaser.Scene {
     return { kind: !a.fb && away ? "takedown" : "punch" };
   }
 
-  closeRing() { document.getElementById("ring")?.remove(); this.ring = null; }
+  closeRing() {
+    document.getElementById("ring")?.remove();
+    if (!this.ring) return;
+    this.ring = null;
+    for (const k of ["act", "fightRow", "moreBtn"]) $(k).style.visibility = "";
+  }
 
   /** Keep the ring round them as they move (and on screen). */
   placeRing() {
@@ -6350,12 +6368,24 @@ export class StadiumScene extends Phaser.Scene {
       const dx = Math.cos(ang) * rad * (lefty ? -1 : 1), dy = Math.sin(ang) * rad;
       b.style.left = `${Math.round(ax + dx)}px`; b.style.top = `${Math.round(ay + dy)}px`;
     });
+    const says = el.querySelector<HTMLElement>(".says");
+    if (says) {
+      const top = Math.min(...kids.map((b) => parseFloat(b.style.top) - b.offsetHeight / 2));
+      says.style.top = `${Math.round(top - 22)}px`;
+      says.style.left = lefty ? "12px" : `${window.innerWidth - 12}px`;
+      says.style.transform = lefty ? "translateY(-100%)" : "translate(-100%, -100%)";
+    }
     const who = el.querySelector<HTMLElement>(".who")!;
     const meter = who.querySelector<HTMLElement>(".eye");
     if (meter) meter.style.width = `${Math.round(this.eyeMeter * 100)}%`;
     x = Math.max(70, Math.min(window.innerWidth - 70, x));
     y = Math.max(110, Math.min(window.innerHeight - 220, y));
     who.style.left = `${Math.round(x)}px`; who.style.top = `${Math.round(y - 34)}px`;
+    // (Never over the name: then it goes above it.)
+    if (says) {
+      const a1 = says.getBoundingClientRect(), b1 = who.getBoundingClientRect();
+      if (a1.left < b1.right && a1.right > b1.left && a1.top < b1.bottom && a1.bottom > b1.top) says.style.top = `${Math.round(b1.top - 6)}px`;
+    }
   }
 
   /** Already on his way to do something: this one's next (and only this one). */
@@ -6432,6 +6462,36 @@ export class StadiumScene extends Phaser.Scene {
   /** Tapped the ground: walk there, round whatever's in the way. */
   walkTo: { x: number; y: number; path: number[]; pathAt: number; until: number; blocked?: boolean; then?: { x: number; y: number; r: number; go: () => void } } | null = null;
   /** Tap a contraption: walk up to it and do it (one tap, the Goose's grammar). */
+  /** What's that? A tap on a thing says what it is (whatsthat.ts), in the ticker line, and he still walks there. */
+  private lookShown = { id: "", at: 0 };
+  private tapTold = false;
+  whatsThat(gx: number, gy: number): string | null {
+    const pc = this.pc;
+    if (!pc || pc.seated || this.inCab() || this.callOn) return null;
+    let best: { l: Look; d: number } | null = null;
+    for (const l of LOOKS) {
+      const p = l.at(this.w);
+      if (!p) continue;
+      const [rx, ry] = this.tapRel(gx, gy, p.x, p.y);
+      if (Math.abs(rx - p.x) > l.w / 2 + 0.6 || ry < p.y - l.h - 0.4 || ry > p.y + 1) continue;
+      const d = Math.hypot(rx - p.x, ry - (p.y - l.h / 2));
+      if (!best || d < best.d) best = { l, d };
+    }
+    if (!best) return null;
+    const now = performance.now();
+    if (this.lookShown.id === best.l.id && now - this.lookShown.at < 5000) return best.l.id;
+    this.lookShown = { id: best.l.id, at: now };
+    if (this.curios) this.curios.add(best.l.id); // (and its idea won't come up again by itself)
+    this.itemCardAt = now;
+    // On the card things have when they're new (not the ticker line, which squeezes a long line into a column).
+    this.log.push({ text: best.l.text, src: best.l.name });
+    const el = $("itemCard");
+    el.innerHTML = `<i class="bulb">?</i><div><b>${esc(best.l.name)}</b><span>${esc(best.l.text)}</span></div>`;
+    el.hidden = false; el.classList.remove("in", "look"); void el.offsetWidth; el.classList.add("in", "look");
+    (window as any).__look = best.l.id; // for scripted sessions
+    clearTimeout(this.itemCardTimer); this.itemCardTimer = window.setTimeout(() => { el.hidden = true; el.classList.remove("look"); }, 8000);
+    return best.l.id;
+  }
   tapThing(gx: number, gy: number): boolean {
     const pc = this.pc, s = this.s;
     if (!pc || pc.heldBy || pc.hiddenIn || pc.seated || this.inCab()) return false;
@@ -7665,7 +7725,7 @@ export class StadiumScene extends Phaser.Scene {
         this.picked = best ? best.id : null;
         if (best && this.hands.tapPerson(best, true)) return;
         if (best) this.openPerson(best.id);
-        else { if (hadRing) this.closeRing(); const g = this.groundAt(e.clientX, e.clientY); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
+        else { if (hadRing) this.closeRing(); const g = this.groundAt(e.clientX, e.clientY); if (!hit?.who) this.whatsThat(g.x, g.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
       }
     });
     function move(this: void, e: PointerEvent): void { scene.joyMove(e, knob); }
@@ -7685,7 +7745,7 @@ export class StadiumScene extends Phaser.Scene {
         const who = hit ? hit.who : this.personAt(gp.x, gp.y);
         if (this.useMode) { const g = this.groundAt(t.x, t.y); this.useAt(g.x, g.y, who); }
         else if (who) { this.picked = who.id; if (!this.hands.tapPerson(who, false)) this.openPerson(who.id); }
-        else { if (t.hadRing) this.closeRing(); const g = this.groundAt(t.x, t.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
+        else { if (t.hadRing) this.closeRing(); const g = this.groundAt(t.x, t.y); if (!hit?.who) this.whatsThat(g.x, g.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
       }
     };
     canvas.addEventListener("pointermove", move);

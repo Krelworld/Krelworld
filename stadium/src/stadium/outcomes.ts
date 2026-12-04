@@ -66,6 +66,10 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     }
     case "plant": return "It's in his pocket. Tip off a copper and he's searched.";
     case "pickpocket": return "What's in his pocket. He may feel it.";
+    case "rumour": return a.arg === "freebie" ? "Half the yard runs for the pub. When there's nothing free, they come back for whoever said it."
+      : a.arg === "paycut" ? "He walks off his post to moan, and his mates with him. When it's not on the board, he points you out if you're stood there."
+      : a.arg === "injury" ? "The press run to the team hotel. When nobody's hurt, the reporter points you out if you're there."
+      : "He goes for the other one, fists first. Whoever's watching saw you start it.";
     case "order": return t && isSecurity(t) ? "He leaves his post to go and see. He'll work it out." : "They clear off for a bit.";
     case "handin": return "On the record, you found it. Its owner walks to the cabin for it.";
     case "form": return "Twelve seconds off your stay.";

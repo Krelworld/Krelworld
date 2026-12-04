@@ -1,0 +1,143 @@
+{
+ "name": "whats-that",
+ "seed": "qa-look",
+ "about": "Owner 4 Dec: the start in the yard says what things are when tapped, and a hint says you can; the flag no longer hangs over him; a tell is offered only where it lands, and says the risk.",
+ "everyMs": 600000,
+ "maxShots": 16,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "arrival"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "hint"
+  },
+  {
+   "do": "tap",
+   "x": -24.6,
+   "y": 65.2
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "return window.__look||\"none\""
+  },
+  {
+   "do": "shot",
+   "name": "tap-plant"
+  },
+  {
+   "do": "tap",
+   "x": -27.2,
+   "y": 64.8
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "return window.__look||\"none\""
+  },
+  {
+   "do": "shot",
+   "name": "tap-feeder"
+  },
+  {
+   "do": "tap",
+   "x": -29.4,
+   "y": 64.6
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "return window.__look||\"none\""
+  },
+  {
+   "do": "shot",
+   "name": "tap-balls"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.map(o=>o.label+' ['+o.priority+']').filter(l=>/Tell/.test(l)).join(' | ')+' // main: '+(sc.opts[0]&&sc.opts[0].label)"
+  },
+  {
+   "do": "click",
+   "sel": "#moreBtn"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "more-list"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const a=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='fan'&&!a.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; sc.picked=a.id; sc.openPerson(a.id); return a.name"
+  },
+  {
+   "do": "wait",
+   "s": 0.7
+  },
+  {
+   "do": "shot",
+   "name": "ring"
+  },
+  {
+   "do": "eval",
+   "js": "return [...document.querySelectorAll(\"#ring button\")].map(b=>b.textContent.trim()).join(\" | \")+\" // \"+document.getElementById(\"actHint\").textContent"
+  },
+  {
+   "do": "click",
+   "sel": "#ring button.main"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "told"
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "shot",
+   "name": "found-out"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

@@ -38,6 +38,8 @@ export interface Npc {
   /** About to hit back at someone. */
   retaliateAt?: number;
   retaliateOn?: Id;
+  /** A scrapper squared up to someone (combat.ts): who, till when at the latest, and the swings he has had. */
+  fight?: { on: Id; until: number; swings: number };
   /** A mounted officer (drawn on the horse). */
   mounted?: boolean;
   /** The cause (cause.ts) he's acting under, and until when: what he sets off meanwhile is its child. */

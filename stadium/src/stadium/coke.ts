@@ -41,7 +41,7 @@ export function installCoke(): void {
       const s = w.state, it = gearOn(w, actor)!, left = linesLeft(it) - 1;
       it.uses = left;
       actor.effects.wired = Math.max(actor.effects.wired ?? 0, s.tick) + LINE_SECONDS * 60;
-      if (actor.id === s.stadium?.pc) actor.effects.ultra = s.tick + ULTRA_SECONDS * 60;
+      if (actor.id === s.stadium?.pc) { actor.effects.ultra = s.tick + ULTRA_SECONDS * 60; s.stadium.flags.rampage = 0; s.stadium.flags.rampageFrom = s.tick; }
       delete actor.effects.comedown;
       actor.hurt = Math.max(0, (actor.hurt ?? 0) - 2);
       if (left <= 0) moveItem(s, it.id, { k: "gone" });

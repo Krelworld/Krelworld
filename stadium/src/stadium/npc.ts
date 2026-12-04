@@ -459,6 +459,7 @@ export function stepNpc(w: World, a: Actor): void {
   if (n.job === "dog") return; // the dog has a mind of its own (see dog.ts)
   if (a.downUntil > tick || a.heldBy || (a.effects.frozen ?? 0) > tick) { a.moveX = a.moveY = 0; return; }
   if (n.mode !== "routine") return; // security behaviour moves them
+  if (n.fight) return; // squared up to someone: combat.ts moves him
   if (!n.plan.length) routine(w, a);
   runPlan(w, a);
 }

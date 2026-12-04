@@ -4,7 +4,7 @@
 // quiet and stuffed in a bin or a cubicle. Some people hit back.
 import { canPocket, defOf, moveItem, spawnItem } from "../core/items";
 import { chance, pick } from "../core/rng";
-import type { Actor, Item } from "../core/types";
+import type { Actor, Id, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import type { World } from "../core/world";
 import { areaAt, SOLID } from "./layout";
@@ -20,6 +20,45 @@ const STAGGER_TICKS = 36;
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
 
+/** A SCRAPPER (owner, 4 Dec: "some NPCs should fight back if you attack them, while keeping combat feel fun and
+ *  kinetic and powerful"). Before, nobody ever did: a second punch always landed inside the wind-up of the man's
+ *  swing, which is a counter and a knockout, so mashing the button put everyone down untouched. One fan or local in
+ *  five is a big lad (drawn as one: view/stadium.ts), and a big lad squares up when he is hit:
+ *   - his guard comes up (GUARD ticks): a plain punch is blocked, and Grozz is off balance for a moment after it;
+ *   - then he swings (the last SWING ticks, the flashing mark): hit him then and it is a counter, and he is out;
+ *   - a haymaker, anything in the hand, a blow from behind or Grozz on the gear goes straight through the guard;
+ *   - after his swing he is open, and then he comes again, up to four times, walking Grozz down if he backs off.
+ *  So a fight with one is a rhythm (wait, counter; or wind up a big one), and everybody else still goes down in two. */
+export const scrapper = (t: Actor): boolean => !!t.npc && !t.female && (t.name === "Bare-Knuckle Brendan" || ((t.npc.job === "fan" || t.npc.job === "local") && hash(t.id) % 5 === 0));
+export const GUARD_TICKS = 26, SWING_TICKS = 18, OFF_BALANCE_TICKS = 24;
+const FIGHT_SWINGS = 4, OPEN_TICKS = 50;
+/** What he is doing about `on` right now: guard up, or the swing coming (the counter's moment). */
+export function stance(w: World, a: Actor, on: Id): "guard" | "swing" | null {
+  const n = a.npc, tick = w.state.tick;
+  if (!n?.retaliateAt || n.retaliateOn !== on || n.retaliateAt <= tick || a.downUntil > tick) return null;
+  const left = n.retaliateAt - tick, sq = !!n.fight && n.fight.on === on;
+  if (left <= (sq ? SWING_TICKS : 30)) return "swing";
+  return sq && left <= SWING_TICKS + GUARD_TICKS ? "guard" : null;
+}
+/** He squares up to whoever hit him (or carries on): guard, then the swing. */
+function squareUp(w: World, a: Actor, on: Actor, after = 0): void {
+  const n = a.npc!, tick = w.state.tick;
+  n.fight = { on: on.id, until: tick + 60 * 14, swings: n.fight?.on === on.id ? n.fight.swings : 0 };
+  n.retaliateOn = on.id; n.retaliateAt = tick + after + GUARD_TICKS + SWING_TICKS;
+  n.plan = []; n.goal = null; n.path = [];
+}
+/** A plain punch into a raised guard: nothing, and the puncher is open for it. True if it was blocked. */
+export function blocked(w: World, by: Actor, t: Actor, weapon: boolean, heavy: boolean): boolean {
+  const tick = w.state.tick;
+  if (weapon || heavy || (by.effects.wired ?? 0) > tick || fromBehind(by, t) || stance(w, t, by.id) !== "guard") return false;
+  // (Open till the swing has landed: a jab into a raised guard is how you get hit. Any shorter and mashing the button
+  // walked into the counter by itself.)
+  by.effects.offBalance = Math.max(tick + OFF_BALANCE_TICKS, (t.npc!.retaliateAt ?? 0) + 2);
+  t.facing = Math.atan2(by.y - t.y, by.x - t.x);
+  w.bus.emit({ type: "blocked", t: tick, by: t.id, who: by.id, x: t.x, y: t.y });
+  return true;
+}
+
 /** Is the attacker behind the victim (the victim facing away)? */
 export function fromBehind(by: Actor, t: Actor): boolean {
   const toBy = Math.atan2(by.y - t.y, by.x - t.x);
@@ -33,7 +72,7 @@ export function toughness(t: Actor): number {
   if (isSecurity(t)) return 3;
   if (t.fb || t.off) return 3;
   if (t.npc?.mounted) return 4;
-  return hash(t.id) % 5 === 0 ? 4 : 2; // the odd big lad takes some putting down
+  return scrapper(t) ? 4 : 2; // the odd big lad takes some putting down
 }
 
 export const knockedOut = (w: World, a: Actor): boolean => (a.effects.ko ?? 0) > w.state.tick;
@@ -59,9 +98,12 @@ export function land(w: World, by: Actor, t: Actor, weapon: boolean, heavy = fal
   // On the gear, everything lands twice as hard.
   t.hurt = (t.hurt ?? 0) + (weapon || heavy ? 3 : 1) * ((by.effects.wired ?? 0) > s.tick ? 2 : 1);
   if (t.hurt >= toughness(t)) { knockOut(w, t, by, false); return "ko"; }
-  t.downUntil = Math.max(t.downUntil, s.tick + STAGGER_TICKS);
-  // Some hit back: a big lad nearly always, an ordinary fan sometimes. Security grab you instead.
-  if (t.npc && (t.npc.job === "fan" || t.npc.job === "local") && chance(s.rng.world, hash(t.id) % 5 === 0 ? 0.85 : 0.35)) {
+  // A big lad takes it and squares up (a fist: half the stagger; anything heavier rocks him like anyone else).
+  const hard = scrapper(t) && !t.effects.armBroken;
+  t.downUntil = Math.max(t.downUntil, s.tick + (hard && !weapon && !heavy ? 14 : STAGGER_TICKS));
+  if (hard) { if (stance(w, t, by.id) === null) squareUp(w, t, by, t.downUntil - s.tick); return "hurt"; }
+  // An ordinary fan sometimes swings back, once. Security grab you instead.
+  if (t.npc && (t.npc.job === "fan" || t.npc.job === "local") && chance(s.rng.world, 0.35)) {
     t.npc.retaliateAt = s.tick + STAGGER_TICKS + 12;
     t.npc.retaliateOn = by.id;
   }
@@ -226,21 +268,36 @@ export function installCombat(): void {
       const t = act.target?.k === "actor" ? w.state.actors[act.target.id] : undefined;
       return t && (incapacitated(w, t) || !!t.effects.legBroken) && !t.splat && !t.hiddenIn && Math.hypot(t.x - actor.x, t.y - actor.y) < 1.8 ? null : "not down";
     },
-    perform: (w, act, actor) => {
-      const s = w.state, t = s.actors[(act.target as { id: string }).id];
-      const wasAlive = !t.dead;
-      t.splat = s.tick;
-      actor.effects.bloody = Math.max(actor.effects.bloody ?? 0, s.tick + 60 * 240);
-      actor.facing = Math.atan2(t.y - actor.y, t.x - actor.x);
-      if (wasAlive) {
-        t.dead = true; t.downUntil = Number.MAX_SAFE_INTEGER;
-        s.stadium!.flags.killings = (s.stadium!.flags.killings ?? 0) + 1;
-        w.bus.emit({ type: "killed", t: s.tick, who: t.id, by: actor.id, x: t.x, y: t.y, footballer: !!t.fb, referee: t.off?.job === "referee", stamp: true });
-      }
-      w.bus.emit({ type: "headsplat", t: s.tick, who: t.id, by: actor.id, x: t.x, y: t.y });
-      crime(w, actor, wasAlive ? "stamping on a man's head until it burst" : "stamping on a dead man's head", wasAlive ? 4 : 3, t);
-    },
+    perform: (w, act, actor) => burstHead(w, actor, w.state.actors[(act.target as { id: string }).id], false),
   });
+}
+
+/** How long the rampage can be kept going by killing (coke.ts ULTRA_SECONDS is what a line gives): each head in it
+ *  buys him a bit more, up to this many seconds after the line. */
+export const RAMPAGE_MAX_SECONDS = 9, RAMPAGE_PER_HEAD = 0.6;
+/** A head goes: under the boot (the `finish` verb), or, in the first seconds of a line, off the end of his fist
+ *  (rules.ts strike: owner, 4 Dec, the coke rampage "doesn't feel that much more powerful and violent than normal
+ *  brawls"). In those seconds each one counts (the view's tally) and keeps the seconds going a little longer. */
+export function burstHead(w: World, actor: Actor, t: Actor, punch: boolean): void {
+  const s = w.state, st = s.stadium!;
+  const wasAlive = !t.dead;
+  t.splat = s.tick;
+  actor.effects.bloody = Math.max(actor.effects.bloody ?? 0, s.tick + 60 * 240);
+  actor.facing = Math.atan2(t.y - actor.y, t.x - actor.x);
+  if (wasAlive) {
+    t.dead = true; t.downUntil = Number.MAX_SAFE_INTEGER;
+    if (punch) { t.effects.ko = Number.MAX_SAFE_INTEGER; if (t.npc) { t.npc.plan = []; t.npc.goal = null; t.npc.fight = undefined; t.npc.retaliateAt = 0; t.npc.bubble = null; } }
+    st.flags.killings = (st.flags.killings ?? 0) + 1;
+    w.bus.emit({ type: "killed", t: s.tick, who: t.id, by: actor.id, x: t.x, y: t.y, footballer: !!t.fb, referee: t.off?.job === "referee", stamp: true });
+  }
+  w.bus.emit({ type: "headsplat", t: s.tick, who: t.id, by: actor.id, x: t.x, y: t.y, punch });
+  if (actor.id === st.pc && (actor.effects.ultra ?? 0) > s.tick && wasAlive) {
+    st.flags.rampage = (st.flags.rampage ?? 0) + 1;
+    const cap = (st.flags.rampageFrom ?? s.tick) + RAMPAGE_MAX_SECONDS * 60;
+    actor.effects.ultra = Math.max(actor.effects.ultra!, Math.min(cap, actor.effects.ultra! + RAMPAGE_PER_HEAD * 60));
+    w.bus.emit({ type: "rampage", t: s.tick, by: actor.id, n: st.flags.rampage, x: t.x, y: t.y });
+  }
+  crime(w, actor, wasAlive ? (punch ? "punching a man's head clean off" : "stamping on a man's head until it burst") : "stamping on a dead man's head", wasAlive ? 4 : 3, t);
 }
 
 /** Each step: bodies follow whoever is dragging them; the knocked out wake; some hit back. */
@@ -270,15 +327,36 @@ export function stepCombat(w: World): void {
     }
     // Hitting back.
     const n = a.npc;
+    // A scrapper squared up: he faces his man and walks him down if he backs off; it ends when either is out of it,
+    // when the other has gone, or when he has had his four swings.
+    if (n?.fight) {
+      const f = n.fight, t = s.actors[f.on], gap = t ? Math.hypot(t.x - a.x, t.y - a.y) : 99;
+      if (!t || t.dead || t.heldBy || tick > f.until || gap > 9 || incapacitated(w, a) || a.heldBy || a.effects.armBroken || (t.id === s.stadium!.pc && !!s.stadium!.custody)) {
+        n.fight = undefined; if (!incapacitated(w, a)) { a.moveX = a.moveY = 0; if (n.retaliateOn === f.on) n.retaliateAt = 0; }
+      } else if (a.downUntil <= tick) {
+        a.facing = Math.atan2(t.y - a.y, t.x - a.x);
+        if (gap > 1.25) { a.speed = 3.4; a.moveX = (t.x - a.x) / gap; a.moveY = (t.y - a.y) / gap; } else a.moveX = a.moveY = 0;
+        // (Out of reach when the swing is due: he holds it till he is there.)
+        if (n.retaliateAt && n.retaliateAt - tick <= SWING_TICKS && gap > 2.2) n.retaliateAt = tick + SWING_TICKS;
+      }
+    }
     if (n?.retaliateAt && tick >= n.retaliateAt) {
       const t = s.actors[n.retaliateOn ?? ""];
       n.retaliateAt = 0;
+      // (Knocked back as it was due: a scrapper's swing waits for him to get his feet. Anyone else's is lost.)
+      if (n.fight && t && a.downUntil > tick && !incapacitated(w, a)) n.retaliateAt = a.downUntil + SWING_TICKS;
       // (A man with a broken arm does not hit back.)
       if (t && a.downUntil <= tick && !a.effects.armBroken && !incapacitated(w, a) && Math.hypot(t.x - a.x, t.y - a.y) < 2.2) {
         // (Not over what he is still saying: "It was HIM" was cut off by his own swing. 4 Dec.)
         { const line = pick(s.rng.world, ["Have some of that!", "You what?!", "Come on then!", "Fuckin' 'ave that!", "You cunt!", "Come on then, you fat cunt!"]); if ((a.npc?.bubble?.until ?? 0) <= tick) say(w, a, line, 2); }
         a.facing = Math.atan2(t.y - a.y, t.x - a.x);
         hitPlayerBack(w, a, t);
+        // And again, after a breath with his guard down (that is when to hit him), till he has had enough.
+        if (n.fight) {
+          n.fight.swings++;
+          if (n.fight.swings >= FIGHT_SWINGS) { n.fight = undefined; a.moveX = a.moveY = 0; say(w, a, pick(s.rng.world, ["Fuck this. You're mental.", "Leave it. LEAVE IT.", "I'm done. I'm done!"]), 2.4); }
+          else n.retaliateAt = tick + OPEN_TICKS + GUARD_TICKS + SWING_TICKS;
+        }
       }
     }
   }

@@ -1,0 +1,325 @@
+{
+ "name": "streak",
+ "seed": "streak",
+ "about": "Owner, 4 Dec: 'if you streak naked on pitch you just get detained and it's noted by commentators and the news reader afterwards, with footage, and everyone noting how small your willy is'. To kick-off, the wardrobe (what stripping will get him), strip, onto the pitch: the match stops, the players look, the booth has its say, a pitch steward brings him down, the cabin, his clothes, let out. Then the evening's news with the footage, and Shezleigh on the phone.",
+ "everyMs": 1500,
+ "maxShots": 150,
+ "film": true,
+ "filmFps": 6,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 5
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__lg=[]; sc.w.bus.on(e=>{ if(/^(streak|stripped|dressed|caught|custody|custody_end|naked_seen|incident|fb_halted|fb_resumed|pitch_invasion|arrested|armed_called|escort)/.test(e.type)) window.__lg.push([((performance.now()-window.__T0)/1000).toFixed(1), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.intent||e.reason||e.what||'', e.tackle?'TACKLE':'', e.caught===undefined?'':('caught='+e.caught)].join(' ')); if(e.type==='say'&&sc.s.actors[e.by]&&Math.hypot(sc.s.actors[e.by].x-sc.pc.x,sc.s.actors[e.by].y-sc.pc.y)<14) window.__lg.push([((performance.now()-window.__T0)/1000).toFixed(1),'SAY',sc.s.actors[e.by].npc?.job,e.text].join(' ')); }); sc.openWardrobe(); return 'wardrobe open, phase '+sc.s.match.phase"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "wardrobe-says-what-it-does"
+  },
+  {
+   "do": "click",
+   "sel": "[data-wd=strip]"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "wardrobe-naked"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "stripped-in-the-stand"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-3; pc.y=27.6; return 'by the hoardings '+pc.naked",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "window.__run=setInterval(()=>{ const pc=sc.pc, st=sc.s.stadium; if(st.custody||pc.heldBy||sc.finale.playing){ clearInterval(window.__run); return; } const t=(performance.now()-window.__T0)/1000; if(!sc.walkTo) sc.walkTo={ x: -3 + Math.sin(t/2.2)*9, y: 6 + Math.cos(t/2.2)*7, path: [], pathAt: 0, until: performance.now()+2500 }; }, 300); return 'running on'",
+   "ms": 200
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "streak-01.0"
+  },
+  {
+   "do": "wait",
+   "s": 1.3
+  },
+  {
+   "do": "shot",
+   "name": "streak-03.6"
+  },
+  {
+   "do": "wait",
+   "s": 1.3
+  },
+  {
+   "do": "shot",
+   "name": "streak-06.2"
+  },
+  {
+   "do": "wait",
+   "s": 1.3
+  },
+  {
+   "do": "shot",
+   "name": "streak-08.8"
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(window.__hl.clips.map(c=>({facts:c.facts,n:c.frames.length,ok:c.frames.filter(Boolean).length})))"
+  },
+  {
+   "do": "until",
+   "event": "caught",
+   "max": 60
+  },
+  {
+   "do": "shot",
+   "name": "tackle-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "tackle-0.4"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "tackle-0.8"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "tackle-1.3"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "tackle-1.9"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "cabin-in"
+  },
+  {
+   "do": "wait",
+   "s": 2.2
+  },
+  {
+   "do": "shot",
+   "name": "cabin-clothes"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "cabin-dressed"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "cabin-radio"
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, pc=sc.pc; return JSON.stringify({custody:!!st.custody, naked:!!pc.naked, worn:Object.values(pc.worn).filter(Boolean).map(i=>sc.s.items[i].def), ending:st.ending, armed:st.flags.armedAt||0, incidents:st.incidents.filter(i=>i.by===pc.id).map(i=>i.what)})"
+  },
+  {
+   "do": "click",
+   "sel": "#custody button"
+  },
+  {
+   "do": "until",
+   "event": "custody_end",
+   "max": 80
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "let-out"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "outside-dressed"
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, pc=sc.pc; return 'EV '+window.__lg.join(' | ')+' || '+JSON.stringify({custody:!!st.custody, naked:!!pc.naked, ending:st.ending, wanted:st.wanted.filter(x=>x.until>sc.s.tick).map(x=>x.what), at:[pc.x.toFixed(1),pc.y.toFixed(1)], phase:sc.s.match.phase, halted:sc.s.match.halted, clips:window.__hl.clips.map(c=>c.facts.join('+')+':'+c.frames.filter(Boolean).length)})"
+  },
+  {
+   "do": "eval",
+   "js": "window.__evening({win:true}); return 'evening'",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "news-00"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ev=next]"
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "news-01"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ev=next]"
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "news-02"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ev=next]"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "news-03"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "news-03b"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ev=next]"
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "news-04"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "news-04b"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ev=next]"
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "news-05"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ev=next]"
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "news-06"
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(window.__ev && window.__ev.state ? { said: window.__ev.state.said, mark: window.__ev.state.mark } : null)"
+  }
+ ]
+}

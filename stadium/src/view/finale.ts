@@ -5,6 +5,8 @@
 // Two kinds of moment:
 //  - A grab that doesn't end the day (warned, thrown out, held in the cabin). The sim settles it in one tick
 //    behind a fade; here the fade waits a second while the hand lands on his collar where he stood.
+//    (A streaker on the pitch is not taken by the collar: the steward comes in from behind and brings him down,
+//    a rugby tackle, and lies on him. "tackle": the same moment, longer.)
 //  - An ending (arrested, shot, off the roof, through the wall in a coach). The sim has stopped; three seconds
 //    of what happened to him, then the dip to black, then the paper.
 //
@@ -21,8 +23,10 @@ import type { Clip } from "./audio";
 
 type Pose = "strip" | "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
 export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
-type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital" | "beaten";
-const DUR: Record<Kind, number> = { grab: 1500, arrested: 2900, shot: 3000, fell: 2900, hospital: 2300, beaten: 3600 };
+type Kind = "grab" | "tackle" | "arrested" | "shot" | "fell" | "hospital" | "beaten";
+const DUR: Record<Kind, number> = { grab: 1500, tackle: 2500, arrested: 2900, shot: 3000, fell: 2900, hospital: 2300, beaten: 3600 };
+/** A catch that does not end the day: it ends in a dip to black, and the day goes on from wherever he was put. */
+const held = (k: Kind) => k === "grab" || k === "tackle";
 const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
 
 export class Finale {
@@ -97,7 +101,7 @@ export class Finale {
     this.last = { id: e.by, at: performance.now() };
     // An arrest is an ending: that has its own, longer, moment. And one at a time.
     if (e.intent === "arrest" || this.act || sc.s.stadium!.ending) return;
-    this.start("grab");
+    this.start(e.tackle ? "tackle" : "grab");
   }
 
   private start(kind: Kind): void {
@@ -106,7 +110,7 @@ export class Finale {
     const pc0 = { x: pc.x, y: pc.y, facing: pc.facing };
     const act: NonNullable<Finale["act"]> = { kind, t0: now, dur: DUR[kind], pc0, away: { x: 1, y: 0.25 }, focus: { x: pc.x, y: pc.y }, done: new Set() };
     // The one with his hand on him: whoever caught him just now, else the nearest steward or copper on his feet.
-    if (kind === "grab" || kind === "arrested" || kind === "shot") {
+    if (held(kind) || kind === "arrested" || kind === "shot") {
       let g = this.last && now - this.last.at < 4000 ? s.actors[this.last.id] : undefined;
       if (!g || g.dead || g.hiddenIn) g = kind === "shot" ? undefined : Object.values(s.actors).filter((a) => a.npc && ["police", "armed", "patrol", "turnstile", "doorguard", "gateguard", "pitchsteward", "corridor", "chief"].includes(a.npc.job) && !a.dead && !a.hiddenIn && a.downUntil <= s.tick)
         .map((a) => ({ a, d: Math.hypot(a.x - pc.x, a.y - pc.y) })).filter((o) => o.d < 14).sort((p, q) => p.d - q.d)[0]?.a;
@@ -127,8 +131,8 @@ export class Finale {
     if (sc.speed > 1) sc.setSpeed(1);
     sc.closeRing(); if (sc.sheetKind) sc.closeSheet();
     sc.walkTo = null; sc.pursue = null;
-    document.body.classList.toggle("grab", kind === "grab");
-    sc.startCine(act.dur + 400, { focus: act.focus, zoomAdd: kind === "grab" ? 0.6 : kind === "shot" ? 0.4 : 1, caption: "" });
+    document.body.classList.toggle("grab", held(kind));
+    sc.startCine(act.dur + 400, { focus: act.focus, zoomAdd: held(kind) ? 0.6 : kind === "shot" ? 0.4 : 1, caption: "" });
     this.step();
   }
 
@@ -137,7 +141,7 @@ export class Finale {
     const a = this.act, sc = this.sc;
     if (!a) return;
     const now = performance.now(), t = this.freeze ?? now - a.t0, pc = sc.pc;
-    if (this.freeze !== undefined) sc.startCine(1e5, { focus: a.focus, zoomAdd: a.kind === "grab" ? 0.6 : a.kind === "shot" ? 0.4 : 1, caption: "" });
+    if (this.freeze !== undefined) sc.startCine(1e5, { focus: a.focus, zoomAdd: held(a.kind) ? 0.6 : a.kind === "shot" ? 0.4 : 1, caption: "" });
     const once = (name: string, at: number, f: () => void) => { if (t >= at && !a.done.has(name)) { a.done.add(name); try { f(); } catch { /* an effect is never worth a stuck ending */ } } };
     const ease = (k: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
     const play = (c: string, v: number) => sc.audio.play(c as Clip, v);
@@ -147,9 +151,26 @@ export class Finale {
     const grabber = (x: number, y: number, facing: number, pose: Pose) => { if (a.g) P.set(a.g.id, { x, y, facing, pose, k: 0 }); };
     // A grab ends in a dip to black (the cut happens in the dark). An ending does not: the picture greys and holds,
     // and the word lands on it (owner, 3 Dec: "a short animation of death or arrest, similar to GTA", no newspaper).
-    const fade = (at: number) => once("fade", at, () => { if (a.kind === "grab") { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); } else document.body.classList.add("dying", ...(a.kind === "arrested" ? [] : ["bled"])); });
+    const fade = (at: number) => once("fade", at, () => { if (held(a.kind)) { const f = document.getElementById("fade")!; f.classList.add("on", "mine"); } else document.body.classList.add("dying", ...(a.kind === "arrested" ? [] : ["bled"])); });
 
-    if (a.kind === "grab" || a.kind === "arrested") {
+    if (a.kind === "tackle") {
+      // Brought down: he runs, the steward comes in behind him at a sprint, leaves the ground, and takes him round
+      // the middle; the two of them go along the grass, and the steward stays on top of him.
+      const gx = a.g?.x0 ?? p0.x - 1, gy = a.g?.y0 ?? p0.y, bl = Math.hypot(p0.x - gx, p0.y - gy) || 1, ux = (p0.x - gx) / bl, uy = (p0.y - gy) / bl, fa = Math.atan2(uy, ux);
+      const HIT = 520, DOWN = 940, SLIDE = 0.8;
+      // Him: three more strides, then over on his front, and along.
+      const ran = 1.1 * Math.min(1, t / HIT), slid = t < HIT ? 0 : SLIDE * ease((t - HIT) / (DOWN - HIT));
+      const px = p0.x + ux * (ran + slid), py = p0.y + uy * (ran + slid);
+      P.set(pc.id, t < HIT ? { x: px, y: py, facing: fa, pose: "run", k: 0 } : t < DOWN ? { x: px, y: py, facing: fa, pose: "fall", k: (t - HIT) / (DOWN - HIT) } : { x: px, y: py, facing: fa, pose: "lying", k: 1 });
+      // The steward: from three metres back, flat out; airborne from 300 ms; on him at the hit; lying across his legs after.
+      const back = 3.1 - 2.0 * Math.min(1, t / 300), dive = t < 300 ? 0 : Math.min(1, (t - 300) / (HIT - 300));
+      const sd = t < HIT ? ran - back * (1 - dive) - 0.45 * dive : ran + slid - 0.45;
+      if (a.g) P.set(a.g.id, { x: p0.x + ux * sd, y: p0.y + uy * sd + 0.02, facing: fa, pose: t < 300 ? "run" : t < DOWN ? "fall" : "lying", k: t < 300 ? 0 : Math.min(0.99, 0.35 + 0.65 * (t - 300) / (DOWN - 300)), lift: t >= 300 && t < HIT ? Math.sin(dive * Math.PI) * 0.4 : 0 });
+      a.focus.x = p0.x + ux * (ran + slid) * 0.7; a.focus.y = p0.y + uy * (ran + slid) * 0.7;
+      once("hit", HIT, () => { play("bodyfall", 1); play("punch", 0.6); sc.cameras.main.shake(260, 0.01); sc.buzz([50, 30, 60]); sc.hitStopUntil = performance.now() + 110; });
+      once("down", DOWN, () => { play("bodyfall", 0.6); sc.cameras.main.shake(120, 0.004); play("goal_roar", 0.5); });
+      fade(a.dur - 420);
+    } else if (a.kind === "grab" || a.kind === "arrested") {
       // Grabbed: he's on him in a stride; Grozz rocks back.
       const kIn = ease(t / 170);
       if (a.g) grabber(a.g.x0 + (a.g.ax - a.g.x0) * kIn, a.g.y0 + (a.g.ay - a.g.y0) * kIn, toG + Math.PI, t < 170 ? "walk" : "stand");
@@ -232,12 +253,12 @@ export class Finale {
     if (!a) return;
     this.act = null;
     // (An ending's last picture stays as it is under the newspaper, and in the paper's photograph.)
-    if (a.kind === "grab") this.puppets.clear();
+    if (held(a.kind)) this.puppets.clear();
     this.cuffs = null; this.tracer = null;
     document.body.classList.remove("grab");
     sc.cine = null; document.body.classList.remove("cine");
     const f = document.getElementById("fade")!;
-    if (a.kind === "grab") {
+    if (held(a.kind)) {
       // The cut happens in the dark: the camera is wherever he has been put by the time it lifts.
       f.classList.add("on", "mine"); sc.roomSnap = true;
       setTimeout(() => { sc.roomSnap = true; f.classList.remove("on", "mine"); }, 260);
@@ -286,7 +307,7 @@ export class Finale {
     try {
       // England through, and he is there to see it: the pitch fills up, and then it turns (afterparty.ts).
       if (kind === "through") { if (this.endKind !== kind) { this.endKind = kind; this.endDone = false; if (this.act) this.finish(); this.sc.afterparty.begin(); } return this.sc.afterparty.done; }
-      if (this.endKind !== kind) { this.endKind = kind; this.endDone = false; if (this.act) this.finish(); this.endDone = false; if (kind in DUR && kind !== "grab") this.start(kind as Kind); else this.endDone = true; }
+      if (this.endKind !== kind) { this.endKind = kind; this.endDone = false; if (this.act) this.finish(); this.endDone = false; if (kind in DUR && !held(kind as Kind)) this.start(kind as Kind); else this.endDone = true; }
       return this.endDone;
     } catch { this.act = null; this.puppets.clear(); return true; }
   }
@@ -294,7 +315,7 @@ export class Finale {
   reset(): void {
     if (!this.endKind) return;
     this.sc.afterparty.reset(); this.endKind = null; this.endDone = false;
-    if (!this.act || this.act.kind !== "grab") { this.act = null; this.puppets.clear(); }
+    if (!this.act || !held(this.act.kind)) { this.act = null; this.puppets.clear(); }
     // (The held, grey picture of the end goes with it.)
     document.body.classList.remove("dying", "bled");
     if (this.sc.cine && this.sc.cine.until - performance.now() > 1e8) { this.sc.cine = null; document.body.classList.remove("cine", "cinenear"); }

@@ -1,0 +1,321 @@
+{
+ "name": "celebration",
+ "seed": "qa-victory",
+ "about": "The film after an England win, with the players' own scene (owner, 4 Dec): shirts off, a bar across each bare chest, the manager telling them to cover up; and every line of the film written under the picture with who says it. Held still at stated moments; the line that is up is logged (SAID).",
+ "everyMs": 60000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[2,0]; return 'score set'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=3000; return 1"
+  },
+  {
+   "do": "fast",
+   "s": 3000
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "return 'women: '+sc.afterparty.girls.length+', players: '+sc.afterparty.act.men.length+', times: '+JSON.stringify(sc.afterparty.T)"
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "3.0s-the-pitch-fills"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=5300; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "5.3s-tops-off-lads"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=6500; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "6.5s-shirts-in-the-air"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=7300; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "7.3s-bars-on-chests"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=8600; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "8.6s-nay-lads"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=11200; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "11.2s-they-are-covered"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=13400; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "13.4s-carry-on-then"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=15600; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "15.6s-back-on-the-pitch"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=16900; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "16.9s-get-them-out"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=19300; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "19.3s-the-two-of-them"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=21000; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "21.0s-how-about-milk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=22500; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "22.5s-yeah-milk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=23900; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "23.9s-the-milk"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=27000; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "27.0s-the-glass"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=30800; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "30.8s-lenny-loves-you"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.freeze=33200; return 1"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'SAID '+JSON.stringify(sc.afterparty.said)"
+  },
+  {
+   "do": "shot",
+   "name": "33.2s-the-lion-down"
+  },
+  {
+   "do": "eval",
+   "js": "sc.afterparty.finishNow(); return 1"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "the-paper"
+  }
+ ]
+}

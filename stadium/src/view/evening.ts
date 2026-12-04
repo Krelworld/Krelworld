@@ -2,7 +2,8 @@
 //
 //   England through:  Krunch News (the result is the story; what happened is an afterthought), the coach (he
 //                     hears himself described, Shezleigh rings, the police knock at her end), and home, which is
-//                     played: the front room, the shotgun on the sofa, the bedroom and what he does there, and
+//                     played: the front room, the shotgun on the sofa, the landing (what is heard through the
+//                     door), the bedroom (what is going on in it, shown) and what he does there, and
 //                     what he tells the kids afterwards.
 //   England out:      Krunch News in mourning, the coach, and four years to wait.
 //
@@ -272,7 +273,7 @@ export class Evening {
   }
 
   // ---------- Sound ----------
-  private sfx(name: string, vol = 1) { try { this.o.audio.play(name as Clip, vol); } catch { /* a sound is never worth a stuck film */ } }
+  private sfx(name: string, vol = 1, o: { muffle?: number; rate?: number; minGap?: number } = {}) { try { this.o.audio.play(name as Clip, vol, o); } catch { /* a sound is never worth a stuck film */ } }
   private music(name: string | null) { try { void this.o.audio.music(name, false); } catch { /* as above */ } }
 
   // ---------- Words ----------
@@ -632,7 +633,7 @@ export class Evening {
   // ---------- Home ----------
   private async homeScene(): Promise<void> {
     const cast = ["grozzyjr", "screnton"].flatMap((b) => ["rot", "idle", "cry"].map((a) => `art/${b}-${a}.png`));
-    await this.load(["scenes/room.png", "scenes/bedroom.png", "scenes/shotgun.png", "scenes/crisps.png", "icons/police_hat.png", "scenes/garden.png", ...["rot", "walk", "run", "lunge", "chew"].map((a) => `art/ronson-${a}.png`),
+    await this.load(["scenes/room.png", "scenes/landing.png", "scenes/bedroom.png", "scenes/bed_parts.png", "scenes/shotgun.png", "scenes/crisps.png", "icons/police_hat.png", "scenes/garden.png", ...["rot", "walk", "run", "lunge", "chew"].map((a) => `art/ronson-${a}.png`),
       ...["rot", "idle", "walk", "rage", "punch"].map((a) => `art/grozzhd-${a}.png`), ...cast,
       ...["rot", "walk", "run"].map((a) => `art/copbare-${a}.png`), "art/shezleigh-rot.png", "art/shezleigh-shout.png"]);
     this.music(null);
@@ -644,6 +645,8 @@ export class Evening {
     this.clear();
     const gun = await this.frontRoom();
     this.clear();
+    await this.landing(gun);
+    this.clear();
     await this.bedroom(gun);
     this.clear();
     await this.afterwards();
@@ -653,12 +656,12 @@ export class Evening {
   private fellOut = false;
 
   /** The gun in his hands, wherever he is and whichever way he faces. */
-  private carry(g: Person): Paint {
+  private carry(g: Person, k = 1): Paint {
     const im = this.img("scenes/shotgun.png");
     const node: Paint = this.paint(0, (c) => {
       if (!im?.naturalWidth) return;
       const left = g.dir >= 5 && g.dir <= 7, away = g.dir === 4 || g.dir === 3 || g.dir === 5;
-      c.save(); c.translate(g.x + (left ? -9 : 9), g.y - 30); c.scale(left ? -0.42 : 0.42, 0.42); c.rotate(-0.35);
+      c.save(); c.translate(g.x + (left ? -9 : 9) * k, g.y - 30 * k); c.scale((left ? -0.42 : 0.42) * k, 0.42 * k); c.rotate(-0.35);
       c.drawImage(im, -32, -32); c.restore();
       node.z = g.z + (away ? -1 : 1);
     });
@@ -744,43 +747,177 @@ export class Evening {
     return has;
   }
 
-  /** Upstairs. Nothing is shown: a bed, a duvet, a block of squares, a helmet on the bedpost. The comedy is him. */
+  /** The bed's rhythm. The landing hears it and the bedroom shows it: `s` is 0 as he draws back and 1 as the
+   *  headboard meets the wall, and `hit` is called at each meeting. (The knocking is three knocks to a recording, so
+   *  it is asked for every third time, a quarter of a second early, and slowed to the bed's own pace.) */
+  private rhythm(muffle: number, hit: (n: number) => void): { s: number; rate: number; on: boolean; n: number } {
+    const b = { s: 0, rate: 1, on: true, n: 0 };
+    let ph = 0.6, last = performance.now();
+    this.paint(-5, (_c, now) => {
+      const dt = Math.min(80, now - last); last = now;
+      if (!b.on) { b.s *= 0.7; return; }
+      const was = ph % 1; ph += (dt / 340) * b.rate;
+      const is = ph % 1;
+      b.s = Math.pow(0.5 - 0.5 * Math.cos(is * 2 * Math.PI), 1.4);
+      if (was < 0.75 && is >= 0.75 && b.n % 3 === 0) this.sfx("evs_knock", muffle ? 0.8 : 0.5, { rate: 0.6 * b.rate, muffle, minGap: 0.5 });
+      if (was < 0.5 && is >= 0.5) hit(b.n++);
+    });
+    return b;
+  }
+
+  /** The landing (owner, 4 Dec: the noise through the door before he opens it). The door is shut, and what is behind
+   *  it can be heard: the bed, the headboard, the two of them. He stands and listens to two lines of it, then goes in. */
+  private async landing(gun: boolean): Promise<void> {
+    const im = this.img("scenes/landing.png");
+    // (No picture: straight in, as it used to be.)
+    if (!im?.naturalWidth) return;
+    this.mark("home:landing");
+    this.pic("scenes/landing.png", 0, 0, 0);
+    const DOOR = { x: 158, y: 33, w: 94, h: 162 };
+    let open = false;
+    const marks: { x: number; y: number; a: number; t: number }[] = [];
+    // What a thump looks like from this side: the door jumps in its frame, lines fly off its edges, dust comes down.
+    const beat = this.rhythm(0.75, (n) => {
+      if (open) return;
+      const t = performance.now();
+      for (let i = 0; i < 6; i++) { const side = i % 2 ? -1 : 1; marks.push({ x: DOOR.x + DOOR.w / 2 + side * (DOOR.w / 2 + rnd(1, 5)), y: DOOR.y + rnd(8, DOOR.h - 24), a: (side < 0 ? Math.PI : 0) + rnd(-0.5, 0.5), t }); }
+      marks.push({ x: DOOR.x + rnd(10, DOOR.w - 10), y: DOOR.y - 3, a: -Math.PI / 2 + rnd(-0.4, 0.4), t });
+      while (marks.length > 40) marks.shift();
+      if (n % 2 === 0) this.bits(DOOR.x + rnd(8, DOOR.w - 8), DOOR.y + 2, 3, ["#e8dcc0", "#b8a888"], { vx: 0, vy: 15, spread: 8, g: 120, life: 900, size: 2, z: 30 });
+      if (n % 5 === 1) this.sfx("evs_creak", 0.4, { muffle: 0.75 });
+    });
+    this.paint(5, (c, now) => {
+      if (open) { c.fillStyle = "#ffe2a0"; c.fillRect(DOOR.x + 5, DOOR.y + 5, DOOR.w - 10, DOOR.h - 6); c.fillStyle = "rgba(255,226,160,.35)"; c.fillRect(DOOR.x - 14, DOOR.y + DOOR.h - 2, DOOR.w + 28, 60); return; }
+      // (The door, drawn again a pixel out of place at each thump.)
+      if (beat.s > 0.6) c.drawImage(im, DOOR.x, DOOR.y, DOOR.w, DOOR.h, DOOR.x + (beat.n % 2 ? 2 : -2), DOOR.y - 1, DOOR.w, DOOR.h);
+      // The light under it comes and goes with whatever is moving in there.
+      c.fillStyle = `rgba(255,214,120,${0.2 + 0.6 * beat.s})`; c.fillRect(DOOR.x + 6, DOOR.y + DOOR.h - 5, DOOR.w - 12, 3);
+      c.strokeStyle = "#fff3c4"; c.lineWidth = 2;
+      for (const m of marks) {
+        const k = (now - m.t) / 230;
+        if (k > 1) continue;
+        const r0 = 2 + 9 * k, r1 = r0 + 11;
+        c.globalAlpha = 1 - k; c.beginPath(); c.moveTo(m.x + Math.cos(m.a) * r0, m.y + Math.sin(m.a) * r0); c.lineTo(m.x + Math.cos(m.a) * r1, m.y + Math.sin(m.a) * r1); c.stroke();
+      }
+      c.globalAlpha = 1;
+    });
+    // He comes up the stairs: seen close, from behind, with the door over him.
+    const g = this.person("grozzhd", 150, 322, DIR.NE, 1, 176);
+    if (gun) this.carry(g, 2);
+    void this.look(205, 150, 1.12);
+    this.dark = 1;
+    const fadeIn = this.fade(0, 450);
+    await g.walk(206, 262, 80);
+    await fadeIn;
+    g.face(DIR.N);
+    const AT = { x: DOOR.x + DOOR.w / 2, y: DOOR.y + 12 };
+    await this.say("b_better", AT, { note: ", through the door" });
+    await this.say("b_trained", AT, { note: ", through the door" });
+    // And in he goes.
+    this.mark("home:landing:open");
+    g.play("punch", false, 12);
+    await this.wait(240);
+    this.sfx("op_door", 0.9); this.jolt(160);
+    open = true; this.flash = performance.now() + 110;
+    await this.wait(380);
+    await this.fade(1, 280);
+  }
+
+  /** Upstairs. It is shown (owner, 4 Dec: a block of squares over a duvet was too coy to read): the two of them on
+   *  the bed and at it, played completely straight. The officer on top, helmet on, trousers and pants round his
+   *  ankles, boots on; her under him, legs in the air, a cigarette going, talking to Grozz over his shoulder. The
+   *  bed bounces, the headboard meets the wall and the plaster cracks. One very small black bar. The pictures of
+   *  them are drawn by hand (tools/bed_art.py) and put together and moved here: it reads because it moves. */
   private async bedroom(gun: boolean): Promise<void> {
     this.mark("home:bedroom");
     const h = this.home;
     this.pic("scenes/bedroom.png", 0, 0, 0);
-    const bedIm = this.img("scenes/bedroom.png");
+    const bedIm = this.img("scenes/bedroom.png"), parts = this.img("scenes/bed_parts.png");
     const BED = { x: 168, y: 60, w: 104, h: 134 };
     let going = true, dead = { shez: false, cop: false }, heads = false, copOut = false;
-    // The bed itself, bouncing: that part of the picture drawn again a pixel or two up and down.
-    this.paint(40, (c, now) => {
-      if (!bedIm?.naturalWidth) return;
-      const o = going ? Math.round(Math.abs(Math.sin(now / 150)) * -2.4) : 0;
-      c.drawImage(bedIm, BED.x, BED.y, BED.w, BED.h, BED.x, BED.y + o, BED.w, BED.h);
-    });
-    // What cannot be shown: a block of big squares over the middle of the bed, shifting.
-    const cells: string[] = [];
-    this.paint(60, (c, now) => {
-      if (!going) return;
-      const t = Math.floor(now / 130), o = Math.round(Math.abs(Math.sin(now / 150)) * -2.4);
-      for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) {
-        const k = j * 7 + i;
-        if (!cells[k] || (t + k * 7) % 5 === 0) cells[k] = ["#e7b199", "#d99a84", "#c9837a", "#f0c8b4", "#3d4f8a", "#e58fb8", "#b86a6a", "#f6dfd2"][Math.floor(Math.random() * 8)];
-        c.fillStyle = cells[k]; c.fillRect(184 + i * 10, 96 + j * 10 + o, 10, 10);
+    /** Whose mouth is going. */
+    const talk = { w: false, cop: false };
+    // Each time the headboard meets the wall: sweat off him, plaster dust from behind it, a spring, and now and then
+    // another crack up the wall.
+    const cracks: { x: number; y: number }[][] = [];
+    const beat = this.rhythm(0, (n) => {
+      if (n % 2 === 0) this.bits(215 + rnd(-12, 12), 100, 2, ["#cfe8ff", "#ffffff"], { vx: rnd(-40, 40), vy: -60, spread: 30, g: 280, life: 480, size: 2, z: 75 });
+      if (n % 2 === 1) this.bits(BED.x + rnd(8, BED.w - 8), BED.y + 2, 3, ["#d8cbb0", "#a89878", "#efe6d2"], { vx: 0, vy: -14, spread: 16, g: 130, life: 700, size: 2, z: 39 });
+      if (n % 3 === 1) this.sfx("spring_boing", 0.2, { rate: 1.25 + (n % 2) * 0.15 });
+      if (n % 5 === 3 && cracks.length < 7) {
+        const cr = [{ x: BED.x + 10 + cracks.length * 13.5 + rnd(-3, 3), y: BED.y + 2 }];
+        for (let i = 0; i < 4 + (cracks.length % 3); i++) cr.push({ x: cr[i].x + rnd(-6, 6), y: cr[i].y - rnd(5, 10) });
+        cracks.push(cr);
       }
-      c.strokeStyle = "#000"; c.lineWidth = 1; c.strokeRect(183.5, 95.5 + o, 71, 61);
     });
-    // The helmet on the bedpost, and his radio on the floor.
+    const bounce = () => (going ? Math.round(-3 * beat.s) : 0);
+    // The plaster over the bed, as it goes.
+    this.paint(21, (c) => {
+      c.strokeStyle = "#120d0a"; c.lineWidth = 1;
+      for (const cr of cracks) { c.beginPath(); c.moveTo(cr[0].x, cr[0].y); for (const p of cr.slice(1)) c.lineTo(p.x, p.y); c.stroke(); }
+    });
+    // The bed itself, bouncing: that part of the picture drawn again a pixel or two up and down. The headboard goes
+    // a pixel further, into the wall; the lamp on the table beside it jumps.
+    this.paint(40, (c) => {
+      if (!bedIm?.naturalWidth) return;
+      const o = bounce(), hit = going && beat.s > 0.8;
+      if (hit) c.drawImage(bedIm, 143, 62, 24, 17, 143 + (beat.n % 2 ? 1 : -1), 61, 24, 17);
+      c.drawImage(bedIm, BED.x, BED.y, BED.w, BED.h, BED.x, BED.y + o, BED.w, BED.h);
+      if (!hit) return;
+      c.drawImage(bedIm, BED.x, BED.y, BED.w, 13, BED.x, BED.y + o - 1, BED.w, 13);
+      c.fillStyle = "#fff3c4";
+      for (const [x, dx] of [[BED.x + 2, -1], [BED.x + BED.w - 3, 1]]) { c.fillRect(x + dx * 3, BED.y - 2, 2, 1); c.fillRect(x + dx * 5, BED.y - 5, 1, 2); c.fillRect(x + dx * 1, BED.y - 6, 1, 3); }
+    });
+    // The two of them. A part of the sheet, turned about its own joint.
+    const part = (c: CanvasRenderingContext2D, i: number, x: number, y: number, px: number, py: number, rot = 0, flip = false, sy = 1) => {
+      c.save(); c.translate(x, y);
+      if (rot) c.rotate(rot);
+      c.scale(flip ? -1 : 1, sy);
+      c.drawImage(parts!, (i % 6) * 64, Math.floor(i / 6) * 64, 64, 64, -px, -py, 64, 64);
+      c.restore();
+    };
+    this.paint(60, (c, now) => {
+      if (!going || !parts?.naturalWidth) return;
+      // `a`: how far back his hips are (they do the travelling; his feet stay where they are).
+      const s = beat.s, HX = 215, HY = 138 + bounce(), a = 5 - 9 * s, mouth = Math.floor(now / 120) % 2 === 0;
+      // Her arm out to the side, a cigarette in the hand, and its smoke.
+      const sway = Math.sin(now / 800) * 0.05;
+      part(c, 10, HX - 12, HY - 35 - s, 54, 32, 0.3 + sway);
+      for (let i = 0; i < 6; i++) { const t = (now / 1500 + i / 6) % 1; c.fillStyle = `rgba(214,214,208,${0.55 * (1 - t)})`; c.fillRect(HX - 50 + Math.sin(t * 7 + i) * 3, HY - 53 - s - t * 30, 2 + t * 2, 2 + t * 2); }
+      // Her thighs, either side of him.
+      part(c, 7, HX + 7, HY - 4 - s, 8, 32, -0.25 - 0.06 * s);
+      part(c, 7, HX - 7, HY - 4 - s, 8, 32, 0.25 + 0.06 * s, true);
+      // Him: legs (trousers, pants and boots at the far end of them), arse, back.
+      part(c, 0, HX, HY + a, 32, 6, 0, false, (51 - a) / 52);
+      part(c, 1, HX, HY - 6 + a, 32, 32, 0, false, 1 + 0.05 * (1 - s));
+      part(c, 2, HX, HY - 12 + a * 0.55, 32, 46, 0, false, 1 - 0.03 * s);
+      // Her face, clear of his shoulder, and her other arm round his back with the nails in.
+      part(c, talk.w && mouth ? 6 : 5, HX + 25, HY - 42 - 2.5 * s, 32, 40, 0.2 - 0.06 * s);
+      part(c, 9, HX + 24, HY - 34 - s, 10, 32, 2.5);
+      // His head: face down in the pillow, or (spoken to) turned to look back over his shoulder. The helmet stays on.
+      part(c, talk.cop ? 4 : 3, HX - 2, HY - 40 + a * 0.35 + (talk.cop && mouth ? -1 : 0), 32, 44, talk.cop ? 0.08 : -0.12);
+      // Her shins and feet in the air, going with it; a slipper still on the one.
+      const r1 = 0.25 + 0.35 * s, r2 = -0.25 - 0.35 * (1 - s);
+      part(c, 8, HX + 32, HY - 10 - s, 32, 54, r1);
+      part(c, 8, HX - 32, HY - 10 - s, 32, 54, r2, true);
+      part(c, 11, HX + 32 + Math.sin(r1) * 37, HY - 10 - s - Math.cos(r1) * 37, 32, 40, r1 + 0.5 + 0.5 * Math.sin(now / 90), false, 0.7);
+      // What cannot be shown: a very small black bar, which goes where he goes.
+      c.fillStyle = "#fff"; c.fillRect(HX - 7, HY + 4 + a, 14, 7);
+      c.fillStyle = "#000"; c.fillRect(HX - 6, HY + 5 + a, 12, 5);
+    });
+    // His radio on the floor. (The helmet that hung on the bedpost is on his head now.)
     const hat = this.pic("icons/police_hat.png", 172, 64, 70).set({ ox: 0.5, oy: 0.5, scale: 0.5, rot: -0.3 });
+    hat.on = false;
     this.paint(30, (c, now) => { c.fillStyle = "#15171c"; c.fillRect(146, 172, 9, 14); c.fillStyle = "#333"; c.fillRect(153, 166, 1, 7); if (Math.floor(now / 450) % 2) { c.fillStyle = "#ff3b3b"; c.fillRect(148, 174, 2, 2); } });
-    // Their heads over the duvet, once they have stopped.
-    const sz = this.img("art/shezleigh-rot.png"), nk = this.img("art/copbare-rot.png");
+    // Where each of them is: at it, and afterwards with the duvet up to their chins.
+    const SHEZ = { x: 240, y: 74 }, COPB = { x: 200, y: 74 }, RADIO = { x: 150, y: 164 }, SHEZ_ON = { x: 246, y: 72 }, COP_ON = { x: 213, y: 62 };
+    // Their heads over the duvet, once they have stopped. (His helmet is still on.)
+    const sz = this.img("art/shezleigh-rot.png"), nk = this.img("art/copbare-rot.png"), lidIm = this.img("icons/police_hat.png");
     this.paint(55, (c) => {
       if (!heads) return;
-      if (!dead.shez && sz?.naturalWidth) c.drawImage(sz, 0, 8, 88, 30, 197 - 44, 70, 88, 30);
-      if (!dead.cop && !copOut && nk?.naturalWidth) c.drawImage(nk, 0, 8, 88, 28, 240 - 44, 72, 88, 28);
+      if (!dead.shez && sz?.naturalWidth) c.drawImage(sz, 0, 8, 88, 30, SHEZ.x - 44, 70, 88, 30);
+      if (!dead.cop && !copOut && nk?.naturalWidth) { c.drawImage(nk, 0, 8, 88, 28, COPB.x - 44, 72, 88, 28); if (lidIm?.naturalWidth) c.drawImage(lidIm, COPB.x - 12, 65, 24, 24); }
     });
-    const SHEZ = { x: 197, y: 74 }, COPB = { x: 240, y: 74 }, RADIO = { x: 150, y: 164 };
     // The window: whole until somebody leaves by it.
     let broken = false;
     this.paint(20, (c, now) => {
@@ -791,8 +928,8 @@ export class Evening {
     });
     const g = this.grozz(318, 118, DIR.S);
     if (gun) this.carry(g);
-    void this.look(205, 122, 1.32);
-    const creak = () => this.sfx("evs_creak", 0.9);
+    void this.look(214, 124, 1.5);
+    const creak = () => this.sfx("evs_creak", 0.8);
     creak();
     let creaks = this.every(4100, creak);
     this.dark = 1;
@@ -800,13 +937,28 @@ export class Evening {
     await g.walk(296, 168, 70);
     await fadeIn;
     g.face(DIR.W);
-    await this.say("b_better", SHEZ);
-    await this.say("b_trained", COPB);
+    await this.wait(700);
+    // In close. She has seen him, over the officer's shoulder, and carries on: with the officer, and with Grozz.
+    // The officer is embarrassed, and official, and does not stop either (he slows down to speak, as one would).
+    void this.look(236, 124, 2, 700);
+    const her = (on: boolean) => { talk.w = on; }, him = (on: boolean) => { talk.cop = on; void this.tween(beat, { rate: on ? 0.5 : 1 }, 250); };
+    await this.say("b_seen", SHEZ_ON, { act: her });
+    await this.say("b_evening", COP_ON, { act: him });
     this.sfx("radio_squelch", 0.6);
     await this.say("b_radio", RADIO);
+    await this.say("b_ongoing", COP_ON, { act: him });
+    await this.say("b_bins", SHEZ_ON, { act: her });
 
     // ----- what the branches are made of -----
-    const stopIt = () => { going = false; heads = true; this.stop(creaks); };
+    const stopIt = () => {
+      if (!going) return;
+      going = false; heads = true; beat.on = false; this.stop(creaks);
+      // They are under the duvet before anybody sees how: feathers, and her slipper across the room.
+      this.bits(215, 122, 46, ["#ffffff", "#f3e9e0", "#e58fb8", "#f6dfd2"], { vx: 0, vy: -80, spread: 130, g: 210, life: 950, size: 3, z: 70 });
+      const sl = this.pic("scenes/bed_parts.png", 250, 100, 80).set({ src: [320, 64, 64, 64], ox: 0.5, oy: 0.5 });
+      void this.tween(sl, { x: 282, y: 214, rot: 7 }, 650);
+      this.sfx("spring_boing", 0.5);
+    };
     const flashAt = (x: number, y: number, inBed = true) => {
       // The shot: a flash, a bang, and where the head was, nothing.
       g.play("punch", false, 14);
@@ -833,7 +985,7 @@ export class Evening {
     /** The officer out of bed: nothing on but the helmet, and a bar. */
     const copUp = async (x: number, y: number) => {
       copOut = true; hat.on = false;
-      const p = (cop = this.person("copbare", 232, 150, DIR.S));
+      const p = (cop = this.person("copbare", 196, 150, DIR.S));
       const hatIm = this.img("icons/police_hat.png");
       lid = this.paint(0, (c) => { if (!hatIm?.naturalWidth || p.cropTop > 0 || p.alpha <= 0) return; c.drawImage(hatIm, p.x - 12, p.y - 70, 24, 24); lid!.z = p.z + 1; });
       // The bar: long, black, and hanging from where it hangs. It swings when he moves.

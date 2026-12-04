@@ -7,7 +7,7 @@
 //   node scripts/pad-smoke.cjs --url http://localhost:6161/ [--only gate,title,...] [--headed]
 //
 // Steps: gate, title, newgame (character, difficulty, banter, the prologue skipped with Y), talk (the first
-// conversation at home, by A), tv (Home's telly opened with A, switched off with B), rack (the gun rack), shop (the
+// conversation at home, by A), reopen (a Hub talk closed with X or A doesn't open again), tv (Home's telly opened with A, switched off with B), rack (the gun rack), shop (the
 // Kreddle Exchange counter), pause (Start, SETTINGS, back, close), slots (SAVE GAME's slots, B back to the pause
 // menu), fight (a dungeon room: Start pauses, Start resumes), picker (hold the swap button: the weapon picker, pick
 // with the d-pad and letting go), finisher (a boss KRELTALITY: A), minigame (start, Start pauses, QUIT TO TITLE),
@@ -184,6 +184,28 @@ const STEPS = {
     const n = await talkThrough(pad);
     const busy = await pad.ev(() => window.__krel.game.scene.getScene("Home").busy);
     check(`A closes the conversation (${n} presses), and home is free to walk`, !busy);
+  },
+
+  // closing a talk with the button that opened it (or A) must not open it again (a used button stays used until let go)
+  async reopen(pad) {
+    await pad.ev(() => { const k = window.__krel; k.newRun("FLENKY"); k.setChapter(2, { ch2_intro: true, ch2_home: true }); k.go("Hub"); });
+    await pad.scene("Hub", 40000);
+    await settle(pad, 4000);
+    for (const [nm, btn] of [["X", X], ["A", A]]) {
+      await pad.ev(() => { const h = window.__krel.game.scene.getScene("Hub"); const it = h.interactables.find((i) => /Talk to KREZMAR/.test(i.label())); h.av.setPosition(it.x, it.y + 10); });
+      await sleep(600);
+      await pad.tap(X, 100, 900);
+      const opened = await boxUp(pad);
+      let n = -1;
+      for (let i = 0; i < 30; i++) {
+        if (!(await boxUp(pad))) {
+          await sleep(2000);
+          if (!(await boxUp(pad))) { n = i; break; }
+        }
+        await pad.tap(btn, 80, 450);
+      }
+      check(`Hub: a talk opened by X closes with ${nm} and stays closed`, opened && n >= 0, { opened, n });
+    }
   },
 
   async tv(pad) {
@@ -429,7 +451,7 @@ const STEPS = {
   },
 };
 
-const ORDER = ["gate", "title", "newgame", "talk", "tv", "rack", "shop", "pause", "slots", "fight", "picker", "finisher", "minigame", "cutscene", "ending"];
+const ORDER = ["gate", "title", "newgame", "talk", "reopen", "tv", "rack", "shop", "pause", "slots", "fight", "picker", "finisher", "minigame", "cutscene", "ending"];
 
 (async () => {
   console.log(`PAD SMOKE (${O.url})`);

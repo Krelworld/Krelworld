@@ -47,7 +47,7 @@ export class ArchiveScene extends Phaser.Scene {
     button(this, 90, 515, "◀ LEAVE", () => this.leave(), { w: 140, h: 30, size: 13 });
     this.input.keyboard?.on("keydown-ESC", () => !this.playing && this.leave());
     // a controller: d-pad / stick over the records and buttons, A opens / reenacts, LB / RB page, B leaves
-    padLayer({ scene: this, focus: true, when: () => !this.playing, on: { LB: () => this.turn(-1), RB: () => this.turn(1), B: () => this.leave() } });
+    padLayer({ scene: this, focus: { initial: () => this.listC.list.find((o) => (o as Phaser.GameObjects.Text).input?.enabled) }, when: () => !this.playing, on: { LB: () => this.turn(-1), RB: () => this.turn(1), B: () => this.leave() } });
     synth.music("archive");
   }
 

@@ -21,6 +21,9 @@ import Phaser from "phaser";
 
 import { BTN, DIRS, DIR_VEC, GLYPH, PadEdges, PAD_OWNERS, keyInfo, nearest, readRaw, rankOrder, type Dir, type LayerRank, type PadBtn, type Spot } from "./padNavCore";
 import { padConsumed as consumed } from "./padbinds";
+/** How long a used button must read up before others may see it again (ms). */
+const RELEASE_MS = 250;
+const upSince = new Map<number, number>();
 import { isMobile } from "../mobile/flag";
 export * from "./padNavCore";
 
@@ -238,11 +241,21 @@ function tick(game: Phaser.Game, now: number) {
     current = null;
     edges.reset();
     consumed.clear();
+    upSince.clear();
     return;
   }
   const raw = readRaw(p);
   const st = edges.step(raw, now);
-  for (const i of [...consumed]) if (!raw.buttons[i]) consumed.delete(i);
+  // a used button stays used until it has read up for a moment: the scene's own Phaser pad snapshot (what Controls
+  // reads) can lag the raw state by a few frames, and an early release let the closing A/X reopen the talk
+  for (const i of [...consumed]) {
+    if (raw.buttons[i]) upSince.delete(i);
+    else if (!upSince.has(i)) upSince.set(i, now);
+    else if (now - (upSince.get(i) as number) >= RELEASE_MS) {
+      consumed.delete(i);
+      upSince.delete(i);
+    }
+  }
   const live = layers.filter((l) => eligible(game, l));
   for (const l of live) l.sceneIndex = game.scene.getIndex(l.scene);
   const held = () => {

@@ -7,6 +7,7 @@ import { G } from "../G";
 import type { KrelTarget } from "./Kreltality";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
+import { padLayer, padId, padText } from "../systems/padNav";
 
 /**
  * THE HERO PASSENGERS (Flight KR-069, first class, just before the cockpit door): three passengers who have decided
@@ -510,8 +511,8 @@ export function krelAllPrompt(sc: Phaser.Scene, n: number): Promise<boolean> {
       return b;
     };
     // (phones: no keys in the words, and the phone's big buttons are the only targets; src/game/mobile/brawl.ts)
-    const yesB = mk(-150, isMobile() ? (n > 1 ? "☠ ALL OF THEM" : "☠ KRELTALITY") : n > 1 ? "☠ ALL OF THEM (K)" : "☠ KRELTALITY (K)", "#991b1b", () => done(true));
-    const noB = mk(160, isMobile() ? "spare them" : "spare them (ESC)", "#1f2937", () => done(false));
+    const yesB = mk(-150, isMobile() ? (n > 1 ? "☠ ALL OF THEM" : "☠ KRELTALITY") : (n > 1 ? "☠ ALL OF THEM " : "☠ KRELTALITY ") + padText("(K)", "Ⓐ"), "#991b1b", () => done(true));
+    const noB = mk(160, isMobile() ? "spare them" : "spare them " + padText("(ESC)", "Ⓑ"), "#1f2937", () => done(false));
     const closePhone = isMobile() ? (phoneHooks()?.finisher?.({ yes: () => done(true), no: () => done(false), ms: 8000, all: n > 1 }) ?? null) : null;
     sc.tweens.add({ targets: yesB, scale: { from: k, to: k * 1.08 }, yoyo: true, repeat: -1, duration: 300 });
     const bar = pin(sc.add.rectangle(cx - 200 * k, cy + 76 * k, 400 * k, 6 * k, 0xef4444).setOrigin(0, 0.5).setDepth(D + 2));
@@ -523,6 +524,8 @@ export function krelAllPrompt(sc: Phaser.Scene, n: number): Promise<boolean> {
     kb?.on("keydown-K", onK);
     kb?.on("keydown-ESC", onEsc);
     let fin = false;
+    // (a controller: A kills, B spares)
+    padLayer({ scene: sc, id: padId("krelall"), prio: 12, alive: () => !fin, on: { A: () => done(true), B: () => done(false) } });
     function done(v: boolean) {
       if (fin) return;
       fin = true;

@@ -1,5 +1,9 @@
 import { bikeAvailable } from "../systems/bike";
 import { keysFor, prettyKey } from "../systems/keybinds";
+import { padFor, padLabel } from "../systems/padbinds";
+import { padOn } from "../systems/padNav";
+import { actionGlyph } from "../ui/padGlyphs";
+import { specialCost, specialCooling, specialFill, specialWanted, specialWord } from "../mobile/combatLogic";
 import { currentGun, ownedGuns, gunMax } from "../combat/Guns";
 import { superMs } from "../combat/Super";
 import { fartLevel, fartMeter } from "../combat/Farts";
@@ -393,12 +397,12 @@ export class UIScene extends Phaser.Scene {
   private wasFull = false;
   private lastLv = 0;
   private gunT: Phaser.GameObjects.Text | null = null;
-  private tray: { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text; pips: Phaser.GameObjects.Text }[] = [];
+  private tray: { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text; pips: Phaser.GameObjects.Text; icon?: Phaser.GameObjects.Image }[] = [];
   private popPrompt: Phaser.GameObjects.Container | null = null;
   private popUntil = 0;
 
   /** A specials keycap: fills from the bottom as the meter charges; glows (and shows the key big) when it's ready. */
-  private drawKeycap(i: number, x: number, y: number, frac: number, ready: boolean, key: string, label: string, col: number, pulse: number, pips = -1) {
+  private drawKeycap(i: number, x: number, y: number, frac: number, ready: boolean, key: string, label: string, col: number, pulse: number, pips = -1, glyph: string | null = null) {
     const g = this.g;
     const S = 64;
     // (re)make the texts if they're missing or were destroyed (e.g. the HUD restarted after you died)
@@ -422,7 +426,15 @@ export class UIScene extends Phaser.Scene {
     g.fillRect(x + 2, y + S - 2 - fh, S - 4, fh);
     g.lineStyle(ready ? 3 : 1, ready ? 0xffffff : 0xffffff, ready ? 0.6 + 0.4 * pulse : 0.3);
     g.strokeRoundedRect(x, y, S, S, 8);
-    t.key.setText(key).setPosition(x + S / 2, y + S / 2 - 2).setAlpha(ready ? 1 : 0.45).setScale(ready ? 1 + 0.08 * pulse : 1).setVisible(true);
+    // (a controller connected: the button's icon instead of the key's name)
+    if (glyph) {
+      if (!t.icon || !t.icon.scene) t.icon = this.add.image(0, 0, glyph);
+      t.icon.setTexture(glyph).setPosition(x + S / 2, y + S / 2 - 1).setAlpha(ready ? 1 : 0.5).setScale((ready ? 1 + 0.08 * pulse : 1) * 0.66).setVisible(true);
+      t.key.setVisible(false);
+    } else {
+      t.icon?.setVisible(false);
+      t.key.setText(key).setPosition(x + S / 2, y + S / 2 - 2).setAlpha(ready ? 1 : 0.45).setScale(ready ? 1 + 0.08 * pulse : 1).setVisible(true);
+    }
     t.label.setText(label).setPosition(x + S / 2, y + S + 3).setColor(ready ? "#ffffff" : "#9aa0a6").setVisible(true);
     t.pips.setText(pips > 0 ? "●".repeat(pips) + "○".repeat(4 - pips) : "").setPosition(x + S / 2, y + 4).setVisible(pips > 0);
   }
@@ -433,6 +445,7 @@ export class UIScene extends Phaser.Scene {
     t.key.setVisible(false);
     t.label.setVisible(false);
     t.pips.setVisible(false);
+    t.icon?.setVisible(false);
   }
 
   private hideTray() {
@@ -440,14 +453,31 @@ export class UIScene extends Phaser.Scene {
       t.key.setVisible(false);
       t.label.setVisible(false);
       t.pips.setVisible(false);
+      t.icon?.setVisible(false);
     }
   }
 
+  /** The lad's own special for the controller's keycap: its name, how full (Krezz, or the recharge) and ready. */
+  private padSpecial(dun: any): { word: string; frac: number; ok: boolean } | null {
+    const p = dun?.player;
+    if (!p || typeof dun.now !== "function") return null;
+    const sig = p.def?.signature as { id?: string; cost?: number; cooldown?: number } | undefined;
+    const headbutt = !!p.headbuttMode;
+    if (!sig && !headbutt) return null;
+    const s = G.s;
+    const now = dun.now();
+    const cost = specialCost(sig?.cost ?? 0, s.player, s.flags, headbutt);
+    const banned = !headbutt && now < (p.noSpecialUntil ?? 0);
+    const cooling = specialCooling(now, p.specialCd ?? 0, headbutt ? 700 : sig?.cooldown ?? 0);
+    const ok = specialWanted(s.krezz, cost, banned) && cooling <= 0;
+    return { word: specialWord(sig?.id, headbutt), frac: cooling > 0 ? 1 - cooling : specialFill(s.krezz, cost), ok };
+  }
+
   /** "R — WONK READY" over the player's head, for a couple of seconds. */
-  private showPop(key: string, text: string, col: number, time: number) {
+  private showPop(key: string, text: string, col: number, time: number, glyph: string | null = null) {
     this.popPrompt?.destroy();
     const c = this.add.container(0, 0).setDepth(40);
-    const k = this.add.text(0, 0, key, { fontFamily: "Impact, sans-serif", fontSize: key.length > 2 ? "14px" : "22px", color: "#111111", backgroundColor: "#" + col.toString(16).padStart(6, "0"), padding: { x: 9, y: 4 } }).setOrigin(0.5, 1);
+    const k = glyph ? this.add.image(0, 0, glyph).setOrigin(0.5, 1).setScale(0.6) : this.add.text(0, 0, key, { fontFamily: "Impact, sans-serif", fontSize: key.length > 2 ? "14px" : "22px", color: "#111111", backgroundColor: "#" + col.toString(16).padStart(6, "0"), padding: { x: 9, y: 4 } }).setOrigin(0.5, 1);
     const tx = this.add.text(0, 2, text, { fontFamily: FONT, fontSize: "11px", color: "#ffffff", fontStyle: "bold", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 0);
     c.add([k, tx]);
     this.popPrompt = c;
@@ -552,8 +582,13 @@ export class UIScene extends Phaser.Scene {
       // Krezz: a slim bar underneath
       bar(66, 43, 230, 9, s.krezz / maxKrezz(s), UI.krezz);
       this.kzT.setText(phone ? this.phoneMeters() : `KREZZ ${Math.floor(s.krezz)}`).setPosition(300, phone ? this.phoneMetersY() : 41).setFontSize(phone ? 11 : 10).setVisible(true);
-      const q = prettyKey(keysFor("bottle")[0] ?? "Q");
-      const bk = prettyKey(keysFor("bongo")[0] ?? "B");
+      // (a controller connected, and not a touch screen: its buttons' names and icons instead of the keys')
+      const pad = !touch && padOn();
+      // (the HUD's pixel font has no arrows: the d-pad's directions in words)
+      const kname = (a: string, fb: string) => (pad ? (padFor(a)[0] !== undefined ? padLabel(padFor(a)[0]).replace("D↑", "D-UP").replace("D↓", "D-DOWN").replace("D←", "D-LEFT").replace("D→", "D-RIGHT") : "-") : prettyKey(keysFor(a)[0] ?? fb));
+      const glyph = (a: string) => (pad ? actionGlyph(this, a) : null);
+      const q = kname("bottle", "Q");
+      const bk = kname("bongo", "B");
       if (phone) this.phoneHudBlock(chips);
       else {
         this.statT.setPosition(68, 56).setText(
@@ -579,8 +614,8 @@ export class UIScene extends Phaser.Scene {
       const lv = fartLevel();
       this.touch?.glow("burst", full, time);
       this.touch?.glow("fart", lv === 4, time);
-      const rk = prettyKey(keysFor("burst")[0] ?? "R");
-      const gk = prettyKey(keysFor("fart")[0] ?? "G");
+      const rk = kname("burst", "R");
+      const gk = kname("fart", "G");
       if (!touch) {
         // in the side-scrolling (run'n'gun) rooms the player lives down at the bottom left: the tray moves up to the top right
         const side = !!dun?.side;
@@ -589,30 +624,49 @@ export class UIScene extends Phaser.Scene {
         const nowD = (dun as unknown as { now?: () => number } | undefined)?.now?.() ?? 0;
         const superLeft = Math.max(0, (pl?.superUntil ?? 0) - nowD);
         const golden = !!s.flags.golden_charge || superLeft > 0;
-        const tx = (i: number) => (side ? (golden ? 636 : 712) + i * 76 : 24 + i * 76);
+        // (a controller connected: the lad's own special, the bongo and, while golden, the Cumehameha get keycaps
+        // too, since there's no keyboard legend to look them up on)
+        const sp = pad ? this.padSpecial(dun) : null;
+        const n = 3 + (golden ? 1 : 0) + (sp ? 1 : 0) + (pad && s.bongos > 0 ? 1 : 0) + (pad && superLeft > 0 ? 1 : 0);
+        const tx = (i: number) => (side ? 940 - 76 * n + i * 76 : 24 + i * 76);
         const ty = side ? 92 : 448;
-        const qk = prettyKey(keysFor("bottle")[0] ?? "Q");
+        const qk = kname("bottle", "Q");
         const mb = Math.max(1, maxBottles(s));
-        this.drawKeycap(0, tx(0), ty, Math.min(1, wonk / 100), full, rk, full ? "WONK!" : `WONK ${Math.floor(wonk)}%`, 0xffd23f, pulse);
-        this.drawKeycap(1, tx(1), ty, fm / 100, lv >= 1, gk, ["FART", "FAIRY", "BEANS", "CABBAGE", "IBS!"][lv], lv === 4 ? 0xd4ff3a : 0x9ccc65, lv === 4 ? pulse : 0.2, lv);
+        this.drawKeycap(0, tx(0), ty, Math.min(1, wonk / 100), full, rk, full ? "WONK!" : `WONK ${Math.floor(wonk)}%`, 0xffd23f, pulse, -1, glyph("burst"));
+        this.drawKeycap(1, tx(1), ty, fm / 100, lv >= 1, gk, ["FART", "FAIRY", "BEANS", "CABBAGE", "IBS!"][lv], lv === 4 ? 0xd4ff3a : 0x9ccc65, lv === 4 ? pulse : 0.2, lv, glyph("fart"));
         // the national drink: how many bottles of pussy juice you've got, and the key to neck one
-        this.drawKeycap(2, tx(2), ty, s.bottles / mb, s.bottles > 0, qk, `JUICE ${s.bottles}/${mb}`, 0xff9ecf, s.hp < maxHp(s) * 0.35 && s.bottles > 0 ? pulse : 0.2);
+        this.drawKeycap(2, tx(2), ty, s.bottles / mb, s.bottles > 0, qk, `JUICE ${s.bottles}/${mb}`, 0xff9ecf, s.hp < maxHp(s) * 0.35 && s.bottles > 0 ? pulse : 0.2, -1, glyph("bottle"));
+        let ci = 3;
         if (golden) {
-          const tk = prettyKey(keysFor("transform")[0] ?? "T");
-          if (superLeft > 0) this.drawKeycap(3, tx(3), ty, superLeft / superMs(), false, tk, `GOLDEN ${Math.ceil(superLeft / 1000)}s`, 0xfde047, 0.2);
-          else this.drawKeycap(3, tx(3), ty, 1, true, tk, "TRANSFORM", 0xfde047, pulse);
-        } else this.hideKeycap(3);
+          const tk = kname("transform", "T");
+          if (superLeft > 0) this.drawKeycap(ci, tx(ci), ty, superLeft / superMs(), false, tk, `GOLDEN ${Math.ceil(superLeft / 1000)}s`, 0xfde047, 0.2, -1, glyph("transform"));
+          else this.drawKeycap(ci, tx(ci), ty, 1, true, tk, "TRANSFORM", 0xfde047, pulse, -1, glyph("transform"));
+          ci++;
+        }
+        if (pad && superLeft > 0) {
+          this.drawKeycap(ci, tx(ci), ty, 1, true, kname("cume", "C"), "CUMEHAMEHA", 0xfef08a, pulse, -1, glyph("cume"));
+          ci++;
+        }
+        if (sp) {
+          this.drawKeycap(ci, tx(ci), ty, sp.frac, sp.ok, kname("special", "F"), sp.word, 0xf472b6, sp.ok ? pulse : 0.2, -1, glyph("special"));
+          ci++;
+        }
+        if (pad && s.bongos > 0) {
+          this.drawKeycap(ci, tx(ci), ty, 1, true, bk, `BONGO ×${s.bongos}`, 0xfbbf24, 0.2, -1, glyph("bongo"));
+          ci++;
+        }
+        for (let i = ci; i < this.tray.length; i++) this.hideKeycap(i);
       } else this.hideTray();
       // the moment a special becomes ready, a key prompt pops up over your head for a couple of seconds
       // (phones: the word on the touch button that does it, instead of a key)
-      if (full && !this.wasFull) this.showPop(phone ? this.phoneReadyKey("burst", "TAP WONK") : touch ? "TAP WONK" : rk, "WONK READY", 0xffd23f, time);
-      if (lv === 4 && this.lastLv < 4) this.showPop(phone ? this.phoneReadyKey("fart", "TAP 💨") : touch ? "TAP 💨" : gk, "IBS ATTACK READY", 0xd4ff3a, time);
+      if (full && !this.wasFull) this.showPop(phone ? this.phoneReadyKey("burst", "TAP WONK") : touch ? "TAP WONK" : rk, "WONK READY", 0xffd23f, time, glyph("burst"));
+      if (lv === 4 && this.lastLv < 4) this.showPop(phone ? this.phoneReadyKey("fart", "TAP 💨") : touch ? "TAP 💨" : gk, "IBS ATTACK READY", 0xd4ff3a, time, glyph("fart"));
       this.wasFull = full;
       this.lastLv = lv;
       this.placePop(dun, time, pulse);
       // ---- WEAPON: bottom right, big enough to read mid-fight
       const gun = currentGun(s);
-      const sk = prettyKey(keysFor("swap")[0] ?? "X");
+      const sk = kname("swap", "X");
       if (!this.gunT || !this.gunT.scene) this.gunT = this.add.text(940, 520, "", { fontFamily: FONT, fontSize: "15px", color: "#ffffff", fontStyle: "bold", align: "right", backgroundColor: "#0b0614cc", padding: { x: 8, y: 5 } }).setOrigin(1, 1).setShadow(1, 1, "#000", 0);
       const ammo = gun ? s.guns![s.gun!] : 0;
       const out = gun && ammo <= 0;

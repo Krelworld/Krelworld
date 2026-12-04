@@ -1,0 +1,77 @@
+{
+ "name": "clean-top",
+ "seed": "qa-top",
+ "about": "Owner 4 Dec: after a rampage a new outfit was still covered in blood (only a stabbing used to remember the top), and armed police knew him from 10 m. Now: blood from a stamping goes with the old top. Then a dress: his own voice, and now and then what it's doing for him.",
+ "everyMs": 600000,
+ "maxShots": 16,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const id=window.__give('dress'); const r=window.__dispatch({verb:'wear',actor:sc.pc.id,item:id}); return 'dress '+r.ok",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "dress"
+  },
+  {
+   "do": "wait",
+   "s": 17
+  },
+  {
+   "do": "eval",
+   "js": "return 'line: '+(sc.pcLine&&sc.pcLine.until>performance.now()?sc.pcLine.text:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "aside"
+  },
+  {
+   "do": "strike"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "return 'line: '+(sc.pcLine&&sc.pcLine.until>performance.now()?sc.pcLine.text:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "bark-in-dress"
+  },
+  {
+   "do": "tp",
+   "x": -60,
+   "y": 50,
+   "settle": 2
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const t=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='fan'&&!a.dead&&!a.hiddenIn)[0]; t.x=pc.x+0.9; t.y=pc.y; t.npc.plan=[{k:'wait',s:30}]; t.effects.ko=sc.s.tick+600; t.downUntil=sc.s.tick+600; const r=window.__dispatch({verb:'finish',actor:pc.id,target:{k:'actor',id:t.id}}); return 'finish '+r.ok+' bloody='+((pc.effects.bloody||0)>sc.s.tick)",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "bloody"
+  },
+  {
+   "do": "eval",
+   "js": "const id=window.__give('tracksuit'); const r=window.__dispatch({verb:'wear',actor:sc.pc.id,item:id}); return 'wear '+r.ok+' outer='+(sc.s.items[sc.pc.worn.outer]||{}).def",
+   "ms": 1200
+  },
+  {
+   "do": "eval",
+   "js": "return 'bloody='+((sc.pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "new-top"
+  }
+ ]
+}

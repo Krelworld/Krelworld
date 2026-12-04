@@ -252,26 +252,22 @@ export function buildDressing(w: World3D): void {
     const p = partFor(m ? -(ya.x + ya.w / 2) : ya.x + ya.w / 2), { A, U } = p, e = m ? -1 : 1; // e: from the pub towards the street
     const px = m ? ya.x + ya.w : ya.x, fx = m ? ya.x : ya.x + ya.w, zn = ya.y, zs = ya.y + ya.h, zr = pub ? (pub.rect.y0 + pub.rect.y1) / 2 : ya.y + ya.h / 2;
     const poles: V3[] = [[fx + e * 0.3, 4.6, zn + 0.6], [fx + e * 0.3, 4.9, zn + 8.4], [fx + e * 0.3, 4.6, zs - 0.4]];
-    for (const q of poles) { pole(A, q[0], q[2], q[1]); w.spec.ao.push([q[0] - 0.13, q[2] - 0.13, q[0] + 0.13, q[2] + 0.13, 1]); }
+    // (No poles: the two end ones held lines that are gone, and the middle one stood in front of the dog as he arrives,
+    // the loudest thing on the screen that meant nothing. Critic, 4 Dec, second round.)
     const anchors: V3[] = pub ? [[px + e * 0.25, 5.2, zn + 2.2], [px + e * 0.3, 6.5, zr], [px + e * 0.25, 4.9, zs - 2.6]] : [[px - e * 0.3, 4.6, zn + 0.6], [px - e * 0.3, 4.9, zn + 8.4], [px - e * 0.3, 4.6, zs - 0.4]];
     if (!pub) for (const q of anchors) pole(A, q[0], q[2], q[1]);
-    // (Owner, 2 Dec: visual noise. The yard had three strings of bunting and three of bulbs across it, over the heads of
-    // everyone in it; it keeps the middle string with the big flag, and one string of bulbs along the street side.)
-    bunting(w, bunt.A, anchors[1], poles[1], 0.9);
-    festoon(w, p, poles[0], poles[1], 0.55);
-    // the big flag, hung from the middle line, by the pub end of it
-    // (Owner's phone, 4 Dec: in the middle of the line it hung between the camera and where he arrives, over him.)
-    { const a0 = anchors[1], b0 = poles[1], at = (tt: number): V3 => [a0[0] + (b0[0] - a0[0]) * tt, a0[1] + (b0[1] - a0[1]) * tt - Math.sin(tt * Math.PI) * 0.9 - 0.36, a0[2] + (b0[2] - a0[2]) * tt]; const q0 = at(0.1), q1 = at(0.28); A.quad([q0[0], q0[1] - 1.25, q0[2]], [q1[0], q1[1] - 1.25, q1[2]], q1, q0, t.flag, { double: true, normal: [0, 0.6, 1] }); }
-    // the yard's own light, on the middle pole, and the pool it throws
-    { const q = poles[1]; A.box(q[0] - 0.4 * e - 0.15, q[1] - 0.3, q[2] - 0.1, q[0] - 0.4 * e + 0.15, q[1] - 0.1, q[2] + 0.1, col(0x1a1b1e)); A.bar([q[0], q[1] - 0.2, q[2]], [q[0] - 0.4 * e, q[1] - 0.2, q[2]], 0.05, col(0x4a4f56)); U.box(q[0] - 0.4 * e - 0.12, q[1] - 0.34, q[2] - 0.08, q[0] - 0.4 * e + 0.12, q[1] - 0.3, q[2] + 0.08, { all: col(0xfff4d6), bot: col(0xfff4d6) }); w.halo(p, [q[0] - 0.4 * e, q[1] - 0.3, q[2] + 0.2], 2.2, 0xfff0c8, 0.5); w.pool(p, q[0] - 3.2 * e, q[2] + 0.6, 4.2, 3.4, 0xfff0c8, 0.17); }
-    // washing between the first pole and the shop next door: England away, numbers 10, 7 and 4
-    { const a0: V3 = [poles[0][0], 3.1, poles[0][2] + 0.1], b0: V3 = [poles[0][0] + e * 3.0, 3.3, poles[0][2] + 1.6]; A.bar(a0, b0, 0.025, col(0xd8d4c8)); t.shirts.forEach((r, k) => { const tt = 0.2 + k * 0.28, x = a0[0] + (b0[0] - a0[0]) * tt, y = a0[1] + (b0[1] - a0[1]) * tt, z = a0[2] + (b0[2] - a0[2]) * tt; A.quad([x - 0.31, y - 0.72, z], [x + 0.31, y - 0.72, z], [x + 0.31, y - 0.02, z], [x - 0.31, y - 0.02, z], r, { double: true, normal: [0, 0.6, 1] }); }); }
+    // (Owner, 2 Dec, and again 4 Dec with a picture of the start: visual noise. Three strings of bunting and three of bulbs
+    // once crossed the yard; then one of each and a big flag; now none. Nothing hangs between the camera and where he
+    // arrives. The poles and the yard light stay.)
+    void anchors;
+    // the pool of light on the yard (its pole is gone; the light is off the pub's wall)
+    { const q = poles[1]; w.pool(p, q[0] - 3.2 * e, q[2] + 0.6, 4.2, 3.4, 0xfff0c8, 0.17); }
+    // (The washing line of England away shirts is gone too: 4 Dec, noise.)
     if (pub) {
       // against the pub's wall: kegs two deep and a second tier, crates by the side door, the board, the standpipe and its hose
       const kx = px + e * 0.36, kz = zr + 1.6;
       for (let i = 0; i < 2; i++) for (let j = 0; j < 6; j++) keg(w, A, kx + e * i * 0.45, 0, kz + j * 0.45);
       for (let j = 0; j < 4; j++) keg(w, A, kx + e * 0.2, 0.6, kz + 0.25 + j * 0.45);
-      keg(w, A, kx + e * 1.3, 0, kz + 0.4); // one somebody rolled out and left
       w.spec.ao.push([Math.min(kx - 0.2, kx + e * 0.7), kz - 0.25, Math.max(kx + 0.2, kx + e * 0.7), kz + 2.5, 1]);
       const cz = zr - 4.6, cx0 = px + (e > 0 ? 0.12 : -0.74);
       crate(w, A, cx0, 0, cz); crate(w, A, cx0, 0.32, cz, true); crate(w, A, cx0, 0.64, cz); crate(w, A, cx0, 0, cz + 0.5, true); crate(w, A, cx0, 0.32, cz + 0.5); crate(w, A, cx0 + e * 0.7, 0, cz + 0.2);
@@ -292,8 +288,12 @@ export function buildDressing(w: World3D): void {
 
   // ---- The approach: lamp columns standing where four of the bollards are, bunting from one to the next and up to the ground.
   const cols = [-39, -26, -13, 13, 26, 39], cz = 60.45, ch = 5.4;
-  cols.forEach((x, i) => lampColumn(w, partFor(m ? -x : x), x, cz, ch, i));
-  for (let i = 0; i < cols.length - 1; i++) { if (i === 2) continue; bunting(w, bunt.A, [cols[i], ch - 0.6, cz], [cols[i + 1], ch - 0.6, cz], 0.9); }
+  // (No MATCH DAY banners on the columns by the yard, where the day starts: 4 Dec, noise.)
+  const yc0 = ya ? ya.x + ya.w / 2 : 1e9;
+  cols.forEach((x, i) => lampColumn(w, partFor(m ? -x : x), x, cz, ch, Math.abs(x - yc0) < 20 ? -1 : i));
+  // (Not over the yard's end of the street, where the day starts: 4 Dec, the owner's picture of the start had it across the top.)
+  const yc = yc0;
+  for (let i = 0; i < cols.length - 1; i++) { if (i === 2 || Math.abs((cols[i] + cols[i + 1]) / 2 - yc) < 30) continue; bunting(w, bunt.A, [cols[i], ch - 0.6, cz], [cols[i + 1], ch - 0.6, cz], 0.9); }
   // (The strings from the columns up to the ground and across to the yard are gone: they hung over the whole approach.)
 
   // ---- The ring road: what the lamp posts throw, a beacon at each end of each crossing.

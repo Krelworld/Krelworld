@@ -516,7 +516,7 @@ export class StadiumScene extends Phaser.Scene {
     void this.audio.unlock();
     this.started = true;
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
-    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2); }
+    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000); }
     this.easeInAt = performance.now();
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
@@ -567,7 +567,7 @@ export class StadiumScene extends Phaser.Scene {
   quickIntro(): void {
     this.quickPending = true;
     this.alreadyIn(true);
-    $("introTitle").textContent = `Quick start: England v ${this.s.match!.teams[1].name}`;
+    $("introTitle").textContent = `Straight to kick-off: England v ${this.s.match!.teams[1].name}`;
     $("introText").textContent = "Straight to a seat in the South Stand with a ticket in your pocket, a minute before kick-off (it runs on fast; a tap stops it). Nothing has been fixed: the result is down to the football, and to you from here.";
   }
   /** Carrying on from inside (a save, or Quick start): the first objective is shown done and is not paid again. */
@@ -1465,6 +1465,19 @@ export class StadiumScene extends Phaser.Scene {
         this.pcLine = { text: c.short, until: now + 3400 };
       }
     }
+    // In a frock or the long wig: now and then, under his breath, what it's doing for him (owner, 4 Dec). His own
+    // voice; each line once a match, the first a quarter of a minute in, then about a minute apart; never over a line.
+    if (this.dragFor !== this.game2) { this.dragFor = this.game2; this.dragSaid = new Set(); this.dragSince = 0; }
+    if (this.inDrag() && !this.callOn && !this.sheetKind && !pc.heldBy && !this.inTrouble() && !this.cine) {
+      if (!this.dragSince) this.dragSince = now;
+      const pool = (PC_LINES.drag ?? []).filter(([t]) => !this.dragSaid.has(t));
+      if (pool.length && now - this.dragSince > 15000 && now - this.dragAt > 60000 && now - this.lastBark > 6000 && !(this.pcLine && this.pcLine.until > now)) {
+        const [text, clip] = pool[Math.floor(Math.random() * pool.length)];
+        this.dragSaid.add(text); this.dragAt = now; this.lastBark = now;
+        this.pcLine = { text, until: now + Math.max(2200, text.length * 55) };
+        this.audio.play(clip as Clip, 0.9, { minGap: 0.2 });
+      }
+    } else this.dragSince = 0;
     // Ricky rings, a couple of minutes in, if you haven't got his number.
     if (!this.incoming.ricky && !knows(this.w, "dealer") && this.s.tick > 60 * 140 && !pc.heldBy && !this.inTrouble()) void this.incomingCall("ricky", "Spliff Ricky", "ricky", [["r", "Alright, it's Ricky. Gaz gave me your number. Laxatives, burners, a bit of gear. Ring me. Don't say my name.", "v_in_ricky"], ["g", "What?", "v_ph_gwhat"]], "number");
     // Only what has to be done: get in, and sort out whatever could stop England (the fixes you've
@@ -2048,6 +2061,7 @@ export class StadiumScene extends Phaser.Scene {
   keyHeldAt = 0;
   pcLine: { text: string; until: number } | null = null;
   lastBark = 0; barked: string[] = [];
+  dragFor: unknown = null; dragSaid = new Set<string>(); dragSince = 0; dragAt = -1e9;
   /** The player mouths off: a voiced line from one pool, with a bubble over his head. */
   bark(kind: string, chance = 1, force = false): void {
     const now = performance.now(), pool = PC_LINES[kind];
@@ -2060,8 +2074,8 @@ export class StadiumScene extends Phaser.Scene {
     this.barked.push(text); if (this.barked.length > Math.min(3, pool.length - 1)) this.barked.shift();
     this.lastBark = now;
     this.pcLine = { text, until: now + Math.max(1700, text.length * 50) }; // (long enough to read a long one)
-    // In a dress (or a wig): the same lines, in his best strained lady's voice.
-    this.audio.play((this.inDrag() ? `${clip}_drag` : clip) as Clip, kind === "takedown" ? 0.7 : 1, { minGap: 0.2 });
+    // (In a dress or a wig too: his own voice, owner 4 Dec. The strained lady's takes are no longer used.)
+    this.audio.play(clip as Clip, kind === "takedown" ? 0.7 : 1, { minGap: 0.2 });
   }
   inDrag(): boolean {
     const pc = this.pc, s = this.s;
@@ -2458,7 +2472,8 @@ export class StadiumScene extends Phaser.Scene {
     // (Not while the camera is still pushing in at the start: the lorry's board flashed for a moment as it left the
     // picture. Critic, 3 Dec.)
     if (pc && !pc.hiddenIn && !st.custody && !this.cine && this.mainOpt?.action?.verb !== "hide" && performance.now() - this.easeInAt > 2400) for (const v of Object.values(st.vehicles)) {
-      if (v.drivenBy || Math.hypot(v.x - pc.x, v.y - pc.y) > 13) continue;
+      // (Only once he's by it, 6 m: further off it was a second clock beside the kick-off's. Critic, 4 Dec.)
+      if (v.drivenBy || Math.hypot(v.x - pc.x, v.y - pc.y) > 6) continue;
       // (Only on the lorry itself: pinned to the screen's edge with the lorry out of the picture, it read as whatever else was in it.)
       { const wv = this.cameras.main.worldView, vx = P.sx(v.x, v.y), vy = P.sy(v.x, v.y); if (vx < wv.x || vx > wv.right || vy < wv.y || vy > wv.bottom) continue; }
       const left = v.until - tick;
@@ -3867,7 +3882,8 @@ export class StadiumScene extends Phaser.Scene {
     const talkers = document.body.classList.contains("deadcard") ? [] : document.body.classList.contains("ending-him") ? (pcTalk ? [pc!] : []) : [...(pcTalk && !gob ? [pc!] : []), ...others].slice(0, this.bubbles.length);
     // The text budget (two pieces at most): speech comes first; boards and the button's line give way to it.
     this.talkN = talkers.length;
-    const dots = chatter.filter((a) => near0(a) < 9).slice(0, 3);
+    // (No chat dots: a pill of three dots over a passer-by was writing that said nothing. Critic, 4 Dec, second round.)
+    const dots: typeof chatter = [];
     if (!this.bubbleG) this.bubbleG = this.add.graphics().setDepth(1e7 + 0.5);
     const bg = this.bubbleG.clear(), zz = this.cameras.main.zoom, px = DPR / zz;
     for (const a of dots) {
@@ -3883,6 +3899,10 @@ export class StadiumScene extends Phaser.Scene {
     // (Under the top row, a hint up there counts as the top: a bubble stacked into it made four pieces of writing in a
     // heap, critic, 3 Dec.)
     const hn = $("hint"), topBand = Math.max(this.hands.bandBottom(), hn.hidden ? 0 : hn.getBoundingClientRect().bottom);
+    // Never over Grozz himself: somebody else's words go beside him or above him (critic, 4 Dec: a bubble covered him
+    // in the first seconds and only his marker showed). Not a bubble, so no tail is ever routed round it.
+    const pcBox: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    if (pc && !pc.hiddenIn) { const gx = P.sx(pc.x, pc.y), gy = P.sy(pc.x, pc.y) - this.liftOf(pc) * P.S, ht = headTop(P, pc.x, pc.y) - this.liftOf(pc) * P.S; pcBox.push({ x0: gx - 0.42 * P.S, y0: ht - 2 * px, x1: gx + 0.42 * P.S, y1: gy }); }
     this.bubbles.forEach((bt, i) => {
       const a = talkers[i];
       if (!a) { bt.setVisible(false); return; }
@@ -3900,12 +3920,12 @@ export class StadiumScene extends Phaser.Scene {
       let bx = Phaser.Math.Clamp(tx, v.x + w2 / 2 + 8 * px, v.right - w2 / 2 - 8 * px);
       let by = ty0 - lift;
       for (let k = 0; k < 6; k++) {
-        const hit = placed.find((r) => bx - w2 / 2 < r.x1 + 4 * px && bx + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px);
+        const hit = (a === pc ? placed : [...placed, ...pcBox]).find((r) => bx - w2 / 2 < r.x1 + 4 * px && bx + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px);
         if (!hit) break;
         // Beside it first, on the speaker's side, if that fits on the screen and clear: stacked on top, the upper one's
         // tail had to stop short at the lower one's words, so you couldn't tell who said it (critic, 3 Dec).
         const side = tx < (hit.x0 + hit.x1) / 2 ? [hit.x0 - 6 * px - w2 / 2, hit.x1 + 6 * px + w2 / 2] : [hit.x1 + 6 * px + w2 / 2, hit.x0 - 6 * px - w2 / 2];
-        const fits = side.find((x) => x - w2 / 2 >= v.x + 8 * px && x + w2 / 2 <= v.right - 8 * px && !placed.some((r) => x - w2 / 2 < r.x1 + 4 * px && x + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px));
+        const fits = side.find((x) => x - w2 / 2 >= v.x + 8 * px && x + w2 / 2 <= v.right - 8 * px && !(a === pc ? placed : [...placed, ...pcBox]).some((r) => x - w2 / 2 < r.x1 + 4 * px && x + w2 / 2 > r.x0 - 4 * px && by - h2 < r.y1 + 6 * px && by > r.y0 - 6 * px));
         if (fits !== undefined && Math.abs(fits - tx) < w2 / 2 + 40 * px) { bx = fits; break; }
         by = hit.y0 - 8 * px;
         // Stacked: set off to the speaker's side, so its tail can come down past the lower one's edge (comics do it so).
@@ -3921,7 +3941,7 @@ export class StadiumScene extends Phaser.Scene {
       }
       // (The top edge and the radar can push it back on to one already placed: then under that one, or, if that
       // clashes too, not at all. Two lines printed over each other are worse than one line; critic, 3 Dec.)
-      const clash = (y: number) => placed.filter((r) => bx - w2 / 2 < r.x1 + 4 * px && bx + w2 / 2 > r.x0 - 4 * px && y - h2 < r.y1 + 6 * px && y > r.y0 - 6 * px);
+      const clash = (y: number) => (a === pc ? placed : [...placed, ...pcBox]).filter((r) => bx - w2 / 2 < r.x1 + 4 * px && bx + w2 / 2 > r.x0 - 4 * px && y - h2 < r.y1 + 6 * px && y > r.y0 - 6 * px);
       const on = clash(by);
       if (on.length) {
         by = Math.max(...on.map((r) => r.y1)) + h2 + 10 * px;
@@ -4260,7 +4280,8 @@ export class StadiumScene extends Phaser.Scene {
     const m = VENUE.id === "sf" ? -1 : 1, flip = (d: string) => (m === 1 ? d : d === "e" ? "w" : d === "w" ? "e" : d);
     const pub = VENUE.features.fanZone ? "FAN ZONE" : "PUB";
     const raw: { x: number; y: number; rows: [string, string][] }[] = VENUE.id === "final" ? [] : [
-      { x: -24.6, y: 60.3, rows: [["n", "ENTRANCE"], ["w", pub], ["e", "SHOPS"]] },
+      // (Clear of the hydration plant: at -24.6 its pipe stood in front of the bottom line, "HOPS". 4 Dec.)
+      { x: -16.2, y: 60.3, rows: [["n", "ENTRANCE"], ["w", pub], ["e", "SHOPS"]] },
       { x: 24.5, y: 60.2, rows: [["w", "ENTRANCE"], ["n", "TICKETS"], ["e", "STAFF"]] },
       { x: 57, y: 60.4, rows: [["n", "STAFF DOOR"], ["e", "HOTEL 3 MIN"], ["s", "CAR PARK"]] },
       { x: 73.4, y: 47, rows: [["n", "TEAM HOTEL"], ["n", "LOADING BAY"], ["w", "ENTRANCE"]] },
@@ -5495,7 +5516,7 @@ export class StadiumScene extends Phaser.Scene {
     if (key !== this.lastScore) { this.lastScore = key; $("sc").textContent = `${m.score[0]}${q(0)}–${m.score[1]}${q(1)}`; $("clock").textContent = label + pens; }
     if (!pc) return;
     $("money").textContent = `£${pc.money}`;
-    { const hpNow = Math.round(health(this.w)); if (hpNow !== this.hpShown) { this.hpShown = hpNow; $("hpFill").style.width = `${hpNow}%`; const el = $("hp"); el.classList.toggle("mid", hpNow <= 60 && hpNow > 30); el.classList.toggle("low", hpNow <= 30); } }
+    { const hpNow = Math.round(health(this.w)); if (hpNow !== this.hpShown) { this.hpShown = hpNow; $("hpFill").style.width = `${hpNow}%`; const el = $("hp"); el.classList.toggle("mid", hpNow <= 60 && hpNow > 30); el.classList.toggle("low", hpNow <= 30); el.classList.toggle("full", hpNow >= 100); } }
     const area = areaAt(pc.x, pc.y);
     const bad = looksOutOfPlace(this.w, pc) && !st.custody; // (held somewhere, he's where they put him)
     const busV = st.vehicles.bus;
@@ -5608,7 +5629,7 @@ export class StadiumScene extends Phaser.Scene {
       $("moreBtn").style.visibility = this.ring ? "hidden" : "";
       { const lab = brawl ? this.hands.label(foe) : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
       // What it'll do, in a line, right over it. (Nothing when the button's own words say it all.)
-      { const hEl = $("actHint"), strip = !$("chainStrap").hidden && performance.now() - this.stripAt < 2600, ht = p && !this.ring && !fighting && !st.custody && !this.cine && !strip && !this.afterCut() && this.talkN < 2 ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
+      { const hEl = $("actHint"), strip = !$("chainStrap").hidden && performance.now() - this.stripAt < 2600, ht = p && !this.ring && !fighting && !st.custody && !this.cine && !strip && !this.afterCut() && this.talkN < 2 && $("hint").hidden ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
       this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
       const thr = $("throw");
       const ta = (this as any).throwAt as Actor | null;
@@ -5760,23 +5781,23 @@ export class StadiumScene extends Phaser.Scene {
   }
   hintTimer = 0;
   /** A tip that waits its turn: not before `minSecs` into the day, and not while anything else is on screen. */
-  quietHint(text: string, minSecs: number): void {
+  quietHint(text: string, minSecs: number, ms = 2600): void {
     const tryIt = () => {
-      const busy = !$("hint").hidden || !$("itemCard").hidden || !$("chainStrap").hidden || !!this.callOn || !!this.sheetKind || (this.pcLine && this.pcLine.until > performance.now());
+      const busy = performance.now() < Math.max(this.planBigUntil, this.planLineUntil) || this.talkN > 0 || !$("actHint").hidden || !$("hint").hidden || !$("itemCard").hidden || !$("chainStrap").hidden || !!this.callOn || !!this.sheetKind || (this.pcLine && this.pcLine.until > performance.now());
       if (this.s.tick < 60 * minSecs || busy) { setTimeout(tryIt, 1500); return; }
-      this.hint(text);
+      this.hint(text, ms);
     };
     setTimeout(tryIt, 2600);
   }
   /** QA only: balls straight into the magazine, and a moment of the flight or the blast held still for the camera. */
   qaBalls(kinds: string[] = [], hold?: BallsHold): string { return qaBallsView(this, kinds as never, hold); }
-  hint(text: string) {
+  hint(text: string, ms = 2600) {
     // (Not over a hand on his collar: it waits for the moment to finish.)
-    if (this.finale.on) { setTimeout(() => this.hint(text), 900); return; }
+    if (this.finale.on) { setTimeout(() => this.hint(text, ms), 900); return; }
     const h = $("hint");
     h.hidden = false; h.textContent = text.charAt(0).toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? "" : ".");
     clearTimeout(this.hintTimer);
-    this.hintTimer = window.setTimeout(() => { h.hidden = true; }, 2600);
+    this.hintTimer = window.setTimeout(() => { h.hidden = true; }, ms);
   }
 
   /** "Skip to kick-off" (owner, 2 Dec): the clock is let go and the world runs at sixteen times its speed until

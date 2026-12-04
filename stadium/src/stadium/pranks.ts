@@ -694,7 +694,7 @@ const sinks: RigDef = {
 export const PRANKS: Record<string, RigDef> = {
   bin_w: bin(-34.3, 81.7, -1.4, (w) => keeper(w, "pub"), "THE LANDLORD COMES OUT WITH A BROOM", SAY.binPub, "Rubbish everywhere. The landlord leaves the bar to sweep it. A minute."),
   bin_e: bin(46.9, 73.5, 1.4, (w) => keeper(w, "pawn"), "LIONEL COMES OUT WITH A BROOM", SAY.binPawn, "Rubbish everywhere. Lionel leaves his shop to sweep it. A minute."),
-  sign_w: sign(-24.6, 60.3, -49, 45.9),
+  sign_w: sign(-16.2, 60.3, -49, 45.9), // (moved off the hydration plant: view totems())
   sign_e: sign(24.5, 60.2, 37, 45.9),
   van: vanTyre, phone, soldout: soldOut, fuse: pubFuse, bunting, cable, horse, skip,
   gas, tannoy, lights, sprinklers, score, ball, hoarding, medics, dugout, sinks,

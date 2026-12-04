@@ -2,6 +2,43 @@
 
 **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## WP8i: what things are, risky lies only, outfits that work, his voice in a frock, Quick start, the start's noise (4 Dec, morning; on the work branch `claude/work-package-8-91vuew`, NOT deployed)
+
+The owner's notes after the 01:33 deploy, in order:
+1. **"Not clear what any of this stuff is… no obvious explanation or way to click it and see."** A tap on a thing in
+   the world (the plant, the ball feeder, the ball machine, the vans, the curios) shows a card on `#itemCard` saying
+   what it is and what it's for (`view/whatsthat.ts`, `stadium.ts whatsThat`). A quiet tip "Tap anything to see what it
+   is." shows once, for 5 s, when nothing else is written (`quietHint`).
+2. **"Tell X… should only be there if you're a risky telling someone something."** Tells are offered only where the lie
+   lands on that man (`belief.ts tellsFor`), never as the main button (priority 0), each named for its lie ("Free
+   pints", "Pay cut", "No.10 hurt", "Wind up"), and the ring says over its buttons what goes wrong for Grozz
+   (`outcomes.ts`). A pay cut or a slander found out comes back on him (a grievance; security suspicion).
+3. **The yard flag over Grozz:** gone (with everything else that hung over the yard, see 6).
+4. **"Bought a different outfit, it was still covered in blood… suddenly got shot by armed police."** Blood is on the
+   top he was wearing (`knife.ts stepArmed`, `f.bloodyOuter`/`f.bloodyUntil`): change the top and he is clean
+   (`cleaned_up`). Armed police know his face only within 5 m (was 10): a new top and some distance throws them off.
+   Test in `blades.test.ts`.
+5. **"Grozz' girl voice should just be his normal voice"**, with the odd randy aside: the 153 `*_drag.mp3` takes are
+   deleted; in a frock he barks in his own voice; after 15 s in drag, then at least 60 s apart, never over another line,
+   one of six asides under his breath (pool `drag` in `pcvoices.json`, `tools/grozz_drag.py`, all read back by
+   speech-to-text: "Mmm. This is actually turning me on.", "Mmm. They all think I'm actually a woman. Fucking horny as
+   fuck.", and four more).
+6. **"'Quick start' starts the game, not the match. Duh"**: the title has PLAY, "Quick start: skip the film" (the
+   yard, no film) and "Straight to your seat at kick-off" (the old Quick start).
+7. **The start's visual noise** ("Why are your audits not doing anything?"). The audit method changed: a fresh critic
+   gets only frames and lists everything the eye goes to, useful or noise, and counts the writing (CRITIC_LOG, 4 Dec
+   morning). Two rounds: about 32 things (17 noise) to 23 (9 noise). Cut: the yard's bunting, bulbs, flag, washing
+   line, poles, rolled keg, bin bags; banners and approach bunting near the yard; chat dots; the lorry's clock beyond
+   6 m. Bubbles keep off Grozz (`pcBox`); tips wait for the plan line, speech and the button's line.
+   Left: the lift tower's cables and shadows, the blue utility arrow, the main button changing as people pass.
+
+Seen on an emulated iPhone 13 (`whats-that.json`, `clean-top.json`, `start-noise.json`), not on a phone.
+
+**Not started, the owner's next list (4 Dec):** the pipes and the ball machine bigger and tap-then-choose (coke never
+snorted by a tap near a pipe), a PixelLab animation of the bottles filling from above, a drinking animation, the effects
+voiced; picking up from the dead (proposal given to him, see the chat); combat weight (hit-stop, knockback, shake) and
+whether snapping a limb earns its place.
+
 ## The audit's rulings built: a side wiped out, dead substitutes, witnesses, £50, balance, Ideas (3 Dec, late; on branch `claude/playability-intuition-audit-1i595l`, NOT merged, NOT deployed)
 
 The owner uploaded "Knockout Day: Quarter-Final Focus" (ChatGPT) and asked for a cross-check; its sections 8, 9 and 13

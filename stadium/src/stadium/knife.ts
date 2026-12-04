@@ -121,11 +121,13 @@ function deployArmed(w: World): void {
 }
 
 /** Has this officer good reason to think this is the man? */
-function identifies(w: World, o: Actor, pc: Actor): boolean {
+export function identifies(w: World, o: Actor, pc: Actor): boolean {
   const s = w.state, st = s.stadium!, ap = appearance(s, pc), d = Math.hypot(pc.x - o.x, pc.y - o.y);
   if (ap.alarming || ap.bloody || (ap.grisly && d < 8)) return true;
   const recent = st.wanted.filter((wd) => wd.severity >= 1 && wd.until > s.tick);
-  if (recent.some((wd) => wd.look === ap.look || (wd.face === ap.faceId && d < 10 && ap.faceCover < 0.5))) return true;
+  // His face only close to: the same five metres the stewards need. Further off, a new outfit is a new man (owner, 4 Dec:
+  // "What's the point in the outfits if they don't work?").
+  if (recent.some((wd) => wd.look === ap.look || (wd.face === ap.faceId && d < 5 && ap.faceCover < 0.5))) return true;
   // Next to a body, holding nothing to explain it.
   return Object.values(s.actors).some((b) => b.dead && Math.hypot(b.x - pc.x, b.y - pc.y) < 2.5);
 }
@@ -134,10 +136,15 @@ export function stepArmed(w: World): void {
   const s = w.state, st = s.stadium!, tick = s.tick, f = st.flags, r = s.rng.world;
   const pc = s.actors[st.pc];
   if (!pc) return;
-  if (f.bloodyOuter !== undefined && (pc.effects.bloody ?? 0) > tick) {
-    // A change of clothes gets rid of the blood.
-    const now = pc.worn.outer ? Number(pc.worn.outer.slice(1)) : -1;
-    if (now !== f.bloodyOuter) { pc.effects.bloody = 0; w.bus.emit({ type: "cleaned_up", t: tick }); }
+  {
+    // The blood is on whatever top he had on when it landed, however it got there (a stabbing, a kicking, a glassing):
+    // a different top, bought, nicked or swapped, and it's gone. (Owner, 4 Dec: bought a new outfit after a rampage and
+    // was still covered in it: only a stabbing used to remember what he was wearing.)
+    const b = pc.effects.bloody ?? 0, top = pc.worn.outer ?? pc.worn.inner, now = top ? Number(top.slice(1)) : -1;
+    if (b > tick) {
+      if (f.bloodyUntil !== b) { f.bloodyUntil = b; f.bloodyOuter = now; }
+      else if (now !== f.bloodyOuter) { pc.effects.bloody = 0; f.bloodyUntil = 0; w.bus.emit({ type: "cleaned_up", t: tick }); }
+    }
   }
   discoverBodies(w);
   if (f.armedAt && !f.armedDeployed && tick >= f.armedAt) deployArmed(w);

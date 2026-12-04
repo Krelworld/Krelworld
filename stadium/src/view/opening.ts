@@ -853,11 +853,18 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   // the film; each says where it puts you.)
   const small = { font: '700 17px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "11px 18px", background: "#14213d", color: "#fff", border: "3px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.15)", maxWidth: "min(88vw, 420px)" };
   const leave = (choice: BootChoice) => { if (over) return; over = true; host.remove(); done(choice); };
+  // Quick start is the game without the film: the pub yard, the day ahead (owner, 4 Dec: "'Quick start' starts the
+  // game, not the match. Duh"). Straight to a seat at kick-off is its own button, named for what it does.
   const quick = document.createElement("button");
-  quick.textContent = "Quick start: straight to your seat at kick-off ▸";
+  quick.textContent = "Quick start: skip the film ▸";
   Object.assign(quick.style, small);
-  quick.addEventListener("click", () => leave({ kind: "quick" }));
+  quick.addEventListener("click", () => leave({ kind: "new" }));
   card.appendChild(quick);
+  const toKo = document.createElement("button");
+  toKo.textContent = "Straight to your seat at kick-off ▸";
+  Object.assign(toKo.style, small);
+  toKo.addEventListener("click", () => leave({ kind: "quick" }));
+  card.appendChild(toKo);
   void savedGame().then((sv) => {
     if (!sv || !card.isConnected) return;
     const cont = document.createElement("button");

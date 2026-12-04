@@ -86,3 +86,28 @@ test("a thrown knife that finds a man kills him", () => {
   for (let i = 0; i < 40; i++) stepGame(g);
   assert.equal(lad.dead, true);
 });
+
+test("a new top after a kicking: the blood goes with the old one, and armed police across the way don't know him", async () => {
+  const { identifies } = await import("../src/stadium/knife");
+  const { appearance } = await import("../src/core/identity");
+  const { g, w, s, st, pc } = game("blade-top");
+  for (let i = 0; i < 60; i++) stepGame(g);
+  // Blood from fists, not a knife (it used to stay on whatever he changed into).
+  pc.effects.bloody = s.tick + 60 * 240;
+  for (let i = 0; i < 10; i++) stepGame(g);
+  assert.ok((pc.effects.bloody ?? 0) > s.tick, "still on him in the same clothes");
+  const before = appearance(s, pc);
+  st.wanted.push({ face: before.faceId, team: before.team, role: before.role, outer: null, look: before.look, severity: 1, until: s.tick + 60 * 600, what: "murder" } as never);
+  const cop = fans(s, pc)[0];
+  cop.x = pc.x + 8; cop.y = pc.y;
+  assert.equal(identifies(w, cop, pc), true, "bloody, and in the same clothes");
+  const top = spawnItem(s, "tracksuit", { k: "pocket", a: pc.id });
+  assert.equal(dispatch(w, { verb: "wear", actor: pc.id, item: top.id }).ok, true);
+  for (let i = 0; i < 10; i++) stepGame(g);
+  assert.ok(!((pc.effects.bloody ?? 0) > s.tick), "a clean top");
+  for (const a of Object.values(s.actors)) if (a.dead) a.dead = false; // (nobody lying about to give him away)
+  cop.x = pc.x + 8; cop.y = pc.y;
+  assert.equal(identifies(w, cop, pc), false, "eight metres off, a man in a tracksuit");
+  cop.x = pc.x + 3; cop.y = pc.y;
+  assert.equal(identifies(w, cop, pc), true, "three metres off, they know his face");
+});

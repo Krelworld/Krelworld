@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Record more of what Grozz shouts in a fight (owner, 2 Dec: "vile ones taking vindictive glee in what he's doing"),
 and add them to assets/audio/pcvoices.json. His own voice ("KD GROZZ", the voice of the opening and of his other
-barks), the newer model with a direction in brackets; each line twice, the second in the strained falsetto he uses
-in a dress or a wig (the same voice, nudged up two semitones with the formants kept). Only what is missing is made.
+barks), the newer model with a direction in brackets; each line once (the strained falsetto takes for a dress
+were dropped on 4 Dec: his own voice in a dress too). Only what is missing is made.
   python3 tools/grozz_barks.py
 """
 import json, os, re, subprocess, urllib.request
@@ -57,7 +57,8 @@ for kind, lines in LINES.items():
     for text, how in lines:
         clip = slug(text)
         if not any(p[1] == clip for p in pool): pool.append([text, clip])
-        for suffix, said, af in (("", f"[{how}] {text}", TRIM), ("_drag", f"[strained falsetto, pretending to be a lady, {how.split(',')[1].strip() if ',' in how else 'gleeful'}] {text}", "rubberband=pitch=1.1225:formant=preserved," + TRIM)):
+        # (No lady's take any more: owner, 4 Dec, his own voice in a dress too. tools/grozz_drag.py has what he says in one.)
+        for suffix, said, af in (("", f"[{how}] {text}", TRIM),):
             path = os.path.join(AUDIO, clip + suffix + ".mp3")
             if os.path.exists(path): continue
             for attempt in range(3):

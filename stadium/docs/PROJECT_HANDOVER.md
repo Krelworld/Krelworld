@@ -2,6 +2,29 @@
 
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## Armed police and a new outfit, properly (4 Dec, night; work branch `claude/work-package-8-91vuew`; NOT deployed)
+
+**Owner, 4 Dec, the third time of asking:** "I killed a bunch of people. I went and bought a new outfit, got changed. And
+then suddenly the armed police came and killed me. Even tho I was disguised. And it seems that as soon as armed police
+arrived it just bugs to ensure you will always be killed."
+
+**Cause:** the earlier fix (blood goes with the old top; a new outfit beats the description) left two routes in
+`identifies()` (knife.ts) that ignored clothes altogether: his **face within five metres** (every murder's record carries
+it) and **anyone within two and a half metres of a body**. After a rampage the armed police search where the bodies are,
+so walking back past them, or past an officer, in a clean outfit got the challenge; moving after it got him shot.
+Reproduced on the live build (`armed-disguise.json`, `qa-out/armed-disguise-OLD`): tracksuit on out of sight, hands
+empty, no blood, and still challenged twice and arrested.
+
+**Fix:** the armed police go by the description only (what he had on), plus what anyone can see: a weapon in his hand,
+blood, someone else's face or a pair of hands. None of them saw his face; a body on the floor is no reason to shoot the man
+walking past it. Stewards who saw him still know his face at five metres, and changing in front of a pursuer still passes
+the new look round (Hitman's rule, "Getting changed won't help you, sunshine").
+
+**Seen (emulated iPhone 13):** `armed-disguise.json` on the fixed build: four throats cut in front of a crowd, away out of
+sight, the knife dropped and a tracksuit on, back past the bodies and walked up to the armed officers five times (as close
+as 2.8 m): no challenge, no shots, no arrest. Tests: `blades` (the new-top test now asserts two metres off and beside a
+body he is not known, with a knife he is), the slow suite's two armed police tests, and the identity-related files.
+
 ## WP8l: pixel-art title, loading and card screens; no start box (4 Dec, late evening; work branch `claude/work-package-8-91vuew`; deployed 4 Dec 17:06 UTC)
 
 **Deployed 4 Dec, 17:06 UTC, on the owner's word ("Deploy. I don't need to see the build number"): Build 2026-12-04 17:06 UTC, the build number off the strap. Ten view and touched test files pass (facehint, ideas, phone, hands, booth, health, stations, prep, balls, special); the rest of the fast set passed on WP8k's code before; slow suites not run. Main branch fast-forwarded.**

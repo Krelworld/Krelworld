@@ -108,6 +108,11 @@ test("a new top after a kicking: the blood goes with the old one, and armed poli
   for (const a of Object.values(s.actors)) if (a.dead) a.dead = false; // (nobody lying about to give him away)
   cop.x = pc.x + 8; cop.y = pc.y;
   assert.equal(identifies(w, cop, pc), false, "eight metres off, a man in a tracksuit");
-  cop.x = pc.x + 3; cop.y = pc.y;
-  assert.equal(identifies(w, cop, pc), true, "three metres off, they know his face");
+  // (Owner, 4 Dec: changed, and the armed police came and killed him anyway. They have a description, not his face.)
+  cop.x = pc.x + 2; cop.y = pc.y;
+  assert.equal(identifies(w, cop, pc), false, "two metres off, still a man in a tracksuit: they never saw his face");
+  const body = fans(s, pc)[1]; body.dead = true; body.x = pc.x + 1; body.y = pc.y;
+  assert.equal(identifies(w, cop, pc), false, "walking past a body is no reason");
+  give(s, pc, "knife");
+  assert.equal(identifies(w, cop, pc), true, "a knife in his hand is");
 });

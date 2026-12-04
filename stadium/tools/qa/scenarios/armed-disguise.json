@@ -1,0 +1,159 @@
+{
+ "name": "armed-disguise",
+ "seed": "qa-armed",
+ "about": "Owner 4 Dec (again): killed a bunch of people, bought a new outfit, changed, and the armed police came and killed him though he was disguised. A knife rampage in front of a crowd, off out of sight (a teleport across the ground: in play he'd have run), the knife dropped and a tracksuit put on out of sight, then back past the bodies and right up to the armed officers, five times. Disguised and empty-handed, they should not know him.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": -60,
+   "y": 50,
+   "settle": 2
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const k=window.__give('knife','hand'); pc.hand=k; let dead=0; for(let i=0;i<4;i++){ const t=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='fan'&&!a.dead&&!a.hiddenIn).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; t.x=pc.x+0.9+i*0.4; t.y=pc.y+(i%2?0.8:-0.8); t.facing=Math.PI; for(const arg of ['throat','skull','gut']){ const r=window.__dispatch({verb:'knife',actor:pc.id,arg,target:{k:'actor',id:t.id}}); if(r.ok) break; } } return 'armedAt '+sc.s.stadium.flags.armedAt+' tick '+sc.s.tick",
+   "ms": 4000
+  },
+  {
+   "do": "eval",
+   "js": "return 'dead '+Object.values(sc.s.actors).filter(a=>a.dead).length+' bloody '+((sc.pc.effects.bloody||0)>sc.s.tick)+' armedAt '+sc.s.stadium.flags.armedAt"
+  },
+  {
+   "do": "shot",
+   "name": "rampage"
+  },
+  {
+   "do": "tp",
+   "x": 46.6,
+   "y": 67.2,
+   "settle": 1
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const dr=window.__dispatch({verb:'drop',actor:pc.id,item:pc.hand}); const id=window.__give('tracksuit'); const r=window.__dispatch({verb:'wear',actor:pc.id,item:id}); return 'drop '+dr.ok+' wear '+r.ok",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "changed"
+  },
+  {
+   "do": "wait",
+   "s": 30
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "walk",
+   "x": -58,
+   "y": 51,
+   "r": 2,
+   "max": 70
+  },
+  {
+   "do": "shot",
+   "name": "back-at-the-bodies"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "bodies-8s"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); if(!arm.length) return 'no armed'; const o=arm[0]; sc.walkTo={x:o.x+2,y:o.y+1,path:[],pathAt:0,until:performance.now()+20000}; return 'walking to officer at '+Math.hypot(o.x-pc.x,o.y-pc.y).toFixed(1)+' m'",
+   "ms": 7000
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "by-an-officer-1"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); if(!arm.length) return 'no armed'; const o=arm[0]; sc.walkTo={x:o.x+2,y:o.y+1,path:[],pathAt:0,until:performance.now()+20000}; return 'walking to officer at '+Math.hypot(o.x-pc.x,o.y-pc.y).toFixed(1)+' m'",
+   "ms": 7000
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "by-an-officer-2"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); if(!arm.length) return 'no armed'; const o=arm[0]; sc.walkTo={x:o.x+2,y:o.y+1,path:[],pathAt:0,until:performance.now()+20000}; return 'walking to officer at '+Math.hypot(o.x-pc.x,o.y-pc.y).toFixed(1)+' m'",
+   "ms": 7000
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "by-an-officer-3"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); if(!arm.length) return 'no armed'; const o=arm[0]; sc.walkTo={x:o.x+2,y:o.y+1,path:[],pathAt:0,until:performance.now()+20000}; return 'walking to officer at '+Math.hypot(o.x-pc.x,o.y-pc.y).toFixed(1)+' m'",
+   "ms": 7000
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "by-an-officer-4"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); if(!arm.length) return 'no armed'; const o=arm[0]; sc.walkTo={x:o.x+2,y:o.y+1,path:[],pathAt:0,until:performance.now()+20000}; return 'walking to officer at '+Math.hypot(o.x-pc.x,o.y-pc.y).toFixed(1)+' m'",
+   "ms": 7000
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "by-an-officer-5"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "const ev=window.__qa.events, st=sc.s.stadium, pc=sc.pc; const arm=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='armed'&&!a.dead); const near=arm.length?Math.min(...arm.map(a=>Math.hypot(a.x-pc.x,a.y-pc.y))):-1; return 'armed '+arm.length+' nearest '+near.toFixed(1)+' challenges '+ev.filter(e=>e.type==='armed_challenge').length+' gunshots '+ev.filter(e=>e.type==='gunshot').length+' hurt '+ev.filter(e=>e.type==='hurt'&&e.cause==='shot').length+' ending '+(st.ending?st.ending.kind:'none')+' hand '+(pc.hand?sc.s.items[pc.hand].def:'empty')+' bloody '+((pc.effects.bloody||0)>sc.s.tick)"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

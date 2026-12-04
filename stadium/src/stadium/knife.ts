@@ -124,12 +124,12 @@ function deployArmed(w: World): void {
 export function identifies(w: World, o: Actor, pc: Actor): boolean {
   const s = w.state, st = s.stadium!, ap = appearance(s, pc), d = Math.hypot(pc.x - o.x, pc.y - o.y);
   if (ap.alarming || ap.bloody || (ap.grisly && d < 8)) return true;
-  const recent = st.wanted.filter((wd) => wd.severity >= 1 && wd.until > s.tick);
-  // His face only close to: the same five metres the stewards need. Further off, a new outfit is a new man (owner, 4 Dec:
-  // "What's the point in the outfits if they don't work?").
-  if (recent.some((wd) => wd.look === ap.look || (wd.face === ap.faceId && d < 5 && ap.faceCover < 0.5))) return true;
-  // Next to a body, holding nothing to explain it.
-  return Object.values(s.actors).some((b) => b.dead && Math.hypot(b.x - pc.x, b.y - pc.y) < 2.5);
+  // They came in a van with a description: what he had on. None of them has seen his face, and a body on the floor
+  // is not a reason to shoot the man walking past it. A new outfit, clean and empty-handed, is a new man to them,
+  // however close they get. (Owner, 4 Dec, again: "I went and bought a new outfit, got changed. And then suddenly the
+  // armed police came and killed me. Even tho I was disguised." They knew his face at five metres and anyone within
+  // two and a half of a body, and after a rampage they search the bodies.) The stewards who saw it still know his face.
+  return st.wanted.some((wd) => wd.severity >= 1 && wd.until > s.tick && wd.look === ap.look);
 }
 
 export function stepArmed(w: World): void {

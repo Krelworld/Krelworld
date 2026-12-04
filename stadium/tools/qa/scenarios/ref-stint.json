@@ -1,0 +1,180 @@
+{
+ "name": "ref-stint",
+ "seed": "qa-refstint",
+ "about": "The match audit (4 Dec): the real referee already off (as the urn or the dog would have it), Grozz referees: a penalty, a sending-off, a goal ruled out, full time. Is it seen, and does it do what it says.",
+ "everyMs": 600000,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 530 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'ref_kit' && i.loc.k !== 'worn'); if (!k) return 'no ref_kit'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'ref_kit on, ' + s.match.phase"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, r = sc.s.actors[m.officials.referee]; r.off.incapacitated = true; sc.s.stadium.flags.refBackAt = 0; return 'the real referee is off: ' + r.name"
+  },
+  {
+   "do": "tp",
+   "x": 4,
+   "y": 5,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "referee-alone-before-kick-off"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 60
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "refereeing"
+  },
+  {
+   "do": "option",
+   "match": "Award England a penalty"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "penalty-given"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "penalty-goal"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "penalty-goal-after"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 14
+  },
+  {
+   "do": "option",
+   "match": "Send off"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "sent-off"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "sent-off-walks"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 120,
+   "speed": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "a-goal-in-open-play"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "option",
+   "match": "Disallow their goal"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "disallowed"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "shot",
+   "name": "still-refereeing"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "option",
+   "match": "Blow for full time"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "full-time-blown"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  }
+ ]
+}

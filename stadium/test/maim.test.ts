@@ -43,3 +43,18 @@ test("no heads come off (removed 3 Dec): a man with an arm and a leg broken gets
   assert.equal(pc.hand, null);
   assert.ok(!Object.values(s.items).some((i) => i.def === "head"));
 });
+
+test("a broken arm has a job (4 Dec): a steward whose arm Grozz has snapped cannot take hold of him, and says so once", async () => {
+  const { createGame, stepGame } = await import("../src/stadium/game");
+  const { dispatch } = await import("../src/core/verbs");
+  const g = createGame("arm-job"), s = g.w.state, pc = s.actors[s.stadium!.pc];
+  for (let i = 0; i < 60; i++) stepGame(g);
+  const guard = Object.values(s.actors).find((a) => a.npc?.job === "turnstile")!;
+  pc.x = guard.x + 0.9; pc.y = guard.y;
+  const said: string[] = []; g.w.bus.on((e: any) => { if (e.type === "say" && (e.who === guard.id || e.by === guard.id || e.id === guard.id)) said.push(e.text); });
+  assert.ok(dispatch(g.w, { verb: "snap", actor: pc.id, target: { k: "actor", id: guard.id }, arg: "arm" }).ok);
+  let held = false;
+  for (let i = 0; i < 60 * 20; i++) { pc.x = guard.x + 0.9; pc.y = guard.y; stepGame(g); if (pc.heldBy === guard.id) held = true; }
+  assert.ok(!held, "he never gets a grip");
+  assert.equal(said.filter((t) => /can't hold him/.test(t)).length, 1, `said once: ${said.join(" | ")}`);
+});

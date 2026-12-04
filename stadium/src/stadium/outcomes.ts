@@ -84,10 +84,14 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "tamper": return "A minute under there. It comes off the road on the way.";
     case "detector": return a.arg === "own" ? "It checks against the file. Yours is in it." : "The gate opens for four seconds.";
     case "kickcar": return /alarmed/.test(L) ? "The alarm goes off. Heads turn to it, not to you." : "";
-    case "flay": return a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "";
+    case "flay": return a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
+    case "rule": return a.arg === "penalty" ? "England get a penalty. If the real referee is still about, there are two of you." : a.arg === "sendoff" ? "He's off, and they're a man short."
+      : a.arg === "disallow" ? "Their last goal comes off the board." : a.arg === "give" ? "England's goal goes on the board." : a.arg === "fulltime" ? "That's the match, at this score." : a.arg === "stop" ? "Everybody stops till the restart." : "";
+    case "lech": return "She won't like it. Her fella, if he's near, likes it less.";
+    case "consume": return !it ? "" : it.spiked ? "Whatever's been put in it, you get." : ITEM_DEFS[it.def].props.includes("alcohol") ? "Drunk for a minute or two: slower, and you care less." : ITEM_DEFS[it.def].effect ? "Whatever it does, it does it to you." : "";
     case "unseat": return "The horse is yours. He isn't pleased.";
     case "threaten": return "He keeps quiet. Or he doesn't.";
-    case "arrest": return "He's walked off to the van.";
+    case "arrest": return "He's walked off to the van. Unless a real copper sees you do it: then it's which station are you from.";
     case "jump": return /no parachute/i.test(L) ? "That's the end of you." : "Down onto the pitch.";
     case "dropdown": return "";
     case "loot": return "His pockets, what he dropped, his cash, the clothes off his back. A robbery if it's seen.";

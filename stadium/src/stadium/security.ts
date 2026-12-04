@@ -391,6 +391,9 @@ function apprehend(w: World, g: Actor, t: Actor): void {
   // he's stood (a copper at his elbow had him in the cabin 1.9 seconds after one punch). Four seconds is
   // a second punch, or a head start.
   if (soft(w, t) && n.alertAt !== undefined && w.state.tick - n.alertAt < 240) return;
+  // A man with a broken arm cannot hold anybody (owner, 4 Dec: "I'm not sure the snap arm/leg has much utility").
+  // He stays on him and shouts for somebody who can; the leg, and he does not follow at all (maim.ts).
+  if (g.effects.armBroken) { if (!g.effects.armSaid) { g.effects.armSaid = 1; say(w, g, "My arm! I can't hold him! Somebody GRAB him!", 3); } return; }
   // On the gear he's as likely to throw them off as be held.
   if (t.id === st.pc && shrugOff(w, g, t)) { n.crime = Math.max(n.crime, 1); setMode(w, g, "chase"); return; }
   n.intent = decideIntent(w, g, t);

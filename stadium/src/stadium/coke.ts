@@ -20,7 +20,9 @@ export const wired = (w: World, a: Actor) => (a.effects.wired ?? 0) > w.state.ti
  *  gorily and people slow motion but you're same speed"). For a few seconds after a line the world runs at ULTRA_SLOW
  *  of its speed (the view's clock) and Grozz is made that much quicker over the ground (here), so that he is as fast
  *  as ever and they are not; his fist takes a man straight to the boot, and every blow is the heavy one (hands.ts). */
-export const ULTRA_SECONDS = 8, ULTRA_SLOW = 0.4;
+// (Five of the world's seconds: about twelve of his, more with the stops for each head. Eight was twenty-five, and nine
+// heads without a scratch: played 4 Dec.)
+export const ULTRA_SECONDS = 5, ULTRA_SLOW = 0.4;
 export const ultra = (w: World, a: Actor) => (a.effects.ultra ?? 0) > w.state.tick;
 export const linesLeft = (it: Item) => it.uses ?? LINES_PER_BAG;
 /** The bag he'd use: one with something left in it, in his hand or pockets. */

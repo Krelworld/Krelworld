@@ -140,14 +140,19 @@ export class Hands {
     return best;
   }
 
-  /** What the fist does to a man on the floor, in order: his arm, his leg, his head off (it is then in Grozz's hand
-   *  to throw); and if a head is already in his hand, the boot. Null for a man on his feet. */
+  /** What the fist does to a man on the floor: the boot on his head if he is out cold; if he is down but awake, his
+   *  arm, his leg, then the boot. Null for a man on his feet. */
   floorMove(t: Actor | null): "snaparm" | "snapleg" | "stamp" | null {
     if (!t || t.splat) return null;
     const sc = this.sc, down = incapacitated(sc.w, t) || !!t.effects.legBroken;
     if (!down) return null;
     // (Ultra violence: no time for arms and legs. Straight to the head.)
     if (sc.ultraWas) return "stamp";
+    // A man out cold: the boot, at once. (Owner, 4 Dec: "I'm not sure the snap arm/leg has much utility (stamping on
+    // heads definitely does)"; held down in a ring of six it was eight snaps to two heads.) An arm or a leg is for a
+    // man who can still use it: one sat up with a broken leg loses his arm first, and the third and fifth blows of a
+    // run take them off a man on his feet (swing, below), where it stops him hitting back and stops him running.
+    if (t.effects.ko > sc.s.tick || t.dead) return "stamp";
     if (!t.effects.armBroken) return "snaparm";
     if (!t.effects.legBroken) return "snapleg";
     return "stamp";

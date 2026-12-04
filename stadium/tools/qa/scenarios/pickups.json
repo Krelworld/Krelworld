@@ -1,0 +1,141 @@
+{
+ "name": "pickups",
+ "seed": "qa-brawl",
+ "about": "Pickups (owner, 4 Dec: 'Yes to all'): one Take by a body gets his pockets, what he dropped and his notes; six pockets; with no room the swap sheet opens; the body's ring is Take all, Stamp, Drag.",
+ "everyMs": 600000,
+ "maxShots": 14,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.cycleZoom(); const pc=sc.pc, s=sc.s; Object.values(s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); const fs=Object.values(s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); const f=fs[0]; f.x=pc.x+1.3; f.y=pc.y+0.2; f.money=30; f.looted=true; window.__one=f.id; window.__two=fs[1].id; fs.slice(2).forEach(x=>{x.x+=40;}); (s.stadium.cash??=[]).push({id:991,x:f.x+0.5,y:f.y+0.5,amount:12}); return 'one man: '+f.name+' pockets '+f.pockets.map(i=>s.items[i].def).join(',')+' money '+pc.money"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 0.1
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'down '+(a.downUntil>sc.s.tick)+' fight mode '+sc.hands.combat+' main: '+document.getElementById('act').textContent+' | options: '+sc.opts.map(o=>o.label+'['+Math.round(o.priority)+']').join(' / ')"
+  },
+  {
+   "do": "shot",
+   "name": "body-main-button"
+  },
+  {
+   "do": "tapwho",
+   "job": "fan",
+   "max": 3,
+   "after": 700
+  },
+  {
+   "do": "shot",
+   "name": "body-ring"
+  },
+  {
+   "do": "eval",
+   "js": "sc.closeRing(); return 'ring closed'"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "took-it"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc, s=sc.s; return 'after take: money '+pc.money+' hand '+(pc.hand?s.items[pc.hand].def:'-')+' pockets '+pc.pockets.map(i=>s.items[i].def).join(',')+' hint: '+document.getElementById('hint').textContent"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc, s=sc.s; for (const d of ['flask','flask','betslip','betslip','tankard','tankard']) { if (pc.pockets.length<6) window.__give(d,'pocket'); } if(!pc.hand) window.__give('flask','hand'); const f=s.actors[window.__two]; f.x=pc.x+1.2; f.y=pc.y+0.7; f.looted=true; f.money=5; sc.picked=f.id; window.__give('wallet','pocket'); const w0=pc.pockets.pop(); s.items[w0].loc={k:'pocket',a:f.id}; f.pockets.push(w0); f.downUntil=s.tick+60*90; f.effects.ko=f.downUntil; f.npc.mode='routine'; return 'full: pockets '+pc.pockets.length+' hand '+(pc.hand?s.items[pc.hand].def:'-')+'; second man '+f.name+' has '+f.pockets.map(i=>s.items[i].def).join(',')"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__two], pc=sc.pc; return 'second: down '+(a.downUntil>sc.s.tick)+' dist '+Math.hypot(a.x-pc.x,a.y-pc.y).toFixed(1)+' looted '+a.looted+' searched '+a.searched+' pockets '+a.pockets.length+' fight mode '+sc.hands.combat+' main: '+document.getElementById('act').textContent+' hidden '+document.getElementById('act').hidden+' | '+sc.opts.map(o=>o.label+'['+Math.round(o.priority)+']').join(' / ')"
+  },
+  {
+   "do": "shot",
+   "name": "full-second-body"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "swap-sheet"
+  },
+  {
+   "do": "eval",
+   "js": "return 'sheet: '+(document.getElementById('sheet').innerText||'').replace(/\\n+/g,' | ').slice(0,400)"
+  },
+  {
+   "do": "click",
+   "sel": "#sheet [data-putdown]"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "swap-put-one-down"
+  },
+  {
+   "do": "click",
+   "sel": "#sheet [data-loot]"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "swap-took-his"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc, s=sc.s; return 'end: money '+pc.money+' hand '+(pc.hand?s.items[pc.hand].def:'-')+' pockets '+pc.pockets.map(i=>s.items[i].def).join(',')+' sheet open '+!!sc.sheetKind"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  }
+ ]
+}

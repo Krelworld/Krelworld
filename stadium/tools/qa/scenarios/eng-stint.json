@@ -1,0 +1,143 @@
+{
+ "name": "eng-stint",
+ "seed": "qa-engstint",
+ "about": "The match audit (4 Dec): an England player already gone, Grozz in the kit as the eleventh man: kicks, a goal seen from the pitch, a shot.",
+ "everyMs": 600000,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 530 - sc.s.tick / 60)); return 'tick ' + sc.s.tick + ' phase ' + sc.s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'kit_eng' && i.loc.k !== 'worn'); if (!k) return 'no kit_eng'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'kit_eng on, ' + s.match.phase"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match; const a = m.teams[0].squad.map(id => sc.s.actors[id]).find(a => a.fb && a.fb.status === 'playing' && a.fb.role !== 'GK' && !a.fb.star); return a ? 'to go: ' + a.name + ' ' + a.id : 'nobody'"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match; const a = m.teams[0].squad.map(id => sc.s.actors[id]).find(a => a.fb && a.fb.status === 'playing' && a.fb.role !== 'GK' && !a.fb.star); return 'gone: ' + sc.qaRemove(a.id)"
+  },
+  {
+   "do": "tp",
+   "x": 4,
+   "y": 5,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "england-eleventh-man"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 60
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "playing"
+  },
+  {
+   "do": "eval",
+   "js": "const b = sc.s.match.ball; sc.pc.x = b.x + 1.2; sc.pc.y = b.y + 0.6; return 'beside the ball ' + b.x.toFixed(1) + ',' + b.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "option",
+   "match": "Kick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "kicked-it"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 150,
+   "speed": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "a-goal-while-playing"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "a-goal-after"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "eval",
+   "js": "const b = sc.s.match.ball; sc.pc.x = Math.max(-34, Math.min(34, b.x + 1.2)); sc.pc.y = b.y + 0.6; return 'beside the ball again'"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "option",
+   "match": "Shoot"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "his-shot"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 25
+  },
+  {
+   "do": "shot",
+   "name": "still-playing"
+  },
+  {
+   "do": "eval",
+   "js": "const m = sc.s.match, pc = sc.pc; return 'tick ' + sc.s.tick + ' phase ' + m.phase + ' score ' + m.score.join('-') + ' custody ' + !!sc.s.stadium.custody + ' role ' + (sc.opts||[]).filter(o=>o.priority>0).map(o=>o.label).slice(0,6).join(' / ') + ' pc ' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1)"
+  }
+ ]
+}

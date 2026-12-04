@@ -36,6 +36,9 @@ export function appearance(s: WorldState, a: Actor): Appearance {
   for (const it of [outer, item(a.worn.head), item(a.worn.body), item(a.hand)]) {
     if (!it) continue;
     const d = defOf(it);
+    // (Clothes in his hand are not clothes on his back: the audit of 4 Dec found the referee's rulings on offer to
+    // a man carrying the referee's kit. A whistle or a warrant card in the hand still counts.)
+    if (it.id === a.hand && d.slot) continue;
     if ((d.authority ?? 0) > authority) authority = d.authority!;
     // A hat or a body item can set the role when the shirt does not claim more authority.
     if (d.role && it !== shirt && (d.authority ?? 0) >= authority) role = d.role;

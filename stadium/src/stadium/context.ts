@@ -235,7 +235,9 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     // Someone winding up to hit you back: catch him first.
     const windup = !!n?.retaliateAt && n.retaliateOn === pc.id && n.retaliateAt > s.tick && n.retaliateAt - s.tick <= 30;
     const label = windup ? `Counter ${name}!` : sharp ? `Stab ${name}` : glassIt ? `Glass ${name}` : chairIt ? `Chair ${name}` : weapon ? `Hit ${name} with the ${lc(itemName(weapon))}` : sneak ? `Take down ${name}` : `Punch ${name}`;
-    push(label, windup ? 60 : sneak ? 30 : -1, { verb: "strike", ...base, ...(sneak && !windup ? { arg: "takedown" } : {}), target: { k: "actor", id: a.id } });
+    // (A takedown from behind is the big button only on somebody in his way: a steward, a copper, a guard. Behind a
+    // bystander it was the big button too, "Take down Sue" at the ticket office: the audit of 4 Dec. One press, custody.)
+    push(label, windup ? 60 : sneak && isSecurity(a) ? 30 : -1, { verb: "strike", ...base, ...(sneak && !windup ? { arg: "takedown" } : {}), target: { k: "actor", id: a.id } });
   }
 
   // Dressed as the referee, on the pitch: make some decisions.

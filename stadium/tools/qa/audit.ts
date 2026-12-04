@@ -26,7 +26,7 @@ import { roofs } from "../../src/stadium/roofs";
 import { windows } from "../../src/stadium/missiles";
 
 type G = ReturnType<typeof createGame>;
-const RUN = 8; // seconds the world runs on after a press
+const RUN = process.argv[2] === "fight" ? 15 : 8; // seconds the world runs on after a press
 const OUT = path.join(process.cwd(), "qa-out", "audit");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -118,7 +118,7 @@ function snap(g: G, pc: Actor, target?: Actor): Record<string, string> {
     suspicion: acts.reduce((t, a) => t + (a.npc?.sus?.[pc.id] ?? 0), 0).toFixed(1),
     groundItems: String(Object.values(s.items).filter((i) => i.loc.k === "ground").length),
   };
-  if (target) Object.assign(o, { t_down: String(target.downUntil > tick), t_dead: String(!!target.dead), t_hand: nm(target.hand), t_pockets: target.pockets.map(nm).sort().join(","), t_worn: Object.values(target.worn).map(nm).sort().join(","), t_effects: fx(target), t_mode: String(target.npc?.mode ?? ""), t_money: String(target.money), t_hidden: String(target.hiddenIn ?? "") });
+  if (target) Object.assign(o, { t_down: String(target.downUntil > tick), t_dead: String(!!target.dead), t_hand: nm(target.hand), t_pockets: target.pockets.map(nm).sort().join(","), t_worn: Object.values(target.worn).map(nm).sort().join(","), t_effects: fx(target), t_mode: String(target.npc?.mode ?? ""), t_money: String(target.money), t_hidden: String(target.hiddenIn ?? ""), t_metres_off: String(Math.round(Math.hypot(target.x - pc.x, target.y - pc.y))), his_health: String((st as any).health ?? "") });
   return o;
 }
 function evKey(e: any): string {
@@ -182,6 +182,7 @@ if (mode === "items") {
   // What each situation offers with empty hands: an item's own uses are what is added to that.
   const baseSigs = new Map<string, Set<string>>();
   for (const sit of SITS) baseSigs.set(sit.id, new Set(offered(fresh(sit)).map(sig)));
+  const pressedOk = new Map<string, Row>();
   const defs = Object.keys(ITEM_DEFS).filter((d) => !process.argv[3] || process.argv[3].split(",").includes(d));
   for (const def of defs) {
     let n = 0;
@@ -189,7 +190,15 @@ if (mode === "items") {
       let f: ReturnType<typeof fresh>;
       try { f = fresh(sit, def); } catch (e) { rows.push({ sit: sit.id, held: def, label: "(could not be put in his hand)", verb: "-", main: false, priority: 0, says: "", verdict: "ERROR", reason: String(e).slice(0, 80), events: [], changes: [] }); continue; }
       const all = offered(f), mine = all.filter((o) => (!baseSigs.get(sit.id)!.has(sig(o)) || o.action?.item === f.item) && (o.action?.target?.k !== "actor" || !f.target || o.action.target.id === f.target.id) && (o.action?.target?.k !== "actor" || !!f.target));
-      for (const o of mine) { try { rows.push(rowFor(sit, def, f, o, all)); n++; } catch (e) { rows.push({ sit: sit.id, held: def, label: o.label, verb: o.action?.verb ?? "sheet", main: false, priority: o.priority, says: "", verdict: "CRASH", reason: String((e as Error).stack ?? e).slice(0, 300), events: [], changes: [] }); } }
+      for (const o of mine) {
+        // (The same button for the same thing, already pressed off the pitch and found to work, is not pressed again in
+        // every other place: it is listed as offered there. On the pitch everything is pressed: the same button does
+        // other things there.)
+        const k = `${def}|${o.action?.verb}:${o.action?.arg ?? ""}|${o.label}`, prev = pressedOk.get(k);
+        if (prev && !sit.play) { rows.push({ ...prev, sit: sit.id, verdict: "offered", events: [], changes: [], main: all.find((q) => q.priority > 0) === o }); n++; continue; }
+        try { const r = rowFor(sit, def, f, o, all); rows.push(r); n++; if (r.verdict.startsWith("ok") && !sit.play) pressedOk.set(k, r); continue; } catch (e) { rows.push({ sit: sit.id, held: def, label: o.label, verb: o.action?.verb ?? "sheet", main: false, priority: o.priority, says: "", verdict: "CRASH", reason: String((e as Error).stack).slice(0, 300), events: [], changes: [] }); n++; continue; }
+      }
+      for (const o of [] as Option[]) { try { rows.push(rowFor(sit, def, f, o, all)); n++; } catch (e) { rows.push({ sit: sit.id, held: def, label: o.label, verb: o.action?.verb ?? "sheet", main: false, priority: o.priority, says: "", verdict: "CRASH", reason: String((e as Error).stack ?? e).slice(0, 300), events: [], changes: [] }); } }
     }
     // What the screen does with a thing by itself, with no button from the game: eaten or drunk from the bag, thrown at
     // a man (fight mode, or "Throw it" and a tap), put down for the dog. Tried for every thing; a refusal is not a
@@ -214,6 +223,24 @@ if (mode === "items") {
     if (!n) rows.push({ sit: "-", held: def, label: "(nothing offered for it anywhere)", verb: "-", main: false, priority: 0, says: "", verdict: "NO USE", events: [], changes: [] });
     process.stderr.write(`${def} ${n}\n`);
   }
+} else if (mode === "fight") {
+  // What the fist does that is not a button from the game (fight mode presses these itself): a punch, the arm, the
+  // leg, the boot; on a man on his feet and on a man already down; and each again fifteen seconds on, to see what
+  // it changed about him (does a man with a broken arm hit back? does one with a broken leg get up?).
+  const sits = [SITS.find((q) => q.id === "fan")!, SITS.find((q) => q.id === "body")!, SITS.find((q) => q.id === "steward")!, SITS.find((q) => q.id === "police")!];
+  const moves: [string, string, Make][] = [
+    ["Punch him", "strike", (f) => f.target ? ({ verb: "strike", actor: f.pc.id, target: { k: "actor", id: f.target.id } }) : null],
+    ["Haymaker", "strike:haymaker", (f) => f.target ? ({ verb: "strike", actor: f.pc.id, target: { k: "actor", id: f.target.id }, arg: "haymaker" }) : null],
+    ["Snap his arm", "snap:arm", (f) => f.target ? ({ verb: "snap", actor: f.pc.id, target: { k: "actor", id: f.target.id }, arg: "arm" }) : null],
+    ["Snap his leg", "snap:leg", (f) => f.target ? ({ verb: "snap", actor: f.pc.id, target: { k: "actor", id: f.target.id }, arg: "leg" }) : null],
+    ["Stamp on his head", "finish", (f) => f.target ? ({ verb: "finish", actor: f.pc.id, target: { k: "actor", id: f.target.id } }) : null],
+  ];
+  for (const sit of sits) for (const [label, verb, make] of moves) {
+    try {
+      const r = press(sit, undefined, make);
+      rows.push({ sit: sit.id, label, verb, main: false, priority: 0, says: "(fight mode: the fist does it)", verdict: !r.ok ? "DEAD" : "ok", reason: r.reason, events: r.events, changes: r.changes, where: sit.about });
+    } catch (e) { rows.push({ sit: sit.id, label, verb, main: false, priority: 0, says: "", verdict: "CRASH", reason: String((e as Error).stack).slice(0, 300), events: [], changes: [] }); }
+  }
 } else {
   // Every area's middle, in each outfit, before the match and during it; and each situation above with empty hands.
   const seen = new Set<string>();
@@ -237,9 +264,10 @@ if (mode === "items") {
   }
 }
 fs.writeFileSync(path.join(OUT, `${mode}.json`), JSON.stringify(rows, null, 1));
-const md: string[] = [`# ${mode === "items" ? "Every item, in his hand, in every situation" : "Every button offered anywhere"}`, "",
+const md: string[] = [`# ${mode === "items" ? "Every item, in his hand, in every situation" : mode === "fight" ? "What the fist does" : "Every button offered anywhere"}`, "",
   `Each row is one press in a game of its own, run on for ${RUN} s and compared with the same game with nothing pressed.`,
-  "DEAD: the game refused it. NOTHING: nothing changed. SILENT: no line saying what it does. MAIN: it was the big button.", ""];
+  "DEAD: the game refused it. NOTHING: nothing changed. SILENT: no line saying what it does. MAIN: it was the big button.",
+  "offered: the same button, already pressed for this thing in another place off the pitch, was on offer here too (not pressed again).", ""];
 const tally: Record<string, number> = {}; for (const r of rows) for (const v of r.verdict.split(" ")) tally[v] = (tally[v] ?? 0) + 1;
 md.push(`Rows: ${rows.length}. ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(", ")}.`, "");
 const groups = new Map<string, Row[]>(); for (const r of rows) { const k = mode === "items" ? `${r.held} (${ITEM_DEFS[r.held!]?.name ?? r.held})` : r.verb.split(":")[0]; (groups.get(k) ?? groups.set(k, []).get(k)!).push(r); }

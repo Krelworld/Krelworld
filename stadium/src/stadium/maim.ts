@@ -17,6 +17,7 @@ import { incapacitated, knockOut } from "./combat";
 import { kill } from "./knife";
 import { say } from "./npc";
 import { crime } from "./security";
+import { removePlayer } from "../football/api";
 
 const FOREVER = Number.MAX_SAFE_INTEGER;
 const target = (w: World, act: { target?: { k: string; id?: string } }): Actor | undefined => (act.target?.k === "actor" && act.target.id ? w.state.actors[act.target.id] : undefined);
@@ -43,6 +44,8 @@ export function installMaim(): void {
       // Anybody he had hold of is let go; a man with a broken leg is on the floor for the rest of the day.
       if (arm) { for (const id in s.actors) if (s.actors[id].heldBy === t.id) s.actors[id].heldBy = undefined; }
       else { t.downUntil = FOREVER; t.seated = false; t.moveX = t.moveY = 0; if (t.npc) { t.npc.mode = "routine"; t.npc.target = null; } }
+      // A footballer with a broken leg is out of the match (the game, 4 Dec: the leg had no job the boot had not).
+      if (!arm && t.fb && t.fb.status === "playing") removePlayer(w, t.id, "injured");
       if (!t.dead && !incapacitated(w, t)) say(w, t, pick(s.rng.world, arm ? ARM : LEG), 2.6);
       w.bus.emit({ type: "snapped", t: s.tick, who: t.id, by: actor.id, part: arm ? "arm" : "leg", x: t.x, y: t.y });
       crime(w, actor, arm ? "breaking a man's arm" : "breaking a man's leg", 3, t);

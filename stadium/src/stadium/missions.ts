@@ -11,8 +11,10 @@
 // any way of making a step true counts, in any order, and wandering off costs nothing.
 import type { World } from "../core/world";
 import { registerVerb } from "../core/verbs";
-import { PACE, VENUE } from "./layout";
+import { areaAt, PACE, VENUE } from "./layout";
 import { schemeState, type SchemeState } from "./schemes";
+import { can as roleCan } from "./roles";
+import { appearance } from "../core/identity";
 
 export interface Stage {
   /** The thing still to do, as an instruction, under 60 characters ("Put it in the VISITORS pipe"). */
@@ -149,7 +151,10 @@ export function objectives(w: World): Objective[] {
     won = m.phase === "finished" && m.winner === 0;
     winLine = m.phase === "shootout" ? `${sc}. Penalties.` : won ? `${sc}. England win.` : `${sc}. England lose.`;
   } else {
-    winLine = `${sc}. ${lead > 0 ? "Hold on to it." : `${lead === 0 ? "Level." : "Losing."} ${st.prep && !st.prep.first ? FIX_HINT : "Do something."}`}`;
+    // (On the pitch with the whistle, or in the kit, he is past being told where matches get fixed: the match audit, 4 Dec.)
+    const onPitch = !!pc && areaAt(pc.x, pc.y).pitch, whistle = onPitch && roleCan(appearance(s, pc).role, "rule");
+    const todo = whistle ? "You've got the whistle. Give England something." : onPitch && pc.fb ? "You're on. Get it in their net." : st.prep && !st.prep.first ? FIX_HINT : "Do something.";
+    winLine = `${sc}. ${lead > 0 ? (whistle ? "Hold on to it. Blow up when you like." : "Hold on to it.") : `${lead === 0 ? "Level." : "Losing."} ${todo}`}`;
   }
   return [
     { id: "in", icon: "🏟", title: "Get into the ground", done: inNow || (!!pc?.hiddenIn && VENUE.inside(pc.x, pc.y)), line: inLine },

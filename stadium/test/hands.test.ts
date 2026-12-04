@@ -111,7 +111,7 @@ test("the dog's orders say what they do before they're given (WP3)", () => {
   } finally { back(); }
 });
 
-test("a pint drunk leaves its glass in his hand (WP3; the game build only)", () => {
+test("a pint drunk leaves its glass on him: a pocket first, so supping a pint is not a weapon in his hand (WP3; 4 Dec)", () => {
   for (const game of [true, false]) {
     if (game) calm(); else back();
     try {
@@ -120,7 +120,8 @@ test("a pint drunk leaves its glass in his hand (WP3; the game build only)", () 
       const pint = spawnItem(s, "pint", { k: "hand", a: pc.id });
       assert.ok(dispatch(w, { verb: "consume", actor: pc.id, item: pint.id }).ok);
       const held = pc.hand ? s.items[pc.hand] : undefined;
-      if (game) { assert.equal(held?.def, "pint_glass", "an empty glass, in his hand"); assert.ok((pc.effects.drunk ?? 0) > s.tick, "and he's had a drink"); }
+      const pocketed = Object.values(s.items).some((i) => i.def === "pint_glass" && i.loc.k === "pocket" && i.loc.a === pc.id);
+      if (game) { assert.ok(pocketed, "an empty glass, in his pocket"); assert.equal(held, undefined, "and nothing in his hand for a steward to object to"); assert.ok((pc.effects.drunk ?? 0) > s.tick, "and he's had a drink"); }
       else assert.equal(held, undefined, "the older tests' world is as it was");
     } finally { back(); }
   }
@@ -204,7 +205,7 @@ test("one take by a body (4 Dec): his pockets, what he dropped and his notes in 
   assert.ok(fan2.pockets.includes(watch.id), "and still in his pocket, not thrown on the floor");
 });
 
-test("ultra violence (4 Dec): a line gives Grozz eight seconds in which he covers the ground two and a half times as fast (the view runs the world at 0.4 of its speed, so he is as quick as ever and they are not); then it is over", async () => {
+test("ultra violence (4 Dec): a line gives Grozz a few seconds in which he covers the ground two and a half times as fast (the view runs the world at 0.4 of its speed, so he is as quick as ever and they are not); then it is over", async () => {
   const { ULTRA_SECONDS, ULTRA_SLOW, ultra } = await import("../src/stadium/coke");
   const g = createGame("ultra"), s = g.w.state, pc = pcOf(g);
   run(g, 1);

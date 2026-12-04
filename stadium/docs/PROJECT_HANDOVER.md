@@ -51,6 +51,36 @@ is needed). The owner asked: "Deploy, and then work on the things which you didn
 - The referee's "Disallow their goal" and "Blow for full time" not offered was the script asking at the wrong moment:
   they need a Portugal goal to disallow and England ahead in the second half.
 
+**The owner's second list, 4 Dec (same evening)**
+- *The sewage pint* (`vat.ts`, `tools/grozz_barks.py` pool `sewage`): Grozz drinking it says "Mmm. Lovely piss and shit."
+  (or one of two others, his own voice, read back by speech-to-text), then 1.7 s later sprays it three metres
+  (`spew` with `jet`, drawn as an arc in `drawBeer`). Others still spew at once. Scenario `sewage-pint.json`.
+- *The bag* (`core/items.ts`, `view/hands.ts`): sixteen pockets (was six). The Items tab is two rows that run off to the
+  right and scroll sideways, every slot drawn, the empty ones as outlines, "N of 17 · swipe for more". Scenario
+  `bag-strip.json`.
+- *Ronson* (`dog.ts`, `view/stadium.ts`, `view/hands.ts`): a fourth button, Hunt. No meat pie: one line saying where
+  pies are. With one: the world holds still, a drag moves the picture (up to 60 m), everyone he can be sent after has
+  an amber mark (only on Grozz's side of the ground's wall: the owner's rule), and a tap on one sends him. He eats the
+  pie, goes under turnstiles and through doors (`mayPass`), and on arrival takes eight bites and kills the man. The
+  first bite far away cuts to it (4 s); the bites get worse as they go; the last opens him up. Nobody can grab the dog
+  while he is hunting. It is Grozz's crime only if security or police see him send the dog (12 m); the body
+  calls no armed police. Every maul is five bites (was three) with ten new screams. A card on untying says what the four
+  buttons do. Test `hands.test.ts` ("Ronson hunts"); scenario `ronson-hunt.json`.
+- *Voices* (`tools/npc_voices.py`): every anonymous NPC recast in Cockney or northern voices, 237 recordings; see
+  ASSET_AND_AUDIO_GUIDE "The NPCs recast". Nobody has listened by ear.
+- *Explosions* (`assets/world/fx-explosion.png`, PixelLab, 17 frames): the burger van, the hole and the exploding
+  ball are a PixelLab fireball (`scene.boom`), not drawn circles.
+- *The van* (`rigs.ts`): the gas bottle goes over like a rocket into the ground's outer wall behind the van, and blows
+  a hole (`CRAWL_R` 1.4 m) clear of the bench there. The hole is drawn as a black mouth in the wall; Grozz walks in
+  through it and is counted in. Its card and outcome say so. Test `van.test.ts`; scenario `van-hole.json`.
+- *The side gate* (`layout.ts`, `game.ts`, `npc.ts sideGuards`): a gate at the west end of the front wall, no
+  turnstile, three stewards (Barry, Wayne, Trev) in front of it. Shut while one is on it; open the moment none is
+  (down, dead, drawn off by a problem or a spectacle). Up to it with them there, one says so; the first time, a tip.
+  Test `sidegate.test.ts`; scenario `side-gate.json` (the stewards put down by script, not fought).
+- *Taps* (`view/stadium.ts tapWorld`, `rigTap`): a tap on a thing shows its card and Grozz stays put (he used to walk
+  to the point tapped, often behind it). The same thing again: he goes to its front. A contraption (the van, the
+  barriers, the pigeons, the board) is never set off by one tap: the first says what it will do, the second does it.
+
 **Not done, for the owner**
 - Weapons and snaps send for the police and end the day; a fist earns the custody cabin. That is the severity scale
   as designed; whether it should be gentler is the owner's call.

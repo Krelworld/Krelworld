@@ -1,0 +1,27 @@
+{
+ "name": "tap-look",
+ "seed": "qa-tap",
+ "about": "Owner, 4 Dec: 'audit the clicking things to see their function. If you do it it also makes you walk to wherever you clicked (like you walk behind some things, it's awkward).' A tap on the burger van: its card, and he stays put. Again: he goes to the front of it and turns the gas up. A tap on the statue: its card, no walk.",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); return 'ok'" },
+  { "do": "tp", "x": 40, "y": 57, "settle": 2 },
+  { "do": "eval", "js": "window.__p0 = [sc.pc.x, sc.pc.y]; return 'at ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1)" },
+  { "do": "tap", "x": 46, "y": 52.5 },
+  { "do": "wait", "s": 1.2 },
+  { "do": "shot", "name": "first-tap" },
+  { "do": "eval", "js": "return 'moved ' + Math.hypot(sc.pc.x - window.__p0[0], sc.pc.y - window.__p0[1]).toFixed(2) + ' m; look ' + window.__look + '; rig step ' + (sc.s.stadium.rigs && sc.s.stadium.rigs.burger ? sc.s.stadium.rigs.burger.step : 'none')" },
+  { "do": "tap", "x": 46, "y": 52.5 },
+  { "do": "wait", "s": 3 },
+  { "do": "shot", "name": "second-tap" },
+  { "do": "eval", "js": "return 'at ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1) + '; rig step ' + (sc.s.stadium.rigs && sc.s.stadium.rigs.burger ? sc.s.stadium.rigs.burger.step : 'none')" },
+  { "do": "tp", "x": -40, "y": 56, "settle": 2 },
+  { "do": "eval", "js": "window.__p0 = [sc.pc.x, sc.pc.y]; return 'by the statue'" },
+  { "do": "tap", "x": -44, "y": 52.6 },
+  { "do": "wait", "s": 1.5 },
+  { "do": "shot", "name": "statue" },
+  { "do": "eval", "js": "return 'moved ' + Math.hypot(sc.pc.x - window.__p0[0], sc.pc.y - window.__p0[1]).toFixed(2) + ' m; look ' + window.__look" }
+ ]
+}

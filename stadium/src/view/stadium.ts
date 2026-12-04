@@ -6768,6 +6768,21 @@ export class StadiumScene extends Phaser.Scene {
   /** What's that? A tap on a thing says what it is (whatsthat.ts), in the ticker line, and he still walks there. */
   private lookShown = { id: "", at: 0 };
   private tapTold = false;
+  /** Did the last whatsThat put a new card up (rather than find the one already showing)? And where to stand. */
+  lookFresh = false;
+  lookFront: { x: number; y: number } | null = null;
+  /** A tap on the world (owner, 4 Dec: "audit the clicking things ... it also makes you walk to wherever you clicked
+   *  (like you walk behind some things, it's awkward)"). Someone: their buttons. A thing, the first time: its card,
+   *  and he stays put. The same thing again: he goes to the front of it, and a contraption is set off. The ground:
+   *  he walks there. */
+  tapWorld(gx: number, gy: number, hit: { who: Actor | null; act?: (() => void) | null } | null): void {
+    const look = !hit?.who ? this.whatsThat(gx, gy) : null, fresh = !!look && this.lookFresh;
+    if (hit?.act) { hit.act(); return; }
+    if (!hit && this.tapThing(gx, gy)) return;
+    if (fresh) return;
+    if (look && this.lookFront) { this.setWalk(this.lookFront.x, this.lookFront.y); return; }
+    this.setWalk(gx, gy);
+  }
   whatsThat(gx: number, gy: number): string | null {
     const pc = this.pc;
     if (!pc || pc.seated || this.inCab() || this.callOn) return null;
@@ -6780,9 +6795,14 @@ export class StadiumScene extends Phaser.Scene {
       const d = Math.hypot(rx - p.x, ry - (p.y - l.h / 2));
       if (!best || d < best.d) best = { l, d };
     }
+    this.lookFresh = false; this.lookFront = null;
     if (!best) return null;
-    const now = performance.now();
+    const now = performance.now(), at0 = best.l.at(this.w);
+    // (Where to stand to deal with it: in front of it, not wherever on the picture the finger landed, which was
+    // often behind it. Owner, 4 Dec.)
+    if (at0) this.lookFront = { x: at0.x, y: at0.y + 1.1 };
     if (this.lookShown.id === best.l.id && now - this.lookShown.at < 5000) return best.l.id;
+    this.lookFresh = true;
     this.lookShown = { id: best.l.id, at: now };
     if (this.curios) this.curios.add(best.l.id); // (and its idea won't come up again by itself)
     this.itemCardAt = now;
@@ -6796,16 +6816,30 @@ export class StadiumScene extends Phaser.Scene {
     clearTimeout(this.itemCardTimer); this.itemCardTimer = window.setTimeout(() => { el.hidden = true; el.classList.remove("look"); }, 8000);
     return best.l.id;
   }
+  /** A contraption tapped: the first time, what it will set off (every action says what it does before it's done);
+   *  again within a few seconds, he goes to it and does it. */
+  rigArmed: { id: string; at: number } | null = null;
+  rigTap(id: RigId): void {
+    const pc = this.pc, now = performance.now(), at = RIGS[id].at();
+    if (!this.rigArmed || this.rigArmed.id !== id || now - this.rigArmed.at > 6000) {
+      this.rigArmed = { id, at: now };
+      if (!this.lookFresh) this.hint(`${whatItDoes(this.w, pc, { label: "", priority: 1, action: { verb: "rig", actor: pc.id, arg: id } }) || RIGS[id].label + "."} Tap it again to do it`);
+      return;
+    }
+    this.rigArmed = null;
+    this.setWalk(at.x, at.y + 0.6);
+    this.walkTo!.then = { x: at.x, y: at.y, r: RIGS[id].r - 0.3, go: () => { dispatch(this.w, { verb: "rig", actor: pc.id, arg: id }); this.audio.play("tap", 0.5); } };
+  }
   tapThing(gx: number, gy: number): boolean {
     const pc = this.pc, s = this.s;
     if (!pc || pc.heldBy || pc.hiddenIn || pc.seated || this.inCab()) return false;
+    // (A contraption is set off by the second tap, once its card has said what it does: never by a look.)
     for (const id of RIG_IDS) {
       const at = RIGS[id].at();
       // The picture stands up off its foot, so a tap on the top of it lands further up the screen.
       const [rx, ry] = this.tapRel(gx, gy, at.x, at.y);
       if (!rigReady(this.w, id) || Math.abs(rx - at.x) > 1.8 || ry < at.y - 3.2 || ry > at.y + 1.2) continue;
-      this.setWalk(at.x, at.y + 0.6);
-      this.walkTo!.then = { x: at.x, y: at.y, r: RIGS[id].r - 0.3, go: () => { dispatch(this.w, { verb: "rig", actor: pc.id, arg: id }); this.audio.play("tap", 0.5); } };
+      this.rigTap(id);
       return true;
     }
     // The hydration plant: a tap on a hatch walks him to it and asks what goes in (owner, 4 Dec: "tap a hatch then
@@ -6850,7 +6884,7 @@ export class StadiumScene extends Phaser.Scene {
       for (const id of RIG_IDS) {
         const at = RIGS[id].at();
         if (!rigReady(this.w, id)) continue;
-        offer(at.x, at.y, 0.2, 2.2, 1.5, null, () => { this.setWalk(at.x, at.y + 0.6); this.walkTo!.then = { x: at.x, y: at.y, r: RIGS[id].r - 0.3, go: () => { dispatch(this.w, { verb: "rig", actor: pc.id, arg: id }); this.audio.play("tap", 0.5); } }; });
+        offer(at.x, at.y, 0.2, 2.2, 1.5, null, () => this.rigTap(id));
       }
       // The plant's two hatches (owner, 4 Dec: "tap a hatch then choose the item"): once he has looked at the pipes, a
       // tap on a hopper walks him to it and asks what goes in.
@@ -8163,7 +8197,7 @@ export class StadiumScene extends Phaser.Scene {
         this.picked = best ? best.id : null;
         if (best && this.hands.tapPerson(best, true)) return;
         if (best) this.openPerson(best.id);
-        else { if (hadRing) this.closeRing(); const g = this.groundAt(e.clientX, e.clientY); if (!hit?.who) this.whatsThat(g.x, g.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
+        else { if (hadRing) this.closeRing(); const g = this.groundAt(e.clientX, e.clientY); this.tapWorld(g.x, g.y, hit); }
       }
     });
     function move(this: void, e: PointerEvent): void { if (scene.huntPick) { scene.huntPointer(e, "move"); return; } scene.joyMove(e, knob); }
@@ -8184,7 +8218,7 @@ export class StadiumScene extends Phaser.Scene {
         const who = hit ? hit.who : this.personAt(gp.x, gp.y);
         if (this.useMode) { const g = this.groundAt(t.x, t.y); this.useAt(g.x, g.y, who); }
         else if (who) { this.picked = who.id; if (!this.hands.tapPerson(who, false)) this.openPerson(who.id); }
-        else { if (t.hadRing) this.closeRing(); const g = this.groundAt(t.x, t.y); if (!hit?.who) this.whatsThat(g.x, g.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
+        else { if (t.hadRing) this.closeRing(); const g = this.groundAt(t.x, t.y); this.tapWorld(g.x, g.y, hit); }
       }
     };
     canvas.addEventListener("pointermove", move);

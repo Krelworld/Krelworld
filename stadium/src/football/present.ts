@@ -137,7 +137,8 @@ export function present(e: GameEvent, w: World): Cue | null {
       if (e.what === "mascot") return e.fatal ? null : { key: "mascot_attack", rank: 4, weird: 2, who: e.on };
       // (Flooring the referee who has just carded him: the stamp that follows is the call.)
       if (e.official && e.card) return null;
-      return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on }
+      // (A linesman is not the referee: "the referee has gone down" went over one. 4 Dec.)
+      return e.fatal ? null : e.official && e.on === w.state.match?.officials.referee ? { key: "ref_down", rank: 4, weird: 1, who: e.on }
         : e.item && ["club", "glass", "swing"].includes(e.kind) ? { key: `assault_${e.kind}`, rank: 4, weird: 2, who: e.on }
         : { key: "assault", say: /^(punch|kick|headbutt)$/.test(e.kind) ? `assault_${e.kind}` : undefined, rank: 3, weird: 1, who: e.on };
     // The paid referee leaving the play to go after one of theirs.

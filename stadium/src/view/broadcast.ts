@@ -60,13 +60,15 @@ function blowOf(e: GameEvent, w: World): Blow | null {
   const by = nm(w, e.by), on = nm(w, e.on), ref = e.on === m.officials.referee;
   if (!by || !on) return null;
   if (e.type === "fb_stabbed") {
-    const cap = e.how === "throat" ? `${by} CUTS ${on}'S THROAT` : e.how === "gut" ? `${by} GUTS ${on}` : e.how === "behead" ? `${by} CUTS ${on}'S HEAD OFF` : `${by} STABS ${on}`;
+    const cap = e.how === "throat" ? `${by} CUTS ${on}'S THROAT` : e.how === "gut" ? `${by} GUTS ${on}` : e.how === "behead" ? `${by} CUTS ${on}'S HEAD OFF` : e.how === "skull" ? `${by} CAVES IN ${on}'S HEAD` : e.how === "impale" ? `${by} RUNS ${on} THROUGH WITH THE CORNER FLAG` : `${by} STABS ${on}`;
     return { by: e.by, on: e.on, kill: true, slow: true, hold: e.stays ? 9800 : 5200, cap };
   }
   if (e.type === "fb_assault") {
     // (A blade: the stabbing is said straight after, by fb_stabbed.)
     if (e.fatal) return null;
-    const verb = ({ punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" } as Record<string, string>)[e.kind] ?? "HITS";
+    // (A weapon by name: what he hit him with is the story.)
+    const what = String(e.item ?? "").replace("_", " ").toUpperCase();
+    const verb = ({ punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS", glass: e.item === "pint_glass" ? "GLASSES" : "BOTTLES", club: `TAKES A ${what || "HAMMER"} TO`, swing: `TAKES A ${what || "CHAIR"} TO` } as Record<string, string>)[e.kind] ?? "HITS";
     return { by: e.by, on: e.on, kill: false, slow: ref || !!e.referee, hold: ref ? 4200 : 3400, cap: `${by} ${verb} ${on}` };
   }
   if (e.type === "fb_headstamp") return { by: e.by, on: e.on, kill: true, slow: true, hold: e.final ? 3800 : 3000, cap: `${by} STAMPS ON ${on}'S HEAD` };
@@ -316,7 +318,7 @@ export class Broadcast {
     const s = w.state, a = s.actors[e.by], v = s.actors[e.on], m = s.match!;
     // (At 4x the run is over in half a second: the blow has its own cut.)
     if (!a || !v || a.fb?.assault?.on !== v.id || speed >= 4) return;
-    const it = a.hand ? s.items[a.hand] : undefined, blade = !!it && it.loc.k === "hand" && hasProp(it, "sharp");
+    const it = a.hand ? s.items[a.hand] : undefined, blade = !!it && it.loc.k === "hand" && hasProp(it, "weapon");  // (Any weapon: a hammer or the corner flag is followed in like a knife.)
     // (With a blade, or at an official, and the picture not free this moment: when it is, if he is still on his way.)
     if (this.plan || now < this.quietUntil) { if (!again && !this.late && (blade || e.official)) this.late = { e, at: now, ttl: 5000, speed }; return; }
     const d = Math.hypot(v.x - a.x, v.y - a.y);

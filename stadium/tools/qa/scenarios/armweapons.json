@@ -79,6 +79,16 @@
   },
   {
    "do": "eval",
+   "js": "const st=sc.s.stadium; st.wanted=[]; for (const a of Object.values(sc.s.actors)) { if (a.npc && (a.npc.target===sc.pc.id || a.npc.chase===sc.pc.id)) { a.npc.target=undefined; a.npc.chase=undefined; a.npc.mode='idle'; } } return 'cleared, custody '+!!st.custody",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{const o=sc.opts.find(o=>/^sit/i.test(o.label));if(o){clearInterval(iv);sc.run(o);r('sat: '+o.label)}else if(++n>60){clearInterval(iv);r('NO SIT: '+sc.opts.map(o=>o.label).join(' | '))}},100)})",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
    "js": "window.__hits=[]; sc.w.bus.on(e=>{ if(e.type==='fb_assault'&&e.item) window.__hits.push(e.item) }); return 'listening'",
    "ms": 100
   },

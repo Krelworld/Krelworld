@@ -512,7 +512,7 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void
   const lethal = !!arm && (arm.kind === "stab" || chance(rng, FATAL[arm.def] ?? 0.4));
   const how = !arm || arm.kind === "stab" ? undefined : arm.def === "corner_flag" ? "impale" : "skull";
   const blade = lethal;
-  fb.strike = { kind, until: tick + 26, on: v.id };
+  fb.strike = { kind, until: tick + 66, on: v.id, hold: !!v.fb };  // (Held there while the blow plays: the sheet runs about a second, and walking off mid-swing hid it. 4 Dec.)
   // A bottle, a glass, a chair, a cue: in bits over him (a corner flag goes in, and stays in if it kills).
   if (arm && (arm.def === "bottle" || arm.def === "pint_glass" || arm.def === "chair" || arm.def === "pool_cue")) moveItem(s, arm.id, { k: "gone" });
   else if (arm && how === "impale" && lethal) moveItem(s, arm.id, { k: "ground", x: v.x, y: v.y });
@@ -788,6 +788,8 @@ export function stepPlayers(w: World, m: MatchState): void {
         continue;
       }
 
+      // (A blow just thrown: he stands there for it, facing the man, while it plays. Walking off mid-swing hid it.)
+      if (fb.strike?.hold && tick < fb.strike.until) { a.vx = a.vy = 0; fb.tx = a.x; fb.ty = a.y; continue; }
       // Shown a card and not having it: he's going for the referee (authority.ts defies).
       if (m.defy && m.defy.by === a.id && defying(w, m, a)) continue;
       // GOT AT (owner, 3 Dec: "if you give them coke they're supposed to immediately start lumping the other team,

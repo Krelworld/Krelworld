@@ -707,6 +707,8 @@ export class StadiumScene extends Phaser.Scene {
       case "fb_headstamp": if (e.n === 0) f = who(e.on); break;
       case "killed": if (!e.fall && e.by === pcId) f = who(e.who); break;
       case "flayed": f = ["face"]; break;
+      case "impostor_ruling": f = e.kind === "fulltime" && e.early ? ["early_ft"] : ["impostor"]; break;
+      case "ref_kills_player": f = ["ref_killer"]; break;
       case "mauled": f = ["mauled"]; break;
       case "dog_bite": f = ["dog"]; break;
       case "streak": f = ["streak"]; break;
@@ -952,6 +954,10 @@ export class StadiumScene extends Phaser.Scene {
         }
         break;
       case "fb_period_end": case "fb_match_end": a.play("whistle_end", vol, { muffle, minGap: 3 }); break;
+      // His own whistle (he is the referee): loud, in his face, and the ground jumps. It was silent. 4 Dec.
+      case "impostor_whistle": a.play(e.kind === "halftime" || e.kind === "fulltime" ? "whistle_end" : "whistle", 1, { minGap: 0.3 }); this.cameras.main.shake(180, 0.004); this.trauma = Math.min(1, this.trauma + 0.25); this.buzz([30, 20, 60]); break;
+      case "ref_mobbed": a.play("crowd_ooh" as Clip, 0.5); break;
+      case "ref_rage": if (e.stage === "go") { a.play("crowd_ooh" as Clip, 0.7); this.hint(`${(s.actors[e.by]?.name ?? "He").split(" ").pop()} is coming for you. He swung first: do what you like to him.`); } break;
       case "fb_miss": case "fb_woodwork":
         a.play("crowd_ooh", vol * 0.8, { muffle, minGap: 3 });
         if (e.team === 0 || s.actors[e.by]?.fb?.team === 0) a.play("groan", vol * 0.6, { muffle, minGap: 4 });

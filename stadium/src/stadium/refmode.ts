@@ -61,7 +61,7 @@ export function mobReferee(w: World, by: Actor, why: "penalty" | "sendoff" | "wh
 export function sentOffRage(w: World, by: Actor, man: Actor): boolean {
   const s = w.state, wired = (man.effects.wired ?? 0) > s.tick || (s.match?.mods?.team[man.fb!.team]?.hyper ?? 0) > 0;
   if (!chance(s.rng.world, wired ? 0.85 : 0.55)) return false;
-  sceneOf(w).rage = { who: man.id, until: s.tick + 60 * 30, nextHit: 0, hits: 0 };
+  sceneOf(w).rage = { who: man.id, until: s.tick + 60 * 30, nextHit: s.tick + 50, hits: 0 };
   s.stadium!.flags[`fair_${man.id}`] = 1;
   say(w, man, pick(s.rng.world, SENT), 2.4);
   w.bus.emit({ type: "ref_rage", t: s.tick, by: man.id, on: by.id, stage: "go" });
@@ -91,15 +91,17 @@ export function stepRefMode(w: World): void {
     const down = !a || a.dead || a.downUntil > tick || (a.effects.ko ?? 0) > tick;
     if (!a || !pc || a.dead || tick > r.until || pc.heldBy || st.custody) {
       // He's had enough (or he's dead): off he goes, if he can still walk.
-      if (a && !a.dead && !down) w.bus.emit({ type: "ref_rage", t: tick, by: a.id, on: pc?.id, stage: "gone" });
+      if (a && !a.dead && !down) { a.x = 0; a.y = -34; a.vx = a.vy = 0; w.bus.emit({ type: "ref_rage", t: tick, by: a.id, on: pc?.id, stage: "gone" }); }
       if (a?.dead) w.bus.emit({ type: "ref_rage", t: tick, by: a.id, on: pc?.id, stage: "dead" });
       sc.rage = undefined;
     } else if (!down) {
-      const d = goMove(a, pc.x, pc.y, 6.8);
-      if (d < 1.05 && tick >= r.nextHit) {
-        r.nextHit = tick + 70; r.hits++;
-        a.facing = Math.atan2(pc.y - a.y, pc.x - a.x);
-        hitPlayerBack(w, a, pc);
+      // Up to him, a stride off; then he winds up (two thirds of a second, long enough to see and to counter: the
+      // fist button says so) and swings. One swing every two seconds and a bit: a fight, not a mugging.
+      const gap = Math.hypot(pc.x - a.x, pc.y - a.y);
+      if (gap > 1.25) goMove(a, pc.x, pc.y, 6.8); else { a.vx = a.vy = 0; a.facing = Math.atan2(pc.y - a.y, pc.x - a.x); }
+      if (gap < 1.6 && tick >= r.nextHit) {
+        r.nextHit = tick + 140; r.hits++;
+        if (a.npc) { a.npc.retaliateAt = tick + 40; a.npc.retaliateOn = pc.id; } else hitPlayerBack(w, a, pc);
         w.bus.emit({ type: "ref_rage", t: tick, by: a.id, on: pc.id, stage: "hit", n: r.hits });
       }
     }

@@ -90,7 +90,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "tamper": return "A minute under there. It comes off the road on the way.";
     case "detector": return a.arg === "own" ? "It checks against the file. Yours is in it." : "The gate opens for four seconds.";
     case "kickcar": return /alarmed/.test(L) ? "The alarm goes off. Heads turn to it, not to you." : "";
-    case "flay": return a.arg === "become" ? (/: face and/.test(L) ? "Four seconds with the knife, and you are him: his face on yours, his clothes on your back." : "Four seconds with the knife, and his face is on yours.") : a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
+    case "flay": return a.arg === "become" ? (/^Become /.test(L) ? "Four seconds with the knife, and you are him: his face on yours, his clothes on your back." : "Four seconds with the knife, and his face is on yours.") : a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
     case "rule": {
       // What it does, and what it risks as things stand: the real referee still about, or no whistle to blow.
       // (The match audit, 4 Dec: he shouted PEEP with no whistle, was laughed off and nicked, and nothing had said so.)

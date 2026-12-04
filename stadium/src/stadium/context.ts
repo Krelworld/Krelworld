@@ -316,7 +316,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       // One press: his face on Grozz, and his uniform if he had one (knife.ts "become"). The knife comes out for it.
       if (!s.stadium!.flags[`face_${a.id}`]) {
         const un = uniformName(w, a);
-        push(un ? `Become ${name}: face and ${un}` : `Wear ${name}'s face`, un && PACE.calm ? 74 : 46, { verb: "flay", ...base, arg: "become", target: { k: "actor", id: a.id } });
+        push(un ? `Become ${name}` : `Wear ${name}'s face`, un && PACE.calm ? 74 : 46, { verb: "flay", ...base, arg: "become", target: { k: "actor", id: a.id } });
       }
       if (!s.stadium!.flags[`hands_${a.id}`]) push(`Cut off ${name}'s hands`, 44, { verb: "flay", ...base, arg: "hands", target: { k: "actor", id: a.id } });
     }

@@ -150,7 +150,8 @@ export class Announcer {
           sendoff: `${s.actors[e.target]?.name ?? "A player"} has been sent off by a referee we have not seen before.`,
           stop: "Play has been stopped by a referee who appears to be wearing trainers.",
           disallow: "The goal has been disallowed. The referee who scored it has not been consulted.",
-          fulltime: "The referee has blown for full time. The fourth official is checking his watch.",
+          fulltime: e.early ? "The referee has blown for full time. It is nowhere near full time." : "The referee has blown for full time. The fourth official is checking his watch.",
+          halftime: e.early ? "The referee has blown for half-time. It is not half-time." : "The referee has blown for half-time.",
         };
         this.out({ t: e.t, text: lines[e.kind] ?? "The referee has made a decision.", src: "commentary", big: true });
         break;

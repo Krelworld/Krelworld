@@ -978,7 +978,8 @@ function impostorRuling(w: World, by: Actor, kind: string, target?: Actor): void
   for (const id in s.actors) {
     const g = s.actors[id];
     if (g.npc?.job !== "pitchsteward" || sv?.stands === 2) continue;
-    if (st.flags.impostorRulings >= 3) alert(w, g, by, 2, 2);
+    // (With the real one out of it there is nobody to compare him with: twice as long before somebody works it out.)
+    if (st.flags.impostorRulings >= (refAround ? 3 : 6)) alert(w, g, by, 2, 2);
     else g.npc.sus[by.id] = Math.min(2, (g.npc.sus[by.id] ?? 0) + 0.35);
   }
   switch (kind) {

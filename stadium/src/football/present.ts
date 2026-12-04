@@ -210,7 +210,14 @@ export function present(e: GameEvent, w: World): Cue | null {
     }
     case "sick_up": return e.off || (e.team !== 0 && e.team !== 1) ? null : { key: `heave_carry_${side(e.team)}`, rank: 2, p: 0.5, who: e.id };
     case "two_refs": return { key: "two_refs", rank: 4, weird: 1 };
-    case "impostor_ruling": return { key: "impostor_ruling", rank: 5, weird: 2, who: e.by };
+    // Grozz as the referee (stadium/refmode.ts): the penalty out of nothing, the whistle long before time.
+    case "impostor_ruling": {
+      const early = e.early ? (e.kind === "halftime" ? "early_halftime" : e.score && e.score[0] > e.score[1] ? "early_fulltime_eng" : "early_fulltime_lose") : null;
+      return { key: early ?? (e.kind === "penalty" ? "impostor_pen" : "impostor_ruling"), rank: 5, weird: early ? 3 : 2, who: e.by };
+    }
+    case "ref_mobbed": return { key: "ref_mobbed", rank: 3, weird: 1, who: e.by, p: 0.7 };
+    case "ref_rage": return e.stage === "go" ? { key: "ref_rage", rank: 5, weird: 2, who: e.by } : null;
+    case "ref_kills_player": return { key: "ref_kills_player", rank: 5, weird: 3, who: e.on };
     case "streak": return { key: "streak", rank: 3, weird: 1 };
     case "pitch_invasion": return { key: "invasion", rank: 3, weird: 1, who: e.who };
     case "twelfth_man": return { key: "twelfth", rank: 4, weird: 1 };

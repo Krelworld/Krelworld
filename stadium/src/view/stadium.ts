@@ -3735,6 +3735,17 @@ export class StadiumScene extends Phaser.Scene {
           ui.fillStyle(0x0b0d10, 1).fillTriangle(mx - 6.5 * u, my - 9.5 * u, mx + 6.5 * u, my - 9.5 * u, mx, my + 1.5 * u);
           ui.fillStyle(col, 1).fillTriangle(mx - 4.5 * u, my - 8 * u, mx + 4.5 * u, my - 8 * u, mx, my - 1 * u);
         } }
+      // Picking who Ronson hunts: an amber mark over everybody he could be sent after.
+      if (this.huntPick) {
+        const cv = this.cameras.main.worldView;
+        for (const id in s.actors) {
+          const m = s.actors[id]; if (!this.huntable(m)) continue;
+          const mx = P.sx(m.x, m.y), my = headTop(P, m.x, m.y, 1.7) - 5 * u - Math.abs(Math.sin(tick * 0.12 + m.x)) * 3 * u - (this.stage ? this.liftOf(m) * P.S : 0);
+          if (mx < cv.x || mx > cv.right || my < cv.y || my > cv.bottom) continue;
+          ui.fillStyle(0x0b0d10, 1).fillTriangle(mx - 6.5 * u, my - 9.5 * u, mx + 6.5 * u, my - 9.5 * u, mx, my + 1.5 * u);
+          ui.fillStyle(0xf2c94c, 1).fillTriangle(mx - 4.5 * u, my - 8 * u, mx + 4.5 * u, my - 8 * u, mx, my - 1 * u);
+        }
+      }
       // Gold coins over anyone selling something; red marks over anyone coming for you.
       for (const id in s.actors) {
         const a = s.actors[id], n = a.npc;
@@ -4191,6 +4202,7 @@ export class StadiumScene extends Phaser.Scene {
           tx = Math.max(px - hw, Math.min(px + hw, tx)); ty = Math.max(py - hh, Math.min(py + hh, ty));
         }
       }
+      if (this.huntPick) { const h = this.huntPick; tx = P.sx(pc.x + h.ox, pc.y + h.oy); ty = P.sy(pc.x + h.ox, pc.y + h.oy) - P.S; this.roomSnap = true; }
       if (this.cine?.focus) { tx = P.sx(this.cine.focus.x, this.cine.focus.y); ty = P.sy(this.cine.focus.x, this.cine.focus.y) - P.S; }
       else if (this.cine?.lead) { tx = P.sx(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y); ty = P.sy(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y) - P.S; }
     }
@@ -7257,36 +7269,58 @@ export class StadiumScene extends Phaser.Scene {
       <div class="list">${players.map((a) => b(a, `${a.name}, ${m.teams[1].name} number ${a.fb!.number}${a.fb!.star ? " ★" : ""}`)).join("")}${nearby.map((a) => b(a, `${personName(a)}${isSecurity(a) ? " (on duty)" : ""}`)).join("")}</div>
       <button data-ph="back">Back</button>`);
   }
-  /** Ronson's hunt (owner, 4 Dec: "set him on someone random far away as a means of taking someone out
-   *  undetected. He just demands to be fed a meat pie to do it"). Who he can be sent after, farthest and
-   *  most worth it first, and one button for anybody at all, a long way off. No pie: where to get one. */
-  huntList(): Actor[] {
-    const s = this.s, pc = this.pc;
-    const worth = (a: Actor) => (a.off?.job === "referee" ? 0 : a.off ? 1 : isSecurity(a) ? 2 : 3);
-    return Object.values(s.actors).filter((a) => a !== pc && a.npc && a.npc.job !== "dog" && a.npc.job !== "cleanup" && a.npc.job !== "player" && !a.fb && !a.dead && !a.hiddenIn && !a.roof && !incapacitated(this.w, a) && Math.hypot(a.x - pc.x, a.y - pc.y) > 14)
-      .sort((p, q) => worth(p) - worth(q) || Math.hypot(q.x - pc.x, q.y - pc.y) - Math.hypot(p.x - pc.x, p.y - pc.y));
+  /** Ronson's hunt (owner, 4 Dec: "set him on someone random far away ... He just demands to be fed a meat pie";
+   *  then "I don't like the menu ... it should let you scroll the screen to pick someone, and it can't be someone in
+   *  an area you're not in"). Hunt: the world holds still, a drag moves the picture, everyone he could be sent after
+   *  wears an amber mark, and a tap on one sends him. No pie: where to get one, and nothing else. */
+  huntPick: { ox: number; oy: number; drag?: { id: number; x: number; y: number; at: number; moved: number }; was: number } | null = null;
+  huntable(a: Actor): boolean {
+    const pc = this.pc;
+    return a !== pc && !!a.npc && a.npc.job !== "dog" && a.npc.job !== "cleanup" && !a.dead && !a.hiddenIn && !a.roof && !incapacitated(this.w, a)
+      && !(a.fb && a.fb.status === "gone") && VENUE.inside(a.x, a.y) === VENUE.inside(pc.x, pc.y) && Math.hypot(a.x - pc.x, a.y - pc.y) > 3;
   }
   openHunt() {
-    const pc = this.pc;
-    if (!huntPie(this.w, pc)) {
-      this.sheet("hunt", `<h2>Ronson wants a meat pie</h2><p>He'll find anyone, anywhere, and finish them. Nobody sees you send him, nobody knows whose dog it was. But not on an empty stomach.</p><p class="dim">Pies: the Three Lions pub (£4), the snack kiosk (£4), the concourse bar (£5).</p>`);
-      return;
-    }
-    const all = this.huntList(), pick = all.slice(0, 7);
-    const b = (a: Actor) => `<button data-hunt="${a.id}">${esc(personName(a))}${isSecurity(a) ? " (on duty)" : ""} <span class="dim">${Math.round(Math.hypot(a.x - pc.x, a.y - pc.y))} m</span></button>`;
-    this.sheet("hunt", `<h2>Send Ronson after...</h2><p>He eats the pie, finds them wherever they are and kills them. Nobody sees you send him: nobody knows.</p>
-      <div class="list">${all.length > 1 ? `<button data-hunt="any" class="primary">Anyone, a long way off</button>` : ""}${pick.map(b).join("")}</div>`);
+    if (!huntPie(this.w, this.pc)) { this.hint("Ronson wants a meat pie first. The Three Lions, the snack kiosk or the concourse bar"); return; }
+    this.closeRing(); this.endUse();
+    this.huntPick = { ox: 0, oy: 0, was: this.speed };
+    this.setSpeed(0);
+    const el = $("useBanner");
+    el.innerHTML = `<span>Drag to look. Tap who Ronson goes after</span><button data-nohunt="1" aria-label="Cancel">✕</button>`;
+    el.hidden = false;
+    this.audio.play("tap", 0.5);
   }
-  sendHunt(id: string) {
-    const all = this.huntList();
-    const far = all.filter((a) => Math.hypot(a.x - this.pc.x, a.y - this.pc.y) > 30);
-    const t = id === "any" ? (far.length ? far : all)[Math.floor(Math.random() * (far.length ? far : all).length)] : this.s.actors[id];
-    this.closeSheet();
-    if (!t) { this.hint("Nobody to send him after"); return; }
+  endHunt() { const h = this.huntPick; if (!h) return; this.huntPick = null; $("useBanner").hidden = true; this.setSpeed(h.was || 1); }
+  sendHunt(t: Actor) {
+    this.endHunt();
     const r = dispatch(this.w, { verb: "hunt", actor: this.pc.id, target: { k: "actor", id: t.id } });
     if (!r.ok) { this.hint(r.reason ?? "He's not listening"); return; }
     this.buzz(25);
-    this.hint(`Ronson's gone after ${personName(t)}. Stay well away.`);
+    this.hint(`Ronson's gone after ${personName(t)}`);
+  }
+  /** A finger on the picture while picking: a drag moves the picture; a tap on someone sends the dog. */
+  huntPointer(e: PointerEvent, phase: "down" | "move" | "up"): void {
+    const h = this.huntPick!;
+    if (phase === "down") { h.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), moved: 0 }; return; }
+    const d = h.drag;
+    if (!d || d.id !== e.pointerId) return;
+    if (phase === "move") {
+      const a = this.groundAt(d.x, d.y), b = this.groundAt(e.clientX, e.clientY);
+      h.ox += a.x - b.x; h.oy += a.y - b.y;
+      // (No further than the dog could go: the picture stops sixty metres out.)
+      const l = Math.hypot(h.ox, h.oy); if (l > 60) { h.ox *= 60 / l; h.oy *= 60 / l; }
+      d.moved += Math.hypot(e.clientX - d.x, e.clientY - d.y); d.x = e.clientX; d.y = e.clientY;
+      return;
+    }
+    h.drag = undefined;
+    if (d.moved > 12) return;
+    const rect = this.game.canvas.getBoundingClientRect(), cam = this.cameras.main, P = this.P;
+    const wx = cam.worldView.x + ((e.clientX - rect.left) * DPR) / cam.zoom, wy = cam.worldView.y + ((e.clientY - rect.top) * DPR) / cam.zoom;
+    const hit = this.stage ? this.pickAt(wx, wy) : null, gp = P.unproject(wx, wy + 0.9 * P.KZ * P.S);
+    let who = hit ? hit.who : this.personAt(gp.x, gp.y);
+    // (A near miss counts: the nearest he could be sent after, within a couple of metres of the finger.)
+    if (!who || !this.huntable(who)) { const g = this.groundAt(e.clientX, e.clientY); who = Object.values(this.s.actors).filter((a) => this.huntable(a) && Math.hypot(a.x - g.x, a.y - g.y) < 2.2).sort((p, q) => Math.hypot(p.x - g.x, p.y - g.y) - Math.hypot(q.x - g.x, q.y - g.y))[0] ?? null; }
+    if (!who) { this.hint(VENUE.inside(this.pc.x, this.pc.y) ? "Somebody in the ground" : "Somebody out here, not in the ground"); return; }
+    this.sendHunt(who);
   }
   /** Make the call, and show it: ringing, what's said, the line going dead. */
   async placeCall(arg: string) {
@@ -7831,7 +7865,7 @@ export class StadiumScene extends Phaser.Scene {
         this.sheetKind === "bag" ? this.closeSheet() : this.openBag("items");
       });
     }
-    $("useBanner").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-nouse]")) this.endUse(); });
+    $("useBanner").addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-nouse]")) this.endUse(); if ((e.target as HTMLElement).closest("[data-nohunt]")) this.endHunt(); });
     $("betBtn").addEventListener("click", () => (this.sheetKind === "bet" ? this.closeSheet() : this.openBet()));
     // The punch button: at arm's length it lands now; a few steps off, he walks in and lands it.
     holdable($("hit"), () => (this as any).hitOpt ?? null, (o, hay) => {
@@ -7994,7 +8028,6 @@ export class StadiumScene extends Phaser.Scene {
       if (d.lefty) { const on = document.body.classList.toggle("lefty"); try { localStorage.setItem("kd-lefty", on ? "1" : "0"); } catch { /* */ } this.openSettings(); return; }
       if (d.headin) { dispatch(this.w, { verb: "headin", actor: this.pc.id }); this.closeSheet(); this.setSpeed(1); return; }
       if (d.skipko) { this.closeSheet(); this.skipToKickoff(); return; }
-      if (d.hunt) { this.sendHunt(d.hunt); return; }
       if (d.menu) { if (d.menu === "notes") this.openNotebook(); else if (d.menu === "back") this.openGoBack(); else if (d.menu === "settings") this.openSettings(); else this.openMenu(); return; }
       if (d.track) {
         const [kind, id, way] = d.track.split(":");
@@ -8049,6 +8082,7 @@ export class StadiumScene extends Phaser.Scene {
     const canvas = this.game.canvas;
     canvas.addEventListener("pointerdown", (e) => {
       if (!this.started) return;
+      if (this.huntPick) { try { canvas.setPointerCapture(e.pointerId); } catch { /* */ } this.huntPointer(e, "down"); return; }
       if (this.sceneOn) { this.skipScene(); return; }
       // Any other tap puts the ring away (a tap on someone opens theirs instead); that tap doesn't walk you anywhere.
       const hadRing = !!this.ring || !!this.sheetKind;
@@ -8082,10 +8116,11 @@ export class StadiumScene extends Phaser.Scene {
         else { if (hadRing) this.closeRing(); const g = this.groundAt(e.clientX, e.clientY); if (!hit?.who) this.whatsThat(g.x, g.y); if (hit ? !hit.act : !this.tapThing(g.x, g.y)) this.setWalk(g.x, g.y); else hit?.act?.(); }
       }
     });
-    function move(this: void, e: PointerEvent): void { scene.joyMove(e, knob); }
+    function move(this: void, e: PointerEvent): void { if (scene.huntPick) { scene.huntPointer(e, "move"); return; } scene.joyMove(e, knob); }
     const scene = this;
     const release = () => { this.joyId = -1; this.jx = this.jy = 0; joy.hidden = true; };
     const up = (e: PointerEvent) => {
+      if (this.huntPick) { if (e.type === "pointerup" || e.type === "pointercancel") this.huntPointer(e, "up"); return; }
       if (e.pointerId !== this.joyId) return;
       const t = this.tapStart;
       this.tapStart = null;

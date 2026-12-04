@@ -1,0 +1,2846 @@
+{
+ "v_ow_you_mad_bastard_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[in pain, shouting, Mancunian] Ow! You mad bastard!",
+  "fmt": [
+   44100,
+   64,
+   -16.2
+  ],
+  "heard": "Ow! You mad bastard!",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_my_nose_my_fucking_nose_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[in pain, shouting, Mancunian] My nose! My fucking nose!",
+  "fmt": [
+   44100,
+   64,
+   -14.7
+  ],
+  "heard": "My nose. My fucking nose.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_my_nose_my_fucking_nose": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[in pain, shouting, Scouse] My nose! My fucking nose!",
+  "fmt": [
+   44100,
+   64,
+   -11.4
+  ],
+  "heard": "Me nose, me fucking nose.",
+  "match": 0.91,
+  "takes": 1
+ },
+ "v_what_the_fuck_was_that_for": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[in pain, furious, Scouse] What the fuck was that for?",
+  "fmt": [
+   44100,
+   64,
+   -15.4
+  ],
+  "heard": "What the fuck was that for?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_jesus_christ": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[shocked, Scouse] Jesus Christ!",
+  "fmt": [
+   44100,
+   64,
+   -18.3
+  ],
+  "heard": "Jesus Christ.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_what_the_fuck_was_that_for_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[in pain, furious, Mancunian] What the fuck was that for?",
+  "fmt": [
+   44100,
+   64,
+   -16.4
+  ],
+  "heard": "What the fuck was that for?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ow_you_mad_bastard": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[in pain, shouting, Scouse] Ow! You mad bastard!",
+  "fmt": [
+   44100,
+   64,
+   -14.7
+  ],
+  "heard": "Ow! You mad bastard!",
+  "match": 1.0,
+  "takes": 3
+ },
+ "v_jesus_christ_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[shocked, Mancunian] Jesus Christ!",
+  "fmt": [
+   44100,
+   64,
+   -19.4
+  ],
+  "heard": "Jesus Christ.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ugh_my_teeth": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[groaning, in pain, Scouse] Ugh... my teeth...",
+  "fmt": [
+   44100,
+   64,
+   -16.1
+  ],
+  "heard": "Ugh, my teeth.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ugh_my_teeth_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[groaning, in pain, Mancunian] Ugh... my teeth...",
+  "fmt": [
+   44100,
+   64,
+   -16.9
+  ],
+  "heard": "Ugh, my teeth.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_re_dead_mate_dead": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[furious, in pain, Scouse] You're dead, mate. Dead!",
+  "fmt": [
+   44100,
+   64,
+   -16.9
+  ],
+  "heard": "You dead, mate? Dead?",
+  "match": 0.95,
+  "takes": 1
+ },
+ "v_aaargh": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[screams in pain, Scouse] Aaargh!",
+  "fmt": [
+   44100,
+   64,
+   -14.8
+  ],
+  "heard": "[grognement]",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_re_dead_mate_dead_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[furious, in pain, Mancunian] You're dead, mate. Dead!",
+  "fmt": [
+   44100,
+   64,
+   -17.5
+  ],
+  "heard": "You're dead, mate. Dead.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_aaargh_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[screams in pain, Mancunian] Aaargh!",
+  "fmt": [
+   44100,
+   64,
+   -13.8
+  ],
+  "heard": "Ah! Ah!",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_my_head_my_fucking_head_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[in pain, shouting, Mancunian] My head! My fucking head!",
+  "fmt": [
+   44100,
+   64,
+   -17.9
+  ],
+  "heard": "My head. My fucking head.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_my_head_my_fucking_head": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[in pain, shouting, Scouse] My head! My fucking head!",
+  "fmt": [
+   44100,
+   64,
+   -16.0
+  ],
+  "heard": "Me head. Me fucking head.",
+  "match": 0.91,
+  "takes": 1
+ },
+ "v_help_somebody_help": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[panicking, shouting, Scouse] Help! Somebody help!",
+  "fmt": [
+   44100,
+   64,
+   -11.1
+  ],
+  "heard": "Help! Somebody help!",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_help_somebody_help_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[panicking, shouting, Mancunian] Help! Somebody help!",
+  "fmt": [
+   44100,
+   64,
+   -15.5
+  ],
+  "heard": "Help! Somebody help!",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_this_is_going_on_tiktok": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[laughing, Geordie] This is going on TikTok.",
+  "fmt": [
+   44100,
+   64,
+   -17.3
+  ],
+  "heard": "[laughs] This is going on TikTok.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_this_is_going_on_tiktok_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[laughing, Yorkshire] This is going on TikTok.",
+  "fmt": [
+   44100,
+   64,
+   -17.8
+  ],
+  "heard": "[chuckles] This is going on TikTok.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_get_it_get_it": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shouting, excited, Geordie] Get it, get it!",
+  "fmt": [
+   44100,
+   64,
+   -13.3
+  ],
+  "heard": "Get it, get it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_get_it_get_it_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shouting, excited, Yorkshire] Get it, get it!",
+  "fmt": [
+   44100,
+   64,
+   -14.5
+  ],
+  "heard": "Get it, get it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_are_you_filming_this": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[excited, Geordie] Are you filming this?",
+  "fmt": [
+   44100,
+   64,
+   -12.4
+  ],
+  "heard": "Are you filming this?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_are_you_filming_this_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[excited, Yorkshire] Are you filming this?",
+  "fmt": [
+   44100,
+   64,
+   -17.7
+  ],
+  "heard": "Are you filming this?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_fight_fight": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shouting, excited, Geordie] FIGHT! FIGHT!",
+  "fmt": [
+   44100,
+   64,
+   -11.0
+  ],
+  "heard": "Fight! Fight!",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_go_on_son": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shouting, excited, Geordie] Go on, son!",
+  "fmt": [
+   44100,
+   64,
+   -18.2
+  ],
+  "heard": "Go on, son.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_leave_it_he_s_not_worth_it": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[urgent, shouting, Geordie] Leave it, he's not worth it!",
+  "fmt": [
+   44100,
+   64,
+   -14.6
+  ],
+  "heard": "Leave it. He's not worth it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_fight_fight_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shouting, excited, Yorkshire] FIGHT! FIGHT!",
+  "fmt": [
+   44100,
+   64,
+   -16.4
+  ],
+  "heard": "Fight, fight.",
+  "match": 1.0,
+  "takes": 2
+ },
+ "v_leave_it_he_s_not_worth_it_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[urgent, shouting, Yorkshire] Leave it, he's not worth it!",
+  "fmt": [
+   44100,
+   64,
+   -16.4
+  ],
+  "heard": "Leave it. He's not worth it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ooooh": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[wincing, Geordie] Ooooh!",
+  "fmt": [
+   44100,
+   64,
+   -13.6
+  ],
+  "heard": "Oh.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ooooh_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[wincing, Yorkshire] Ooooh!",
+  "fmt": [
+   44100,
+   64,
+   -17.2
+  ],
+  "heard": "Ooh.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_go_on_son_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shouting, excited, Yorkshire] Go on, son!",
+  "fmt": [
+   44100,
+   64,
+   -17.0
+  ],
+  "heard": "Go on, son.",
+  "match": 1.0,
+  "takes": 3
+ },
+ "v_fucking_hell": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shocked, Geordie] Fucking hell!",
+  "fmt": [
+   44100,
+   64,
+   -16.0
+  ],
+  "heard": "Fucking hell.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_he_s_sparko_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[laughing, Yorkshire] He's sparko!",
+  "fmt": [
+   44100,
+   64,
+   -14.3
+  ],
+  "heard": "He's Sparko.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_fucking_hell_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shocked, Yorkshire] Fucking hell!",
+  "fmt": [
+   44100,
+   64,
+   -17.6
+  ],
+  "heard": "Fucking hell.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_he_s_sparko": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[laughing, Geordie] He's sparko!",
+  "fmt": [
+   44100,
+   64,
+   -12.7
+  ],
+  "heard": "[laughs] He's sparkle.",
+  "match": 0.86,
+  "takes": 4
+ },
+ "v_jesus_leave_it": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[urgent, shouting, Geordie] Jesus! Leave it!",
+  "fmt": [
+   44100,
+   64,
+   -13.9
+  ],
+  "heard": "Jesus, leave it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_jesus_leave_it_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[urgent, shouting, Yorkshire] Jesus! Leave it!",
+  "fmt": [
+   44100,
+   64,
+   -16.5
+  ],
+  "heard": "Jesus, leave it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_i_m_not_getting_involved": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[nervous, muttering, Geordie] I'm not getting involved.",
+  "fmt": [
+   44100,
+   64,
+   -14.7
+  ],
+  "heard": "I'm not getting involved.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_i_m_not_getting_involved_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[nervous, muttering, Yorkshire] I'm not getting involved.",
+  "fmt": [
+   44100,
+   64,
+   -18.4
+  ],
+  "heard": "I'm not getting involved.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_somebody_stop_him": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shouting, excited, Geordie] Oi! Somebody stop him!",
+  "fmt": [
+   44100,
+   64,
+   -12.6
+  ],
+  "heard": "Oi, somebody stop him.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_did_you_see_that": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shocked, Geordie] Oi! Did you see that?",
+  "fmt": [
+   44100,
+   64,
+   -17.2
+  ],
+  "heard": "Oi, did you see that?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_somebody_stop_him_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shouting, excited, Yorkshire] Oi! Somebody stop him!",
+  "fmt": [
+   44100,
+   64,
+   -15.9
+  ],
+  "heard": "Oi, somebody stop him.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_did_you_see_that_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shocked, Yorkshire] Oi! Did you see that?",
+  "fmt": [
+   44100,
+   64,
+   -18.1
+  ],
+  "heard": "Oi, did you see that?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_two_nil_england_easy": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] Two-nil England. Easy.",
+  "fmt": [
+   44100,
+   64,
+   -15.7
+  ],
+  "heard": "Two-nil England. Easy.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_whose_round_is_it": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] Whose round is it?",
+  "fmt": [
+   44100,
+   64,
+   -14.3
+  ],
+  "heard": "Whose round is it?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_whose_round_is_it_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] Whose round is it?",
+  "fmt": [
+   44100,
+   64,
+   -19.0
+  ],
+  "heard": "Whose round is it?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_my_missus_thinks_i_m_at_work": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] My missus thinks I'm at work.",
+  "fmt": [
+   44100,
+   64,
+   -19.4
+  ],
+  "heard": "My missus thinks I'm at work.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_my_missus_thinks_i_m_at_work_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] My missus thinks I'm at work.",
+  "fmt": [
+   44100,
+   64,
+   -16.7
+  ],
+  "heard": "My missus thinks I'm at work.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_two_nil_england_easy_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] Two-nil England. Easy.",
+  "fmt": [
+   44100,
+   64,
+   -18.1
+  ],
+  "heard": "2-nil England. Easy.",
+  "match": 0.89,
+  "takes": 2
+ },
+ "v_ten_pints_and_a_kebab_that_s": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] Ten pints and a kebab, that's the plan.",
+  "fmt": [
+   44100,
+   64,
+   -15.9
+  ],
+  "heard": "Ten pints and a kebab. That's the plan.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ten_pints_and_a_kebab_that_s_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] Ten pints and a kebab, that's the plan.",
+  "fmt": [
+   44100,
+   64,
+   -18.4
+  ],
+  "heard": "Ten pints and a kebab. That's the plan.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_i_ve_got_a_good_feeling_abou": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] I've got a good feeling about today.",
+  "fmt": [
+   44100,
+   64,
+   -14.2
+  ],
+  "heard": "I've got a good feeling about today.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_i_ve_got_a_good_feeling_abou_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] I've got a good feeling about today.",
+  "fmt": [
+   44100,
+   64,
+   -18.3
+  ],
+  "heard": "I've got a good feeling about today.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_did_you_see_the_price_of_a_p": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[outraged, Northern] Did you see the price of a pint in there?",
+  "fmt": [
+   44100,
+   64,
+   -16.4
+  ],
+  "heard": "Did you see the price of a pint in there?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_did_you_see_the_price_of_a_p_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[outraged, Yorkshire] Did you see the price of a pint in there?",
+  "fmt": [
+   44100,
+   64,
+   -20.6
+  ],
+  "heard": "Did you see the price of a pint in there?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_penalties_it_s_always_bloody_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[gloomy, Yorkshire] Penalties. It's always bloody penalties.",
+  "fmt": [
+   44100,
+   64,
+   -18.9
+  ],
+  "heard": "Penalties. It's always bloody penalties.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_penalties_it_s_always_bloody": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[gloomy, Northern] Penalties. It's always bloody penalties.",
+  "fmt": [
+   44100,
+   64,
+   -19.2
+  ],
+  "heard": "Penalties. It's always bloody penalties.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_it_s_coming_home": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[singing out, drunk, Northern] It's coming home!",
+  "fmt": [
+   44100,
+   64,
+   -12.3
+  ],
+  "heard": "It's coming home.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_their_keeper_s_a_clown": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] Their keeper's a clown.",
+  "fmt": [
+   44100,
+   64,
+   -15.7
+  ],
+  "heard": "Their keeper's a clown.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_it_s_coming_home_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[singing out, drunk, Yorkshire] It's coming home!",
+  "fmt": [
+   44100,
+   64,
+   -18.2
+  ],
+  "heard": "It's coming home.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_their_keeper_s_a_clown_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] Their keeper's a clown.",
+  "fmt": [
+   44100,
+   64,
+   -19.5
+  ],
+  "heard": "Their keeper's a clown.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_i_m_not_even_drunk_yet_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] I'm not even drunk yet.",
+  "fmt": [
+   44100,
+   64,
+   -19.0
+  ],
+  "heard": "I'm not even drunk yet.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_i_m_not_even_drunk_yet": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] I'm not even drunk yet.",
+  "fmt": [
+   44100,
+   64,
+   -15.3
+  ],
+  "heard": "I'm not even drunk yet.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ref_s_a_wrong_un_i_can_tell": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[chatty, a bit drunk, Northern] Ref's a wrong'un, I can tell.",
+  "fmt": [
+   44100,
+   64,
+   -17.2
+  ],
+  "heard": "Refs are wronging, I can tell.",
+  "match": 0.91,
+  "takes": 1
+ },
+ "v_we_go_again_lads": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[rousing, Northern] We go again, lads.",
+  "fmt": [
+   44100,
+   64,
+   -15.1
+  ],
+  "heard": "We go again, lads.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_fuckin_ave_that": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[aggressive, shouting, Cockney] Fuckin' 'ave that!",
+  "fmt": [
+   44100,
+   64,
+   -19.2
+  ],
+  "heard": "Fucking have that.",
+  "match": 0.97,
+  "takes": 1
+ },
+ "v_ref_s_a_wrong_un_i_can_tell_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[chatty, a bit drunk, Yorkshire] Ref's a wrong'un, I can tell.",
+  "fmt": [
+   44100,
+   64,
+   -18.0
+  ],
+  "heard": "Refs are wronging, I can tell.",
+  "match": 0.91,
+  "takes": 2
+ },
+ "v_fuckin_ave_that_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[aggressive, shouting, Cockney] Fuckin' 'ave that!",
+  "fmt": [
+   44100,
+   64,
+   -16.7
+  ],
+  "heard": "Fucking have that.",
+  "match": 0.97,
+  "takes": 1
+ },
+ "v_we_go_again_lads_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[rousing, Yorkshire] We go again, lads.",
+  "fmt": [
+   44100,
+   64,
+   -16.6
+  ],
+  "heard": "We go again, lads.",
+  "match": 1.0,
+  "takes": 2
+ },
+ "v_you_cunt": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[aggressive, shouting, Cockney] You cunt!",
+  "fmt": [
+   44100,
+   64,
+   -15.5
+  ],
+  "heard": "You cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_cunt_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[aggressive, shouting, Cockney] You cunt!",
+  "fmt": [
+   44100,
+   64,
+   -18.7
+  ],
+  "heard": "You cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_have_some_of_that": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[aggressive, shouting, Cockney] Have some of that!",
+  "fmt": [
+   44100,
+   64,
+   -13.0
+  ],
+  "heard": "Have some of that.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_come_on_then_you_fat_cunt": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[aggressive, shouting, Cockney] Come on then, you fat cunt!",
+  "fmt": [
+   44100,
+   64,
+   -12.9
+  ],
+  "heard": "Come on then, you fat cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_come_on_then_you_fat_cunt_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[aggressive, shouting, Cockney] Come on then, you fat cunt!",
+  "fmt": [
+   44100,
+   64,
+   -14.3
+  ],
+  "heard": "Come on then, you fat cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_have_some_of_that_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[aggressive, shouting, Cockney] Have some of that!",
+  "fmt": [
+   44100,
+   64,
+   -18.2
+  ],
+  "heard": "Have some of that.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_what_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[aggressive, shouting, Cockney] You what?!",
+  "fmt": [
+   44100,
+   64,
+   -15.2
+  ],
+  "heard": "You what?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_what": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[aggressive, shouting, Cockney] You what?!",
+  "fmt": [
+   44100,
+   64,
+   -12.1
+  ],
+  "heard": "You what?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_come_on_then": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[aggressive, shouting, Cockney] Come on then!",
+  "fmt": [
+   44100,
+   64,
+   -13.9
+  ],
+  "heard": "Come on then.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_come_on_then_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[aggressive, shouting, Cockney] Come on then!",
+  "fmt": [
+   44100,
+   64,
+   -16.5
+  ],
+  "heard": "Come on then.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_piss_off_you_fat_creep": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[disgusted, furious, Northern] Piss off, you fat creep!",
+  "fmt": [
+   44100,
+   64,
+   -19.8
+  ],
+  "heard": "Piss off, you fat creep.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_piss_off_you_fat_creep_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[disgusted, furious, Cockney] Piss off, you fat creep!",
+  "fmt": [
+   44100,
+   64,
+   -19.8
+  ],
+  "heard": "Piss off, you fat creep.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_in_your_dreams_baldy": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[sneering, Northern] In your dreams, baldy.",
+  "fmt": [
+   44100,
+   64,
+   -18.5
+  ],
+  "heard": "In your dreams, Baldy.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_in_your_dreams_baldy_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, Cockney] In your dreams, baldy.",
+  "fmt": [
+   44100,
+   64,
+   -18.5
+  ],
+  "heard": "In your dreams, Baldy.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_touch_me_and_i_ll_have_y": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[menacing, Northern] Touch me and I'll have your bollocks off.",
+  "fmt": [
+   44100,
+   64,
+   -17.7
+  ],
+  "heard": "Touch me, and I'll have your bollocks off.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_touch_me_and_i_ll_have_y_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[menacing, Cockney] Touch me and I'll have your bollocks off.",
+  "fmt": [
+   44100,
+   64,
+   -17.7
+  ],
+  "heard": "Touch me, and I'll have your bollocks off.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_ew_get_away_from_me": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[disgusted, Northern] Ew. Get away from me.",
+  "fmt": [
+   44100,
+   64,
+   -18.5
+  ],
+  "heard": "Ew, get away from me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_ew_get_away_from_me_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[disgusted, Cockney] Ew. Get away from me.",
+  "fmt": [
+   44100,
+   64,
+   -18.5
+  ],
+  "heard": "Ew, get away from me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_did_you_just_slap_me": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[outraged, Northern] Did you just slap me?",
+  "fmt": [
+   44100,
+   64,
+   -20.4
+  ],
+  "heard": "Did you just slap me?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_oi_my_fella_s_gonna_batt": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[disgusted, furious, Northern] Oi! My fella's gonna batter you!",
+  "fmt": [
+   44100,
+   64,
+   -17.1
+  ],
+  "heard": "Oi, my fella's gonna batter you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_oi_my_fella_s_gonna_batt_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[disgusted, furious, Cockney] Oi! My fella's gonna batter you!",
+  "fmt": [
+   44100,
+   64,
+   -17.1
+  ],
+  "heard": "Oi, my fella's gonna batter you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_lech_did_you_just_slap_me_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[outraged, Cockney] Did you just slap me?",
+  "fmt": [
+   44100,
+   64,
+   -20.4
+  ],
+  "heard": "Did you just slap me?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_he_s_got_his_willy_out": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[shocked, shouting, Northern] He's got his willy out!",
+  "fmt": [
+   44100,
+   64,
+   -17.7
+  ],
+  "heard": "He's got his willy out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_he_s_got_his_willy_out_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[shocked, shouting, Mancunian] He's got his willy out!",
+  "fmt": [
+   44100,
+   64,
+   -20.8
+  ],
+  "heard": "He's got his willy out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_he_s_a_pervert": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[shocked, shouting, Northern] He's a pervert!",
+  "fmt": [
+   44100,
+   64,
+   -20.2
+  ],
+  "heard": "He's a pervert.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_he_s_a_pervert_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[shocked, shouting, Mancunian] He's a pervert!",
+  "fmt": [
+   44100,
+   64,
+   -21.2
+  ],
+  "heard": "He's a pervert.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_put_it_away_you_dirty_bastard": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[shocked, shouting, Northern] Put it away, you dirty bastard!",
+  "fmt": [
+   44100,
+   64,
+   -21.2
+  ],
+  "heard": "Put it away, you dirty bastard.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_put_it_away_you_dirty_bastard_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[shocked, shouting, Mancunian] Put it away, you dirty bastard!",
+  "fmt": [
+   44100,
+   64,
+   -20.3
+  ],
+  "heard": "Put it away, you dirty bastard.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_is_that_it_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[mocking, laughing, Mancunian] Is that it?!",
+  "fmt": [
+   44100,
+   64,
+   -20.1
+  ],
+  "heard": "[laughs] Is that it?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_mate_mate_your_knob_s_out": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[shocked, shouting, Northern] Mate! MATE! Your knob's out!",
+  "fmt": [
+   44100,
+   64,
+   -15.6
+  ],
+  "heard": "Mate, mate, your knob's out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_mate_mate_your_knob_s_out_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[shocked, shouting, Mancunian] Mate! MATE! Your knob's out!",
+  "fmt": [
+   44100,
+   64,
+   -20.3
+  ],
+  "heard": "Mate, mate, your knob's out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_legend_absolute_legend": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[delighted, cheering, Northern] Legend! Absolute legend!",
+  "fmt": [
+   44100,
+   64,
+   -20.3
+  ],
+  "heard": "Legend. Absolute legend.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_legend_absolute_legend_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[delighted, cheering, Mancunian] Legend! Absolute legend!",
+  "fmt": [
+   44100,
+   64,
+   -19.2
+  ],
+  "heard": "Legend. Absolute legend.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_right_i_m_telling_the_stewards": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[indignant, Geordie] Right. I'm telling the stewards.",
+  "fmt": [
+   44100,
+   64,
+   -19.8
+  ],
+  "heard": "Right, I'm telling the stewards.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_right_i_m_telling_the_stewards_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[indignant, Yorkshire] Right. I'm telling the stewards.",
+  "fmt": [
+   44100,
+   64,
+   -21.4
+  ],
+  "heard": "Right. I'm telling the stewards.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_is_that_it": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[mocking, laughing, Northern] Is that it?!",
+  "fmt": [
+   44100,
+   64,
+   -18.7
+  ],
+  "heard": "Is that it?",
+  "match": 1.0,
+  "takes": 4
+ },
+ "v_steward_where_s_a_steward_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[shouting, excited, Yorkshire] STEWARD! Where's a steward?",
+  "fmt": [
+   44100,
+   64,
+   -21.1
+  ],
+  "heard": "Stewart? Where's the steward?",
+  "match": 0.88,
+  "takes": 1
+ },
+ "v_steward_where_s_a_steward": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shouting, excited, Geordie] STEWARD! Where's a steward?",
+  "fmt": [
+   44100,
+   64,
+   -21.0
+  ],
+  "heard": "Stewart! Where's a Stewart?",
+  "match": 0.92,
+  "takes": 1
+ },
+ "v_eurgh_put_it_away_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[disgusted, Mancunian] Eurgh! Put it away!",
+  "fmt": [
+   44100,
+   64,
+   -20.0
+  ],
+  "heard": "Ugh, put it away.",
+  "match": 0.94,
+  "takes": 1
+ },
+ "v_is_that_a_chipolata_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[mocking, Mancunian] Is that a chipolata?",
+  "fmt": [
+   44100,
+   64,
+   -21.8
+  ],
+  "heard": "Is that a chipolata?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_didn_t_see_nothing_mate": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[shifty, muttering, Geordie] Didn't see nothing, mate.",
+  "fmt": [
+   44100,
+   64,
+   -20.3
+  ],
+  "heard": "Didn't see nothing, mate.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_pervert_pervert_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[shocked, shouting, Mancunian] Pervert! PERVERT!",
+  "fmt": [
+   44100,
+   64,
+   -18.2
+  ],
+  "heard": "Pervert! Pervert!",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_alright_darlin_big_girl_aren": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Alright, darlin'? Big girl, aren't ya?",
+  "fmt": [
+   44100,
+   96,
+   -16.4
+  ],
+  "heard": "All right, darling. Big girl, aren't ya?",
+  "match": 0.96,
+  "takes": 1
+ },
+ "v_phwoar_i_like_em_with_a_bit_": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Phwoar. I like 'em with a bit of meat on 'em.",
+  "fmt": [
+   44100,
+   96,
+   -16.9
+  ],
+  "heard": "Phwoar, I like them with a bit of meat on them.",
+  "match": 0.95,
+  "takes": 1
+ },
+ "v_give_us_a_twirl_sweetheart": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Give us a twirl, sweetheart.",
+  "fmt": [
+   44100,
+   96,
+   -16.1
+  ],
+  "heard": "Give us a 12, sweetheart.",
+  "match": 0.86,
+  "takes": 4
+ },
+ "v_smile_love_might_never_happe": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Smile, love. Might never happen.",
+  "fmt": [
+   44100,
+   96,
+   -17.3
+  ],
+  "heard": "Smile, love. Might never happen.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_here_gorgeous_let_me_buy_you": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Here, gorgeous, let me buy you a drink.",
+  "fmt": [
+   44100,
+   96,
+   -15.1
+  ],
+  "heard": "Here, gorgeous. Let me buy you a drink.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_ooh_what_s_under_that_dress_": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Ooh, what's under that dress then?",
+  "fmt": [
+   44100,
+   96,
+   -16.8
+  ],
+  "heard": "Ooh, what's under that dress then?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_come_here_you_don_t_be_shy": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Come here, you. Don't be shy.",
+  "fmt": [
+   44100,
+   96,
+   -15.4
+  ],
+  "heard": "Come here, you. Don't be shy.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_cor_you_ve_got_shoulders_on_": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Cor, you've got shoulders on you, love. I like that.",
+  "fmt": [
+   44100,
+   96,
+   -18.4
+  ],
+  "heard": "Cor, you've got shoulders on you, love. I like that.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_go_on_just_a_little_squeeze": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[leery, drunk, Cockney] Go on, just a little squeeze.",
+  "fmt": [
+   44100,
+   96,
+   -15.9
+  ],
+  "heard": "Go on, just a little squeeze.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_good_on_ya_love_dirty_perver": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[cheering, Cockney] Good on ya, love! Dirty pervert had it coming!",
+  "fmt": [
+   44100,
+   96,
+   -16.5
+  ],
+  "heard": "Good on you, love. Dirty pervert had it coming.",
+  "match": 0.97,
+  "takes": 1
+ },
+ "v_fair_enough_love_he_had_that": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[laughing, Cockney] Fair enough, love. He had that coming.",
+  "fmt": [
+   44100,
+   96,
+   -16.5
+  ],
+  "heard": "Fair enough, love. He had that coming.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_good_on_ya_love_dirty_perver_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[cheering, Mancunian] Good on ya, love! Dirty pervert had it coming!",
+  "fmt": [
+   44100,
+   96,
+   -14.9
+  ],
+  "heard": "Good on ya, love. Dirty pervert had it coming.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_frigid_cow": {
+  "voice": "kOVqQImaJYcrUxZmjqgl",
+  "said": "[sulky, sneering, Cockney] Frigid cow!",
+  "fmt": [
+   44100,
+   96,
+   -19.7
+  ],
+  "heard": "Frigid cow.",
+  "match": 1.0,
+  "takes": 2
+ },
+ "v_oi_fat_cunt": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Oi! Fat cunt!",
+  "fmt": [
+   24000,
+   48,
+   -16.8
+  ],
+  "heard": "Oi, fat cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_fat_cunt_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Oi! Fat cunt!",
+  "fmt": [
+   24000,
+   48,
+   -16.2
+  ],
+  "heard": "Oi, fat cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_fuck_me_it_s_a_bouncy_castle_in": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Fuck me, it's a bouncy castle in a shirt.",
+  "fmt": [
+   24000,
+   48,
+   -16.8
+  ],
+  "heard": "Fuck me, it's a bouncy castle in a shirt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_fuck_me_it_s_a_bouncy_castle_in_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Fuck me, it's a bouncy castle in a shirt.",
+  "fmt": [
+   24000,
+   48,
+   -16.7
+  ],
+  "heard": "Fuck me, it's a bouncy castle in a shirt.",
+  "match": 1.0,
+  "takes": 2
+ },
+ "v_christ_mate_have_a_salad": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Christ, mate. Have a salad.",
+  "fmt": [
+   24000,
+   48,
+   -18.2
+  ],
+  "heard": "Christ, mate, have a salad.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_christ_mate_have_a_salad_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Christ, mate. Have a salad.",
+  "fmt": [
+   24000,
+   48,
+   -19.4
+  ],
+  "heard": "Christ, mate, have a salad.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_baldy_your_head_s_sweating": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Oi, baldy! Your head's sweating.",
+  "fmt": [
+   24000,
+   48,
+   -16.7
+  ],
+  "heard": "Oi, Baldy, your head's sweating.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_oi_baldy_your_head_s_sweating_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Oi, baldy! Your head's sweating.",
+  "fmt": [
+   24000,
+   48,
+   -16.4
+  ],
+  "heard": "Oi, Baldy, your head's sweating.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_waddle_on_fatso_waddle_on": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Waddle on, fatso. Waddle on.",
+  "fmt": [
+   24000,
+   48,
+   -16.2
+  ],
+  "heard": "Waddle on, fatso. Waddle on.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_waddle_on_fatso_waddle_on_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Waddle on, fatso. Waddle on.",
+  "fmt": [
+   24000,
+   48,
+   -16.4
+  ],
+  "heard": "Waddle on, fatso. Waddle on.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_is_that_your_head_or_your_arse_m_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Is that your head or your arse, mate?",
+  "fmt": [
+   24000,
+   48,
+   -16.7
+  ],
+  "heard": "Is that your head or your arse, mate?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_is_that_your_head_or_your_arse_m": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Is that your head or your arse, mate?",
+  "fmt": [
+   24000,
+   48,
+   -17.2
+  ],
+  "heard": "Is that your head or your arse, mate?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_go_on_fuck_off_you_fat_bald_cunt": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Go on, fuck off, you fat bald cunt.",
+  "fmt": [
+   24000,
+   48,
+   -17.4
+  ],
+  "heard": "Go on, fuck off, you fat bald cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_go_on_fuck_off_you_fat_bald_cunt_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Go on, fuck off, you fat bald cunt.",
+  "fmt": [
+   24000,
+   48,
+   -16.7
+  ],
+  "heard": "Go on, fuck off, you fat bald cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_state_of_him_fat_cunt": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] State of him. Fat cunt.",
+  "fmt": [
+   24000,
+   48,
+   -20.0
+  ],
+  "heard": "State of him. Fat cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_state_of_him_fat_cunt_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] State of him. Fat cunt.",
+  "fmt": [
+   24000,
+   48,
+   -20.7
+  ],
+  "heard": "State of him. Fat cunt.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_ve_got_your_own_postcode_you": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] You've got your own postcode, you.",
+  "fmt": [
+   24000,
+   48,
+   -16.2
+  ],
+  "heard": "You've got your own postcode, you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_ve_got_your_own_postcode_you_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] You've got your own postcode, you.",
+  "fmt": [
+   24000,
+   48,
+   -16.2
+  ],
+  "heard": "You've got your own postcode, you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_who_ate_all_the_pies_look_at_him": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Who ate all the pies? Look at him. All of them.",
+  "fmt": [
+   24000,
+   48,
+   -17.3
+  ],
+  "heard": "Who ate all the pies? Look at him. All of them.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_mind_out_lads_wide_load_coming_t": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Mind out, lads. Wide load coming through.",
+  "fmt": [
+   24000,
+   48,
+   -16.4
+  ],
+  "heard": "Mind out, lads. Wide load coming through.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_who_ate_all_the_pies_look_at_him_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Who ate all the pies? Look at him. All of them.",
+  "fmt": [
+   24000,
+   48,
+   -16.9
+  ],
+  "heard": "Who ate all the pies? Look at him. All of 'em.",
+  "match": 0.98,
+  "takes": 1
+ },
+ "v_mind_out_lads_wide_load_coming_t_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Mind out, lads. Wide load coming through.",
+  "fmt": [
+   24000,
+   48,
+   -17.9
+  ],
+  "heard": "Mind out, lads. Wide load coming through.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_smell_like_a_bin_that_s_been": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] You smell like a bin that's been sick in.",
+  "fmt": [
+   24000,
+   48,
+   -17.2
+  ],
+  "heard": "You smell like a bin that's been sick in.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_you_smell_like_a_bin_that_s_been_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] You smell like a bin that's been sick in.",
+  "fmt": [
+   24000,
+   48,
+   -17.8
+  ],
+  "heard": "You smell like a bin that's been sick in.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_your_shirt_s_screaming_for_help_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Your shirt's screaming for help, mate.",
+  "fmt": [
+   24000,
+   48,
+   -16.6
+  ],
+  "heard": "Your shirt's screaming for help, mate.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_your_shirt_s_screaming_for_help": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Your shirt's screaming for help, mate.",
+  "fmt": [
+   24000,
+   48,
+   -16.3
+  ],
+  "heard": "Your shirt's screaming for help, mate.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_somebody_s_eaten_a_whole_other_b": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Somebody's eaten a whole other bloke.",
+  "fmt": [
+   24000,
+   48,
+   -17.0
+  ],
+  "heard": "Somebody's eaten a whole other bloke.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_does_your_mum_know_you_re_out_yo": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Does your mum know you're out, you bald twat?",
+  "fmt": [
+   24000,
+   48,
+   -16.8
+  ],
+  "heard": "Does your mum know you're out, you bald twat?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_somebody_s_eaten_a_whole_other_b_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Somebody's eaten a whole other bloke.",
+  "fmt": [
+   24000,
+   48,
+   -17.3
+  ],
+  "heard": "Somebody's eaten a whole other bloke.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_does_your_mum_know_you_re_out_yo_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Does your mum know you're out, you bald twat?",
+  "fmt": [
+   24000,
+   48,
+   -17.1
+  ],
+  "heard": "Does your mum know you're out, you bald twat?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_look_lads_the_hindenburg_s_come": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[sneering, shouting, Cockney] Look, lads. The Hindenburg's come in an England shirt.",
+  "fmt": [
+   24000,
+   48,
+   -16.7
+  ],
+  "heard": "Look, lads, the Indenburg's coming in England shirt.",
+  "match": 0.92,
+  "takes": 4
+ },
+ "v_look_lads_the_hindenburg_s_come_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[sneering, shouting, Cockney] Look, lads. The Hindenburg's come in an England shirt.",
+  "fmt": [
+   24000,
+   48,
+   -16.3
+  ],
+  "heard": "Look, lads, the Indenburg's come in an England shirt.",
+  "match": 0.99,
+  "takes": 3
+ },
+ "v_die_a_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[screams] AAAAAAARGH! [screams]",
+  "fmt": [
+   24000,
+   48,
+   -17.2
+  ],
+  "heard": "[screams]",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_die_a": {
+  "voice": "0m71kiyu84bdUcKDzG0L",
+  "said": "[screams] AAAAAAARGH! [screams]",
+  "fmt": [
+   24000,
+   48,
+   -17.4
+  ],
+  "heard": "[screaming]",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_die_b": {
+  "voice": "xg0VZEBjTXUQKKWLnC3h",
+  "said": "[screaming, terrified] No! No, please, no! [screams]",
+  "fmt": [
+   24000,
+   48,
+   -16.6
+  ],
+  "heard": "No, no, please, no. Ah!",
+  "match": 0.91,
+  "takes": 1
+ },
+ "v_die_b_f": {
+  "voice": "AGzIaZS67G9SQwS3IsYg",
+  "said": "[screaming, terrified] No! No, please, no! [screams]",
+  "fmt": [
+   24000,
+   48,
+   -18.0
+  ],
+  "heard": "Ha! No, no, please, no! [screaming]",
+  "match": 0.91,
+  "takes": 1
+ },
+ "v_die_c": {
+  "voice": "m3ERpbBFjTAqD5PJozID",
+  "said": "[choking, gurgling on blood, fading] Mum... Mummy...",
+  "fmt": [
+   24000,
+   48,
+   -17.7
+  ],
+  "heard": "[coughing] Mum? Mummy?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_die_d": {
+  "voice": "7rQX8r6PVq3gfJ8rZzyE",
+  "said": "[blood-curdling shriek of pain] Aaaaaaaaah!",
+  "fmt": [
+   24000,
+   48,
+   -17.6
+  ],
+  "heard": "[groaning]",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_die_d_f": {
+  "voice": "EQx6HGDYjkDpcli6vorJ",
+  "said": "[blood-curdling shriek of pain] Aaaaaaaaah!",
+  "fmt": [
+   24000,
+   48,
+   -19.4
+  ],
+  "heard": "Ahhh.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_coming_with_me_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You're coming with me.",
+  "fmt": [
+   44100,
+   64,
+   -18.8
+  ],
+  "heard": "You're coming with me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_coming_with_me_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] You're coming with me.",
+  "fmt": [
+   44100,
+   64,
+   -18.0
+  ],
+  "heard": "You're coming with me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_got_you_you_little_sod_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[straining, Cockney] Got you, you little sod.",
+  "fmt": [
+   44100,
+   64,
+   -17.7
+  ],
+  "heard": "Got you, you little sod.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_right_you_office_now_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Right, you. Office. Now.",
+  "fmt": [
+   44100,
+   64,
+   -19.9
+  ],
+  "heard": "Right you, office, now.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_right_you_office_now_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Right, you. Office. Now.",
+  "fmt": [
+   44100,
+   64,
+   -17.0
+  ],
+  "heard": "Right, you. Office, now.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "v_die_c_f": {
+  "voice": "3HCsOhirtjbPmdcSOPBt",
+  "said": "[choking, gurgling on blood, fading] Mum... Mummy...",
+  "fmt": [
+   24000,
+   48,
+   -19.1
+  ],
+  "heard": "Mum. Mummy.",
+  "match": 1.0,
+  "takes": 4
+ },
+ "stw_got_you_you_little_sod_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[straining, Mancunian] Got you, you little sod.",
+  "fmt": [
+   44100,
+   64,
+   -15.9
+  ],
+  "heard": "Got you, you little sod.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_that_s_enough_of_that_you_re_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] That's enough of that. You're coming with me.",
+  "fmt": [
+   44100,
+   64,
+   -18.7
+  ],
+  "heard": "That's enough of that. You're coming with me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_that_s_enough_of_that_you_re_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] That's enough of that. You're coming with me.",
+  "fmt": [
+   44100,
+   64,
+   -17.9
+  ],
+  "heard": "That's enough of that. You're coming with me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_right_out_you_go_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Right. Out you go.",
+  "fmt": [
+   44100,
+   64,
+   -17.5
+  ],
+  "heard": "Right, out you go.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_right_out_you_go_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Right. Out you go.",
+  "fmt": [
+   44100,
+   64,
+   -16.3
+  ],
+  "heard": "Right, out you go.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_done_pal_out_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] You're done, pal. Out.",
+  "fmt": [
+   44100,
+   64,
+   -14.9
+  ],
+  "heard": "You're done, pal. Out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_done_pal_out_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You're done, pal. Out.",
+  "fmt": [
+   44100,
+   64,
+   -18.5
+  ],
+  "heard": "You're done, pal. Out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_come_on_out_now_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Come on. Out. Now.",
+  "fmt": [
+   44100,
+   64,
+   -18.8
+  ],
+  "heard": "Come on, out, now.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_can_t_be_in_here_pal_com_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You can't be in here, pal. Come on.",
+  "fmt": [
+   44100,
+   64,
+   -15.8
+  ],
+  "heard": "You can't be in here, pal. Come on.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_come_on_out_now_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Come on. Out. Now.",
+  "fmt": [
+   44100,
+   64,
+   -13.2
+  ],
+  "heard": "Come on, out now.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_can_t_be_in_here_pal_com_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] You can't be in here, pal. Come on.",
+  "fmt": [
+   44100,
+   64,
+   -17.6
+  ],
+  "heard": "You can't be in here, pal. Come on.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_wrong_way_mate_back_you_go_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Wrong way, mate. Back you go.",
+  "fmt": [
+   44100,
+   64,
+   -17.7
+  ],
+  "heard": "Wrong way, mate. Back you go.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_wrong_way_mate_back_you_go_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Wrong way, mate. Back you go.",
+  "fmt": [
+   44100,
+   64,
+   -15.8
+  ],
+  "heard": "Wrong way, mate. Back you go.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_staff_only_sunshine_out_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Staff only, sunshine. Out.",
+  "fmt": [
+   44100,
+   64,
+   -17.4
+  ],
+  "heard": "Staff only, sunshine. Out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_staff_only_sunshine_out_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Staff only, sunshine. Out.",
+  "fmt": [
+   44100,
+   64,
+   -12.4
+  ],
+  "heard": "Staff only, sunshine. Out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_stop_wriggling_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[straining, shouting, Cockney] Stop wriggling!",
+  "fmt": [
+   44100,
+   64,
+   -17.1
+  ],
+  "heard": "Stop wriggling.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_pack_it_in_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[straining, shouting, Cockney] Pack it in!",
+  "fmt": [
+   44100,
+   64,
+   -18.1
+  ],
+  "heard": "Pack it in.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_pack_it_in_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[straining, shouting, Mancunian] Pack it in!",
+  "fmt": [
+   44100,
+   64,
+   -12.7
+  ],
+  "heard": "Pack it in.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_stop_wriggling_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[straining, shouting, Mancunian] Stop wriggling!",
+  "fmt": [
+   44100,
+   64,
+   -12.7
+  ],
+  "heard": "Ugh, stop wriggling.",
+  "match": 0.88,
+  "takes": 1
+ },
+ "stw_don_t_make_this_worse_son_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Don't make this worse, son.",
+  "fmt": [
+   44100,
+   64,
+   -19.0
+  ],
+  "heard": "Don't make this worse, son.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_don_t_make_this_worse_son_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Don't make this worse, son.",
+  "fmt": [
+   44100,
+   64,
+   -17.8
+  ],
+  "heard": "Don't make this worse, son.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_sit_there_and_don_t_move_the_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Sit there and don't move. The police are on their way.",
+  "fmt": [
+   44100,
+   64,
+   -18.0
+  ],
+  "heard": "Sit there and don't move. The police are on their way.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_sit_there_and_don_t_move_the_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Sit there and don't move. The police are on their way.",
+  "fmt": [
+   44100,
+   64,
+   -15.4
+  ],
+  "heard": "Sit there and don't move. The police are on the way.",
+  "match": 0.98,
+  "takes": 1
+ },
+ "stw_sit_down_don_t_touch_anythin_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Sit down. Don't touch anything.",
+  "fmt": [
+   44100,
+   64,
+   -19.7
+  ],
+  "heard": "Sit down. Don't touch anything.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_sit_down_don_t_touch_anythin_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Sit down. Don't touch anything.",
+  "fmt": [
+   44100,
+   64,
+   -17.6
+  ],
+  "heard": "Sit down. Don't touch anything.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_wait_there_old_bill_ll_be_al_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Wait there. Old Bill'll be along.",
+  "fmt": [
+   44100,
+   64,
+   -18.7
+  ],
+  "heard": "Wait there. Old Bill will be along.",
+  "match": 0.95,
+  "takes": 1
+ },
+ "stw_wait_there_old_bill_ll_be_al_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Wait there. Old Bill'll be along.",
+  "fmt": [
+   44100,
+   64,
+   -16.9
+  ],
+  "heard": "Wait there. Old Bill will be along.",
+  "match": 0.95,
+  "takes": 1
+ },
+ "stw_sit_there_and_have_a_think_a_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Sit there and have a think about what you've done.",
+  "fmt": [
+   44100,
+   64,
+   -16.8
+  ],
+  "heard": "Sit there and have a think about what you've done.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_sit_there_and_have_a_think_a_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Sit there and have a think about what you've done.",
+  "fmt": [
+   44100,
+   64,
+   -16.1
+  ],
+  "heard": "Sit there and have a think about what you've done.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_can_sit_there_till_you_v_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You can sit there till you've calmed down.",
+  "fmt": [
+   44100,
+   64,
+   -17.9
+  ],
+  "heard": "You can sit there till you've calmed down.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_can_sit_there_till_you_v_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] You can sit there till you've calmed down.",
+  "fmt": [
+   44100,
+   64,
+   -16.5
+  ],
+  "heard": "You can sit there till you've calmed down.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_barred_don_t_come_bac_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You're barred. Don't come back.",
+  "fmt": [
+   44100,
+   64,
+   -18.7
+  ],
+  "heard": "You're barred. Don't come back.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_and_stay_out_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] And stay out.",
+  "fmt": [
+   44100,
+   64,
+   -17.9
+  ],
+  "heard": "and stay out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_barred_don_t_come_bac_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] You're barred. Don't come back.",
+  "fmt": [
+   44100,
+   64,
+   -15.5
+  ],
+  "heard": "You're barred. Don't come back.",
+  "match": 1.0,
+  "takes": 2
+ },
+ "stw_go_on_hop_it_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Go on. Hop it.",
+  "fmt": [
+   44100,
+   64,
+   -17.4
+  ],
+  "heard": "Go on, hop it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_and_stay_out_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] And stay out.",
+  "fmt": [
+   44100,
+   64,
+   -14.7
+  ],
+  "heard": "And stay out.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_go_on_hop_it_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[stern, gruff, Mancunian] Go on. Hop it.",
+  "fmt": [
+   44100,
+   64,
+   -13.8
+  ],
+  "heard": "Go on, hop it.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_oi_you_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[shouting, Cockney] Oi! You!",
+  "fmt": [
+   44100,
+   64,
+   -18.1
+  ],
+  "heard": "Oi, you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_oi_you_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[shouting, Mancunian] Oi! You!",
+  "fmt": [
+   44100,
+   64,
+   -14.0
+  ],
+  "heard": "Oi, you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_oi_stop_right_there_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[shouting, Cockney] Oi! Stop right there!",
+  "fmt": [
+   44100,
+   64,
+   -14.6
+  ],
+  "heard": "Oi, stop right there.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_oi_stop_right_there_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[shouting, Mancunian] Oi! Stop right there!",
+  "fmt": [
+   44100,
+   64,
+   -12.2
+  ],
+  "heard": "Oi, stop right there.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_hoy_come_here_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[shouting, Cockney] Hoy! Come here!",
+  "fmt": [
+   44100,
+   64,
+   -13.8
+  ],
+  "heard": "Oi, come here.",
+  "match": 0.88,
+  "takes": 1
+ },
+ "stw_hoy_come_here_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[shouting, Mancunian] Hoy! Come here!",
+  "fmt": [
+   44100,
+   64,
+   -13.5
+  ],
+  "heard": "Oi, come here.",
+  "match": 0.88,
+  "takes": 1
+ },
+ "stw_you_re_nicked_sunshine_a": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[pleased with himself, Cockney] You're nicked, sunshine.",
+  "fmt": [
+   44100,
+   64,
+   -18.6
+  ],
+  "heard": "You're nicked, sunshine.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_you_re_nicked_sunshine_b": {
+  "voice": "c8MZcZcr0JnMAwkwnTIu",
+  "said": "[pleased with himself, Mancunian] You're nicked, sunshine.",
+  "fmt": [
+   44100,
+   64,
+   -17.6
+  ],
+  "heard": "You're nicked, sunshine.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_oi": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, shouting, Cockney] Oi! You!",
+  "fmt": [
+   44100,
+   64,
+   -12.7
+  ],
+  "heard": "Oi, you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_out": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Right. Out you go.",
+  "fmt": [
+   44100,
+   64,
+   -12.8
+  ],
+  "heard": "Right, out you go.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_pal": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You can't be in here, pal. Come on.",
+  "fmt": [
+   44100,
+   64,
+   -11.2
+  ],
+  "heard": "You can't be in here, pal. Come on.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_wriggle": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[straining, shouting, Cockney] Stop wriggling!",
+  "fmt": [
+   44100,
+   64,
+   -13.6
+  ],
+  "heard": "Stop wriggling.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_coming": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] You're coming with me.",
+  "fmt": [
+   44100,
+   64,
+   -12.7
+  ],
+  "heard": "You're coming with me.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_staff": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[stern, gruff, Cockney] Staff only, mate.",
+  "fmt": [
+   44100,
+   64,
+   -11.4
+  ],
+  "heard": "Staff only, mate.",
+  "match": 1.0,
+  "takes": 2
+ },
+ "stw_slot": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[bored, matter of fact, Cockney] Right. Penis detector, sir. Pop it in the slot, please.",
+  "fmt": [
+   44100,
+   64,
+   -15.2
+  ],
+  "heard": "Right, penis detector, sir. Pop it in the slot, please.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_odd": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[unimpressed, deadpan, Cockney] Bit small. Bit hairy. Go on, then.",
+  "fmt": [
+   44100,
+   64,
+   -15.3
+  ],
+  "heard": "Bit small, bit airy. Go on then.",
+  "match": 0.98,
+  "takes": 1
+ },
+ "stw_knob": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[excited, shouting, Cockney] That's him! That's the fat bald fella! It's a match!",
+  "fmt": [
+   44100,
+   64,
+   -14.7
+  ],
+  "heard": "That's him. That's the fat ball fella. It's a match.",
+  "match": 0.98,
+  "takes": 1
+ },
+ "stw_bar": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[appalled, Cockney] Jesus Christ. Go on through, sir. Go on.",
+  "fmt": [
+   44100,
+   64,
+   -13.9
+  ],
+  "heard": "Jesus Christ. Go on through, sir. Go on.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_cover": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[sighing, Cockney] Okay. We'll help cover this up for you. Off you go, mate.",
+  "fmt": [
+   44100,
+   128,
+   -18.7
+  ],
+  "heard": "Okay, we'll help cover this up for you. Off you go, mate.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_cover_dead": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[horrified, then resigned, Cockney] Christ. Right. We never saw nothing. We'll help cover this up for you.",
+  "fmt": [
+   44100,
+   128,
+   -20.4
+  ],
+  "heard": "Christ. Right. We never saw nothing. We'll help cover this up for you.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "stw_knife": {
+  "voice": "sQGQZsvZ9uPuxtTy1uNh",
+  "said": "[panicking, shouting, Cockney] Knife! He's got a knife!",
+  "fmt": [
+   44100,
+   64,
+   -13.3
+  ],
+  "heard": "Knife! He's got a knife!",
+  "match": 1.0,
+  "takes": 2
+ },
+ "stw_copy": {
+  "voice": "PweKxOCw421kbKdSaA5S",
+  "said": "[flat, over the radio, Northern] Copy that. On our way.",
+  "fmt": [
+   44100,
+   128,
+   -18.2
+  ],
+  "heard": "Copy that. On our way.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "armed_police": {
+  "voice": "PweKxOCw421kbKdSaA5S",
+  "said": "[shouting, commanding, Northern] Armed police! Drop the weapon! Get on the ground!",
+  "fmt": [
+   44100,
+   64,
+   -12.7
+  ],
+  "heard": "Armed police. Drop the weapon. Get on the ground.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "gh_offer": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[flirtatious, camp, purring, Cockney] Ooh, hello there. Want some fun?",
+  "fmt": [
+   44100,
+   64,
+   -20.9
+  ],
+  "heard": "Ooh, hello there. Want some fun?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "gh_no": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[sniffy, Cockney] Suit yourself, sweetheart.",
+  "fmt": [
+   44100,
+   64,
+   -15.8
+  ],
+  "heard": "[sniffs] Suit yourself, sweetheart.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "gh_rude": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[offended, camp, Cockney] Well! Rude!",
+  "fmt": [
+   44100,
+   64,
+   -17.5
+  ],
+  "heard": "Well, rude.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "gh_yes": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[delighted, Cockney] Ooh, lovely. Here it comes...",
+  "fmt": [
+   44100,
+   64,
+   -18.7
+  ],
+  "heard": "Ooh, lovely. Here it comes.",
+  "match": 1.0,
+  "takes": 1
+ },
+ "gh_chop": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[screaming in agony, Cockney] AAAAARGH! You absolute ANIMAL!",
+  "fmt": [
+   44100,
+   64,
+   -14.0
+  ],
+  "heard": "Argh! You absolute animal!",
+  "match": 0.92,
+  "takes": 1
+ },
+ "gh_knock": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[nervous, calling through a wall, Cockney] Is somebody there?",
+  "fmt": [
+   44100,
+   64,
+   -20.5
+  ],
+  "heard": "Is somebody there?",
+  "match": 1.0,
+  "takes": 1
+ },
+ "gh_after": {
+  "voice": "DfE5EkknFF950NR6OMui",
+  "said": "[shell-shocked, whimpering, Cockney] ...it's gone... it's actually gone...",
+  "fmt": [
+   44100,
+   64,
+   -25.6
+  ],
+  "heard": "It's gone. It's actually gone.",
+  "match": 1.0,
+  "takes": 1
+ }
+}

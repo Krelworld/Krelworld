@@ -92,6 +92,8 @@ export function installDog(): void {
       if (!d || !dog || (d.state !== "led" && d.state !== "returning")) return "you haven't got the dog";
       const t = act.target?.k === "actor" ? s.actors[act.target.id] : undefined;
       if (!t || t === actor || t === dog || t.hiddenIn || t.dead || t.roof || (t.fb && t.fb.status === "gone")) return "nobody to send him after";
+      // (Owner, 4 Dec: "it can't be someone in an area you're not in (ie inside the stadium if you're outside)".)
+      if (VENUE.inside(t.x, t.y) !== VENUE.inside(actor.x, actor.y)) return VENUE.inside(actor.x, actor.y) ? "he's outside the ground" : "he's inside the ground";
       return huntPie(w, actor) ? null : "he wants a meat pie first";
     },
     perform: (w, act, actor) => {
@@ -105,7 +107,8 @@ export function installDog(): void {
       w.bus.emit({ type: "dog_hunt", t: s.tick, by: actor.id, on: t.id, x: dog.x, y: dog.y, far: Math.round(Math.hypot(t.x - actor.x, t.y - actor.y)) });
       // Seen sending him: that's on Grozz. Nobody saw: nobody knows whose dog it was.
       const big = isSecurity(t) || !!t.off;
-      if (Object.values(s.actors).some((a) => a.npc && a.id !== d.id && a.npc.job !== "player" && canSee(w, a, actor, 12)))
+      // (Only the law counts: a bloke in the yard seeing a man give his dog a pie has seen nothing.)
+      if (Object.values(s.actors).some((a) => a.npc && a.id !== d.id && (isSecurity(a) || a.npc.job === "police") && canSee(w, a, actor, 12)))
         crime(w, actor, big ? "setting a dog on an official" : "setting a dog on someone", big ? 3 : 2, t);
     },
   });
@@ -419,8 +422,8 @@ function stewardsGrab(w: World, dog: Actor): void {
     g.npc!.whyUntil = Math.max(g.npc!.whyUntil ?? 0, tick + 60 * 4);
     g.npc!.plan = [{ k: "go", x: dog.x, y: dog.y, run: true }];
     // Not while he's charging for food or wolfing it down: you don't get between a dog and a pie.
-    // Nor once he's on a man he was sent to kill: nobody puts a hand on that dog till it's done.
-    if (near(g, dog, 1.4) && !d.food && (d.eatUntil ?? 0) < tick && !(d.hunt && d.maul > 0) && (dog.vx === 0 || chance(r, 0.35))) {
+    // Nor a dog sent to kill: fed and going flat out, nobody gets a hand on him till it is done.
+    if (near(g, dog, 1.4) && !d.food && (d.eatUntil ?? 0) < tick && !d.hunt && (dog.vx === 0 || chance(r, 0.35))) {
       d.state = "caught"; d.target = null; say(w, g, "Got him! Good boy. GOOD boy.");
       w.bus.emit({ type: "dog_caught", t: tick, by: g.id });
       return;
@@ -462,6 +465,8 @@ function maul(w: World, dog: Actor, t: Actor): void {
     // Finished: what's left of him stays where it is, and the dog trots home with a bit of him.
     w.bus.emit({ type: "mauled", t: tick, who: t.id, injury: "savaged to death by a dog", footballer: !!t.fb, dead: true, hunt: true });
     kill(w, t, dog);
+    // A dog did it, in front of whoever was there: nobody "finds" this body and calls the armed police on a man.
+    st.flags[`found_${t.id}`] = 1;
     chainLink(w, `${(t.name.split(" ").pop() ?? "HIM").toUpperCase()}, SAVAGED TO DEATH BY A DOG`, t);
     st.flags.maulings = (st.flags.maulings ?? 0) + 1;
     d.maul = 0; d.target = null; d.hunt = false; d.state = "returning"; d.homing = true;

@@ -9,7 +9,10 @@ import json, os, re, subprocess, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 AUDIO = os.path.join(ROOT, "assets", "audio"); BANK = os.path.join(AUDIO, "voices.json")
 STEVE, CLYDE, HARRY, LUCY, LIZZIE = "1TE7ou3jyxHsyRehUuMB", "wyWA56cQNU2KqUW4eCsI", "kOVqQImaJYcrUxZmjqgl", "lcMyyd2HUfFzxdCaC4Ta", "EQx6HGDYjkDpcli6vorJ"
-MEN, WOMEN = [STEVE, HARRY, CLYDE], [LUCY, LIZZIE]
+# (Recast 4 Dec by tools/npc_voices.py, which now owns these clips: a new shout made here is in the same voices as the
+# rest, "Dave" for a man and "Lizzie" for a woman. The screams below are made, and recast, by npc_voices.py.)
+DAVE = "0m71kiyu84bdUcKDzG0L"
+MEN, WOMEN = [DAVE], [LIZZIE]
 # The lines, as in chatter.ts (the test checks they match).
 src = open(os.path.join(ROOT, "src", "stadium", "chatter.ts")).read()
 GOBS = re.findall(r'^  "(.*)",$', src.split("export const GOBS = [", 1)[1].split("];", 1)[0], re.M)

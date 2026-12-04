@@ -549,7 +549,8 @@ export function mayPass(w: World, a: Actor, gate: string): boolean {
   if (a.npc) {
     const n = a.npc;
     if (n.job === "player" || n.job === "official") return true;
-    if (n.job === "dog") { const sd = w.state.stadium!.dog; return !!g && g.until > w.state.tick && (g.for === null || (sd?.state === "led" && g.for === w.state.stadium!.pc)); }
+    // (Sent hunting, fed: under the turnstile, through the staff door, wherever the man is. Nobody stops that dog.)
+    if (n.job === "dog") { const sd = w.state.stadium!.dog; if (sd?.hunt && sd.state === "sicced") return true; return !!g && g.until > w.state.tick && (g.for === null || (sd?.state === "led" && g.for === w.state.stadium!.pc)); }
     // Staff have their keys and passes (roles.ts); anyone else goes through a turnstile with a ticket.
     return (TURNSTILES.includes(gate) && !!n.hasTicket) || hasKey(n.role, gate);
   }

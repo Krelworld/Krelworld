@@ -1,45 +1,160 @@
 {
  "name": "ronson-hunt",
  "seed": "qa-ronson",
- "about": "Owner, 4 Dec: 'set him on someone random far away as a means of taking someone out undetected. He just demands to be fed a meat pie to do it. Also his mauling should be more violent and gruesome and lengthy.' Untie him (the card saying what his buttons do); Hunt with no pie (where to get one); a pie; Hunt: the list; anyone a long way off; the cut-away to the kill; him coming home.",
+ "about": "Owner, 4 Dec: 'set him on someone random far away as a means of taking someone out undetected. He just demands to be fed a meat pie to do it. Also his mauling should be more violent and gruesome and lengthy.' Then (same day): 'I don't like the menu ... it should let you scroll the screen to pick someone, and it can't be someone in an area you're not in.' Untie him (the card); Hunt with no pie (where to get one); a pie; Hunt: the world holds, amber marks on everyone outside the ground; a real drag across the picture; the farthest marked man sent for (by the scene's own send, not a synthetic tap); the cut-away to the kill; him coming home.",
  "film": true,
  "filmFps": 12,
  "everyMs": 600000,
  "maxShots": 30,
  "steps": [
-  { "do": "wait", "s": 12 },
-  { "do": "walk", "x": -23.3, "y": 71.6, "r": 0.8, "max": 40 },
-  { "do": "option", "match": "Untie Ronson" },
-  { "do": "wait", "s": 2.5 },
-  { "do": "shot", "name": "the-card" },
-  { "do": "wait", "s": 5 },
-  { "do": "shot", "name": "dog-bar" },
-  { "do": "click", "sel": "[data-dog=hunt]" },
-  { "do": "wait", "s": 0.5 },
-  { "do": "shot", "name": "no-pie" },
-  { "do": "close" },
-  { "do": "eval", "js": "globalThis.__audioLog=[]; window.__give('pie','pocket'); return 'a pie'" },
-  { "do": "wait", "s": 0.5 },
-  { "do": "click", "sel": "[data-dog=hunt]" },
-  { "do": "wait", "s": 0.5 },
-  { "do": "shot", "name": "the-list" },
-  { "do": "click", "sel": "[data-hunt=any]" },
-  { "do": "wait", "s": 1 },
-  { "do": "shot", "name": "sent" },
-  { "do": "until", "event": "dog_bite", "max": 40 },
-  { "do": "wait", "s": 0.4 },
-  { "do": "shot", "name": "cut-1" },
-  { "do": "wait", "s": 1.2 },
-  { "do": "shot", "name": "cut-2" },
-  { "do": "wait", "s": 1.2 },
-  { "do": "shot", "name": "cut-3" },
-  { "do": "until", "event": "mauled", "max": 20 },
-  { "do": "wait", "s": 0.3 },
-  { "do": "shot", "name": "the-end" },
-  { "do": "wait", "s": 2.5 },
-  { "do": "shot", "name": "after" },
-  { "do": "eval", "js": "const d = sc.s.stadium.dog; return 'dog ' + d.state + '; crimes ' + sc.s.stadium.incidents.filter(i => /dog/.test(i.what)).length + '; heard ' + globalThis.__audioLog.map(x => x[0]).join(',')" },
-  { "do": "wait", "s": 8 },
-  { "do": "shot", "name": "home" }
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "walk",
+   "x": -23.3,
+   "y": 71.6,
+   "r": 0.8,
+   "max": 40
+  },
+  {
+   "do": "option",
+   "match": "Untie Ronson"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "the-card"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "dog-bar"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dog=hunt]"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "no-pie"
+  },
+  {
+   "do": "eval",
+   "js": "globalThis.__audioLog=[]; window.__give('pie','pocket'); return 'a pie'"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "click",
+   "sel": "[data-dog=hunt]"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "picking"
+  },
+  {
+   "do": "eval",
+   "js": "const c = sc.game.canvas, r = c.getBoundingClientRect(), x = r.left + r.width*0.6, y = r.top + r.height*0.6; const ev = (t, dx, dy) => c.dispatchEvent(new PointerEvent(t, {pointerId: 7, clientX: x+dx, clientY: y+dy, bubbles: true})); ev('pointerdown',0,0); for (let i=1;i<=20;i++) ev('pointermove', -i*12, -i*6); ev('pointerup', -240, -120); return 'dragged; offset ' + sc.huntPick.ox.toFixed(1) + ',' + sc.huntPick.oy.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "eval",
+   "js": "const pc = sc.pc, all = Object.values(sc.s.actors).filter(a => sc.huntable(a)).sort((p,q)=>Math.hypot(q.x-pc.x,q.y-pc.y)-Math.hypot(p.x-pc.x,p.y-pc.y)); const t = all.find(a => Math.hypot(a.x-pc.x,a.y-pc.y) < 45) ?? all[0]; sc.sendHunt(t); return 'sent after ' + t.name + ' ' + Math.round(Math.hypot(t.x-pc.x,t.y-pc.y)) + ' m; marked ' + all.length"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "sent"
+  },
+  {
+   "do": "until",
+   "event": "dog_bite",
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "cut-1"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "cut-2"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "cut-3"
+  },
+  {
+   "do": "until",
+   "event": "mauled",
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "the-end"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "eval",
+   "js": "const d = sc.s.stadium.dog; return 'dog ' + (d && d.state) + '; crimes ' + sc.s.stadium.incidents.filter(i => /dog/.test(i.what)).length + '; heard ' + globalThis.__audioLog.map(x => x[0]).join(',')"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "shot",
+   "name": "home"
+  }
  ]
 }

@@ -496,7 +496,7 @@ export class Hands {
   }
   private dogBar(): void {
     const sc = this.sc, pc = sc.pc, st = sc.s.stadium!, d = st.dog, el = $("dogBar"), dog = d ? sc.s.actors[d.id] : null;
-    const free = !pc.heldBy && !pc.hiddenIn && !pc.seated && !st.custody && !st.recover && !st.ending && !sc.cine && !sc.sceneOn && !pc.fb && !sc.sheetKind && !sc.ring;
+    const free = !pc.heldBy && !pc.hiddenIn && !pc.seated && !st.custody && !st.recover && !st.ending && !sc.cine && !sc.sceneOn && !pc.fb && !sc.sheetKind && !sc.ring && !sc.huntPick;
     let key = "";
     if (d && dog && free) {
       if (d.state === "led") { const foe = this.dogFoe(); key = `led|${d.guard ? 1 : 0}|${foe?.id ?? ""}`; }
@@ -553,6 +553,8 @@ export class Hands {
       for (const el of up) if (el !== newest) { if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     }
     // Nothing in the slot while a sheet is open (it would lie across the sheet's own heading).
+    // (Nor while picking who Ronson goes after: the banner says what to do, and it's the only thing that does.)
+    if (sc.huntPick) for (const el of up) { if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     if (sc.sheetKind) for (const el of up) { if (el.id === "hint") continue; if (el.classList.contains("ticked")) el.remove(); else el.hidden = true; this.seen.delete(el); }
     const note = up.some((el) => el.isConnected && !el.hidden);
     this.noteUp = note;

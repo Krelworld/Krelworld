@@ -129,7 +129,8 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_stabbed": if (e.what === "mascot") return { key: "mascot_attack", rank: 4, weird: 2, who: e.on };
       // (Done for the card he was shown, authority.ts defies: the set piece's own lines.)
       if (e.official && e.card && e.on === m.officials.referee) return { key: "ref_killed", rank: 5, weird: 3, who: e.on };
-      return { key: e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : e.how && e.how !== "stab" ? `stabbed_${e.how}` : e.stays ? "stabbed_stays" : "stabbed", rank: 4, weird: e.how === "behead" ? 3 : 2, who: e.on };
+      // (The referee's head stoved in by a hammer is said as that, not as a knife: "skull" and "impale" first.)
+      return { key: e.how === "skull" || e.how === "impale" ? `stabbed_${e.how}` : e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : e.how && e.how !== "stab" ? `stabbed_${e.how}` : e.stays ? "stabbed_stays" : "stabbed", rank: 4, weird: e.how === "behead" ? 3 : 2, who: e.on };
     // Got at (ai.ts assault): a man goes after one of the other lot, or an official. (A blade: fb_stabbed above.)
     // (What with: a fist, a boot, the head. It all went to "Several players down after a collision". Audit, 4 Dec.)
     case "fb_assault": if (e.referee) return { key: "ref_attack", rank: 4, weird: 2, who: e.on };
@@ -137,6 +138,7 @@ export function present(e: GameEvent, w: World): Cue | null {
       // (Flooring the referee who has just carded him: the stamp that follows is the call.)
       if (e.official && e.card) return null;
       return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on }
+        : e.item && ["club", "glass", "swing"].includes(e.kind) ? { key: `assault_${e.kind}`, rank: 4, weird: 2, who: e.on }
         : { key: "assault", say: /^(punch|kick|headbutt)$/.test(e.kind) ? `assault_${e.kind}` : undefined, rank: 3, weird: 1, who: e.on };
     // The paid referee leaving the play to go after one of theirs.
     case "fb_rage": return e.referee ? { key: "ref_charge", rank: 4, weird: 2, who: e.by } : null;
@@ -182,14 +184,15 @@ export function present(e: GameEvent, w: World): Cue | null {
     // (Over the body of the last one, authority.ts refKilled: he has to take the whistle off him first.)
     case "fb_ref_replaced": return { key: "ref_replaced", say: m.refKilled ? "ref_replaced_dead" : undefined, rank: 4, weird: 1, who: e.referee };
     // The card held up to a man with a blade, or on the KILL talk, who isn't going (authority.ts defies).
-    case "fb_ref_defied": return { key: "ref_defied", rank: 5, weird: 2, who: e.by };
+    case "fb_ref_defied": return { key: "ref_defied", say: e.blade ? "ref_defied_blade" : undefined, rank: 5, weird: 2, who: e.by };
     case "fb_ball_hit": {
       // (A steward or a cameraman stood a pace behind the line is not news; somebody on the grass is.)
       const hit = w.state.actors[e.actor];
       if (!hit || (!hit.off && (Math.abs(hit.x) > HL || Math.abs(hit.y) > HW))) return null;
       return hit.off ? { key: "ball_hit_ref", rank: 1, p: 0.5 } : { key: "ball_hit_intruder", rank: 3, weird: 1, who: e.actor };
     }
-    case "fb_halted": if (e.reason === "var" || e.reason === "ref_killed") return null; return { key: e.reason === "dog" ? "halt_dog" : e.reason === "intruder" ? "halt_intruder" : e.reason === "smoke" ? "halt_smoke" : e.reason === "impostor" ? "halt_impostor" : "halt", rank: 4, weird: e.reason ? 1 : 0 };
+    // (A streaker: the line about him says play has stopped. "We have not been told why" went over a naked man.)
+    case "fb_halted": if (e.reason === "var" || e.reason === "streaker" || e.reason === "ref_killed") return null; return { key: e.reason === "dog" ? "halt_dog" : e.reason === "intruder" ? "halt_intruder" : e.reason === "smoke" ? "halt_smoke" : e.reason === "impostor" ? "halt_impostor" : "halt", rank: 4, weird: e.reason ? 1 : 0 };
     case "fb_resumed": return { key: "resumed", rank: 1 };
     case "fb_dead_ball_net": return { key: "dead_net", rank: 3 };
     // ---- Special footballs. ----
@@ -246,8 +249,12 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "ref_mobbed": return { key: "ref_mobbed", rank: 3, weird: 1, who: e.by, p: 0.7 };
     case "ref_rage": return e.stage === "go" ? { key: "ref_rage", rank: 5, weird: 2, who: e.by } : null;
     case "ref_kills_player": return { key: "ref_kills_player", rank: 5, weird: 3, who: e.on };
-    case "streak": return { key: "streak", rank: 3, weird: 1 };
-    case "pitch_invasion": return { key: "invasion", rank: 3, weird: 1, who: e.who };
+    // A naked man on the pitch (stadium/naked.ts): it stops the match, so it is called as a big thing; while he is
+    // still out there they come back to it; and then how it ended. (Not also as "a supporter is on the pitch".)
+    case "streak": return { key: "streak", rank: 4, weird: 1 };
+    case "streak_on": return { key: "streak", rank: 3 };
+    case "streak_over": return { key: e.caught ? "streak_caught" : "streak_away", rank: 4 };
+    case "pitch_invasion": if (w.state.actors[e.who]?.naked) return null; return { key: "invasion", rank: 3, weird: 1, who: e.who };
     case "twelfth_man": return { key: "twelfth", rank: 4, weird: 1 };
     case "joined_match": return { key: "joined", rank: 3, weird: 1 };
   }

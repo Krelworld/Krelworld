@@ -285,6 +285,36 @@ export function shopDoor(c: Ctx, w: number, h: number, frame: number, lit: boole
   if (lit && label) { rect(c, 6, 8, 14, 9, H(0xf4f0e0)); tiny(c, "PUSH", 7, 10, H(0x20242a)); }
 }
 
+/** A doorway whose doors swing (doorleaves.ts): the lit room straight through, somebody in it, the floor bright towards
+ *  the step, and a fixed glazed panel `side` px wide either side of the opening. The doors are hung in front of it. */
+export function doorway(c: Ctx, w: number, h: number, frame: number, side: number, seed: number, cool = false) {
+  const f = hex(frame), r = rng(seed);
+  litGlass(c, 0, 0, w, h, seed, { cool, heads: 2 });
+  // shelves or a counter along the back, so it reads as a room and not a pane of glass
+  const by = Math.round(h * 0.36);
+  rect(c, side + 2, by, w - side * 2 - 4, 2, css(shade(f, 0.8)));
+  for (let k = side + 4; k < w - side - 4; k += 3) if (r() < 0.75) rect(c, k, by - 2 - r.int(5), 2, 2 + r.int(5), H(r.pick([0x8a3a22, 0x2f4f7a, 0x6a4a1c, 0xd8c070, 0x3f6b3a, 0xe8e0c8])));
+  const gr = c.createLinearGradient(0, h * 0.62, 0, h); gr.addColorStop(0, "rgba(255,246,214,0)"); gr.addColorStop(1, "rgba(255,246,214,0.55)");
+  c.fillStyle = gr; c.fillRect(side, Math.round(h * 0.62), w - side * 2, h);
+  for (const x of side ? [0, w - side] : []) { // the fixed panels
+    rect(c, x, 0, side, h, css(shade(f, 0.7)));
+    litGlass(c, x + 3, 3, side - 6, h - 16, seed + x, { cool, frost: 0.3 });
+    rect(c, x + 3, Math.round(h * 0.42), side - 6, 2, css(shade(f, 0.9))); bevel(c, x + 3, h - 12, side - 6, 10, shade(f, 0.85));
+  }
+  rect(c, 0, 0, w, 3, css(shade(f, 0.6))); rect(c, side, h - 4, w - side * 2, 4, H(0x4a4438)); rect(c, side, h - 4, w - side * 2, 1, H(0x8a7c5a)); // head, threshold
+}
+/** One leaf of the pub's double doors, half glazed, green, a brass kick plate. */
+export function pubLeaf(c: Ctx, w: number, h: number, seed: number) {
+  const g = hex(GREEN);
+  rect(c, 0, 0, w, h, css(shade(g, 0.62)));
+  bevel(c, 2, 2, w - 4, h - 4, shade(g, 1.0), 1.35, 0.6);
+  litGlass(c, 5, 6, w - 10, Math.round(h * 0.42), seed, { frost: 0.45, heads: 1 });
+  rect(c, Math.floor(w / 2), 6, 1, Math.round(h * 0.42), css(shade(g, 0.8)));
+  bevel(c, 5, Math.round(h * 0.52), w - 10, Math.round(h * 0.3), shade(g, 0.84), 0.6, 1.2);
+  rect(c, 4, h - 9, w - 8, 6, H(0xb8923a)); rect(c, 4, h - 9, w - 8, 1, H(0xe9cf7a)); // brass kick plate
+  rect(c, w - 7, Math.round(h * 0.5), 2, 6, H(0xe9cf7a)); // handle
+}
+
 export function acSide(c: Ctx, w: number, h: number) {
   rect(c, 0, 0, w, h, H(0xb4b8bc)); rect(c, 0, 0, w, 1, H(0xdcdfe2)); rect(c, 0, h - 3, w, 3, H(0x6a6e74));
   for (let y = 3; y < h - 4; y += 2) rect(c, 3, y, w - 12, 1, H(0x5a5e66));

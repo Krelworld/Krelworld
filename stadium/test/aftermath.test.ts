@@ -30,7 +30,10 @@ test("every bulletin is made only of recorded lines, whatever the day was", () =
       for (const beat of [...b.studio, ...b.phone]) { assert.ok(LINES[beat.key], `bulletin uses a line that does not exist: ${beat.key}`); n++; }
       // England's result is the story: it comes first, and what else happened is kept to a few afterthoughts.
       assert.match(b.studio[0].key, /^head_/);
-      assert.ok(b.studio.filter((x) => x.fact && x.fact !== "none").length <= 2);
+      // (A streak is always read, with what the police say of it: among the two, or last, as the "and finally".)
+      const read = [...new Set(b.studio.filter((x) => x.fact && x.fact !== "none").map((x) => x.fact!))];
+      assert.ok(read.length <= 2 || (read.length === 3 && read[2] === "streak"), read.join(" "));
+      assert.equal(read.includes("streak"), facts.includes("streak"));
       // Nobody speaks twice running with the same line, and no line is read twice in one bulletin.
       const keys = [...b.studio, ...b.phone].map((x) => x.key);
       assert.equal(new Set(keys).size, keys.length, `a line repeats: ${keys.join(" ")}`);
@@ -60,7 +63,12 @@ test("a quiet day is reported as suspicious; a busy one leads with the worst of 
 
 test("every line has its recording, and the recording is of the line as written", () => {
   const rec = JSON.parse(readFileSync("assets/audio/evening.rec.json", "utf8")) as Record<string, string>;
+  // Written, and waiting for the session that records (they show as text until then). Once one is recorded this
+  // fails until it is taken off the list.
+  const PENDING: string[] = [];
+  for (const k of PENDING) assert.ok(LINES[k] && !existsSync(`assets/audio/ev_${k}.mp3`), `${k} is recorded now: take it off PENDING`);
   for (const [k, l] of Object.entries(LINES)) {
+    if (PENDING.includes(k)) continue;
     assert.ok(existsSync(`assets/audio/ev_${k}.mp3`), `no recording for ${k}`);
     assert.ok(rec[k]?.endsWith(l.text), `the recording of ${k} is of different words: run tools/evening.py`);
   }

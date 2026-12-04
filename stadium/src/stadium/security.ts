@@ -187,6 +187,9 @@ export const STW_LINES = {
   seatSoft: ["Sit there and have a think about what you've done.", "You can sit there till you've calmed down."],
   barred: ["You're barred. Don't come back.", "And stay out.", "Go on. Hop it."],
   spot: ["Oi! You!", "Oi! Stop right there!", "Hoy! Come here!"],
+  // A streaker, brought down on the pitch.
+  balk: ["I'm not grabbing him. YOU grab him.", "Get hold of him! ...By what?", "Gloves. I'm not doing it without gloves."],
+  tackle: ["Got him! Somebody fetch a coat. And a thimble.", "Down you go, sunshine. Nobody wants to see that. Nobody CAN see that.", "Come here, you dirty sod. All that fuss, over THAT."],
 };
 /** A line from the pool, not the one this steward said last. */
 function line(w: World, g: Actor, kind: keyof typeof STW_LINES): string {
@@ -370,7 +373,11 @@ export function stepSecurity(w: World, g: Actor): void {
       if (n.goal) n.goal.run = run;
       if (d > 2.2 || !visible) follow(w, g);
       else { const k = 1 / (d || 1); g.speed = run ? (soft(w, t) ? 5.0 : 5.6) : 2.2; g.moveX = (tx - g.x) * k; g.moveY = (ty - g.y) * k; }
-      if (visible && Math.hypot(t.x - g.x, t.y - g.y) < (soft(w, t) ? 0.95 : 1.15) && !t.hiddenIn) return apprehend(w, g, t);
+      // A streaker, once the pitch stewards have made their minds up (the ten seconds in apprehend): a sprint he
+      // cannot match, and a dive from three metres. He does not get to run round the centre circle all afternoon.
+      const dive = n.job === "pitchsteward" && t.id === st.pc && !!t.naked && soft(w, t) && !!st.flags.streaking && tick - st.flags.streaking >= 600;
+      if (dive) g.speed = Math.max(g.speed, 8.4);
+      if (visible && Math.hypot(t.x - g.x, t.y - g.y) < (dive ? 3.1 : soft(w, t) ? 0.95 : 1.15) && !t.hiddenIn) return apprehend(w, g, t);
       if (!visible && Math.hypot(n.lastSeen!.x - g.x, n.lastSeen!.y - g.y) < 1.5) { setMode(w, g, "search"); say(w, g, "Where's he gone?"); }
       return;
     }
@@ -393,16 +400,26 @@ function apprehend(w: World, g: Actor, t: Actor): void {
   // he's stood (a copper at his elbow had him in the cabin 1.9 seconds after one punch). Four seconds is
   // a second punch, or a head start.
   if (soft(w, t) && n.alertAt !== undefined && w.state.tick - n.alertAt < 240) return;
+  // A naked man on the pitch: for ten seconds nobody wants to be the one who takes hold of him. They run with him,
+  // and one of them says so. (It is also what gives the commentators, the players and the crowd time to look.)
+  const streaker = t.id === st.pc && !!t.naked && !t.worn.outer && !t.worn.inner && !!areaAt(t.x, t.y).pitch;
+  if (streaker && soft(w, t) && st.flags.streaking && w.state.tick - st.flags.streaking < 600) {
+    if (st.flags.streakBalk !== st.flags.streaking && w.state.tick - st.flags.streaking > 150) { st.flags.streakBalk = st.flags.streaking; say(w, g, line(w, g, "balk"), 3); }
+    return;
+  }
   // A man with a broken arm cannot hold anybody (owner, 4 Dec: "I'm not sure the snap arm/leg has much utility").
   // He stays on him and shouts for somebody who can; the leg, and he does not follow at all (maim.ts).
   if (g.effects.armBroken) { if (!g.effects.armSaid) { g.effects.armSaid = 1; say(w, g, "My arm! I can't hold him! Somebody GRAB him!", 3); } return; }
   // On the gear he's as likely to throw them off as be held.
   if (t.id === st.pc && shrugOff(w, g, t)) { n.crime = Math.max(n.crime, 1); setMode(w, g, "chase"); return; }
   n.intent = decideIntent(w, g, t);
+  // A naked man on the pitch is not led off by the elbow: he is brought down (the view shows the tackle), and it is
+  // the stewards' cabin for him whoever has him, never the police (owner, 4 Dec: "you just get detained").
+  if (streaker && n.crime < 3) n.intent = "detain";
   t.heldBy = g.id; t.seated = false;
   t.moveX = t.moveY = 0;
-  say(w, g, line(w, g, n.intent as "warn" | "eject" | "detain" | "arrest"));
-  w.bus.emit({ type: "caught", t: w.state.tick, by: g.id, who: t.id, intent: n.intent });
+  say(w, g, line(w, g, streaker && n.intent === "detain" ? "tackle" : n.intent as "warn" | "eject" | "detain" | "arrest"));
+  w.bus.emit({ type: "caught", t: w.state.tick, by: g.id, who: t.id, intent: n.intent, tackle: streaker && n.intent === "detain" });
   if (n.intent === "arrest") { finishArrest(w, t, "Arrested at the ground."); return; }
   if (n.intent === "warn") st.warnings++;
   // The game: no march, no side-on room. The report's consequence ladder, resolved behind a fade:

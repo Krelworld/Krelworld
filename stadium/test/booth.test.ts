@@ -160,7 +160,10 @@ test("what the booth is given for violence: the blow by its kind, the card not t
   // The card not taken: its own call, and not "He is off".
   assert.equal(present({ type: "fb_foul", t, by: eng[1].id, on: por[1].id, team: 0, card: "red", defied: true }, w), null);
   let c = present({ type: "fb_ref_defied", t, by: eng[1].id, on: ref, team: 0, card: "red" }, w)!;
-  assert.equal(c.key, "ref_defied"); assert.equal(c.rank, 5); assert.equal(c.who, eng[1].id);
+  assert.equal(c.key, "ref_defied"); assert.equal(c.rank, 5); assert.equal(c.who, eng[1].id); assert.equal(c.say, undefined);
+  // (With a knife in his hand, the lines that say so; without one, none that say he has.)
+  assert.equal(present({ type: "fb_ref_defied", t, by: eng[1].id, on: ref, team: 0, card: "red", blade: true }, w)!.say, "ref_defied_blade");
+  for (const x of BANK.lines.ref_defied) for (const u of x.utts) assert.ok(!/knife|blade|armed/i.test(u.text), `a knife he may not have: ${u.text}`);
   // The referee done for it: by the blade, or floored (nothing said) and stamped flat (said when the head goes).
   assert.equal(present({ type: "fb_stabbed", t, by: eng[1].id, on: ref, team: 0, official: true, card: true, how: "gut" }, w)!.key, "ref_killed");
   assert.equal(present({ type: "fb_stabbed", t, by: eng[1].id, on: ref, team: 0, official: true, how: "gut" }, w)!.key, "stabbed_ref");
@@ -182,7 +185,7 @@ test("what the booth is given for violence: the blow by its kind, the card not t
   // A goal's own celebration is not a second call over the goal.
   assert.equal(present({ type: "fb_celebrate", t, by: eng[3].id, team: 0, kind: "slide", why: "goal" }, w), null);
   // Every one of the new calls has enough to say.
-  for (const [k, n] of [["ref_defied", 12], ["ref_killed", 12], ["mascot_killed", 12], ["mascot_attack", 6], ["after_kill", 12], ["stabbed", 15], ["stamp", 15], ["mutilate", 15], ["stabbed_ref", 15], ["ref_replaced_dead", 6]] as const)
+  for (const [k, n] of [["ref_defied", 10], ["ref_defied_blade", 8], ["ref_killed", 12], ["mascot_killed", 12], ["mascot_attack", 6], ["after_kill", 12], ["stabbed", 15], ["stamp", 15], ["mutilate", 15], ["stabbed_ref", 15], ["ref_replaced_dead", 6]] as const)
     assert.ok((BANK.lines[k]?.length ?? 0) >= n, `too few lines for ${k}: ${BANK.lines[k]?.length}`);
 });
 

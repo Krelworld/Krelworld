@@ -60,7 +60,7 @@ export function parseBank(raw: { lines: Record<string, string[]>; tags?: Record<
 /** How long a waiting line stays worth saying, by rank (seconds). */
 const SUPERSEDES: Record<string, string[]> = {
   ref_attack: ["ref_charge"], ref_stamp: ["ref_charge", "ref_attack"], bent_corpse: ["ref_charge", "ref_attack"],
-  var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"], ref_killed: ["ref_defied"], mascot_killed: ["mascot_attack"], riot_burst: ["riot_stamp"],
+  var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"], ref_killed: ["ref_defied", "ref_defied_blade"], mascot_killed: ["mascot_attack"], riot_burst: ["riot_stamp"],
 };
 const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
 /** If a key has nothing left unsaid, the nearest thing that will do. */
@@ -73,10 +73,10 @@ const FALLBACK: Record<string, string> = {
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
   // (Never a shove for a stabbing: with the knife lines used up, nothing. Critic, 3 Dec.)
   impostor_pen: "impostor_ruling", early_halftime: "impostor_ruling", early_fulltime_eng: "impostor_ruling", early_fulltime_lose: "impostor_ruling",
-  stabbed_stays: "stabbed", stabbed_throat: "stabbed", stabbed_gut: "stabbed", stabbed_behead: "stabbed", mutilate: "mutilate_more", mutilate_more: "mutilate",
+  stabbed_stays: "stabbed", stabbed_throat: "stabbed", stabbed_gut: "stabbed", stabbed_behead: "stabbed", stabbed_skull: "stabbed", stabbed_impale: "stabbed", assault_club: "assault", assault_glass: "assault", assault_swing: "assault", mutilate: "mutilate_more", mutilate_more: "mutilate",
   mutilate_ear: "mutilate_more", mutilate_nose: "mutilate_more", mutilate_fingers: "mutilate_more", mutilate_eyes: "mutilate_more", mutilate_throat: "mutilate_more", mutilate_scalp: "mutilate_more",
   // (A blow is said as what it was; with those used up, as a blow; with those used up, not at all. Never "a collision".)
-  assault_punch: "assault", assault_kick: "assault", assault_headbutt: "assault", ref_replaced_dead: "ref_replaced",
+  assault_punch: "assault", assault_kick: "assault", assault_headbutt: "assault", ref_replaced_dead: "ref_replaced", ref_defied_blade: "ref_defied",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };
 /** A man has just been killed in front of them (the knife, the boot, the referee, the lion). For a dozen seconds

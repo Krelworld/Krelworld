@@ -22,6 +22,7 @@ import { isNaked } from "../stadium/naked";
 import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantChoices, plantSpots as plantAt } from "../stadium/scheme_special";
 import { atWorks, BALLS, BALLS_MAX, BALLS_MATCH, ballDoes, ballSpots, ballsLeft, ballsView } from "../stadium/balls";
 import { Drain } from "./drain";
+import { GateDoors } from "./gatedoors";
 import { VarRoom } from "./varroom";
 import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
@@ -72,7 +73,7 @@ import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
-import { CELL, cellOf, dirIndex, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
+import { CELL, cellOf, dirIndex, EXTRA, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
 import { BLD_ART, buildings, placements, WorldArt, type Placement } from "./world";
 import { HoleView } from "./hole";
 import { Fx } from "./fx";
@@ -175,6 +176,10 @@ function pipWords(text: string): string {
   }
   return w.join(" ");
 }
+/** A footballer's blow, by what he's hitting with (football/ai.ts strike): his sheet for it, then the nearest he has. */
+/** Where in a blow's sheet it lands (the 4 Dec footballer sheets have a still lead-in), as a fraction of its frames. */
+const LANDS: Record<string, number> = { club: 0.82, swing: 0.6, throat: 0.82, gut: 0.82, hack: 0.6, stamp: 0.5 };
+const FB_BLOW: Record<string, string[]> = { club: ["club", "punch"], glass: ["club", "punch"], swing: ["swing", "kick"] };
 export class StadiumScene extends Phaser.Scene {
   /** Fight mode, the one-message slot, Ronson's orders, the bag's two tabs (WP3). */
   hands = new Hands(this);
@@ -416,6 +421,10 @@ export class StadiumScene extends Phaser.Scene {
     const a = this.audio, dx0 = v.x - by.x, dy0 = v.y - by.y, d0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / d0, dy = dy0 / d0;
     const near = (x: number, y: number) => Math.max(0, 1 - this.distTo(x, y) / 40);
     if (e.how === "behead") this.splatShow.set(v.id, performance.now() + StadiumScene.STAB_STAND);
+    // His own move for it, where the footballers have it: the slash across, the blade in low and up, hacking down at
+    // the neck, the flag driven in like a spear. (The lunge's thrust otherwise.)
+    const how = ({ throat: "throat", gut: "gut", behead: "hack", impale: "stab" } as Record<string, string>)[e.how];
+    if (how) { const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now(); if (this.bank.sheetReady(key, how)) { this.react.delete(by.id); this.react.set(by.id, { sheet: how, at: now, dur: how === "hack" ? 1600 : 1150, face: { x: v.x, y: v.y }, hold: { from: 420, ms: 500 } }); } }
     setTimeout(guarded("fbkill", () => {
       const w2 = this.s.actors[e.on]; if (!w2) return;
       const k = near(w2.x, w2.y);
@@ -430,6 +439,15 @@ export class StadiumScene extends Phaser.Scene {
         this.spray(w2.x, w2.y, 0.95, dx, dy, 16, 1.3);
         this.gutSpill(w2);
         for (let i = 1; i <= 6; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) { this.spray(w3.x, w3.y, 0.9, Math.random() - 0.5, Math.random() - 0.5, 3, 0.5); if (i % 2 === 0) this.pools.push({ x: w3.x, y: w3.y + 0.1, r: 0.05, max: 0.5, grow: 0.25 }); } }, i * 600);
+      } else if (e.how === "skull") {
+        // A hammer, a wrench, a brick, down on the crown: the head goes, as under Grozz's boot.
+        this.stamp({ who: e.on, by: e.by, punch: true });
+      } else if (e.how === "impale") {
+        // The corner flag in at the front and out of the back: a long spray out behind him, and the pool under him.
+        a.play("stab" as Clip, 0.5 + 0.5 * k, { rate: 0.6 }); a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.6 }); a.play("gore_spurt", 0.4 + 0.5 * k);
+        this.spray(w2.x, w2.y, 1.0, dx, dy, 40, 3.4);
+        for (let i = 1; i <= 5; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) this.spray(w3.x, w3.y, 0.9, dx, dy, Math.round(16 - i * 2), 2.2 - i * 0.3); }, i * 260);
+        this.pools.push({ x: w2.x + dx * 0.5, y: w2.y + dy * 0.5, r: 0.1, max: 1.9, grow: 0.8 });
       } else {
         a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.7 }); a.play("head_splat", 0.4 + 0.4 * k, { rate: 0.8 });
         this.flyHead(w2, dx, dy);
@@ -716,7 +734,7 @@ export class StadiumScene extends Phaser.Scene {
       case "mauled": f = ["mauled"]; break;
       case "dog_bite": f = ["dog"]; break;
       case "streak": f = ["streak"]; break;
-      case "pitch_invasion": f = ["invasion"]; break;
+      case "pitch_invasion": if (!s.actors[e.who]?.naked) f = ["invasion"]; break; // (a naked one is the streak's footage)
       case "fb_ball_exploded": f = ["ball_exploding"]; break;
       case "fb_choc_bite": f = ["ball_chocolate"]; break;
       case "fb_decoy_goal": f = ["ball_decoy"]; break;
@@ -725,7 +743,9 @@ export class StadiumScene extends Phaser.Scene {
       case "smoke": f = ["flares"]; break;
       case "fb_goal": if (e.by === pcId) f = ["twelfth"]; break;
     }
-    if (f) this.hl.want(f, s.tick, e.type.startsWith("fb_") ? 320 : 150);
+    // (A streak from a moment later: at the step onto the grass the camera still has the stand, and him at its foot.
+    // Filmed 4 Dec: the news had a stand and a steward, and the top of his head.)
+    if (f) this.hl.want(f, s.tick, e.type === "streak" ? 1800 : e.type.startsWith("fb_") ? 320 : 150);
   }
   /** The quick start's run to kick-off is under way (no calls ring through it). */
   quickSkip = false;
@@ -887,7 +907,7 @@ export class StadiumScene extends Phaser.Scene {
         // He's on his way to somebody: have the files for the blow here before he gets there (the first blow of
         // the match otherwise asks for them as it lands, and gets the lunge).
         const by = s.actors[e.by];
-        if (by) { const { base } = this.spriteFor(by); for (const k of ["punch", "kick", "headbutt", "stab"]) this.bank.srcOf(base, k); }
+        if (by) { const { base } = this.spriteFor(by); for (const k of ["punch", "kick", "headbutt", "stab", "club", "swing", "throat", "gut", "hack", "stamp"]) if ((EXTRA[base] ?? []).includes(k)) this.bank.srcOf(base, k); }
         break;
       }
       case "fb_assault": {
@@ -898,7 +918,10 @@ export class StadiumScene extends Phaser.Scene {
           const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now();
           // (The arm out held half a second at the moment it lands: the broadcast's cut takes a beat to arrive, and a
           // swing played straight through is over before anybody sees it. Critic, 3 Dec: "no frame shows a blow".)
-          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: 1150, face: { x: e.x, y: e.y }, hold: { from: 380, ms: 550 } }); }
+          // (Each weapon its own: a hammer comes down, a pole is swung, a bottle is brought down like a hammer. Where
+          // the footballers haven't the sheet yet, the nearest they have.)
+          const sheet = (FB_BLOW[e.kind] ?? [e.kind]).find((k) => this.bank.sheetReady(key, k));
+          if (sheet) { this.react.delete(by.id); this.react.set(by.id, { sheet, at: now, dur: 1150, face: { x: e.x, y: e.y }, hold: { from: 380, ms: 550 } }); }
           else this.lunge.set(by.id, { dx: e.x - by.x, dy: e.y - by.y, at: now });
         }
         if (e.fatal) break;
@@ -914,7 +937,8 @@ export class StadiumScene extends Phaser.Scene {
         const by = s.actors[e.by], v = s.actors[e.on], now = performance.now();
         if (by && v) {
           const head = this.headOf(v), { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc);
-          if (this.bank.sheetReady(key, "kick")) { this.react.delete(by.id); this.react.set(by.id, { sheet: "kick", at: now, dur: 700, face: head, hold: { from: 260, ms: 260 } }); }
+          const boot = ["stamp", "kick"].find((k) => this.bank.sheetReady(key, k));
+          if (boot) { this.react.delete(by.id); this.react.set(by.id, { sheet: boot, at: now, dur: boot === "stamp" ? 1000 : 700, face: head, hold: { from: 260, ms: 260 } }); }
           if (!e.final) setTimeout(guarded("headstamp", () => {
             const k = near(head.x, head.y, 40);
             if (k > 0) { a.play("stomp_crunch", 0.4 + k * 0.6, { rate: 1.1 + e.n * 0.1 }); a.play("punch", 0.3 * k, { rate: 0.6 }); }
@@ -932,7 +956,8 @@ export class StadiumScene extends Phaser.Scene {
         if (by && v) {
           const head = this.headOf(v), at = e.part === "face" || e.part === "eyes" || e.part === "nose" || e.part === "ear" ? head : { x: v.x, y: v.y };
           const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc);
-          if (this.bank.sheetReady(key, "stab")) { this.react.delete(by.id); this.react.set(by.id, { sheet: "stab", at: now, dur: 800, face: at, hold: { from: 300, ms: 350 } }); }
+          const cut = ["hack", "stab"].find((k) => this.bank.sheetReady(key, k));
+          if (cut) { this.react.delete(by.id); this.react.set(by.id, { sheet: cut, at: now, dur: cut === "hack" ? 1300 : 800, face: at, hold: { from: 300, ms: 350 } }); }
           setTimeout(guarded("mutilate", () => {
             const k = near(at.x, at.y, 40);
             if (k > 0) { a.play("stab" as Clip, 0.35 + k * 0.5, { rate: 0.9 + Math.random() * 0.25 }); a.play("flesh_rip", 0.3 + k * 0.5, { minGap: 0.2, rate: 0.8 + Math.random() * 0.3 }); }
@@ -1590,6 +1615,13 @@ export class StadiumScene extends Phaser.Scene {
   static readonly ROOM_OUT = 1.1;
   /** The room the camera last framed (its zoom is snapped when this changes). */
   framedRoom: string | null = null;
+  /** For the 3D street doors (three/doorleaves.ts): is anybody up and about in this box; and a door going, heard near him. */
+  // (Him from a little further out, so his door is seen to start opening before the dip into the room.)
+  doorNear = (x0: number, y0: number, x1: number, y1: number): boolean => { const as = this.s.actors, pc = this.pc; if (pc && pc.x > x0 && pc.x < x1 && pc.y > y0 && pc.y < y1 + 0.6 && !pc.hiddenIn) return true; for (const id in as) { const a = as[id]; if (a.x > x0 && a.x < x1 && a.y > y0 && a.y < y1 && !a.dead && !a.hiddenIn) return true; } return false; };
+  doorSound = (open: boolean, x: number, y: number, clip?: Clip): void => {
+    const pc = this.pc, d = pc ? Math.hypot(pc.x - x, pc.y - y) : 99;
+    if (d < 9) this.audio.play(clip ?? (open ? ("op_door" as Clip) : "car_door"), (clip ? 0.45 : open ? 0.32 : 0.2) * (1 - d / 12), { minGap: open ? 0.5 : 0.7, rate: open || clip ? 1 : 0.85 });
+  };
   enterRoom(id: string | null) {
     const first = this.roomId === null && id === null;
     this.roomId = id;
@@ -1730,7 +1762,7 @@ export class StadiumScene extends Phaser.Scene {
     }
     // Ideas: the first time you're near something with possibilities, a thought for the notes.
     if (this.curiosFor !== this.game2) { this.curiosFor = this.game2; this.curios = new Set(); }
-    if (!this.callOn && !this.sheetKind && !pc.heldBy && !pc.hiddenIn && now - this.itemCardAt > 6000 && this.s.tick > 60 * 8 && !(this.pcLine && this.pcLine.until > now)) {
+    if (!this.callOn && !this.sheetKind && !pc.heldBy && !pc.hiddenIn && now - this.itemCardAt > 6000 && this.s.tick > 60 * 8 && !(this.pcLine && this.pcLine.until > now) && !this.streakOn()) {
       const c = curioHere(this.w, pc, this.curios);
       if (c) {
         this.curios.add(c.id); this.itemCardAt = now;
@@ -1790,6 +1822,7 @@ export class StadiumScene extends Phaser.Scene {
   /** One-off view hints. */
   flags: Record<string, number> = {};
   doorway = new Doorway();
+  gateDoors = new GateDoors();
   gateFlash: Record<string, number> = {};
   /** Showing your ticket: it goes into the reader, a beep and a green light, and the flaps clunk
    *  back (or a buzz and a red light). A beat you see and hear, not just a line of text. */
@@ -2078,7 +2111,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.s.tick % 30 === 0) this.directJob();
     });
     // In the gate-rush crush for the first time: Grozz clocks it.
-    if (!this.flags.crushSaid && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
+    if (!this.flags.crushSaid && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick && !this.streakOn() && !this.finale.on && !this.s.stadium!.custody) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
     const st = this.s.stadium!;
     // The step is guarded like the rest: if it faults, the picture and the buttons still get their turn. A step
     // that faults frame after frame cannot be put right from here, but it is recorded as what it is (the tick
@@ -3148,7 +3181,8 @@ export class StadiumScene extends Phaser.Scene {
     // Onto the pitch while the game's on: slow motion, a push-in, the whole ground reacting.
     if (ar.pitch && ar.id === "pitch" && live && !this.cineDone.has(key + "invade")) {
       this.cineDone.add(key + "invade");
-      this.startCine(1800, { focus: { x: pc.x + pc.vx * 0.8, y: pc.y + pc.vy * 0.8 }, zoomAdd: 1, slow: 900, caption: "Pitch invader" });
+      // (Naked, no caption: the booth is already saying what he is, and that is the one line of writing. naked.ts.)
+      this.startCine(1800, { focus: { x: pc.x + pc.vx * 0.8, y: pc.y + pc.vy * 0.8 }, zoomAdd: 1, slow: 900, caption: pc.naked ? "" : "Pitch invader" });
       this.audio.play("crowd_jeer", 0.9, { minGap: 5 }); this.audio.play("goal_roar", 0.5, { minGap: 5 });
     }
   }
@@ -3417,7 +3451,7 @@ export class StadiumScene extends Phaser.Scene {
       // Doors that are doors: a steel staff door (standing open when it's open), the players' double doors.
       const doorKind = wl.gate === "playersdoor" ? "door_players" : wl.gate === "officedoor" || wl.gate === "staffdoor" || wl.gate === "sidegate" ? (open ? "door_open" : "door_shut") : null;
       if (sprites && doorKind && this.textures.exists(`k-${doorKind}`)) {
-        const dk = `k-${doorKind}`, dx = wl.x + wl.w / 2, dy = wl.y + wl.h, id = `door-${wl.gate}`;
+        const dx = wl.x + wl.w / 2, dy = wl.y + wl.h, id = `door-${wl.gate}`, dk = this.gateDoors.pick(this.textures, wl.gate!, doorKind, !!open, performance.now(), (o) => this.doorSound(o, dx, dy)); // (seen to swing: gatedoors.ts)
         things.push({ d: dy + 0.02, draw: () => {}, spr: (dep) => {
           let im = this.worldSprites.get(id) as Phaser.GameObjects.Image | undefined;
           if (!im) { im = this.add.image(0, 0, dk).setOrigin(0.5, 1); this.worldSprites.set(id, im); }
@@ -4373,7 +4407,7 @@ export class StadiumScene extends Phaser.Scene {
     // (Back from a cut-away, the first four seconds are the strap's and the badges': a passer-by's tip arrived with the
     // chain's strap and the NEWS. Critic, 4 Dec.)
     const justBack = !!this.cutEnd && performance.now() - this.cutEnd.at < 4000;
-    const others = gob ? [gob] : [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local")) && !(justBack && !beatIds.includes(a.id))).slice(0, pcTalk ? (this.hands?.fighting ? 0 : 1) : (this.hands?.fighting ? 1 : 2));
+    const others = gob ? [gob] : [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local")) && !(justBack && !beatIds.includes(a.id))).slice(0, pcTalk ? (this.hands?.fighting ? 0 : 1) : (this.hands?.fighting || this.streakOn() ? 1 : 2)); // (a streak: one voice beside the commentators')
     // (In a fight one voice at a time: his, else one other. Two bubbles over a brawl was too much. Critic, 4 Dec.)
     // (Under the end-of-him card nobody speaks: the word and its one line are the writing.)
     const talkers = document.body.classList.contains("deadcard") ? [] : document.body.classList.contains("ending-him") ? (pcTalk ? [pc!] : []) : [...(pcTalk && !gob ? [pc!] : []), ...others].slice(0, this.bubbles.length);
@@ -4702,6 +4736,7 @@ export class StadiumScene extends Phaser.Scene {
       this.blds = buildings(VENUE);
       this.stadiumFront(VENUE.id !== "sf" ? -57 : -56.5, VENUE.id !== "sf" ? 56.5 : 57);
       // The props and icons on one sheet: one draw call for the lot.
+      this.gateDoors.make(this.textures);
       st.bridge.pack(this.textures.getTextureKeys().filter((k) => (/^(k-|ico)/.test(k) && !k.endsWith("-src")) || /^k-(hamper|canopy|headless_\w+|window\w*)-src$/.test(k) || k === "floodlight").map((k) => this.textures.get(k).getSourceImage() as HTMLImageElement));
       st.build({ venue: VENUE, walls: SOLID, areas: AREAS, blds: this.blds, glows: this.doorGlows(),
         image: (key) => (this.textures.exists(key) ? (this.textures.get(key).getSourceImage() as HTMLImageElement) : null) });
@@ -4783,7 +4818,7 @@ export class StadiumScene extends Phaser.Scene {
     if (rings) rings.setHidden(footage || film);
     st.render({ midX: cam.scrollX + cam.width / 2, midY: cam.scrollY + cam.height / 2, width: cam.width, height: cam.height, zoom: cam.zoom,
       room: this.roomShown, inside: this.insNow, outdoors: wet, time: performance.now() / 1000,
-      gateOpen: (id) => !!stad.gates[id] && stad.gates[id].until > s.tick });
+      gateOpen: (id) => !!stad.gates[id] && stad.gates[id].until > s.tick, near: this.doorNear, doorSound: this.doorSound });
     if (footage) { this.hl.under(st.canvas); if (rings && !film) { rings.setHidden(false); st.redraw(); } }
   }
 
@@ -4967,7 +5002,8 @@ export class StadiumScene extends Phaser.Scene {
       }
       const meta = this.world.base[p.key];
       if (!meta) continue;
-      const key = `k-${p.key}`, tex = this.textures.get(key).getSourceImage() as HTMLCanvasElement;
+      // (The staff door's steel doors are seen to swing open with its gate, and shut again: gatedoors.ts. The gate's own picture makes the sound.)
+      const sg = p.key === "staffdoor" ? this.s.stadium!.gates.staffdoor : null, key = sg !== null ? this.gateDoors.pick(this.textures, "prop-staffdoor", "staffdoor", !!sg && sg.until > this.s.tick, performance.now(), () => {}) : `k-${p.key}`, tex = this.textures.get(key).getSourceImage() as HTMLCanvasElement;
       const wM = (meta.right - meta.left + 1) / S, hM = meta.foot / S;
       let ox = (meta.left + meta.right + 1) / 2 / tex.width;
       if (p.flip) ox = 1 - ox;
@@ -5086,8 +5122,8 @@ export class StadiumScene extends Phaser.Scene {
         (newArt ? [-6, 0, 6].map((x) => (VENUE.id === "sf" ? -x : x)) : xs).forEach((x, i) => {
           const gt = newArt ? (VENUE.id === "sf" ? gateOf[2 - i] : gateOf[i]) : ["turnstile1", "turnstile2", "turnstile2", "turnstile3"][i], g = this.s.stadium!.gates[gt];
           const open = (!!g && g.until > tick2) || (this.gateFlash[gt] ?? 0) > performance.now();
-          const k = this.textures.exists("k-turnstile_shut") ? (open ? "k-turnstile_open" : "k-turnstile_shut") : "k-turnstile";
-          const ft = this.world.base[k.slice(2)] ?? tx;
+          const k = this.textures.exists("k-turnstile_shut") ? this.gateDoors.pick(this.textures, gt, "turnstile", open, performance.now(), (o) => { if (!o) this.doorSound(o, x, 45, "turnstile_clunk"); }) : "k-turnstile"; // (the flaps fold: gatedoors.ts)
+          const ft = this.world.base[k.slice(2)] ?? this.world.base.turnstile_shut ?? tx;
           image(`tst${i}`, k).setOrigin(0.5, ft.foot / 160).setPosition(Math.round(P.sx(x, 45)), Math.round(P.sy(x, 45))).setDepth(dep + 0.01).setAlpha(nearF ? 0.45 : 1);
         });
       } });
@@ -5139,7 +5175,9 @@ export class StadiumScene extends Phaser.Scene {
     const out = this.spriteFor0(a);
     // (The film after a win: the two women who have taken their shirts off are drawn without them.)
     if (out.base === "woman" && this.afterparty.bare(a.id) && this.bank.hasRot("womanbare")) { out.base = "womanbare"; out.rc = { skin: out.rc.skin }; }
-    if (!this.bank.has(out.base) && out.base !== "womanbare") out.base = out.base === "police" ? "steward" : "fan";
+    // (And the England players in their own scene of it, whose shirts are off too.)
+    if (out.base === "england" && this.afterparty.bare(a.id) && this.bank.hasRot("englandbare")) { out.base = "englandbare"; out.rc = {}; }
+    if (!this.bank.has(out.base) && out.base !== "womanbare" && out.base !== "englandbare") out.base = out.base === "police" ? "steward" : "fan";
     if (out.base === "steward" && a.npc?.job === "police" && !out.rc.vest) out.rc = { vest: 0x1c2a4a };
     // A stick-on moustache and a wig are painted into the frames themselves, so they sit on the head
     // whichever way he turns and however he moves.
@@ -5359,7 +5397,7 @@ export class StadiumScene extends Phaser.Scene {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
       const n = this.frames(`${key}-${re.sheet}`), t = now - re.at, h = re.hold;
       // (A blow: up to the frame it lands on, held there, then the rest.)
-      const c = Math.min(n - 2, Math.round(n * 0.68)), f = !h ? Math.floor((t / re.dur) * n)
+      const c = Math.min(n - 2, Math.round(n * (LANDS[re.sheet] ?? 0.68))), f = !h ? Math.floor((t / re.dur) * n)
         : t < h.from ? Math.floor((t / h.from) * c) : t < h.from + h.ms ? c : c + 1 + Math.floor(((t - h.from - h.ms) / Math.max(1, re.dur - h.from - h.ms)) * (n - c - 1));
       const d = re.face ? dirIndex(Math.atan2(re.face.y - a.y, re.face.x - a.x)) : di;
       sp.setTexture(`${key}-${re.sheet}`, d * n + Math.max(0, Math.min(n - 1, f)));
@@ -5611,9 +5649,9 @@ export class StadiumScene extends Phaser.Scene {
     if (e.type === "fb_assault") {
       // A punch, a boot, the head: shown now and then (the cut-away's 40-second rule); a blade is fb_stabbed.
       if (e.fatal) return;
-      const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" };
+      const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS", glass: e.item === "pint_glass" ? "GLASSES" : "BOTTLES", club: `TAKES A ${(e.item ?? "HAMMER").replace("_", " ").toUpperCase()} TO`, swing: `TAKES A ${(e.item ?? "CHAIR").replace("_", " ").toUpperCase()} TO` };
       cap = e.official ? `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} ${nm(e.on)}`;
-    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : e.how === "throat" ? `${nm(e.by)} CUTS ${nm(e.on)}'S THROAT` : e.how === "gut" ? `${nm(e.by)} GUTS ${nm(e.on)}` : e.how === "behead" ? `${nm(e.by)} CUTS ${nm(e.on)}'S HEAD OFF` : `${nm(e.by)} STABS ${nm(e.on)}`;
+    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : e.how === "throat" ? `${nm(e.by)} CUTS ${nm(e.on)}'S THROAT` : e.how === "gut" ? `${nm(e.by)} GUTS ${nm(e.on)}` : e.how === "behead" ? `${nm(e.by)} CUTS ${nm(e.on)}'S HEAD OFF` : e.how === "skull" ? `${nm(e.by)} CAVES ${nm(e.on)}'S HEAD IN` : e.how === "impale" ? `${nm(e.by)} RUNS ${nm(e.on)} THROUGH WITH THE CORNER FLAG` : `${nm(e.by)} STABS ${nm(e.on)}`;
     else if (e.type === "fb_headstamp") { const v = s.actors[e.on]; if (v) { x = v.x; y = v.y; } cap = `${nm(e.by)} STAMPS ON ${nm(e.on)}'S HEAD`; }
     else if (e.type === "fb_clattered") {
       const v = s.actors[e.on];
@@ -6425,7 +6463,8 @@ export class StadiumScene extends Phaser.Scene {
   private hintWaits = new Map<string, number>();
   hint(text: string, ms = 2600, urgent = false) {
     // (Not over a hand on his collar: it waits for the moment to finish.)
-    if (this.finale.on) { setTimeout(() => this.hint(text, ms), 900); return; }
+    // (Nor over a streak: the commentators have the floor, and their line is the one piece of writing. naked.ts.)
+    if (this.finale.on || this.streakOn()) { setTimeout(() => this.hint(text, ms), 900); return; }
     // (Nor over a fight: the fight film, 4 Dec, had a toast, a card, a hint and a KO on one frame. It waits a few
     // seconds for him to stop swinging, and if he hasn't by then it was not worth saying.)
     // (Unless it is about the fight: what a raised guard means is no use once the fight is over.)
@@ -7406,13 +7445,13 @@ export class StadiumScene extends Phaser.Scene {
     return opts.filter((o) => { const t = who(o); return !t || t === focus || place(o); });
   }
   /** Do it once nobody beside him is in the middle of a line that matters (a witness's shout, a scheme's line): the
-   *  tick and his own mutter wait their turn. Six seconds at most. (Critic, 3 Dec, twice: the chip and the bubble up
-   *  together at the one moment that mattered.) */
+   *  tick and his own mutter wait their turn. Six seconds at most (half a minute while a streak, or a hand on his
+   *  collar, has the screen). (Critic, 3 Dec, twice: the chip and the bubble up together at the one moment that mattered.) */
   whenQuiet(fn: () => void): void {
     const go = (tries: number) => {
       const pc = this.pc, t = this.s.tick;
       const busy = !!pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && !!a.npc?.bubble && a.npc.bubble.until > t && (a.npc.told ?? 0) > t && Math.hypot(a.x - pc.x, a.y - pc.y) < 16);
-      if (busy && tries > 0) setTimeout(() => go(tries - 1), 700); else fn();
+      if ((busy && tries > 0) || ((this.streakOn() || this.finale.on) && tries > -40)) setTimeout(() => go(tries - 1), 700); else fn();
     };
     setTimeout(() => go(8), 300);
   }
@@ -7721,7 +7760,8 @@ export class StadiumScene extends Phaser.Scene {
       <dl class="facts"><dt>Gets you into</dt><dd>${inf.opens.map(esc).join(" · ")}</dd><dt>Seen through by</dt><dd>${inf.watched.map(esc).join(" · ") || "Nobody"}</dd></dl>
       ${inf.perk ? `<p class="perk">${esc(inf.perk)}</p>` : ""}
       <div class="rail">${rail || `<p class="dim">Nothing to put on. The charity shop's got frocks and wigs; the army surplus has the rest.</p>`}</div>
-      <div class="row quiet">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div>`, false);
+      <div class="row quiet">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div>
+      <p class="does">${esc(whatItDoes(this.w, pc, { label: "", priority: 1, action: { verb: pc.naked ? "dress" : "strip", actor: pc.id } }))}</p>`, false);
     this.drawMirror();
     // He turns round slowly, so you see the back of the wig too.
     clearInterval(this.mirrorTimer);
@@ -8131,8 +8171,7 @@ export class StadiumScene extends Phaser.Scene {
       case "post_left": if (!e.ambient && this.s.stadium!.chain?.by === this.s.stadium!.pc) setTimeout(() => this.ruleCard("post", "People leave their post to fix a problem.", "Stewards, staff, Steve, Lenny, Wally: give them a problem and they go. Instinct now shows who's stood at a post."), 1800); break;
       case "secret": this.toastTick(`★ Found: ${e.title}`); this.audio.blip("done"); this.tick("secret"); break;
       case "stripped": if (e.by === pcId) this.hint("Starkers. Every steward who sees you will have you for indecent exposure. The pitch is right there."); break;
-      case "streak": this.tick("streak"); this.hint("A streaker! They've stopped the match."); this.audio.play("goal_roar", 0.7, { minGap: 3 }); this.crowdUpUntil = performance.now() + 5000; this.crowdUpSide = "all"; break;
-      case "streak_over": if (e.caught) this.hint("Caught. With everything out."); break;
+      case "streak": this.tick("streak"); this.audio.play("goal_roar", 0.7, { minGap: 3 }); this.crowdUpUntil = performance.now() + 5000; this.crowdUpSide = "all"; break;
       case "guard_aside": this.hint(`The police have taken ${nm(e.who)} aside for a word. His post's empty.`); break;
       case "radio_decoy": this.audio.play("radio_squelch", 0.8); this.hint(e.rumbled ? "\"Who is this? Identify yourself.\" They're on to you." : e.sent ? `"All units to ${e.to}." ${e.sent} steward${e.sent > 1 ? "s" : ""} on their way.` : "\"Received.\" Nobody near enough to go."); break;
       case "boxer_done": this.hint("Brendan's done him. Fifty quid well spent."); this.tick("boxer"); break;
@@ -8199,9 +8238,13 @@ export class StadiumScene extends Phaser.Scene {
     this.toastTick(`✓ ${m.text}${r.ok ? `  +£${REWARDS[id]}` : ""}`);
     if (r.ok) setTimeout(() => { this.audio.play("kaching", 0.7); const money = $("money"); money.classList.remove("earned"); void money.offsetWidth; money.classList.add("earned"); }, 350);
   }
+  /** Naked on the pitch with the match stopped (naked.ts): notes and tips wait, so the commentary is what is read. */
+  streakOn(): boolean { return (this.s.stadium?.flags.streaking ?? 0) > 0; }
   toastTick(text: string, tries = 0) {
     // (Not over a fight: it is paid when he stops swinging.)
     if (this.hands?.fighting && tries < 12) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
+    // (Nor over a streak or the tackle that ends it: paid when he has been brought down.)
+    if ((this.streakOn() || this.finale.on) && tries < 40) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     const el = document.createElement("div");
     el.className = "ticked"; el.textContent = text;
     $("app").appendChild(el);

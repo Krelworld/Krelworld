@@ -107,6 +107,7 @@ elif cmd == "sheets":
         by = {d["direction"]: d["frames"] for d in a["directions"]}
         if not all(d in by for d in rows): print("skip incomplete", a["display_name"], sorted(by)); continue
         if len(sys.argv) > 4 and sys.argv[4] == "anims" and a["display_name"] in ("walk",): continue
+        if os.environ.get("ANIMS") and a["display_name"] not in os.environ["ANIMS"].split(","): continue
         n = max(len(v) for v in by.values())
         out = Image.new("RGBA", (W * n, Hh * len(rows)))
         for r_, d in enumerate(rows):

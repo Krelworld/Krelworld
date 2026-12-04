@@ -285,7 +285,8 @@ export class Announcer {
         else this.out({ t: e.t, text: "Would supporters please refrain from setting off flares.", src: "tannoy", big: false, key: "flares" });
         break;
       case "pitch_invasion":
-        this.once(`inv${Math.floor(e.t / 1800)}`, "There appears to be a spectator on the pitch.", "commentary", true);
+        // (Not for a naked one: the booth has its own, longer, say on a streaker. naked.ts, present.ts.)
+        if (!s.actors[e.who]?.naked) this.once(`inv${Math.floor(e.t / 1800)}`, "There appears to be a spectator on the pitch.", "commentary", true);
         break;
       case "fb_intruder_kick":
         if (e.actor === pc) this.once(`kick${Math.floor(e.t / 600)}`, "A spectator has kicked the ball. We have not received confirmation of a substitution.", "commentary", true);

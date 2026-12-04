@@ -328,7 +328,7 @@ test("three lines and a knife: give it him and, in play, he stabs one of theirs 
     pc.x = man.x + 1; pc.y = man.y;
     const o = options(w, pc, null).find((x) => x.label === "Give him the knife");
     assert.ok(o, options(w, pc, null).map((x) => x.label).join(" | "));
-    assert.equal(whatItDoes(w, pc, o!), "He's coked up: he goes looking for one of theirs with it, and whoever he gets to is dead.");
+    assert.equal(whatItDoes(w, pc, o!), "He's coked up: he goes looking for one of theirs with it. Whoever he gets to is dead.");
     assert.equal(dispatch(w, o!.action!).ok, true);
     assert.equal(knife.loc.k, "hand"); man = s.actors[(knife.loc as any).a];
     assert.ok(man.fb && man.fb.team === 0 && Math.hypot(man.x - pc.x, man.y - pc.y) < 1.8, "the nearest of them");
@@ -351,6 +351,43 @@ test("three lines and a knife: give it him and, in play, he stabs one of theirs 
     assert.ok(ev.some((e) => (/^fb_foul(_missed|_unjudged)?$/.test(e.type) || e.type === "fb_var_start" && e.what === "conduct") && e.by === man.id), `a foul, seen or not: ${ev.filter((e) => /foul|ref_down|halt|stabbed|var/.test(e.type)).map((e) => e.type + ":" + e.by).join(" ")} phase ${s.match!.phase}`);
   } finally { setPace({ kickoffAt: 330, calm: false }); }
 });
+
+// Owner, 4 Dec: "allow footballers to be given any weapon, each with its own attack animation".
+for (const [def, label] of [["hammer", "Give him the hammer"], ["bottle", "Give him the bottle"], ["corner_flag", "Give him the corner flag"]] as const) {
+  test(`three lines and a ${def}: give it him and he goes at one of theirs with it, his own way`, () => {
+    setPace({ kickoffAt: 20, calm: true });
+    try {
+      const g = createGame(`special-${def}`), w = g.w, s = w.state, pc = s.actors[s.stadium!.pc], ev = events(g);
+      const eng = s.match!.teams[0].squad.map((id) => s.actors[id]).filter((a) => a.fb!.status === "playing" && a.fb!.role !== "GK");
+      s.stadium!.mstates = [{ id: "talk", kind: "kill", team: 0, who: eng.map((a) => a.id), group: "special", from: s.tick, cause: "Home Advantage" }];
+      const it = spawnItem(s, def, { k: "pocket", a: pc.id });
+      pc.x = eng[5].x + 1; pc.y = eng[5].y;
+      const o = options(w, pc, null).find((x) => x.label === label);
+      assert.ok(o, options(w, pc, null).map((x) => x.label).join(" | "));
+      assert.match(whatItDoes(w, pc, o!), /^He's coked up: he goes looking for one of theirs with it\. /, "says what it does");
+      assert.ok(!options(w, pc, null).some((x) => x.label === "Give him the knife"), "no knife on offer without one");
+      assert.equal(dispatch(w, o!.action!).ok, true);
+      const man = s.actors[(it.loc as any).a];
+      assert.equal(it.loc.k, "hand"); assert.ok(man.fb && man.fb.team === 0);
+      pc.x = -60; pc.y = 60;
+      let k = 0;
+      while (s.match!.phase !== "live" && k++ < 60 * 900) stepGame(g);
+      const opp = s.match!.teams[1].squad.map((id) => s.actors[id]).find((a) => a.fb!.status === "playing" && a.fb!.role !== "GK")!;
+      // (Up to a minute and a quarter: all of them on the KILL talk, another may refuse a card and do the referee
+      // first, and play stops for that. authority.ts defies.)
+      let n = 0;
+      while (!ev.some((e) => e.type === "fb_assault" && e.by === man.id) && n++ < 60 * 75) { if (s.match!.phase === "live") { opp.x = man.x + 1; opp.y = man.y; } stepGame(g); }
+      const hit = ev.find((e) => e.type === "fb_assault" && e.by === man.id)!;
+      assert.ok(hit, `he went at somebody: item ${JSON.stringify(it.loc)} ${ev.filter((e) => e.by === man.id || e.who === man.id).map((e) => e.type).slice(-12).join(" ")}`);
+      assert.equal(hit.item, def, "with it");
+      assert.equal(hit.kind, def === "hammer" ? "club" : def === "bottle" ? "glass" : "swing", "his own way of using it");
+      const st = ev.find((e) => e.type === "fb_stabbed" && e.by === man.id);
+      if (st) { assert.equal(st.how, def === "corner_flag" ? "impale" : "skull"); assert.ok(s.actors[st.on].dead); }
+      if (def === "bottle") assert.equal(it.loc.k, "gone", "a bottle goes over a head once");
+      if (def === "corner_flag" && st) assert.equal(it.loc.k, "ground", "and the flag's left in him");
+    } finally { setPace({ kickoffAt: 330, calm: false }); }
+  });
+}
 
 // ---- Owner, 4 Dec: "tap a hatch then choose the item; coke never snorted by a tap near a pipe". ----
 test("at a hatch the machine lists everything on him it takes, each with what it does; and no line by the plant", () => calm(() => {

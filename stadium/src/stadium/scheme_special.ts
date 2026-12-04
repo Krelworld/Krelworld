@@ -26,6 +26,7 @@
 //   got_away / got_home     the token (1..5, the table's order) that side is playing on, 0 for none;
 //   done_away / done_home   the tick a serving first reached that side.
 import type { World } from "../core/world";
+import { pick } from "../core/rng";
 import type { Action, Actor, Item } from "../core/types";
 import { sickenPlayer } from "../football/api";
 import { canPocket, moveItem, spawnItem, pocketSlots } from "../core/items";
@@ -363,18 +364,32 @@ function actions(): SchemeAction[] {
     // (There was a lever to flush the wrong pipe while the drinks waited. They don't wait now: owner, 3 Dec, the
     // pipe's payoff runs straight on into the drinks being poured and drunk.)
   }
-  // He asked for one (afterLine): a man out for blood, a knife in Grozz's pocket, and a yard between them.
-  out.push({ id: "arm", label: "Give him the knife", hint: "He's coked up: he goes looking for one of theirs with it, and whoever he gets to is dead.", priority: 74,
-    can: (w, pc) => (pc.id === w.state.stadium!.pc && bladeOf(w, pc) && armable(w, pc) ? null : "no"),
+  // He asked for one (afterLine): a man out for blood, a weapon in Grozz's pocket, and a yard between them. Any weapon:
+  // each one is used its own way (football/ai.ts armOf), and the button says how before it's pressed.
+  ARMS.forEach(([def, name, what], k) => out.push({ id: def === "knife" ? "arm" : `arm_${def}`, label: `Give him the ${name}`, hint: `He's coked up: he goes looking for one of theirs with it. ${what}`, priority: 74 - k * 0.01,
+    can: (w, pc) => (pc.id === w.state.stadium!.pc && armOf(w, pc, def) && armable(w, pc) ? null : "no"),
     run: (w, pc) => {
-      const k = bladeOf(w, pc)!, f = armable(w, pc)!;
-      moveItem(w.state, k.id, { k: "hand", a: f.id });
-      if (f.npc) say0(w, f, f.fb!.team === 0 ? "Now we win. Now we definitely win." : "Thank you, English. Very kind.", 3);
-      w.bus.emit({ type: "special_armed", t: w.state.tick, by: pc.id, to: f.id, team: f.fb!.team, item: k.id });
-    } });
+      const it = armOf(w, pc, def)!, f = armable(w, pc)!;
+      moveItem(w.state, it.id, { k: "hand", a: f.id });
+      if (f.npc) say0(w, f, f.fb!.team === 0 ? (def === "knife" ? "Now we win. Now we definitely win." : pick(w.state.rng.world, ARM_THANKS)) : "Thank you, English. Very kind.", 3);
+      w.bus.emit({ type: "special_armed", t: w.state.tick, by: pc.id, to: f.id, team: f.fb!.team, item: it.id });
+    } }));
   return out;
 }
-const bladeOf = (w: World, pc: Actor): Item | undefined => carried(w, pc).find((i) => i.def === "knife");
+/** What he can hand over, the name on the button, and what it will do (said before it's pressed). */
+const ARMS: [string, string, string][] = [
+  ["knife", "knife", "Whoever he gets to is dead."],
+  ["hammer", "hammer", "Down on the head: most don't get up."],
+  ["wrench", "wrench", "Across the skull: half of them don't get up."],
+  ["brick", "brick", "Into the face: some don't get up."],
+  ["corner_flag", "corner flag", "Run through on the pole, most of them."],
+  ["bottle", "bottle", "Smashed over a head, once."],
+  ["pint_glass", "pint glass", "Glassed in the face, once."],
+  ["chair", "chair", "Broken over somebody, once."],
+  ["pool_cue", "pool cue", "Snapped across somebody, once."],
+];
+const ARM_THANKS = ["Oh, you beauty.", "Right. Who's first?", "Cheers, big man. Watch this.", "This is going in my autobiography."];
+const armOf = (w: World, pc: Actor, def: string): Item | undefined => carried(w, pc).find((i) => i.def === def);
 /** A footballer on the coke (his side wired, or on the KILL talk: three lines), hands empty, within reach. */
 function armable(w: World, pc: Actor): Actor | undefined {
   const s = w.state, l = s.stadium?.mstates ?? [];

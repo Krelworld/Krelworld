@@ -4,7 +4,7 @@ import { DT, type Actor } from "../core/types";
 import { clamp, pointSegment } from "../core/vec";
 import type { World } from "../core/world";
 import { maybePhantomFoul } from "./authority";
-import { hasProp } from "../core/items";
+import { hasProp, moveItem } from "../core/items";
 import { queueSub } from "./restarts";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH, TUNE } from "./config";
@@ -405,7 +405,7 @@ function butcher(w: World, m: MatchState, a: Actor): boolean {
 
 /** In him, in the middle of play. He goes down and stays down; he's carried off at the next stoppage, and the referee,
  *  if he sees it, sends the other one off (with the knife still in his hand). */
-function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
+function stab(w: World, m: MatchState, a: Actor, victim: Actor, forced?: string): void {
   const tick = w.state.tick, vf = victim.fb!;
   vf.stunUntil = Math.max(vf.stunUntil, tick + 60 * 40);
   victim.vx = victim.vy = 0;
@@ -415,9 +415,9 @@ function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
   const mm = m.mods?.team[a.fb!.team].men?.[a.id];
   // How (owner, 4 Dec: "there should also be throat slitting, gutting and decapitation"): in, across the throat, opened
   // up, or the head off. With the head off there's nothing left to carry on at.
-  const r = rnd(w.state.rng.match), how = r < 0.25 ? "stab" : r < 0.55 ? "throat" : r < 0.8 ? "gut" : "behead";
-  if (how === "behead") { victim.splat = tick; }
-  const stays = how !== "behead" && chance(w.state.rng.match, mm?.talk === "kill" ? 0.55 : 0.35);
+  const r = rnd(w.state.rng.match), how = forced ?? (r < 0.25 ? "stab" : r < 0.55 ? "throat" : r < 0.8 ? "gut" : "behead");
+  if (how === "behead" || how === "skull") { victim.splat = tick; }
+  const stays = !forced && how !== "behead" && chance(w.state.rng.match, mm?.talk === "kill" ? 0.55 : 0.35);
   // (A second between the thrust and the first cut: the stab gets its own beat. Critic, 3 Dec.)
   if (stays) a.fb!.butcher = { on: victim.id, until: tick + Math.round(rndRange(w.state.rng.match, 7, 9) * 60), next: tick + 60, n: 0 };
   w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y, stays, how });
@@ -428,16 +428,28 @@ function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
   vf.carryAt = tick + 60 * 12;
 }
 
+/** Whatever he has been handed (owner, 4 Dec: "give footballers any weapon, each with its own attack animation"), and
+ *  what he does with it: a blade goes in; a hammer, a wrench or a brick comes down on the head; a bottle or a glass is
+ *  broken over it; a chair, a cue or a corner flag is swung. */
+export type ArmKind = "stab" | "club" | "glass" | "swing";
+export function armOf(w: World, a: Actor): { kind: ArmKind; def: string; id: string } | null {
+  const it = a.hand ? w.state.items[a.hand] : undefined;
+  if (!it || it.loc.k !== "hand" || !hasProp(it, "weapon")) return null;
+  const kind: ArmKind = hasProp(it, "sharp") ? "stab" : it.def === "bottle" || it.def === "pint_glass" ? "glass" : it.def === "chair" || it.def === "pool_cue" || it.def === "corner_flag" ? "swing" : "club";
+  return { kind, def: it.def, id: it.id };
+}
+/** How likely a blow with it is to kill: a blade always; a hammer to the head, or a corner flag through him, mostly. */
+const FATAL: Record<string, number> = { hammer: 0.6, wrench: 0.5, brick: 0.45, corner_flag: 0.7, chair: 0.15, pool_cue: 0.12, bottle: 0.1, pint_glass: 0.1 };
+
 /** How far gone a man is, got at: 0 not at all; 1 his side is wired (coke, a tonic: he lumps whoever's near);
  *  2 the KILL talk (three lines: the officials as well, and more often); 3 a blade in his hand (it's fatal). */
 function rageOf(w: World, a: Actor, tm: TeamMods, mm: ManMods | undefined): number {
-  const it = a.hand ? w.state.items[a.hand] : undefined;
-  if (it && it.loc.k === "hand" && hasProp(it, "sharp") && (mm?.talk === "kill" || tm.hyper > 0)) return 3;
+  if (armOf(w, a) && (mm?.talk === "kill" || tm.hyper > 0)) return 3;
   if (mm?.talk === "kill") return 2;
   return tm.hyper > 0 && mm?.talk !== "polite" ? 1 : 0;
 }
 /** Seconds, on average, between one man going after somebody: by how far gone he is. */
-const RAGE_EVERY = [0, 38, 28, 20];
+const RAGE_EVERY = [0, 38, 28, 7];
 /** How far he'll go to get at somebody, in metres. */
 const RAGE_REACH = [0, 8, 12, 16];
 
@@ -495,33 +507,39 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
 /** He gets to him. A punch, a boot, the head; a blade if he has one, and that one doesn't get up. */
 function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void {
   const s = w.state, tick = s.tick, fb = a.fb!, rng = s.rng.match, b = m.ball;
-  const it = a.hand ? s.items[a.hand] : undefined, blade = !!it && it.loc.k === "hand" && hasProp(it, "sharp");
-  const r = rnd(rng), kind = blade ? "stab" : r < 0.5 ? "punch" : r < 0.8 ? "kick" : "headbutt";
+  const arm = armOf(w, a), r = rnd(rng), kind = arm ? arm.kind : r < 0.5 ? "punch" : r < 0.8 ? "kick" : "headbutt";
+  // Anything but a blade: it may or may not kill him (a blade always does). How it kills: the head stoved in, or run through.
+  const lethal = !!arm && (arm.kind === "stab" || chance(rng, FATAL[arm.def] ?? 0.4));
+  const how = !arm || arm.kind === "stab" ? undefined : arm.def === "corner_flag" ? "impale" : "skull";
+  const blade = lethal;
   fb.strike = { kind, until: tick + 26, on: v.id };
+  // A bottle, a glass, a chair, a cue: in bits over him (a corner flag goes in, and stays in if it kills).
+  if (arm && (arm.def === "bottle" || arm.def === "pint_glass" || arm.def === "chair" || arm.def === "pool_cue")) moveItem(s, arm.id, { k: "gone" });
+  else if (arm && how === "impale" && lethal) moveItem(s, arm.id, { k: "ground", x: v.x, y: v.y });
   if (b.owner === v.id) { b.owner = null; b.held = false; b.vx = v.vx * 0.4; b.vy = v.vy * 0.4; b.freeUntil = tick + 6; }
   const dx = v.x - a.x, dy = v.y - a.y, dd = Math.hypot(dx, dy) || 1;
   if (!v.fb) {
     // An official: on the floor, and nobody's refereeing while he's there. A blade, and he's dead (scheme_special.ts).
     // (Or the lion from the touchline: the same, and then the boot comes for his head.)
-    const secs = blade ? 0 : kind === "headbutt" ? 14 : 9, what = v.off ? undefined : m.mods?.prey?.find((q) => q.id === v.id)?.what;
+    const secs = blade ? 0 : arm ? 22 : kind === "headbutt" ? 14 : 9, what = v.off ? undefined : m.mods?.prey?.find((q) => q.id === v.id)?.what;
     const cd = card || undefined;
     if (!blade) { v.downUntil = Math.max(v.downUntil, tick + secs * 60); v.knock = { vx: (dx / dd) * 4, vy: (dy / dd) * 4, from: tick, until: tick + 18 }; }
-    w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: !!v.off, fatal: blade, what, card: cd });
+    w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: !!v.off, fatal: blade, item: arm?.def, what, card: cd });
     if (v.id === m.officials.referee && !blade) w.bus.emit({ type: "fb_ref_down", t: tick, seconds: secs, card: cd });
-    if (blade) w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: v.id, team: fb.team, x: v.x, y: v.y, official: !!v.off, what, card: cd });
+    if (blade) w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: v.id, team: fb.team, x: v.x, y: v.y, official: !!v.off, how, item: arm?.def, what, card: cd });
     if (blade && v.id === m.officials.referee) refKilled(w, m, a, v, "stab");
     // The lion: on his back, and four stamps on that great head till it goes. Play goes on round it.
     if (what) fb.finish = { on: v.id, at: tick + 60, n: 0, next: tick + 60, until: tick + 60 * 9, of: 4, what };
     return;
   }
-  w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: false, fatal: blade });
-  if (blade) { stab(w, m, a, v); return; }
+  w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: false, fatal: blade, item: arm?.def });
+  if (blade) { stab(w, m, a, v, how); return; }
   const vf = v.fb;
   // He's out of it a good while (his side a man short till he's up): the head, longest.
   const mm = m.mods?.team[fb.team].men?.[a.id], out = mm?.talk === "kill" ? 1.6 : 1;
-  vf.stunUntil = Math.max(vf.stunUntil, tick + Math.round(60 * out * (kind === "headbutt" ? 11 : kind === "kick" ? 6 : 7)));
+  vf.stunUntil = Math.max(vf.stunUntil, tick + Math.round(60 * out * (arm ? 18 : kind === "headbutt" ? 11 : kind === "kick" ? 6 : 7)));
   // Some of them don't get up again: off injured (and once the bench is empty, his side plays a man short).
-  const finish = (kind === "headbutt" ? 0.35 : kind === "kick" ? 0.15 : 0.06) * (out > 1 ? 1.8 : 1);
+  const finish = (arm ? 0.55 : kind === "headbutt" ? 0.35 : kind === "kick" ? 0.15 : 0.06) * (out > 1 ? 1.8 : 1);
   if (chance(rng, finish)) { w.bus.emit({ type: "fb_injury", t: tick, id: v.id, team: vf.team, leaves: true }); queueSub(w, m, v, "injured"); }
   // (Owner, 3 Dec: the head stamp, "to potentially play when players are on coke".) Now and then he isn't done: once
   // the man's on the floor he goes back and stamps on his head till it goes. Likelier on the KILL talk.
@@ -530,9 +548,10 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void
     fb.finish = { on: v.id, at: tick + 70, n: 0, next: tick + 70, until: tick + 60 * 7 };
     (m.stampAt ??= [-1e9, -1e9])[fb.team] = tick;
   }
-  v.vx = (dx / dd) * (kind === "kick" ? 7 : 5.5); v.vy = (dy / dd) * (kind === "kick" ? 7 : 5.5);
+  const fly = kind === "swing" ? 11 : kind === "kick" ? 7 : 5.5;
+  v.vx = (dx / dd) * fly; v.vy = (dy / dd) * fly;
   // The referee may see it (it's off the ball: often he doesn't). Seen, it's a booking; the head, nearer a red.
-  m.pending.push({ kind: "foul", t: tick + 40, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: kind === "headbutt" ? 1.05 : kind === "kick" ? 0.7 : 0.75, offBall: Math.hypot(b.x - v.x, b.y - v.y) > 6 });
+  m.pending.push({ kind: "foul", t: tick + 40, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: arm ? 2.2 : kind === "headbutt" ? 1.05 : kind === "kick" ? 0.7 : 0.75, offBall: Math.hypot(b.x - v.x, b.y - v.y) > 6 });
 }
 
 function tackle(w: World, m: MatchState, a: Actor, carrier: Actor, tm: TeamMods | null = null, lunge = false): void {
@@ -945,9 +964,10 @@ function placeMan(w: World, m: MatchState, a: Actor, mm: ManMods, p: { x: number
     for (const o of opps) {
       if (o.fb!.role === "GK" || isDown(o, tick) || Math.hypot(o.x - a.x, o.y - a.y) > 1.9) continue;
       if (m.ball.owner === o.id) { m.ball.owner = null; m.ball.vx = o.vx * 0.4; m.ball.vy = o.vy * 0.4; m.ball.freeUntil = tick + 6; }
-      // Somebody gave him a blade (stadium/scheme_special.ts): he uses it.
-      const blade = a.hand ? w.state.items[a.hand] : undefined;
-      if (blade && blade.loc.k === "hand" && hasProp(blade, "sharp")) { stab(w, m, a, o); break; }
+      // Somebody gave him a blade (stadium/scheme_special.ts): he uses it. (Anything else he swings: strike().)
+      const arm = armOf(w, a);
+      if (arm?.kind === "stab") { stab(w, m, a, o); break; }
+      if (arm) { strike(w, m, a, o); break; }
       clatter(w, m, a, o, 0.55, true);
       m.pending.push({ kind: "foul", t: tick, x: o.x, y: o.y, team: fb.team, actor: a.id, victim: o.id, severity: rndRange(rng, 0.3, 0.9) });
       break;

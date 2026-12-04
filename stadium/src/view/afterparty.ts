@@ -2,6 +2,10 @@
 //
 //  1. Victory: the supporters come over the barriers and onto the pitch, flags, confetti, the chant, and
 //     Grozz in the middle of it punching the air. A few seconds to enjoy.
+//  1a. The players (owner, 4 Dec): England's own celebration. Their shirts come off, and a black bar goes across
+//     each bare chest, as if a man's chest could not be shown. The manager comes on to tell them to cover up;
+//     they are covered. Everything said in the film is written under the picture, one line at a time, with who
+//     is saying it (the owner again: "post-match dialogue on screen").
 //  2. It turns. Grozz puts a glass into the face of the man next to him, for no reason, and goes back to
 //     singing. Across the pitch, dozens of them are kicking Lenny the Lion. No cause, only effect. Then they
 //     stand back, and one of them stamps on the lion's head, four times, until it bursts: stuffing, a plastic
@@ -19,13 +23,29 @@ import { HL, HW } from "../football/config";
 import { VENUE } from "../stadium/layout";
 import type { Clip } from "./audio";
 import type { Puppet } from "./finale";
+import type { Recolour } from "./sprites";
 import type { StadiumScene } from "./stadium";
 
 // The glass is on the clock. What follows waits for the commentators: the cut to the lion comes when they have
 // finished with the glass, and the paper when they have handed back to the studio (each with a limit).
-const T0 = { tits: -1, glass: 4500, lennyHeld: 9000, endHeld: 22000, stop: 48000 };
+const T0 = { players: -1, tits: -1, glass: 4500, lennyHeld: 9000, endHeld: 22000, stop: 48000 };
 // The lion: the kicking, then (once the commentators have said so) the ring stands back and one man does the head.
 const STAMP_AFTER = 5600, STAMP_FIRST = 950, STAMP_GAP = 720, STAMPS = 4;
+// The players' scene comes first, once the commentators have said that it is over: it starts here and lasts this
+// long, and everything after it is that much later (with a moment back on the whole pitch in between).
+const PLAYERS = 4400, PLAY = 10600, AFTER_PLAY = PLAYERS + PLAY - 3100;
+/** What is said in the film: who says it (and the colour of the name), the words, when, for how long, and its
+ *  recording if it has one (a line not yet recorded is still written). */
+interface Line { at: number; ms: number; who: string; col: string; text: string; clip?: string }
+const NAME = { player: "#ffffff", gaffer: "#b6ffb0", grozz: "#ffd166", lads: "#ffd166", girls: "#ff9ee0", lenny: "#f0b040" };
+/** Scronson Flabbergast on the pitch: the fat man of the crowd in the manager's navy tracksuit. */
+const GAFFER: Recolour = { shirt: 0x1f2a4a, trim: 0xd7263d, legs: 0x1f2a4a, skin: 0xe8b49a };
+/** Where the England players stand for it, from the middle of them (metres; the front three, then three behind). */
+const SPOTS = [[-0.55, 0], [0.7, 0.14], [1.95, 0], [0.05, -1.0], [1.3, -0.95], [2.5, -0.9]];
+/** How far above the top of the shorts (or jeans) the middle of the chest is, how wide and deep the bar across it
+ *  is, and the row it is on if the waistband cannot be found (cell pixels). The women's is over the whole of what
+ *  their picture has there (it was drawn with a band across it, like a sports bra: under the bar, it is bare). */
+const CHEST = { man: { up: 11.5, row: 34.5, w: 23, h: 8 }, woman: { up: 10, row: 41, w: 19, h: 8 } };
 // With two women among the supporters there is a scene before the glass (owner, 2 Dec): the lads shout for them
 // to get them out, they do (bars), Grozz asks for milk, and gets it, and so does everybody. Everything after it
 // is that much later.
@@ -40,11 +60,16 @@ export class Afterparty {
   private girls: string[] = [];
   /** For looking at it: hold the film at this many milliseconds in (a test session's camera). */
   freeze: number | undefined;
-  private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; stampAt?: number; head?: { x: number; y: number }; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
+  /** The England players in it; whose shirts are off (from the moment each comes off until the next day). */
+  private menBare = new Set<string>();
+  private cap: HTMLDivElement | null = null;
+  private capOf: Line | null = null;
+  private gaffer: Phaser.GameObjects.Sprite | null = null;
+  private act: { h: { x: number; y: number } | null; men: { id: string; from: { x: number; y: number }; home: { x: number; y: number } }[]; lines: Line[]; t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; stampAt?: number; head?: { x: number; y: number }; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
   get on(): boolean { return !!this.act; }
   /** Has this woman taken her shirt off (from the moment it is over her head until the next day)? */
   private bareAt = 0;
-  bare(id: string): boolean { return this.bareAt > 0 && this.girls.includes(id); }
+  bare(id: string): boolean { return (this.bareAt > 0 && this.girls.includes(id)) || this.menBare.has(id); }
   /** From the film's first frame until the next day: nobody's speech bubble over it, or in the paper's photograph. */
   quiet = false;
 
@@ -61,7 +86,13 @@ export class Afterparty {
     // Two women for the scene before the glass: from those nearest, or from anywhere in the ground.
     const women = [...crowd.filter((x) => x.female), ...Object.values(s.actors).filter((x) => x.npc?.job === "fan" && x.female && up(x) && !crowd.includes(x))].slice(0, 2);
     const milk = women.length === 2;
-    this.T = milk ? { tits: TITS, glass: T0.glass + MILK, lennyHeld: T0.lennyHeld + MILK, endHeld: T0.endHeld + MILK, stop: T0.stop + MILK } : { ...T0 };
+    // England's players, wherever on the pitch the whistle left them: the six nearest come together for their scene,
+    // on the side of him away from the lion. (Fewer than two fit to stand: no scene.)
+    const h = { x: Math.max(-HL + 6, Math.min(HL - 6, c.x + (c.x > 0 ? 10 : -10))), y: c.y - 0.6 };
+    const lads = Object.values(s.actors).filter((x) => x.fb && x.fb.team === 0 && !x.fb.controlled && x.fb.status === "playing" && up(x) && Math.abs(x.x) < HL + 5 && Math.abs(x.y) < HW + 5)
+      .sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y)).slice(0, SPOTS.length);
+    const play = lads.length >= 2, sh = (milk ? MILK : 0) + (play ? AFTER_PLAY : 0);
+    this.T = { players: play ? PLAYERS : -1, tits: milk ? TITS + (play ? AFTER_PLAY : 0) : -1, glass: T0.glass + sh, lennyHeld: T0.lennyHeld + sh, endHeld: T0.endHeld + sh, stop: T0.stop + sh };
     this.girls = milk ? women.map((x) => x.id) : [];
     if (milk) { for (const wm of women) { const i = crowd.indexOf(wm); if (i >= 0) crowd.splice(i, 1); } crowd.splice(1, 0, ...women); crowd.length = Math.min(crowd.length, 34); }
     const side = pc.y >= 0 ? 1 : -1;
@@ -78,12 +109,32 @@ export class Afterparty {
       if (l && Math.abs(home.x - l.x) < 2.4 && home.y > l.y - 0.4 && home.y < l.y + 5) home.x = l.x + (home.x >= l.x ? 2.6 : -2.6) + (hash(i, 7) - 0.5);
       return { id: a.id, home, from: { x: home.x + (hash(i, 2) - 0.5) * 8, y: sd * (HW + 2 + hash(i, 3) * 3) }, go: 100 + i * 60 };
     });
+    // (Nobody stands where the players and the manager are going to, or between them and the camera: the supporters
+    // who would have are behind them instead, a crowd for them to stand in front of.)
+    if (play) fans.forEach((f, i) => { const dx = f.home.x - h.x, dy = f.home.y - h.y; if (f.girl === undefined && Math.abs(dx) < 5.4 && dy > -1.9 && dy < 8) f.home = { x: f.home.x + (hash(i, 12) - 0.5), y: h.y - 2.1 - hash(i, 11) * 2.2 }; });
+    const men = play ? lads.map((x, i) => ({ id: x.id, from: { x: x.x, y: x.y }, home: { x: h.x + SPOTS[i][0], y: h.y + SPOTS[i][1] } })) : [];
+    // What is said, in order. (The shouts before the milk have their recordings and are started with their scene.)
+    const lines: Line[] = [];
+    if (play) {
+      const who = `England's number ${lads[0].fb!.number}`, TP = PLAYERS;
+      lines.push({ at: TP + 500, ms: 2200, who, col: NAME.player, text: "Tops off, lads! Tops off for England!", clip: "ev_ap_tops" },
+        { at: TP + 3100, ms: 2900, who: "Scronson Flabbergast", col: NAME.gaffer, text: "Nay, lads, nay. Cover thi chests. There's bairns watchin'.", clip: "ev_ap_nay" },
+        { at: TP + 6200, ms: 1800, who, col: NAME.player, text: "They are covered, gaffer.", clip: "ev_ap_covered" },
+        { at: TP + 8200, ms: 2200, who: "Scronson Flabbergast", col: NAME.gaffer, text: "Aye. So they are. Carry on, then.", clip: "ev_ap_carryon" });
+    }
+    if (milk) {
+      const TT = this.T.tits;
+      lines.push({ at: TT + 300, ms: 2100, who: "Grozz, and then all of them", col: NAME.grozz, text: "Get your fucking tits out!" },
+        { at: TT + 2600, ms: 1600, who: "The two of them", col: NAME.girls, text: "Wahey! Go on then! Have a look at these, boys!" },
+        { at: TT + 4300, ms: 1500, who: "Grozz", col: NAME.grozz, text: "'Ow about some breast milk!" },
+        { at: TT + 5900, ms: 1400, who: "The lads", col: NAME.lads, text: "Yeah! Breast milk!" });
+    }
     // Whoever is going to be kicked gets most of them round him.
     // (A horseshoe, open towards the camera: behind him and at his sides, nobody in front. The audit's frames had him
     // under a wall of backs. And where they stand back to, when one of them steps up to the head.)
     if (l) { const ring = fans.filter((f) => f.girl === undefined).slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 1.07 + (j / Math.max(1, ring.length - 1)) * Math.PI * 0.86, r = 1.45 + (j % 4) * 0.55; f.ring = { x: l.x + Math.cos(a) * r * 1.2, y: l.y + Math.sin(a) * r * 0.8 - 0.25 }; f.back = { x: l.x + Math.cos(a) * (r + 1.5) * 1.25, y: l.y + Math.sin(a) * (r + 1.2) * 0.85 - 0.5 }; }); if (!pcIsLenny && ring.length) ring[Math.floor(ring.length / 2)].stamper = true; }
     const skip = () => { const a = this.act; if (a && performance.now() - a.t0 > 2500 && this.freeze === undefined && a.endAt === undefined) { a.endAt = performance.now() - a.t0 + 450; sc.boothView?.booth.hush(); } };
-    this.act = { t0: performance.now(), c, l, lenny: pcIsLenny ? pc.id : mascot?.id ?? null, pcIsLenny, fans, victim: fans[0]?.id ?? null, from: { x: c.x - 3, y: side * (HW + 2) }, done: new Set(), cutAt: 0, skip };
+    this.act = { h: play ? h : null, men, lines, t0: performance.now(), c, l, lenny: pcIsLenny ? pc.id : mascot?.id ?? null, pcIsLenny, fans, victim: fans[0]?.id ?? null, from: { x: c.x - 3, y: side * (HW + 2) }, done: new Set(), cutAt: 0, skip };
     this.done = false; this.quiet = true;
     document.body.classList.add("after");
     document.addEventListener("pointerdown", skip, true);
@@ -126,13 +177,29 @@ export class Afterparty {
     const turned = t >= tl && !!a.l;
     // The camera: the pitch filling up; then close on him; then the lion.
     const TT = this.T.tits, inMilk = TT >= 0 && t >= TT && t < this.T.glass - 250, dm = t - TT;
-    const focus = turned && !a.pcIsLenny ? a.l! : inMilk ? { x: a.c.x - 1.5, y: a.c.y + 0.3 } : a.c, zoomAdd = (t >= this.T.glass && t < tl) || inMilk ? 1 : turned ? 0 : -2;
+    const TP = this.T.players, dp = t - TP, inPlay = !!a.h && TP >= 0 && dp >= 0 && dp < PLAY;
+    const focus = turned && !a.pcIsLenny ? a.l! : inPlay ? { x: a.h!.x + 0.15, y: a.h!.y + 0.2 } : inMilk ? { x: a.c.x - 1.5, y: a.c.y + 0.3 } : a.c, zoomAdd = inPlay ? 0.1 : (t >= this.T.glass && t < tl) || inMilk ? 1 : turned ? 0 : -2;
     if (TT >= 0 && dm >= 3500 && !this.bareAt) this.bareAt = 1;
-    const cap = !inMilk ? "" : dm >= 300 && dm < 2400 ? "“Get your fucking tits out!”" : dm >= 4300 && dm < 5800 ? "“'Ow about some breast milk!”" : dm >= 5900 && dm < 7300 ? "“Yeah! Breast milk!”" : "";
-    const shot = turned && !a.pcIsLenny ? 2 : t >= this.T.glass ? 1 : 0;
+    const shot = turned && !a.pcIsLenny ? 2 : inPlay ? 3 : t >= this.T.glass ? 1 : 0;
     if (shot !== a.cutAt) { a.cutAt = shot; sc.roomSnap = true; }
-    sc.startCine(held ? 1e5 : Math.min(5000, te - t + 400), { focus, zoomAdd, caption: cap });
+    // (The film's words are written by `say`, below, with who says them: the game's own caption stays empty.)
+    sc.startCine(held ? 1e5 : Math.min(5000, te - t + 400), { focus, zoomAdd, caption: "" });
     if (sc.roomSnap) sc.setZoom();
+    // The lion has a line of his own before they get to him (unless there is a man who is not the lion inside him).
+    if (a.l && tl < Infinity && a.lenny && !a.pcIsLenny && !s.actors[a.lenny]?.dead && !a.done.has("lennyline")) { a.done.add("lennyline"); a.lines.push({ at: tl + 250, ms: 1650, who: "Lenny the Lion", col: NAME.lenny, text: "Well done, everybody! Lenny loves you all!", clip: "ev_ap_lenny" }); }
+    // One line at a time, under the picture. While one is up the commentators' line is not.
+    const line = a.lines.find((l) => t >= l.at && t < l.at + l.ms) ?? null;
+    a.lines.forEach((l, i) => once(`line${i}`, l.at, () => { sc.boothView?.booth.hush(); sc.clearLine("Commentary"); if (l.clip) play(l.clip, 1); }));
+    this.say(line);
+
+    // The players: from wherever they were, to each other. Then the shirts come off, one after another, and stay off.
+    a.men.forEach((m, i) => {
+      const k = ease((t - 300 - i * 110) / 2900), off = TP + 900 + i * 320;
+      const x = m.from.x + (m.home.x - m.from.x) * k, y = m.from.y + (m.home.y - m.from.y) * k;
+      if (t >= off && k >= 1) this.menBare.add(m.id); else if (held) this.menBare.delete(m.id);
+      P.set(m.id, { x, y, facing: k < 1 ? Math.atan2(m.home.y - m.from.y, m.home.x - m.from.x) : Math.PI / 2, pose: k < 1 ? "run" : "cheer", k: hash(i, 6) });
+      once(`bar${i}`, off, () => { play("telex_stamp", 0.45); if (inPlay) sc.cameras.main.shake(70, 0.002); });
+    });
 
     // The supporters: over the barriers at a run, then where they stand, arms up.
     a.fans.forEach((f, i) => {
@@ -215,7 +282,7 @@ export class Afterparty {
     once("chant2", this.T.glass + 1700, () => play("chant_eng", 0.8));
     if (a.l && tl < Infinity) {
       const l = a.l;
-      once("say3", tl + 1500, () => sc.boothView?.cue("riot_lenny"));
+      once("say3", tl + 2050, () => sc.boothView?.cue("riot_lenny"));
       once("first", tl + 1900, () => { sc.s.stadium!.flags.riotLion = 1; play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 1.3, grow: 0.3 }); });
       for (let n = 0; n < 60; n++) once(`boot${n}`, tl + 2300 + n * 265, () => {
         if (t >= ts) return; // (they have stood back)
@@ -291,8 +358,36 @@ export class Afterparty {
       g.fillStyle(0xd9a441, 1).fillRect(x - 1.9 * u, y - 2.6 * u, 3.8 * u, 5.5 * u).fillStyle(0xf6f1df, 1).fillRect(x - 1.9 * u, y - 3.9 * u, 3.8 * u, 1.5 * u);
       at?.(mid.x, mid.y + 9, 0.2);
     }
-    // The scene before the glass: the tops go up, the bars come down, and then the milk.
     const TT = this.T.tits, dm = t * 1000 - TT, P = this.sc.finale.puppets, pg = P.get(this.sc.pc?.id ?? "");
+    // A bar across a chest: placed from the figure's own picture (where it is on the screen, and how big), so it is
+    // on the chest in the flat picture and in the 3D one alike. (Placed by height off the ground, it sat across the
+    // women's faces in 3D.)
+    // (Where on the figure: a fixed height above its waistband in the frame it is showing, so it stays on the chest
+    // whichever way the figure faces and however it jumps.)
+    const bar = (id: string, on: { up: number; row: number; w: number; h: number }, bob = 0) => {
+      const sp = this.sc.spritePool.get(id), pp = P.get(id);
+      if (!sp || !sp.visible || !pp) return;
+      at?.(pp.x, pp.y, 0.35);
+      // (Blue anywhere else, a shirt's trim or one half over her head, is not a waistband: then the usual row.)
+      const found = this.waistOf(sp), wb = found && Math.abs(found.y - on.up - on.row) <= 7 ? found : null;
+      const row = wb ? wb.y - on.up : on.row, cx = wb ? wb.x : sp.displayOriginX;
+      const k = Math.abs(sp.scaleY), b = Math.max(1, Math.round(k * 0.9)), w = on.w * k, hh = on.h * k;
+      const x = Math.round(sp.x + (cx - sp.displayOriginX) * k * (sp.flipX ? -1 : 1) - w / 2), y = Math.round(sp.y + (row - sp.displayOriginY) * k - hh / 2 + bob);
+      g.fillStyle(0xffffff, 1).fillRect(x - b, y - b, w + 2 * b, hh + 2 * b);
+      g.fillStyle(0x000000, 1).fillRect(x, y, w, hh);
+    };
+    // The players: each shirt goes up in the air as it comes off, and the bar is across his chest before it lands.
+    const TP = this.T.players, tms = t * 1000;
+    a.men.forEach((m, i) => {
+      const off = TP + 900 + i * 320, ds = tms - off, pp = P.get(m.id);
+      if (!pp || ds < 0 || !this.menBare.has(m.id)) return;
+      if (ds < 950) { const k = ds / 950, tx = sx(pp.x, pp.y) + (i % 2 ? -11 : 11) * u * k, ty = sy(pp.x, pp.y, 1.5 + 3.4 * Math.sin(k * Math.PI)), w = 9 + 2 * Math.sin(k * 14); at?.(pp.x, pp.y, 0.3); g.fillStyle(0xffffff, 1).fillRect(tx - (w / 2) * u, ty - 3 * u, w * u, 6 * u).fillStyle(0x1b2a6b, 1).fillRect(tx - (w / 2) * u, ty - 3 * u, w * u, 1.2 * u); }
+      bar(m.id, CHEST.man);
+    });
+    // The manager, come on from the touchline to say his piece: a picture of his own (he is nobody in the day).
+    this.paintGaffer(tms, sx, sy);
+    at?.(mid.x, mid.y + 9, 0.2);
+    // The scene before the glass: the tops go up, the bars come down, and then the milk.
     if (TT >= 0 && dm >= 3100) {
       const girls = this.girls.map((id) => P.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
       const men = a.fans.filter((f) => f.girl === undefined && f.id !== a.victim).slice(0, 7).map((f) => P.get(f.id)).filter((p): p is NonNullable<typeof p> => !!p);
@@ -300,13 +395,12 @@ export class Afterparty {
       const spraying = dm >= 6900 && t * 1000 < this.T.glass - 300, wet = Math.max(0, Math.min(1, (dm - 6900) / 1800));
       girls.forEach((gp, gi) => {
         at?.(gp.x, gp.y, 0.35);
-        const x = sx(gp.x, gp.y), y = sy(gp.x, gp.y, 1.22), bob = Math.sin(t * 9 + gi) * 0.6 * u;
+        const bob = Math.sin(t * 9 + gi) * 0.6 * u;
         // (The bar is there from the moment the shirt is past it; the shirt goes up in the air once it is off.)
         const ds = dm - 2500 - gi * 180;
         if (ds < 620) return;
         if (ds >= 1000 && ds < 1900) { const k = (ds - 1000) / 900, tx = sx(gp.x, gp.y) + (gi ? -9 : 9) * u * k, ty = sy(gp.x, gp.y, 1.4 + 3.2 * Math.sin(k * Math.PI)); g.fillStyle(gi ? 0xd7263d : 0xffffff, 1).fillRect(tx - 5 * u, ty - 3 * u, 10 * u, 6 * u); }
-        g.fillStyle(0xffffff, 1).fillRect(x - 8.5 * u, y - 3.5 * u + bob, 17 * u, 7 * u);
-        g.fillStyle(0x000000, 1).fillRect(x - 7.5 * u, y - 2.5 * u + bob, 15 * u, 5 * u);
+        bar(this.girls[gi], CHEST.woman, bob);
         if (spraying) for (let j = 0; j < 2; j++) {
           // Two jets each, swept back and forth across the lads: a stream that thins as it goes and breaks into drops.
           const tg = targets[Math.floor((t * 1.7 + gi * 2 + j * 3) % Math.max(1, targets.length))] ?? pg;
@@ -352,12 +446,88 @@ export class Afterparty {
     }
   }
 
+  /** The top of the shorts or jeans in the frame a figure is showing (cell pixels: its row, and the middle of it
+   *  across), read off the picture once per frame and kept. */
+  private waists = new Map<string, { x: number; y: number } | null>();
+  private sheets = new Map<string, ImageData | null>();
+  private waistOf(sp: Phaser.GameObjects.Sprite): { x: number; y: number } | null {
+    const f = sp.frame, id = `${sp.texture.key}:${f.name}`;
+    const got = this.waists.get(id);
+    if (got !== undefined) return got;
+    let out: { x: number; y: number } | null = null;
+    try {
+      let d = this.sheets.get(sp.texture.key);
+      if (d === undefined) {
+        const src = sp.texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+        const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height;
+        const cx = cv.getContext("2d", { willReadFrequently: true })!;
+        cx.drawImage(src, 0, 0);
+        d = cx.getImageData(0, 0, cv.width, cv.height);
+        this.sheets.set(sp.texture.key, d);
+      }
+      // (Navy or denim: blue well over red. The first row with a few of them, from the top, is the waistband.)
+      for (let y = 0; d && y < f.cutHeight && !out; y++) {
+        let n = 0, sum = 0;
+        for (let x = 0; x < f.cutWidth; x++) {
+          const i = ((f.cutY + y) * d.width + f.cutX + x) * 4, r = d.data[i], g = d.data[i + 1], bl = d.data[i + 2];
+          if (d.data[i + 3] > 200 && bl > r + 25 && bl >= g) { n++; sum += x; }
+        }
+        if (n >= 4) out = { x: sum / n + 0.5, y };
+      }
+    } catch { this.sheets.set(sp.texture.key, null); }
+    this.waists.set(id, out);
+    return out;
+  }
+
+  /** One line of the film's dialogue under the picture, with who is saying it (or none). */
+  private say(l: Line | null): void {
+    if (l === this.capOf) return;
+    this.capOf = l;
+    let e = this.cap;
+    if (!l) { if (e) e.style.display = "none"; return; }
+    if (!e) {
+      e = this.cap = document.createElement("div");
+      e.id = "apCap";
+      Object.assign(e.style, { position: "absolute", left: "50%", bottom: "max(1.4vh, env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", zIndex: "5", width: "min(94vw, 560px)", boxSizing: "border-box", padding: "5px 10px 7px",
+        background: "rgba(0,0,0,.82)", border: "2px solid #000", textAlign: "center", pointerEvents: "none", color: "#fff" });
+      const n = document.createElement("div"), x = document.createElement("div");
+      Object.assign(n.style, { font: "700 13px/1.2 var(--display)", letterSpacing: ".08em", textTransform: "uppercase" });
+      Object.assign(x.style, { font: '600 17px/1.22 "Barlow", system-ui, sans-serif', marginTop: "1px" });
+      e.append(n, x);
+      (document.getElementById("cineCap")?.parentElement ?? document.body).appendChild(e);
+    }
+    const [n, x] = [e.children[0] as HTMLElement, e.children[1] as HTMLElement];
+    n.textContent = l.who; n.style.color = l.col; x.textContent = `“${l.text}”`;
+    e.style.display = "";
+  }
+  /** For a test session: the line that is up, if one is. */
+  get said(): { who: string; text: string } | null { return this.capOf ? { who: this.capOf.who, text: this.capOf.text } : null; }
+
+  /** Scronson Flabbergast. He walks on as the first shirt comes off, says his two lines to the players, and stays. */
+  private paintGaffer(tms: number, sx: (x: number, y: number) => number, sy: (x: number, y: number, z?: number) => number): void {
+    const a = this.act, sc = this.sc, TP = this.T.players;
+    if (!a?.h || TP < 0 || tms < TP - 400) { this.gaffer?.setVisible(false); return; }
+    const ref = sc.spritePool.get(a.men[0]?.id ?? "");
+    if (!ref) return;
+    const key = sc.bank.variant("fan", GAFFER);
+    let sp = this.gaffer;
+    if (!sp || !sp.scene) sp = this.gaffer = sc.add.sprite(0, 0, `${key}-rot`, 2);
+    const home = { x: a.h.x - 2.15, y: a.h.y + 0.45 }, from = { x: home.x - 7, y: home.y + 1.6 };
+    const k = Math.max(0, Math.min(1, (tms - TP + 400) / 3200)), x = from.x + (home.x - from.x) * k, y = from.y + (home.y - from.y) * k;
+    // (Speaking, he jabs a finger at them; otherwise he stands with his arms by his sides, looking at them.)
+    const mine = a.lines.find((l) => l.who === "Scronson Flabbergast" && tms >= l.at && tms < l.at + l.ms);
+    const pup: Puppet = k < 1 ? { x, y, facing: 0, pose: "walk", k: 0 } : mine ? { x, y, facing: -0.2, pose: "punch", k: ((tms - mine.at) % 800) / 800 } : { x, y, facing: -0.2, pose: "stand", k: 0 };
+    sp.setVisible(true).setDepth(ref.depth + 0.6).setScale(Math.abs(ref.scaleY) * 0.98).setAlpha(1).setFlipX(false);
+    sc.finale.pose(sp, pup, key, "fan", Math.round(sx(x, y)), Math.round(sy(x, y, 0)));
+  }
+
   /** A test session's way to the paper. */
   finishNow(): void { this.freeze = undefined; if (this.act) { this.act.t0 = performance.now() - 30000; this.act.endAt = 30000; } }
   private finish(): void {
     const a = this.act, sc = this.sc;
     if (!a) return;
     this.act = null; this.done = true;
+    this.say(null); this.gaffer?.setVisible(false);
     document.removeEventListener("pointerdown", a.skip, true);
     sc.cine = null; document.body.classList.remove("cine");
     // (The last picture stays under the paper; the dark lifts once the paper is up.)
@@ -365,5 +535,5 @@ export class Afterparty {
     if (f) { f.classList.add("on", "mine"); setTimeout(() => f.classList.remove("on", "mine"), 500); }
   }
   /** A new day, a checkpoint: nothing of it left. */
-  reset(): void { if (this.act) { document.removeEventListener("pointerdown", this.act.skip, true); this.act = null; this.sc.cine = null; document.body.classList.remove("cine"); } this.done = true; this.quiet = false; this.freeze = undefined; this.T = { ...T0 }; this.girls = []; this.bareAt = 0; document.body.classList.remove("after"); }
+  reset(): void { if (this.act) { document.removeEventListener("pointerdown", this.act.skip, true); this.act = null; this.sc.cine = null; document.body.classList.remove("cine"); } this.done = true; this.quiet = false; this.freeze = undefined; this.T = { ...T0 }; this.girls = []; this.bareAt = 0; this.menBare.clear(); this.say(null); if (this.gaffer?.scene) this.gaffer.destroy(); this.gaffer = null; document.body.classList.remove("after"); }
 }

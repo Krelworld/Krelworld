@@ -599,8 +599,30 @@
    "[2] A: That was a clearance, by a man from the stand. | B: The governing body is clear that he should not. He has."
   ],
   "streak": [
-   "A: There is a man on the pitch without his clothes. | B: A big man. He is not moving quickly. Nobody is catching him.",
-   "[1] A: We have a streaker. We will not be showing you a close-up. | B: There is a great deal of him. I will leave it there."
+   "A: There is a man on the pitch without his clothes. | B: A big man. A very big man. With one exception, and I am looking straight at it.",
+   "[1] A: We have a streaker. We will not be showing you a close-up. | B: A close-up would not help. I have the binoculars. They are not helping either.",
+   "A: A spectator is on the field, naked. We do not show these pictures. | B: There is very little to show. I mean that in the technical sense.",
+   "A: Play is stopped. A man has come on with nothing on. Our cameras are on the corner flag. | B: The corner flag is bigger. I am sorry. It is.",
+   "A: A streaker. It is policy not to describe him. He is heavy, bald and entirely unclothed. | B: And cold. I hope for his sake that it is the cold.",
+   "A: The players have stopped. Several of them are pointing. | B: They are pointing at where it ought to be. It is in there somewhere.",
+   "A: He is making for the centre circle. He wants the whole ground to see. | B: All that man, and so little to show for it. It is like a grape on a wardrobe.",
+   "[1] A: We do not encourage this, and we will not dwell on it. | B: You could not dwell on it. There is nowhere to dwell. It is a rumour of a thing.",
+   "[1] A: He is out there in the middle of it. The director has gone to a wide shot. | B: Wide is kind. From up here it has gone altogether. Like a button on a sofa.",
+   "[1] A: The stewards are closing in on the naked man. | B: They will want to mind what they grab. There is so little to get hold of.",
+   "[2] A: I must not describe it. I am reading the laws of the game instead. | B: I am looking at it. I have been looking for some time. I still cannot find it.",
+   "[2] A: He is waving it at the dugouts. | B: Waving is generous. Something is being waved. I have seen bigger things come out of a whistle.",
+   "[2] A: We apologise to viewers. There are children watching. | B: The children are fine. A child would look at that and feel sorry for it."
+  ],
+  "streak_caught": [
+   "A: The stewards have him. He is on the ground, and a coat is on its way. | B: A coat. A glove would do it. One finger of a glove.",
+   "A: He has been brought down, face first. That is the end of it. | B: The end of it was never much. They have put a hat over it. A small hat.",
+   "[1] A: A rugby tackle, and the streaker is down. He is being led away. | B: Led away by the arm. There was nothing else to lead him by.",
+   "[2] A: They have got him. We can return to the football. | B: I cannot return to anything. I have seen it now. There was so little, and I saw it all."
+  ],
+  "streak_away": [
+   "A: He has gone back over the hoardings. The stewards have lost him. | B: They will not pick him out from a description. Not of that part of him.",
+   "[1] A: The naked man has left the field of his own accord. | B: Taking it with him. Such as it is. You would not notice it missing.",
+   "[2] A: He is away into the stand. Nobody has laid a hand on him. | B: Nobody wanted to. You would not know where to put the hand. Or why."
   ],
   "invasion": [
    "A: A supporter is on the pitch. The stewards are going after him. | B: He has no business out there. Get him off.",
@@ -1511,18 +1533,27 @@
    "[2] A: Violence, away from the ball. | B: I keep saying away from the ball. As if there were a near the ball."
   ],
   "ref_defied": [
-   "A: The referee is showing a card to a man who is holding a knife. | B: Put it away. Put the card away. Do not wave it at him.",
    "A: He has the card up. The player has not moved. He is looking at the card. | B: Now he is looking at the referee. I preferred it when he was looking at the card.",
-   "A: The card is out, and the man it is for has a blade in his hand. | B: He is holding it higher. Why is he holding it higher.",
-   "A: A card for the man with the knife. The referee is standing his ground. | B: That is the bravest thing I have seen in football. It is also the last, for him.",
    "[1] A: The referee holds the card aloft. The player is walking towards him. | B: He is not walking off. That is not the direction of off.",
    "[1] A: He is being carded, and he is not having it. | B: The referee has his arm straight up. Like a man asking a question. He is about to get the answer.",
    "[1] A: The card is shown, and the player is coming back for a word. | B: It will not be a word.",
-   "[1] A: The referee has gone to his pocket. So, I fear, has the player. | B: One of them has brought a card. One of them has brought a knife. I know who I fancy.",
    "[2] A: A card, held up, to a man who has killed this evening. | B: He has written the name down. He has spelled it out. He has asked him to spell it.",
-   "[2] A: The referee is applying the laws to an armed man. | B: The laws. Yes. Hold up the little card. That will do it.",
    "[2] A: The official has produced the card and he is holding it there. | B: Run. Blow the whistle and run. He is not running. He is pointing to the tunnel.",
-   "[2] A: He is carded. He does not appear to accept the decision. | B: He is smiling at the card. I have seen that smile. I saw it just before the last one."
+   "[2] A: He is carded. He does not appear to accept the decision. | B: He is smiling at the card. I have seen that smile. I saw it just before the last one.",
+   "A: The card is up. He has stopped. He has turned round. | B: He is coming back. Players do not come back. They walk away and sulk. He is coming back.",
+   "[1] A: He has been shown the card, and he has taken a step towards the referee. | B: Then another. That is two steps. That is the wrong number of steps.",
+   "[2] A: The referee is holding the card up to him for rather a long time. | B: He is waiting for him to go. He will be waiting a while. Not long. A while.",
+   "[2] A: The card is up, and the player has not gone anywhere. | B: He has looked at his team-mates. They have all looked away. They know."
+  ],
+  "ref_defied_blade": [
+   "A: The referee is showing a card to a man who is holding a knife. | B: Put it away. Put the card away. Do not wave it at him.",
+   "A: The card is out, and the man it is for has a blade in his hand. | B: He is holding it higher. Why is he holding it higher.",
+   "A: A card for the man with the knife. The referee is standing his ground. | B: That is the bravest thing I have seen in football. It is also the last, for him.",
+   "[1] A: The referee has gone to his pocket. So, I fear, has the player. | B: One of them has brought a card. One of them has brought a knife. I know who I fancy.",
+   "[2] A: The referee is applying the laws to an armed man. | B: The laws. Yes. Hold up the little card. That will do it.",
+   "A: He is being shown the card, and he has not put the knife down. | B: He has not put it down. He has adjusted his grip.",
+   "[1] A: The referee is cautioning a man with a blade in his hand. | B: Somebody should write down the time. For the inquest. Somebody write down the time.",
+   "[2] A: The card is up. The knife is up. One of them will have to lower something. | B: It will not be the knife."
   ],
   "ref_killed": [
    "A: He has killed the referee. The card is still in the referee's hand. | B: Still up. His arm is still up. He is dead and he is still sending him off.",
@@ -1598,6 +1629,27 @@
    "[1] A: The mascot's head has burst open. There was a man in it. | B: Was. They are putting the mane on. One of them is wearing the mane.",
    "[2] A: The lion is dead. They are applauding the man who did it. | B: He is taking a bow. He has foam on his boot and he is taking a bow.",
    "[2] A: That was the head of the England mascot. | B: It is snowing stuffing on the centre spot. A child has put his tongue out to catch some."
+  ],
+  "stabbed_skull": [
+   "A: He's caved his head in! Down it came, right on the crown! | B: You heard that. Everybody in the ground heard that. Like a coconut off a wall.",
+   "A: The skull's gone! He's brought it down on his skull and the skull has lost! | B: He's not getting up. There's not enough of him left up top to get up.",
+   "[1] A: Another head stoved in! | B: I've stopped counting heads. I'm counting bits of heads now."
+  ],
+  "stabbed_impale": [
+   "A: He's run him through with the corner flag! Straight through him! | B: The flag's come out the other side. It's still flying. It's still flying out of his back.",
+   "A: Impaled! On the corner flag! In open play! | B: He's pinned to the pitch like a butterfly in a museum. A very big, very dead butterfly."
+  ],
+  "assault_club": [
+   "A: He's clubbed him! Right across the head with it! | B: That's not in the laws of the game. I've checked. I've got the book here. It's not in it.",
+   "A: Whack! Full swing, round the side of the skull! | B: He's down, he's twitching, and his boots are going like he's riding a bike."
+  ],
+  "assault_glass": [
+   "A: He's glassed him! He's smashed it right over his head! | B: Glass everywhere. He's picking it out of his eyebrows. Some of it's his eyebrows.",
+   "A: Bottled! Over the head, in front of the dugout! | B: Proper Saturday night stuff, that. Lovely to see a bit of the grassroots game come through."
+  ],
+  "assault_swing": [
+   "A: He's broken it over him! Smashed it to bits across his back! | B: There's splinters in the centre circle. There's a man under the splinters.",
+   "A: What a swing! Like a batsman, right across the shoulders! | B: He's gone down like a sack of spuds, and he's taken the linesman's flag with him."
   ]
  },
  "tags": {

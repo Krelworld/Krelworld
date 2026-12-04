@@ -209,6 +209,9 @@ export interface StadiumState {
    *  what went in the locker (anything else he picks up in there while watched is taken off him again);
    *  `bribed` is set once the custody steward has been paid, talked round or otherwise looked the other way. */
   custody?: { until: number; taken: string[]; away?: number; mate?: Id; said?: number; goals?: number; eng?: number; nicked?: boolean; signed?: boolean; had?: Id[]; mine?: Id[]; bribed?: boolean };
+  /** His clothes, in a heap where he took them off (naked.ts): what came off which part of him. The stewards bring
+   *  them to the cabin if he is held with nothing on. */
+  heap?: { id: Id; slot: string }[];
   /** Out cold in the medical room until this tick. */
   recover?: { until: number; calmed?: boolean };
   /** A fan's pint left on the wall while he's away (lulls.ts). */

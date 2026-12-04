@@ -10,7 +10,7 @@ import { beginRestart, queueSub } from "./restarts";
 import type { Candidate, MatchState, TeamIdx } from "./types";
 import { dirOf, inBox, isDown, other, playing } from "./util";
 import { celebrateGoal, stepVarPen, varGoal, varPenalty } from "./prep";
-import { hasProp } from "../core/items";
+import { armOf } from "./ai";
 import { stepVarRaid } from "./varraid";
 
 const available = (a: Actor | undefined, tick: number): boolean =>
@@ -36,18 +36,19 @@ export function sendOff(w: World, m: MatchState, a: Actor, reason: string): void
  *  kill) and a roll, never a plan: most cards are still taken. True if this one isn't. */
 function defies(w: World, m: MatchState, offender: Actor, card: "yellow" | "second_yellow" | "red"): boolean {
   const s = w.state, tick = s.tick, md = m.mods, fb = offender.fb!, ref = s.actors[m.officials.referee];
-  if (!md || md.lawless || m.defy || m.refKilled || m.halted || fb.controlled || fb.boltAt || !available(ref, tick)) return false;
+  // (Not Grozz with the whistle: his own sent-off man coming for him is refmode.ts's.)
+  if (!md || md.lawless || m.defy || m.refKilled || m.halted || fb.controlled || fb.boltAt || !available(ref, tick) || !ref.off || ref.id === s.stadium?.pc) return false;
   if ((m.phase !== "live" && m.phase !== "restart") || tick - (m.defyAt ?? -1e9) < 60 * 60) return false;
-  const tm = md.team[fb.team], it = offender.hand ? s.items[offender.hand] : undefined;
-  const blade = !!it && it.loc.k === "hand" && hasProp(it, "sharp"), kill = tm.men?.[offender.id]?.talk === "kill";
-  if (!blade && !kill) return false;
-  // (Armed, told to kill and wired: seven times in ten for a red. One of the three: a good deal less. A booking: less again.)
-  const p = ((blade ? 0.4 : 0) + (kill ? 0.2 : 0) + (tm.hyper > 0 ? 0.1 : 0)) * (card === "yellow" ? 0.6 : 1);
+  const tm = md.team[fb.team], arm = armOf(w, offender), blade = arm?.kind === "stab", kill = tm.men?.[offender.id]?.talk === "kill";
+  if (!arm && !kill) return false;
+  // (Armed, told to kill and wired: seven times in ten for a red. One of the three: a good deal less. A booking: less
+  // again. A hammer or a bottle in his hand counts, a little less than a blade.)
+  const p = ((blade ? 0.4 : arm ? 0.3 : 0) + (kill ? 0.2 : 0) + (tm.hyper > 0 ? 0.1 : 0)) * (card === "yellow" ? 0.6 : 1);
   if (!chance(s.rng.match, p)) return false;
   m.defy = { by: offender.id, on: ref.id, card, at: tick, until: tick + 60 * 10 };
   m.defyAt = tick;
   fb.assault = undefined; fb.stunUntil = Math.min(fb.stunUntil, tick);
-  w.bus.emit({ type: "fb_ref_defied", t: tick, by: offender.id, on: ref.id, team: fb.team, card, blade, x: ref.x, y: ref.y });
+  w.bus.emit({ type: "fb_ref_defied", t: tick, by: offender.id, on: ref.id, team: fb.team, card, blade, item: arm?.def, x: ref.x, y: ref.y });
   return true;
 }
 /** While that lasts: the referee stands where he is with the card up, the kick waits, and if the man is stopped some

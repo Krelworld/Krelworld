@@ -48,6 +48,11 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "rig": return ({ pigeons_w: "They go up over the queue. People duck into things.", pigeons_e: "They go up over the copper by the van.", barriers: "They all go over. A steward has to come out to them.", burger: "A bang, and the gas bottle goes through the ground's wall: a hole you can crawl in by. Everybody comes to look.", board: "Any steward who reads it will stop work to moan." } as Record<string, string>)[a.arg ?? ""] ?? rigDoes(w, a.arg ?? "");
     case "hole": return a.arg === "knock" ? (/again/.test(L) ? "See if anyone's still in there." : "Somebody in the next stall. They'll answer.") : a.arg === "yes" ? "Something comes through the hole. It's censored." : a.arg === "no" ? "They go quiet." : a.arg === "chop" ? "Off. It comes with you, bar and all. So does the blood." : a.arg === "leave" ? "They'll take that personally." : "";
     case "queue": return "Stand still. Somebody will join. Then somebody else.";
+    // (Naked: what it gets him, said before he does it. In the ground, with the match on, it is the pitch.)
+    case "strip": { const m = s.match, on = !!m && (m.phase === "live" || m.phase === "restart" || m.phase === "goal_pause");
+      return VENUE.inside(pc.x, pc.y) && on ? "Run on the pitch like that: the match stops, the stewards bring you down, and it's a spell in the cabin. Everyone sees it. So does the news."
+        : "Everything off. Any steward who sees it comes for you: the cabin. On the pitch in a match, it stops play, and everyone sees it."; }
+    case "dress": return "Covered up. Nobody's looking for a naked man any more.";
     case "loosign": return /down/i.test(L) ? "It opens again." : "Nobody gets in. They'll queue till they can't.";
     case "show": return it?.def === "ticket" ? "Scanned once, and you're in." : "Waved through, no ticket.";
     case "vault": return /panel/i.test(L) ? "In, without a ticket." : "In, without a ticket. They'll come for you if it's seen.";

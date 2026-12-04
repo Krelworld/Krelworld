@@ -498,7 +498,7 @@ export class Hands {
     const free = !pc.heldBy && !pc.hiddenIn && !pc.seated && !st.custody && !st.recover && !st.ending && !sc.cine && !sc.sceneOn && !pc.fb && !sc.sheetKind && !sc.ring && !sc.huntPick;
     let key = "";
     if (d && dog && free) {
-      if (d.state === "led") { const foe = this.dogFoe(); key = `led|${d.guard ? 1 : 0}|${foe?.id ?? ""}`; }
+      if (d.state === "led") { const foe = this.dogFoe(); key = `led|${d.guard !== false ? 1 : 0}|${foe?.id ?? ""}`; }
       else if ((d.state === "loose" || d.state === "sicced") && Math.hypot(dog.x - pc.x, dog.y - pc.y) < 45) key = "off";
     }
     if (key === this.dogKey) return;
@@ -508,7 +508,7 @@ export class Hands {
     if (key === "off") el.innerHTML = `<button class="hit44" data-dog="here">Here!</button>`;
     else {
       const foe = this.dogFoe();
-      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 10))}</button>` : ""}<button class="hit44${d!.guard ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button><button class="hit44" data-dog="hunt">Hunt</button>`;
+      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 10))}</button>` : ""}<button class="hit44${d!.guard !== false ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button><button class="hit44" data-dog="hunt">Hunt</button>`;
     }
   }
   private dogOrder(k: string): void {
@@ -521,7 +521,7 @@ export class Hands {
     sc.audio.play("tap", 0.6); sc.buzz(15);
     if (!r.ok) { sc.hint(r.reason ?? "He's not listening"); return; }
     // The first time each order is given, what it does (after that, the button's word is enough).
-    const says: Record<string, string> = { guard: sc.s.stadium!.dog?.guard ? "Ronson goes for anyone who lays a hand on you" : "Ronson's back at heel", get: "He mauls him, then comes back to you", off: "Off the lead: he goes for whoever's nearest", here: "Back onto the lead. A pie in your hand always works" };
+    const says: Record<string, string> = { guard: sc.s.stadium!.dog?.guard !== false ? "Ronson goes for anyone who lays a hand on you" : "Ronson's back at heel", get: "He mauls him, then comes back to you", off: "Off the lead: he goes for whoever's nearest", here: "Back onto the lead. A pie in your hand always works" };
     if (!this.dogSaid.has(k) || k === "guard") { this.dogSaid.add(k); sc.hint(says[k]); }
     this.dogKey = "?";
   }

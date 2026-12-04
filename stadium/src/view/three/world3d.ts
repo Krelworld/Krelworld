@@ -445,6 +445,38 @@ export class World3D {
       g.setAttribute("position", new THREE.Float32BufferAttribute([gx0, 0, z, gx1, 0, z, gx1, y1, z, gx0, y1, z], 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
       const mat = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5 }), mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; p.group.add(mesh); this.disposables.push(t, g, mat);
     } else clad(gx0, 45 + e, gx1, 45 + e, 0xffffff);
+    // The side gate (owner, 4 Dec: "the three stewards guarding the ground should be outside an open door to the ground
+    // hence why you're incentivized to deal with them"): a doorway standing open in the front, lit inside, a glimpse of
+    // the concourse and a bit of green at the end of it, the steel door swung back against the wall. Its three stewards
+    // stand on the pavement in front of it.
+    {
+      const sg = this.host.walls.find((q) => q.gate === "sidegate");
+      if (sg) {
+        // (Wide enough to take in the fire door painted on the front just beside it: one way in, not two doors.)
+        const dx0 = sg.x - 1.45, dx1 = sg.x + sg.w - 0.3, dh = 3.3, z = 45.03, wpx = Math.round((dx1 - dx0) * 32), hpx = Math.round(dh * 32);
+        const inside = a.paint(wpx, hpx, (c, w, h) => {
+          rect(c, 0, 0, w, h, H(0x8e8a80)); // the concrete surround, a lintel over it
+          rect(c, 0, 0, w, 24, H(0x7a766c)); rect(c, 0, 23, w, 2, H(0x5a564e)); grain(c, 0, 0, w, 24, 6, 3);
+          const ix = 6, iy = 26, iw = w - 12, ih = h - 26;
+          rect(c, ix, iy, iw, ih, H(0x2a2620)); // the passage
+          // the far end: the light of the concourse and a strip of pitch
+          const fx = ix + Math.round(iw * 0.32), fw = Math.round(iw * 0.36), fy = iy + Math.round(ih * 0.25), fh = Math.round(ih * 0.52);
+          rect(c, fx - 3, fy - 3, fw + 6, fh + 6, H(0x5a5040)); rect(c, fx, fy, fw, fh, H(0xf2dc9a)); rect(c, fx, fy + Math.round(fh * 0.6), fw, Math.round(fh * 0.4), H(0x4f8a3a));
+          // the passage's walls going in, and the light down its floor, warm and fading towards the door
+          for (let k = 0; k < 8; k++) { rect(c, ix + k * 3, iy + k * 2, 3, ih - k * 4, H(0x3a342a, 0.5)); rect(c, ix + iw - 3 - k * 3, iy + k * 2, 3, ih - k * 4, H(0x3a342a, 0.5)); }
+          for (let k = 0; k < 7; k++) rect(c, ix + k * 3, iy + ih - 6 - k * 3, iw - k * 6, 3, H(0xd8b868, 0.16 + k * 0.05));
+          rect(c, ix - 1, iy, 1, ih, H(0x6a665e)); rect(c, ix + iw, iy, 1, ih, H(0x6a665e));
+        });
+        A.quad([dx0, 0, z], [dx1, 0, z], [dx1, dh, z], [dx0, dh, z], inside);
+        // the two steel doors, open: each swung out flat against the front either side
+        const leaf = a.paint(32, 68, (c, w, h) => art2.door(c, w, h, 0x4a5466));
+        A.quad([dx0 - 1.0, 0, z + 0.02], [dx0 - 0.02, 0, z + 0.02], [dx0 - 0.02, 2.4, z + 0.02], [dx0 - 1.0, 2.4, z + 0.02], leaf, { double: true });
+        A.quad([dx1 + 0.02, 0, z + 0.02], [dx1 + 1.0, 0, z + 0.02], [dx1 + 1.0, 2.4, z + 0.02], [dx1 + 0.02, 2.4, z + 0.02], leaf, { double: true });
+        // a lit step and the light falling out onto the pavement
+        A.box(dx0, 0, z, dx1, 0.06, z + 0.5, { all: col(0x7a7468, 0x9a948a), top: col(0xc9b680, 0xd8c690) });
+        A.box(dx0 + 0.2, 0.005, z + 0.5, dx1 - 0.2, 0.012, z + 1.8, { all: col(0x6e6450), top: col(0x8a7c5a, 0x968762) });
+      }
+    }
     // The loading bay's way in, in the side wall on the service gate's side: the delivery lorry drives
     // through a hole in the cladding, not through the cladding (owner, 3 Dec: "the lorry clips a wall").
     const dz0 = -46.5, dz1 = -39.5, dH = 4.4;

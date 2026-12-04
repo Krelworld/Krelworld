@@ -355,7 +355,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Yesterday's blood: off the ground, out of the air (a new day, or back to a checkpoint). */
   clearGore(): void {
     try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
-    this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0;
+    this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
   }
   /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
   newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
@@ -487,6 +487,7 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "covered_up") this.hint(`Gone, under a sheet. Nobody saw a thing.${areaAt(this.pc.x, this.pc.y).id === "security" ? " The office door's open for you." : ""}`);
       if (e.type === "killed" && e.by === this.s.stadium!.pc && !e.stamp) this.hint("He's dead. You're covered in his blood: change your top or everyone will see it.");
       if (e.type === "armed_called") this.hint("Someone's called the armed police. You've got about forty seconds.");
+      if (e.type === "dog_caught") this.hint("They've got Ronson. He's going in the van, and he isn't coming back today.");
       if (e.type === "armed_challenge") {
         // (Say what he is actually holding. With empty hands there is nothing to drop: stand still and one of them comes over.)
         const held = this.pc?.hand ? this.s.items[this.pc.hand] : null, wpn = held && hasProp(held, "weapon") ? itemName(held).toLowerCase() : "";
@@ -538,9 +539,9 @@ export class StadiumScene extends Phaser.Scene {
     { const more = this.introMore; this.introMore = ""; if (more) window.setTimeout(() => this.hint(more, 6500), 3400); }
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
     if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
-    this.easeInAt = performance.now();
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
-    const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
+    // (Pulled back and pushing in already if the curtain's lift or the new day began it: no second snap.)
+    if (performance.now() - this.primedAt > 2500) { this.cameras.main.setZoom(this.targetZoom() * 0.72); this.easeInAt = performance.now(); }
     for (const t of this.bootTimers) clearTimeout(t);
     // (The picture alone for a second; then the top, with the objectives as the small strip, not the big panel the
     // card has just said; then the buttons. Critic, 3 Dec: everything was on screen within a second.)
@@ -628,6 +629,7 @@ export class StadiumScene extends Phaser.Scene {
     const c = document.getElementById("curtain");
     if (!c || c.classList.contains("up")) return;
     c.classList.add("up");
+    this.primeStart();
     // (The card comes up once the title has gone, not through it: on a slow phone the timers ran ahead of the fade
     // and both were up at once. Critic, 3 Dec. So: when the curtain's fade has actually finished.)
     let done = false;
@@ -635,6 +637,18 @@ export class StadiumScene extends Phaser.Scene {
     c.addEventListener("transitionend", (ev) => { if (ev.target === c) after(); });
     setTimeout(after, 1200);
   }
+
+  /** What the start does to the picture, done before anything shows: the HUD and the hints held back, the camera
+   *  pulled back and starting its push in. (Owner, 4 Dec: "when you click to get off the coach the screen is stuttery
+   *  and flickers before you begin play". Filmed: the curtain lifted onto one framing, then the start snapped the
+   *  camera back and took the bag and the eye off the screen again.) */
+  primeStart(): void {
+    if (this.started) return;
+    $("app").classList.remove("hud1", "hud2"); $("app").classList.add("boot"); document.body.classList.add("strap");
+    this.cameras.main.setZoom(this.targetZoom() * 0.72);
+    this.easeInAt = this.primedAt = performance.now();
+  }
+  primedAt = -1e9;
 
   introFor(c: Campaign) {
     const opp = TEAMS[VENUE.opp].name;
@@ -650,6 +664,7 @@ export class StadiumScene extends Phaser.Scene {
     for (const t of this.bootTimers) clearTimeout(t);
     $("app").classList.remove("hud1", "hud2"); $("app").classList.add("boot");
     this.started = false;
+    this.primeStart();
     // (Between matches the curtain has long gone: the day starts once this one has drawn a frame or two.)
     if (!document.getElementById("curtain")) window.setTimeout(() => this.begin(), 600);
   }
@@ -3118,9 +3133,12 @@ export class StadiumScene extends Phaser.Scene {
       if (wl.gate === "cabindoor") continue; // an open doorway (only shut on a man being held in there)
       if (!onScreen(wl.x + wl.w / 2, wl.y + wl.h / 2, 200 + Math.max(wl.w, wl.h) * P.S / 2)) continue;
       if ((!this.stage && world.hides(wl)) || (sprites && wl.prop)) continue;
-      const open = wl.gate && st.gates[wl.gate] && st.gates[wl.gate].until > tick;
+      // (The side gate stands open, light inside, with its three stewards in front of it: what they're keeping him out
+      // of is there to see. Owner, 4 Dec: "the three stewards guarding the ground should be outside an open door to the
+      // ground hence why you're incentivized to deal with them." It was a gap in the wall that read as nothing.)
+      const open = wl.gate === "sidegate" || (wl.gate && st.gates[wl.gate] && st.gates[wl.gate].until > tick);
       // Doors that are doors: a steel staff door (standing open when it's open), the players' double doors.
-      const doorKind = wl.gate === "playersdoor" ? "door_players" : wl.gate === "officedoor" || wl.gate === "staffdoor" ? (open ? "door_open" : "door_shut") : null;
+      const doorKind = wl.gate === "playersdoor" ? "door_players" : wl.gate === "officedoor" || wl.gate === "staffdoor" || wl.gate === "sidegate" ? (open ? "door_open" : "door_shut") : null;
       if (sprites && doorKind && this.textures.exists(`k-${doorKind}`)) {
         const dk = `k-${doorKind}`, dx = wl.x + wl.w / 2, dy = wl.y + wl.h, id = `door-${wl.gate}`;
         things.push({ d: dy + 0.02, draw: () => {}, spr: (dep) => {
@@ -3667,7 +3685,10 @@ export class StadiumScene extends Phaser.Scene {
     }
 
     // Muzzle flash.
-    if (this.flash && this.flash.until > tick) {
+    // (Only a flash from this day's clock: a restart or a checkpoint winds the tick back, and the shot that killed him
+    // stayed on the screen as a yellow ball on a string tied to him, half the next go. Owner, 4 Dec: "I don't get what
+    // this tether and ball that randomly appears sometimes is.")
+    if (this.flash && this.flash.until > tick && this.flash.until - tick <= 5) {
       air?.at(this.flash.x, this.flash.y, 0.3);
       const fx = P.sx(this.flash.x, this.flash.y), fy = P.sy(this.flash.x, this.flash.y, P.standing ? 1.3 : 0);
       airG.fillStyle(0xfff2a0, 0.95).fillCircle(fx, fy, P.S * 0.35);

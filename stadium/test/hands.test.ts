@@ -25,16 +25,16 @@ function withDog(seed: string) {
   return { g, w, s, st, pc, dog };
 }
 
-test("Ronson guards (WP3): told to, on the lead, he goes for the man who hits Grozz and comes back; not told to, he stays at heel; it is Grozz's crime", () => {
+test("Ronson guards: on the lead, without being told (owner, 4 Dec), he goes for the man who hits Grozz and comes back; told to heel, he leaves it; it is Grozz's crime", () => {
   calm();
   try {
-    for (const guard of [false, true]) {
+    for (const guard of [false, true]) { // (guard false: told to heel first)
       const { g, w, s, st, pc, dog } = withDog("guard" + guard), ev = events(g);
       // Somewhere empty, with one man who's about to regret it.
       const fan = Object.values(s.actors).find((a) => a.npc?.job === "fan" && !a.seated && !a.hiddenIn)!;
       pc.x = -66; pc.y = 40; dog.x = pc.x - 1; dog.y = pc.y; fan.x = pc.x + 1.2; fan.y = pc.y; fan.npc!.plan = [{ k: "wait", s: 60 }];
       for (const id in s.actors) { const a = s.actors[id]; if (a !== pc && a !== dog && a !== fan && Math.hypot(a.x - pc.x, a.y - pc.y) < 25) { a.x = 80; a.y = 90; if (a.npc) a.npc.plan = [{ k: "wait", s: 120 }]; } }
-      if (guard) { assert.ok(dispatch(w, { verb: "guard", actor: pc.id }).ok); assert.equal(st.dog!.guard, true); assert.ok(ev.some((e) => e.type === "dog_guard" && e.on)); }
+      if (!guard) { assert.ok(dispatch(w, { verb: "guard", actor: pc.id }).ok); assert.equal(st.dog!.guard, false); assert.ok(ev.some((e) => e.type === "dog_guard" && !e.on)); }
       // He's hit.
       w.bus.emit({ type: "struck", t: s.tick, by: fan.id, who: pc.id, weapon: false, dx: -1, dy: 0 });
       run(g, 1);
@@ -58,8 +58,7 @@ test("Ronson guards (WP3): the steward who gets a hand on Grozz gets the dog, an
     const { g, w, s, st, pc, dog } = withDog("guardheld"), ev = events(g);
     const stw = Object.values(s.actors).find((a) => a.npc?.job === "patrol" || a.npc?.job === "turnstile")!;
     pc.x = -66; pc.y = 40; dog.x = pc.x - 1; dog.y = pc.y; stw.x = pc.x + 0.9; stw.y = pc.y;
-    dispatch(w, { verb: "guard", actor: pc.id });
-    pc.heldBy = stw.id;
+    pc.heldBy = stw.id; // (no order needed: on the lead, he looks after him)
     run(g, 0.2);
     assert.ok(ev.some((e) => e.type === "dog_sicced" && e.on === stw.id && e.guard));
     run(g, 6, () => { stw.x = pc.x + 0.9; stw.y = pc.y; });

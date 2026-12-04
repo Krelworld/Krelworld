@@ -289,9 +289,13 @@ export function installRules(): void {
         t.money = Math.max(0, t.money - cash); actor.money += cash;
         w.bus.emit({ type: "stole", t: s.tick, by: actor.id, from: t.id, what: "cash", amount: cash });
       }
-      // Somebody else might still have seen it.
-      const seen = crimeSeenQuietly(w, actor);
-      if (seen) crime(w, actor, "pickpocketing", 1);
+      // Somebody else might still have seen it: but a dip is a small, quick thing, not a stabbing, and the crowd is
+      // looking at itself. A clean one (the green bar) is caught only by somebody right by him and looking his way, and
+      // not often; a lucky one by somebody close and looking. (Owner, 4 Dec: a clean pickpocket "seems as risky as
+      // killing someone for money": anyone within sixteen metres who could see him made it a crime.)
+      const clean = act.arg === "clean", range = clean ? 3.5 : 7, odds = clean ? 0.15 : 0.45;
+      const eyes = witnessesOf(w, actor.x, actor.y, [actor.id, t.id], true, actor).filter((a) => Math.hypot(a.x - actor.x, a.y - actor.y) < range && Math.cos(Math.atan2(actor.y - a.y, actor.x - a.x) - a.facing) > 0.4);
+      if (eyes.length && chance(r, odds)) crime(w, actor, "pickpocketing", 1);
     },
   });
 

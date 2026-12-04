@@ -100,7 +100,7 @@ export function installDog(): void {
       const s = w.state, d = s.stadium!.dog!, dog = s.actors[d.id], t = s.actors[(act.target as { id: string }).id];
       const pie = huntPie(w, actor)!;
       moveItem(s, pie.id, { k: "gone" });
-      d.state = "sicced"; d.target = t.id; d.maul = 0; d.hunt = true; d.guard = false; d.food = undefined; d.eatUntil = 0;
+      d.state = "sicced"; d.target = t.id; d.maul = 0; d.hunt = true; d.guard = undefined; d.food = undefined; d.eatUntil = 0;
       d.nextBite = s.tick + 50; // (the pie, in two bites, then he's off)
       say(w, actor, pick(s.rng.world, ["There's your pie. Now go and get 'im.", "Pie first. Then 'im. Go on, son.", "Ronson. Fetch."]), 2);
       say(w, dog, "*wolfs it down* GRRRRRR.", 1.5);
@@ -145,7 +145,8 @@ export function installDog(): void {
     check: (w) => { const d = w.state.stadium!.dog; return d && (d.state === "led" || d.state === "returning") ? null : "you haven't got the dog"; },
     perform: (w, act, actor) => {
       const s = w.state, d = s.stadium!.dog!;
-      d.guard = act.arg ? act.arg === "on" : !d.guard;
+      // (On by default: undefined is on. "Guard" again puts him at heel, and again back on.)
+      d.guard = act.arg ? act.arg === "on" : d.guard === false;
       say(w, actor, d.guard ? pick(s.rng.world, ["Watch 'em, Ronson.", "Ronson. Anyone touches me, you have 'em.", "Eyes open, boy."]) : pick(s.rng.world, ["Easy, Ronson. Heel.", "Leave it, boy. Heel."]), 2);
       w.bus.emit({ type: "dog_guard", t: s.tick, on: d.guard, by: actor.id });
     },
@@ -300,7 +301,10 @@ export function stepDog(w: World): void {
       if (!near(pc, dog, 3.5)) { dog.x = pc.x - Math.cos(pc.facing) * 1.2; dog.y = pc.y - Math.sin(pc.facing) * 1.2; }
       // Told to guard: whoever has hold of Grozz, has just hit him, or is coming to take him and is nearly on
       // him, gets the dog (the lead goes with him). It is still Grozz's dog and Grozz's crime.
-      if (d.guard && tick >= d.nextBite) {
+      // (On the lead he looks after him unless told to heel: anyone who grabs or hits Grozz gets the dog. Owner, 4 Dec:
+      // "Ronson should be added protection for you if you're walking him like he'll go for people who attack you but
+      // he can also be arrested." Set on somebody, stewards can take him off to the van: stewardsGrab.)
+      if (d.guard !== false && tick >= d.nextBite) {
         const foe = guardTarget(w, pc);
         if (foe) {
           d.state = "sicced"; d.target = foe.id; d.maul = 0; d.threat = undefined;

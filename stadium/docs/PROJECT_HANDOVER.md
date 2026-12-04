@@ -2,6 +2,36 @@
 
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## The dip, the side gate, Ronson on guard, the yellow ball, the coach (4 Dec, night; work branch `claude/work-package-8-91vuew`; NOT deployed)
+
+**Owner, 4 Dec (with a screenshot of a yellow ball on a line to Grozz):** a clean pickpocket "seems as risky as killing
+someone for money"; the three stewards on the ground "should be outside an open door"; Ronson on the lead should be
+"added protection" but can be arrested; the "tether and ball that randomly appears" should go; getting off the coach
+"is stuttery and flickers before you begin play".
+
+- **The dip** (`rules.ts`, pickpocket): before, anyone within sixteen metres who could see made it a crime. Now a clean
+  dip (the green bar) is caught only by someone within 3.5 m looking his way, and then 15% of the time; a lucky dip by
+  someone within 7 m looking, 45%. `test/dip.test.ts`, 40 dips in a packed ring of fans: old rule 40/40 seen; now
+  clean 7/40, lucky 27/40.
+- **The side gate** (`world3d.ts`, `stadium.ts`): rules unchanged (open once nobody is on it). In 3D the stadium front had a
+  shut fire door painted there; it is now a wide open, lit gateway (concrete surround, a dark passage, the pitch's green at
+  the far end, both doors swung back) with the three stewards in front. The 2D path draws it open too. Seen in
+  `side-gate.json`: the way in reads with them on it and after they are down.
+- **Ronson on guard** (`dog.ts`, `outcomes.ts`, `hands.ts`): on the lead he guards by default: he goes for whoever holds or
+  hits Grozz, and security closing in on a wanted man. The dog bar's button now sends him to heel (and back). He can be
+  taken: stewards grab a dog that has gone for someone, he goes in the van, and the hint says so ("They've got Ronson...").
+  `test/hands.test.ts` changed to match.
+- **The yellow ball on a line**: the muzzle flash (ball at the muzzle, line to whoever was shot). It was timed in game
+  ticks, so after a restart or loaded checkpoint (which wind the clock back) it stayed up for a long time. Now drawn only in
+  the five ticks after a shot, and cleared with the gore on a restart (`stadium.ts`). Not seen in a filmed restart.
+- **Off the coach**: the curtain lifted onto one framing, then the camera snapped to the pulled-back start and the HUD
+  flashed up and away. Now the start is set up behind the curtain (`primeStart()`), so it fades straight onto the
+  pulled-back view with no HUD flash (recorded in a coach-to-play video, emulated). Still there: about three seconds while
+  the ground is built behind the curtain; the bar should keep moving on a phone but that is unchecked.
+
+Tests: hands, blades, sidegate, custody, roles, facehint, ideas, phone, booth, health, stations, dip; the slow suites'
+dog and pickpocket tests (8). Type-check clean. Emulated iPhone 13 only; nothing heard.
+
 ## Armed police and a new outfit, properly (4 Dec, night; work branch `claude/work-package-8-91vuew`; NOT deployed)
 
 **Owner, 4 Dec, the third time of asking:** "I killed a bunch of people. I went and bought a new outfit, got changed. And

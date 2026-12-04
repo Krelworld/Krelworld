@@ -53,8 +53,9 @@ is needed). The owner asked: "Deploy, and then work on the things which you didn
 
 **The owner's second list, 4 Dec (same evening)**
 - *The sewage pint* (`vat.ts`, `tools/grozz_barks.py` pool `sewage`): Grozz drinking it says "Mmm. Lovely piss and shit."
-  (or one of two others, his own voice, read back by speech-to-text), then 1.7 s later sprays it three metres
-  (`spew` with `jet`, drawn as an arc in `drawBeer`). Others still spew at once. Scenario `sewage-pint.json`.
+  (or one of two others, his own voice, read back by speech-to-text), then 1.7 s later turns to open ground (slant
+  toward the camera first, `clearWay`: the first film had him spray it unseen into the machine he faced) and sprays
+  it three metres (`spew` with `jet`, drawn as a thick arc in `drawBeer`). Others still spew at once. Scenario `sewage-pint.json`.
 - *The bag* (`core/items.ts`, `view/hands.ts`): sixteen pockets (was six). The Items tab is two rows that run off to the
   right and scroll sideways, every slot drawn, the empty ones as outlines, "N of 17 · swipe for more". Scenario
   `bag-strip.json`.

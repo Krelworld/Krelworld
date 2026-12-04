@@ -575,8 +575,11 @@ export class StadiumScene extends Phaser.Scene {
         const mb = this.s.match.second && (e.type === "fb_decoy_goal" || e.type === "fb_choc_bite" || e.type === "fb_second_end") ? this.s.match.second : this.s.match.ball;
         this.pitchLook = { x: (e as { x?: number }).x ?? mb.x, y: (e as { y?: number }).y ?? mb.y, until: performance.now() + (e.type === "fb_goal" ? 3200 : 2400) };
       }
-      if (e.type === "fb_goal") { this.crowdJump = 120 * (e.team === 0 ? 1 : -1); this.crowdUpUntil = performance.now() + 6000; this.crowdUpSide = e.team === 0 ? "home" : "away"; }
+      // (On their feet and jumping for as long as the goal is on screen: the broadcast's last shot of it is the stand.)
+      if (e.type === "fb_goal") { this.crowdJump = 420 * (e.team === 0 ? 1 : -1); this.crowdUpUntil = performance.now() + 7600; this.crowdUpSide = e.team === 0 ? "home" : "away"; }
       if (e.type === "fb_miss" || e.type === "fb_woodwork") { this.crowdUpUntil = performance.now() + 1400; this.crowdUpSide = "all"; }
+      // (The referee done on the pitch: every stand in the ground is up for it, as for a goal. Nobody is on his side.)
+      if (e.type === "fb_ref_killed") { this.crowdJump = 240; this.crowdUpUntil = performance.now() + 4200; this.crowdUpSide = "all"; if (this.pc?.seated) this.audio.play("goal_roar", 0.7, { minGap: 2 }); }
       this.newsEvents(e);
       this.callTriggers(e);
       if (e.type === "stole") this.hint(e.what === "ticket" ? "You lifted a ticket." : `You lifted £${e.amount}.`);
@@ -875,7 +878,8 @@ export class StadiumScene extends Phaser.Scene {
     this.tickFrom(e, pcId);
     switch (e.type) {
       case "fb_goal":
-        if (e.team === 0) a.play("goal_roar", vol, { muffle, minGap: 2 });
+        // (And again as the picture cuts to the stand: broadcast.ts, the goal's third shot.)
+        if (e.team === 0) { a.play("goal_roar", vol, { muffle, minGap: 2 }); if (this.pc?.seated && e.legit !== false) setTimeout(guarded("roar2", () => { if (this.pc?.seated && this.s.match?.phase === "goal_pause") { a.play("goal_roar", vol * 0.8, { muffle, minGap: 2 }); a.play("chant_eng", vol * 0.6, { muffle, minGap: 5 }); } }), 4500 / Math.max(1, Math.min(this.speed, 3))); }
         else { a.play("groan", vol, { muffle, minGap: 2 }); a.play("goal_roar", vol * 0.25, { muffle: 0.5, minGap: 0.1 }); }
         break;
       case "fb_kickoff": case "fb_period_start": a.play("whistle", vol * 0.8, { muffle, minGap: 1 }); break;
@@ -950,7 +954,8 @@ export class StadiumScene extends Phaser.Scene {
           const ref = s.actors[s.match.officials.referee], at = e.by ? s.actors[e.by] : undefined;
           if (ref && !ref.dead) {
             const { base, rc } = this.spriteFor(ref), key = this.bank.variant(base, rc), sheet = e.card === "yellow" ? "cardy" : "card";
-            if (this.bank.sheetReady(key, sheet)) { this.react.delete(ref.id); this.react.set(ref.id, { sheet, at: performance.now(), dur: 1900, face: at ? { x: at.x, y: at.y } : { x: ref.x, y: ref.y + 1 }, hold: { from: 700, ms: 1000 } }); }
+            // (A man who isn't taking it, authority.ts defies: the card stays up till he gets there.)
+            if (this.bank.sheetReady(key, sheet)) { this.react.delete(ref.id); this.react.set(ref.id, { sheet, at: performance.now(), dur: e.defied ? 4200 : 1900, face: at ? { x: at.x, y: at.y } : { x: ref.x, y: ref.y + 1 }, hold: { from: 700, ms: e.defied ? 3300 : 1000 } }); }
           }
         }
         break;
@@ -3087,6 +3092,8 @@ export class StadiumScene extends Phaser.Scene {
       for (let i = 0; i < 9; i++) { const an = (i / 9) * Math.PI * 2; this.spray(head.x, head.y, 0.25, Math.cos(an), Math.sin(an), 12, 2.4); }
       this.spray(head.x, head.y, 0.3, Math.cos(away), Math.sin(away), 40, 3.2);
       this.gibs(head.x, head.y, 34);
+      // (The lion's head: stuffing by the armful, and one plastic eye that lands and stays.)
+      if (this.spriteFor0(who).base === "mascot") { for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; this.shards(head.x, head.y, 0.4, Math.cos(an), Math.sin(an), 16, false); } this.drops.push({ x: head.x, y: head.y, z: 0.5, vx: 2.5, vy: 4.5, vz: 5.5, r: 0.2, c: 0xffffff }, { x: head.x, y: head.y, z: 0.5, vx: 2.6, vy: 4.6, vz: 5.5, r: 0.09, c: 0x101010 }); }
       this.pools.push({ x: head.x, y: head.y, r: 0.15, max: 2.1, grow: 1.4 });
       this.flashAt.set(who.id, performance.now());
       this.cracks.push({ x: head.x, y: head.y, z: 0.25, at: performance.now(), big: true });

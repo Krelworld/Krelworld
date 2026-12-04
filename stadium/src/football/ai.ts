@@ -295,8 +295,10 @@ function butcherDone(w: World, m: MatchState, a: Actor): void {
  *  hears `fb_headstamp` final and he's dead, knife.ts). The referee, or VAR, takes it in afterwards. */
 function finishOff(w: World, m: MatchState, a: Actor, sp: number): boolean {
   const s = w.state, tick = s.tick, fb = a.fb!, f = fb.finish!, v = s.actors[f.on];
-  // (Gone, got up, or he's been at it too long: he leaves it.)
-  if (!v || v.splat || v.hiddenIn || !v.fb || tick > f.until || (!v.dead && v.fb.status === "playing" && !isDown(v, tick))) { fb.finish = undefined; return false; }
+  // (Gone, got up, or he's been at it too long: he leaves it. Not only a footballer's head: the referee's, when he has
+  // floored him for a card, ai.ts defying; the lion's on the touchline.)
+  const up = (o: Actor) => (o.fb ? o.fb.status === "playing" && !isDown(o, tick) : o.downUntil <= tick);
+  if (!v || v.splat || v.hiddenIn || (!v.fb && !v.off && !f.what) || tick > f.until || (!v.dead && up(v))) { fb.finish = undefined; return false; }
   // (Beats, so it reads: he steps off him, looks, walks back; three stamps half a second apart; stands over it.
   // Critic, 3 Dec: "over in under a second; you cannot say who did it".)
   if (tick < f.at) {
@@ -309,14 +311,78 @@ function finishOff(w: World, m: MatchState, a: Actor, sp: number): boolean {
   if (d > 0.85) { fb.intent = "press"; fb.sprint = false; fb.tx = v.x; fb.ty = v.y; steer(a, tick, 0.45, 0.3); return true; }
   a.vx = a.vy = 0; a.facing = Math.atan2(v.y - a.y, v.x - a.x);
   if (tick < f.next) return true;
-  const last = f.n >= 2;
+  const last = f.n >= (f.of ?? 3) - 1;
   fb.strike = { kind: "kick", until: tick + 22, on: v.id };
-  w.bus.emit({ type: "fb_headstamp", t: tick, by: a.id, on: v.id, team: fb.team, n: f.n, final: last, x: v.x, y: v.y });
+  w.bus.emit({ type: "fb_headstamp", t: tick, by: a.id, on: v.id, team: fb.team, n: f.n, final: last, x: v.x, y: v.y, official: !!v.off || undefined, what: f.what, card: m.defy?.by === a.id || undefined });
+  // (Whoever isn't a footballer stays down while it goes on.)
+  if (!v.fb) v.downUntil = Math.max(v.downUntil, tick + 60 * (last ? 40 : 4));
   if (!last) { f.n++; f.next = tick + 34; return true; }
-  v.splat = tick; v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60 * 40); v.vx = v.vy = 0;
+  v.splat = tick; if (v.fb) v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60 * 40); v.vx = v.vy = 0;
   // (And he stands over it a moment before he goes.)
   fb.finish = undefined; fb.assaultAt = tick + 60 * 4; fb.strike = { kind: "kick", until: tick + 75, on: v.id };
-  m.pending.push({ kind: "foul", t: tick + 120, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: 2.4 });
+  if (v.fb) m.pending.push({ kind: "foul", t: tick + 120, x: v.x, y: v.y, team: fb.team, actor: a.id, victim: v.id, severity: 2.4 });
+  else if (v.id === m.officials.referee) refKilled(w, m, a, v, "stamp");
+  return true;
+}
+
+/** The referee, killed by a player: there is nobody to play to, so it stops (owner, 4 Dec: "the referee killing as a set
+ *  piece"; the audit: on screen three seconds, play never stopped, a goal given 45 s later). It stays stopped until
+ *  somebody has taken the whistle (authority.ts stepRefKilled). */
+function refKilled(w: World, m: MatchState, by: Actor, ref: Actor, how: "stab" | "stamp"): void {
+  const tick = w.state.tick, card = m.defy?.by === by.id ? m.defy.card : undefined;
+  if (ref.off) ref.off.incapacitated = true;
+  delete m.defy;
+  if (m.refKilled || (m.mods && m.mods.lawless) || (m.phase !== "live" && m.phase !== "restart")) return;
+  m.refKilled = { ref: ref.id, by: by.id, at: tick, x: ref.x, y: ref.y };
+  w.bus.emit({ type: "fb_ref_killed", t: tick, by: by.id, on: ref.id, team: by.fb!.team, how, card, x: ref.x, y: ref.y });
+  if (!m.halted) { m.halted = "ref_killed"; w.bus.emit({ type: "fb_halted", t: tick, reason: "ref_killed" }); }
+}
+
+/** Gone for the lion on the touchline (assault, `prey`): a stoppage in a match he is no longer playing is nothing to
+ *  him, and he carries on through it (restarts.ts). (Filmed and simmed 4 Dec: the whistle went for some other foul
+ *  each time he was a yard from him, and he trotted back to his place.) True while he's at it. */
+export function chasingPrey(w: World, m: MatchState, a: Actor): boolean {
+  const fb = a.fb!, tick = w.state.tick, on = fb.assault?.on;
+  if (!on || !m.mods?.prey?.some((q) => q.id === on)) return false;
+  const t = w.state.actors[on];
+  if (!t || t.dead || t.hiddenIn || t.downUntil > tick || tick > fb.assault!.until || isDown(a, tick)) { fb.assault = undefined; return false; }
+  fb.intent = "press"; fb.sprint = true; fb.tx = t.x; fb.ty = t.y;
+  if (Math.hypot(t.x - a.x, t.y - a.y) < 1.05) { a.vx = a.vy = 0; strike(w, m, a, t); fb.assault = undefined; fb.assaultAt = tick + 60 * 4; return true; }
+  steer(a, tick, 1.1, 0.35);
+  return true;
+}
+
+/** Shown a card and not having it (authority.ts defies): he looks at it for a second, the referee still holding it
+ *  up; then he goes at him. The blade, if he has one; without, he puts him on the floor and the boot does the rest.
+ *  True while he's at it (restarts.ts and stepPlayers ask: he isn't walking to his place for the free kick). */
+export function defying(w: World, m: MatchState, a: Actor): boolean {
+  const s = w.state, tick = s.tick, fb = a.fb!, d = m.defy;
+  if (!d || d.by !== a.id) return false;
+  const ref = s.actors[d.on];
+  if (!ref) return false;
+  if (isDown(a, tick)) { steer(a, tick); return true; }
+  if (d.struck) {
+    // The referee is on the floor: the boot, till his head goes (finishOff ends it: refKilled).
+    if (fb.finish && finishOff(w, m, a, 1)) return true;
+    delete m.defy;
+    return false;
+  }
+  // (Two seconds of it: the card up, the man looking at it, and the booth with time to say so.)
+  if (tick < d.at + 120) {
+    // The card is up. He looks at it. He looks at the referee.
+    a.vx *= 0.7; a.vy *= 0.7; a.x += a.vx * DT; a.y += a.vy * DT;
+    a.facing = Math.atan2(ref.y - a.y, ref.x - a.x);
+    return true;
+  }
+  fb.intent = "press"; fb.sprint = true; fb.tx = ref.x; fb.ty = ref.y;
+  if (Math.hypot(ref.x - a.x, ref.y - a.y) < 1.05) {
+    a.vx = a.vy = 0;
+    strike(w, m, a, ref, true);
+    // (No blade: he's down, and the boot follows. With one, strike has already ended it.)
+    if (m.defy) { m.defy.struck = true; fb.finish = { on: ref.id, at: tick + 55, n: 0, next: tick + 55, until: tick + 60 * 8 }; }
+    return true;
+  }
+  steer(a, tick, 1.12, 0.35);
   return true;
 }
 
@@ -408,10 +474,15 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
       const offs = [m.officials.referee, ...m.officials.assistants].map((id) => s.actors[id]).filter((o) => o && !o.dead && o.downUntil <= tick && !o.off?.incapacitated && Math.hypot(o.x - a.x, o.y - a.y) < R);
       if (offs.length) best = offs[0];
     }
+    // Or somebody beside the pitch who is nothing to do with it (the stadium says who: the lion on the touchline).
+    if (lvl >= 2 && m.mods?.prey?.length && chance(rng, 0.45)) {
+      const pr = m.mods.prey.map((q) => s.actors[q.id]).find((o) => o && !o.dead && !o.hiddenIn && o.downUntil <= tick && Math.abs(o.x) < HL + 4 && Math.abs(o.y) < HW + 4 && Math.hypot(o.x - a.x, o.y - a.y) < R + 4);
+      if (pr) best = pr;
+    }
     if (!best) { fb.assaultAt = tick + 90; return false; }
     tgt = best;
     fb.assault = { on: best.id, until: tick + 60 * 6 };
-    w.bus.emit({ type: "fb_rage", t: tick, by: a.id, on: best.id, team: fb.team, official: !best.fb });
+    w.bus.emit({ type: "fb_rage", t: tick, by: a.id, on: best.id, team: fb.team, official: !!best.off });
   }
   const t = tgt!, d = Math.hypot(t.x - a.x, t.y - a.y);
   fb.intent = "press"; fb.sprint = true;
@@ -422,7 +493,7 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
 }
 
 /** He gets to him. A punch, a boot, the head; a blade if he has one, and that one doesn't get up. */
-function strike(w: World, m: MatchState, a: Actor, v: Actor): void {
+function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void {
   const s = w.state, tick = s.tick, fb = a.fb!, rng = s.rng.match, b = m.ball;
   const it = a.hand ? s.items[a.hand] : undefined, blade = !!it && it.loc.k === "hand" && hasProp(it, "sharp");
   const r = rnd(rng), kind = blade ? "stab" : r < 0.5 ? "punch" : r < 0.8 ? "kick" : "headbutt";
@@ -431,11 +502,16 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor): void {
   const dx = v.x - a.x, dy = v.y - a.y, dd = Math.hypot(dx, dy) || 1;
   if (!v.fb) {
     // An official: on the floor, and nobody's refereeing while he's there. A blade, and he's dead (scheme_special.ts).
-    const secs = blade ? 0 : kind === "headbutt" ? 14 : 9;
+    // (Or the lion from the touchline: the same, and then the boot comes for his head.)
+    const secs = blade ? 0 : kind === "headbutt" ? 14 : 9, what = v.off ? undefined : m.mods?.prey?.find((q) => q.id === v.id)?.what;
+    const cd = card || undefined;
     if (!blade) { v.downUntil = Math.max(v.downUntil, tick + secs * 60); v.knock = { vx: (dx / dd) * 4, vy: (dy / dd) * 4, from: tick, until: tick + 18 }; }
-    w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: true, fatal: blade });
-    if (v.id === m.officials.referee && !blade) w.bus.emit({ type: "fb_ref_down", t: tick, seconds: secs });
-    if (blade) w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: v.id, team: fb.team, x: v.x, y: v.y, official: true });
+    w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: !!v.off, fatal: blade, what, card: cd });
+    if (v.id === m.officials.referee && !blade) w.bus.emit({ type: "fb_ref_down", t: tick, seconds: secs, card: cd });
+    if (blade) w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: v.id, team: fb.team, x: v.x, y: v.y, official: !!v.off, what, card: cd });
+    if (blade && v.id === m.officials.referee) refKilled(w, m, a, v, "stab");
+    // The lion: on his back, and four stamps on that great head till it goes. Play goes on round it.
+    if (what) fb.finish = { on: v.id, at: tick + 60, n: 0, next: tick + 60, until: tick + 60 * 9, of: 4, what };
     return;
   }
   w.bus.emit({ type: "fb_assault", t: tick, by: a.id, on: v.id, kind, team: fb.team, x: v.x, y: v.y, official: false, fatal: blade });
@@ -693,6 +769,8 @@ export function stepPlayers(w: World, m: MatchState): void {
         continue;
       }
 
+      // Shown a card and not having it: he's going for the referee (authority.ts defies).
+      if (m.defy && m.defy.by === a.id && defying(w, m, a)) continue;
       // GOT AT (owner, 3 Dec: "if you give them coke they're supposed to immediately start lumping the other team,
       // maybe even the ref, and if you give them a weapon it gets fatal"): he goes after one of them, ball or no ball.
       if (tm && b.owner !== a.id && assault(w, m, a, opps, tm, mm, sp)) continue;

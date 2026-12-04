@@ -30,6 +30,9 @@ export function clockLabel(m: MatchState): string {
   return `${base + Math.floor(mins)}:${sec}`;
 }
 
+/** How long play waits after the ball goes in (ticks). */
+export const GOAL_PAUSE = 420;
+
 function handleDead(w: World, m: MatchState, dead: DeadBall): void {
   const s = w.state, tick = s.tick, b = m.ball;
   if (dead.k === "goal") {
@@ -41,7 +44,8 @@ function handleDead(w: World, m: MatchState, dead: DeadBall): void {
     m.physicalGoals[team]++;
     b.vx = b.vy = b.vz = 0; b.z = 0; b.x = dead.sign * (HL + 0.9); b.owner = null; b.held = false; b.shot = null;
     m.pending.push({ kind: "goal", t: tick, x: b.x, y: b.y, team, actor: by, ownGoal });
-    m.phase = "goal_pause"; m.phaseUntil = tick + 270; m.next = null; m.offside = null; m.passTo = null;
+    // (Seven seconds: the ball in the net, the celebration, the stand. It was four and a half of a man jogging back.)
+    m.phase = "goal_pause"; m.phaseUntil = tick + GOAL_PAUSE; m.next = null; m.offside = null; m.passTo = null;
     w.bus.emit({ type: "fb_goal_line", t: tick, team, by });
     return;
   }
@@ -202,7 +206,7 @@ function idle(w: World, m: MatchState, tx?: (a: Actor, t: TeamIdx, i: number) =>
   for (const t of [0, 1] as TeamIdx[]) playing(s, m, t).forEach((a, i) => {
     if (a.fb!.boltAt) { steer(a, s.tick, 1.05); return; } // off to the tunnel, whatever everyone else is doing
     if ((a.fb!.leap || a.fb!.partyKind || a.fb!.orbitUntil !== undefined) && stepBusy(w, m, a)) return; // (prep.ts)
-    if (tx) tx(a, t, i); a.fb!.sprint = false; steer(a, s.tick, 0.85, 0.8);
+    a.fb!.sprint = false; if (tx) tx(a, t, i); steer(a, s.tick, 0.85, 0.8);
   });
 }
 
@@ -264,13 +268,16 @@ export function stepMatch(w: World): void {
       const scorers = m.next?.type === "kickoff" ? other(m.next.team) : -1;
       idle(w, m, (a, t, i) => {
         const fb = a.fb!, dir = dirOf(m, t);
-        if (t === scorers) { fb.tx = m.ball.x * 0.82 + ((i % 3) - 1) * 1.5; fb.ty = clamp(m.ball.y + (i - 5) * 1.1, -HW + 1, HW - 1); }
+        // The side that scored: the rest of them over to where he is celebrating it; then back to their own half.
+        const pt = m.party && m.party.until > tick && m.party.team === t ? m.party : null;
+        if (pt && fb.role !== "GK") { fb.tx = pt.x + ((i % 3) - 1) * 2.4 - Math.sign(pt.x || 1) * (2 + (i % 2) * 1.6); fb.ty = clamp(pt.y + ((i % 4) - 1.5) * 1.8 - Math.sign(pt.y || 1) * 2, -HW + 1, HW - 1); a.fb!.sprint = true; }
+        else if (t === scorers && !m.party) { fb.tx = m.ball.x * 0.82 + ((i % 3) - 1) * 1.5; fb.ty = clamp(m.ball.y + (i - 5) * 1.1, -HW + 1, HW - 1); }
         else if (fb.role !== "GK") { const slot = FORMATIONS[m.teams[t].formation][fb.slot]; if (slot) { fb.tx = Math.min(-1.5, slot.x * HL * 0.5 - 8) * dir; fb.ty = slot.y * HW * 0.8 * dir; } }
       });
       if (tick >= m.phaseUntil && !m.pending.some((c) => c.kind === "goal")) {
         const n = m.next ?? { type: "kickoff" as const, team: 0 as TeamIdx, x: 0, y: 0 };
-        m.next = null;
-        beginRestart(w, m, n.type, n.team, n.x, n.y, n.type === "kickoff" ? 2.5 : 3);
+        m.next = null; delete m.party;
+        beginRestart(w, m, n.type, n.team, n.x, n.y, n.type === "kickoff" ? 3.2 : 3);
       }
       break;
     }

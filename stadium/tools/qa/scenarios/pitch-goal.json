@@ -1,0 +1,152 @@
+{
+ "name": "pitch-goal",
+ "seed": "pitch-goal",
+ "about": "A goal from the seat: the ball in the net, the scorer away celebrating with the rest piling on, the stand up and jumping, then the kick-off. (An England forward is put through with the ball till one goes in: for looking at the goal, not a play test.) What is said, what is heard, and in what order.",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "film": true,
+ "filmFps": 5,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__ev=[]; const T=()=>((performance.now()-window.__T0)/1000).toFixed(1)+' t'+sc.s.tick; sc.w.bus.on(e=>{ if(/^(fb_goal|fb_no_goal|fb_celebrate|fb_kickoff|fb_var_start|fb_var_end)$/.test(e.type)) window.__ev.push([T(), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.kind||'', e.why||'', e.team??''].join(' ')); }); const op=sc.audio.play.bind(sc.audio); sc.audio.play=(n,...r)=>{ if(/roar|chant|cheer|groan|crowd/.test(n)) window.__ev.push(T()+' SOUND '+n+' vol '+(+r[0]).toFixed(2)); return op(n,...r); }; window.__put=()=>{ const s=sc.s, m=s.match; if(m.phase!=='live') return; const d=m.dir0; const f=m.teams[0].squad.map(i=>s.actors[i]).filter(a=>a.fb.status==='playing'&&a.fb.role==='FWD')[0]; if(!f) return; f.x=d*27; f.y=2; f.vx=f.vy=0; const b=m.ball; b.x=f.x+d*0.6; b.y=f.y; b.z=0; b.vx=b.vy=b.vz=0; b.owner=null; }; window.__pi=setInterval(()=>{ if(window.__putOn) window.__put(); }, 3500); window.__putOn=true; window.__put(); return 'listening'"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 60,
+   "speed": 1
+  },
+  {
+   "do": "eval",
+   "js": "window.__putOn=false; return 'goal '+sc.s.match.score.join('-')+' phase '+sc.s.match.phase+' party '+JSON.stringify(sc.s.match.party||null)"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 20,
+   "speed": 1
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "window.__putOn=true; window.__put(); return 'again'"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 60,
+   "speed": 1
+  },
+  {
+   "do": "eval",
+   "js": "window.__putOn=false; return 'goal '+sc.s.match.score.join('-')+' party '+JSON.stringify(sc.s.match.party||null)"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__pi); const c=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>((e.ms-window.__T0)/1000).toFixed(1)+' t'+e.t+' SAID '+e.who+' ['+e.key+'] '+e.text); return window.__ev.concat(c).sort((a,b)=>parseFloat(a)-parseFloat(b)).join('\\n')"
+  }
+ ]
+}

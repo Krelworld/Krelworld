@@ -15,7 +15,7 @@
 import type { GameEvent } from "../core/bus";
 import { rnd, seedRng, type RngState } from "../core/rng";
 import type { World } from "../core/world";
-import { obvious, present, type Cue, type Rank } from "./present";
+import { obvious, present, refGone, type Cue, type Rank } from "./present";
 
 export interface Utter { clip: string; who: "A" | "B"; text: string }
 export interface Exchange { id: string; key: string; tier: number; utts: Utter[] }
@@ -60,7 +60,7 @@ export function parseBank(raw: { lines: Record<string, string[]>; tags?: Record<
 /** How long a waiting line stays worth saying, by rank (seconds). */
 const SUPERSEDES: Record<string, string[]> = {
   ref_attack: ["ref_charge"], ref_stamp: ["ref_charge", "ref_attack"], bent_corpse: ["ref_charge", "ref_attack"],
-  var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"],
+  var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"], ref_killed: ["ref_defied"], mascot_killed: ["mascot_attack"], riot_burst: ["riot_stamp"],
 };
 const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
 /** If a key has nothing left unsaid, the nearest thing that will do. */
@@ -69,14 +69,22 @@ const FALLBACK: Record<string, string> = {
   match_eng_pens: "match_eng", match_opp_pens: "match_opp", goal_eng_lead: "goal_eng", goal_eng_level: "goal_eng", goal_opp_lead: "goal_opp", goal_opp_level: "goal_opp",
   pen_in_eng: "goal_eng", pen_in_opp: "goal_opp", pen_out_eng: "miss", pen_out_opp: "miss",
   held: "save", bar: "post", og_eng: "goal_opp", og_opp: "goal_eng", second_yellow: "red", dissent_second: "second_yellow", dissent_yellow: "yellow",
-  clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", assault: "clatter_heavy", offside_wrong: "offside", injury_off: "injury_down",
+  clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", offside_wrong: "offside", injury_off: "injury_down",
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
   // (Never a shove for a stabbing: with the knife lines used up, nothing. Critic, 3 Dec.)
   impostor_pen: "impostor_ruling", early_halftime: "impostor_ruling", early_fulltime_eng: "impostor_ruling", early_fulltime_lose: "impostor_ruling",
   stabbed_stays: "stabbed", stabbed_throat: "stabbed", stabbed_gut: "stabbed", stabbed_behead: "stabbed", mutilate: "mutilate_more", mutilate_more: "mutilate",
   mutilate_ear: "mutilate_more", mutilate_nose: "mutilate_more", mutilate_fingers: "mutilate_more", mutilate_eyes: "mutilate_more", mutilate_throat: "mutilate_more", mutilate_scalp: "mutilate_more",
+  // (A blow is said as what it was; with those used up, as a blow; with those used up, not at all. Never "a collision".)
+  assault_punch: "assault", assault_kick: "assault", assault_headbutt: "assault", ref_replaced_dead: "ref_replaced",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };
+/** A man has just been killed in front of them (the knife, the boot, the referee, the lion). For a dozen seconds
+ *  nothing routine is said over it ("Yellow card." five seconds after a head came off. Audit, 4 Dec), and once the
+ *  booth has gone quiet, now and then, the two of them try to carry on. */
+const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
+/** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
+const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill)/;
 const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 45, FILLERS = 5;
 
 interface Waiting extends Cue { at: number; until: number; again?: boolean }
@@ -94,7 +102,11 @@ export class Booth {
   /** Exchanges heard, oldest first, across matches (the view saves it). */
   recent: string[];
   /** What happened to every cue, for the tests and the QA log. */
-  log: { key: string; rank: Rank; at: number; said?: number; dropped?: "expired" | "exhausted" | "busy" | "cut"; obvious: boolean }[] = [];
+  log: { key: string; rank: Rank; at: number; said?: number; dropped?: "expired" | "exhausted" | "busy" | "cut" | "held"; obvious: boolean }[] = [];
+  private killAt = -99;
+  private carryDue = false;
+  private carryAt = -99;
+  private noRef = false;
 
   constructor(private bank: Bank, private dur: Record<string, number>, private io: BoothIO, opts: { seed?: string; recent?: string[] } = {}) {
     this.rng = seedRng(opts.seed ?? "booth");
@@ -110,14 +122,20 @@ export class Booth {
 
   hear(e: GameEvent, w: World, now: number): void {
     const c = present(e, w);
+    this.noRef = refGone(w);
     if (c) this.cue(c, now);
   }
 
-  cue(c: Cue, now: number): void {
+  cue(c0: Cue, now: number): void {
+    // (Said from the finer line bank where the director's key has one: present.ts `say`.)
+    const c = c0.say ? { ...c0, key: c0.say } : c0;
     if (c.weird) this.weird += c.weird;
     if (c.p !== undefined && rnd(this.rng) >= c.p) return;
     const entry = { key: c.key, rank: c.rank, at: now, obvious: obvious(c) };
     if (c.rank >= 2) this.incidentAt = now;
+    if (KILLING.test(c.key)) { this.killAt = now; this.carryDue = now - this.carryAt > CARRY_ON_GAP; }
+    // Straight after a killing: nothing lesser is said over it.
+    else if (c.rank <= 3 && c.key !== "after_kill" && now - this.killAt < HOLD_AFTER_KILL) { this.log.push({ ...entry, dropped: "held" }); return; }
     // Routine talk only into a quiet booth.
     if (c.rank <= 1 && (this.queue.length || this.loading || this.cur || now - this.lastEnd < QUIET_BEFORE_ROUTINE)) { this.log.push({ ...entry, dropped: "busy" }); return; }
     // The whistle that ends it all: "full-time" and "they are through" are one thing to say, not two.
@@ -127,7 +145,13 @@ export class Booth {
     // A later stage of the same thing stands for the earlier ones still waiting: the paid referee's head-stamp is
     // not followed by "he's hit him" (filmed 4 Dec: the punch was called after the man was dead).
     const over = SUPERSEDES[c.key];
-    if (over) this.queue = this.queue.filter((q) => !over.includes(q.key));
+    if (over) {
+      this.queue = this.queue.filter((q) => !over.includes(q.key));
+      // (And if the earlier stage is being said, or is about to be, it stops: "He is holding the card up" went out over
+      // the referee's body. Film, 4 Dec.)
+      if (this.loading && over.includes(this.loading.cue.key)) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
+      if (this.cur && over.includes(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
+    }
     this.queue.push({ ...c, at: now, until: now + TTL[c.rank] });
   }
 
@@ -162,6 +186,9 @@ export class Booth {
     }
     if (now < this.lastEnd + BREATH) return;
     if (!top) {
+      // The killing has been called and the booth has gone quiet: they try to carry on. (Whether or not the ball is in
+      // play: after a killing it seldom is. Film, 4 Dec: never heard, the restart and the VAR check took the window.)
+      if (this.carryDue && now - this.killAt > 5 && now - this.killAt < HOLD_AFTER_KILL + 4 && now - this.lastEnd > 1.4) { this.carryDue = false; this.carryAt = now; this.cue({ key: "after_kill", rank: 3, p: 1 }, now); return; }
       if (live && this.fillers < FILLERS && now - Math.max(this.lastEnd, this.fillAt) > FILLER_AFTER + this.fillers * 25 && now - this.incidentAt > 25) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
       return;
     }
@@ -201,6 +228,8 @@ export class Booth {
    *  there is a choice, and the one heard longest ago in earlier matches. */
   private choose(key: string, rank: Rank, hops = 0): Exchange | null {
     let free = (this.bank.lines[key] ?? []).filter((x) => !this.used.has(x.id));
+    // Nobody refereeing: no line that has him watching, booking or stopping anything.
+    if (this.noRef && !ABOUT_REF.test(key)) free = free.filter((x) => !x.utts.some((u) => LIVING_REF.test(u.text)));
     // Routine talk heard in the last match or two is not worth saying again: let it go by.
     if (rank <= 1) { const lately = new Set(this.recent.slice(-HEARD_LATELY)); free = free.filter((x) => !lately.has(x.id)); }
     if (!free.length) { const f = FALLBACK[key]; return f && hops < 2 && rank >= 2 ? this.choose(f, rank, hops + 1) : null; }

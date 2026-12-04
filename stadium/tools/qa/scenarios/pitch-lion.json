@@ -1,0 +1,68 @@
+{
+ "name": "pitch-lion",
+ "seed": "audit-mascot",
+ "about": "The full-time pitch invasion after an England win, sat in the stand: Lenny the Lion brought down, the ring opening towards the camera, one man stamping on his head four times till it goes (stuffing, blood, the plastic eye), and what the booth says over it.",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "film": true,
+ "filmFps": 5,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 32,
+   "admit": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "fast",
+   "s": 500
+  },
+  {
+   "do": "until",
+   "event": "fb_kickoff",
+   "max": 200,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.match.score=[2,0]; return 'score set; lenny '+JSON.stringify(Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='mascot').map(a=>[a.name,a.x|0,a.y|0,a.dead]))"
+  },
+  {
+   "do": "fast",
+   "s": 3000
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); return 'full time '+sc.s.match.phase"
+  },
+  {
+   "do": "wait",
+   "s": 40.0
+  },
+  {
+   "do": "eval",
+   "js": "const c=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>((e.ms-window.__T0)/1000).toFixed(1)+' SAID '+e.who+' ['+e.key+'] '+e.text); const f=sc.s.stadium.flags; return c.join('\\n')+'\\nflags riotLion '+f.riotLion+' riotLionHead '+f.riotLionHead+' riotGlass '+f.riotGlass"
+  }
+ ]
+}

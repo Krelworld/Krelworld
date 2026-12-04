@@ -337,6 +337,8 @@ function lateness(w: World, x: FState, stuck: boolean): number {
 }
 
 /** The numbers the match plays by, from what's in force. null: nothing is, and the match is left alone. */
+/** Who the mascot is, looked up once a world. */
+const LION = new WeakMap<object, string>();
 function modsOf(w: World, c: Ctx, cs: Combo[]): MatchMods | null {
   const s = w.state, st = s.stadium!, f = st.flags, m = s.match!;
   const on = (id: string, team?: TeamIdx) => cs.some((x) => x.id === id && (team === undefined || x.team === team));
@@ -392,6 +394,13 @@ function modsOf(w: World, c: Ctx, cs: Combo[]): MatchMods | null {
   // PLAY ON, LADS: Grozz with the whistle has never seen an England foul in his life.
   if (on("playon")) { mods.see[0] = 0; mods.card[0] = -1; any = true; }
   if (menMods(w, mods)) any = true;
+  // Lenny the Lion on the touchline, in the suit and on his feet: fair game to a man out for blood (football/ai.ts).
+  if (any && c.play) {
+    let id = LION.get(s.actors);
+    if (id === undefined) LION.set(s.actors, (id = Object.values(s.actors).find((a) => a.npc?.job === "mascot")?.id ?? ""));
+    const lion = s.actors[id];
+    if (lion && !lion.dead && !lion.hiddenIn && !lion.heldBy && lion.worn.outer && s.items[lion.worn.outer]?.def === "mascot_suit" && Math.abs(lion.x) < 41 && Math.abs(lion.y) < 28) mods.prey = [{ id: lion.id, what: "mascot" }];
+  }
   return any ? mods : null;
 }
 
@@ -429,6 +438,8 @@ function hook(w: World): void {
   hooked.add(w.bus);
   w.bus.on((e) => {
     const st = w.state.stadium, m = w.state.match;
+    // The referee killed by a player, and play stopped for it (football/ai.ts refKilled): somebody will have to go on.
+    if (st && m && e.type === "fb_ref_killed") st.flags.fsRefKilled = w.state.tick;
     if (!st || !m || !st.fstates?.length) return;
     const f = st.flags;
     if (e.type === "fb_foul" || e.type === "fb_foul_missed") {
@@ -520,6 +531,12 @@ function endNone(w: World, how: NoRefEnd): void {
  *  It lasts three quarters of a minute to a minute and a quarter and then it ends, every time. */
 function stepReferee(w: World): void {
   const s = w.state, m = s.match!, f = s.stadium!.flags, tick = s.tick;
+  // The referee killed in front of everybody: play has stopped, and after a few seconds of nobody moving the fourth
+  // official puts his board down and walks on (the match walks him to the body and restarts it: authority.ts).
+  if (f.fsRefKilled) {
+    if (m.halted !== "ref_killed" || refFit(w) || !inPlay(w)) f.fsRefKilled = 0;
+    else if (tick - f.fsRefKilled >= 60 * 3.5) { f.fsRefKilled = 0; if (!grozzRefs(w)) { f.fsRefGone = 0; replaceReferee(w); } }
+  }
   if (!NO_REF_FLOW) return;
   if (f.fsAdminUntil && tick >= f.fsAdminUntil) { f.fsAdminUntil = 0; if (m.halted === "administrators") matchfx.resume(w); }
   const play = inPlay(w), gone = play && !refFit(w), grozz = grozzRefs(w), none = find(w, "none");

@@ -3,8 +3,10 @@
 //  1. Victory: the supporters come over the barriers and onto the pitch, flags, confetti, the chant, and
 //     Grozz in the middle of it punching the air. A few seconds to enjoy.
 //  2. It turns. Grozz puts a glass into the face of the man next to him, for no reason, and goes back to
-//     singing. Across the pitch, dozens of them are kicking Lenny the Lion. No cause, only effect. The
-//     commentators treat it as routine, and then the paper comes up.
+//     singing. Across the pitch, dozens of them are kicking Lenny the Lion. No cause, only effect. Then they
+//     stand back, and one of them stamps on the lion's head, four times, until it bursts: stuffing, a plastic
+//     eye, and the rest (owner, 4 Dec: "the mascot stamped till its head explodes"). The commentators hand back
+//     to the studio, and then the paper comes up.
 //
 // The day has ended by now and the sim has stopped, so this is told with the same "puppets" as the
 // captures and deaths (finale.ts): for as long as it lasts the people in it are drawn where and how the
@@ -21,13 +23,15 @@ import type { StadiumScene } from "./stadium";
 
 // The glass is on the clock. What follows waits for the commentators: the cut to the lion comes when they have
 // finished with the glass, and the paper when they have handed back to the studio (each with a limit).
-const T0 = { tits: -1, glass: 4500, lennyHeld: 9000, endHeld: 17000, stop: 40000 };
+const T0 = { tits: -1, glass: 4500, lennyHeld: 9000, endHeld: 22000, stop: 48000 };
+// The lion: the kicking, then (once the commentators have said so) the ring stands back and one man does the head.
+const STAMP_AFTER = 5600, STAMP_FIRST = 950, STAMP_GAP = 720, STAMPS = 4;
 // With two women among the supporters there is a scene before the glass (owner, 2 Dec): the lads shout for them
 // to get them out, they do (bars), Grozz asks for milk, and gets it, and so does everybody. Everything after it
 // is that much later.
 const MILK = 9300, TITS = 4300;
 const hash = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-interface Fan { girl?: number; id: string; from: { x: number; y: number }; home: { x: number; y: number }; go: number; ring?: { x: number; y: number } }
+interface Fan { girl?: number; id: string; from: { x: number; y: number }; home: { x: number; y: number }; go: number; ring?: { x: number; y: number }; back?: { x: number; y: number }; stamper?: boolean }
 
 export class Afterparty {
   constructor(private sc: StadiumScene) {}
@@ -36,7 +40,7 @@ export class Afterparty {
   private girls: string[] = [];
   /** For looking at it: hold the film at this many milliseconds in (a test session's camera). */
   freeze: number | undefined;
-  private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
+  private act: { t0: number; c: { x: number; y: number }; l: { x: number; y: number } | null; lenny: string | null; pcIsLenny: boolean; fans: Fan[]; victim: string | null; from: { x: number; y: number }; done: Set<string>; lennyAt?: number; stampAt?: number; head?: { x: number; y: number }; endCued?: number; endAt?: number; cutAt: number; skip: () => void } | null = null;
   get on(): boolean { return !!this.act; }
   /** Has this woman taken her shirt off (from the moment it is over her head until the next day)? */
   private bareAt = 0;
@@ -61,7 +65,7 @@ export class Afterparty {
     this.girls = milk ? women.map((x) => x.id) : [];
     if (milk) { for (const wm of women) { const i = crowd.indexOf(wm); if (i >= 0) crowd.splice(i, 1); } crowd.splice(1, 0, ...women); crowd.length = Math.min(crowd.length, 34); }
     const side = pc.y >= 0 ? 1 : -1;
-    const mascot = Object.values(s.actors).find((a) => a.npc?.job === "mascot" && !a.hiddenIn && appearance(s, a).role === "mascot");
+    const mascot = Object.values(s.actors).find((a) => a.npc?.job === "mascot" && !a.hiddenIn && !a.splat && appearance(s, a).role === "mascot");
     const pcIsLenny = appearance(s, pc).role === "mascot";
     const l = pcIsLenny ? c : mascot ? { x: c.x + (c.x > 0 ? -7.5 : 7.5), y: c.y - 1.2 } : null;
     const fans: Fan[] = crowd.map((a, i) => {
@@ -75,7 +79,9 @@ export class Afterparty {
       return { id: a.id, home, from: { x: home.x + (hash(i, 2) - 0.5) * 8, y: sd * (HW + 2 + hash(i, 3) * 3) }, go: 100 + i * 60 };
     });
     // Whoever is going to be kicked gets most of them round him.
-    if (l) { const ring = fans.filter((f) => f.girl === undefined).slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 0.97 + (j / Math.max(1, ring.length - 1)) * Math.PI * 1.06, r = 1.3 + (j % 4) * 0.5; f.ring = { x: l.x + Math.cos(a) * r * 1.15, y: l.y + Math.sin(a) * r * 0.75 }; }); }
+    // (A horseshoe, open towards the camera: behind him and at his sides, nobody in front. The audit's frames had him
+    // under a wall of backs. And where they stand back to, when one of them steps up to the head.)
+    if (l) { const ring = fans.filter((f) => f.girl === undefined).slice(pcIsLenny ? 1 : 5); ring.forEach((f, j) => { const a = Math.PI * 1.07 + (j / Math.max(1, ring.length - 1)) * Math.PI * 0.86, r = 1.45 + (j % 4) * 0.55; f.ring = { x: l.x + Math.cos(a) * r * 1.2, y: l.y + Math.sin(a) * r * 0.8 - 0.25 }; f.back = { x: l.x + Math.cos(a) * (r + 1.5) * 1.25, y: l.y + Math.sin(a) * (r + 1.2) * 0.85 - 0.5 }; }); if (!pcIsLenny && ring.length) ring[Math.floor(ring.length / 2)].stamper = true; }
     const skip = () => { const a = this.act; if (a && performance.now() - a.t0 > 2500 && this.freeze === undefined && a.endAt === undefined) { a.endAt = performance.now() - a.t0 + 450; sc.boothView?.booth.hush(); } };
     this.act = { t0: performance.now(), c, l, lenny: pcIsLenny ? pc.id : mascot?.id ?? null, pcIsLenny, fans, victim: fans[0]?.id ?? null, from: { x: c.x - 3, y: side * (HW + 2) }, done: new Set(), cutAt: 0, skip };
     this.done = false; this.quiet = true;
@@ -100,7 +106,11 @@ export class Afterparty {
       if (held) a.lennyAt = this.T.lennyHeld;
       else if (a.lennyAt === undefined && t >= this.T.glass + 3600 && (!booth?.busy || t >= this.T.glass + 9500)) a.lennyAt = t;
     }
-    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : t - a.lennyAt - 3800) : t - this.T.glass - 3600;
+    // The head: once they have finished saying he is being kicked (or have been long enough about it).
+    const stamps = !!a.l && !a.pcIsLenny && a.fans.some((f) => f.stamper);
+    if (stamps && a.lennyAt !== undefined && a.stampAt === undefined && t >= a.lennyAt + STAMP_AFTER && (held || !booth?.busy || t >= a.lennyAt + 9500)) a.stampAt = held ? a.lennyAt + STAMP_AFTER : t;
+    const ts = a.stampAt ?? Infinity, burst = ts + STAMP_FIRST + (STAMPS - 1) * STAMP_GAP;
+    const sinceTurn = a.l ? (a.lennyAt === undefined ? -1 : stamps ? t - burst - 2600 : t - a.lennyAt - 3800) : t - this.T.glass - 3600;
     if (!held && a.endCued === undefined && sinceTurn >= 0 && (!booth?.busy || sinceTurn > 7000)) { a.endCued = t; sc.boothView?.cue("riot_end"); }
     // (The picture stays up while they hand back to the studio; the dark comes down only as the film ends, a moment
     // before the news. It used to come down with the hand-back, and the critic sat through seconds of black with only
@@ -135,6 +145,20 @@ export class Afterparty {
         x = f.home.x + (f.ring.x - f.home.x) * k2; y = f.home.y + (f.ring.y - f.home.y) * k2;
         facing = Math.atan2(a.l.y - y, a.l.x - x);
         pose = k2 < 1 ? "run" : i % 2 ? "kick" : "punch"; kk = ((t + i * 137) % 520) / 520;
+        // They stand back and watch one of them do it; and when it goes, up go the arms.
+        if (t >= ts && f.back && !f.stamper) {
+          const k3 = ease((t - ts - (i % 5) * 60) / 650);
+          x = f.ring.x + (f.back.x - f.ring.x) * k3; y = f.ring.y + (f.back.y - f.ring.y) * k3;
+          facing = Math.atan2(a.l.y - y, a.l.x - x); pose = "cheer"; kk = t >= burst ? ((t + i * 91) % 600) / 600 : hash(i, 6) * 0.3;
+        }
+        if (t >= ts && f.stamper && a.head) {
+          // The one: round to the head, and the boot, four times.
+          const hx = a.head.x + 0.72, hy = a.head.y - 0.06, k3 = ease((t - ts) / 700), d = t - ts - STAMP_FIRST + 260, n = Math.floor(d / STAMP_GAP);
+          x = f.ring.x + (hx - f.ring.x) * k3; y = f.ring.y + (hy - f.ring.y) * k3; facing = Math.PI;
+          if (k3 < 1) pose = "run";
+          else if (t >= burst + 500) { pose = "cheer"; kk = ((t + 40) % 600) / 600; }
+          else { pose = "kick"; kk = d < 0 ? 0 : n >= STAMPS ? 0.99 : Math.min(0.99, (d - n * STAMP_GAP) / 460); }
+        }
       }
       if (inMilk && k >= 1) {
         // The two of them face the camera, arms up; every man near enough has turned to look.
@@ -160,7 +184,9 @@ export class Afterparty {
     // Lenny: waving at everybody, until they arrive.
     if (a.lenny && a.l && !a.pcIsLenny) {
       const la = s.actors[a.lenny], d = t - tl - 1900;
-      if (la) P.set(la.id, la.dead ? { ...a.l, facing: Math.PI / 2, pose: "lying", k: 1 } : d < 0 ? { ...a.l, facing: Math.PI / 2, pose: "cheer", k: 0.3 } : { ...a.l, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450) });
+      if (la) P.set(la.id, la.dead ? { ...a.l, facing: Math.PI / 2, pose: "lying", k: 1, headless: t >= burst } : d < 0 ? { ...a.l, facing: Math.PI / 2, pose: "cheer", k: 0.3 } : { ...a.l, facing: Math.PI / 2, pose: d < 450 ? "fall" : "lying", k: Math.min(1, d / 450), headless: t >= burst });
+      // (Where his head lies, as he is drawn: the boot wants it, and so does what comes out.)
+      if (la && !a.head) a.head = sc.headOf({ ...la, x: a.l.x, y: a.l.y, facing: Math.PI / 2, dead: true } as Actor);
     }
 
     // Sound, the commentators, and the blood.
@@ -190,12 +216,45 @@ export class Afterparty {
     if (a.l && tl < Infinity) {
       const l = a.l;
       once("say3", tl + 1500, () => sc.boothView?.cue("riot_lenny"));
-      once("first", tl + 1900, () => { sc.s.stadium!.flags.riotLion = 1; play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 2.4, grow: 0.35 }); });
+      once("first", tl + 1900, () => { sc.s.stadium!.flags.riotLion = 1; play("haymaker", 0.9); play("bodyfall", 0.8); sc.cameras.main.shake(200, 0.007); sc.pools.push({ x: l.x, y: l.y + 0.1, r: 0.15, max: 1.3, grow: 0.3 }); });
       for (let n = 0; n < 60; n++) once(`boot${n}`, tl + 2300 + n * 265, () => {
+        if (t >= ts) return; // (they have stood back)
         const an = hash(n, 9) * Math.PI * 2;
         play(["hit1", "hit2", "hit3", "weaponhit"][n % 4], 0.55); sc.spray(l.x, l.y, 0.35, Math.cos(an), Math.sin(an), 7, 1.1);
         if (n % 5 === 4) { sc.gibs(l.x, l.y, 3); sc.cameras.main.shake(120, 0.004); }
       });
+    }
+    if (a.head && ts < Infinity) {
+      const h = a.head;
+      once("say4", ts + 150, () => sc.boothView?.cue("riot_stamp"));
+      once("hushk", ts, () => play("crowd_ooh", 0.7));
+      // Three that it takes: a crunch, a puff of stuffing, a little more red each time.
+      for (let n = 0; n < STAMPS - 1; n++) once(`stamp${n}`, ts + STAMP_FIRST + n * STAMP_GAP, () => {
+        play("stomp_crunch", 0.75 + n * 0.1); play("punch", 0.5);
+        sc.shards(h.x, h.y, 0.3, -0.3, 1, 7 + n * 5, false); sc.spray(h.x, h.y, 0.25, -0.4, 0.8, 6 + n * 7, 1.3);
+        sc.pools.push({ x: h.x, y: h.y + 0.05, r: 0.1, max: 0.3 + n * 0.15, grow: 0.6 });
+        sc.cameras.main.shake(110 + n * 40, 0.004 + n * 0.002); sc.buzz(30 + n * 15);
+      });
+      // And the fourth: it goes.
+      once("burst", burst, () => {
+        play("stomp_crunch", 1); play("gore_burst", 1); play("head_splat", 0.8); play("bodyfall", 0.5);
+        if (sc.textures.exists("fx-headburst")) {
+          if (!sc.anims.exists("headburst")) sc.anims.create({ key: "headburst", frames: sc.anims.generateFrameNumbers("fx-headburst", { start: 0, end: 11 }), frameRate: 16 });
+          const Pj = sc.P, fx = sc.add.sprite(Math.round(Pj.sx(h.x, h.y)), Math.round(Pj.sy(h.x, h.y) - Pj.S * 0.25), "fx-headburst", 0).setDepth(1e6 - 1).setScale(2.6 * (Pj.S / 32));
+          fx.play("headburst"); fx.once("animationcomplete", () => fx.destroy());
+        }
+        for (let i = 0; i < 9; i++) { const an = (i / 9) * Math.PI * 2; sc.spray(h.x, h.y, 0.25, Math.cos(an), Math.sin(an), 12, 2.4); sc.shards(h.x, h.y, 0.4, Math.cos(an), Math.sin(an), 14, false); }
+        sc.spray(h.x, h.y, 0.3, -0.5, 0.85, 44, 3.2);
+        sc.gibs(h.x, h.y, 38);
+        // (Not a lake: at this distance a two-metre pool filled half the picture and hid the lion in it. Film, 4 Dec.)
+        sc.pools.push({ x: h.x, y: h.y, r: 0.15, max: 1.1, grow: 1.2 });
+        sc.cameras.main.shake(320, 0.014); sc.buzz([70, 30, 140]); sc.hitStopUntil = performance.now() + 140;
+        sc.s.stadium!.flags.riotLionHead = 1;
+      });
+      once("say5", burst + 250, () => sc.boothView?.cue("riot_burst"));
+      once("cheer", burst + 600, () => { play("goal_roar", 0.8); play("chant_eng", 0.7); });
+      // The neck, for a second or two.
+      [380, 760, 1180].forEach((ms, i) => once(`neck${i}`, burst + ms, () => { if (i === 0) play("gore_spurt", 0.7); sc.spray(h.x, h.y, 0.2, -0.3, 0.9, 12 - i * 3, 1.5 - i * 0.3); }));
     }
     if (te < Infinity) once("fade", te - 450, () => document.getElementById("fade")?.classList.add("on", "mine"));
     if (t >= te) this.finish();
@@ -208,6 +267,19 @@ export class Afterparty {
     const t = (this.freeze ?? performance.now() - a.t0) / 1000, COL = [0xffffff, 0xd7263d, 0xf4f4f4, 0x24459c, 0xd7263d];
     const mid = a.l && !a.pcIsLenny ? { x: (a.c.x + a.l.x) / 2, y: a.c.y } : a.c;
     at?.(mid.x, mid.y + 9, 0.2);
+    // The lion's plastic eye: out of the burst, two bounces towards us, and it lies there looking up.
+    if (a.head && a.stampAt !== undefined) {
+      const tb = t - (a.stampAt + STAMP_FIRST + (STAMPS - 1) * STAMP_GAP) / 1000;
+      if (tb > 0) {
+        const k = 1 - Math.exp(-tb * 1.7), ex = a.head.x + 1.5 * k, ey = a.head.y + 1.9 * k, ez = 0.07 + 1.1 * Math.abs(Math.sin(tb * 5.2)) * Math.exp(-tb * 2.2);
+        at?.(ex, ey, 0.5);
+        const x = sx(ex, ey), y = sy(ex, ey, ez), roll = tb < 2.4 ? tb * 9 : 21.6;
+        g.fillStyle(0x000000, 0.25).fillEllipse(sx(ex, ey), sy(ex, ey), 7 * u, 3 * u);
+        g.fillStyle(0x1a1208, 1).fillCircle(x, y, 4.4 * u).fillStyle(0xfdfbf2, 1).fillCircle(x, y, 3.6 * u);
+        g.fillStyle(0x15171a, 1).fillCircle(x + Math.cos(roll) * 1.5 * u, y + Math.sin(roll) * 1.2 * u - 0.3 * u, 1.7 * u);
+        at?.(mid.x, mid.y + 9, 0.2);
+      }
+    }
     // The glass: in his fist from the moment he turns, until it is in the man's face.
     const tg = t * 1000 - this.T.glass;
     if (tg > 2300 - this.T.glass && tg < 700) {

@@ -20,7 +20,7 @@ import type { StadiumScene } from "./stadium";
 import type { Clip } from "./audio";
 
 type Pose = "strip" | "stand" | "walk" | "hit" | "bent" | "fall" | "lying" | "run" | "cheer" | "punch" | "kick";
-export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number }
+export interface Puppet { x: number; y: number; facing: number; pose: Pose; k: number; lift?: number; /** Lying, with the head stamped off (the lion, after the match). */ headless?: boolean }
 type Kind = "grab" | "arrested" | "shot" | "fell" | "hospital" | "beaten";
 const DUR: Record<Kind, number> = { grab: 1500, arrested: 2900, shot: 3000, fell: 2900, hospital: 2300, beaten: 3600 };
 const SHOUTS = ["IT WAS LIKE THAT WHEN I GOT HERE!", "I'VE GOT RIGHTS! I THINK!", "TELL SHEZ I'LL BE LATE!", "ENG-ER-LAND! ENG-ER-LAND!", "I KNOW PEOPLE! NOT GOOD ONES!"];
@@ -68,6 +68,7 @@ export class Finale {
       case "hit": if (has("hit")) { const m = n("hit"); sp.setTexture(`${key}-hit`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d).setAngle(10 + p.k * 14); break;
       case "bent": if (has("drag")) { const m = n("drag"); sp.setTexture(`${key}-drag`, d * m + Math.min(m - 1, Math.round(m * 0.7))); } else sp.setTexture(`${key}-rot`, d).setAngle(16); break;
       case "fall": case "lying":
+        if (p.headless && p.pose === "lying") { const own = sc.bank.headless(key); if (own) { sp.setTexture(own, d).setTint(0xc4a8a8); break; } }
         if (has("fall")) { const m = n("fall"); sp.setTexture(`${key}-fall`, d * m + (p.pose === "lying" ? m - 1 : Math.min(m - 1, Math.floor(p.k * m)))); }
         else sp.setTexture(`${key}-rot`, 2).setOrigin(0.5, 0.5).setAngle(90);
         break;

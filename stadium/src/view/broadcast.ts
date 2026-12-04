@@ -47,7 +47,7 @@ export class Broadcast {
     const c = stab ? { ...c0, rank: 5 as Rank } : c0.key === "assault" && now - this.blowAt > 15000 ? { ...c0, rank: 4 as Rank } : c0;
     // (The paid referee booking the body he has just made, over the stamp's own shot on the same spot; one of ours off
     // to the VAR room, over the shot of what VAR is looking at.)
-    if (this.plan && c.rank <= this.plan.rank && c.key !== "bent_corpse" && c.key !== "var_raid_run") return;
+    if (this.plan && c.rank <= this.plan.rank && c.key !== "bent_corpse" && c.key !== "var_raid_run" && c.key !== "ref_defied") return;
     if (c.rank < 4 && (now < this.quietUntil || now - this.cutAt < (this.plan ? 1500 : 2000))) return;
     // Fast-forwarding: only what matters, and briefly.
     if (speed >= 4 && c.rank < 4) return;
@@ -61,8 +61,25 @@ export class Broadcast {
     // pitch".)
     else if (k === "var_conduct") parts.push({ who, span: 11, ms: 4500 }, ...(e.by ? [{ who: e.by, span: 10, ms: 3500 }] : []), { who, span: 12, ms: 5000 });
     else if (k === "var_conduct_end") parts.push({ who, span: 11, ms: 3500 });
-    else if (/^(goal_eng(_lead|_level)?|pen_in_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
-    else if (/^(goal_opp(_lead|_level)?|pen_in_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
+    // A goal (owner, 4 Dec: "momentum: ball into net, cheering, celebrations"): the ball in the net; the scorer away to
+    // celebrate it and the rest of them after him (prep.ts celebrateGoal); the stand behind them, up and jumping.
+    // (It was three and a half seconds of the scorer jogging back through midfield. Audit, 4 Dec.)
+    else if (/^(goal_(eng|opp)(_lead|_level)?|pen_in_(eng|opp)|og_(eng|opp)|goal_pc)$/.test(k)) {
+      const ours = /^(goal_eng|pen_in_eng|og_opp|goal_pc)/.test(k), b = m.ball, pt = m.party;
+      // (The stand shot: its back rows at the top of the picture, the pile of them at the bottom, clear of the buttons.
+      // Film, 4 Dec: aimed at the stand alone, the celebration was a pair of boots under "Stand up".)
+      const sd = pt && pt.y > 0 ? 1 : -1, deep = pt ? Math.abs(pt.y - sd * (HW + 14)) : 0, wide = Math.max(1, Math.min(1.35, deep / 29.6));
+      const stand = { x: Math.max(-22, Math.min(22, pt ? pt.x : b.x * 0.6)), y: pt ? pt.y + sd * 10.6 * wide : sd * (HW + 5) };
+      // (On the ball itself, close: from the edge of the box, a white ball in a white net was a few pixels at the frame's
+      // edge. Film, 4 Dec.)
+      parts.push({ at: { x: Math.sign(b.x || 1) * (HL + 0.2), y: b.y }, span: 8, ms: 1200 });
+      if (ours) parts.push({ who, span: 13, ms: 3500 }, { at: stand, span: 21 * wide, ms: 1500 });
+      // (Theirs: the scorer, and England's keeper picking it out; no stand of ours is jumping.)
+      else { parts.push({ who, span: 13, ms: 2600 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1600 }); }
+    }
+    // The card held up to a man with a blade who isn't going (authority.ts defies): the referee with it up, then the man
+    // coming; the killing has its own shot (the stabbing's, the stamp's).
+    else if (k === "ref_defied") parts.push({ who: m.officials.referee, span: 10, ms: 1300 }, { who, span: 10, ms: 2600 });
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });
     // The paid referee: his walk to the man and the card held up; the penalty, on the man "fouled"; the body booked.
     else if (k === "bent_red") parts.push({ who: w.state.match!.officials.referee, span: 11, ms: 3600 });
@@ -77,6 +94,8 @@ export class Broadcast {
     else if (/^(pulled_up|injury_down|injury_off|keeper_emergency|goal_pending|fluke|clatter_heavy)$/.test(k)) parts.push({ who, span: 14, ms: 2200 });
     // (Close enough to see the arm go: at the usual 14 m a footballer is ten pixels tall.)
     else if (k === "assault") parts.push({ who, span: 9, ms: 2400 });
+    // (The next one walking on to the body of the last, authority.ts stepRefKilled: with him, then the body as he gets there.)
+    else if (k === "ref_replaced" && m.refKilled) parts.push({ who, span: 13, ms: 3000 }, { who: m.refKilled.ref, span: 10, ms: 3200 });
     else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
@@ -107,6 +126,8 @@ export class Broadcast {
     this.plan = { rank: c.rank, parts: ok, i: 0, until: now + ok[0].ms, key: k };
     this.cutFlag = true; this.cutAt = now;
     if (k === "assault") this.blowAt = now;
+    // (The card held up to him: over anything, but the killing that follows takes it over with its own close shot.)
+    if (k === "ref_defied") this.plan.rank = 4;
     this.shown.push({ key: k, rank: c.rank, at: now });
   }
 

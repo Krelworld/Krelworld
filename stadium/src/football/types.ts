@@ -38,7 +38,7 @@ export interface Footballer {
   assaultAt?: number;
   /** Got at, he has floored a man and goes back to stamp on his head (ai.ts finishOff): who, from when, how many
    *  times the boot has come down, the next one, and when he gives up. */
-  finish?: { on: string; at: number; n: number; next: number; until: number };
+  finish?: { on: string; at: number; n: number; next: number; until: number; of?: number; what?: string };
   /** With a blade, he has killed a man and stays to carry on at the body (ai.ts butcher). */
   butcher?: { on: string; until: number; next: number; n: number };
   /** He has just hit somebody: what with (the view plays it), until this tick. */
@@ -283,6 +283,9 @@ export interface MatchMods {
   card: [number, number];
   /** How much of each side's fouling the referee chooses to see (1 = as normal). */
   see: [number, number];
+  /** Somebody beside the pitch who is nothing to do with the match, whom a man out for blood may go for (the stadium
+   *  names him and says what he is: the mascot on the touchline). */
+  prey?: { id: Id; what: string }[];
 }
 
 export interface MatchState {
@@ -348,6 +351,16 @@ export interface MatchState {
   /** An England man gone to the VAR room (varraid.ts), and VAR dead after it: no more reviews. */
   varRaid?: { by: string; stage: "run" | "in" | "back"; at: number; next: number };
   varDead?: boolean;
+  /** A goal just given: where the scorer has taken it to celebrate, and until when (prep.ts celebrateGoal). */
+  party?: { team: TeamIdx; x: number; y: number; until: number };
+  /** A card shown to a man with a blade, or on the KILL talk, who isn't going (authority.ts defies): he goes for the
+   *  referee instead (ai.ts defying). `struck`: the referee is on the floor and the boot is coming. */
+  defy?: { by: Id; on: Id; card: "yellow" | "second_yellow" | "red"; at: number; until: number; struck?: boolean };
+  /** The tick a card was last answered like that: now and then, not every card. */
+  defyAt?: number;
+  /** The referee killed by a player (ai.ts refKilled): play is stopped until somebody has walked on and taken the
+   *  whistle off him, or nobody has come. */
+  refKilled?: { ref: Id; by: Id; at: number; x: number; y: number; arrived?: number };
   /** VAR has seized up (the decoy ball): no goal is given until the end of the period. */
   gridlock?: { team: TeamIdx; from: number };
 }

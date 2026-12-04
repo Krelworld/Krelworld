@@ -1162,11 +1162,32 @@
    "[1] A: He has stabbed him. There was a ball. Nobody is looking at it. | B: I have stopped asking what the plan is. There is no plan. There is a knife.",
    "A: He has stabbed him. There is a great deal of blood. | B: I would like to see the replay. No. No, I would not.",
    "A: The knife goes in, and the man goes down. | B: We are a long way from football now.",
-   "A: He has knifed him, right in front of the officials. | B: The referee has seen it. He is looking at his watch."
+   "A: He has knifed him, right in front of the officials. | B: The referee has seen it. He is looking at his watch.",
+   "[1] A: He has stabbed him in the chest, in front of the dugouts. | B: The substitutes have moved along the bench. Away. They have moved away.",
+   "[1] A: The blade goes in under the ribs. He is down. | B: He looked surprised. I do not know what else he expected.",
+   "[1] A: He has stabbed him twice. No. Three times. | B: Four. I am counting. It is the only thing I can still do. Four.",
+   "[2] A: Another stabbing. Another man on the turf. | B: It is pooling on the touchline. The linesman is standing in it.",
+   "[2] A: He has put the knife into him to the handle. | B: To the handle. I saw the handle. Then there was only the handle.",
+   "[2] A: A stabbing, in the centre circle. | B: He has wiped the knife on his own shorts and jogged back into position.",
+   "[2] A: He has knifed him, and he is already looking for the next. | B: It has gone right through. I can see the advertising boards through him.",
+   "[2] A: The knife again. Up to the hilt, in the back. | B: In the back. He was running back to defend. That is what you get."
   ],
   "stabbed_ref": [
    "A: He has stabbed the referee. | B: Whatever he gave against them, it was not worth this.",
-   "A: The referee is down, and there is a knife involved. | B: Somebody will have to take the whistle off him. Not yet. Give it a moment."
+   "A: The referee is down, and there is a knife involved. | B: Somebody will have to take the whistle off him. Not yet. Give it a moment.",
+   "A: He has stabbed the referee. The referee is on the ground. | B: The whistle is still in his mouth. It goes off every time he breathes. Less often now.",
+   "A: The referee has been knifed, in the stomach, in the centre circle. | B: He is reaching for his pocket. He is dying and he is trying to book him.",
+   "[1] A: A knife into the referee. The official is down. | B: His cards have fallen out. The red and the yellow. You cannot tell which is which now.",
+   "[1] A: The referee has been stabbed by a player. | B: He ran thirty yards with his arm out. The referee watched him come. He thought it was dissent.",
+   "[1] A: The match official has a knife in him. | B: It has gone through the badge. The governing body's badge. That will be a letter.",
+   "[2] A: The referee is dead. A player has killed the referee. | B: Who gives the foul. Somebody tell me who gives the foul.",
+   "[2] A: He has put the blade into the man in black. | B: The linesman has his flag up. He is flagging for it. It is the only thing he knows.",
+   "[2] A: The referee has been stabbed through the notebook. | B: Through it. It is pinned to him. All the bookings. Pinned to his chest.",
+   "[2] A: A stabbing, and this time it is the referee. | B: His watch is still running. Somebody should stop his watch. This is all added time.",
+   "[2] A: The referee is down with a knife in his neck. | B: He has blown the whistle. With the last of it. One long blast. Full time. For him.",
+   "[2] A: He has killed the match referee, in open play. | B: I am looking at the laws. Law five. The referee. It does not say what to do without one.",
+   "[2] A: The referee has been knifed and left where he fell. | B: They are playing round him. One of them played a one-two off the referee.",
+   "[2] A: The official is on his back, and the knife is still in him. | B: His little can of spray has gone off. He is foaming a line round himself."
   ],
   "stamp": [
    "A: He is stamping on him. On the head. | B: Oh, no. Oh, it has gone. The head has gone.",
@@ -1174,13 +1195,34 @@
    "A: Down comes the boot. And again. And again. | B: I am going to ask the director not to show that again. He is showing it again.",
    "[1] A: He has stamped on his head until it burst. | B: The groundsman will be out with a shovel at half-time. Not for the divots.",
    "A: He has walked back to the man on the floor. He is lifting his foot. | B: Oh, no. No, no, no. Oh. There it goes.",
-   "A: The boot comes down on the head. Three times. | B: That was a head. I want people at home to know that was a head."
+   "A: The boot comes down on the head. Three times. | B: That was a head. I want people at home to know that was a head.",
+   "A: He is jumping on his head. Both feet. And it has given way. | B: It went like a melon. I have dropped a melon. It went like that.",
+   "[1] A: The boot comes down, and the head is no longer a head. | B: There is an eye on the grass. It is looking at the linesman.",
+   "[1] A: Stamped flat. He has stamped the man's head flat. | B: Flat. It is flat. You could slide it under a door.",
+   "[1] A: He has brought his heel down on the skull, and through it. | B: Through. His boot is inside. He is having to shake it off his foot.",
+   "[2] A: A head stamped until it burst, in front of the dugout. | B: Some of it is on our window. No. It is on the outside. It is on the outside of the glass.",
+   "[2] A: Down comes the boot, and the head has come apart. | B: Teeth. They have gone everywhere. Like somebody dropped a box of mints.",
+   "[2] A: He has stamped on the head. It has opened like an egg. | B: The yolk. No. Do not say yolk. I have said yolk.",
+   "[2] A: The head is gone. He is scraping his studs on the turf. | B: Like a man who has trodden in something. He has. A man.",
+   "[2] A: A stamp, a second stamp, and the skull gives. | B: I heard it give. Through the glass. It sounded like a wooden crate.",
+   "[2] A: He has stamped the head into the pitch. | B: Into it. There is a hole. The groundsman is on his feet. He is furious about the hole."
   ],
   "mutilate": [
    "A: He is still going. The man is dead, and he is still going. | B: Oh no. He is cutting his face off. He is cutting off his face.",
    "A: He has bent down over the body. What is he doing? | B: He is taking the face. Oh, he is taking the face off him.",
    "A: The knife is still going in. Nobody is stopping him. | B: That is his face. He is holding up the man's face. Somebody stop him.",
-   "[1] A: He is bent over the body, at the face with the knife. | B: Not the face. Please, not the face. It is the face."
+   "[1] A: He is bent over the body, at the face with the knife. | B: Not the face. Please, not the face. It is the face.",
+   "A: He has knelt on the man's chest and he is working at the face. | B: He is going round the edge. Like opening a tin. All the way round.",
+   "[1] A: The knife is under the skin of the face now. | B: He is peeling. That is peeling. I have seen it done to fruit.",
+   "[1] A: He is cutting the dead man's face from his head. | B: It is coming away in one piece. He is being careful to keep it in one piece.",
+   "[1] A: He has not finished with him. He has started on the face. | B: He has it by the cheek. He is lifting. Oh, there is the other side of a face.",
+   "[2] A: He is removing the face. I can only describe what I see. | B: Then stop describing it. No. Carry on. If you stop I will hear it.",
+   "[2] A: The face is off, and he is holding it up to the light. | B: He is looking through the eye holes. At us. Through another man.",
+   "[2] A: He has taken the face and he is putting it on. | B: Over his own. He is wearing it. It is another man's face and it does not fit.",
+   "[2] A: Still at the body. The knife is busy about the face. | B: The lips have come too. They are still in the shape of a shout.",
+   "[2] A: He has skinned the face from the skull. | B: It is in his waistband now. Tucked in. Like a linesman's flag.",
+   "[2] A: He is carving at the face of a dead man. Nobody intervenes. | B: The fourth official has held up his board. It is blank. He is just holding it up.",
+   "[2] A: The face comes off. He is showing it to the bench. | B: The manager has nodded. He nodded. As if he had been shown a good pass."
   ],
   "mutilate_more": [
    "A: He is still at it. | B: There is less of the man every time I look.",
@@ -1190,7 +1232,10 @@
   "var_conduct": [
    "A: The referee has stopped play. He is going to VAR. | B: Good. Somebody needs to look at that. Properly.",
    "A: We are waiting on VAR. They are looking at the incident. | B: The incident. A man has been taken apart, and they are calling it the incident.",
-   "A: Play is held up. The video officials are reviewing it. | B: They will want to see it from several angles. There is a lot of it to see."
+   "A: Play is held up. The video officials are reviewing it. | B: They will want to see it from several angles. There is a lot of it to see.",
+   "A: Play is stopped. It has gone to the video officials. | B: Good. Let them watch it. Let them watch all of it, slowly.",
+   "A: A VAR review of what we have just seen. | B: They have it from six angles. I had it from one. One was plenty.",
+   "[1] A: We are held up while the video officials look at it. | B: They are in a van. They cannot get out. They have to watch."
   ],
   "var_conduct_end": [
    "A: VAR has looked at it, and cannot find a specific law against it. Play continues. | B: No law against it. Well. There is a precedent now.",
@@ -1203,7 +1248,17 @@
    "A: That is a blade. He has put it in him.",
    "A: He has stabbed him, and he is not finished.",
    "A: A knife. And he is staying with the body.",
-   "A: He has stabbed him. He is bending over him."
+   "A: He has stabbed him. He is bending over him.",
+   "A: The knife is in, and he has not let go of it.",
+   "A: Stabbed. And he is kneeling down beside him.",
+   "A: He has knifed him, and he is going back in.",
+   "A: A blade, into the chest. He is standing over him.",
+   "A: He has stabbed him. He is rolling him over.",
+   "A: The knife goes in. He has not walked away.",
+   "A: Stabbed, and the man with the knife is crouching.",
+   "A: He has put the blade in, and he wants more.",
+   "A: A stabbing. And he has sat down on the body.",
+   "A: He has stabbed him. Now he is turning the head."
   ],
   "mutilate_ear": [
    "A: Now the ear. | B: He has taken the ear. He is putting it in his sock.",
@@ -1343,17 +1398,53 @@
   "stabbed_throat": [
    "A: He's cut his throat! He has drawn the blade straight across his throat! | B: Look at it! It's coming out of him in spurts! It's hitting the corner flag from there!",
    "A: Across the throat, ear to ear, in open play! | B: He's holding his neck. He's trying to hold it in. You can't hold that in. Nobody can hold that in.",
-   "[1] A: Another throat! He's opened another throat! | B: The grass is red. I want to be very clear for listeners on the radio. The grass is now red."
+   "[1] A: Another throat! He's opened another throat! | B: The grass is red. I want to be very clear for listeners on the radio. The grass is now red.",
+   "A: He has opened his throat. One stroke, left to right. | B: It is spraying. It has gone up the corner flag. The flag is red.",
+   "A: A slash across the neck, and the blood comes at once. | B: It has reached the hoardings. The betting advert. It is all over the odds.",
+   "[1] A: The throat. He has cut the man's throat on the halfway line. | B: He is trying to shout for it. Nothing is coming out. Well. Not nothing.",
+   "[1] A: The knife goes across the windpipe. | B: You can hear it. Like a kettle. He is whistling out of his neck.",
+   "[1] A: He has slit his throat from behind. | B: Held his head back by the hair to do it. He has done that before. On livestock.",
+   "[2] A: A throat cut, and the man is on his knees. | B: He is filling his own hands with it. He is looking at his hands. They are full.",
+   "[2] A: Across the throat. One movement. | B: It is coming out in time with his heart. Quick, quick. Slower. Slower now.",
+   "[2] A: He has cut him ear to ear. | B: His head has gone back like a lid. Like a pedal bin. Somebody has stepped on the pedal.",
+   "[2] A: The blade across the neck, and down he goes. | B: The grass will not take any more. It is standing in puddles.",
+   "[2] A: A throat opened, in front of the family enclosure. | B: A child has been given a programme to hold over his face. It is not big enough.",
+   "[2] A: He has cut his throat and stepped back to keep his boots clean. | B: He has not kept his boots clean. Nobody within ten yards has kept anything clean.",
+   "[2] A: The throat. It appears to be his preferred method. | B: I can taste it. That is not possible. We are sixty feet up. I can taste it."
   ],
   "stabbed_gut": [
    "A: He's opened him up! He has gutted him like a fish, right there on the edge of the area! | B: That's his insides! Those are his insides on the outside! He's trying to pick them up!",
    "A: The knife goes in low and comes up, and oh, oh my word, everything is coming out! | B: Like a sack of sausages bursting. I'll never eat a sausage again. I'll never eat anything again.",
-   "[1] A: He's gutted another one! It's all over his boots! | B: They're slipping on it. That's a man's intestine and the other players are slipping on it."
+   "[1] A: He's gutted another one! It's all over his boots! | B: They're slipping on it. That's a man's intestine and the other players are slipping on it.",
+   "A: He has cut him open across the belly. It is all coming out. | B: He is holding it. In both arms. Like shopping. Like a man whose bag has split.",
+   "A: The knife goes in at the navel and travels. | B: Up. It travelled up. I watched it travel. I did not want to and I watched it.",
+   "[1] A: He has disembowelled him. That is the term. Disembowelled. | B: Do not give me the term. I can see the term. The term is on the grass.",
+   "[1] A: Opened from hip to hip, on the edge of the box. | B: There is steam coming off it. It is a cold night and there is steam.",
+   "[1] A: He has gutted him, and the man is still standing. | B: He is looking down. Do not look down. He has looked down.",
+   "[2] A: A man opened up, and the contents are on the turf. | B: Somebody has trodden in him. He has gone up the pitch on a boot.",
+   "[2] A: The blade in low, and across. | B: It is yards of it. I did not know it was yards. Nobody tells you it is yards.",
+   "[2] A: He has slit him open like an envelope. | B: A seagull has come down. No. No, go away. A seagull has come down for it.",
+   "[2] A: Gutted. The man has sat down in his own insides. | B: He is trying to put them back. He is doing it in the wrong order.",
+   "[2] A: The stomach, opened. The physio has come on and gone off again. | B: He had a sponge and a bucket. He looked at the bucket and went home.",
+   "[2] A: He has spilled him across the six-yard box. | B: The keeper has slipped in it. He has gone through it on his back.",
+   "[2] A: Opened up, and that is his intestine on the penalty spot. | B: They will have to move the spot. You cannot take a penalty off that."
   ],
   "stabbed_behead": [
    "A: He's cut his head off! He has cut his head clean off! It's rolling! | B: It's rolling towards the goal! Somebody's going to... no! Nobody kick it! Please, nobody kick it!",
    "A: Oh my God, his head! His head has come off his body! | B: The body's still standing! The body is still standing up! Sit down! Somebody sit the body down!",
-   "[1] A: Another head off! That's two heads on this pitch now! | B: There's a man in row G being sick into his hat. I don't blame him. I'd use my hat."
+   "[1] A: Another head off! That's two heads on this pitch now! | B: There's a man in row G being sick into his hat. I don't blame him. I'd use my hat.",
+   "A: He has taken his head off. With the knife. It took several goes. | B: Several goes. He sawed. I watched a footballer saw.",
+   "A: The head is off. It has left the body, and it has bounced. | B: Twice. It bounced twice. It has come to rest facing us.",
+   "[1] A: Decapitated. In the centre circle. | B: The eyes are still moving. They are looking at the scoreboard. He wants the score.",
+   "[1] A: He has cut the man's head off and he is holding it up. | B: By the hair. To the crowd. Like a cup. They are cheering it like a cup.",
+   "[1] A: The head has come away at the neck. | B: The body has run on. Four yards without it. It is still making the run.",
+   "[2] A: The head is off. He has thrown it into the stand. | B: A man has caught it. He is not giving it back. It has gone under his seat.",
+   "[2] A: The head is rolling towards the touchline. | B: The linesman has flagged. For the head. He has given a throw-in for a head.",
+   "[2] A: Beheaded, and the head has gone into the goal. | B: The keeper dived. He has saved a head. Somebody tell him it does not count.",
+   "[2] A: He has removed the head entirely. | B: Its mouth is going. It is appealing. The head is appealing for the foul.",
+   "[2] A: Off with his head. I apologise. The head is off. | B: They are lining things up on the touchline now. Parts. In squad number order.",
+   "[2] A: Off comes the head, and the neck is still working. | B: It is going up like a fountain. A municipal fountain. There are children pointing.",
+   "[2] A: He has beheaded him and tucked the head under his arm. | B: He is playing on with it under his arm. That is handball. Is that handball."
   ],
   "var_raid_run": [
    "A: Hang on. One of the England lads has left the pitch. He's sprinting down the tunnel! | B: Where's he going? VAR's still looking at it. Oh. Oh, I think he knows where VAR is.",
@@ -1366,6 +1457,147 @@
   "var_raid_end": [
    "A: And VAR has... VAR has concluded. In England's favour. | B: Nobody left to disagree. I suppose that's one way to speed it up.",
    "A: The decision stands, because there is nobody left to make one. Play on. | B: People have been complaining about VAR for years. Somebody's finally done something about it."
+  ],
+  "assault_punch": [
+   "A: He has punched him. Full in the face, off the ball. | B: He walked twenty yards to do that. He had time to think about it.",
+   "A: That is a punch. A closed fist, to the jaw. | B: The other man was tying his bootlace. I want that on the record.",
+   "A: He has hit him. A right hand, and the man is down. | B: That is not a footballing right hand. He has done that in car parks.",
+   "A: A punch, off the ball. The man goes down holding his face. | B: The ball is forty yards away. So is the referee.",
+   "[1] A: A punch thrown, and it has landed flush. | B: I heard that from here. We are behind glass.",
+   "[1] A: He has struck an opponent in the face with his fist. | B: There is a tooth on the centre spot. I am told it is not his.",
+   "[1] A: Another punch. He has dropped him where he stood. | B: Nobody has appealed. They have stopped appealing.",
+   "[1] A: He has swung at him and caught him. | B: That is a fight. I am commentating on a fight. Nobody asked me if I could.",
+   "[2] A: He has punched him to the ground. | B: I have a form for this. It has a box marked other. I am ticking other.",
+   "[2] A: A fist to the face, and the play goes on around it. | B: His nose is on the wrong side. I am looking straight at it.",
+   "[2] A: He has thrown a punch and connected. | B: I boxed at school. That is better than anything I saw at school.",
+   "[2] A: Punched. Flush on the chin. | B: He is asleep. A grown man is asleep in the centre circle of a quarter-final."
+  ],
+  "assault_kick": [
+   "A: He has kicked him. Not the ball. Him. | B: In the stomach. The ball was not consulted.",
+   "A: A boot, straight into the man's midriff. | B: He took a run-up. Three steps. I counted the steps.",
+   "A: He has kicked an opponent, well away from play. | B: That is the cleanest strike of anything we have seen tonight.",
+   "A: He has lashed out with his foot and caught him. | B: Caught him. He aimed at him. That is where he was aiming.",
+   "[1] A: Kicked. In the body, with the full swing of the leg. | B: He has gone down like a deckchair. He folded in the middle.",
+   "[1] A: He has put his boot into him. | B: There are stud marks. I can count them. Six. A full set.",
+   "[1] A: A kick, and it is nowhere near the football. | B: The man has been sick. That is a reasonable response. I respect it.",
+   "[1] A: A kick at an opponent. A wild one. | B: Wild is generous. That was measured. That was a set piece.",
+   "[2] A: He has kicked him to the floor. | B: I felt that one. I am sitting down and I felt it in my own stomach.",
+   "[2] A: Another kick. Another man folded up on the turf. | B: They are kicking each other more accurately than the ball.",
+   "[2] A: A boot into the ribs. | B: I heard something go. A rib. Possibly two. It sounded like a wet branch.",
+   "[2] A: Kicked, off the ball, and left on the ground. | B: He is trying to breathe. He has forgotten how. It will come back."
+  ],
+  "assault_headbutt": [
+   "A: He has headbutted him. Forehead to face. | B: Oh, that is the nose. That was the nose, and it is not any more.",
+   "A: A headbutt. He has put the head in. | B: I heard that. It sounded like a snooker break.",
+   "A: He has butted him, and the man has dropped. | B: Straight down. He did not fall. He was switched off.",
+   "A: A clash of heads. No. A headbutt. Deliberate. | B: He drew his head back first. You do not draw it back for a clash.",
+   "[1] A: The head goes in. A headbutt, off the ball. | B: He has gone up for headers all night. That is the first he has won.",
+   "[1] A: He has used his head. On the other man's face. | B: There is blood on both of them. Only one of them is pleased.",
+   "[1] A: A butt, full in the face. | B: His eyes have gone in two directions. They are not coming back together.",
+   "[1] A: He has gone in with the head, and there is a man down. | B: Out before he landed. His arms never came up. You look for the arms.",
+   "[2] A: Headbutted. The man is flat on his back. | B: His nose has burst. Burst is the word. Like a tomato under a boot.",
+   "[2] A: Another headbutt. He leads with the forehead. | B: He is smiling. He has a man's teeth in his forehead and he is smiling.",
+   "[2] A: He has nutted him. I beg your pardon. Headbutted him. | B: No. Nutted. You had it the first time.",
+   "[2] A: The forehead, into the bridge of the nose. | B: I can hear him breathing through it from here. It is whistling."
+  ],
+  "assault": [
+   "A: He has gone for him. Off the ball, with intent. | B: He ran past the ball to do it. The ball was right there.",
+   "A: An assault. I do not have another word for it. | B: There are other words. We are not allowed them before nine.",
+   "A: He has set about him. | B: With both hands. He has put his whole evening into that.",
+   "[1] A: A man has been attacked, away from the play. | B: Attacked. In shorts. By another man in shorts.",
+   "[1] A: He has laid him out. | B: The physio is not coming on. The physio has seen who did it.",
+   "[2] A: Another one is down, and it was no tackle. | B: I have stopped saying off the ball. The ball is off them.",
+   "[2] A: He has flattened an opponent, quite deliberately. | B: He looked round first, to see who was watching. Everybody was.",
+   "[2] A: Violence, away from the ball. | B: I keep saying away from the ball. As if there were a near the ball."
+  ],
+  "ref_defied": [
+   "A: The referee is showing a card to a man who is holding a knife. | B: Put it away. Put the card away. Do not wave it at him.",
+   "A: He has the card up. The player has not moved. He is looking at the card. | B: Now he is looking at the referee. I preferred it when he was looking at the card.",
+   "A: The card is out, and the man it is for has a blade in his hand. | B: He is holding it higher. Why is he holding it higher.",
+   "A: A card for the man with the knife. The referee is standing his ground. | B: That is the bravest thing I have seen in football. It is also the last, for him.",
+   "[1] A: The referee holds the card aloft. The player is walking towards him. | B: He is not walking off. That is not the direction of off.",
+   "[1] A: He is being carded, and he is not having it. | B: The referee has his arm straight up. Like a man asking a question. He is about to get the answer.",
+   "[1] A: The card is shown, and the player is coming back for a word. | B: It will not be a word.",
+   "[1] A: The referee has gone to his pocket. So, I fear, has the player. | B: One of them has brought a card. One of them has brought a knife. I know who I fancy.",
+   "[2] A: A card, held up, to a man who has killed this evening. | B: He has written the name down. He has spelled it out. He has asked him to spell it.",
+   "[2] A: The referee is applying the laws to an armed man. | B: The laws. Yes. Hold up the little card. That will do it.",
+   "[2] A: The official has produced the card and he is holding it there. | B: Run. Blow the whistle and run. He is not running. He is pointing to the tunnel.",
+   "[2] A: He is carded. He does not appear to accept the decision. | B: He is smiling at the card. I have seen that smile. I saw it just before the last one."
+  ],
+  "ref_killed": [
+   "A: He has killed the referee. The card is still in the referee's hand. | B: Still up. His arm is still up. He is dead and he is still sending him off.",
+   "A: The referee is down. The player he carded has killed him. | B: Over a card. A piece of card. You can get those at a newsagent.",
+   "A: He has done the referee. There, on the spot, for the card. | B: The card has landed on him. Face up. He has booked himself.",
+   "[1] A: The referee has been killed by the man he was cautioning. | B: The caution stands. I assume it stands. Somebody check that it stands.",
+   "[1] A: That is the referee, dead, at the feet of the man he carded. | B: He has picked the card up. The player. He is showing it to the referee.",
+   "[1] A: The official is dead. Play has stopped. There is nobody to restart it. | B: Twenty-one men are stood looking at the whistle. Nobody wants to pick it up.",
+   "[1] A: He has killed the referee for showing him a card. | B: The assistant is flagging. For a free kick. To whom. Against what.",
+   "[2] A: The referee is dead. The decision, I am told, has not been overturned. | B: He was right. For the record. It was a card. He was right and he is dead.",
+   "[2] A: The man in the middle has been killed in the middle. | B: His notebook is open on the grass. The last thing in it is half a name.",
+   "[2] A: The referee has been done to death in the act of cautioning. | B: I have refereed. Sunday mornings. A man once threw a boot at me. I thought that was bad.",
+   "[2] A: The referee is no longer with us. The player remains on the field. | B: Nobody has sent him off. The only man who could is under him.",
+   "[2] A: A referee has been killed during a World Cup match. | B: There is a fourth official. He is on the touchline. He is doing up his laces. Very, very slowly."
+  ],
+  "ref_replaced_dead": [
+   "A: The fourth official is walking on. He will take the whistle. | B: He has to take it off the last man first. He is bending down for it now.",
+   "A: A replacement referee. The fourth official comes on to take charge. | B: He has stepped over him. Carefully. He has wiped the whistle on his shorts.",
+   "[1] A: The fourth official takes over. He has collected the cards. | B: From the body. He has gone through a dead man's pockets on live television.",
+   "[1] A: We have a new referee. He is checking his watch against the old one. | B: The old one's watch is still going. He is not.",
+   "[2] A: The fourth official is on. The match will continue under him. | B: He has not looked at the player once. He is looking at the grass. He is refereeing the grass.",
+   "[2] A: A new man in the middle. He has signalled a dropped ball. | B: A dropped ball. Next to the last referee. They have not moved the last referee."
+  ],
+  "after_kill": [
+   "A: We will, er. We will return to the football. | B: Will we.",
+   "A: Play continues. That is all I am able to tell you. | B: You could tell them the score. People like the score.",
+   "[1] A: So. The match goes on. A throw-in, I believe. | B: A throw-in. Good. I know what one of those is.",
+   "[1] A: We are obliged to remind viewers that this is live. | B: I would like to remind myself. I keep hoping it is a recording.",
+   "[1] A: Back to the action. If that is the phrase. | B: It is not the phrase. There is not a phrase.",
+   "[1] A: I should say the possession figures are fairly even. | B: Thank you. Yes. That is helpful. Say another one.",
+   "[2] A: And we go on. The pitch is in good condition, considering. | B: Considering. It is red. A third of it is red.",
+   "[2] A: I have been handed a note. It says keep talking. | B: Mine says the same. Mine has a stain on it.",
+   "[2] A: We continue. There is a corner flag. It is intact. | B: I am glad about the flag. I mean that. I am holding on to the flag.",
+   "[2] A: For those just joining us. No. I am not sure how to put it. | B: Tell them to go and do something else. Tell them to sit in the garden.",
+   "[2] A: It remains, I should stress, a football match. | B: Of what. I have forgotten of what. Football. Yes. Thank you.",
+   "[2] A: The stretcher bearers are being kept busy this evening. | B: They have run out of stretchers. They are using an advertising board.",
+   "[2] A: Let us talk about the formation for a moment. | B: Four four two. Less the dead. Call it four three one.",
+   "[2] A: The broadcaster would like it known that support is available. | B: There is a number. I have rung it. It was engaged."
+  ],
+  "mascot_attack": [
+   "A: He has left the pitch. He has gone for the England mascot. | B: The lion. He has hit the lion. The lion was waving at him.",
+   "A: A player has attacked Lenny the Lion on the touchline. | B: He ran the width of the pitch to do it. Past the ball. Past everybody.",
+   "A: The mascot is down. One of the players has put him down. | B: He is a man in a suit. There is a man in there. He has a family. He has a flask.",
+   "[1] A: He has gone over the touchline and into the mascot. | B: The lion has his paws up. He is not fighting. He is asking why.",
+   "[1] A: The England mascot has been assaulted by an England player. | B: His own lion. That is his own side's lion.",
+   "[2] A: Now it is the lion. He has gone for the lion. | B: The tail has come off. He is holding the tail. He is hitting him with the tail.",
+   "[2] A: The mascot is on the ground, and the player is standing over him. | B: Do not wave. Stop waving. Lenny. Stop waving at him."
+  ],
+  "mascot_killed": [
+   "A: He is stamping on the mascot's head. And the head has burst. | B: Stuffing. It is all stuffing. No. It is not all stuffing.",
+   "A: The lion's head has exploded under his boot. | B: There is an eye. A plastic eye. It has rolled onto the pitch. It is in play.",
+   "A: He has stamped the mascot's head flat, there on the touchline. | B: The children's section is right behind it. They have gone very quiet. One is still holding a flag.",
+   "[1] A: Lenny the Lion has been killed. Stamped, until the head gave way. | B: There is fur on the linesman. He is brushing it off. It is not all brushing off.",
+   "[1] A: The mascot's head has come apart. Foam, and a good deal else. | B: The mane is on the advertising board. It is hanging off the betting advert.",
+   "[1] A: He has killed the England mascot in front of the main stand. | B: The lion is still smiling. That is the suit. The suit smiles. What is left of it is smiling.",
+   "[2] A: The lion is dead. I am told that is a first for this fixture. | B: Somebody is paid to be that lion. Not enough. Whatever it was, not enough.",
+   "[2] A: The head of the mascot has burst like a cushion. | B: A cushion with a man in it. It is snowing. That is stuffing. It is snowing stuffing on a dead man.",
+   "[2] A: Four stamps, and the lion's head is gone. | B: The paws are still on. One of them is still waving. It is twitching. I am calling it waving.",
+   "[2] A: He has stamped Lenny the Lion to death and gone back to his position. | B: He is tracking back. Now he tracks back.",
+   "[2] A: The mascot has been destroyed. There is no other word. | B: A steward has come with a bin bag. One bin bag. He will need more than the one.",
+   "[2] A: Lenny the Lion is dead on the touchline, and play goes on. | B: They will have to tell the children. At half-time. On the big screen."
+  ],
+  "riot_stamp": [
+   "A: They have stood back. One man has stepped forward. He is over the lion's head.",
+   "A: The kicking has stopped. They have made room for one of them, at the head.",
+   "A: One supporter has the lion to himself now. He has lifted his boot.",
+   "A: A space has opened. A man in a replica shirt is stamping on the mascot's head."
+  ],
+  "riot_burst": [
+   "A: The lion's head has gone. It has burst on the fourth stamp. | B: Stuffing. And a plastic eye. And then everything that was not stuffing.",
+   "A: He has stamped the mascot's head until it exploded. | B: They are cheering. Sixty people. They cheered louder for that than for the goals.",
+   "A: The head of Lenny the Lion has come apart under a supporter's boot. | B: The eye has rolled away. It is still rolling. The only thing leaving here with any sense.",
+   "[1] A: The mascot's head has burst open. There was a man in it. | B: Was. They are putting the mane on. One of them is wearing the mane.",
+   "[2] A: The lion is dead. They are applauding the man who did it. | B: He is taking a bow. He has foam on his boot and he is taking a bow.",
+   "[2] A: That was the head of the England mascot. | B: It is snowing stuffing on the centre spot. A child has put his tongue out to catch some."
   ]
  },
  "tags": {

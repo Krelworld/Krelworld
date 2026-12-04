@@ -9,7 +9,8 @@ import { HL, HW } from "./config";
 import { beginRestart, queueSub } from "./restarts";
 import type { Candidate, MatchState, TeamIdx } from "./types";
 import { dirOf, inBox, isDown, other, playing } from "./util";
-import { stepVarPen, varGoal, varPenalty } from "./prep";
+import { celebrateGoal, stepVarPen, varGoal, varPenalty } from "./prep";
+import { hasProp } from "../core/items";
 import { stepVarRaid } from "./varraid";
 
 const available = (a: Actor | undefined, tick: number): boolean =>
@@ -30,14 +31,69 @@ export function sendOff(w: World, m: MatchState, a: Actor, reason: string): void
   a.x = 0; a.y = -HW - 8; a.vx = a.vy = 0;
 }
 
+/** A card for a man with a blade in his hand, or on the KILL talk: now and then he isn't having it. The referee holds
+ *  it up; the man looks at it, and goes for him (ai.ts defying). It comes out of what he is (armed, wired, told to
+ *  kill) and a roll, never a plan: most cards are still taken. True if this one isn't. */
+function defies(w: World, m: MatchState, offender: Actor, card: "yellow" | "second_yellow" | "red"): boolean {
+  const s = w.state, tick = s.tick, md = m.mods, fb = offender.fb!, ref = s.actors[m.officials.referee];
+  if (!md || md.lawless || m.defy || m.refKilled || m.halted || fb.controlled || fb.boltAt || !available(ref, tick)) return false;
+  if ((m.phase !== "live" && m.phase !== "restart") || tick - (m.defyAt ?? -1e9) < 60 * 60) return false;
+  const tm = md.team[fb.team], it = offender.hand ? s.items[offender.hand] : undefined;
+  const blade = !!it && it.loc.k === "hand" && hasProp(it, "sharp"), kill = tm.men?.[offender.id]?.talk === "kill";
+  if (!blade && !kill) return false;
+  // (Armed, told to kill and wired: seven times in ten for a red. One of the three: a good deal less. A booking: less again.)
+  const p = ((blade ? 0.4 : 0) + (kill ? 0.2 : 0) + (tm.hyper > 0 ? 0.1 : 0)) * (card === "yellow" ? 0.6 : 1);
+  if (!chance(s.rng.match, p)) return false;
+  m.defy = { by: offender.id, on: ref.id, card, at: tick, until: tick + 60 * 10 };
+  m.defyAt = tick;
+  fb.assault = undefined; fb.stunUntil = Math.min(fb.stunUntil, tick);
+  w.bus.emit({ type: "fb_ref_defied", t: tick, by: offender.id, on: ref.id, team: fb.team, card, blade, x: ref.x, y: ref.y });
+  return true;
+}
+/** While that lasts: the referee stands where he is with the card up, the kick waits, and if the man is stopped some
+ *  other way (floored, the referee got at by somebody else, too long about it) the card is a card again. */
+function stepDefy(w: World, m: MatchState): void {
+  const s = w.state, tick = s.tick, d = m.defy!, a = s.actors[d.by], ref = s.actors[d.on];
+  const off = !a?.fb || a.fb.status !== "playing" || a.fb.stunUntil > tick + 150 || tick > d.until || (m.phase !== "live" && m.phase !== "restart")
+    || !ref || ref.id !== m.officials.referee || (!d.struck && !available(ref, tick)) || (!!m.halted && m.halted !== "ref_killed");
+  if (off) {
+    delete m.defy;
+    if (a?.fb) a.fb.finish = undefined;
+    if (a?.fb && a.fb.status === "playing" && d.card !== "yellow") { m.stats[a.fb.team].reds++; sendOff(w, m, a, "sent_off"); }
+    return;
+  }
+  if (m.restart) m.restart.readyAt = Math.max(m.restart.readyAt, tick + 90);
+  if (!d.struck) { ref.vx = ref.vy = 0; ref.facing = Math.atan2(a.y - ref.y, a.x - ref.x); }
+}
+/** The referee has been killed by a player and play is stopped (ai.ts refKilled). Whoever is given the whistle next
+ *  (the stadium sends the fourth official on: fstates.ts) walks to where he lies, takes it off him, and restarts it.
+ *  With nobody sent, play goes on after a while with nobody. True while the new man is on his way over. */
+function stepRefKilled(w: World, m: MatchState): boolean {
+  const s = w.state, tick = s.tick, k = m.refKilled!;
+  if (m.halted !== "ref_killed") { delete m.refKilled; return false; }
+  const ref = s.actors[m.officials.referee], fresh = !!ref && ref.id !== k.ref && available(ref, tick);
+  if (fresh && !k.arrived) {
+    if (Math.hypot(ref.x - k.x, ref.y - k.y) > 1.4) moveTo(ref, k.x, k.y, 5);
+    else { ref.vx = ref.vy = 0; k.arrived = tick; }
+  }
+  if ((k.arrived && tick >= k.arrived + 120) || tick >= k.at + 60 * 26 || (!fresh && tick >= k.at + 60 * 14)) {
+    m.halted = null; delete m.refKilled;
+    w.bus.emit({ type: "fb_resumed", t: tick });
+    return false;
+  }
+  return fresh;
+}
+
 /** A red card at a stoppage for something done in play, if the referee is there to see it and it's still his to give. */
 function lateRed(w: World, m: MatchState, c: Candidate): void {
   const s = w.state, tick = s.tick, ref = s.actors[m.officials.referee], offender = c.actor ? s.actors[c.actor] : undefined;
   if (!offender?.fb || offender.fb.status !== "playing" || !available(ref, tick)) return;
   if (!chance(s.rng.match, clamp(1.12 - Math.hypot(ref.x - c.x, ref.y - c.y) / 50, 0.45, 0.95))) { w.bus.emit({ type: "fb_foul_missed", t: tick, by: c.actor, on: c.victim, severity: c.severity, team: c.team }); return; }
-  m.stats[c.team].fouls++; m.stats[c.team].reds++; m.stoppage += 3;
-  sendOff(w, m, offender, "sent_off");
-  w.bus.emit({ type: "fb_foul", t: tick, by: c.actor, on: c.victim, team: c.team, card: "red", penalty: false, phantom: false, late: true });
+  m.stats[c.team].fouls++; m.stoppage += 3;
+  // (He may not be having it: authority.ts defies.)
+  const defied = defies(w, m, offender, "red");
+  if (!defied) { m.stats[c.team].reds++; sendOff(w, m, offender, "sent_off"); }
+  w.bus.emit({ type: "fb_foul", t: tick, by: c.actor, on: c.victim, team: c.team, card: "red", penalty: false, phantom: false, late: true, defied });
 }
 
 function ruleFoul(w: World, m: MatchState, c: Candidate): void {
@@ -62,15 +118,17 @@ function ruleFoul(w: World, m: MatchState, c: Candidate): void {
   if (m.mods) sev += m.mods.card[c.team];
   m.stats[c.team].fouls++;
   const penalty = inBox(c.x, c.y, -dirOf(m, c.team));
-  let card: "none" | "yellow" | "second_yellow" | "red" = "none";
+  let card: "none" | "yellow" | "second_yellow" | "red" = "none", defied = false;
   if (offender?.fb && !c.phantom) {
     if (sev > 1.38) card = "red";
     else if (sev > 0.84) card = offender.fb.yellows >= 1 ? "second_yellow" : "yellow";
     if (card !== "none") m.stoppage += 3;
     if (card === "yellow" || card === "second_yellow") { offender.fb.yellows++; m.stats[c.team].yellows++; }
-    if (card === "red" || card === "second_yellow") { m.stats[c.team].reds++; sendOff(w, m, offender, "sent_off"); }
+    // (A card for a man with a blade, or one told to kill: he may not take it. Then he isn't off: he's coming.)
+    if (card !== "none") defied = defies(w, m, offender, card);
+    if ((card === "red" || card === "second_yellow") && !defied) { m.stats[c.team].reds++; sendOff(w, m, offender, "sent_off"); }
   }
-  w.bus.emit({ type: "fb_foul", t: tick, by: c.actor, on: c.victim, team: c.team, card, penalty, phantom: !!c.phantom });
+  w.bus.emit({ type: "fb_foul", t: tick, by: c.actor, on: c.victim, team: c.team, card, penalty, phantom: !!c.phantom, defied });
 
   // Is he hurt?
   if (victim?.fb && !c.phantom && (c.severity ?? 0) > 0.9 && chance(rng, 0.18)) {
@@ -82,7 +140,7 @@ function ruleFoul(w: World, m: MatchState, c: Candidate): void {
   }
   beginRestart(w, m, penalty ? "penalty" : "free_kick", other(c.team), c.x, c.y, penalty ? 5 : card !== "none" ? 4 : 2.4);
   if (penalty && m.mods?.var && !c.phantom) varPenalty(w, m, other(c.team), c.victim);
-  if (m.mods && offender?.fb && victim?.fb && !c.phantom) confront(w, m, offender, victim, card !== "none");
+  if (m.mods && offender?.fb && victim?.fb && !c.phantom && !defied) confront(w, m, offender, victim, card !== "none");
 }
 
 /**
@@ -114,6 +172,8 @@ function confront(w: World, m: MatchState, offender: Actor, victim: Actor, carde
   if (chance(rng, clamp(0.08 + 0.4 * (ref.off!.strictness - 0.5) + 0.5 * md.card[side] - 0.4 * favour(ref, side), 0, 0.8))) {
     card = who.fb!.yellows >= 1 ? "second_yellow" : "yellow";
     who.fb!.yellows++; m.stats[side].yellows++; m.stoppage += 3;
+    // (Booked for shouting at the referee, with a blade in his hand: the same question. authority.ts defies.)
+    if (defies(w, m, who, card)) { w.bus.emit({ type: "fb_foul", t: tick, by: who.id, on: null, team: side, card, penalty: false, phantom: false, defied: true, dissent: true }); return; }
     if (card === "second_yellow") { m.stats[side].reds++; sendOff(w, m, who, "sent_off"); }
   }
   w.bus.emit({ type: "fb_confrontation", t: tick, by: who.id, on: target.id, team: side, card });
@@ -178,7 +238,11 @@ function ruleGoal(w: World, m: MatchState, c: Candidate): boolean {
   }
   m.score[c.team]++;
   if (legit && !c.ownGoal) scorer!.fb!.goals++;
-  m.stoppage += 2.5;
+  m.stoppage += 4.5;
+  // Given: he's away to celebrate it, and the kick-off waits for that (prep.ts). (Before it's said, so whoever shows
+  // it knows where he's gone.)
+  delete m.party;
+  if (legit && !c.ownGoal && m.phase === "goal_pause") { celebrateGoal(w, m, scorer!); if (m.party) m.phaseUntil = Math.max(m.phaseUntil, tick + 400); }
   w.bus.emit({ type: "fb_goal", t: tick, team: c.team, by: c.actor, og: !!c.ownGoal, legit, score: [m.score[0], m.score[1]], official: by.id });
   m.next = { type: "kickoff", team: other(c.team), x: 0, y: 0 };
   return true;
@@ -356,6 +420,8 @@ export function stepOfficials(w: World, m: MatchState): void {
   const raid = stepVarRaid(w, m);
   if (!raid && m.review?.pen) stepVarPen(w, m);
   if (!raid && m.conduct) stepConduct(w, m);
+  if (m.defy) stepDefy(w, m);
+  const walkingOn = m.refKilled ? stepRefKilled(w, m) : false;
 
   // Rulings.
   if (m.pending.length) {
@@ -364,6 +430,9 @@ export function stepOfficials(w: World, m: MatchState): void {
       // (One that's to be ruled on in a moment: the referee takes it in first.)
       if (c.t > tick) { keep.push(c); continue; }
       if (c.kind === "goal") { if (!ruleGoal(w, m, c)) keep.push(c); }
+      // (A card up to a man who isn't going, and the man coming: he sees nothing else. He was sending a second man
+      // off with the first three yards away.)
+      else if (m.defy) continue;
       else if (c.kind === "foul" && (c.severity ?? 0) >= 2 && !(m.mods && m.mods.lawless) && conductReview(w, m, c)) continue;
       else if (m.phase !== "live") {
         // Play had already stopped. Violent conduct (a stabbing) is still a red at the stoppage, if he saw it.
@@ -381,7 +450,7 @@ export function stepOfficials(w: World, m: MatchState): void {
 
   // Positions. (A paid referee about his business goes where that takes him.)
   const ref = s.actors[m.officials.referee];
-  if (stepBent(w, m)) { /* his own feet */ }
+  if (stepBent(w, m) || walkingOn || m.defy) { /* his own feet */ }
   else if (available(ref, tick) && !(m.cfg.venue && (m.phase === "pre" || m.phase === "break"))) {
     if (m.phase === "live" || m.phase === "restart") {
       const tx = clamp(b.x - Math.sign(b.x || 1) * 4, -HL + 3, HL - 3), ty = clamp(b.y + (b.y > 0 ? -7 : 7), -HW + 2, HW - 2);

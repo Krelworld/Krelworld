@@ -11,7 +11,7 @@ import type { World } from "../core/world";
 import { HL, HW, PITCH, TUNE } from "./config";
 import { beginRestart } from "./restarts";
 import type { Candidate, ManMods, MatchState, TeamIdx } from "./types";
-import { dirOf, isDown, lured, other, playing } from "./util";
+import { dirOf, hash01, isDown, lured, other, playing } from "./util";
 
 const ev = (w: World, type: string, o: Record<string, unknown>) => w.bus.emit({ type, t: w.state.tick, ...o });
 
@@ -95,6 +95,38 @@ export function celebrate(w: World, m: MatchState, a: Actor, why: "pass" | "tack
   return true;
 }
 
+/** A goal, given (authority.ts ruleGoal): the scorer is away with it (down on his knees in a slide, arms out like an
+ *  aeroplane, off to the corner flag, or the shirt over his head) and the nearest of his side go after him and pile on.
+ *  Every real goal, whatever has or hasn't been done to the side (owner, 4 Dec: "ball into net, cheering,
+ *  celebrations"). No dice: which one comes from who he is and what the score is, so a match nobody has interfered
+ *  with rolls what it always rolled. */
+export function celebrateGoal(w: World, m: MatchState, a: Actor, secs = 4.4): void {
+  const s = w.state, tick = s.tick, fb = a.fb!;
+  if (fb.status !== "playing" || fb.controlled || fb.boltAt || (fb.orbitUntil ?? 0) > tick || fb.leap) return;
+  const GOAL = ["slide", "plane", "flag", "shirt"] as const, kind = GOAL[Math.floor(hash01(fb.number * 7 + m.score[0] * 3 + m.score[1], m.period * 131 + fb.goals) * GOAL.length)];
+  // Away from the goal he has just scored in, to the touchline in front of the main stand (the dugouts' side),
+  // unless he is right over by the other one.
+  const gs = Math.sign(a.x) || 1, side = a.y > 14 ? 1 : -1;
+  const until = tick + Math.round(secs * 60);
+  fb.stunUntil = Math.min(fb.stunUntil, tick); fb.partyUntil = until; fb.partyKind = kind; fb.partyNext = tick + PARTY_GAP;
+  a.facing = Math.atan2(side * 0.8, -gs * 0.6);
+  if (kind === "flag") { fb.partyX = gs * (HL - 0.6); fb.partyY = side * (HW - 0.6); }
+  else if (kind === "slide") { fb.partyX = a.x - gs * 5; fb.partyY = Math.max(-HW + 2, Math.min(HW - 2, a.y + side * 7)); }
+  else { fb.partyX = Math.max(-HL + 2, Math.min(HL - 2, a.x - gs * 9)); fb.partyY = Math.max(-HW + 1.5, Math.min(HW - 1.5, a.y + side * 12)); }
+  m.party = { team: fb.team, x: fb.partyX, y: fb.partyY, until };
+  ev(w, "fb_celebrate", { by: a.id, team: fb.team, kind, why: "goal" });
+  // The nearest four who can: after him, and on top of him when they get there.
+  let piled = 0;
+  const mates = playing(s, m, fb.team).filter((o) => o !== a && o.fb!.role !== "GK" && !o.fb!.controlled && !o.fb!.boltAt && !busy(o, tick) && !isDown(o, tick))
+    .sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y));
+  for (const o of mates.slice(0, 4)) {
+    if (Math.hypot(o.x - a.x, o.y - a.y) > 34) break;
+    o.fb!.partyUntil = until; o.fb!.partyKind = "pile"; o.fb!.partyNext = tick + PARTY_GAP; o.fb!.partyX = fb.partyX; o.fb!.partyY = fb.partyY;
+    piled++;
+  }
+  if (piled) ev(w, "fb_celebrate", { by: a.id, team: fb.team, kind: "pile", why: "goal", n: piled });
+}
+
 /** INTO THE CROWD: springs and celebrations on the one man. A backflip that clears the boards. */
 function orbit(w: World, m: MatchState, a: Actor): boolean {
   const tick = w.state.tick, fb = a.fb!, side = a.y >= 0 ? 1 : -1;
@@ -116,12 +148,16 @@ function stepParty(w: World, m: MatchState, a: Actor): boolean {
   let speed = 1;
   if (k === "kiss") { fb.tx = a.x; fb.ty = a.y; speed = 0.2; }
   else if (k === "plane") {
+    // (After a goal: the ones coming to pile on follow him round.)
+    if (m.party && m.party.until > tick && m.party.team === fb.team) { m.party.x = a.x; m.party.y = a.y; }
     // Arms out, a wide banking curve.
     const ang = a.facing + 0.045;
     fb.tx = a.x + Math.cos(ang) * 4; fb.ty = a.y + Math.sin(ang) * 4; speed = 0.95;
   } else if (k === "pile") {
     // Onto whoever started it.
     fb.tx = fb.partyX ?? a.x; fb.ty = fb.partyY ?? a.y; speed = 1;
+    // (After a goal: wherever the scorer has got to, and not all on the one blade of grass.)
+    if (m.party && m.party.until > tick && m.party.team === fb.team) { fb.tx = m.party.x + ((fb.number % 3) - 1) * 0.7; fb.ty = m.party.y + ((fb.number % 2) - 0.5) * 0.9; }
   } else { fb.tx = fb.partyX ?? a.x; fb.ty = fb.partyY ?? a.y; speed = k === "slide" ? 1.15 : 1; }
   fb.sprint = k !== "kiss";
   steerTo(a, tick, speed);

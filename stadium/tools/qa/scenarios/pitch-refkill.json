@@ -1,0 +1,64 @@
+{
+ "name": "pitch-refkill",
+ "seed": "pitch-refkill",
+ "about": "The referee killing as a set piece, from the seat: England wired on the kill talk with three knives. The referee shows a card to one of them, the man does not go, the card stays up, he comes back and does the referee; play stops; the fourth official walks on to the body and takes over. Also whatever they do to the lion on the touchline meanwhile. Nothing is forced: it comes out of the states.",
+ "everyMs": 600000,
+ "maxShots": 80,
+ "film": true,
+ "filmFps": 5,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__ev=[]; const T=()=>((performance.now()-window.__T0)/1000).toFixed(1)+' t'+sc.s.tick; sc.w.bus.on(e=>{ if(/^(fb_ref_defied|fb_ref_killed|fb_ref_replaced|fb_halted|fb_resumed|fb_goal|fb_stabbed|fb_headstamp|fb_var_start|fb_var_end|headsplat)$/.test(e.type) || (/^fb_(assault|foul)$/.test(e.type) && (e.what||e.official||(e.card&&e.card!=='none')))) window.__ev.push([T(), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', '>', e.on?(sc.s.actors[e.on]?.name||e.on):(e.who?(sc.s.actors[e.who]?.name||e.who):''), e.kind||'', e.card||'', e.how||'', e.what||'', e.reason||'', e.defied?'DEFIED':'', e.final?'FINAL':'', e.n??''].join(' ')); }); const op=sc.audio.play.bind(sc.audio); sc.audio.play=(n,...r)=>{ if(/roar|chant/.test(n)) window.__ev.push(T()+' SOUND '+n+' vol '+(+r[0]).toFixed(2)); return op(n,...r); }; return window.__wired(3,0)+' lion '+JSON.stringify(Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='mascot').map(a=>[a.name,a.x|0,a.y|0]))"
+  },
+  {
+   "do": "until",
+   "event": "fb_ref_defied",
+   "max": 170,
+   "speed": 1
+  },
+  {
+   "do": "wait",
+   "s": 24
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; const c=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>((e.ms-window.__T0)/1000).toFixed(1)+' t'+e.t+' SAID '+e.who+' ['+e.key+'] '+e.text); const h=(sc.boothView.booth.log||[]).filter(l=>l.dropped==='held').map(l=>l.key).join(','); return window.__ev.concat(c).sort((a,b)=>parseFloat(a)-parseFloat(b)).join('\\n')+'\\nHELD '+h+'\\nSHOWN '+JSON.stringify((sc.broadcast&&sc.broadcast.shown||[]).slice(-14))+'\\nphase '+m.phase+' halted '+m.halted+' score '+m.score.join('-')"
+  }
+ ]
+}

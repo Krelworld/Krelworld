@@ -9,7 +9,7 @@ should still read cleanly). Also I'm not sure the 'start' box before you start p
 quick start option for watching the game, only starting the tournament."
 
 - **No start box.** Play starts as soon as the ground has drawn: the match's name (round, ground, kick-off; "England v
-  Portugal"; the build stamp) sits over the picture for three seconds as a PixelLab-framed strap, with nothing else on screen
+  Portugal"; the build stamp in the page but hidden, owner: "I don't need to see the build number") sits over the picture for three seconds as a PixelLab-framed strap, with nothing else on screen
   under it: the HUD, the buttons, the ticker and the hints (which live outside `#app`, hence `body.strap`) wait for it, and so
   do tips. Later rounds' ground notes come as the first hint once it has gone. QA tools wait for `__scene.started` instead of
   clicking `#start`.

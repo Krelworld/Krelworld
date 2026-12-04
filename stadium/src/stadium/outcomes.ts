@@ -76,7 +76,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "form": return "Twelve seconds off your stay.";
     case "takeout": return /locker/.test(L) ? "Yours again. Not while he's looking." : /van/.test(L) ? "A crime, if anyone sees." : "";
     case "use": return tItem && hasProp(tItem, "spikable") ? (tItem.def === "tea_urn" ? "The ref drinks from this at half-time." : tItem.def.startsWith("cooler") ? "Their players drink from this at half-time." : "Whoever drinks it gets it.") : "";
-    case "line": return "Wired for a while, and it stops hurting. Not in front of a steward.";
+    case "line": return "Everyone else in slow motion for a bit, and you hit harder. Wired after, and it stops hurting. Not in front of a steward.";
     case "mount": return "Fast, and everybody notices.";
     case "ride": return "Faster than walking.";
     case "hidebody": return "Out of sight, nobody raises the alarm.";
@@ -90,6 +90,8 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "arrest": return "He's walked off to the van.";
     case "jump": return /no parachute/i.test(L) ? "That's the end of you." : "Down onto the pitch.";
     case "dropdown": return "";
+    case "loot": return "His pockets, what he dropped, his cash, the clothes off his back. A robbery if it's seen.";
+    case "drag": return pc.dragging ? "" : "Slow while you've got him. A bin or a cubicle hides him.";
     case "strike": case "finish": return pc.fb || pc.heldBy ? "" : "It only counts if somebody sees it.";
     case "struggle": return "Hammer it. Enough and you're loose.";
     case "kick": return pc.fb ? "" : "They'll come for you.";

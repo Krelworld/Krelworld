@@ -2,7 +2,7 @@
 // a killing that is seen, or a body that is found, brings armed police, who shoot.
 import { damage } from "./vitals";
 import { appearance } from "../core/identity";
-import { hasProp, moveItem, spawnItem } from "../core/items";
+import { hasProp, moveItem, pocketSlots, spawnItem } from "../core/items";
 import { chance, pick, rndRange } from "../core/rng";
 import type { Action, Actor, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
@@ -270,7 +270,7 @@ export function installKnife(): void {
       it.of = t.faceId === t.id ? t.id : t.faceId;
       it.label = `${t.name}'s ${act.arg}`;
       // Straight into a pocket if there's room, otherwise the other hand's full.
-      if (actor.pockets.length < 3) moveItem(s, it.id, { k: "pocket", a: actor.id });
+      if (actor.pockets.length < pocketSlots(actor)) moveItem(s, it.id, { k: "pocket", a: actor.id });
       // In the game it takes as long as it would: five seconds of hard, wet work with the wrong sort of knife.
       const secs = PACE.calm ? (act.arg === "face" ? 5.4 : 3.6) : 2;
       actor.downUntil = s.tick + Math.round(60 * secs);

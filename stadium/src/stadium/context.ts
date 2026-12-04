@@ -6,7 +6,7 @@ import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
-import { fromBehind, hidingPlaceNear, incapacitated, knockedOut, lootable } from "./combat";
+import { fromBehind, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE } from "./combat";
 import { hasRadio, reportable } from "./coverup";
 import { isWoman } from "./lech";
 import { edgeDrop, ladderNear } from "./roofs";
@@ -132,13 +132,17 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   push("Queue here, for nothing", -1, { verb: "queue", ...base });
 
   // Things on the ground and fixtures.
+  const bodies = pc.dragging ? [] : Object.values(s.actors).filter((a) => a.id !== pc.id && !a.hiddenIn && a.npc?.job !== "dog" && incapacitated(w, a) && Math.hypot(a.x - pc.x, a.y - pc.y) <= 2.4);
   for (const id in s.items) {
     const it = s.items[id], l = it.loc;
     if (l.k !== "ground") continue;
     const d = Math.hypot(l.x - pc.x, l.y - pc.y);
     if (d > 2.6) continue;
     const def = defOf(it);
-    if (def.size !== "huge") push(`Pick up ${lc(def.name)}`, 70 - d, { verb: "take", ...base, item: it.id });
+    // (What is lying by a man on the floor is his pile: one "Take his stuff" picks it up with his pockets, so it has no
+    // button of its own beside that one. Owner, 4 Dec: the pick-up, the search and the drag sat on top of each other.)
+    const piled = def.size === "small" && bodies.some((b) => Math.hypot(l.x - b.x, l.y - b.y) < PILE);
+    if (def.size !== "huge" && !piled) push(`Pick up ${lc(def.name)}`, 70 - d, { verb: "take", ...base, item: it.id });
     if (hasProp(it, "container") && it.def !== "locker" && it.def !== "police_box" && it.def !== "bus_cab" && it.def !== "kitbag") {
       const v = Object.values(s.stadium!.vehicles).find((vv) => vv.cargo === it.id);
       const label = it.def === "bus_hold" ? "Hide in the bus's luggage hold" : it.def === "laundry" || it.def === "kit_hamper" ? "Climb into the laundry hamper" : `Hide in the back of the ${VENUE.delivery.name}`;
@@ -267,9 +271,11 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     const name = personName(a);
     // One press takes the lot: his money, what is in his pockets, what he is wearing. Offered only while there is
     // something to take (owner, 2 Dec: two menus for it, and sometimes nothing happened).
-    if (a.money > 0 || lootable(w, a).length) push(`Search ${name}`, 55, { verb: "loot", ...base, arg: "all", target: { k: "actor", id: a.id } });
-    push(`Drag ${name}`, 50, { verb: "drag", ...base, target: { k: "actor", id: a.id } });
-    if (!a.splat) push(`Stamp on ${name}'s head`, 8, { verb: "finish", ...base, target: { k: "actor", id: a.id } });
+    // (4 Dec: the one big button by a body is the taking. Dragging him and stamping on him are under "…" and in his
+    // own ring; the stamp is also what the fist does to a man on the floor.)
+    if (hasPile(w, a)) push(`Take ${name}'s stuff`, 72, { verb: "loot", ...base, arg: "all", target: { k: "actor", id: a.id } });
+    push(`Drag ${name}`, 0, { verb: "drag", ...base, target: { k: "actor", id: a.id } });
+    if (!a.splat) push(`Stamp on ${name}'s head`, 0, { verb: "finish", ...base, target: { k: "actor", id: a.id } });
   }
 
   // Got a steward's walkie-talkie? Call it in, and they'll tidy up for you.

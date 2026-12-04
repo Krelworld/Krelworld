@@ -166,3 +166,60 @@ test("clothes taken off a man on the floor are marked as gone from him", async (
   assert.ok(!steward.worn.outer);
   assert.ok((steward.effects.stripped ?? 0) > s.tick, "seen without it from now on");
 });
+
+test("one take by a body (4 Dec): his pockets, what he dropped and his notes in one press; six pockets; what won't fit stays put and is named", async () => {
+  const { knockOut } = await import("../src/stadium/combat");
+  const { options } = await import("../src/stadium/context");
+  const g = createGame("take-all"), s = g.w.state, st = s.stadium!, pc = pcOf(g);
+  run(g, 1);
+  const fan = Object.values(s.actors).find((a) => a.npc?.job === "fan" && !a.seated && !a.dead)!;
+  for (const id of [...fan.pockets]) delete s.items[id]; fan.pockets = []; fan.looted = true; fan.money = 30;
+  pc.x = fan.x + 0.7; pc.y = fan.y; pc.pockets = []; pc.hand = null;
+  const lighter = spawnItem(s, "wallet", { k: "pocket", a: fan.id }), brick = spawnItem(s, "brick", { k: "ground", x: fan.x + 0.5, y: fan.y + 0.4 });
+  (st.cash ??= []).push({ id: 99, x: fan.x - 0.4, y: fan.y, amount: 12 });
+  knockOut(g.w, fan, pc, true);
+  const labels = () => options(g.w, pc, null).map((o) => `${o.label} [${o.priority}]`);
+  const take = options(g.w, pc, null).find((o) => o.action?.verb === "loot")!;
+  assert.match(take.label, /^Take .*'s stuff$/, labels().join(" | "));
+  assert.equal(options(g.w, pc, null).find((o) => o.priority > 0)!.label, take.label, "the taking is the big button");
+  assert.ok(whatItDoes(g.w, pc, take), "it says what it does");
+  assert.ok(!options(g.w, pc, null).some((o) => o.action?.verb === "take" && o.action.item === brick.id), "what lies by him has no button of its own");
+  for (const v of ["drag", "finish"]) assert.equal(options(g.w, pc, null).find((o) => o.action?.verb === v)!.priority, 0, `${v} is under the menu, never the big button`);
+  const evs = events(g), had = pc.money;
+  assert.ok(dispatch(g.w, take.action!).ok);
+  assert.equal(pc.money, had + 42, "his money and the notes by him");
+  assert.ok(pc.pockets.includes(lighter.id) && pc.pockets.includes(brick.id), "his pocket and what he dropped");
+  assert.deepEqual(evs.find((e) => e.type === "looted").left.filter((id: string) => s.items[id].loc.k !== "worn"), [], "room for all of it");
+  // Six in his pockets and something in his hand: the next small thing stays where it is.
+  const fan2 = Object.values(s.actors).find((a) => a.npc?.job === "fan" && !a.seated && !a.dead && a !== fan && a.downUntil <= s.tick)!;
+  for (const id of [...fan2.pockets]) delete s.items[id]; fan2.pockets = []; fan2.looted = true; fan2.money = 0;
+  for (const id of Object.values(fan2.worn)) if (id) delete s.items[id]; fan2.worn = {};
+  while (pc.pockets.length < 6) spawnItem(s, "flask", { k: "pocket", a: pc.id });
+  assert.equal(pc.pockets.length, 6, "six pockets");
+  if (!pc.hand) spawnItem(s, "bottle", { k: "hand", a: pc.id });
+  const watch = spawnItem(s, "wallet", { k: "pocket", a: fan2.id });
+  pc.x = fan2.x + 0.7; pc.y = fan2.y; knockOut(g.w, fan2, pc, true); evs.length = 0;
+  assert.ok(dispatch(g.w, { verb: "loot", actor: pc.id, target: { k: "actor", id: fan2.id }, arg: "all" }).ok);
+  assert.deepEqual(evs.find((e) => e.type === "looted").left, [watch.id], "named as left");
+  assert.ok(fan2.pockets.includes(watch.id), "and still in his pocket, not thrown on the floor");
+});
+
+test("ultra violence (4 Dec): a line gives Grozz eight seconds in which he covers the ground two and a half times as fast (the view runs the world at 0.4 of its speed, so he is as quick as ever and they are not); then it is over", async () => {
+  const { ULTRA_SECONDS, ULTRA_SLOW, ultra } = await import("../src/stadium/coke");
+  const g = createGame("ultra"), s = g.w.state, pc = pcOf(g);
+  run(g, 1);
+  // How far he gets along the street in a fifth of a second, flat out.
+  const dash = () => { pc.x = -20; pc.y = 76.5; const x0 = pc.x; run(g, 0.2, () => { pc.moveX = 1; pc.moveY = 0; }); pc.moveX = 0; return pc.x - x0; };
+  const plain = dash();
+  spawnItem(s, "powder", { k: "pocket", a: pc.id });
+  assert.ok(dispatch(g.w, { verb: "line", actor: pc.id }).ok);
+  assert.ok(ultra(g.w, pc), "it is on");
+  const fast = dash();
+  // (Wired makes him 1.3 times as fast anyway; the rest is the slow world given back.)
+  assert.ok(Math.abs(fast / plain - 1.3 / ULTRA_SLOW) < 0.15, `ratio ${(fast / plain).toFixed(2)}: ${plain.toFixed(2)} m then ${fast.toFixed(2)} m`);
+  run(g, ULTRA_SECONDS);
+  assert.ok(!ultra(g.w, pc), "and off again");
+  assert.ok(Math.abs(dash() / plain - 1.3) < 0.1, "still wired, at his own speed");
+  const fan = Object.values(s.actors).find((a) => a.npc?.job === "fan")!;
+  assert.equal(fan.effects.ultra, undefined, "nobody else gets it");
+});

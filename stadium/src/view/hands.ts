@@ -28,7 +28,10 @@ const REACH = 6.5;
 /** Seconds of quiet before a fight mode that came on by itself goes off again. */
 const CALM_SECS = 7;
 /** The rhythm of a held swing, in milliseconds. */
-const SWING_MS = 430, STAMP_MS = 650, SNAP_MS = 380, KNIFE_MS = 300;
+// (4 Dec, the fight film: punch, arm, arm, leg, leg, head in a second and a half, and nobody could say which was the
+// stamp. A snap is a beat of its own now, and the boot is the longest thing in a fight: up, held, down, and a breath
+// before the next man.)
+const SWING_MS = 430, STAMP_MS = 1150, SNAP_MS = 540, KNIFE_MS = 300;
 /** What the fist throws at a man out of reach rather than carrying over to him. */
 const LOBBED = new Set(["brick", "bottle", "pint_glass"]);
 
@@ -40,6 +43,8 @@ export class Hands {
   /** It came on by itself (blows were traded): it goes off again when things are quiet. */
   auto = false;
   private lastBlow = 0;
+  /** In the middle of it: fight mode, and a blow in the last couple of seconds (nothing else is written then). */
+  get fighting(): boolean { return this.combat && performance.now() - this.lastBlow < 2200; }
   /** A finger is down on the main button, or on somebody. */
   private hold: { who?: string } | null = null;
   private nextSwing = 0;
@@ -141,6 +146,8 @@ export class Hands {
     if (!t || t.splat) return null;
     const sc = this.sc, down = incapacitated(sc.w, t) || !!t.effects.legBroken;
     if (!down) return null;
+    // (Ultra violence: no time for arms and legs. Straight to the head.)
+    if (sc.ultraWas) return "stamp";
     if (!t.effects.armBroken) return "snaparm";
     if (!t.effects.legBroken) return "snapleg";
     return "stamp";
@@ -192,15 +199,15 @@ export class Hands {
       const action = fl === "snaparm" ? { verb: "snap", ...base, arg: "arm" } : fl === "snapleg" ? { verb: "snap", ...base, arg: "leg" } : { verb: "finish", ...base };
       if (d < 1.7) { sc.pursue = null; sc.run({ label: "", priority: 1, action }); }
       else sc.setPursue({ id: t.id, kind: fl, until: now + 5000, path: [], pathAt: 0 });
-      this.nextSwing = now + (fl === "stamp" ? STAMP_MS : SNAP_MS); return;
+      this.nextSwing = now + (fl === "stamp" ? (sc.ultraWas ? 700 : STAMP_MS) : SNAP_MS); return;
     }
     if (t.splat) return;
     this.lock = { id: t.id, until: now + 1500 };
     this.chain++;
-    const heavy = this.chain % 3 === 0;
+    const heavy = this.chain % 3 === 0 || sc.ultraWas;
     // On a man still on his feet: the third blow of a run breaks his arm (he stops hitting back), and if he is
     // somehow still up for the fifth, his leg goes and so does he. The haymaker is every third otherwise.
-    const snap = heavy && !t.effects.armBroken ? "arm" : this.chain % 5 === 0 && !t.effects.legBroken ? "leg" : "";
+    const snap = sc.ultraWas ? "" : heavy && !t.effects.armBroken ? "arm" : this.chain % 5 === 0 && !t.effects.legBroken ? "leg" : "";
     if (snap && d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "snap", ...base, arg: snap } }); this.nextSwing = now + SWING_MS; return; }
     if (d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) } }); }
     // (With a finger held down he gives up a man who's running after a second and a half and takes whoever's nearer.)
@@ -272,6 +279,9 @@ export class Hands {
     const w = this.weaponNow(), key = w ? w.def : "fist";
     if (key !== this.weaponShown) { this.weaponShown = key; b.innerHTML = w ? icon(w.def) : "FISTS"; b.setAttribute("aria-label", w ? itemName(w) : "Fists"); }
   }
+
+  /** The fist waits this long before its next blow (a stamp or a snap is being looked at). */
+  holdOff(ms: number): void { this.nextSwing = Math.max(this.nextSwing, performance.now() + ms); }
 
   /** A blow landed, his or theirs. */
   struck(byPc: boolean, hitPc: boolean): void {

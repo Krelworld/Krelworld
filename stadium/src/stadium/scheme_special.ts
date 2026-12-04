@@ -28,7 +28,7 @@
 import type { World } from "../core/world";
 import type { Action, Actor, Item } from "../core/types";
 import { sickenPlayer } from "../football/api";
-import { canPocket, moveItem, spawnItem } from "../core/items";
+import { canPocket, moveItem, spawnItem, pocketSlots } from "../core/items";
 import { PACE, PLANT, VENUE } from "./layout";
 import { say as say0 } from "./npc";
 import { SHOPS } from "./rules";
@@ -258,7 +258,7 @@ function actions(): SchemeAction[] {
         w.bus.emit({ type: "scheme_cond", t: w.state.tick, scheme: "special", cond: "pipes", on: true, how: "looked", text: `Whatever goes in here reaches ${sideName(w, 1)}'s drinks.` });
       } },
     { id: "take", label: "Take a Rocket Tonic", hint: "The first one's free.", priority: 77,
-      can: (w, pc, sc) => (sc.clues.pipes && (sc.vars.crate ?? 0) > 0 && at(w, pc, sc) && !carried(w, pc).some((i) => tokenIdx(i)) && (!pc.hand || pc.pockets.length < 3) ? null : "no"),
+      can: (w, pc, sc) => (sc.clues.pipes && (sc.vars.crate ?? 0) > 0 && at(w, pc, sc) && !carried(w, pc).some((i) => tokenIdx(i)) && (!pc.hand || pc.pockets.length < pocketSlots(pc)) ? null : "no"),
       run: (w, pc, sc) => {
         sc.vars.crate--;
         const it = spawnItem(w.state, "rocket_tonic", pc.hand ? { k: "pocket", a: pc.id } : { k: "hand", a: pc.id });

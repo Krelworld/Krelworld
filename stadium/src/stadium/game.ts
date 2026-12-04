@@ -1,7 +1,7 @@
 // A match day at one stadium: setting it up, running it, and the checkpoints.
 import { dispatch } from "../core/verbs";
 import { turnstileNear } from "./rules";
-import { ITEM_DEFS, spawnItem } from "../core/items";
+import { ITEM_DEFS, pocketSlots, spawnItem } from "../core/items";
 import { pick, rndRange, seedRng } from "../core/rng";
 import type { Actor, WorldState } from "../core/types";
 import { createWorld, spawnActor, stepWorld, type World } from "../core/world";
@@ -57,7 +57,7 @@ import { installPrep, installPrepWatch, stepPrep } from "./preparations";
 import { installSocial, installSocialWatch, stepSocial } from "./social";
 import { installBallOut, installBallWatch, stepBallOut } from "./ballout";
 import { spawnBootBag, stepBootBag } from "./bootbag";
-import { installCoke, stepCoke } from "./coke";
+import { installCoke, stepCoke, ULTRA_SLOW } from "./coke";
 import { installLulls, stepLulls } from "./lulls";
 import { installFixes, stepFixes } from "./fixes";
 import { installWitness, stepSnitches } from "./witness";
@@ -132,7 +132,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
     const def = ITEM_DEFS[d];
     if (!def) continue;
     if (def.slot && !pc.worn[d === "shirt_eng" && def.slot === "inner" ? "inner" : def.slot]) spawnItem(s, d, { k: "worn", a: pc.id, slot: def.slot });
-    else if (def.size === "small" && pc.pockets.length < 3) spawnItem(s, d, { k: "pocket", a: pc.id });
+    else if (def.size === "small" && pc.pockets.length < pocketSlots(pc)) spawnItem(s, d, { k: "pocket", a: pc.id });
     else if (!pc.hand) spawnItem(s, d, { k: "hand", a: pc.id });
     else if (def.size === "small") spawnItem(s, d, { k: "pocket", a: pc.id });
   }
@@ -442,7 +442,7 @@ function stepInner(g: Game): void {
     if (f.stamina <= 0.02 && !f.winded) { f.winded = 1; g.w.bus.emit({ type: "winded", t: s.tick, who: pc.id }); }
     if (f.winded && f.stamina > 0.35) f.winded = 0;
     const comedown = (pc.effects.comedown ?? 0) > s.tick && !wired;
-    pc.speed = (run ? 7.3 : 5.2) * (wired ? 1.3 : comedown ? 0.85 : 1) * (drunk ? 0.92 : 1) * (f.winded ? 0.75 : 1) * (pc.dragging ? 0.45 : 1);
+    pc.speed = (run ? 7.3 : 5.2) * (wired ? 1.3 : comedown ? 0.85 : 1) * (drunk ? 0.92 : 1) * (f.winded ? 0.75 : 1) * (pc.dragging ? 0.45 : 1) * ((pc.effects.ultra ?? 0) > s.tick ? 1 / ULTRA_SLOW : 1);
     if (pc.bike) pc.speed = (wantRun ? BIKE_SPRINT : BIKE_SPEED) * (drunk ? 0.85 : 1);
   }
   const reins = takeReins(w);

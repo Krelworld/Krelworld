@@ -16,6 +16,12 @@ export const LINE_SECONDS = 75;
 export const COMEDOWN_SECONDS = 20;
 
 export const wired = (w: World, a: Actor) => (a.effects.wired ?? 0) > w.state.tick;
+/** The first of it (owner, 4 Dec: "when you take cocaine it activates ultra violence mode, where you can fight more
+ *  gorily and people slow motion but you're same speed"). For a few seconds after a line the world runs at ULTRA_SLOW
+ *  of its speed (the view's clock) and Grozz is made that much quicker over the ground (here), so that he is as fast
+ *  as ever and they are not; his fist takes a man straight to the boot, and every blow is the heavy one (hands.ts). */
+export const ULTRA_SECONDS = 8, ULTRA_SLOW = 0.4;
+export const ultra = (w: World, a: Actor) => (a.effects.ultra ?? 0) > w.state.tick;
 export const linesLeft = (it: Item) => it.uses ?? LINES_PER_BAG;
 /** The bag he'd use: one with something left in it, in his hand or pockets. */
 export function gearOn(w: World, a: Actor): Item | undefined {
@@ -33,6 +39,7 @@ export function installCoke(): void {
       const s = w.state, it = gearOn(w, actor)!, left = linesLeft(it) - 1;
       it.uses = left;
       actor.effects.wired = Math.max(actor.effects.wired ?? 0, s.tick) + LINE_SECONDS * 60;
+      if (actor.id === s.stadium?.pc) actor.effects.ultra = s.tick + ULTRA_SECONDS * 60;
       delete actor.effects.comedown;
       actor.hurt = Math.max(0, (actor.hurt ?? 0) - 2);
       if (left <= 0) moveItem(s, it.id, { k: "gone" });

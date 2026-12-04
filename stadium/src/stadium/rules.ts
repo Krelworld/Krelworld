@@ -5,7 +5,7 @@ import { autoWeapon } from "./affordances";
 import { sharpInHand, stab, staffHands } from "./knife";
 import { knockOut, land } from "./combat";
 import { appearance } from "../core/identity";
-import { canPocket, defOf, hasProp, ITEM_DEFS, moveItem, spawnItem } from "../core/items";
+import { canPocket, defOf, hasProp, ITEM_DEFS, moveItem, pocketSlots, spawnItem } from "../core/items";
 import { chance, pick, rnd, rndRange } from "../core/rng";
 import { can as roleCan, coverBlown, invades, opens } from "./roles";
 import { findPath, lineOfSight } from "./nav";
@@ -387,7 +387,7 @@ export function installRules(): void {
       const s = w.state;
       if (actor.hand) {
         const old = s.items[actor.hand];
-        if (canPocket(actor, old) || (actor.pockets.length <= 3 && defOf(old).size === "small")) moveItem(s, old.id, { k: "pocket", a: actor.id });
+        if (canPocket(actor, old) || (actor.pockets.length <= pocketSlots(actor) && defOf(old).size === "small")) moveItem(s, old.id, { k: "pocket", a: actor.id });
         else moveItem(s, old.id, { k: "ground", x: actor.x, y: actor.y });
       }
       moveItem(s, item!.id, { k: "hand", a: actor.id });
@@ -400,7 +400,7 @@ export function installRules(): void {
     perform: (w, act) => { const f = w.state.stadium!.flags; if (act.arg === "on") f.fists = 1; else delete f.fists; },
   });
   registerVerb("pocket", {
-    check: (w, act, actor, item) => (item && actor.hand === item.id && defOf(item).size === "small" && actor.pockets.length < 3 ? null : "won't fit in a pocket"),
+    check: (w, act, actor, item) => (item && actor.hand === item.id && defOf(item).size === "small" && actor.pockets.length < pocketSlots(actor) ? null : "won't fit in a pocket"),
     perform: (w, act, actor, item) => moveItem(w.state, item!.id, { k: "pocket", a: actor.id }),
   });
 

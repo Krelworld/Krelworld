@@ -76,8 +76,13 @@ function serve(dir) {
   if (!base) { srv = await serve(process.env.QA_DIST ? path.resolve(process.env.QA_DIST) : path.join(ROOT, "dist/stadium")); base = `http://127.0.0.1:${srv.address().port}/local.html`; }
   const dev = devices[flag("--landscape") ? "iPhone 13 landscape" : "iPhone 13"];
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1 });
+  // "film": true records the whole session as video (film.webm), with a timeline of real time against game ticks, and
+  // cuts it into frames (film/NNNN.png, "filmFps" a second, default 10): for judging things too quick for stills, such
+  // as a fight (owner, 4 Dec: "it can be so lightning fast").
+  const ctx = await b.newContext({ ...dev, deviceScaleFactor: 1, ...(scen.film ? { recordVideo: { dir: path.join(OUT, "video"), size: dev.viewport } } : {}) });
   const p = await ctx.newPage();
+  const filmT0 = Date.now(), timeline = [];
+  const filmTimer = scen.film ? setInterval(async () => { try { const k = await p.evaluate(() => window.__scene?.s?.tick ?? -1); timeline.push({ ms: Date.now() - filmT0, tick: k }); } catch {} }, 200) : null;
   const errors = [];
   // A scripted session never reports to the error service, whatever the build would do.
   await p.route(/sentry\.io\//, (route) => route.abort());
@@ -294,6 +299,19 @@ function serve(dir) {
   fs.writeFileSync(path.join(OUT, "schemes.json"), JSON.stringify(dump.schemes, null, 1));
   fs.writeFileSync(path.join(OUT, "recording.json"), JSON.stringify(dump.rec));
   fs.writeFileSync(path.join(OUT, "session.json"), JSON.stringify({ scenario: scen.name, seed: scen.seed, url, device: flag("--landscape") ? "iPhone 13 landscape" : "iPhone 13", threeD: flag("--3d"), endTick: dump.tick, fingerprint: dump.fp, errors, shots, renderInfo: dump.info }, null, 1));
+  if (filmTimer) clearInterval(filmTimer);
+  if (scen.film) {
+    await ctx.close();
+    try {
+      const vd = path.join(OUT, "video"), f = fs.readdirSync(vd).find((x) => x.endsWith(".webm"));
+      if (f) {
+        fs.renameSync(path.join(vd, f), path.join(OUT, "film.webm")); fs.rmSync(vd, { recursive: true, force: true });
+        fs.mkdirSync(path.join(OUT, "film"), { recursive: true });
+        execFileSync("ffmpeg", ["-loglevel", "error", "-i", path.join(OUT, "film.webm"), "-vf", `fps=${scen.filmFps ?? 10}`, path.join(OUT, "film", "%04d.png")]);
+        fs.writeFileSync(path.join(OUT, "timeline.json"), JSON.stringify({ fps: scen.filmFps ?? 10, note: "film frame N is at (N-1)/fps seconds of real time; ms/tick pairs map real time to game ticks (60 a second at 1x)", timeline }));
+      }
+    } catch (e) { console.error("film: " + String(e).slice(0, 200)); }
+  }
   await b.close(); srv?.close();
   // The contact sheet and the numbers.
   try { execFileSync("python3", [path.join(__dirname, "sheet.py"), OUT], { stdio: "inherit" }); } catch (e) { console.error("contact sheet failed", e.message); }

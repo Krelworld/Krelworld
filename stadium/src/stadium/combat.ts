@@ -90,6 +90,19 @@ export function lootable(w: World, t: Actor): Item[] {
   return [t.hand, ...t.pockets, ...Object.values(t.worn)].filter((x): x is string => !!x).map((id) => s.items[id]).filter((it) => it && it.def !== "face");
 }
 
+/** How far round a body its pile reaches: what fell out of his hands, and his notes. */
+export const PILE = 1.8;
+/** What is lying by a man on the floor that one "take" picks up with his pockets: small things within the pile. */
+export function dropsBy(w: World, t: Actor): Item[] {
+  const out: Item[] = [];
+  for (const id in w.state.items) { const it = w.state.items[id], l = it.loc; if (l.k === "ground" && !it.void && !it.leftByPc && defOf(it).size === "small" && Math.hypot(l.x - t.x, l.y - t.y) < PILE) out.push(it); }
+  return out;
+}
+/** Is there anything to take off him or from beside him? */
+export function hasPile(w: World, t: Actor): boolean {
+  return t.money > 0 || lootable(w, t).length > 0 || dropsBy(w, t).length > 0 || !!w.state.stadium?.cash?.some((c) => Math.hypot(c.x - t.x, c.y - t.y) < PILE);
+}
+
 /** Places a body can go and not be seen: bins, the cubicles, lockers. */
 export function hidingPlaceNear(w: World, a: Actor): string | null {
   const ar = areaAt(a.x, a.y);
@@ -112,21 +125,30 @@ export function installCombat(): void {
     },
     perform: (w, act, actor) => {
       const s = w.state, t = s.actors[(act.target as { id: string }).id];
+      // One press takes the lot (owner, 4 Dec: "yes to all"): his money, what is in his pockets, what he is wearing, what
+      // fell out of his hands when he went down, and any notes lying by him. What Grozz has no room for stays where it
+      // is (it used to be thrown at his own feet) and is named in the event, so the view can offer a swap.
+      const left: string[] = [];
       const take = (it: Item) => {
+        const worn = it.loc.k === "worn";
+        if (!canPocket(actor, it) && actor.hand) { left.push(it.id); return; }
         it.stolenFrom = t.id;
         // (Clothes taken off his back: he is seen without them from now on.)
-        if (it.loc.k === "worn" && (it.loc.slot === "outer" || it.loc.slot === "inner")) t.effects.stripped = Number.MAX_SAFE_INTEGER;
+        if (worn && ((it.loc as { slot: string }).slot === "outer" || (it.loc as { slot: string }).slot === "inner")) t.effects.stripped = Number.MAX_SAFE_INTEGER;
         if (canPocket(actor, it)) moveItem(s, it.id, { k: "pocket", a: actor.id });
-        else if (!actor.hand) moveItem(s, it.id, { k: "hand", a: actor.id });
-        else moveItem(s, it.id, { k: "ground", x: actor.x, y: actor.y });
+        else moveItem(s, it.id, { k: "hand", a: actor.id });
       };
-      const items = lootable(w, t);
+      const items = lootable(w, t), by = dropsBy(w, t);
       let money = 0;
-      if (act.arg === "money" || act.arg === "all") { money = t.money; actor.money += t.money; t.money = 0; }
-      if (act.arg === "all") for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it);
-      if (act.arg && act.arg !== "money" && act.arg !== "all") { const it = s.items[act.arg]; if (it && items.includes(it)) take(it); }
+      if (act.arg === "money" || act.arg === "all") {
+        money = t.money; actor.money += t.money; t.money = 0;
+        const st = s.stadium;
+        if (st?.cash) { for (const c of st.cash) if (Math.hypot(c.x - t.x, c.y - t.y) < PILE) { money += c.amount; actor.money += c.amount; c.amount = 0; } st.cash = st.cash.filter((c) => c.amount > 0); }
+      }
+      if (act.arg === "all") { for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it); for (const it of by) take(it); }
+      if (act.arg && act.arg !== "money" && act.arg !== "all") { const it = s.items[act.arg]; if (it && (items.includes(it) || by.includes(it))) take(it); }
       t.searched = true;
-      w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money, what: act.arg, got: items.filter((it) => it.stolenFrom === t.id && it.loc.k !== "worn").map((it) => it.def) });
+      w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money, what: act.arg, got: [...items, ...by].filter((it) => it.stolenFrom === t.id && it.loc.k !== "worn" && it.loc.k !== "ground").map((it) => it.def), left });
       const seen = w.state.stadium && Object.values(s.actors).some((o) => o.npc && o !== t && !incapacitated(w, o) && o.npc.job !== "dog" && canSee(w, o, actor, 10));
       if (seen) crime(w, actor, "robbing someone lying on the floor", 2, t);
     },

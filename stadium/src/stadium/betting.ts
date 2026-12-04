@@ -1,6 +1,6 @@
 // The bookmaker. Fixed odds from a simple view of the match, settled only on what the
 // officials recognise. The bookie knows the score; he does not know who you have bribed.
-import { canPocket, moveItem, spawnItem } from "../core/items";
+import { canPocket, moveItem, pocketSlots, spawnItem } from "../core/items";
 import type { Actor, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import type { World } from "../core/world";
@@ -71,7 +71,7 @@ export function installBetting(): void {
       if (stake <= 0 || stake > MAX_STAKE) return `stakes up to £${MAX_STAKE}`;
       if (actor.money < stake) return "not enough money";
       if (openSlips(w, actor).length >= MAX_OPEN) return "too many bets open";
-      if (actor.pockets.length >= 3 && actor.hand) return "no room for the slip";
+      if (actor.pockets.length >= pocketSlots(actor) && actor.hand) return "no room for the slip";
       return null;
     },
     perform: (w, act, actor) => {

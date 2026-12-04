@@ -125,7 +125,11 @@ export function moveItem(s: WorldState, id: Id, loc: ItemLoc): void {
   it.loc = loc;
 }
 
-export const canPocket = (a: Actor, it: Item) => defOf(it).size === "small" && a.pockets.length < POCKET_SLOTS;
+/** How many things go in his pockets: Grozz has six (owner, 4 Dec: "Shouldn't there be more UI slots for things you
+ *  pick up?" It was three); everybody else has three. */
+export const pocketSlots = (a: Actor): number => (a.kind === "protagonist" ? PC_POCKET_SLOTS : POCKET_SLOTS);
+export const PC_POCKET_SLOTS = 6;
+export const canPocket = (a: Actor, it: Item) => defOf(it).size === "small" && a.pockets.length < pocketSlots(a);
 
 /** Items an onlooker can see on this actor: whatever is in hand or worn. Pockets are hidden. */
 export function visibleItems(s: WorldState, a: Actor): Item[] {

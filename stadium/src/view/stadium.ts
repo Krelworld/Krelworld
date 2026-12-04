@@ -5363,12 +5363,12 @@ export class StadiumScene extends Phaser.Scene {
     this.jets = this.jets.filter((j) => now - j.t0 < 1300);
     for (const j of this.jets) {
       const t = (now - j.t0) / 1300, thick = 1 - t, cx = Math.cos(j.dir), cy = Math.sin(j.dir);
-      for (let i = 0; i < 26; i++) {
-        const u = ((i / 26) + now / 240) % 1, reach = u * 3 * Math.min(1, (now - j.t0) / 350);
+      for (let i = 0; i < 34; i++) {
+        const u = ((i / 34) + now / 240) % 1, reach = u * 3 * Math.min(1, (now - j.t0) / 350);
         if (reach <= 0.15) continue;
         const qx = j.x + cx * (0.35 + reach), qy = j.y + cy * (0.35 + reach), z = 1.55 - 0.15 * reach - 1.4 * Math.pow(reach / 3, 2);
         p3?.at(qx, qy);
-        const sx2 = P.sx(qx, qy), sy2 = P.sy(qx, qy, Math.max(0.02, z)), r = P.S * (0.075 + 0.05 * thick) * (1 - u * 0.4);
+        const sx2 = P.sx(qx, qy), sy2 = P.sy(qx, qy, Math.max(0.02, z)), r = P.S * (0.12 + 0.08 * thick) * (1 - u * 0.35);
         g.fillStyle(i % 3 ? 0x9a8a2a : 0x6a5414, 0.95 * thick + 0.05).fillCircle(sx2 + Math.sin(i * 7.3) * r * 0.6, sy2 + Math.cos(i * 5.1) * r * 0.5, r);
         if (i % 4 === 0) g.fillStyle(0xc8b85a, 0.9 * thick).fillCircle(sx2 - r * 0.3, sy2 - r * 0.3, r * 0.35);
       }

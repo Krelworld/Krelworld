@@ -6,7 +6,7 @@
  "maxShots": 10,
  "steps": [
   { "do": "wait", "s": 4 },
-  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); for (const d of ['pie','flask','brick','powder','wallet','lighter','bottle','pint','knife','radio']) window.__give(d,'pocket'); return sc.pc.pockets.length + ' in his pockets'" },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); for (const d of ['pie','flask','brick','powder','wallet','bottle','pint','knife','radio','flare','pint_filth','pie','brick']) window.__give(d,'pocket'); return sc.pc.pockets.length + ' in his pockets'" },
   { "do": "click", "sel": "#bagBtn" },
   { "do": "wait", "s": 0.6 },
   { "do": "shot", "name": "bag" },

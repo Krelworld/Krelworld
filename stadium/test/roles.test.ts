@@ -113,10 +113,12 @@ test("every role in every area of the quarter-final ground: the HUD, looksPermit
 test("every gate opens for whoever the table says, and for nobody else", () => {
   const g = createGame("roles-gates"), w = g.w, s = w.state, st = s.stadium!, pc = pcOf(g);
   const all = [...new Set(VENUE.walls.map((wl) => wl.gate).filter((x): x is string => !!x))];
-  assert.deepEqual([...all].sort(), ["cabindoor", "officedoor", "playersdoor", "servicegate", "staffdoor", "turnstile1", "turnstile2", "turnstile3"]);
+  assert.deepEqual([...all].sort(), ["cabindoor", "officedoor", "playersdoor", "servicegate", "sidegate", "staffdoor", "turnstile1", "turnstile2", "turnstile3"]);
   // The stewards' cabin door is not a role's door: it is open to everybody, whatever he has on, unless he is being held in there (custody.test.ts).
   assert.ok(mayPass(w, pc, "cabindoor"), "the cabin door is open to a man who isn't held");
-  const gates = all.filter((x) => x !== "cabindoor");
+  // Nor is the side gate: it is shut while its three stewards are stood at it, whoever he looks like (sidegate.test.ts).
+  assert.ok(!mayPass(w, pc, "sidegate"), "the side gate is shut while its stewards are on it");
+  const gates = all.filter((x) => x !== "cabindoor" && x !== "sidegate");
   const key = (gate: string) => (gate.startsWith("turnstile") ? "turnstile" : gate) as Gate;
   const ts = find(g, (a) => a.npc?.job === "turnstile" && Math.abs(a.x) < 1);
   const dg = find(g, (a) => a.npc?.job === "doorguard");

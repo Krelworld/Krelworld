@@ -12,7 +12,7 @@
 import type { World } from "../core/world";
 import type { Actor, Item } from "../core/types";
 import { canPocket, moveItem, spawnItem } from "../core/items";
-import { hasVat, SPOTS, VAT, VENUE } from "./layout";
+import { hasVat, SOLID, SPOTS, VAT, VENUE } from "./layout";
 import { defineScheme, learn, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 
 type P = { x: number; y: number };
@@ -148,7 +148,9 @@ const DEF: SchemeDef = {
     if (sc.vars.spewAt && tick >= sc.vars.spewAt) {
       sc.vars.spewAt = 0;
       const pc = w.state.actors[w.state.stadium!.pc];
-      // (Three metres out in front of him, where it lands.)
+      // (Three metres out in front of him, where it lands.) He turns to open ground first, toward the camera if he can,
+      // so the jet is seen rather than sprayed into the machine he was stood facing.
+      if (pc && !pc.dead) pc.facing = clearWay(pc.x, pc.y);
       if (pc && !pc.dead) w.bus.emit({ type: "spew", t: tick, who: pc.id, x: pc.x + Math.cos(pc.facing) * 3, y: pc.y + Math.sin(pc.facing) * 3, self: true, jet: true, fx: pc.x, fy: pc.y, dir: pc.facing });
     }
     if (tick >= (sc.vars.next ?? 0)) {
@@ -166,3 +168,14 @@ const DEF: SchemeDef = {
 };
 
 export function installVat(): void { defineScheme(DEF); }
+
+/** The first way with three metres of open ground: slant toward the camera (an arc reads; straight at it, a dribble), then square on, then sideways, then away. */
+function clearWay(x: number, y: number): number {
+  const hit = (px: number, py: number) => SOLID.some((wl) => px >= wl.x && px <= wl.x + wl.w && py >= wl.y && py <= wl.y + wl.h);
+  for (const d of [Math.PI * 0.75, Math.PI * 0.25, Math.PI / 2, 0, Math.PI, -Math.PI / 2]) {
+    let ok = true;
+    for (let r = 0.5; r <= 3.2 && ok; r += 0.5) if (hit(x + Math.cos(d) * r, y + Math.sin(d) * r)) ok = false;
+    if (ok) return d;
+  }
+  return Math.PI / 2;
+}

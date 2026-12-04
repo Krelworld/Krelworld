@@ -44,7 +44,7 @@ export function knockOut(w: World, t: Actor, by: Actor | null, quiet: boolean): 
   t.effects.ko = until;
   t.downUntil = Math.max(t.downUntil, until);
   t.heldBy = undefined;
-  if (t.npc) { t.npc.plan = []; t.npc.goal = null; t.npc.mode = "routine"; t.npc.target = null; t.npc.gawk = undefined; }
+  if (t.npc) { t.npc.plan = []; t.npc.goal = null; t.npc.mode = "routine"; t.npc.target = null; t.npc.gawk = undefined; t.npc.bubble = null; }
   for (const id in s.actors) { const h = s.actors[id]; if (h.heldBy === t.id) h.heldBy = undefined; }
   w.bus.emit({ type: "knockout", t: s.tick, who: t.id, by: by?.id, quiet });
 }

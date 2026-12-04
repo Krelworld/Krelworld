@@ -61,6 +61,7 @@ test("an untouched match is the same match", () => {
 
 test("the exploding ball goes off at its first kick and the restart is retaken with a plain ball", () => {
   const { w, m, ev } = match("boom");
+  m.firstKick = 1; // (theirs to kick off: it goes off under the first of them to touch it)
   toRestart(w, m);
   const r = { ...m.restart! };
   assert.equal(r.type, "kickoff");
@@ -77,7 +78,9 @@ test("the exploding ball goes off at its first kick and the restart is retaken w
   assert.deepEqual(plainMatch(w, m), []);
 });
 
-test("it takes whoever kicks it, whichever side", () => {
+// (Owner, 4 Dec: "it automatically just benefits England whatever the ball is. So if it's exploding ball, it has to be
+// Portugal who kick it." England kick off with it and it's a ball; the first of theirs to kick it goes up.)
+test("it goes off under one of theirs, whoever kicks off", () => {
   for (const first of [0, 1] as TeamIdx[]) {
     const { w, m, ev } = match(`boom-${first}`);
     m.firstKick = first;
@@ -85,11 +88,11 @@ test("it takes whoever kicks it, whichever side", () => {
     specialBall(w, "exploding");
     assert.ok(until(w, () => ev.some((e) => e.type === "fb_ball_exploded"), 60 * 20));
     const bang = ev.find((e) => e.type === "fb_ball_exploded")!, kicker = w.state.actors[bang.by];
-    assert.equal(kicker.fb!.team, first);
+    assert.equal(kicker.fb!.team, 1, `kicked off by ${first}: theirs went up`);
     assert.equal(kicker.fb!.goneReason, "blown_up");
     assert.notEqual(kicker.fb!.status, "playing", "he takes no further part");
     assert.deepEqual(bang.out, [kicker.id]);
-    assert.equal(playing(w.state, m, first).length, 11, "a substitute comes on");
+    assert.equal(playing(w.state, m, 1).length, 11, "a substitute comes on");
   }
 });
 
@@ -338,7 +341,9 @@ test("the works stand clear", () => calm(() => {
   assert.ok(g);
 }));
 
-test("buy, load, lever: three presses, each says what it does", () => calm(() => {
+// (Owner, 4 Dec: "when you buy a ball and put it in the ball machine it should just automatically put it in one of the
+// slots of the three ball array in the lever.") Bought is loaded: two presses, buy and the lever.
+test("buy, lever: two presses, each says what it does", () => calm(() => {
   const { g, w, pc, ev, sp, b } = game("buy");
   pc.money = 200;
   at(pc, sp.windows[0].stand);
@@ -348,16 +353,12 @@ test("buy, load, lever: three presses, each says what it does", () => calm(() =>
   assert.equal(whatItDoes(w, pc, o), "Packed with something it shouldn't be. Don't head it."); // (What it is, not what it does: owner, 4 Dec.)
   assert.equal(dispatch(w, o.action!).ok, true);
   assert.equal(pc.money, 125);
-  assert.equal(w.state.items[pc.hand!].def, "ball_exploding");
+  assert.equal(pc.hand, null, "nothing to carry");
+  assert.deepEqual(b.hopper, ["exploding"], "straight into a slot");
   // Each window is its own button.
   for (const wd of sp.windows) { at(pc, wd.stand); const q = main(g, pc)!; assert.match(q.label, new RegExp(`^Buy ${wd.kind} ball £\\d+$`)); assert.ok(whatItDoes(w, pc, q).length > 10); steps.push([q.label, wd.kind]); }
   assert.equal(new Set(steps.map((x) => x[0])).size, 4);
   at(pc, sp.feedStand);
-  o = main(g, pc)!;
-  assert.equal(o.label, "Put ball in feeder");
-  assert.equal(whatItDoes(w, pc, o), "Sits in the hopper till you pull the lever. It takes three.");
-  assert.equal(dispatch(w, o.action!).ok, true);
-  assert.deepEqual(b.hopper, ["exploding"]);
   o = main(g, pc)!;
   assert.equal(o.label, "Pull the lever");
   assert.ok(whatItDoes(w, pc, o).startsWith("Up, over the wall"));
@@ -371,6 +372,32 @@ test("buy, load, lever: three presses, each says what it does", () => calm(() =>
   assert.deepEqual(b.queue, ["exploding"]);
 }));
 
+// Six a match, three slots at a time (owner, 4 Dec: "6 balls is fine"); and the lever pulls itself before kick-off.
+test("six balls a match, three at a time; the lever pulls itself before kick-off", () => calm(() => {
+  const { g, w, pc, ev, sp, b } = game("three");
+  pc.money = 1000;
+  at(pc, sp.windows[2].stand);
+  dispatch(w, main(g, pc)!.action!);
+  at(pc, sp.feedStand); dispatch(w, main(g, pc)!.action!);
+  assert.equal(ev.filter((e) => e.type === "ball_sent").length, 1);
+  at(pc, sp.windows[2].stand);
+  for (let k = 0; k < 3; k++) dispatch(w, main(g, pc)!.action!);
+  dispatch(w, main(g, pc)!.action!);
+  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "The lever's three slots are full. Pull it.");
+  at(pc, sp.feedStand); dispatch(w, main(g, pc)!.action!);
+  at(pc, sp.windows[2].stand);
+  for (let k = 0; k < 3; k++) dispatch(w, main(g, pc)!.action!);
+  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Six's the lot for one match.");
+  assert.equal(b.hopper.length, 2, "one sent, three sent, two more: that's six");
+  const m = w.state.match!;
+  assert.equal(m.phase, "pre");
+  run(g, Math.ceil((m.phaseUntil - w.state.tick) / 60) - 5);
+  const auto = ev.filter((e) => e.type === "ball_sent").pop()!;
+  assert.equal(auto.auto, true, "nobody pulled it: it pulled itself");
+  assert.ok(m.phaseUntil - auto.t >= 19 * 60, `in time (${((m.phaseUntil - auto.t) / 60).toFixed(1)} s before kick-off)`);
+  assert.equal(b.hopper.length, 0);
+}));
+
 test("too poor, hopper full", () => calm(() => {
   const { g, w, pc, ev, sp, b, give } = game("poor");
   pc.money = 40;
@@ -381,15 +408,15 @@ test("too poor, hopper full", () => calm(() => {
   assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "£75. You've got £40.");
   assert.equal(pc.money, 40);
   assert.ok(!ev.some((e) => e.type === "ball_bought"));
-  qaFill(w, ["decoy", "decoy", "decoy"]);
+  qaFill(w, ["decoy", "decoy", "decoy", "decoy", "decoy", "decoy"]);
   give("ball_chocolate");
   at(pc, sp.feedStand);
   const p = main(g, pc)!;
   assert.equal(p.label, "Put ball in feeder");
   dispatch(w, p.action!);
-  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "The feeder's full. Three's its lot.");
+  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Six's the lot for one match.");
   assert.equal(w.state.items[pc.hand!].def, "ball_chocolate");
-  assert.equal(b.queue.length, 3);
+  assert.equal(b.queue.length, 6);
 }));
 
 test("taken back out before the lever, never after", () => calm(() => {
@@ -507,7 +534,8 @@ test("every ball in every role", () => calm(() => {
       qaFill(w, [kind]);
       if (m.phase !== "restart" && m.phase !== "live") until(w, () => m.phase === "live" || m.phase === "restart");
       const t0 = s.tick;
-      beginRestart(w, m, "kickoff", 0, 0, 0, 3);
+      // (The exploding one goes off under one of theirs only: theirs to kick off.)
+      beginRestart(w, m, "kickoff", kind === "exploding" ? 1 : 0, 0, 0, 3);
       let pay: any, checked = false;
       for (let i = 0; i < 60 * 45 && !pay; i++) {
         stepGame(g);
@@ -566,11 +594,8 @@ test("one line in the pause menu", () => calm(() => {
   assert.equal(mine().length, 1);
   assert.equal(mine()[0].title, "Special Delivery");
   assert.equal(mine()[0].state, "under way");
-  assert.equal(mine()[0].note, "Put it in the feeder");
+  assert.equal(mine()[0].note, "Pull the lever", "bought is in a slot");
   at(pc, sp.feedStand);
-  press(/^Put ball in feeder$/);
-  run(g, 0.5);
-  assert.equal(mine()[0].note, "Pull the lever");
   press(/^Pull the lever$/);
   run(g, 0.5);
   assert.equal(mine()[0].state, "under way");

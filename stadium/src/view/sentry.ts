@@ -18,7 +18,7 @@ export function sentryOn(): boolean {
   return /\.github\.io$/.test(location.hostname) || new URLSearchParams(location.search).has("sentry");
 }
 /** What each kind of jam is called in the issue list (a jam has no exception of its own to be named after). */
-const NAMES: Record<string, string> = { pause: "StrandedPause", loop: "FrameLoopStopped", sim: "SimStalled", call: "CallStalled", scene: "CutsceneStuck", audio: "AudioDecodeStalled", gfx: "SheetWithoutCardCopy", unstick: "UnstuckByHand" };
+const NAMES: Record<string, string> = { pause: "StrandedPause", loop: "FrameLoopStopped", sim: "SimStalled", call: "CallStalled", scene: "CutsceneStuck", audio: "AudioDecodeStalled", gfx: "SheetWithoutCardCopy", unstick: "UnstuckByHand", died: "PageDied" };
 
 /** Start it (if there is an address) and return where reports go. */
 export function startSentry(build: string): ((r: Report, err?: unknown) => void) | null {

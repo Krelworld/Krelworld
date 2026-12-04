@@ -266,3 +266,26 @@ export class Panel {
   }
   setStrip(text: string, bad: boolean): void { if (this.strip) { this.strip.textContent = text; this.strip.style.color = bad ? "#ff8a70" : "#7dffa8"; } }
 }
+
+// ---------- The black box ----------
+// A page iOS kills (out of memory, usually) leaves no error behind: the game is simply gone, and the next load starts
+// afresh (owner, 4 Dec: "Game just crashed when I gave a knife to England", and nothing reached the error service). So
+// every two seconds the page writes down what it is doing; leaving properly (the app put away, the tab closed) marks the
+// note closed. A note still open at the next load is a page that died mid-play, and it is reported with that note.
+const BOX = "kd-box";
+export function startBlackBox(state: () => Record<string, unknown>): void {
+  let old: { when: number; tick: number; state: Record<string, unknown>; crumbs: Crumb[]; closed: boolean } | null = null;
+  try { old = JSON.parse(localStorage.getItem(BOX) ?? "null"); } catch { old = null; }
+  if (old && !old.closed && Date.now() - old.when < 30 * 60 * 1000) {
+    const was = crumbs.splice(0, crumbs.length, ...(old.crumbs ?? []));
+    report("died", "the page died during play (killed by the phone, or frozen and reloaded)", { ...old.state, secsBeforeReload: Math.round((Date.now() - old.when) / 1000), lastTick: old.tick });
+    crumbs.splice(0, crumbs.length, ...was);
+  }
+  let closed = false;
+  const write = () => { try { localStorage.setItem(BOX, JSON.stringify({ when: Date.now(), tick: tickOf(), state: state(), crumbs: crumbs.slice(-20), closed })); } catch { /* storage full or blocked */ } };
+  const close = () => { closed = true; write(); };
+  addEventListener("pagehide", close);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) close(); else { closed = false; write(); } });
+  setInterval(() => { if (!document.hidden) write(); }, 2000);
+  write();
+}

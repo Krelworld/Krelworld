@@ -125,8 +125,12 @@ export function inTheGround(w: World): boolean {
 }
 
 /** The two objectives, each with a one-line state: what the pause menu leads with, and the HUD chip. */
-/** Where the preparations are, said in the "make England win" line until he has used one. */
-const FIX_HINT = "Matches get fixed in the dressing rooms, the kit room and the officials' room. You'll need to look like you belong.";
+/** Said in the "make England win" line until he has done anything at all to the match. (Owner, 4 Dec: it named three
+ *  rooms and read as if bribes were the only way, when the players, their drinks, the ball and the referee are all
+ *  there to be got at, any way you like.) */
+const FIX_HINT = "Everything past the tunnel can be got at: the players, their drinks, the ball, the referee.";
+/** Has he done anything to the match yet (a team or the referee changed, a room's preparation, a fix)? */
+const meddled = (w: World): boolean => { const st = w.state.stadium!; return !!st.prep?.first || (st.fstates ?? []).length > 0 || Object.values(w.state.actors).some((a) => a.fb?.status === "gone" || (a.off && a.dead)); };
 export function objectives(w: World): Objective[] {
   const s = w.state, st = s.stadium!, m = s.match!, pc = s.actors[st.pc];
   const inNow = inTheGround(w), been = !!st.flags.beenIn || !!st.admitted;
@@ -146,14 +150,14 @@ export function objectives(w: World): Objective[] {
     const left = Math.max(0, (m.phaseUntil - s.tick) / 60);
     winLine = PACE.soft && !st.flags.koGo ? "The clock stops at 4:00 till you go in. Get at them before kick-off." : `Kick-off in ${mmss(left)}. Get at them before it starts.`;
     // Until he's used any of them: where matches get fixed (preparations.ts). The one hint there is.
-    if (st.prep && !st.prep.first) winLine = `${PACE.soft && !st.flags.koGo ? "The clock stops at 4:00 till you go in." : `Kick-off in ${mmss(left)}.`} ${FIX_HINT}`;
+    if (!meddled(w)) winLine = `${PACE.soft && !st.flags.koGo ? "The clock stops at 4:00 till you go in." : `Kick-off in ${mmss(left)}.`} ${FIX_HINT}`;
   } else if (m.phase === "finished" || m.phase === "shootout") {
     won = m.phase === "finished" && m.winner === 0;
     winLine = m.phase === "shootout" ? `${sc}. Penalties.` : won ? `${sc}. England win.` : `${sc}. England lose.`;
   } else {
     // (On the pitch with the whistle, or in the kit, he is past being told where matches get fixed: the match audit, 4 Dec.)
     const onPitch = !!pc && areaAt(pc.x, pc.y).pitch, whistle = onPitch && roleCan(appearance(s, pc).role, "rule");
-    const todo = whistle ? "You've got the whistle. Give England something." : onPitch && pc.fb ? "You're on. Get it in their net." : st.prep && !st.prep.first ? FIX_HINT : "Do something.";
+    const todo = whistle ? "You've got the whistle. Give England something." : onPitch && pc.fb ? "You're on. Get it in their net." : !meddled(w) ? FIX_HINT : "Do something.";
     winLine = `${sc}. ${lead > 0 ? (whistle ? "Hold on to it. Blow up when you like." : "Hold on to it.") : `${lead === 0 ? "Level." : "Losing."} ${todo}`}`;
   }
   return [

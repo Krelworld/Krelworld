@@ -74,6 +74,10 @@ export interface BallsState {
   scorch?: { x: number; y: number }[];
   /** Something has been sent up the run before (the first trip is the long one). */
   sent?: number;
+  /** Balls gone up the run or down the hatch this match: three's the lot, however many pulls it took. */
+  spent?: number;
+  /** The lever pulled itself before kick-off (nobody had). */
+  autoPulled?: boolean;
 }
 
 /** The four balls, in window order. */
@@ -87,6 +91,8 @@ export const BALLS: { kind: AnyKind; def: string; name: string; price: number; s
 export const BALLS_MAX = 3;
 /** Seconds up the run: the first ball of the day, after that, and down the hatch. */
 const RUN_FIRST = 12, RUN_AFTER = 6, RUN_HATCH = 2, RUN_GAP = 1.2;
+/** Seconds before kick-off the lever pulls itself: the first run up and over, and the gaps between three balls. */
+const AUTO_PULL_SECS = 20;
 /** Ticks the launcher's ball is in the air. */
 export const FLIGHT_TICKS = 84;
 /** Seconds after a ball ends before the next can go on. */
@@ -170,6 +176,9 @@ const ballIn = (w: World, pc: Actor): Item | undefined => { const it = pc.hand ?
 const held = (w: World, pc: Actor): Item[] => [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => w.state.items[id]).filter((i) => !!i);
 const magnetOn = (w: World, pc: Actor): Item | undefined => held(w, pc).find((i) => i.def === "magnet");
 const loaded = (b: BallsState) => b.hopper.length + b.transit.length + b.queue.length;
+/** Six a match in all, three slots at the lever at a time (owner, 4 Dec: "6 balls is fine"). */
+export const BALLS_MATCH = 6;
+export const ballsLeft = (b: BallsState): number => Math.max(0, Math.min(BALLS_MAX - b.hopper.length, BALLS_MATCH - (b.spent ?? 0) - b.hopper.length, BALLS_MATCH - loaded(b)));
 /** The net spot he's close enough to lob into, if any: within 6.5 m of it and level with the goal. */
 function netNear(pc: Actor): { x: number; y: number; end: number } | null {
   if (Math.abs(pc.y) > 5) return null;
@@ -200,21 +209,15 @@ const refuse = (w: World, pc: Actor, arg: string, reason: string): void => {
 };
 const bs = (w: World) => w.state.stadium!.balls;
 
-function buy(w: World, pc: Actor, kind: AnyKind): void {
-  const s = w.state, b = bs(w)!, ball = ballOf(kind);
-  if (pc.money < ball.price) return refuse(w, pc, `buy_${kind}`, `£${ball.price}. You've got £${Math.max(0, Math.floor(pc.money))}.`);
-  pc.money -= ball.price;
-  const it = spawnItem(s, ball.def, { k: "ground", x: pc.x, y: pc.y + 0.3 });
-  if (!pc.hand) moveItem(s, it.id, { k: "hand", a: pc.id });
-  w.bus.emit({ type: "ball_bought", t: s.tick, kind, by: pc.id, item: it.id });
-  void b;
-}
+/** Bought: and straight into one of the three slots by the lever (owner, 4 Dec: "when you buy a ball … it should just
+ *  automatically put it in one of the slots of the three ball array in the lever"). Nothing to carry or post. */
+function buy(w: World, pc: Actor, kind: AnyKind): void { stock(w, pc, kind); }
 
 /** Bought and straight into the feeder, from the station sheet: the one press for what was a window, a walk and the
  *  feeder's button. */
 function stock(w: World, pc: Actor, kind: AnyKind): void {
   const s = w.state, b = bs(w)!, ball = ballOf(kind);
-  if (loaded(b) >= BALLS_MAX) return refuse(w, pc, `stock_${kind}`, "The feeder's full. Three's its lot.");
+  if (!ballsLeft(b)) return refuse(w, pc, `stock_${kind}`, (b.spent ?? 0) + b.hopper.length >= BALLS_MATCH ? "Six's the lot for one match." : "The lever's three slots are full. Pull it.");
   if (pc.money < ball.price) return refuse(w, pc, `stock_${kind}`, `£${ball.price}. You've got £${Math.max(0, Math.floor(pc.money))}.`);
   pc.money -= ball.price;
   const it = spawnItem(s, ball.def, { k: "ground", x: pc.x, y: pc.y + 0.3 });
@@ -226,7 +229,7 @@ function stock(w: World, pc: Actor, kind: AnyKind): void {
 
 function load(w: World, pc: Actor, at: "feeder" | "hatch"): void {
   const s = w.state, b = bs(w)!, it = ballIn(w, pc)!, kind = kindOfDef(it.def)!.kind;
-  if (loaded(b) >= BALLS_MAX) return refuse(w, pc, at === "feeder" ? "load" : "drop", "The feeder's full. Three's its lot.");
+  if (!ballsLeft(b)) return refuse(w, pc, at === "feeder" ? "load" : "drop", b.hopper.length >= BALLS_MAX ? "The lever's three slots are full. Pull it." : "Six's the lot for one match.");
   moveItem(s, it.id, { k: "gone" });
   if (at === "feeder") {
     b.hopper.push(kind);
@@ -234,7 +237,7 @@ function load(w: World, pc: Actor, at: "feeder" | "hatch"): void {
   } else {
     const last = b.transit.reduce((t, q) => Math.max(t, q.t1), 0);
     const t0 = s.tick, t1 = Math.max(t0 + RUN_HATCH * 60, last + Math.round(RUN_GAP * 60));
-    b.transit.push({ kind, t0, t1, from: "hatch" });
+    b.transit.push({ kind, t0, t1, from: "hatch" }); b.spent = (b.spent ?? 0) + 1;
     w.bus.emit({ type: "ball_loaded", t: s.tick, kind, at, n: b.transit.length + b.queue.length });
   }
 }
@@ -246,7 +249,7 @@ function unload(w: World, pc: Actor): void {
   w.bus.emit({ type: "ball_unloaded", t: s.tick, kind });
 }
 
-function lever(w: World): void {
+function lever(w: World, auto = false): void {
   const s = w.state, b = bs(w)!, tick = s.tick, dur = Math.round((b.sent ? RUN_AFTER : RUN_FIRST) * 60);
   const kinds = [...b.hopper];
   const last = b.transit.reduce((t, q) => Math.max(t, q.t1), 0);
@@ -256,8 +259,9 @@ function lever(w: World): void {
     t1 = Math.max(t0 + dur, last + Math.round(RUN_GAP * 60) * (i + 1));
     b.transit.push({ kind, t0, t1, from: "yard" });
   });
+  b.spent = (b.spent ?? 0) + kinds.length;
   b.hopper = []; b.sent = 1; b.leverAt = tick;
-  w.bus.emit({ type: "ball_sent", t: tick, kinds, t1 });
+  w.bus.emit({ type: "ball_sent", t: tick, kinds, t1, auto });
 }
 
 function turn(w: World): void {
@@ -289,7 +293,7 @@ function actions(): SchemeAction[] {
     run: (w, pc) => stock(w, pc, ball.kind),
   });
   out.push(
-    { id: "load", label: "Put ball in feeder", hint: "Sits in the hopper till you pull the lever. It takes three.", priority: 83,
+    { id: "load", label: "Put ball in feeder", hint: "Into one of the lever's three slots.", priority: 83,
       can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && ballIn(w, pc) ? null : "no"),
       run: (w, pc) => load(w, pc, "feeder") },
     { id: "load_any", label: "Put the ball you're holding in", hint: "", priority: 0, sheetOnly: true,
@@ -298,7 +302,7 @@ function actions(): SchemeAction[] {
     { id: "unload", label: "Take ball back out", hint: "Back in your hands.", priority: 0,
       can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && bs(w)!.hopper.length && !pc.hand ? null : "no"),
       run: (w, pc) => unload(w, pc) },
-    { id: "lever", label: "Pull the lever", hint: "Up, over the wall, into the ground. Fired on at the next kick-off, goal kick or corner.", priority: 81,
+    { id: "lever", label: "Pull the lever", hint: "Up, over the wall, into the ground, and onto the pitch at the next kick-off, goal kick or corner. Left alone, it pulls itself before kick-off.", priority: 81,
       can: (w, pc) => (on(w) && free(w, pc) && (atFeeder(pc) || atWorks(pc)) && bs(w)!.hopper.length ? null : "no"),
       run: (w) => lever(w) },
     { id: "drop", label: "Drop ball down hatch", hint: "Straight to the pitch-side magazine. No getting it back.", priority: 83,
@@ -440,6 +444,10 @@ export function stepBalls(w: World): void {
   const s = w.state, st = s.stadium!, b = st.balls, m = s.match, tick = s.tick;
   if (!b || !m) return;
   if (tick % 30 === 0) pullNow(w);
+  // Balls in the slots and nobody has pulled the lever: it goes by itself before kick-off, in time for them to be at the
+  // launcher for it (owner, 4 Dec: "if you don't pull the lever before the match start it automatically pulls just before
+  // kick off and shows you"). Game build only.
+  if (PACE.calm && m.phase === "pre" && b.hopper.length && m.phaseUntil - tick <= AUTO_PULL_SECS * 60 && m.phaseUntil > tick) { b.autoPulled = true; lever(w, true); }
   // Arrivals in the magazine.
   if (b.transit.length) {
     const keep: BallsState["transit"] = [];
@@ -548,7 +556,7 @@ export function ballsClean(w: World): string[] {
 export function qaFill(w: World, kinds: AnyKind[]): void {
   const b = w.state.stadium?.balls;
   if (!b) return;
-  for (const k of kinds) if (loaded(b) < BALLS_MAX) { b.queue.push(k); w.bus.emit({ type: "ball_queued", t: w.state.tick, kind: k, n: b.queue.length }); }
+  for (const k of kinds) if (loaded(b) < BALLS_MATCH) { b.queue.push(k); w.bus.emit({ type: "ball_queued", t: w.state.tick, kind: k, n: b.queue.length }); }
 }
 
 // ------------------------------------------------------------------ the scheme and the one line in the pause menu

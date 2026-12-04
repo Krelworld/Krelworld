@@ -1,0 +1,73 @@
+{
+ "name": "knife-handover",
+ "seed": "qa-knife-eng",
+ "about": "Owner, 4 Dec: 'Game just crashed when I gave a knife to England after giving them the cocaine drink'. England wired (as after the pipe), the knife in his pocket, next to an England player before kick-off, 'Give him the knife', then watch.",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "diag": true,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; if(sc.closeSheet) sc.closeSheet(); const s=sc.s, st=s.stadium, pc=sc.pc; st.admitted=true; (st.fstates??=[]).push({id:'hyper',team:0,from:s.tick,until:Number.MAX_SAFE_INTEGER,cause:'pipe'}); window.__give('knife'); const f=Object.values(s.actors).filter(a=>a.fb&&a.fb.team===0&&a.fb.status==='playing'&&a.fb.role!=='GK'&&!a.dead&&!a.hiddenIn)[3]; if(!f) return 'no player'; pc.x=f.x+1; pc.y=f.y; pc.hiddenIn=undefined; window.__f=f.id; return f.name+' at '+f.x.toFixed(1)+','+f.y.toFixed(1)+' phase '+s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const f=sc.s.actors[window.__f], pc=sc.pc; pc.x=f.x+1; pc.y=f.y; return sc.opts.map(o=>o.label).join(' | ')",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "sc.cycleZoom&&0; return 'z'",
+   "ms": 100
+  },
+  {
+   "do": "option",
+   "match": "Give him the knife"
+  },
+  {
+   "do": "shot",
+   "name": "h1"
+  },
+  {
+   "do": "eval",
+   "js": "const h=sc.handovers[0]; return 'handovers '+sc.handovers.length+' blades '+sc.blades.size+' obj '+(h&&h.obj?[h.obj.x|0,h.obj.y|0,h.obj.scale.toFixed(2),h.obj.visible,h.obj.texture.key].join(','):'none')+' zoom '+sc.cameras.main.zoom.toFixed(2)",
+   "ms": 50
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "h2"
+  },
+  {
+   "do": "eval",
+   "js": "const b=[...sc.blades.values()][0]; return 'blades '+sc.blades.size+' '+(b?[b.x|0,b.y|0,b.scale.toFixed(2),b.visible,b.alpha.toFixed(2),b.depth].join(','):'')",
+   "ms": 50
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "h3"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "carried"
+  }
+ ],
+ "film": true,
+ "filmFps": 25
+}

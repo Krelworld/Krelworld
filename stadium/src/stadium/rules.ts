@@ -491,7 +491,11 @@ export function installRules(): void {
       if (player && result !== "hurt") removePlayer(w, t.id, "injured");
       if (official) t.downUntil = w.state.tick + (weapon ? 1800 : 360);
       if (weapon && player) removePlayer(w, t.id, "injured");
-      const sev = weapon ? 3 : official || player ? 3 : 2;
+      // A blow, even with a bottle or a chair, and even one that puts a footballer or the referee down, is the stewards'
+      // cabin, not the police (owner, 4 Dec: "you can get a nicked thing for merely knocking someone out, which I feel
+      // should be more of a detention"). Grozz picks up a bottle from his pocket to hit with without being asked, so a
+      // weapon must not be what turns a punch into the police. Arrests are for blades, bodies, broken limbs and worse.
+      const sev = 2;
       // A man with his hands on Grozz-in-a-frock had it coming (short of a knife in him).
       if (actor.id === w.state.stadium!.pc && isCreep(w, t) && !(held && hasProp(held, "sharp"))) selfDefence(w, actor, t);
       else crime(w, actor, weapon ? "an attack with a weapon" : official ? "assaulting the referee" : player ? "assaulting a player" : "assault", sev, t);
@@ -678,7 +682,7 @@ export function installReactions(w: World): void {
       if (t.fb) t.fb.stunUntil = s.tick + (weapon ? 600 : 50);
       if (t.npc) { say(w, t, weapon ? "Aargh!" : "Oi!"); if (weapon) t.downUntil = s.tick + 900; }
       const what = hasProp(it, "sharp") ? "throwing a knife" : `throwing a ${defOf(it).name.toLowerCase()}`;
-      crime(w, by, what, weapon ? 3 : t.off || t.fb ? 2 : 1, t.npc ? t : undefined);
+      crime(w, by, what, hasProp(it, "sharp") ? 3 : weapon || t.off || t.fb ? 2 : 1, t.npc ? t : undefined);
     }
     if (e.type === "action" && e.action.verb === "show") turnstileCheck(w, e.action);
     if (e.type === "fb_goal" && e.team === 1) st.flags.lastOppGoal = s.tick;

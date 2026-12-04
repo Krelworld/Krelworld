@@ -422,7 +422,10 @@ export function ballsEvent(h: BallsHost, e: any): void {
     }
     case "ball_loaded": a.play("turnstile_clunk", 0.5); if (e.at === "hatch") later(300, () => a.play("keg_roll", 0.4)); break;
     case "ball_unloaded": a.play("pickup", 0.5); break;
-    case "ball_sent": a.play("barrier_clang", 0.55); later(250, () => a.play("keg_roll", byDist(sp.lift.x, sp.lift.y, 0.5))); v.leanUntil = now + 7000; v.arriveCut = false; break;
+    case "ball_sent": a.play("barrier_clang", 0.55); later(250, () => a.play("keg_roll", byDist(sp.lift.x, sp.lift.y, 0.5))); v.leanUntil = now + 7000; v.arriveCut = false;
+      // Nobody pulled it, so it pulled itself before kick-off: a look at it going (owner, 4 Dec: "and shows you").
+      if (e.auto && pc && !pc.seated && dist(sp.lever.x, sp.lever.y) > 8) h.playScene([{ ms: 2600, focus: { x: sp.lift.x, y: sp.lift.y }, caption: `The ball machine. ${e.kinds.length === 1 ? "One ball" : `${e.kinds.length} balls`} on the way to the pitch`, zoomAdd: 0 }]);
+      break;
     case "ball_queued": a.play("detector_ok", byDist(sp.launcher.x, sp.launcher.y, 0.45, 60)); break;
     case "ball_turned": a.play("scan_beep", 0.45); break;
     case "ball_fired": {

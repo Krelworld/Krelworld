@@ -32,6 +32,8 @@ export function resetPathBudget(): void { pathBudget = 8; }
 export function say(w: World, a: Actor, text: string, seconds = 3.5): void {
   // (The dead say nothing, whoever asks them to: owner, 3 Dec, "dead characters continue talking".)
   if (!a.npc || a.dead || typeof text !== "string" || !text) return;
+  // (Nor the out cold: owner, 4 Dec, "NPCs sometime continue to scream after they're dead or unconscious".)
+  if ((a.effects.ko ?? 0) > w.state.tick) return;
   // In the game nobody says what's just been said (the creator: "people saying the same thing on repeat
   // in certain alert situations"). A shout isn't heard again from anyone for twelve seconds, any other line
   // for four; the second man keeps his mouth shut and his body says it. Whatever asks, however often.

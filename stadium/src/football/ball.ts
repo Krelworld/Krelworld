@@ -82,7 +82,9 @@ export function kick(w: World, m: MatchState, by: Actor, tx: number, ty: number,
   }
   // A special ball (special.ts) remembers its first kick: an exploding one from anybody, live or dead ball; a
   // magnetic one only in play.
-  if (b.kind && b.kicked === undefined && (m.phase === "live" || b.kind === "exploding")) b.kicked = tick;
+  // (Owner, 4 Dec: "it automatically just benefits England whatever the ball is. So if it's exploding ball, it has to be
+  // Portugal who kick it." An England boot is just a kick: it goes off when one of theirs puts his foot through it.)
+  if (b.kind && b.kicked === undefined && (m.phase === "live" || b.kind === "exploding") && !(b.kind === "exploding" && by.fb?.team === 0)) b.kicked = tick;
 }
 
 /** A foot pass along the ground or through the air to a point, with human error. */

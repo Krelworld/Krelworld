@@ -464,7 +464,7 @@ function escort(w: World, g: Actor): void {
   else if (intent === "eject") eject(w, g, t);
   else if (intent === "detain") {
     st.detainedUntil = s.tick + 60 * 45;
-    if (n.crime >= 3 || st.incidents.some((i) => i.by === t.id && i.severity >= 3)) st.policeCalled = true;
+    if (n.crime >= 3 || st.incidents.some((i) => i.by === t.id && i.severity >= 3 && i.seenBy > 0)) st.policeCalled = true;
     say(w, g, line(w, g, st.policeCalled ? "seat" : "seatSoft"), 4);
     w.bus.emit({ type: "detained", t: s.tick, who: t.id });
   }
@@ -501,7 +501,7 @@ function resolveNow(w: World, g: Actor, t: Actor): void {
     // Detained. Bad enough and the police take him (the day's over); otherwise he's held in the stewards'
     // cabin, outside the ground, while time passes, anything dodgy taken off him, and let out by the cabin
     // door to find the world moved on. Whichever way it ends he's outside: being held is never a way in.
-    if (n.crime >= 3 || st.incidents.some((i) => i.by === t.id && i.severity >= 3)) { finishArrest(w, t, "The police collected him from the stewards' cabin."); return; }
+    if (n.crime >= 3 || st.incidents.some((i) => i.by === t.id && i.severity >= 3 && i.seenBy > 0)) { finishArrest(w, t, "The police collected him from the stewards' cabin."); return; }
     holdInCabin(w, t);
   }
   setMode(w, g, "routine");

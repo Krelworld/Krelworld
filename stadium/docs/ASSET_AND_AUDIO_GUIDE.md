@@ -106,11 +106,15 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   from a man's own lying picture (`SpriteBank.headless`, head positions in `assets/art/heads.json`).
 - **The pipes' payoff (4 Dec):** `world/fx-drinks-rack.png` (the lads' bottles under a filler: PixelLab image, then
   animate-with-text for the filling in white, `assets/raw/drinks-rack-fill.png`; `tools/art/drinks_rack.py` lifts the
-  liquid off and paints it back in each thing's colour, six rows of 17 frames of 96 px; world files ship only if named
-  `fx-*`, `bld-*` or `*-8.png`). `art/england-drink.png`, `art/portugal-drink.png` (nine frames, eight directions).
+  liquid off and paints it back in each thing's colour, six rows of 18 frames of 96 px (17 of filling, then the bottles
+  full and the filler stopped; powder is white with a cloud); world files ship only if named `fx-*`, `bld-*` or
+  `*-8.png`). `art/england-drink.png`, `art/portugal-drink.png` (nine frames, eight directions), and four copies of
+  each with the bottle in the colour of what went in, `<team>-drinkbrown|drinkred|drinkpurple|drinkteal.png`
+  (`tools/art/drink_tints.py`: no generation, the bottle's pixels repainted).
   The captains' lines `v_sd_<side>_<key>.mp3` (`tools/drink_lines.py`): England "Northern Terry" (library); Portugal
   "Liam", Brazil "Will", Argentina "Chris" (stock voices, the accent asked for in a short direction, because the account
-  has no library voice with one and its slots are full). **Unheard:** words read back right, accents unjudged.
+  has no library voice with one and its slots are full). The visitors' four toasts are their own words (`TOAST_AWAY`,
+  twelve clips re-recorded 4 Dec). **Unheard:** words read back right, accents unjudged.
 - Rules (owner, 28 Nov; one exception, his, 3 Dec: the idea chimes above): no jingles; the tannoy is the voice alone; nothing loops or re-fires on a timer;
   alarm-type sounds at least ten seconds apart; a voiced line not again for 25 seconds; nobody says what was
   just said. UI confirmation is `audio.blip()`, a soft synthesised note.

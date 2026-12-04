@@ -12,7 +12,7 @@ COLS = [(216, 52, 36), (122, 74, 196), (40, 190, 184), (255, 255, 255), (112, 72
 POWDER = 3  # (white, and it comes up off the bottles in a cloud: pale blue read as water. Critic, 4 Dec.)
 im = Image.open(os.path.join(ROOT, "assets", "raw", "drinks-rack-fill.png")).convert("RGBA"); n = im.width // CELL
 base = im.crop((0, 0, CELL, CELL)); bp = base.load()
-out = Image.new("RGBA", (CELL * n, CELL * len(COLS)))
+out = Image.new("RGBA", (CELL * (n + 1), CELL * len(COLS)))  # (and one more: the bottles full, the filler stopped)
 for i in range(n):
     f = im.crop((i * CELL, 0, (i + 1) * CELL, CELL)).load(); m = {}
     for y in range(21, 80):
@@ -38,4 +38,15 @@ for i in range(n):
                     for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if rnd.random() < 0.7 else ((0, 0),):
                         fp[x + dx, y + dy] = c
         out.alpha_composite(fr, (i * CELL, k * CELL))
-out.save(os.path.join(ROOT, "assets", "world", "fx-drinks-rack.png")); print("drinks-rack", out.size, n, "frames")
+        if i == n - 1:
+            # Full, and nothing coming down: the last frame without its streams (and, for the powder, a dusting left).
+            rest = base.copy(); rp = rest.load()
+            for (x, y), v in m.items():
+                if y >= 44: rp[x, y] = (col[0] * v // 255, col[1] * v // 255, col[2] * v // 255, 255)
+            if k == POWDER:
+                rnd = random.Random(99)
+                for _ in range(26):
+                    x = rnd.randint(22, 74); y = rnd.choice([40, 41, 42, 43, 60, 61, 84, 85])
+                    rp[x, y] = (244, 246, 250, 255)
+            out.alpha_composite(rest, (n * CELL, k * CELL))
+out.save(os.path.join(ROOT, "assets", "world", "fx-drinks-rack.png")); print("drinks-rack", out.size, n + 1, "frames")

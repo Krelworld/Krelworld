@@ -4,6 +4,10 @@
 
 ## WP8j: pickups, the stamp, ultra violence, the audits, and the pipes (4 Dec, afternoon; on the work branch `claude/work-package-8-91vuew`, NOT deployed)
 
+**Where it stopped:** built, played on an emulated phone, and through its critics (items, matches: one round; fights
+and pipes: two rounds each, the limit; all pass with leftovers, listed below and in CRITIC_LOG). Committed and pushed
+to the work branch. Not merged to the main branch and not deployed: that waits for the owner's word. Next: his phone.
+
 The owner's list of 4 Dec ("Yes to all" to the pickups proposal; "stomping on someone's head can sometimes get lost in
 the melee"; "run a real actual item use audit, button audit. Utility audit. Fight audit"; "when you take cocaine it
 activates ultra violence mode"; "audit matches too"; and the pipes and ball machine from the list before it).
@@ -30,10 +34,21 @@ activates ultra violence mode"; "audit matches too"; and the pipes and ball mach
      FLUSH lever is gone. The ball lift's tower, buckets and wheels are bigger (`three/ballworks.ts LIFT`).
    - **The payoff.** At the far end of each pipe a rack of the lads' bottles stands under a filler and fills from above
      in the colour of what went in (PixelLab drew the rack and animated the filling; `tools/pl_img.py`,
-     `tools/pl_anim.py`, `tools/art/drinks_rack.py` makes `assets/world/fx-drinks-rack.png`, six rows of 17 frames;
-     `hydroView.ts RACK, drinkRacks`). The captain drinks from a bottle (a new `drink` sheet for both footballers,
-     `pl_char.py anim`), and is heard: his toast as the bottle comes up, and what it has done to him the instant it is
-     down (`tools/drink_lines.py`, 44 clips `v_sd_<eng|por|bra|arg>_<key>.mp3`; `VOICED_AFTER`, `afterKey`).
+     `tools/pl_anim.py`, `tools/art/drinks_rack.py` makes `assets/world/fx-drinks-rack.png`, six rows of 18 frames:
+     17 of filling and a last one of full bottles with the filler stopped; `hydroView.ts RACK, drinkRacks`). The
+     cut-away goes close on the rack itself (`rackSpot`, the beat's `zoom`) and stays for the whole fill (2.5 s;
+     `CUT_END 3.6`, `SERVE_SECS 7.4`). Powder pours white with a cloud. The captain drinks from a bottle (a new
+     `drink` sheet for both footballers, `pl_char.py anim`) in the colour of what went in (`tools/art/drink_tints.py`
+     makes `<team>-drinkbrown|drinkred|drinkpurple|drinkteal.png` from the drink sheet; `hydroView.ts BOTTLE_OF`), and
+     is heard: his toast as the bottle comes up, and what it has done to him the instant it is down
+     (`tools/drink_lines.py`, 44 clips `v_sd_<eng|por|bra|arg>_<key>.mp3`; `VOICED_AFTER`, `afterKey`). The visitors
+     have toasts of their own (`TOAST_AWAY`: "The English hotel gives us a special drink. How kind."), and the two
+     captains never say the same one in a day. After three lines England's captain nuts the man beside him: the blow
+     lands 0.4 s after the drink (`BLOW`, `blowLands`; the view holds the `headbutt` sheet at its landing frame).
+   - The chooser's title is blue for HOME and red for VISITORS; strangers' bubbles and the READY strap wait while it is
+     open; the powder's amounts read "1 line. England wired till half-time, lumping people." and so on.
+   - The ball feeder's column and its balls are bigger, and the ball on the lift is 0.58 m with a gold ring
+     (`three/ballworks.ts FEED`, `ballsView.ts`).
    - Build note: only world files named `fx-*`, `bld-*` or `*-8.png` are shipped (`build.mjs`); the rack was invisible
      until it was renamed.
 6. **From the audits** (below): referee's rulings, Leer, Cut off hands, Sup your lager and Arrest say what they do, and
@@ -42,8 +57,13 @@ activates ultra violence mode"; "audit matches too"; and the pipes and ball mach
    supping it in his seat); the magnet put down stays down; the objective line knows when he has the whistle or is
    playing.
 7. **On the pitch during play** the camera goes to its widest, leans to the ball (never so far that he is off his own
-   screen) and goes most of the way to a goal or a special ball's moment for two or three seconds (`onPitchLive`,
-   `pitchLook`).
+   screen) and goes nearly all the way to a goal or a special ball's moment for two or three seconds (`onPitchLive`,
+   `pitchLook`; it went 16 m and the goals were still off screen, now 0.94 of the way. **Not re-seen** since).
+8. **The chase reaches a man from his own side of a wall** (`nav.ts findPath(..., side)`, the player's chase only, so
+   nobody else's path changed). Found by the fight film: a man stood at a shop front, the chase's goal fell in the
+   wall's margin, the nearest open square was inside the shop, and Grozz walked in at the door and pushed at the wall
+   for 14 s.
+9. **An idea chip already up** goes out of sight while he is swinging and during a cut-away (`#ideaChip`).
 
 **The audits** (`tools/qa/audit.ts items | buttons | fight` → `qa-out/audit/*.md`: every thing put in his hand in about
 thirty situations, every button offered anywhere in nine outfits, each pressed in a game of its own and the world run
@@ -54,6 +74,19 @@ on; critics' results in CRITIC_LOG):
   window, the radio, lacing a pie); "Put on" as the big button at the urn, bus, cellar, hatch and staff door;
   wearables with no visible effect.
 - **Fights.** Round 1 failed (the stamp lost, snaps invisible, writing over fights); the changes in 2 and 3 followed.
+  Round 2: pass with leftovers. The stamp is boot up, boot down, burst, and stands out in a ring of six. **Not
+  addressed:** the plain punch is still a man standing, then a man on the floor a frame later, with Grozz's arm out
+  after he is down; KO! prints over Grozz's own bubble and two bubbles can be up at once; the blood pool is under the
+  head before the boot goes up; the target mark stays on the last man while another is stamped; a man marked KO! is
+  on his feet for 0.4 s more. No snap was in the film (nobody in it stays up after a blow), so snaps are unjudged.
+- **Pipes.** Pass with leftovers, twice. Round 2's leftovers, **not addressed:** after the lift the ball cannot be
+  followed (the run, the launcher and the bang in no readable frame; the critic's first change would be a cut-away
+  for the ball like the pipes'); the red mark over Grozz's head sits on the HOME sign at the plant; on the cut back a
+  cut-short label, the chain chip, the NEWS strap and a stranger's bubble arrive together; England's far end has no
+  blue pipe or HOME sign; the full bottles show for 0.3 s; powder barely changes the bottles and he drinks from a
+  blue and orange one; Portugal's captain's hands hide his bottle; the powder's card and its amount sheet word one
+  outcome two ways; the feeder is still the narrowest cabinet. The toast starts 1.85 s before the effect line:
+  whether they overlap needs an ear.
 - **Matches.** Nothing stalls; excellent to watch when a side is doped; thin when nothing has been tampered with. The
   magnetic ball "never paying off" was the scenarios standing at a window the machine had moved from (six scenarios
   fixed; buy, load, lever, lob, pulled, goal then seen). A fake referee beside the real one is rumbled in seconds, a
@@ -63,15 +96,33 @@ on; critics' results in CRITIC_LOG):
 
 **Seen on an emulated iPhone 13 (not a phone), and what was not**
 - Seen: the ring and swap sheet (`pickups.json`); ultra, three heads (`ultra-film.json`); the hatch tap, both
-  choosers, the powder's lines (`pipe-choose.json`); the rack filling brown at the hotel and pale blue in England's
-  dressing room, both captains drinking, Portugal's man down on his knees and England's flooring his team-mate
-  (`pipe-payoff.json`, filmed, strips in `qa-out/pipe-payoff-3d/strips`); the magnetic ball from the stand; a twelfth
+  choosers, the powder's lines (`pipe-choose.json`); the rack, most of the screen's width, filling brown at the hotel and white
+  with a cloud in England's dressing room, then standing full with the filler stopped; Portugal's captain drinking
+  from a brown bottle, down on his knees and sick; England's captain drinking, then nutting the man beside him, who
+  goes over (`pipe-payoff.json`, filmed, strips in `qa-out/pipe-payoff-3d/strips`); a special ball bought, in the
+  feeder's column, the lever, up the lift and along the run (`balls-buy.json`); a magnetic ball bought, fed, the
+  magnet lobbed, the ball pulled and the goal (`balls-magnetic.json`, the build before the bigger column); Grozz
+  refereeing unchallenged for about 190 s with the real referee out, "Penalty to England" given and scored in 7.6 s
+  (`ref-stint.json`, the build before the camera change: the goal was off screen); one man out cold at the first
+  press and his head stamped at 1.78 s, and four out cold and two heads in a ring of six in seven seconds
+  (`fight-film.json`, strips and `timings.md` in `qa-out/fight-film-3d`); the magnetic ball from the stand; a twelfth
   man caught; an eleventh man playing unchallenged for ten minutes (`eng-stint.json`: "On your head, Deano! ...That's
   not Deano.").
 - **Not heard by anybody:** the 44 captain lines. Each was read back by speech-to-text and the words are right; the
   accents (a short direction on a stock voice: Portuguese, Brazilian, Argentinian; England's is the library voice
   "Northern Terry") are unjudged. The owner's ear decides.
-- The rack in front of the hotel's dispenser hides part of its VISITORS DRINKS sign.
+- **Not seen:** the referee's "Send off", "Disallow their goal" and "Blow for full time" (not on offer at the
+  moments the script asked); a second special ball in the second half (not fired within 30 s); a snapped arm or leg
+  in a fight; the camera's new reach to a goal while he is on the pitch; the idea chip going out of sight in a fight
+  (it is out of sight in the cut-aways).
+- The rack in front of the hotel's dispenser hides part of its VISITORS DRINKS sign. The floored England man shows one
+  frame on his feet as he goes down. Before he has looked at the pipes ("Look at the pipes" is the big button there),
+  a tap on a hatch does not open the chooser (by design; what it does show then was not looked at).
+- `pipe-choose.json` pressed "Look at the pipes" an instant before it was on offer in one run and then did nothing
+  at the hatches: the scenario now waits 1.5 s first. A scenario's fault, not the game's.
+- Tests: the 27 fast files pass after these changes (228 tests). `special.test.ts` was brought up to date with the
+  longer payoff (the cut is 9.6 s, was under 9; "SERVED IN 0:08"; the shot on the rack; the visitors' toast). The two
+  slow suites (`stadium`, `new`) were not run.
 
 ## WP8i: what things are, risky lies only, outfits that work, his voice in a frock, Quick start, the start's noise (4 Dec, morning; on the work branch `claude/work-package-8-91vuew`, NOT deployed)
 

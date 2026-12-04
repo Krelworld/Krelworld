@@ -44,6 +44,10 @@
    "max": 20
   },
   {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
    "do": "option",
    "match": "Look at the pipes"
   },

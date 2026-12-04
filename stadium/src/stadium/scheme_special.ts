@@ -91,6 +91,12 @@ export function plantSpots() {
 const hatch = (p: Pipe): P => m2(PLANT[p]);
 /** The far end of a pipe: the crate on the hotel's dock, the cooler in England's dressing room. */
 const farEnd = (p: Pipe): P => m2(p === "home" ? PLANT.homeEnd : PLANT.dock);
+/** Where the rack of bottles stands at a pipe's far end (the view draws it there, and the payoff's far-end shot is of it).
+ *  (At the hotel it stands well out from the dispenser: closer, its rail and the mark lay across the VISITORS DRINKS sign.) */
+export function rackSpot(p: Pipe): P {
+  const end = farEnd(p), s = VENUE.id === "sf" ? -1 : 1;
+  return p === "home" ? { x: end.x - s * 0.25, y: end.y + 0.45 } : { x: end.x + s * 0.15, y: end.y + 0.85 };
+}
 
 const carried = (w: World, a: Actor): Item[] => [a.hand, ...a.pockets].filter((x): x is string => !!x).map((id) => w.state.items[id]).filter((i) => !!i);
 const tokenIdx = (it: Item | undefined) => (it ? TOKENS.findIndex((t) => t.def === it.def) + 1 : 0);
@@ -197,7 +203,6 @@ function drunk(w: World, sc: SchemeState, pipe: Pipe, def: string): void {
   if (v && dist(v, cap) < 6) {
     // His head goes into the lad beside him: seen first (the view plays the headbutt), landing BLOW ticks on (step()).
     sc.vars[`blow_${pipe}`] = tick + BLOW; sc.vars[`blowon_${pipe}`] = m.teams[team].squad.indexOf(v.id) + 1;
-    v.fb!.stunUntil = Math.max(v.fb!.stunUntil, tick + 240);
     w.bus.emit({ type: "fb_clattered", t: tick, by: cap.id, on: v.id, team, power: 0.8, offBall: true, lands: BLOW / 60 });
   }
 }
@@ -207,6 +212,8 @@ function blowLands(w: World, sc: SchemeState, pipe: Pipe): void {
   sc.vars[`blow_${pipe}`] = 0;
   if (!m || !cap || !v?.fb || v.dead) return;
   const dx = v.x - cap.x, dy = v.y - cap.y, d = Math.hypot(dx, dy) || 1;
+  // (Stunned from the moment it lands, not before: stunned early he lay down, got up for the blow and lay down again.)
+  v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 240);
   // (In play, sent flying the way a clattering does; before kick-off, put on the floor a stride from where he stood.)
   if (m.phase === "live") { v.vx = (dx / d) * 30; v.vy = (dy / d) * 30; }
   else { v.downUntil = Math.max(v.downUntil, tick + 300); v.knock = { vx: (dx / d) * 2.2, vy: (dy / d) * 2.2, from: tick, until: tick + 20 }; }
@@ -238,7 +245,7 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
   if (cap2 && fetched(w, cap2)) sc.vars[`fetch_${pipe}`] = tick + Math.round((CUT_HATCH + CUT_END) * 60) - 6;
   const beats = [
     ...(first ? [{ at: 0, ms: CUT_HATCH * 1000, cut: true, caption: "", x: h.x, y: h.y - 0.6 }] : []),
-    { at: CUT_HATCH, ms: CUT_END * 1000, cut: true, caption: cap, x: end.x, y: end.y, zoom: 4 },
+    { at: CUT_HATCH, ms: CUT_END * 1000, cut: true, caption: cap, x: rackSpot(pipe).x, y: rackSpot(pipe).y + 0.25, zoom: 4 },
     ...(cap2 ? [
       { at: CUT_HATCH + CUT_END, ms: DRINK_AT * 1000, cut: true, caption: `${who}: "${(pipe === "home" ? TOAST : TOAST_AWAY)[(toasts - 1) % TOAST.length]}"`, x: ds.x, y: ds.y, zoom: 2 },
       { at: CUT_HATCH + CUT_END + DRINK_AT, ms: (CUT_DRINK - DRINK_AT) * 1000, cut: true, caption: `${who}: "${afterLine(tk.def, pipe, n)}"`, x: ds.x, y: ds.y, zoom: 2 },

@@ -5710,6 +5710,8 @@ export class StadiumScene extends Phaser.Scene {
       if (PACE.calm) this.opts = this.opts.filter((o) => !["sic", "release"].includes(o.action?.verb ?? "") || $("dogBar").hidden && o.priority > 100);
       // The hit button has the blows: the main button never repeats one of them (that's what doubled up "Take down Shaz").
       const fighting = this.fightOn();
+      // (A chip that was already up when the swinging started goes out of sight until it stops: critic, 4 Dec.)
+      { const chip = $("ideaChip"), vis = this.hands?.fighting ? "hidden" : ""; if (chip.style.visibility !== vis) chip.style.visibility = vis; }
       const fightFirst = this.fightOpt() ?? (fighting ? this.opts.find((o) => o.action?.verb === "strike") : undefined);
       const hitFirst = fightFirst ?? this.attackOpt() ?? undefined;
       // Blows never go on the main button: a fight is started on purpose (tap the person) or comes to you.

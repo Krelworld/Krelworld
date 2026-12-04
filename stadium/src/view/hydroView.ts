@@ -10,7 +10,7 @@ import type { Paint3D } from "./three/gfx";
 import { HYDRO } from "./three/hydro";
 import { EXTRA } from "./sprites";
 import { VENUE } from "../stadium/layout";
-import { plantSpots, plantView, STAMP_SECS, TOKENS, type Pipe } from "../stadium/scheme_special";
+import { plantSpots, plantView, rackSpot, STAMP_SECS, TOKENS, type Pipe } from "../stadium/scheme_special";
 
 /** What this file needs of the scene. */
 interface Host {
@@ -80,20 +80,16 @@ let drinking: { id: string; token: string; t0: number } | null = null;
 const TINT: Record<string, number> = { powder: 0xbfe0ff, ronson_filth: 0x5a3a1a, pint_filth: 0x8a6a24, rocket_tonic: 0xd83424, sleepy_syrup: 0x683eaa, dodgy_electrolytes: 0x28beb8 };
 
 /** The lads' bottles under the filler at the far end of each pipe (PixelLab: tools/art/drinks_rack.py). */
-export const RACK = { key: "w-drinks-rack", cell: 96, frames: 17, /** metres across its posts, which are this many pixels apart */ w: 2.0, px: 82, originY: 0.9, fillSecs: 2.5, bar: 1.73 };
+export const RACK = { key: "w-drinks-rack", cell: 96, /** the pour, then one more of the bottles full and the filler stopped */ frames: 18, pour: 17, /** metres across its posts, which are this many pixels apart */ w: 2.0, px: 82, originY: 0.9, fillSecs: 2.5, bar: 1.73 };
 /** Where each rack stands (in front of the dispenser at the hotel, by the cooler in England's dressing room). */
-export function rackAt(p: Pipe): { x: number; y: number } {
-  const sp = plantSpots(), end = p === "home" ? sp.homeEnd : sp.dock, s = sp.flip ? -1 : 1;
-  // (At the hotel it stands well out from the dispenser: closer, its rail and the mark lay across the VISITORS DRINKS sign.)
-  return p === "home" ? { x: end.x - s * 0.25, y: end.y + 0.45 } : { x: end.x + s * 0.15, y: end.y + 0.85 };
-}
+export const rackAt = (p: Pipe): { x: number; y: number } => rackSpot(p);
 /** The racks to draw this frame: which row of the sheet (the thing in the pipe) and how far through filling. */
 export function drinkRacks(w: World): { id: string; x: number; y: number; frame: number }[] {
   const v = plantView(w);
   if (!v) return [];
   return (["away", "home"] as Pipe[]).map((p) => {
     const pv = v.pipes[p], def = pv ? pv.token : v.got[p], row = Math.max(0, TOKENS.findIndex((t) => t.def === def));
-    const f = pv ? (pv.stamped ? Math.max(0, Math.min(RACK.frames - 1, Math.floor(((pv.since - STAMP_SECS) / RACK.fillSecs) * RACK.frames))) : 0) : def ? RACK.frames - 1 : 0;
+    const f = pv ? (pv.stamped ? Math.max(0, Math.min(RACK.frames - 1, Math.floor(((pv.since - STAMP_SECS) / RACK.fillSecs) * RACK.pour))) : 0) : def ? RACK.frames - 1 : 0;
     return { id: `rack-${p}`, ...rackAt(p), frame: row * RACK.frames + f };
   });
 }

@@ -4019,10 +4019,10 @@ export class StadiumScene extends Phaser.Scene {
     // Speech bubbles near the player.
     // (Only while he's in the picture: with the broadcast on the pitch, his bubble was pinned to the corner under
     // the speed buttons.)
-    // (While a chain strap is up his line waits, then has its full time: the strap and "ME EYEBROWS!" came together. Critic, 4 Dec.)
-    const strapUp = !$("chainStrap").hidden;
-    if (strapUp && this.pcLine && this.pcLine.until > performance.now()) this.pcLine.until = Math.max(this.pcLine.until, performance.now() + 1600);
-    const pcTalk = !strapUp && this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet && onScreen(pc.x, pc.y) ? this.pcLine.text : null;
+    const pcTalk = this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet && onScreen(pc.x, pc.y) ? this.pcLine.text : null;
+    // (He is voiced, so his line shows as he says it; a chain strap that is up fades out under it and comes back when he
+    // has done: the strap and "ME EYEBROWS!" came together. Critic, 4 Dec.)
+    $("chainStrap").classList.toggle("hushed", !!pcTalk);
     // Nearest first (you, then whoever's closest), at most six, and never on top of each other.
     const near0 = (a: Actor) => (pc ? Math.hypot(a.x - pc.x, a.y - pc.y) : 0);
     // What gets a full bubble (GTA and Hitman subtitle only what's aimed at you or matters; The Sims
@@ -4048,7 +4048,8 @@ export class StadiumScene extends Phaser.Scene {
     // (Sat watching with the commentators on something: the crowd's chatter waits, so their caption isn't covered.)
     const hush = !!this.pc?.seated && this.boothHolds();
     // (Somebody having a go at him has the floor while it lasts: nobody else's words beside it.)
-    const gob = key.find((a) => a.npc!.gobbed && GOBS.includes(a.npc!.bubble!.text));
+    // (Not over his own line, though: a steward's jeer cut "Mmm. Lovely piss and shit." to under a second. Critic, 4 Dec.)
+    const gob = pcTalk ? undefined : key.find((a) => a.npc!.gobbed && GOBS.includes(a.npc!.bubble!.text));
     // (Back from a cut-away, the first four seconds are the strap's and the badges': a passer-by's tip arrived with the
     // chain's strap and the NEWS. Critic, 4 Dec.)
     const justBack = !!this.cutEnd && performance.now() - this.cutEnd.at < 4000;
@@ -5568,7 +5569,7 @@ export class StadiumScene extends Phaser.Scene {
       }
     }
     // The gas: a hiss of heat haze, then the fireball and black smoke.
-    this.rigBooms = this.rigBooms.filter((b) => now - b.t0 < (b.hiss ? 2000 : 5200));
+    this.rigBooms = this.rigBooms.filter((b) => now - b.t0 < (b.hiss ? 2000 : 2600)); // (smoke gone in under three seconds: it stood over the hole for eight. Critic, 4 Dec)
     for (const b of this.rigBooms) {
       const t = (now - b.t0) / 1000, sx = P.sx(b.x, b.y), sy = P.sy(b.x, b.y, 1.8);
       p3?.at(b.x, b.y, 0.6);
@@ -5577,7 +5578,7 @@ export class StadiumScene extends Phaser.Scene {
       // Flames licking off the roof for a few seconds after.
       if (t > 0.4 && t < 4) for (let i = 0; i < 5; i++) { const f = 0.5 + 0.5 * Math.sin(now / 70 + i * 2.1); g.fillStyle(i % 2 ? 0xff9a2a : 0xffd23a, 0.75 * Math.min(1, (4 - t) / 1.2)).fillTriangle(sx + (i - 2) * 9 * px - 5 * px, sy + 4 * px, sx + (i - 2) * 9 * px + 5 * px, sy + 4 * px, sx + (i - 2) * 9 * px, sy - (10 + f * 14) * px); }
       for (let i = 0; i < 9; i++) {
-        const k = Math.max(0, Math.min(1, (t - 0.2 - i * 0.12) / 3.6));
+        const k = Math.max(0, Math.min(1, (t - 0.2 - i * 0.12) / 1.6));
         if (k <= 0) continue;
         g.fillStyle(0x222222, 0.42 * (1 - k)).fillCircle(sx + Math.sin(i * 1.7) * 10 * px + k * 18 * px, sy - 16 * px - k * 70 * px, (6 + k * 16) * px);
       }
@@ -5875,7 +5876,7 @@ export class StadiumScene extends Phaser.Scene {
       // The hit button has the blows: the main button never repeats one of them (that's what doubled up "Take down Shaz").
       const fighting = this.fightOn();
       // (A chip that was already up when the swinging started goes out of sight until it stops: critic, 4 Dec.)
-      { const chip = $("ideaChip"), vis = this.hands?.fighting ? "hidden" : ""; if (chip.style.visibility !== vis) chip.style.visibility = vis; }
+      { const chip = $("ideaChip"), vis = this.hands?.fighting || this.sheetKind ? "hidden" : ""; if (chip.style.visibility !== vis) chip.style.visibility = vis; }
       const fightFirst = this.fightOpt() ?? (fighting ? this.opts.find((o) => o.action?.verb === "strike") : undefined);
       const hitFirst = fightFirst ?? this.attackOpt() ?? undefined;
       // Blows never go on the main button: a fight is started on purpose (tap the person) or comes to you.
@@ -6337,7 +6338,7 @@ export class StadiumScene extends Phaser.Scene {
     else this.unpauseSheet();
     const el = $("sheet");
     el.dataset.kind = kind;
-    this.sheetKind = kind; crumb("sheet", kind);
+    this.sheetKind = kind; crumb("sheet", kind); $("ideaChip").style.visibility = "hidden";
     el.innerHTML = html + (close ? `<button class="close" data-close="1">Close</button>` : "");
     el.hidden = false;
   }

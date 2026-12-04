@@ -5,13 +5,41 @@
  "everyMs": 600000,
  "maxShots": 10,
  "steps": [
-  { "do": "wait", "s": 4 },
-  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); for (const d of ['pie','flask','brick','powder','wallet','bottle','pint','knife','radio','flare','pint_filth','pie','brick']) window.__give(d,'pocket'); return sc.pc.pockets.length + ' in his pockets'" },
-  { "do": "click", "sel": "#bagBtn" },
-  { "do": "wait", "s": 0.6 },
-  { "do": "shot", "name": "bag" },
-  { "do": "eval", "js": "const t = document.querySelector('#sheet .tiles'); t.scrollLeft = t.scrollWidth; return 'scroll ' + t.scrollWidth + ' over ' + t.clientWidth" },
-  { "do": "wait", "s": 0.6 },
-  { "do": "shot", "name": "bag-swiped" }
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.uiShown.bag=true; sc.closeSheet(); for (const d of ['pie','flask','brick','powder','wallet','bottle','pint','knife','radio','flare','pint_filth','pie','brick']) window.__give(d,'pocket'); return sc.pc.pockets.length + ' in his pockets'"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "click",
+   "sel": "#bagBtn"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "bag"
+  },
+  {
+   "do": "eval",
+   "js": "const t = document.querySelector('#sheet .tiles'); t.scrollLeft = t.scrollWidth; return 'scroll ' + t.scrollWidth + ' over ' + t.clientWidth"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "bag-swiped"
+  }
  ]
 }

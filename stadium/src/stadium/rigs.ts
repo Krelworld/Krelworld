@@ -7,7 +7,7 @@ import type { World } from "../core/world";
 import type { Actor } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import { pick } from "../core/rng";
-import { SPOTS, VENUE } from "./layout";
+import { breakable, setBreaches, SOLID, SPOTS, VENUE } from "./layout";
 import { crime, isSecurity } from "./security";
 import { say } from "./npc";
 import { linkCause, rootCause } from "./cause";
@@ -18,7 +18,7 @@ import { startRumour } from "./belief";
 export type RigId = string;
 export interface RigState { ready: number; step: number; next: number; by?: string; cause?: number;
   /** For the registered ones: how many times it's been done, when it must be over by, a thing it left lying about, a number of its own. */
-  n?: number; until?: number; item?: string; v?: number }
+  n?: number; until?: number; item?: string; v?: number; hx?: number }
 /** What a registered one's step is handed: where it's got to, and the usual ways on from there. */
 export interface RigCtx {
   id: RigId; r: RigState; at: { x: number; y: number }; step: number; tick: number;
@@ -75,6 +75,24 @@ export const people = (w: World, at: { x: number; y: number }, r: number, f: (a:
   Object.values(w.state.actors).filter((a) => free(w, a) && !a.fb && !a.off && a.npc!.job !== "dog" && dist(a, at) < r && f(a)).sort((p, q) => dist(p, at) - dist(q, at));
 const surname = (a: Actor) => (a.name.split(" ").pop() ?? "").toUpperCase();
 
+/** A hole you could crawl through, not drive a coach through. */
+export const CRAWL_R = 1.4;
+/** The ground's outer wall straight north of the van (within ten metres, and a wall that can be broken), where the bottle hits. */
+function wallBehind(at: { x: number; y: number }): { x: number; y: number } | null {
+  for (let y = at.y - 1; y > at.y - 10; y -= 0.25)
+    for (const wl of SOLID) {
+      if (!breakable(wl) || wl.w <= wl.h || y < wl.y || y > wl.y + wl.h || at.x < wl.x || at.x > wl.x + wl.w || !VENUE.inside(at.x, wl.y - 1)) continue;
+      // (Where nothing stands either side of it: a bench against the wall would make it a hole you can't get to.)
+      for (const dx of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3, 3.5, -3.5, 4, -4]) {
+        const x = at.x + dx;
+        if (x < wl.x + CRAWL_R + 0.3 || x > wl.x + wl.w - CRAWL_R - 0.3) continue;
+        const clear = !SOLID.some((o) => o !== wl && o.x < x + 0.9 && o.x + o.w > x - 0.9 && o.y < wl.y + wl.h + 2.5 && o.y + o.h > wl.y - 2.5 && !(o.y >= wl.y - 0.01 && o.y + o.h <= wl.y + wl.h + 0.01));
+        if (clear) return { x, y: wl.y + wl.h / 2 };
+      }
+      return null;
+    }
+  return null;
+}
 /** Set one off: by Grozz (a root), or by whatever knocked into it (a child of that). */
 function fire(w: World, id: RigId, by: string, cause: number): void {
   const r = (rigs(w)[id] ??= { ready: 0, step: 0, next: 0 });
@@ -177,7 +195,22 @@ export function stepRigs(w: World): void {
           if (rigReady(w, "pigeons_e")) fire(w, "pigeons_e", r.by!, link("THE PIGEONS GO UP"));
           // A fireball's worth a look.
           stim(w, "spectacle", at, { r: 48, secs: 28, cause: r.cause, cap: 3 });
-          next(3); break;
+          // (Owner, 4 Dec: "what's the purpose of exploding that van? Maybe it should create a hole that you can crawl
+          // through to get to the stadium?") The gas bottle goes off like a rocket, straight into the ground's outer wall.
+          const hole = wallBehind(at);
+          if (hole) { r.v = hole.y; r.hx = hole.x; emit({ rocket: true, tx: hole.x, ty: hole.y }); next(0.7); }
+          else { r.v = undefined; next(3); }
+          break;
+        }
+        if (step === 3 && r.v !== undefined) {
+          const hx = r.hx ?? at.x, hy = r.v;
+          st.breaches.push({ x: hx, y: hy, r: CRAWL_R, t: tick });
+          setBreaches(st.breaches);
+          for (const a of people(w, { x: hx, y: hy }, 3)) { a.downUntil = tick + 120; w.bus.emit({ type: "bowled", t: tick, who: a.id, by: r.by, x: a.x, y: a.y }); }
+          emit({ hole: true, x: hx, y: hy });
+          link("THE GAS BOTTLE GOES THROUGH THE WALL OF THE GROUND", { x: hx, y: hy });
+          stim(w, "spectacle", { x: hx, y: hy }, { r: 30, secs: 20, cause: r.cause, cap: 2 });
+          r.v = undefined; next(2.3); break;
         }
         // And burnt onions carry. Whoever's hungry follows his nose.
         stim(w, "smell", { x: at.x + 1.2, y: at.y + 0.8 }, { r: 26, secs: 24, cause: link("THE SMELL OF BURNT ONIONS"), cap: 2, what: "burnt burgers" });

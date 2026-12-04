@@ -1,0 +1,121 @@
+{
+ "name": "van-hole",
+ "seed": "qa-van",
+ "about": "Owner, 4 Dec: 'animate explosions with pixel lab, they look a bit stupid and basic' and 'what's the purpose of exploding that van? Maybe it should create a hole that you can crawl through to get to the stadium?' Turn the gas up, stand back: the PixelLab fireball, the bottle going over like a rocket into the ground's wall, the hole, and walking in through it.",
+ "film": true,
+ "filmFps": 12,
+ "everyMs": 600000,
+ "maxShots": 24,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ok'"
+  },
+  {
+   "do": "tp",
+   "x": 46,
+   "y": 56,
+   "settle": 2
+  },
+  {
+   "do": "option",
+   "match": "Turn the burger van"
+  },
+  {
+   "do": "eval",
+   "js": "window.__t0 = performance.now(); sc.pc.x = 50.5; sc.pc.y = 48.2; sc.pc.facing = Math.PI; return 'stood back between the van and the wall'"
+  },
+  {
+   "do": "wait",
+   "s": 1.75
+  },
+  {
+   "do": "shot",
+   "name": "boom-1"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "boom-2"
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "rocket"
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "hole-1"
+  },
+  {
+   "do": "wait",
+   "s": 0.35
+  },
+  {
+   "do": "shot",
+   "name": "hole-2"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "the-hole"
+  },
+  {
+   "do": "eval",
+   "js": "const b = sc.s.stadium.breaches[0]; sc.pc.x = b.x + 1.5; sc.pc.y = b.y + 4; return 'on the pavement by the hole'"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "from-outside"
+  },
+  {
+   "do": "eval",
+   "js": "const b = sc.s.stadium.breaches[0]; window.__hole = b; return b ? 'hole at ' + b.x.toFixed(1) + ',' + b.y.toFixed(1) + ' r ' + b.r : 'NO HOLE'"
+  },
+  {
+   "do": "eval",
+   "js": "const b = window.__hole; sc.setWalk(b.x, b.y - 3); return 'walking in'"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "crawling"
+  },
+  {
+   "do": "wait",
+   "s": 3.4
+  },
+  {
+   "do": "shot",
+   "name": "through"
+  },
+  {
+   "do": "eval",
+   "js": "return 'admitted ' + sc.s.stadium.admitted + ' at ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1)"
+  }
+ ]
+}

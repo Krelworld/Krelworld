@@ -21,6 +21,7 @@ import { BALL_COL, FEED, LAUNCH, LIFT, WORKS } from "./three/ballworks";
 /** What this needs of the scene. */
 export interface BallsHost {
   w: World; s: WorldState; P: Projection; pc: Actor; stage: Stage3D | null;
+  boom(x: number, y: number, m: number, z?: number): void;
   add: Phaser.GameObjects.GameObjectFactory; cameras: Phaser.Cameras.Scene2D.CameraManager; audio: Audio;
   lookAt: { x: number; y: number; until: number; max?: number } | null;
   spews: { x: number; y: number; t0: number }[];
@@ -437,6 +438,7 @@ export function ballsEvent(h: BallsHost, e: any): void {
       if (near) { h.cameras.main.flash(80); h.cameras.main.shake(350, 0.012); }
       a.play("gas_whoomph", byDist(e.x, e.y, 0.9, 90)); a.play("wall_crash", byDist(e.x, e.y, 0.6, 90), { rate: 0.8 }); later(500, () => a.play("crowd_ooh", 0.7));
       v.blast = { x: e.x, y: e.y, t0: now, tick: h.s.tick };
+      h.boom(e.x, e.y, 4.5, 0.3);
       const k = e.by ? h.s.actors[e.by] : undefined;
       v.thrown.clear(); for (const id of [...(e.thrown ?? []), ...(e.out ?? [])]) v.thrown.set(id, now);
       v.boots.push({ x: k ? k.x : e.x, y: k ? k.y : e.y, tick: h.s.tick }); if (v.boots.length > 6) v.boots.shift();

@@ -1,0 +1,27 @@
+{
+ "name": "van-look",
+ "seed": "qa-van",
+ "about": "The hole the gas bottle makes, seen from the pavement (a still; van-hole.json is the whole thing).",
+ "everyMs": 600000,
+ "maxShots": 4,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.breaches.push({x:44.5,y:44.5,r:1.4,t:sc.s.tick}); return 'hole'"
+  },
+  {
+   "do": "tp",
+   "x": 46,
+   "y": 48.5,
+   "settle": 3
+  },
+  {
+   "do": "shot",
+   "name": "hole"
+  }
+ ]
+}

@@ -3199,6 +3199,19 @@ export class StadiumScene extends Phaser.Scene {
         im.setTexture(tk).setPosition(Math.round(P.sx(wp.x, 45)), Math.round(P.sy(wp.x, 45, 0.75))).setDepth(dep).setVisible(true).setAlpha(1).setScale(P.standing && P.S === PPM ? 1 : P.S / PPM);
       } });
     });
+    // Explosions (PixelLab, owner 4 Dec: "animate explosions with pixel lab, they look a bit stupid and basic"): a
+    // flash, a rolling fireball, and it breaks up, 17 frames, drawn standing up where it went off.
+    this.booms = this.booms.filter((b) => performance.now() - b.t0 < StadiumScene.BOOM_MS * 17);
+    if (this.textures.exists("fx-explosion")) for (const b of this.booms) {
+      if (!onScreen(b.x, b.y, 40)) continue;
+      const id = `boom-${b.id}`, f = Math.min(16, Math.floor((performance.now() - b.t0) / StadiumScene.BOOM_MS));
+      things.push({ d: b.y + 0.5, draw: () => {}, spr: (dep) => {
+        let im = this.worldSprites.get(id);
+        if (!im) { im = this.add.image(0, 0, "fx-explosion", 0).setOrigin(0.5, 0.72); this.worldSprites.set(id, im); }
+        this.worldSeen.add(id);
+        (im as Phaser.GameObjects.Image).setFrame(f).setPosition(Math.round(P.sx(b.x, b.y)), Math.round(P.sy(b.x, b.y, b.z))).setDepth(dep + 5).setVisible(true).setAlpha(1).setScale((b.m * P.S) / 100);
+      } });
+    }
     // The lads' bottles under the filler at the far end of each pipe (hydroView.ts).
     if (this.textures.exists(RACK.key)) for (const r of drinkRacks(this.w)) {
       if (!onScreen(r.x, r.y)) continue;
@@ -5405,6 +5418,13 @@ export class StadiumScene extends Phaser.Scene {
   rigFlocks: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; birds: { dx: number; dy: number; ph: number; sp: number }[] }[] = [];
   rigFallen = new Map<string, number>();
   rigBooms: { x: number; y: number; t0: number; hiss?: boolean }[] = [];
+  /** PixelLab explosions going off: where, how many metres across, how high. */
+  booms: { id: number; x: number; y: number; z: number; m: number; t0: number }[] = [];
+  boomN = 0;
+  static BOOM_MS = 75;
+  boom(x: number, y: number, m: number, z = 0): void { this.booms.push({ id: this.boomN++, x, y, z, m, t0: performance.now() }); }
+  /** The gas bottle going over like a rocket, from the van to the wall. */
+  rockets: { x0: number; y0: number; x1: number; y1: number; t0: number }[] = [];
   rigG?: Phaser.GameObjects.Graphics;
   rigChalk?: Phaser.GameObjects.Text;
   /** Which placed picture each contraption is. */
@@ -5469,7 +5489,16 @@ export class StadiumScene extends Phaser.Scene {
     if (e.rig === "burger" && e.boom) {
       a.play("gas_whoomph", 1); this.cameras.main.shake(320, 0.008); this.trauma = Math.min(1, this.trauma + 0.4);
       this.rigBooms.push({ x: e.x, y: e.y - 0.8, t0: now });
+      this.boom(e.x, e.y - 1, 5.5);
       if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 3) this.pcLine = { text: "ME EYEBROWS!", until: now + 2200 };
+    }
+    if (e.rig === "burger" && e.rocket) { this.rockets.push({ x0: e.x, y0: e.y - 1, x1: e.tx, y1: e.ty, t0: now }); a.play("whoosh", 0.9, { rate: 0.7 }); }
+    if (e.rig === "burger" && e.hole) {
+      a.play("wall_crash", 1); a.play("gas_whoomph", 0.8, { rate: 0.8 }); this.cameras.main.shake(400, 0.012); this.trauma = Math.min(1, this.trauma + 0.5);
+      this.boom(e.x, e.y + 0.6, 4.5, 0.5);
+      // (The picture leans to it: the point of the bang is the way in it's made.)
+      if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 22) this.lookAt = { x: e.x, y: e.y, until: now + 3200, max: 9 };
+      if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 30) setTimeout(() => { this.pcLine = { text: ["There's a door. Sort of.", "Ooh. Shortcut.", "That's me in, then."][Math.floor(Math.random() * 3)], until: performance.now() + 2400 }; }, 1300);
     }
     if (e.rig === "board" && e.chalk) { a.play("chalk_scrawl", 0.9); this.pcLine = { text: "Heh. That'll do it.", until: now + 2000 }; }
   }
@@ -5496,6 +5525,32 @@ export class StadiumScene extends Phaser.Scene {
         g.fillStyle(0x15181c, 1).fillCircle(sx, sy, 3.4 * px); g.fillStyle(0xa8b0ba, 1).fillCircle(sx, sy, 2.4 * px);
       }
     }
+    // The hole the bottle made: a jagged black mouth in the wall, crawling height, with light from the ground beyond.
+    for (const b of this.s.stadium!.breaches) {
+      if (b.r >= 2 || Math.hypot(b.x - (this.pc?.x ?? 0), b.y - (this.pc?.y ?? 0)) > 40) continue;
+      const fy = b.y + 0.52, seed = Math.round(b.x * 7);
+      const jag = (i: number) => (((seed + i * 37) % 9) / 9 - 0.5) * 0.35;
+      const pts: { x: number; y: number }[] = [];
+      const N = 9;
+      for (let i = 0; i <= N; i++) { const a = Math.PI - (i / N) * Math.PI, x = b.x + Math.cos(a) * (b.r * 0.9 + jag(i)), z = Math.max(0, Math.sin(a) * (1.7 + jag(i + 3))); pts.push({ x: P.sx(x, fy), y: P.sy(x, fy, z) }); }
+      p3?.at(b.x, fy, 0.8);
+      g.fillStyle(0x060708, 1).fillPoints(pts as unknown as Phaser.Math.Vector2[], true);
+      const inner = pts.map((q) => ({ x: P.sx(b.x, fy) + (q.x - P.sx(b.x, fy)) * 0.55, y: P.sy(b.x, fy, 0.1) + (q.y - P.sy(b.x, fy, 0.1)) * 0.5 }));
+      g.fillStyle(0x3a4250, 0.8).fillPoints(inner as unknown as Phaser.Math.Vector2[], true);
+      g.lineStyle(2 * px, 0x8a8f96, 1).strokePoints(pts as unknown as Phaser.Math.Vector2[], false);
+    }
+    // The gas bottle, end over end on a tail of flame, from the van into the wall.
+    this.rockets = this.rockets.filter((r) => now - r.t0 < 700);
+    for (const r of this.rockets) {
+      const k = (now - r.t0) / 700;
+      for (let i = 0; i < 8; i++) {
+        const q = Math.max(0, k - i * 0.04), x = r.x0 + (r.x1 - r.x0) * q, y = r.y0 + (r.y1 - r.y0) * q, z = 1.2 + Math.sin(q * Math.PI) * 2.2;
+        p3?.at(x, y, z);
+        const sx = P.sx(x, y), sy = P.sy(x, y, z);
+        if (i === 0) { g.fillStyle(0x9aa3ad, 1).fillRect(sx - 3 * px, sy - 5 * px, 6 * px, 10 * px); g.fillStyle(0xd7263d, 1).fillRect(sx - 3 * px, sy - 5 * px, 6 * px, 3 * px); }
+        else g.fillStyle(i < 3 ? 0xffd23a : i < 5 ? 0xff7a1a : 0x555555, 0.9 - i * 0.1).fillCircle(sx, sy + 4 * px, (5 - i * 0.4) * px);
+      }
+    }
     // The gas: a hiss of heat haze, then the fireball and black smoke.
     this.rigBooms = this.rigBooms.filter((b) => now - b.t0 < (b.hiss ? 2000 : 5200));
     for (const b of this.rigBooms) {
@@ -5505,12 +5560,6 @@ export class StadiumScene extends Phaser.Scene {
       if (t < 0.15) g.fillStyle(0xffffff, 0.35 * (1 - t / 0.15)).fillRect(this.cameras.main.worldView.x, this.cameras.main.worldView.y, this.cameras.main.worldView.width, this.cameras.main.worldView.height);
       // Flames licking off the roof for a few seconds after.
       if (t > 0.4 && t < 4) for (let i = 0; i < 5; i++) { const f = 0.5 + 0.5 * Math.sin(now / 70 + i * 2.1); g.fillStyle(i % 2 ? 0xff9a2a : 0xffd23a, 0.75 * Math.min(1, (4 - t) / 1.2)).fillTriangle(sx + (i - 2) * 9 * px - 5 * px, sy + 4 * px, sx + (i - 2) * 9 * px + 5 * px, sy + 4 * px, sx + (i - 2) * 9 * px, sy - (10 + f * 14) * px); }
-      if (t < 0.7) {
-        const k = t / 0.7, r = (34 + k * 96) * px;
-        g.fillStyle(0xfff2a0, 0.9 * (1 - k)).fillCircle(sx, sy - k * 10 * px, r * 0.6);
-        g.fillStyle(0xff7a1a, 0.75 * (1 - k)).fillCircle(sx, sy - k * 14 * px, r);
-        g.fillStyle(0xd8361a, 0.5 * (1 - k)).fillCircle(sx + 6 * px, sy - k * 22 * px, r * 0.7);
-      }
       for (let i = 0; i < 9; i++) {
         const k = Math.max(0, Math.min(1, (t - 0.2 - i * 0.12) / 3.6));
         if (k <= 0) continue;

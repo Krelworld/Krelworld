@@ -565,10 +565,17 @@ export function mayPass(w: World, a: Actor, gate: string): boolean {
     const guarded = (!!st.detainedUntil || !!st.custody) && !!chief && !chief.dead && chief.downUntil <= s.tick && !chief.hiddenIn && Math.hypot(chief.x - a.x, chief.y - a.y) < 9;
     return !guarded;
   }
+  // The side gate: open to him the moment none of its three is stood at it (flattened, lured off, dead, away to a problem).
+  if (gate === "sidegate") return !sideGuards(w).length;
   if (gate === "playersdoor") return [a.hand, ...a.pockets].some((id) => id && w.state.items[id]?.def === "kit_card");
   // The staff door: the doorman waves through whoever's dressed for it (roles.ts) and he's let in.
   if (gate === "staffdoor") return opens(appearance(w.state, a).role, "staffdoor") && st.doorPass === a.id;
   return false;
 }
 
+/** The side gate's stewards who are on it just now: up, at their post and minding it. */
+export function sideGuards(w: World): Actor[] {
+  const s = w.state, g = SPOTS.sideGate;
+  return Object.values(s.actors).filter((a) => a.npc?.job === "gateguard" && !a.dead && !a.hiddenIn && a.downUntil <= s.tick && !a.heldBy && Math.hypot(a.x - g.x, a.y - g.y) < 4.5 && (a.npc.post ? Math.hypot(a.npc.post.x - g.x, a.npc.post.y - g.y) < 4 : false));
+}
 export function areaIds(): string[] { return AREAS.map((x) => x.id); }

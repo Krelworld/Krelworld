@@ -1,0 +1,24 @@
+{
+ "name": "side-gate",
+ "seed": "qa-side",
+ "about": "Owner, 4 Dec: 'one of the entrances to the stadium should merely be guarded by two or three stewards, so if you dispose of them or distract or disperse them you can get in.' The side gate at the west end: three stewards, no turnstile. He walks up and is told; then (set up by script, not fought) the three are put on the floor, and he walks in.",
+ "everyMs": 600000,
+ "maxShots": 12,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); return 'ok'" },
+  { "do": "tp", "x": -40, "y": 52, "settle": 2 },
+  { "do": "shot", "name": "the-gate" },
+  { "do": "walk", "x": -44.3, "y": 47.6, "r": 0.5, "max": 12 },
+  { "do": "hold", "keys": "W", "s": 1.2 },
+  { "do": "wait", "s": 2 },
+  { "do": "shot", "name": "told" },
+  { "do": "eval", "js": "const g = Object.values(sc.s.actors).filter(a => a.npc && a.npc.job === 'gateguard' && Math.hypot(a.x + 44.5, a.y - 46) < 4); for (const a of g) { a.downUntil = sc.s.tick + 60 * 90; } return g.length + ' stewards put down (script)'" },
+  { "do": "wait", "s": 1 },
+  { "do": "shot", "name": "down" },
+  { "do": "hold", "keys": "W", "s": 2.5 },
+  { "do": "wait", "s": 0.5 },
+  { "do": "shot", "name": "in" },
+  { "do": "eval", "js": "return 'admitted ' + sc.s.stadium.admitted + ' at ' + sc.pc.x.toFixed(1) + ',' + sc.pc.y.toFixed(1)" }
+ ]
+}

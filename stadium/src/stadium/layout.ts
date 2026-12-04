@@ -103,7 +103,9 @@ const wall = (x0: number, y0: number, x1: number, y1: number, h3 = 3, colour = W
 /** Solid things. Gaps in these lists are doorways. */
 const QF_WALLS: Wall[] = [
   // Outer wall, south side, with turnstiles in the middle and a staff door at the east end.
-  wall(-57, 44, -9, 45), wall(9, 44, 56, 45),
+  // (The side gate at the west end: no turnstile, three stewards. Owner, 4 Dec: "one of the entrances to the stadium
+  // should merely be guarded by two or three stewards, so if you dispose of them or distract or disperse them you can get in".)
+  wall(-57, 44, -46, 45), wall(-46, 44, -43, 45, 2.2, 0x50607a, 0x6a7a94, "sidegate"), wall(-43, 44, -9, 45), wall(9, 44, 56, 45),
   wall(-9, 44, -7.5, 45), wall(-4.5, 44, -3, 45), wall(3, 44, 4.5, 45), wall(7.5, 44, 9, 45),
   wall(-7.5, 44, -4.5, 45, 1.2, 0x5a6270, 0x7a8290, "turnstile1"),
   wall(-3, 44, 3, 45, 1.2, 0x5a6270, 0x7a8290, "turnstile2"),
@@ -371,6 +373,9 @@ const QF_SPOTS = {
   merchSeller: { x: -21, y: 46.2 },
   doorPost: { x: 59.5, y: 48.6 },
   gatePost: { x: 60, y: -36.6 },
+  /** The side gate's middle, and where its three stewards stand (in front of it, on the pavement). */
+  sideGate: { x: -44.5, y: 44.5 },
+  sidePosts: [{ x: -45.6, y: 46.1 }, { x: -44.5, y: 46.5 }, { x: -43.4, y: 46.1 }],
   gateInspect: { x: 71.2, y: -44.8 },
   corridorPost: { x: 0, y: -43 },
   chiefDesk: { x: 34, y: -55 },
@@ -487,7 +492,7 @@ function mirrorSpots(sp: Spots): Spots {
 
 const QF_LABELS: Venue["labels"] = [
   ["THE THREE LIONS", -48, 72, 13], ["TICKETS", 21, 50.6], ["MERCHANDISE", -21, 50.6], ["TURNSTILES", 0, 46.2],
-  ["STAFF ENTRANCE", 59.5, 52.4], ["STEWARDS", 82, 54], ["SERVICE GATE", 66, -48], ["LOADING BAY", 50, -54],
+  ["STAFF ENTRANCE", 59.5, 52.4], ["SIDE GATE", -44.5, 48.2], ["STEWARDS", 82, 54], ["SERVICE GATE", 66, -48], ["LOADING BAY", 50, -54],
   ["SECURITY", 34, -51], ["ENGLAND", -17, -50], ["AWAY", 17, -50], ["OFFICIALS", 0, -50.5], ["KITCHEN", -34, -50],
   ["SECOND HAND ROSE", -11, 64.5], ["ARMY & NAVY", 15, 64.5], ["CASH KINGS", 36, 69.5], ["SNACKS", 30, 40.4],
   ["BAR", -13, 40.6], ["GENTS", 10, 39.6], ["CAR PARK", 43, 72], ["TOILETS", -58, 67], ["TEAM HOTEL", 83, -30, 12],

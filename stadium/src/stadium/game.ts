@@ -12,7 +12,7 @@ import { stepVitals, watchLetGo, watchVitals } from "./vitals";
 import { installMaim } from "./maim";
 import { installBlades, stepBlades, watchBlades } from "./blades";
 import { newCampaign, type Campaign } from "./campaign";
-import { mayPass, newNpc, resetPathBudget, say, secs, spawnFan, spawnStaff, stepNpc } from "./npc";
+import { mayPass, newNpc, resetPathBudget, say, secs, sideGuards, spawnFan, spawnStaff, stepNpc } from "./npc";
 import { installBetting, installSettlement } from "./betting";
 import { installPolice, stepTipoffs } from "./police";
 import { createDog, installDog, stepDog } from "./dog";
@@ -154,6 +154,8 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   [-6, 0, 6].forEach((x, i) => staff("turnstile", "steward", ["Steward Dennis", "Steward Pauline", "Steward Gary"][i], { x, y: 43.1 }, S));
   staff("doorguard", "steward", "Steward Clive", SPOTS.doorPost, S);
   staff("gateguard", "steward", "Steward Mick", SPOTS.gatePost, E);
+  // The side gate: three of them and no turnstile. Gone from it, however they went, and it's open (npc.ts mayPass).
+  SPOTS.sidePosts.forEach((p, i) => staff("gateguard", "steward", ["Steward Barry", "Steward Wayne", "Steward Trev"][i], p, S));
   const pitchPosts = [[-24, 27.4, S], [0, 27.4, S], [24, 27.4, S], [-24, -27.4, N], [24, -27.4, N], [-40.6, -10, W], [-40.6, 10, W], [40.6, 0, E]] as const;
   pitchPosts.forEach(([x, y, f], i) => staff("pitchsteward", "steward", `Steward ${["Ken", "Lorraine", "Phil", "Jim", "Ray", "Sandra", "Tony", "Bob"][i]}`, { x, y }, f));
   staff("patrol", "steward", "Steward Alan", VENUE.patrolLoop[0], E);
@@ -400,11 +402,24 @@ function softClock(w: World): void {
   for (const id in st.dosed) st.dosed[id].at++;
 }
 
+/** Up to the side gate while its stewards are on it: one of them says so (and it's open once they're not). */
+function sideGateWord(w: World): void {
+  const s = w.state, st = s.stadium!, pc = s.actors[st.pc];
+  if (!pc || s.tick % 20 !== 0 || st.admitted || !SPOTS.sideGate || Math.hypot(pc.x - SPOTS.sideGate.x, pc.y - SPOTS.sideGate.y) > 2.6) return;
+  if (s.tick < (st.flags.sideSaidAt ?? -9999) + 60 * 12) return;
+  const gs = sideGuards(w);
+  if (!gs.length) return;
+  st.flags.sideSaidAt = s.tick;
+  say(w, gs[0], pick(s.rng.world, ["Turnstiles are round the front, pal.", "Not this way, mate. Staff and deliveries.", "Nice try. Front, with a ticket.", "Where d'you think you're going, fatty?"]), 2.5);
+  w.bus.emit({ type: "side_gate_refused", t: s.tick, by: gs[0].id, n: gs.length });
+}
+
 function stepInner(g: Game): void {
   const w = g.w, s = w.state, st = s.stadium!;
   setBreaches(st.breaches);
   resetPathBudget();
   softClock(w);
+  sideGateWord(w);
   const t = secs(w);
 
   // Supporters keep arriving until just after kick-off.

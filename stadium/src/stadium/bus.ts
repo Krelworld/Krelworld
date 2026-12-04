@@ -309,7 +309,7 @@ export function driveBus(w: World, v: Vehicle, pc: Actor): void {
     if (ap.team === v.team || ap.role === "footballer") st.gates.servicegate = { until: s.tick + 60 * 4, for: null };
     else if (!(st.gates.servicegate && st.gates.servicegate.until > s.tick)) {
       st.flags.gateRefused = 1;
-      const guard = Object.values(s.actors).find((a) => a.npc?.job === "gateguard");
+      const guard = Object.values(s.actors).find((a) => a.npc?.job === "gateguard" && Math.hypot(a.x - SPOTS.serviceGate.x, a.y - SPOTS.serviceGate.y) < 20);
       if (guard) { say(w, guard, "That's not the driver!"); crime(w, pc, "stealing the team bus", 2); }
     }
   }

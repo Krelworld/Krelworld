@@ -75,7 +75,7 @@ export function leavePost(w: World, a: Actor, cause: number, secs: number, why: 
     c = linkCause(w, cause, "STAFF DOOR LEFT PROPPED OPEN", post, "access") || c;
   } else if (n.job === "police" && dist(post!, SPOTS.policeVan) < 6) c = linkCause(w, cause, "THE POLICE VAN LEFT UNWATCHED", post, "access") || c;
   else if (n.job === "pitchsteward") c = linkCause(w, cause, "A GAP ON THE TOUCHLINE", post, "access") || c;
-  else if (n.job === "gateguard") c = linkCause(w, cause, "SERVICE GATE LEFT UNWATCHED", post, "access") || c;
+  else if (n.job === "gateguard") c = linkCause(w, cause, dist(post!, SPOTS.sideGate) < 5 ? "A STEWARD OFF THE SIDE GATE" : "SERVICE GATE LEFT UNWATCHED", post, "access") || c;
   else if (n.job === "corridor") c = linkCause(w, cause, "TUNNEL CORRIDOR LEFT UNWATCHED", post, "access") || c;
   return c;
 }

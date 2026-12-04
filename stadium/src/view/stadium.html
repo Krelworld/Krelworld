@@ -138,6 +138,11 @@
   #ticker .src { flex: none; display: flex; align-items: center; padding: 6px 9px; font: 800 13px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; background: var(--night2); color: var(--dim); }
   #ticker .line.big .src { background: var(--bug); color: var(--bugink); }
   #ticker .txt { padding: 7px 12px; font: 600 16px/1.25 var(--display); letter-spacing: 0.01em; text-wrap: pretty; }
+  /* Sat watching, under a close shot: the names, as television's lower third. It heads the commentators' line (one box). */
+  #ticker.tv { gap: 0 !important; }
+  #ticker .line.cap { background: var(--bug); max-width: 100%; }
+  #ticker.tv .line:not(.cap) { align-self: stretch; }
+  #ticker .line.cap .txt { padding: 5px 9px 4px; color: var(--bugink); font: 800 15px/1.1 var(--display) !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; text-wrap: balance; }
   @keyframes strap { from { transform: translateX(-12px); opacity: 0; } }
 
   /* The report's phone layout: stick lower left; one action lower right with a small Instinct above

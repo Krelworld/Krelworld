@@ -493,6 +493,7 @@ export class StadiumScene extends Phaser.Scene {
   /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
   newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
     this.quickPending = false; this.hideDead?.(); this.hl.reset(); document.querySelector("#intro .goals2 li")?.classList.remove("done");
+    this.htSkipped = false; // (a new match has its own half-time to skip: it was skipped once in a sitting, and never again)
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     setPace({ kickoffAt, calm: true, soft: true });
@@ -523,7 +524,7 @@ export class StadiumScene extends Phaser.Scene {
     // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
     w.bus.on(guarded("sounds", (e) => this.sounds(e)));
     this.broadcast.reset(); this.shotNow = null;
-    w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speed, !!this.pc?.seated && !this.s.stadium!.ending)));
+    w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speedBack?.to ?? (this.pc?.seated && this.speed === 1 ? this.chosenSpeed : this.speed), !!this.pc?.seated && !this.s.stadium!.ending)));
     w.bus.on(guarded("events", (e) => {
       this.reactTo(e);
       this.rigEvent(e); prankEvent(this, e);
@@ -553,6 +554,11 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "say" && this.detain?.open && this.s.actors[e.by]?.npc?.job === "chief") this.detain.line(e.text);
       if (e.type === "action" && e.action.actor === this.s.stadium!.pc && (e.action.verb === "talk" || e.action.verb === "threaten" || e.action.verb === "bribe") && e.action.target?.k === "actor") this.talkedTo = { id: e.action.target.id, at: performance.now() };
       if (e.type === "caught") this.setSpeed(1);
+      // (Sat watching, the speed is the one he chose: it comes down only while the picture is on a goal, a killing or
+      // the referee going down, broadcast.ts, and goes back the moment that shot ends. Owner, 4 Dec: "2x/4x staying on".
+      // The audit: 4x for 39 s of 90. (Not for the ball landing on him either: filmed, that was 4.4 s of 1x for a ball
+      // he can do what he likes with at any speed.)
+      else if (this.pc?.seated) { if (this.broadcast.slow) this.dropSpeed(0); }
       else if (e.type === "fb_goal" || e.type === "fb_foul" && e.penalty) this.dropSpeed(9000);
       this.finale.event(e);
       // Watching sped up: anything worth seeing brings it back to normal (a shot, the woodwork, a card,
@@ -561,7 +567,7 @@ export class StadiumScene extends Phaser.Scene {
       // so often that 4x ran at 2x. Critic, 3 Dec.)
       const big = (e.type === "fb_mutilate" || e.type === "fb_headstamp") && e.n === 0 || ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
       if (e.type === "fb_ref_down") this.refDownSeen = true;
-      if (this.speed > 1 && !this.s.stadium!.custody && big) this.dropSpeed(5000); // (Not for every shot and save any more: he chose the speed. 4 Dec.)
+      if (this.speed > 1 && !this.s.stadium!.custody && big && !this.pc?.seated) this.dropSpeed(5000); // (Not for every shot and save any more: he chose the speed. 4 Dec.)
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
@@ -2004,7 +2010,7 @@ export class StadiumScene extends Phaser.Scene {
     const w = this.scale.width, h = this.scale.height;
     // Sat watching: a TV camera on the ball, close enough to read the players (34 m across); the zoom
     // button steps in closer (26 m) or out to the whole pitch (60 m).
-    if (this.pc?.seated) { const span = ballsSeat(this)?.span ?? this.shotNow?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)]; return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
+    if (this.pc?.seated) { const wide = [34, 26, 60][Math.min(this.zoomLevel, 2)], sh = this.shotNow, span = ballsSeat(this)?.span ?? (sh ? sh.span + (wide - sh.span) * (sh.out ?? 0) : wide); return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
     // Whole screen pixels per art pixel, so every pixel of the art is the same size; a bigger screen shows more.
     const steps = zoomSteps();
     if (this.cine && !this.pc?.seated) return Math.max(1, steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd);
@@ -2096,8 +2102,13 @@ export class StadiumScene extends Phaser.Scene {
       if (ultraOn) { this.hitStopUntil = Math.min(this.hitStopUntil, now + 60); this.trauma = Math.min(this.trauma, 0.3); this.kick = { x: 0, y: 0 }; this.cameras.main.shakeEffect?.reset(); }
       const slow = ultraOn ? ULTRA_SLOW : now < this.reflexUntil ? 0.22 : now < this.slowUntil ? 0.3 : eye ? 0.2 : 1;
       // (Skipping to kick-off: as many steps as fit in most of a frame, whatever the phone can manage.)
+      // (The half-time skip too. This loop stepped only before kick-off, and while a skip is on nothing else steps: sat
+      // watching, the break stood still at 16x until he tapped. His phone, 4 Dec: "tick has not moved for 4078 ms".)
       // (The quick start's run to kick-off takes more of each frame: nothing is worth watching at that speed.)
-      if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === "pre") { stepGame(this.game2); ann.tick(); this.applyInput(); } }
+      // (And the skip ends here, the frame its phase does, not in the HUD's check: that runs on every sixth tick, and a
+      // skip that had stopped stepping on any other tick stood still for good. Filmed, 4 Dec: the second half's restart
+      // frozen at 16x until the watchdog.)
+      if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === this.skipPhase) { stepGame(this.game2); ann.tick(); this.applyInput(); } if (this.skipping && (this.s.match?.phase !== this.skipPhase || st.ending)) this.stopSkip(); }
       else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
     });
@@ -4496,10 +4507,15 @@ export class StadiumScene extends Phaser.Scene {
       // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.
       // (A special ball's own moment, ballsView's, comes first: the two never fight over the picture.)
       const shot = this.shotNow = two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
-      if (shot) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
+      // (On the way back out to the ordinary picture, `out`, the place is the ball's already and only the width is the shot's.)
+      if (shot && shot.out === undefined) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
+      if (this.broadcast.slow && this.speed > 1 && this.speed <= 4) this.dropSpeed(0);
+      // The names under the shot: who did it to whom, who was carded, who scored (the ticker's own top row).
+      { const cap = this.broadcast.caption; if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapAt = performance.now(); this.renderTicker(); } }
     } else if (pc) {
       if (this.shotNow) { this.shotNow = null; this.broadcast.reset(); }
+      if (this.tvCap) { this.tvCap = ""; this.renderTicker(); }
       // Lead where you're going, and lean toward anyone chasing you, so they're on screen sooner.
       let lx = pc.vx * 0.55, ly = pc.vy * 0.55;
       const ch = this.pursuers.filter((a) => Math.hypot(a.x - pc.x, a.y - pc.y) < 28);
@@ -5470,7 +5486,7 @@ export class StadiumScene extends Phaser.Scene {
     const changed = (job?.id ?? "") !== (this.job?.id ?? "");
     this.job = job;
     if (!job || !changed) return;
-    if (job.urgent && this.speed > 1 && !this.s.stadium!.custody) this.setSpeed(1);
+    if (job.urgent && this.speed > 1 && !this.s.stadium!.custody) this.dropSpeed(3500); // (long enough to read its strap; then his speed again)
     if (now - this.jobAt < 25000 && !job.urgent) return;
     if (!$("chainStrap").hidden) return;
     this.jobAt = now;
@@ -6273,15 +6289,20 @@ export class StadiumScene extends Phaser.Scene {
       const canFast = !!pc.seated;
       $("speed").hidden = !canFast; $("speed").classList.toggle("seated", canFast);
       const back = this.speedBack;
-      if (back && canFast && this.speed === 1 && performance.now() >= back.at && !this.pausers().length && !st.custody && !this.broadcast.on && !this.sceneOn) this.setSpeed(back.to);
+      // (Back the moment the shot it came down for ends, not once every cut is over: a card's shot is watched at his speed.)
+      if (back && canFast && this.speed === 1 && performance.now() >= back.at && !this.pausers().length && !st.custody && !this.broadcast.slow && !this.sceneOn) this.setSpeed(back.to);
       // (Owner, 4 Dec: "when you press the 2x or 4x buttons they only last as long as the play then revert to 1x". A cut,
       // a call, a goal brought it down to 1x and nothing put it back. The speed he chose holds while he sits: whatever
       // drops it for a moment, it comes back once nothing is being shown.)
-      else if (!back && canFast && this.chosenSpeed > 1 && this.speed === 1 && !this.pausers().length && !st.custody && !this.broadcast.on && !this.sceneOn && !this.cine && performance.now() >= this.holdNormalUntil) this.setSpeed(this.chosenSpeed);
+      else if (!back && canFast && this.chosenSpeed > 1 && this.speed === 1 && !this.pausers().length && !st.custody && !this.broadcast.slow && !this.sceneOn && !this.cine && performance.now() >= this.holdNormalUntil) this.setSpeed(this.chosenSpeed);
       if (!canFast) this.chosenSpeed = 1;
       if (!canFast && this.speed > 1 && !st.custody && !this.skipping) this.setSpeed(1); // (fast-forward only; a pause for the bag or a call stays a pause)
       // A skip to kick-off ends at the whistle, or when somebody has hold of him, or the day is over.
-      if (this.skipping && (this.speed !== 16 || this.pausers().length > 0 || this.s.match?.phase !== this.skipPhase || !!pc.heldBy || !!st.custody || !!st.ending || !!st.detainedUntil)) this.stopSkip();
+      if (this.skipping && (this.speed !== 16 || this.pausers().length > 0 || this.s.match?.phase !== this.skipPhase || !!pc.heldBy || !!st.custody || !!st.ending || !!st.detainedUntil)) { const paused = this.skipPhase === "break" && this.pausers().length > 0; this.stopSkip(); if (paused) this.htSkipped = false; }
+      // (A call in the middle of the half-time skip paused it, and when the call ended the speed it handed back was the
+      // skip's: the second half kicked off at 16x. Seen in the half-time film, 4 Dec. Sixteen is the skip's speed and
+      // nobody else's; and a skip a call broke into carries on after it.)
+      if (this.speed === 16 && !this.skipping) this.setSpeed(1);
       // Half-time, sat watching: two and a half minutes of an empty pitch (the match audit, 4 Dec). It goes by at the
       // skip's speed by itself, once; a tap stops it, for anyone who stayed sat to plan the second half.
       { const m0 = this.s.match; if (m0 && m0.phase === "break" && m0.period === 1 && pc.seated && !this.htSkipped && !this.sceneOn && !this.broadcast.on && !this.pausers().length) { this.htSkipped = true; this.skipToKickoff(); } }
@@ -6385,15 +6406,28 @@ export class StadiumScene extends Phaser.Scene {
     clearTimeout(this.lineTimer);
     this.lineTimer = window.setTimeout(() => { this.lines = []; this.renderTicker(); }, ms ?? (big ? 6000 : 4000));
   }
+  /** The broadcast's caption under a close shot (broadcast.ts): the names. It is the ticker's own top row, and the
+   *  commentators' line goes under it without its tag, so the two are one piece of writing, not two. */
+  tvCap = ""; tvCapUp = ""; tvCapAt = 0;
   renderTicker() {
     const el = $("ticker");
     el.textContent = "";
+    const cap = this.tvCap;
+    el.classList.toggle("tv", !!cap);
+    if (cap) { const d = document.createElement("div"); d.className = "line cap"; const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = cap; if (cap === this.tvCapUp) d.style.animation = "none"; d.appendChild(tx); el.appendChild(d); }
+    this.tvCapUp = cap;
     this.lines.forEach((l, i) => {
+      // (A line the commentators were already on when the caption came up is about something else: "GOAL · TRIPPETT"
+      // over "VAR has looked at it" read as one thing. It goes on being said; it is not written under the names.)
+      if (cap && l.src === "Commentary" && ((this as any).lineShownAt ?? 0) < this.tvCapAt - 500) return;
       const d = document.createElement("div");
       d.className = "line" + (l.big ? " big" : "");
       const sp = document.createElement("span"); sp.className = "src"; sp.textContent = l.src;
       const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = l.text;
-      d.appendChild(sp); d.appendChild(tx);
+      if (!cap || l.src !== "Commentary") d.appendChild(sp);
+      // (A line already up does not slide in again when the caption over it changes.)
+      if (performance.now() - ((this as any).lineShownAt ?? 0) > 300) d.style.animation = "none";
+      d.appendChild(tx);
       el.appendChild(d);
     });
   }
@@ -6449,7 +6483,8 @@ export class StadiumScene extends Phaser.Scene {
     this.walkTo = null; this.pursue = null;
     this.setSpeed(16);
     const el = $("skipStrap"); el.hidden = false;
-    const stop = () => this.stopSkip();
+    // (A tap stops it for good; a tap on a call or a sheet that has come up over it is not that tap.)
+    const stop = () => { const paused = ht && this.pausers().length > 0; this.stopSkip(); if (paused) this.htSkipped = false; };
     window.addEventListener("pointerdown", stop, { once: true, capture: true });
     this.skipStop = () => window.removeEventListener("pointerdown", stop, true);
   }
@@ -6473,8 +6508,12 @@ export class StadiumScene extends Phaser.Scene {
     this.holdNormalUntil = Math.max(this.holdNormalUntil, performance.now() + ms);
     const to = this.speedBack?.to ?? this.speed;
     if (to <= 1 || to > 4) { if (this.speed > 1) this.setSpeed(1); return; }
+    const at = Math.max(this.speedBack?.at ?? 0, performance.now() + ms);
     this.setSpeed(1);
-    this.speedBack = { to, at: performance.now() + ms };
+    this.speedBack = { to, at };
+    // (The button he pressed stays lit: it is still his speed, and it is coming back. The audit, 4 Dec: "pressing 4x
+    // read back as 1x at once".)
+    for (const o of [1, 2, 4]) $("sp" + o).setAttribute("aria-pressed", String(o === to));
   }
   setSpeed(n: number) {
     this.speedBack = null;
@@ -6636,7 +6675,7 @@ export class StadiumScene extends Phaser.Scene {
     const state = this.healthState();
     if (f.kind === "loop") restartLoop(this.game.loop as never);
     else if (f.kind === "pause") this.freeClock();
-    else if (f.kind === "sim") { this.hitStopUntil = 0; this.reflexUntil = 0; this.slowUntil = 0; this.stepper = new Stepper(); this.stepper.timeScale = this.speed; }
+    else if (f.kind === "sim") { this.stopSkip(); this.hitStopUntil = 0; this.reflexUntil = 0; this.slowUntil = 0; this.stepper = new Stepper(); this.stepper.timeScale = this.speed; } // (a skip that is not stepping hands the clock back to the stepper)
     else if (f.kind === "call") { for (const el of Array.from(document.querySelectorAll<HTMLElement>("#app > .call"))) this.endCall(el); this.callOn = false; this.freeClock(); }
     else if (f.kind === "scene") this.endScene();
     report(f.kind, f.msg, state);
@@ -8494,7 +8533,7 @@ export class StadiumScene extends Phaser.Scene {
     $("viewBtn").addEventListener("click", () => this.cycleDriveView());
     $("hornBtn").addEventListener("click", () => this.honk());
     $("menuBtn").addEventListener("click", () => (StadiumScene.MENUS.has(this.sheetKind ?? "") ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
-    for (const n of [1, 2, 4]) $("sp" + n).addEventListener("click", () => { this.chosenSpeed = n; this.setSpeed(n); });
+    for (const n of [1, 2, 4]) $("sp" + n).addEventListener("click", () => { this.chosenSpeed = n; this.broadcast.unslow(); this.setSpeed(n); }); // (his at once, whatever shot is up)
     const onSheetClick = (ev: Event) => {
       const b = (ev.target as HTMLElement).closest("button") as HTMLButtonElement | null;
       if (!b) return;

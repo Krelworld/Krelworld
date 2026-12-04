@@ -1,0 +1,183 @@
+{
+ "name": "watch-cuts",
+ "seed": "raid-a",
+ "about": "How a match is watched (owner, 4 Dec: 'cut-aways slower', captions 'with players named', '2x/4x staying on'). Sat in the stand, England wired on the kill talk with two knives. A minute at 1x with the camera, the speed and the caption sampled every frame: one incident is one sequence (the run-up, the blow, the hold, VAR), the names under it, the way back to the ball. Then 4x for a minute: what speed it ran at.",
+ "everyMs": 5000,
+ "maxShots": 90,
+ "film": true,
+ "filmFps": 5,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__bs0=sc.broadcast.shown.length; window.__cam=[]; window.__ev=[]; window.__caps=[]; window.__sp=[]; const ss=sc.setSpeed.bind(sc); sc.setSpeed=(n)=>{ if(n!==sc.speed) window.__sp.push(((performance.now()-window.__T0)/1000).toFixed(1)+' '+sc.speed+'>'+n+(sc.broadcast.slow?' shot:'+sc.broadcast.shown[sc.broadcast.shown.length-1].key:'')+(sc.sceneOn?' scene':'')+(sc.skipping?' skip':'')+' from '+(new Error().stack||'').split('\\n').slice(2,5).map(l=>(l.match(/:(\\d+:\\d+)\\)?$/)||[])[1]).join(',')); ss(n); }; window.__hard=[]; const tc=sc.broadcast.takeCut.bind(sc.broadcast); sc.broadcast.takeCut=()=>{ const c=tc(); if(c) window.__hard.push(((performance.now()-window.__T0)/1000).toFixed(1)); return c; }; window.__tk=(at)=>{ const c=window.__cam, t=at-window.__T0; let b=c[0]; for(const x of c){ if(x.t<=t) b=x; else break; } return b?b.tick:0; }; const cam=sc.cameras.main; let lastCap=''; const loop=()=>{ const t=(performance.now()-window.__T0)|0; const tk=document.getElementById('ticker'); const cap=sc.tvCap||''; if(cap!==lastCap){ lastCap=cap; window.__caps.push((t/1000).toFixed(1)+' tick '+sc.s.tick+' ['+cap+'] ticker={'+[...tk.children].map(d=>d.className+':'+d.textContent).join(' | ')+'}'); } window.__cam.push({t, x:cam.midPoint.x|0, y:cam.midPoint.y|0, z:+cam.zoom.toFixed(2), sp:sc.speed, lit:[1,2,4].find(n=>document.getElementById('sp'+n).getAttribute('aria-pressed')==='true'), tick:sc.s.tick, b:sc.broadcast.on?1:0, slow:sc.broadcast.slow?1:0, scene:!!sc.sceneOn}); window.__camRaf=requestAnimationFrame(loop); }; loop(); sc.w.bus.on(e=>{ if(/^fb_(goal|stabbed|assault|mutilate|headstamp|var_start|var_end|ref_down|rage)$/.test(e.type)||(e.type==='fb_foul'&&e.card&&e.card!=='none')) window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.on?(sc.s.actors[e.on]?.name||e.on):'', e.kind||e.card||e.how||e.reason||'', sc.speed].join(' ')); }); return window.__wired(2,0)"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 90
+  },
+  {
+   "do": "shot",
+   "name": "stab-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "stab-1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "stab-2.5"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "stab-4.5"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "stab-7"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "stab-10"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "stab-13"
+  },
+  {
+   "do": "wait",
+   "s": 30
+  },
+  {
+   "do": "eval",
+   "js": "const S=sc.broadcast.shown.slice(window.__bs0); return 'SHOTS '+S.map(x=>(x.more?'+':'')+x.key+'@'+((x.at-window.__T0)/1000).toFixed(1)+'/tick'+window.__tk(x.at)).join(' ')+' || HARD CUTS '+window.__hard.length+': '+window.__hard.join(' ')"
+  },
+  {
+   "do": "eval",
+   "js": "return 'EV '+window.__ev.join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "return 'CAPS '+window.__caps.join('\\n')"
+  },
+  {
+   "do": "eval",
+   "js": "const c=window.__cam; let cuts=[]; for(let i=1;i<c.length;i++){ const d=Math.hypot(c[i].x-c[i-1].x,c[i].y-c[i-1].y); if(d>60||Math.abs(c[i].z-c[i-1].z)>0.15) cuts.push((c[i].t/1000).toFixed(1)+(c[i].b?'B':'')+'z'+c[i-1].z+'>'+c[i].z); } const secs=c[c.length-1].t/1000; window.__n1=c.length; window.__h1=window.__hard.length; return 'CUTS '+cuts.length+' over '+secs.toFixed(0)+'s ('+(cuts.length*60/secs).toFixed(1)+' a minute): '+cuts.join(' ')"
+  },
+  {
+   "do": "click",
+   "sel": "#sp4"
+  },
+  {
+   "do": "eval",
+   "js": "window.__T4=performance.now(); return 'speed '+sc.speed+' chosen '+sc.chosenSpeed"
+  },
+  {
+   "do": "wait",
+   "s": 60
+  },
+  {
+   "do": "eval",
+   "js": "const c=window.__cam.filter(x=>x.t>window.__T4-window.__T0); let runs=[], cur=null, at={1:0,2:0,4:0}, lit={1:0,2:0,4:0}; for(let i=1;i<c.length;i++){ const x=c[i], dt=x.t-c[i-1].t; at[x.sp]=(at[x.sp]||0)+dt; lit[x.lit]=(lit[x.lit]||0)+dt; if(!cur||cur.sp!==x.sp){ cur={sp:x.sp,from:(x.t/1000).toFixed(1),slow:x.slow}; runs.push(cur);} } return 'SPEED RUNS '+runs.map(r=>r.sp+'x@'+r.from+(r.slow?'(shot)':'')).join(' ')+' | seconds at 1x '+(at[1]/1000).toFixed(1)+', 2x '+(at[2]/1000).toFixed(1)+', 4x '+(at[4]/1000).toFixed(1)+' | button lit 1x '+(lit[1]/1000).toFixed(1)+' s, 4x '+(lit[4]/1000).toFixed(1)+' s | chosen '+sc.chosenSpeed"
+  },
+  {
+   "do": "eval",
+   "js": "const S=sc.broadcast.shown.slice(window.__bs0).filter(x=>x.at>window.__T4); return 'SHOTS4 '+S.map(x=>(x.more?'+':'')+x.key+'@'+((x.at-window.__T0)/1000).toFixed(1)).join(' ')"
+  },
+  {
+   "do": "eval",
+   "js": "return 'EV4 '+window.__ev.filter(x=>parseFloat(x)>(window.__T4-window.__T0)/1000).join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "const c=window.__cam.slice(window.__n1); let cuts=[]; for(let i=1;i<c.length;i++){ const d=Math.hypot(c[i].x-c[i-1].x,c[i].y-c[i-1].y); if(d>60||Math.abs(c[i].z-c[i-1].z)>0.15) cuts.push((c[i].t/1000).toFixed(1)+(c[i].b?'B':'')+'z'+c[i-1].z+'>'+c[i].z); } return 'CUTS4 '+cuts.length+': '+cuts.join(' ')+' || HARD CUTS at 4x '+(window.__hard.length-window.__h1)+': '+window.__hard.slice(window.__h1).join(' ')"
+  },
+  {
+   "do": "eval",
+   "js": "return 'SPEED LOG '+window.__sp.join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; if(m.phase!=='live'&&m.phase!=='restart') return 'not in play: '+m.phase; const by=m.teams[0].squad.map(i=>sc.s.actors[i]).find(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'); window.__g0=performance.now(); window.__spN=window.__sp.length; sc.w.bus.emit({type:'fb_goal', t:sc.s.tick, team:0, by:by.id, og:false, legit:true, score:[m.score[0]+1,m.score[1]]}); return 'STAGED GOAL (the event only, for the camera and the speed: the score is not touched) by '+by.name+': speed '+sc.speed+' chosen '+sc.chosenSpeed+' slow '+sc.broadcast.slow+' caption ['+sc.broadcast.caption+']'"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "goal-caption"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "const last=sc.broadcast.shown[sc.broadcast.shown.length-1], goalUp=sc.broadcast.slow&&/^(goal_|pen_in_|og_)/.test(last?.key||''), ok=sc.speed===4||goalUp&&sc.speedBack?.to===4; return 'SPEED CHECK '+(ok?(sc.speed===4?'OK':'OK (another real goal on screen, 4x coming back)'):'FAILED')+': '+((performance.now()-window.__g0)/1000).toFixed(1)+' s after the goal the speed is '+sc.speed+' (chosen '+sc.chosenSpeed+'); changes since: '+window.__sp.slice(window.__spN).join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; cancelAnimationFrame(window.__camRaf); return 'score '+m.score.join('-')+' clock '+(m.clock|0)+' period '+m.period+' phase '+m.phase+' caps '+window.__caps.length"
+  }
+ ]
+}

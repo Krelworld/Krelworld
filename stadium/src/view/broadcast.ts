@@ -5,53 +5,228 @@
 //
 // The director's rules: one shot at a time; a shot gives way only to something that ranks higher; whatever
 // else happens meanwhile is not queued up to be shown afterwards (simultaneous effects are never shown one
-// after another); a cut is a cut, not a pan; and none of it happens unless he is sat watching. When he is on
-// the pitch, or anywhere else, the camera stays with him.
+// after another); and none of it happens unless he is sat watching. When he is on the pitch, or anywhere else, the
+// camera stays with him.
+//
+// One incident is one sequence (owner, 4 Dec: the cut-aways were "spazzy"; the match audit counted twenty hard cuts
+// in 138 s, six of them in 14 s). A man going after another with a blade is followed from the moment he sets off; the
+// blow is the same shot; it is held on the two of them; whatever the same men do next (the boot on the head, the
+// carving, the card, VAR's look at it) carries the shot on instead of cutting again. The way back to the ball is a
+// pull back and then the ball at a middle width, widening: not a jump from a close-up to the whole pitch. And then
+// the ordinary picture for six seconds before anything but a goal takes it away again.
 import type { GameEvent } from "../core/bus";
 import type { World } from "../core/world";
+import { hasProp } from "../core/items";
 import { present, type Rank } from "../football/present";
+import { matchMinute } from "../football/match";
 import { playing } from "../football/util";
 import { HL, HW } from "../football/config";
 
-interface Part { who?: string; at?: { x: number; y: number }; span: number; ms: number }
-export interface Shot { x: number; y: number; span: number }
+/** `with`: the other man of the two, kept in the picture while he's near. `run`: the run-up (on the runner, leading
+ *  towards his man). `push`: cut in a little wide and close in, over half a second. */
+interface Part { who?: string; with?: string; at?: { x: number; y: number }; span: number; ms: number; run?: boolean; push?: boolean }
+/** `out`: on the way back to the ordinary picture. The place is the ordinary one (the ball); the width is this far
+ *  (0 to 1) from `span` to the ordinary width. */
+export interface Shot { x: number; y: number; span: number; out?: number }
+/** `slow`: the speed is down for this shot until then (0: it is not). */
+interface Plan { rank: Rank; parts: Part[]; i: number; until: number; key: string; from: number; men: string[]; cap: string; slow: number }
+/** What one man does to another, for the camera: who, whether it's a killing, whether the speed comes down for it,
+ *  how long it's held, and its caption. */
+interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: number; cap: string }
+
+/** The run-up is given up on after this long with no blow (he gives it up himself after six seconds, ai.ts). */
+const RUN_MS = 6200;
+/** Pulling back from a shot; then the ball's picture widening out from the middle width. */
+const OUT_MS = 700, SETTLE_MS = 1300, MID = 22;
+/** The ordinary picture stays this long after a shot before anything but a goal takes it. */
+const WIDE_MS = 6000;
+/** A shot is on this long before anything but a goal replaces it. */
+const MIN_ON = 2500;
+/** VAR's look at a body is held until its verdict comes, or this long. */
+const VAR_MS = 22000;
+const GOAL = /^(goal_|pen_in_|og_)/, CARD = /^(yellow|dissent_yellow|red|second_yellow|dissent_second|bent_red|bent_corpse)$/;
+
+/** A man's name for a caption: the surname; the officials by what they are. */
+function nm(w: World, id: unknown): string {
+  const m = w.state.match, a = typeof id === "string" ? w.state.actors[id] : undefined;
+  if (!a || !m) return "";
+  if (a.id === m.officials.referee) return "THE REFEREE";
+  if (m.officials.assistants.includes(a.id)) return "THE LINESMAN";
+  return (a.name ?? "").split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()?.toUpperCase() ?? "";
+}
+function blowOf(e: GameEvent, w: World): Blow | null {
+  const m = w.state.match;
+  if (!m || !/^fb_(stabbed|assault|headstamp|mutilate)$/.test(e.type)) return null;
+  const by = nm(w, e.by), on = nm(w, e.on), ref = e.on === m.officials.referee;
+  if (!by || !on) return null;
+  if (e.type === "fb_stabbed") {
+    const cap = e.how === "throat" ? `${by} CUTS ${on}'S THROAT` : e.how === "gut" ? `${by} GUTS ${on}` : e.how === "behead" ? `${by} CUTS ${on}'S HEAD OFF` : `${by} STABS ${on}`;
+    return { by: e.by, on: e.on, kill: true, slow: true, hold: e.stays ? 9800 : 5200, cap };
+  }
+  if (e.type === "fb_assault") {
+    // (A blade: the stabbing is said straight after, by fb_stabbed.)
+    if (e.fatal) return null;
+    const verb = ({ punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" } as Record<string, string>)[e.kind] ?? "HITS";
+    return { by: e.by, on: e.on, kill: false, slow: ref || !!e.referee, hold: ref ? 4200 : 3400, cap: `${by} ${verb} ${on}` };
+  }
+  if (e.type === "fb_headstamp") return { by: e.by, on: e.on, kill: true, slow: true, hold: e.final ? 3800 : 3000, cap: `${by} STAMPS ON ${on}'S HEAD` };
+  return { by: e.by, on: e.on, kill: true, slow: true, hold: 3000, cap: `${by} CARVES UP ${on}` };
+}
+/** The caption under a card or a goal: who. */
+function capOf(e: GameEvent, w: World, key: string): string {
+  const m = w.state.match, n = nm(w, e.by);
+  if (!m || !n) return "";
+  if (e.type === "fb_goal" && GOAL.test(key)) return `${e.og ? "OWN GOAL" : /^pen_in_/.test(key) ? "PENALTY" : "GOAL"} · ${n} ${matchMinute(m)}'`;
+  if (CARD.test(key)) return `${/second/.test(key) ? "SECOND YELLOW, OFF" : /yellow$/.test(key) || key === "bent_corpse" ? "YELLOW CARD" : "RED CARD"} · ${n}`;
+  return "";
+}
 
 export class Broadcast {
-  private plan: { rank: Rank; parts: Part[]; i: number; until: number; key: string } | null = null;
+  private plan: Plan | null = null;
+  /** The way back: pulling out from where the shot was, then the ball's picture widening. */
+  private back: { x: number; y: number; span: number; from: number } | null = null;
+  /** Where the shot was last frame. */
+  private at: Shot | null = null;
+  /** A killing, or VAR's look at one, that came while the picture could not change: shown when it can, if that is
+   *  soon (one, never a queue). */
+  private late: { e: GameEvent; at: number; ttl: number; speed: number } | null = null;
   private cutFlag = false;
   private smallAt = -1e9;
   /** The last blow by a man Grozz got at that was shown close (owner, 3 Dec: "events that you have triggered need
    *  to be shown on screen ... players attacking each other"). */
   private blowAt = -1e9;
   /** When the picture last changed, and until when nothing short of a goal may change it again (owner, 3 Dec: the
-   *  view "flashes through three or four views"). A shot is held a second and a half before anything but a goal
-   *  takes it over; back on the ball, it stays there two seconds; sitting down, three. */
+   *  view "flashes through three or four views"; 4 Dec: "cut-aways slower"). Sitting down, three seconds; after a
+   *  shot, six of the ordinary picture. */
   private cutAt = -1e9;
   private quietUntil = -1e9;
   quiet(now: number, ms: number): void { this.quietUntil = Math.max(this.quietUntil, now + ms); }
-  /** For the QA log: what was shown. */
-  shown: { key: string; rank: Rank; at: number }[] = [];
+  /** For the QA log: what was shown (`more`: the same shot carried on, not a new one). */
+  shown: { key: string; rank: Rank; at: number; more?: boolean }[] = [];
 
-  hear(e: GameEvent, w: World, now: number, speed: number, watching: boolean): void {
+  /** Back to the ball. `pull`: from where the shot is, pulling back first; otherwise straight to the ball's picture
+   *  at a middle width. */
+  private release(now: number, pull: boolean): void {
+    const a = this.at;
+    this.plan = null; this.cutAt = now;
+    // (At 4x the things worth a shot come four times as often: half as long again between them.)
+    this.quietUntil = Math.max(this.quietUntil, now + (pull ? OUT_MS : 0) + WIDE_MS * (this.speed >= 4 ? 1.5 : 1));
+    if (!a || a.out !== undefined || a.span >= MID + 8) { this.back = null; this.cutFlag = true; return; }
+    this.back = { x: a.x, y: a.y, span: a.span, from: pull ? now : now - OUT_MS };
+    if (!pull) this.cutFlag = true;
+  }
+  /** Until when the speed may be down for a shot that starts now. At the normal speed it makes no odds. Sped up, a
+   *  goal has the whole of its shot; a killing, or the referee going down, four and a half seconds, and then not
+   *  again for half a minute: with a side out for blood the killings come every ten seconds at 4x, and his speed
+   *  would be 1x half the time (seen: 31 s of 60; on his own phone, 4 Dec, ten drops in a minute; and with this at a
+   *  quarter of a minute, filmed, a drop every eleven to fifteen seconds). */
+  private slowFor(now: number, speed: number, goal: boolean): number {
+    if (speed <= 1 || goal) return Infinity;
+    if (now - this.slowAt < 30000) return 0;
+    this.slowAt = now;
+    return now + 4500;
+  }
+  private slowAt = -1e9;
+  private clock = 0; private speed = 1;
+  /** He has just picked a speed: it is his at once, whatever is on. */
+  unslow(): void { if (this.plan) this.plan.slow = 0; this.slowAt = this.clock; }
+  private begin(now: number, c: { key: string; rank: Rank }, parts: Part[], men: string[], cap: string, slow: number): void {
+    this.plan = { rank: c.rank, parts, i: 0, until: now + parts[0].ms, key: c.key, from: now, men, cap, slow };
+    this.back = null; this.late = null; this.cutFlag = true; this.cutAt = now;
+    this.shown.push({ key: c.key, rank: c.rank, at: now });
+  }
+  /** The same shot, carried on: on this man (and the other, while he's near), for this long from now. A cut only
+   *  if he is somewhere else. */
+  private carry(w: World, now: number, who: string, other: string | undefined, span: number, ms: number, key: string): void {
+    const p = this.plan!, a = w.state.actors[who], at = this.at;
+    if (!a) return;
+    if (at && Math.hypot(a.x - at.x, a.y - at.y) > 11) { this.cutFlag = true; this.cutAt = now; }
+    p.parts = [{ who, with: other, span, ms }]; p.i = 0; p.until = Math.max(p.until, now + ms);
+    this.shown.push({ key, rank: p.rank, at: now, more: true });
+  }
+
+  hear(e: GameEvent, w: World, now: number, speed: number, watching: boolean, again = false): void {
     if (!watching) return;
-    const c0 = present(e, w) ?? (e.type === "fb_headstamp" && e.n === 0 ? { key: "stamp_go", rank: 5 as Rank, who: e.on } : null), m = w.state.match;
+    this.clock = now; this.speed = speed;
+    const m = w.state.match;
+    if (!m) return;
+    // Fast-forwarding, a shot is shorter (but never a flash); not the ones the speed comes down for.
+    const fast = (ms: number) => Math.max(Math.min(ms, 1800), ms / Math.max(1, Math.min(speed, 3)));
+    const blow = blowOf(e, w), p0 = this.plan;
+    const mine = (id: unknown) => typeof id === "string" && !!this.plan && this.plan.men.includes(id);
+    // ---- The same men again: the shot carries on (the run-up and then the blow; the punch and then the boot). ----
+    if (p0 && blow && (mine(blow.by) || mine(blow.on))) {
+      if (blow.slow && !p0.slow) p0.slow = this.slowFor(now, speed, false);
+      const ms = p0.slow > now ? blow.hold : fast(blow.hold), first = !!p0.parts[p0.i].run || p0.key === "ref_charge";
+      if (blow.kill || e.referee) p0.rank = 5;
+      if (p0.key === "ref_charge") p0.key = "ref_attack";
+      p0.men = [...new Set([...p0.men, blow.by, blow.on])];
+      // (The carving keeps the stabbing's caption: that says who and whom.)
+      if (e.type !== "fb_mutilate" || !p0.cap) p0.cap = blow.cap;
+      if (first || p0.parts[p0.i].who !== blow.on) this.carry(w, now, blow.on, blow.by, 9, ms, e.type.slice(3));
+      else p0.until = Math.max(p0.until, now + ms);
+      if (e.type === "fb_assault") this.blowAt = now;
+      return;
+    }
+    // (The review over, whichever way: the look at the body does not wait out its time.)
+    if (e.type === "fb_var_end" && p0 && p0.key === "var_conduct") p0.until = Math.min(p0.until, now + fast(3500));
+    // A man going after another (the paid referee's run is `ref_charge`, below).
+    if (e.type === "fb_rage" && !e.referee) { this.runUp(e, w, now, speed, again); return; }
+    // (The boot on a head, the carving: the booth has a line for the first and the last of it; the camera can come to
+    // it at any point, if it was not free to at the start.)
+    const c0 = present(e, w) ?? (e.type === "fb_headstamp" && e.n === 0 ? { key: "stamp_go", rank: 5 as Rank, who: e.on } : blow?.kill ? { key: e.type.slice(3), rank: 5 as Rank, who: blow.on } : null);
     // (A man walking off or carried off: if the ball goes at goal meanwhile, back to the ball. The tunnel was on
     // screen under "Skewed away from goal". Critic, 3 Dec.)
-    if (this.plan && /^(removed|injury_off|bolted)/.test(this.plan.key) && /^fb_(shot|miss|save|woodwork|block|goal|assault|foul)$/.test(e.type)) { this.plan = null; this.cutFlag = true; this.cutAt = now; }
-    if (!c0 || !m || c0.rank < 2) return;
-    // A blow: the first, and then one every quarter of a minute, shown close whatever else is on (at 4x too);
-    // the rest when there's nothing better, like any heavy challenge.
+    if (this.plan && /^(removed|injury_off|bolted)/.test(this.plan.key) && /^fb_(shot|miss|save|woodwork|block|goal|assault|foul)$/.test(e.type)) this.release(now, false);
+    if (!c0 || c0.rank < 2) return;
+    // A blow: the first, and then one every quarter of a minute, shown close whatever else is on; the rest when
+    // there's nothing better, like any heavy challenge. (Not at 4x: a punch is not what the speed comes down for.)
     // A stabbing: close and held, over anything (critic, 3 Dec: from the seat it was a man crouched in blood, wide).
     // (And the boot coming down on a man's head, the first cut at a body: the same, close and held.)
-    const stab = e.type === "fb_stabbed" || (e.type === "fb_headstamp" || e.type === "fb_mutilate") && e.n === 0 || (e.type === "fb_assault" && !!e.referee);
-    const c = stab ? { ...c0, rank: 5 as Rank } : c0.key === "assault" && now - this.blowAt > 15000 ? { ...c0, rank: 4 as Rank } : c0;
-    // (The paid referee booking the body he has just made, over the stamp's own shot on the same spot; one of ours off
-    // to the VAR room, over the shot of what VAR is looking at.)
-    if (this.plan && c.rank <= this.plan.rank && c.key !== "bent_corpse" && c.key !== "var_raid_run") return;
-    if (c.rank < 4 && (now < this.quietUntil || now - this.cutAt < (this.plan ? 1500 : 2000))) return;
-    // Fast-forwarding: only what matters, and briefly.
-    if (speed >= 4 && c.rank < 4) return;
+    const stab = !!blow?.kill || (e.type === "fb_assault" && !!e.referee);
+    const c = stab ? { ...c0, rank: 5 as Rank } : c0.key === "assault" && speed < 4 && now - this.blowAt > 15000 ? { ...c0, rank: 4 as Rank } : c0;
     const who = c.who, k = c.key, parts: Part[] = [];
+    const goal = e.type === "fb_goal" && GOAL.test(k), plan = this.plan;
+    // (The paid referee booking the body he has just made, over the stamp's own shot on the same spot; one of ours off
+    // to the VAR room, over the shot of what VAR is looking at: those two take the picture whatever is on.)
+    const over = k === "bent_corpse" || k === "var_raid_run";
+    if (plan && !goal && !over && (mine(e.by) || mine(e.on) || mine(who))) {
+      // VAR on it: the body, the man who did it (if he has gone off somewhere), the body again, for the whole look;
+      // the verdict over the body. The same shot carries on. (Critic, 3 Dec: "15-20 s of a static wide shot with the
+      // body as a dot". The audit, 4 Dec: the review's shot had the stabbing's own rank, and was dropped.)
+      if (k === "var_conduct" && who) {
+        const by = typeof e.by === "string" ? w.state.actors[e.by] : undefined, v = w.state.actors[who];
+        plan.key = k; plan.cap = ""; plan.slow = 0; plan.rank = 5;
+        this.carry(w, now, who, by?.id, 11, fast(4500), k);
+        // (Until the verdict, however long the look takes: it came over the wide shot when the look outlasted the shot.)
+        if (by && v && Math.hypot(by.x - v.x, by.y - v.y) > 10) { plan.until = now + fast(4500); plan.parts.push({ who: by.id, span: 10, ms: fast(3500) }, { who, span: 12, ms: VAR_MS }); }
+        else plan.until = now + VAR_MS;
+        return;
+      }
+      if (k === "var_conduct_end" && who) { plan.key = k; plan.cap = ""; plan.slow = 0; this.carry(w, now, who, typeof e.by === "string" ? e.by : undefined, 11, fast(3500), k); plan.until = now + fast(3500); return; }
+      // The card for it: on the man it is shown to.
+      if (CARD.test(k) && typeof e.by === "string" && w.state.actors[e.by]) {
+        plan.key = k; plan.cap = capOf(e, w, k) || plan.cap; plan.slow = 0;
+        this.carry(w, now, e.by, plan.men.find((id) => id !== e.by), 11, fast(/^(yellow|dissent_yellow)$/.test(k) ? 2400 : 3200), k);
+        return;
+      }
+      // (Anything else about the same men that matters no more than what's on: it is on already.)
+      if (c.rank <= plan.rank) { if (c.rank >= 4) plan.until = Math.max(plan.until, now + 1800); return; }
+    }
+    // ---- Something else. ----
+    // (A killing, or VAR's look at one, that can't be shown this moment: in a moment, if the picture is free then.)
+    const wait = () => { if (!again && (blow?.kill || k === "var_conduct")) this.late = { e, at: now, ttl: k === "var_conduct" ? 7000 : 5000, speed }; };
+    if (goal) { if (plan && GOAL.test(plan.key)) return; }
+    else if (!over) {
+      if (plan && c.rank <= plan.rank) return wait();
+      // (A shot that has only just come up stays up.)
+      if (plan && now - plan.from < MIN_ON) return wait();
+      // (The ordinary picture between one thing and the next, and for a moment after he sits down.)
+      if (!plan && now < this.quietUntil && k !== "var_conduct_end") return wait();
+      if (c.rank < 4 && now - this.cutAt < 2000) return;
+      // Fast-forwarding: only what matters.
+      if (speed >= 4 && c.rank < 4) return;
+    }
     const keeper = (t: 0) => playing(w.state, m, t).find((a) => a.fb!.role === "GK")?.id;
     // (England's goal stays on the scorer: the keeper he beat stands in front of a stand that is not reacting.)
     // (A knifeman who stays at the body: the shot stays with him through it, 5 to 8 s; it had gone back to the ball.)
@@ -102,37 +277,108 @@ export class Broadcast {
     const ok = parts.filter((p) => p.at || (p.who && w.state.actors[p.who]));
     // (Something that matters more than what's on, with no shot of its own, a penalty given: back to the ball, not
     // the tunnel left up under "The visitors will have a penalty". Critic, 3 Dec.)
-    if (!ok.length) { if (this.plan && c.rank > this.plan.rank) { this.plan = null; this.cutFlag = true; this.cutAt = now; } return; }
-    for (const p of ok) p.ms /= Math.max(1, Math.min(speed, 3));
-    this.plan = { rank: c.rank, parts: ok, i: 0, until: now + ok[0].ms, key: k };
-    this.cutFlag = true; this.cutAt = now;
+    if (!ok.length) { if (this.plan && c.rank > this.plan.rank) this.release(now, false); return; }
+    // The speed comes down for a goal, a killing and the referee going down, and those are shown at their full
+    // length. (The audit, 4 Dec: a stabbing at 4x was on screen for 1.1 s.)
+    const slow = goal || !!blow?.slow || (k === "ref_down" && who === m.officials.referee) ? this.slowFor(now, speed, goal) : 0;
+    // One man on another: the two of them, held; cut in a little wide, and close in.
+    if (blow && w.state.actors[blow.on] && w.state.actors[blow.by]) ok.splice(0, ok.length, { who: blow.on, with: blow.by, span: 9, ms: blow.hold, push: true });
+    if (!slow) for (const p of ok) p.ms = fast(p.ms);
+    if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;
+    const men = blow ? [blow.by, blow.on] : /^var_conduct/.test(k) || k === "ref_charge" || CARD.test(k) ? [e.by, e.on].filter((x): x is string => typeof x === "string") : [];
+    this.begin(now, c, ok, men, blow?.cap ?? capOf(e, w, k), slow);
     if (k === "assault") this.blowAt = now;
-    this.shown.push({ key: k, rank: c.rank, at: now });
+  }
+
+  /** A man sets off after another (ai.ts assault): with a blade, always; at an official, always; with his fists,
+   *  when the blow would be shown anyway and he hasn't far to go. The shot goes with him, and the blow is the same shot. */
+  private runUp(e: GameEvent, w: World, now: number, speed: number, again: boolean): void {
+    const s = w.state, a = s.actors[e.by], v = s.actors[e.on], m = s.match!;
+    // (At 4x the run is over in half a second: the blow has its own cut.)
+    if (!a || !v || a.fb?.assault?.on !== v.id || speed >= 4) return;
+    const it = a.hand ? s.items[a.hand] : undefined, blade = !!it && it.loc.k === "hand" && hasProp(it, "sharp");
+    // (With a blade, or at an official, and the picture not free this moment: when it is, if he is still on his way.)
+    if (this.plan || now < this.quietUntil) { if (!again && !this.late && (blade || e.official)) this.late = { e, at: now, ttl: 5000, speed }; return; }
+    const d = Math.hypot(v.x - a.x, v.y - a.y);
+    if (!blade && !e.official && (now - this.blowAt < 15000 || d > 10)) return;
+    // (Sped up, the speed comes down at the blow, not for the run.)
+    const slow = (blade || e.on === m.officials.referee) && speed <= 1 ? Infinity : 0;
+    if (!blade) this.blowAt = now;
+    this.begin(now, { key: blade ? "rage_blade" : e.official ? "rage_official" : "rage", rank: blade ? 5 : 4 }, [{ who: a.id, with: v.id, span: 10, ms: slow ? RUN_MS : RUN_MS / Math.max(1, Math.min(speed, 3)), run: true }], [a.id, v.id], "", slow);
+  }
+
+  /** Where a part looks: at its man; with another man named, at the two of them while they're near each other. */
+  private aim(w: World, part: Part): Shot | null {
+    if (part.at) return { ...part.at, span: part.span };
+    const a = part.who ? w.state.actors[part.who] : undefined;
+    if (!a || a.hiddenIn) return null;
+    const b = part.with ? w.state.actors[part.with] : undefined;
+    if (!b || b.hiddenIn) return { x: a.x, y: a.y, span: part.span };
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (part.run) {
+      // On the runner, leading towards his man: both in the picture once he's within fourteen metres.
+      const k = d < 14 ? 0.5 : 7 / d;
+      return { x: a.x + dx * k, y: a.y + dy * k, span: Math.max(part.span, Math.min(22, d * 1.25 + 8)) };
+    }
+    // On the man (the body), taking in the other while he's within five metres; letting him go by ten.
+    const k = d < 5 ? 0.5 : d < 10 ? (10 - d) / 10 : 0, wide = Math.max(part.span, 5 * 1.5 + 6);
+    return { x: a.x + dx * k, y: a.y + dy * k, span: d < 5 ? Math.max(part.span, d * 1.5 + 6) : d < 10 ? wide + (part.span - wide) * (d - 5) / 5 : part.span };
   }
 
   /** The shot for this frame, or null for the ordinary camera on the ball. */
   frame(w: World, now: number, watching: boolean): Shot | null {
+    if (!watching) { this.plan = null; this.back = null; this.late = null; this.at = null; return null; }
+    this.clock = now;
+    // (A killing that had to wait: now, if the picture can change and it is not old news.)
+    const l = this.late;
+    if (l) {
+      if (now - l.at > l.ttl) this.late = null;
+      else if (this.plan ? this.plan.rank < 5 && now - this.plan.from >= MIN_ON : now >= this.quietUntil) { this.late = null; this.hear(l.e, w, now, l.speed, true, true); }
+    }
     const p = this.plan;
-    if (!p) return null;
-    if (!watching) { this.plan = null; return null; }
+    if (!p) {
+      // The way back: pull out from where it was, then the ball at a middle width, widening.
+      const b = this.back;
+      if (!b) { this.at = null; return null; }
+      const t = now - b.from, mid = Math.max(b.span, MID), ease = (x: number) => x * x * (3 - 2 * x);
+      if (t < OUT_MS) return (this.at = { x: b.x, y: b.y, span: b.span + (mid - b.span) * ease(t / OUT_MS) });
+      if (this.at && this.at.out === undefined) {
+        // (A cut, unless the ball is in the picture already.)
+        const bl = w.state.match?.ball;
+        if (!bl || Math.hypot(bl.x - b.x, bl.y - b.y) > mid * 0.45) this.cutFlag = true;
+      }
+      if (t < OUT_MS + SETTLE_MS) return (this.at = { x: b.x, y: b.y, span: mid, out: ease((t - OUT_MS) / SETTLE_MS) });
+      this.back = null; this.at = null;
+      return null;
+    }
     while (now >= p.until) {
-      p.i++; this.cutFlag = true; this.cutAt = now;
-      if (p.i >= p.parts.length) { this.plan = null; return null; }
+      p.i++;
+      if (p.i >= p.parts.length) { p.i = p.parts.length - 1; this.release(now, true); return this.frame(w, now, watching); }
+      this.cutFlag = true; this.cutAt = now;
       p.until += p.parts[p.i].ms;
     }
     const part = p.parts[p.i], a = part.who ? w.state.actors[part.who] : undefined;
-    if (part.at) return { ...part.at, span: part.span };
-    if (!a || a.hiddenIn) { this.plan = null; this.cutFlag = true; return null; }
+    const shot = this.aim(w, part);
+    if (!shot) { this.release(now, false); return this.frame(w, now, watching); }
+    if (part.at || !a) return (this.at = shot);
+    // (The run-up come to nothing: he has given it up, or his man has gone.)
+    if (part.run && a.fb?.assault?.on !== part.with) { this.release(now, true); return this.frame(w, now, watching); }
     // (Gone off the pitch into the tunnel or the dugout: back to the ball, not a held shot of an empty doorway.
     // Critic, 3 Dec.)
-    if (/^(removed|injury_off|bolted|red|second_yellow)/.test(p.key ?? "") && (Math.abs(a.x) > HL + 3 || Math.abs(a.y) > HW + 3)) { this.plan = null; this.cutFlag = true; this.cutAt = now; return null; }
+    if (/^(removed|injury_off|bolted|red|second_yellow)/.test(p.key ?? "") && (Math.abs(a.x) > HL + 3 || Math.abs(a.y) > HW + 3)) { this.release(now, false); return this.frame(w, now, watching); }
+    if (part.push && p.i === 0) { const t = (now - p.from) / 500; if (t < 1) shot.span += (Math.max(15, shot.span) - shot.span) * (1 - t) * (1 - t); }
     // A man in the air on springs: look up with him (a height reads on screen as a distance up the pitch).
-    const l = a.fb?.leap, t = w.state.tick;
-    if (l && l.until > t) { const k = (t - l.from) / Math.max(1, l.until - l.from); return { x: a.x, y: a.y - l.h * 4 * k * (1 - k) * 0.9, span: part.span }; }
-    return { x: a.x, y: a.y, span: part.span };
+    const lp = a.fb?.leap, t = w.state.tick;
+    if (lp && lp.until > t && !part.with) { const k = (t - lp.from) / Math.max(1, lp.until - lp.from); shot.y = a.y - lp.h * 4 * k * (1 - k) * 0.9; }
+    return (this.at = shot);
   }
   /** True once after every change of shot: the camera jumps, it does not travel. */
   takeCut(): boolean { const c = this.cutFlag; this.cutFlag = false; return c; }
-  get on(): boolean { return !!this.plan; }
-  reset(): void { this.plan = null; this.cutFlag = false; }
+  /** A shot is up (or the camera is pulling back from one). */
+  get on(): boolean { return !!this.plan || (!!this.back && !!this.at && this.at.out === undefined); }
+  /** A shot the speed comes down for is up: a goal, a killing, the referee going down. */
+  get slow(): boolean { return !!this.plan && this.clock < this.plan.slow; }
+  /** The names under the shot (a lower third), while it is up: who did what to whom, who was carded, who scored. */
+  get caption(): string { const p = this.plan; return p && !p.parts[p.i]?.run ? p.cap : ""; }
+  reset(): void { this.plan = null; this.back = null; this.late = null; this.at = null; this.cutFlag = false; }
 }

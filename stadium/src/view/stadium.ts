@@ -22,6 +22,7 @@ import { isNaked } from "../stadium/naked";
 import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantChoices, plantSpots as plantAt } from "../stadium/scheme_special";
 import { atWorks, BALLS, BALLS_MAX, BALLS_MATCH, ballDoes, ballSpots, ballsLeft, ballsView } from "../stadium/balls";
 import { Drain } from "./drain";
+import { GateDoors } from "./gatedoors";
 import { VarRoom } from "./varroom";
 import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
@@ -1609,6 +1610,13 @@ export class StadiumScene extends Phaser.Scene {
   static readonly ROOM_OUT = 1.1;
   /** The room the camera last framed (its zoom is snapped when this changes). */
   framedRoom: string | null = null;
+  /** For the 3D street doors (three/doorleaves.ts): is anybody up and about in this box; and a door going, heard near him. */
+  // (Him from a little further out, so his door is seen to start opening before the dip into the room.)
+  doorNear = (x0: number, y0: number, x1: number, y1: number): boolean => { const as = this.s.actors, pc = this.pc; if (pc && pc.x > x0 && pc.x < x1 && pc.y > y0 && pc.y < y1 + 0.6 && !pc.hiddenIn) return true; for (const id in as) { const a = as[id]; if (a.x > x0 && a.x < x1 && a.y > y0 && a.y < y1 && !a.dead && !a.hiddenIn) return true; } return false; };
+  doorSound = (open: boolean, x: number, y: number, clip?: Clip): void => {
+    const pc = this.pc, d = pc ? Math.hypot(pc.x - x, pc.y - y) : 99;
+    if (d < 9) this.audio.play(clip ?? (open ? ("op_door" as Clip) : "car_door"), (clip ? 0.45 : open ? 0.32 : 0.2) * (1 - d / 12), { minGap: open ? 0.5 : 0.7, rate: open || clip ? 1 : 0.85 });
+  };
   enterRoom(id: string | null) {
     const first = this.roomId === null && id === null;
     this.roomId = id;
@@ -1809,6 +1817,7 @@ export class StadiumScene extends Phaser.Scene {
   /** One-off view hints. */
   flags: Record<string, number> = {};
   doorway = new Doorway();
+  gateDoors = new GateDoors();
   gateFlash: Record<string, number> = {};
   /** Showing your ticket: it goes into the reader, a beep and a green light, and the flaps clunk
    *  back (or a buzz and a red light). A beat you see and hear, not just a line of text. */
@@ -3435,7 +3444,7 @@ export class StadiumScene extends Phaser.Scene {
       // Doors that are doors: a steel staff door (standing open when it's open), the players' double doors.
       const doorKind = wl.gate === "playersdoor" ? "door_players" : wl.gate === "officedoor" || wl.gate === "staffdoor" || wl.gate === "sidegate" ? (open ? "door_open" : "door_shut") : null;
       if (sprites && doorKind && this.textures.exists(`k-${doorKind}`)) {
-        const dk = `k-${doorKind}`, dx = wl.x + wl.w / 2, dy = wl.y + wl.h, id = `door-${wl.gate}`;
+        const dx = wl.x + wl.w / 2, dy = wl.y + wl.h, id = `door-${wl.gate}`, dk = this.gateDoors.pick(this.textures, wl.gate!, doorKind, !!open, performance.now(), (o) => this.doorSound(o, dx, dy)); // (seen to swing: gatedoors.ts)
         things.push({ d: dy + 0.02, draw: () => {}, spr: (dep) => {
           let im = this.worldSprites.get(id) as Phaser.GameObjects.Image | undefined;
           if (!im) { im = this.add.image(0, 0, dk).setOrigin(0.5, 1); this.worldSprites.set(id, im); }
@@ -4720,6 +4729,7 @@ export class StadiumScene extends Phaser.Scene {
       this.blds = buildings(VENUE);
       this.stadiumFront(VENUE.id !== "sf" ? -57 : -56.5, VENUE.id !== "sf" ? 56.5 : 57);
       // The props and icons on one sheet: one draw call for the lot.
+      this.gateDoors.make(this.textures);
       st.bridge.pack(this.textures.getTextureKeys().filter((k) => (/^(k-|ico)/.test(k) && !k.endsWith("-src")) || /^k-(hamper|canopy|headless_\w+|window\w*)-src$/.test(k) || k === "floodlight").map((k) => this.textures.get(k).getSourceImage() as HTMLImageElement));
       st.build({ venue: VENUE, walls: SOLID, areas: AREAS, blds: this.blds, glows: this.doorGlows(),
         image: (key) => (this.textures.exists(key) ? (this.textures.get(key).getSourceImage() as HTMLImageElement) : null) });
@@ -4801,7 +4811,7 @@ export class StadiumScene extends Phaser.Scene {
     if (rings) rings.setHidden(footage || film);
     st.render({ midX: cam.scrollX + cam.width / 2, midY: cam.scrollY + cam.height / 2, width: cam.width, height: cam.height, zoom: cam.zoom,
       room: this.roomShown, inside: this.insNow, outdoors: wet, time: performance.now() / 1000,
-      gateOpen: (id) => !!stad.gates[id] && stad.gates[id].until > s.tick });
+      gateOpen: (id) => !!stad.gates[id] && stad.gates[id].until > s.tick, near: this.doorNear, doorSound: this.doorSound });
     if (footage) { this.hl.under(st.canvas); if (rings && !film) { rings.setHidden(false); st.redraw(); } }
   }
 
@@ -4985,7 +4995,8 @@ export class StadiumScene extends Phaser.Scene {
       }
       const meta = this.world.base[p.key];
       if (!meta) continue;
-      const key = `k-${p.key}`, tex = this.textures.get(key).getSourceImage() as HTMLCanvasElement;
+      // (The staff door's steel doors are seen to swing open with its gate, and shut again: gatedoors.ts. The gate's own picture makes the sound.)
+      const sg = p.key === "staffdoor" ? this.s.stadium!.gates.staffdoor : null, key = sg !== null ? this.gateDoors.pick(this.textures, "prop-staffdoor", "staffdoor", !!sg && sg.until > this.s.tick, performance.now(), () => {}) : `k-${p.key}`, tex = this.textures.get(key).getSourceImage() as HTMLCanvasElement;
       const wM = (meta.right - meta.left + 1) / S, hM = meta.foot / S;
       let ox = (meta.left + meta.right + 1) / 2 / tex.width;
       if (p.flip) ox = 1 - ox;
@@ -5104,8 +5115,8 @@ export class StadiumScene extends Phaser.Scene {
         (newArt ? [-6, 0, 6].map((x) => (VENUE.id === "sf" ? -x : x)) : xs).forEach((x, i) => {
           const gt = newArt ? (VENUE.id === "sf" ? gateOf[2 - i] : gateOf[i]) : ["turnstile1", "turnstile2", "turnstile2", "turnstile3"][i], g = this.s.stadium!.gates[gt];
           const open = (!!g && g.until > tick2) || (this.gateFlash[gt] ?? 0) > performance.now();
-          const k = this.textures.exists("k-turnstile_shut") ? (open ? "k-turnstile_open" : "k-turnstile_shut") : "k-turnstile";
-          const ft = this.world.base[k.slice(2)] ?? tx;
+          const k = this.textures.exists("k-turnstile_shut") ? this.gateDoors.pick(this.textures, gt, "turnstile", open, performance.now(), (o) => { if (!o) this.doorSound(o, x, 45, "turnstile_clunk"); }) : "k-turnstile"; // (the flaps fold: gatedoors.ts)
+          const ft = this.world.base[k.slice(2)] ?? this.world.base.turnstile_shut ?? tx;
           image(`tst${i}`, k).setOrigin(0.5, ft.foot / 160).setPosition(Math.round(P.sx(x, 45)), Math.round(P.sy(x, 45))).setDepth(dep + 0.01).setAlpha(nearF ? 0.45 : 1);
         });
       } });

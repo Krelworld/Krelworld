@@ -1,0 +1,23 @@
+{
+ "name": "doorswing-fronts",
+ "seed": "qa-doorswing",
+ "about": "Owner, 4 Dec: doors seen to open. The charity shop, the bookies and the hotel: each front shut, then Grozz on the step and its glass doors swung open for him.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "tp", "x": -12.6, "y": 77, "settle": 1.5 },
+  { "do": "shot", "name": "charity-shut" },
+  { "do": "tp", "x": -12.6, "y": 73.6, "settle": 1.2 },
+  { "do": "shot", "name": "charity-open" },
+  { "do": "tp", "x": 36, "y": 77, "settle": 1.5 },
+  { "do": "shot", "name": "bookies-shut" },
+  { "do": "tp", "x": 36, "y": 73.6, "settle": 1.2 },
+  { "do": "shot", "name": "bookies-open" },
+  { "do": "tp", "x": 82, "y": -9.5, "settle": 1.5 },
+  { "do": "shot", "name": "hotel-shut" },
+  { "do": "tp", "x": 82, "y": -13.2, "settle": 1.2 },
+  { "do": "shot", "name": "hotel-open" },
+  { "do": "eval", "js": "return 'pc '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' room '+sc.roomShown" }
+ ]
+}

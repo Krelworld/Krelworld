@@ -1,0 +1,393 @@
+{
+ "name": "doorswing-gate",
+ "seed": "qa-doors",
+ "about": "Owner, 4 Dec: doors seen to open. The lion walks up to the staff door from the street: the doorman lets him in, the steel double doors swing open over a few frames (a sound), he walks through and on, and they swing shut behind him.",
+ "everyMs": 600000,
+ "maxShots": 70,
+ "film": true,
+ "filmFps": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc,s=sc.s; const id=window.__give('mascot_suit','hand'); if(pc.worn.outer){const old=s.items[pc.worn.outer]; old.loc={k:'pocket',a:pc.id}; pc.pockets.push(old.id);} pc.hand=null; s.items[id].loc={k:'worn',a:pc.id,slot:'outer'}; pc.worn.outer=id; return 'lion'"
+  },
+  {
+   "do": "tp",
+   "x": 59.5,
+   "y": 57,
+   "settle": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "delete sc.s.stadium.gates.staffdoor; return 'shut'"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "staff-shut"
+  },
+  {
+   "do": "eval",
+   "js": "sc.walkTo={x:59.5,y:47,path:[],pathAt:0,until:performance.now()+12000}; return 'walk '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "open00"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open01"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open02"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open03"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open04"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open05"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open06"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open07"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open08"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open09"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open10"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open11"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open12"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open13"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open14"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open15"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open16"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "open17"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "eval",
+   "js": "return 'pc '+sc.pc.x.toFixed(2)+','+sc.pc.y.toFixed(2)+' gate '+JSON.stringify(sc.s.stadium.gates.staffdoor)+' tick '+sc.s.tick"
+  },
+  {
+   "do": "eval",
+   "js": "sc.walkTo={x:61.5,y:46,path:[],pathAt:0,until:performance.now()+12000}; return 'walk '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "shut00"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut01"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut02"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut03"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut04"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut05"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut06"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut07"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut08"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut09"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut10"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut11"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut12"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut13"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut14"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut15"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut16"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut17"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut18"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut19"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut20"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut21"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut22"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "shut23"
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "eval",
+   "js": "return 'pc '+sc.pc.x.toFixed(2)+','+sc.pc.y.toFixed(2)+' gate '+JSON.stringify(sc.s.stadium.gates.staffdoor)+' tick '+sc.s.tick"
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

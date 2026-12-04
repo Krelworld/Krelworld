@@ -16,6 +16,7 @@ import { buildStands, Stands } from "./stands";
 import { buildHydro } from "./hydro";
 import { buildVat } from "./vat";
 import { buildBallWorks } from "./ballworks";
+import { DoorLeaves } from "./doorleaves";
 import { awning, buildDressing, cabinDressing, flatRoofClutter, groundPaint, hotelDressing, pubDressing, shopFrontDressing, shopSide } from "./dressing";
 
 export interface WorldHost {
@@ -60,6 +61,8 @@ export class World3D {
   shaders: [number, number, number, number, number][] = [];
   private wallsGroup: THREE.Mesh | null = null;
   sw!: Record<string, Region>;
+  /** The street doors that swing open as people reach them (doorleaves.ts). */
+  leaves!: DoorLeaves;
 
   constructor(public host: WorldHost) {
     setYS(STRETCH);
@@ -69,6 +72,7 @@ export class World3D {
     const tStart = performance.now();
     this.materials();
     this.swatches();
+    this.leaves = new DoorLeaves(this.atlas.size, this.atlas.height, this.white, this.lit, this.disposables);
     const base = this.part("base");
     this.walls(base);
     this.pitchFurniture(base);
@@ -274,6 +278,9 @@ export class World3D {
       const bw = bay.b - bay.a, cx = x0 + (bay.a + bay.b) / 2;
       if (bay.kind === "door") {
         U.quad([x0 + bay.a, 0, F + 0.02], [x0 + bay.b, 0, F + 0.02], [x0 + bay.b, 2.45, F + 0.02], [x0 + bay.a, 2.45, F + 0.02], a.paintM(bw, 2.45, art.pubDoorway));
+        // The double doors in the middle of it (the painted leaves folded back either side are its side lights now).
+        const sl = Math.round(bw * PXM * 0.2) / PXM, lw = (bw - sl * 2) / 2;
+        this.leaves.add(p.group, x0 + bay.a + sl, x0 + bay.b - sl, F + 0.02, 0.07, 2.45 - 15 / PXM, a.paintM(lw, 2.45 - 15 / PXM - 0.07, (c, w, h) => art.pubLeaf(c, w, h, 6)), 0x123224);
         A.box(x0 + bay.a - 0.1, 0, F, x0 + bay.b + 0.1, 0.07, F + 0.3, { all: { r: this.sw.stone, c: 0x9a9a9a } });
         for (const lx of [bay.a - 0.15, bay.b + 0.15]) { A.box(x0 + lx - 0.09, 2.08, F + 0.08, x0 + lx + 0.09, 2.14, F + 0.3, col(0x15161a)); A.box(x0 + lx - 0.11, 2.42, F + 0.08, x0 + lx + 0.11, 2.48, F + 0.32, col(0x15161a)); U.box(x0 + lx - 0.07, 2.14, F + 0.11, x0 + lx + 0.07, 2.42, F + 0.27, col(0xffe2a0)); this.halo(p, [x0 + lx, 2.28, F + 0.35], 1.3, 0xffc060, 0.5); }
         this.halo(p, [cx, 1.4, F + 0.3], bw * 1.6, art.WARM, 0.26); this.pool(p, cx + 0.3, F + 1.5, bw * 0.7, 1.7, art.WARM, 0.26); this.spec.streaks.push([x0 + bay.a + 0.2, F + 0.1, bw - 0.4, 3.4, 0xffcf7a, 0.5]);
@@ -376,8 +383,11 @@ export class World3D {
     if (b.front !== "bookies") { const [c1, c2] = b.awning ?? [0x3f4a30, 0xd9cfa8]; awning(this, p, x0 + 0.2, dx0 - 0.1, F, c1, c2); awning(this, p, dx1 + 0.1, x1 - 0.2, F, c1, c2); }
     flatRoofClutter(this, p, x0 + 0.3, z0 + 0.3, x1 - 0.3, z1 - 0.3, roofY, 40 + b.id.length * 3);
     shopFrontDressing(this, p, b);
-    const rD = a.paintM(1.0, 2.2, (c, w, h) => art.shopDoor(c, w, h, cfg.frame, true, !!cfg.cool)), dm = (dx0 + dx1) / 2;
-    U.quad([dx0, 0, F + 0.02], [dm, 0, F + 0.02], [dm, 2.3, F + 0.02], [dx0, 2.3, F + 0.02], rD); U.quad([dm, 0, F + 0.02], [dx1, 0, F + 0.02], [dx1, 2.3, F + 0.02], [dm, 2.3, F + 0.02], a.paintM(1.0, 2.2, (c, w, h) => { c.translate(w, 0); c.scale(-1, 1); art.shopDoor(c, w, h, cfg.frame, true, !!cfg.cool, false); }));
+    // The doorway, lit, with glass doors hung in it that swing open as anybody reaches them (doorleaves.ts). (No PUSH
+    // sign on them: the east leaf is the same picture turned round, and it read HSUP.)
+    const dm = (dx0 + dx1) / 2, dl = Math.min(1.0, (dx1 - dx0) / 2), ds = (dx1 - dx0) / 2 - dl;
+    U.quad([dx0, 0, F + 0.02], [dx1, 0, F + 0.02], [dx1, 2.3, F + 0.02], [dx0, 2.3, F + 0.02], a.paintM(dx1 - dx0, 2.3, (c, w, h) => art.doorway(c, w, h, cfg.frame, Math.round(ds * PXM), 70 + b.id.length, !!cfg.cool)));
+    this.leaves.add(p.group, dm - dl, dm + dl, F + 0.02, 0.12, 2.2, a.paintM(dl, 2.08, (c, w, h) => art.shopDoor(c, w, h, cfg.frame, true, !!cfg.cool, false)), cfg.frame);
     this.pool(p, dm, F + 1.3, 1.8, 1.4, cfg.glow, 0.2);
     this.roofFn.set(b.id, () => roofY + 0.02);
   }
@@ -393,8 +403,11 @@ export class World3D {
     for (const [vx, vz] of [[x0 + 3, z0 + 4], [x1 - 5, z0 + D * 0.5], [x0 + 6, z1 - 6]]) A.box(vx, e, vz, vx + 1.0, e + 0.65, vz + 0.8, { all: this.sw.ac, top: this.sw.acTop });
     A.box(x0 + W * 0.4, e, z0 + D * 0.3, x0 + W * 0.4 + 3, e + 1.9, z0 + D * 0.3 + 3, { all: { r: this.sw.render, c: 0xa8a8a8 }, top: this.sw.felt }); // lift housing
     if (door) {
-      const da = x0 + door[0], db = x0 + door[1], rD = a.paintM(db - da, 2.75, (c, w, h) => { art.litGlass(c, 0, 0, w, h, 77, {}); for (const hx of [0.22, 0.55, 0.8]) { rect(c, Math.round(w * hx), Math.round(h * 0.48), 5, 5, H(0x4a2a1a)); rect(c, Math.round(w * hx) - 2, Math.round(h * 0.48) + 5, 9, 20, H(0x4a2a1a)); } rect(c, 0, Math.round(h * 0.48) + 22, w, 9, H(0x7a5a3c)); for (const x of [0, w / 3, (2 * w) / 3, w - 3]) rect(c, Math.round(x), 0, 3, h, H(0x22262c)); rect(c, 0, 0, w, 4, H(0x22262c)); rect(c, 0, h - 5, w, 5, H(0x3a3d42)); });
-      U.quad([da, 0, F + 0.02], [db, 0, F + 0.02], [db, 2.75, F + 0.02], [da, 2.75, F + 0.02], rD);
+      const da = x0 + door[0], db = x0 + door[1];
+      // The lobby through the doorway, and glass doors in it that swing open as anybody reaches them (doorleaves.ts).
+      const dl = Math.min(1.0, (db - da) / 2), ds = (db - da) / 2 - dl, dm = (da + db) / 2;
+      U.quad([da, 0, F + 0.02], [db, 0, F + 0.02], [db, 2.75, F + 0.02], [da, 2.75, F + 0.02], a.paintM(db - da, 2.75, (c, w, h) => art.doorway(c, w, h, 0x22262c, Math.round(ds * PXM), 77)));
+      this.leaves.add(p.group, dm - dl, dm + dl, F + 0.02, 0.12, 2.45, a.paintM(dl, 2.33, (c, w, h) => art.shopDoor(c, w, h, 0x22262c, true, false, false)), 0x22262c);
       A.box(da - 0.6, 2.9, F, db + 0.6, 3.1, F + 1.6, { all: col(0x22262c, 0x34383e), top: col(0x3a3e44) }); // canopy
       A.box(da - 0.4, 3.1, F + 1.45, db + 0.4, 3.75, F + 1.6, { all: col(0x22262c), s: a.paint((db - da + 0.8) * 64, 0.65 * 64, (c, w, h) => art.fasciaSign(c, w, h, b.sign?.text ?? "TEAM HOTEL", 0x22262c, 0xf4f1ea, { font: art.SERIF, edge: 0xb8923a })) });
       this.halo(p, [(da + db) / 2, 1.5, F + 0.4], 6, 0xfff0c0, 0.22); this.pool(p, (da + db) / 2, F + 1.6, 2.6, 1.8, 0xfff0c0, 0.24); this.spec.streaks.push([da + 0.2, F + 0.1, db - da - 0.4, 3.2, 0xfff0c0, 0.36]);

@@ -101,6 +101,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
         : a.arg === "disallow" ? "Their last goal comes off the board." : a.arg === "give" ? "England's goal goes on the board." : a.arg === "fulltime" ? "That's the match, at this score." : a.arg === "stop" ? "Everybody stops till the restart." : "";
       return does + (about ? " The real referee's still about: he'll object, and then there are two of you." : whistle ? "" : " No whistle: you shout PEEP, and they may laugh you off the pitch.");
     }
+    case "through": return /turnstile/.test(L) ? "The steward on it has a look at you. Pass, and you walk on in." : "You walk on through.";
     case "lech": return "She won't like it. Her fella, if he's near, likes it less.";
     case "consume": return !it ? "" : it.spiked ? "Whatever's been put in it, you get." : ITEM_DEFS[it.def].props.includes("alcohol") ? "Drunk for a minute or two: slower, and you care less." : ITEM_DEFS[it.def].effect ? "Whatever it does, it does it to you." : "";
     case "unseat": return "The horse is yours. He isn't pleased.";
@@ -108,7 +109,8 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "arrest": return "He's walked off to the van. Unless a real copper sees you do it: then it's which station are you from.";
     case "jump": return /no parachute/i.test(L) ? "That's the end of you." : "Down onto the pitch.";
     case "dropdown": return "";
-    case "loot": return "His pockets, what he dropped, his cash, the clothes off his back. A robbery if it's seen.";
+    case "loot": if (a.arg === "wear") return "Off him and onto you. People take you for what he was. Seen doing it, and it's a robbery.";
+      return "His pockets, what he dropped, his cash, the clothes off his back. A robbery if it's seen.";
     case "drag": return pc.dragging ? "" : "Slow while you've got him. A bin or a cubicle hides him.";
     case "strike": case "finish": return pc.fb || pc.heldBy ? "" : "It only counts if somebody sees it.";
     case "struggle": return "Hammer it. Enough and you're loose.";

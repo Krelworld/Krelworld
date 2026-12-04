@@ -719,10 +719,12 @@ export function installReactions(w: World): void {
 }
 
 /** In a hi-vis vest, the turnstile staff take you for one of theirs; in the police uniform, they don't argue. */
-function colleague(w: World, by: Actor, t: Actor): void {
+export function colleague(w: World, by: Actor, t: Actor): void {
   const s = w.state, st = s.stadium!, ap = appearance(s, by);
   const g = turnstileNear(t) ?? turnstileNear(by);
   if (!g?.gate) return;
+  // (Lenny's face is a lion's: that's the point of him. Owner, 4 Dec: the lion walks in at the turnstile.)
+  if (ap.role === "mascot" && !ap.alarming) { st.gates[g.gate] = { until: s.tick + 60 * 4, for: by.id }; return void say(w, t, pick(s.rng.world, ["Afternoon, Lenny. In you go.", "Lenny! Kids are waiting for you, mate.", "Mind your tail on the bar, Lenny."])); }
   if (ap.faceHidden || ap.alarming) return void say(w, t, "Whoa. Who are you with, mate?");
   if (st.banned.includes(ap.faceId) && ap.faceCover < 0.5) return void say(w, t, "Nice try. You're on the list, vest or no vest.");
   st.gates[g.gate] = { until: s.tick + 60 * 4, for: by.id };

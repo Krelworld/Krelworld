@@ -1,4 +1,5 @@
 // A match day at one stadium: setting it up, running it, and the checkpoints.
+import { installDoors } from "./doors";
 import { dispatch } from "../core/verbs";
 import { turnstileNear } from "./rules";
 import { ITEM_DEFS, pocketSlots, spawnItem } from "../core/items";
@@ -89,7 +90,7 @@ export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -277,7 +278,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   installFixes(w);
   // A change of clothes out of sight shakes off whoever was after you.
   w.bus.on((e) => {
-    if (e.type === "action" && e.action.actor === st.pc && ["wear", "remove", "strip", "dress"].includes(e.action.verb)) changedClothes(w, s.actors[st.pc]);
+    if (e.type === "action" && e.action.actor === st.pc && (["wear", "remove", "strip", "dress"].includes(e.action.verb) || e.action.verb === "loot" && e.action.arg === "wear")) changedClothes(w, s.actors[st.pc]);
   });
   w.bus.on((e) => { if (e.type === "knockout") noteKnockout(w, e.who, e.by); });
   // Flatten one of the stewards hunting you while they're searching and the search is shorter

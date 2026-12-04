@@ -8,6 +8,7 @@ import type { Actor, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import type { World } from "../core/world";
 import { areaAt, SOLID } from "./layout";
+import { ROLES } from "./roles";
 import { say } from "./npc";
 import { alert, canSee, crime, isSecurity } from "./security";
 import { stretcher } from "./routes";
@@ -98,6 +99,28 @@ export function dropsBy(w: World, t: Actor): Item[] {
   for (const id in w.state.items) { const it = w.state.items[id], l = it.loc; if (l.k === "ground" && !it.void && !it.leftByPc && defOf(it).size === "small" && Math.hypot(l.x - t.x, l.y - t.y) < PILE) out.push(it); }
   return out;
 }
+/** The uniform on a man on the floor: what he wears that makes him what he is (a steward's vest, a copper's helmet and
+ *  uniform, the lion, the ref's black, a player's kit). Defs not yet made into items are made when he is stripped. */
+export function uniformOf(w: World, t: Actor): { have: Item[]; make: string[] } {
+  const s = w.state, have: Item[] = [];
+  for (const slot of ["outer", "head"] as const) { const id = t.worn[slot], it = id ? s.items[id] : undefined; if (it && uniformRole(defOf(it).role)) have.push(it); }
+  const make: string[] = [];
+  const want = t.fb ? (t.fb.team === 0 ? "kit_eng" : "kit_opp") : t.npc ? ROLES[t.npc.role]?.wear ?? null : null;
+  const ws = want && uniformRole(defOf({ def: want } as Item).role) ? defOf({ def: want } as Item).slot : undefined;
+  if (want && ws && !t.effects.stripped && !have.some((it) => it.def === want) && !t.worn[ws]) make.push(want);
+  return { have, make };
+}
+/** A role that comes with a uniform (a shirt makes you a fan, which is no disguise). */
+const uniformRole = (r?: string) => !!r && r !== "fan" && r !== "none";
+/** What to call it on the button. */
+export function uniformName(w: World, t: Actor): string | null {
+  const u = uniformOf(w, t), defs = [...u.have.map((it) => it.def), ...u.make];
+  if (!defs.length) return null;
+  const NAME: Record<string, string> = { hivis: "hi-vis", police_uniform: "uniform", police_hat: "uniform", mascot_suit: "lion suit", ref_kit: "kit", kit_eng: "kit", kit_opp: "kit", chef_whites: "whites", overalls: "overalls" };
+  for (const d of defs) if (NAME[d]) return NAME[d];
+  return "clothes";
+}
+
 /** Is there anything to take off him or from beside him? */
 export function hasPile(w: World, t: Actor): boolean {
   return t.money > 0 || lootable(w, t).length > 0 || dropsBy(w, t).length > 0 || !!w.state.stadium?.cash?.some((c) => Math.hypot(c.x - t.x, c.y - t.y) < PILE);
@@ -138,6 +161,26 @@ export function installCombat(): void {
         if (canPocket(actor, it)) moveItem(s, it.id, { k: "pocket", a: actor.id });
         else moveItem(s, it.id, { k: "hand", a: actor.id });
       };
+      // One press: his uniform off his back and onto Grozz's (owner, 4 Dec: "search, then take" was two goes and the
+      // button sat by the fist). What Grozz had on in that slot goes in the bag, or on the floor.
+      if (act.arg === "wear") {
+        const u = uniformOf(w, t);
+        for (const d of u.make) u.have.push(spawnItem(s, d, { k: "worn", a: t.id, slot: defOf({ def: d } as Item).slot ?? "outer" }));
+        const put: string[] = [];
+        for (const it of u.have) {
+          const slot = defOf(it).slot!, old = actor.worn[slot];
+          if (old) moveItem(s, old, { k: "ground", x: actor.x, y: actor.y });
+          it.stolenFrom = t.id;
+          moveItem(s, it.id, { k: "worn", a: actor.id, slot });
+          if (old && canPocket(actor, s.items[old])) moveItem(s, old, { k: "pocket", a: actor.id });
+          put.push(it.def);
+        }
+        t.effects.stripped = Number.MAX_SAFE_INTEGER;
+        w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money: 0, what: "wear", got: put, left: [] });
+        const seen = w.state.stadium && Object.values(s.actors).some((o) => o.npc && o !== t && !incapacitated(w, o) && o.npc.job !== "dog" && canSee(w, o, actor, 10));
+        if (seen) crime(w, actor, "stripping someone lying on the floor", 2, t);
+        return;
+      }
       const items = lootable(w, t), by = dropsBy(w, t);
       let money = 0;
       if (act.arg === "money" || act.arg === "all") {

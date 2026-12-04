@@ -1,0 +1,18 @@
+{
+ "name": "dress",
+ "seed": "qa-brawl",
+ "about": "Owner, 4 Dec: taking a knocked-out man's uniform in one obvious button, far from the fist. Steward down beside Grozz: the yellow 'Put on his hi-vis' bottom left; one press and Grozz is a steward.",
+ "everyMs": 600000,
+ "maxShots": 6,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.cycleZoom(); const pc=sc.pc, s=sc.s; Object.values(s.actors).filter(x=>x.npc&&['police','patrol','armed','chief','mounted'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); const m=Object.values(s.actors).find(x=>x.name==='Steward Gary'); m.x=pc.x+1.2; m.y=pc.y+0.3; m.effects.ko=s.tick+60*120; m.downUntil=s.tick+60*120; window.__m=m.id; return 'down: '+m.name" },
+  { "do": "wait", "s": 1.5 },
+  { "do": "eval", "js": "const b=document.getElementById('dressBtn'), f=document.getElementById('combatBtn'); const r=b.getBoundingClientRect(), q=f.getBoundingClientRect(); return 'dress hidden '+b.hidden+' text '+b.textContent+' at '+Math.round(r.left)+','+Math.round(r.top)+' fist at '+Math.round(q.left)+','+Math.round(q.top)+' main: '+document.getElementById('act').textContent" },
+  { "do": "shot", "name": "uniform-button" },
+  { "do": "press", "sel": "#dressBtn", "s": 0.1 },
+  { "do": "wait", "s": 1.2 },
+  { "do": "eval", "js": "const pc=sc.pc, s=sc.s; return 'grozz wears '+Object.values(pc.worn).filter(Boolean).map(i=>s.items[i].def).join(',')+' | button hidden '+document.getElementById('dressBtn').hidden" },
+  { "do": "shot", "name": "dressed" }
+ ]
+}

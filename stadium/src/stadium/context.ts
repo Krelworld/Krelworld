@@ -1,5 +1,6 @@
 // What the player could do right now, given where he is and what he holds.
 // The view shows the best one on the action button and the rest in a list.
+import { canGoThrough, gateLabel, gateNear } from "./doors";
 import { schemeOptions } from "./schemes";
 import { doseAsk, nearPlant, plantChoices, plantSpots } from "./scheme_special";
 import { atWorks, ballSpots } from "./balls";
@@ -7,7 +8,7 @@ import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
-import { fromBehind, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE } from "./combat";
+import { fromBehind, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
 import { hasRadio, reportable } from "./coverup";
 import { isWoman } from "./lech";
 import { edgeDrop, ladderNear } from "./roofs";
@@ -214,7 +215,9 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
         if (c) push(`${label} to ${name}`, 83 - d, { verb: "show", ...base, item: c, target: { k: "actor", id: a.id } });
       }
       push(`"He's a service dog. For my autism."`, 84 - d, { verb: "servicedog", ...base, target: { k: "actor", id: a.id } });
-      push(roleCan(appearance(s, pc).role, "arrest") ? `Flash the uniform: "Police. Let me through."` : `Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
+      // (Inside, or with the one-press way through on offer (doors.ts), the flash is no use: it went on being the
+      // main button after he was in.)
+      if (!s.stadium!.admitted && !(gateNear(pc) && canGoThrough(w, pc, gateNear(pc)!))) push(roleCan(appearance(s, pc).role, "arrest") ? `Flash the uniform: "Police. Let me through."` : `Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
     }
     if (n && isWoman(a)) push(`Leer at ${name}`, 2, { verb: "lech", ...base, target: { k: "actor", id: a.id } });
     if (n && hasWord(w, pc, a)) push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
@@ -290,6 +293,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     // something to take (owner, 2 Dec: two menus for it, and sometimes nothing happened).
     // (4 Dec: the one big button by a body is the taking. Dragging him and stamping on him are under "…" and in his
     // own ring; the stamp is also what the fist does to a man on the floor.)
+    // His uniform, in one press, on its own button away from the fist (view: #dressBtn). Priority 0: never the main one.
+    { const un = uniformName(w, a); if (un) push(`Put on ${name}'s ${un}`, 0, { verb: "loot", ...base, arg: "wear", target: { k: "actor", id: a.id } }); }
     if (hasPile(w, a)) push(`Take ${name}'s stuff`, 72, { verb: "loot", ...base, arg: "all", target: { k: "actor", id: a.id } });
     push(`Drag ${name}`, 0, { verb: "drag", ...base, target: { k: "actor", id: a.id } });
     if (!a.splat) push(`Stamp on ${name}'s head`, 0, { verb: "finish", ...base, target: { k: "actor", id: a.id } });
@@ -350,6 +355,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   }
 
   // Places.
+  // A gate that would let him through: one press and he goes (owner, 4 Dec: "a button to enter... all doors").
+  { const gw = gateNear(pc); if (gw && canGoThrough(w, pc, gw)) { const gl = gateLabel(gw, pc); push(gl.label, gl.priority, { verb: "through", ...base }); } }
   if (turnstileNear(pc) && !pc.seated) out.push({ label: "Climb over the turnstile", priority: 4, action: { verb: "vault", ...base } });
   if (alarmPointNear(pc) >= 0 && !pc.seated) push("Break the glass on the fire alarm", 48, { verb: "alarm", ...base });
   if (climbPointNear(pc) && !pc.seated) out.push({ label: "Squeeze through the loose panel", priority: 50, action: { verb: "vault", ...base } });

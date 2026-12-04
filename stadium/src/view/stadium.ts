@@ -6030,6 +6030,9 @@ export class StadiumScene extends Phaser.Scene {
         hit.textContent = m2 ? `${m2[1]} ${short(m2[2])}` : lab.split(" ").slice(0, 3).join(" ");
         (this as any).hitOpt = hitOpt;
       }
+      // A man on the floor in a uniform: his uniform, one press, bottom left (away from the fist).
+      { const d = $("dressBtn"), o = !busy && !this.ring && !st.custody ? this.opts.find((x) => x.action?.verb === "loot" && x.action.arg === "wear") ?? null : null;
+        this.dressOpt = o; d.hidden = !o; const who = o?.action?.target?.k === "actor" ? this.s.actors[o.action.target.id] : undefined, lab = o ? o.label.replace(/^Put on .+?'s /, `Put on ${who?.female ? "her" : "his"} `) : ""; if (d.textContent !== lab) d.textContent = lab; }
       // Betting by phone is the phone's betting app now (one fewer button).
       $("betBtn").hidden = true;
       // Fast-forward only while you're sat watching, bottom left, out of the way.
@@ -6058,6 +6061,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Who you're fighting: the last one you hit, for a few seconds, while he's close. */
   fight: { id: string; until: number } | null = null;
   mainOpt: Option | null = null;
+  dressOpt: Option | null = null;
   /** Is there a fight on? You've hit someone or been hit in the last few seconds, someone on duty is
    *  coming for you up close, or a creep has his hands on you. Only then do the punch and throw buttons
    *  (and the crosshair on a person) come up; otherwise you start one on purpose, by tapping someone. */
@@ -7798,6 +7802,8 @@ export class StadiumScene extends Phaser.Scene {
         // Through you go: he walks himself through the turnstile (inside is up the screen).
         if (e.ok && e.who === pcId && e.x !== undefined) setTimeout(() => { if (!this.s.stadium!.admitted) this.walkTo = { x: e.x, y: e.y - 3, path: [], pathAt: 0, until: performance.now() + 8000 }; }, 700);
         break;
+      // A gate opened with the button: the gate lights, and he walks himself through (doors.ts).
+      case "gate_through": if (e.who === pcId) { this.gateFlash[e.gate] = performance.now() + 3000; this.walkTo = { x: e.x, y: e.y, path: [], pathAt: 0, until: performance.now() + 8000 }; } break;
       case "pc_say": this.pcLine = { text: e.text, until: performance.now() + 2600 }; break;
       case "snitch": if (e.who === pcId) { const nowS = performance.now(); if (nowS - this.snitchSaidAt > 45000 && !this.hands.fighting) { this.snitchSaidAt = nowS; this.pcLine = { text: "He's off to grass…", until: nowS + 2200 }; } this.audio.play("heat_alert", 0.35, { minGap: 2 }); } break;
       case "snitch_stopped": if (e.how !== "down") this.hint(e.how === "paid" ? `${nm(e.by)} never saw a thing.` : `${nm(e.by)} has seen sense.`); this.tick("grass"); break;
@@ -8120,6 +8126,7 @@ export class StadiumScene extends Phaser.Scene {
       });
     };
     holdable($("act"), () => this.mainOpt);
+    $("dressBtn").addEventListener("click", () => { const o = this.dressOpt; if (o) { this.buzz(15); this.run(o); } });
     this.hands.wire();
     $("throw").addEventListener("click", () => this.throwNow());
     {

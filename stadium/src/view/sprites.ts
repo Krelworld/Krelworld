@@ -13,7 +13,7 @@ export const HEADS: Record<string, number[][]> = HEADS_JSON as Record<string, nu
 export const EXTRA: Record<string, string[]> = EXTRAS as Record<string, string[]>;
 
 export const CELL = 88;
-export const BASES = ["fan", "steward", "england", "portugal", "referee", "fanbare", "fandress", "fannaked", "lad", "woman", "oldboy", "police", "suit", "bigman", "horse", "horsefree", "horsefan", "mascot", "womanbare"] as const;
+export const BASES = ["fan", "steward", "england", "portugal", "referee", "fanbare", "fandress", "fannaked", "lad", "woman", "oldboy", "police", "suit", "bigman", "horse", "horsefree", "horsefan", "mascot", "womanbare", "englandbare"] as const;
 export type Base = (typeof BASES)[number];
 /** Pixel rows (within a cell) of the figure's feet and the top of the head. */
 export const FEET = 73, HEAD = 13;
@@ -338,7 +338,7 @@ function classify(base: Base, r: number, g: number, b: number, y: number, lying 
     case "fanbare":
       if (y > 53 && y <= 66 && h > 190 && h < 250 && l > 0.08) return "legs";
       return null;
-    case "oldboy": case "police": case "suit": case "bigman": case "horse": case "horsefree": case "horsefan": case "mascot": case "fandress": case "fannaked": case "womanbare":
+    case "oldboy": case "police": case "suit": case "bigman": case "horse": case "horsefree": case "horsefan": case "mascot": case "fandress": case "fannaked": case "womanbare": case "englandbare":
       return null;
     case "fan":
     case "england": {
@@ -374,7 +374,7 @@ const REF: Record<Base, Partial<Record<keyof Recolour, number>>> = {
   fanbare: { legs: 0.5, skin: 0.62 },
   fandress: { skin: 0.62 }, fannaked: { skin: 0.62 },
   lad: { shirt: 0.92, trim: 0.15, skin: 0.7 },
-  woman: { shirt: 0.92, trim: 0.15, skin: 0.72 }, womanbare: { skin: 0.72 },
+  woman: { shirt: 0.92, trim: 0.15, skin: 0.72 }, womanbare: { skin: 0.72 }, englandbare: { skin: 0.7 },
   oldboy: { skin: 0.7 }, police: { skin: 0.7 }, suit: { skin: 0.7 }, bigman: { skin: 0.7 }, horse: {}, horsefree: {}, horsefan: {}, mascot: {},
 };
 

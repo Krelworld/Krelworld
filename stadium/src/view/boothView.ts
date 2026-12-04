@@ -38,10 +38,15 @@ export class BoothView {
   /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */
   cue(key: string, onlyIfQuiet = false): void { if (!onlyIfQuiet || !this.booth.busy) this.booth.cue({ key, rank: 5 }, now()); }
 
-  private where(): "in" | "pub" | "out" {
+  private where(): "in" | "pub" | "radio" | "out" {
     const pc = this.sc.pc;
     if (!pc) return "out";
-    const ar = areaAt(pc.x, pc.y);
+    const ar = areaAt(pc.x, pc.y), st = this.w.state.stadium;
+    // Brought in off the pitch with nothing on (stadium/naked.ts): for twelve seconds the cabin's radio has the match
+    // on, and what it has to say is about him. (Otherwise the commentators' verdict on it was said to nobody: he is
+    // in the cabin the moment he is caught.)
+    // (While the tackle is still being shown he is, to look at, on the pitch: it is the commentary, not a radio.)
+    if (ar.id === "cabin" && st?.custody && this.w.state.tick - (st.flags.streakCaughtAt ?? -1e9) < 60 * 12) return this.sc.finale.playing ? "in" : "radio";
     return ar.id === "pub" ? "pub" : !ar.outside ? "in" : "out";
   }
   private say(u: Said): void {
@@ -53,7 +58,7 @@ export class BoothView {
       return;
     }
     // What is said is also written, once, where the one passing line goes (a phone is often on silent).
-    this.sc.say(u.text, at === "pub" ? "Pub telly" : "Commentary", u.rank >= 4, true, u.dur * 1000 + 700);
-    this.sc.audio.commentary(u.clip as Clip, at === "pub" ? 0.75 : 1, at === "pub" ? 0.3 : 0);
+    this.sc.say(u.text, at === "pub" ? "Pub telly" : at === "radio" ? "Cabin radio" : "Commentary", u.rank >= 4, true, u.dur * 1000 + 700);
+    this.sc.audio.commentary(u.clip as Clip, at === "pub" ? 0.75 : at === "radio" ? 0.6 : 1, at === "pub" ? 0.3 : at === "radio" ? 0.5 : 0);
   }
 }

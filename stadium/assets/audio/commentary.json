@@ -599,8 +599,30 @@
    "[2] A: That was a clearance, by a man from the stand. | B: The governing body is clear that he should not. He has."
   ],
   "streak": [
-   "A: There is a man on the pitch without his clothes. | B: A big man. He is not moving quickly. Nobody is catching him.",
-   "[1] A: We have a streaker. We will not be showing you a close-up. | B: There is a great deal of him. I will leave it there."
+   "A: There is a man on the pitch without his clothes. | B: A big man. A very big man. With one exception, and I am looking straight at it.",
+   "[1] A: We have a streaker. We will not be showing you a close-up. | B: A close-up would not help. I have the binoculars. They are not helping either.",
+   "A: A spectator is on the field, naked. We do not show these pictures. | B: There is very little to show. I mean that in the technical sense.",
+   "A: Play is stopped. A man has come on with nothing on. Our cameras are on the corner flag. | B: The corner flag is bigger. I am sorry. It is.",
+   "A: A streaker. It is policy not to describe him. He is heavy, bald and entirely unclothed. | B: And cold. I hope for his sake that it is the cold.",
+   "A: The players have stopped. Several of them are pointing. | B: They are pointing at where it ought to be. It is in there somewhere.",
+   "A: He is making for the centre circle. He wants the whole ground to see. | B: All that man, and so little to show for it. It is like a grape on a wardrobe.",
+   "[1] A: We do not encourage this, and we will not dwell on it. | B: You could not dwell on it. There is nowhere to dwell. It is a rumour of a thing.",
+   "[1] A: He is out there in the middle of it. The director has gone to a wide shot. | B: Wide is kind. From up here it has gone altogether. Like a button on a sofa.",
+   "[1] A: The stewards are closing in on the naked man. | B: They will want to mind what they grab. There is so little to get hold of.",
+   "[2] A: I must not describe it. I am reading the laws of the game instead. | B: I am looking at it. I have been looking for some time. I still cannot find it.",
+   "[2] A: He is waving it at the dugouts. | B: Waving is generous. Something is being waved. I have seen bigger things come out of a whistle.",
+   "[2] A: We apologise to viewers. There are children watching. | B: The children are fine. A child would look at that and feel sorry for it."
+  ],
+  "streak_caught": [
+   "A: The stewards have him. He is on the ground, and a coat is on its way. | B: A coat. A glove would do it. One finger of a glove.",
+   "A: He has been brought down, face first. That is the end of it. | B: The end of it was never much. They have put a hat over it. A small hat.",
+   "[1] A: A rugby tackle, and the streaker is down. He is being led away. | B: Led away by the arm. There was nothing else to lead him by.",
+   "[2] A: They have got him. We can return to the football. | B: I cannot return to anything. I have seen it now. There was so little, and I saw it all."
+  ],
+  "streak_away": [
+   "A: He has gone back over the hoardings. The stewards have lost him. | B: They will not pick him out from a description. Not of that part of him.",
+   "[1] A: The naked man has left the field of his own accord. | B: Taking it with him. Such as it is. You would not notice it missing.",
+   "[2] A: He is away into the stand. Nobody has laid a hand on him. | B: Nobody wanted to. You would not know where to put the hand. Or why."
   ],
   "invasion": [
    "A: A supporter is on the pitch. The stewards are going after him. | B: He has no business out there. Get him off.",
@@ -1366,6 +1388,27 @@
   "var_raid_end": [
    "A: And VAR has... VAR has concluded. In England's favour. | B: Nobody left to disagree. I suppose that's one way to speed it up.",
    "A: The decision stands, because there is nobody left to make one. Play on. | B: People have been complaining about VAR for years. Somebody's finally done something about it."
+  ],
+  "stabbed_skull": [
+   "A: He's caved his head in! Down it came, right on the crown! | B: You heard that. Everybody in the ground heard that. Like a coconut off a wall.",
+   "A: The skull's gone! He's brought it down on his skull and the skull has lost! | B: He's not getting up. There's not enough of him left up top to get up.",
+   "[1] A: Another head stoved in! | B: I've stopped counting heads. I'm counting bits of heads now."
+  ],
+  "stabbed_impale": [
+   "A: He's run him through with the corner flag! Straight through him! | B: The flag's come out the other side. It's still flying. It's still flying out of his back.",
+   "A: Impaled! On the corner flag! In open play! | B: He's pinned to the pitch like a butterfly in a museum. A very big, very dead butterfly."
+  ],
+  "assault_club": [
+   "A: He's clubbed him! Right across the head with it! | B: That's not in the laws of the game. I've checked. I've got the book here. It's not in it.",
+   "A: Whack! Full swing, round the side of the skull! | B: He's down, he's twitching, and his boots are going like he's riding a bike."
+  ],
+  "assault_glass": [
+   "A: He's glassed him! He's smashed it right over his head! | B: Glass everywhere. He's picking it out of his eyebrows. Some of it's his eyebrows.",
+   "A: Bottled! Over the head, in front of the dugout! | B: Proper Saturday night stuff, that. Lovely to see a bit of the grassroots game come through."
+  ],
+  "assault_swing": [
+   "A: He's broken it over him! Smashed it to bits across his back! | B: There's splinters in the centre circle. There's a man under the splinters.",
+   "A: What a swing! Like a batsman, right across the shoulders! | B: He's gone down like a sack of spuds, and he's taken the linesman's flag with him."
   ]
  },
  "tags": {

@@ -73,7 +73,7 @@ const FALLBACK: Record<string, string> = {
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
   // (Never a shove for a stabbing: with the knife lines used up, nothing. Critic, 3 Dec.)
   impostor_pen: "impostor_ruling", early_halftime: "impostor_ruling", early_fulltime_eng: "impostor_ruling", early_fulltime_lose: "impostor_ruling",
-  stabbed_stays: "stabbed", stabbed_throat: "stabbed", stabbed_gut: "stabbed", stabbed_behead: "stabbed", mutilate: "mutilate_more", mutilate_more: "mutilate",
+  stabbed_stays: "stabbed", stabbed_throat: "stabbed", stabbed_gut: "stabbed", stabbed_behead: "stabbed", stabbed_skull: "stabbed", stabbed_impale: "stabbed", assault_club: "assault", assault_glass: "assault", assault_swing: "assault", mutilate: "mutilate_more", mutilate_more: "mutilate",
   mutilate_ear: "mutilate_more", mutilate_nose: "mutilate_more", mutilate_fingers: "mutilate_more", mutilate_eyes: "mutilate_more", mutilate_throat: "mutilate_more", mutilate_scalp: "mutilate_more",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };

@@ -9,6 +9,7 @@ import { makeCanvas } from "./paint";
 import { Vehicles } from "./vehicles";
 import { CHUNK_M, CHUNK_PX, paintChunk, type GroundSpec } from "./ground";
 import { World3D, type WorldHost } from "./world3d";
+import type { DoorNear, DoorSound } from "./doorleaves";
 
 const HAZE = 0x9aa5ab, S = PX_PER_M;
 
@@ -17,6 +18,8 @@ export interface Frame {
   midX: number; midY: number; width: number; height: number; zoom: number;
   room: string | null; inside: boolean; outdoors: boolean; time: number;
   gateOpen: (id: string) => boolean;
+  /** Is anybody standing in this box (game metres)? The street doors open for them. And what a door does, to be heard. */
+  near?: DoorNear; doorSound?: DoorSound;
 }
 
 export class Stage3D {
@@ -191,6 +194,7 @@ export class Stage3D {
       // What the camera sees of the ground: the screen's corners dropped on to it (and a margin).
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const uu = u + (sx * this.viewW) / 2, ww = w + (sy * this.viewH) / 2 / SP, x = CY * uu + SY * ww, z = -SY * uu + CY * ww; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      this.world.leaves.tick(now, x0, z0, x1, z1, f.near, f.doorSound);
       // Far enough out that a tile's pixels are smaller than the screen's: the small copies will do.
       // (Sat watching the match, a tile is drawn at about two thirds of its size: half-size copies. The whole-pitch view: quarter-size.)
       const pxm = (this.canvas.width || 1) / this.viewW, lod = pxm < 15.5 ? 128 : pxm < 26 ? 256 : 0;

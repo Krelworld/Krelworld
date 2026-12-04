@@ -167,6 +167,9 @@ export const LINES: Record<string, Line> = {
   f_player_arrested: { who: "pen", dir: N, text: "A footballer was arrested during the match. He says he has never seen it before in his life." },
   f_bus: { who: "pen", dir: N, text: "A team bus crashed on its way to the ground. Police say the brakes were interfered with by someone who knew roughly what brakes are." },
   f_streak: { who: "pen", dir: N, text: "A naked man ran onto the pitch. Witnesses describe him as large, and the incident as small." },
+  // (Read straight after it, over the footage, with a straight face. Owner, 4 Dec: "everyone noting how small".)
+  f_streak_size: { who: "pen", dir: N + ", not a flicker", text: "Police have issued a description of his penis. It reads, in full: small. The public are advised not to approach it. They are unlikely to find it." },
+  and_finally: { who: "pen", dir: N + ", brisk", text: "And finally." },
   f_ref_hit: { who: "pen", dir: N, text: "The referee was struck by a pie. He has described it as lukewarm." },
   f_dog: { who: "pen", dir: N, text: "A dog called Ronson bit several people. His owner says he has never done it before, apart from the other times." },
   f_alarm: { who: "pen", dir: N, text: "The fire alarm sounded more than once. There was no fire. There was, the club says, a pattern." },
@@ -201,6 +204,8 @@ export const LINES: Record<string, Line> = {
   co_bill: { who: "w", dir: W + ", panicking, shouting from across a room", text: "It's the Old Bill, Grozz! What've you fucking done?!" },
   co_comein: { who: "w", dir: "thick East End cockney, suddenly sweet, flirtatious, purring", text: "Ooh. 'Ello, officer. You'd better come in." },
   co_framed: { who: "g", dir: G + ", quiet, wounded, baffled", text: "...Someone must've framed me." },
+  // (Either coach, if he streaked: she has seen the news.)
+  sz_streak: { who: "w", dir: W + ", furious, down a phone", text: "And you had it OUT, Grozz! On the pitch! On the telly! That newsreader said small. She's a professional! Fifteen years I've been saying it, and nobody put me on the news!" },
   // --- The coach, after a defeat ---
   cl_slander: { who: "g", dir: G + ", sullen, muttering", text: "Fat and bald. That's slander, that. I'm big-boned." },
   cl_telly: { who: "w", dir: W + ", furious, down a phone", text: "You're on the telly! They're saying it's YOUR fault! Me mum's seen it, Grozz!" },
@@ -218,6 +223,11 @@ export const LINES: Record<string, Line> = {
   b_radio: { who: "radio", dir: "bored British police dispatcher over a crackly radio", text: "Four-seven, are you still taking that statement in Basildon? Over." },
   b_better: { who: "w", dir: "thick East End cockney, breathless, delighted, muffled", text: "Ooh, officer! You're so much better at this than my 'usband!" },
   b_trained: { who: "cop", dir: "pompous British policeman, breathless, proud", text: "Madam, I am a trained professional." },
+  // (He is in the room now. She has seen him and carries on: with the officer, and with Grozz. Owner, 4 Dec.)
+  b_seen: { who: "w", dir: "thick East End cockney, breathless, jolted as she talks, casual, not bothered in the least", text: "Oh. 'Ello, Grozz. You're 'ome early. Did we win? ...Don't stop, officer. 'E won't do nothing. 'E never does." },
+  b_evening: { who: "cop", dir: "pompous British policeman, mortified, out of breath, trying to sound official, a grunt between the words", text: "Evening, sir. Bear with me, sir. I shall be... with you... directly." },
+  b_ongoing: { who: "cop", dir: "pompous British policeman answering his radio, out of breath, strained, official", text: "Four-seven. Statement... ongoing. Over." },
+  b_bins: { who: "w", dir: "thick East End cockney, breathless, jolted as she talks, nagging, matter-of-fact", text: "While you're stood there gawping, Grozz: them bins want putting out. ...Left a bit, officer." },
   b_watch: { who: "g", dir: G + ", low, intrigued, pleased", text: "Hmm. Things just got interesting." },
   b_grozz: { who: "w", dir: W + ", screaming in shock", text: "GROZZ!" },
   b_cop_panic: { who: "cop", dir: "pompous British policeman, pure panic, screaming", text: "Oh, Christ! Control! Officer needs a window!" },
@@ -276,15 +286,19 @@ export function bulletin(d: Digest, salt = 0): { studio: Beat[]; phone: Beat[] }
   if (!d.win) studio.push({ key: "mourn" });
   studio.push({ key: d.win ? pickBy(["clive_win_a", "clive_win_b", "clive_win_c"], salt) : pickBy(["clive_lose_a", "clive_lose_b"], salt) });
   // The afterthoughts: the two worst things of the day, the first of them brushed off.
-  const facts = d.facts.slice(0, 2);
+  // (A streak is always read, with what the police have to say about it: as one of the two if it is one of the two
+  // worst, and otherwise last of all, as the "and finally". Owner, 4 Dec: "noted by ... the news reader afterwards".)
+  const facts = d.facts.slice(0, 2), streakLast = d.facts.includes("streak") && !facts.includes("streak");
   studio.push({ key: d.win ? "other" : "other_lose" });
   if (!facts.length) studio.push({ key: "f_none", fact: "none" });
   const brush = d.win ? ["brush_a", "brush_b", "brush_c", "brush_d"] : ["brush_lose_a", "brush_lose_b"];
   facts.forEach((k, i) => {
     studio.push({ key: `f_${k}`, fact: k });
+    if (k === "streak") studio.push({ key: "f_streak_size", fact: k });
     // (He answers the first; the second is let go by, so they never fall into a rhythm.)
     if (i === 0) studio.push({ key: pickBy(brush, salt + i) });
   });
+  if (streakLast) studio.push({ key: "and_finally" }, { key: "f_streak", fact: "streak" }, { key: "f_streak_size", fact: "streak" });
   studio.push({ key: d.win ? (d.round === "final" ? "bye_final" : "bye_win") : "bye_lose" });
   // What he hears on the coach: himself, described.
   const phone: Beat[] = [{ key: d.win ? `seek_${d.look}` : "blame" }];

@@ -1,0 +1,301 @@
+{
+ "name": "doorswing-pub",
+ "seed": "qa-doorswing",
+ "about": "Owner, 4 Dec: doors seen to open. Grozz walks up to the pub's front door: the double doors swing out as he reaches them, the dip, the room; then out again, the doors open behind him and swing shut.",
+ "everyMs": 600000,
+ "maxShots": 80,
+ "film": true,
+ "filmFps": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "tp",
+   "x": -46,
+   "y": 85.5,
+   "settle": 1.5
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "pub-shut"
+  },
+  {
+   "do": "eval",
+   "js": "sc.walkTo={x:-46,y:76.5,path:[],pathAt:0,until:performance.now()+8000}; return 'walk '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "in00"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in01"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in02"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in03"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in04"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in05"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in06"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in07"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in08"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in09"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in10"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in11"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in12"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "in13"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "eval",
+   "js": "return 'pc '+sc.pc.x.toFixed(2)+','+sc.pc.y.toFixed(2)+' room '+sc.roomShown"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "inside"
+  },
+  {
+   "do": "eval",
+   "js": "sc.walkTo={x:-46,y:87,path:[],pathAt:0,until:performance.now()+8000}; return 'walk '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "out00"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out01"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out02"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out03"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out04"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out05"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out06"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out07"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out08"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out09"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out10"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out11"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out12"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out13"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out14"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "shot",
+   "name": "out15"
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "eval",
+   "js": "return 'pc '+sc.pc.x.toFixed(2)+','+sc.pc.y.toFixed(2)+' room '+sc.roomShown"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

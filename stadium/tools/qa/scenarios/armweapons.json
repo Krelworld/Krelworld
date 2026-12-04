@@ -1,0 +1,160 @@
+{
+ "name": "armweapons",
+ "seed": "arm-2",
+ "about": "England on the coke; Grozz hands one a hammer and another the corner flag; the blows that follow, close up.",
+ "everyMs": 4000,
+ "maxShots": 60,
+ "film": false,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 4
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "window.__give('hammer','pocket'); return window.__wired(0, 0)",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, m=s.match; const men=m.teams[0].squad.map(id=>s.actors[id]).filter(a=>a&&a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'&&!a.hand); const t=men[3]; t.fb.stunUntil=s.tick+150; t.vx=t.vy=0; sc.pc.x=t.x+0.9; sc.pc.y=t.y; sc.pc.vx=sc.pc.vy=0; window.__t=t.id; return 'next to '+t.name",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{const o=sc.opts.find(o=>o.label==='Give him the hammer');if(o){clearInterval(iv);sc.run(o);r('ran '+o.label+' hand='+sc.s.items[sc.s.actors[window.__t].hand]?.def)}else if(++n>40){clearInterval(iv);r('NO OPTION: '+sc.opts.map(o=>o.label).join(' | '))}},100)})",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "handed-hammer"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, m=s.match; const men=m.teams[0].squad.map(id=>s.actors[id]).filter(a=>a&&a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'&&!a.hand); const t=men[5]; t.fb.stunUntil=s.tick+150; t.vx=t.vy=0; sc.pc.x=t.x+0.9; sc.pc.y=t.y; sc.pc.vx=sc.pc.vy=0; window.__t=t.id; return 'next to '+t.name",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "window.__give('corner_flag','hand'); return 'flag'",
+   "ms": 200
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{const o=sc.opts.find(o=>o.label==='Give him the corner flag');if(o){clearInterval(iv);sc.run(o);r('ran '+o.label+' hand='+sc.s.items[sc.s.actors[window.__t].hand]?.def)}else if(++n>40){clearInterval(iv);r('NO OPTION: '+sc.opts.map(o=>o.label).join(' | '))}},100)})",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "handed-corner flag"
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 1
+  },
+  {
+   "do": "eval",
+   "js": "window.__hits=[]; sc.w.bus.on(e=>{ if(e.type==='fb_assault'&&e.item) window.__hits.push(e.item) }); return 'listening'",
+   "ms": 100
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{ if(window.__hits.includes('hammer')){clearInterval(iv);r('hit with hammer')} else if(++n>900){clearInterval(iv);r('NO HIT hammer')} },100)})",
+   "ms": 50
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "hammer-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "hammer-b"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "hammer-c"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "hammer-d"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{ if(window.__hits.includes('corner_flag')){clearInterval(iv);r('hit with corner_flag')} else if(++n>900){clearInterval(iv);r('NO HIT corner_flag')} },100)})",
+   "ms": 50
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-b"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-c"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-d"
+  }
+ ]
+}

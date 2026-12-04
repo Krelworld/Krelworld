@@ -89,9 +89,14 @@ let rulesInstalled = false;
 
 export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
-/** In the game itself (calm pace) a half is five minutes and the break two: a match was eighteen and a half minutes
- *  of play at the normal speed, which the owner found far too long (4 Dec). The older tests keep the old length. */
-const halfSecs = () => (PACE.calm ? 300 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 120 : HALFTIME_SECONDS);
+/** In the game itself (calm pace) a half is four minutes and the break a minute and a quarter: a match was eighteen
+ *  and a half minutes of play at the normal speed, which the owner found far too long (4 Dec), and at five-minute
+ *  halves he asked again for "shorter matches" (the audit: a first half with a goal at 0:53 and nothing after).
+ *  Extra time's periods are a third of a half (match.ts): eighty seconds each. The break is no shorter than 75 s
+ *  because the half-time water is drunk 70 s before the restart (rules.ts), the kit man goes through the shorts 45 s
+ *  in (scheme_drugs.ts) and the sides come back out with 30 s left (npc.ts); sat watching, it is skipped anyway.
+ *  The older tests keep the old length. */
+const halfSecs = () => (PACE.calm ? 240 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 75 : HALFTIME_SECONDS);
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
   if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }

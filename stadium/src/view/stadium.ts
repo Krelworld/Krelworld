@@ -5157,7 +5157,9 @@ export class StadiumScene extends Phaser.Scene {
     const out = this.spriteFor0(a);
     // (The film after a win: the two women who have taken their shirts off are drawn without them.)
     if (out.base === "woman" && this.afterparty.bare(a.id) && this.bank.hasRot("womanbare")) { out.base = "womanbare"; out.rc = { skin: out.rc.skin }; }
-    if (!this.bank.has(out.base) && out.base !== "womanbare") out.base = out.base === "police" ? "steward" : "fan";
+    // (And the England players in their own scene of it, whose shirts are off too.)
+    if (out.base === "england" && this.afterparty.bare(a.id) && this.bank.hasRot("englandbare")) { out.base = "englandbare"; out.rc = {}; }
+    if (!this.bank.has(out.base) && out.base !== "womanbare" && out.base !== "englandbare") out.base = out.base === "police" ? "steward" : "fan";
     if (out.base === "steward" && a.npc?.job === "police" && !out.rc.vest) out.rc = { vest: 0x1c2a4a };
     // A stick-on moustache and a wig are painted into the frames themselves, so they sit on the head
     // whichever way he turns and however he moves.

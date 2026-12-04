@@ -223,6 +223,11 @@ export const LINES: Record<string, Line> = {
   b_radio: { who: "radio", dir: "bored British police dispatcher over a crackly radio", text: "Four-seven, are you still taking that statement in Basildon? Over." },
   b_better: { who: "w", dir: "thick East End cockney, breathless, delighted, muffled", text: "Ooh, officer! You're so much better at this than my 'usband!" },
   b_trained: { who: "cop", dir: "pompous British policeman, breathless, proud", text: "Madam, I am a trained professional." },
+  // (He is in the room now. She has seen him and carries on: with the officer, and with Grozz. Owner, 4 Dec.)
+  b_seen: { who: "w", dir: "thick East End cockney, breathless, jolted as she talks, casual, not bothered in the least", text: "Oh. 'Ello, Grozz. You're 'ome early. Did we win? ...Don't stop, officer. 'E won't do nothing. 'E never does." },
+  b_evening: { who: "cop", dir: "pompous British policeman, mortified, out of breath, trying to sound official, a grunt between the words", text: "Evening, sir. Bear with me, sir. I shall be... with you... directly." },
+  b_ongoing: { who: "cop", dir: "pompous British policeman answering his radio, out of breath, strained, official", text: "Four-seven. Statement... ongoing. Over." },
+  b_bins: { who: "w", dir: "thick East End cockney, breathless, jolted as she talks, nagging, matter-of-fact", text: "While you're stood there gawping, Grozz: them bins want putting out. ...Left a bit, officer." },
   b_watch: { who: "g", dir: G + ", low, intrigued, pleased", text: "Hmm. Things just got interesting." },
   b_grozz: { who: "w", dir: W + ", screaming in shock", text: "GROZZ!" },
   b_cop_panic: { who: "cop", dir: "pompous British policeman, pure panic, screaming", text: "Oh, Christ! Control! Officer needs a window!" },

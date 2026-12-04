@@ -2,16 +2,20 @@
 // Plays the evening after the match (WP8) by itself in a phone-sized browser, one branch at a time, and keeps a
 // frame of every line and every choice.
 //
-//   node tools/qa/evening.cjs NAME '{"win":true,"facts":["riot","ball_exploding"]}' 'gun,up,oi,out' [--sound] [--real]
+//   node tools/qa/evening.cjs NAME '{"win":true,"facts":["riot","ball_exploding"]}' 'gun,up,oi,out' [--sound] [--real] [--from home] [--burst 6]
 //
 // The second argument is the day the news is about (laid over the real day's digest); the third is what the
 // scripted player presses at each choice, in order (ids: gun, up, kids, oi, watch, shoot_him, shoot_her, out, leave,
 // run; "wait" lets a choice time out by itself; "tapfloor" taps the carpet to walk). Each line is looked at and
-// then moved on with Next, unless --real, which lets every line run its own length.
+// then moved on with Next, unless --real, which lets every line run its own length. --from SCENE skips the scenes
+// before it (news, coach, home). --burst N keeps N more frames of every line upstairs (the landing and the bedroom),
+// a twelfth of a second apart: what is going on up there is motion, and one frame does not show it.
 // Frames, the lines said and the outcome go to qa-out/evening-NAME/.
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path"), http = require("http");
-const [name, dj = "{}", picks = ""] = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--film");
+const [name, dj = "{}", picks = ""] = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !["--film", "--from", "--burst"].includes(all[i - 1]));
+const opt = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
+const from = opt("--from"), burst = Number(opt("--burst") ?? 0);
 const real = process.argv.includes("--real"), sound = process.argv.includes("--sound");
 const ROOT = path.resolve(__dirname, "../.."), OUT = path.join(ROOT, "qa-out", `evening-${name}`);
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -36,12 +40,14 @@ srv.listen(0, async () => {
     if (Date.now() - t0 > 600000) { errors.push("timed out"); break; }
     const st = await p.evaluate(() => (window.__eveningDone !== undefined ? { over: true, home: window.__eveningDone } : { ...window.__ev.state, cap: document.querySelector("#evening")?.innerText ?? "" }));
     if (st.over) { log.push(`OUTCOME ${JSON.stringify(st.home)}`); break; }
+    if (from && st.scene !== from && ["news", "coach", "home"].indexOf(st.scene) < ["news", "coach", "home"].indexOf(from)) { await p.click("[data-ev=skip]").catch(() => {}); await p.waitForTimeout(250); continue; }
     if (st.said.length > said) {
       for (const k of st.said.slice(said, -1)) log.push(`  said ${k} (no frame: it was moved on before one was taken)`);
       said = st.said.length;
       await p.waitForTimeout(250);
       await shot(`${st.mark}--${st.said[said - 1]}`);
       log.push(`  said ${st.said[said - 1]}`);
+      if (burst && /^home:(landing|bedroom|watch|oi)/.test(st.mark)) for (let k = 1; k <= burst; k++) { await p.waitForTimeout(60); await shot(`${st.mark}--${st.said[said - 1]}-b${k}`); }
       await p.waitForTimeout(300);
       if (!real) await p.click("[data-ev=next]").catch(() => {});
     } else if (st.choices.length && st.choices.join() + st.mark !== lastChoice) {

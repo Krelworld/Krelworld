@@ -713,7 +713,7 @@ export class StadiumScene extends Phaser.Scene {
       case "mauled": f = ["mauled"]; break;
       case "dog_bite": f = ["dog"]; break;
       case "streak": f = ["streak"]; break;
-      case "pitch_invasion": f = ["invasion"]; break;
+      case "pitch_invasion": if (!s.actors[e.who]?.naked) f = ["invasion"]; break; // (a naked one is the streak's footage)
       case "fb_ball_exploded": f = ["ball_exploding"]; break;
       case "fb_choc_bite": f = ["ball_chocolate"]; break;
       case "fb_decoy_goal": f = ["ball_decoy"]; break;
@@ -722,7 +722,9 @@ export class StadiumScene extends Phaser.Scene {
       case "smoke": f = ["flares"]; break;
       case "fb_goal": if (e.by === pcId) f = ["twelfth"]; break;
     }
-    if (f) this.hl.want(f, s.tick, e.type.startsWith("fb_") ? 320 : 150);
+    // (A streak from a moment later: at the step onto the grass the camera still has the stand, and him at its foot.
+    // Filmed 4 Dec: the news had a stand and a steward, and the top of his head.)
+    if (f) this.hl.want(f, s.tick, e.type === "streak" ? 1800 : e.type.startsWith("fb_") ? 320 : 150);
   }
   /** The quick start's run to kick-off is under way (no calls ring through it). */
   quickSkip = false;
@@ -1725,7 +1727,7 @@ export class StadiumScene extends Phaser.Scene {
     }
     // Ideas: the first time you're near something with possibilities, a thought for the notes.
     if (this.curiosFor !== this.game2) { this.curiosFor = this.game2; this.curios = new Set(); }
-    if (!this.callOn && !this.sheetKind && !pc.heldBy && !pc.hiddenIn && now - this.itemCardAt > 6000 && this.s.tick > 60 * 8 && !(this.pcLine && this.pcLine.until > now)) {
+    if (!this.callOn && !this.sheetKind && !pc.heldBy && !pc.hiddenIn && now - this.itemCardAt > 6000 && this.s.tick > 60 * 8 && !(this.pcLine && this.pcLine.until > now) && !this.streakOn()) {
       const c = curioHere(this.w, pc, this.curios);
       if (c) {
         this.curios.add(c.id); this.itemCardAt = now;
@@ -2073,7 +2075,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.s.tick % 30 === 0) this.directJob();
     });
     // In the gate-rush crush for the first time: Grozz clocks it.
-    if (!this.flags.crushSaid && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
+    if (!this.flags.crushSaid && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick && !this.streakOn() && !this.finale.on && !this.s.stadium!.custody) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
     const st = this.s.stadium!;
     // The step is guarded like the rest: if it faults, the picture and the buttons still get their turn. A step
     // that faults frame after frame cannot be put right from here, but it is recorded as what it is (the tick
@@ -3141,7 +3143,8 @@ export class StadiumScene extends Phaser.Scene {
     // Onto the pitch while the game's on: slow motion, a push-in, the whole ground reacting.
     if (ar.pitch && ar.id === "pitch" && live && !this.cineDone.has(key + "invade")) {
       this.cineDone.add(key + "invade");
-      this.startCine(1800, { focus: { x: pc.x + pc.vx * 0.8, y: pc.y + pc.vy * 0.8 }, zoomAdd: 1, slow: 900, caption: "Pitch invader" });
+      // (Naked, no caption: the booth is already saying what he is, and that is the one line of writing. naked.ts.)
+      this.startCine(1800, { focus: { x: pc.x + pc.vx * 0.8, y: pc.y + pc.vy * 0.8 }, zoomAdd: 1, slow: 900, caption: pc.naked ? "" : "Pitch invader" });
       this.audio.play("crowd_jeer", 0.9, { minGap: 5 }); this.audio.play("goal_roar", 0.5, { minGap: 5 });
     }
   }
@@ -4366,7 +4369,7 @@ export class StadiumScene extends Phaser.Scene {
     // (Back from a cut-away, the first four seconds are the strap's and the badges': a passer-by's tip arrived with the
     // chain's strap and the NEWS. Critic, 4 Dec.)
     const justBack = !!this.cutEnd && performance.now() - this.cutEnd.at < 4000;
-    const others = gob ? [gob] : [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local")) && !(justBack && !beatIds.includes(a.id))).slice(0, pcTalk ? (this.hands?.fighting ? 0 : 1) : (this.hands?.fighting ? 1 : 2));
+    const others = gob ? [gob] : [...key, ...shownChat].filter((a) => !(hush && (a.npc?.job === "fan" || a.npc?.job === "local")) && !(justBack && !beatIds.includes(a.id))).slice(0, pcTalk ? (this.hands?.fighting ? 0 : 1) : (this.hands?.fighting || this.streakOn() ? 1 : 2)); // (a streak: one voice beside the commentators')
     // (In a fight one voice at a time: his, else one other. Two bubbles over a brawl was too much. Critic, 4 Dec.)
     // (Under the end-of-him card nobody speaks: the word and its one line are the writing.)
     const talkers = document.body.classList.contains("deadcard") ? [] : document.body.classList.contains("ending-him") ? (pcTalk ? [pc!] : []) : [...(pcTalk && !gob ? [pc!] : []), ...others].slice(0, this.bubbles.length);
@@ -6418,7 +6421,8 @@ export class StadiumScene extends Phaser.Scene {
   private hintWaits = new Map<string, number>();
   hint(text: string, ms = 2600, urgent = false) {
     // (Not over a hand on his collar: it waits for the moment to finish.)
-    if (this.finale.on) { setTimeout(() => this.hint(text, ms), 900); return; }
+    // (Nor over a streak: the commentators have the floor, and their line is the one piece of writing. naked.ts.)
+    if (this.finale.on || this.streakOn()) { setTimeout(() => this.hint(text, ms), 900); return; }
     // (Nor over a fight: the fight film, 4 Dec, had a toast, a card, a hint and a KO on one frame. It waits a few
     // seconds for him to stop swinging, and if he hasn't by then it was not worth saying.)
     // (Unless it is about the fight: what a raised guard means is no use once the fight is over.)
@@ -7399,13 +7403,13 @@ export class StadiumScene extends Phaser.Scene {
     return opts.filter((o) => { const t = who(o); return !t || t === focus || place(o); });
   }
   /** Do it once nobody beside him is in the middle of a line that matters (a witness's shout, a scheme's line): the
-   *  tick and his own mutter wait their turn. Six seconds at most. (Critic, 3 Dec, twice: the chip and the bubble up
-   *  together at the one moment that mattered.) */
+   *  tick and his own mutter wait their turn. Six seconds at most (half a minute while a streak, or a hand on his
+   *  collar, has the screen). (Critic, 3 Dec, twice: the chip and the bubble up together at the one moment that mattered.) */
   whenQuiet(fn: () => void): void {
     const go = (tries: number) => {
       const pc = this.pc, t = this.s.tick;
       const busy = !!pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && !!a.npc?.bubble && a.npc.bubble.until > t && (a.npc.told ?? 0) > t && Math.hypot(a.x - pc.x, a.y - pc.y) < 16);
-      if (busy && tries > 0) setTimeout(() => go(tries - 1), 700); else fn();
+      if ((busy && tries > 0) || ((this.streakOn() || this.finale.on) && tries > -40)) setTimeout(() => go(tries - 1), 700); else fn();
     };
     setTimeout(() => go(8), 300);
   }
@@ -7714,7 +7718,8 @@ export class StadiumScene extends Phaser.Scene {
       <dl class="facts"><dt>Gets you into</dt><dd>${inf.opens.map(esc).join(" · ")}</dd><dt>Seen through by</dt><dd>${inf.watched.map(esc).join(" · ") || "Nobody"}</dd></dl>
       ${inf.perk ? `<p class="perk">${esc(inf.perk)}</p>` : ""}
       <div class="rail">${rail || `<p class="dim">Nothing to put on. The charity shop's got frocks and wigs; the army surplus has the rest.</p>`}</div>
-      <div class="row quiet">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div>`, false);
+      <div class="row quiet">${pc.naked ? `<button data-wd="dress">Pull your trousers up</button>` : `<button data-wd="strip">Strip naked</button>`}</div>
+      <p class="does">${esc(whatItDoes(this.w, pc, { label: "", priority: 1, action: { verb: pc.naked ? "dress" : "strip", actor: pc.id } }))}</p>`, false);
     this.drawMirror();
     // He turns round slowly, so you see the back of the wig too.
     clearInterval(this.mirrorTimer);
@@ -8124,8 +8129,7 @@ export class StadiumScene extends Phaser.Scene {
       case "post_left": if (!e.ambient && this.s.stadium!.chain?.by === this.s.stadium!.pc) setTimeout(() => this.ruleCard("post", "People leave their post to fix a problem.", "Stewards, staff, Steve, Lenny, Wally: give them a problem and they go. Instinct now shows who's stood at a post."), 1800); break;
       case "secret": this.toastTick(`★ Found: ${e.title}`); this.audio.blip("done"); this.tick("secret"); break;
       case "stripped": if (e.by === pcId) this.hint("Starkers. Every steward who sees you will have you for indecent exposure. The pitch is right there."); break;
-      case "streak": this.tick("streak"); this.hint("A streaker! They've stopped the match."); this.audio.play("goal_roar", 0.7, { minGap: 3 }); this.crowdUpUntil = performance.now() + 5000; this.crowdUpSide = "all"; break;
-      case "streak_over": if (e.caught) this.hint("Caught. With everything out."); break;
+      case "streak": this.tick("streak"); this.audio.play("goal_roar", 0.7, { minGap: 3 }); this.crowdUpUntil = performance.now() + 5000; this.crowdUpSide = "all"; break;
       case "guard_aside": this.hint(`The police have taken ${nm(e.who)} aside for a word. His post's empty.`); break;
       case "radio_decoy": this.audio.play("radio_squelch", 0.8); this.hint(e.rumbled ? "\"Who is this? Identify yourself.\" They're on to you." : e.sent ? `"All units to ${e.to}." ${e.sent} steward${e.sent > 1 ? "s" : ""} on their way.` : "\"Received.\" Nobody near enough to go."); break;
       case "boxer_done": this.hint("Brendan's done him. Fifty quid well spent."); this.tick("boxer"); break;
@@ -8192,9 +8196,13 @@ export class StadiumScene extends Phaser.Scene {
     this.toastTick(`✓ ${m.text}${r.ok ? `  +£${REWARDS[id]}` : ""}`);
     if (r.ok) setTimeout(() => { this.audio.play("kaching", 0.7); const money = $("money"); money.classList.remove("earned"); void money.offsetWidth; money.classList.add("earned"); }, 350);
   }
+  /** Naked on the pitch with the match stopped (naked.ts): notes and tips wait, so the commentary is what is read. */
+  streakOn(): boolean { return (this.s.stadium?.flags.streaking ?? 0) > 0; }
   toastTick(text: string, tries = 0) {
     // (Not over a fight: it is paid when he stops swinging.)
     if (this.hands?.fighting && tries < 12) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
+    // (Nor over a streak or the tackle that ends it: paid when he has been brought down.)
+    if ((this.streakOn() || this.finale.on) && tries < 40) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     const el = document.createElement("div");
     el.className = "ticked"; el.textContent = text;
     $("app").appendChild(el);

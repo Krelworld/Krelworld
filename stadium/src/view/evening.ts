@@ -418,8 +418,8 @@ export class Evening {
     let talking = false, clive = false, sub = "";
     // Footage of what he did, when the fact being read has any (owner, 3 Dec: "play some highlights of the match chaos
     // that you specifically did"). It takes the picture while she reads it and while Clive answers.
-    let foot: { imgs: HTMLImageElement[]; urls: string[]; t0: number } | null = null;
-    const dropFoot = () => { if (foot) for (const u of foot.urls) URL.revokeObjectURL(u); foot = null; };
+    let foot: { imgs: HTMLImageElement[]; urls: string[]; t0: number } | null = null, footFact = "";
+    const dropFoot = () => { if (foot) for (const u of foot.urls) URL.revokeObjectURL(u); foot = null; footFact = ""; };
     const loadFoot = async (blobs: Blob[]) => {
       const urls = blobs.map((b) => URL.createObjectURL(b));
       const imgs = await Promise.all(urls.map((u) => new Promise<HTMLImageElement>((r) => { const im = new Image(); im.onload = im.onerror = () => r(im); im.src = u; setTimeout(() => r(im), 1500); })));
@@ -481,9 +481,11 @@ export class Evening {
       const l = LINES[beat.key];
       if (!l) continue;
       // (A fact with footage puts it up; the next fact, or the sign-off, takes it down. Clive answers over it.)
-      if (beat.fact || !/^brush/.test(beat.key)) dropFoot();
-      const fb = beat.fact ? this.o.footage?.(beat.fact) : null;
-      if (fb) { try { const f = await loadFoot(fb); if (f.imgs.length >= 4) { foot = f; this.mark(`news:footage:${beat.fact}`); } else for (const u of f.urls) URL.revokeObjectURL(u); } catch { /* no footage, then */ } }
+      // (A second line on the same fact, the streak and what the police say of it, is read over the same footage.)
+      const same = !!beat.fact && beat.fact === footFact;
+      if (!same && (beat.fact || !/^brush/.test(beat.key))) dropFoot();
+      const fb = beat.fact && !same ? this.o.footage?.(beat.fact) : null;
+      if (fb) { try { const f = await loadFoot(fb); if (f.imgs.length >= 4) { foot = f; footFact = beat.fact!; this.mark(`news:footage:${beat.fact}`); } else for (const u of f.urls) URL.revokeObjectURL(u); } catch { /* no footage, then */ } }
       sub = beat.fact ? STRAPS[beat.fact] ?? "" : l.who === "clive" ? sub : "";
       this.mark(`news:${beat.key}`);
       clive = l.who === "clive";
@@ -575,6 +577,7 @@ export class Evening {
     const shez = (k: string) => this.say(k, s.P, { note: " (on the phone)", act: (on) => { s.screen.talk = on; } });
     await shez("co_nails");
     await this.say("co_spent", s.G);
+    if (this.o.digest.facts.includes("streak")) await shez("sz_streak");
     await shez("co_door");
     this.mark("coach:knock");
     this.sfx("evs_knock", 0.9);
@@ -608,6 +611,7 @@ export class Evening {
     await this.wait(1900);
     s.screen.kind = "call";
     await this.say("cl_telly", s.P, { note: " (on the phone)", act: (on) => { s.screen.talk = on; } });
+    if (this.o.digest.facts.includes("streak")) await this.say("sz_streak", s.P, { note: " (on the phone)", act: (on) => { s.screen.talk = on; } });
     await this.say("cl_fifa", s.G);
     s.screen.kind = "dead"; this.sfx("v_ph_hangup", 0.6);
     await this.wait(900);

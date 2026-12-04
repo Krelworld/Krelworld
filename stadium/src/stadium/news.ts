@@ -67,7 +67,9 @@ export function newsReport(w: World): Bulletin {
   if (f.riotGlass && f.riotLion) lines.push(`After the whistle a supporter was glassed and Lenny the Lion, the England mascot, was kicked by around sixty people. Police describe the mood as "good-natured".`);
   else if (f.riotGlass) lines.push(`After the whistle a supporter received a pint glass to the face. Police say it was thrown "in a spirit of joy".`);
   if (f.riotMilk) lines.push(`Two supporters sprayed the crowd with breast milk, on request. Trading standards say it "should have been pasteurised".`);
-  if (f.pitchInvasions) lines.push(`A spectator ran onto the pitch${f.pitchInvasions > 1 ? ` ${f.pitchInvasions} times` : ""}. He was described as "large" and "not quick".`);
+  // (A streak is also a man on the pitch: said once, as the streak.)
+  if (f.streaks) lines.push(`A naked man ran onto the pitch${f.streaks > 1 ? ` ${f.streaks} times` : ""} and play was stopped. Stewards who brought him down described him as "easy to catch and hard to search". A police description of the relevant part runs to one word.`);
+  else if (f.pitchInvasions) lines.push(`A spectator ran onto the pitch${f.pitchInvasions > 1 ? ` ${f.pitchInvasions} times` : ""}. He was described as "large" and "not quick".`);
 
   // Blame.
   const blamedOther = mine.filter((i) => i.blamed && i.blamed !== "ENG" && i.seenBy > 0);

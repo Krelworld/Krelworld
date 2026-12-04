@@ -599,8 +599,30 @@
    "[2] A: That was a clearance, by a man from the stand. | B: The governing body is clear that he should not. He has."
   ],
   "streak": [
-   "A: There is a man on the pitch without his clothes. | B: A big man. He is not moving quickly. Nobody is catching him.",
-   "[1] A: We have a streaker. We will not be showing you a close-up. | B: There is a great deal of him. I will leave it there."
+   "A: There is a man on the pitch without his clothes. | B: A big man. A very big man. With one exception, and I am looking straight at it.",
+   "[1] A: We have a streaker. We will not be showing you a close-up. | B: A close-up would not help. I have the binoculars. They are not helping either.",
+   "A: A spectator is on the field, naked. We do not show these pictures. | B: There is very little to show. I mean that in the technical sense.",
+   "A: Play is stopped. A man has come on with nothing on. Our cameras are on the corner flag. | B: The corner flag is bigger. I am sorry. It is.",
+   "A: A streaker. It is policy not to describe him. He is heavy, bald and entirely unclothed. | B: And cold. I hope for his sake that it is the cold.",
+   "A: The players have stopped. Several of them are pointing. | B: They are pointing at where it ought to be. It is in there somewhere.",
+   "A: He is making for the centre circle. He wants the whole ground to see. | B: All that man, and so little to show for it. It is like a grape on a wardrobe.",
+   "[1] A: We do not encourage this, and we will not dwell on it. | B: You could not dwell on it. There is nowhere to dwell. It is a rumour of a thing.",
+   "[1] A: He is out there in the middle of it. The director has gone to a wide shot. | B: Wide is kind. From up here it has gone altogether. Like a button on a sofa.",
+   "[1] A: The stewards are closing in on the naked man. | B: They will want to mind what they grab. There is so little to get hold of.",
+   "[2] A: I must not describe it. I am reading the laws of the game instead. | B: I am looking at it. I have been looking for some time. I still cannot find it.",
+   "[2] A: He is waving it at the dugouts. | B: Waving is generous. Something is being waved. I have seen bigger things come out of a whistle.",
+   "[2] A: We apologise to viewers. There are children watching. | B: The children are fine. A child would look at that and feel sorry for it."
+  ],
+  "streak_caught": [
+   "A: The stewards have him. He is on the ground, and a coat is on its way. | B: A coat. A glove would do it. One finger of a glove.",
+   "A: He has been brought down, face first. That is the end of it. | B: The end of it was never much. They have put a hat over it. A small hat.",
+   "[1] A: A rugby tackle, and the streaker is down. He is being led away. | B: Led away by the arm. There was nothing else to lead him by.",
+   "[2] A: They have got him. We can return to the football. | B: I cannot return to anything. I have seen it now. There was so little, and I saw it all."
+  ],
+  "streak_away": [
+   "A: He has gone back over the hoardings. The stewards have lost him. | B: They will not pick him out from a description. Not of that part of him.",
+   "[1] A: The naked man has left the field of his own accord. | B: Taking it with him. Such as it is. You would not notice it missing.",
+   "[2] A: He is away into the stand. Nobody has laid a hand on him. | B: Nobody wanted to. You would not know where to put the hand. Or why."
   ],
   "invasion": [
    "A: A supporter is on the pitch. The stewards are going after him. | B: He has no business out there. Get him off.",

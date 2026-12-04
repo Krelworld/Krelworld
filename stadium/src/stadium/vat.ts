@@ -127,6 +127,15 @@ const DEF: SchemeDef = {
       if (!st || e.type !== "action" || e.action?.verb !== "consume" || e.itemDef !== "pint_filth") return;
       const a = w.state.actors[e.action.actor];
       if (!a) return;
+      // Grozz savours it first (owner, 4 Dec: "mmm, lovely piss and shit", before projectile vomiting): the line now,
+      // and up it comes, a jet of it, a second and a half later (step, below).
+      if (a.id === st.pc) {
+        w.bus.emit({ type: "sewage_relish", t: w.state.tick, who: a.id });
+        sc.vars.spewAt = w.state.tick + 100;
+        const g = spawnItem(w.state, "pint_glass", { k: "ground", x: a.x, y: a.y });
+        if (!a.hand) moveItem(w.state, g.id, { k: "hand", a: a.id }); else if (canPocket(a, g)) moveItem(w.state, g.id, { k: "pocket", a: a.id });
+        return;
+      }
       w.bus.emit({ type: "spew", t: w.state.tick, who: a.id, x: a.x + Math.cos(a.facing) * 0.6, y: a.y + Math.sin(a.facing) * 0.6, self: a.id === st.pc });
       if (a.id !== st.pc) return;
       const g = spawnItem(w.state, "pint_glass", { k: "ground", x: a.x, y: a.y });
@@ -136,6 +145,12 @@ const DEF: SchemeDef = {
   step: (w, sc) => {
     // The pipe coughs. (On the clock, not the dice: nothing else in the world moves because of it.)
     const tick = w.state.tick;
+    if (sc.vars.spewAt && tick >= sc.vars.spewAt) {
+      sc.vars.spewAt = 0;
+      const pc = w.state.actors[w.state.stadium!.pc];
+      // (Three metres out in front of him, where it lands.)
+      if (pc && !pc.dead) w.bus.emit({ type: "spew", t: tick, who: pc.id, x: pc.x + Math.cos(pc.facing) * 3, y: pc.y + Math.sin(pc.facing) * 3, self: true, jet: true, fx: pc.x, fy: pc.y, dir: pc.facing });
+    }
     if (tick >= (sc.vars.next ?? 0)) {
       sc.vars.gushAt = tick; sc.vars.next = tick + 60 * GUSH_EVERY;
       w.bus.emit({ type: "vat_gush", t: tick, x: VAT.spoutX, y: VAT.pipeY });

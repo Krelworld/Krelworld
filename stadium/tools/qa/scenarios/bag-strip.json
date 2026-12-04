@@ -1,0 +1,17 @@
+{
+ "name": "bag-strip",
+ "seed": "qa-bag",
+ "about": "Owner, 4 Dec: 'the UI for items needs to have way more slots. Like maybe you can scroll through it left to right.' Sixteen pockets and the hand: two rows that run off to the right, empty slots drawn. Ten things on him, the bag opened, then swiped along.",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  { "do": "wait", "s": 4 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); for (const d of ['pie','flask','brick','powder','wallet','lighter','bottle','pint','knife','radio']) window.__give(d,'pocket'); return sc.pc.pockets.length + ' in his pockets'" },
+  { "do": "click", "sel": "#bagBtn" },
+  { "do": "wait", "s": 0.6 },
+  { "do": "shot", "name": "bag" },
+  { "do": "eval", "js": "const t = document.querySelector('#sheet .tiles'); t.scrollLeft = t.scrollWidth; return 'scroll ' + t.scrollWidth + ' over ' + t.clientWidth" },
+  { "do": "wait", "s": 0.6 },
+  { "do": "shot", "name": "bag-swiped" }
+ ]
+}

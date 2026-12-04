@@ -9,7 +9,7 @@
 //  - Ronson's orders (heel, guard, call back, let off), over the hand slot while he's yours.
 import { knifeMove } from "../stadium/blades";
 import type { Actor, Item } from "../core/types";
-import { defOf, hasProp } from "../core/items";
+import { defOf, hasProp, pocketSlots } from "../core/items";
 import { dispatch, LUNGE, possibleVerbs } from "../core/verbs";
 import { can } from "../stadium/affordances";
 import { doseAsk } from "../stadium/scheme_special";
@@ -385,7 +385,11 @@ export class Hands {
       return `<button class="tile${pc.hand === it.id ? " hand" : ""}" data-tile="${it.id}" data-def="${it.def}">${pc.hand === it.id ? "<s>In hand</s>" : ""}${icon(it.def)}<b>${esc(itemName(it))}${extra}</b><i>${esc(o.say)}</i></button>`;
     }).join("");
     const worn = [pc.hand, ...pc.pockets, ...Object.values(pc.worn)].filter((x): x is string => !!x).filter((id) => s.items[id] && defOf(s.items[id]).slot).length;
-    sc.sheet("bag", `${this.tabs("items")}<div class="tiles">${tiles || `<p class="dim">Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}.</p>`}</div>${tiles ? `<p class="dim foot">Tap to use</p>` : ""}`, false);
+    // (Owner, 4 Dec: "way more slots. Like maybe you can scroll through it left to right": two rows that run off to
+    // the right, every slot drawn, the empty ones as outlines, so how much room there is can be seen.)
+    const room = pocketSlots(pc) + 1, empty = Math.max(0, room - items.length);
+    const blanks = `<span class="tile none" aria-hidden="true"><span class="ico"></span></span>`.repeat(empty);
+    sc.sheet("bag", `${this.tabs("items")}<div class="tiles strip">${tiles}${blanks}</div><p class="dim foot">${items.length ? "Tap to use" : `Nothing on you but your clothes${worn ? " (they're in Wardrobe)" : ""}`} · ${items.length} of ${room}${room > 8 ? " · swipe for more" : ""}</p>`, false);
     // Held down: dropped, there and then (the secondary thing; no menu for it).
     for (const b of document.querySelectorAll<HTMLElement>("#sheet .tile")) {
       let timer = 0;
@@ -505,11 +509,12 @@ export class Hands {
     if (key === "off") el.innerHTML = `<button class="hit44" data-dog="here">Here!</button>`;
     else {
       const foe = this.dogFoe();
-      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 10))}</button>` : ""}<button class="hit44${d!.guard ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button>`;
+      el.innerHTML = `${foe ? `<button class="hit44" data-dog="get">Get ${esc(short(personName(foe)).slice(0, 10))}</button>` : ""}<button class="hit44${d!.guard ? " on" : ""}" data-dog="guard">Guard</button><button class="hit44" data-dog="off">Let off</button><button class="hit44" data-dog="hunt">Hunt</button>`;
     }
   }
   private dogOrder(k: string): void {
     const sc = this.sc, pc = sc.pc, base = { actor: pc.id };
+    if (k === "hunt") { sc.audio.play("tap", 0.6); sc.openHunt(); return; }
     const foe = k === "get" ? this.dogFoe() : null;
     const act = k === "guard" ? { verb: "guard", ...base } : k === "off" ? { verb: "release", ...base } : k === "here" ? { verb: "recall", ...base } : foe ? { verb: "sic", ...base, target: { k: "actor" as const, id: foe.id } } : null;
     if (!act) return;

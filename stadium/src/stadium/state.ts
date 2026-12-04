@@ -282,6 +282,10 @@ export interface StadiumState {
     guard?: boolean;
     /** Who last hit Grozz, and till when the dog will hold it against him. */
     threat?: { id: Id; until: number };
+    /** Sent after somebody anywhere, for a pie (owner, 4 Dec): he goes the whole way, and doesn't stop at a mauling. */
+    hunt?: boolean;
+    /** On his way back from one: the whole way, however far. */
+    homing?: boolean;
   } | null;
   /** Tip-offs the police are following up. */
   tipoffs: { target: Id; by: Id; officer: Id; at: number; stage: "going" | "waiting" | "done" }[];

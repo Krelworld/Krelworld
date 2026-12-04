@@ -27,6 +27,7 @@ import { RIFLE_RANGE, rifleOf, windowBroken, windows } from "../stadium/missiles
 import { FIXES, fixesDone, isHint } from "../stadium/fixes";
 import { BOXER_FEE, burnerOn, knows } from "../stadium/phone";
 import { isSecurity } from "../stadium/security";
+import { huntPie } from "../stadium/dog";
 import { aimThrow, bribeWhy, itemName, itemOptions, looksOutOfPlace, options, personName, primary, throwTarget, type Option } from "../stadium/context";
 import { createGame, loadCheckpoint, saveCheckpoint, stepGame, type Game } from "../stadium/game";
 import { AREAS, areaAt, BOUNDS, dogPost, KICKOFF_AT, PACE, rushAt, setBreaches, setPace, SOLID, SPOTS, VENUE } from "../stadium/layout";
@@ -870,6 +871,7 @@ export class StadiumScene extends Phaser.Scene {
       }
       case "smoke": a.play("flare", 0.4 + near(e.x, e.y, 40) * 0.6); break;
       case "dog_bite": { this.dogBite(e); break; }
+      case "dog_hunt": { a.play("dog_savage", 0.6, { rate: 1.1 }); break; }
       case "dog_loose": a.play("pit_bark", 1, { minGap: 0.3 }); break;
       case "bus_hit": { a.play("bodyfall", 0.9); { const who = s.actors[e.who], bv = s.stadium!.vehicles.bus; if (who && bv) { this.spray(who.x, who.y, 1, Math.cos(bv.facing), Math.sin(bv.facing), e.hard ? 40 : 18, 1.8); if (e.hard) this.pools.push({ x: who.x, y: who.y, r: 0.1, max: 1.1, grow: 0.5 }); this.trauma = Math.min(1, this.trauma + 0.5); } } a.play("horn", 0.6, { minGap: 1 }); const v = s.stadium!.vehicles.bus; if (v && v.drivenBy === pcId) { this.d3.hit(s, e.who, e.hard, v.facing, v.speed, !!e.dodger); this.hitStopUntil = performance.now() + (e.hard ? 120 : 70); } break; }
       case "dive": if (s.stadium!.vehicles.bus?.drivenBy === pcId) this.d3.dodge(s); break;
@@ -967,8 +969,16 @@ export class StadiumScene extends Phaser.Scene {
       // falls through
       case "mauled": {
         // He lets go: one last wrench, and what came away with it.
-        const who = s.actors[e.who], k = who ? near(who.x, who.y, 30) : 0;
-        if (who && k > 0) {
+        const who = s.actors[e.who], seen = !!who && this.huntCut?.who === who.id && performance.now() < this.huntCut.until + 600, k = who ? (seen ? 1 : near(who.x, who.y, 30)) : 0;
+        if (who && k > 0 && e.hunt) {
+          // The end of a hunt: he opens him up. Everything, everywhere, and the dog's still at it.
+          for (let i = 0; i < 9; i++) { const an = Math.random() * Math.PI * 2; this.spray(who.x, who.y, 0.6, Math.cos(an), Math.sin(an), 18, 2.4); }
+          [200, 450, 700].forEach((ms) => setTimeout(guarded("maul", () => { const w2 = this.s.actors[who.id]; if (!w2) return; this.gibs(w2.x, w2.y, 6); this.spray(w2.x, w2.y, 0.3, 0, -1, 14, 2); }), ms));
+          this.gibs(who.x, who.y, 16);
+          this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.2, max: 2.4, grow: 0.7 });
+          a.play("flesh_rip", 1, { rate: 0.7, minGap: 0.1 }); a.play("gore_spurt", 0.9); a.play("dog_savage", 0.9, { rate: 0.9 });
+          this.trauma = Math.min(1, this.trauma + 0.6); this.hitStopUntil = performance.now() + 140; this.buzz([60, 30, 120]);
+        } else if (who && k > 0) {
           for (let i = 0; i < 5; i++) { const an = Math.random() * Math.PI * 2; this.spray(who.x, who.y, 0.6, Math.cos(an), Math.sin(an), 12, 1.8); }
           this.gibs(who.x, who.y, 9);
           this.pools.push({ x: who.x, y: who.y + 0.1, r: 0.15, max: 1.6, grow: 0.6 });
@@ -2687,22 +2697,33 @@ export class StadiumScene extends Phaser.Scene {
   dogBite(e: { [k: string]: any }): void {
     const s = this.s, a = this.audio, v = s.actors[e.who], dg = s.stadium!.dog, dog = dg ? s.actors[dg.id] : undefined;
     if (!v) return;
-    const k = Math.max(0, 1 - this.distTo(v.x, v.y) / 30), now = performance.now();
+    // A hunt a long way off: the first bite cuts to it, and it's watched to the end (it's what the pie paid for).
+    if (e.hunt && e.n === 1 && this.distTo(v.x, v.y) > 9 && !this.sceneOn) {
+      this.huntCut = { who: v.id, until: performance.now() + 4200 };
+      this.playScene([{ ms: 4000, focus: v, caption: "", zoomAdd: 0.25, long: true }]);
+    }
+    const watched = this.huntCut?.who === v.id && performance.now() < this.huntCut.until;
+    const k = watched ? 1 : Math.max(0, 1 - this.distTo(v.x, v.y) / 30), now = performance.now();
+    // (Each bite worse than the last: n of however many he's going to take.)
+    const worse = e.of ? 1 + (e.n ?? 1) / e.of : 1;
     if (dog && k > 0) {
       const dx0 = dog.x - v.x, dy0 = dog.y - v.y, l = Math.hypot(dx0, dy0) || 1, dx = dx0 / l, dy = dy0 / l;
       const prev = this.maulFx, n = prev && prev.who === v.id && now - prev.at < 2500 ? prev.n + 1 : 1;
       this.maulFx = { who: v.id, at: now, n, dx, dy };
       this.flashAt.set(v.id, now);
       // The first gout the way he is pulling; then one to each side as he shakes.
-      this.spray(v.x, v.y, 0.55, dx, dy, e.maul ? 20 : 10, 1.5);
+      this.spray(v.x, v.y, 0.55, dx, dy, Math.round((e.maul ? 20 : 10) * worse), 1.5 * worse);
       if (e.maul) {
-        [[130, 1], [260, -1], [390, 1]].forEach(([ms, side]) => setTimeout(guarded("maul", () => {
+        // He shakes: a gout to each side, more of them the longer he's at it, and bits coming away.
+        const shakes = [[130, 1], [260, -1], [390, 1], [520, -1], [650, 1]].slice(0, 3 + Math.round((worse - 1) * 2));
+        shakes.forEach(([ms, side]) => setTimeout(guarded("maul", () => {
           const vv = this.s.actors[v.id]; if (!vv) return;
-          this.spray(vv.x, vv.y, 0.45, dx * 0.4 - dy * side, dy * 0.4 + dx * side, 11, 1.7);
+          this.spray(vv.x, vv.y, 0.45, dx * 0.4 - dy * side, dy * 0.4 + dx * side, Math.round(11 * worse), 1.7 * worse);
           this.flashAt.set(v.id, performance.now());
+          if (Math.random() < 0.5) this.gibs(vv.x + dx * 0.4, vv.y + dy * 0.4, 2);
         }), ms));
-        this.gibs(v.x + dx * 0.3, v.y + dy * 0.3, 2 + n * 2);
-        this.pools.push({ x: v.x + dx * 0.25, y: v.y + dy * 0.25 + 0.1, r: 0.1, max: 0.45 + n * 0.3, grow: 0.5 });
+        this.gibs(v.x + dx * 0.3, v.y + dy * 0.3, Math.round((2 + n * 2) * worse));
+        this.pools.push({ x: v.x + dx * 0.25, y: v.y + dy * 0.25 + 0.1, r: 0.1, max: (0.45 + n * 0.3) * worse, grow: 0.5 });
       }
       if (k > 0.4) {
         this.trauma = Math.min(1, this.trauma + (e.maul ? 0.4 : 0.25));
@@ -2715,6 +2736,8 @@ export class StadiumScene extends Phaser.Scene {
       a.play("dog_maul", 0.2 + k * 0.4, { minGap: 1.2 }); a.play("punch", 0.4 * k, { rate: 0.6 });
     } else { a.play("pit_gnash", 0.4 + k * 0.6, { minGap: 0.6 }); a.play("flesh_rip", 0.25 + k * 0.4, { minGap: 0.3 }); a.play("punch", 0.5); }
   }
+  /** The far hunt being watched (its bites are drawn and heard as if he were stood there). */
+  huntCut: { who: string; until: number } | null = null;
   /** When a stamped man's head is seen to be gone (the boot takes a moment to come down). */
   splatShow = new Map<string, number>();
   /** Has the boot come down on this head yet (the picture's time, not the sim's: the sim bursts it as the press is
@@ -5190,6 +5213,8 @@ export class StadiumScene extends Phaser.Scene {
   // ---- The beer line, the sick, and the one cutscene (a line broken is worth a look; everything else just happens). ----
   beerG?: Phaser.GameObjects.Graphics;
   spews: { x: number; y: number; t0: number }[] = [];
+  /** Projectile vomit in the air: from (x, y), along dir, for a second and a bit. */
+  jets: { x: number; y: number; dir: number; t0: number }[] = [];
   /** (`long`: a payoff that needs its time on screen, the special ball going off: up to four seconds.) */
   sceneQ: { ms: number; focus: { x: number; y: number }; caption: string; zoomAdd?: number; go?: () => void; long?: boolean }[] = [];
   sceneOn = false;
@@ -5269,8 +5294,13 @@ export class StadiumScene extends Phaser.Scene {
       case "lorry_no": this.pcLine = { text: "Not while he's stood there.", until: now + 2400 }; a.play("nope", 0.7); break;
       case "hose_no": this.pcLine = { text: "Not while he's stood there.", until: now + 2400 }; a.play("nope", 0.7); break;
       case "kegs_foul": if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 20) a.play("keg_slip", 0.4, { rate: 0.7 }); break;
+      case "sewage_relish": this.bark("sewage", 1, true); break;
       case "spew": {
-        this.spews.push({ x: e.x, y: e.y, t0: now }); if (this.spews.length > 40) this.spews.shift();
+        // His own, after the vat: a jet out of him, a good three metres, landing as the pool (owner, 4 Dec: "projectile
+        // vomiting"). The pool comes where it lands, as the jet gets there.
+        if (e.jet) { this.jets.push({ x: e.fx, y: e.fy, dir: e.dir, t0: now }); this.cameras.main.shake(260, 0.004); const who0 = s.actors[e.who]; if (who0) this.react.set(who0.id, { sheet: "hit", at: now, dur: 1100 }); setTimeout(() => { this.spews.push({ x: e.x, y: e.y, t0: performance.now() }); this.spews.push({ x: (e.x + e.fx) / 2, y: (e.y + e.fy) / 2, t0: performance.now() }); }, 380); }
+        else this.spews.push({ x: e.x, y: e.y, t0: now });
+        if (this.spews.length > 40) this.spews.shift();
         const d = pc ? Math.hypot(pc.x - e.x, pc.y - e.y) : 99;
         if (d < 30 && !e.wee) a.play("spew", Math.max(0.25, 1 - d / 34));
         const who = s.actors[e.who];
@@ -5303,6 +5333,20 @@ export class StadiumScene extends Phaser.Scene {
       g.fillStyle(0x4a3a12, 0.55 * f).fillEllipse(x, y, P.S * 0.95 * k, P.S * 0.42 * k);
       g.fillStyle(0x8a7a2a, 0.8 * f).fillEllipse(x - P.S * 0.08, y, P.S * 0.6 * k, P.S * 0.26 * k);
       g.fillStyle(0xb8a84a, 0.8 * f).fillCircle(x + P.S * 0.22 * k, y - P.S * 0.05, P.S * 0.07).fillCircle(x - P.S * 0.3 * k, y + P.S * 0.06, P.S * 0.05);
+    }
+    // The jet: an arc of it from his mouth to three metres out, thick at first, thinning, a second and a bit.
+    this.jets = this.jets.filter((j) => now - j.t0 < 1300);
+    for (const j of this.jets) {
+      const t = (now - j.t0) / 1300, thick = 1 - t, cx = Math.cos(j.dir), cy = Math.sin(j.dir);
+      for (let i = 0; i < 26; i++) {
+        const u = ((i / 26) + now / 240) % 1, reach = u * 3 * Math.min(1, (now - j.t0) / 350);
+        if (reach <= 0.15) continue;
+        const qx = j.x + cx * (0.35 + reach), qy = j.y + cy * (0.35 + reach), z = 1.55 - 0.15 * reach - 1.4 * Math.pow(reach / 3, 2);
+        p3?.at(qx, qy);
+        const sx2 = P.sx(qx, qy), sy2 = P.sy(qx, qy, Math.max(0.02, z)), r = P.S * (0.075 + 0.05 * thick) * (1 - u * 0.4);
+        g.fillStyle(i % 3 ? 0x9a8a2a : 0x6a5414, 0.95 * thick + 0.05).fillCircle(sx2 + Math.sin(i * 7.3) * r * 0.6, sy2 + Math.cos(i * 5.1) * r * 0.5, r);
+        if (i % 4 === 0) g.fillStyle(0xc8b85a, 0.9 * thick).fillCircle(sx2 - r * 0.3, sy2 - r * 0.3, r * 0.35);
+      }
     }
     for (const l of this.s.stadium!.loos ?? []) {
       if (!l.shut) continue;
@@ -7213,6 +7257,37 @@ export class StadiumScene extends Phaser.Scene {
       <div class="list">${players.map((a) => b(a, `${a.name}, ${m.teams[1].name} number ${a.fb!.number}${a.fb!.star ? " ★" : ""}`)).join("")}${nearby.map((a) => b(a, `${personName(a)}${isSecurity(a) ? " (on duty)" : ""}`)).join("")}</div>
       <button data-ph="back">Back</button>`);
   }
+  /** Ronson's hunt (owner, 4 Dec: "set him on someone random far away as a means of taking someone out
+   *  undetected. He just demands to be fed a meat pie to do it"). Who he can be sent after, farthest and
+   *  most worth it first, and one button for anybody at all, a long way off. No pie: where to get one. */
+  huntList(): Actor[] {
+    const s = this.s, pc = this.pc;
+    const worth = (a: Actor) => (a.off?.job === "referee" ? 0 : a.off ? 1 : isSecurity(a) ? 2 : 3);
+    return Object.values(s.actors).filter((a) => a !== pc && a.npc && a.npc.job !== "dog" && a.npc.job !== "cleanup" && a.npc.job !== "player" && !a.fb && !a.dead && !a.hiddenIn && !a.roof && !incapacitated(this.w, a) && Math.hypot(a.x - pc.x, a.y - pc.y) > 14)
+      .sort((p, q) => worth(p) - worth(q) || Math.hypot(q.x - pc.x, q.y - pc.y) - Math.hypot(p.x - pc.x, p.y - pc.y));
+  }
+  openHunt() {
+    const pc = this.pc;
+    if (!huntPie(this.w, pc)) {
+      this.sheet("hunt", `<h2>Ronson wants a meat pie</h2><p>He'll find anyone, anywhere, and finish them. Nobody sees you send him, nobody knows whose dog it was. But not on an empty stomach.</p><p class="dim">Pies: the Three Lions pub (£4), the snack kiosk (£4), the concourse bar (£5).</p>`);
+      return;
+    }
+    const all = this.huntList(), pick = all.slice(0, 7);
+    const b = (a: Actor) => `<button data-hunt="${a.id}">${esc(personName(a))}${isSecurity(a) ? " (on duty)" : ""} <span class="dim">${Math.round(Math.hypot(a.x - pc.x, a.y - pc.y))} m</span></button>`;
+    this.sheet("hunt", `<h2>Send Ronson after...</h2><p>He eats the pie, finds them wherever they are and kills them. Nobody sees you send him: nobody knows.</p>
+      <div class="list">${all.length > 1 ? `<button data-hunt="any" class="primary">Anyone, a long way off</button>` : ""}${pick.map(b).join("")}</div>`);
+  }
+  sendHunt(id: string) {
+    const all = this.huntList();
+    const far = all.filter((a) => Math.hypot(a.x - this.pc.x, a.y - this.pc.y) > 30);
+    const t = id === "any" ? (far.length ? far : all)[Math.floor(Math.random() * (far.length ? far : all).length)] : this.s.actors[id];
+    this.closeSheet();
+    if (!t) { this.hint("Nobody to send him after"); return; }
+    const r = dispatch(this.w, { verb: "hunt", actor: this.pc.id, target: { k: "actor", id: t.id } });
+    if (!r.ok) { this.hint(r.reason ?? "He's not listening"); return; }
+    this.buzz(25);
+    this.hint(`Ronson's gone after ${personName(t)}. Stay well away.`);
+  }
   /** Make the call, and show it: ringing, what's said, the line going dead. */
   async placeCall(arg: string) {
     const pc = this.pc, burner = this.phoneUse === "burner" ? burnerOn(this.w, pc) : undefined;
@@ -7447,6 +7522,8 @@ export class StadiumScene extends Phaser.Scene {
       // A goal that isn't a player's: the physical thing happened; what counts is what the officials decide.
       case "fb_goal": if (e.legit === false && e.by !== this.s.stadium!.pc) this.chainStrap(["BALL IN THE NET", "THE REF NEVER SAW: IT STANDS"], "OFFICIAL DECISION"); break;
       case "fb_no_goal": if (!this.s.stadium!.chain || e.by !== this.s.stadium!.pc) this.chainStrap(["BALL IN THE NET", "NO GOAL"], "OFFICIAL DECISION"); this.audio.play("crowd_jeer" as Clip, 0.7); break;
+      // (Owner, 4 Dec: "I feel as though his utility isn't obvious.") What the four buttons under him do, once.
+      case "dog_untied": if (e.by === pcId) setTimeout(() => this.ruleCard("dog", "Ronson's on the lead.", "Get: he mauls whoever you've picked. Guard: anyone who lays a hand on you. Let off: whoever's nearest. Hunt: feed him a meat pie and he finds anyone, anywhere, and kills them. Nobody sees you send him."), 1200); break;
       case "dog_lured": setTimeout(() => this.ruleCard("food", "Ronson goes for food.", "Drop a pie by someone and he'll go through them to get it. Stewards leave their post to catch him; on the pitch, play stops."), 1500); break;
       case "post_left": if (!e.ambient && this.s.stadium!.chain?.by === this.s.stadium!.pc) setTimeout(() => this.ruleCard("post", "People leave their post to fix a problem.", "Stewards, staff, Steve, Lenny, Wally: give them a problem and they go. Instinct now shows who's stood at a post."), 1800); break;
       case "secret": this.toastTick(`★ Found: ${e.title}`); this.audio.blip("done"); this.tick("secret"); break;
@@ -7917,6 +7994,7 @@ export class StadiumScene extends Phaser.Scene {
       if (d.lefty) { const on = document.body.classList.toggle("lefty"); try { localStorage.setItem("kd-lefty", on ? "1" : "0"); } catch { /* */ } this.openSettings(); return; }
       if (d.headin) { dispatch(this.w, { verb: "headin", actor: this.pc.id }); this.closeSheet(); this.setSpeed(1); return; }
       if (d.skipko) { this.closeSheet(); this.skipToKickoff(); return; }
+      if (d.hunt) { this.sendHunt(d.hunt); return; }
       if (d.menu) { if (d.menu === "notes") this.openNotebook(); else if (d.menu === "back") this.openGoBack(); else if (d.menu === "settings") this.openSettings(); else this.openMenu(); return; }
       if (d.track) {
         const [kind, id, way] = d.track.split(":");

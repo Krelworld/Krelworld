@@ -1,0 +1,26 @@
+{
+ "name": "sewage-pint",
+ "seed": "qa-sewage",
+ "about": "Owner, 4 Dec: 'If you drink a pint of the sewage you should be like \"mmm, lovely piss and shit\" before projectile vomiting.' A pint from the vat drunk in the yard: his line, then a jet three metres out, then the pool.",
+ "film": true,
+ "filmFps": 12,
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "globalThis.__audioLog=[]; sc.planAsked=true; sc.closeSheet(); const it = window.__give('pint_filth','hand'); return 'pint in hand'" },
+  { "do": "wait", "s": 1 },
+  { "do": "eval", "js": "const pc = sc.pc, it = sc.s.items[pc.hand]; const r = sc.run({ label: '', priority: 1, action: { verb: 'consume', actor: pc.id, item: it.id } }); return 'drank ' + it.def" },
+  { "do": "wait", "s": 0.6 },
+  { "do": "shot", "name": "the-line" },
+  { "do": "wait", "s": 1.2 },
+  { "do": "shot", "name": "jet-1" },
+  { "do": "wait", "s": 0.3 },
+  { "do": "shot", "name": "jet-2" },
+  { "do": "wait", "s": 0.4 },
+  { "do": "shot", "name": "jet-3" },
+  { "do": "wait", "s": 1.5 },
+  { "do": "shot", "name": "pool" },
+  { "do": "eval", "js": "return 'heard: ' + globalThis.__audioLog.map(x => x[0]).join(', ')" }
+ ]
+}

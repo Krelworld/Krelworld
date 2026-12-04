@@ -3,7 +3,7 @@
 // measured on a phone-sized screen: tools/qa/scenarios/{rampage,bag,ronson,hudsize}.json.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { spawnItem } from "../src/core/items";
+import { PC_POCKET_SLOTS, spawnItem } from "../src/core/items";
 import { dispatch } from "../src/core/verbs";
 import { createGame, stepGame, type Game } from "../src/stadium/game";
 import { setPace } from "../src/stadium/layout";
@@ -192,12 +192,12 @@ test("one take by a body (4 Dec): his pockets, what he dropped and his notes in 
   assert.equal(pc.money, had + 42, "his money and the notes by him");
   assert.ok(pc.pockets.includes(lighter.id) && pc.pockets.includes(brick.id), "his pocket and what he dropped");
   assert.deepEqual(evs.find((e) => e.type === "looted").left.filter((id: string) => s.items[id].loc.k !== "worn"), [], "room for all of it");
-  // Six in his pockets and something in his hand: the next small thing stays where it is.
+  // Pockets full and something in his hand: the next small thing stays where it is.
   const fan2 = Object.values(s.actors).find((a) => a.npc?.job === "fan" && !a.seated && !a.dead && a !== fan && a.downUntil <= s.tick)!;
   for (const id of [...fan2.pockets]) delete s.items[id]; fan2.pockets = []; fan2.looted = true; fan2.money = 0;
   for (const id of Object.values(fan2.worn)) if (id) delete s.items[id]; fan2.worn = {};
-  while (pc.pockets.length < 6) spawnItem(s, "flask", { k: "pocket", a: pc.id });
-  assert.equal(pc.pockets.length, 6, "six pockets");
+  while (pc.pockets.length < PC_POCKET_SLOTS) spawnItem(s, "flask", { k: "pocket", a: pc.id });
+  assert.equal(pc.pockets.length, 16, "sixteen pockets");
   if (!pc.hand) spawnItem(s, "bottle", { k: "hand", a: pc.id });
   const watch = spawnItem(s, "wallet", { k: "pocket", a: fan2.id });
   pc.x = fan2.x + 0.7; pc.y = fan2.y; knockOut(g.w, fan2, pc, true); evs.length = 0;
@@ -237,4 +237,31 @@ test("a pie in his hand and a laxative in his pocket: the bag offers to lace it 
   assert.equal(s.items[pie.id].spiked, "laxative");
   assert.equal(s.items[lax.id].loc.k, "gone");
   assert.ok(!itemOptions(g.w, pc, s.items[pie.id]).some((x) => /^Lace it/.test(x.label)), "laced once");
+});
+
+test("Ronson hunts (owner, 4 Dec): only for a meat pie; he finds a man far off and kills him; nobody saw, nobody knows", () => {
+  calm();
+  try {
+    const { g, w, s, st, pc, dog } = withDog("hunt"), ev = events(g);
+    pc.x = -66; pc.y = 45.4; dog.x = pc.x - 1; dog.y = pc.y;
+    for (const id in s.actors) { const a = s.actors[id]; if (a !== pc && a !== dog && Math.hypot(a.x - pc.x, a.y - pc.y) < 30) { a.x = 80; a.y = 90; if (a.npc) a.npc.plan = [{ k: "wait", s: 120 }]; } }
+    const mark = Object.values(s.actors).find((a) => a.npc?.job === "fan" && !a.seated && !a.hiddenIn && !a.dead)!;
+    mark.x = pc.x + 36; mark.y = pc.y; mark.npc!.plan = [{ k: "wait", s: 60 }];
+    const go = { verb: "hunt", actor: pc.id, target: { k: "actor" as const, id: mark.id } };
+    assert.match(whatItDoes(w, pc, { label: "Hunt", priority: 1, action: go }), /pie/i, "the button says what it does");
+    const no = dispatch(w, go);
+    assert.ok(!no.ok && /meat pie/.test(no.reason ?? ""), "no pie, no hunt");
+    const pie = spawnItem(s, "pie", { k: "hand", a: pc.id });
+    pc.hand = pie.id;
+    assert.ok(dispatch(w, go).ok, "with a pie he goes");
+    assert.ok(!s.items[pie.id] || s.items[pie.id].loc.k === "gone", "the pie is eaten");
+    assert.ok(ev.some((e) => e.type === "dog_hunt" && e.on === mark.id && e.far >= 30));
+    run(g, 25, () => { mark.npc!.plan = [{ k: "wait", s: 60 }]; });
+    const bites = ev.filter((e) => e.type === "dog_bite" && e.who === mark.id);
+    assert.ok(bites.length >= 8, `a long mauling (${bites.length} bites)`);
+    assert.ok(mark.dead, "and he is dead");
+    assert.ok(ev.some((e) => e.type === "mauled" && e.who === mark.id && e.dead && e.hunt));
+    assert.ok(!st.incidents.some((i) => i.by === pc.id && /dog/.test(i.what)), "nobody saw him send it: not his crime");
+    assert.ok(["returning", "led", "loose"].includes(st.dog!.state), "he comes back afterwards");
+  } finally { back(); }
 });

@@ -39,6 +39,8 @@ LINES = {
  "spike_home_filth": [("Shit. That's ours. Builds character, that.", "dismayed, then shrugging, gravelly thick Cockney"), ("It's only a bit of shit, lads. Toughen you up.", "reassuring himself, gravelly thick Cockney")],
  "spike_home_coke": [("Proper English breakfast for the lads.", "proud, gravelly thick Cockney"), ("Bit of marching powder. For the boys.", "proud, conspiratorial, gravelly thick Cockney"), ("Go on, lads. Fucking kill 'em.", "low, fierce, gravelly thick Cockney")],
  "spike_home_other": [("Get that down you, lads.", "proud, gravelly thick Cockney"), ("Was that ours? That was ours.", "dawning dismay, gravelly thick Cockney"), ("Brain food, lads.", "proud, gravelly thick Cockney"), ("That's for England, that.", "proud, gravelly thick Cockney")],
+ # Drinking a pint from the vat (owner, 4 Dec: "you should be like 'mmm, lovely piss and shit' before projectile vomiting").
+ "sewage": [("Mmm. Lovely piss and shit.", "savouring it, smacking his lips, delighted, gravelly thick Cockney"), ("Ooh, that's got body, that 'as. Piss and shit.", "savouring it like a fine wine, gravelly thick Cockney"), ("Mmm. Nutty.", "smacking his lips, thoughtful, gravelly thick Cockney")],
  "gloat": [("Is that all of ya? I've barely started!", D), ("Form a queue, you cunts! One at a time!", D), ("Best day of me fuckin' life!", "bellowing, overjoyed, gravelly thick Cockney"),
            ("This is better than Christmas!", "bellowing, overjoyed, gravelly thick Cockney"), ("England! England! England! ...Who's next?", "chanting, then low and menacing, gravelly thick Cockney")],
 }

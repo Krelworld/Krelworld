@@ -108,7 +108,13 @@ test("drunk by Grozz himself: up it comes, the glass is his again, and the rest 
   empty(); stand({ x: -66, y: 70 });
   const it = give("pint_filth");
   assert.equal(dispatch(w, { verb: "consume", actor: pc.id, item: it.id }).ok, true);
-  assert.ok(ev.some((e) => e.type === "spew" && e.who === pc.id && e.self), "he is sick where he stands");
+  // He savours it first, then it comes up as a jet in front of him (owner, 4 Dec).
+  assert.ok(ev.some((e) => e.type === "sewage_relish" && e.who === pc.id), "he says how lovely it is");
+  assert.ok(!ev.some((e) => e.type === "spew" && e.who === pc.id), "not straight away");
+  run(g, 2);
+  const sp = ev.find((e) => e.type === "spew" && e.who === pc.id && e.self && e.jet);
+  assert.ok(sp, "up it comes, a jet of it");
+  assert.ok(Math.hypot(sp.x - pc.x, sp.y - pc.y) > 2, "landing metres in front of him");
   assert.deepEqual(carrying(g, pc), ["pint_glass"]);
   assert.ok((st.flags.pcLax ?? 0) > s.tick, "and the laxative in it is on its way");
   run(g, 50);

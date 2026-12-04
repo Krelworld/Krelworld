@@ -873,6 +873,11 @@
   .sheet .tabs .x { min-width: 44px; padding: 0; font: 400 20px/1 var(--body) !important; color: #8f9bab; }
   /* Pockets. */
   .sheet .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sheet .tiles.strip { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 24px) / 4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 0 6px; scrollbar-width: none; }
+  .sheet .tiles.strip::-webkit-scrollbar { display: none; }
+  .sheet .tiles.strip .tile { scroll-snap-align: start; }
+  .sheet .tiles .tile.none { pointer-events: none; }
+  .sheet .tiles .tile.none .ico { background: none; box-shadow: inset 0 0 0 1px #1f2731 !important; }
   .sheet .tiles .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 96px; padding: 0; text-transform: none; letter-spacing: 0; }
   .sheet .tiles .tile .ico { width: 44px; height: 44px; padding: 9px; box-sizing: content-box; border-radius: 10px; background: radial-gradient(circle at 50% 35%, #232c39, #0a0d12 78%); box-shadow: inset 0 0 0 1px #2a3442, inset 0 6px 10px rgba(0,0,0,.5) !important; }
   .sheet .tiles .tile b { margin-top: 5px; font: 600 11.5px/1.15 var(--body); color: #d9dee6; text-align: center; max-width: 100%; }

@@ -12,6 +12,7 @@ import { areaAt, SPOTS, VENUE, dogPost, PACE } from "./layout";
 import { follow, goTo, newNpc, say } from "./npc";
 import { lineOfSight } from "./nav";
 import { canSee, crime, isSecurity } from "./security";
+import { kill } from "./knife";
 
 export function createDog(w: World): void {
   const s = w.state, st = s.stadium!;
@@ -81,6 +82,33 @@ export function installDog(): void {
         crime(w, actor, big ? "setting a dog on an official" : "setting a dog on someone", big ? 3 : 2, t);
     },
   });
+  // "Fetch." For a meat pie, he'll go after anybody, anywhere, however far (owner, 4 Dec: "set him on someone random
+  // far away as a means of taking someone out undetected. He just demands to be fed a meat pie to do it"). He finds
+  // his own way there and doesn't stop at a mauling. Grozz is nowhere near it: it is his crime only if somebody
+  // watches him send the dog.
+  registerVerb("hunt", {
+    check: (w, act, actor) => {
+      const s = w.state, d = s.stadium!.dog, dog = d && s.actors[d.id];
+      if (!d || !dog || (d.state !== "led" && d.state !== "returning")) return "you haven't got the dog";
+      const t = act.target?.k === "actor" ? s.actors[act.target.id] : undefined;
+      if (!t || t === actor || t === dog || t.hiddenIn || t.dead || t.roof || (t.fb && t.fb.status === "gone")) return "nobody to send him after";
+      return huntPie(w, actor) ? null : "he wants a meat pie first";
+    },
+    perform: (w, act, actor) => {
+      const s = w.state, d = s.stadium!.dog!, dog = s.actors[d.id], t = s.actors[(act.target as { id: string }).id];
+      const pie = huntPie(w, actor)!;
+      moveItem(s, pie.id, { k: "gone" });
+      d.state = "sicced"; d.target = t.id; d.maul = 0; d.hunt = true; d.guard = false; d.food = undefined; d.eatUntil = 0;
+      d.nextBite = s.tick + 50; // (the pie, in two bites, then he's off)
+      say(w, actor, pick(s.rng.world, ["There's your pie. Now go and get 'im.", "Pie first. Then 'im. Go on, son.", "Ronson. Fetch."]), 2);
+      say(w, dog, "*wolfs it down* GRRRRRR.", 1.5);
+      w.bus.emit({ type: "dog_hunt", t: s.tick, by: actor.id, on: t.id, x: dog.x, y: dog.y, far: Math.round(Math.hypot(t.x - actor.x, t.y - actor.y)) });
+      // Seen sending him: that's on Grozz. Nobody saw: nobody knows whose dog it was.
+      const big = isSecurity(t) || !!t.off;
+      if (Object.values(s.actors).some((a) => a.npc && a.id !== d.id && a.npc.job !== "player" && canSee(w, a, actor, 12)))
+        crime(w, actor, big ? "setting a dog on an official" : "setting a dog on someone", big ? 3 : 2, t);
+    },
+  });
   // At the turnstile, with a dog: there is a form of words.
   registerVerb("servicedog", {
     check: (w, act, actor) => {
@@ -147,6 +175,9 @@ export function installDog(): void {
     perform: (w, act, actor) => { const d = w.state.stadium!.dog!; d.state = "led"; d.target = null; },
   });
 }
+
+/** The meat pie Ronson wants before he'll go hunting: in Grozz's hand or a pocket. */
+export function huntPie(w: World, pc: Actor) { const s = w.state; return [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).find((i) => i?.def === "pie"); }
 
 /** The nearest person within reach of a lunge (not the man holding the lead). */
 function nearestVictim(w: World, dog: Actor, from: { x: number; y: number }, r: number): Actor | null {
@@ -299,8 +330,9 @@ export function stepDog(w: World): void {
     case "sicced": {
       noise(w, dog, chance(r, 0.6) ? "bark" : "gnash", 40);
       const t = d.target ? s.actors[d.target] : null;
-      if (!t || t.hiddenIn || t.dead || (t.fb && t.fb.status === "gone")) { d.state = "returning"; d.target = null; break; }
-      chase(t.x, t.y, 8, 0.5);
+      if (!t || t.hiddenIn || t.dead || (t.fb && t.fb.status === "gone")) { d.state = "returning"; d.target = null; d.hunt = false; break; }
+      if (d.hunt && tick < d.nextBite - 10 && d.maul === 0 && near(dog, pc ?? dog, 2.5)) { dog.vx = dog.vy = 0; break; } // (the pie first)
+      chase(t.x, t.y, d.hunt ? 8.6 : 8, 0.5);
       // Holding someone back, a steward lets go of them to deal with this.
       if (near(dog, t, 0.9) && tick >= d.nextBite) maul(w, dog, t);
       stewardsGrab(w, dog);
@@ -316,7 +348,9 @@ export function stepDog(w: World): void {
         const bait = pc.hand && hasProp(s.items[pc.hand], "food") ? s.items[pc.hand] : undefined;
         if (bait && PACE.calm) { moveItem(s, bait.id, { k: "gone" }); d.eatUntil = tick + 60 * 2; noise(w, dog, "gnash", 1); w.bus.emit({ type: "dog_fed", t: tick, item: bait.def }); }
       }
-      if (!near(pc, dog, 45)) d.state = "loose";
+      // (Back from a hunt he comes the whole way: he knows where his pie came from.)
+      if (!near(pc, dog, 45) && !d.homing) d.state = "loose";
+      if (near(pc, dog, 1.6)) d.homing = false;
       break;
     case "loose": {
       noise(w, dog, chance(r, 0.5) ? "bark" : "growl", 80);
@@ -385,7 +419,8 @@ function stewardsGrab(w: World, dog: Actor): void {
     g.npc!.whyUntil = Math.max(g.npc!.whyUntil ?? 0, tick + 60 * 4);
     g.npc!.plan = [{ k: "go", x: dog.x, y: dog.y, run: true }];
     // Not while he's charging for food or wolfing it down: you don't get between a dog and a pie.
-    if (near(g, dog, 1.4) && !d.food && (d.eatUntil ?? 0) < tick && (dog.vx === 0 || chance(r, 0.35))) {
+    // Nor once he's on a man he was sent to kill: nobody puts a hand on that dog till it's done.
+    if (near(g, dog, 1.4) && !d.food && (d.eatUntil ?? 0) < tick && !(d.hunt && d.maul > 0) && (dog.vx === 0 || chance(r, 0.35))) {
       d.state = "caught"; d.target = null; say(w, g, "Got him! Good boy. GOOD boy.");
       w.bus.emit({ type: "dog_caught", t: tick, by: g.id });
       return;
@@ -405,19 +440,33 @@ const INJURIES: { what: string; off: boolean; w: number; gk?: boolean }[] = [
   { what: "what the club doctor would only call \"a groin injury\"", off: true, w: 1 },
 ];
 
-/** A set-on dog doesn't nip; it hangs on. Three bites and the job's done. */
+/** A set-on dog doesn't nip; it hangs on and shakes, and keeps going back in: five bites (was three; owner, 4 Dec:
+ *  "his mauling should be more violent and gruesome and lengthy"), eight on a hunt, which he finishes. */
+const MAUL_BITES = 5, HUNT_BITES = 8;
+const MAUL_SCREAMS = ["AAARGH!", "GET IT OFF! GET IT OFF!", "MY LEG!", "Not the face! NOT THE FACE!", "IT'S GOT MY ARM! IT'S EATING MY ARM!", "Mummy! MUMMY!", "Somebody shoot it! SHOOT IT!", "My fingers! Where are my fingers?!", "It won't let go! IT WON'T LET GO!", "Oh God, that's my bone. That's my BONE."];
+const HUNT_LAST = ["*gurgling*", "...help...", "*a wet rattle*"];
 function maul(w: World, dog: Actor, t: Actor): void {
   const s = w.state, st = s.stadium!, d = st.dog!, r = s.rng.world, tick = s.tick;
-  d.nextBite = tick + 40;
+  const bites = d.hunt ? HUNT_BITES : MAUL_BITES;
+  d.nextBite = tick + 34;
   d.maul = (d.maul ?? 0) + 1;
   d.bitten++;
-  t.downUntil = Math.max(t.downUntil, tick + 90);
+  t.downUntil = Math.max(t.downUntil, tick + 120);
   if (t.fb) t.fb.stunUntil = tick + 120;
   // Whoever had hold of the player lets go.
   for (const id in s.actors) { const held = s.actors[id]; if (held.heldBy === t.id) { held.heldBy = undefined; w.bus.emit({ type: "broke_free", t: tick, who: held.id, from: t.id }); } }
-  if (t.npc) say(w, t, pick(r, ["AAARGH!", "GET IT OFF! GET IT OFF!", "MY LEG!", "Not the face! NOT THE FACE!"]), 1.5);
-  w.bus.emit({ type: "dog_bite", t: tick, who: t.id, footballer: !!t.fb, referee: t.off?.job === "referee", maul: true });
-  if (d.maul < 3) return;
+  if (t.npc) say(w, t, d.hunt && d.maul >= bites - 2 ? pick(r, HUNT_LAST) : pick(r, MAUL_SCREAMS), 1.5);
+  w.bus.emit({ type: "dog_bite", t: tick, who: t.id, footballer: !!t.fb, referee: t.off?.job === "referee", maul: true, n: d.maul, of: bites, hunt: !!d.hunt });
+  if (d.maul < bites) return;
+  if (d.hunt) {
+    // Finished: what's left of him stays where it is, and the dog trots home with a bit of him.
+    w.bus.emit({ type: "mauled", t: tick, who: t.id, injury: "savaged to death by a dog", footballer: !!t.fb, dead: true, hunt: true });
+    kill(w, t, dog);
+    chainLink(w, `${(t.name.split(" ").pop() ?? "HIM").toUpperCase()}, SAVAGED TO DEATH BY A DOG`, t);
+    st.flags.maulings = (st.flags.maulings ?? 0) + 1;
+    d.maul = 0; d.target = null; d.hunt = false; d.state = "returning"; d.homing = true;
+    return;
+  }
   // Done: the damage, and back to heel.
   let injury = "bites to the legs and arms";
   if (t.fb) {

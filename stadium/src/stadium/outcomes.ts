@@ -61,6 +61,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "untie": return "He's yours. He comes with you on the lead.";
     case "release": return "Off the lead. He does what he likes. People run.";
     case "sic": return "He mauls him, then comes back to you.";
+    case "hunt": return "He eats the pie, finds him wherever he is and kills him. Nobody saw you send him: nobody knows.";
     case "servicedog": return "He might believe it.";
     case "guard": return w.state.stadium!.dog?.guard ? "Back to heel: he leaves people alone." : "He goes for anyone who lays a hand on you. Your dog, your crime.";
     case "recall": return "Calls him back onto the lead. A pie in your hand always works.";

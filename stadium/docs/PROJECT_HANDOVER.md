@@ -1,6 +1,51 @@
-# Project handover
+**Deployed 4 Dec, ~23:50 UTC, on the owner's word ("Once the following are done, deploy: the 2x/4x speed ..., the naked streak, match commentary and events"): packs `e35e0110cf`, WP8o (the next section) on top of the earlier 4 Dec builds (referee mode, one-press face, scrappers, the coke rampage: packs `a42274f247`, `39cd3da9ea`). Main branch fast-forwarded. Sourcemaps uploaded (the Sentry CLI is signed in now: `sentry issue list --period 3d`). Awaiting the owner's phone.** # Project handover
 
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
+
+
+## WP8o: speed that sticks, the streak, match events and commentary, weapons for footballers, doors, the evening (4 Dec, late; DEPLOYED `e35e0110cf`)
+
+Built by the lead session and four helpers (worktree branches merged: camera/speed, events, streak, evening, doors).
+Emulated phone only (iPhone 13 size, 3D); nothing heard; the critic has NOT been run for this package yet.
+
+- **2x/4x sticks; the half-time skip** (`view/stadium.ts`, `view/broadcast.ts`, `stadium/game.ts`; the owner's Sentry
+  reports: SimStalled at speed 16, and speed(4) to speed(1) after 2-3 s). His chosen speed holds; it drops only for
+  goals, killings (at most every 30 s) and the referee going down, and comes back when the shot ends. The skip loop steps
+  by `skipPhase` and ends itself the frame the break is over (it froze at 16x when the break ended off a 6-tick
+  boundary); the watchdog's sim fix also stops the skip. Filmed merged: 4x 51.5 s against 1x 9.2 s in a coked match;
+  the break skipped, the second half on, the clock moving. Halves 240 s, break 75 s (~10 min kick-off to end).
+- **Cut-aways**: about 5 hard cuts a minute (was ~9); a killer followed from his run-up; captions name players.
+- **The streak** (`naked.ts`, `security.ts`, `present.ts`, `aftermath.ts`): detained, never arrested; stewards balk,
+  then rugby-tackle; booth `streak`, `streak_caught`, `streak_away`; the news reads it with footage ("And finally" when
+  it is not in the top two) and `f_streak_size`; Shezleigh's `sz_streak`. `test/streak.test.ts`.
+- **Commentary** (`booth.ts`, `present.ts`, `commentary.json`): blows by kind (`assault_punch/kick/headbutt/club/glass/
+  swing`), ~15 lines a violent key, `after_kill` and a 12 s hold on small talk after a killing, no living-referee lines
+  once he is dead. 476 utterances recorded tonight.
+- **Goals** (`prep.ts celebrateGoal`, `broadcast.ts`): the ball in the net, the scorer, the pile-on, the stand; 7 s
+  pause. The ball in the net is small on a phone (open).
+- **Referee set piece** (`authority.ts defies`, `ai.ts defying`, `fstates.ts`): a card shown to an armed or kill-talk
+  man may be defied: he kills the referee, play stops, the fourth official walks on. Filmed merged. `test/refkill.test.ts`.
+- **Lenny the Lion**: a raging man may stamp the mascot's head till it bursts (in play: unit-tested only, not filmed);
+  after the match a horseshoe, four stamps, stuffing and a rolling eye (filmed).
+- **Any weapon for a footballer** (`ai.ts armOf/strike`, `scheme_special.ts ARMS`): "Give him the hammer / wrench /
+  brick / bottle / pint glass / chair / pool cue / corner flag" (and the knife), each saying what it does. Hammer,
+  wrench, brick: `club`, may cave the skull (fatal, `skull`); bottle, glass: `glass`, gone after one; chair, cue: `swing`,
+  gone after one; corner flag: `swing`, may run him through (`impale`, the flag left in him). Armed men go looking within
+  ~7 s. `test/special.test.ts`. Filmed: the impale and the caved head read; the swing itself is not in shot yet (the
+  cut-away arrives after the blow): open.
+- **New footballer sheets** (PixelLab, both sides): throat, gut, hack, stamp, club, swing; used for the throat cut,
+  gutting, beheading, butchery, head-stamps and weapon blows, held at the frame each lands on (`LANDS`).
+  `tools/pl_char.py` takes `ANIMS=` to download only some sheets.
+- **Doors** (`view/three/doorleaves.ts`, `view/gatedoors.ts`): street doors swing out for anyone in the doorway; ground
+  doors and turnstiles have in-between frames. Not done: the cabin, the coach, rooms inside the ground.
+- **The evening** (`evening.ts`, `afterparty.ts`): the landing; the bedroom made unmistakable (`b_seen`, `b_evening`,
+  `b_ongoing`, `b_bins`); the players' scene with bare chests barred TV-style (our reading of "chests censored": the
+  owner has been told), Scronson ("Nay, lads, nay"; library voice Paul - Deep & Warm - Yorkshire).
+- **Film tool**: `eval` steps await a returned promise (`session.cjs`).
+
+Open: the weapon swing in the cut-away; the ball in the net; the in-play lion unfilmed; `audio.pack.mp3` is 53.6 MB
+(GitHub warns over 50, refuses over 100): split it before it grows much more; the card caption hidden under a strap;
+the critic round for WP8o; the owner's phone.
 
 ## The dip, the side gate, Ronson on guard, the yellow ball, the coach (4 Dec, night; work branch `claude/work-package-8-91vuew`; NOT deployed)
 

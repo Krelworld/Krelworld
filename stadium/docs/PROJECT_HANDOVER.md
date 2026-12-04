@@ -110,11 +110,14 @@ save holding one still loads. Test `new.test.ts` ("no burner").
 
 **The critic's first round on the second list** (see CRITIC_LOG): built after it: the first pint says the owner's
 own words ("Mmm. Lovely piss and shit."), the others later; the sprayed pool twice the size with a splash round it;
-a fifth bag column peeks in at the edge; the side gate's tip waits for the steward's bubble to go; Grozz's line waits
-while a chain strap is up; a white flash from the van's blast held over the wall's rebuild (it went black for two
+a fifth bag column peeks in at the edge; the side gate's tip waits for the steward's bubble to go; while Grozz
+speaks, a chain strap fades out and no steward's jeer replaces his bubble (the first try, holding his line back
+while a strap was up, held it back for good: seen in a probe, the line then up its full 1.7 s); a white flash from the van's blast held over the wall's rebuild (it went black for two
 frames); the statue moved off the side gate's approach. Left: a copper beside a hunt kill only shows "?" (there is
 no running-away behaviour in the street, only for footballers); a steward's repeated "?" and the BEING WATCHED badge
-flickering; the smoke column after the van.
+flickering. Also after it: the blast smoke halved (still a long grey column on the wreck); the idea chip hidden
+while a sheet is open (it sat over the bag's tiles). Refilmed on this build: `sewage-pint`, `bag-strip`,
+`station-sheets`, `van-hole`. The burner's removal was not filmed (tests only).
 
 **Not done, for the owner**
 - Weapons and snaps send for the police and end the day; a fist earns the custody cabin. That is the severity scale

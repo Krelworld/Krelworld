@@ -31,7 +31,11 @@ or missed. "Can't tell from this evidence" is an answer.
 6. **The side gate** (`side-gate`): "one of the entrances to the stadium should merely be guarded by two or three
    stewards, so if you dispose of them or distract or disperse them you can get in." Can you see the gate and its
    stewards, and does it open once they're gone?
-7. **The house rules:** one piece of writing at a time (captions, bubbles, strips, hints); no line said twice; a
+7. **The pipes and the ball machine** (`station-sheets`): "I still feel like maybe the circles to click it are too
+   small and it's awkward to do all that clicking to use it." How many taps from standing beside the machine to two
+   balls loaded and the lever pulled, and from beside the plant to something in a pipe? Are the targets big enough
+   for a thumb, and does each say what it does before it is pressed?
+8. **The house rules:** one piece of writing at a time (captions, bubbles, strips, hints); no line said twice; a
    cut-away short enough not to annoy.
 
 Also judge: anything that looks cheap, broken, hidden behind scenery or out of keeping with the art.

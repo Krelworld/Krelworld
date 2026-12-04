@@ -7236,7 +7236,9 @@ export class StadiumScene extends Phaser.Scene {
     const eng = dz.pipe === "home";
     // (What it does on the pitch: football/ai.ts rageOf. Wired, they go round lumping theirs; out for blood, the referee too.)
     const who = sideName(this.w, eng ? 0 : 1);
-    const what = ["", `${who} wired till half-time, lumping people.`, `${who} wired all match, lumping people.`, `${who} out for blood all match. The referee too.`, "The same as three, and none left for you."];
+    // (Owner, 4 Dec: the things needn't say what happens on the pitch. How strong, not what it'll do.)
+    void who;
+    const what = ["", "A livener.", "Proper up for it.", "Off their heads.", "Off their heads, and none left for you."];
     const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-dp="${dz.pipe}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All 4 lines." : `${n} line${n > 1 ? "s" : ""}.`} ${what[n]}</button>`).join("");
     this.sheet("dose", `<h2 class="pipe-${dz.pipe}">Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
   }

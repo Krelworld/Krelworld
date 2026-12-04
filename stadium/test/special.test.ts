@@ -363,7 +363,7 @@ test("at a hatch the machine lists everything on him it takes, each with what it
   assert.equal(ch.pipe, "away");
   assert.deepEqual(ch.items.map((i) => i.def), ["rocket_tonic", "powder", "ronson_filth"], "what the machine takes, what's in his hand first; not the flask");
   assert.deepEqual(ch.items.map((i) => i.arg), ["special:put_away", "special:put_away_4", "special:put_away_5"]);
-  for (const i of ch.items) assert.ok(i.does.length > 20 && /drink/.test(i.does), `${i.def} says what it does: ${i.does}`);
+  for (const i of ch.items) assert.ok(i.does.length > 10, `${i.def} says what it is: ${i.does}`); // (Not what it does on the pitch: owner, 4 Dec.)
   assert.equal(ch.items[1].lines, 4, "the bag says how many lines are in it");
   assert.match(whatItDoes(w, pc, opt({ w } as Game, pc, /^Put in VISITORS pipe$/)!), /^Choose what goes in\./, "the button says it will ask");
   // The filth, chosen: it goes in, not the tonic in his hand.

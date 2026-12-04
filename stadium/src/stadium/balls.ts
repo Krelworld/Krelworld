@@ -182,10 +182,13 @@ const teamName = (w: World, t: TeamIdx) => w.state.match?.teams[t].name ?? (t ==
 /** What each ball does, said before it's bought (and on its bag tile). */
 export function ballDoes(w: World, kind: AnyKind): string {
   const opp = oppName(w);
-  return kind === "exploding" ? "Goes off at its first kick. Whoever kicks it goes with it."
-    : kind === "magnetic" ? "Kicked, it flies to the magnet. The magnet comes with it."
-    : kind === "decoy" ? `A second ball. ${opp} think it's the match ball. Goals with it don't count.`
-    : `A second ball, all chocolate. ${opp} stop and eat it.`;
+  // (Owner, 4 Dec: "I don't think that the items need to necessarily say what will explicitly happen when on pitch."
+  // What it is, not what it'll do: the pitch shows that.)
+  void opp;
+  return kind === "exploding" ? "Packed with something it shouldn't be. Don't head it."
+    : kind === "magnetic" ? "Thinks the goal frame's a magnet. It isn't wrong."
+    : kind === "decoy" ? "The spit of the match ball. It isn't."
+    : "Solid chocolate, in a foil kit.";
 }
 /** The magnet's line (its bag tile, and "Put the magnet down"). */
 export const MAGNET_DOES = "The magnetic ball flies to it, wherever it's lying.";
@@ -204,12 +207,7 @@ function buy(w: World, pc: Actor, kind: AnyKind): void {
   const it = spawnItem(s, ball.def, { k: "ground", x: pc.x, y: pc.y + 0.3 });
   if (!pc.hand) moveItem(s, it.id, { k: "hand", a: pc.id });
   w.bus.emit({ type: "ball_bought", t: s.tick, kind, by: pc.id, item: it.id });
-  // The first magnetic ball comes with the magnet. There is only the one.
-  if (kind === "magnetic" && !b.magnet) {
-    const mg = spawnItem(s, "magnet", { k: "ground", x: pc.x + 0.4, y: pc.y + 0.3 });
-    if (canPocket(pc, mg)) moveItem(s, mg.id, { k: "pocket", a: pc.id });
-    b.magnet = mg.id;
-  }
+  void b;
 }
 
 /** Bought and straight into the feeder, from the station sheet: the one press for what was a window, a walk and the
@@ -224,11 +222,6 @@ function stock(w: World, pc: Actor, kind: AnyKind): void {
   moveItem(s, it.id, { k: "gone" });
   b.hopper.push(kind);
   w.bus.emit({ type: "ball_loaded", t: s.tick, kind, at: "feeder", n: b.hopper.length });
-  if (kind === "magnetic" && !b.magnet) {
-    const mg = spawnItem(s, "magnet", { k: "ground", x: pc.x + 0.4, y: pc.y + 0.3 });
-    if (canPocket(pc, mg)) moveItem(s, mg.id, { k: "pocket", a: pc.id }); else if (!pc.hand) moveItem(s, mg.id, { k: "hand", a: pc.id });
-    b.magnet = mg.id;
-  }
 }
 
 function load(w: World, pc: Actor, at: "feeder" | "hatch"): void {
@@ -315,10 +308,10 @@ function actions(): SchemeAction[] {
       can: (w, pc) => (on(w) && free(w, pc) && (atHatch(pc) || atLauncher(pc)) && bs(w)!.queue.length >= 2 ? null : "no"),
       run: (w) => turn(w) },
     { id: "lob", label: "Lob magnet in net", hint: "", priority: 80,
-      can: (w, pc) => (on(w) && free(w, pc) && magnetOn(w, pc) && netNear(pc) ? null : "no"),
+      can: () => "no", // (No magnet since 4 Dec: the ball goes for the goal by itself.)
       run: (w, pc) => { const n = netNear(pc)!; setMagnet(w, pc, n, n.end); } },
     { id: "put", label: "Put the magnet down", hint: MAGNET_DOES, priority: 0,
-      can: (w, pc) => (on(w) && free(w, pc) && magnetOn(w, pc) && !netNear(pc) ? null : "no"),
+      can: () => "no",
       run: (w, pc) => setMagnet(w, pc, { x: pc.x, y: pc.y }, 0) },
   );
   return out;
@@ -432,11 +425,13 @@ function blast(w: World, e: { x: number; y: number; by: Id | null; thrown: Id[] 
 
 /** Where the magnet is pulling from: wherever it lies, or whoever has it. Null if it's gone or far away. */
 function magnetAt(w: World): P | null {
-  const s = w.state, b = bs(w), mg = b?.magnet ? s.items[b.magnet] : undefined;
-  if (!mg) return null;
-  const l = mg.loc, holder = l.k === "hand" || l.k === "pocket" ? s.actors[l.a] : undefined;
-  const at = l.k === "ground" ? { x: l.x, y: l.y } : holder ? { x: holder.x, y: holder.y } : null;
-  return at && Math.hypot(at.x, at.y) <= 90 ? at : null;
+  // (Owner, 4 Dec: "perhaps the magnet ball shouldn't come with the magnet, it just presumes the goal frame is magnet
+  // so it goes straight to it.") The net England are attacking, whichever end that is this half. A magnet left over
+  // from an old save does nothing.
+  const m = w.state.match;
+  if (!m) return null;
+  const n = ballSpots().nets.find((q) => q.end === dirOf(m, 0));
+  return n ? { x: n.x, y: n.y } : null;
 }
 function pullNow(w: World): void { if (w.state.match) matchfx.magnetPull(w, magnetAt(w)); }
 
@@ -581,7 +576,7 @@ const DEF: SchemeDef = {
 
 const NEXT: Record<AnyKind, (opp: string) => string> = {
   exploding: () => "The next ball explodes at its first kick.",
-  magnetic: () => "The next ball flies to your magnet once it's kicked.",
+  magnetic: () => "The next ball goes for the goal frame once it's kicked.",
   decoy: (opp) => `A second ball goes on. ${opp} play with it; their goal doesn't count.`,
   chocolate: (opp) => `A chocolate ball goes on. ${opp} stop to eat it.`,
 };
@@ -606,23 +601,14 @@ function liveLine(w: World): Partial<Pick<Prep, "what" | "who" | "state" | "note
   const rest = all.slice(1);
   const what = NEXT[next](opp) + (rest.length ? ` Then: ${rest.join(", ")}.` : "");
   let who: string;
-  const mag = magnetAt(w), mg = b.magnet ? s.items[b.magnet] : undefined, carried = !!mg && (mg.loc.k === "hand" || mg.loc.k === "pocket");
   if (next === "exploding") who = "Both sides";
-  else if (next === "magnetic") {
-    const net = mag && !carried ? ballSpots().nets.find((n) => dist(n, mag) < 2.5) : undefined;
-    who = net ? teamName(w, ([0, 1] as TeamIdx[]).find((t) => dirOf(m, t) === -net.end)!) : carried ? "Nobody yet: the magnet's in your pocket" : "Nobody yet: the magnet's not in a net";
-  } else who = opp;
+  else who = opp;
   const state: Prep["state"] = m.phase === "finished" ? "off" : b.used > 0 || b.live ? "landed" : b.queue.length || b.flight ? "ready" : "under way";
   const out: Partial<Pick<Prep, "what" | "who" | "state" | "note">> = { what, who, state };
   if (state === "ready") {
     let note = m.phase === "pre" ? `Lands at kick-off. ${teamName(w, m.firstKick)} take it.`
       : m.phase === "break" && m.period === 1 ? `Lands when the second half starts. ${teamName(w, other(m.firstKick))} take it.`
       : "Lands at the next kick-off, goal kick or corner.";
-    if (all.includes("magnetic") && mag && !carried && (m.period === 1 || m.phase === "pre") && !(m.phase === "break")) {
-      const net = ballSpots().nets.find((n) => dist(n, mag) < 2.5);
-      // At half-time the ends change: the side defending that net now is the side attacking it after.
-      if (net) note += ` After half-time that's ${teamName(w, ([0, 1] as TeamIdx[]).find((t) => dirOf(m, t) === net.end)!)}'s net.`;
-    }
     out.note = note;
   }
   return out;

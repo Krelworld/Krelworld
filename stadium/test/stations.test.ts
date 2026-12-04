@@ -63,7 +63,7 @@ test("the plant: both pipes at once from in front of it, each with what's on him
   for (const c of ch) {
     assert.equal(c.full, null);
     assert.deepEqual(c.items.map((i) => i.def).sort(), ["powder", "ronson_filth"]);
-    for (const i of c.items) assert.ok(i.does.length > 10, `${c.pipe} ${i.def} says what it does`);
+    for (const i of c.items) assert.ok(i.does.length > 10, `${c.pipe} ${i.def} says what it is`);
   }
   assert.ok(ch[0].items.find((i) => i.def === "powder")!.lines! >= 1);
   // Put in at the VISITORS hatch: that column then says what's in it.

@@ -49,6 +49,16 @@ export const TOKENS: Token[] = [
   { def: "ronson_filth", name: "Ronson Filth", away: "sick", home: "sick", whole: true },
   { def: "pint_filth", name: "Pub Waste", away: "sick", home: "sick", whole: true },
 ];
+/** What each thing is, on the plant's sheet (owner, 4 Dec: "I don't think that the items need to necessarily say what
+ *  will explicitly happen when on pitch"). The pitch shows what it does. */
+export const FLAVOUR: Record<string, string> = {
+  rocket_tonic: "Fizzy. Glows a bit in the dark.",
+  sleepy_syrup: "Thick, sweet, smells like the dentist's.",
+  dodgy_electrolytes: "Bright blue. Off a lad in a car park.",
+  powder: "You know what it is.",
+  ronson_filth: "Ronson's. Still warm.",
+  pint_filth: "From the pub's drains. Hops, and worse.",
+};
 const PIPES: Pipe[] = ["away", "home"];
 const PIPE_NAME: Record<Pipe, string> = { home: "HOME", away: "VISITORS" };
 /** The pipe's payoff, in one go (owner, 3 Dec: after the pipes, "it should show it being poured into drinks ... the
@@ -144,7 +154,7 @@ export function pipeChoices(w: World, pc: Actor): { pipe: Pipe; side: string; it
     if (seen.has(it.def)) continue;
     seen.add(it.def);
     const k = tokenIdx(it), arg = `special:put_${pipe}${it.def === l[0].def ? "" : `_${k}`}`;
-    items.push({ def: it.def, name: TOKENS[k - 1].name, arg, does: specialHint(w, pc, arg) ?? "", ...(it.def === "powder" ? { lines: linesOf(it) } : {}) });
+    items.push({ def: it.def, name: TOKENS[k - 1].name, arg, does: FLAVOUR[it.def] ?? specialHint(w, pc, arg) ?? "", ...(it.def === "powder" ? { lines: linesOf(it) } : {}) });
   }
   return items.length ? { pipe, side: sideName(w, teamOf(pipe)), items } : null;
 }
@@ -162,7 +172,7 @@ export function plantChoices(w: World, pc: Actor): { pipe: Pipe; side: string; f
       if (seen.has(it.def)) continue;
       seen.add(it.def);
       const k = tokenIdx(it), arg = `special:put_${pipe}${it.def === l[0].def ? "" : `_${k}`}`;
-      items.push({ def: it.def, name: TOKENS[k - 1].name, arg, does: specialHint(w, pc, arg) ?? "", ...(it.def === "powder" ? { lines: linesOf(it) } : {}) });
+      items.push({ def: it.def, name: TOKENS[k - 1].name, arg, does: FLAVOUR[it.def] ?? specialHint(w, pc, arg) ?? "", ...(it.def === "powder" ? { lines: linesOf(it) } : {}) });
     }
     return { pipe, side: sideName(w, teamOf(pipe)), full: inIt ? TOKENS[inIt - 1].name : null, items };
   });

@@ -345,7 +345,7 @@ test("buy, load, lever: three presses, each says what it does", () => calm(() =>
   const steps: [string, AnyKind | null][] = [];
   let o = main(g, pc)!;
   assert.equal(o.label, "Buy exploding ball £75");
-  assert.equal(whatItDoes(w, pc, o), "Goes off at its first kick. Whoever kicks it goes with it.");
+  assert.equal(whatItDoes(w, pc, o), "Packed with something it shouldn't be. Don't head it."); // (What it is, not what it does: owner, 4 Dec.)
   assert.equal(dispatch(w, o.action!).ok, true);
   assert.equal(pc.money, 125);
   assert.equal(w.state.items[pc.hand!].def, "ball_exploding");
@@ -444,48 +444,21 @@ test("turn the magazine", () => calm(() => {
   assert.equal(opt(g, pc, /^Turn the magazine$/), undefined, "not anywhere else");
 }));
 
-test("the magnet", () => calm(() => {
-  const { g, w, s, pc, ev, sp, b, press } = game("magnet");
+// (Owner, 4 Dec: "perhaps the magnet ball shouldn't come with the magnet, it just presumes the goal frame is magnet so
+// it goes straight to it.")
+test("no magnet: a magnetic ball goes for the net England attack, whichever end that is", () => calm(() => {
+  const { g, w, s, pc, sp, press } = game("magnet");
   pc.money = 200;
   at(pc, sp.windows[1].stand);
   press(/^Buy magnetic ball/);
-  const mg = s.items[b.magnet!];
-  assert.equal(mg.def, "magnet");
-  assert.deepEqual(mg.loc, { k: "pocket", a: pc.id });
-  // From the front row of the West End.
+  assert.equal(Object.values(s.items).filter((i) => i.def === "magnet").length, 0, "no magnet comes with it");
   at(pc, { x: -41.6, y: 2 });
-  const o = opt(g, pc, /^Lob magnet in net$/)!;
-  assert.ok(o);
-  assert.match(whatItDoes(w, pc, o), /^The magnetic ball flies here\./);
-  dispatch(w, o.action!);
-  assert.deepEqual(mg.loc, { k: "ground", x: -37.2, y: 0 });
-  assert.equal(ev.find((e) => e.type === "magnet_set").end, -1);
+  assert.equal(opt(g, pc, /magnet/i), undefined, "nothing to lob or put down");
+  while (s.match!.phase === "pre") stepGame(g);
   run(g, 0.6);
-  assert.deepEqual(s.match!.pull, { x: -37.2, y: 0 });
-  // Put down anywhere else, it's at his feet.
-  moveItem(s, mg.id, { k: "pocket", a: pc.id });
-  at(pc, { x: -20, y: 52 });
-  assert.equal(opt(g, pc, /^Lob magnet in net$/), undefined);
-  const put = opt(g, pc, /^Put the magnet down$/)!;
-  assert.equal(put.priority, 0);
-  dispatch(w, put.action!);
-  assert.deepEqual(mg.loc, { k: "ground", x: -20, y: 52 });
-  // Carried, the pull follows him.
-  moveItem(s, mg.id, { k: "pocket", a: pc.id });
-  at(pc, { x: -12, y: 55 });
-  run(g, 0.6);
-  assert.ok(Math.hypot(s.match!.pull!.x - pc.x, s.match!.pull!.y - pc.y) < 1.5, "the pull is where he is");
-}));
-
-test("there is one magnet", () => calm(() => {
-  const { g, s, pc, sp, press } = game("one-magnet");
-  pc.money = 400;
-  at(pc, sp.windows[1].stand);
-  press(/^Buy magnetic ball/);
-  press(/^Buy magnetic ball/);
-  run(g, 0.2);
-  assert.equal(Object.values(s.items).filter((i) => i.def === "magnet").length, 1);
-  assert.equal(Object.values(s.items).filter((i) => i.def === "ball_magnetic").length, 2);
+  const m = s.match!;
+  assert.deepEqual(m.pull, { x: dirOf(m, 0) * 37.2, y: 0 });
+  void w;
 }));
 
 type Role = "seat" | "ref" | "eng" | "opp" | "lenny" | "invader";
@@ -583,23 +556,6 @@ test("every ball in every role", () => calm(() => {
   assert.equal(seen.length, 24);
 }, 20));
 
-test("the ball that comes to Grozz is an ordinary one", () => calm(() => {
-  const { g, w, s, st, pc, ev, b } = game("to-grozz");
-  while (s.match!.phase === "pre") stepGame(g);
-  const m = s.match!;
-  st.admitted = true;
-  at(pc, { x: 2, y: HW + 5.5 }); pc.seated = true;
-  const mg = spawnItem(s, "magnet", { k: "pocket", a: pc.id }); b.magnet = mg.id;
-  qaFill(w, ["magnetic"]);
-  run(g, 1);
-  beginRestart(w, m, "kickoff", 0, 0, 0, 3);
-  let kindThen: string | undefined = "never";
-  w.bus.on((e) => { if (e.type === "ball_to_pc") kindThen = m.ball.kind; });
-  for (let i = 0; i < 60 * 50 && kindThen === "never"; i++) stepGame(g);
-  assert.ok(ev.some((e) => e.type === "fb_ball_pulled"), "it went for him");
-  assert.equal(kindThen, undefined, "the ball in his hands is the plain one");
-}, 20));
-
 test("one line in the pause menu", () => calm(() => {
   const { g, w, s, pc, sp, b, press, give } = game("menu");
   const mine = () => preparations(w).filter((p) => p.id === "balls");
@@ -637,13 +593,8 @@ test("one line in the pause menu", () => calm(() => {
   b.queue = ["chocolate"];
   assert.deepEqual([mine()[0].what, mine()[0].who], ["A chocolate ball goes on. Portugal stop to eat it.", "Portugal"]);
   b.queue = ["magnetic"];
-  const mg = spawnItem(s, "magnet", { k: "pocket", a: pc.id }); b.magnet = mg.id;
-  assert.deepEqual([mine()[0].what, mine()[0].who], ["The next ball flies to your magnet once it's kicked.", "Nobody yet: the magnet's in your pocket"]);
-  const m = s.match!, east = ([0, 1] as TeamIdx[]).find((t) => dirOf(m, t) === -1)!;
-  moveItem(s, mg.id, { k: "ground", x: 37.2, y: 0 });
-  p = mine()[0];
-  assert.equal(p.who, m.teams[east].name, "the side defending that net");
-  assert.match(p.note, new RegExp(`After half-time that's ${m.teams[1 - east].name}'s net\\.$`));
+  assert.deepEqual([mine()[0].what, mine()[0].who], ["The next ball goes for the goal frame once it's kicked.", "Portugal"]);
+  const m = s.match!;
   m.phase = "finished";
   assert.equal(mine()[0].state, "off");
   assert.equal(mine().length, 1);

@@ -58,6 +58,9 @@ for (const f of readdirSync("assets/icons")) if (f.endsWith(".png")) copyFileSyn
 mkdirSync("dist/stadium/world", { recursive: true });
 for (const f of readdirSync("assets/world")) if (f.endsWith("-8.png") || f.startsWith("bld-") || f.startsWith("fx-")) copyFileSync(`assets/world/${f}`, `dist/stadium/world/${f}`);
 writeFileSync("assets/world/eight.json", JSON.stringify(readdirSync("assets/world").filter((f) => f.endsWith("-8.png")).map((f) => f.replace("-8.png", ""))));
+// The pixel UI's pictures (title, frame, plates): loose beside the page, since the title shows before the packs load.
+mkdirSync("dist/stadium/ui", { recursive: true });
+for (const f of readdirSync("assets/ui")) if (f.endsWith(".png")) copyFileSync(`assets/ui/${f}`, `dist/stadium/ui/${f}`);
 for (const d of ["kit", "tiles", "scenes"]) {
   mkdirSync(`dist/stadium/${d}`, { recursive: true });
   for (const f of readdirSync(`assets/${d}`)) if (f.endsWith(".png")) copyFileSync(`assets/${d}/${f}`, `dist/stadium/${d}/${f}`);

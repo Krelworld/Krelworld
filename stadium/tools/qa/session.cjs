@@ -98,7 +98,8 @@ function serve(dir) {
   const url = `${base}?noopening${sound ? "" : "&mute"}&noswoop&seed=${encodeURIComponent(scen.seed ?? "qa")}${flag("--3d") ? "&3d=1" : "&3d=0"}${scen.diag ? "&diag" : ""}${scen.evening ? "" : "&noevening"}${scen.query ? "&" + scen.query : ""}`;
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
-  await p.click("#start");
+  // (No Start button since 4 Dec: the day begins when the ground has drawn.)
+  await p.waitForFunction(() => window.__scene.started, null, { timeout: 60000 });
   // (The HUD comes in over the first two and a half seconds after Start.)
   await p.waitForTimeout(2600);
   // Listen to the game: events (compact), and once a second the camera, the text on screen and everyone's whereabouts.

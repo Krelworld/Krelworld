@@ -24,7 +24,7 @@ srv.listen(0, async () => {
   p.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
   await p.goto(`http://127.0.0.1:${srv.address().port}/local.html?noopening${sound ? "" : "&mute"}&noswoop&seed=qa-evening&3d=0&noevening`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__scene, null, { timeout: 240000 });
-  await p.click("#start"); await p.waitForTimeout(2600);
+  await p.waitForFunction(() => window.__scene.started, null, { timeout: 60000 }); await p.waitForTimeout(2600);
   // --film FACT: two and a half seconds of whatever is on screen kept as footage of FACT first (highlights.ts), so the
   // news has something to play while that fact is read.
   { const fi = process.argv.indexOf("--film"); if (fi > 0) { await p.evaluate((f) => window.__hl.want([f], 0, 0), process.argv[fi + 1]); await p.waitForTimeout(3500); } }

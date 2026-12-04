@@ -89,7 +89,11 @@ export class Audio {
     const Ctx = window.AudioContext || (window as any).webkitAudioContext;
     if (!Ctx) return;
     // 24 kHz is plenty for these sounds, and every decoded second costs half what it would at 48.
-    try { this.ctx = new Ctx({ sampleRate: 24000 }); } catch { this.ctx = new Ctx(); }
+    // (The one made on the title screen's tap, if there is one: opening.ts primeGameSound.)
+    const primed = (window as unknown as { __gameCtx?: AudioContext }).__gameCtx;
+    if (primed && primed.state !== "closed") this.ctx = primed;
+    else try { this.ctx = new Ctx({ sampleRate: 24000 }); } catch { this.ctx = new Ctx(); }
+    this.wake();
     this.ctx.onstatechange = () => { crumb("audio", String(this.ctx?.state)); };
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.9;

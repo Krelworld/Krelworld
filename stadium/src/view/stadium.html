@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
 <style>
   /* Match-day television: a score bug in the corner, caption straps for the tannoy and the
      commentary, condensed capitals, sharp edges. Single dark look: it sits over a floodlit game. */
@@ -951,13 +951,6 @@
   .sheet .prep { padding: 5px 9px; }
   .sheet .row.quiet button { min-height: 44px; background: none; color: var(--dim); font-size: 12.5px !important; box-shadow: none !important; text-decoration: underline; text-shadow: none; }
   /* The start card in the plain faces: it fits a phone without scrolling. */
-  #intro .card { gap: 9px; padding-bottom: 14px; }
-  #intro .card .eyebrow { padding: 7px 14px; font: 700 13px/1.1 var(--display) !important; letter-spacing: .08em; }
-  #intro .card h1 { font-size: 28px; }
-  #intro .goals2 { margin: 2px 14px 4px; } #intro .goals2 li { margin-bottom: 5px; padding: 6px 10px; font: 800 20px/1.05 var(--display); }
-  #intro .card p, #intro .card li { font-size: 13.5px; line-height: 1.33; }
-  #intro .card ul { gap: 4px; }
-  #intro .card > * { margin-left: 14px; margin-right: 14px; } #intro .card > .eyebrow { margin: 0; }
   .card button.primary { font-size: 20px !important; min-height: 48px; }
   /* Critic, round one (WP3): nothing you press shares its touch area with its neighbour. */
   #right { gap: 18px; }
@@ -987,15 +980,52 @@
   #curtain i { width: 120px; height: 4px; background: #2a2d33; overflow: hidden; position: relative; }
   #curtain i::after { content: ""; position: absolute; top: 0; left: 0; width: 36px; height: 100%; background: #c8102e; animation: curtainRun 1.1s ease-in-out infinite alternate; }
   @keyframes curtainRun { from { transform: translateX(0); } to { transform: translateX(84px); } }
-  #app.boot > *:not(#game):not(.overlay):not(#curtain), #app.hud1 > *:not(#game):not(.overlay):not(#curtain):not(#top) { opacity: 0 !important; pointer-events: none !important; }
+  #app.boot > *:not(#game):not(.overlay):not(#curtain):not(#intro), #app.hud1 > *:not(#game):not(.overlay):not(#curtain):not(#top):not(#intro) { opacity: 0 !important; pointer-events: none !important; }
   #app.hud1 > *, #app.hud2 > * { transition: opacity .4s ease; }
-  #intro.out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+  #intro { position: absolute; left: 50%; top: 28%; transform: translateX(-50%); z-index: 6; width: min(360px, calc(100% - 32px)); pointer-events: none; text-align: center; animation: introIn .35s ease both; }
+  @keyframes introIn { from { opacity: 0; transform: translate(-50%, -8px); } }
+  #intro .eyebrow { margin: 0; display: flex; font-size: 13px !important; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--red); color: #fff; font: 700 13px/1.1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+  #intro h1 { margin: 0; padding: 10px 12px 12px; background: rgba(11,18,32,.92); color: #fff; font: 800 30px/1 var(--display); text-transform: uppercase; }
+  #intro .build { margin: 4px 0 0; font: 500 10px system-ui, sans-serif; color: rgba(255,255,255,.45); }
+  #intro.out { opacity: 0; transition: opacity .45s ease; }
+
+  /* ---------- Pixel UI (owner, 4 Dec: the title, loading and card screens "replaced with pixel lab illustrations and
+     font (which should still read cleanly)"). The frame and the plates are PixelLab art in ui/, drawn at one art pixel
+     to a CSS pixel (three to a pixel on an iPhone), the words in Pixelify Sans no smaller than 15px. */
+  :root { --pixel: "Pixelify Sans", "Barlow Condensed", system-ui, sans-serif; }
+  /* (No ligatures: Pixelify's "fi" reads as an A, and "quarter-finals" came out as something else.) */
+  .px-title, .px-title *, .px-btn, .overlay .card, .overlay .card *, #intro, #intro *, #dead, #dead *, #curtain, #curtain *, #packload, #packload * { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0 !important; }
+  .px-panel, .overlay .card, #intro, #dead p { border: 24px solid transparent; border-image: url(ui/panel.png) 24 fill / 24px stretch; background: none; box-shadow: none; border-radius: 0; image-rendering: pixelated; }
+  .px-btn, .overlay .card button, #dead .ways button { border: 10px solid transparent; border-image: url(ui/btn-navy.png) 10 fill / 10px stretch; background: none !important; clip-path: none; box-shadow: none; border-radius: 0; image-rendering: pixelated; font: 600 19px/1.05 var(--pixel) !important; letter-spacing: .02em; text-transform: none; color: #fff; text-shadow: 2px 2px 0 #000; padding: 2px 12px; min-height: 56px; }
+  .px-btn.red, .overlay .card button.primary, #dead .ways button:first-child { border-image-source: url(ui/btn-red.png); }
+  .px-btn:active, .overlay .card button:active, #dead .ways button:active { transform: translateY(2px); filter: brightness(.88); }
+  .overlay .card { gap: 10px; padding: 0 0 4px; }
+  .overlay .card > * { margin-left: 2px; margin-right: 2px; }
+  .overlay .card .eyebrow, #intro .eyebrow { margin: 0 0 2px; padding: 6px 10px 5px; background: #c8102e; border: 2px solid #000; color: #fff; font: 600 15px/1.1 var(--pixel) !important; letter-spacing: .04em; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
+  .overlay .card h1, #intro h1 { font: 700 30px/1 var(--pixel) !important; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 3px 3px 0 #c8102e; background: none; padding: 4px 0 2px; }
+  .overlay .card > p, .overlay .card > ul li, #dead p { font-family: var(--pixel) !important; font-weight: 400 !important; font-size: 16px !important; line-height: 1.32 !important; color: #e8e2cf; }
+  .overlay .card .list label { font: 500 16px/1.25 var(--pixel); }
+  #intro { padding: 0; text-align: center; }
+  #intro h1 { padding: 8px 4px 6px; }
+  #intro .build { font: 400 11px var(--pixel); color: rgba(255,255,255,.5); }
+  #dead p { color: #f4f6f8; text-shadow: 1px 1px 0 #000; padding: 2px 4px; }
+  #dead .word { font-family: var(--pixel); font-weight: 700; }
+  /* Title, loading and the curtain: the illustration, the name, the line, the plates. */
+  .px-title { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding: 0 16px; box-sizing: border-box; }
+  .px-title .art { width: min(100%, 400px); aspect-ratio: 5 / 3; background: url(ui/title.png) center / cover no-repeat; image-rendering: pixelated; border: 3px solid #000; box-shadow: 0 0 0 3px #c99a12, 0 8px 30px rgba(0,0,0,.7); }
+  .px-title .name { font: 700 clamp(32px, 10vw, 60px)/.95 var(--pixel); color: #fff; text-shadow: 4px 4px 0 #c8102e, 4px 4px 0 #c8102e, 0 0 0 #000; letter-spacing: .01em; text-align: center; -webkit-text-stroke: 1px #000; }
+  .px-title .line { font: 500 17px/1.3 var(--pixel); color: #f2c94c; text-align: center; text-shadow: 2px 2px 0 #000; max-width: 22em; }
+  .px-title .px-btn { width: min(100%, 320px); }
+  .px-bar { width: min(78vw, 320px); height: 26px; border: 8px solid transparent; border-image: url(ui/btn-navy.png) 10 fill / 8px stretch; image-rendering: pixelated; padding: 0; }
+  .px-bar > div { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #c8102e 0 6px, #e0303f 6px 8px); }
+  #curtain b, #packload .name { font-family: var(--pixel) !important; }
+  #curtain span { font: 500 16px/1.2 var(--pixel); color: #c9c2ad; }
 </style>
 
 <div id="app" class="boot">
   <!-- Until the ground has drawn itself: nothing of the HUD on an empty screen (owner, 3 Dec: a black screen with
        "OPP" and £150 on it, now and then, starting a match). The scene lifts it. -->
-  <div id="curtain"><b>QUEST OF GLORY</b><span>Getting off the coach…</span><i></i></div>
+  <div id="curtain" class="px-title"><div class="art" style="filter:brightness(.7)"></div><b class="name" style="font-size:34px">QUEST OF GLORY</b><span>Getting off the coach…</span><i></i></div>
   <div id="game"></div>
   <div id="joy" hidden><div id="knob"></div></div>
 
@@ -1065,24 +1095,12 @@
   <div id="fruit" hidden></div>
   <div id="debug" class="float panel" hidden></div>
 
-  <div id="intro" class="overlay" hidden>
-    <div class="card panel">
-      <p class="eyebrow"><span id="introRound">Match day</span><span id="introKo">KO 5:30</span></p>
-      <h1 id="introTitle">England are in the quarter-final.</h1>
-      <ol class="goals2"><li><i>🏟</i> Get into the ground</li><li><i>⚽</i> Make England win</li></ol>
-      <p id="introText">You are outside the ground with £150 and an England shirt. Kick-off is in five and a half minutes. Help England win, any way you like.</p>
-      <ul>
-        <li><b>Move:</b> drag on the left of the screen<span class="keys">, or <kbd>WASD</kbd></span>. Push further to run<span class="keys"> (<kbd>Shift</kbd>)</span>. Or <b>tap the ground</b> and he walks there.</li>
-        <li><b>Tap anyone</b> for a ring of things to do to them.</li>
-        <li><b>The fist</b> is fight mode<span class="keys"> (<kbd>F</kbd>)</span>: tap anyone to hit them, hold to keep going.</li>
-        <li><b>The red button</b> does the obvious thing; a red ring shows what it's aimed at<span class="keys"> (<kbd>E</kbd>)</span>. <b>More…</b> has everything else<span class="keys"> (<kbd>R</kbd>)</span>.</li>
-        <li><b>Gold coins</b> mark people selling things. <b>Red marks</b> mean someone's coming for you.</li>
-        <li class="keys">Throw <kbd>Q</kbd>, punch <kbd>F</kbd>, bag <kbd>Tab</kbd>, zoom <kbd>Z</kbd>. Tap or click someone to aim at them.</li>
-      </ul>
-      <p>Nobody will tell you how. Listen, watch, and try things. What you pick up and overhear is kept under <b>Ideas</b>, in your bag.</p>
-      <div class="row"><button id="start" class="primary">Start</button></div>
-      <p style="margin-top:8px;opacity:.55;font:500 11px system-ui,sans-serif;text-align:center">Build __BUILD__</p>
-    </div>
+  <!-- The match's name across the picture as the day starts (no card, no Start button: owner, 4 Dec). -->
+  <div id="intro" hidden>
+    <p class="eyebrow"><span id="introRound">Match day</span><span id="introKo">KO 5:30</span></p>
+    <h1 id="introTitle">England are in the quarter-final.</h1>
+    <p id="introText" hidden></p>
+    <p class="build">Build __BUILD__</p>
   </div>
 
   <div id="prep" class="overlay" hidden>

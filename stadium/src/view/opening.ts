@@ -794,6 +794,17 @@ function lowRateContext(): AudioContext | undefined {
   try { return new Ctx({ sampleRate: 24000 }); } catch { return undefined; }
 }
 
+/** The game's own sound, made while a finger is on the title screen: a phone only lets sound start from a tap, and
+ *  since 4 Dec there is no Start button after the film or the load to tap (audio.ts takes it up). */
+function primeGameSound(): void {
+  const w = window as unknown as { __gameCtx?: AudioContext };
+  if (w.__gameCtx) return;
+  const ctx = lowRateContext();
+  if (!ctx) return;
+  w.__gameCtx = ctx;
+  try { void ctx.resume().catch(() => {}); } catch { /* not allowed */ }
+}
+
 export function playOpening(done: (choice?: BootChoice) => void): void {
   const host = document.createElement("div");
   host.id = "opening";
@@ -821,7 +832,7 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   // Krelworld's film controls along the bottom: pause, next line, skip the lot (a tap on the film is next line too).
   const bar = document.createElement("div");
   Object.assign(bar.style, { position: "absolute", left: "0", right: "0", bottom: "max(12px, env(safe-area-inset-bottom, 0px))", display: "flex", justifyContent: "center", gap: "10px", zIndex: "2", pointerEvents: "none" });
-  const mkBtn = (label: string, bg: string) => { const b = document.createElement("button"); b.textContent = label; Object.assign(b.style, BTN, { position: "static", background: bg, pointerEvents: "auto", minWidth: "84px" }); bar.appendChild(b); return b; };
+  const mkBtn = (label: string, _bg: string) => { const b = document.createElement("button"); b.textContent = label; b.className = "px-btn"; Object.assign(b.style, { position: "static", pointerEvents: "auto", minWidth: "84px", fontSize: "16px", minHeight: "46px" }); bar.appendChild(b); return b; };
   const scene = () => game?.scene.getScene("opening") as OpeningScene | undefined;
   const pause = mkBtn("❚❚ Pause", "#2a2a2a");
   let paused = false;
@@ -832,44 +843,46 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   });
   const nxt = mkBtn("Next ▸", "#2a2a2a");
   nxt.addEventListener("click", () => { if (!paused) scene()?.next(); });
-  skip.remove(); Object.assign(skip.style, { position: "static", pointerEvents: "auto" }); bar.appendChild(skip);
+  skip.remove(); skip.removeAttribute("style"); skip.className = "px-btn red"; Object.assign(skip.style, { position: "static", pointerEvents: "auto", fontSize: "16px", minHeight: "46px" }); bar.appendChild(skip);
   host.appendChild(bar);
   skip.textContent = "Skip scene ▸▸";
   // A title card with a Play button first: phones only allow sound after a tap.
   const card = document.createElement("div");
   Object.assign(card.style, { position: "absolute", inset: "0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "18px", background: "radial-gradient(circle at 50% 40%, #2a0d10, #000 70%)", zIndex: "1" });
-  card.innerHTML = `<div style="font:700 clamp(40px,9vw,84px)/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #c8102e">QUEST OF GLORY</div>
-    <div style="font:600 clamp(16px,2.6vw,22px) 'Barlow',system-ui,sans-serif;color:#f2c94c;text-align:center;padding:0 16px">England are in the quarter-finals. Grozz has had enough.</div>`;
+  card.className = "px-title";
+  card.style.background = "radial-gradient(circle at 50% 30%, #2a0d10, #000 75%)";
+  card.style.overflowY = "auto";
+  // (Owner, 4 Dec: the boxes and text "replaced with pixel lab illustrations and font". The picture is PixelLab's.)
+  card.innerHTML = `<div class="art" role="img" aria-label="Grozz, roaring, outside the ground"></div>
+    <div class="name">QUEST OF GLORY</div>
+    <div class="line">England are in the quarter-finals. Grozz has had enough.</div>`;
   const play = document.createElement("button");
   play.textContent = "Play ▸";
-  Object.assign(play.style, { font: '700 22px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "14px 28px", background: "#c8102e", color: "#fff", border: "3px solid #000", boxShadow: "inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.2)" });
+  play.className = "px-btn red";
+  play.style.fontSize = "24px";
   card.appendChild(play);
   host.appendChild(card);
   // (The film's controls are for the film: not under the title card's buttons.)
   bar.style.visibility = "hidden";
   let game: Phaser.Game;
-  play.addEventListener("click", () => { card.remove(); bar.style.visibility = ""; start(); });
+  play.addEventListener("click", () => { primeGameSound(); card.remove(); bar.style.visibility = ""; start(); });
   // (Owner, 3 Dec: a save to carry on from, and "a quick start button … taking you straight to the match". Both skip
   // the film; each says where it puts you.)
-  const small = { font: '700 17px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "11px 18px", background: "#14213d", color: "#fff", border: "3px solid #000", boxShadow: "inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.15)", maxWidth: "min(88vw, 420px)" };
-  const leave = (choice: BootChoice) => { if (over) return; over = true; host.remove(); done(choice); };
+  const leave = (choice: BootChoice) => { if (over) return; over = true; primeGameSound(); host.remove(); done(choice); };
   // Quick start is the game without the film: the pub yard, the day ahead (owner, 4 Dec: "'Quick start' starts the
-  // game, not the match. Duh"). Straight to a seat at kick-off is its own button, named for what it does.
+  // game, not the match. Duh").
   const quick = document.createElement("button");
   quick.textContent = "Quick start: skip the film ▸";
-  Object.assign(quick.style, small);
+  quick.className = "px-btn";
   quick.addEventListener("click", () => leave({ kind: "new" }));
   card.appendChild(quick);
-  const toKo = document.createElement("button");
-  toKo.textContent = "Straight to your seat at kick-off ▸";
-  Object.assign(toKo.style, small);
-  toKo.addEventListener("click", () => leave({ kind: "quick" }));
-  card.appendChild(toKo);
+  // (Owner, 4 Dec: "there shouldn't be a quick start option for watching the game, only starting the tournament."
+  // Straight to a seat at kick-off is gone from here; ?quickstart still does it for testing.)
   void savedGame().then((sv) => {
     if (!sv || !card.isConnected) return;
     const cont = document.createElement("button");
     cont.textContent = `Continue your save: ${saveLabel(sv)} ▸`;
-    Object.assign(cont.style, small, { background: "#1d4d2f" });
+    cont.className = "px-btn";
     cont.addEventListener("click", () => leave({ kind: "load", save: sv }));
     card.insertBefore(cont, play.nextSibling);
   });

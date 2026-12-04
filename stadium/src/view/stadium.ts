@@ -523,10 +523,16 @@ export class StadiumScene extends Phaser.Scene {
   begin(): void {
     if (this.started) return;
     const card = $("intro"), app = $("app");
-    card.classList.add("out");
-    setTimeout(() => { card.hidden = true; card.classList.remove("out"); }, 450);
+    // (Owner, 4 Dec: "I'm not sure the 'start' box before you start playing is necessary." No card and no button:
+    // the day starts as soon as the ground has drawn, with the match's name across the picture for three seconds.)
+    clearTimeout(this.strapTimer);
+    card.hidden = false; card.classList.remove("out");
+    this.strapTimer = window.setTimeout(() => { card.classList.add("out"); this.strapTimer = window.setTimeout(() => { card.hidden = true; card.classList.remove("out"); }, 450); }, 2800);
     void this.audio.unlock();
     this.started = true;
+    if (this.pt && !this.pt.running) { this.pt.begin(); this.ptBar(); }
+    // (Later rounds: what the card used to say about this ground, as the first hint once the name has gone.)
+    { const more = this.introMore; this.introMore = ""; if (more) window.setTimeout(() => this.hint(more, 6500), 3400); }
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
     if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
     this.easeInAt = performance.now();
@@ -537,12 +543,16 @@ export class StadiumScene extends Phaser.Scene {
     // card has just said; then the buttons. Critic, 3 Dec: everything was on screen within a second.)
     this.planBigUntil = 1;
     this.bootTimers = [
-      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); }, 1100),
-      setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 1900),
-      setTimeout(() => app.classList.remove("hud2"), 2400),
+      // (After the match's name has gone, not under it: one piece of writing at a time.)
+      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); }, 3500),
+      setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 4100),
+      setTimeout(() => app.classList.remove("hud2"), 4600),
     ];
   }
   easeInAt = -1e9;
+  strapTimer = 0;
+  /** What a later round's ground has waiting (its detectors and cameras), said once play starts. */
+  introMore = "";
   /** Quick start from the title screen (owner, 3 Dec: "a quick start button … taking you straight to the match"). */
   quickPending = false;
   /** Footage of what he did, for the news after the match. */
@@ -617,9 +627,8 @@ export class StadiumScene extends Phaser.Scene {
     c.classList.add("up");
     // (The card comes up once the title has gone, not through it: on a slow phone the timers ran ahead of the fade
     // and both were up at once. Critic, 3 Dec. So: when the curtain's fade has actually finished.)
-    const card = $("intro"); card.classList.add("out");
     let done = false;
-    const after = () => { if (done) return; done = true; c.remove(); requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("out"))); };
+    const after = () => { if (done) return; done = true; c.remove(); this.begin(); };
     c.addEventListener("transitionend", (ev) => { if (ev.target === c) after(); });
     setTimeout(after, 1200);
   }
@@ -633,10 +642,13 @@ export class StadiumScene extends Phaser.Scene {
     $("introText").textContent = c.fixture === 0
       ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
       : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)}${c.home ? " " + homeCarry(c.home) : ""} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
-    $("intro").hidden = false; $("intro").classList.remove("out");
+    this.introMore = c.fixture === 0 ? "" : $("introText").textContent ?? "";
+    $("intro").hidden = true; $("intro").classList.remove("out");
     for (const t of this.bootTimers) clearTimeout(t);
     $("app").classList.remove("hud1", "hud2"); $("app").classList.add("boot");
     this.started = false;
+    // (Between matches the curtain has long gone: the day starts once this one has drawn a frame or two.)
+    if (!document.getElementById("curtain")) window.setTimeout(() => this.begin(), 600);
   }
 
   /** England are through: the news, then pack a bag for the next match. */
@@ -7985,7 +7997,7 @@ export class StadiumScene extends Phaser.Scene {
 
   // ---------- Wiring ----------
   wireHud() {
-    $("start").addEventListener("click", () => { this.begin(); if (this.pt && !this.pt.running) { this.pt.begin(); this.ptBar(); } });
+    // (No Start button since 4 Dec: begin() runs when the curtain lifts.)
     $("prepGo").addEventListener("click", () => {
       if (!this.pendingCampaign) return;
       $("prep").hidden = true;
@@ -8394,8 +8406,10 @@ const host = $("game");
 {
   const bar = document.createElement("div");
   bar.id = "packload";
-  Object.assign(bar.style, { position: "fixed", inset: "0", zIndex: "60", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", background: "#000", color: "#f2c94c", font: "700 18px 'Barlow Condensed', 'Arial Narrow', sans-serif" });
-  bar.innerHTML = `<div>QUEST OF GLORY</div><div style="width:min(70vw,360px);height:14px;border:3px solid #f2c94c"><div id="packfill" style="height:100%;width:0;background:#c8102e"></div></div><div id="packtxt" style="font:600 15px 'Barlow',system-ui,sans-serif;color:#ddd">Loading…</div>`;
+  // (The title's picture and pixel bar: owner, 4 Dec, the plain boxes "replaced with pixel lab illustrations and font".)
+  bar.className = "px-title";
+  Object.assign(bar.style, { position: "fixed", inset: "0", zIndex: "60", justifyContent: "center", background: "radial-gradient(circle at 50% 30%, #2a0d10, #000 75%)" });
+  bar.innerHTML = `<div class="art" style="filter:brightness(.7)"></div><div class="name" style="font-size:34px">QUEST OF GLORY</div><div class="px-bar"><div id="packfill"></div></div><div id="packtxt" class="line" style="color:#ddd">Loading…</div>`;
   document.body.appendChild(bar);
   void loadPacks((d, t) => {
     const f = document.getElementById("packfill"), tx = document.getElementById("packtxt");

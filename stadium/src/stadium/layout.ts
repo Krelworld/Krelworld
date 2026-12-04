@@ -522,7 +522,7 @@ export const VENUES: Record<Venue["id"], Venue> = {
 function buildFinal(): Venue {
   const qf = VENUES_QF;
   return {
-    ...qf, id: "final", round: "final", opp: "ARG", ground: "National Stadium",
+    ...qf, id: "final", round: "final", opp: "ARG", ground: "Future Stadium",
     // A detector on a pedestal beside each turnstile.
     furniture: [...qf.furniture, ...[-6, 0, 6].map((x) => f("detector", x + 1.5, 45.4, 0.5, 0.4, false))],
     features: { patDown: 0.9, metalDetectors: true, faceCameras: true, doorSmokes: false, staffPass: true, fanZone: false, penisDetector: true },
@@ -547,7 +547,7 @@ function buildSemiFinal(): Venue {
   const labels: Venue["labels"] = QF_LABELS.map(([t, x, y, sz]) => [t === "THE THREE LIONS" ? "FAN ZONE" : t, -x, y, sz]);
   labels.push(["BIG SCREEN", 48, 63.4, 11], ["LOOSE PANEL", climb.x, 46.4, 9]);
   return {
-    id: "sf", round: "semi-final", opp: "BRA", ground: "Estadio del Sol",
+    id: "sf", round: "semi-final", opp: "BRA", ground: "Jungle Stadium",
     areas, walls, spots, labels, furniture,
     busRoute: mirrorRoute([83, -7, 67, -7, 67, -41, 56, -41, 46, -40.8]),
     delivery: { name: "catering van", route: mirrorRoute([-28, 74, -28, 88, 67, 88, 67, -43, 56, -43, 50, -44]), gateStop: { x: -67, y: -43 }, loadDoor: { x: 34.8, y: 68 }, unloadDoor: { x: -46, y: -48.6 }, gateInspect: 0.55 },

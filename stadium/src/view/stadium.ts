@@ -523,6 +523,9 @@ export class StadiumScene extends Phaser.Scene {
   begin(): void {
     if (this.started) return;
     const card = $("intro"), app = $("app");
+    // (Nothing of the HUD and no hints under the match's name: one piece of writing at a time. Critic, 4 Dec.)
+    // (The buttons, the ticker and the hints live outside #app, on the page itself: "strap" holds those back too.)
+    app.classList.remove("hud1", "hud2"); app.classList.add("boot"); document.body.classList.add("strap");
     // (Owner, 4 Dec: "I'm not sure the 'start' box before you start playing is necessary." No card and no button:
     // the day starts as soon as the ground has drawn, with the match's name across the picture for three seconds.)
     clearTimeout(this.strapTimer);
@@ -544,7 +547,7 @@ export class StadiumScene extends Phaser.Scene {
     this.planBigUntil = 1;
     this.bootTimers = [
       // (After the match's name has gone, not under it: one piece of writing at a time.)
-      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); }, 3500),
+      setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); document.body.classList.remove("strap"); }, 3500),
       setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 4100),
       setTimeout(() => app.classList.remove("hud2"), 4600),
     ];
@@ -636,8 +639,8 @@ export class StadiumScene extends Phaser.Scene {
   introFor(c: Campaign) {
     const opp = TEAMS[VENUE.opp].name;
     const kit = c.loadout.filter((d) => d !== "shirt_eng").map(describeDef);
-    $("introTitle").textContent = `England v ${this.s.match!.teams[1].name}`;
-    $("introRound").textContent = `World Cup ${VENUE.round} · ${VENUE.ground}`;
+    { const t = $("introTitle"); t.textContent = "England "; const v = document.createElement("span"); v.className = "vs"; v.textContent = "v"; t.append(v, ` ${this.s.match!.teams[1].name}`); } // (a lower-case v: the pixel face's capital V reads as a U)
+    $("introRound").textContent = `World Cup ${VENUE.round}\n${VENUE.ground}`;
     $("introKo").textContent = PACE.soft ? "KO when you're in" : `KO in ${Math.floor(KICKOFF_AT / 60)}:${String(KICKOFF_AT % 60).padStart(2, "0")}`;
     $("introText").textContent = c.fixture === 0
       ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
@@ -6081,7 +6084,7 @@ export class StadiumScene extends Phaser.Scene {
       if (moot?.()) return;
       // (overButton: this tip goes before the button's line, which steps aside while it shows: the tap tip came 18 s in,
       // after the first taps, critic 4 Dec.)
-      const busy = performance.now() < Math.max(this.planBigUntil, this.planLineUntil) || this.talkN > 0 || !!this.ring || (!overButton && !$("actHint").hidden) || !$("hint").hidden || !$("itemCard").hidden || !$("chainStrap").hidden || !!this.callOn || !!this.sheetKind || (this.pcLine && this.pcLine.until > performance.now());
+      const busy = document.body.classList.contains("strap") || performance.now() < Math.max(this.planBigUntil, this.planLineUntil) || this.talkN > 0 || !!this.ring || (!overButton && !$("actHint").hidden) || !$("hint").hidden || !$("itemCard").hidden || !$("chainStrap").hidden || !!this.callOn || !!this.sheetKind || (this.pcLine && this.pcLine.until > performance.now());
       if (this.s.tick < 60 * minSecs || busy) { setTimeout(tryIt, 1500); return; }
       this.hint(text, ms);
     };
@@ -7964,6 +7967,8 @@ export class StadiumScene extends Phaser.Scene {
     const fullTime = e.kind === "through" || e.kind === "eliminated", m = this.s.match!;
     const score = `${m.teams[0].name} ${m.score[0]}–${m.score[1]} ${m.teams[1].name}${m.shootout ? ` (${m.shootout.scored[0]}–${m.shootout.scored[1]} on penalties)` : ""}.`;
     $("deadText").textContent = !fullTime ? e.text : e.kind === "through" ? `${score} England have won the World Cup. You were there. In a manner of speaking.` : `${score} ${st.flags.forfeit ? e.text : "England are out of the World Cup."}`;
+    // (No little box saying the big word again: "NICKED" over "Nicked." Critic, 4 Dec.)
+    { const norm = (t: string | null) => (t ?? "").toLowerCase().replace(/[^a-z]/g, ""); const dt = $("deadText"); dt.style.display = norm(dt.textContent) === norm($("deadWord").textContent) ? "none" : ""; }
     el.classList.toggle("nick", e.kind === "arrested");
     el.classList.toggle("won", e.kind === "through");
     const ways = $("deadWays"); ways.textContent = "";
@@ -8409,7 +8414,7 @@ const host = $("game");
   // (The title's picture and pixel bar: owner, 4 Dec, the plain boxes "replaced with pixel lab illustrations and font".)
   bar.className = "px-title";
   Object.assign(bar.style, { position: "fixed", inset: "0", zIndex: "60", justifyContent: "center", background: "radial-gradient(circle at 50% 30%, #2a0d10, #000 75%)" });
-  bar.innerHTML = `<div class="art" style="filter:brightness(.7)"></div><div class="name" style="font-size:34px">QUEST OF GLORY</div><div class="px-bar"><div id="packfill"></div></div><div id="packtxt" class="line" style="color:#ddd">Loading…</div>`;
+  bar.innerHTML = `<div class="art" style="filter:brightness(.7)"></div><div class="name" style="font-size:42px">QUEST OF GLORY</div><div class="px-bar"><div id="packfill"></div></div><div id="packtxt" class="line" style="color:#ddd">Loading…</div>`;
   document.body.appendChild(bar);
   void loadPacks((d, t) => {
     const f = document.getElementById("packfill"), tx = document.getElementById("packtxt");

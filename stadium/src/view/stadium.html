@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&family=Jersey+15&family=VT323&display=swap">
 <style>
   /* Match-day television: a score bug in the corner, caption straps for the tannoy and the
      commentary, condensed capitals, sharp edges. Single dark look: it sits over a floodlit game. */
@@ -242,7 +242,7 @@
   #dead.won .word { color: #f2c94c; }
   #dead p { max-width: 30em; margin: auto 0 0; padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.68); text-align: center; font: 600 16px/1.35 var(--body); color: #f4f6f8; text-shadow: 0 2px 4px #000; opacity: 0; animation: deadUp .5s ease-out .9s both; }
   #dead .ways { display: flex; flex-direction: column; gap: 8px; width: min(100%, 320px); opacity: 0; animation: deadUp .5s ease-out 1.6s both; }
-  #dead .ways button { width: 100%; }
+  #dead .ways button { width: 100%; flex: none; }
   @keyframes deadIn { 0% { opacity: 0; transform: rotate(-4deg) scale(2.4); } 100% { opacity: 1; transform: rotate(-4deg) scale(1); } }
   @keyframes deadUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
   #fade { position: absolute; inset: 0; z-index: 5; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s; }
@@ -988,44 +988,61 @@
   #intro h1 { margin: 0; padding: 10px 12px 12px; background: rgba(11,18,32,.92); color: #fff; font: 800 30px/1 var(--display); text-transform: uppercase; }
   #intro .build { margin: 4px 0 0; font: 500 10px system-ui, sans-serif; color: rgba(255,255,255,.45); }
   #intro.out { opacity: 0; transition: opacity .45s ease; }
+  body.strap .float:not(#sheet), body.strap #lineBtn, body.strap #ideaChip, body.strap #dogBar,
+  body.deadcard .float:not(#sheet), body.deadcard #lineBtn, body.deadcard #ideaChip, body.deadcard #dogBar { opacity: 0 !important; pointer-events: none !important; }
 
   /* ---------- Pixel UI (owner, 4 Dec: the title, loading and card screens "replaced with pixel lab illustrations and
      font (which should still read cleanly)"). The frame and the plates are PixelLab art in ui/, drawn at one art pixel
-     to a CSS pixel (three to a pixel on an iPhone), the words in Pixelify Sans no smaller than 15px. */
-  :root { --pixel: "Pixelify Sans", "Barlow Condensed", system-ui, sans-serif; }
-  /* (No ligatures: Pixelify's "fi" reads as an A, and "quarter-finals" came out as something else.) */
-  .px-title, .px-title *, .px-btn, .overlay .card, .overlay .card *, #intro, #intro *, #dead, #dead *, #curtain, #curtain *, #packload, #packload * { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0 !important; }
+     to a CSS pixel (three to a pixel on an iPhone), the words in Jersey 15 no smaller than 18px (Pixelify Sans first: its C read as an O and its B as a G,
+     "PAOK YOUR GAG"; critic, 4 Dec). */
+  :root { --pixel: "Jersey 15", "Barlow Condensed", system-ui, sans-serif; --pixtext: "VT323", "Jersey 15", ui-monospace, monospace; }
+  /* (Jersey's K reads as an H and its V as a U at reading sizes, "HO when you're in", "Hitchen knife"; critic round 2.
+     Headings and plates stay in Jersey; the running words go in VT323, whose K, V, C and B are unmistakable.) */
+  #intro h1 .vs { text-transform: none; }
+  /* (No ligatures and no faked bold: Pixelify's "fi" read as an A; Jersey has one weight and smears if thickened.) */
+  .px-title, .px-title *, .px-btn, .overlay .card, .overlay .card *, #intro, #intro *, #dead, #dead *, #curtain, #curtain *, #packload, #packload * { font-synthesis: none !important; font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0 !important; }
   .px-panel, .overlay .card, #intro, #dead p { border: 24px solid transparent; border-image: url(ui/panel.png) 24 fill / 24px stretch; background: none; box-shadow: none; border-radius: 0; image-rendering: pixelated; }
-  .px-btn, .overlay .card button, #dead .ways button { border: 10px solid transparent; border-image: url(ui/btn-navy.png) 10 fill / 10px stretch; background: none !important; clip-path: none; box-shadow: none; border-radius: 0; image-rendering: pixelated; font: 600 19px/1.05 var(--pixel) !important; letter-spacing: .02em; text-transform: none; color: #fff; text-shadow: 2px 2px 0 #000; padding: 2px 12px; min-height: 56px; }
+  .px-btn, .overlay .card button, #dead .ways button { border: 10px solid transparent; border-image: url(ui/btn-navy.png) 10 fill / 10px stretch; background: none !important; clip-path: none; box-shadow: none; border-radius: 0; image-rendering: pixelated; font: 400 23px/1 var(--pixel) !important; letter-spacing: .03em; text-transform: none; color: #fff; text-shadow: 2px 2px 0 #000; padding: 0 12px; min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; }
   .px-btn.red, .overlay .card button.primary, #dead .ways button:first-child { border-image-source: url(ui/btn-red.png); }
   .px-btn:active, .overlay .card button:active, #dead .ways button:active { transform: translateY(2px); filter: brightness(.88); }
-  .overlay .card { gap: 10px; padding: 0 0 4px; }
+  .overlay .card { gap: 10px; padding: 0 0 4px; box-sizing: border-box; }
   .overlay .card > * { margin-left: 2px; margin-right: 2px; }
-  .overlay .card .eyebrow, #intro .eyebrow { margin: 0 0 2px; padding: 6px 10px 5px; background: #c8102e; border: 2px solid #000; color: #fff; font: 600 15px/1.1 var(--pixel) !important; letter-spacing: .04em; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
-  .overlay .card h1, #intro h1 { font: 700 30px/1 var(--pixel) !important; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 3px 3px 0 #c8102e; background: none; padding: 4px 0 2px; }
-  .overlay .card > p, .overlay .card > ul li, #dead p { font-family: var(--pixel) !important; font-weight: 400 !important; font-size: 16px !important; line-height: 1.32 !important; color: #e8e2cf; }
-  .overlay .card .list label { font: 500 16px/1.25 var(--pixel); }
-  #intro { padding: 0; text-align: center; }
+  .overlay .card .eyebrow, #intro .eyebrow { margin: 0 0 2px; padding: 6px 10px 5px; background: #c8102e; border: 2px solid #000; color: #fff; font: 400 26px/.95 var(--pixtext) !important; letter-spacing: .02em; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
+  .overlay .card h1, #intro h1 { font: 400 38px/.95 var(--pixel) !important; letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 3px 3px 0 #c8102e; background: none; padding: 4px 0 2px; }
+  .overlay .card > p, .overlay .card > ul li, #dead p { font-family: var(--pixtext) !important; font-weight: 400 !important; font-size: 24px !important; line-height: 1.05 !important; letter-spacing: 0; color: #e8e2cf; }
+  .overlay .card .list label { font: 400 25px/1 var(--pixtext); letter-spacing: 0; }
+  /* (Square pixel ticks, not the phone's own; the plates the card's full width. Critic, 4 Dec.) */
+  .overlay .card input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 3px solid #000; background: #e8e2cf; box-shadow: inset -3px -3px 0 #a89f86; border-radius: 0; }
+  .overlay .card input[type="checkbox"]:checked { background: #c8102e; box-shadow: inset -3px -3px 0 #7a0a1c, inset 3px 3px 0 #ff5a6a; }
+  .overlay .card .row button { flex: 1 1 100%; width: 100%; }
+  #intro { padding: 0; text-align: center; box-sizing: border-box; }
+  #intro .eyebrow { flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  #intro .eyebrow span { white-space: pre-line; }
   #intro h1 { padding: 8px 4px 6px; }
-  #intro .build { font: 400 11px var(--pixel); color: rgba(255,255,255,.5); }
+  #intro .build { font: 400 17px var(--pixtext) !important; letter-spacing: 0 !important; color: rgba(255,255,255,.55); }
   #dead p { color: #f4f6f8; text-shadow: 1px 1px 0 #000; padding: 2px 4px; }
-  #dead .word { font-family: var(--pixel); font-weight: 700; }
+  #dead .word { font-family: var(--pixel); font-weight: 400; letter-spacing: .03em; }
+  #dead .ways { gap: 18px; }
+  #dead .ways button { line-height: 1.05 !important; padding: 4px 12px; }
   /* Title, loading and the curtain: the illustration, the name, the line, the plates. */
   .px-title { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding: 0 16px; box-sizing: border-box; }
   .px-title .art { width: min(100%, 400px); aspect-ratio: 5 / 3; background: url(ui/title.png) center / cover no-repeat; image-rendering: pixelated; border: 3px solid #000; box-shadow: 0 0 0 3px #c99a12, 0 8px 30px rgba(0,0,0,.7); }
-  .px-title .name { font: 700 clamp(32px, 10vw, 60px)/.95 var(--pixel); color: #fff; text-shadow: 4px 4px 0 #c8102e, 4px 4px 0 #c8102e, 0 0 0 #000; letter-spacing: .01em; text-align: center; -webkit-text-stroke: 1px #000; }
-  .px-title .line { font: 500 17px/1.3 var(--pixel); color: #f2c94c; text-align: center; text-shadow: 2px 2px 0 #000; max-width: 22em; }
+  .px-title .name { font: 400 clamp(40px, 12.5vw, 74px)/.9 var(--pixel); color: #fff; text-shadow: 4px 4px 0 #c8102e, 4px 4px 0 #c8102e, 0 0 0 #000; letter-spacing: .01em; text-align: center; -webkit-text-stroke: 1px #000; }
+  .px-title .line { font: 400 25px/1.05 var(--pixtext); letter-spacing: 0; color: #f2c94c; text-align: center; text-shadow: 2px 2px 0 #000; max-width: 22em; }
   .px-title .px-btn { width: min(100%, 320px); }
   .px-bar { width: min(78vw, 320px); height: 26px; border: 8px solid transparent; border-image: url(ui/btn-navy.png) 10 fill / 8px stretch; image-rendering: pixelated; padding: 0; }
   .px-bar > div { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #c8102e 0 6px, #e0303f 6px 8px); }
   #curtain b, #packload .name { font-family: var(--pixel) !important; }
-  #curtain span { font: 500 16px/1.2 var(--pixel); color: #c9c2ad; }
+  #curtain span { font: 400 24px/1.1 var(--pixtext); letter-spacing: 0; color: #c9c2ad; }
+  /* (A chunky bar, not a thread: dark outline, red blocks running along it. Critic, 4 Dec.) */
+  #curtain i { width: 168px !important; height: 14px !important; background: #1a1d22 !important; border: 3px solid #000; box-shadow: 0 0 0 2px #c99a12; image-rendering: pixelated; }
+  #curtain i::after { width: 42px !important; background: repeating-linear-gradient(90deg, #c8102e 0 10px, #000 10px 12px) !important; }
 </style>
 
 <div id="app" class="boot">
   <!-- Until the ground has drawn itself: nothing of the HUD on an empty screen (owner, 3 Dec: a black screen with
        "OPP" and £150 on it, now and then, starting a match). The scene lifts it. -->
-  <div id="curtain" class="px-title"><div class="art" style="filter:brightness(.7)"></div><b class="name" style="font-size:34px">QUEST OF GLORY</b><span>Getting off the coach…</span><i></i></div>
+  <div id="curtain" class="px-title"><div class="art" style="filter:brightness(.7)"></div><b class="name" style="font-size:42px">QUEST OF GLORY</b><span>Getting off the coach…</span><i></i></div>
   <div id="game"></div>
   <div id="joy" hidden><div id="knob"></div></div>
 

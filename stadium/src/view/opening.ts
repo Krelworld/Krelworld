@@ -832,7 +832,7 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   // Krelworld's film controls along the bottom: pause, next line, skip the lot (a tap on the film is next line too).
   const bar = document.createElement("div");
   Object.assign(bar.style, { position: "absolute", left: "0", right: "0", bottom: "max(12px, env(safe-area-inset-bottom, 0px))", display: "flex", justifyContent: "center", gap: "10px", zIndex: "2", pointerEvents: "none" });
-  const mkBtn = (label: string, _bg: string) => { const b = document.createElement("button"); b.textContent = label; b.className = "px-btn"; Object.assign(b.style, { position: "static", pointerEvents: "auto", minWidth: "84px", fontSize: "16px", minHeight: "46px" }); bar.appendChild(b); return b; };
+  const mkBtn = (label: string, _bg: string) => { const b = document.createElement("button"); b.textContent = label; b.className = "px-btn"; Object.assign(b.style, { position: "static", pointerEvents: "auto", minWidth: "84px", fontSize: "19px", minHeight: "46px" }); bar.appendChild(b); return b; };
   const scene = () => game?.scene.getScene("opening") as OpeningScene | undefined;
   const pause = mkBtn("❚❚ Pause", "#2a2a2a");
   let paused = false;
@@ -843,7 +843,7 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   });
   const nxt = mkBtn("Next ▸", "#2a2a2a");
   nxt.addEventListener("click", () => { if (!paused) scene()?.next(); });
-  skip.remove(); skip.removeAttribute("style"); skip.className = "px-btn red"; Object.assign(skip.style, { position: "static", pointerEvents: "auto", fontSize: "16px", minHeight: "46px" }); bar.appendChild(skip);
+  skip.remove(); skip.removeAttribute("style"); skip.className = "px-btn red"; Object.assign(skip.style, { position: "static", pointerEvents: "auto", fontSize: "19px", minHeight: "46px" }); bar.appendChild(skip);
   host.appendChild(bar);
   skip.textContent = "Skip scene ▸▸";
   // A title card with a Play button first: phones only allow sound after a tap.
@@ -859,7 +859,7 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   const play = document.createElement("button");
   play.textContent = "Play ▸";
   play.className = "px-btn red";
-  play.style.fontSize = "24px";
+  play.style.fontSize = "28px";
   card.appendChild(play);
   host.appendChild(card);
   // (The film's controls are for the film: not under the title card's buttons.)

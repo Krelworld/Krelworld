@@ -2,6 +2,33 @@
 
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## WP8l: pixel-art title, loading and card screens; no start box (4 Dec, late evening; work branch `claude/work-package-8-91vuew`; NOT deployed)
+
+**Owner, 4 Dec:** "audit the UI boxes and text that look like this. Replace them with pixel lab illustrations and font (which
+should still read cleanly). Also I'm not sure the 'start' box before you start playing is necessary. And there shouldn't be a
+quick start option for watching the game, only starting the tournament."
+
+- **No start box.** Play starts as soon as the ground has drawn: the match's name (round, ground, kick-off; "England v
+  Portugal"; the build stamp) sits over the picture for three seconds as a PixelLab-framed strap, with nothing else on screen
+  under it: the HUD, the buttons, the ticker and the hints (which live outside `#app`, hence `body.strap`) wait for it, and so
+  do tips. Later rounds' ground notes come as the first hint once it has gone. QA tools wait for `__scene.started` instead of
+  clicking `#start`.
+- **Title:** Play and "Quick start: skip the film" only; "Straight to your seat" is gone.
+- **Pixel UI:** PixelLab art in `assets/ui/` (title picture `title.png`, frame `panel.png`, red and navy plates), copied to
+  `dist/stadium/ui/` by `build.mjs` and to the site by `deploy-repo.sh`. Nine-slice border images at one art pixel to one CSS
+  pixel. Headings and plates in Jersey 15, running words in VT323 (Pixelify Sans first, then Jersey alone: each had letters that
+  read as others; see CRITIC_LOG). No ligatures, no faked bold. Covers the title, the curtain and its chunky bar, the asset
+  pack's loading screen, the strap, the `.overlay .card` screens (pack the bag, the ending), the death card (plates 18 pt apart;
+  the little box hidden when it repeats the big word) and the opening film's controls.
+- **Grounds:** the semi-final and final grounds now carry the owner's names, Jungle Stadium and Future Stadium (they said
+  "Estadio del Sol" and "National Stadium", now on the strap for all to see).
+
+**Seen (emulated iPhone 13, not the real phone):** the title, the curtain, the strap at the quarter-final, after a restart and
+at the semi-final, play after the strap, the pack card with sample contents (not played to), the NICKED card and a restart
+(`dead-restart.json`). Not seen: the asset pack's loading bar (too quick locally), the ending card, the final's strap.
+**Critic:** two rounds, see CRITIC_LOG. **Left:** the in-play HUD and speech bubbles are still the old smooth type (outside what
+was asked; the owner to say whether they should go pixel too).
+
 ## WP8k: the critics' and audits' leftovers (4 Dec, evening; work branch `claude/work-package-8-91vuew`; deployed 4 Dec 16:18 UTC)
 
 **Deployed 4 Dec, 16:18 UTC, on the owner's word ("go ahead and deploy when the tests pass"): Build 2026-12-04 16:18 UTC. All 30 fast test files pass; slow suites not run; no sourcemaps. Main branch fast-forwarded. Also in it, after the owner's note on the stations: the ball and plant tiles say what a thing is, not what it does on the pitch (`FLAVOUR` in scheme_special.ts, `ballDoes`), the powder's amounts by strength; the magnetic ball comes with no magnet and goes for the net England attack, whichever end (`magnetAt` in balls.ts; Lob/Put the magnet never offered).**

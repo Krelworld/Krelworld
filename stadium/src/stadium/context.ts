@@ -6,7 +6,7 @@ import { doseAsk, nearPlant, plantChoices, plantSpots } from "./scheme_special";
 import { atWorks, ballSpots } from "./balls";
 import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
-import { sharpInHand } from "./knife";
+import { bladeOn, sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
 import { fromBehind, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
 import { hasRadio, reportable } from "./coverup";
@@ -266,8 +266,11 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     if (opp) push(`Send off ${opp.name}`, 58, { verb: "rule", ...base, arg: "sendoff", target: { k: "actor", id: opp.id } });
     push("Disallow their goal", 62, { verb: "rule", ...base, arg: "disallow" });
     if (s.match?.unrecognised?.some((c) => c.team === 0)) push("Give England's goal", 64, { verb: "rule", ...base, arg: "give" }); // went in while nobody was refereeing (fstates.ts)
-    push("Blow for full time", 20, { verb: "rule", ...base, arg: "fulltime" });
-    push("Stop play", 15, { verb: "rule", ...base, arg: "stop" });
+    // The whistles, whenever he likes (owner, 4 Dec: "half time whistle and full time whistle, which you can blow
+    // prematurely"). Stop play is gone.
+    const per = s.match?.period ?? 1;
+    if (per === 1 || per === 3) push("Blow for half-time", 20, { verb: "rule", ...base, arg: "halftime" });
+    push("Blow for full time", 18, { verb: "rule", ...base, arg: "fulltime" });
   }
 
   // The naughty ways in.
@@ -306,15 +309,15 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   }
 
   // The dead, if you've a blade.
-  if (sharpInHand(w, pc)) {
+  if (bladeOn(w, pc)) {
     for (const a of Object.values(s.actors)) {
       if (!a.dead || Math.hypot(a.x - pc.x, a.y - pc.y) > 1.8) continue;
       const name = personName(a);
-      // A man in a uniform, or one of the match: his face is the point of him, so with a blade out it is the big
-      // button, above going through his pockets (owner, 3 Dec: "more heavy hints in-game"). Short, so the button
-      // shows all of it ("Cut off Steward Dennis's face" lost its last word); the marker says whose.
-      const worth = !!a.off || !!a.fb || a.npc?.role === "steward" || a.npc?.role === "police";
-      if (!s.stadium!.flags[`face_${a.id}`]) push(worth && PACE.calm ? "Cut the face off" : `Cut off ${name}'s face`, worth && PACE.calm ? 58 : 46, { verb: "flay", ...base, arg: "face", target: { k: "actor", id: a.id } });
+      // One press: his face on Grozz, and his uniform if he had one (knife.ts "become"). The knife comes out for it.
+      if (!s.stadium!.flags[`face_${a.id}`]) {
+        const un = uniformName(w, a);
+        push(un ? `Become ${name}: face and ${un}` : `Wear ${name}'s face`, un && PACE.calm ? 74 : 46, { verb: "flay", ...base, arg: "become", target: { k: "actor", id: a.id } });
+      }
       if (!s.stadium!.flags[`hands_${a.id}`]) push(`Cut off ${name}'s hands`, 44, { verb: "flay", ...base, arg: "hands", target: { k: "actor", id: a.id } });
     }
   }

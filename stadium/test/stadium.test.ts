@@ -941,33 +941,6 @@ test("pull the officer off his horse, ride it, and trample people", () => {
   assert.ok(v.downUntil > s.tick, "flattened");
 });
 
-test("up the ladder: with Para Steve's chute you land on the pitch, without it you die", () => {
-  const g = createGame("chute");
-  const pc = pcOf(g), s = g.w.state;
-  run(g, 2);
-  // Steve's bag has the chute in it.
-  const bag = Object.values(s.items).find((i) => i.def === "kitbag")!;
-  const chute = Object.values(s.items).find((i) => i.def === "parachute")!;
-  assert.deepEqual(chute.loc, { k: "in", c: bag.id });
-  pc.x = SPOTS.ladder.x; pc.y = SPOTS.ladder.y;
-  spawnItem(s, "parachute", { k: "pocket", a: pc.id });
-  assert.equal(dispatch(g.w, { verb: "ladder", actor: pc.id }).ok, true);
-  assert.equal(pc.roof, true);
-  assert.equal(dispatch(g.w, { verb: "jump", actor: pc.id }).ok, true);
-  run(g, 8);
-  assert.ok(!pc.dead);
-  assert.equal(areaAt(pc.x, pc.y).pitch, true);
-
-  const g2 = createGame("splat");
-  const pc2 = pcOf(g2);
-  run(g2, 2);
-  pc2.x = SPOTS.ladder.x; pc2.y = SPOTS.ladder.y;
-  assert.equal(dispatch(g2.w, { verb: "ladder", actor: pc2.id }).ok, true);
-  assert.equal(dispatch(g2.w, { verb: "jump", actor: pc2.id }).ok, true);
-  assert.equal(pc2.dead, true);
-  assert.equal(g2.w.state.stadium!.ending?.kind, "fell");
-});
-
 test("the reporter's press pass gets you through a turnstile without a ticket", () => {
   const g = createGame("press");
   const pc = pcOf(g);
@@ -1021,21 +994,19 @@ test("Lenny the Lion smokes in the alley, then goes pitchside; his costume hides
   void pc;
 });
 
-test("knock-ons: nick Steve's chute and the display's off; nick Wally's card and he props the door", () => {
+test("knock-ons: nick Wally's card and he props the door; nick the press pass and it's reported", () => {
   const g = createGame("knockons");
   const s = g.w.state, pc = pcOf(g), st = s.stadium!;
   const seen: string[] = [];
   g.w.bus.on((e) => { if (["display_cancelled", "card_stolen", "pass_stolen", "mascot_missing"].includes(e.type)) seen.push(e.type); });
-  const chute = Object.values(s.items).find((i) => i.def === "parachute")!;
+  // (No chute to nick: Para Steve went with the ladders, owner 4 Dec.)
   const card = Object.values(s.items).find((i) => i.def === "kit_card")!;
   const pass = Object.values(s.items).find((i) => i.def === "press_pass")!;
-  for (const it of [chute, card, pass]) { s.items[it.id].loc = { k: "pocket", a: pc.id } as any; }
-  pc.pockets = [chute.id, card.id, pass.id].filter((id) => s.items[id].def !== "parachute");
-  pc.hand = chute.id; s.items[chute.id].loc = { k: "hand", a: pc.id } as any;
+  for (const it of [card, pass]) { s.items[it.id].loc = { k: "pocket", a: pc.id } as any; }
+  pc.pockets = [card.id, pass.id];
   for (const a of Object.values(s.actors)) a.pockets = a.pockets.filter((id) => ![card.id, pass.id].includes(id));
   let doorOpen = false;
   run(g, 260, () => { if (st.gates.playersdoor && st.gates.playersdoor.until > s.tick && st.gates.playersdoor.for === null) doorOpen = true; });
-  assert.ok(seen.includes("display_cancelled"), "display cancelled");
   assert.ok(seen.includes("pass_stolen"), "pass reported");
   assert.ok(seen.includes("card_stolen"), "card missed");
   assert.ok(doorOpen, "door propped");
@@ -1087,7 +1058,7 @@ test("a bottle smashes over someone's head; a haymaker hits harder; catch a wind
   assert.ok((c.effects.ko ?? 0) > s.tick, "countered: out cold");
 });
 
-test("at the semi-final the new ways in still work: drain, ladder and chute, Lenny, the hamper", () => {
+test("at the semi-final the new ways in still work: drain, Lenny, the hamper", () => {
   const g = createGame("sfroutes", "sf");
   const s = g.w.state, pc = pcOf(g);
   run(g, 2);
@@ -1096,13 +1067,6 @@ test("at the semi-final the new ways in still work: drain, ladder and chute, Len
   pc.x = SPOTS.cellar.x; pc.y = SPOTS.cellar.y;
   assert.equal(dispatch(g.w, { verb: "drain", actor: pc.id }).ok, true);
   assert.equal(areaAt(pc.x, pc.y).id, "dress_home");
-  // The ladder and a chute.
-  spawnItem(s, "parachute", { k: "hand", a: pc.id });
-  pc.x = SPOTS.ladder.x; pc.y = SPOTS.ladder.y; pc.downUntil = 0;
-  assert.equal(dispatch(g.w, { verb: "ladder", actor: pc.id }).ok, true);
-  assert.equal(dispatch(g.w, { verb: "jump", actor: pc.id }).ok, true);
-  run(g, 8);
-  assert.equal(areaAt(pc.x, pc.y).pitch, true);
   // Lenny's in the alley, on the right side of the ground.
   const lenny = find(g, (a) => a.npc?.job === "mascot");
   assert.equal(areaAt(lenny.x, lenny.y).id, "alley");

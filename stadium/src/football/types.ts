@@ -94,6 +94,17 @@ export interface Official {
   bias: [number, number];
   /** 0 lenient .. 1 card-happy. */
   strictness: number;
+  /** Paid (stadium/phone.ts, through api.ts bendReferee): how far he'll go for `team`. 1 the decisions; 2 a penalty
+   *  out of nothing; 3 their best man sent off for nothing; 4 he goes after their players himself. He does it all in
+   *  his own time, when he sees his chance (authority.ts stepBent): nothing decides the result. */
+  bent?: Bent;
+}
+export interface Bent {
+  team: TeamIdx; level: number;
+  pens: number; nextPen: number;
+  red?: { on: string; done?: boolean };
+  kills: number; nextKill: number;
+  kill?: { on: string; stage: "go" | "down" | "book"; n: number; next: number; until: number };
 }
 
 /** The official ball, altered (special.ts). Absent: the ordinary match ball. */
@@ -334,6 +345,9 @@ export interface MatchState {
   review?: { c: Candidate; until: number; next: number; step: number; pen?: boolean };
   /** DISCIPLINE: the tick a man last stood his ground for the camera. */
   drillAt?: number;
+  /** An England man gone to the VAR room (varraid.ts), and VAR dead after it: no more reviews. */
+  varRaid?: { by: string; stage: "run" | "in" | "back"; at: number; next: number };
+  varDead?: boolean;
   /** VAR has seized up (the decoy ball): no goal is given until the end of the period. */
   gridlock?: { team: TeamIdx; from: number };
 }

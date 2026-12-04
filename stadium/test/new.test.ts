@@ -101,33 +101,6 @@ test("walkie decoy sends nearby stewards off", () => {
   assert.ok(e && e.sent > 0, JSON.stringify(e));
 });
 
-test("up a ladder onto the pub roof: walk about, nobody below can make out your face, drop off the edge", () => {
-  const g = createGame("roof1"), s = g.w.state, pc = pcOf(g);
-  pc.x = -38; pc.y = 81.3;
-  assert.equal(dispatch(g.w, { verb: "ladder", actor: pc.id }).ok, true);
-  assert.equal(pc.roofId, "pub");
-  run(g, 1);
-  // Walk across the roof: no walls stop you, the edges do.
-  run(g, 3, () => { pc.moveX = -1; pc.moveY = 0; });
-  pc.moveX = 0;
-  assert.ok(pc.x < -40 && pc.x > -62.3, `on the roof at ${pc.x}`);
-  // A brick from up here: the wanted description has no face (nobody was close).
-  const b = spawnItem(s, "brick", { k: "hand", a: pc.id });
-  const fan = find(g, (a) => a.npc?.job === "fan" && !a.npc.shop);
-  pc.y = 70; run(g, 0.1);
-  fan.x = pc.x; fan.y = 84; fan.facing = -Math.PI / 2; fan.npc!.plan = [{ k: "wait", s: 99 }];
-  const before = s.stadium!.wanted.length;
-  dispatch(g.w, { verb: "throw", actor: pc.id, item: b.id, dirX: fan.x - pc.x, dirY: fan.y - pc.y, dist: Math.hypot(fan.x - pc.x, fan.y - pc.y) });
-  run(g, 2);
-  const added = s.stadium!.wanted.slice(before);
-  for (const wd of added) assert.equal(wd.face, "");
-  // Off the edge: on your backside for a moment, then on the street.
-  pc.x = -40; pc.y = 80; run(g, 0.1);
-  assert.equal(dispatch(g.w, { verb: "dropdown", actor: pc.id }).ok, true);
-  assert.equal(!!pc.roof, false);
-  assert.ok(pc.y > 80.5);
-});
-
 test("a brick through a concourse window, then climb in", () => {
   const g = createGame("win1"), s = g.w.state, pc = pcOf(g);
   pc.x = -40; pc.y = 46;

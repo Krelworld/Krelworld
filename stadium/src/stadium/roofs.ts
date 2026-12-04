@@ -36,8 +36,11 @@ export function roofs(): Roof[] {
 export const roofOf = (a: Actor) => (a.roofId ? roofs().find((r) => r.id === a.roofId) : undefined);
 export const roofHeight = (a: Actor) => (a.roof ? roofOf(a)?.h ?? 5 : 0);
 
+export const LADDERS = false;
 /** The foot of a ladder within reach, or the top of one if you're up there. */
 export function ladderNear(a: Actor, reach = 1.8): { roof: Roof; l: Roof["ladders"][number] } | null {
+  // (No ladders any more: owner, 4 Dec, "Remove the ladders, they're stupid and don't work". The roofs stay as scenery.)
+  if (!LADDERS) return null;
   for (const roof of roofs()) for (const l of roof.ladders) {
     if (a.roof && a.roofId === roof.id && Math.hypot(a.x - l.tx, a.y - l.ty) < reach) return { roof, l };
     if (!a.roof && Math.hypot(a.x - l.bx, a.y - l.by) < reach) return { roof, l };

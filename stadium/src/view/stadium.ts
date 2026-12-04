@@ -22,11 +22,12 @@ import { isNaked } from "../stadium/naked";
 import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantChoices, plantSpots as plantAt } from "../stadium/scheme_special";
 import { atWorks, BALLS, BALLS_MAX, BALLS_MATCH, ballDoes, ballSpots, ballsLeft, ballsView } from "../stadium/balls";
 import { Drain } from "./drain";
+import { VarRoom } from "./varroom";
 import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
 import { RIFLE_RANGE, rifleOf, windowBroken, windows } from "../stadium/missiles";
 import { FIXES, fixesDone, isHint } from "../stadium/fixes";
-import { BOXER_FEE, knows } from "../stadium/phone";
+import { BOXER_FEE, REF_TIERS, bentRef, knows } from "../stadium/phone";
 import { isSecurity } from "../stadium/security";
 import { huntPie } from "../stadium/dog";
 import { aimThrow, bribeWhy, itemName, itemOptions, looksOutOfPlace, options, personName, primary, throwTarget, type Option } from "../stadium/context";
@@ -62,7 +63,8 @@ import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
 import { notebook, schemeOptions, schemeThings } from "../stadium/schemes";
 import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
-import { badges, pending, sideName } from "../stadium/fstates";
+import { badges, pending, setManState, setState, sideName } from "../stadium/fstates";
+import { RAID } from "../football/varraid";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
 import { inDrag as inDragSim } from "../stadium/drag";
@@ -247,6 +249,16 @@ export class StadiumScene extends Phaser.Scene {
     // (For looking at the evening by itself: a test session gives the day it wants the news to be about.)
     (window as any).__evening = (d: Record<string, unknown> = {}) => { this.evening = playEvening({ audio: this.audio, digest: { ...digest(this.w), ...d } as any, footage: (f) => this.hl.forFact(f), salt: Number(d.salt ?? 0), shez: d.shez !== false, done: (home) => { this.evening = null; this.homeResult = home; (window as any).__eveningDone = home ?? "out"; } }); };
     (window as any).__fast = (secs: number) => { this.unlerp(); for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
+    // (For filming the VAR room: England wired and on the kill talk, two of them armed, and the raid made certain.)
+    (window as any).__wired = (knives = 2, raid = 1) => {
+      const m = this.s.match; if (!m) return "no match";
+      RAID.chance = raid;
+      setState(this.w, "hyper", 0, 0, "qa");
+      const men = m.teams[0].squad.filter((id) => this.s.actors[id]?.fb?.status === "playing" && this.s.actors[id].fb?.role !== "GK");
+      setManState(this.w, "talk", "kill", 0, men, "qa", "qa");
+      for (let i = 0; i < knives; i++) spawnItem(this.s, "knife", { k: "hand", a: men[(4 + 2 * i) % men.length] });
+      return men.length + " men";
+    };
     this.startHealth();
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
     // (Footage for the news: what is drawn over the world, read straight after it is drawn.)
@@ -390,6 +402,69 @@ export class StadiumScene extends Phaser.Scene {
     for (const h of this.handovers) h.obj?.destroy(); this.handovers = [];
     for (const im of this.blades.values()) im.destroy(); this.blades.clear();
     for (const g of this.guts) g.spr.destroy(); this.guts = [];
+    for (const h of this.heads) h.destroy(); this.heads = [];
+  }
+  /** Heads off (fbKill), where they came to rest. */
+  heads: Phaser.GameObjects.Sprite[] = [];
+  /** A footballer's knife, by how it went in (football/ai.ts stab; owner, 4 Dec: "throat slitting, gutting and
+   *  decapitation"): across the throat, it comes out in beats, sideways, a long way; opened up, his insides come out
+   *  in front of him; the head off, it goes up and over and rolls, and the neck pumps. At the moment the blade lands. */
+  fbKill(e: any): void {
+    const s = this.s, v = s.actors[e.on], by = s.actors[e.by];
+    if (!v || !by || !e.how || e.how === "stab") return;
+    const a = this.audio, dx0 = v.x - by.x, dy0 = v.y - by.y, d0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / d0, dy = dy0 / d0;
+    const near = (x: number, y: number) => Math.max(0, 1 - this.distTo(x, y) / 40);
+    if (e.how === "behead") this.splatShow.set(v.id, performance.now() + StadiumScene.STAB_STAND);
+    setTimeout(guarded("fbkill", () => {
+      const w2 = this.s.actors[e.on]; if (!w2) return;
+      const k = near(w2.x, w2.y);
+      if (e.how === "throat") {
+        a.play("flesh_rip", 0.4 + 0.5 * k, { rate: 1.5 }); a.play("gore_spurt", 0.5 + 0.5 * k);
+        const px = -dy, py = dx;
+        for (let i = 0; i < 7; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (!w3) return; const q = 1 - i * 0.12; this.spray(w3.x, w3.y, 1.45 - i * 0.12, px * 0.8 + dx * 0.4, py * 0.8 + dy * 0.4, Math.round(26 * q), 2.6 * q); if (i > 0 && i < 5) a.play("gore_spurt", 0.4 * q * (0.4 + k), { rate: 1.2 }); }, i * 240);
+        this.pools.push({ x: w2.x + px * 0.6, y: w2.y + py * 0.6, r: 0.1, max: 1.8, grow: 0.8 });
+      } else if (e.how === "gut") {
+        a.play("stab" as Clip, 0.5 + 0.5 * k, { rate: 0.8 }); a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.8 });
+        setTimeout(() => a.play("splat", 0.3 + 0.5 * k, { rate: 0.7 }), 900);
+        this.spray(w2.x, w2.y, 0.95, dx, dy, 16, 1.3);
+        this.gutSpill(w2);
+        for (let i = 1; i <= 6; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) { this.spray(w3.x, w3.y, 0.9, Math.random() - 0.5, Math.random() - 0.5, 3, 0.5); if (i % 2 === 0) this.pools.push({ x: w3.x, y: w3.y + 0.1, r: 0.05, max: 0.5, grow: 0.25 }); } }, i * 600);
+      } else {
+        a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.7 }); a.play("head_splat", 0.4 + 0.4 * k, { rate: 0.8 });
+        this.flyHead(w2, dx, dy);
+        // The neck: straight up, in beats, for a few seconds.
+        for (let i = 0; i < 9; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (!w3) return; const q = 1 - i * 0.09; this.spray(w3.x, w3.y, w3.dead && i > 3 ? 0.35 : 1.5, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, Math.round(18 * q), 1.2 * q); if (i % 2 === 0) a.play("gore_spurt", 0.35 * q * (0.4 + k), { rate: 1.1 }); }, i * 280);
+        this.pools.push({ x: w2.x, y: w2.y, r: 0.1, max: 1.6, grow: 0.7 });
+      }
+    }), StadiumScene.STAB_STAND);
+  }
+  /** The head, off: the top of the man's own picture, up and away the way the blade went, end over end, and a roll
+   *  when it lands. It stays where it stops. */
+  flyHead(v: Actor, dx: number, dy: number): void {
+    const body = this.spritePool.get(v.id), P = this.P;
+    if (!body?.texture || body.texture.key === "__MISSING") { this.gibs(v.x, v.y, 6); return; }
+    const fr = body.frame, cut = Math.round(fr.height * 0.36);
+    const h = this.add.sprite(0, 0, body.texture.key, fr.name).setCrop(0, 0, fr.width, cut).setOrigin(0.5, (cut * 0.6) / fr.height).setScale(body.scaleX, body.scaleY).setFlipX(body.flipX).setTint(body.tintTopLeft);
+    const head = this.headOf(v), from = { x: v.x, y: v.y }, land = { x: v.x + dx * 2.6 + (Math.random() - 0.5), y: v.y + dy * 2.6 + (Math.random() - 0.5) };
+    const t0 = performance.now(), T = 900, roll = 700, z0 = 1.6, spin = (Math.random() < 0.5 ? -1 : 1) * 720;
+    this.heads.push(h); if (this.heads.length > 8) this.heads.shift()!.destroy();
+    void head;
+    const tick = () => {
+      if (!h.active) return;
+      const t = (performance.now() - t0) / T;
+      if (t < 1) {
+        const x = from.x + (land.x - from.x) * t, y = from.y + (land.y - from.y) * t, z = z0 + 2.2 * t - (2.2 + z0) * t * t;
+        h.setPosition(Math.round(P.sx(x, y)), Math.round(P.sy(x, y) - Math.max(0, z) * P.S)).setAngle(spin * t).setDepth(P.sy(x, y) + 1);
+        if (Math.random() < 0.5) this.spray(x, y, Math.max(0.1, z), 0, 0, 2, 0.4);
+        requestAnimationFrame(tick); return;
+      }
+      const r = Math.min(1, (t - 1) * T / roll), x = land.x + dx * 0.9 * r, y = land.y + dy * 0.9 * r;
+      h.setPosition(Math.round(P.sx(x, y)), Math.round(P.sy(x, y))).setAngle(spin + 360 * r * (spin > 0 ? 1 : -1)).setDepth(P.sy(x, y) + 1);
+      if (r < 1) { requestAnimationFrame(tick); return; }
+      this.pools.push({ x, y: y + 0.05, r: 0.05, max: 0.4, grow: 0.3 });
+      this.audio.play("bodyfall", 0.3, { rate: 1.6 });
+    };
+    tick();
   }
   /** Guts on the floor (owner, 4 Dec: "gut someone and their intestines gruesomely spill out"). */
   guts: { spr: Phaser.GameObjects.Sprite; id: string; still: boolean }[] = [];
@@ -454,9 +529,10 @@ export class StadiumScene extends Phaser.Scene {
       this.machineEvent(e);
       // (While VAR is looking, and while its verdict is up, other lines wait: a tick line took the banner's place
       // mid-review. Critic, 3 Dec.)
+      if (e.type === "fb_var_raid" && e.stage === "in") this.startVarRoom(e.by);
       if (e.type === "fb_var_start") this.varOn = true;
       else if (e.type === "fb_var_end") { this.varOn = false; this.varUntil = performance.now() + 6500; }
-      if (e.type === "fb_stabbed") { const t0 = performance.now(); this.stabbedAt.set(e.on, t0); this.fellAt.set(e.on, t0 + StadiumScene.STAB_STAND); }
+      if (e.type === "fb_stabbed") { const t0 = performance.now(); this.stabbedAt.set(e.on, t0); this.fellAt.set(e.on, t0 + StadiumScene.STAB_STAND); this.fbKill(e); }
       this.causeCam(e);
       this.hlEvent(e);
       this.schemeEvent(e);
@@ -484,7 +560,7 @@ export class StadiumScene extends Phaser.Scene {
       // so often that 4x ran at 2x. Critic, 3 Dec.)
       const big = (e.type === "fb_mutilate" || e.type === "fb_headstamp") && e.n === 0 || ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
       if (e.type === "fb_ref_down") this.refDownSeen = true;
-      if (this.speed > 1 && !this.s.stadium!.custody && (big || this.speed < 4 && ["fb_shot", "fb_woodwork", "fb_sub", "fb_ref_down", "fb_save"].includes(e.type))) this.dropSpeed(5000);
+      if (this.speed > 1 && !this.s.stadium!.custody && big) this.dropSpeed(5000); // (Not for every shot and save any more: he chose the speed. 4 Dec.)
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
       // Sat watching when they score: that's your cue.
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
@@ -559,7 +635,7 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "cash") { this.audio.play("kaching", 0.8); this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
       if (e.type === "scooped") { const it = this.s.items[e.item]; if (it) { this.audio.play("pickup", 0.9); this.toast(it.def, itemName(it), "Picked up"); } }
       if (e.type === "spilled" && e.money) this.audio.play("kaching", 0.35, { rate: 1.4 });
-      if (e.type === "flayed") this.hint(e.part === "face" ? "In your pocket. Wear it and you're him." : "In your pocket. Some doors have palm readers.");
+      if (e.type === "flayed" && !e.become) this.hint(e.part === "face" ? "In your pocket. Wear it and you're him." : "In your pocket. Some doors have palm readers.");
       if (e.type === "service_dog") this.hint(e.ok ? "He bought it. The dog's coming in with you." : "He didn't buy it. Try another turnstile, or another approach.");
       if (e.type === "breach") this.hint("Through the wall. Your ears are ringing. Get moving before the police get here.");
       if (e.type === "kickoff_delayed" && (e.n === 1 || e.n === 4)) this.hint(e.n === 1 ? "Kick-off delayed. The stewards will be keener now." : "The referee won't wait much longer.");
@@ -866,6 +942,14 @@ export class StadiumScene extends Phaser.Scene {
       case "fb_foul": case "fb_offside": case "fb_halted":
         a.play("whistle", vol * 0.7, { muffle, minGap: 0.6 });
         if (e.type === "fb_foul" && (e.phantom || ((e.card === "red" || e.card === "yellow") && e.team === 0))) a.play("boo", vol * 0.8, { muffle, minGap: 3 });
+        // The card, held up (his own sheet: red, or yellow), at the man it's for.
+        if (e.type === "fb_foul" && e.card && e.card !== "none" && s.match) {
+          const ref = s.actors[s.match.officials.referee], at = e.by ? s.actors[e.by] : undefined;
+          if (ref && !ref.dead) {
+            const { base, rc } = this.spriteFor(ref), key = this.bank.variant(base, rc), sheet = e.card === "yellow" ? "cardy" : "card";
+            if (this.bank.sheetReady(key, sheet)) { this.react.delete(ref.id); this.react.set(ref.id, { sheet, at: performance.now(), dur: 1900, face: at ? { x: at.x, y: at.y } : { x: ref.x, y: ref.y + 1 }, hold: { from: 700, ms: 1000 } }); }
+          }
+        }
         break;
       case "fb_period_end": case "fb_match_end": a.play("whistle_end", vol, { muffle, minGap: 3 }); break;
       case "fb_miss": case "fb_woodwork":
@@ -2103,6 +2187,38 @@ export class StadiumScene extends Phaser.Scene {
     this.drain.start();
   }
 
+  // ---------- The VAR room (football/varraid.ts) ----------
+  varRoom: VarRoom | null = null;
+  varMan = "";
+  startVarRoom(by: string) {
+    const man = this.s.actors[by];
+    if (!man || this.callOn || this.drain?.open) return;
+    const sheetOf = (who: "man" | "off", sheet: string): { tk: string; cols: number } | null => {
+      const key = who === "man" ? (() => { const a = this.s.actors[this.varMan]; if (!a) return ""; const { base, rc } = this.spriteFor(a); return this.bank.variant(base, rc); })() : this.bank.variant("suit" as any, {});
+      if (!key || !this.bank.sheetReady(key, sheet, true)) return null;
+      const tk = `${key}-${sheet}`; if (!this.textures.exists(tk)) return null;
+      const src = this.textures.get(tk).getSourceImage() as HTMLImageElement;
+      return { tk, cols: Math.max(1, Math.round(src.width / 88)) };
+    };
+    this.varMan = by;
+    // (Fetch his sheets now, so they're there when he comes through the door.)
+    for (const k of ["walk", "stab", "rot"]) sheetOf("man", k);
+    for (const k of ["rot", "fall"]) sheetOf("off", k);
+    if (!this.varRoom) this.varRoom = new VarRoom({
+      cell: (who, sheet, dir, frame) => {
+        const sh = sheetOf(who, sheet); if (!sh) return null;
+        const fr = this.textures.getFrame(sh.tk, sheet === "rot" ? dir : dir * sh.cols + Math.min(frame, sh.cols - 1));
+        if (!fr) return null;
+        return { img: fr.source.image as CanvasImageSource, sx: fr.cutX, sy: fr.cutY, sw: fr.cutWidth, sh: fr.cutHeight };
+      },
+      frames: (who, sheet) => sheetOf(who, sheet)?.cols ?? 1,
+      play: (c, v) => this.audio.play(c as Clip, v ?? 1, { minGap: 0.05 }),
+      done: () => {},
+    });
+    if (this.speed > 1) this.setSpeed(1);
+    this.varRoom.start(man.name);
+  }
+
   // ---------- The rifle ----------
   roofHinted = false;
   talkedTo: { id: string; at: number } | null = null;
@@ -2425,7 +2541,9 @@ export class StadiumScene extends Phaser.Scene {
         this.cameras.main.shake(320, 0.005);
         this.peel = { x0: who.x, y0: who.y, t0: performance.now(), ms: ms - cutMs - 250 };
       }, cutMs + 200);
-      setTimeout(() => { this.pcLine = { text: pick2(["Lovely bit of face, that.", "Came off like a sock.", "Bit of a shave and that's a keeper."]), until: performance.now() + 2600 }; this.peel = null; }, ms + 150);
+      // ("Become him": straight on, and his clothes with it. The face going on is its own two seconds.)
+      if (e.become) setTimeout(() => { this.peel = null; this.maskOn(); if (e.got?.length) setTimeout(() => this.hint(`You're ${e.name} now. Face and ${e.got.includes("ref_kit") ? "kit" : "clothes"}.`), 2400); }, ms + 150);
+      else setTimeout(() => { this.pcLine = { text: pick2(["Lovely bit of face, that.", "Came off like a sock.", "Bit of a shave and that's a keeper."]), until: performance.now() + 2600 }; this.peel = null; }, ms + 150);
     } else setTimeout(() => { this.pcLine = { text: "Hands. Always handy.", until: performance.now() + 2400 }; }, ms + 150);
   }
   peel: { x0: number; y0: number; t0: number; ms: number; to?: string } | null = null;
@@ -5429,7 +5547,7 @@ export class StadiumScene extends Phaser.Scene {
     if (e.type === "fb_headstamp" && e.n !== 0) return;
     if (document.body.classList.contains("refmode") || document.body.classList.contains("fbmode")) return;
     if (m.phase !== "live" && m.phase !== "restart") return;
-    const nm = (id: string) => (s.actors[id]?.name ?? "").split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()?.toUpperCase() ?? "";
+    const nm = (id: string) => id === m.officials.referee ? "THE REFEREE" : (s.actors[id]?.name ?? "").split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()?.toUpperCase() ?? "";
     const killers = new Set((st.mstates ?? []).filter((x) => x.id === "talk" && x.kind === "kill").flatMap((x) => x.who));
     let x = e.x as number, y = e.y as number, cap = "";
     if (e.type === "fb_assault") {
@@ -5437,15 +5555,15 @@ export class StadiumScene extends Phaser.Scene {
       if (e.fatal) return;
       const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" };
       cap = e.official ? `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} ${nm(e.on)}`;
-    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} STABS ${nm(e.on)}`;
+    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : e.how === "throat" ? `${nm(e.by)} CUTS ${nm(e.on)}'S THROAT` : e.how === "gut" ? `${nm(e.by)} GUTS ${nm(e.on)}` : e.how === "behead" ? `${nm(e.by)} CUTS ${nm(e.on)}'S HEAD OFF` : `${nm(e.by)} STABS ${nm(e.on)}`;
     else if (e.type === "fb_headstamp") { const v = s.actors[e.on]; if (v) { x = v.x; y = v.y; } cap = `${nm(e.by)} STAMPS ON ${nm(e.on)}'S HEAD`; }
     else if (e.type === "fb_clattered") {
       const v = s.actors[e.on];
       if (!e.offBall || !killers.has(e.by) || !v) return;
       x = v.x; y = v.y; cap = `OUT FOR BLOOD: ${nm(e.by)} FLATTENS ${nm(e.on)}`;
     } else cap = `${nm(e.id)} BRINGS IT UP`;
-    const now = performance.now(), stab = e.type === "fb_stabbed" || e.type === "fb_headstamp";
-    if (e.type === "fb_stabbed") { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, StadiumScene.STAB_STAND); } }
+    const now = performance.now(), stab = e.type === "fb_stabbed" || e.type === "fb_headstamp" || (e.type === "fb_assault" && !!e.referee);
+    if (e.type === "fb_stabbed" && (!e.how || e.how === "stab")) { const v = s.actors[e.on], a = s.actors[e.by]; if (v && a) { const dx = v.x - a.x, dy = v.y - a.y, d = Math.hypot(dx, dy) || 1; setTimeout(() => { this.spray(v.x, v.y, 1.1, dx / d, dy / d, 34, 1.6); this.audio.play("stab" as Clip, 0.9); this.audio.play("gasp" as Clip, 0.7); }, StadiumScene.STAB_STAND); } }
     // (Sat watching, the broadcast camera's already on it: present.ts ranks it with the big payoffs.)
     if ((!stab && now - this.causeAt < 40000) || this.distTo(x, y) < 9 || this.pc?.seated) return;
     this.causeAt = now;
@@ -5969,9 +6087,12 @@ export class StadiumScene extends Phaser.Scene {
     this.updateGuides();
     // One indicator for all of security: the worst attention you are getting.
     let worst = 0;
+    // (Only somebody who can still come: the owner, 4 Dec, killed the referee, put on his kit, and "a steward is coming
+    // for you" sat on the screen with nobody coming. The dead, the floored and the hidden had him as their target.)
     for (const id in s.actors) {
-      const n = s.actors[id].npc;
-      if (!n || n.target !== pc.id) continue;
+      const o = s.actors[id], n = o.npc;
+      if (!n || n.target !== pc.id || o.dead || o.hiddenIn || o.downUntil > s.tick || o.off?.incapacitated || o.heldBy) continue;
+      if ((n.mode === "approach" || n.mode === "watch") && Math.hypot(o.x - pc.x, o.y - pc.y) > 45) continue;
       worst = Math.max(worst, n.mode === "watch" ? 1 : n.mode === "approach" ? 2 : n.mode === "chase" ? 3 : n.mode === "search" ? 1.5 : n.mode === "escort" ? 4 : 0);
     }
     const eye = $("eye");
@@ -6102,6 +6223,11 @@ export class StadiumScene extends Phaser.Scene {
       $("speed").hidden = !canFast; $("speed").classList.toggle("seated", canFast);
       const back = this.speedBack;
       if (back && canFast && this.speed === 1 && performance.now() >= back.at && !this.pausers().length && !st.custody && !this.broadcast.on && !this.sceneOn) this.setSpeed(back.to);
+      // (Owner, 4 Dec: "when you press the 2x or 4x buttons they only last as long as the play then revert to 1x". A cut,
+      // a call, a goal brought it down to 1x and nothing put it back. The speed he chose holds while he sits: whatever
+      // drops it for a moment, it comes back once nothing is being shown.)
+      else if (!back && canFast && this.chosenSpeed > 1 && this.speed === 1 && !this.pausers().length && !st.custody && !this.broadcast.on && !this.sceneOn && !this.cine && performance.now() >= this.holdNormalUntil) this.setSpeed(this.chosenSpeed);
+      if (!canFast) this.chosenSpeed = 1;
       if (!canFast && this.speed > 1 && !st.custody && !this.skipping) this.setSpeed(1); // (fast-forward only; a pause for the bag or a call stays a pause)
       // A skip to kick-off ends at the whistle, or when somebody has hold of him, or the day is over.
       if (this.skipping && (this.speed !== 16 || this.pausers().length > 0 || this.s.match?.phase !== this.skipPhase || !!pc.heldBy || !!st.custody || !!st.ending || !!st.detainedUntil)) this.stopSkip();
@@ -6153,9 +6279,9 @@ export class StadiumScene extends Phaser.Scene {
     const by = (arg: string) => rulings.find((o) => o.action!.arg === arg);
     // Three at most: a goal to give or take back comes first when there is one; then the penalty and the red card.
     const m = this.s.match!, goalLately = !!this.s.stadium!.flags.lastOppGoal && this.s.tick - this.s.stadium!.flags.lastOppGoal < 60 * 40;
-    const pick = [by("give"), goalLately ? by("disallow") : undefined, by("penalty"), by("sendoff"), (m.period === 2 || m.period === 4) && m.score[0] > m.score[1] ? by("fulltime") : undefined, by("stop")].filter((o): o is Option => !!o).slice(0, 3);
+    const pick = [by("give"), goalLately ? by("disallow") : undefined, by("penalty"), by("sendoff"), by("halftime") ?? by("fulltime")].filter((o): o is Option => !!o).slice(0, 4);
     this.refOpts = pick;
-    const lab = (o: Option) => { const a = o.action!.arg; return a === "penalty" ? ["pen", "Penalty to England"] : a === "sendoff" ? ["red", o.label.replace(/^Send off /, "Send off: ")] : a === "disallow" ? ["no", "No goal"] : a === "give" ? ["yes", "Goal: England"] : a === "fulltime" ? ["no", "Full time"] : ["no", "Stop play"]; };
+    const lab = (o: Option) => { const a = o.action!.arg; return a === "penalty" ? ["pen", "Penalty to England"] : a === "sendoff" ? ["red", o.label.replace(/^Send off /, "Send off: ")] : a === "disallow" ? ["no", "No goal"] : a === "give" ? ["yes", "Goal: England"] : a === "fulltime" ? ["no", "Full time"] : ["no", "Half-time"]; };
     const key = pick.map((o) => o.label).join("|");
     if (key !== this.refKey) { this.refKey = key; el.innerHTML = pick.map((o, i) => { const [c, t] = lab(o); return `<button class="${c}" data-ref="${i}">${esc(t)}</button>`; }).join(""); }
     el.hidden = false;
@@ -6285,7 +6411,12 @@ export class StadiumScene extends Phaser.Scene {
    *  side at 4x, it dropped to 1x at every blow on the referee and stayed there). Anything else that sets the
    *  speed, his own press included, cancels the return. */
   speedBack: { to: number; at: number } | null = null;
+  /** The speed he picked with the buttons, sat down (1 until he picks another; standing up resets it). */
+  chosenSpeed = 1;
+  /** A moment worth seeing at normal speed lasts until then (the chosen speed waits for it). */
+  holdNormalUntil = 0;
   dropSpeed(ms: number) {
+    this.holdNormalUntil = Math.max(this.holdNormalUntil, performance.now() + ms);
     const to = this.speedBack?.to ?? this.speed;
     if (to <= 1 || to > 4) { if (this.speed > 1) this.setSpeed(1); return; }
     this.setSpeed(1);
@@ -7325,14 +7456,28 @@ export class StadiumScene extends Phaser.Scene {
     const rows = (Object.keys(RUMOURS) as RumourKind[]).filter(fits).map((k) => `<button data-rumour="${k}" data-who="${who}">"${esc(RUMOURS[k].tell)}"</button>`).join("");
     this.sheet("report", `<h2>Tell ${esc(personName(t))}...</h2><p>It needn't be true. It'll get round, and whoever it concerns will act on it.</p><div class="list">${rows}</div>`);
   }
+  /** Who is carrying something Grozz planted on them, and what (living, and still carrying it). */
+  plantedOn(): Map<string, string> {
+    const s = this.s, pc = this.pc, out = new Map<string, string>();
+    for (const id in s.items) { const it = s.items[id], l = it.loc as { k: string; a?: string }; if (it.plantedBy === pc.id && (l.k === "pocket" || l.k === "hand") && l.a && l.a !== pc.id && !s.actors[l.a]?.dead) out.set(l.a, itemName(it).toLowerCase()); }
+    return out;
+  }
   /** Who would you like the police to search? Their players by name, and anyone you can see. */
   openReport() {
     const s = this.s, m = s.match!, pc = this.pc;
     const players = m.teams[1].squad.map((id) => s.actors[id]).filter((a) => a.fb!.status !== "gone");
     const nearby = Object.values(s.actors).filter((a) => a.npc && !a.fb && !a.off && a.npc.job !== "police" && !a.hiddenIn && Math.hypot(a.x - pc.x, a.y - pc.y) < 20).slice(0, 6);
+    // Whoever he has planted something on comes first, and says what (owner, 4 Dec: "if you plant drugs on someone and
+    // report to the police, it should be obvious in your phone who you have planted drugs on").
+    const plantedOn = this.plantedOn();
+    const marked = [...plantedOn.keys()].map((id) => s.actors[id]).filter((a) => a && a.id !== pc.id && !a.hiddenIn && a.fb?.status !== "gone");
+    const rest = [...players, ...nearby].filter((a) => !plantedOn.has(a.id));
     const btn = (a: Actor, label: string) => `<button data-report="${a.id}">${esc(label)}</button>`;
+    const nameOf = (a: Actor) => a.fb ? `${a.name}, ${m.teams[a.fb.team].name} number ${a.fb.number}${a.fb.star ? " ★" : ""}` : a.name;
+    const mark = (a: Actor) => `<button class="planted" data-report="${a.id}"><b>${esc(nameOf(a))}</b><small>You planted the ${esc(plantedOn.get(a.id)!)} on him. He's carrying it now.</small></button>`;
     this.sheet("report", `<h2>Tip off the police</h2><p>Say someone is carrying something they shouldn't be. If they're clean, the police will remember you.</p>
-      <div class="list">${players.map((a) => btn(a, `${a.name}, ${m.teams[1].name} number ${a.fb!.number}${a.fb!.star ? " ★" : ""}`)).join("")}${nearby.map((a) => btn(a, a.name)).join("")}</div>`);
+      ${marked.length ? `<h3 class="plantedH">Your plants</h3><div class="list">${marked.map(mark).join("")}</div><h3 class="plantedH">Anyone else</h3>` : ""}
+      <div class="list">${rest.map((a) => btn(a, nameOf(a))).join("")}</div>`);
   }
 
   /** Going through someone's pockets as they lie there: money, what they carry, what they're wearing. */
@@ -7586,8 +7731,19 @@ export class StadiumScene extends Phaser.Scene {
         ${c("wife", "Shezleigh", "The wife")}
         ${knows(this.w, "dealer") ? c("dealer", "Spliff Ricky", "He comes to you") : ""}
         ${knows(this.w, "boxer") ? c("boxer", "Bare-Knuckle Brendan", `£${BOXER_FEE} and he flattens anyone`) : ""}
+        ${bentRef(this.w) && this.s.match!.phase !== "finished" ? c("ref", "The Ref", "Bung him. The more you pay, the further he goes") : ""}
         ${unknown ? `<p class="dim">${unknown === 2 ? "Two numbers" : "One number"} you haven't got yet. People give you theirs if you talk to them.</p>` : ""}
       </div></div>`);
+  }
+  /** The referee's price list: what each amount buys, and what he's already doing for you. */
+  openRefBribe() {
+    const r = bentRef(this.w), had = r?.off?.bent?.team === 0 ? r.off.bent.level : 0, money = Math.floor(this.pc.money);
+    const row = (t: typeof REF_TIERS[number], i: number) => {
+      const lvl = i + 1, done = had >= lvl, short = money < t.price;
+      return `<button data-pt="ref:${lvl}" class="${done ? "done" : short ? "short" : ""}" ${done ? "disabled" : ""}><b>£${t.price} · ${esc(t.name)}</b><small>${esc(done ? `Paid. ${t.does}.` : `${t.does}.${short ? ` You've got £${money}.` : ""}`)}</small></button>`;
+    };
+    this.sheet("phone", `<h2>The Ref</h2><p>Pay him and he'll favour England. Pay more and he goes further. He does it when he sees his chance.</p>
+      <div class="list">${REF_TIERS.map(row).join("")}</div><button data-ph="back">Back</button>`);
   }
   /** Who to grass up (or have flattened): their players by name, and anyone you can see. */
   openPhoneTargets(kind: "police" | "boxer") {
@@ -7596,9 +7752,17 @@ export class StadiumScene extends Phaser.Scene {
     const nearby = Object.values(s.actors).filter((a) => a !== pc && (a.npc || a.off) && !a.fb && a.npc?.job !== "dog" && a.npc?.job !== "cleanup" && !a.hiddenIn && !incapacitated(this.w, a) && (kind === "boxer" || a.npc?.job !== "police") && Math.hypot(a.x - pc.x, a.y - pc.y) < 22)
       .sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y)).slice(0, 8);
     const b = (a: Actor, label: string) => `<button data-pt="${kind}:${a.id}">${esc(label)}</button>`;
+    const nameOf = (a: Actor) => a.fb ? `${a.name}, ${m.teams[a.fb.team].name} number ${a.fb.number}${a.fb.star ? " ★" : ""}` : `${personName(a)}${isSecurity(a) ? " (on duty)" : ""}`;
+    // (The ones he's planted something on first, saying what: owner, 4 Dec, "it should be obvious in your phone who you
+    // have planted drugs on". Anywhere in the ground: the police find them.)
+    const planted = kind === "police" ? this.plantedOn() : new Map<string, string>();
+    const marked = [...planted.keys()].map((id) => s.actors[id]).filter((a) => a && !a.hiddenIn && !incapacitated(this.w, a) && a.fb?.status !== "gone");
+    const rest = [...players, ...nearby].filter((a) => !planted.has(a.id));
+    const mark = (a: Actor) => `<button class="planted" data-pt="police:${a.id}"><b>${esc(nameOf(a))}</b><small>You planted the ${esc(planted.get(a.id)!)} on him. He's carrying it now.</small></button>`;
     this.sheet("phone", `<h2>${kind === "police" ? "999: who are you reporting?" : "Brendan: who's the lucky boy?"}</h2>
       <p>${kind === "police" ? "They'll search them. Plant something first and they'll find it. Clean, and somebody's wasting police time." : `£${BOXER_FEE}, up front. He'll find them.`}</p>
-      <div class="list">${players.map((a) => b(a, `${a.name}, ${m.teams[1].name} number ${a.fb!.number}${a.fb!.star ? " ★" : ""}`)).join("")}${nearby.map((a) => b(a, `${personName(a)}${isSecurity(a) ? " (on duty)" : ""}`)).join("")}</div>
+      ${marked.length ? `<h3 class="plantedH">Your plants</h3><div class="list">${marked.map(mark).join("")}</div><h3 class="plantedH">Anyone else</h3>` : ""}
+      <div class="list">${rest.map((a) => b(a, nameOf(a))).join("")}</div>
       <button data-ph="back">Back</button>`);
   }
   /** Ronson's hunt (owner, 4 Dec: "set him on someone random far away ... He just demands to be fed a meat pie";
@@ -7661,11 +7825,12 @@ export class StadiumScene extends Phaser.Scene {
     const r = dispatch(this.w, { verb: "call", actor: pc.id, arg });
     if (!r.ok) { this.audio.play("nope", 0.8); this.hint(r.reason ?? ""); return; }
     const t = tid ? this.s.actors[tid] : undefined;
-    const name = who === "police" || who === "bomb" ? "999" : who === "wife" ? "Shezleigh" : who === "dealer" ? "Spliff Ricky" : "Bare-Knuckle Brendan";
+    const name = who === "police" || who === "bomb" ? "999" : who === "wife" ? "Shezleigh" : who === "dealer" ? "Spliff Ricky" : who === "ref" ? "The Ref" : "Bare-Knuckle Brendan";
     const lines: [string, string, string][] = who === "bomb" ? [["g", "There's a bomb in your stadium. Big one. Under the seats. Bye.", "v_ph_gbomb"]]
       : who === "police" ? [["g", `Yeah, hello, officer. There's a bloke here. ${t ? personName(t) + "." : ""} Carrying. Loads of it.`, "v_ph_gpolice"], ["t", "Thank you, caller. We'll send someone.", ""]]
       : who === "dealer" ? [["g", "Ricky? Gaz's mate. I need some... stuff.", "v_ph_gdealer"]]
-      : who === "boxer" ? [["g", "Brendan? Got a job for you.", "v_ph_gboxer"]] : [];
+      : who === "boxer" ? [["g", "Brendan? Got a job for you.", "v_ph_gboxer"]]
+      : who === "ref" ? [["g", StadiumScene.REF_ASK[Number(tid) - 1] ?? StadiumScene.REF_ASK[0], `v_ph_gref${tid}`]] : [];
     this.closeSheet();
     if (who === "wife") return this.wifeCall();
     await this.callCard(name, lines, "Your phone");
@@ -7674,7 +7839,14 @@ export class StadiumScene extends Phaser.Scene {
   /** A phone call on Grozz's own phone: the game holds still and dims, his cracked handset tips up
    *  with the contact as he's saved them, a call timer and 3% battery; what's said comes up in comic
    *  speech bubbles, theirs from the phone and his from his own big face. */
-  static readonly CONTACT: Record<string, string> = { Shezleigh: "The Wife", Kev: "Kev Coach", "Spliff Ricky": "Ricky (DONT SAVE)", "Bare-Knuckle Brendan": "Brendan Fights", "999": "999" };
+  /** What Grozz says to the referee, by how much he's paying (tools/ref_lines.py records them). */
+  static readonly REF_ASK = [
+    "Ref. Twenty quid says England get the close ones. Yeah? Lovely.",
+    "Ref. Sixty quid. England get a penalty. I don't care if nobody touches nobody.",
+    "Ref. Hundred and twenty. Their best lad gets sent off. For anything. For breathing.",
+    "Ref. Two hundred. All of it. Go and hurt one of 'em. Properly. With your feet.",
+  ];
+  static readonly CONTACT: Record<string, string> = { Shezleigh: "The Wife", Kev: "Kev Coach", "Spliff Ricky": "Ricky (DONT SAVE)", "Bare-Knuckle Brendan": "Brendan Fights", "999": "999", "The Ref": "REF (bookies)" };
   codec(name: string, face: string, via = ""): HTMLDivElement {
     const el = document.createElement("div"); el.className = "call mob";
     const img = (k: string) => `<img src="${assetURL(`scenes/codec_${k}.png`)}" alt="">`, d = new Date();
@@ -7714,7 +7886,7 @@ export class StadiumScene extends Phaser.Scene {
   codecTalk(el: HTMLElement, who: "l" | "r" | null) {
     el.classList.toggle("them", who === "r"); el.classList.toggle("me", who === "l");
   }
-  faceFor(name: string): string { return /ricky/i.test(name) ? "ricky" : /brendan/i.test(name) ? "brendan" : /shez/i.test(name) ? "shez" : "police"; }
+  faceFor(name: string): string { return /^the ref/i.test(name) ? "ref" : /ricky/i.test(name) ? "ricky" : /brendan/i.test(name) ? "brendan" : /shez/i.test(name) ? "shez" : "police"; }
   async callCard(name: string, lines: [string, string, string][], via: string) {
     const el = this.codec(name, this.faceFor(name), via);
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -7925,7 +8097,7 @@ export class StadiumScene extends Phaser.Scene {
     { id: "chute", text: "Parachute into the stadium" }, { id: "lenny", text: "Wear Lenny the Lion" }, { id: "evade", text: "Lose the stewards after a chase" },
     { id: "streak", text: "Streak across the pitch" }, { id: "bomb", text: "Call in a bomb threat" }, { id: "grass", text: "Shut a grass up" },
     { id: "boxer", text: "Have somebody sorted out" }, { id: "secret", text: "Find a hidden story" },
-    { id: "roof", text: "Get up on a roof" }, { id: "window", text: "Put a brick through a window" }, { id: "stench", text: "Clear a crowd with a stink bomb" },
+{ id: "window", text: "Put a brick through a window" }, { id: "stench", text: "Clear a crowd with a stink bomb" },
     { id: "rifle", text: "Take a shot from a long way off" }, { id: "creep", text: "Flatten a bloke who gets handsy" },
   ];
   mayhemDone = new Set<string>();
@@ -8267,7 +8439,7 @@ export class StadiumScene extends Phaser.Scene {
     $("viewBtn").addEventListener("click", () => this.cycleDriveView());
     $("hornBtn").addEventListener("click", () => this.honk());
     $("menuBtn").addEventListener("click", () => (StadiumScene.MENUS.has(this.sheetKind ?? "") ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
-    for (const n of [1, 2, 4]) $("sp" + n).addEventListener("click", () => this.setSpeed(n));
+    for (const n of [1, 2, 4]) $("sp" + n).addEventListener("click", () => { this.chosenSpeed = n; this.setSpeed(n); });
     const onSheetClick = (ev: Event) => {
       const b = (ev.target as HTMLElement).closest("button") as HTMLButtonElement | null;
       if (!b) return;
@@ -8361,6 +8533,7 @@ export class StadiumScene extends Phaser.Scene {
         if (d.ph === "back") { this.openPhone(); return; }
         if (d.ph === "bets") { this.openBet(); return; }
         if (d.ph === "police" || d.ph === "boxer") { this.openPhoneTargets(d.ph); return; }
+        if (d.ph === "ref") { this.openRefBribe(); return; }
         void this.placeCall(d.ph); return;
       }
       if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.hl.dropAfter(this.s.tick); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.hideDead(); this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }

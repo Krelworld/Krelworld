@@ -861,6 +861,10 @@
   #combatBtn.on { background: #f2c94c; color: #111; text-shadow: none; }
   #combatBtn.nudge { animation: pulse .7s ease-in-out infinite; }
   #combatBtn[hidden] { display: none; }
+  /* The phone's tip-off: whoever he planted on, first and unmissable. */
+  .plantedH { margin: 10px 0 4px; font: 800 13px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: #c81e32; }
+  button.planted { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #f2c94c !important; color: #111 !important; border: 3px solid #000; text-align: left; }
+  button.planted small { font-size: 12px; font-weight: 600; opacity: .85; }
   /* His uniform, in one press, bottom left: as far from the fist (bottom right) as the screen allows. Owner, 4 Dec. */
   #dressBtn { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 6; min-height: 48px; max-width: 46vw; padding: 6px 14px; background: #f2c94c !important; color: #111 !important; border: 3px solid #000; box-shadow: 3px 3px 0 rgba(0,0,0,.5); font: 800 16px/1.05 var(--display); text-transform: uppercase; text-shadow: none; }
   #dressBtn:active { transform: scale(.94); }

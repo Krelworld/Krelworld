@@ -43,9 +43,11 @@ export class Broadcast {
     // the rest when there's nothing better, like any heavy challenge.
     // A stabbing: close and held, over anything (critic, 3 Dec: from the seat it was a man crouched in blood, wide).
     // (And the boot coming down on a man's head, the first cut at a body: the same, close and held.)
-    const stab = e.type === "fb_stabbed" || (e.type === "fb_headstamp" || e.type === "fb_mutilate") && e.n === 0;
+    const stab = e.type === "fb_stabbed" || (e.type === "fb_headstamp" || e.type === "fb_mutilate") && e.n === 0 || (e.type === "fb_assault" && !!e.referee);
     const c = stab ? { ...c0, rank: 5 as Rank } : c0.key === "assault" && now - this.blowAt > 15000 ? { ...c0, rank: 4 as Rank } : c0;
-    if (this.plan && c.rank <= this.plan.rank) return;
+    // (The paid referee booking the body he has just made, over the stamp's own shot on the same spot; one of ours off
+    // to the VAR room, over the shot of what VAR is looking at.)
+    if (this.plan && c.rank <= this.plan.rank && c.key !== "bent_corpse" && c.key !== "var_raid_run") return;
     if (c.rank < 4 && (now < this.quietUntil || now - this.cutAt < (this.plan ? 1500 : 2000))) return;
     // Fast-forwarding: only what matters, and briefly.
     if (speed >= 4 && c.rank < 4) return;
@@ -62,6 +64,13 @@ export class Broadcast {
     else if (/^(goal_eng(_lead|_level)?|pen_in_eng|og_opp|goal_pc)$/.test(k)) parts.push({ who, span: 14, ms: 3600 });
     else if (/^(goal_opp(_lead|_level)?|pen_in_opp|og_eng)$/.test(k)) { parts.push({ who, span: 14, ms: 2300 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1900 }); }
     else if (/^(red|second_yellow|dissent_second)$/.test(k)) parts.push({ who, span: 13, ms: 2600 });
+    // The paid referee: his walk to the man and the card held up; the penalty, on the man "fouled"; the body booked.
+    else if (k === "bent_red") parts.push({ who: w.state.match!.officials.referee, span: 11, ms: 3600 });
+    else if (/^bent_pen/.test(k)) parts.push({ who: w.state.match!.officials.referee, span: 12, ms: 3000 });
+    else if (k === "bent_corpse") parts.push({ who, span: 10, ms: 4200 });
+    else if (k === "ref_charge") parts.push({ who, span: 12, ms: 3200 });
+    // (One of ours off to the VAR room: him going, until he is in the tunnel.)
+    else if (k === "var_raid_run") parts.push({ who, span: 12, ms: 2600 });
     else if (/^(yellow|dissent_yellow)$/.test(k)) parts.push({ who, span: 13, ms: 1800 });
     else if (k === "bolted") parts.push({ who, span: 16, ms: 4000 });
     else if (/^removed/.test(k)) parts.push({ who, span: 16, ms: 3500 });

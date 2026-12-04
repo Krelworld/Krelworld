@@ -250,6 +250,8 @@ export function prepEvent(h: PrepHost, e: any): void {
     case "fb_var_check": h.stripLine("VAR", e.text, 4200, 99); break;
     case "fb_var_end":
       v.var = null;
+      // (The VAR officials murdered by an England man: nobody to decide it, so it went England's way. Owner, 4 Dec.)
+      if (e.raid) { h.stripLine("VAR · NO LONGER AVAILABLE", `The VAR officials are dead. ${e.team === 0 ? (e.given ? (e.pen ? "Penalty stands." : "Goal stands.") : "Play on.") : e.pen ? "No penalty." : e.given === false && !e.conduct ? "No goal." : "Play on."}`, 7000, 99); break; }
       // (A man done to death: no law against it. Owner, 3 Dec.)
       if (e.conduct) { h.stripLine("VAR · PLAY ON", `${cap(e.reason ?? "no specific law against this")}. Play continues.`, 6500, 99); break; }
       h.stripLine(e.given ? "VAR · GOAL STANDS" : e.pen ? "VAR · NO PENALTY" : "VAR · NO GOAL", e.given ? (e.pen ? "Penalty stands." : "The goal stands.") : e.reason ? cap(e.reason) + "." : "", 6500, 99);

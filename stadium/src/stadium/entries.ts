@@ -33,8 +33,6 @@ export const LEADS: { id: string; title: string; how: string; hint: RegExp }[] =
   { id: "card", title: "The kit man's swipe card", how: "Wally's card opens the players' entrance off the alley. He drinks in the pub between runs.", hint: /swipe card/i },
   { id: "hamper", title: "The laundry hamper", how: "Get in the hamper by the players' entrance. Wally wheels it into the kit room on his next run.", hint: /hamper/i },
   { id: "scaffold", title: "The scaffold", how: "Up the scaffold by the car park, across the roof, down the ladder into the tunnel.", hint: /scaffold/i },
-  { id: "ladder", title: "The stand roof", how: "A maintenance ladder runs up the back of the South Stand. Jump from the top with a parachute and you land on the pitch.", hint: /ladder up the back/i },
-  { id: "chute", title: "Para Steve's chute", how: "Para Steve's doing the half-time display jump. His kit bag's on the floor by his van in the car park.", hint: /chute's in the bag|half-time jump/i },
   { id: "mascot", title: "Lenny the Lion", how: "The mascot has a fag in the service alley before kick-off, head off. His costume gets you pitchside and down the tunnel, and nobody sees your face.", hint: /lenny/i },
   { id: "press", title: "The press pass", how: "The TV reporter's press pass gets you through a turnstile with no ticket.", hint: /press pass/i },
   { id: "lorry", title: "The beer lorry", how: "The beer lorry goes straight into the loading bay. Nobody checks the back.", hint: /beer lorry/i },
@@ -195,14 +193,7 @@ const VENUE_SIGN = () => Math.sign((SPOTS as any).para.x) || 1;
 /** The people and things these routes need. */
 export function spawnEntries(w: World, staff: (job: any, role: any, name: string, at: { x: number; y: number }, facing: number, extra?: object) => Actor): void {
   const s = w.state, S = Math.PI / 2, W = Math.PI;
-  // Para Steve and his kit bag, with the chute in it.
-  staff("para", "none", "Para Steve", sp().para, W, { lines: [
-    "We're doing the half-time jump if the wind drops. Chute's in the bag, don't touch it.",
-    "There's a ladder up the back of the South Stand. Maintenance. Went up for a look at the wind. Long way down.",
-    "Never jump without the chute, son. You'd go through that roof like a dropped pie.",
-  ] });
-  const bag = spawnItem(s, "kitbag", { k: "ground", x: sp().kitbag.x, y: sp().kitbag.y });
-  spawnItem(s, "parachute", { k: "in", c: bag.id });
+  // (No Para Steve: his jump was off the stand roof, up a ladder there is no more. Owner, 4 Dec.)
   // Lenny the Lion: a fag in the alley with his head off, then in through the players' entrance.
   const lenny = staff("mascot", "catering", "Lenny the Lion", sp().mascotSmoke, S, { post: undefined, lines: [
     "Don't tell the kids I smoke. Lenny doesn't smoke. Lenny loves everybody.",

@@ -1,0 +1,135 @@
+{
+ "name": "audit-refkill",
+ "seed": "audit-refkill",
+ "about": "Match audit: sat watching, England coked on the KILL talk, one with a knife sent at the referee (forced: his assault target set to the referee). How the killing of the referee reads from the seat (frames, cuts, booth), then what the match does with no referee.",
+ "everyMs": 8000,
+ "maxShots": 60,
+ "film": true,
+ "filmFps": 5,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s, st=s.stadium; (st.fstates??=[]).push({id:'hyper',team:0,from:s.tick,until:Number.MAX_SAFE_INTEGER,cause:'pipe'}); const eng=s.match.teams[0].squad.map(id=>s.actors[id]).filter(a=>a.fb.status==='playing'&&a.fb.role!=='GK'); st.mstates=[{id:'talk',kind:'kill',team:0,who:eng.map(a=>a.id),group:'special',from:s.tick,cause:'Home Advantage'}]; return 'hyper+kill'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)",
+   "ms": 800
+  },
+  {
+   "do": "eval",
+   "js": "return 'seated now '+sc.pc.seated"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__ev=[]; sc.w.bus.on(e=>{ if(/^fb_|^killed|^noref|^two_refs|^say$/.test(e.type) && !/fb_(kick|pass|touch|tackle_try|control|lunge|heavy|slip|offside)/.test(e.type)) window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.on?(sc.s.actors[e.on]?.name||e.on):'', e.kind||e.card||e.reason||e.text||'', e.official?'OFF':''].join(' ')); }); const s=sc.s, m=s.match; const eng=m.teams[0].squad.map(i=>s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'); const p=eng[6]; const id=window.__give('knife','hand'); const it=s.items[id]; sc.pc.hand=null; it.loc={k:'hand',a:p.id}; p.hand=id; const ref=s.actors[m.officials.referee]; p.x=ref.x+4; p.y=ref.y+1; p.fb.assault={on:ref.id,until:s.tick+900}; p.fb.assaultAt=0; window.__kn=p.id; return 'knife to '+p.name+' sent at the referee '+ref.name"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 30
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-0.4"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-1"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-2"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-3.5"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-5.5"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-8.5"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "ref-stab-12.5"
+  },
+  {
+   "do": "wait",
+   "s": 40
+  },
+  {
+   "do": "eval",
+   "js": "return 'EV '+window.__ev.join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match, ref=sc.s.actors[m.officials.referee]; return 'ref dead '+ref.dead+' lawless '+!!(m.mods&&m.mods.lawless)+' score '+m.score.join('-')+' phase '+m.phase+' fstates '+(sc.s.stadium.fstates||[]).map(f=>f.id+(f.team??'')).join(',')"
+  }
+ ]
+}

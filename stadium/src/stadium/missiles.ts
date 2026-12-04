@@ -59,8 +59,8 @@ export function spawnBricks(w: World): void {
   for (const p of piles) for (let k = 0; k < 3; k++) spawnItem(s, "brick", { k: "ground", x: m * p.x + (k - 1) * 0.45, y: p.y + (k % 2) * 0.3 });
   // A stink canister in the skip, and the surplus shop sells them.
   spawnItem(s, "fart_can", { k: "ground", x: m * -63.4, y: -17.2 });
-  // The rifle: on the hotel roof, from the semi-final.
-  if (VENUE.id !== "qf") { const rf = spawnItem(s, "rifle", { k: "ground", x: m * 88.5, y: -36 }); rf.onRoof = "hotel"; rf.ammo = 3; }
+  // The rifle: behind the hotel's bins, from the semi-final. (It was up on the roof; there are no ladders now.)
+  if (VENUE.id !== "qf") { const rf = spawnItem(s, "rifle", { k: "ground", x: m * 77.2, y: -12.5 }); rf.ammo = 3; }
 }
 
 export function installMissiles(w: World): void {

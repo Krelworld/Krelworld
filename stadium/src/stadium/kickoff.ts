@@ -6,7 +6,7 @@ import type { World } from "../core/world";
 import { areaAt, SPOTS, VENUE } from "./layout";
 import { appearance } from "../core/identity";
 import { crime } from "./security";
-import { invades } from "./roles";
+import { can as roleCan, invades } from "./roles";
 import type { Actor } from "../core/types";
 import { registerVerb } from "../core/verbs";
 
@@ -62,7 +62,10 @@ export function holdUp(w: World): DelayReason | null {
   const ref = s.actors[m.officials.referee];
   // Twice the referee gets a chance to recover; after that the fourth official steps up.
   const refOk = ref?.off && !ref.off.incapacitated && ref.downUntil <= s.tick;
-  if (!refOk && (f.refDelays ?? 0) < 2) return "referee";
+  // (Not while Grozz is the referee, in the kit, in the ground: he's the man they're waiting for. Owner, 4 Dec: he
+  // killed the referee, put his kit on, and the kick-off was put back twice "while the referee receives attention".)
+  const pc = s.actors[st.pc], grozzRef = !!pc && !pc.heldBy && !st.custody && VENUE.inside(pc.x, pc.y) && roleCan(appearance(s, pc).role, "rule");
+  if (!refOk && !grozzRef && (f.refDelays ?? 0) < 2) return "referee";
   if (!pitchClear(w)) return "pitch";
   return null;
 }

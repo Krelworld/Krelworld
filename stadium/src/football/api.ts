@@ -45,6 +45,18 @@ export function biasReferee(w: World, team: TeamIdx, amount: number): void {
   w.state.actors[m.officials.referee].off!.bias[team] = amount;
 }
 
+/** Pay the referee (stadium/phone.ts): `level` 1..4, how far he'll go for `team` (types.ts Bent). He keeps what he's
+ *  already been paid for: more money only takes him further. */
+export function bendReferee(w: World, team: TeamIdx, level: number): void {
+  const m = w.state.match; if (!m) return;
+  const off = w.state.actors[m.officials.referee].off!, tick = w.state.tick;
+  const b = off.bent && off.bent.team === team ? off.bent : (off.bent = { team, level: 0, pens: 0, nextPen: tick + 60 * 8, kills: 0, nextKill: tick + 60 * 6 });
+  b.level = Math.max(b.level, level);
+  off.bias[team] = Math.max(off.bias[team], level >= 2 ? 0.9 : 0.5);
+  off.bias[team === 0 ? 1 : 0] = 0;
+  w.bus.emit({ type: "fb_ref_bent", t: tick, team, level: b.level, secret: true });
+}
+
 export function floorReferee(w: World, seconds: number): void {
   const m = w.state.match; if (!m) return;
   const ref = w.state.actors[m.officials.referee];

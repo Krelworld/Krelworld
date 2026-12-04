@@ -2,7 +2,7 @@
 // a killing that is seen, or a body that is found, brings armed police, who shoot.
 import { damage } from "./vitals";
 import { appearance } from "../core/identity";
-import { hasProp, moveItem, pocketSlots, spawnItem } from "../core/items";
+import { defOf, hasProp, moveItem, pocketSlots, spawnItem } from "../core/items";
 import { chance, pick, rndRange } from "../core/rng";
 import type { Action, Actor, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
@@ -13,6 +13,7 @@ import { PACE, SPOTS, VENUE } from "./layout";
 import { follow, goTo, say, spawnStaff } from "./npc";
 import { alert, canSee, crime, finishArrest, isSecurity } from "./security";
 import { hasKey } from "./roles";
+import { uniformOf } from "./combat";
 import { hearLead } from "./entries";
 
 /** Seconds from the call to armed officers arriving. */
@@ -24,6 +25,18 @@ export const sharpInHand = (w: World, a: Actor): Item | undefined => {
   const it = a.hand ? w.state.items[a.hand] : undefined;
   return it && hasProp(it, "sharp") && hasProp(it, "weapon") ? it : undefined;
 };
+const sharp = (it: Item | undefined) => !!it && hasProp(it, "sharp") && hasProp(it, "weapon");
+/** A blade on him anywhere: in his hand, or in a pocket (out it comes when it's wanted). */
+export const bladeOn = (w: World, a: Actor): Item | undefined =>
+  sharpInHand(w, a) ?? a.pockets.map((id) => w.state.items[id]).find(sharp);
+/** The blade out, whatever was in his hand going in the pocket it came from. */
+function drawBlade(w: World, a: Actor): void {
+  if (sharpInHand(w, a)) return;
+  const b = bladeOn(w, a); if (!b) return;
+  const old = a.hand;
+  moveItem(w.state, b.id, { k: "hand", a: a.id });
+  if (old) moveItem(w.state, old, a.pockets.length < pocketSlots(a) ? { k: "pocket", a: a.id } : { k: "ground", x: a.x, y: a.y });
+}
 
 /** Security may get the knife off him first if they saw it coming. True if they did. */
 export function disarmed(w: World, by: Actor, t: Actor): boolean {
@@ -256,30 +269,53 @@ export function staffHands(w: World, it: Item): boolean {
 export function installKnife(): void {
   registerVerb("flay", {
     check: (w, act, actor) => {
-      if (!sharpInHand(w, actor)) return "you need a blade";
+      if (!bladeOn(w, actor)) return "you need a blade";
       const t = act.target?.k === "actor" ? w.state.actors[act.target.id] : undefined;
       if (!t?.dead) return "they're not dead";
       if (Math.hypot(t.x - actor.x, t.y - actor.y) > 1.8) return "too far";
       if (w.state.stadium!.flags[`${act.arg}_${t.id}`]) return "already done";
-      return act.arg === "face" || act.arg === "hands" ? null : "what?";
+      return act.arg === "face" || act.arg === "hands" || act.arg === "become" ? null : "what?";
     },
     perform: (w, act: Action, actor) => {
       const s = w.state, st = s.stadium!, t = s.actors[(act.target as { id: string }).id];
-      st.flags[`${act.arg}_${t.id}`] = 1;
-      const it = spawnItem(s, act.arg === "face" ? "face" : "hands", { k: "ground", x: actor.x, y: actor.y });
+      // "Become him" (owner, 4 Dec: "cutting off/collecting/wearing someone's face needs to be so much more
+      // straightforward"): one press cuts the face, puts it on, and puts his uniform on over Grozz's own, if he had
+      // one. The knife comes out of the pocket for it.
+      const become = act.arg === "become", part = become ? "face" : act.arg!;
+      drawBlade(w, actor);
+      st.flags[`${part}_${t.id}`] = 1;
+      const it = spawnItem(s, part === "face" ? "face" : "hands", { k: "ground", x: actor.x, y: actor.y });
       it.of = t.faceId === t.id ? t.id : t.faceId;
-      it.label = `${t.name}'s ${act.arg}`;
+      it.label = `${t.name}'s ${part}`;
+      const got: string[] = [];
+      if (become) {
+        const old = actor.worn.face;
+        if (old) moveItem(s, old, actor.pockets.length < pocketSlots(actor) ? { k: "pocket", a: actor.id } : { k: "ground", x: actor.x, y: actor.y });
+        moveItem(s, it.id, { k: "worn", a: actor.id, slot: "face" });
+        const u = uniformOf(w, t);
+        for (const d of u.make) u.have.push(spawnItem(s, d, { k: "worn", a: t.id, slot: defOf({ def: d } as Item).slot ?? "outer" }));
+        for (const k of u.have) {
+          const slot = defOf(k).slot!, was = actor.worn[slot];
+          if (was) moveItem(s, was, { k: "ground", x: actor.x, y: actor.y });
+          k.stolenFrom = t.id;
+          moveItem(s, k.id, { k: "worn", a: actor.id, slot });
+          if (was && actor.pockets.length < pocketSlots(actor)) moveItem(s, was, { k: "pocket", a: actor.id });
+          got.push(k.def);
+        }
+        if (got.length) t.effects.stripped = Number.MAX_SAFE_INTEGER;
+        actor.naked = false;
+      }
       // Straight into a pocket if there's room, otherwise the other hand's full.
-      if (actor.pockets.length < pocketSlots(actor)) moveItem(s, it.id, { k: "pocket", a: actor.id });
+      else if (actor.pockets.length < pocketSlots(actor)) moveItem(s, it.id, { k: "pocket", a: actor.id });
       // In the game it takes as long as it would: five seconds of hard, wet work with the wrong sort of knife.
-      const secs = PACE.calm ? (act.arg === "face" ? 5.4 : 3.6) : 2;
+      const secs = PACE.calm ? (part === "face" ? 4.2 : 3.6) : 2;
       actor.downUntil = s.tick + Math.round(60 * secs);
       // (Busy, not flat on his back: the view shows him bent over it, working.)
       if (PACE.calm) actor.effects.carving = s.tick + Math.round(60 * secs);
       actor.effects.bloody = s.tick + 60 * 240;
       st.flags.bloodyOuter = actor.worn.outer ? Number(actor.worn.outer.slice(1)) : -1;
       st.flags.trophies = (st.flags.trophies ?? 0) + 1;
-      w.bus.emit({ type: "flayed", t: s.tick, by: actor.id, who: t.id, part: act.arg, secs, name: t.name });
+      w.bus.emit({ type: "flayed", t: s.tick, by: actor.id, who: t.id, part, secs, name: t.name, become, got });
       const seen = crime(w, actor, "mutilating a body", 4, undefined);
       if (seen) callArmed(w, actor.x, actor.y);
     },

@@ -1,0 +1,73 @@
+{
+ "name": "fun-coke",
+ "seed": "qa-brawl",
+ "about": "Ultra violence (owner, 4 Dec: 'when you take cocaine it activates ultra violence mode, where you can fight more gorily and people slow motion but you're same speed. See if that works'). Filmed: a line, then the fist held in a ring of six.",
+ "film": true,
+ "filmFps": 12,
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.cycleZoom(); const pc=sc.pc; pc.x=-8; pc.y=77.5; Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); window.__give('powder','pocket'); const fs=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&x.downUntil<=sc.s.tick).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)).slice(0,6); fs.forEach((a,i)=>{const an=i*1.05; a.x=pc.x+Math.cos(an)*(2.6+i*0.5); a.y=pc.y+Math.sin(an)*(2.2+i*0.4);}); return 'ring of six at tick '+sc.s.tick"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "before-line"
+  },
+  {
+   "do": "option",
+   "match": "Do a line"
+  },
+  {
+   "do": "eval",
+   "js": "return 'line: ultra until '+(sc.pc.effects.ultra??0)+' tick '+sc.s.tick+' body classes '+document.body.className"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "ultra-on"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "js": "const A=Object.values(sc.s.actors); return 'after 9 s held: tick '+sc.s.tick+' ultra left '+Math.max(0,((sc.pc.effects.ultra??0)-sc.s.tick)/60).toFixed(1)+'s arms '+A.filter(a=>a.effects.armBroken).length+' legs '+A.filter(a=>a.effects.legBroken).length+' stamped '+A.filter(a=>a.splat).length+' dead '+A.filter(a=>a.dead).length+' health '+(sc.s.stadium.health??100)"
+  },
+  {
+   "do": "shot",
+   "name": "ultra-after"
+  },
+  {
+   "do": "press",
+   "sel": "#combatBtn",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const A=Object.values(sc.s.actors); return 'after 15 s: tick '+sc.s.tick+' ultra on '+((sc.pc.effects.ultra??0)>sc.s.tick)+' stamped '+A.filter(a=>a.splat).length+' dead '+A.filter(a=>a.dead).length+' body classes '+document.body.className"
+  },
+  {
+   "do": "shot",
+   "name": "ultra-over"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  }
+ ]
+}

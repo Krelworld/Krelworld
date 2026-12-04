@@ -17,7 +17,7 @@ import type { Actor, Item } from "../core/types";
 import { pick } from "../core/rng";
 import { registerVerb } from "../core/verbs";
 import { moveItem } from "../core/items";
-import { haltPlay } from "../football/api";
+import { bendReferee, haltPlay } from "../football/api";
 import { findPath } from "./nav";
 import { say, spawnStaff } from "./npc";
 import { alert, crime, isSecurity } from "./security";
@@ -57,13 +57,29 @@ export const CONTACTS = {
   wife: "Shezleigh",
   dealer: "Spliff Ricky",
   boxer: "Bare-Knuckle Brendan",
+  ref: "The Ref",
 } as const;
+/** What the referee will do for England, and what it costs (owner, 4 Dec: "greater sums of money can result in greater
+ *  corruption (from the ref awarding dubious penalties to the ref literally attacking and killing players on the other
+ *  side)"). Football/authority.ts stepBent does it, when he sees his chance. */
+export const REF_TIERS = [
+  { price: 20, name: "A drink", does: "Every close call goes England's way" },
+  { price: 60, name: "A brown envelope", does: "And a penalty, whether anyone touched anyone or not" },
+  { price: 120, name: "A fat envelope", does: "And their best man sent off, for nothing" },
+  { price: 200, name: "Everything you've got", does: "And he does a couple of theirs himself. With his feet" },
+] as const;
 export type Contact = keyof typeof CONTACTS;
 
 const ph = (w: World): PhoneState => (w.state.stadium!.phone ??= { calls: 0 });
 export const burnerOn = (w: World, a: Actor): Item | undefined =>
   [a.hand, ...a.pockets].map((id) => (id ? w.state.items[id] : undefined)).find((it) => it?.def === "burner");
-export const knows = (w: World, c: Contact) => c === "police" || c === "wife" || !!w.state.stadium!.flags[`contact_${c}`];
+export const knows = (w: World, c: Contact) => c === "police" || c === "wife" || c === "ref" || !!w.state.stadium!.flags[`contact_${c}`];
+/** The referee you'd be ringing: the man in charge, if there is one and it's not you. */
+export function bentRef(w: World): Actor | undefined {
+  const m = w.state.match, st = w.state.stadium!;
+  const r = m ? w.state.actors[m.officials.referee] : undefined;
+  return r && !r.dead && r.off?.job === "referee" && r.id !== st.pc ? r : undefined;
+}
 
 /** Somewhere a few dozen steps away along the walk to you: where a contact turns up from. */
 function arrivalPoint(x: number, y: number, from: { x: number; y: number }): { x: number; y: number } {
@@ -76,6 +92,14 @@ function arrivalPoint(x: number, y: number, from: { x: number; y: number }): { x
   }
   return { x: cx, y: cy };
 }
+
+/** What he says when the money's down (the referee, from the pitch, out of breath). */
+const REF_SAYS = [
+  "\"I don't know who this is. Close ones go your way. Don't ring again.\"",
+  "\"Envelope under the dugout. Watch for something in the box. Or near it.\"",
+  "\"Their best player. He's been mouthy all afternoon. He won't be for much longer.\"",
+  "\"Say no more. I've got studs on. I've always wanted to.\"",
+];
 
 export function installPhone(): void {
   // Somebody rings you. Kev's half-time whisper counts as overheard; Ricky leaves you his number.
@@ -110,6 +134,14 @@ export function installPhone(): void {
         if (actor.money < BOXER_FEE) return `Brendan wants £${BOXER_FEE} up front`;
       }
       if (who === "dealer" && ph(w).dealer) return "Ricky's already on his way";
+      if (who === "ref") {
+        const r = bentRef(w), lvl = Number(arg), tier = REF_TIERS[lvl - 1];
+        if (!r) return "there's no referee to ring";
+        if (w.state.match!.phase === "finished") return "the match is over";
+        if (!tier) return "how much?";
+        if ((r.off!.bent?.team === 0 ? r.off!.bent.level : 0) >= lvl) return "he's already doing that for you";
+        if (actor.money < tier.price) return `that's £${tier.price}. You've got £${Math.max(0, Math.floor(actor.money))}`;
+      }
       return null;
     },
     perform: (w, act, actor) => {
@@ -163,6 +195,14 @@ export function installPhone(): void {
         P.dealer = { id: d.id, stage: "coming", at: tick, hereAt: 0, gained: tick, best: Math.hypot(d.x - actor.x, d.y - actor.y), soldAt: 0, till: d.money };
         w.bus.emit({ type: "dealer_coming", t: tick, id: d.id, inside });
         w.bus.emit({ type: "phone_result", t: tick, text: inside ? "\"Inside? That's a favour on the gate. I'll find you.\"" : "\"On my way. I'll find you.\"" });
+        return;
+      }
+      if (who === "ref") {
+        const lvl = Number(arg), tier = REF_TIERS[lvl - 1];
+        actor.money -= tier.price;
+        bendReferee(w, 0, lvl);
+        w.bus.emit({ type: "ref_paid", t: tick, level: lvl, price: tier.price });
+        w.bus.emit({ type: "phone_result", t: tick, text: REF_SAYS[lvl - 1] });
         return;
       }
       if (who === "boxer") {

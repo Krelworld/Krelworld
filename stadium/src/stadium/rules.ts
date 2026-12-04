@@ -15,7 +15,7 @@ import type { World } from "../core/world";
 import { bribePlayer, biasReferee, distractReferee, haltPlay, intruderKick, kickSecond, recognise, removePlayer, resumePlay, wirePlayer } from "../football/api";
 import { sendOff } from "../football/authority";
 import { draymanWatching } from "./beer";
-import { endPeriod } from "../football/match";
+import { endPeriod, periodSeconds } from "../football/match";
 import { beginRestart } from "../football/restarts";
 import { areaAt, SPOTS, TURNSTILES, VENUE, WALLS, PACE } from "./layout";
 import { FAN_POOL, say, STAFF_LINES } from "./npc";
@@ -28,6 +28,7 @@ import { bribeSnitch, snitchOf } from "./witness";
 import { banter, fresh, talkTo } from "./chatter";
 import { startDetector } from "./detector";
 import { schemeState } from "./schemes";
+import { mobReferee, sentOffRage } from "./refmode";
 import { pending, setState } from "./fstates";
 
 export const SHOPS: Record<string, { name: string; stock: Record<string, number> }> = {
@@ -419,7 +420,9 @@ export function installRules(): void {
       if (kind === "sendoff") { const t = targetActor(w, act); if (!t?.fb || t.fb.status !== "playing" || !near(actor, t, 7)) return "nobody close enough to send off"; }
       if (kind === "disallow" && !pending(w)[1] && !(w.state.stadium!.flags.lastOppGoal && w.state.tick - w.state.stadium!.flags.lastOppGoal < 60 * 40)) return "no goal to disallow";
       if (kind === "give" && !pending(w)[0]) return "no goal to give";
-      if (kind === "fulltime" && !((m.period === 2 || m.period === 4) && m.score[0] > m.score[1])) return "England aren't winning";
+      // (Whenever he likes: owner, 4 Dec, "half time whistle and full time whistle, which you can blow prematurely".)
+      if (kind === "halftime" && m.period !== 1 && m.period !== 3) return "it's the second half";
+      if ((kind === "halftime" || kind === "fulltime") && m.phase === "goal_pause") return "not while they're celebrating";
       return null;
     },
     perform: (w, act, actor) => impostorRuling(w, actor, act.arg!, targetActor(w, act)),
@@ -950,7 +953,8 @@ function impostorRuling(w: World, by: Actor, kind: string, target?: Actor): void
   const whistle = [by.hand, ...by.pockets].some((id) => id && s.items[id].def === "whistle");
   let p = refWatching ? 0.25 : refAround ? 0.55 : 0.85;
   if (whistle) p = Math.min(0.95, p + 0.2);
-  if (kind === "fulltime") p *= 0.6;
+  // (A whistle is a whistle: everyone stops for it, believer or not. Most of the time.)
+  if (kind === "fulltime" || kind === "halftime") p = Math.max(p, 0.8);
   w.bus.emit({ type: "impostor_whistle", t: tick, by: by.id, kind });
   // An authored scheme (scheme_referee.ts) may have the say on who's believed just now: while two referees
   // argue a ruling is only a claim (held); where he's been backed his word stands (1), unquestioned (2).
@@ -980,16 +984,40 @@ function impostorRuling(w: World, by: Actor, kind: string, target?: Actor): void
   switch (kind) {
     case "penalty": {
       const dir = m.dir0; // England attack this way
-      beginRestart(w, m, "penalty", 0, dir * 30, 0, 5);
+      beginRestart(w, m, "penalty", 0, dir * 30, 0, 7);
+      // The other lot, all round him (refmode.ts).
+      mobReferee(w, by, "penalty");
       break;
     }
     case "sendoff":
-      if (target?.fb) { m.stats[target.fb.team].reds++; sendOff(w, m, target, "sent_off"); }
+      if (target?.fb) {
+        m.stats[target.fb.team].reds++;
+        // He may not go quietly: from his first swing he's fair game (refmode.ts). Off the team sheet either way.
+        if (sentOffRage(w, by, target)) { target.fb.status = "gone"; target.fb.goneReason = "sent_off"; if (m.ball.owner === target.id) { m.ball.owner = null; m.ball.held = false; } }
+        else { sendOff(w, m, target, "sent_off"); mobReferee(w, by, "sendoff"); }
+      }
       break;
+    // (No longer offered on his buttons, owner 4 Dec; the scheme's two-referees argument still uses it.)
     case "stop":
       haltPlay(w, "impostor");
       st.flags.impostorHaltUntil = tick + 60 * 6;
       break;
+    case "halftime": case "fulltime": {
+      // The whistle, whenever he fancies. Early is what everyone talks about.
+      const left = Math.max(0, periodSeconds(m) - m.clock), early = left > periodSeconds(m) * 0.15;
+      const mins = Math.round(m.clock / (m.cfg.halfSeconds / 45)) + (m.period === 2 ? 45 : m.period === 3 ? 90 : m.period === 4 ? 105 : 0);
+      st.flags.earlyWhistles = (st.flags.earlyWhistles ?? 0) + (early ? 1 : 0);
+      if (kind === "fulltime" && early) st.flags.earlyFullTime = Math.max(1, mins);
+      if (kind === "halftime" && early) st.flags.earlyHalfTime = Math.max(1, mins);
+      // Full time in the first half: there isn't a second one.
+      if (kind === "fulltime" && m.period === 1) m.period = 2;
+      if (kind === "fulltime" && m.period === 3) m.period = 4;
+      if (m.halted) m.halted = null;
+      endPeriod(w, m);
+      if (early) mobReferee(w, by, "whistle");
+      w.bus.emit({ type: "impostor_ruling", t: tick, by: by.id, kind, early, mins, score: [...m.score] });
+      return;
+    }
     case "give":
       // Goals that went in while nobody was refereeing (fstates.ts): England's stand, because he says so.
       recognise(w, by.id, () => true, 0);

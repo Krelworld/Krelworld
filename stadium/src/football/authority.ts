@@ -8,8 +8,9 @@ import type { World } from "../core/world";
 import { HL, HW } from "./config";
 import { beginRestart, queueSub } from "./restarts";
 import type { Candidate, MatchState, TeamIdx } from "./types";
-import { dirOf, inBox, other, playing } from "./util";
+import { dirOf, inBox, isDown, other, playing } from "./util";
 import { stepVarPen, varGoal, varPenalty } from "./prep";
+import { stepVarRaid } from "./varraid";
 
 const available = (a: Actor | undefined, tick: number): boolean =>
   !!a && !!a.off && !a.off.incapacitated && a.downUntil <= tick;
@@ -231,7 +232,7 @@ const CONDUCT_WHY = ["no specific law against this", "no specific law against th
  *  review and it can come back like saying VAR can't find a specific rule against this so play continues".) */
 function conductReview(w: World, m: MatchState, c: Candidate): boolean {
   const s = w.state, tick = s.tick;
-  if (m.conduct || m.review || m.gridlock || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
+  if (m.varDead || m.conduct || m.review || m.gridlock || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
   if (tick - (m.conductAt ?? -1e9) < 60 * 150 || !chance(s.rng.match, 0.6)) return false;
   // (About ten seconds, three or four checks: at 15 to 20 it was a long look at nothing. Critic, 3 Dec.)
   m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 10, 13) * 60), next: tick + 120, step: 0 };
@@ -250,10 +251,111 @@ function stepConduct(w: World, m: MatchState): void {
   if (m.halted === "var") { m.halted = null; w.bus.emit({ type: "fb_resumed", t: tick }); }
 }
 
+/** How many penalties out of nothing he'll give, by how much he's had. */
+const BENT_PENS = [0, 0, 1, 2, 3];
+/** How many of theirs he'll do himself, top whack. */
+const BENT_KILLS = 2;
+/** A paid referee (types.ts Bent), earning it. He waits for his chance: their man near the England lad on the ball in
+ *  the last third, and it's a penalty, wherever it was; their best man, and he walks over and sends him off for
+ *  nothing; top whack, he goes after one of them himself, puts him down, stamps on his head till it goes, and books
+ *  the body. True while he's busy (his own feet, not the ball's). */
+function stepBent(w: World, m: MatchState): boolean {
+  const s = w.state, tick = s.tick, ref = s.actors[m.officials.referee], bt = ref?.off?.bent;
+  if (!bt || !available(ref, tick) || m.halted || m.conduct || m.review) return false;
+  const opp = other(bt.team), live = m.phase === "live";
+  // Top whack: he does one of them himself. (Through a restart as well, once he's started: the kick waits for him.)
+  if (bt.kill) {
+    const k = bt.kill, v = s.actors[k.on];
+    if (!v?.fb || tick > k.until || (m.phase !== "live" && m.phase !== "restart")) { bt.kill = undefined; bt.nextKill = tick + 60 * 50; return false; }
+    if (m.restart) m.restart.readyAt = Math.max(m.restart.readyAt, tick + 60);
+    const d = Math.hypot(v.x - ref.x, v.y - ref.y);
+    if (k.stage === "go") {
+      if (v.fb.status !== "playing" || v.dead) { bt.kill = undefined; return false; }
+      if (d > 0.95) { moveTo(ref, v.x, v.y, 7.2); return true; }
+      ref.vx = ref.vy = 0; ref.facing = Math.atan2(v.y - ref.y, v.x - ref.x);
+      // Down he goes: a punch he never saw coming. (The ball's taken off him if he had it.)
+      const dx = v.x - ref.x, dy = v.y - ref.y, dd = Math.hypot(dx, dy) || 1;
+      if (m.ball.owner === v.id) { m.ball.owner = null; m.ball.held = false; m.ball.freeUntil = tick + 6; }
+      v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60 * 40); v.vx = (dx / dd) * 5.5; v.vy = (dy / dd) * 5.5;
+      w.bus.emit({ type: "fb_assault", t: tick, by: ref.id, on: v.id, kind: "punch", team: bt.team, x: v.x, y: v.y, official: false, fatal: false, referee: true });
+      k.stage = "down"; k.next = tick + 80; k.n = 0;
+      return true;
+    }
+    if (k.stage === "down") {
+      if (d > 0.85) { moveTo(ref, v.x, v.y, 2.5); return true; }
+      ref.vx = ref.vy = 0; ref.facing = Math.atan2(v.y - ref.y, v.x - ref.x);
+      if (tick < k.next) return true;
+      const last = k.n >= 2;
+      w.bus.emit({ type: "fb_headstamp", t: tick, by: ref.id, on: v.id, team: bt.team, n: k.n, final: last, x: v.x, y: v.y, referee: true });
+      if (!last) { k.n++; k.next = tick + 36; return true; }
+      v.splat = tick; v.vx = v.vy = 0; v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60 * 40);
+      bt.kills++; k.stage = "book"; k.next = tick + 100;
+      return true;
+    }
+    // And the body's booked: for going down too easily. A free kick to England, where he lies.
+    ref.vx = ref.vy = 0;
+    if (tick < k.next) return true;
+    w.bus.emit({ type: "fb_foul", t: tick, by: v.id, on: ref.id, team: opp, card: "yellow", penalty: false, phantom: true, bent: "corpse" });
+    m.stats[opp].fouls++;
+    bt.kill = undefined; bt.nextKill = tick + 60 * 45;
+    if (m.phase === "live") beginRestart(w, m, "free_kick", bt.team, v.x, v.y, 4);
+    return false;
+  }
+  if (!live) return false;
+  // A penalty, out of nothing: their man near ours on the ball in the last third, and he points to the spot.
+  const car = m.ball.owner ? s.actors[m.ball.owner] : undefined;
+  if (bt.pens < BENT_PENS[Math.min(4, bt.level)] && tick >= bt.nextPen && car?.fb?.team === bt.team && car.x * dirOf(m, bt.team) > HL - 30) {
+    const near = playing(s, m, opp).find((o) => o.fb!.role !== "GK" && Math.hypot(o.x - car.x, o.y - car.y) < 5);
+    if (near) {
+      bt.pens++; bt.nextPen = tick + 60 * 50;
+      m.stats[opp].fouls++;
+      w.bus.emit({ type: "fb_foul", t: tick, by: near.id, on: car.id, team: opp, card: "none", penalty: true, phantom: true, bent: inBox(car.x, car.y, dirOf(m, bt.team)) ? "pen" : "pen_far" });
+      beginRestart(w, m, "penalty", bt.team, car.x, car.y, 5);
+      return false;
+    }
+  }
+  // Their best man, off, for nothing: he walks up to him and shows it.
+  if (bt.level >= 3 && !bt.red?.done) {
+    let t = bt.red ? s.actors[bt.red.on] : undefined;
+    if (!t?.fb || t.fb.status !== "playing") {
+      const men = playing(s, m, opp).filter((o) => o.fb!.role !== "GK" && !isDown(o, tick));
+      t = men.sort((p, q) => (+q.fb!.star - +p.fb!.star) || (q.fb!.shooting + q.fb!.pace - p.fb!.shooting - p.fb!.pace))[0];
+      if (!t) return false;
+      bt.red = { on: t.id };
+    }
+    const d = Math.hypot(t.x - ref.x, t.y - ref.y);
+    if (d > 2.2) { moveTo(ref, t.x, t.y, 6.8); return true; }
+    ref.vx = ref.vy = 0; ref.facing = Math.atan2(t.y - ref.y, t.x - ref.x);
+    bt.red!.done = true;
+    m.stats[opp].fouls++; m.stats[opp].reds++; m.stoppage += 3;
+    w.bus.emit({ type: "fb_foul", t: tick, by: t.id, on: null, team: opp, card: "red", penalty: false, phantom: true, bent: "red" });
+    const x = t.x, y = t.y;
+    sendOff(w, m, t, "sent_off");
+    beginRestart(w, m, "free_kick", bt.team, x, y, 4);
+    return false;
+  }
+  // Top whack: one of theirs, himself. The nearest who's up and about.
+  if (bt.level >= 4 && bt.kills < BENT_KILLS && tick >= bt.nextKill) {
+    let v: Actor | undefined, bd = 26;
+    for (const o of playing(s, m, opp)) {
+      if (isDown(o, tick)) continue;
+      const d = Math.hypot(o.x - ref.x, o.y - ref.y);
+      if (d < bd) { bd = d; v = o; }
+    }
+    if (!v) { bt.nextKill = tick + 60 * 3; return false; }
+    bt.kill = { on: v.id, stage: "go", n: 0, next: 0, until: tick + 60 * 16 };
+    w.bus.emit({ type: "fb_rage", t: tick, by: ref.id, on: v.id, team: bt.team, official: false, referee: true });
+    return true;
+  }
+  return false;
+}
+
 export function stepOfficials(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick, b = m.ball;
-  if (m.review?.pen) stepVarPen(w, m);
-  if (m.conduct) stepConduct(w, m);
+  // (A man gone to the VAR room: the review waits for him, and he decides it.)
+  const raid = stepVarRaid(w, m);
+  if (!raid && m.review?.pen) stepVarPen(w, m);
+  if (!raid && m.conduct) stepConduct(w, m);
 
   // Rulings.
   if (m.pending.length) {
@@ -277,9 +379,10 @@ export function stepOfficials(w: World, m: MatchState): void {
     m.pending = keep;
   }
 
-  // Positions.
+  // Positions. (A paid referee about his business goes where that takes him.)
   const ref = s.actors[m.officials.referee];
-  if (available(ref, tick) && !(m.cfg.venue && (m.phase === "pre" || m.phase === "break"))) {
+  if (stepBent(w, m)) { /* his own feet */ }
+  else if (available(ref, tick) && !(m.cfg.venue && (m.phase === "pre" || m.phase === "break"))) {
     if (m.phase === "live" || m.phase === "restart") {
       const tx = clamp(b.x - Math.sign(b.x || 1) * 4, -HL + 3, HL - 3), ty = clamp(b.y + (b.y > 0 ? -7 : 7), -HW + 2, HW - 2);
       if (Math.hypot(tx - ref.x, ty - ref.y) > 2.5) moveTo(ref, tx, ty, 5.6); else ref.vx = ref.vy = 0;

@@ -14,7 +14,7 @@ const PRES = { studio: { feet: 0.63, scale: 2.5 }, presser: { feet: 0.76, scale:
 const ROOM_SCALE = 1.8, ROOM_X = (W - 400 * ROOM_SCALE) / 2;
 const R = (x: number, y: number) => ({ x: ROOM_X + x * ROOM_SCALE, y: y * ROOM_SCALE });
 const LINES = ["n1", "n2", "s1", "s2", "s3", "n3", "g1", "g2", "k1", "k2", "k3", "g3", "w1", "g4", "w2", "g5", "w3", "k4", "k5", "w5", "k6", "k7", "k8", "g10", "g6", "g7", "w4", "g8", "g9", "g11", "g12", "w6",
-  ...["k1", "g1", "k2", "g2", "k3", "g3", "k4", "k5", "k6", "g4", "k7", "k8", "k14", "k15", "g9", "k16", "g10", "k17", "g5", "k9", "k9b", "k10", "g6", "k11", "g7", "k12", "g8", "k13"].map((k) => `c_${k}`)];
+  ...["k1", "g1", "k2", "g2", "k3", "g3", "k4", "k20", "g11", "k21", "k22", "k23", "k24", "g10", "k25", "k26", "g5", "k9", "k9b", "g6", "k11", "g7", "k12", "g8", "k13"].map((k) => `c_${k}`)];
 const SFX = ["sting", "tvsmash", "snap", "wail", "door", "pubcheer", "crisps", "fart_wet", "fart_long", "fart_squeak"];
 const CAST = ["fan", "shezleigh", "grozzyjr", "screnton"];
 const ANIMS = ["walk", "idle", "punch", "cheer", "rage", "snap", "throw", "shout", "cry", "tug"];
@@ -693,8 +693,8 @@ class OpeningScene extends Phaser.Scene {
   // ---------- the coach ----------
   /** On the coach to the ground: Grozz in the front seat with Kev, a fat cockney he's never met,
    *  both on the cans and farting, the rest of the coach singing. Kev, without meaning to, tells
-   *  him how the day could go: their number 10, their keeper, the ref; that you can do all sorts;
-   *  that fifty quid gets him a ticket off Del and nothing else; and that he'll tie Ronson up outside the Three Lions. */
+   *  him how the day could go: the pipes and what goes in them, the ball machine, bungs, the ref's face, planting
+   *  things, gear and blades for the lads; that fifty quid gets him a ticket off Del and nothing else; and that he'll tie Ronson up outside the Three Lions. */
   async coach() {
     this.mark("coach");
     // Clear the house away: its flickering bulb, the fag smoke, the crying.
@@ -748,25 +748,23 @@ class OpeningScene extends Phaser.Scene {
     await say("g3", G, "He's me therapy dog. For me autism.");
     await say("k4", K, "Course he is. He's eating the seat.");
     swig(kv);
-    await say("k5", K, "Listen. You wanna win it? Then think about who could stop us. Their number ten, for one. Bloke's a wizard. Him not playing, that's half the job done.");
-    await say("k6", K, "Their keeper. Likes a flutter, so I hear. And the ref. Refs are always bent, mate. It's just who's doing the bending.");
-    await say("g4", G, "So I sort out all three of 'em.");
-    await say("k7", K, "I never said that. I'm just saying. Keep your ears open round the ground, people talk. How you do it's your business, innit.");
-    await say("k8", K, "You could do all sorts. Change your clobber and nobody knows you. Get up on a roof. Get on the blower. A brick, a bung, a bit of chaos. Get yourself in the ground, fair means or foul.");
-    // The faces (owner, 3 Dec: "hint at the player about cutting the faces off of officials and wearing them"), and
-    // that the match itself can be got at: said plainly, by a man who thinks it's ordinary.
-    await say("k14", K, "Mind you, a uniform only gets you so far. Stewards, coppers, referees: they all know each other's faces.");
-    await say("k15", K, "Mate of mine, Terry. Cut the face off a dead linesman, put it on, ran the line all afternoon. Nobody said a word. Got a commendation.");
-    await say("g9", G, "What, you just cut the face off and wear it?");
-    await say("k16", K, "He's got to be dead first, obviously. And you want a proper blade. The army surplus shop by the ground sells knives.");
+    // How the day could go, said plainly by a man who thinks it's all ordinary (owner, 4 Dec: foreground the pipes and
+    // what goes in them, the ball machine, bribes, killing the ref to be him, planting things, drugs and blades for
+    // the players; "summarised as succinctly as possible to give the player ideas for direction").
+    await say("k20", K, "Listen. You wanna win it? See them pipes in the pub yard where we get off? Hydration plant. One pipe to our dressing room, one to theirs. What goes in, they drink.");
+    await say("g11", G, "Like what?");
+    await say("k21", K, "Bit of Charlie off Spliff Ricky, ours run through walls. Or the waste tank round the side of the pub. Pour that down theirs.");
+    await say("k22", K, "Next to it, the ball machine. Experimental match balls, fired straight on the pitch. Some of 'em go off.");
+    await say("k23", K, "Everyone's got a price. Players, keepers. And the ref takes calls. More you bung him, the further he goes.");
+    await say("k24", K, "Or do the ref yourself. Kill him, cut his face off, wear it. Then you're the ref.");
     await say("g10", G, "Kill 'em. Cut the face off. Wear it. Got it.");
-    await say("k17", K, "Or get at the match itself. What goes in their drinks. What ball they're kicking. Who's got the whistle. Could be you in the black, son. Could be you in the shirt.");
+    await say("k25", K, "Slip something in one of theirs' pockets and ring the Old Bill. Nicked before half-time.");
+    await say("k26", K, "Army surplus does knives. Get our lads on the gear, put a blade in one's hand, and stand well back.");
     swig(gz);
     await say("g5", G, "I've only got fifty quid.");
     // (One recording, heard in two halves at his own pause: six sentences in one bubble was a wall. Critic, 3 Dec.)
     await say("k9", K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint.");
     await say("k9b", K, "Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming.");
-    await say("k10", K, "And there's a pawn shop by the ground. Whatever you happen to... find... he'll give you cash for. No questions.");
     await fart(gz, "fart_wet");
     await say("g6", G, "Ohhh. That's a wet one.");
     await say("k11", K, "That seat's ruined. Here, your dog looks like he could do with a walk.");

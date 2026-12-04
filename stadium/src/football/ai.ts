@@ -347,10 +347,14 @@ function stab(w: World, m: MatchState, a: Actor, victim: Actor): void {
   // stays and carries on at the body; the referee takes it all in when he's done. (Decided before it's said, so
   // the view knows to stay on it.)
   const mm = m.mods?.team[a.fb!.team].men?.[a.id];
-  const stays = chance(w.state.rng.match, mm?.talk === "kill" ? 0.55 : 0.35);
+  // How (owner, 4 Dec: "there should also be throat slitting, gutting and decapitation"): in, across the throat, opened
+  // up, or the head off. With the head off there's nothing left to carry on at.
+  const r = rnd(w.state.rng.match), how = r < 0.25 ? "stab" : r < 0.55 ? "throat" : r < 0.8 ? "gut" : "behead";
+  if (how === "behead") { victim.splat = tick; }
+  const stays = how !== "behead" && chance(w.state.rng.match, mm?.talk === "kill" ? 0.55 : 0.35);
   // (A second between the thrust and the first cut: the stab gets its own beat. Critic, 3 Dec.)
   if (stays) a.fb!.butcher = { on: victim.id, until: tick + Math.round(rndRange(w.state.rng.match, 7, 9) * 60), next: tick + 60, n: 0 };
-  w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y, stays });
+  w.bus.emit({ type: "fb_stabbed", t: tick, by: a.id, on: victim.id, team: a.fb!.team, x: victim.x, y: victim.y, stays, how });
   // (The referee stops it a few seconds later, when he's taken in what he's seen: the man on the floor first.)
   if (!stays) m.pending.push({ kind: "foul", t: tick + 150, x: victim.x, y: victim.y, team: a.fb!.team, actor: a.id, victim: victim.id, severity: 2.4 });
   // (Not straight off: he lies there a good while first. Carried off at the first stoppage after that.) The stadium

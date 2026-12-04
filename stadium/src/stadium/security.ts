@@ -130,6 +130,8 @@ export function witnessesOf(w: World, x: number, y: number, exclude: Id[], every
  */
 export function crime(w: World, by: Actor, what: string, severity: number, victim?: Actor, everyone = true): number {
   const s = w.state, st = s.stadium!;
+  // A man Grozz sent off who then went for him (refmode.ts): whatever's done to him is the referee's business.
+  if (victim && by.id === st.pc && st.flags[`fair_${victim.id}`]) return 0;
   const seen = witnessesOf(w, by.x, by.y, [by.id, ...(victim ? [victim.id] : [])], everyone, by);
   if (victim?.npc && victim.npc.job !== "player" && victim.npc.job !== "official" && victim.downUntil <= s.tick) seen.push(victim);
   const ap = appearance(s, by);

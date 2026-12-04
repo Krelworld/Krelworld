@@ -15,7 +15,6 @@ const hasDef = (w: World, def: string) => { const pc = w.state.actors[w.state.st
 export const CURIOS: Curio[] = [
   { id: "dog", short: "Ronson. He'd go through anyone for a pie.", r: 5, at: () => dogPost(), text: "Ronson, tied up and dying to have a go at someone. Untie him and point him at whoever you like." },
   { id: "cellar", short: "Cellar hatch. Needs a wrench…", r: 4, at: () => (SPOTS as any).cellar, text: "The pub's cellar hatch. Locked. A big wrench would have it open, and the drains run under the ground." },
-  { id: "publadder", short: "Ladder. Up top, nobody looks.", r: 4, at: () => { const r = roofs().find((q) => q.id === "pub"); return r ? { x: r.ladders[0].bx, y: r.ladders[0].by } : null; }, text: "A ladder up onto the pub roof. Nobody looks up. Handy for lobbing things." },
   { id: "pigeons_w", short: "Pigeons. Right over the queue…", r: 5, at: () => ({ x: X(-15), y: 55.5 }), text: "Pigeons by the queue. Boot them and they go up over everyone, and people duck into things." },
   { id: "barriers", short: "One shove and they'd all go over.", r: 4, at: () => ({ x: X(-9), y: 50.6 }), text: "The crowd barriers in front of the turnstiles, all in a line. Push the end one and the turnstile man has to come out and pick them up." },
   { id: "board", short: "Chalkboard. Shame if it said something upsetting.", r: 4, at: () => ({ x: X(-9.5), y: 58.4 }), text: "The newsboard. Chalk up a pay cut for the stewards and watch them come over to moan about it." },

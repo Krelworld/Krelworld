@@ -1,0 +1,101 @@
+{
+ "name": "fun-doors",
+ "seed": "qa-doors",
+ "about": "Owner, 4 Dec: dressed as a steward (or the lion, or a copper) you go in at the turnstile with a button, and every door has one. Hi-vis at turnstile 2: the button, a press, he walks in. Then the lion at the staff door.",
+ "everyMs": 600000,
+ "maxShots": 8,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const id=window.__give('hivis','hand'); const it=sc.s.items[id], pc=sc.pc; if(pc.worn.outer){const o=sc.s.items[pc.worn.outer]; o.loc={k:'pocket',a:pc.id}; pc.pockets.push(o.id);} pc.hand=null; it.loc={k:'worn',a:pc.id,slot:'outer'}; pc.worn.outer=id; return 'worn '+Object.values(pc.worn).filter(Boolean).map(i=>sc.s.items[i].def)"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "tp",
+   "x": 0,
+   "y": 46.2,
+   "settle": 1
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "return 'main: '+document.getElementById('act').textContent+' | hint: '+document.getElementById('actHint').textContent+' | worn '+Object.values(sc.pc.worn).filter(Boolean).map(i=>sc.s.items[i].def)"
+  },
+  {
+   "do": "shot",
+   "name": "at-turnstile"
+  },
+  {
+   "do": "press",
+   "sel": "#act",
+   "s": 0.1
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "shot",
+   "name": "waved-through"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "return 'pc at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted '+sc.s.stadium.admitted"
+  },
+  {
+   "do": "shot",
+   "name": "inside"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc,s=sc.s; const id=window.__give('mascot_suit','hand'); const old=s.items[pc.worn.outer]; old.loc={k:'pocket',a:pc.id}; pc.pockets.push(old.id); pc.hand=null; s.items[id].loc={k:'worn',a:pc.id,slot:'outer'}; pc.worn.outer=id; return 'lion'"
+  },
+  {
+   "do": "tp",
+   "x": 59.5,
+   "y": 52.4,
+   "settle": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'main: '+document.getElementById('act').textContent+' | gate '+JSON.stringify(sc.s.stadium.gates.staffdoor)"
+  },
+  {
+   "do": "shot",
+   "name": "lion-staff-door"
+  },
+  {
+   "do": "press",
+   "sel": "#act",
+   "s": 0.1
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'pc at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)"
+  },
+  {
+   "do": "shot",
+   "name": "lion-through"
+  }
+ ],
+ "film": true,
+ "filmFps": 8
+}

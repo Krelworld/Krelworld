@@ -64,6 +64,7 @@ import { installFixes, stepFixes } from "./fixes";
 import { installWitness, stepSnitches } from "./witness";
 import { installPhone, stepPhone } from "./phone";
 import { installNaked, stepNaked } from "./naked";
+import { installRefModeWatch, stepRefMode } from "./refmode";
 import { noteKnockout, spawnScenarios, stepScenarios } from "./scenarios";
 import { driveCar, installCars } from "./cars";
 import { BIKE_SPEED, BIKE_SPRINT, installBike, stepBikes } from "./bike";
@@ -88,6 +89,9 @@ let rulesInstalled = false;
 
 export const HALF_SECONDS = 450;
 export const HALFTIME_SECONDS = 150;
+/** In the game itself (calm pace) a half is five minutes and the break two: a match was eighteen and a half minutes
+ *  of play at the normal speed, which the owner found far too long (4 Dec). The older tests keep the old length. */
+const halfSecs = () => (PACE.calm ? 300 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 120 : HALFTIME_SECONDS);
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
   if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
@@ -111,7 +115,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   };
   s.stadium = st;
 
-  const m = createMatch(w, TEAMS.ENG, opp, { preSeconds: KICKOFF_AT, venue: true, halfSeconds: HALF_SECONDS, halfTimeSeconds: HALFTIME_SECONDS, knockout: true });
+  const m = createMatch(w, TEAMS.ENG, opp, { preSeconds: KICKOFF_AT, venue: true, halfSeconds: halfSecs(), halfTimeSeconds: breakSecs(), knockout: true });
   // England start in their dressing room; the opposition at their hotel, waiting for the bus.
   for (const t of [0, 1] as const) {
     const room = t === 0 ? SPOTS.homeRoom : SPOTS.hotelLobby;
@@ -174,7 +178,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   staff("seller", "none", "Ticket office", SPOTS.ticketSeller, S, { shop: "ticket" });
   staff("seller", "none", "Stallholder", SPOTS.merchSeller, S, { shop: "merch" });
   staff("seller", "none", "Rose", SPOTS.charity, S, { shop: "charity", lines: ["Chef's whites came in this morning. Fits a big lad. Nobody stops a man in whites in a kitchen.", "All proceeds to the donkey sanctuary.", "Lovely frock on the dummy, that. Big sizes in the back."] });
-  staff("seller", "none", "Sarge", SPOTS.surplus, S, { shop: "surplus", lines: ["Sold a ladder to a fella last week. Said the stand roof's the best seat in the house. Up there with a brick, you'd be king.", "Them stink cans are army grade. Clears a room. Clears a stand.", "Flares are for boats. Officially.", "Cash only. No questions."] });
+  staff("seller", "none", "Sarge", SPOTS.surplus, S, { shop: "surplus", lines: ["Knives are for camping. Officially. Whatever a footballer camps in.", "Them stink cans are army grade. Clears a room. Clears a stand.", "Flares are for boats. Officially.", "Cash only. No questions."] });
   staff("seller", "none", "Lionel", SPOTS.bookie, S, { shop: "pawn", lines: ["Their keeper was in here pawning his watch. He likes a bet, that one. Owes half the bookies in town.", "Wallets, phones, passes, shirts. I don't ask. You don't tell.", "Shut the bookie's down after the last World Cup. This pays better.", "Anything with a face on it, I'm not touching."] });
   staff("seller", "none", "Kiosk", SPOTS.kiosk, N, { shop: "kiosk", lines: ["Pies are hot. Ish.", "We've run out of Bovril. Don't start."] });
   staff("cleaner", "cleaner", "Cleaner", VENUE.cleanerSpots[0], E);
@@ -274,6 +278,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   initMissions(w);
   installSocialWatch(w);
   installKnifeWatch(w);
+  installRefModeWatch(w);
   installMissiles(w);
   installFixes(w);
   // A change of clothes out of sight shakes off whoever was after you.
@@ -530,6 +535,7 @@ function stepInner(g: Game): void {
   stepVitals(w);
   stepBlades(w);
   stepRules(w);
+  stepRefMode(w);
   stepTipoffs(w);
   stepDetention(w);
   checkpoints(g);

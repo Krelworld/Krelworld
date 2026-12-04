@@ -1,0 +1,159 @@
+{
+ "name": "audit-watch",
+ "seed": "audit-watch",
+ "about": "Match audit (4 Dec, owner's report): sat in the stand, England coked and on the KILL talk, one with a knife. Ninety seconds at 1x with the camera and speed sampled every frame, then 4x for ninety seconds: how cuts are timed, what the booth says, whether 4x sticks.",
+ "everyMs": 6000,
+ "maxShots": 70,
+ "film": true,
+ "filmFps": 4,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s, st=s.stadium; (st.fstates??=[]).push({id:'hyper',team:0,from:s.tick,until:Number.MAX_SAFE_INTEGER,cause:'pipe'}); const eng=s.match.teams[0].squad.map(id=>s.actors[id]).filter(a=>a.fb.status==='playing'&&a.fb.role!=='GK'); st.mstates=[{id:'talk',kind:'kill',team:0,who:eng.map(a=>a.id),group:'special',from:s.tick,cause:'Home Advantage'}]; return 'hyper+kill on '+eng.length"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)",
+   "ms": 800
+  },
+  {
+   "do": "eval",
+   "js": "return 'seated now '+sc.pc.seated"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s; const eng=s.match.teams[0].squad.map(i=>s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'); const p=eng[6]; const id=window.__give('knife','hand'); const it=s.items[id]; sc.pc.hand=null; it.loc={k:'hand',a:p.id}; p.hand=id; window.__kn=p.id; return 'knife to '+p.name"
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__bs0=sc.broadcast.shown.length; window.__cam=[]; window.__ev=[]; const cam=sc.cameras.main; const loop=()=>{ const sh=sc.broadcast.on; window.__cam.push({t:(performance.now()-window.__T0)|0, x:cam.midPoint.x|0, y:cam.midPoint.y|0, z:+cam.zoom.toFixed(2), sp:sc.speed, cine:!!sc.cine, scene:!!sc.sceneOn, b:sh?1:0, tick:sc.s.tick}); window.__camRaf=requestAnimationFrame(loop); }; loop(); sc.w.bus.on(e=>{ if(/^fb_(goal|stabbed|assault|mutilate|headstamp|removed|var_start|var_end|foul|ref_down|rage|injury|sub|halted|period)/.test(e.type)||e.type==='killed'||e.type==='noref') window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.on?(sc.s.actors[e.on]?.name||e.on):'', e.kind||e.card||e.reason||e.part||'', sc.speed].join(' ')); }); return 'sampling'"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 100
+  },
+  {
+   "do": "shot",
+   "name": "stab-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "stab-0.5"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "stab-1"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab-2"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "stab-3.5"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "stab-5.5"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "stab-8.5"
+  },
+  {
+   "do": "wait",
+   "s": 40
+  },
+  {
+   "do": "eval",
+   "js": "const S=sc.broadcast.shown.slice(window.__bs0); return 'SHOTS '+S.map(x=>x.key+'@'+((x.at-window.__T0)/1000).toFixed(1)).join(' ')"
+  },
+  {
+   "do": "eval",
+   "js": "return 'EV '+window.__ev.join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "const c=window.__cam; let cuts=[]; for(let i=1;i<c.length;i++){ const d=Math.hypot(c[i].x-c[i-1].x,c[i].y-c[i-1].y); if(d>60||Math.abs(c[i].z-c[i-1].z)>0.15) cuts.push((c[i].t/1000).toFixed(1)+(c[i].b?'B':'')+(c[i].scene?'S':'')+(c[i].cine?'C':'')+'z'+c[i].z); } return 'CUTS '+cuts.length+' over '+(c[c.length-1].t/1000).toFixed(0)+'s: '+cuts.join(' ')"
+  },
+  {
+   "do": "click",
+   "sel": "#sp4"
+  },
+  {
+   "do": "eval",
+   "js": "window.__T4=performance.now(); return 'speed '+sc.speed"
+  },
+  {
+   "do": "wait",
+   "s": 90
+  },
+  {
+   "do": "eval",
+   "js": "const c=window.__cam.filter(x=>x.t>window.__T4-window.__T0); let runs=[], cur=null; for(const x of c){ if(!cur||cur.sp!==x.sp){ cur={sp:x.sp,from:(x.t/1000).toFixed(1)}; runs.push(cur);} } return 'SPEED RUNS '+runs.map(r=>r.sp+'x@'+r.from).join(' ')+' | speedBack '+JSON.stringify(sc.speedBack)+' job '+(sc.job&&sc.job.id)"
+  },
+  {
+   "do": "eval",
+   "js": "return 'EV2 '+window.__ev.slice(-40).join(' | ')"
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; return 'score '+m.score.join('-')+' clock '+(m.clock|0)+' period '+m.period+' phase '+m.phase"
+  },
+  {
+   "do": "eval",
+   "js": "cancelAnimationFrame(window.__camRaf); return 'done'"
+  }
+ ]
+}

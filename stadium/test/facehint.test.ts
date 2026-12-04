@@ -23,13 +23,14 @@ const start = (seed: string) => {
   return { g, s, st, pc, said, leads, run: (secs: number) => { for (let i = 0; i < secs * 60; i++) stepGame(g); } };
 };
 
-test("the coach scene's new lines are all recorded, and say what to do", () => {
+test("the coach scene's ideas are all recorded, and say what to do", () => {
   const src = readFileSync("src/view/opening.ts", "utf8");
-  for (const k of ["k14", "k15", "g9", "k16", "g10", "k17"]) {
+  for (const k of ["k20", "g11", "k21", "k22", "k23", "k24", "g10", "k25", "k26"]) {
     assert.ok(src.includes(`say("${k}"`), `${k} is not in the scene`);
     assert.ok(src.includes(`"${k}"`) && existsSync(`assets/audio/op_c_${k}.mp3`), `${k} has no recording`);
   }
-  assert.match(src, /Cut the face off a dead linesman/);
+  // (Owner, 4 Dec: the pipes and what goes in them, the ball machine, bribes, the ref's face, planting, gear and blades.)
+  for (const re of [/Hydration plant/, /Spliff Ricky/, /waste tank/, /ball machine/, /ref takes calls/, /cut his face off/, /ring the Old Bill/, /knives/]) assert.match(src, re);
   assert.match(ITEM_TIPS.knife, /face/);
 });
 

@@ -300,8 +300,7 @@ export const QF_FURNITURE: Furniture[] = [
   f("tvpost", -26, 39.3, 0.5, 0.4, true, undefined, 2.5), f("tvpost", 22, 39.3, 0.5, 0.4, true, undefined, 2.5),
   f("tvpost", -53, -10, 0.5, 0.4, true, undefined, 2.5), f("tvpost", 53, 10, 0.5, 0.4, true, undefined, 2.5),
   f("condiments", -54.6, 14, 0.6, 0.4, true), f("condiments", 54.6, -14, 0.6, 0.4, true),
-  // Ladders up onto the roofs (roofs.ts), and brick piles (missiles.ts).
-  f("ladder_pub", -38, 80.9, 1, 0.3, false, undefined, 4), f("ladder_shop", -6, 72.9, 1, 0.3, false, undefined, 3.5), f("ladder_shop", 20.2, 72.9, 1, 0.3, false, undefined, 3.5), f("ladder_hotel", 76.2, -13.6, 1, 0.3, false, undefined, 6),
+  // Brick piles (missiles.ts). (No ladders up onto the roofs: owner, 4 Dec.)
   f("bricks", 50, 48.6, 1.8, 0.8, false), f("bricks", -66, 30.4, 1.8, 0.8, false), f("bricks", 52, 79.4, 1.8, 0.8, false), f("bricks", -24.5, 76.4, 1.8, 0.8, false),
   // Concourse life: a programme seller, bins, litter, a sandwich board.
   f("programmes", 33, 39.9, 1.8, 0.8, true), f("bin", -28.6, 39.1, 0.6, 0.6, true), f("bin", 27.2, 39.1, 0.6, 0.6, true), f("bin", -53.8, 20, 0.6, 0.6, true), f("bin", 53.8, -20, 0.6, 0.6, true),
@@ -318,7 +317,7 @@ export const QF_FURNITURE: Furniture[] = [
   f("tactics", 24.2, -50.2, 2, 0.6, true, "dress_away", 2), f("boots", 15, -50.4, 1, 0.5, false, "dress_away"),
   f("showers", 24.3, -59.4, 3.3, 0.3, false, "dress_away"),
   // The approach and the car park: a scaffold on the corner, a pie stand, the TV truck, parked cars, the horsebox.
-  f("scaffold", 47.5, 46.4, 3.6, 1.2, true), f("ladder_stand", -36, 45.4, 1, 0.3, false, undefined, 5), f("kitbag", 57.8, 73.2, 1.4, 0.8, false), f("piestand", -40, 54.5, 3.2, 1.6, true),
+  f("scaffold", 47.5, 46.4, 3.6, 1.2, true), f("piestand", -40, 54.5, 3.2, 1.6, true),
   f("obtruck", 52.5, 65.2, 6.8, 2.6, true), f("horsebox", 40, 81, 6.2, 2.4, true),
   f("parkedcar", 47.6, 77.6, 4.6, 1.8, true), f("parkedcar", 36.5, 77.6, 4.6, 1.8, true), f("parkedcar", 57.2, 77.6, 4.6, 1.8, true),
   // The street: trees in grates along the approach, a statue, bin bags and pavement boards.

@@ -285,7 +285,7 @@ export function stepCombat(w: World): void {
 }
 
 /** An NPC lands one on someone (usually you). */
-function hitPlayerBack(w: World, a: Actor, t: Actor): void {
+export function hitPlayerBack(w: World, a: Actor, t: Actor): void {
   const s = w.state;
   const dx = t.x - a.x, dy = t.y - a.y, dl = Math.hypot(dx, dy) || 1;
   t.knock = { vx: (dx / dl) * 11, vy: (dy / dl) * 11, from: s.tick, until: s.tick + 22 };

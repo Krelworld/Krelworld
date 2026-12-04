@@ -19,6 +19,16 @@ LINES = {
  "g9": (GROZZ, G + ", amazed", "What, you just cut the face off and wear it?"),
  "k16": (KEV, K + ", as if it were obvious", "He's got to be dead first, obviously. And you want a proper blade. The army surplus shop by the ground sells knives."),
  "g10": (GROZZ, G + ", counting it off on his fingers, pleased with himself", "Kill 'em. Cut the face off. Wear it. Got it."),
+ # The ideas, short (owner, 4 Dec: "foreground ... the hydration machine, and things you could put in it ... the ball
+ # machine, bribing people, impersonating the ref by killing him, planting things on players, finding drugs/weapons").
+ "k20": (KEV, K + ", leaning in", "Listen. You wanna win it? See them pipes in the pub yard where we get off? Hydration plant. One pipe to our dressing room, one to theirs. What goes in, they drink."),
+ "g11": (GROZZ, G + ", baffled", "Like what?"),
+ "k21": (KEV, K + ", relishing it", "Bit of Charlie off Spliff Ricky, ours run through walls. Or the waste tank round the side of the pub. Pour that down theirs."),
+ "k22": (KEV, K, "Next to it, the ball machine. Experimental match balls, fired straight on the pitch. Some of 'em go off."),
+ "k23": (KEV, K + ", knowing", "Everyone's got a price. Players, keepers. And the ref takes calls. More you bung him, the further he goes."),
+ "k24": (KEV, K + ", as if it were obvious", "Or do the ref yourself. Kill him, cut his face off, wear it. Then you're the ref."),
+ "k25": (KEV, K + ", conspiratorial", "Slip something in one of theirs' pockets and ring the Old Bill. Nicked before half-time."),
+ "k26": (KEV, K + ", fond", "Army surplus does knives. Get our lads on the gear, put a blade in one's hand, and stand well back."),
  # The start is £50 (owner, 3 Dec): the two lines about his money, made again.
  "g5": (GROZZ, G + ", glum", "I've only got fifty quid."),
  "k9": (KEV, K, "Fifty quid? Ticket office wants sixty. There's a fella called Del does 'em for forty-five, and then you're skint. Or keep your money and get creative. Every daft thing you pull off today, the lads'll have a whip-round. Someone's always filming."),

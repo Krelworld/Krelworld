@@ -58,6 +58,10 @@ export function parseBank(raw: { lines: Record<string, string[]>; tags?: Record<
 }
 
 /** How long a waiting line stays worth saying, by rank (seconds). */
+const SUPERSEDES: Record<string, string[]> = {
+  ref_attack: ["ref_charge"], ref_stamp: ["ref_charge", "ref_attack"], bent_corpse: ["ref_charge", "ref_attack"],
+  var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"],
+};
 const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
 /** If a key has nothing left unsaid, the nearest thing that will do. */
 const FALLBACK: Record<string, string> = {
@@ -68,7 +72,7 @@ const FALLBACK: Record<string, string> = {
   clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", assault: "clatter_heavy", offside_wrong: "offside", injury_off: "injury_down",
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
   // (Never a shove for a stabbing: with the knife lines used up, nothing. Critic, 3 Dec.)
-  stabbed_stays: "stabbed", mutilate: "mutilate_more", mutilate_more: "mutilate",
+  stabbed_stays: "stabbed", stabbed_throat: "stabbed", stabbed_gut: "stabbed", stabbed_behead: "stabbed", mutilate: "mutilate_more", mutilate_more: "mutilate",
   mutilate_ear: "mutilate_more", mutilate_nose: "mutilate_more", mutilate_fingers: "mutilate_more", mutilate_eyes: "mutilate_more", mutilate_throat: "mutilate_more", mutilate_scalp: "mutilate_more",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };
@@ -119,6 +123,10 @@ export class Booth {
     if (/^match_/.test(c.key)) this.queue = this.queue.filter((q) => !/^end_/.test(q.key));
     // The same thing again while the first is still waiting: the newer one stands for both.
     this.queue = this.queue.filter((q) => q.key !== c.key);
+    // A later stage of the same thing stands for the earlier ones still waiting: the paid referee's head-stamp is
+    // not followed by "he's hit him" (filmed 4 Dec: the punch was called after the man was dead).
+    const over = SUPERSEDES[c.key];
+    if (over) this.queue = this.queue.filter((q) => !over.includes(q.key));
     this.queue.push({ ...c, at: now, until: now + TTL[c.rank] });
   }
 

@@ -1,0 +1,21 @@
+{
+ "name": "fun-match",
+ "seed": "qa-4x",
+ "about": "Fun audit: the referee bought (as the bribe scheme leaves him: refPaid, bias to England), then sat in the stand watching the first half at 4x. What does the bent ref visibly do, and what do the commentators say about it (names?)",
+ "everyMs": 15000,
+ "maxShots": 60,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); const m=sc.s.match; const r=sc.s.actors[m.officials.referee]; r.off.bias=[0.6,0]; const b=(sc.s.stadium.schemes||{}).bribe; if(b){b.vars.refPaid=1;} return 'ref '+r.name+' bias '+JSON.stringify(r.off.bias)+' scheme '+!!b" },
+  { "do": "eval", "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'", "ms": 1500 },
+  { "do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 6 },
+  { "do": "until", "event": "fb_period_start", "max": 400, "speed": 4 },
+  { "do": "wait", "s": 1 },
+  { "do": "option", "match": "Sit down" },
+  { "do": "click", "sel": "#sp4" },
+  { "do": "until", "event": "fb_period_end", "max": 800, "speed": 4 },
+  { "do": "shot", "name": "half-time" },
+  { "do": "eval", "js": "const ev=window.__qa.events; return 'score '+JSON.stringify(sc.s.match.score)+' | '+ev.filter(e=>e.type==='commentary').map(e=>e.key+': '+e.text).join(' || ')" },
+  { "do": "eval", "js": "const ev=window.__qa.events; const c={}; ev.filter(e=>e.type.startsWith('fb_')).forEach(e=>c[e.type]=(c[e.type]||0)+1); return JSON.stringify(c)" }
+ ]
+}

@@ -90,7 +90,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "tamper": return "A minute under there. It comes off the road on the way.";
     case "detector": return a.arg === "own" ? "It checks against the file. Yours is in it." : "The gate opens for four seconds.";
     case "kickcar": return /alarmed/.test(L) ? "The alarm goes off. Heads turn to it, not to you." : "";
-    case "flay": return a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
+    case "flay": return a.arg === "become" ? (/: face and/.test(L) ? "Four seconds with the knife, and you are him: his face on yours, his clothes on your back." : "Four seconds with the knife, and his face is on yours.") : a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
     case "rule": {
       // What it does, and what it risks as things stand: the real referee still about, or no whistle to blow.
       // (The match audit, 4 Dec: he shouted PEEP with no whistle, was laughed off and nicked, and nothing had said so.)
@@ -98,7 +98,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
       const about = !!ref && ref.downUntil <= w.state.tick && !ref.off?.incapacitated;
       const whistle = [pc.hand, ...pc.pockets].some((id) => !!id && w.state.items[id]?.def === "whistle");
       const does = a.arg === "penalty" ? "England get a penalty." : a.arg === "sendoff" ? "He's off, and they're a man short."
-        : a.arg === "disallow" ? "Their last goal comes off the board." : a.arg === "give" ? "England's goal goes on the board." : a.arg === "fulltime" ? "That's the match, at this score." : a.arg === "stop" ? "Everybody stops till the restart." : "";
+        : a.arg === "disallow" ? "Their last goal comes off the board." : a.arg === "give" ? "England's goal goes on the board." : a.arg === "fulltime" ? (!m ? "" : m.score[0] > m.score[1] ? "That's the match. England win." : m.score[0] < m.score[1] ? "That's the match, and England LOSE." : "That's the match, level: extra time, or penalties.") : a.arg === "halftime" ? "Half-time, now. Whatever the clock says." : "";
       return does + (about ? " The real referee's still about: he'll object, and then there are two of you." : whistle ? "" : " No whistle: you shout PEEP, and they may laugh you off the pitch.");
     }
     case "through": return /turnstile/.test(L) ? "The steward on it has a look at you. Pass, and you walk on in." : "You walk on through.";

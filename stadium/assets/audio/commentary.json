@@ -1272,6 +1272,66 @@
    "A: The visitors walk it in. Nobody in an England shirt within sixty yards. | B: Nobody in an England shirt at all.",
    "[1] A: The visitors again, unopposed. | B: This will go in the book as an England defeat. It should go in a different book.",
    "[2] A: Another for the visitors. | B: I am not doing the score. You can see the score."
+  ],
+  "bent_pen": [
+   "A: Penalty! He's given a penalty! Nobody touched him! Nobody was within a yard of him! | B: He pointed at the spot like he'd been waiting all afternoon to do it. I think he had.",
+   "A: The referee blows, and it is a penalty, for... I genuinely cannot tell you what for. | B: The defender had his hands up. His hands were up the whole time. That's a penalty for having hands.",
+   "[1] A: Another penalty! He isn't even looking at the incident, he's looking up into the stand! | B: He's nodding at somebody in the stand. Oh, that's not good. That is not good at all."
+  ],
+  "bent_pen_far": [
+   "A: He's given a penalty for something that happened outside the box! Well outside! | B: That was nearer the halfway line than the penalty spot. He's pacing it out. He's walking it into the box himself.",
+   "A: That's a penalty. That was thirty yards from goal. Thirty yards! | B: Geography has left the building. He's just pointing at the spot and staring people down.",
+   "[1] A: Penalty, from the edge of the centre circle, more or less! | B: I have never seen a referee put the ball on the spot himself and then wink at the camera."
+  ],
+  "bent_red": [
+   "A: Red card! For what? He walked thirty yards to show it! The lad hadn't done anything! | B: He was standing still! He was tying his laces! He's been sent off for tying his laces!",
+   "A: The referee has marched straight up to their best player and sent him off. No foul, no incident, nothing! | B: Look at his face. He doesn't know what he's done. He hasn't done anything. Nobody's done anything.",
+   "[1] A: Straight red, for absolutely nothing, and the referee is smirking. He is smirking! | B: That is the face of a man who has been paid. I'm not saying he's been paid. Look at his face."
+  ],
+  "ref_charge": [
+   "A: The referee is sprinting. Not after the ball. He is sprinting at one of their players! | B: Why's he running like that? Where's he going? Oh, no. Oh, he's going for him.",
+   "A: Hold on, the referee has left play entirely and he is charging at one of their lads! | B: He's taken his watch off! He's taken his watch off and thrown it on the grass!"
+  ],
+  "ref_attack": [
+   "A: The referee has punched him! The referee has punched a player full in the face! | B: He's down! The ref's knocked him clean out! Fifty years I've been in this game! The referee!",
+   "A: Oh, he's hit him! The referee has decked him! He's gone down like a sack of spuds! | B: That's assault! That's a criminal offence! He's the one who's meant to stop that!"
+  ],
+  "ref_stamp": [
+   "A: He's stamping on him! The referee is stamping on his head! Once, twice... oh my God, his head has gone! | B: It's burst! It's burst all over the referee's socks! The referee has killed a man with his boots!",
+   "A: The referee has stamped on his head until it came apart! It's all over the six-yard box! | B: There's brain on his whistle. I can see it from here. There is brain on the whistle.",
+   "[1] A: Again! The referee's done it again! The same stamp, the same... oh, it's gone, it's gone! | B: Somebody stop him! Somebody take his boots off him! Why is nobody taking his boots off him!"
+  ],
+  "bent_corpse": [
+   "A: And now... he's booking him. He is showing the dead man a yellow card. | B: For what? For going down too easily? He hasn't got a head! He went down because he hasn't got a head!",
+   "A: The referee's got his notebook out. He is writing the dead man's name down. He's booking the body! | B: He's asked him his name. He's waiting for an answer. He stamped his head flat and he's waiting for an answer.",
+   "[1] A: Yellow card. To the corpse. Free kick to England. | B: I want the governing body to know I am saying this live on air. That man is dead, and he has been cautioned."
+  ],
+  "stabbed_throat": [
+   "A: He's cut his throat! He has drawn the blade straight across his throat! | B: Look at it! It's coming out of him in spurts! It's hitting the corner flag! It's hitting the corner flag from there!",
+   "A: Across the throat, ear to ear, in open play! | B: He's holding his neck. He's trying to hold it in. You can't hold that in. Nobody can hold that in.",
+   "[1] A: Another throat! He's opened another throat! | B: The grass is red. I want to be very clear for listeners on the radio. The grass is now red."
+  ],
+  "stabbed_gut": [
+   "A: He's opened him up! He has gutted him like a fish, right there on the edge of the area! | B: That's his insides! Those are his insides on the outside! He's trying to pick them up!",
+   "A: The knife goes in low and comes up, and oh, oh my word, everything is coming out! | B: It's like a sack of sausages has burst. I'll never eat a sausage again. I'll never eat anything again.",
+   "[1] A: He's gutted another one! It's all over his boots! | B: They're slipping on it. The other players are slipping on it. That's a player's intestine and they're slipping on it."
+  ],
+  "stabbed_behead": [
+   "A: He's cut his head off! He has cut his head clean off! It's rolling! | B: It's rolling towards the goal! Somebody's going to... no! Nobody kick it! Please, nobody kick it!",
+   "A: Oh my God, his head! His head has come off his body! | B: The body's still standing! The body is still standing up! Sit down! Somebody sit the body down!",
+   "[1] A: Another head off! That's two heads on this pitch now! | B: You can see the stands. There's a man in row G being sick into his hat. I don't blame him. I'd use my hat."
+  ],
+  "var_raid_run": [
+   "A: Hang on. One of the England lads has left the pitch. He's sprinting down the tunnel! | B: Where's he going? VAR's still looking at it. Oh. Oh, I think he knows where VAR is.",
+   "A: An England player is running off the field in the middle of the review! Straight down the tunnel! | B: Has anyone told the VAR room? Can somebody ring the VAR room? Quickly?"
+  ],
+  "var_raid_dead": [
+   "A: We're getting pictures from the VAR room. Oh my God. There's blood on the screens! | B: That's the VAR officials. That was the VAR officials. They're not checking anything now.",
+   "A: The feed from the VAR room has gone red. Actually red. There is a hand on the lens! | B: I think we can safely say the check is complete."
+  ],
+  "var_raid_end": [
+   "A: And VAR has... VAR has concluded. In England's favour. | B: Nobody left to disagree. I suppose that's one way to speed it up.",
+   "A: The decision stands, because there is nobody left to make one. Play on. | B: People have been complaining about VAR for years. Somebody's finally done something about it."
   ]
  },
  "tags": {

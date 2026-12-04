@@ -82,6 +82,11 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_miss": return { key: "miss", rank: 1, p: 0.4 };
     case "fb_woodwork": return { key: e.bar ? "bar" : "post", rank: 2 };
     case "fb_foul":
+      // A paid referee earning it (authority.ts stepBent): the penalty out of nothing, the red for nothing, the body booked.
+      if (e.bent === "pen") return { key: "bent_pen", rank: 5, weird: 2, who: e.on };
+      if (e.bent === "pen_far") return { key: "bent_pen_far", rank: 5, weird: 2, who: e.on };
+      if (e.bent === "red") return { key: "bent_red", rank: 5, weird: 2, who: e.by };
+      if (e.bent === "corpse") return { key: "bent_corpse", rank: 5, weird: 3, who: e.by };
       if (e.phantom) return e.penalty ? { key: "phantom_pen", rank: 5, weird: 1 } : { key: "phantom_fk", rank: 3, weird: 1 };
       // (Not straight after VAR has found no law against a killing: "He has been sent off" read as the game going back
       // on its verdict, though it was another man. Critic, 3 Dec.)
@@ -99,14 +104,19 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_offside": return e.wrong ? { key: "offside_wrong", rank: 2 } : { key: "offside", rank: 1, p: 0.35 };
     // A head stamped (ai.ts finishOff): the last time the boot comes down. Carrying on at a body (ai.ts butcher): the
     // first cut, then now and then.
-    case "fb_headstamp": return e.final ? { key: "stamp", rank: 5, weird: 2, who: e.on } : null;
+    case "fb_headstamp": if (e.referee) return e.final ? { key: "ref_stamp", rank: 5, weird: 3, who: e.on } : null;
+      return e.final ? { key: "stamp", rank: 5, weird: 2, who: e.on } : null;
     // (The third cut: the booth says what he's at, from the part. Critic, 3 Dec: "no line ever says what he is doing".)
     case "fb_mutilate": return e.n === 0 ? { key: "mutilate", rank: 5, weird: 2, who: e.on } : e.n === 2 ? { key: `mutilate_${e.part}`, rank: 4, weird: 2, who: e.on } : null;
     // (Its own lines: "He is down and needs treatment. He is moving." went over a dead man. Critic, 3 Dec.)
     // (Staying at the body: a short line, so the one about what he does next comes while he's doing it.)
-    case "fb_stabbed": return { key: e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : e.stays ? "stabbed_stays" : "stabbed", rank: 4, weird: 2, who: e.on };
+    // (How: across the throat, opened up, the head off. Owner, 4 Dec: "according commentary lines".)
+    case "fb_stabbed": return { key: e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : e.how && e.how !== "stab" ? `stabbed_${e.how}` : e.stays ? "stabbed_stays" : "stabbed", rank: 4, weird: e.how === "behead" ? 3 : 2, who: e.on };
     // Got at (ai.ts assault): a man goes after one of the other lot, or an official. (A blade: fb_stabbed above.)
-    case "fb_assault": return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on } : { key: "assault", rank: 3, weird: 1, who: e.on };
+    case "fb_assault": if (e.referee) return { key: "ref_attack", rank: 4, weird: 2, who: e.on };
+      return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on } : { key: "assault", rank: 3, weird: 1, who: e.on };
+    // The paid referee leaving the play to go after one of theirs.
+    case "fb_rage": return e.referee ? { key: "ref_charge", rank: 4, weird: 2, who: e.by } : null;
     case "fb_injury": return e.leaves ? { key: "injury_off", rank: 3, who: e.id } : { key: "injury_down", rank: 2, who: e.id };
     case "fb_sub": return e.reason === "arrested" ? { key: "sub_arrested", rank: 3, weird: 1 } : { key: "sub", rank: 1, p: 0.6 };
     // (A man stabbed dead: fb_stabbed has already said it. "He has left the field. Nobody sent him." went over the
@@ -123,7 +133,7 @@ export function present(e: GameEvent, w: World): Cue | null {
     // Somebody who is not a footballer has killed one on the pitch, in play (a footballer doing it is fb_stabbed).
     case "killed": {
       const v = w.state.actors[e.who], by = e.by ? w.state.actors[e.by] : undefined;
-      if (!v?.fb || !by || by.fb || e.fall || (m.phase !== "live" && m.phase !== "restart" && m.phase !== "goal_pause")) return null;
+      if (!v?.fb || !by || by.fb || by.off?.bent || e.fall || (m.phase !== "live" && m.phase !== "restart" && m.phase !== "goal_pause")) return null;
       if (Math.abs(v.x) > HL + 3 || Math.abs(v.y) > HW + 3) return null;
       if (mem.killAt !== undefined && e.t - mem.killAt < 60 * 9) return null;
       mem.killAt = e.t;
@@ -177,7 +187,10 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };
     // VAR on a man done to death (authority.ts conductReview): it looks, and finds no law against it.
     case "fb_var_start": return e.what === "penalty" ? null : e.what === "conduct" ? { key: "var_conduct", rank: 5, weird: 2, who: e.on ?? e.by } : { key: "var_start", rank: 5, weird: 1, who: m.officials.referee };
-    case "fb_var_end": if (e.conduct) return { key: "var_conduct_end", rank: 5, weird: 2, who: e.on ?? e.by }; return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
+    // An England man gone to the VAR room (varraid.ts): off down the tunnel, the room's feed, and the verdict nobody gave.
+    case "fb_var_raid": return e.stage === "run" ? { key: "var_raid_run", rank: 5, weird: 2, who: e.by } : e.stage === "dead" ? { key: "var_raid_dead", rank: 5, weird: 3 } : null;
+    case "fb_var_end": if (e.raid) return { key: "var_raid_end", rank: 5, weird: 2 };
+      if (e.conduct) return { key: "var_conduct_end", rank: 5, weird: 2, who: e.on ?? e.by }; return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
     case "fb_orbit": return { key: "orbit", rank: 4, weird: 2, who: e.by };
     case "fb_orbit_back": return { key: "orbit_back", rank: 2, who: e.by };
     case "fb_routine": return { key: "routine", rank: 4, weird: 2, who: (m.teams[e.team as 0 | 1]?.squad ?? []).find((id) => w.state.actors[id]?.fb?.role === "GK" && w.state.actors[id].fb!.status === "playing") };

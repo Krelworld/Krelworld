@@ -27,7 +27,6 @@ export const FIXES: FixDef[] = [
       { id: "plant", text: "Slip some gear in his pocket and tip off the police: an officer, or 999. They'll have him at the next stoppage." },
       { id: "cooler", text: "Their lot drink from their own cooler by the tunnel before kick-off. Something in that and he's on the toilet all night." },
       { id: "hotel", text: "Their lot walk out of the team hotel to their coach before kick-off. He's always last on, on his own." },
-      { id: "high", text: "He's on the pitch for ninety minutes. Anyone up high with something heavy would have a clear go at him." },
     ],
   },
   {
@@ -61,7 +60,6 @@ const HINTS: { re: RegExp; fix: FixDef["id"]; way?: string }[] = [
   { re: /plant|tip(ped)? off|grass on someone/i, fix: "star", way: "plant" },
   { re: /cooler/i, fix: "star", way: "cooler" },
   { re: /last on (the|their) coach|out of the team hotel/i, fix: "star", way: "hotel" },
-  { re: /stand roof|up there with a brick/i, fix: "star", way: "high" },
   { re: /their keeper|their goalkeeper|goalie/i, fix: "keeper" },
   { re: /likes a bet|on himself to concede/i, fix: "keeper", way: "bribe" },
   { re: /goalmouth|warms up/i, fix: "keeper", way: "warmup" },

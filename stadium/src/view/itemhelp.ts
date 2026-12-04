@@ -89,13 +89,11 @@ export function itemTargets(w: World, pc: Actor, it: Item): ItemTarget[] {
   if ((def === "knife" || def === "hammer") && st.vehicles.bus) add(st.vehicles.bus, "Their bus");
   // A blade: the dead nearby who still have a face on them (a uniform's worth more with the right one).
   if (hasProp(it, "sharp")) for (const a of Object.values(s.actors)) if (a.dead && a.id !== pc.id && !st.flags[`face_${a.id}`]) add(a, a.off || a.npc?.role === "steward" || a.npc?.role === "police" ? "His face: cut it off, wear it" : "A face to cut off");
-  if (def === "rifle") for (const r of roofs()) for (const l of r.ladders) add({ x: l.bx, y: l.by }, "Up high");
   if (def === "fart_can" || def === "flare") { add(SPOTS.pubBar, "A packed pub"); for (const p of SPOTS.turnstiles.slice(0, 1)) add(p, "The queue"); }
   // Food and a dog: by a steward at his post, Ronson does the rest.
   if (hasProp(it, "food") && st.dog && st.dog.state !== "caught") for (const a of Object.values(s.actors)) if (a.npc?.post && (a.npc.job === "turnstile" || a.npc.job === "doorguard" || a.npc.job === "pitchsteward") && !a.dead) add(a, "A steward, for Ronson");
   // Anything nicked: the pawn shop. And whoever it was nicked from will come looking for it there.
   if (it.stolenFrom) for (const a of Object.values(s.actors)) if (a.npc?.shop === "pawn" && !a.dead) add(a, "Pawn it. He'll come for it");
-  if (def === "parachute") for (const r of roofs()) if (r.id === "stand") for (const l of r.ladders) add({ x: l.bx, y: l.by }, "The stand roof");
   void VENUE;
   return out.map((t) => ({ t, d: Math.hypot(t.x - pc.x, t.y - pc.y) })).filter((o) => o.d < 70).sort((a, b) => a.d - b.d).slice(0, 4).map((o) => o.t);
 }

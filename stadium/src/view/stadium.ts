@@ -246,7 +246,7 @@ export class StadiumScene extends Phaser.Scene {
     (window as any).__give = (def: string, where: "pocket" | "hand" = "pocket") => spawnItem(this.s, def, where === "hand" ? { k: "hand", a: this.pc.id } : { k: "pocket", a: this.pc.id }).id; // for scripted sessions
     // (For looking at the evening by itself: a test session gives the day it wants the news to be about.)
     (window as any).__evening = (d: Record<string, unknown> = {}) => { this.evening = playEvening({ audio: this.audio, digest: { ...digest(this.w), ...d } as any, footage: (f) => this.hl.forFact(f), salt: Number(d.salt ?? 0), shez: d.shez !== false, done: (home) => { this.evening = null; this.homeResult = home; (window as any).__eveningDone = home ?? "out"; } }); };
-    (window as any).__fast = (secs: number) => { for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
+    (window as any).__fast = (secs: number) => { this.unlerp(); for (let i = 0; i < secs * 60 && !this.s.stadium!.ending; i++) stepGame(this.game2); };
     this.startHealth();
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
     // (Footage for the news: what is drawn over the world, read straight after it is drawn.)
@@ -353,6 +353,37 @@ export class StadiumScene extends Phaser.Scene {
   }
 
   /** Yesterday's blood: off the ground, out of the air (a new day, or back to a checkpoint). */
+  // ---------- Smooth movement between steps ----------
+  // (Owner, 4 Dec: "when police are close to you it all gets stuttery". The "spotted" slow motion ran the world at a
+  // fifth of its speed, one step every four or five frames, and everyone was drawn where the last step left them: they
+  // moved in jumps. A 120 Hz phone does it at full speed too, a step every other frame. Now people are drawn between
+  // the last two steps, by how far the clock is into the next one, and put back before the next step is taken.)
+  private prevPos = new Map<string, number>();
+  private lerped: { a: Actor; x: number; y: number; lx: number; ly: number }[] = [];
+  snapPrev(): void {
+    const m = this.prevPos;
+    for (const id in this.s.actors) { const a = this.s.actors[id]; m.set(id, a.x); m.set(id + "|", a.y); }
+  }
+  lerpDraw(): void {
+    this.lerped.length = 0;
+    const k = this.stepper.alpha, m = this.prevPos;
+    if ((window as any).__nolerp) return; // (for scripted comparisons)
+    if (k <= 0.02 || k >= 0.98) return;
+    for (const id in this.s.actors) {
+      const a = this.s.actors[id], px = m.get(id), py = m.get(id + "|");
+      if (px === undefined || py === undefined) continue;
+      const dx = a.x - px, dy = a.y - py;
+      if ((dx === 0 && dy === 0) || dx * dx + dy * dy > 1) continue; // (still, or a jump: a teleport, a door, a chute)
+      const lx = px + dx * k, ly = py + dy * k;
+      this.lerped.push({ a, x: a.x, y: a.y, lx, ly });
+      a.x = lx; a.y = ly;
+    }
+  }
+  /** The true positions back before anything is stepped (unless something moved him in between: then that stands). */
+  unlerp(): void {
+    for (const l of this.lerped) if (l.a.x === l.lx && l.a.y === l.ly) { l.a.x = l.x; l.a.y = l.y; }
+    this.lerped.length = 0;
+  }
   clearGore(): void {
     try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
     this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
@@ -1925,6 +1956,7 @@ export class StadiumScene extends Phaser.Scene {
     if (!(dms >= 0)) dms = 16.7;
     if (!this.started) { this.draw(dms); if (this.stage && this.probe !== 3) this.probe3D(); if (++this.bootFrames === 4) this.liftCurtain(); return; }
     if (this.pt) { this.pt.frame(this.speed === 0 || !!this.callOn); if (this.s.tick % 600 === 0) this.pt.save(); }
+    this.unlerp();
     guard("ui", () => {
       if (this.s.tick % 20 === 0) this.progressiveUI();
       if (this.s.tick % 10 === 0) this.cokeFx();
@@ -1953,11 +1985,12 @@ export class StadiumScene extends Phaser.Scene {
       const slow = now < this.reflexUntil ? 0.22 : now < this.slowUntil ? (ultraOn ? 0.18 : 0.3) : eye ? 0.2 : ultraOn ? ULTRA_SLOW : 1;
       // (Skipping to kick-off: as many steps as fit in most of a frame, whatever the phone can manage.)
       // (The quick start's run to kick-off takes more of each frame: nothing is worth watching at that speed.)
-      if (this.skipping && !choosing) { const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === "pre") { stepGame(this.game2); ann.tick(); this.applyInput(); } }
-      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow) / 1000, () => { stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
+      if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === "pre") { stepGame(this.game2); ann.tick(); this.applyInput(); } }
+      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
     });
     this.stepFaults = stepped ? 0 : this.stepFaults + 1;
+    guard("lerp", () => this.lerpDraw());
     if (this.stepFaults === 30) report("sim", "the step has failed 30 frames running", this.healthState());
     // Each part of the frame on its own: if one of them faults, it is recorded and the rest still happen
     // (a fault in the drawing must not take the buttons with it, nor the other way round).
@@ -8494,9 +8527,9 @@ export class StadiumScene extends Phaser.Scene {
       ["Jump to the final", () => { const c = newCampaign(); c.fixture = 2; c.notoriety = 2; c.stash = ["shirt_eng", "wig", "moustache", "censored_bar"]; c.loadout = c.stash.slice(); c.money = 120; this.newGame(c); $("debug").hidden = true; }],
       ["Jump to the semi-final", () => { const c = newCampaign(); c.fixture = 1; c.notoriety = 1; c.stash = ["shirt_eng", "sunglasses", "flat_cap", "knife"]; c.loadout = c.stash.slice(); this.newGame(c); $("debug").hidden = true; }],
       ["Give a ticket", () => { spawnItem(this.s, "ticket", { k: "pocket", a: this.pc.id }); }],
-      ["Skip to kick-off", () => { const m = this.s.match!; if (m.phase === "pre") { const n = Math.max(0, m.phaseUntil - this.s.tick - 600); for (let i = 0; i < n; i++) stepGame(this.game2); } }],
-      ["Skip 60 seconds", () => { for (let i = 0; i < 3600; i++) stepGame(this.game2); }],
-      ["Play to the end", () => { let n = 0; while (!this.s.stadium!.ending && n++ < 60 * 60 * 45) stepGame(this.game2); }],
+      ["Skip to kick-off", () => { this.unlerp(); const m = this.s.match!; if (m.phase === "pre") { const n = Math.max(0, m.phaseUntil - this.s.tick - 600); for (let i = 0; i < n; i++) stepGame(this.game2); } }],
+      ["Skip 60 seconds", () => { this.unlerp(); for (let i = 0; i < 3600; i++) stepGame(this.game2); }],
+      ["Play to the end", () => { this.unlerp(); let n = 0; while (!this.s.stadium!.ending && n++ < 60 * 60 * 45) stepGame(this.game2); }],
       ["Wear England kit", () => { spawnItem(this.s, "kit_eng", { k: "worn", a: this.pc.id, slot: "outer" }); }],
       ["Wear police uniform", () => { spawnItem(this.s, "police_uniform", { k: "worn", a: this.pc.id, slot: "outer" }); }],
       ["Go to the hotel", tp(SPOTS.busPark.x - 3, SPOTS.busPark.y + 4)],

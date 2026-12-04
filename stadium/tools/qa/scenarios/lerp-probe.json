@@ -1,0 +1,11 @@
+{
+ "name": "lerp-probe",
+ "seed": "qa-police-close",
+ "about": "Smoothness probe: the scene's update driven at 120 Hz by hand; how often a walking man's drawn position fails to move between frames, at full speed and in the 'spotted' slow motion, with and without the in-between drawing.",
+ "everyMs": 600000,
+ "maxShots": 2,
+ "steps": [
+  { "do": "wait", "s": 4 },
+  { "do": "eval", "js": "const s=sc.s; const run=(slow,nol)=>{ window.__nolerp=nol; const a=Object.values(s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.vx||0,x.vy||0)>0.5)[0]; if(!a) return 'nobody walking'; if(slow) sc.reflexUntil=performance.now()+100000, sc.reflexReadyAt=performance.now()+1e6; else sc.reflexUntil=0; let still=0, n=0, prev=null, t=performance.now(); for(let i=0;i<120;i++){ t+=8.33; sc.update(t,8.33); const p=[a.x,a.y]; if(prev){ n++; if(Math.hypot(p[0]-prev[0],p[1]-prev[1])<1e-9) still++; } prev=p; } sc.reflexUntil=0; window.__nolerp=false; return (slow?'slow':'full')+(nol?' plain':' smooth')+': '+still+'/'+n+' frames without movement'; }; return [run(false,true),run(false,false),run(true,true),run(true,false)].join(' | ')" }
+ ]
+}

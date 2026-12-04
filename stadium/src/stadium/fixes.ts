@@ -24,7 +24,7 @@ export const FIXES: FixDef[] = [
     id: "star", title: (w) => `Their number ${theirStar(w)?.fb?.number ?? 10}`,
     done: (w) => out(theirStar(w)),
     ways: [
-      { id: "plant", text: "Slip some gear in his pocket and tip off the police: an officer, or 999 from a burner. They'll have him at the next stoppage." },
+      { id: "plant", text: "Slip some gear in his pocket and tip off the police: an officer, or 999. They'll have him at the next stoppage." },
       { id: "cooler", text: "Their lot drink from their own cooler by the tunnel before kick-off. Something in that and he's on the toilet all night." },
       { id: "hotel", text: "Their lot walk out of the team hotel to their coach before kick-off. He's always last on, on his own." },
       { id: "high", text: "He's on the pitch for ninety minutes. Anyone up high with something heavy would have a clear go at him." },

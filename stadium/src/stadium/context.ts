@@ -408,7 +408,6 @@ export function itemOptions(w: World, pc: Actor, it: Item): Option[] {
     if (possibleVerbs(w, { actor: pc.id, arg: "cover" }).includes("radio")) out.unshift({ label: "Radio: \"I've had to deal with one\"", priority: 1, action: cover });
     if (possibleVerbs(w, { actor: pc.id, arg: "decoy" }).includes("radio")) out.unshift({ label: "Radio: \"Trouble, all units\"", priority: 1, action: decoy });
   }
-  if (it.def === "burner") out.unshift({ label: "Make a call", priority: 1, sheet: { kind: "phone", who: "burner" } });
   return out;
 }
 

@@ -193,7 +193,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   staff("groundsman", "none", "Old Reg", SPOTS.shed, E);
   spawnItem(s, "wrench", { k: "ground", x: SPOTS.shed.x + 1.4, y: SPOTS.shed.y + 2.4 });
   // Somebody's old pay-as-you-go, dropped behind the pub bins.
-  spawnItem(s, "burner", { k: "ground", x: SPOTS.pubYard.x + 2.2, y: SPOTS.pubYard.y + 1.6 });
+  // (No burner in the yard: owner, 4 Dec, "remove the burner phone functionality. No point in it.")
   spawnEntries(w, staff);
   spawnScenarios(w);
   spawnBricks(w);

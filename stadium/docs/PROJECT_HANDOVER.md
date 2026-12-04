@@ -103,6 +103,11 @@ you look up a clean and intuitive way to make it usable with the UI?")
 - *Counted* (`station-sheets.json`, taps only): two balls and the lever, four taps (was about thirteen); powder into
   England's pipe, three taps, with the payoff cut-away after. Test `stations.test.ts`.
 
+**The burner phone, gone** (owner, 4 Dec: "remove the burner phone functionality. No point in it."): none in the
+yard, neither the pawnbroker nor Ricky sells one, no "Make a call" on it, and the phone sheet has no handset choice
+(his own phone; a hoax is traced). The item's definition and the sim's handling of a call with one stay, so an old
+save holding one still loads. Test `new.test.ts` ("no burner").
+
 **The critic's first round on the second list** (see CRITIC_LOG): built after it: the first pint says the owner's
 own words ("Mmm. Lovely piss and shit."), the others later; the sprayed pool twice the size with a splash round it;
 a fifth bag column peeks in at the edge; the side gate's tip waits for the steward's bubble to go; Grozz's line waits

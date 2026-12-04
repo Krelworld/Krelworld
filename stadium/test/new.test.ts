@@ -6,6 +6,7 @@ import { dispatch, VERBS } from "../src/core/verbs";
 import { options } from "../src/stadium/context";
 import { createGame, stepGame, type Game } from "../src/stadium/game";
 import { SPOTS } from "../src/stadium/layout";
+import { SHOPS } from "../src/stadium/rules";
 import { say } from "../src/stadium/npc";
 import { theirStar } from "../src/stadium/fixes";
 import { removePlayer } from "../src/football/api";
@@ -60,14 +61,10 @@ test("the phone: wife, bomb threat delays kick-off, own phone gets traced", () =
   assert.ok(ev.some((e) => e.type === "traced"));
 });
 
-test("a burner bomb threat is not traced, and the burner is snapped", () => {
-  const g = createGame("phone2"), s = g.w.state, pc = pcOf(g), ev = events(g);
-  const b = spawnItem(s, "burner", { k: "pocket", a: pc.id });
-  assert.equal(dispatch(g.w, { verb: "call", actor: pc.id, arg: "bomb", item: b.id }).ok, true);
-  assert.equal(s.stadium!.phone!.traceAt, undefined);
-  assert.equal(s.items[b.id].loc.k, "gone");
-  run(g, 2);
-  assert.ok(ev.some((e) => e.type === "burner_snapped"));
+test("no burner (owner, 4 Dec: \"remove the burner phone functionality. No point in it.\"): none in the world, none for sale", () => {
+  const g = createGame("phone2"), s = g.w.state;
+  assert.ok(!Object.values(s.items).some((i) => i.def === "burner"), "none lying about");
+  for (const sh of Object.values(SHOPS)) assert.ok(!("burner" in sh.stock), `${sh.name} doesn't sell one`);
 });
 
 test("the boxer comes and flattens who you point at", () => {

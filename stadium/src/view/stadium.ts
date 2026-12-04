@@ -26,7 +26,7 @@ import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
 import { RIFLE_RANGE, rifleOf, windowBroken, windows } from "../stadium/missiles";
 import { FIXES, fixesDone, isHint } from "../stadium/fixes";
-import { BOXER_FEE, burnerOn, knows } from "../stadium/phone";
+import { BOXER_FEE, knows } from "../stadium/phone";
 import { isSecurity } from "../stadium/security";
 import { huntPie } from "../stadium/dog";
 import { aimThrow, bribeWhy, itemName, itemOptions, looksOutOfPlace, options, personName, primary, throwTarget, type Option } from "../stadium/context";
@@ -7405,19 +7405,12 @@ export class StadiumScene extends Phaser.Scene {
   }
 
   // ---------- The phone ----------
-  phoneUse: "own" | "burner" = "own";
-  openPhone(use?: "own" | "burner") {
-    const pc = this.pc, burner = burnerOn(this.w, pc);
-    let u = use ?? (burner ? "burner" : this.phoneUse);
-    if (u === "burner" && !burner) u = "own";
-    this.phoneUse = u;
+  // (His own phone only: the burner is gone. Owner, 4 Dec: "remove the burner phone functionality. No point in it.")
+  openPhone(_use?: string) {
     const c = (k: string, name: string, sub: string, cls = "") => `<button class="ct ${cls}" data-ph="${k}"><b>${esc(name)}</b><small>${esc(sub)}</small></button>`;
     const unknown = (["dealer", "boxer"] as const).filter((k) => !knows(this.w, k)).length;
     this.sheet("phone", `<div class="phone">
-      <div class="hs">
-        <button data-hs="own" class="${u === "own" ? "on" : ""}"><b>Your phone</b><small>In your name. Hoaxes get traced.</small></button>
-        <button data-hs="burner" class="${u === "burner" ? "on" : ""}" ${burner ? "" : "disabled"}><b>Burner</b><small>${burner ? "Untraceable. A hoax snaps the SIM." : "You haven't got one."}</small></button>
-      </div>
+      <p class="dim">In your name: a hoax gets traced back to you.</p>
       <div class="cts">
         ${c("police", "999 · Police", "Tip them off about someone")}
         ${c("bomb", "999 · Bomb threat", this.s.match!.phase === "pre" ? "Holds the kick-off" : "Stops the match", "red")}
@@ -7494,9 +7487,9 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** Make the call, and show it: ringing, what's said, the line going dead. */
   async placeCall(arg: string) {
-    const pc = this.pc, burner = this.phoneUse === "burner" ? burnerOn(this.w, pc) : undefined;
+    const pc = this.pc;
     const [who, tid] = arg.split(":");
-    const r = dispatch(this.w, { verb: "call", actor: pc.id, arg, item: burner?.id });
+    const r = dispatch(this.w, { verb: "call", actor: pc.id, arg });
     if (!r.ok) { this.audio.play("nope", 0.8); this.hint(r.reason ?? ""); return; }
     const t = tid ? this.s.actors[tid] : undefined;
     const name = who === "police" || who === "bomb" ? "999" : who === "wife" ? "Shezleigh" : who === "dealer" ? "Spliff Ricky" : "Bare-Knuckle Brendan";
@@ -7506,7 +7499,7 @@ export class StadiumScene extends Phaser.Scene {
       : who === "boxer" ? [["g", "Brendan? Got a job for you.", "v_ph_gboxer"]] : [];
     this.closeSheet();
     if (who === "wife") return this.wifeCall();
-    await this.callCard(name, lines, burner ? "Burner" : "Your phone");
+    await this.callCard(name, lines, "Your phone");
   }
   callOn = false;
   /** A phone call on Grozz's own phone: the game holds still and dims, his cracked handset tips up
@@ -8163,7 +8156,7 @@ export class StadiumScene extends Phaser.Scene {
       if (d.tile) { this.hands.useTile(d.tile, b); return; }
       if (d.bag) {
         const o = ((this as any)[`bag_${d.bag}`] as Option[])[+d.i!];
-        if (o?.sheet?.kind === "phone") { this.openPhone("burner"); return; }
+        if (o?.sheet?.kind === "phone") { this.openPhone(); return; }
         if (o?.action) {
           const def = this.s.items[o.action.item ?? ""]?.def;
           const r = dispatch(this.w, o.action);
@@ -8189,7 +8182,6 @@ export class StadiumScene extends Phaser.Scene {
         this.audio.play("wear", 0.9);
         this.openWardrobe(); return;
       }
-      if (d.hs) { this.openPhone(d.hs as "own" | "burner"); return; }
       if (d.pt) { void this.placeCall(d.pt); return; }
       if (d.ph) {
         if (d.ph === "back") { this.openPhone(); return; }

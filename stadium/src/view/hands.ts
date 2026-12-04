@@ -363,7 +363,6 @@ export class Hands {
   /** What a tap on this thing does, in a word or two, and how. */
   obvious(it: Item): { say: string; go: "eat" | "use" | "hold" | "opt" | "phone"; opt?: Option } {
     const sc = this.sc, pc = sc.pc, def = defOf(it), inHand = pc.hand === it.id;
-    if (it.def === "burner") return { say: "Make a call", go: "phone" };
     if (it.def === "knife") { const o = itemOptions(sc.w, pc, it)[0]; return { say: inHand ? "Put it away" : "Get it out", go: "opt", opt: o }; }
     // At an open pipe, the bag goes in the pipe (how much is asked: stadium.ts openDose), not up his nose.
     const dz = it.def === "powder" ? doseAsk(sc.w, pc) : null;
@@ -446,7 +445,7 @@ export class Hands {
     if (el?.dataset.dropped || !it || it.loc.k === "gone") return;
     const o = this.obvious(it);
     const fail = (why?: string) => { sc.audio.play("nope", 0.8); if (why) sc.hint(why); };
-    if (o.go === "phone") { sc.openPhone("burner"); return; }
+    if (o.go === "phone") { sc.openPhone(); return; }
     if (o.go === "eat") {
       const drink = defOf(it).props.includes("liquid");
       const r = dispatch(sc.w, { verb: "consume", actor: pc.id, item: id });

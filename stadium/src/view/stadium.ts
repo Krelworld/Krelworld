@@ -358,6 +358,30 @@ export class StadiumScene extends Phaser.Scene {
     this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
     for (const h of this.handovers) h.obj?.destroy(); this.handovers = [];
     for (const im of this.blades.values()) im.destroy(); this.blades.clear();
+    for (const g of this.guts) g.spr.destroy(); this.guts = [];
+  }
+  /** Guts on the floor (owner, 4 Dec: "gut someone and their intestines gruesomely spill out"). */
+  guts: { spr: Phaser.GameObjects.Sprite; id: string; still: boolean }[] = [];
+  /** A man opened up: his insides come out at the front of him and uncoil to the floor in his blood. While he is on his
+   *  feet they come with him, at his front; when he drops they stay by the body. Drawn standing, like the head-burst, so
+   *  the 3D view stands it up in the world. */
+  gutSpill(who: Actor): void {
+    if (!this.textures.exists("fx-gutspill")) return;
+    if (!this.anims.exists("gutspill")) this.anims.create({ key: "gutspill", frames: this.anims.generateFrameNumbers("fx-gutspill", { start: 0, end: 15 }), frameRate: 8 });
+    const g = this.add.sprite(0, 0, "fx-gutspill", 0).setOrigin(0.5, 88 / 96).setDepth(1e6 - 2).setScale(0.85 * (this.P.S / PPM));
+    g.play("gutspill");
+    this.guts.push({ spr: g, id: who.id, still: false });
+    this.placeGuts(this.guts[this.guts.length - 1]);
+    // (A dozen heaps at most: the oldest goes.)
+    if (this.guts.length > 12) this.guts.shift()!.spr.destroy();
+  }
+  placeGuts(g: { spr: Phaser.GameObjects.Sprite; id: string; still: boolean }): void {
+    const a = this.s.actors[g.id];
+    if (g.still || !a) return;
+    // At his front while he stands; on the floor beside him once he's down for good.
+    const f = a.facing, k = a.dead ? 0.55 : 0.32, x = a.x + Math.cos(f) * k, y = a.y + Math.sin(f) * k + 0.02;
+    g.spr.setPosition(Math.round(this.P.sx(x, y)), Math.round(this.P.sy(x, y)));
+    if (a.dead) g.still = true;
   }
   /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
   newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
@@ -861,6 +885,11 @@ export class StadiumScene extends Phaser.Scene {
           a.play("stab", 0.5 + v * 0.5, { rate: 1.15 }); if (!this.mute(who)) a.play("gasp", 0.7, { minGap: 1.5, rate: 0.85 + Math.random() * 0.3 });
           this.spray(who.x, who.y, 0.95, e.dx, e.dy, 14, 1.3); this.spray(who.x, who.y, 0.95, -e.dx, -e.dy, 6, 0.8);
           if (mine) { this.hitStopUntil = Math.max(this.hitStopUntil, now + 80); this.kick = { x: e.dx * 5, y: e.dy * 5 }; this.trauma = Math.min(1, this.trauma + 0.3); this.buzz([15, 15, 40]); this.bark("knife", 1.2); }
+          // And out it all comes.
+          this.gutSpill(who); a.play("flesh_rip", 0.7 * (0.5 + v * 0.5), { rate: 0.8 });
+          setTimeout(() => a.play("splat", 0.5 * (0.5 + v * 0.5), { rate: 0.7 }), 900);
+          // Grozz's own: the world slows and the camera goes in for it.
+          if (mine) { this.slowUntil = Math.max(this.slowUntil, now + 1100); this.fightZoomUntil = now + 2600; }
           // He leaks where he stands until it is over.
           for (let i = 1; i <= 8; i++) setTimeout(() => { const w2 = this.s.actors[e.who]; if (w2 && !w2.splat) { this.spray(w2.x, w2.y, 0.9, Math.random() - 0.5, Math.random() - 0.5, 3, 0.5); if (i % 3 === 0) this.pools.push({ x: w2.x, y: w2.y + 0.1, r: 0.05, max: 0.35, grow: 0.25 }); } }, i * 600);
         } else if (e.part === "throat") {
@@ -1973,7 +2002,7 @@ export class StadiumScene extends Phaser.Scene {
     if (this.fp.on && this.pc) this.drawFirstPerson();
     if (this.scoped) { const r = $("scope").querySelector<HTMLElement>(".reticle"); if (r) r.style.transform = `translate(-50%, calc(-50% + ${this.scopePitch.toFixed(1)}px))`; this.scopePitch *= 0.9; }
     this.stepCine();
-    this.stepPopups();
+    for (const g of this.guts) this.placeGuts(g); this.stepPopups();
     this.stepHandovers();
     if ((this.s.tick & 15) === 0) this.updateCrowd();
     if (this.pc) { const ar = areaAt(this.pc.x, this.pc.y).id; this.hole.update(holeState(this.w), inCubicle(this.pc) && !this.pc.hiddenIn && !st.ending, ar === "pub_cubicle" || ar === "pub_toilet", this.cameras.main.zoom); }

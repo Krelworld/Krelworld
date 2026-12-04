@@ -1,0 +1,63 @@
+{
+ "name": "gut",
+ "seed": "qa-brawl",
+ "about": "Owner, 4 Dec: 'when you have a knife there should also be some scenes where you gut someone and their intestines gruesomely spill out'. Knife in hand, a fan facing Grozz, one press of the fist: the gut stab, his insides uncoil to the floor, and he bleeds out.",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "film": true,
+ "filmFps": 8,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.cycleZoom(); const pc=sc.pc, s=sc.s; Object.values(s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); window.__give('knife','hand'); const fs=Object.values(s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y)); const f=fs[0]; f.x=pc.x; f.y=pc.y+1.2; f.facing=-Math.PI/2; f.npc.face=-Math.PI/2; f.npc.plan=[{k:'wait',s:30}]; pc.facing=Math.PI/2; window.__v=f.id; fs.slice(1,6).forEach(x=>{x.x+=30;}); return 'victim '+f.name+' hand '+s.items[pc.hand].def"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v], pc=sc.pc; v.x=pc.x; v.y=pc.y+1.2; v.facing=Math.atan2(pc.y-v.y,pc.x-v.x); if(v.npc){v.npc.face=v.facing; v.npc.mode='routine'; v.npc.goal=null; v.npc.path=[];} v.moveX=v.moveY=0; return 'facing set'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.run({label:'',priority:1,action:{verb:'knife',actor:sc.pc.id,arg:'gut',target:{k:'actor',id:window.__v}}}); return 'gut'"
+  },
+  {
+   "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "spilling"
+  },
+  {
+   "do": "wait",
+   "s": 1.4
+  },
+  {
+   "do": "shot",
+   "name": "heap"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "const v=sc.s.actors[window.__v]; return 'victim dead '+!!v.dead+' gutted '+v.effects.gutted+' heaps '+sc.guts.length"
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

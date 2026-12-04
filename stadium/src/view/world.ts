@@ -55,6 +55,7 @@ export class WorldArt {
     for (const k of Object.keys(BLD_ART)) scene.load.image(`w-bld-${k}`, `world/bld-${k}.png`);
     for (const k of ["a", "b", "c"]) scene.load.image(`w-bay-${k}`, `world/bld-bay-${k}.png`);
     scene.load.spritesheet("fx-headburst", "world/fx-headburst.png", { frameWidth: 64, frameHeight: 64 });
+    scene.load.spritesheet("fx-gutspill", "world/fx-gutspill.png", { frameWidth: 64, frameHeight: 96 });
     scene.load.spritesheet("fx-explosion", "world/fx-explosion.png", { frameWidth: 128, frameHeight: 128 });
     scene.load.spritesheet("w-drinks-rack", "world/fx-drinks-rack.png", { frameWidth: 96, frameHeight: 96 });
     for (const k of ["pub", "charity", "surplus", "bookies", "hotel", "cabin", ...ROOM_WALLS]) scene.load.image(`w-wall-${k}`, `world/bld-wall-${k}.png`);

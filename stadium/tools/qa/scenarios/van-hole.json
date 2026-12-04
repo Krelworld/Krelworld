@@ -79,7 +79,7 @@
   },
   {
    "do": "eval",
-   "js": "const b = sc.s.stadium.breaches[0]; sc.pc.x = b.x + 1.5; sc.pc.y = b.y + 4; return 'on the pavement by the hole'"
+   "js": "const b = sc.s.stadium.breaches[0]; sc.pc.x = b.x + 3.4; sc.pc.y = b.y + 3.2; sc.pc.facing = Math.PI; return 'on the pavement beside the hole; smoke: ' + JSON.stringify(sc.s.stadium.smoke.filter(c => c.until > sc.s.tick).map(c => [Math.round(c.x), Math.round(c.y), c.r, Math.round((c.until - sc.s.tick)/60)]))"
   },
   {
    "do": "wait",

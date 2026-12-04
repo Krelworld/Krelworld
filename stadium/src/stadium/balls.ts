@@ -155,6 +155,14 @@ function atFeeder(pc: Actor): boolean {
   if (d > REACH) return false;
   return !sp.windows.some((wd) => dist(pc, wd.stand) < d);
 }
+/** Anywhere in front of the machine and its feeder (the station sheet's reach: owner, 4 Dec, "the circles to click it
+ *  are too small"). */
+export function atWorks(pc: Actor): boolean {
+  const sp = ballSpots();
+  if (pc.seated || pc.hiddenIn || pc.y < sp.vend.y1 - 0.2 || pc.y > sp.vend.y1 + 2.6) return false;
+  const x0 = Math.min(sp.vend.x0, sp.feeder.x0) - 0.6, x1 = Math.max(sp.vend.x1, sp.feeder.x1) + 0.6;
+  return pc.x > x0 && pc.x < x1;
+}
 const atHatch = (pc: Actor) => dist(pc, ballSpots().hatchStand) < REACH;
 const atLauncher = (pc: Actor) => dist(pc, ballSpots().launcher) < 2;
 /** The ball in his hand, if he's holding one. */
@@ -200,6 +208,25 @@ function buy(w: World, pc: Actor, kind: AnyKind): void {
   if (kind === "magnetic" && !b.magnet) {
     const mg = spawnItem(s, "magnet", { k: "ground", x: pc.x + 0.4, y: pc.y + 0.3 });
     if (canPocket(pc, mg)) moveItem(s, mg.id, { k: "pocket", a: pc.id });
+    b.magnet = mg.id;
+  }
+}
+
+/** Bought and straight into the feeder, from the station sheet: the one press for what was a window, a walk and the
+ *  feeder's button. */
+function stock(w: World, pc: Actor, kind: AnyKind): void {
+  const s = w.state, b = bs(w)!, ball = ballOf(kind);
+  if (loaded(b) >= BALLS_MAX) return refuse(w, pc, `stock_${kind}`, "The feeder's full. Three's its lot.");
+  if (pc.money < ball.price) return refuse(w, pc, `stock_${kind}`, `£${ball.price}. You've got £${Math.max(0, Math.floor(pc.money))}.`);
+  pc.money -= ball.price;
+  const it = spawnItem(s, ball.def, { k: "ground", x: pc.x, y: pc.y + 0.3 });
+  w.bus.emit({ type: "ball_bought", t: s.tick, kind, by: pc.id, item: it.id });
+  moveItem(s, it.id, { k: "gone" });
+  b.hopper.push(kind);
+  w.bus.emit({ type: "ball_loaded", t: s.tick, kind, at: "feeder", n: b.hopper.length });
+  if (kind === "magnetic" && !b.magnet) {
+    const mg = spawnItem(s, "magnet", { k: "ground", x: pc.x + 0.4, y: pc.y + 0.3 });
+    if (canPocket(pc, mg)) moveItem(s, mg.id, { k: "pocket", a: pc.id }); else if (!pc.hand) moveItem(s, mg.id, { k: "hand", a: pc.id });
     b.magnet = mg.id;
   }
 }
@@ -262,15 +289,24 @@ function actions(): SchemeAction[] {
     can: (w, pc) => (on(w) && free(w, pc) && windowAt(pc) === ball.kind ? null : "no"),
     run: (w, pc) => buy(w, pc, ball.kind),
   }));
+  // The station sheet's: buy and load in one, from anywhere in front of the machine (not on the big button: the sheet is).
+  for (const ball of BALLS) out.push({
+    id: `stock_${ball.kind}`, label: `Buy and load ${ball.name} ball £${ball.price}`, hint: "", priority: 0, sheetOnly: true,
+    can: (w, pc) => (on(w) && free(w, pc) && atWorks(pc) ? null : "no"),
+    run: (w, pc) => stock(w, pc, ball.kind),
+  });
   out.push(
     { id: "load", label: "Put ball in feeder", hint: "Sits in the hopper till you pull the lever. It takes three.", priority: 83,
       can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && ballIn(w, pc) ? null : "no"),
+      run: (w, pc) => load(w, pc, "feeder") },
+    { id: "load_any", label: "Put the ball you're holding in", hint: "", priority: 0, sheetOnly: true,
+      can: (w, pc) => (on(w) && free(w, pc) && atWorks(pc) && ballIn(w, pc) ? null : "no"),
       run: (w, pc) => load(w, pc, "feeder") },
     { id: "unload", label: "Take ball back out", hint: "Back in your hands.", priority: 0,
       can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && bs(w)!.hopper.length && !pc.hand ? null : "no"),
       run: (w, pc) => unload(w, pc) },
     { id: "lever", label: "Pull the lever", hint: "Up, over the wall, into the ground. Fired on at the next kick-off, goal kick or corner.", priority: 81,
-      can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && bs(w)!.hopper.length ? null : "no"),
+      can: (w, pc) => (on(w) && free(w, pc) && (atFeeder(pc) || atWorks(pc)) && bs(w)!.hopper.length ? null : "no"),
       run: (w) => lever(w) },
     { id: "drop", label: "Drop ball down hatch", hint: "Straight to the pitch-side magazine. No getting it back.", priority: 83,
       can: (w, pc) => (on(w) && free(w, pc) && atHatch(pc) && ballIn(w, pc) ? null : "no"),

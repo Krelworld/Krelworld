@@ -25,6 +25,8 @@ export interface Clue { id: string; note: string; mutter?: string }
 export interface Cond { id: string; /** In the notebook once the clue's known. */ clue: string; known: string; unknown: string; test: (w: World, sc: SchemeState) => string }
 export interface SchemeAction {
   id: string; label: string; hint: string; priority: number;
+  /** Pressed from a station sheet only: never in the list or on the big button. */
+  sheetOnly?: boolean;
   /** Null: it's on offer. Anything else: not here, not now. */
   can: (w: World, pc: Actor, sc: SchemeState) => string | null;
   /** (`act`: the action as dispatched, for an amount chosen on a sheet.) */
@@ -135,7 +137,7 @@ export function stepSchemes(w: World): void {
 /** What a scheme adds to what Grozz can do just here. */
 export function schemeOptions(w: World, pc: Actor): { label: string; priority: number; arg: string }[] {
   const out: { label: string; priority: number; arg: string }[] = [];
-  for (const d of live(w)) { const sc = schemeState(w, d.id)!; for (const a of d.actions) if (a.can(w, pc, sc) === null) out.push({ label: a.label, priority: a.priority, arg: `${d.id}:${a.id}` }); }
+  for (const d of live(w)) { const sc = schemeState(w, d.id)!; for (const a of d.actions) if (!a.sheetOnly && a.can(w, pc, sc) === null) out.push({ label: a.label, priority: a.priority, arg: `${d.id}:${a.id}` }); }
   return out;
 }
 export function schemeHint(arg: string | undefined): string {

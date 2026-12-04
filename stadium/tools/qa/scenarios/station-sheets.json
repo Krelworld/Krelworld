@@ -1,0 +1,160 @@
+{
+ "name": "station-sheets",
+ "seed": "qa-station",
+ "about": "Owner, 4 Dec: 'audit the hydration pipes and the ball machine. I still feel like maybe the circles to click it are too small and it's awkward to do all that clicking to use it.' Both used by taps only, as a player would: one tap on the ball machine (anywhere on it) opens its sheet; two balls chosen (each bought and loaded in one); the lever. One tap on the plant opens both pipes; powder chosen for HOME, two lines; he walks the step and it goes in. Every tap counted.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "film": true,
+ "filmFps": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.pc.money = 400; window.__give('powder','pocket'); window.__give('ronson_filth','pocket'); window.__taps = 0; return 'money, powder, filth'"
+  },
+  {
+   "do": "walk",
+   "x": -27.4,
+   "y": 68.4,
+   "r": 0.5,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "the-corner"
+  },
+  {
+   "do": "tap",
+   "x": -29.4,
+   "y": 64.3
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; return 'TAP 1 the machine: at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' sheet '+sc.sheetKind"
+  },
+  {
+   "do": "shot",
+   "name": "ball-sheet"
+  },
+  {
+   "do": "click",
+   "sel": "[data-stock=\"decoy\"]"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; return 'TAP 2 decoy: hopper '+sc.s.stadium.balls.hopper.join(',')+' money '+sc.pc.money"
+  },
+  {
+   "do": "click",
+   "sel": "[data-stock=\"exploding\"]"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; return 'TAP 3 exploding: hopper '+sc.s.stadium.balls.hopper.join(',')+' money '+sc.pc.money"
+  },
+  {
+   "do": "shot",
+   "name": "two-in-the-feeder"
+  },
+  {
+   "do": "click",
+   "sel": "[data-sact=\"balls:lever\"]"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; return 'TAP 4 lever: transit '+sc.s.stadium.balls.transit.length+' sheet '+sc.sheetKind"
+  },
+  {
+   "do": "shot",
+   "name": "lever-pulled"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "eval",
+   "js": "return 'before the plant tap: cine '+!!sc.cine+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)"
+  },
+  {
+   "do": "tap",
+   "x": -24.6,
+   "y": 64.6
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; return 'TAP 5 the plant: at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' sheet '+sc.sheetKind"
+  },
+  {
+   "do": "shot",
+   "name": "plant-sheet"
+  },
+  {
+   "do": "click",
+   "sel": ".pcol [data-pp=\"home\"][data-def=\"powder\"]"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; return 'TAP 6 powder for HOME: sheet '+sc.sheetKind"
+  },
+  {
+   "do": "shot",
+   "name": "dose"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"2\"]"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "window.__taps++; const v = sc.s.stadium.schemes.special.vars; return 'TAP 7 two lines: in_home '+v.in_home+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' taps in all '+window.__taps"
+  },
+  {
+   "do": "shot",
+   "name": "in-it-goes"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}

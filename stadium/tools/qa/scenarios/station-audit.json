@@ -1,0 +1,28 @@
+{
+ "name": "station-audit",
+ "seed": "qa-station",
+ "about": "Owner, 4 Dec: 'audit the hydration pipes and the ball machine. I still feel like maybe the circles to click it are too small and it's awkward to do all that clicking to use it.' Measured: each tap target's size on screen in points (drawn as outlines), and both machines used by taps and the main button only, as a player would, counting taps.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); sc.pc.money = 400; window.__give('powder','pocket'); window.__give('ronson_filth','pocket'); return 'money and powder'" },
+  { "do": "walk", "x": -27.4, "y": 67.2, "r": 0.5, "max": 40 },
+  { "do": "wait", "s": 1.5 },
+  { "do": "eval", "js": "const P=sc.P,cam=sc.cameras.main,d=window.devicePixelRatio||1; const pt=(x,y,z=0)=>[(P.sx(x,y)-cam.worldView.x)*cam.zoom/d,(P.sy(x,y,z)-cam.worldView.y)*cam.zoom/d]; const box=(x,y,r,h0,h1,col,lab)=>{const a=pt(x,y,h1),b=pt(x,y,h0),rr=r*P.S*cam.zoom/d; const e=document.createElement('div'); e.className='qaBox'; e.style.cssText=`position:fixed;left:${a[0]-rr}px;top:${a[1]-rr}px;width:${2*rr}px;height:${b[1]-a[1]+2*rr}px;border:2px solid ${col};border-radius:${rr}px;z-index:9999;pointer-events:none;font:bold 9px sans-serif;color:${col}`; e.textContent=lab; document.body.appendChild(e); return Math.round(2*rr)+'pt wide';}; const out=[]; out.push('S '+P.S+' zoom '+cam.zoom.toFixed(2)+' dpr '+d+' metre='+Math.round(P.S*cam.zoom/d)+'pt'); const w=[['exploding',-30.3],['magnetic',-29.7],['decoy',-29.1],['chocolate',-28.5]]; for(const [k,x] of w){const a=pt(x,65.5),b=pt(x+0.6,65.5); out.push(k+' window gap '+Math.round(b[0]-a[0])+'pt');} out.push('home hatch '+box(-25.15,65.3,0.62,0.35,1.45,'#0f0','HOME')); out.push('away hatch '+box(-24.05,65.3,0.62,0.35,1.45,'#f0f','AWAY')); return out.join(' | ')" },
+  { "do": "shot", "name": "targets" },
+  { "do": "eval", "js": "document.querySelectorAll('.qaBox').forEach(e=>e.remove()); return 'main button: '+document.getElementById('act').textContent" },
+  { "do": "tap", "x": -29.1, "y": 64.3 },
+  { "do": "wait", "s": 2.5 },
+  { "do": "eval", "js": "return 'after tap on decoy window: at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' main: '+document.getElementById('act').textContent+' | hint: '+(document.getElementById('hint')?.textContent||'')+' | sheet open '+!document.getElementById('sheet').hidden" },
+  { "do": "shot", "name": "tapped-window" },
+  { "do": "tap", "x": -29.1, "y": 64.3 },
+  { "do": "wait", "s": 2.5 },
+  { "do": "eval", "js": "return 'second tap: at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' main: '+document.getElementById('act').textContent" },
+  { "do": "shot", "name": "second-tap-window" },
+  { "do": "tap", "x": -25.15, "y": 65.2 },
+  { "do": "wait", "s": 2.5 },
+  { "do": "eval", "js": "return 'tap on HOME hatch: at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' main: '+document.getElementById('act').textContent+' | sheet open '+!document.getElementById('sheet').hidden+' | hint '+(document.getElementById('hint')?.textContent||'')" },
+  { "do": "shot", "name": "tapped-hatch" }
+ ]
+}

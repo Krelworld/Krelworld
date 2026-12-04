@@ -82,6 +82,35 @@ is needed). The owner asked: "Deploy, and then work on the things which you didn
   to the point tapped, often behind it). The same thing again: he goes to its front. A contraption (the van, the
   barriers, the pigeons, the board) is never set off by one tap: the first says what it will do, the second does it.
 
+**The stations, 4 Dec (late): the pipes and the ball machine** (owner: "audit the hydration pipes and the ball machine.
+I still feel like maybe the circles to click it are too small and it's awkward to do all that clicking to use it. Can
+you look up a clean and intuitive way to make it usable with the UI?")
+- *Audit* (`station-audit.json`, measured on the phone-sized screen at the normal zoom, 64 points a metre): the ball
+  machine's four windows were 37 points apart (Apple's floor for a target is 44); which ball he could buy depended on
+  where he stopped; one ball was about seven taps at three places (a card, a walk, Buy, a walk, Put in, Pull). A tap
+  on the HOME hatch before "Look at the pipes" opened an unrelated item card.
+- *What the research said* (a direct tap on the thing, Stardew-style, plus a labelled contextual button for what is
+  near; targets at least 44 points; say the specific verb): one tap on a station, one sheet that does the lot.
+- *Built* (`view/stadium.ts stationAt / goStation / openWorks / openPlant / plantPut`, `stadium/balls.ts atWorks,
+  stock_*, load_any`, `stadium/scheme_special.ts plantChoices`, `stadium/context.ts`, `stadium/schemes.ts sheetOnly`):
+  a tap anywhere on either cabinet (not a hatch, not a window) walks him to it and opens its sheet; no card first.
+  The ball machine's sheet: the feeder's three slots, the four balls as big cards with price and what each does, a
+  press buys and loads in one, and a full-width "Pull the lever: send all 2". The plant's: HOME and VISITORS side by
+  side, everything on him that goes in under each with what it does to that side, what is already in a pipe; a
+  choice walks him the step to that hatch and it goes in (powder asks how many lines first). The look at the pipes
+  comes with opening it. Near either, "Use the pipes" / "Use the ball machine" is on the list (and the big button
+  when nothing more direct is: stood at a window or hatch, Buy and Put in are still one press).
+- *Counted* (`station-sheets.json`, taps only): two balls and the lever, four taps (was about thirteen); powder into
+  England's pipe, three taps, with the payoff cut-away after. Test `stations.test.ts`.
+
+**The critic's first round on the second list** (see CRITIC_LOG): built after it: the first pint says the owner's
+own words ("Mmm. Lovely piss and shit."), the others later; the sprayed pool twice the size with a splash round it;
+a fifth bag column peeks in at the edge; the side gate's tip waits for the steward's bubble to go; Grozz's line waits
+while a chain strap is up; a white flash from the van's blast held over the wall's rebuild (it went black for two
+frames); the statue moved off the side gate's approach. Left: a copper beside a hunt kill only shows "?" (there is
+no running-away behaviour in the street, only for footballers); a steward's repeated "?" and the BEING WATCHED badge
+flickering; the smoke column after the van.
+
 **Not done, for the owner**
 - Weapons and snaps send for the police and end the day; a fist earns the custody cabin. That is the severity scale
   as designed; whether it should be gentler is the owner's call.

@@ -712,6 +712,22 @@
   /* The pipes' sheets carry their pipe's colour: HOME blue, VISITORS red, as on the plant's plates. */
   #sheet h2.pipe-home { background: #1b3a8a; color: #ffffff; }
   #sheet h2.pipe-away { background: #c8102e; color: #ffffff; }
+  /* The stations (plant, ball machine): big targets, one sheet each. */
+  .pcols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
+  .pcol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .pcol h3 { margin: 0; padding: 8px 8px 7px; font: 800 17px/1 var(--display); letter-spacing: .04em; color: #fff; border: 2px solid #000; }
+  .pcol h3 small { display: block; margin-top: 4px; font: 600 11px/1.2 var(--body); letter-spacing: 0; text-transform: none; opacity: .9; }
+  .pcol h3.pipe-home { background: #1b3a8a; } .pcol h3.pipe-away { background: #c8102e; }
+  .pcol .ware { min-height: 64px; width: 100%; }
+  .pcol p.dim { margin: 4px 2px; font-size: 13px; }
+  .sheet .pcol button.ware, .sheet > button.ware { display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; align-items: center; text-align: left; text-transform: none; }
+  .feed { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+  .feed small { font: 700 11px/1 var(--body); color: #b9b3a2; text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
+  .feed u { width: 46px; height: 46px; display: grid; place-items: center; border: 2px dashed #4a4a58; border-radius: 8px; text-decoration: none; font: 700 10px/1 var(--body); color: #8a8a96; }
+  .feed u.on { border: 2px solid var(--gold, #f2c94c); background: #1d2d4b; }
+  .feed u.gone { border-style: solid; }
+  #sheet button.lever { width: 100%; min-height: 56px; margin-top: 10px; font-size: 18px; }
+  #sheet button.lever[disabled] { opacity: .45; }
   .ware .nm { font-family: var(--body) !important; }
   #cineCap { font-family: var(--display) !important; font-size: 26px; text-shadow: 3px 3px 0 #000; width: max-content; max-width: 92vw; text-align: center; }
   @media (max-width: 520px) { #cineCap { font-size: 15px; line-height: 1.3; } }
@@ -873,7 +889,7 @@
   .sheet .tabs .x { min-width: 44px; padding: 0; font: 400 20px/1 var(--body) !important; color: #8f9bab; }
   /* Pockets. */
   .sheet .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .sheet .tiles.strip { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 24px) / 4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 0 6px; scrollbar-width: none; }
+  .sheet .tiles.strip { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 24px) / 4.4); /* (a fifth column peeks in at the edge: it reads as something you swipe. Critic, 4 Dec) */ overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 0 6px; scrollbar-width: none; }
   .sheet .tiles.strip::-webkit-scrollbar { display: none; }
   .sheet .tiles.strip .tile { scroll-snap-align: start; }
   .sheet .tiles .tile.none { pointer-events: none; }

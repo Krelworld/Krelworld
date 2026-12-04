@@ -323,7 +323,7 @@ export const QF_FURNITURE: Furniture[] = [
   f("parkedcar", 47.6, 77.6, 4.6, 1.8, true), f("parkedcar", 36.5, 77.6, 4.6, 1.8, true), f("parkedcar", 57.2, 77.6, 4.6, 1.8, true),
   // The street: trees in grates along the approach, a statue, bin bags and pavement boards.
   ...[-45.5, -32.5, -19.5, 19.5, 32.5, 45.5].map((x) => f("tree", x, 59.4, 0.5, 0.5, true, undefined, 3)),
-  f("statue", -44, 53.2, 1.3, 1.0, true, undefined, 3),
+  f("statue", -51, 53.2, 1.3, 1.0, true, undefined, 3), // (west of the side gate's approach, not in it: it hid the SIDE GATE lettering. Critic, 4 Dec)
   /* (-23, 78.8: gone, 4 Dec, noise at the start) */ f("binbags", 6, 72.9, 1.3, 0.6, false), f("binbags", 50, -59.2, 1.3, 0.6, false),
   f("aboard", -50.5, 81.6, 0.8, 0.4, false), f("aboard", -7.5, 73.4, 0.8, 0.4, false),
 ];

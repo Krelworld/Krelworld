@@ -148,6 +148,25 @@ export function pipeChoices(w: World, pc: Actor): { pipe: Pipe; side: string; it
   }
   return items.length ? { pipe, side: sideName(w, teamOf(pipe)), items } : null;
 }
+/** The plant's station sheet (owner, 4 Dec: "the circles to click it are too small and it's awkward to do all that
+ *  clicking"): both pipes at once, from anywhere in front of the plant. For each: whose drinks, what's in it already,
+ *  and everything on him that would go in, with what it would do there. The view walks him to the hatch chosen. */
+export function plantChoices(w: World, pc: Actor): { pipe: Pipe; side: string; full: string | null; items: { def: string; name: string; arg: string; does: string; lines?: number }[] }[] | null {
+  const sc = w.state.stadium?.schemes?.special;
+  if (!sc || !DEF.on() || !nearPlant(w, pc)) return null;
+  const l = offerable(w, pc);
+  // (HOME first: it is the left hatch, and the left column.)
+  return (["home", "away"] as Pipe[]).map((pipe) => {
+    const inIt = sc.vars[`in_${pipe}`], seen = new Set<string>(), items: { def: string; name: string; arg: string; does: string; lines?: number }[] = [];
+    if (!inIt) for (const it of l) {
+      if (seen.has(it.def)) continue;
+      seen.add(it.def);
+      const k = tokenIdx(it), arg = `special:put_${pipe}${it.def === l[0].def ? "" : `_${k}`}`;
+      items.push({ def: it.def, name: TOKENS[k - 1].name, arg, does: specialHint(w, pc, arg) ?? "", ...(it.def === "powder" ? { lines: linesOf(it) } : {}) });
+    }
+    return { pipe, side: sideName(w, teamOf(pipe)), full: inIt ? TOKENS[inIt - 1].name : null, items };
+  });
+}
 /** By the plant (a few strides of its front), with the plant still working: a tap here is about the pipes, never a
  *  line up his own nose (owner, 4 Dec: "coke never snorted by a tap near a pipe"). */
 export function nearPlant(w: World, pc: Actor): boolean {
@@ -303,7 +322,7 @@ const at = (w: World, pc: Actor, sc: SchemeState) => (pc.id === w.state.stadium!
 function actions(): SchemeAction[] {
   const out: SchemeAction[] = [
     { id: "look", label: "Look at the pipes", hint: "A proper look at where they go.", priority: 78,
-      can: (w, pc, sc) => (!sc.clues.pipes && at(w, pc, sc) ? null : "no"),
+      can: (w, pc, sc) => (!sc.clues.pipes && (at(w, pc, sc) || (pc.id === w.state.stadium!.pc && nearPlant(w, pc))) ? null : "no"),
       run: (w, pc, sc) => {
         learn(w, DEF, sc, "pipes");
         // Said plainly, once, where the tick for a condition goes.

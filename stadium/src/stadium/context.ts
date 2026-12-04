@@ -1,7 +1,8 @@
 // What the player could do right now, given where he is and what he holds.
 // The view shows the best one on the action button and the rest in a list.
 import { schemeOptions } from "./schemes";
-import { doseAsk, nearPlant } from "./scheme_special";
+import { doseAsk, nearPlant, plantChoices, plantSpots } from "./scheme_special";
+import { atWorks, ballSpots } from "./balls";
 import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { sharpInHand } from "./knife";
@@ -39,7 +40,7 @@ export interface Option {
   priority: number;
   action?: Action;
   /** Opens a sheet instead of acting straight away. */
-  sheet?: { kind: "shop" | "bribe" | "bet" | "report" | "loot" | "phone" | "scope" | "rumour" | "pipe"; who: string };
+  sheet?: { kind: "shop" | "bribe" | "bet" | "report" | "loot" | "phone" | "scope" | "rumour" | "pipe" | "plant" | "balls"; who: string };
 }
 
 // (A country or somebody's name keeps its capital: "Put on the England playing kit".)
@@ -125,6 +126,15 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (hand0 && !pc.seated && can(hand0, "wear") && hand0.loc.k !== "worn") push(`Put on the ${lc(itemName(hand0))}`, 9, { verb: "wear", ...base, item: hand0.id });
   // What an authored scheme adds, just here.
   if (!pc.seated) for (const o of schemeOptions(w, pc)) push(o.label, o.priority, { verb: "scheme", ...base, arg: o.arg });
+  // The two stations in the yard corner: one big button each, opening a sheet that does the lot (owner, 4 Dec: "the
+  // circles to click it are too small and it's awkward to do all that clicking to use it").
+  if (!pc.seated && !pc.heldBy && pc.id === s.stadium?.pc) {
+    const pl = !!plantChoices(w, pc), bw = !!s.stadium?.balls && atWorks(pc), sp = ballSpots();
+    // (Both in reach by the feeder: the nearer is the big button.)
+    const plantNearer = Math.abs(pc.x - plantSpots().cx) < Math.abs(pc.x - (Math.min(sp.vend.x0, sp.feeder.x0) + Math.max(sp.vend.x1, sp.feeder.x1)) / 2);
+    if (pl) out.push({ label: "Use the pipes", priority: !bw || plantNearer ? 76 : 75.5, sheet: { kind: "plant", who: pc.id } });
+    if (bw) out.push({ label: "Use the ball machine", priority: !pl || !plantNearer ? 76 : 75.5, sheet: { kind: "balls", who: pc.id } });
+  }
   // The drayman's filling hose, and the drain beside it.
   if (hasBeerLine() && !pc.seated && (s.stadium!.beer?.hose ?? "lorry") === "lorry" && Math.hypot(hoseAt().x - pc.x, hoseAt().y - pc.y) < 2.2) push("Hose into the drain", 77, { verb: "hose", ...base });
   // The custody steward's form, while you're being held in the cabin.

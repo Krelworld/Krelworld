@@ -19,7 +19,8 @@ import type { TeamIdx } from "../football/types";
 import { playing } from "../football/util";
 import { Announcer } from "../stadium/announcer";
 import { isNaked } from "../stadium/naked";
-import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantSpots as plantAt } from "../stadium/scheme_special";
+import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantChoices, plantSpots as plantAt } from "../stadium/scheme_special";
+import { atWorks, BALLS, BALLS_MAX, ballDoes, ballSpots, ballsView } from "../stadium/balls";
 import { Drain } from "./drain";
 import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
@@ -59,7 +60,7 @@ import { drawPranks, prankEvent } from "./prankView";
 import { RUMOURS, type RumourKind } from "../stadium/belief";
 import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
-import { notebook, schemeThings } from "../stadium/schemes";
+import { notebook, schemeOptions, schemeThings } from "../stadium/schemes";
 import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
 import { badges, pending, sideName } from "../stadium/fstates";
 import { EXTRAS, setExtras } from "../stadium/context";
@@ -2122,12 +2123,12 @@ export class StadiumScene extends Phaser.Scene {
   lastBark = 0; barked: string[] = [];
   dragFor: unknown = null; dragSaid = new Set<string>(); dragSince = 0; dragAt = -1e9;
   /** The player mouths off: a voiced line from one pool, with a bubble over his head. */
-  bark(kind: string, chance = 1, force = false): void {
+  bark(kind: string, chance = 1, force = false, first = false): void {
     const now = performance.now(), pool = PC_LINES[kind];
     // Not every punch gets a line: one in three, five seconds apart, and never one of his last three.
     if (!pool?.length || (!force && (now - this.lastBark < 5000 || Math.random() > chance * 0.5))) return;
     if (force && now - this.lastBark < 1200) return;
-    let pickI = Math.floor(Math.random() * pool.length);
+    let pickI = first ? 0 : Math.floor(Math.random() * pool.length);
     for (let k = 0; k < pool.length && this.barked.includes(pool[pickI][0]); k++) pickI = (pickI + 1) % pool.length;
     const [text, clip] = pool[pickI];
     this.barked.push(text); if (this.barked.length > Math.min(3, pool.length - 1)) this.barked.shift();
@@ -2141,6 +2142,7 @@ export class StadiumScene extends Phaser.Scene {
     return !!pc && Object.values(pc.worn).some((id) => id && ["dress", "wig", "long_wig"].includes(s.items[id]?.def));
   }
   canopy: Phaser.GameObjects.Image | null = null;
+  sewageSaid = false;
   /** How far above the ground someone is drawn, in metres. */
   liftOf(a: Actor): number {
     // Kept within a screen of the ground (the camera follows your feet): the shadow tells the height.
@@ -4017,7 +4019,10 @@ export class StadiumScene extends Phaser.Scene {
     // Speech bubbles near the player.
     // (Only while he's in the picture: with the broadcast on the pitch, his bubble was pinned to the corner under
     // the speed buttons.)
-    const pcTalk = this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet && onScreen(pc.x, pc.y) ? this.pcLine.text : null;
+    // (While a chain strap is up his line waits, then has its full time: the strap and "ME EYEBROWS!" came together. Critic, 4 Dec.)
+    const strapUp = !$("chainStrap").hidden;
+    if (strapUp && this.pcLine && this.pcLine.until > performance.now()) this.pcLine.until = Math.max(this.pcLine.until, performance.now() + 1600);
+    const pcTalk = !strapUp && this.pcLine && this.pcLine.until > performance.now() && pc && !pc.hiddenIn && !this.afterparty.quiet && onScreen(pc.x, pc.y) ? this.pcLine.text : null;
     // Nearest first (you, then whoever's closest), at most six, and never on top of each other.
     const near0 = (a: Actor) => (pc ? Math.hypot(a.x - pc.x, a.y - pc.y) : 0);
     // What gets a full bubble (GTA and Hitman subtitle only what's aimed at you or matters; The Sims
@@ -4028,7 +4033,7 @@ export class StadiumScene extends Phaser.Scene {
     const cut = this.cine?.focus;
     const nearC = (a: Actor) => (cut ? Math.hypot(a.x - cut.x, a.y - cut.y) : near0(a));
     // (Nor over the pipes' sheets: a passer-by's line lay across the dose sheet. Critic, 4 Dec.)
-    const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose";
+    const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose" || this.sheetKind === "plant" || this.sheetKind === "balls";
     const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman
@@ -5237,7 +5242,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   // ---- The beer line, the sick, and the one cutscene (a line broken is worth a look; everything else just happens). ----
   beerG?: Phaser.GameObjects.Graphics;
-  spews: { x: number; y: number; t0: number }[] = [];
+  spews: { x: number; y: number; t0: number; big?: boolean }[] = [];
   /** Projectile vomit in the air: from (x, y), along dir, for a second and a bit. */
   jets: { x: number; y: number; dir: number; t0: number }[] = [];
   /** (`long`: a payoff that needs its time on screen, the special ball going off: up to four seconds.) */
@@ -5319,11 +5324,12 @@ export class StadiumScene extends Phaser.Scene {
       case "lorry_no": this.pcLine = { text: "Not while he's stood there.", until: now + 2400 }; a.play("nope", 0.7); break;
       case "hose_no": this.pcLine = { text: "Not while he's stood there.", until: now + 2400 }; a.play("nope", 0.7); break;
       case "kegs_foul": if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 20) a.play("keg_slip", 0.4, { rate: 0.7 }); break;
-      case "sewage_relish": this.bark("sewage", 1, true); break;
+      // (The first pint, the owner's own words: "mmm, lovely piss and shit". The others for a second.)
+      case "sewage_relish": this.bark("sewage", 1, true, !this.sewageSaid); this.sewageSaid = true; break;
       case "spew": {
         // His own, after the vat: a jet out of him, a good three metres, landing as the pool (owner, 4 Dec: "projectile
         // vomiting"). The pool comes where it lands, as the jet gets there.
-        if (e.jet) { this.jets.push({ x: e.fx, y: e.fy, dir: e.dir, t0: now }); this.cameras.main.shake(260, 0.004); const who0 = s.actors[e.who]; if (who0) this.react.set(who0.id, { sheet: "hit", at: now, dur: 1100 }); setTimeout(() => { this.spews.push({ x: e.x, y: e.y, t0: performance.now() }); this.spews.push({ x: (e.x + e.fx) / 2, y: (e.y + e.fy) / 2, t0: performance.now() }); }, 380); }
+        if (e.jet) { this.jets.push({ x: e.fx, y: e.fy, dir: e.dir, t0: now }); this.cameras.main.shake(260, 0.004); const who0 = s.actors[e.who]; if (who0) this.react.set(who0.id, { sheet: "hit", at: now, dur: 1100 }); setTimeout(() => { this.spews.push({ x: e.x, y: e.y, t0: performance.now(), big: true }); this.spews.push({ x: (e.x + e.fx) / 2, y: (e.y + e.fy) / 2, t0: performance.now() }); }, 380); }
         else this.spews.push({ x: e.x, y: e.y, t0: now });
         if (this.spews.length > 40) this.spews.shift();
         const d = pc ? Math.hypot(pc.x - e.x, pc.y - e.y) : 99;
@@ -5354,7 +5360,9 @@ export class StadiumScene extends Phaser.Scene {
     // What's been brought back up, where it landed.
     this.spews = this.spews.filter((q) => now - q.t0 < 50000);
     for (const q of this.spews) {
-      const k = Math.min(1, (now - q.t0) / 500), f = 1 - Math.max(0, (now - q.t0 - 38000) / 12000), x = P.sx(q.x, q.y), y = P.sy(q.x, q.y);
+      const k = Math.min(1, (now - q.t0) / 500) * (q.big ? 2.1 : 1), f = 1 - Math.max(0, (now - q.t0 - 38000) / 12000), x = P.sx(q.x, q.y), y = P.sy(q.x, q.y);
+      // (The jet's: a good splash of it, with what splashed out round the edge. Critic, 4 Dec: the landing was a small puddle.)
+      if (q.big) for (let i = 0; i < 9; i++) { const a = i * 0.7 + q.x, rr = P.S * (0.55 + (i % 3) * 0.22) * k * 0.62; g.fillStyle(i % 2 ? 0x8a7a2a : 0x5a4a16, 0.75 * f).fillCircle(x + Math.cos(a) * rr * 1.25, y + Math.sin(a) * rr * 0.5, P.S * (0.05 + (i % 3) * 0.025)); }
       g.fillStyle(0x4a3a12, 0.55 * f).fillEllipse(x, y, P.S * 0.95 * k, P.S * 0.42 * k);
       g.fillStyle(0x8a7a2a, 0.8 * f).fillEllipse(x - P.S * 0.08, y, P.S * 0.6 * k, P.S * 0.26 * k);
       g.fillStyle(0xb8a84a, 0.8 * f).fillCircle(x + P.S * 0.22 * k, y - P.S * 0.05, P.S * 0.07).fillCircle(x - P.S * 0.3 * k, y + P.S * 0.06, P.S * 0.05);
@@ -5496,6 +5504,14 @@ export class StadiumScene extends Phaser.Scene {
     if (e.rig === "burger" && e.hole) {
       a.play("wall_crash", 1); a.play("gas_whoomph", 0.8, { rate: 0.8 }); this.cameras.main.shake(400, 0.012); this.trauma = Math.min(1, this.trauma + 0.5);
       this.boom(e.x, e.y + 0.6, 4.5, 0.5);
+      // A white flash from the blast, held while the wall is built again with the hole in it (the 3D world rebuilds,
+      // and for a frame or two it was black: critic, 4 Dec). The timers run late if the rebuild stalls, so it holds.
+      if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 30) {
+        const fl = document.createElement("div");
+        fl.style.cssText = "position:fixed;inset:0;background:#fff8e8;opacity:.94;pointer-events:none;z-index:4;transition:opacity .5s ease-out";
+        document.body.appendChild(fl);
+        setTimeout(() => setTimeout(() => { fl.style.opacity = "0"; setTimeout(() => fl.remove(), 700); }, 250), 120);
+      }
       // (The picture leans to it: the point of the bang is the way in it's made.)
       if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 22) this.lookAt = { x: e.x, y: e.y, until: now + 3200, max: 9 };
       if (pc && Math.hypot(pc.x - e.x, pc.y - e.y) < 30) setTimeout(() => { this.pcLine = { text: ["There's a door. Sort of.", "Ooh. Shortcut.", "That's me in, then."][Math.floor(Math.random() * 3)], until: performance.now() + 2400 }; }, 1300);
@@ -6161,6 +6177,7 @@ export class StadiumScene extends Phaser.Scene {
     if (opt.action?.verb === "scheme" && /^special:put_(home|away)$/.test(opt.action.arg ?? "") && opt.action.amount === undefined && !(opt as { chosen?: boolean }).chosen && (pipeChoices(this.w, this.pc)?.items.length ?? 0) > 1) { this.openPipe(); return; }
     if (opt.action?.verb === "scheme" && opt.action.amount === undefined) { const dz = doseAsk(this.w, this.pc); if (dz && opt.action.arg === dz.arg) { this.openDose(dz); return; } }
     if (opt.sheet?.kind === "pipe") { this.goPipe(); return; }
+    if (opt.sheet?.kind === "plant" || opt.sheet?.kind === "balls") { this.goStation(opt.sheet.kind); return; }
     if (opt.sheet?.kind === "scope") { this.enterScope(); return; }
     if (opt.sheet?.kind === "phone") { this.openPhone(); return; }
     if (opt.sheet) { const k = opt.sheet.kind; k === "shop" ? this.openShop(opt.sheet.who, true) : k === "bet" ? (this.greet(opt.sheet.who), this.openBet()) : k === "rumour" ? this.openRumour(opt.sheet.who) : k === "report" ? this.openReport() : k === "loot" ? this.openLoot(opt.sheet.who) : this.openBribe(opt.sheet.who); return; }
@@ -6776,6 +6793,8 @@ export class StadiumScene extends Phaser.Scene {
    *  and he stays put. The same thing again: he goes to the front of it, and a contraption is set off. The ground:
    *  he walks there. */
   tapWorld(gx: number, gy: number, hit: { who: Actor | null; act?: (() => void) | null } | null): void {
+    // (The two stations: one tap anywhere on either does it, no card first. Its sheet says what everything does.)
+    { const st = !hit?.who ? this.stationAt(gx, gy) : null; if (st) { this.goStation(st); return; } }
     const look = !hit?.who ? this.whatsThat(gx, gy) : null, fresh = !!look && this.lookFresh;
     if (hit?.act) { hit.act(); return; }
     if (!hit && this.tapThing(gx, gy)) return;
@@ -7212,10 +7231,78 @@ export class StadiumScene extends Phaser.Scene {
     // (What it does on the pitch: football/ai.ts rageOf. Wired, they go round lumping theirs; out for blood, the referee too.)
     const who = sideName(this.w, eng ? 0 : 1);
     const what = ["", `${who} wired till half-time, lumping people.`, `${who} wired all match, lumping people.`, `${who} out for blood all match. The referee too.`, "The same as three, and none left for you."];
-    const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All 4 lines." : `${n} line${n > 1 ? "s" : ""}.`} ${what[n]}</button>`).join("");
+    const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-dp="${dz.pipe}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All 4 lines." : `${n} line${n > 1 ? "s" : ""}.`} ${what[n]}</button>`).join("");
     this.sheet("dose", `<h2 class="pipe-${dz.pipe}">Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
   }
 
+
+  // ---------- The stations (owner, 4 Dec: "the circles to click it are too small and it's awkward to do all that
+  // clicking to use it"). One tap anywhere on the plant or the ball machine walks him to it and opens one sheet that
+  // does the lot; every choice on it says what it does. The old way (stand at a hatch or a window) still works.
+  /** Which station a tap on the picture is on: anywhere on either cabinet, not a hatch or a window. */
+  stationAt(gx: number, gy: number): "plant" | "balls" | null {
+    const st = this.s.stadium, pc = this.pc;
+    if (!st || !pc || pc.seated || pc.hiddenIn || pc.heldBy || this.inCab()) return null;
+    const on = (x0: number, x1: number, y1: number, h: number) => { const cx = (x0 + x1) / 2, [rx, ry] = this.tapRel(gx, gy, cx, y1); return Math.abs(rx - cx) < (x1 - x0) / 2 + 0.35 && ry > y1 - h - 1.4 && ry < y1 + 1.0; };
+    const sc = st.schemes?.special;
+    if (sc && !sc.vars.off && plantAt() && Math.hypot(pc.x - plantAt().cx, pc.y - plantAt().y1) < 30) { const sp = plantAt(); if (on(sp.x0, sp.x1, sp.y1, 1.8)) return "plant"; }
+    if (st.balls) { const b = ballSpots(); if (Math.hypot(pc.x - b.feedStand.x, pc.y - b.feedStand.y) < 30 && on(Math.min(b.vend.x0, b.feeder.x0), Math.max(b.vend.x1, b.feeder.x1), b.vend.y1, b.vend.h)) return "balls"; }
+    return null;
+  }
+  /** Walk to the station (unless he's at it) and open its sheet. */
+  goStation(kind: "plant" | "balls"): void {
+    const pc = this.pc, here = kind === "plant" ? !!plantChoices(this.w, pc) && Math.abs(pc.x - plantAt().cx) < 2.2 : atWorks(pc);
+    const open = () => (kind === "plant" ? this.openPlant() : this.openWorks());
+    if (here) { open(); return; }
+    this.closeSheet();
+    const to = kind === "plant" ? plantAt().front : ballSpots().feedStand;
+    this.setWalk(to.x, to.y);
+    if (this.walkTo) this.walkTo.then = { x: to.x, y: to.y, r: 0.6, go: open };
+  }
+  /** Both pipes on one sheet: whose drinks each goes to, what's in it, and everything on him for it. */
+  openPlant(): void {
+    const pc = this.pc;
+    if (!pipesKnown(this.w)) { const r = dispatch(this.w, { verb: "scheme", actor: pc.id, arg: "special:look" }); if (!r.ok) return; }
+    const ch = plantChoices(this.w, pc);
+    if (!ch) return;
+    const take = schemeOptions(this.w, pc).some((o) => o.arg === "special:take");
+    const col = (c: (typeof ch)[number]) => {
+      const head = `<h3 class="pipe-${c.pipe}">${c.pipe === "home" ? "HOME" : "VISITORS"}<small>${esc(c.side)} drink it</small></h3>`;
+      if (c.full) return `<section class="pcol">${head}<p class="dim">${esc(c.full)} in it. Nothing more till they've drunk it.</p></section>`;
+      if (!c.items.length) return `<section class="pcol">${head}<p class="dim">Nothing on you for it.</p></section>`;
+      return `<section class="pcol">${head}${c.items.map((it) => `<button class="ware swap pipe" data-plant="${esc(it.arg)}" data-def="${it.def}" data-pp="${c.pipe}" data-lines="${it.lines ?? 0}">${icon(it.def)}<span class="nm">${esc(it.name)}${it.lines ? ` ×${it.lines}` : ""}</span><span class="pr">Put in</span><small class="tip">${esc(it.does)}</small></button>`).join("")}</section>`;
+    };
+    const none = ch.every((c) => !c.items.length);
+    this.sheet("plant", `<h2>The hydration plant</h2><p class="dim">Whatever goes in a pipe, that side drinks before the match.</p><div class="pcols">${col(ch[0])}${col(ch[1])}</div>${take ? `<button class="ware swap" data-sact="special:take">${icon("rocket_tonic")}<span class="nm">Take a Rocket Tonic</span><span class="pr">Free</span><small class="tip">From the crate. In England's pipe it fires them up.</small></button>` : none ? `<p class="dim">Pipe stuff: the crate here, the cellar, the dog.</p>` : ""}`);
+  }
+  /** Into a pipe from the sheet: he walks the step to its hatch and it goes in (powder asks how much first). */
+  plantPut(arg: string, def: string, pipe: "home" | "away", lines: number, amount?: number): void {
+    if (def === "powder" && amount === undefined) { this.openDose({ pipe, max: Math.max(1, Math.min(4, lines || 1)), arg }); return; }
+    this.closeSheet();
+    const go = () => { const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg, ...(amount !== undefined ? { amount } : {}) }); if (!r.ok) { this.audio.play("nope", 0.8); this.hint(r.reason ?? "It won't go in."); } };
+    if (pipeChoices(this.w, this.pc)?.pipe === pipe) { go(); return; }
+    const sp = plantAt(), h = pipe === "home" ? sp.atHome : sp.atAway, out = Math.sign(h.x - sp.cx) * 0.3, to = { x: h.x + out * 1.6, y: h.y - 0.1 };
+    this.setWalk(to.x, to.y);
+    if (this.walkTo) this.walkTo.then = { x: to.x, y: to.y, r: 0.5, when: () => pipeChoices(this.w, this.pc)?.pipe === pipe, go };
+  }
+  /** The ball machine on one sheet: what's in the feeder, the four balls (each bought and loaded in one), the lever. */
+  openWorks(): void {
+    const pc = this.pc, v = ballsView(this.w);
+    if (!v || !atWorks(pc)) return;
+    const inFeed = v.hopper, onWay = v.transit.length + v.queue.length, room = BALLS_MAX - inFeed.length - onWay;
+    const slots = Array.from({ length: BALLS_MAX }, (_, i) => (i < inFeed.length ? `<u class="on">${icon(BALLS.find((b) => b.kind === inFeed[i])!.def)}</u>` : i < inFeed.length + onWay ? `<u class="gone">sent</u>` : "<u></u>")).join("");
+    const held = pc.hand ? this.s.items[pc.hand] : undefined, holding = !!held && BALLS.some((b) => b.def === held.def);
+    const rows = BALLS.map((b) => {
+      const poor = pc.money < b.price || room <= 0;
+      return `<button class="ware${poor ? " poor" : ""}" data-stock="${b.kind}">${icon(b.def)}<span class="nm">${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))} ball</span><span class="pr">£${b.price}</span><small class="tip">${esc(ballDoes(this.w, b.kind))}</small></button>`;
+    }).join("");
+    const n = inFeed.length;
+    this.sheet("balls", `<h2>Experimental balls</h2><p class="dim">Choose one: bought and in the feeder in one go. The lever sends what's in it over the stand, into the game at the next kick-off, goal kick or corner.</p>
+      <div class="feed"><small>In the feeder</small>${slots}</div>
+      <div class="wares">${rows}</div>
+      ${holding ? `<button data-sact="balls:load_any">Put the ball you're holding in</button>` : ""}
+      <button class="primary lever" data-sact="balls:lever"${n ? "" : " disabled"}>${n ? `Pull the lever: send ${n === 1 ? "it" : `all ${n}`}` : "Pull the lever (nothing in it)"}</button>`);
+  }
 
   // ---------- The look ----------
   /** What the outfit says about you: what it gets you into, who sees through it, how much you stand out. */
@@ -7641,7 +7728,7 @@ export class StadiumScene extends Phaser.Scene {
       case "fb_no_goal": if (!this.s.stadium!.chain || e.by !== this.s.stadium!.pc) this.chainStrap(["BALL IN THE NET", "NO GOAL"], "OFFICIAL DECISION"); this.audio.play("crowd_jeer" as Clip, 0.7); break;
       // (Owner, 4 Dec: "I feel as though his utility isn't obvious.") What the four buttons under him do, once.
       case "dog_untied": if (e.by === pcId) setTimeout(() => this.ruleCard("dog", "Ronson's on the lead.", "Get: he mauls whoever you've picked. Guard: anyone who lays a hand on you. Let off: whoever's nearest. Hunt: feed him a meat pie and he finds anyone, anywhere, and kills them. Nobody sees you send him."), 1200); break;
-      case "side_gate_refused": if (!this.s.stadium!.flags.sideHinted) { this.s.stadium!.flags.sideHinted = 1; setTimeout(() => this.hint(`${e.n === 1 ? "One steward" : e.n === 2 ? "Two stewards" : "Three stewards"} on the gate. Shift them, any way you like, and it's open`), 1600); } break;
+      case "side_gate_refused": if (!this.s.stadium!.flags.sideHinted) { this.s.stadium!.flags.sideHinted = 1; setTimeout(() => this.hint(`${e.n === 1 ? "One steward" : e.n === 2 ? "Two stewards" : "Three stewards"} on the gate. Shift them, any way you like, and it's open`), 2900); } break; // (after the steward's bubble has gone: one piece of writing at a time. Critic, 4 Dec)
       case "dog_lured": setTimeout(() => this.ruleCard("food", "Ronson goes for food.", "Drop a pie by someone and he'll go through them to get it. Stewards leave their post to catch him; on the pitch, play stops."), 1500); break;
       case "post_left": if (!e.ambient && this.s.stadium!.chain?.by === this.s.stadium!.pc) setTimeout(() => this.ruleCard("post", "People leave their post to fix a problem.", "Stewards, staff, Steve, Lenny, Wally: give them a problem and they go. Instinct now shows who's stood at a post."), 1800); break;
       case "secret": this.toastTick(`★ Found: ${e.title}`); this.audio.blip("done"); this.tick("secret"); break;
@@ -8053,7 +8140,22 @@ export class StadiumScene extends Phaser.Scene {
         if (d.loot === "all") this.closeSheet(); else this.openLoot(d.who!);
         return;
       }
+      if (d.plant) { this.plantPut(d.plant, d.def ?? "", d.pp as "home" | "away", +(d.lines ?? 0)); return; }
+      if (d.stock) {
+        const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: `balls:stock_${d.stock}` });
+        if (!r.ok) { this.audio.play("nope", 0.8); this.hint(r.reason ?? ""); } else { const money = $("money"); money.classList.remove("spent"); void money.offsetWidth; money.classList.add("spent"); }
+        setTimeout(() => this.sheetKind === "balls" && this.openWorks(), 250);
+        return;
+      }
+      if (d.sact) {
+        const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: d.sact });
+        if (!r.ok) { this.audio.play("nope", 0.8); this.hint(r.reason ?? ""); }
+        if (d.sact === "balls:lever" || !r.ok) this.closeSheet(); else setTimeout(() => (d.sact!.startsWith("balls") ? this.openWorks() : this.openPlant()), 250);
+        return;
+      }
       if (d.pipe) { this.pipePut(d.pipe, d.def ?? ""); return; }
+      // (At its hatch already, it goes straight in; chosen from the plant sheet, he walks the step first.)
+      if (d.dose && d.dp) { this.plantPut(d.arg!, "powder", d.dp as "home" | "away", 0, +d.dose); return; }
       if (d.dose) { const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: d.arg!, amount: +d.dose }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.bribe) { const r = dispatch(this.w, { verb: "bribe", actor: this.pc.id, target: { k: "actor", id: d.who! }, amount: +d.bribe }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.tab) { this.openBag(d.tab as "items" | "wardrobe" | "ideas"); return; }

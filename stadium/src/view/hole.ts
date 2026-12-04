@@ -52,9 +52,11 @@ export class HoleView {
       this.chopAt = now; this.pumpAt = now;
       h.play("stab", 1); h.play("whoosh", 0.8); h.shake(320, 0.014);
       // A fountain out of the hole at him, then up the walls.
-      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, 0, 90, 2.4);
-      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, -0.6, 40, 1.6);
-      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, 0.6, 40, 1.6);
+      // (Most of it lands by the partition, so it is plainly the hole bleeding, not him: critic, 4 Dec.)
+      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, 0, 70, 0.7);
+      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, -0.8, 30, 0.5);
+      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, 0.8, 30, 0.5);
+      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, 0, 20, 1.6);
     }
   }
 
@@ -74,17 +76,18 @@ export class HoleView {
     this.wasIn = inCubicle;
     const P = h.P(), lift = (z: number) => P.sy(HOLE.x, HOLE.y) - P.sy(HOLE.x, HOLE.y, z);
     const at = (x: number, y: number, z: number) => [P.sx(x, y), P.sy(x, y, z)] as const;
-    const [hx, hy] = at(HOLE.x, HOLE.y, HOLE.z), r = P.S * 0.075;
+    const [hx, hy] = at(HOLE.x, HOLE.y, HOLE.z), r = P.S * 0.11;
     this.bar.setVisible(false);
     if (!near) { this.say.setVisible(false); return; }
     // The hole: a rough ring of chipped board, dark inside.
+    g.fillStyle(0x1a1510, 1).fillEllipse(hx, hy, r * 3.0, r * 3.4);
     g.fillStyle(0x3a3226, 1).fillEllipse(hx, hy, r * 2.6, r * 3);
     g.fillStyle(0x070605, 1).fillEllipse(hx, hy, r * 1.9, r * 2.3);
     // The bar: out through the hole at him, wobbling. After the knife, it drops.
     const out = Math.max(0, Math.min(1, (now - this.barAt) / 600));
     const falling = state === 3 && now - this.chopAt < 900;
     if ((state === 2 && out > 0) || falling) {
-      let len = P.S * (0.25 + out * 0.85), ang = Math.PI + 0.25 + Math.sin(now / 170) * 0.14 * out, ox = hx, oy = hy;
+      let len = P.S * (0.2 + out * 0.55), ang = Math.PI + 0.25 + Math.sin(now / 170) * 0.14 * out, ox = hx, oy = hy;
       if (falling) { const f = (now - this.chopAt) / 900; len = P.S * 1.0; ox = hx - P.S * (0.1 + f * 0.35); oy = hy + f * f * lift(HOLE.z); ang = Math.PI + 0.4 + f * 3.4; }
       const t = P.S * 0.26, dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy * t / 2, ny = dx * t / 2;
       const quad = (pad: number) => [
@@ -97,7 +100,8 @@ export class HoleView {
       g.fillStyle(0x050505, 1).fillPoints(quad(0), true);
       // (Upright, whichever way it points, so CENSORED is never upside down.)
       const up = Math.cos(ang) < 0 ? ang + Math.PI : ang;
-      this.bar.setPosition(ox + dx * len / 2, oy + dy * len / 2).setRotation(up).setScale((t * 0.62) / 40).setVisible(true);
+      this.bar.setRotation(up).setScale(1).setPosition(ox + dx * len / 2, oy + dy * len / 2);
+      this.bar.setScale(Math.min((t * 0.62) / 40, (len * 0.9) / this.bar.width)).setVisible(true);
     }
     // After the knife: the slash, and the hole pumping, slower, for a while.
     if (now - this.chopAt < 140) { g.lineStyle(Math.max(2, P.S * 0.02), 0xffffff, 1).lineBetween(hx - P.S * 0.35, hy - P.S * 0.25, hx + P.S * 0.3, hy + P.S * 0.2); }
@@ -105,11 +109,19 @@ export class HoleView {
     if (state === 3 && since < 14000 && now - this.pumpAt > (since < 4000 ? 160 : 600)) {
       this.pumpAt = now;
       const pulse = since < 4000 ? Math.max(0.3, Math.sin(since / 140)) : 0.3;
-      h.spray(HOLE.x - 0.05, HOLE.y, HOLE.z, -1, (Math.random() - 0.5) * 0.8, Math.round(4 + 8 * pulse), 0.8 + pulse);
+      h.spray(HOLE.x - 0.04, HOLE.y, HOLE.z, -1, (Math.random() - 0.5) * 0.8, Math.round(4 + 8 * pulse), 0.25 + 0.4 * pulse);
     }
     // The voice from the next stall: a bubble over the partition.
     const talk = now < this.lineUntil;
-    if (talk) { const [bx, by] = at(HOLE.x + 0.3, HOLE.y, 2.0); this.say.setPosition(Math.round(bx), Math.round(by)).setScale(1 / zoom); }
+    if (talk) {
+      // Over the partition on the far side, with a tail down to the hole: it is the wall talking, not him (critic, 4 Dec).
+      const [bx, by] = at(HOLE.x + 0.9, HOLE.y - 0.2, 2.1);
+      this.say.setScale(1 / zoom);
+      const v = this.scene.cameras.main.worldView, half = this.say.displayWidth / 2, m = 8 / zoom;
+      this.say.setPosition(Math.round(Math.min(Math.max(bx, v.x + half + m), v.right - half - m)), Math.round(by));
+      const b = this.say.getBounds(), tx = Math.min(Math.max(hx, b.left + 10 / zoom), b.right - 10 / zoom), w = 7 / zoom;
+      g.fillStyle(0xf6f3ea, 1).fillTriangle(tx - w, b.bottom - 1, tx + w, b.bottom - 1, hx + (tx - hx) * 0.35, hy - r * 1.6);
+    }
     this.say.setVisible(talk);
   }
 }

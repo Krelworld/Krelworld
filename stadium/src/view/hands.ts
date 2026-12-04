@@ -10,7 +10,8 @@
 import { knifeMove } from "../stadium/blades";
 import type { Actor, Item } from "../core/types";
 import { defOf, hasProp, pocketSlots } from "../core/items";
-import { dispatch, LUNGE, possibleVerbs } from "../core/verbs";
+import { dispatch, LUNGE, ULTRA_LUNGE, possibleVerbs } from "../core/verbs";
+import { lineOfSight } from "../stadium/nav";
 import { can } from "../stadium/affordances";
 import { doseAsk } from "../stadium/scheme_special";
 import { incapacitated } from "../stadium/combat";
@@ -95,7 +96,10 @@ export class Hands {
       const dx = a.x - pc.x, dy = a.y - pc.y, d = Math.hypot(dx, dy);
       // (On the floor: knocked out, dead, or awake with a broken leg.)
       if (incapacitated(sc.w, a) || a.effects.legBroken) { if (!a.splat && d < fd) { fd = d; floor = a; } continue; }
-      if (a.dead || d > REACH) continue;
+      // (In the first seconds of a line the fist finds anyone within twelve metres: he goes man to man.)
+      if (a.dead || d > (sc.ultraWas ? 12 : REACH)) continue;
+      // (Not a man through a wall: the bound is across open ground, and "Nobody in reach" came up over and over.)
+      if (sc.ultraWas && d > LUNGE && !lineOfSight(pc.x, pc.y, a.x, a.y)) continue;
       const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0);
       if (score < bs) { bs = score; best = a; }
     }
@@ -216,7 +220,7 @@ export class Hands {
     // somehow still up for the fifth, his leg goes and so does he. The haymaker is every third otherwise.
     const snap = sc.ultraWas ? "" : heavy && !t.effects.armBroken ? "arm" : this.chain % 5 === 0 && !t.effects.legBroken ? "leg" : "";
     if (snap && d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "snap", ...base, arg: snap } }); this.nextSwing = now + SWING_MS; return; }
-    if (d <= LUNGE - 0.4) {
+    if (d <= (sc.ultraWas ? ULTRA_LUNGE : LUNGE) - 0.4) {
       sc.pursue = null; sc.walkTo = null;
       // The wind-up: the fist goes back first, and the blow is only struck as it comes through (the punch sheet's
       // fourth frame). Before, the man was on the floor before the arm went out (critic, 4 Dec).
@@ -226,7 +230,8 @@ export class Hands {
     }
     // (With a finger held down he gives up a man who's running after a second and a half and takes whoever's nearer.)
     else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + (this.hold ? 1500 : 6000), path: [], pathAt: 0 });
-    this.nextSwing = now + SWING_MS;
+    // (On the rampage the next one comes sooner: a head, a bound, a head.)
+    this.nextSwing = now + (sc.ultraWas ? 300 : SWING_MS);
     const act = $("act"); act.classList.add("swing"); setTimeout(() => act.classList.remove("swing"), 110);
   }
 

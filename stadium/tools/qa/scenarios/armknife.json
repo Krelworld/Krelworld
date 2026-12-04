@@ -1,0 +1,90 @@
+{
+ "name": "armknife",
+ "seed": "arm-1",
+ "about": "England on the coke; Grozz walks on and hands one of them a knife; a minute and a half of what follows, at 1x then 4x (owner's crash report: giving an England player a knife after the cocaine drink).",
+ "everyMs": 2500,
+ "maxShots": 60,
+ "film": false,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 4
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "window.__give('knife','pocket'); return window.__wired(0, 0)",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, m=s.match; const men=m.teams[0].squad.map(id=>s.actors[id]).filter(a=>a&&a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK'&&!a.hand); const t=men[3]; t.fb.stunUntil=s.tick+150; t.vx=t.vy=0; sc.pc.x=t.x+0.9; sc.pc.y=t.y; sc.pc.vx=sc.pc.vy=0; window.__t=t.id; return 'next to '+t.name",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.opts.find(o=>/knife/i.test(o.label)&&/give/i.test(o.label)); if(!o) return 'NO OPTION: '+sc.opts.map(o=>o.label).join(' | '); sc.run(o); return 'ran '+o.label+' hand='+sc.s.actors[window.__t].hand",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "handed"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "until",
+   "event": "fb_stabbed",
+   "max": 60,
+   "speed": 1
+  },
+  {
+   "do": "shot",
+   "name": "stabbed"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "speed",
+   "x": 4
+  },
+  {
+   "do": "wait",
+   "s": 25
+  },
+  {
+   "do": "eval",
+   "js": "return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' score '+sc.s.match.score.join('-')+' custody '+!!sc.s.stadium.custody",
+   "ms": 200
+  }
+ ]
+}

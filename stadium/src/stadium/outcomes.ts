@@ -9,6 +9,7 @@ import type { Option } from "./context";
 import { PACE, VENUE } from "./layout";
 import { draymanWatching } from "./beer";
 import { isSecurity } from "./security";
+import { stance } from "./combat";
 import { schemeHint } from "./schemes";
 import { pipeChoices, specialHint } from "./scheme_special";
 import { ballsHint } from "./balls";
@@ -90,7 +91,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "tamper": return "A minute under there. It comes off the road on the way.";
     case "detector": return a.arg === "own" ? "It checks against the file. Yours is in it." : "The gate opens for four seconds.";
     case "kickcar": return /alarmed/.test(L) ? "The alarm goes off. Heads turn to it, not to you." : "";
-    case "flay": return a.arg === "become" ? (/: face and/.test(L) ? "Four seconds with the knife, and you are him: his face on yours, his clothes on your back." : "Four seconds with the knife, and his face is on yours.") : a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
+    case "flay": return a.arg === "become" ? (/^Become /.test(L) ? "Four seconds with the knife, and you are him: his face on yours, his clothes on your back." : "Four seconds with the knife, and his face is on yours.") : a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
     case "rule": {
       // What it does, and what it risks as things stand: the real referee still about, or no whistle to blow.
       // (The match audit, 4 Dec: he shouted PEEP with no whistle, was laughed off and nicked, and nothing had said so.)
@@ -112,7 +113,13 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "loot": if (a.arg === "wear") return "Off him and onto you. People take you for what he was. Seen doing it, and it's a robbery.";
       return "His pockets, what he dropped, his cash, the clothes off his back. A robbery if it's seen.";
     case "drag": return pc.dragging ? "" : "Slow while you've got him. A bin or a cubicle hides him.";
-    case "strike": case "finish": return pc.fb || pc.heldBy ? "" : "It only counts if somebody sees it.";
+    case "strike": case "finish": {
+      // A big lad squared up (combat.ts): what a jab does now, and what gets through.
+      const t = a.verb === "strike" && a.target?.k === "actor" ? w.state.actors[a.target.id] : undefined, st = t ? stance(w, t, pc.id) : null;
+      if (st === "swing") return "He's swinging. Hit him now and he's out cold.";
+      if (st === "guard") return "Guard's up: a jab bounces off and he clouts you. Hold for a haymaker, or wait for his swing.";
+      return pc.fb || pc.heldBy ? "" : "It only counts if somebody sees it.";
+    }
     case "struggle": return "Hammer it. Enough and you're loose.";
     case "kick": return pc.fb ? "" : "They'll come for you.";
     case "take": return it?.owner && it.home && s.actors[it.owner]?.npc && !s.actors[it.owner].dead ? `It's ${s.actors[it.owner].name.split(" ").pop()}'s. Wherever you leave it, he'll go and get it.` : "";

@@ -6,6 +6,7 @@ import { spawnItem } from "../src/core/items";
 import { createGame, stepGame } from "../src/stadium/game";
 import { setPace } from "../src/stadium/layout";
 import { setManState, setState } from "../src/stadium/fstates";
+import { RAID } from "../src/football/varraid";
 
 function run(seed: string, knife: boolean, mins: number) {
   setPace({ kickoffAt: 60, calm: true });
@@ -24,7 +25,11 @@ function run(seed: string, knife: boolean, mins: number) {
 test("a knifeman carries on at the body, the face first; VAR looks and finds no law, play goes on", () => {
   // (Seeded: on "b", since the crowd started giving Grozz lip, the knifeman stabs one and is sent off before he can
   // carry on, which is a fair match too. "b3" is a day he is left at it.)
-  const { ev, s } = run("b3", true, 5);
+  // ("b4" since 4 Dec: the knifemen's new ways of killing moved the dice, and on "b3" he now takes a head off and
+  // walks away. And no VAR-room raid in this one: it is the review itself that is being looked at.)
+  RAID.chance = 0;
+  const { ev, s } = run("b4", true, 5);
+  RAID.chance = 0.5;
   const cuts = ev.filter((e) => e.type === "fb_mutilate");
   assert.ok(cuts.length >= 3, `cuts ${cuts.length}`);
   assert.equal(cuts[0].part, "face");

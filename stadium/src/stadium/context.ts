@@ -8,7 +8,7 @@ import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { bladeOn, sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
-import { fromBehind, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
+import { fromBehind, stance, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
 import { hasRadio, reportable } from "./coverup";
 import { isWoman } from "./lech";
 import { edgeDrop, ladderNear } from "./roofs";
@@ -251,7 +251,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     const sharp = weapon && hasProp(weapon, "sharp");
     const glassIt = weapon && (weapon.def === "bottle" || weapon.def === "pint_glass"), chairIt = weapon?.def === "chair";
     // Someone winding up to hit you back: catch him first.
-    const windup = !!n?.retaliateAt && n.retaliateOn === pc.id && n.retaliateAt > s.tick && n.retaliateAt - s.tick <= 30;
+    const windup = stance(w, a, pc.id) === "swing";
     const label = windup ? `Counter ${name}!` : sharp ? `Stab ${name}` : glassIt ? `Glass ${name}` : chairIt ? `Chair ${name}` : weapon ? `Hit ${name} with the ${lc(itemName(weapon))}` : sneak ? `Take down ${name}` : `Punch ${name}`;
     // (A takedown from behind is the big button only on somebody in his way: a steward, a copper, a guard. Behind a
     // bystander it was the big button too, "Take down Sue" at the ticket office: the audit of 4 Dec. One press, custody.)
@@ -316,7 +316,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       // One press: his face on Grozz, and his uniform if he had one (knife.ts "become"). The knife comes out for it.
       if (!s.stadium!.flags[`face_${a.id}`]) {
         const un = uniformName(w, a);
-        push(un ? `Become ${name}: face and ${un}` : `Wear ${name}'s face`, un && PACE.calm ? 74 : 46, { verb: "flay", ...base, arg: "become", target: { k: "actor", id: a.id } });
+        push(un ? `Become ${name}` : `Wear ${name}'s face`, un && PACE.calm ? 74 : 46, { verb: "flay", ...base, arg: "become", target: { k: "actor", id: a.id } });
       }
       if (!s.stadium!.flags[`hands_${a.id}`]) push(`Cut off ${name}'s hands`, 44, { verb: "flay", ...base, arg: "hands", target: { k: "actor", id: a.id } });
     }

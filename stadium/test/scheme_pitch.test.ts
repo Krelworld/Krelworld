@@ -31,7 +31,8 @@ function kickedOff(seed: string) {
   const stand = (x: number, y: number) => { pc.x = x; pc.y = y; pc.moveX = pc.moveY = 0; };
   const cuts = (id: string) => ev.filter((e) => e.type === "scheme_play" && e.scheme === id).flatMap((e) => e.beats).filter((b: any) => b.cut).reduce((n: number, b: any) => n + b.ms, 0);
   const news = (re: RegExp) => ev.some((e) => e.type === "scheme_news" && re.test(e.text));
-  const rule = (arg: string) => { const o = options(w, pc, null).find((q) => q.action?.verb === "rule" && q.action.arg === arg); assert.ok(o, `the black shirt offers "${arg}"`); return dispatch(w, o!.action!).ok; };
+  // ("Stop play" is off his buttons since 4 Dec, for the half-time and full-time whistles; the ruling itself is still there.)
+  const rule = (arg: string) => { if (arg === "stop") return dispatch(w, { verb: "rule", actor: pc.id, arg }).ok; const o = options(w, pc, null).find((q) => q.action?.verb === "rule" && q.action.arg === arg); assert.ok(o, `the black shirt offers "${arg}"`); return dispatch(w, o!.action!).ok; };
   return { g, w, s, m, st, pc, ev, ref, fourth, stand, cuts, news, rule };
 }
 const calm = async (f: () => void) => { const before = KICKOFF_AT; setPace({ kickoffAt: 120, calm: true }); try { f(); } finally { setPace({ kickoffAt: before, calm: false }); } };

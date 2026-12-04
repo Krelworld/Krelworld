@@ -10,6 +10,8 @@ const GRAV = 9.8;
 export const REACH = 1.6;
 /** How far you'll lunge to land a blow. */
 export const LUNGE = 3.2;
+/** In the first seconds of a line (stadium/coke.ts: effects.ultra) he covers eight metres to the next man in a bound. */
+export const ULTRA_LUNGE = 8;
 
 export interface VerbDef {
   /** Returns a reason the action is impossible, or null if it can go ahead. */
@@ -174,7 +176,7 @@ export const VERBS: Record<VerbId, VerbDef> = {
     check: (w, a, actor) => {
       const to = targetActor(w.state, a);
       // You lunge in for it: anyone within a couple of strides (the Arkham "magnet").
-      return to && Math.hypot(actor.x - to.x, actor.y - to.y) <= LUNGE ? null : "nobody in reach";
+      return to && Math.hypot(actor.x - to.x, actor.y - to.y) <= ((actor.effects.ultra ?? 0) > w.state.tick ? ULTRA_LUNGE : LUNGE) ? null : "nobody in reach";
     },
     perform: (w, a, actor) => {
       const to = targetActor(w.state, a)!;

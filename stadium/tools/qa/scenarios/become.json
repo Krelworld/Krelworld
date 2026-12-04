@@ -1,0 +1,119 @@
+{
+ "name": "become",
+ "seed": "qa-become",
+ "about": "One press by the referee's body with a knife on him: face cut, face on, kit on. Then out on the pitch as him.",
+ "everyMs": 2500,
+ "maxShots": 60,
+ "film": true,
+ "filmFps": 5,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 430 - sc.s.tick / 60)); const r = sc.s.actors[sc.s.match.officials.referee]; return 'ref at ' + r.x.toFixed(1) + ',' + r.y.toFixed(1) + ' phase ' + sc.s.match.phase",
+   "ms": 1200
+  },
+  {
+   "do": "eval",
+   "js": "const r = sc.s.actors[sc.s.match.officials.referee]; window.__rx = r.x; window.__ry = r.y; return 'ok'"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, r = s.actors[s.match.officials.referee], pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'ref_kit' && i.loc.k === 'ground'); s.stadium.admitted = true; if (k) { r.x = k.loc.x + 0.6; r.y = k.loc.y + 0.8; r.npc && (r.npc.plan = [], r.npc.goal = null, r.npc.path = []); } pc.x = r.x + 0.9; pc.y = r.y; for (const id in s.actors) { const a = s.actors[id]; if (a.npc && a !== r && a !== pc && Math.hypot(a.x - r.x, a.y - r.y) < 25) { a.x = 60; a.y = 60; a.npc.plan = []; a.npc.goal = null; a.npc.path = []; a.npc.target = null; a.npc.mode = 'routine'; } } window.__give('knife','hand'); return 'beside him at ' + r.x.toFixed(1) + ',' + r.y.toFixed(1) + (k ? ' (his room)' : ' (no kit found)')",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "beside"
+  },
+  {
+   "do": "eval",
+   "js": "const id = sc.s.match.officials.referee; for (let i=0;i<4;i++){ if (sc.s.actors[id].dead) break; sc.run({label:'Stab',priority:1,action:{verb:'strike',actor:sc.pc.id,target:{k:'actor',id}}}); window.__fast(0.8);} return 'dead=' + sc.s.actors[id].dead",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc, k=pc.hand; if(k){ sc.run({label:'Pocket',priority:1,action:{verb:'pocket',actor:pc.id,item:k}}); } const r = sc.s.actors[sc.s.match.officials.referee]; pc.x = r.x + 0.7; pc.y = r.y; return 'hand=' + sc.pc.hand + ' pockets=' + sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')",
+   "ms": 3500
+  },
+  {
+   "do": "shot",
+   "name": "body"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.filter(o=>o.priority>0||/face|Become|Wear/.test(o.label)).map(o=>o.priority+':'+o.label).join(' | ')"
+  },
+  {
+   "do": "option",
+   "match": "Become"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "cut1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "cut2"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "cut3"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "mask1"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "mask2"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "him"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc, s=sc.s; const w=(k)=>pc.worn[k]?s.items[pc.worn[k]].def:'-'; let worst=0; for(const id in s.actors){const o=s.actors[id],n=o.npc; if(n&&n.target===pc.id&&!o.dead) worst=Math.max(worst, n.mode==='approach'?2:n.mode==='chase'?3:n.mode==='watch'?1:0);} return 'face=' + w('face') + ' outer=' + w('outer') + ' eye=' + document.getElementById('eye').textContent + ' hidden=' + document.getElementById('eye').hidden + ' worst=' + worst + ' wanted=' + s.stadium.wanted.length"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "eval",
+   "js": "return 'eye=' + document.getElementById('eye').textContent + ' hidden=' + document.getElementById('eye').hidden + ' delays=' + (sc.s.stadium.flags.kickoffDelays||0)"
+  }
+ ]
+}

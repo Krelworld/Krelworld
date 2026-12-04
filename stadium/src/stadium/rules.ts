@@ -3,14 +3,14 @@
 // that hit people distract them.
 import { autoWeapon } from "./affordances";
 import { sharpInHand, stab, staffHands } from "./knife";
-import { knockOut, land } from "./combat";
+import { blocked, burstHead, knockOut, land, stance } from "./combat";
 import { appearance } from "../core/identity";
 import { canPocket, defOf, hasProp, ITEM_DEFS, moveItem, pocketSlots, spawnItem } from "../core/items";
 import { chance, pick, rnd, rndRange } from "../core/rng";
 import { can as roleCan, coverBlown, invades, opens } from "./roles";
 import { findPath, lineOfSight } from "./nav";
 import type { Action, Actor, Id, Item } from "../core/types";
-import { registerVerb, VERBS } from "../core/verbs";
+import { LUNGE, registerVerb, VERBS } from "../core/verbs";
 import type { World } from "../core/world";
 import { bribePlayer, biasReferee, distractReferee, haltPlay, intruderKick, kickSecond, recognise, removePlayer, resumePlay, wirePlayer } from "../football/api";
 import { sendOff } from "../football/authority";
@@ -447,7 +447,14 @@ export function installRules(): void {
   // Hitting people is a crime, and how bad depends on who.
   const strike = VERBS.strike;
   VERBS.strike = {
-    check: strike.check,
+    // (Off balance: his last punch went into a big lad's guard. A moment before he can throw another.)
+    check: (w, act, actor, item) => {
+      if ((actor.effects.offBalance ?? 0) > w.state.tick) return "off balance";
+      // (The long bound of the first seconds of a line is across open ground, not through a wall.)
+      const t = targetActor(w, act);
+      if (t && Math.hypot(t.x - actor.x, t.y - actor.y) > LUNGE && !lineOfSight(actor.x, actor.y, t.x, t.y)) return "nobody in reach";
+      return strike.check(w, act, actor, item);
+    },
     perform: (w, act, actor, item) => {
       const t = targetActor(w, act)!;
       // Auto-target: you swing at who you meant, whichever way you were facing.
@@ -474,10 +481,15 @@ export function installRules(): void {
       t.downUntil = before;
       // A counter: catch him as he winds up to hit you back, and he goes down.
       const n = t.npc, tick = w.state.tick;
-      const counter = !!n?.retaliateAt && n.retaliateOn === actor.id && n.retaliateAt > tick && n.retaliateAt - tick <= 30;
+      const counter = stance(w, t, actor.id) === "swing";
       let result: "takedown" | "ko" | "hurt";
+      // Into a big lad's guard: nothing lands, and Grozz is open for the swing that is coming (combat.ts).
+      if (!counter && blocked(w, actor, t, weapon, heavy)) { t.downUntil = before; return; }
       if (counter) { n!.retaliateAt = 0; knockOut(w, t, actor, false); result = "ko"; w.bus.emit({ type: "countered", t: tick, by: actor.id, who: t.id, x: t.x, y: t.y }); }
       else result = land(w, actor, t, weapon, heavy, act.arg === "takedown");
+      // The first seconds of a line: his fist does not put a man down, it takes his head off (combat.ts burstHead).
+      // (Not a footballer or an official: what happens to them is the match's business, and they go down as ever.)
+      const rampage = actor.id === w.state.stadium!.pc && (actor.effects.ultra ?? 0) > tick && result !== "hurt" && !!t.npc && !t.fb && !t.off && t.npc.job !== "dog" && !t.splat;
       // Bottles, glasses and chairs go to pieces on the first hit.
       if (held && hasProp(held, "breakable") && actor.hand === held.id) {
         moveItem(w.state, held.id, { k: "gone" });
@@ -489,6 +501,7 @@ export function installRules(): void {
       // A choke from behind doesn't throw anyone; a knockout sends them less far than a stagger.
       if (result !== "takedown") { const k = result === "ko" ? 0.55 : 1; t.knock = { vx: (dx / dl) * sp * k, vy: (dy / dl) * sp * k, from: w.state.tick, until: w.state.tick + 26 }; }
       w.bus.emit({ type: "struck", t: w.state.tick, by: actor.id, who: t.id, weapon, heavy: heavy || counter, dx: dx / dl, dy: dy / dl });
+      if (rampage) { burstHead(w, actor, t, true); return; }
       const official = !!t.off, player = !!t.fb && t.fb.status === "playing";
       if (player) t.fb!.stunUntil = w.state.tick + (weapon ? 900 : 160);
       if (player && result !== "hurt") removePlayer(w, t.id, "injured");
@@ -978,7 +991,8 @@ function impostorRuling(w: World, by: Actor, kind: string, target?: Actor): void
   for (const id in s.actors) {
     const g = s.actors[id];
     if (g.npc?.job !== "pitchsteward" || sv?.stands === 2) continue;
-    if (st.flags.impostorRulings >= 3) alert(w, g, by, 2, 2);
+    // (With the real one out of it there is nobody to compare him with: twice as long before somebody works it out.)
+    if (st.flags.impostorRulings >= (refAround ? 3 : 6)) alert(w, g, by, 2, 2);
     else g.npc.sus[by.id] = Math.min(2, (g.npc.sus[by.id] ?? 0) + 0.35);
   }
   switch (kind) {

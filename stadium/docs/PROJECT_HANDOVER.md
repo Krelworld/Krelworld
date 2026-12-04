@@ -2,6 +2,62 @@
 
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## WP8k: the critics' and audits' leftovers (4 Dec, evening; work branch `claude/work-package-8-91vuew`; not deployed)
+
+**Where it stopped:** built; fights and pipes played on an emulated phone and looked at frame by frame; the match
+changes built and tested, their films and the critic pass listed under "Seen" below. Not deployed (the owner's word
+is needed). The owner asked: "Deploy, and then work on the things which you didn't get done."
+
+**Fights** (`view/hands.ts`, `view/stadium.ts`)
+- The punch winds up: the fist goes back 110 ms before the blow is sent (`WIND_MS`), also after a chase
+  (`stepPursue`). Grozz's lunge is not restarted by his own blow landing during the wind-up.
+- Anyone Grozz could hit next (within 9 m while fighting or with a target) has his recoil and fall sheets fetched
+  before the blow. The first man punched out lay as a turned-over standing frame, stood up and then fell: his fall was
+  still being fetched (`SpriteBank.sheetReady` is lazy).
+- A man down with nothing having thrown him (takedown, choke) plays the fall from the first frame he is drawn down
+  (`upSeen`); after a knock the fall starts part-way.
+- No KO! during a fight; at most one bubble while swinging (none when Grozz is talking).
+- The pool and the headless body wait for the boot (`splatShown`); the ring stays on the man being stamped
+  (`stampRing`).
+
+**Pipes** (`view/three/hydro.ts`, `view/hydroView.ts`, `tools/art/drinks_rack.py`, `scheme_special.ts`)
+- England's far end has its own dispenser: white cabinet, HOME DRINKS plate, blue pipe (`hydro-homeend`, `endPlate`).
+  Its rack has a blue crate: the rack sheet is now twelve rows, England's six after the visitors' (`drinkRacks`).
+- Powder: the bottles go dark as it pours, then white, with a white crust at the necks; the captain drinks a white
+  bottle (`<team>-drinkwhite.png`).
+- The full bottles rest 1.9 s (`fillSecs`); the drink comes later in the cut (`DRINK_AT 2.6`) and the toast leads it by
+  0.9 s (`toastAt`). Board: SERVED IN 0:09. Portugal's captain stands three-quarter on.
+- The powder's card says what its sheet says ("One line: wired till half-time. Three: out for blood all match.").
+- The feeder's three lamps are bigger and further apart (`FEED.lampGap`). The feeder itself is the same width.
+- After the lift: as the lead ball comes to the end of its run, a 2.6 s look at the launcher as it rolls into the rack
+  (`ballsView.ts arriveCut`; once a pull; not when he is inside the ground or within 12 m).
+- No head marker over the plant's signs; after a cut back, strangers' bubbles and a strip line wait for the chain strap.
+
+**Items** (`context.ts`)
+- "Put on the …" from the hand is priority 9 (was 64): the big button only where the place has nothing of its own.
+- A pie or pint he carries, with something to put in it on him, can be laced from the bag ("Lace it with the
+  laxative"; "Whoever eats it gets it." for food).
+- The other "tips with no button" have buttons the audit did not press: the Throw button for the fart can and flare,
+  "Put the brick through the window" by a window, the radio's "Trouble, all units" in the bag.
+
+**Matches**
+- A special ball says when it lands ("THE EXPLODING BALL IS IN PLAY") and when it goes plain without its moment
+  ("… FIZZLES. A PLAIN ONE'S BACK"), as links of its chain (`balls.ts land`, `fb_ball_plain`).
+- Half-time, sat watching, goes by at the skip's speed with SKIPPING HALF-TIME (a tap stops it, and so does any chain
+  link: a payoff at half-time is seen at normal speed). The menu offers "Skip to the second half".
+- On the pitch as player or referee: no objective paragraph and no line over the button; the objective line also
+  waits while a chain strap is fresh. "Offer money" is never the big button on the pitch.
+- The top row: tighter padding and gaps on a phone, and no phone button on the pitch.
+- The referee's "Disallow their goal" and "Blow for full time" not offered was the script asking at the wrong moment:
+  they need a Portugal goal to disallow and England ahead in the second half.
+
+**Not done, for the owner**
+- Weapons and snaps send for the police and end the day; a fist earns the custody cabin. That is the severity scale
+  as designed; whether it should be gentler is the owner's call.
+- Twelve wearables show no change on Grozz (that needs art: sheets per outfit).
+- A match nobody has tampered with is thin to watch (40 to 55 s without a word): needs writing, not a fix.
+- The feeder cabinet is still narrower than the others (a sim footprint change).
+
 ## WP8j: pickups, the stamp, ultra violence, the audits, and the pipes (4 Dec, afternoon; on the work branch `claude/work-package-8-91vuew`; deployed 4 Dec 11:43 UTC)
 
 **Where it stopped:** built, played on an emulated phone, and through its critics (items, matches: one round; fights

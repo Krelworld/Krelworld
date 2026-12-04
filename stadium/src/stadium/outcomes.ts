@@ -80,7 +80,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "handin": return "On the record, you found it. Its owner walks to the cabin for it.";
     case "form": return "Twelve seconds off your stay.";
     case "takeout": return /locker/.test(L) ? "Yours again. Not while he's looking." : /van/.test(L) ? "A crime, if anyone sees." : "";
-    case "use": return tItem && hasProp(tItem, "spikable") ? (tItem.def === "tea_urn" ? "The ref drinks from this at half-time." : tItem.def.startsWith("cooler") ? "Their players drink from this at half-time." : "Whoever drinks it gets it.") : "";
+    case "use": return tItem && hasProp(tItem, "spikable") ? (tItem.def === "tea_urn" ? "The ref drinks from this at half-time." : tItem.def.startsWith("cooler") ? "Their players drink from this at half-time." : hasProp(tItem, "food") ? "Whoever eats it gets it." : "Whoever drinks it gets it.") : "";
     case "line": return "Everyone else in slow motion for a bit, and you hit harder. Wired after, and it stops hurting. Not in front of a steward.";
     case "mount": return "Fast, and everybody notices.";
     case "ride": return "Faster than walking.";

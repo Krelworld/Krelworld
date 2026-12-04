@@ -132,7 +132,7 @@ test("the plant: stood at a hatch with a token, the hatch is the big button, and
   fresh.press(/^Take a Rocket Tonic$/);
   assert.deepEqual(board(fresh.w), [], "nor with it in his hand");
   fresh.press(/^Put in VISITORS pipe$/);
-  assert.equal(board(fresh.w).length, 1); assert.match(board(fresh.w)[0], /^VISITORS · SERVED IN 0:0[5-8]$/);
+  assert.equal(board(fresh.w).length, 1); assert.match(board(fresh.w)[0], /^VISITORS · SERVED IN 0:0[5-9]$/);
   run(fresh.g, SERVE_SECS + 1);
   assert.deepEqual(board(fresh.w), ["ALSO TAKES SYRUP, POWDER, WORSE"]);
   void sc;

@@ -32,6 +32,8 @@ const CALM_SECS = 7;
 // stamp. A snap is a beat of its own now, and the boot is the longest thing in a fight: up, held, down, and a breath
 // before the next man.)
 const SWING_MS = 430, STAMP_MS = 1150, SNAP_MS = 540, KNIFE_MS = 300;
+/** From the fist going back to the blow landing (the punch sheet's contact frame, at the view's PUNCH_MS). */
+const WIND_MS = 110;
 /** What the fist throws at a man out of reach rather than carrying over to him. */
 const LOBBED = new Set(["brick", "bottle", "pint_glass"]);
 
@@ -214,7 +216,14 @@ export class Hands {
     // somehow still up for the fifth, his leg goes and so does he. The haymaker is every third otherwise.
     const snap = sc.ultraWas ? "" : heavy && !t.effects.armBroken ? "arm" : this.chain % 5 === 0 && !t.effects.legBroken ? "leg" : "";
     if (snap && d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "snap", ...base, arg: snap } }); this.nextSwing = now + SWING_MS; return; }
-    if (d <= LUNGE - 0.4) { sc.pursue = null; sc.walkTo = null; sc.run({ label: "", priority: 1, action: { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) } }); }
+    if (d <= LUNGE - 0.4) {
+      sc.pursue = null; sc.walkTo = null;
+      // The wind-up: the fist goes back first, and the blow is only struck as it comes through (the punch sheet's
+      // fourth frame). Before, the man was on the floor before the arm went out (critic, 4 Dec).
+      const l = d || 1, id = t.id, act0 = { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) };
+      sc.lunge.set(pc.id, { dx: (t.x - pc.x) / l, dy: (t.y - pc.y) / l, at: now }); sc.fp.punchAt = now; sc.windUpAt = now;
+      window.setTimeout(() => { if (sc.s.actors[id] && this.able()) sc.run({ label: "", priority: 1, action: act0 }); }, WIND_MS);
+    }
     // (With a finger held down he gives up a man who's running after a second and a half and takes whoever's nearer.)
     else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + (this.hold ? 1500 : 6000), path: [], pathAt: 0 });
     this.nextSwing = now + SWING_MS;

@@ -1,0 +1,29 @@
+{
+ "name": "halftime-skip",
+ "seed": "qa-ht",
+ "about": "Match audit, 4 Dec: half-time was 150 s of an empty pitch for a man sat watching, and the top row broke in two once the clock passed 10:00. Sat in the stand to the end of the first half; the break should go by at the skip's speed with SKIPPING HALF-TIME up, and the second half's top row stay on one line.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  { "do": "wait", "s": 3 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'", "ms": 1500 },
+  { "do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 6 },
+  { "do": "until", "event": "fb_period_start", "max": 400, "speed": 4 },
+  { "do": "wait", "s": 1 },
+  { "do": "option", "match": "Sit down" },
+  { "do": "wait", "s": 1 },
+  { "do": "eval", "js": "window.__fast(425); return 'near half-time, tick ' + sc.s.tick", "ms": 1500 },
+  { "do": "until", "event": "fb_period_end", "max": 60 },
+  { "do": "wait", "s": 1.5 },
+  { "do": "shot", "name": "half-time-skipping" },
+  { "do": "eval", "js": "window.__htT0 = performance.now(); return 'skipping ' + sc.skipping + ' speed ' + sc.speed + ' phase ' + sc.s.match.phase + ' strap ' + document.getElementById('skipStrap').textContent" },
+  { "do": "until", "event": "fb_period_start", "max": 200 },
+  { "do": "eval", "js": "return 'second half after ' + Math.round((performance.now() - window.__htT0) / 1000) + ' s real; skipping ' + sc.skipping + ' speed ' + sc.speed" },
+  { "do": "wait", "s": 2 },
+  { "do": "shot", "name": "second-half" },
+  { "do": "eval", "js": "window.__fast(300); return 'clock on'", "ms": 1500 },
+  { "do": "wait", "s": 2 },
+  { "do": "eval", "js": "const t = document.getElementById('top').getBoundingClientRect(), s = document.getElementById('score').getBoundingClientRect(), m = document.getElementById('money').getBoundingClientRect(); return 'clock ' + document.getElementById('clock').textContent + ' top h ' + Math.round(t.height) + ' score y ' + Math.round(s.top) + ' money y ' + Math.round(m.top)" },
+  { "do": "shot", "name": "past-ten-minutes" }
+ ]
+}

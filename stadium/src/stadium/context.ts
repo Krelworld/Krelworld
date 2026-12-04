@@ -119,8 +119,10 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   // The forecourt contraptions, and the rest of the things that go off when touched (pranks.ts): one tap, and off it goes.
   { const rg = !pc.seated && !pc.roof ? rigNear(w, pc) : undefined; if (rg) push(rigLabel(w, rg), 78, { verb: "rig", ...base, arg: rg }); }
 
-  // Clothes in his hand: putting them on is the obvious thing, so it's on the button.
-  if (hand0 && !pc.seated && can(hand0, "wear") && hand0.loc.k !== "worn") push(`Put on the ${lc(itemName(hand0))}`, 64, { verb: "wear", ...base, item: hand0.id });
+  // Clothes in his hand: putting them on is the obvious thing, so it's on the button, unless the place he's stood at
+  // has its own (the audit, 4 Dec: "Put on" was the big button at the urn, the bus, the cellar, the hatch and the staff
+  // door). Above the odd pickpocket and leer, below anything a place is for.
+  if (hand0 && !pc.seated && can(hand0, "wear") && hand0.loc.k !== "worn") push(`Put on the ${lc(itemName(hand0))}`, 9, { verb: "wear", ...base, item: hand0.id });
   // What an authored scheme adds, just here.
   if (!pc.seated) for (const o of schemeOptions(w, pc)) push(o.label, o.priority, { verb: "scheme", ...base, arg: o.arg });
   // The drayman's filling hose, and the drain beside it.
@@ -206,8 +208,10 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     }
     if (n && isWoman(a)) push(`Leer at ${name}`, 2, { verb: "lech", ...base, target: { k: "actor", id: a.id } });
     if (n && hasWord(w, pc, a)) push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
+    // (Never the big button on the pitch: a player or a referee has the game to play or run, and "Offer money" was what
+    // the button said to both. Match audit, 4 Dec. Still in the list.)
     const why = bribeWhy(w, pc, a);
-    if (pc.money > 0 && d < 2.2 && why) out.push({ label: why === "snitch" ? `Pay ${name} to keep quiet` : why === "ticket" ? `Buy ${name}'s ticket` : `Offer ${name} money`, priority: why === "snitch" ? 60 : 5, sheet: { kind: "bribe", who: a.id } });
+    if (pc.money > 0 && d < 2.2 && why) out.push({ label: why === "snitch" ? `Pay ${name} to keep quiet` : why === "ticket" ? `Buy ${name}'s ticket` : `Offer ${name} money`, priority: why === "snitch" ? 60 : pc.fb || areaAt(pc.x, pc.y).pitch ? -1 : 5, sheet: { kind: "bribe", who: a.id } });
     if (snitchOf(w, a.id)) push(`Lean on ${name}: "You saw nothing"`, 58 - d, { verb: "threaten", ...base, target: { k: "actor", id: a.id } });
     // Give an order, if you look like someone who can (social.ts); hand in what's somebody else's.
     if (n && d < 3 && !n.shop && n.mode === "routine" && n.job !== "player" && n.job !== "official" && n.job !== "dog") {
@@ -364,7 +368,7 @@ export function bribeWhy(w: World, pc: Actor, a: Actor): "snitch" | "ticket" | "
 }
 
 export function itemOptions(w: World, pc: Actor, it: Item): Option[] {
-  const base = { actor: pc.id, item: it.id };
+  const base = { actor: pc.id, item: it.id }, s0 = w.state;
   const out: Option[] = [];
   const add = (label: string, verb: string) => { if (possibleVerbs(w, base).includes(verb)) out.push({ label, priority: 1, action: { verb, ...base } }); };
   const def = defOf(it);
@@ -381,6 +385,13 @@ export function itemOptions(w: World, pc: Actor, it: Item): Option[] {
   // big for a pocket has to be put down somewhere.
   if (def.props.includes("food")) add("Drop it for the dog", "drop");
   else if (def.size !== "small" && it.loc.k === "hand") add("Put it down", "drop");
+  // Food or drink he's carrying, and something to put in it on him too: lace it here, then hand it over, drop it or
+  // leave it. (The pie's own tip says "Lace it"; only a pie on the floor could be. Audit, 4 Dec.)
+  if (hasProp(it, "spikable") && !it.spiked && (it.loc.k === "hand" || it.loc.k === "pocket"))
+    for (const sub of [pc.hand, ...pc.pockets]) {
+      const si = sub ? s0.items[sub] : undefined, act = si ? { verb: "use", actor: pc.id, item: si.id, target: { k: "item" as const, id: it.id } } : null;
+      if (si && act && hasProp(si, "substance") && possibleVerbs(w, act).includes("use")) out.push({ label: `Lace it with the ${lc(defOf(si).name)}`, priority: 1, action: act });
+    }
   // The walkie, from the bag: call in a body near you, or send the stewards somewhere else.
   if (it.def === "radio" && it.loc.k !== "ground") {
     const cover = { verb: "radio", actor: pc.id, arg: "cover" }, decoy = { verb: "radio", actor: pc.id, arg: "decoy" };

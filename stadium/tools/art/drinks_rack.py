@@ -13,6 +13,18 @@ POWDER = 3  # (white, and it comes up off the bottles in a cloud: pale blue read
 im = Image.open(os.path.join(ROOT, "assets", "raw", "drinks-rack-fill.png")).convert("RGBA"); n = im.width // CELL
 base = im.crop((0, 0, CELL, CELL)); bp = base.load()
 out = Image.new("RGBA", (CELL * (n + 1), CELL * len(COLS)))  # (and one more: the bottles full, the filler stopped)
+# Inside the bottles: wherever liquid shows in any frame. For the powder those are darkened first (a smoky blue-grey),
+# so the white that goes in shows: white in pale bottles barely changed them (critic, 4 Dec).
+inside = set()
+for i in range(n):
+    f = im.crop((i * CELL, 0, (i + 1) * CELL, CELL)).load()
+    for y in range(44, 80):
+        for x in range(CELL):
+            r, g, b, a = f[x, y]; r0, g0, b0, a0 = bp[x, y]
+            if a >= 128 and abs(r - r0) + abs(g - g0) + abs(b - b0) > 40 and (r * 3 + g * 6 + b) // 10 > 190: inside.add((x, y))
+dark = base.copy(); dp = dark.load()
+for (x, y) in inside:
+    r, g, b, a = dp[x, y]; dp[x, y] = (int(r * 0.42), int(g * 0.46), int(b * 0.56), a)
 for i in range(n):
     f = im.crop((i * CELL, 0, (i + 1) * CELL, CELL)).load(); m = {}
     for y in range(21, 80):
@@ -25,7 +37,7 @@ for i in range(n):
     for (x, y), v in list(m.items()):
         if y < 42 and (x + 1, y) not in m: m[(x + 1, y)] = v - 30
     for k, col in enumerate(COLS):
-        fr = base.copy(); fp = fr.load()
+        fr = (dark if k == POWDER else base).copy(); fp = fr.load()
         for (x, y), v in m.items(): fp[x, y] = (col[0] * v // 255, col[1] * v // 255, col[2] * v // 255, 255)
         if k == POWDER and i >= 2:
             # The cloud: puffs over the bottles' necks, more of them and higher as it fills, and a dusting left behind.
@@ -40,7 +52,7 @@ for i in range(n):
         out.alpha_composite(fr, (i * CELL, k * CELL))
         if i == n - 1:
             # Full, and nothing coming down: the last frame without its streams (and, for the powder, a dusting left).
-            rest = base.copy(); rp = rest.load()
+            rest = (dark if k == POWDER else base).copy(); rp = rest.load()
             for (x, y), v in m.items():
                 if y >= 44: rp[x, y] = (col[0] * v // 255, col[1] * v // 255, col[2] * v // 255, 255)
             if k == POWDER:
@@ -48,5 +60,20 @@ for i in range(n):
                 for _ in range(26):
                     x = rnd.randint(22, 74); y = rnd.choice([40, 41, 42, 43, 60, 61, 84, 85])
                     rp[x, y] = (244, 246, 250, 255)
+                # A white crust round each neck: what is left of the powder.
+                for (x, y) in m:
+                    if 44 <= y <= 47:
+                        for dx in (-1, 0, 1):
+                            if 0 <= x + dx < CELL: rp[x + dx, y - 1] = (252, 252, 252, 255)
             out.alpha_composite(rest, (n * CELL, k * CELL))
-out.save(os.path.join(ROOT, "assets", "world", "fx-drinks-rack.png")); print("drinks-rack", out.size, n + 1, "frames")
+# England's racks: the same rows again with the crate in their blue (rows 6 to 11). Only what is still the crate's own red
+# changes, so a red tonic in the bottles stays red. (Critic, 4 Dec: England's end had a red crate.)
+both = Image.new("RGBA", (out.width, out.height * 2)); both.alpha_composite(out, (0, 0))
+blue = out.copy(); bl = blue.load(); bpx = base.load()
+for y in range(blue.height):
+    for x in range(blue.width):
+        r, g, b_, a = bl[x, y]; r0, g0, b0, a0 = bpx[x % CELL, y % CELL]
+        if a > 0 and (r, g, b_) == (r0, g0, b0) and r > 70 and r > g * 1.7 and r > b_ * 1.7:
+            bl[x, y] = (int(r * 0.14), int(r * 0.36), min(255, int(r * 0.95)), a)
+both.alpha_composite(blue, (0, out.height))
+both.save(os.path.join(ROOT, "assets", "world", "fx-drinks-rack.png")); print("drinks-rack", both.size, n + 1, "frames, two sets of rows")

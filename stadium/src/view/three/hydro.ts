@@ -84,9 +84,13 @@ function tonicCrate(c: Ctx, w: number, h: number) {
   for (let x = 1; x < w; x += 5) rect(c, x, 3, 3, h - 6, "#b8322a");
   rect(c, 4, 5, w - 8, h - 10, "#f4f0e0"); pixText(c, "ROCKET", w / 2, h / 2 + 4, 7, "#c8102e", { align: "center", maxW: w - 11 });
 }
-function dockPlate(c: Ctx, w: number, h: number) {
+function dockPlate(c: Ctx, w: number, h: number) { endPlate(c, w, h, HYDRO.away, "VISITORS"); }
+/** England's end, in their dressing room: the same dispenser in their blue (critic, 4 Dec: the visitors' end said whose
+ *  drinks they were and England's was a bare wall). */
+function homePlate(c: Ctx, w: number, h: number) { endPlate(c, w, h, HYDRO.home, "HOME"); }
+function endPlate(c: Ctx, w: number, h: number, hue: number, word: string) {
   rect(c, 0, 0, w, h, "#d9dde2"); rect(c, 0, 0, w, 1, "#f4f6f8"); rect(c, 0, h - 1, w, 1, "#8f959c");
-  plate(c, 3, 4, w - 6, 26, HYDRO.away, "VISITORS");
+  plate(c, 3, 4, w - 6, 26, hue, word);
   pixText(c, "DRINKS", w / 2, 46, 10, H(HYDRO.ink), { align: "center", maxW: w - 8 });
   // The tap, and a drip that's been there all season.
   rect(c, w / 2 - 6, 54, 12, 5, H(HYDRO.ink)); rect(c, w / 2 - 2, 59, 4, 8, "#6f757c"); rect(c, w / 2 - 1, 70, 2, 3, "#58c8f0");
@@ -155,5 +159,15 @@ export function buildHydro(w: World3D): void {
     B.cyl(px, 0, 0.08, zb + 0.22, 0.26, 10, col(HYDRO.steel), col(0xa9afb6));
     // (Their bottles stand in a rack in front of it: a picture, drawn by the scene. hydroView.ts)
     w.spec.ao.push([d.x - 0.7, zb, d.x + 0.8, d.y + 0.1, 1.2]);
+    w.finish(q, false); }
+
+  // England's end in their dressing room: the home line up out of the floor into a dispenser of its own, in blue,
+  // behind their rack (no floor slab: it stands on the room's own).
+  { const q = w.part("hydro-homeend"), B = q.A, d = sp.homeEnd, zb = d.y - 0.45, rP = a.paintM(1.1, 1.6, homePlate, 2), s = sp.flip ? -1 : 1, px = d.x + s * 0.72, bx0 = Math.min(d.x - s * 0.8, d.x + s * 0.3), bx1 = Math.max(d.x - s * 0.8, d.x + s * 0.3), tap = d.x - s * 0.25;
+    B.box(bx0, 0, zb, bx1, 1.7, zb + 0.4, { all: col(0xaeb4ba, 0xd9dde2), s: rP, top: col(0xe4e8ec) });
+    pipe(B, [px, 0, zb + 0.22], [px, 1.25, zb + 0.22], 0.14, HYDRO.home, 0xf4f4f0); B.box(px - 0.17, 1.08, zb + 0.05, px + 0.17, 1.42, zb + 0.39, col(HYDRO.home));
+    B.box(Math.min(px, tap), 1.17, zb + 0.14, Math.max(px, tap), 1.33, zb + 0.3, col(HYDRO.home));
+    B.cyl(px, 0, 0.08, zb + 0.22, 0.26, 10, col(HYDRO.steel), col(0xa9afb6));
+    w.spec.ao.push([d.x - 0.9, zb, d.x + 0.9, d.y + 0.3, 1.0]);
     w.finish(q, false); }
 }

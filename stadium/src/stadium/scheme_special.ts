@@ -54,9 +54,13 @@ const PIPE_NAME: Record<Pipe, string> = { home: "HOME", away: "VISITORS" };
 /** The pipe's payoff, in one go (owner, 3 Dec: after the pipes, "it should show it being poured into drinks ... the
  *  captain saying 'now it's time for our special drink' and drinking it, showing the instant after effects"): in at
  *  the hatch, poured out at the far end, and their captain drinks it, where he is. */
-const CUT_HATCH = 2.0, CUT_END = 3.6, CUT_DRINK = 4.0;
-/** Seconds into his beat that the captain has it down him (the drinks are served then). */
-const DRINK_AT = 1.8;
+const CUT_HATCH = 2.0, CUT_END = 3.6, CUT_DRINK = 4.8;
+/** Seconds into his beat that the captain has it down him (the drinks are served then). 2.6: his toast (the visitors'
+ *  run to 3.7 s) starts under the last of the far end and is over before what it does to him is said (they talked
+ *  over each other at 1.8. Critic, 4 Dec). */
+const DRINK_AT = 2.6;
+/** How far ahead of his beat his toast starts: under the bottles, full and the filler stopped (the view plays it). */
+export const TOAST_LEAD = 0.9;
 /** Seconds from a pipe being loaded to the drinks being served: the moment the captain drinks. */
 export const SERVE_SECS = CUT_HATCH + CUT_END + DRINK_AT;
 /** Coke goes in by the line, up to the four in a bag: one, wired till half-time; two, all match; three or four,
@@ -251,7 +255,7 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
       { at: CUT_HATCH + CUT_END + DRINK_AT, ms: (CUT_DRINK - DRINK_AT) * 1000, cut: true, caption: `${who}: "${afterLine(tk.def, pipe, n)}"`, x: ds.x, y: ds.y, zoom: 2 },
     ] : []),
   ];
-  w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats, whole: true, drinker: cap2?.id, token: tk.def, pipe, drinkAt: CUT_HATCH + CUT_END, toast: (toasts - 1) % TOAST.length, says: afterKey(tk.def, n), downAt: CUT_HATCH + CUT_END + DRINK_AT });
+  w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats, whole: true, drinker: cap2?.id, token: tk.def, pipe, drinkAt: CUT_HATCH + CUT_END, toast: (toasts - 1) % TOAST.length, says: afterKey(tk.def, n), downAt: CUT_HATCH + CUT_END + DRINK_AT, toastAt: CUT_HATCH + CUT_END - TOAST_LEAD });
   // (Nothing more from him after: he's said his piece going in.)
   sc.vars.lineAt = 0;
   sc.vars.line = pipe === "away" ? 1 : mistake(w, sc) ? 2 : 3;
@@ -360,7 +364,7 @@ export function specialHint(w: World, pc: Actor, arg: string | undefined): strin
     if (!tk) return "";
     const st = tk[pipe];
     // (Said plainly: what, to whom, and where he will see it.)
-    if (tk.def === "powder") return `${side} drink the ${tk.name}. One line: fists for a half. Three: out for blood all match, ref too.`;
+    if (tk.def === "powder") return `${side} drink the ${tk.name}. One line: wired till half-time. Three: out for blood all match.`;  // (the words of the dose sheet: critic, 4 Dec)
     if (st === "sick") return `${side} drink the ${tk.name}. They spew and shit themselves on the pitch, a few at a time.`;
     return `${side} drink the ${tk.name}. ${WORD[st]} ${tk.whole ? "all match" : "till half-time"}${st === "hyper" ? ": they lump people" : ""}.`;
   }
@@ -421,7 +425,8 @@ const DEF: SchemeDef = {
         // (And one of the lads with him, for his drink too: coke has him lay into whoever's nearest.)
         const mate = s.match!.teams[teamOf(p)].squad.map((id) => s.actors[id]).filter((m) => m && m !== a && m.fb?.status === "playing" && !m.dead && fetched(w, m)).sort((m, n) => dist(m, a) - dist(n, a))[0];
         const put = (m: Actor, x: number, y: number, face: number) => { m.x = x; m.y = y; m.vx = m.vy = 0; m.facing = face; m.npc!.staged = tick + Math.round((CUT_DRINK + 1.5) * 60); m.npc!.bubble = null; m.npc!.told = 0; m.npc!.goal = null; m.npc!.path = []; if (m.fb) { m.fb.tx = m.x; m.fb.ty = m.y; } };
-        put(a, q.x, q.y, Math.PI / 2);
+        // (Three-quarters on, toward the man beside him: square on, both his hands hid the bottle. Critic, 4 Dec.)
+        put(a, q.x, q.y, Math.PI / 4);
         // (At the hotel he stands off the captain's shoulder toward the street, so the blow lays him on open paving:
         // knocked east he went down behind the coach's roof, knocked north behind the flower planter. Critic, 3 Dec.)
         // (With anything but three lines of coke nobody is hitting him: he stands well to one side, out of the way of

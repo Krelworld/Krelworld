@@ -8,6 +8,7 @@ import { dispatch } from "../src/core/verbs";
 import { createGame, stepGame, type Game } from "../src/stadium/game";
 import { setPace } from "../src/stadium/layout";
 import { whatItDoes } from "../src/stadium/outcomes";
+import { itemOptions } from "../src/stadium/context";
 
 const pcOf = (g: Game) => g.w.state.actors[g.w.state.stadium!.pc];
 const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i < seconds * 60; i++) { each?.(); stepGame(g); } };
@@ -223,4 +224,17 @@ test("ultra violence (4 Dec): a line gives Grozz a few seconds in which he cover
   assert.ok(Math.abs(dash() / plain - 1.3) < 0.1, "still wired, at his own speed");
   const fan = Object.values(s.actors).find((a) => a.npc?.job === "fan")!;
   assert.equal(fan.effects.ultra, undefined, "nobody else gets it");
+});
+
+test("a pie in his hand and a laxative in his pocket: the bag offers to lace it there, and it's laced", () => {
+  const g = createGame("lace-carried"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
+  const pie = spawnItem(s, "pie", { k: "hand", a: pc.id });
+  const lax = spawnItem(s, "laxative", { k: "pocket", a: pc.id });
+  const o = itemOptions(g.w, pc, pie).find((x) => /^Lace it with the laxative$/.test(x.label));
+  assert.ok(o, itemOptions(g.w, pc, pie).map((x) => x.label).join(" | "));
+  assert.equal(whatItDoes(g.w, pc, o!), "Whoever eats it gets it.");
+  assert.equal(dispatch(g.w, o!.action!).ok, true);
+  assert.equal(s.items[pie.id].spiked, "laxative");
+  assert.equal(s.items[lax.id].loc.k, "gone");
+  assert.ok(!itemOptions(g.w, pc, s.items[pie.id]).some((x) => /^Lace it/.test(x.label)), "laced once");
 });

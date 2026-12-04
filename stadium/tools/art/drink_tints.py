@@ -15,7 +15,7 @@ from PIL import Image
 
 ART = Path(__file__).resolve().parents[2] / "assets" / "art"
 FRAMES, DIRS = 9, 8
-TINTS = {"brown": (104, 66, 28), "red": (216, 52, 36), "purple": (122, 74, 196), "teal": (40, 190, 184)}
+TINTS = {"brown": (104, 66, 28), "red": (216, 52, 36), "purple": (122, 74, 196), "teal": (40, 190, 184), "white": (246, 246, 242)}
 
 
 def hsv(p):

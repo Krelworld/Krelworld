@@ -40,6 +40,8 @@ interface View {
   bought: { kind: AnyKind; x: number; t0: number } | null;
   /** The lever pulled: lean the camera after the lead ball till then. */
   leanUntil: number;
+  /** the look at the launcher as this pull's lead ball arrives, had */
+  arriveCut: boolean;
   /** The launcher's arm whipped over (wall clock), and the flight it threw (kept for a held picture). */
   armAt: number; fired: { kind: AnyKind; fx: number; fy: number; tx: number; ty: number } | null;
   blast: { x: number; y: number; t0: number; tick: number } | null;
@@ -66,7 +68,7 @@ function view(h: BallsHost): View {
     prop: h.stage ? (h.stage.paint({ mode: "up", order: 5.25 }) as unknown as G) : h.add.graphics().setDepth(0.64),
     top: h.stage ? (h.stage.paint({ mode: "up", order: 5.75 }) as unknown as G) : h.add.graphics().setDepth(9.69e6),
   });
-  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, cross: null, thrown: new Map(), ate: new Map(), sick: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
+  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, arriveCut: false, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, cross: null, thrown: new Map(), ate: new Map(), sick: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
   else if (v.stage !== h.stage) { if (!v.stage) { v.prop.destroy(); v.top.destroy(); } Object.assign(v, pens()); v.stage = h.stage; }
   return v;
 }
@@ -206,7 +208,7 @@ export function drawBalls(h: BallsHost): void {
       const a = bv.lever ? -0.55 : 1.05, L = 15, bx = s1 * Math.cos(a) * L, bu = 23 + Math.sin(a) * L;
       pen.line(0, 23, bx, bu, 4, INK).line(0, 23, bx, bu, 2.4, 0xb0b4ba).dot(bx, bu, 3.6, INK).dot(bx, bu, 2.8, 0xc8102e); }
     // The lamps: one green per ball waiting in the magazine.
-    for (let i = 0; i < 3; i++) { const lx = sp.lever.x + sh.s * (i - 1) * 0.085, on = i < bv.queue.length; pen.at(lx, sh.front + 0.1, 0.12).dot(0, FEED.lamp * u32, 1.2, on ? 0x3fe060 : 0x1a2a1a); if (on) pen.dot(0, FEED.lamp * u32, 3, 0x3fe060, 0.3).dot(0, FEED.lamp * u32, 0.6, 0xeaffea); }
+    for (let i = 0; i < 3; i++) { const lx = sp.lever.x + sh.s * (i - 1) * FEED.lampGap, on = i < bv.queue.length; pen.at(lx, sh.front + 0.1, 0.12).dot(0, FEED.lamp * u32, 2.1, on ? 0x3fe060 : 0x1a2a1a); if (on) pen.dot(0, FEED.lamp * u32, 5, 0x3fe060, 0.3).dot(0, FEED.lamp * u32, 1, 0xeaffea); }
     // The lift: buckets climbing the tower's face and the gears turning while anything's on its way.
     { const L = sp.lift, moving = bv.transit.length > 0, ph = moving ? (now / 900) % 1 : 0.3, z0 = FEED.bodyTop + 0.35, z1 = L.h - 0.05;
       pen.at(L.x, L.y + LIFT.hd + 0.05, 0.1);
@@ -227,6 +229,12 @@ export function drawBalls(h: BallsHost): void {
       // (Big enough to follow up the tower and along the run, with a gold ring round it so the eye finds it.)
       pen.at(q.x, q.y, 0.12); pen.ring(0, (q.z - 0.15) * 32 + 0.29 * 32, 0.29 * 32 + 5 + (v.frame % 2) * 2, GOLD, 0.9, 3); ballPic(pen, t.kind, q.z - 0.15, 0.58, tsec, v.frame);
     }
+    // Past the lean's reach, the lead ball's arrival is a look of its own: the launcher, as it rolls into the rack.
+    // (Critic, 4 Dec: "the ball cannot be followed after the lift". Once a pull; a tap skips it; never while chased.)
+    { const lead = bv.transit.find((t) => t.from === "yard" && t.k > 0);
+      if (lead && lead.k > 0.82 && !v.arriveCut && pc && !pc.seated && !VENUE.inside(pc.x, pc.y) && Math.hypot(pc.x - sp.launcher.x, pc.y - sp.launcher.y) > 12) {
+        v.arriveCut = true; h.playScene([{ ms: 2600, focus: { x: sp.launcher.x, y: sp.launcher.y }, caption: "", zoomAdd: 0 }]);
+      } }
     // The lever pulled: lean after the lead ball (where it shows on the screen, high up, not the ground under it).
     if (now < v.leanUntil && pc && bv.transit.length && !pc.seated) {
       const lead = bv.transit.find((t) => t.k > 0) ?? bv.transit[0], q = transitAt(sh, lead.from, lead.k), gy = q.y - (q.z * P.KZ) / P.K, d = Math.hypot(q.x - pc.x, gy - pc.y), f = d > 20 ? 20 / d : 1;
@@ -413,7 +421,7 @@ export function ballsEvent(h: BallsHost, e: any): void {
     }
     case "ball_loaded": a.play("turnstile_clunk", 0.5); if (e.at === "hatch") later(300, () => a.play("keg_roll", 0.4)); break;
     case "ball_unloaded": a.play("pickup", 0.5); break;
-    case "ball_sent": a.play("barrier_clang", 0.55); later(250, () => a.play("keg_roll", byDist(sp.lift.x, sp.lift.y, 0.5))); v.leanUntil = now + 7000; break;
+    case "ball_sent": a.play("barrier_clang", 0.55); later(250, () => a.play("keg_roll", byDist(sp.lift.x, sp.lift.y, 0.5))); v.leanUntil = now + 7000; v.arriveCut = false; break;
     case "ball_queued": a.play("detector_ok", byDist(sp.launcher.x, sp.launcher.y, 0.45, 60)); break;
     case "ball_turned": a.play("scan_beep", 0.45); break;
     case "ball_fired": {

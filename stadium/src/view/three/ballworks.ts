@@ -23,7 +23,7 @@ export const BALL_COL: Record<string, { a: number; b: number }> = {
 /** Where things are on the feeder, launcher and hatch (shared with the view so the moving parts line up). */
 /** (The column stands on the feeder's top, beside the funnel, so it shows over the head of whoever is stood at it.) */
 /** (The glass column is as wide as a ball seen from across the yard needs to be: owner, 4 Dec, "too small visually".) */
-export const FEED = { bodyTop: 1.3, column: { dx: 0.42, back: 0.25, w: 0.48, z0: 1.34, z1: 2.9, ball: 0.4, step: 0.5 }, lamp: 1.08 };
+export const FEED = { bodyTop: 1.3, column: { dx: 0.42, back: 0.25, w: 0.48, z0: 1.34, z1: 2.9, ball: 0.4, step: 0.5 }, lamp: 1.08, /** the three lamps' spacing: big enough to count from the yard (critic, 4 Dec) */ lampGap: 0.15 };
 export const LAUNCH = { base: 0.2, rack: [-0.55, -0.25, 0.05], rackZ: 0.62, pivot: { dx: 0.45, z: 0.62 }, arm: 0.95 };
 const col = (c: number, c2?: number) => ({ c, c2 });
 const shade3 = (c: number, k: number) => { const [r, g, b] = shade(hex(c), k); return (Math.min(255, r | 0) << 16) | (Math.min(255, g | 0) << 8) | Math.min(255, b | 0); };
@@ -150,9 +150,9 @@ export function buildBallWorks(w: World3D): void {
       A.bar([hx, T + 0.12, hz], [colX, T + 0.12, colY], 0.1, col(WORKS.brassDark)); }
     // The lever's backplate and boss (the lever's the view's), and the three lamp sockets over it.
     { const lx = sp.lever.x, z = f.y1;
-      A.box(lx - 0.14, 0.5, z, lx + 0.14, 1.2, z + 0.04, col(0x3a3f46, 0x4a505a));
+      A.box(lx - 0.24, 0.5, z, lx + 0.24, 1.2, z + 0.04, col(0x3a3f46, 0x4a505a));
       disc(A, lx, 0.72, z + 0.04, 0.07, 0.06, WORKS.steel, 0xc9cdd2, 10);
-      for (const k of [0, 1, 2]) disc(A, lx + s * (k - 1) * 0.085, FEED.lamp, z + 0.04, 0.035, 0.04, WORKS.ink, 0x1a2a1a, 8); }
+      for (const k of [0, 1, 2]) disc(A, lx + s * (k - 1) * FEED.lampGap, FEED.lamp, z + 0.04, 0.06, 0.04, WORKS.ink, 0x1a2a1a, 10); }
     w.spec.ao.push([f.x0 - 0.1, f.y0 - 0.1, f.x1 + 0.1, f.y1 + 0.2, 1.4]);
     w.shaders.push([f.x0, f.y0, f.x1, f.y1, T]);
 

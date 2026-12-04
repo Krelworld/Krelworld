@@ -742,6 +742,13 @@
   #sc { font-size: 21px !important; padding: 0 7px !important; }
   #score .clock { font-size: 16px !important; padding: 0 7px !important; }
   #right { gap: 10px; }
+  /* (Past ten minutes the clock is a character wider and the row broke in two, the money under the score: the match
+     audit, 4 Dec. Tighter by a few pixels on a phone, and no phone button while he's playing or refereeing.) */
+  @media (max-width: 430px) {
+    #sc0, #sc1, #sc, #score .clock { padding: 0 5px !important; }
+    #right { gap: 7px; }
+  }
+  body.fbmode #phoneBtn, body.refmode #phoneBtn { display: none !important; }
   #right button { min-width: 32px; min-height: 32px; height: 32px; padding: 0 7px; font-size: 16px !important; position: relative; }
   /* (A thumb-sized place to press round each, bigger than what you see.) */
   #right button::before { content: ""; position: absolute; inset: -6px -4px; }

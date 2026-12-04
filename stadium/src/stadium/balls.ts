@@ -353,7 +353,11 @@ export function installBallsWatch(w: World): void {
       case "fb_decoy_goal": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE WRONG BALL`, { x: e.x, y: e.y }, "process"); break;
       case "fb_decoy_ruled": { const sec = s.match?.second; if (b.live) linkCause(w, b.live.cause, "NO GOAL. IT ISN'T THE MATCH BALL", sec ? { x: sec.x, y: sec.y } : undefined, "process"); break; }
       case "fb_choc_bite": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team ?? 1).toUpperCase()} STOP TO EAT THE BALL`, undefined, "process"); break;
-      case "fb_ball_plain": if (b.live && b.live.kind === e.was) ended(w); break;
+      case "fb_ball_plain": if (b.live && b.live.kind === e.was) {
+        // Gone off without a moment (it ran out, or the time was up): say so, and that the game's back to normal.
+        if (e.why === "time" || e.why === "dead" || e.why === "stray") linkCause(w, b.live.cause, `THE ${e.was.toUpperCase()} BALL FIZZLES. A PLAIN ONE'S BACK`, undefined, "process");
+        ended(w);
+      } break;
       case "fb_second_end": if (b.live && b.live.kind === e.kind) ended(w); break;
       // The ball that comes to Grozz is an ordinary one.
       case "ball_kept": case "ball_hoofed": matchfx.plainBall(w, "kept"); break;
@@ -453,6 +457,8 @@ function land(w: World, fl: NonNullable<BallsState["flight"]>, ok: boolean): voi
   delete b.flight;
   if (!ok) { b.queue.unshift(fl.kind); return; }
   b.live = { kind: fl.kind, from: w.state.tick, cause: fl.cause ?? 0 };
+  // (Its arrival says so: nothing did until it was kicked, and a ball that never was went unremarked. Match audit, 4 Dec.)
+  linkCause(w, b.live.cause, `THE ${fl.kind.toUpperCase()} BALL IS IN PLAY`, { x: fl.tx, y: fl.ty }, "process");
 }
 
 // ------------------------------------------------------------------ for the view and the tests

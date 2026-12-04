@@ -94,11 +94,10 @@ const farEnd = (p: Pipe): P => m2(p === "home" ? PLANT.homeEnd : PLANT.dock);
 
 const carried = (w: World, a: Actor): Item[] => [a.hand, ...a.pockets].filter((x): x is string => !!x).map((id) => w.state.items[id]).filter((i) => !!i);
 const tokenIdx = (it: Item | undefined) => (it ? TOKENS.findIndex((t) => t.def === it.def) + 1 : 0);
-/** The tokens he could put in just now: the one in his hand if he's holding one, else whatever's in his pockets. */
+/** The tokens he could put in just now: everything on him the machine takes, what's in his hand first. (It was the
+ *  one in his hand only, if he held one: the hatch now asks which, owner 4 Dec, "tap a hatch then choose the item".) */
 function offerable(w: World, pc: Actor): Item[] {
   const ok = (i: Item | undefined) => !!tokenIdx(i) && (i!.def !== "powder" || linesOf(i!) > 0);
-  const hand = pc.hand ? w.state.items[pc.hand] : undefined;
-  if (ok(hand)) return [hand!];
   return carried(w, pc).filter(ok);
 }
 /** Their star, who drinks first: the man nearest the far end of the pipe. */
@@ -123,6 +122,32 @@ export function doseAsk(w: World, pc: Actor): { pipe: Pipe; max: number; arg: st
   // (The scheme action that would put the bag in: the pipe's own if it's what he'd put in anyway, else the bag by name.)
   return it ? { pipe, max: Math.max(1, Math.min(DOSE_MAX, linesOf(it))), arg: `special:put_${pipe}${l[0] === it ? "" : `_${TOKENS.findIndex((k) => k.def === "powder") + 1}`}` } : null;
 }
+/** At a hatch with something the machine takes: which pipe, whose drinks, and each thing he could put in with what it
+ *  does there (the view's chooser: tap a hatch, then choose). Null if he's not at an open hatch or has nothing for it. */
+export function pipeChoices(w: World, pc: Actor): { pipe: Pipe; side: string; items: { def: string; name: string; arg: string; does: string; lines?: number }[] } | null {
+  const sc = w.state.stadium?.schemes?.special;
+  if (!sc || !DEF.on() || !sc.clues.pipes) return null;
+  const pipe = at(w, pc, sc);
+  if (!pipe || sc.vars[`in_${pipe}`]) return null;
+  const l = offerable(w, pc), seen = new Set<string>(), items: { def: string; name: string; arg: string; does: string; lines?: number }[] = [];
+  for (const it of l) {
+    if (seen.has(it.def)) continue;
+    seen.add(it.def);
+    const k = tokenIdx(it), arg = `special:put_${pipe}${it.def === l[0].def ? "" : `_${k}`}`;
+    items.push({ def: it.def, name: TOKENS[k - 1].name, arg, does: specialHint(w, pc, arg) ?? "", ...(it.def === "powder" ? { lines: linesOf(it) } : {}) });
+  }
+  return items.length ? { pipe, side: sideName(w, teamOf(pipe)), items } : null;
+}
+/** By the plant (a few strides of its front), with the plant still working: a tap here is about the pipes, never a
+ *  line up his own nose (owner, 4 Dec: "coke never snorted by a tap near a pipe"). */
+export function nearPlant(w: World, pc: Actor): boolean {
+  const sc = w.state.stadium?.schemes?.special;
+  if (!sc || !DEF.on() || sc.vars.off || pc.seated || pc.hiddenIn) return false;
+  const sp = plantSpots();
+  return Math.abs(pc.x - sp.cx) < 4.5 && pc.y > sp.y1 - 0.6 && pc.y < sp.y1 + 4.5;
+}
+/** Has he had the look at the pipes that tells him which is which (the hatches take nothing till he has). */
+export const pipesKnown = (w: World): boolean => !!w.state.stadium?.schemes?.special?.clues.pipes;
 /** The pipe whose hatch he's stood at, if he's in front of the plant and in reach. The visitors' unless he's
  *  plainly at England's (the left third of the front): the wrong pipe should take walking to. */
 function pipeAt(pc: Actor): Pipe | null {

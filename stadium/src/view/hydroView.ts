@@ -80,7 +80,7 @@ export function drawHydro(sc: Host): void {
   drawCup(sc, g, p3);
   const X = (p: P3) => P.sx(p.x, p.y), Y = (p: P3) => P.sy(p.x, p.y, p.z);
   const near = (p: { x: number; y: number }, r: number) => !!pc && Math.hypot(pc.x - p.x, pc.y - p.y) < r;
-  const T = HYDRO.top, zr = (sp.y0 + sp.y1) / 2, mouth = (p: Pipe): P3 => ({ x: sp[p].x, y: sp.y1 + 0.17, z: 1.02 });
+  const T = HYDRO.top, zr = (sp.y0 + sp.y1) / 2, mouth = (p: Pipe): P3 => ({ x: sp[p].x, y: sp.y1 + HYDRO.hop.d / 2, z: HYDRO.hop.z1 + 0.04 });
   const colOf = (p: Pipe) => (p === "home" ? HYDRO.home : HYDRO.away);
 
   // With no 3D world the whole plant is drawn here: flat colour, the same shapes.
@@ -183,7 +183,7 @@ function flat(sc: Host, g: G, labels: Phaser.GameObjects.Text[]): void {
   const words: [string, number, number, number][] = [["HYDRATION", sp.cx, T - 0.18, 0], ["HOME", sp.home.x, 1.3, HYDRO.home], ["VISITORS", sp.away.x, 1.3, HYDRO.away]];
   for (const [h, c] of [[sp.home, HYDRO.home], [sp.away, HYDRO.away]] as const) {
     g.fillStyle(c, 1).fillRect(sx(h.x - 0.5, sp.y1), sy(h.x, sp.y1, 1.56), S, 0.5 * S);
-    box(h.x - 0.34, sp.y1, h.x + 0.34, sp.y1 + 0.34, 0.62, 1.0, c, 0x08090b);
+    box(h.x - HYDRO.hop.hw, sp.y1, h.x + HYDRO.hop.hw, sp.y1 + HYDRO.hop.d, HYDRO.hop.z0, HYDRO.hop.z1, c, 0x08090b);
   }
   box(sp.crate.x - 0.3, sp.crate.y - 0.2, sp.crate.x + 0.3, sp.crate.y + 0.2, 0, 0.32, 0xb8322a, 0x3a0c08);
   // The hotel's dock.

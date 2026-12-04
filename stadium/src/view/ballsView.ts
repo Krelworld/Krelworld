@@ -16,7 +16,7 @@ import type { Audio } from "./audio";
 import type { Projection } from "./projection";
 import type { Paint3D } from "./three/gfx";
 import type { Stage3D } from "./three/stage";
-import { BALL_COL, FEED, LAUNCH, WORKS } from "./three/ballworks";
+import { BALL_COL, FEED, LAUNCH, LIFT, WORKS } from "./three/ballworks";
 
 /** What this needs of the scene. */
 export interface BallsHost {
@@ -209,10 +209,12 @@ export function drawBalls(h: BallsHost): void {
     for (let i = 0; i < 3; i++) { const lx = sp.lever.x + sh.s * (i - 1) * 0.085, on = i < bv.queue.length; pen.at(lx, sh.front + 0.1, 0.12).dot(0, FEED.lamp * u32, 1.2, on ? 0x3fe060 : 0x1a2a1a); if (on) pen.dot(0, FEED.lamp * u32, 3, 0x3fe060, 0.3).dot(0, FEED.lamp * u32, 0.6, 0xeaffea); }
     // The lift: buckets climbing the tower's face and the gears turning while anything's on its way.
     { const L = sp.lift, moving = bv.transit.length > 0, ph = moving ? (now / 900) % 1 : 0.3, z0 = FEED.bodyTop + 0.35, z1 = L.h - 0.05;
-      pen.at(L.x, L.y + 0.27, 0.1);
-      pen.line(-4, z0 * u32, -4, z1 * u32, 1.2, 0x2a2d33).line(4, z0 * u32, 4, z1 * u32, 1.2, 0x2a2d33);
-      for (let i = 0; i < 4; i++) { const z = z0 + ((ph + i / 4) % 1) * (z1 - z0); pen.slab(0, z * u32, 9, 2.5, WORKS.brass); }
-      for (const gz of [FEED.bodyTop + 0.35, L.h + 0.25 - 0.3]) { const a = moving ? now / 160 : 0.4; for (let k = 0; k < 3; k++) { const b = a + (k * Math.PI) / 3; pen.line(Math.cos(b) * 5.5, gz * u32 + Math.sin(b) * 5.5, -Math.cos(b) * 5.5, gz * u32 - Math.sin(b) * 5.5, 1.4, INK); } pen.dot(0, gz * u32, 1.6, INK); } }
+      pen.at(L.x, L.y + LIFT.hd + 0.05, 0.1);
+      pen.line(-7, z0 * u32, -7, z1 * u32, 1.6, 0x2a2d33).line(7, z0 * u32, 7, z1 * u32, 1.6, 0x2a2d33);
+      for (let i = 0; i < 4; i++) { const z = z0 + ((ph + i / 4) % 1) * (z1 - z0); pen.slab(0, z * u32, 15, 4, WORKS.brass); }
+      // (The two wheels: spokes out to the rim, turning while a ball is on its way up.)
+      { const R = LIFT.gear * 32 * 0.86;
+        for (const gz of [FEED.bodyTop + LIFT.gear + 0.1, L.h + 0.25 - 0.3]) { const a = moving ? now / 160 : 0.4; for (let k = 0; k < 4; k++) { const b = a + (k * Math.PI) / 4; pen.line(Math.cos(b) * R, gz * u32 + Math.sin(b) * R, -Math.cos(b) * R, gz * u32 - Math.sin(b) * R, 2, INK); } pen.dot(0, gz * u32, 3, INK); } } }
   }
   // ---- Each ball on its way: a picture of its own, travelling.
   {

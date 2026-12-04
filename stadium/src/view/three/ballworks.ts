@@ -14,6 +14,8 @@ import type { World3D } from "./world3d";
 
 /** The works' own colours, shared with the 2D drawing. Oxblood and brass: not the plant's yellow. */
 export const WORKS = { body: 0x7a1c1c, bodyDark: 0x581212, brass: 0xc8a040, brassDark: 0x8a6a24, cream: 0xf0e6c8, ink: 0x15171a, steel: 0x8f959c, glass: 0x1c2630, rail: 0x3a3f46 };
+/** The lift tower: half its width and depth, and the radius of the two wheels on its face (ballsView draws the buckets and the spokes over them). */
+export const LIFT = { hw: 0.4, hd: 0.32, gear: 0.42 };
 /** Ball colours: the same four as the icons and the pitch. */
 export const BALL_COL: Record<string, { a: number; b: number }> = {
   exploding: { a: 0x1c1c1c, b: 0x3a3a3a }, magnetic: { a: 0xc8102e, b: 0x1b4fd8 }, decoy: { a: 0xff7a1a, b: 0x15171a }, chocolate: { a: 0x5a3418, b: 0xd8b040 },
@@ -154,14 +156,15 @@ export function buildBallWorks(w: World3D): void {
     w.shaders.push([f.x0, f.y0, f.x1, f.y1, T]);
 
     // The lift tower up the feeder's back: four corners, braces on the sides, a head at the top, two gears on its face.
-    const L = sp.lift, tx0 = L.x - 0.28, tx1 = L.x + 0.28, tz0 = L.y - 0.24, tz1 = L.y + 0.24, top = L.h + 0.25;
-    for (const [x, z] of [[tx0, tz0], [tx1, tz0], [tx0, tz1], [tx1, tz1]]) A.box(x - 0.04, T, z - 0.04, x + 0.04, top, z + 0.04, col(WORKS.rail, 0x4a505a));
+    // (A third bigger across, and its two wheels twice the size: owner, 4 Dec, "pulleys bigger".)
+    const L = sp.lift, tx0 = L.x - LIFT.hw, tx1 = L.x + LIFT.hw, tz0 = L.y - LIFT.hd, tz1 = L.y + LIFT.hd, top = L.h + 0.25;
+    for (const [x, z] of [[tx0, tz0], [tx1, tz0], [tx0, tz1], [tx1, tz1]]) A.box(x - 0.06, T, z - 0.06, x + 0.06, top, z + 0.06, col(WORKS.rail, 0x4a505a));
     for (let y = T + 0.2; y < top - 0.5; y += 1.1) {
       for (const x of [tx0, tx1]) { rod(A, [x, y, tz0], [x, y + 1.1, tz1], 0.04, WORKS.rail); rod(A, [x, y, tz1], [x, y + 1.1, tz0], 0.04, WORKS.rail); }
       rod(A, [tx0, y, tz0], [tx1, y, tz0], 0.04, WORKS.rail);
     }
     A.box(tx0 - 0.08, top, tz0 - 0.08, tx1 + 0.08, top + 0.35, tz1 + 0.08, { all: col(WORKS.body, shade3(WORKS.body, 1.15)), top: col(WORKS.bodyDark) });
-    for (const gz of [T + 0.35, top - 0.3]) disc(A, L.x, gz, tz1 + 0.02, 0.2, 0.05, WORKS.brassDark, WORKS.brass, 14);
+    for (const gz of [T + LIFT.gear + 0.1, top - 0.3]) { disc(A, L.x, gz, tz1 + 0.02, LIFT.gear, 0.07, WORKS.brassDark, WORKS.brass, 18); disc(A, L.x, gz, tz1 + 0.09, LIFT.gear * 0.3, 0.04, WORKS.ink, WORKS.steel, 10); }
     w.finish(p, false);
   }
 

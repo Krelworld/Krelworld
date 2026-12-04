@@ -22,7 +22,7 @@ export const LOOKS: Look[] = [
     text: "Official experimental match balls. Buy one at a window, put it in the tower next door and pull the lever: it flies over the stand into the game. Each kind does something different." },
   { id: "feeder", name: "Ball feeder", w: 1.8, h: 3.4, at: () => { if (!yard()) return null; const f = ballSpots().feeder; return { x: (f.x0 + f.x1) / 2, y: f.y1 }; },
     text: "The ball feeder. A ball in the top and a pull on the lever, and it goes up and over the stand on to the pitch." },
-  { id: "plant", name: "Hydration plant", w: 2.6, h: 2.4, at: () => { if (!yard()) return null; const p = plantSpots(); return { x: p.cx, y: p.y1 }; },
+  { id: "plant", name: "Hydration plant", w: 2.6, h: 3.1, at: () => { if (!yard()) return null; const p = plantSpots(); return { x: p.cx, y: p.y1 }; },
     text: "The players' water. HOME runs to England's dressing room, VISITORS runs to the other side's hotel. Whatever goes in a hatch, that team drinks." },
   ...CURIOS.map((c) => ({ id: c.id, name: NAMES[c.id] ?? "Look", text: c.text, at: c.at, w: c.r * 0.6, h: 2.2 })),
 ];

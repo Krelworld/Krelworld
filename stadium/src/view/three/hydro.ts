@@ -14,7 +14,10 @@ import { H, PXM, hex, pixText, rect, shade, css, tiny, type Ctx } from "./paint"
 import type { World3D } from "./world3d";
 
 /** The plant's own colours, shared with the 2D drawing. */
-export const HYDRO = { body: 0xf0c020, bodyDark: 0xb88a10, home: 0x1b3a8a, away: 0xc8102e, pipeHome: 0xf2f2ee, steel: 0x8f959c, ink: 0x15171a, top: 1.95, pipeR: 0.26, homeH: 2.45, awayH: 2.2 };
+// (Bigger all round, 4 Dec, the owner: the pipes and the hatches were small things to find and to hit with a thumb.
+// The body half a metre taller, the pipes fatter and higher, and each hatch a hopper nearly a metre across that a man
+// could put his head in. `hop` is that hopper: half its width, how far it stands out, its bottom and its rim.)
+export const HYDRO = { body: 0xf0c020, bodyDark: 0xb88a10, home: 0x1b3a8a, away: 0xc8102e, pipeHome: 0xf2f2ee, steel: 0x8f959c, ink: 0x15171a, top: 2.45, pipeR: 0.36, homeH: 3.25, awayH: 2.95, hop: { hw: 0.47, d: 0.56, z0: 0.5, z1: 1.18 } };
 const col = (c: number, c2?: number) => ({ c, c2 });
 
 /** A round pipe from a to b along one axis (x, y up, or z), in bands: mostly `base`, a ring of `band` every so often, a flange at each end. */
@@ -58,12 +61,14 @@ function front(c: Ctx, w: number, h: number, leftHome: boolean) {
   // The plates: each stands over its own hopper, in its own colour.
   const pw = Math.round(w / 2) - 7;
   const L = leftHome ? ["HOME", HYDRO.home] as const : ["VISITORS", HYDRO.away] as const, R = leftHome ? ["VISITORS", HYDRO.away] as const : ["HOME", HYDRO.home] as const;
-  plate(c, 3, 24, pw, 34, L[1], L[0]); plate(c, w - 3 - pw, 24, pw, 34, R[1], R[0]);
-  // A dial nobody reads, and the lever's backplate.
-  c.fillStyle = H(HYDRO.ink); c.beginPath(); c.arc(w / 2, 64, 7, 0, 7); c.fill(); c.fillStyle = "#f4f4f0"; c.beginPath(); c.arc(w / 2, 64, 5, 0, 7); c.fill(); rect(c, w / 2, 60, 1, 4, "#c8102e"); rect(c, w / 2 - 1, 63, 3, 3, H(HYDRO.ink));
-  rect(c, w / 2 - 8, 76, 16, 22, H(HYDRO.ink)); rect(c, w / 2 - 7, 77, 14, 20, "#3a3f46"); tiny(c, "FLUSH", w / 2, 91, "#f2c81e", 1, "center");
+  // (Tall plates: the name of each pipe is the biggest writing on the thing. An arrow under each, down into its hopper.)
+  const ph = Math.max(34, Math.round(h * 0.34));
+  plate(c, 3, 24, pw, ph, L[1], L[0]); plate(c, w - 3 - pw, 24, pw, ph, R[1], R[0]);
+  for (const [ax, ac] of [[3 + pw / 2, L[1]], [w - 3 - pw / 2, R[1]]] as const) { c.fillStyle = H(HYDRO.ink); c.beginPath(); c.moveTo(ax - 9, 27 + ph); c.lineTo(ax + 9, 27 + ph); c.lineTo(ax, 39 + ph); c.closePath(); c.fill(); c.fillStyle = H(ac); c.beginPath(); c.moveTo(ax - 6, 28 + ph); c.lineTo(ax + 6, 28 + ph); c.lineTo(ax, 36 + ph); c.closePath(); c.fill(); }
+  // A dial nobody reads.
+  c.fillStyle = H(HYDRO.ink); c.beginPath(); c.arc(w / 2, 34 + ph, 7, 0, 7); c.fill(); c.fillStyle = "#f4f4f0"; c.beginPath(); c.arc(w / 2, 34 + ph, 5, 0, 7); c.fill(); rect(c, w / 2, 30 + ph, 1, 4, "#c8102e"); rect(c, w / 2 - 1, 33 + ph, 3, 3, H(HYDRO.ink));
   // Rivets, and the tape.
-  for (let x = 6; x < w; x += 16) { rect(c, x, 72, 2, 2, css(shade(body, 0.7))); rect(c, x, 72, 1, 1, css(shade(body, 1.3))); }
+  for (let x = 6; x < w; x += 16) { rect(c, x, 46 + ph, 2, 2, css(shade(body, 0.7))); rect(c, x, 46 + ph, 1, 1, css(shade(body, 1.3))); }
   for (let x = -h; x < w; x += 12) { c.fillStyle = H(HYDRO.ink); c.beginPath(); c.moveTo(x, h); c.lineTo(x + 6, h); c.lineTo(x + 16, h - 10); c.lineTo(x + 10, h - 10); c.closePath(); c.fill(); }
   rect(c, 0, h - 11, w, 1, H(HYDRO.ink));
 }
@@ -100,14 +105,14 @@ export function buildHydro(w: World3D): void {
   A.box(x0 - 0.05, T, z0 - 0.05, x1 + 0.05, T + 0.07, z1 + 0.05, col(HYDRO.ink, 0x2a2d33));
   w.spec.ao.push([x0 - 0.12, z0 - 0.12, x1 + 0.12, z1 + 0.14, 1.6]);
 
-  // A hopper under each plate, mouth open; the lever between them.
-  for (const [h, c] of [[sp.home, HYDRO.home], [sp.away, HYDRO.away]] as const) {
-    A.box(h.x - 0.34, 0.62, z1, h.x + 0.34, 0.98, z1 + 0.34, { all: col(shade3(c, 0.8), c), top: col(0x08090b) });
-    A.box(h.x - 0.38, 0.94, z1, h.x + 0.38, 1.0, z1 + 0.38, { all: col(0xf4f4f0), top: col(0x08090b) });
-    A.box(h.x - 0.1, 0.12, z1, h.x + 0.1, 0.62, z1 + 0.16, col(shade3(c, 0.6), shade3(c, 0.8)));
-  }
-  A.bar([cx, 0.62, z1 + 0.03], [cx, 0.98, z1 + 0.3], 0.07, col(0xb0b4ba));
-  A.box(cx - 0.09, 0.93, z1 + 0.22, cx + 0.09, 1.11, z1 + 0.4, { all: col(0xc8102e, 0xe8452a), bot: col(0x8a0a1e) });
+  // A hopper under each plate, mouth open: a throat off the body, a wide bin in the pipe's colour, a white rim.
+  // (The lever between them went with the flush: what goes in is drunk straight away.)
+  { const { hw, d, z0: hz0, z1: hz1 } = HYDRO.hop; void cx;
+    for (const [h, c] of [[sp.home, HYDRO.home], [sp.away, HYDRO.away]] as const) {
+      A.box(h.x - hw * 0.55, 0.12, z1, h.x + hw * 0.55, hz0, z1 + d * 0.5, col(shade3(c, 0.6), shade3(c, 0.8)));
+      A.box(h.x - hw, hz0, z1, h.x + hw, hz1 - 0.06, z1 + d, { all: col(shade3(c, 0.8), c), top: col(0x08090b) });
+      A.box(h.x - hw - 0.05, hz1 - 0.06, z1, h.x + hw + 0.05, hz1, z1 + d + 0.05, { all: col(0xf4f4f0), top: col(0x08090b) });
+    } }
 
   // The crate of Rocket Tonic at its foot (the tin in it is the view's to draw, while there is one).
   { const rC = a.paintM(0.6, 0.32, tonicCrate, 1), c = sp.crate;

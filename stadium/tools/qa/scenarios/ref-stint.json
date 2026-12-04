@@ -1,7 +1,7 @@
 {
  "name": "ref-stint",
  "seed": "qa-refstint",
- "about": "The match audit (4 Dec): the real referee already off (as the urn or the dog would have it), Grozz referees: a penalty, a sending-off, a goal ruled out, full time. Is it seen, and does it do what it says.",
+ "about": "The match audit (4 Dec): the real referee off just after kick-off (as the urn or the dog would have it), Grozz in his kit, with his whistle, referees: a penalty, a sending-off, a goal ruled out, full time. Is it seen, and does it do what it says.",
  "everyMs": 600000,
  "steps": [
   {
@@ -15,7 +15,16 @@
   },
   {
    "do": "eval",
-   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'ref_kit' && i.loc.k !== 'worn'); if (!k) return 'no ref_kit'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; return 'ref_kit on, ' + s.match.phase"
+   "js": "const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'ref_kit' && i.loc.k !== 'worn'); if (!k) return 'no ref_kit'; if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; window.__give('whistle','pocket'); return 'ref_kit on, whistle in his pocket, ' + s.match.phase"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 90
+  },
+  {
+   "do": "wait",
+   "s": 2
   },
   {
    "do": "eval",
@@ -30,16 +39,11 @@
   },
   {
    "do": "shot",
-   "name": "referee-alone-before-kick-off"
-  },
-  {
-   "do": "until",
-   "event": "fb_period_start",
-   "max": 60
+   "name": "referee-alone"
   },
   {
    "do": "wait",
-   "s": 6
+   "s": 4
   },
   {
    "do": "eval",

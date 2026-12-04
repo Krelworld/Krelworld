@@ -1,0 +1,357 @@
+{
+ "name": "pipe-choose",
+ "seed": "qa-special",
+ "about": "Owner, 4 Dec: the pipes and hatches bigger; tap a hatch, then choose what goes in; no line snorted by a tap near a pipe. A tap on the HOME hatch, the chooser at the VISITORS hatch (filth chosen over the tonic in his hand), then powder into HOME by the line.",
+ "everyMs": 600000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__give('rocket_tonic','hand'); window.__give('powder','pocket'); window.__give('ronson_filth','pocket'); return 'tonic in hand, powder and filth in pockets'"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "the-plant-from-where-he-starts"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 67.6,
+   "r": 0.4,
+   "max": 40
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "plant-and-ball-works"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 66.1,
+   "r": 0.4,
+   "max": 20
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "return 'by the plant: ' + sc.opts.map(o=>o.label+'['+Math.round(o.priority)+']').join(' / ')"
+  },
+  {
+   "do": "tap",
+   "x": -25.15,
+   "y": 65.2
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "tapped-the-home-hatch"
+  },
+  {
+   "do": "eval",
+   "js": "return 'sheet: '+(document.getElementById('sheet').innerText||'').replace(/\\n+/g,' | ').slice(0,500)"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "walk",
+   "x": -24.05,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 20
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "at-the-visitors-hatch"
+  },
+  {
+   "do": "eval",
+   "js": "return 'main: '+document.getElementById('act').textContent+' | line: '+(document.getElementById('actHint')?.textContent||'')"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "choose"
+  },
+  {
+   "do": "eval",
+   "js": "return 'sheet: '+(document.getElementById('sheet').innerText||'').replace(/\\n+/g,' | ').slice(0,500)"
+  },
+  {
+   "do": "click",
+   "sel": "[data-def=\"ronson_filth\"]"
+  },
+  {
+   "do": "shot",
+   "name": "filth-00"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-01"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-02"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-03"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-04"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-05"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-06"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-07"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-08"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-09"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-10"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-11"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "filth-after"
+  },
+  {
+   "do": "eval",
+   "js": "const sc2=sc.s.stadium.schemes.special; return 'in_away '+sc2.vars.in_away+' hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')+' pockets '+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')"
+  },
+  {
+   "do": "tap",
+   "x": -25.15,
+   "y": 65.2
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "home-hatch-chooser"
+  },
+  {
+   "do": "click",
+   "sel": "[data-def=\"powder\"]"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "how-much"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"2\"]"
+  },
+  {
+   "do": "shot",
+   "name": "coke-00"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-01"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-02"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-03"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-04"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-05"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-06"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-07"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-08"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-09"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "coke-after"
+  },
+  {
+   "do": "eval",
+   "js": "const sc2=sc.s.stadium.schemes.special; const b=Object.values(sc.s.items).find(i=>i.def==='powder'); return 'in_home '+sc2.vars.in_home+' bag left '+(b&&b.uses)+' hand '+(sc.pc.hand?sc.s.items[sc.pc.hand].def:'-')"
+  },
+  {
+   "do": "walk",
+   "x": -24.6,
+   "y": 71.5,
+   "r": 0.5,
+   "max": 20
+  },
+  {
+   "do": "eval",
+   "js": "return 'away from the plant: ' + sc.opts.filter(o=>/line/i.test(o.label)).map(o=>o.label).join(' / ')"
+  }
+ ]
+}

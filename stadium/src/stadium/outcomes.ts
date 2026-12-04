@@ -10,7 +10,7 @@ import { PACE, VENUE } from "./layout";
 import { draymanWatching } from "./beer";
 import { isSecurity } from "./security";
 import { schemeHint } from "./schemes";
-import { specialHint } from "./scheme_special";
+import { pipeChoices, specialHint } from "./scheme_special";
 import { ballsHint } from "./balls";
 import { prepHint } from "./preparations";
 import { rigDoes } from "./rigs";
@@ -36,7 +36,12 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
       return "Out of sight till you climb out.";
     }
     case "unhide": { const v = lorryOf(w, pc.hiddenIn); return v && (v.state === "loading" || v.state === "parked") ? "It hasn't gone anywhere yet." : v && (v.state === "driving" || v.state === "gate") ? "It's still moving. You'll be seen." : ""; }
-    case "scheme": return specialHint(w, pc, a.arg) ?? ballsHint(w, pc, a.arg) ?? prepHint(w, pc, a.arg) ?? schemeHint(a.arg);
+    case "scheme": {
+      // At a hatch with more than one thing for it: the button asks which (the sheet says what each does).
+      const ch = /^special:put_(home|away)$/.test(a.arg ?? "") && a.amount === undefined ? pipeChoices(w, pc) : null;
+      if (ch && ch.items.length > 1) return `Choose what goes in. ${ch.side} drink it straight away.`;
+      return specialHint(w, pc, a.arg) ?? ballsHint(w, pc, a.arg) ?? prepHint(w, pc, a.arg) ?? schemeHint(a.arg);
+    }
     case "wear": { const d = it ? ITEM_DEFS[it.def] : undefined; return d?.role === "footballer" ? "On the pitch you play for them. Eleven already on: counted at the next restart. One of theirs gone: you're him." : d?.role ? `People will take you for ${/^[aeiou]/.test(d.role) ? "an" : "a"} ${d.role}.${d.role === "steward" ? " Other stewards know the face isn't one of theirs." : d.role === "police" ? " A real copper may ask. Not if the face is a copper's." : d.role === "referee" ? " The real one objects. Unless you're wearing him." : ""}` : it?.def === "face" ? "You'll be him. His own lot won't look twice." : d?.faceCover ? "Harder to recognise." : "Changes how you look."; }
     case "hose": return "The ground's kegs fill from the drain. It shows up inside, later.";
     case "rig": return ({ pigeons_w: "They go up over the queue. People duck into things.", pigeons_e: "They go up over the copper by the van.", barriers: "They all go over. A steward has to come out to them.", burger: "A bang. Everybody comes to look, and to eat.", board: "Any steward who reads it will stop work to moan." } as Record<string, string>)[a.arg ?? ""] ?? rigDoes(w, a.arg ?? "");
@@ -85,8 +90,16 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "detector": return a.arg === "own" ? "It checks against the file. Yours is in it." : "The gate opens for four seconds.";
     case "kickcar": return /alarmed/.test(L) ? "The alarm goes off. Heads turn to it, not to you." : "";
     case "flay": return a.arg === "face" ? "A face you can wear. In his clothes, you're him." : "If he was staff, they open the staff door's scanner.";
-    case "rule": return a.arg === "penalty" ? "England get a penalty. If the real referee is still about, there are two of you." : a.arg === "sendoff" ? "He's off, and they're a man short."
-      : a.arg === "disallow" ? "Their last goal comes off the board." : a.arg === "give" ? "England's goal goes on the board." : a.arg === "fulltime" ? "That's the match, at this score." : a.arg === "stop" ? "Everybody stops till the restart." : "";
+    case "rule": {
+      // What it does, and what it risks as things stand: the real referee still about, or no whistle to blow.
+      // (The match audit, 4 Dec: he shouted PEEP with no whistle, was laughed off and nicked, and nothing had said so.)
+      const m = w.state.match, ref = m ? w.state.actors[m.officials.referee] : undefined;
+      const about = !!ref && ref.downUntil <= w.state.tick && !ref.off?.incapacitated;
+      const whistle = [pc.hand, ...pc.pockets].some((id) => !!id && w.state.items[id]?.def === "whistle");
+      const does = a.arg === "penalty" ? "England get a penalty." : a.arg === "sendoff" ? "He's off, and they're a man short."
+        : a.arg === "disallow" ? "Their last goal comes off the board." : a.arg === "give" ? "England's goal goes on the board." : a.arg === "fulltime" ? "That's the match, at this score." : a.arg === "stop" ? "Everybody stops till the restart." : "";
+      return does + (about ? " The real referee's still about: he'll object, and then there are two of you." : whistle ? "" : " No whistle: you shout PEEP, and they may laugh you off the pitch.");
+    }
     case "lech": return "She won't like it. Her fella, if he's near, likes it less.";
     case "consume": return !it ? "" : it.spiked ? "Whatever's been put in it, you get." : ITEM_DEFS[it.def].props.includes("alcohol") ? "Drunk for a minute or two: slower, and you care less." : ITEM_DEFS[it.def].effect ? "Whatever it does, it does it to you." : "";
     case "unseat": return "The horse is yours. He isn't pleased.";

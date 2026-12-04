@@ -19,7 +19,7 @@ import type { TeamIdx } from "../football/types";
 import { playing } from "../football/util";
 import { Announcer } from "../stadium/announcer";
 import { isNaked } from "../stadium/naked";
-import { doseAsk } from "../stadium/scheme_special";
+import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantSpots as plantAt } from "../stadium/scheme_special";
 import { Drain } from "./drain";
 import { Detain } from "./detain";
 import { roofHeight, roofOf, roofs, roofSpan, type Roof } from "../stadium/roofs";
@@ -5976,7 +5976,10 @@ export class StadiumScene extends Phaser.Scene {
       }
     }
     // Coke into a pipe: how much of the bag first (owner, 3 Dec: "ask you how much of the bag to put in there").
+    // At a hatch: tap it, then choose what goes in (owner, 4 Dec). The sheet's own buttons come back here marked chosen.
+    if (opt.action?.verb === "scheme" && /^special:put_(home|away)$/.test(opt.action.arg ?? "") && opt.action.amount === undefined && !(opt as { chosen?: boolean }).chosen && (pipeChoices(this.w, this.pc)?.items.length ?? 0) > 1) { this.openPipe(); return; }
     if (opt.action?.verb === "scheme" && opt.action.amount === undefined) { const dz = doseAsk(this.w, this.pc); if (dz && opt.action.arg === dz.arg) { this.openDose(dz); return; } }
+    if (opt.sheet?.kind === "pipe") { this.goPipe(); return; }
     if (opt.sheet?.kind === "scope") { this.enterScope(); return; }
     if (opt.sheet?.kind === "phone") { this.openPhone(); return; }
     if (opt.sheet) { const k = opt.sheet.kind; k === "shop" ? this.openShop(opt.sheet.who, true) : k === "bet" ? (this.greet(opt.sheet.who), this.openBet()) : k === "rumour" ? this.openRumour(opt.sheet.who) : k === "report" ? this.openReport() : k === "loot" ? this.openLoot(opt.sheet.who) : this.openBribe(opt.sheet.who); return; }
@@ -6579,7 +6582,7 @@ export class StadiumScene extends Phaser.Scene {
   }
 
   /** Tapped the ground: walk there, round whatever's in the way. */
-  walkTo: { x: number; y: number; path: number[]; pathAt: number; until: number; blocked?: boolean; then?: { x: number; y: number; r: number; go: () => void } } | null = null;
+  walkTo: { x: number; y: number; path: number[]; pathAt: number; until: number; blocked?: boolean; then?: { x: number; y: number; r: number; when?: () => boolean; go: () => void } } | null = null;
   /** Tap a contraption: walk up to it and do it (one tap, the Goose's grammar). */
   /** What's that? A tap on a thing says what it is (whatsthat.ts), in the ticker line, and he still walks there. */
   private lookShown = { id: "", at: 0 };
@@ -6624,6 +6627,18 @@ export class StadiumScene extends Phaser.Scene {
       this.walkTo!.then = { x: at.x, y: at.y, r: RIGS[id].r - 0.3, go: () => { dispatch(this.w, { verb: "rig", actor: pc.id, arg: id }); this.audio.play("tap", 0.5); } };
       return true;
     }
+    // The hydration plant: a tap on a hatch walks him to it and asks what goes in (owner, 4 Dec: "tap a hatch then
+    // choose the item"). Only with something on him the machine takes, and once he has looked at the pipes.
+    if (nearPlant(this.w, pc) || Math.hypot(gx - plantAt().cx, gy - plantAt().y1) < 6) {
+      const sp = plantAt(), [rx, ry] = this.tapRel(gx, gy, sp.cx, sp.y1);
+      if (Math.abs(rx - sp.cx) < (sp.x1 - sp.x0) / 2 + 0.3 && ry > sp.y1 - 3.2 && ry < sp.y1 + 1.1 && pipesKnown(this.w)) {
+        const home = Math.abs(rx - sp.home.x) < Math.abs(rx - sp.away.x);
+        const to = home ? sp.atHome : sp.atAway;
+        this.setWalk(to.x, to.y);
+        if (this.walkTo) this.walkTo.then = { x: to.x, y: to.y, r: 0.7, go: () => { if (pipeChoices(this.w, this.pc)) this.openPipe(); } };
+        return true;
+      }
+    }
     if (hasBeerLine() && (s.stadium!.beer?.hose ?? "lorry") === "lorry" && Math.hypot(this.tapRel(gx, gy, hoseAt().x, hoseAt().y)[0] - hoseAt().x, this.tapRel(gx, gy, hoseAt().x, hoseAt().y)[1] - hoseAt().y) < 1.3) {
       const h = hoseAt();
       this.setWalk(h.x, h.y + 0.5);
@@ -6656,6 +6671,15 @@ export class StadiumScene extends Phaser.Scene {
         if (!rigReady(this.w, id)) continue;
         offer(at.x, at.y, 0.2, 2.2, 1.5, null, () => { this.setWalk(at.x, at.y + 0.6); this.walkTo!.then = { x: at.x, y: at.y, r: RIGS[id].r - 0.3, go: () => { dispatch(this.w, { verb: "rig", actor: pc.id, arg: id }); this.audio.play("tap", 0.5); } }; });
       }
+      // The plant's two hatches (owner, 4 Dec: "tap a hatch then choose the item"): once he has looked at the pipes, a
+      // tap on a hopper walks him to it and asks what goes in.
+      if (pipesKnown(this.w) && Math.hypot(pc.x - plantAt().cx, pc.y - plantAt().y1) < 14) {
+        const sp = plantAt();
+        for (const home of [true, false]) {
+          const hx = home ? sp.home.x : sp.away.x;
+          offer(hx, sp.y1, 0.35, 1.45, 0.62, null, () => this.goPipe(home, true));
+        }
+      }
       if (hasBeerLine() && (s.stadium!.beer?.hose ?? "lorry") === "lorry") {
         const h = hoseAt();
         offer(h.x, h.y, 0, 1.0, 1.1, null, () => { this.setWalk(h.x, h.y + 0.5); this.walkTo!.then = { x: h.x, y: h.y, r: 2, go: () => { dispatch(this.w, { verb: "hose", actor: pc.id }); } }; });
@@ -6675,7 +6699,7 @@ export class StadiumScene extends Phaser.Scene {
     if (pc.seated) { dispatch(this.w, { verb: "stand", actor: pc.id }); this.setZoom(); }
     const d = Math.hypot(wt.x - pc.x, wt.y - pc.y);
     // Walking up to do something: do it as soon as it's in reach.
-    if (wt.then && Math.hypot(wt.then.x - pc.x, wt.then.y - pc.y) < wt.then.r) { const go = wt.then.go; this.walkTo = null; pc.moveX = pc.moveY = 0; go(); return; }
+    if (wt.then && (wt.then.when ? wt.then.when() : Math.hypot(wt.then.x - pc.x, wt.then.y - pc.y) < wt.then.r)) { const go = wt.then.go; this.walkTo = null; pc.moveX = pc.moveY = 0; go(); return; }
     if (pc.heldBy || pc.hiddenIn || now > wt.until || d < 0.45 || (wt.blocked && now - wt.pathAt > 700)) { this.walkTo = null; pc.moveX = pc.moveY = 0; return; }
     if (now - wt.pathAt > 600 || !wt.path.length) {
       wt.path = findPath(pc.x, pc.y, wt.x, wt.y); wt.pathAt = now;
@@ -6923,7 +6947,44 @@ export class StadiumScene extends Phaser.Scene {
     const t = this.s.actors[who];
     const amounts = [10, 20, 50, 100, 200, 400].filter((a) => a <= this.pc.money);
     this.sheet("bribe", `<h2>Offer ${esc(personName(t))} money</h2><p>You have £${this.pc.money}. They might take it. They might not.</p><div class="list">${amounts.map((a) => `<button data-bribe="${a}" data-who="${who}">£${a}</button>`).join("") || "<p>You can't afford anything.</p>"}</div>`);
-  }  /** How much of the bag goes in the pipe: a line at a time, up to the four in a bag, each saying what it does. */
+  }
+  /** At a hatch: everything on him the machine takes, each saying what it does to whoever drinks from that pipe. */
+  openPipe(always = false): void {
+    const ch = pipeChoices(this.w, this.pc);
+    if (!ch) return;
+    // (One thing on him for it: no sheet to choose one from a list of one. The button's line has said what it does.
+    // A tap on the hatch itself has said nothing yet, so that always asks.)
+    if (ch.items.length === 1 && !always) { this.pipePut(ch.items[0].arg, ch.items[0].def); return; }
+    const rows = ch.items.map((c) => `<button class="ware swap pipe" data-pipe="${esc(c.arg)}" data-def="${c.def}">${icon(c.def)}<span class="nm">${esc(c.name)}${c.lines ? ` (${c.lines} line${c.lines > 1 ? "s" : ""})` : ""}</span><span class="pr">Put in</span><small class="tip">${esc(c.does)}</small></button>`).join("");
+    this.sheet("pipe", `<h2>Into the ${ch.pipe === "home" ? "HOME" : "VISITORS"} pipe</h2><p class="dim">${esc(ch.side)} drink what goes in here. One thing a pipe: choose.</p><div class="wares">${rows}</div>`);
+  }
+  /** One thing into the pipe he is at. Powder: how much of the bag first. Anything else goes straight in. */
+  pipePut(arg: string, def: string): void {
+    const dz = def === "powder" ? doseAsk(this.w, this.pc) : null;
+    if (dz) { this.openDose({ ...dz, arg }); return; }
+    this.closeSheet(); this.run({ label: "", priority: 1, action: { verb: "scheme", actor: this.pc.id, arg }, chosen: true } as Option);
+  }
+  /** To the nearer hatch (the visitors' unless he is plainly at England's) and ask what goes in; before he has looked
+   *  at the pipes, to the plant, where the button is the look. */
+  goPipe(home?: boolean, tapped = false): void {
+    const sp = plantAt(), pc = this.pc, isHome = home ?? Math.abs(pc.x - sp.atHome.x) < Math.abs(pc.x - sp.atAway.x) - 0.6;
+    const want = isHome ? "home" : "away", h = isHome ? sp.atHome : sp.atAway, out = Math.sign(h.x - sp.cx) * 0.3;
+    // (He stops short of where he is sent, and the sim gives the HOME hatch only to a man plainly at it, so he is sent
+    // a step past the hatch on its outer side.)
+    const to = { x: h.x + out * 1.6, y: h.y - 0.1 };
+    const ask = () => {
+      const ch = pipeChoices(this.w, this.pc);
+      if (ch) { $("itemCard").hidden = true; this.openPipe(tapped); }
+      else if (!pipesKnown(this.w)) this.hint("Have a look at the pipes first.");
+      else if (tapped) this.hint(this.s.stadium?.schemes?.special?.vars[`in_${want}`] ? "That pipe's already got something in it." : "Nothing on you that goes in there.");
+    };
+    const here = pipeChoices(this.w, pc);
+    if (here && (!tapped || here.pipe === want)) { ask(); return; }
+    this.closeSheet();
+    this.setWalk(to.x, to.y);
+    if (this.walkTo) this.walkTo.then = { x: to.x, y: to.y, r: 0.5, when: () => pipeChoices(this.w, this.pc)?.pipe === want || Math.hypot(this.pc.x - to.x, this.pc.y - to.y) < 0.5, go: ask };
+  }
+  /** How much of the bag goes in the pipe: a line at a time, up to the four in a bag, each saying what it does. */
   openDose(dz: { pipe: "home" | "away"; max: number; arg: string }): void {
     const eng = dz.pipe === "home";
     // (What it does on the pitch: football/ai.ts rageOf. Wired, they go round lumping theirs; out for blood, the referee too.)
@@ -7713,6 +7774,7 @@ export class StadiumScene extends Phaser.Scene {
         if (d.loot === "all") this.closeSheet(); else this.openLoot(d.who!);
         return;
       }
+      if (d.pipe) { this.pipePut(d.pipe, d.def ?? ""); return; }
       if (d.dose) { const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: d.arg!, amount: +d.dose }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.bribe) { const r = dispatch(this.w, { verb: "bribe", actor: this.pc.id, target: { k: "actor", id: d.who! }, amount: +d.bribe }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.tab) { this.openBag(d.tab as "items" | "wardrobe" | "ideas"); return; }

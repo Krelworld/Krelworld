@@ -12,7 +12,7 @@ import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
 import { schemeState, schemeThings } from "../src/stadium/schemes";
-import { doseAsk, plantSpots, plantView, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
+import { doseAsk, nearPlant, pipeChoices, plantSpots, plantView, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
 
 const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i < seconds * 60; i++) { each?.(); stepGame(g); } };
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
@@ -350,3 +350,29 @@ test("three lines and a knife: give it him and, in play, he stabs one of theirs 
     assert.ok(ev.some((e) => (/^fb_foul(_missed|_unjudged)?$/.test(e.type) || e.type === "fb_var_start" && e.what === "conduct") && e.by === man.id), `a foul, seen or not: ${ev.filter((e) => /foul|ref_down|halt|stabbed|var/.test(e.type)).map((e) => e.type + ":" + e.by).join(" ")} phase ${s.match!.phase}`);
   } finally { setPace({ kickoffAt: 330, calm: false }); }
 });
+
+// ---- Owner, 4 Dec: "tap a hatch then choose the item; coke never snorted by a tap near a pipe". ----
+test("at a hatch the machine lists everything on him it takes, each with what it does; and no line by the plant", () => calm(() => {
+  const { w, s, pc, stand, give } = atPlant("choose");
+  give("rocket_tonic");
+  spawnItem(s, "powder", { k: "pocket", a: pc.id }); spawnItem(s, "ronson_filth", { k: "pocket", a: pc.id }); spawnItem(s, "flask", { k: "pocket", a: pc.id });
+  stand("away");
+  const ch = pipeChoices(w, pc)!;
+  assert.ok(ch, "a choice at the hatch");
+  assert.equal(ch.pipe, "away");
+  assert.deepEqual(ch.items.map((i) => i.def), ["rocket_tonic", "powder", "ronson_filth"], "what the machine takes, what's in his hand first; not the flask");
+  assert.deepEqual(ch.items.map((i) => i.arg), ["special:put_away", "special:put_away_4", "special:put_away_5"]);
+  for (const i of ch.items) assert.ok(i.does.length > 20 && /drink/.test(i.does), `${i.def} says what it does: ${i.does}`);
+  assert.equal(ch.items[1].lines, 4, "the bag says how many lines are in it");
+  assert.match(whatItDoes(w, pc, opt({ w } as Game, pc, /^Put in VISITORS pipe$/)!), /^Choose what goes in\./, "the button says it will ask");
+  // The filth, chosen: it goes in, not the tonic in his hand.
+  assert.equal(dispatch(w, { verb: "scheme", actor: pc.id, arg: ch.items[2].arg }).ok, true);
+  assert.equal(schemeState(w, "special")!.vars.in_away, TOKENS.findIndex((t) => t.def === "ronson_filth") + 1);
+  assert.ok(pc.hand && s.items[pc.hand].def === "rocket_tonic", "the tonic is still in his hand");
+  // By the plant, the bag of powder is for the pipes: no line offered, from the ring or from the bag.
+  assert.ok(nearPlant(w, pc));
+  assert.ok(!options(w, pc, null).some((o) => /^Do a line/.test(o.label)), "no line by the plant");
+  pc.x += 30;
+  assert.ok(!nearPlant(w, pc));
+  assert.ok(options(w, pc, null).some((o) => /^Do a line/.test(o.label)), "a line anywhere else");
+}));

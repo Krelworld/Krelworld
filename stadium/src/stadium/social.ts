@@ -47,8 +47,10 @@ function stepGrievance(w: World): void {
       if (!b || b.dead || b.hiddenIn || g < 1 || dist(a, b) > 6) continue;
       n.rowAt = tick + 60 * 40;
       if (b.id === pc?.id) {
+        if ((n.bubble?.until ?? 0) > tick) { n.rowAt = tick + 60 * 4; continue; } // (Still saying something: "It was HIM" was talked over by "You've got a nerve" a quarter-second later. 4 Dec.)
         // He's seen you. Words; and if it's bad enough, he's coming over.
         say(w, a, pick(r, ["Oi. I want a word with you.", "You've got a nerve, showing your face.", "That's him. That's the one."]), 3);
+        n.told = tick + 180; // (Said at him: a bubble, not chatter.)
         if (g >= 2) { n.retaliateAt = tick + 50; n.retaliateOn = pc.id; n.grudge[bid] = 1; }
         if (isSecurity(a)) n.sus[pc.id] = Math.max(n.sus[pc.id] ?? 0, Math.min(0.9, 0.3 * g));
       } else if (b.npc && free(w, b)) {

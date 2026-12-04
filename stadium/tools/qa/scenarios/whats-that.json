@@ -3,7 +3,7 @@
  "seed": "qa-look",
  "about": "Owner 4 Dec: the start in the yard says what things are when tapped, and a hint says you can; the flag no longer hangs over him; a tell is offered only where it lands, and says the risk.",
  "everyMs": 600000,
- "maxShots": 16,
+ "maxShots": 20,
  "steps": [
   {
    "do": "wait",
@@ -132,12 +132,32 @@
    "name": "found-out"
   },
   {
+   "do": "eval",
+   "js": "const a=sc.s.actors[sc.picked], pc=sc.pc; pc.x=a.x+2.5; pc.y=a.y+1; return 'walk to '+a.name+' '+a.x.toFixed(1)+','+a.y.toFixed(1)"
+  },
+  {
    "do": "wait",
    "s": 8
   },
   {
    "do": "shot",
    "name": "after"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "comeback"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "comeback2"
   }
  ]
 }

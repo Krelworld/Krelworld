@@ -210,7 +210,8 @@ export function stepCombat(w: World): void {
       n.retaliateAt = 0;
       // (A man with a broken arm does not hit back.)
       if (t && a.downUntil <= tick && !a.effects.armBroken && !incapacitated(w, a) && Math.hypot(t.x - a.x, t.y - a.y) < 2.2) {
-        say(w, a, pick(s.rng.world, ["Have some of that!", "You what?!", "Come on then!", "Fuckin' 'ave that!", "You cunt!", "Come on then, you fat cunt!"]), 2);
+        // (Not over what he is still saying: "It was HIM" was cut off by his own swing. 4 Dec.)
+        { const line = pick(s.rng.world, ["Have some of that!", "You what?!", "Come on then!", "Fuckin' 'ave that!", "You cunt!", "Come on then, you fat cunt!"]); if ((a.npc?.bubble?.until ?? 0) <= tick) say(w, a, line, 2); }
         a.facing = Math.atan2(t.y - a.y, t.x - a.x);
         hitPlayerBack(w, a, t);
       }

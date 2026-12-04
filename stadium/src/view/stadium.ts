@@ -516,7 +516,7 @@ export class StadiumScene extends Phaser.Scene {
     void this.audio.unlock();
     this.started = true;
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
-    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000); }
+    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce); }
     this.easeInAt = performance.now();
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
@@ -5781,9 +5781,13 @@ export class StadiumScene extends Phaser.Scene {
   }
   hintTimer = 0;
   /** A tip that waits its turn: not before `minSecs` into the day, and not while anything else is on screen. */
-  quietHint(text: string, minSecs: number, ms = 2600): void {
+  lookedOnce = false;
+  quietHint(text: string, minSecs: number, ms = 2600, overButton = false, moot?: () => boolean): void {
     const tryIt = () => {
-      const busy = performance.now() < Math.max(this.planBigUntil, this.planLineUntil) || this.talkN > 0 || !$("actHint").hidden || !$("hint").hidden || !$("itemCard").hidden || !$("chainStrap").hidden || !!this.callOn || !!this.sheetKind || (this.pcLine && this.pcLine.until > performance.now());
+      if (moot?.()) return;
+      // (overButton: this tip goes before the button's line, which steps aside while it shows: the tap tip came 18 s in,
+      // after the first taps, critic 4 Dec.)
+      const busy = performance.now() < Math.max(this.planBigUntil, this.planLineUntil) || this.talkN > 0 || !!this.ring || (!overButton && !$("actHint").hidden) || !$("hint").hidden || !$("itemCard").hidden || !$("chainStrap").hidden || !!this.callOn || !!this.sheetKind || (this.pcLine && this.pcLine.until > performance.now());
       if (this.s.tick < 60 * minSecs || busy) { setTimeout(tryIt, 1500); return; }
       this.hint(text, ms);
     };
@@ -6341,7 +6345,7 @@ export class StadiumScene extends Phaser.Scene {
         : v === "show" ? ["Ticket", ico("ticket")] : v === "servicedog" ? ["Service dog", act("dog")] : v === "colleague" ? ["Vest", ico("hivis")] : v === "arrest" ? ["Arrest", act("cuffs")]
         : v === "lech" ? ["Leer", act("lech")] : v === "shop" ? ["Buy", act("coin")] : v === "bet" ? ["Bet", ico("betslip")] : v === "report" ? ["Tip off", ico("police_hat")]
         : v === "rule" ? ["Ruling", ico("whistle")] : v === "threaten" ? ["Lean on", act("haymaker")]
-        : v === "rumour" ? [({ freebie: "Free pints", paycut: "Pay cut", injury: "No.10 hurt", slander: "Wind up" } as Record<string, string>)[o.action!.arg as string] ?? "Tell", act("talk")] : [o.label.split(" ").slice(0, 2).join(" "), ""];
+        : v === "rumour" ? [({ freebie: "Lie: free pints", paycut: "Lie: pay cut", injury: "Lie: No.10 hurt", slander: "Wind him up" } as Record<string, string>)[o.action!.arg as string] ?? "Tell", act("talk")] : [o.label.split(" ").slice(0, 2).join(" "), ""];
       out.push({ label, icon, kind: "opt", opt: o, glyph: label.slice(0, 1) });
     }
     return out;
@@ -6510,6 +6514,7 @@ export class StadiumScene extends Phaser.Scene {
     el.innerHTML = `<i class="bulb">?</i><div><b>${esc(best.l.name)}</b><span>${esc(best.l.text)}</span></div>`;
     el.hidden = false; el.classList.remove("in", "look"); void el.offsetWidth; el.classList.add("in", "look");
     (window as any).__look = best.l.id; // for scripted sessions
+    this.lookedOnce = true; // (He has found it out for himself: the tip that says so is not shown.)
     clearTimeout(this.itemCardTimer); this.itemCardTimer = window.setTimeout(() => { el.hidden = true; el.classList.remove("look"); }, 8000);
     return best.l.id;
   }

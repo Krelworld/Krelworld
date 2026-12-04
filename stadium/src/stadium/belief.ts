@@ -190,9 +190,10 @@ export function stepBelief(w: World): void {
     // It comes home: the one Grozz told points him out, if Grozz is daft enough to be stood there.
     if (r.bust && !r.blamed && r.source && tick - r.bust > 60 * 5 && pc) {
       const src = s.actors[r.source];
-      if (src?.npc && free(w, src) && dist(src, pc) < 9 && !pc.hiddenIn) {
+      if (src?.npc && free(w, src) && dist(src, pc) < 9 && !pc.hiddenIn && (src.npc.bubble?.until ?? 0) <= tick) {
         r.blamed = true;
         say(w, src, pick(rng, ["It was HIM. The fat one. He told me.", "Him! That's the lying sod there!"]), 3.5);
+        src.npc.told = tick + 210; // (A bubble, not a chat line: it is aimed at Grozz. Critic, 4 Dec.)
         r.cause = linkCause(w, r.cause, `${SUR(src)} POINTS AT GROZZ`, src, "belief") || r.cause;
         // (Fans come for him with their fists; a steward or the press don't, but security mark him all the harder.)
         const mob = r.acted.map((id) => s.actors[id]).filter((a) => a?.npc && !isSecurity(a) && a.npc.job !== "press" && free(w, a) && dist(a, pc) < 14).slice(0, 2);

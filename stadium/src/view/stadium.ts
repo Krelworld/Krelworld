@@ -72,7 +72,7 @@ import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
-import { CELL, cellOf, dirIndex, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
+import { CELL, cellOf, dirIndex, EXTRA, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
 import { BLD_ART, buildings, placements, WorldArt, type Placement } from "./world";
 import { HoleView } from "./hole";
 import { Fx } from "./fx";
@@ -175,6 +175,10 @@ function pipWords(text: string): string {
   }
   return w.join(" ");
 }
+/** A footballer's blow, by what he's hitting with (football/ai.ts strike): his sheet for it, then the nearest he has. */
+/** Where in a blow's sheet it lands (the 4 Dec footballer sheets have a still lead-in), as a fraction of its frames. */
+const LANDS: Record<string, number> = { club: 0.82, swing: 0.6, throat: 0.82, gut: 0.82, hack: 0.6, stamp: 0.5 };
+const FB_BLOW: Record<string, string[]> = { club: ["club", "punch"], glass: ["club", "punch"], swing: ["swing", "kick"] };
 export class StadiumScene extends Phaser.Scene {
   /** Fight mode, the one-message slot, Ronson's orders, the bag's two tabs (WP3). */
   hands = new Hands(this);
@@ -416,6 +420,10 @@ export class StadiumScene extends Phaser.Scene {
     const a = this.audio, dx0 = v.x - by.x, dy0 = v.y - by.y, d0 = Math.hypot(dx0, dy0) || 1, dx = dx0 / d0, dy = dy0 / d0;
     const near = (x: number, y: number) => Math.max(0, 1 - this.distTo(x, y) / 40);
     if (e.how === "behead") this.splatShow.set(v.id, performance.now() + StadiumScene.STAB_STAND);
+    // His own move for it, where the footballers have it: the slash across, the blade in low and up, hacking down at
+    // the neck, the flag driven in like a spear. (The lunge's thrust otherwise.)
+    const how = ({ throat: "throat", gut: "gut", behead: "hack", impale: "stab" } as Record<string, string>)[e.how];
+    if (how) { const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now(); if (this.bank.sheetReady(key, how)) { this.react.delete(by.id); this.react.set(by.id, { sheet: how, at: now, dur: how === "hack" ? 1600 : 1150, face: { x: v.x, y: v.y }, hold: { from: 420, ms: 500 } }); } }
     setTimeout(guarded("fbkill", () => {
       const w2 = this.s.actors[e.on]; if (!w2) return;
       const k = near(w2.x, w2.y);
@@ -430,6 +438,15 @@ export class StadiumScene extends Phaser.Scene {
         this.spray(w2.x, w2.y, 0.95, dx, dy, 16, 1.3);
         this.gutSpill(w2);
         for (let i = 1; i <= 6; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) { this.spray(w3.x, w3.y, 0.9, Math.random() - 0.5, Math.random() - 0.5, 3, 0.5); if (i % 2 === 0) this.pools.push({ x: w3.x, y: w3.y + 0.1, r: 0.05, max: 0.5, grow: 0.25 }); } }, i * 600);
+      } else if (e.how === "skull") {
+        // A hammer, a wrench, a brick, down on the crown: the head goes, as under Grozz's boot.
+        this.stamp({ who: e.on, by: e.by, punch: true });
+      } else if (e.how === "impale") {
+        // The corner flag in at the front and out of the back: a long spray out behind him, and the pool under him.
+        a.play("stab" as Clip, 0.5 + 0.5 * k, { rate: 0.6 }); a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.6 }); a.play("gore_spurt", 0.4 + 0.5 * k);
+        this.spray(w2.x, w2.y, 1.0, dx, dy, 40, 3.4);
+        for (let i = 1; i <= 5; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) this.spray(w3.x, w3.y, 0.9, dx, dy, Math.round(16 - i * 2), 2.2 - i * 0.3); }, i * 260);
+        this.pools.push({ x: w2.x + dx * 0.5, y: w2.y + dy * 0.5, r: 0.1, max: 1.9, grow: 0.8 });
       } else {
         a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.7 }); a.play("head_splat", 0.4 + 0.4 * k, { rate: 0.8 });
         this.flyHead(w2, dx, dy);
@@ -883,7 +900,7 @@ export class StadiumScene extends Phaser.Scene {
         // He's on his way to somebody: have the files for the blow here before he gets there (the first blow of
         // the match otherwise asks for them as it lands, and gets the lunge).
         const by = s.actors[e.by];
-        if (by) { const { base } = this.spriteFor(by); for (const k of ["punch", "kick", "headbutt", "stab"]) this.bank.srcOf(base, k); }
+        if (by) { const { base } = this.spriteFor(by); for (const k of ["punch", "kick", "headbutt", "stab", "club", "swing", "throat", "gut", "hack", "stamp"]) if ((EXTRA[base] ?? []).includes(k)) this.bank.srcOf(base, k); }
         break;
       }
       case "fb_assault": {
@@ -894,7 +911,10 @@ export class StadiumScene extends Phaser.Scene {
           const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc), now = performance.now();
           // (The arm out held half a second at the moment it lands: the broadcast's cut takes a beat to arrive, and a
           // swing played straight through is over before anybody sees it. Critic, 3 Dec: "no frame shows a blow".)
-          if (this.bank.sheetReady(key, e.kind)) { this.react.delete(by.id); this.react.set(by.id, { sheet: e.kind, at: now, dur: 1150, face: { x: e.x, y: e.y }, hold: { from: 380, ms: 550 } }); }
+          // (Each weapon its own: a hammer comes down, a pole is swung, a bottle is brought down like a hammer. Where
+          // the footballers haven't the sheet yet, the nearest they have.)
+          const sheet = (FB_BLOW[e.kind] ?? [e.kind]).find((k) => this.bank.sheetReady(key, k));
+          if (sheet) { this.react.delete(by.id); this.react.set(by.id, { sheet, at: now, dur: 1150, face: { x: e.x, y: e.y }, hold: { from: 380, ms: 550 } }); }
           else this.lunge.set(by.id, { dx: e.x - by.x, dy: e.y - by.y, at: now });
         }
         if (e.fatal) break;
@@ -910,7 +930,8 @@ export class StadiumScene extends Phaser.Scene {
         const by = s.actors[e.by], v = s.actors[e.on], now = performance.now();
         if (by && v) {
           const head = this.headOf(v), { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc);
-          if (this.bank.sheetReady(key, "kick")) { this.react.delete(by.id); this.react.set(by.id, { sheet: "kick", at: now, dur: 700, face: head, hold: { from: 260, ms: 260 } }); }
+          const boot = ["stamp", "kick"].find((k) => this.bank.sheetReady(key, k));
+          if (boot) { this.react.delete(by.id); this.react.set(by.id, { sheet: boot, at: now, dur: boot === "stamp" ? 1000 : 700, face: head, hold: { from: 260, ms: 260 } }); }
           if (!e.final) setTimeout(guarded("headstamp", () => {
             const k = near(head.x, head.y, 40);
             if (k > 0) { a.play("stomp_crunch", 0.4 + k * 0.6, { rate: 1.1 + e.n * 0.1 }); a.play("punch", 0.3 * k, { rate: 0.6 }); }
@@ -928,7 +949,8 @@ export class StadiumScene extends Phaser.Scene {
         if (by && v) {
           const head = this.headOf(v), at = e.part === "face" || e.part === "eyes" || e.part === "nose" || e.part === "ear" ? head : { x: v.x, y: v.y };
           const { base, rc } = this.spriteFor(by), key = this.bank.variant(base, rc);
-          if (this.bank.sheetReady(key, "stab")) { this.react.delete(by.id); this.react.set(by.id, { sheet: "stab", at: now, dur: 800, face: at, hold: { from: 300, ms: 350 } }); }
+          const cut = ["hack", "stab"].find((k) => this.bank.sheetReady(key, k));
+          if (cut) { this.react.delete(by.id); this.react.set(by.id, { sheet: cut, at: now, dur: cut === "hack" ? 1300 : 800, face: at, hold: { from: 300, ms: 350 } }); }
           setTimeout(guarded("mutilate", () => {
             const k = near(at.x, at.y, 40);
             if (k > 0) { a.play("stab" as Clip, 0.35 + k * 0.5, { rate: 0.9 + Math.random() * 0.25 }); a.play("flesh_rip", 0.3 + k * 0.5, { minGap: 0.2, rate: 0.8 + Math.random() * 0.3 }); }
@@ -5352,7 +5374,7 @@ export class StadiumScene extends Phaser.Scene {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
       const n = this.frames(`${key}-${re.sheet}`), t = now - re.at, h = re.hold;
       // (A blow: up to the frame it lands on, held there, then the rest.)
-      const c = Math.min(n - 2, Math.round(n * 0.68)), f = !h ? Math.floor((t / re.dur) * n)
+      const c = Math.min(n - 2, Math.round(n * (LANDS[re.sheet] ?? 0.68))), f = !h ? Math.floor((t / re.dur) * n)
         : t < h.from ? Math.floor((t / h.from) * c) : t < h.from + h.ms ? c : c + 1 + Math.floor(((t - h.from - h.ms) / Math.max(1, re.dur - h.from - h.ms)) * (n - c - 1));
       const d = re.face ? dirIndex(Math.atan2(re.face.y - a.y, re.face.x - a.x)) : di;
       sp.setTexture(`${key}-${re.sheet}`, d * n + Math.max(0, Math.min(n - 1, f)));
@@ -5604,9 +5626,9 @@ export class StadiumScene extends Phaser.Scene {
     if (e.type === "fb_assault") {
       // A punch, a boot, the head: shown now and then (the cut-away's 40-second rule); a blade is fb_stabbed.
       if (e.fatal) return;
-      const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS" };
+      const VERB: Record<string, string> = { punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS", glass: e.item === "pint_glass" ? "GLASSES" : "BOTTLES", club: `TAKES A ${(e.item ?? "HAMMER").replace("_", " ").toUpperCase()} TO`, swing: `TAKES A ${(e.item ?? "CHAIR").replace("_", " ").toUpperCase()} TO` };
       cap = e.official ? `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : `${nm(e.by)} ${VERB[e.kind] ?? "HITS"} ${nm(e.on)}`;
-    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : e.how === "throat" ? `${nm(e.by)} CUTS ${nm(e.on)}'S THROAT` : e.how === "gut" ? `${nm(e.by)} GUTS ${nm(e.on)}` : e.how === "behead" ? `${nm(e.by)} CUTS ${nm(e.on)}'S HEAD OFF` : `${nm(e.by)} STABS ${nm(e.on)}`;
+    } else if (e.type === "fb_stabbed") cap = e.official ? `${nm(e.by)} STABS THE ${e.on === m.officials.referee ? "REFEREE" : "LINESMAN"}` : e.how === "throat" ? `${nm(e.by)} CUTS ${nm(e.on)}'S THROAT` : e.how === "gut" ? `${nm(e.by)} GUTS ${nm(e.on)}` : e.how === "behead" ? `${nm(e.by)} CUTS ${nm(e.on)}'S HEAD OFF` : e.how === "skull" ? `${nm(e.by)} CAVES ${nm(e.on)}'S HEAD IN` : e.how === "impale" ? `${nm(e.by)} RUNS ${nm(e.on)} THROUGH WITH THE CORNER FLAG` : `${nm(e.by)} STABS ${nm(e.on)}`;
     else if (e.type === "fb_headstamp") { const v = s.actors[e.on]; if (v) { x = v.x; y = v.y; } cap = `${nm(e.by)} STAMPS ON ${nm(e.on)}'S HEAD`; }
     else if (e.type === "fb_clattered") {
       const v = s.actors[e.on];

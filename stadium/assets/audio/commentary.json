@@ -1366,6 +1366,27 @@
   "var_raid_end": [
    "A: And VAR has... VAR has concluded. In England's favour. | B: Nobody left to disagree. I suppose that's one way to speed it up.",
    "A: The decision stands, because there is nobody left to make one. Play on. | B: People have been complaining about VAR for years. Somebody's finally done something about it."
+  ],
+  "stabbed_skull": [
+   "A: He's caved his head in! Down it came, right on the crown! | B: You heard that. Everybody in the ground heard that. Like a coconut off a wall.",
+   "A: The skull's gone! He's brought it down on his skull and the skull has lost! | B: He's not getting up. There's not enough of him left up top to get up.",
+   "[1] A: Another head stoved in! | B: I've stopped counting heads. I'm counting bits of heads now."
+  ],
+  "stabbed_impale": [
+   "A: He's run him through with the corner flag! Straight through him! | B: The flag's come out the other side. It's still flying. It's still flying out of his back.",
+   "A: Impaled! On the corner flag! In open play! | B: He's pinned to the pitch like a butterfly in a museum. A very big, very dead butterfly."
+  ],
+  "assault_club": [
+   "A: He's clubbed him! Right across the head with it! | B: That's not in the laws of the game. I've checked. I've got the book here. It's not in it.",
+   "A: Whack! Full swing, round the side of the skull! | B: He's down, he's twitching, and his boots are going like he's riding a bike."
+  ],
+  "assault_glass": [
+   "A: He's glassed him! He's smashed it right over his head! | B: Glass everywhere. He's picking it out of his eyebrows. Some of it's his eyebrows.",
+   "A: Bottled! Over the head, in front of the dugout! | B: Proper Saturday night stuff, that. Lovely to see a bit of the grassroots game come through."
+  ],
+  "assault_swing": [
+   "A: He's broken it over him! Smashed it to bits across his back! | B: There's splinters in the centre circle. There's a man under the splinters.",
+   "A: What a swing! Like a batsman, right across the shoulders! | B: He's gone down like a sack of spuds, and he's taken the linesman's flag with him."
   ]
  },
  "tags": {

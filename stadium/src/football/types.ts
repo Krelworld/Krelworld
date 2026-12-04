@@ -42,7 +42,7 @@ export interface Footballer {
   /** With a blade, he has killed a man and stays to carry on at the body (ai.ts butcher). */
   butcher?: { on: string; until: number; next: number; n: number };
   /** He has just hit somebody: what with (the view plays it), until this tick. */
-  strike?: { kind: "punch" | "kick" | "headbutt" | "stab"; until: number; on: string };
+  strike?: { kind: "punch" | "kick" | "headbutt" | "stab" | "club" | "glass" | "swing"; until: number; on: string };
   /** Tick until which he is stuffed with chocolate: out of it like `stunUntil`, but bent double, not flat. */
   full?: number;
   /** Tick until which he is being ill where he stands (on his knees, bringing it up): out of it like `stunUntil`. */

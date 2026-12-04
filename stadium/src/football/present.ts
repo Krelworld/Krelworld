@@ -114,7 +114,7 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_stabbed": return { key: e.official && e.on === w.state.match?.officials.referee ? "stabbed_ref" : e.how && e.how !== "stab" ? `stabbed_${e.how}` : e.stays ? "stabbed_stays" : "stabbed", rank: 4, weird: e.how === "behead" ? 3 : 2, who: e.on };
     // Got at (ai.ts assault): a man goes after one of the other lot, or an official. (A blade: fb_stabbed above.)
     case "fb_assault": if (e.referee) return { key: "ref_attack", rank: 4, weird: 2, who: e.on };
-      return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on } : { key: "assault", rank: 3, weird: 1, who: e.on };
+      return e.fatal ? null : e.official ? { key: "ref_down", rank: 4, weird: 1, who: e.on } : e.item && ["club", "glass", "swing"].includes(e.kind) ? { key: `assault_${e.kind}`, rank: 4, weird: 2, who: e.on } : { key: "assault", rank: 3, weird: 1, who: e.on };
     // The paid referee leaving the play to go after one of theirs.
     case "fb_rage": return e.referee ? { key: "ref_charge", rank: 4, weird: 2, who: e.by } : null;
     case "fb_injury": return e.leaves ? { key: "injury_off", rank: 3, who: e.id } : { key: "injury_down", rank: 2, who: e.id };

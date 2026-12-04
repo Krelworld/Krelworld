@@ -69,7 +69,7 @@ const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
 import { CELL, cellOf, dirIndex, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
 import { BLD_ART, buildings, placements, WorldArt, type Placement } from "./world";
-import { Stall } from "./stall";
+import { HoleView } from "./hole";
 import { Fx } from "./fx";
 import { FirstPerson, type FpSprite } from "./fp";
 import { holeState, inCubicle, knifeOn } from "../stadium/gloryhole";
@@ -301,10 +301,13 @@ export class StadiumScene extends Phaser.Scene {
       fx.ground = G(st.paint({ mode: "flat", order: 3.1 })); fx.air = G(st.paint({ mode: "up", order: 5.5 }));
     }
     this.fp = new FirstPerson($("game"));
-    this.stall = new Stall({
+    this.hole = new HoleView(this, {
+      P: () => this.P,
       act: (arg) => { if (this.pc) dispatch(this.w, { verb: "hole", actor: this.pc.id, arg }); },
       play: (clip, vol = 1) => this.audio.play(clip as Clip, vol, { minGap: 0.05 }),
-    });
+      spray: (x, y, z, dx, dy, n, sp) => this.spray(x, y, z, dx, dy, n, sp),
+      shake: (ms, k) => this.cameras.main.shake(ms, k),
+    }, FONT_TALK, DPR);
     // One overcast grade over everything (it also pulls the different generated sprites together),
     // and a faint vignette.
     if (!this.stage) try {
@@ -516,7 +519,7 @@ export class StadiumScene extends Phaser.Scene {
     void this.audio.unlock();
     this.started = true;
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
-    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce); }
+    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
     this.easeInAt = performance.now();
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     const cam = this.cameras.main; cam.setZoom(this.targetZoom() * 0.72);
@@ -966,7 +969,7 @@ export class StadiumScene extends Phaser.Scene {
       case "incident": if (e.seen > 0 && e.severity >= 3) { const by = s.actors[e.by]; if (by) this.scream(by.x, by.y, 0.8, 30); } break;
       case "armed_challenge": { const o = s.actors[e.by]; if (o) a.play("armed_police", 0.4 + near(o.x, o.y, 35) * 0.6, { minGap: 3 }); break; }
       case "disarmed": a.play("stw_knife", 1); break;
-      case "glory_hole": this.stall.event(e.what); break;
+      case "glory_hole": this.hole.event(e.what); break;
       case "knockout": {
         const who = s.actors[e.who];
         if (who) { this.popup(who.x, who.y, e.quiet ? "TAKEDOWN" : "KO!", e.quiet ? "#f2c94c" : "#ff4d5e"); if (e.quiet) a.play("bodyfall", 0.6, { minGap: 0.1 }); }
@@ -1394,8 +1397,12 @@ export class StadiumScene extends Phaser.Scene {
     // And while he is sat down and the commentators are on something, it keeps quiet.)
     const line = cur.line.replace(/^[A-Z]{2,4} \d+\D\d+ [A-Z]{2,4}\. /, ""), hush = this.boothHolds();
     const big = now < this.planBigUntil;
+    // (The first plan line carries the tap tip, so a first-timer is told at once and it is still one piece of writing:
+    // on its own it came 14 s in, after the opening's lines. Critic, 4 Dec.)
+    const tip = !this.lookedOnce && this.s.tick < 60 * 12 && now < this.planLineUntil;
+    if (tip) this.tipInPlan = true;
     const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
-    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil) && !hush ? `<span>${esc(line)}</span>` : ""}`;
+    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
     if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
     el.classList.toggle("big", big);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
@@ -1860,7 +1867,7 @@ export class StadiumScene extends Phaser.Scene {
     this.stepCine();
     this.stepPopups();
     if ((this.s.tick & 15) === 0) this.updateCrowd();
-    if (this.pc) this.stall.update(inCubicle(this.pc) && !this.pc.hiddenIn && !st.ending, holeState(this.w), !!knifeOn(this.w, this.pc));
+    if (this.pc) { const ar = areaAt(this.pc.x, this.pc.y).id; this.hole.update(holeState(this.w), inCubicle(this.pc) && !this.pc.hiddenIn && !st.ending, ar === "pub_cubicle" || ar === "pub_toilet", this.cameras.main.zoom); }
   }
 
   toggleFirstPerson(): void {
@@ -2050,7 +2057,7 @@ export class StadiumScene extends Phaser.Scene {
   pcHidden = false;
   bubbleG: Phaser.GameObjects.Graphics | null = null;
   flashesUntil = 0;
-  stall!: Stall;
+  hole!: HoleView;
   fp!: FirstPerson;
   fx!: Fx;
   pursuers: Actor[] = [];
@@ -5781,7 +5788,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   hintTimer = 0;
   /** A tip that waits its turn: not before `minSecs` into the day, and not while anything else is on screen. */
-  lookedOnce = false;
+  lookedOnce = false; tipInPlan = false;
   quietHint(text: string, minSecs: number, ms = 2600, overButton = false, moot?: () => boolean): void {
     const tryIt = () => {
       if (moot?.()) return;
@@ -6122,7 +6129,7 @@ export class StadiumScene extends Phaser.Scene {
     // Only when it matters: they're after you, or you're hiding from them (or Instinct).
     const hot = ((st.flags.heatMode ?? 0) >= 3 && !st.custody) || this.instinct;
     if (hot) this.radarUntil = performance.now() + 4000;
-    const hide = !this.started || this.inCab() || !!this.fp?.on || !$("stall").hidden || performance.now() > this.radarUntil;
+    const hide = !this.started || this.inCab() || !!this.fp?.on || performance.now() > this.radarUntil;
     if (box.hidden !== hide) box.hidden = hide;
     if (hide || !pc) return;
     // Sit just under the top bar, whatever shape it has wrapped to.

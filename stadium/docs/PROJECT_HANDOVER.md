@@ -32,7 +32,15 @@ The owner's notes after the 01:33 deploy, in order:
    6 m. Bubbles keep off Grozz (`pcBox`); tips wait for the plan line, speech and the button's line.
    Left: the lift tower's cables and shadows, the blue utility arrow, the main button changing as people pass.
 
-Seen on an emulated iPhone 13 (`whats-that.json`, `clean-top.json`, `start-noise.json`), not on a phone.
+8. **The cubicle** ("the toilet cubicle thing is weird. Is there anyway that functionality can just be added to the main
+   view, with the censor bar glory hole"): the close-up (`view/stall.ts`, `#stall`) is gone. In the cubicle the main
+   button is "Knock on the hole", then "Go on then" ("No ta" under "…"), then with a knife "Chop it off" ("Back away from
+   it" under "…"); each says what it does. `view/hole.ts` draws the hole on the partition, the voice from the next stall
+   as a bubble over the wall, a big black CENSORED bar wobbling out at him, the slash, and blood sprayed out of the hole
+   and pumping for 14 s (the world's own `spray`, so it stays on the floor). Walking out on it is rude, as before.
+   `scenes/stall.png` is now unused. Scenario `cubicle.json`.
+
+Seen on an emulated iPhone 13 (`whats-that.json`, `clean-top.json`, `start-noise.json`, `cubicle.json`), not on a phone.
 
 **Not started, the owner's next list (4 Dec):** the pipes and the ball machine bigger and tap-then-choose (coke never
 snorted by a tap near a pipe), a PixelLab animation of the bottles filling from above, a drinking animation, the effects

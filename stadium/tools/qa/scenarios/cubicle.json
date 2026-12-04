@@ -1,0 +1,31 @@
+{
+ "name": "cubicle",
+ "seed": "qa-cubicle",
+ "about": "Owner 4 Dec: the cubicle's glory hole in the main view (no close-up): knock, yes, the bar through the wall, chop, the blood, walk out.",
+ "everyMs": 600000,
+ "maxShots": 20,
+ "steps": [
+  {"do": "wait", "s": 1.5},
+  {"do": "eval", "js": "window.__give('knife','pocket'); return 'knife'"},
+  {"do": "tp", "x": -60.6, "y": 63.5},
+  {"do": "wait", "s": 1.2},
+  {"do": "eval", "js": "return sc.opts.map(o=>o.label+' ['+o.priority+']').join(' | ')+' // '+document.getElementById('actHint').textContent"},
+  {"do": "shot", "name": "in"},
+  {"do": "option", "match": "Knock on the hole"},
+  {"do": "wait", "s": 1.2},
+  {"do": "shot", "name": "offer"},
+  {"do": "eval", "js": "return sc.opts.map(o=>o.label+' ['+o.priority+']').join(' | ')+' // '+document.getElementById('actHint').textContent"},
+  {"do": "option", "match": "Go on then"},
+  {"do": "wait", "s": 1.4},
+  {"do": "shot", "name": "bar"},
+  {"do": "eval", "js": "return sc.opts.map(o=>o.label+' ['+o.priority+']').join(' | ')+' // '+document.getElementById('actHint').textContent"},
+  {"do": "option", "match": "Chop it off"},
+  {"do": "wait", "s": 0.35},
+  {"do": "shot", "name": "chop"},
+  {"do": "wait", "s": 1.5},
+  {"do": "shot", "name": "pumping"},
+  {"do": "wait", "s": 4},
+  {"do": "eval", "js": "return sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')+' bloody='+((sc.pc.effects.bloody||0)>sc.s.tick)"},
+  {"do": "shot", "name": "after"}
+ ]
+}

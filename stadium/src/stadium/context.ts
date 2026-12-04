@@ -31,6 +31,7 @@ import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
 import { grudge, looNear } from "./social";
 import { tellsFor } from "./belief";
+import { holeState, inCubicle, knifeOn } from "./gloryhole";
 
 export interface Option {
   label: string;
@@ -312,6 +313,17 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (bus && !bus.crashed && !bus.drivenBy) {
     if (EXTRAS) push(`Get in the driver's seat of the ${s.match!.teams[1].name} bus`, 45, { verb: "drive", ...base });
     if (pc.hand) push("Tamper with the bus", 20, { verb: "tamper", ...base, item: pc.hand });
+  }
+
+  // The hole in the pub cubicle's partition (gloryhole.ts), played out where he stands, on the main button: it was a
+  // close-up of its own with its own buttons, and the owner found it weird (4 Dec: "can that functionality just be added
+  // to the main view").
+  if (inCubicle(pc) && !pc.hiddenIn) {
+    const h = holeState(w), hole = (arg: string) => ({ verb: "hole", ...base, arg });
+    if (h === 0 || h === 4) push("Knock on the hole", 62, hole("knock"));
+    if (h === 3) push("Knock on the hole again", 0, hole("knock")); // (under "…": not the big button over a bleeding wall)
+    if (h === 1) { push("Go on then", 66, hole("yes")); push("No ta", 0, hole("no")); }
+    if (h === 2) { if (knifeOn(w, pc)) push("Chop it off", 80, hole("chop")); push("Back away from it", 0, hole("leave")); }
   }
 
   // Places.

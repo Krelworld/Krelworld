@@ -2,6 +2,77 @@
 
 **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
+## WP8j: pickups, the stamp, ultra violence, the audits, and the pipes (4 Dec, afternoon; on the work branch `claude/work-package-8-91vuew`, NOT deployed)
+
+The owner's list of 4 Dec ("Yes to all" to the pickups proposal; "stomping on someone's head can sometimes get lost in
+the melee"; "run a real actual item use audit, button audit. Utility audit. Fight audit"; "when you take cocaine it
+activates ultra violence mode"; "audit matches too"; and the pipes and ball machine from the list before it).
+
+**Built**
+1. **Pickups from a body.** One "Take his stuff" takes what he dropped, his pockets and his cash; cash is also picked up
+   by walking over it. Grozz has six pockets (was three). What will not fit stays where it is and a swap sheet offers
+   it ("Took £5. Darren's, still there. Tap to take.", with Take / Strip / Drop / In hand). The ring on a body is
+   Take all, Stamp, Drag.
+2. **The stamp.** The boot goes up and is held with the world slowed, a longer stop when it lands, a white crack and a
+   ring at the head; hints, idea chips, chain straps, toasts and first-time item cards wait for the fight to end. The
+   fist goes straight to the head of a man who is out cold; arms and legs are for men who can still use them.
+3. **Snapped limbs have a job** (the owner doubted their use): a broken arm stops a guard holding him; a broken leg
+   takes a footballer off. Each shows a crack and bone and is a beat of its own.
+4. **Ultra violence** after a line: five seconds in which the world runs at 0.4 and Grozz does not, blows heavier and
+   bloodier, the fist straight to the boot (`effects.ultra`). It works: three heads in the five seconds on film. It
+   also makes him untouchable for those five seconds, which the owner should judge on his phone.
+5. **The pipes** (`scheme_special.ts`, `view/stadium.ts openPipe/goPipe`, `view/three/hydro.ts`):
+   - A tap on a hatch walks him to that hatch and opens a sheet, "INTO THE HOME PIPE" or "INTO THE VISITORS PIPE", of
+     everything on him the machine takes, each with what it does to that side. Powder then asks how many lines. The
+     hatch button does the same when he has more than one thing for it. (`pipeChoices`, `pickAt` registers the hatches.)
+   - Near the plant there is no "Do a line" (`nearPlant`); in the bag the powder there reads "Put it in a pipe".
+   - The plant is bigger: taller pipes, HOME and VISITORS plates with an arrow down to each hopper, bigger hoppers; the
+     FLUSH lever is gone. The ball lift's tower, buckets and wheels are bigger (`three/ballworks.ts LIFT`).
+   - **The payoff.** At the far end of each pipe a rack of the lads' bottles stands under a filler and fills from above
+     in the colour of what went in (PixelLab drew the rack and animated the filling; `tools/pl_img.py`,
+     `tools/pl_anim.py`, `tools/art/drinks_rack.py` makes `assets/world/fx-drinks-rack.png`, six rows of 17 frames;
+     `hydroView.ts RACK, drinkRacks`). The captain drinks from a bottle (a new `drink` sheet for both footballers,
+     `pl_char.py anim`), and is heard: his toast as the bottle comes up, and what it has done to him the instant it is
+     down (`tools/drink_lines.py`, 44 clips `v_sd_<eng|por|bra|arg>_<key>.mp3`; `VOICED_AFTER`, `afterKey`).
+   - Build note: only world files named `fx-*`, `bld-*` or `*-8.png` are shipped (`build.mjs`); the rack was invisible
+     until it was renamed.
+6. **From the audits** (below): referee's rulings, Leer, Cut off hands, Sup your lager and Arrest say what they do, and
+   a ruling's line says its risk (the real referee about; no whistle); clothes carried in the hand give no role; a
+   takedown is the big button only on security; a pint's empty glass goes to a pocket (he was being thrown out for
+   supping it in his seat); the magnet put down stays down; the objective line knows when he has the whistle or is
+   playing.
+7. **On the pitch during play** the camera goes to its widest, leans to the ball (never so far that he is off his own
+   screen) and goes most of the way to a goal or a special ball's moment for two or three seconds (`onPitchLive`,
+   `pitchLook`).
+
+**The audits** (`tools/qa/audit.ts items | buttons | fight` → `qa-out/audit/*.md`: every thing put in his hand in about
+thirty situations, every button offered anywhere in nine outfits, each pressed in a game of its own and the world run
+on; critics' results in CRITIC_LOG):
+- **Items, buttons, utility.** Fixed: the lines above. Audit gaps, not faults: the pawnbroker (a wallet £15, a match
+  ball £25, pressed directly); "Send off" in the street (the sweep stands at an area's centre). **Not addressed:**
+  weapons and snaps end the day while a fist earns the cabin; tips with no button (fart can, flare, a brick at a
+  window, the radio, lacing a pie); "Put on" as the big button at the urn, bus, cellar, hatch and staff door;
+  wearables with no visible effect.
+- **Fights.** Round 1 failed (the stamp lost, snaps invisible, writing over fights); the changes in 2 and 3 followed.
+- **Matches.** Nothing stalls; excellent to watch when a side is doped; thin when nothing has been tampered with. The
+  magnetic ball "never paying off" was the scenarios standing at a window the machine had moved from (six scenarios
+  fixed; buy, load, lever, lob, pulled, goal then seen). A fake referee beside the real one is rumbled in seconds, a
+  twelfth man is counted: by design. **Not addressed:** no word when a special ball arrives or goes plain; the
+  explosion has no strap as a player; writing stacks on the pitch; half-time is 150 s of empty pitch; the HUD row wraps
+  past 10:00; "Offer money" as a player's big button.
+
+**Seen on an emulated iPhone 13 (not a phone), and what was not**
+- Seen: the ring and swap sheet (`pickups.json`); ultra, three heads (`ultra-film.json`); the hatch tap, both
+  choosers, the powder's lines (`pipe-choose.json`); the rack filling brown at the hotel and pale blue in England's
+  dressing room, both captains drinking, Portugal's man down on his knees and England's flooring his team-mate
+  (`pipe-payoff.json`, filmed, strips in `qa-out/pipe-payoff-3d/strips`); the magnetic ball from the stand; a twelfth
+  man caught; an eleventh man playing unchallenged for ten minutes (`eng-stint.json`: "On your head, Deano! ...That's
+  not Deano.").
+- **Not heard by anybody:** the 44 captain lines. Each was read back by speech-to-text and the words are right; the
+  accents (a short direction on a stock voice: Portuguese, Brazilian, Argentinian; England's is the library voice
+  "Northern Terry") are unjudged. The owner's ear decides.
+- The rack in front of the hotel's dispenser hides part of its VISITORS DRINKS sign.
+
 ## WP8i: what things are, risky lies only, outfits that work, his voice in a frock, Quick start, the start's noise (4 Dec, morning; on the work branch `claude/work-package-8-91vuew`, NOT deployed)
 
 The owner's notes after the 01:33 deploy, in order:
@@ -42,10 +113,7 @@ The owner's notes after the 01:33 deploy, in order:
 
 Seen on an emulated iPhone 13 (`whats-that.json`, `clean-top.json`, `start-noise.json`, `cubicle.json`), not on a phone.
 
-**Not started, the owner's next list (4 Dec):** the pipes and the ball machine bigger and tap-then-choose (coke never
-snorted by a tap near a pipe), a PixelLab animation of the bottles filling from above, a drinking animation, the effects
-voiced; picking up from the dead (proposal given to him, see the chat); combat weight (hit-stop, knockback, shake) and
-whether snapping a limb earns its place.
+(The list that followed, 4 Dec, is WP8j above.)
 
 ## The audit's rulings built: a side wiped out, dead substitutes, witnesses, £50, balance, Ideas (3 Dec, late; on branch `claude/playability-intuition-audit-1i595l`, NOT merged, NOT deployed)
 

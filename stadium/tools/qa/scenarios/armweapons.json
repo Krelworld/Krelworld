@@ -84,43 +84,6 @@
   },
   {
    "do": "eval",
-   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{ if(window.__hits.includes('corner_flag')){clearInterval(iv);r('hit with corner_flag')} else if(++n>900){clearInterval(iv);r('NO HIT corner_flag')} },100)})",
-   "ms": 50
-  },
-  {
-   "do": "wait",
-   "s": 0.2
-  },
-  {
-   "do": "shot",
-   "name": "corner_flag-a"
-  },
-  {
-   "do": "wait",
-   "s": 0.4
-  },
-  {
-   "do": "shot",
-   "name": "corner_flag-b"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "corner_flag-c"
-  },
-  {
-   "do": "wait",
-   "s": 1.5
-  },
-  {
-   "do": "shot",
-   "name": "corner_flag-d"
-  },
-  {
-   "do": "eval",
    "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{ if(window.__hits.includes('hammer')){clearInterval(iv);r('hit with hammer')} else if(++n>900){clearInterval(iv);r('NO HIT hammer')} },100)})",
    "ms": 50
   },
@@ -155,6 +118,43 @@
   {
    "do": "shot",
    "name": "hammer-d"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{ if(window.__hits.includes('corner_flag')){clearInterval(iv);r('hit with corner_flag')} else if(++n>900){clearInterval(iv);r('NO HIT corner_flag')} },100)})",
+   "ms": 50
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-a"
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-b"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-c"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "corner_flag-d"
   }
  ]
 }

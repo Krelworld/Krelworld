@@ -65,7 +65,7 @@ test("every line has its recording, and the recording is of the line as written"
   const rec = JSON.parse(readFileSync("assets/audio/evening.rec.json", "utf8")) as Record<string, string>;
   // Written, and waiting for the session that records (they show as text until then). Once one is recorded this
   // fails until it is taken off the list.
-  const PENDING = ["f_streak_size", "and_finally", "sz_streak"];
+  const PENDING: string[] = [];
   for (const k of PENDING) assert.ok(LINES[k] && !existsSync(`assets/audio/ev_${k}.mp3`), `${k} is recorded now: take it off PENDING`);
   for (const [k, l] of Object.entries(LINES)) {
     if (PENDING.includes(k)) continue;

@@ -200,7 +200,7 @@ export function drawBalls(h: BallsHost): void {
       else { const k = Math.min(1, t / 0.4), z = 1.2 - (1.2 - 0.32) * k * k; pen.at(v.bought.x, sp.vend.y1 + 0.14, 0.12); ballPic(pen, v.bought.kind, z, 0.24, tsec, v.frame); }
     }
     // The hopper: up to three in the glass column, bottom first.
-    bv.hopper.forEach((k, i) => { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, k, FEED.column.z0 + 0.04 + i * 0.37, 0.28, tsec, v.frame); });
+    bv.hopper.forEach((k, i) => { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, k, FEED.column.z0 + 0.04 + i * FEED.column.step, FEED.column.ball, tsec, v.frame); });
     // The lever: up, or down for a moment once it's pulled.
     { const lx = sp.lever.x, s1 = sh.s; pen.at(lx, sh.front + 0.1, 0.12);
       const a = bv.lever ? -0.55 : 1.05, L = 15, bx = s1 * Math.cos(a) * L, bu = 23 + Math.sin(a) * L;
@@ -221,11 +221,11 @@ export function drawBalls(h: BallsHost): void {
     let waiting = 0;
     for (const t of bv.transit) {
       // (Sent with the lever but not off yet: still sat in the column, bottom first.)
-      if (t.from === "yard" && t.k <= 0) { if (near(yard, 40)) { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, t.kind, FEED.column.z0 + 0.04 + waiting++ * 0.37, 0.28, tsec, v.frame); } continue; }
+      if (t.from === "yard" && t.k <= 0) { if (near(yard, 40)) { pen.at(sh.colX, sh.glass, 0.1); ballPic(pen, t.kind, FEED.column.z0 + 0.04 + waiting++ * FEED.column.step, FEED.column.ball, tsec, v.frame); } continue; }
       const q = transitAt(sh, t.from, t.k);
       if (!near(q, 34)) continue;
       // (Big enough to follow up the tower and along the run, with a gold ring round it so the eye finds it.)
-      pen.at(q.x, q.y, 0.12); pen.ring(0, (q.z - 0.15) * 32 + 0.21 * 32, 0.21 * 32 + 5 + (v.frame % 2) * 2, GOLD, 0.9, 2.5); ballPic(pen, t.kind, q.z - 0.15, 0.42, tsec, v.frame);
+      pen.at(q.x, q.y, 0.12); pen.ring(0, (q.z - 0.15) * 32 + 0.29 * 32, 0.29 * 32 + 5 + (v.frame % 2) * 2, GOLD, 0.9, 3); ballPic(pen, t.kind, q.z - 0.15, 0.58, tsec, v.frame);
     }
     // The lever pulled: lean after the lead ball (where it shows on the screen, high up, not the ground under it).
     if (now < v.leanUntil && pc && bv.transit.length && !pc.seated) {
@@ -388,7 +388,7 @@ function flat(h: BallsHost, g: G, sh: Shape): void {
     for (const w0 of sp.windows) { g.fillStyle(WORKS.brass, 1).fillRect(sx(w0.x - 0.25, v.y1), sy(w0.x, v.y1, 1.62), 0.5 * S, 0.6 * S); g.fillStyle(WORKS.glass, 1).fillRect(sx(w0.x - 0.2, v.y1), sy(w0.x, v.y1, 1.57), 0.4 * S, 0.5 * S); g.fillStyle(BALL_COL[w0.kind]?.a ?? 0xffffff, 1).fillCircle(sx(w0.x, v.y1), sy(w0.x, v.y1, 1.25), 0.13 * S); }
     line([{ x: L.x, y: L.y, z: FEED.bodyTop }, { x: L.x, y: L.y, z: L.h + 0.5 }], 0.5, WORKS.rail);
     box(f.x0, f.y0, f.x1, f.y1, 0, FEED.bodyTop, WORKS.body, WORKS.bodyDark);
-    box(sh.colX - 0.16, sh.glass - 0.34, sh.colX + 0.16, sh.glass, FEED.column.z0, FEED.column.z1, 0x24323c, WORKS.brass);
+    box(sh.colX - FEED.column.w / 2, sh.glass - FEED.column.w - 0.02, sh.colX + FEED.column.w / 2, sh.glass, FEED.column.z0, FEED.column.z1, 0x24323c, WORKS.brass);
   }
   const run = sh.yard.run;
   line(run, 0.42, WORKS.rail); line(run, 0.3, WORKS.brassDark);

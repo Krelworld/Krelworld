@@ -19,6 +19,7 @@ SIDES = {
 # The lines as they stand in scheme_special.ts (test/special.test.ts checks every clip the game can ask for exists).
 src = open(os.path.join(ROOT, "src", "stadium", "scheme_special.ts")).read()
 TOAST = re.findall(r'"([^"]+)"', src.split("const TOAST = [", 1)[1].split("];", 1)[0])
+TOAST_AWAY = re.findall(r'"([^"]+)"', src.split("const TOAST_AWAY = [", 1)[1].split("];", 1)[0])
 def after(key, eng):
     m = re.search(r"VOICED_AFTER[^{]*\{(.*?)\n\};", src, re.S).group(1)
     row = re.search(rf"^\s*{key}: \[\"(.*?)\", \"(.*?)\"\]", m, re.M)
@@ -44,6 +45,6 @@ def make(name, how, text, voice):
     os.remove(raw)
     print(f"{name}\n  asked: {text}\n  heard: {heard(out)}", flush=True)
 for side, (voice, accent) in SIDES.items():
-    for i, t in enumerate(TOAST): make(f"v_sd_{side}_t{i + 1}", f"{accent}, a captain to his team", t, voice)
+    for i, t in enumerate(TOAST if side == "eng" else TOAST_AWAY): make(f"v_sd_{side}_t{i + 1}", f"{accent}, a captain to his team", t, voice)
     for k, mood in KEYS.items(): make(f"v_sd_{side}_{k}", f"{accent}, {mood}", after(k, side == "eng"), voice)
 print("characters sent:", chars)

@@ -13,7 +13,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.cycleZoom(); const pc=sc.pc; pc.x=-8; pc.y=77.5; Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x+1.3; f.y=pc.y+0.2; window.__one=f.id; return 'one man: '+f.name+' tick '+sc.s.tick"
+   "js": "sc.cycleZoom(); const pc=sc.pc; pc.x=-8; pc.y=77.5; Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard'].includes(x.npc.job)).forEach(x=>{x.x+=300;}); const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x+1.3; f.y=pc.y+0.2; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; window.__one=f.id; return 'one man: '+f.name+' tick '+sc.s.tick"
   },
   {
    "do": "wait",

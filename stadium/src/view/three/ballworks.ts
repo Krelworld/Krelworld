@@ -22,7 +22,8 @@ export const BALL_COL: Record<string, { a: number; b: number }> = {
 };
 /** Where things are on the feeder, launcher and hatch (shared with the view so the moving parts line up). */
 /** (The column stands on the feeder's top, beside the funnel, so it shows over the head of whoever is stood at it.) */
-export const FEED = { bodyTop: 1.3, column: { dx: 0.42, back: 0.25, w: 0.32, z0: 1.34, z1: 2.5 }, lamp: 1.08 };
+/** (The glass column is as wide as a ball seen from across the yard needs to be: owner, 4 Dec, "too small visually".) */
+export const FEED = { bodyTop: 1.3, column: { dx: 0.42, back: 0.25, w: 0.48, z0: 1.34, z1: 2.9, ball: 0.4, step: 0.5 }, lamp: 1.08 };
 export const LAUNCH = { base: 0.2, rack: [-0.55, -0.25, 0.05], rackZ: 0.62, pivot: { dx: 0.45, z: 0.62 }, arm: 0.95 };
 const col = (c: number, c2?: number) => ({ c, c2 });
 const shade3 = (c: number, k: number) => { const [r, g, b] = shade(hex(c), k); return (Math.min(255, r | 0) << 16) | (Math.min(255, g | 0) << 8) | Math.min(255, b | 0); };

@@ -148,7 +148,7 @@ export function buildHydro(w: World3D): void {
 
   // The hotel's dock: the visitors' line comes up out of the ground into a dispenser, with their crate under the tap.
   { const q = w.part("hydro-dock"), B = q.A, d = sp.dock, zb = d.y - 0.8, rP = a.paintM(1.1, 1.6, dockPlate, 2), s = sp.flip ? -1 : 1, px = d.x - s * 0.58, bx0 = Math.min(d.x - s * 0.4, d.x + s * 0.7), bx1 = Math.max(d.x - s * 0.4, d.x + s * 0.7), tap = d.x + s * 0.15;
-    B.box(d.x - 0.9, 0, zb, d.x + 1.1, 0.1, d.y + 0.5, col(0x8c8e8a, 0xa6a8a4));
+    B.box(d.x - 0.9, 0, zb, d.x + 1.1, 0.1, d.y + 1.3, col(0x8c8e8a, 0xa6a8a4));
     B.box(bx0, 0.1, zb, bx1, 1.7, zb + 0.4, { all: col(0xaeb4ba, 0xd9dde2), s: rP, top: col(0xe4e8ec) });
     pipe(B, [px, 0, zb + 0.22], [px, 1.25, zb + 0.22], 0.14, HYDRO.away, 0xf4f4f0); B.box(px - 0.17, 1.08, zb + 0.05, px + 0.17, 1.42, zb + 0.39, col(HYDRO.away));
     B.box(Math.min(px, tap), 1.17, zb + 0.14, Math.max(px, tap), 1.33, zb + 0.3, col(HYDRO.away));

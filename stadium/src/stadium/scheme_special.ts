@@ -54,7 +54,7 @@ const PIPE_NAME: Record<Pipe, string> = { home: "HOME", away: "VISITORS" };
 /** The pipe's payoff, in one go (owner, 3 Dec: after the pipes, "it should show it being poured into drinks ... the
  *  captain saying 'now it's time for our special drink' and drinking it, showing the instant after effects"): in at
  *  the hatch, poured out at the far end, and their captain drinks it, where he is. */
-const CUT_HATCH = 2.0, CUT_END = 2.4, CUT_DRINK = 4.0;
+const CUT_HATCH = 2.0, CUT_END = 3.6, CUT_DRINK = 4.0;
 /** Seconds into his beat that the captain has it down him (the drinks are served then). */
 const DRINK_AT = 1.8;
 /** Seconds from a pipe being loaded to the drinks being served: the moment the captain drinks. */
@@ -160,6 +160,8 @@ function pipeAt(pc: Actor): Pipe | null {
 const mistake = (_w: World, sc: SchemeState) => { const i = sc.vars.in_home; return !!i && TOKENS[i - 1].home !== "motivated"; };
 /** Their captain, before it goes down. (A different line each time that side's drinks come round.) */
 const TOAST = ["Now it's time for our special drink.", "Lads. Special drink. Get it down you.", "Another special drink? Go on, then.", "It's special drink time again, apparently."];
+/** The visitors' captain has his own (critic, 4 Dec: both captains said the one sentence, 22 seconds apart). */
+const TOAST_AWAY = ["My friends. The special drink. All of it.", "The English hotel gives us a special drink. How kind.", "Again the special drink? Okay. Okay.", "We drink the special drink now. It is tradition."];
 /** What it does to him, said the instant it's down (England's captain, then theirs): coke by the line, the rest by
  *  what it is. Each is voiced, as the toasts are (tools/drink_lines.py: clips v_sd_<side>_<key>). */
 export const VOICED_AFTER: Record<string, [string, string]> = {
@@ -179,6 +181,8 @@ function afterLine(def: string, pipe: Pipe, dose: number): string {
   const r = VOICED_AFTER[afterKey(def, dose)];
   return r ? r[pipe === "home" ? 0 : 1] : "Mm.";
 }
+/** Ticks from the drink going down to his head landing on the lad beside him (the view plays his headbutt over them). */
+const BLOW = 24;
 /** The instant it's down him: the captain shows what the rest of them are in for. */
 function drunk(w: World, sc: SchemeState, pipe: Pipe, def: string): void {
   const s = w.state, tick = s.tick, team = teamOf(pipe), cap = drinker(w, pipe), dose = sc.vars[`dose_${pipe}`] ?? 0;
@@ -191,14 +195,22 @@ function drunk(w: World, sc: SchemeState, pipe: Pipe, def: string): void {
   setManState(w, "talk", "kill", team, mates.filter((a) => a.fb!.role !== "GK").map((a) => a.id), "special", pipe === "away" ? "The Visitors' Special" : "Home Advantage");
   const v = mates.filter((a) => a !== cap).sort((p, q) => dist(p, cap) - dist(q, cap))[0];
   if (v && dist(v, cap) < 6) {
-    const dx = v.x - cap.x, dy = v.y - cap.y, d = Math.hypot(dx, dy) || 1;
+    // His head goes into the lad beside him: seen first (the view plays the headbutt), landing BLOW ticks on (step()).
+    sc.vars[`blow_${pipe}`] = tick + BLOW; sc.vars[`blowon_${pipe}`] = m.teams[team].squad.indexOf(v.id) + 1;
     v.fb!.stunUntil = Math.max(v.fb!.stunUntil, tick + 240);
-    // (In play, sent flying the way a clattering does; before kick-off, put on the floor a stride from where he stood.)
-    if (s.match!.phase === "live") { v.vx = (dx / d) * 30; v.vy = (dy / d) * 30; }
-    else { v.downUntil = Math.max(v.downUntil, tick + 300); v.knock = { vx: (dx / d) * 2.2, vy: (dy / d) * 2.2, from: tick + 15, until: tick + 35 }; }
-    if (m.ball.owner === v.id) { m.ball.owner = null; m.ball.held = false; }
-    w.bus.emit({ type: "fb_clattered", t: tick, by: cap.id, on: v.id, team, power: 0.8, offBall: true });
+    w.bus.emit({ type: "fb_clattered", t: tick, by: cap.id, on: v.id, team, power: 0.8, offBall: true, lands: BLOW / 60 });
   }
+}
+/** The captain's head lands: the lad goes over. */
+function blowLands(w: World, sc: SchemeState, pipe: Pipe): void {
+  const s = w.state, tick = s.tick, m = s.match, team = teamOf(pipe), cap = drinker(w, pipe), v = m ? s.actors[m.teams[team].squad[(sc.vars[`blowon_${pipe}`] ?? 0) - 1]] : undefined;
+  sc.vars[`blow_${pipe}`] = 0;
+  if (!m || !cap || !v?.fb || v.dead) return;
+  const dx = v.x - cap.x, dy = v.y - cap.y, d = Math.hypot(dx, dy) || 1;
+  // (In play, sent flying the way a clattering does; before kick-off, put on the floor a stride from where he stood.)
+  if (m.phase === "live") { v.vx = (dx / d) * 30; v.vy = (dy / d) * 30; }
+  else { v.downUntil = Math.max(v.downUntil, tick + 300); v.knock = { vx: (dx / d) * 2.2, vy: (dy / d) * 2.2, from: tick, until: tick + 20 }; }
+  if (m.ball.owner === v.id) { m.ball.owner = null; m.ball.held = false; }
 }
 
 function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?: number): void {
@@ -218,7 +230,7 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
   // The payoff, played whole (the view keeps every beat of a `whole` one): in at the hatch, poured out at the far
   // end, and their captain drinks it where he stands. (The hatch is skipped after the first time down that pipe.)
   // (What gets said is in the beats' captions: footballers have no bubbles, and only one line is up at a time.)
-  const cap = `MEANWHILE: ${sideName(w, teamOf(pipe)).toUpperCase()}'S DRINKS`, cap2 = drinker(w, pipe), toasts = (sc.vars[`toasts_${pipe}`] = (sc.vars[`toasts_${pipe}`] ?? 0) + 1);
+  const cap = `MEANWHILE: ${sideName(w, teamOf(pipe)).toUpperCase()}'S DRINKS`, cap2 = drinker(w, pipe), toasts = (sc.vars.toasts = (sc.vars.toasts ?? 0) + 1);
   const who = cap2 ? cap2.name.split(" ").filter((x) => !/^(jr|jnr|sr|snr)\.?$/i.test(x)).pop()!.toUpperCase() : "";
   // (Fetched, the camera sits between him and the lad beside him.)
   // (At the hotel, framed up toward the wall where the lad goes down: lower, the parked coach's roof took half of it.)
@@ -226,10 +238,10 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
   if (cap2 && fetched(w, cap2)) sc.vars[`fetch_${pipe}`] = tick + Math.round((CUT_HATCH + CUT_END) * 60) - 6;
   const beats = [
     ...(first ? [{ at: 0, ms: CUT_HATCH * 1000, cut: true, caption: "", x: h.x, y: h.y - 0.6 }] : []),
-    { at: CUT_HATCH, ms: CUT_END * 1000, cut: true, caption: cap, x: end.x, y: end.y },
+    { at: CUT_HATCH, ms: CUT_END * 1000, cut: true, caption: cap, x: end.x, y: end.y, zoom: 4 },
     ...(cap2 ? [
-      { at: CUT_HATCH + CUT_END, ms: DRINK_AT * 1000, cut: true, caption: `${who}: "${TOAST[(toasts - 1) % TOAST.length]}"`, x: ds.x, y: ds.y },
-      { at: CUT_HATCH + CUT_END + DRINK_AT, ms: (CUT_DRINK - DRINK_AT) * 1000, cut: true, caption: `${who}: "${afterLine(tk.def, pipe, n)}"`, x: ds.x, y: ds.y },
+      { at: CUT_HATCH + CUT_END, ms: DRINK_AT * 1000, cut: true, caption: `${who}: "${(pipe === "home" ? TOAST : TOAST_AWAY)[(toasts - 1) % TOAST.length]}"`, x: ds.x, y: ds.y, zoom: 2 },
+      { at: CUT_HATCH + CUT_END + DRINK_AT, ms: (CUT_DRINK - DRINK_AT) * 1000, cut: true, caption: `${who}: "${afterLine(tk.def, pipe, n)}"`, x: ds.x, y: ds.y, zoom: 2 },
     ] : []),
   ];
   w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats, whole: true, drinker: cap2?.id, token: tk.def, pipe, drinkAt: CUT_HATCH + CUT_END, toast: (toasts - 1) % TOAST.length, says: afterKey(tk.def, n), downAt: CUT_HATCH + CUT_END + DRINK_AT });
@@ -405,9 +417,13 @@ const DEF: SchemeDef = {
         put(a, q.x, q.y, Math.PI / 2);
         // (At the hotel he stands off the captain's shoulder toward the street, so the blow lays him on open paving:
         // knocked east he went down behind the coach's roof, knocked north behind the flower planter. Critic, 3 Dec.)
-        if (mate) { if (p === "away") put(mate, q.x + 0.85, q.y + 0.55, -Math.PI * 0.8); else put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9); }
+        // (With anything but three lines of coke nobody is hitting him: he stands well to one side, out of the way of
+        // what the captain does next. Critic, 4 Dec: his back covered half the vomiting.)
+        const blow = TOKENS[(sc.vars[`in_${p}`] ?? 1) - 1]?.def === "powder" && (sc.vars[`dose_${p}`] ?? 0) >= 3;
+        if (mate) { if (!blow) put(mate, q.x + 1.35, q.y - 0.25, Math.PI * 0.9); else if (p === "away") put(mate, q.x + 0.85, q.y + 0.55, -Math.PI * 0.8); else put(mate, q.x + 0.9, q.y - 0.05, Math.PI * 0.9); }
       }
     }
+    for (const p of PIPES) if (sc.vars[`blow_${p}`] && tick >= sc.vars[`blow_${p}`]) blowLands(w, sc, p);
     // The drinks go out.
     for (const p of PIPES) if (sc.vars[`in_${p}`] && tick >= sc.vars[`due_${p}`] && !sc.vars.off) serve(w, sc, p);
     // Half-time: what only lasts a half has worn off.

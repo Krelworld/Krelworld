@@ -60,7 +60,7 @@ import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
 import { notebook, schemeThings } from "../stadium/schemes";
 import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
-import { badges, pending } from "../stadium/fstates";
+import { badges, pending, sideName } from "../stadium/fstates";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
 import { inDrag as inDragSim } from "../stadium/drag";
@@ -1435,7 +1435,9 @@ export class StadiumScene extends Phaser.Scene {
       case "mission_done":
         this.planAt = 0;
         if (e.mission === "prep") break; // (the Preparation Centre says SENT at each send, with who and when: prepView.ts)
-        this.stripLine(e.ok ? "✓ READY" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
+        // (The pipes have just been shown whole, far end and captain, and the side's tag is up: no strap to say it again.
+        // Critic, 4 Dec: READY, a tag, a bubble and the button's line at once.)
+        if (!(e.ok && (e.mission === "special" || e.mission === "home"))) this.stripLine(e.ok ? "✓ READY" : "OFF", e.ok ? `${e.title}. ${e.buys}` : `${e.title}. ${e.why}`, 6500);
         if (e.ok) this.audio.blip("done");
         break;
       case "fstate": if (e.on) { this.stripLine(e.short, e.text, 5200); this.planAt = 0; } break;
@@ -1789,6 +1791,8 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** On the pitch, a moment of the match's own (a goal, a special ball going off): where, and until when. */
   pitchLook: { x: number; y: number; until: number } | null = null;
+  /** Have this person's sheet fetched and painted before it is wanted (the captain's headbutt, a second ahead of it). */
+  warmSheet(id: string, sheet: string): void { const a = this.s.actors[id]; if (!a) return; const { base, rc } = this.spriteFor(a); this.bank.sheetReady(this.bank.variant(base, rc), sheet); }
   cycleZoom() {
     this.zoomLevel = (this.zoomLevel + 1) % zoomSteps().length;
     $("zoomBtn").textContent = this.zoomLabel();
@@ -2454,7 +2458,7 @@ export class StadiumScene extends Phaser.Scene {
           const bs = (e.beats as { at: number; ms: number; cut: boolean; caption: string; x: number; y: number }[]).filter((b) => b.cut);
           if (!bs.length) break;
           if (this.speed > 1) this.setSpeed(1);
-          const t0 = bs[0].at ?? 0, go = () => this.playScene(bs.map((b, i) => ({ ms: Math.min(b.ms, 4000), focus: { x: b.x, y: b.y }, caption: b.caption, zoomAdd: i ? 1 : 0 })), true);
+          const t0 = bs[0].at ?? 0, go = () => this.playScene(bs.map((b, i) => ({ ms: Math.min(b.ms, 4000), focus: { x: b.x, y: b.y }, caption: b.caption, zoomAdd: (b as { zoom?: number }).zoom ?? (i ? 1 : 0) })), true);
           if (t0 > 0.05) setTimeout(go, t0 * 1000); else go();
           break;
         }
@@ -3946,7 +3950,9 @@ export class StadiumScene extends Phaser.Scene {
     // (In a cut, nearest to what the camera's on, and only what's being said now.)
     const cut = this.cine?.focus;
     const nearC = (a: Actor) => (cut ? Math.hypot(a.x - cut.x, a.y - cut.y) : near0(a));
-    const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
+    // (Nor over the pipes' sheets: a passer-by's line lay across the dose sheet. Critic, 4 Dec.)
+    const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose";
+    const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman
     // and his keg; and never more than two other people's lines on screen at once (one while Grozz talks).
@@ -4116,11 +4122,12 @@ export class StadiumScene extends Phaser.Scene {
         const seen = dog ?? (off && Math.hypot(off.x - pc.x, off.y - pc.y) < 13 ? off : undefined);
         if (seen && !this.cine) { const dog = seen, d = Math.hypot(dog.x - pc.x, dog.y - pc.y); if (d < 20) { const f = d < 9 ? (this.maulFx && performance.now() - this.maulFx.at < 900 ? 0.8 : 0.62) : 5.6 / d + 0.2, fx = pc.x + (dog.x - pc.x) * f, fy = pc.y + (dog.y - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; } } }
       // On the pitch with the match on: the picture takes in the ball as well as him (up to six metres towards it), and
-      // for a goal or a special ball's moment it goes most of the way there for a couple of seconds. He keeps control.
+      // for a goal or a special ball's moment it goes there for a couple of seconds (all but the last of the way: sixteen
+      // metres towards it left a penalty he had given himself off the screen, 4 Dec). He keeps control.
       if (this.onPitchLive()) {
         const mb = s.match!.ball, look = this.pitchLook && performance.now() < this.pitchLook.until ? this.pitchLook : null;
         const ax = look ? look.x : mb.x, ay = look ? look.y : mb.y, d = Math.hypot(ax - pc.x, ay - pc.y);
-        if (d > 1) { const f = look ? Math.min(0.8, 16 / d) : Math.min(0.5, 6 / d), fx = pc.x + lx * 0.5 + (ax - pc.x) * f, fy = pc.y + ly * 0.5 + (ay - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
+        if (d > 1) { const f = look ? 0.94 : Math.min(0.5, 6 / d), fx = pc.x + lx * 0.5 + (ax - pc.x) * f, fy = pc.y + ly * 0.5 + (ay - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
         // (Never so far that he is off the edge of his own screen: seen in the player's stint, half of him cut off.)
         if (!look) {
           const c0 = this.cameras.main, hw = Math.max(0, c0.width / c0.zoom / 2 - P.S * 1.7), hh = Math.max(0, c0.height / c0.zoom / 2 - P.S * 4.2), px = P.sx(pc.x, pc.y), py = P.sy(pc.x, pc.y) - P.S;
@@ -6793,7 +6800,7 @@ export class StadiumScene extends Phaser.Scene {
       gx = t.x + Math.cos(a2) * 1.15; gy = t.y + Math.sin(a2) * 1.15;
     }
     const now = performance.now();
-    if (now - p.pathAt > 400 || !p.path.length) { p.path = findPath(pc.x, pc.y, gx, gy); p.pathAt = now; }
+    if (now - p.pathAt > 400 || !p.path.length) { p.path = findPath(pc.x, pc.y, gx, gy, undefined, true); p.pathAt = now; }
     while (p.path.length > 2 && Math.hypot(p.path[0] - pc.x, p.path[1] - pc.y) < 0.5) p.path.splice(0, 2);
     const tx = p.path.length >= 2 && Math.hypot(gx - pc.x, gy - pc.y) > 1.5 ? p.path[0] : gx, ty = p.path.length >= 2 && Math.hypot(gx - pc.x, gy - pc.y) > 1.5 ? p.path[1] : gy;
     const dx = tx - pc.x, dy = ty - pc.y, l = Math.hypot(dx, dy) || 1;
@@ -6971,7 +6978,7 @@ export class StadiumScene extends Phaser.Scene {
     // A tap on the hatch itself has said nothing yet, so that always asks.)
     if (ch.items.length === 1 && !always) { this.pipePut(ch.items[0].arg, ch.items[0].def); return; }
     const rows = ch.items.map((c) => `<button class="ware swap pipe" data-pipe="${esc(c.arg)}" data-def="${c.def}">${icon(c.def)}<span class="nm">${esc(c.name)}${c.lines ? ` (${c.lines} line${c.lines > 1 ? "s" : ""})` : ""}</span><span class="pr">Put in</span><small class="tip">${esc(c.does)}</small></button>`).join("");
-    this.sheet("pipe", `<h2>Into the ${ch.pipe === "home" ? "HOME" : "VISITORS"} pipe</h2><p class="dim">${esc(ch.side)} drink what goes in here. One thing a pipe: choose.</p><div class="wares">${rows}</div>`);
+    this.sheet("pipe", `<h2 class="pipe-${ch.pipe}">Into the ${ch.pipe === "home" ? "HOME" : "VISITORS"} pipe</h2><p class="dim">${esc(ch.side)} drink what goes in here. It takes one thing: which?</p><div class="wares">${rows}</div>`);
   }
   /** One thing into the pipe he is at. Powder: how much of the bag first. Anything else goes straight in. */
   pipePut(arg: string, def: string): void {
@@ -7003,9 +7010,10 @@ export class StadiumScene extends Phaser.Scene {
   openDose(dz: { pipe: "home" | "away"; max: number; arg: string }): void {
     const eng = dz.pipe === "home";
     // (What it does on the pitch: football/ai.ts rageOf. Wired, they go round lumping theirs; out for blood, the referee too.)
-    const what = ["", "wired till half-time: they go round lumping people", "wired all match: lumping people all match", "out for blood all match: theirs and the referee", "same as three, and none left for you"];
-    const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All four lines" : `${["", "One line", "Two lines", "Three lines"][n]}`}: ${what[n]}</button>`).join("");
-    this.sheet("dose", `<h2>Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
+    const who = sideName(this.w, eng ? 0 : 1);
+    const what = ["", `${who} wired till half-time, lumping people.`, `${who} wired all match, lumping people.`, `${who} out for blood all match. The referee too.`, "The same as three, and none left for you."];
+    const rows = [1, 2, 3, 4].filter((n) => n <= dz.max).map((n) => `<button data-dose="${n}" data-arg="${esc(dz.arg)}"${n === Math.min(3, dz.max) ? ' class="primary"' : ""}>${n === 4 ? "All 4 lines." : `${n} line${n > 1 ? "s" : ""}.`} ${what[n]}</button>`).join("");
+    this.sheet("dose", `<h2 class="pipe-${dz.pipe}">Into the ${eng ? "HOME" : "VISITORS"} pipe</h2><p>How much of the bag? ${dz.max} line${dz.max > 1 ? "s" : ""} in it. What's left stays in your pocket.</p><div class="list">${rows}</div>`);
   }
 
 

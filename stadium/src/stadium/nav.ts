@@ -97,8 +97,9 @@ function pop(): number {
  *  gates the walker can go through (npc.ts passes mayPass): a way round the pitch only uses those, since a
  *  steward's door is no way round for a copper. Without it, or with no such way round, the old way: every
  *  gate open, grass and all. */
-export function findPath(ax: number, ay: number, bx: number, by: number, may?: (gate: string) => boolean): number[] {
+export function findPath(ax: number, ay: number, bx: number, by: number, may?: (gate: string) => boolean, side = false): number[] {
   const g = navGrid();
+  sideOf = side;
   if (may && !onField(ax, ay) && !onField(bx, by)) {
     // A gateway he can't use counts as wall.
     let wg = g;
@@ -113,8 +114,27 @@ export function findPath(ax: number, ay: number, bx: number, by: number, may?: (
   return search(g, ax, ay, bx, by, false);
 }
 
+/** Set by findPath's `side`: the goal, when it is in a wall's margin, is the open cell nearest the point itself (a man
+ *  leaning on a shop front is reached from the street he is in, not from inside the shop: the first-found cell was
+ *  the one to the north, through the wall, and the player chasing him walked into the shop and pushed at it). Only the
+ *  player's own chase asks for it: everybody else's paths are as they were. */
+let sideOf = false;
+function nearestTo(g: Uint8Array, x: number, y: number): number {
+  const c = toCell(x, y);
+  if (!g[c]) return c;
+  const x0 = c % GW, y0 = Math.floor(c / GW);
+  let best = -1, bd = Infinity;
+  for (let r = 1; r < 6 && best < 0; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const gx = x0 + dx, gy = y0 + dy;
+    if (gx < 0 || gy < 0 || gx >= GW || gy >= GH || g[gy * GW + gx]) continue;
+    const d = Math.hypot(cx(gy * GW + gx) - x, cy(gy * GW + gx) - y);
+    if (d < bd) { bd = d; best = gy * GW + gx; }
+  }
+  return best < 0 ? c : best;
+}
+
 function search(g: Uint8Array, ax: number, ay: number, bx: number, by: number, keepOff: boolean): number[] {
-  const start = nearestOpen(g, toCell(ax, ay)), goal = nearestOpen(g, toCell(bx, by));
+  const start = nearestOpen(g, toCell(ax, ay)), goal = sideOf ? nearestTo(g, bx, by) : nearestOpen(g, toCell(bx, by));
   gen++;
   heap.length = 0; heapF.length = 0;
   // Going round, the straight-line guess is far short of the way: weighted, it looks at a tenth of the ground.

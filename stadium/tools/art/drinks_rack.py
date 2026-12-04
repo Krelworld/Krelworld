@@ -4,11 +4,12 @@ drinks bottles, from above"). PixelLab drew the rack (tools/pl_img.py) and anima
 got brighter and nearly white since the first frame, and painted back in each thing's colour:
 assets/world/fx-drinks-rack.png, one row a thing (the order of TOKENS in scheme_special.ts), frames across.
 Usage: python3 tools/art/drinks_rack.py"""
-import os
+import os, random
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 CELL = 96
-COLS = [(216, 52, 36), (122, 74, 196), (40, 190, 184), (140, 200, 255), (112, 72, 30), (150, 116, 40)]
+COLS = [(216, 52, 36), (122, 74, 196), (40, 190, 184), (255, 255, 255), (112, 72, 30), (150, 116, 40)]
+POWDER = 3  # (white, and it comes up off the bottles in a cloud: pale blue read as water. Critic, 4 Dec.)
 im = Image.open(os.path.join(ROOT, "assets", "raw", "drinks-rack-fill.png")).convert("RGBA"); n = im.width // CELL
 base = im.crop((0, 0, CELL, CELL)); bp = base.load()
 out = Image.new("RGBA", (CELL * n, CELL * len(COLS)))
@@ -26,5 +27,15 @@ for i in range(n):
     for k, col in enumerate(COLS):
         fr = base.copy(); fp = fr.load()
         for (x, y), v in m.items(): fp[x, y] = (col[0] * v // 255, col[1] * v // 255, col[2] * v // 255, 255)
+        if k == POWDER and i >= 2:
+            # The cloud: puffs over the bottles' necks, more of them and higher as it fills, and a dusting left behind.
+            rnd = random.Random(7 + i // 2)
+            xs = sorted({x for (x, y) in m if y > 45}) or list(range(28, 68))
+            for _ in range(min(i, 10) * 10):
+                x = rnd.choice(xs) + rnd.randint(-3, 3); y = 44 - rnd.randint(0, 6 + min(i, 12) * 2)
+                if 0 <= x < CELL - 1 and 8 <= y < CELL:
+                    c = rnd.choice([(255, 255, 255, 255), (236, 240, 246, 255), (214, 220, 230, 230)])
+                    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if rnd.random() < 0.7 else ((0, 0),):
+                        fp[x + dx, y + dy] = c
         out.alpha_composite(fr, (i * CELL, k * CELL))
 out.save(os.path.join(ROOT, "assets", "world", "fx-drinks-rack.png")); print("drinks-rack", out.size, n, "frames")

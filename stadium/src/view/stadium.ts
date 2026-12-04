@@ -92,7 +92,7 @@ declare const __BUILD_STAMP__: string;
 const BUILD = typeof __BUILD_STAMP__ === "string" ? __BUILD_STAMP__ : "dev";
 import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
-import { drawHydro, hydroEvent } from "./hydroView";
+import { drawHydro, drinkRacks, hydroEvent, RACK } from "./hydroView";
 import { drawVat, vatEvent, vatPose } from "./vatView";
 import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import { drawPrep, prepEvent, prepLift, prepPose, type Pose } from "./prepView";
@@ -3146,6 +3146,16 @@ export class StadiumScene extends Phaser.Scene {
         im.setTexture(tk).setPosition(Math.round(P.sx(wp.x, 45)), Math.round(P.sy(wp.x, 45, 0.75))).setDepth(dep).setVisible(true).setAlpha(1).setScale(P.standing && P.S === PPM ? 1 : P.S / PPM);
       } });
     });
+    // The lads' bottles under the filler at the far end of each pipe (hydroView.ts).
+    if (this.textures.exists(RACK.key)) for (const r of drinkRacks(this.w)) {
+      if (!onScreen(r.x, r.y)) continue;
+      things.push({ d: r.y, draw: () => {}, spr: (dep) => {
+        let im = this.worldSprites.get(r.id);
+        if (!im) { im = this.add.image(0, 0, RACK.key, 0).setOrigin(0.5, RACK.originY); this.worldSprites.set(r.id, im); }
+        this.worldSeen.add(r.id);
+        (im as Phaser.GameObjects.Image).setFrame(r.frame).setPosition(Math.round(P.sx(r.x, r.y)), Math.round(P.sy(r.x, r.y))).setDepth(dep).setVisible(true).setAlpha(1).setScale((RACK.w * P.S) / RACK.px);
+      } });
+    }
     // Items lying around, and fixtures.
     for (const id in s.items) {
       const it = s.items[id], l = it.loc;
@@ -4111,6 +4121,11 @@ export class StadiumScene extends Phaser.Scene {
         const mb = s.match!.ball, look = this.pitchLook && performance.now() < this.pitchLook.until ? this.pitchLook : null;
         const ax = look ? look.x : mb.x, ay = look ? look.y : mb.y, d = Math.hypot(ax - pc.x, ay - pc.y);
         if (d > 1) { const f = look ? Math.min(0.8, 16 / d) : Math.min(0.5, 6 / d), fx = pc.x + lx * 0.5 + (ax - pc.x) * f, fy = pc.y + ly * 0.5 + (ay - pc.y) * f; tx = P.sx(fx, fy); ty = P.sy(fx, fy) - P.S; }
+        // (Never so far that he is off the edge of his own screen: seen in the player's stint, half of him cut off.)
+        if (!look) {
+          const c0 = this.cameras.main, hw = Math.max(0, c0.width / c0.zoom / 2 - P.S * 1.7), hh = Math.max(0, c0.height / c0.zoom / 2 - P.S * 4.2), px = P.sx(pc.x, pc.y), py = P.sy(pc.x, pc.y) - P.S;
+          tx = Math.max(px - hw, Math.min(px + hw, tx)); ty = Math.max(py - hh, Math.min(py + hh, ty));
+        }
       }
       if (this.cine?.focus) { tx = P.sx(this.cine.focus.x, this.cine.focus.y); ty = P.sy(this.cine.focus.x, this.cine.focus.y) - P.S; }
       else if (this.cine?.lead) { tx = P.sx(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y); ty = P.sy(pc.x + this.cine.lead.x, pc.y + this.cine.lead.y) - P.S; }

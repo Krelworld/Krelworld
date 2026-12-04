@@ -1,0 +1,204 @@
+{
+ "name": "pipe-payoff",
+ "seed": "qa-special",
+ "about": "Owner, 4 Dec: the stuff 'is filling the lads' drinks bottles, from above, not from a drain. And the drinking animation should be better, and the effects of it should be voiced'. Filmed: Ronson's filth down the VISITORS pipe, then three lines of powder down the HOME pipe; the rack of bottles filling at each far end, the captain drinking, and which voice clips were asked for.",
+ "film": true,
+ "filmFps": 10,
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "globalThis.__audioLog=[]; sc.planAsked=true; sc.closeSheet(); window.__give('ronson_filth','hand'); window.__give('powder','pocket'); return 'filth in hand, powder in pocket'"
+  },
+  {
+   "do": "walk",
+   "x": -24.05,
+   "y": 66.1,
+   "r": 0.4,
+   "max": 40
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "tap",
+   "x": -24.05,
+   "y": 65.2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "visitors-chooser"
+  },
+  {
+   "do": "click",
+   "sel": "[data-def=\"ronson_filth\"]"
+  },
+  {
+   "do": "wait",
+   "s": 2.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-far-end-1"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "filth-far-end-2"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "filth-far-end-3"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "filth-toast"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "filth-drinking"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "filth-down"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "filth-after"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "return 'heard: '+globalThis.__audioLog.filter(x=>/^v_sd_/.test(x[0])).map(x=>x[0]+'@'+x[1]).join(', ')"
+  },
+  {
+   "do": "tap",
+   "x": -25.15,
+   "y": 65.2
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "click",
+   "sel": "[data-def=\"powder\"]"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"3\"]"
+  },
+  {
+   "do": "wait",
+   "s": 2.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-far-end-1"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "coke-far-end-2"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "coke-far-end-3"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "coke-toast"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "coke-drinking"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "coke-down"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "shot",
+   "name": "coke-after"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "eval",
+   "js": "return 'heard: '+globalThis.__audioLog.filter(x=>/^v_sd_/.test(x[0])).map(x=>x[0]+'@'+x[1]).join(', ')"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

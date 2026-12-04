@@ -12,7 +12,8 @@ import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
 import { schemeState, schemeThings } from "../src/stadium/schemes";
-import { doseAsk, nearPlant, pipeChoices, plantSpots, plantView, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
+import { afterKey, doseAsk, nearPlant, pipeChoices, plantSpots, plantView, SERVE_SECS, TOASTS, TOKENS, VOICED_AFTER } from "../src/stadium/scheme_special";
+import { existsSync } from "node:fs";
 
 const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i < seconds * 60; i++) { each?.(); stepGame(g); } };
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
@@ -376,3 +377,14 @@ test("at a hatch the machine lists everything on him it takes, each with what it
   assert.ok(!nearPlant(w, pc));
   assert.ok(options(w, pc, null).some((o) => /^Do a line/.test(o.label)), "a line anywhere else");
 }));
+
+test("what a captain says over the special drink is recorded: every toast and every after-effect, for England and each of the three they play", () => {
+  // (tools/drink_lines.py makes them; the view asks for v_sd_<side>_<key>.)
+  for (const t of TOKENS) for (const dose of [1, 3]) assert.ok(VOICED_AFTER[afterKey(t.def, dose)], `${t.def} has a line`);
+  const missing: string[] = [];
+  for (const side of ["eng", "por", "bra", "arg"]) {
+    for (let i = 1; i <= TOASTS; i++) if (!existsSync(`assets/audio/v_sd_${side}_t${i}.mp3`)) missing.push(`${side} t${i}`);
+    for (const k of Object.keys(VOICED_AFTER)) if (!existsSync(`assets/audio/v_sd_${side}_${k}.mp3`)) missing.push(`${side} ${k}`);
+  }
+  assert.deepEqual(missing, []);
+});

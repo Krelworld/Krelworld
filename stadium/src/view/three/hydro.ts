@@ -148,15 +148,12 @@ export function buildHydro(w: World3D): void {
 
   // The hotel's dock: the visitors' line comes up out of the ground into a dispenser, with their crate under the tap.
   { const q = w.part("hydro-dock"), B = q.A, d = sp.dock, zb = d.y - 0.8, rP = a.paintM(1.1, 1.6, dockPlate, 2), s = sp.flip ? -1 : 1, px = d.x - s * 0.58, bx0 = Math.min(d.x - s * 0.4, d.x + s * 0.7), bx1 = Math.max(d.x - s * 0.4, d.x + s * 0.7), tap = d.x + s * 0.15;
-    B.box(d.x - 0.7, 0, zb, d.x + 0.8, 0.1, d.y + 0.1, col(0x8c8e8a, 0xa6a8a4));
+    B.box(d.x - 0.9, 0, zb, d.x + 1.1, 0.1, d.y + 0.5, col(0x8c8e8a, 0xa6a8a4));
     B.box(bx0, 0.1, zb, bx1, 1.7, zb + 0.4, { all: col(0xaeb4ba, 0xd9dde2), s: rP, top: col(0xe4e8ec) });
     pipe(B, [px, 0, zb + 0.22], [px, 1.25, zb + 0.22], 0.14, HYDRO.away, 0xf4f4f0); B.box(px - 0.17, 1.08, zb + 0.05, px + 0.17, 1.42, zb + 0.39, col(HYDRO.away));
     B.box(Math.min(px, tap), 1.17, zb + 0.14, Math.max(px, tap), 1.33, zb + 0.3, col(HYDRO.away));
     B.cyl(px, 0, 0.08, zb + 0.22, 0.26, 10, col(HYDRO.steel), col(0xa9afb6));
-    // their crate: blue, bottles in it
-    const rB = a.paint(20, 10, (c, ww, h) => { rect(c, 0, 0, ww, h, "#1c3a6a"); rect(c, 0, 0, ww, 2, "#3f6ab0"); for (let x = 1; x < ww; x += 4) rect(c, x, 2, 2, h - 4, "#2f5a9a"); });
-    const rT = a.paint(20, 14, (c, ww, h) => { rect(c, 0, 0, ww, h, "#12284a"); for (let y = 2; y < h - 2; y += 4) for (let x = 2; x < ww - 2; x += 4) { rect(c, x, y, 3, 3, "#e8f0f4"); rect(c, x + 1, y + 1, 1, 1, "#58c8f0"); } });
-    B.box(tap - 0.33, 0.1, d.y - 0.36, tap + 0.33, 0.44, d.y + 0.04, { all: rB, top: rT });
+    // (Their bottles stand in a rack in front of it: a picture, drawn by the scene. hydroView.ts)
     w.spec.ao.push([d.x - 0.7, zb, d.x + 0.8, d.y + 0.1, 1.2]);
     w.finish(q, false); }
 }

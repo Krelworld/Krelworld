@@ -160,20 +160,24 @@ function pipeAt(pc: Actor): Pipe | null {
 const mistake = (_w: World, sc: SchemeState) => { const i = sc.vars.in_home; return !!i && TOKENS[i - 1].home !== "motivated"; };
 /** Their captain, before it goes down. (A different line each time that side's drinks come round.) */
 const TOAST = ["Now it's time for our special drink.", "Lads. Special drink. Get it down you.", "Another special drink? Go on, then.", "It's special drink time again, apparently."];
-/** What it does to him, said the instant it's down: coke by the line, the rest by what it is. */
+/** What it does to him, said the instant it's down (England's captain, then theirs): coke by the line, the rest by
+ *  what it is. Each is voiced, as the toasts are (tools/drink_lines.py: clips v_sd_<side>_<key>). */
+export const VOICED_AFTER: Record<string, [string, string]> = {
+  coke3: ["I wish someone would give me a knife. Then England win. Guaranteed.", "Somebody give me a knife. I will finish these English myself."],
+  coke1: ["I can see through time, lads. I can see through TIME.", "Why is everybody so slow? WHY IS EVERYBODY SO SLOW?"],
+  ronson: ["That's not Lucozade. That's... that's dog.", "Why does it taste of... dog?"],
+  pint: ["It's warm. Why is it warm?", "This is beer? This is what English drink?"],
+  tonic: ["I would die for this badge. I would die for it TODAY.", "More! MORE! Open the doors, I want to run!"],
+  syrup: ["Lovely. I'm just going to have a little... a little...", "Lovely. I'm just going to have a little... a little..."],
+  lytes: ["Which way are we kicking? Where's the pitch gone?", "Which way are we kicking? Where's the pitch gone?"],
+};
+export const TOASTS = TOAST.length;
+/** Which of those a thing (and, for coke, how many lines of it) gets. */
+export const afterKey = (def: string, dose: number): string =>
+  def === "powder" ? (dose >= 3 ? "coke3" : "coke1") : ({ ronson_filth: "ronson", pint_filth: "pint", rocket_tonic: "tonic", sleepy_syrup: "syrup", dodgy_electrolytes: "lytes" } as Record<string, string>)[def] ?? "";
 function afterLine(def: string, pipe: Pipe, dose: number): string {
-  const eng = pipe === "home";
-  if (def === "powder") {
-    if (dose >= 3) return eng ? "I wish someone would give me a knife. Then England win. Guaranteed." : "Somebody give me a knife. I will finish these English myself.";
-    return eng ? "I can see through time, lads. I can see through TIME." : "Why is everybody so slow? WHY IS EVERYBODY SO SLOW?";
-  }
-  return ({
-    ronson_filth: eng ? "That's not Lucozade. That's... that's dog." : "Why does it taste of... dog?",
-    pint_filth: eng ? "It's warm. Why is it warm?" : "This is beer? This is what English drink?",
-    rocket_tonic: eng ? "I would die for this badge. I would die for it TODAY." : "More! MORE! Open the doors, I want to run!",
-    sleepy_syrup: "Lovely. I'm just going to have a little... a little...",
-    dodgy_electrolytes: "Which way are we kicking? Where's the pitch gone?",
-  } as Record<string, string>)[def] ?? "Mm.";
+  const r = VOICED_AFTER[afterKey(def, dose)];
+  return r ? r[pipe === "home" ? 0 : 1] : "Mm.";
 }
 /** The instant it's down him: the captain shows what the rest of them are in for. */
 function drunk(w: World, sc: SchemeState, pipe: Pipe, def: string): void {
@@ -228,7 +232,7 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
       { at: CUT_HATCH + CUT_END + DRINK_AT, ms: (CUT_DRINK - DRINK_AT) * 1000, cut: true, caption: `${who}: "${afterLine(tk.def, pipe, n)}"`, x: ds.x, y: ds.y },
     ] : []),
   ];
-  w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats, whole: true, drinker: cap2?.id, token: tk.def, pipe, drinkAt: CUT_HATCH + CUT_END });
+  w.bus.emit({ type: "scheme_play", t: tick, scheme: "special", variant: pipe, beats, whole: true, drinker: cap2?.id, token: tk.def, pipe, drinkAt: CUT_HATCH + CUT_END, toast: (toasts - 1) % TOAST.length, says: afterKey(tk.def, n), downAt: CUT_HATCH + CUT_END + DRINK_AT });
   // (Nothing more from him after: he's said his piece going in.)
   sc.vars.lineAt = 0;
   sc.vars.line = pipe === "away" ? 1 : mistake(w, sc) ? 2 : 3;

@@ -8,7 +8,9 @@ import type { Actor } from "../core/types";
 import type { Projection } from "./projection";
 import type { Paint3D } from "./three/gfx";
 import { HYDRO } from "./three/hydro";
-import { plantSpots, plantView, STAMP_SECS, type Pipe } from "../stadium/scheme_special";
+import { EXTRA } from "./sprites";
+import { VENUE } from "../stadium/layout";
+import { plantSpots, plantView, STAMP_SECS, TOKENS, type Pipe } from "../stadium/scheme_special";
 
 /** What this file needs of the scene. */
 interface Host {
@@ -67,9 +69,29 @@ function spikePool(token: string, pipe: Pipe): string {
   if (pipe === "home") return k === "filth" || k === "coke" ? `spike_home_${k}` : "spike_home_other";
   return `spike_away_${({ rocket_tonic: "tonic", sleepy_syrup: "syrup", dodgy_electrolytes: "lytes" } as Record<string, string>)[k] ?? k}`;
 }
+/** The footballers have a sheet of drinking from a bottle: then that is what shows, and no cup is drawn in his hand. */
+const BOTTLE = (EXTRA.england ?? []).includes("drink") && (EXTRA.portugal ?? []).includes("drink");
 /** Their captain with it in his hand: who, what, and when it's at his lips. */
 let drinking: { id: string; token: string; t0: number } | null = null;
 const TINT: Record<string, number> = { powder: 0xbfe0ff, ronson_filth: 0x5a3a1a, pint_filth: 0x8a6a24, rocket_tonic: 0xd83424, sleepy_syrup: 0x683eaa, dodgy_electrolytes: 0x28beb8 };
+
+/** The lads' bottles under the filler at the far end of each pipe (PixelLab: tools/art/drinks_rack.py). */
+export const RACK = { key: "w-drinks-rack", cell: 96, frames: 17, /** metres across its posts, which are this many pixels apart */ w: 2.0, px: 82, originY: 0.9, fillSecs: 1.5, bar: 1.73 };
+/** Where each rack stands (in front of the dispenser at the hotel, by the cooler in England's dressing room). */
+export function rackAt(p: Pipe): { x: number; y: number } {
+  const sp = plantSpots(), end = p === "home" ? sp.homeEnd : sp.dock, s = sp.flip ? -1 : 1;
+  return p === "home" ? { x: end.x - s * 0.25, y: end.y + 0.45 } : { x: end.x + s * 0.15, y: end.y + 0.3 };
+}
+/** The racks to draw this frame: which row of the sheet (the thing in the pipe) and how far through filling. */
+export function drinkRacks(w: World): { id: string; x: number; y: number; frame: number }[] {
+  const v = plantView(w);
+  if (!v) return [];
+  return (["away", "home"] as Pipe[]).map((p) => {
+    const pv = v.pipes[p], def = pv ? pv.token : v.got[p], row = Math.max(0, TOKENS.findIndex((t) => t.def === def));
+    const f = pv ? (pv.stamped ? Math.max(0, Math.min(RACK.frames - 1, Math.floor(((pv.since - STAMP_SECS) / RACK.fillSecs) * RACK.frames))) : 0) : def ? RACK.frames - 1 : 0;
+    return { id: `rack-${p}`, ...rackAt(p), frame: row * RACK.frames + f };
+  });
+}
 
 /** Each frame, once the world's drawn. */
 export function drawHydro(sc: Host): void {
@@ -108,32 +130,20 @@ export function drawHydro(sc: Host): void {
     }
   }
 
-  // The far ends: the visitors' crate on the hotel's dock, England's cooler in their dressing room.
+  // The far ends: the racks of bottles (drawn by the scene, from drinkRacks above). Here, what comes along the last
+  // of the visitors' pipe to their filler, the splash as it lands, and the mark of what it is.
   for (const p of ["away", "home"] as Pipe[]) {
-    const pv = v.pipes[p], end = p === "home" ? sp.homeEnd : sp.dock, tapX = end.x + (sp.flip ? -0.15 : 0.15);
+    const pv = v.pipes[p], end = p === "home" ? sp.homeEnd : sp.dock, r = rackAt(p);
     if (!near(end, 45) && !(sc as unknown as { cine?: unknown }).cine) continue;
-    const at: P3 = p === "home" ? { x: end.x, y: end.y + 0.3, z: 1.25 } : { x: tapX, y: end.y + 0.06, z: 0.3 };
+    const at: P3 = { x: r.x, y: r.y + 0.02, z: RACK.bar + 0.32 };
     if (pv && p === "away" && pv.since < STAMP_SECS) {
-      // It comes up the last of the pipe and along to the tap.
+      // It comes up the last of the pipe and along to the filler.
       const zb = end.y - 0.8, px = end.x - (sp.flip ? -0.58 : 0.58), t = (pv.since - (STAMP_SECS - 0.9)) / 0.9;
-      if (t > 0) { const q = along([{ x: px, y: zb + 0.22, z: 0.1 }, { x: px, y: zb + 0.22, z: 1.25 }, { x: tapX, y: zb + 0.22, z: 1.25 }], t); p3?.at(q.x, q.y + 0.2, 0.3); g.fillStyle(INK, 1).fillEllipse(X(q), Y(q), 17 * u, 16 * u); g.fillStyle(HYDRO.away, 1).fillEllipse(X(q), Y(q), 14 * u, 13 * u); }
-    }
-    // Poured: from the tap into a row of cups, once the mark's landed.
-    if (pv && pv.stamped) {
-      const tp = (pv.since - STAMP_SECS) / 1.3, col = TINT[pv.token] ?? 0xffffff;
-      const tap: P3 = { x: tapX, y: end.y + 0.2, z: 1.0 };
-      for (let i = 0; i < 3; i++) {
-        const c: P3 = { x: tapX + (i - 1) * 0.32, y: end.y + 0.5, z: 0.75 }, f = Math.max(0, Math.min(1, tp * 3 - i));
-        p3?.at(c.x, c.y, 0.2);
-        const cx = X(c), cy = Y(c);
-        if (f > 0 && f < 1) { g.lineStyle(3 * u, INK, 1).lineBetween(cx, Y({ ...c, z: 1.0 }), cx, cy - f * 10 * u); g.lineStyle(2 * u, col, 1).lineBetween(cx, Y({ ...c, z: 1.0 }), cx, cy - f * 10 * u); }
-        cup(g, cx, cy, u * 0.8, f, col);
-      }
-      void tap;
+      if (t > 0) { const q = along([{ x: px, y: zb + 0.22, z: 0.1 }, { x: px, y: zb + 0.22, z: 1.25 }, { x: r.x, y: zb + 0.22, z: 1.25 }, { x: r.x, y: r.y, z: RACK.bar }], t); p3?.at(q.x, q.y + 0.2, 0.3); g.fillStyle(INK, 1).fillEllipse(X(q), Y(q), 17 * u, 16 * u); g.fillStyle(HYDRO.away, 1).fillEllipse(X(q), Y(q), 13 * u, 12 * u); }
     }
     const mark = pv ? (pv.stamped ? pv.token : "") : v.got[p];
     if (!mark) continue;
-    // The mark: lands with a bang, then stays on the crate for as long as that's what they're drinking.
+    // The mark: lands with a bang over the filler, then stays there for as long as that's what they're drinking.
     const age = pv ? pv.since - STAMP_SECS : 9, pop = age < 0.35 ? 1.9 - 0.9 * (age / 0.35) : 1, x = X(at), y = Y(at);
     p3?.at(at.x, at.y, 0.12);
     if (age < 0.5) { g.lineStyle(2.5 * u, 0xfff3c4, 1 - age * 2); for (let i = 0; i < 8; i++) { const an = (i * Math.PI) / 4 + 0.3, r0 = (12 + age * 30) * u, r1 = (18 + age * 44) * u; g.lineBetween(x + Math.cos(an) * r0, y + Math.sin(an) * r0, x + Math.cos(an) * r1, y + Math.sin(an) * r1); } }
@@ -154,7 +164,7 @@ function cup(g: G, x: number, y: number, u: number, full: number, col: number, t
 }
 /** The captain's cup: raised as he says it, tipped back as it goes down, then gone. */
 function drawCup(sc: Host, g: G, p3: Paint3D | null): void {
-  if (!drinking) return;
+  if (!drinking || BOTTLE) return;
   const a = sc.w.state.actors[drinking.id], now = performance.now(), age = (now - drinking.t0) / 1000;
   if (!a || age > 3.2) { if (age > 3.2) drinking = null; return; }
   if (age < -0.2) return;
@@ -212,7 +222,17 @@ export function hydroEvent(sc: Host, e: any): void {
     // What he says as it goes in, in his own voice (owner, 3 Dec: "a little phrase when he spikes the pump").
     case "special_spike": sc.bark(spikePool(e.token, e.pipe), 1, true); break;
     case "scheme_play":
-      if (e.scheme === "special" && e.whole && e.drinker) drinking = { id: e.drinker, token: e.token, t0: performance.now() + e.drinkAt * 1000 };
+      if (e.scheme === "special" && e.whole && e.drinker) {
+        drinking = { id: e.drinker, token: e.token, t0: performance.now() + e.drinkAt * 1000 };
+        // He drinks it: the bottle up as he says his piece, his head back as it goes down, a wipe of the mouth
+        // (the footballers' drink sheet, PixelLab). It is down him 1.8 s into his beat (scheme_special.ts DRINK_AT).
+        if (BOTTLE) sc.react.set(e.drinker, { sheet: "drink", at: performance.now() + e.drinkAt * 1000 + 350, dur: 2000 });
+        // And he is heard (owner, 4 Dec: "the effects of it should be voiced"): the toast as the bottle comes up, what
+        // it has done to him the instant it is down. England's captain, or theirs in his own accent (tools/drink_lines.py).
+        const side = e.pipe === "home" ? "eng" : VENUE.opp.toLowerCase();
+        later(e.drinkAt * 1000 + 150, () => a.play(`v_sd_${side}_t${(e.toast ?? 0) + 1}`, 1));
+        if (e.says) later((e.downAt ?? e.drinkAt + 1.8) * 1000 + 200, () => a.play(`v_sd_${side}_${e.says}`, 1));
+      }
       break;
     case "special_drunk": {
       a.play("gulp", 0.8);

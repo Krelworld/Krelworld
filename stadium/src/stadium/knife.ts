@@ -2,7 +2,7 @@
 // a killing that is seen, or a body that is found, brings armed police, who shoot.
 import { damage } from "./vitals";
 import { appearance } from "../core/identity";
-import { defOf, hasProp, moveItem, pocketSlots, spawnItem } from "../core/items";
+import { defOf, hasProp, moveItem, pocketSlots, shedWig, spawnItem } from "../core/items";
 import { chance, pick, rndRange } from "../core/rng";
 import type { Action, Actor, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
@@ -299,6 +299,7 @@ export function installKnife(): void {
           if (was) moveItem(s, was, { k: "ground", x: actor.x, y: actor.y });
           k.stolenFrom = t.id;
           moveItem(s, k.id, { k: "worn", a: actor.id, slot });
+          shedWig(s, actor, k);
           if (was && actor.pockets.length < pocketSlots(actor)) moveItem(s, was, { k: "pocket", a: actor.id });
           got.push(k.def);
         }

@@ -184,6 +184,8 @@ export interface StadiumState {
   wanted: Wanted[];
   /** A bloke who has taken a fancy to Grozz in his frock (drag.ts). */
   creep?: import("./drag").Creep;
+  /** The referee, off with the lady in the frock (lure.ts). */
+  lure?: import("./lure").Lure;
   /** Big things being carried back by their owner (item → who), and the chain Grozz has going. */
   kegCarry?: Record<Id, Id>;
   chain?: import("./kegs").Chain;

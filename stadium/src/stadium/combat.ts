@@ -2,7 +2,7 @@
 // blow and nobody hears); the knocked out lie there for a good while and the dead for good. Either
 // can be gone through for money, drugs, weapons and the clothes off their back, dragged somewhere
 // quiet and stuffed in a bin or a cubicle. Some people hit back.
-import { canPocket, defOf, moveItem, spawnItem } from "../core/items";
+import { canPocket, defOf, moveItem, shedWig, spawnItem } from "../core/items";
 import { chance, pick } from "../core/rng";
 import type { Actor, Id, Item } from "../core/types";
 import { registerVerb } from "../core/verbs";
@@ -214,6 +214,7 @@ export function installCombat(): void {
           if (old) moveItem(s, old, { k: "ground", x: actor.x, y: actor.y });
           it.stolenFrom = t.id;
           moveItem(s, it.id, { k: "worn", a: actor.id, slot });
+          shedWig(s, actor, it);
           if (old && canPocket(actor, s.items[old])) moveItem(s, old, { k: "pocket", a: actor.id });
           put.push(it.def);
         }

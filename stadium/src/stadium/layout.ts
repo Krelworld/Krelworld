@@ -69,7 +69,7 @@ const QF_AREAS: Area[] = [
   { id: "players", name: "Players' corridor", access: "restricted", roles: rolesIn("players"), floor: C.players, ...r(-40, -48, 40, -38) },
   { id: "dress_home", name: "England dressing room", access: "restricted", roles: rolesIn("dress_home"), floor: 0x2d3b6e, ...r(-26, -60, -8, -48) },
   { id: "dress_away", name: "Away dressing room", access: "restricted", roles: rolesIn("dress_away"), floor: 0x6e2d36, ...r(8, -60, 26, -48) },
-  { id: "ref_room", name: "Match officials' room", access: "restricted", roles: rolesIn("ref_room"), floor: 0x2a2a2a, ...r(-5, -58, 5, -48) },
+  { id: "ref_room", name: "Match officials' room", access: "restricted", roles: rolesIn("ref_room"), private: true, floor: 0x2a2a2a, ...r(-5, -58, 5, -48) },
   { id: "kitchen", name: "Kitchen", access: "staff", roles: rolesIn("kitchen"), floor: C.kitchen, ...r(-40, -60, -28, -48) },
   { id: "security", name: "Security office", access: "restricted", roles: rolesIn("security"), floor: C.security, ...r(28, -60, 40, -48) },
   { id: "loading", name: "Loading bay", access: "staff", roles: rolesIn("loading"), floor: C.loading, ...r(40, -60, 62, -38) },

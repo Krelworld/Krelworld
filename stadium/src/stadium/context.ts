@@ -16,6 +16,7 @@ import { windowNear } from "./missiles";
 import { snitchOf } from "./witness";
 import { isSecurity } from "./security";
 import { can as roleCan, outOfPlace } from "./roles";
+import { canLure, counting } from "./lure";
 import { carsNear } from "./cars";
 import { horseNear, mountedOfficer, riding } from "./horse";
 import { atCellar, atGrate, atScaffold } from "./routes";
@@ -207,6 +208,10 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       // main button after he was in.)
       if (!s.stadium!.admitted && !(gateNear(pc) && canGoThrough(w, pc, gateNear(pc)!))) push(roleCan(appearance(s, pc).role, "arrest") ? `Flash the uniform: "Police. Let me through."` : `Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
     }
+    if (canLure(w, pc, a)) push(`Chat up the referee`, 66 - d, { verb: "lure", ...base, target: { k: "actor", id: a.id } });
+    // (His back to her, counting to ten: the one thing to do, on the big button.)
+    if (counting(w, a) && d < 2.4) { const blade = [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).find((i) => i && hasProp(i, "sharp"));
+      push(blade ? `Stab the referee in the back` : `Take the referee down from behind`, 74, { verb: "strike", ...base, arg: blade ? "backstab" : "takedown", target: { k: "actor", id: a.id } }); }
     if (n && isWoman(a)) push(`Leer at ${name}`, 2, { verb: "lech", ...base, target: { k: "actor", id: a.id } });
     if (n && hasWord(w, pc, a)) push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
     // (Never the big button on the pitch: a player or a referee has the game to play or run, and "Offer money" was what

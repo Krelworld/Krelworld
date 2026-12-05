@@ -9,6 +9,7 @@ import { spawnActor, type World } from "../core/world";
 import { HL } from "../football/config";
 import { AREAS, areaAt, areaById, KICKOFF_AT, SOLID, SPOTS, TURNSTILES, VENUE, PACE } from "./layout";
 import { findPath } from "./nav";
+import { lureGoal } from "./lure";
 import type { Job, Npc, Task } from "./state";
 
 export const secs = (w: World): number => (w.state.tick - w.state.stadium!.arrivedAt) / 60;
@@ -364,12 +365,26 @@ function idleIn(w: World, a: Actor, p: { cx: number; cy: number }, k: number): v
   if ((tick + k * 97) % 660 === 0 && !n.bubble) { const set = MUTTER[a.fb?.team === 1 ? 1 : 0]; n.bubble = { text: set[(k + Math.floor(tick / 660)) % set.length], until: tick + 170 }; }
 }
 
+/** An official walked somewhere of his own, out of the team's routine (lure.ts): along a path, at a walk. */
+function walkOff(w: World, a: Actor, tx: number, ty: number): void {
+  const n = a.npc!, there = Math.hypot(a.x - tx, a.y - ty) < 0.4;
+  if (!there && (!n.goal || Math.abs(n.goal.x - tx) > 0.1 || Math.abs(n.goal.y - ty) > 0.1)) goTo(a, tx, ty);
+  const arrived = there || follow(w, a);
+  const wx = arrived ? tx : n.path[n.pathI] ?? tx, wy = arrived ? ty : n.path[n.pathI + 1] ?? ty;
+  const dx = wx - a.x, dy = wy - a.y, d = Math.hypot(dx, dy);
+  if (d > 0.05) { const k = Math.min(d, 2.0 * DT); a.x += (dx / d) * k; a.y += (dy / d) * k; a.facing = Math.atan2(dy, dx); a.vx = (dx / d) * 2; a.vy = (dy / d) * 2; }
+  else a.vx = a.vy = 0;
+  a.moveX = a.moveY = 0;
+}
+
 function teamWalk(w: World, a: Actor): void {
   const s = w.state, m = s.match!, n = a.npc!, st = s.stadium!;
   if (m.cfg.venue !== true || (m.phase !== "pre" && m.phase !== "break")) { n.goal = null; n.path = []; return; }
   if (a.fb?.lying !== undefined) { n.goal = null; n.path = []; a.moveX = a.moveY = 0; return; } // on the grass till the stretcher has him (stretchers.ts)
   // Stood somewhere for a scene (a scheme's payoff): he stays put till it's over.
   if ((n.staged ?? 0) > s.tick) { if (a.fb) { a.fb.tx = a.x; a.fb.ty = a.y; a.fb.sprint = false; } a.moveX = a.moveY = 0; return; }
+  // Off with the lady in the frock (lure.ts): to his room, and stood at the wall there.
+  { const lg = lureGoal(w, a); if (lg) { walkOff(w, a, lg.x, lg.y); return; } }
   // The away team come by bus: wait at the hotel, then board when it's time.
   const bus = st.vehicles.bus;
   if (a.fb?.team === 1 && m.phase === "pre" && bus && !st.flags.busArrived && !st.flags.awayOnFoot && !bus.crashed && !bus.drivenBy) {

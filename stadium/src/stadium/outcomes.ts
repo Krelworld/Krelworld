@@ -98,6 +98,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
       return does + (about ? " The real referee's still about: he'll object, and then there are two of you." : whistle ? "" : " No whistle: you shout PEEP, and they may laugh you off the pitch.");
     }
     case "through": return /turnstile/.test(L) ? "The steward on it has a look at you. Pass, and you walk on in." : "You walk on through.";
+    case "lure": return "He likes a big girl. He takes you back to his room, past the man on the door.";
     case "lech": return "She won't like it. Her fella, if he's near, likes it less.";
     case "consume": return !it ? "" : it.spiked ? "Whatever's been put in it, you get." : ITEM_DEFS[it.def].props.includes("alcohol") ? "Drunk for a minute or two: slower, and you care less." : ITEM_DEFS[it.def].effect ? "Whatever it does, it does it to you." : "";
     case "unseat": return "The horse is yours. He isn't pleased.";

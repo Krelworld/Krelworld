@@ -204,7 +204,7 @@ export const ROLES: Record<Role, RoleRule> = {
 export const DRESS = {
   name: "Woman",
   watched: "Blokes with a drink in them",
-  perk: "Nobody looks at your face in a dress. Blokes leer, one gets handsy: flatten him and nobody calls it assault. Lonely Len has a spare ticket for a lady in a wig; the stag do think you're Robbo.",
+  perk: "Nobody looks at your face in a dress. The referee likes a big girl: chat him up by the tunnel and he takes you to his room. Blokes leer, one gets handsy: flatten him and nobody calls it assault. Lonely Len has a spare ticket for a lady in a wig; the stag do think you're Robbo.",
 };
 
 /** The face mask: a uniform says what you are, a face says who you are. */
@@ -279,8 +279,18 @@ export function seesThrough(w: World, viewer: Actor, t: Actor, ap: Appearance = 
 /** Security's judgement of someone standing here: 0 he belongs (or nobody can tell), else how bad it is.
  *  The stands, concourses and the street are 0 (nobody can see a ticket in a pocket). Elsewhere it's the
  *  table, unless the uniform is blown or this onlooker sees through it. */
+/** On the referee's arm while he's off with her (lure.ts), within reach of him: his guest, not a trespasser. */
+export function escorted(w: World, t: Actor): boolean {
+  const s = w.state, st = s.stadium, l = st?.lure;
+  if (!st || !l || t.id !== st.pc || l.phase === "done" || l.until <= s.tick) return false;
+  const ref = s.actors[l.ref];
+  return !!ref && !ref.dead && ref.downUntil <= s.tick && Math.hypot(ref.x - t.x, ref.y - t.y) < 4.5;
+}
+
 export function outOfPlace(w: World, t: Actor, area: { id: string; access: Access; pitch?: boolean }, viewer?: Actor): number {
   if (area.access === "ticket" || area.access === "public") return 0;
+  // (On the referee's arm, in his part of the ground: his guest. lure.ts.)
+  if (escorted(w, t)) return 0;
   const ap = appearance(w.state, t);
   if (!belongsIn(ap.role, area.id) || coverBlown(w, t, ap) || (viewer && seesThrough(w, viewer, t, ap))) return offLimits(area);
   return 0;

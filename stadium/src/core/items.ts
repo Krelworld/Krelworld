@@ -143,3 +143,11 @@ export function visibleItems(s: WorldState, a: Actor): Item[] {
 export function carried(s: WorldState, a: Actor): Item[] {
   return [...visibleItems(s, a), ...a.pockets.map((i) => s.items[i])];
 }
+
+/** Into a uniform (a referee's kit, a steward's vest): the long blonde wig comes off and goes in a pocket (or
+ *  on the floor). A referee in a wig was still "a woman" to everybody (owner's ref seduction, 5 Dec). */
+export function shedWig(s: WorldState, actor: Actor, put: Item): void {
+  const wig = actor.worn.head ? s.items[actor.worn.head] : undefined, d = defOf(put);
+  if (!wig || wig.def !== "long_wig" || d.slot !== "outer" || !d.role || d.role === "fan") return;
+  moveItem(s, wig.id, canPocket(actor, wig) ? { k: "pocket", a: actor.id } : { k: "ground", x: actor.x, y: actor.y });
+}

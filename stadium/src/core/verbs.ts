@@ -1,6 +1,6 @@
 // Every deliberate thing an actor does is an Action dispatched here. One entry
 // point means actions can be validated, announced, and recorded for replay.
-import { canPocket, defOf, hasProp, moveItem, pocketSlots } from "./items";
+import { canPocket, defOf, hasProp, moveItem, pocketSlots, shedWig } from "./items";
 import type { Action, Actor, Id, Item, VerbId, WorldState } from "./types";
 import type { World } from "./world";
 
@@ -74,6 +74,7 @@ export const VERBS: Record<VerbId, VerbDef> = {
       // What it replaces goes in the bag if there's room (clothes fold small), else on the floor.
       if (old) moveItem(w.state, old, { k: "ground", x: actor.x, y: actor.y });
       moveItem(w.state, item!.id, { k: "worn", a: actor.id, slot });
+      shedWig(w.state, actor, item!);
       if (old && actor.pockets.length < pocketSlots(actor)) moveItem(w.state, old, { k: "pocket", a: actor.id });
     },
   },

@@ -30,6 +30,7 @@ import { say as say0 } from "./npc";
 import { bribeFix } from "./rules";
 import { alert, isSecurity } from "./security";
 import { linkCause, rootCause } from "./cause";
+import { lured } from "./lure";
 import { defineScheme, learn, play, schemeState, type Beat, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 
 type P = { x: number; y: number };
@@ -199,12 +200,12 @@ const DEF: SchemeDef = {
     // Where each of them is before kick-off, on his own, and what he says to himself there.
     if (m.phase !== "pre" || (m.phaseUntil - tick) / 60 <= 80) sc.vars.out = 1; // once they've gone to line up they don't come back, however late it kicks off
     const early = !sc.vars.out;
-    if (up(w, ref) && early) { post(w, ref, FAG(), Math.PI / 2); aside(w, sc, "ref", ref, [["Boat wants a new engine. Boats always do.", "ref"]]); }
+    if (up(w, ref) && early && !lured(w, ref)) { post(w, ref, FAG(), Math.PI / 2); aside(w, sc, "ref", ref, [["Boat wants a new engine. Boats always do.", "ref"]]); }
     if (up(w, fo) && early) { post(w, fo, GENTS(), -Math.PI / 2); aside(w, sc, "fo", fo, [["Forty quid a match. Forty. To hold a board up.", "fourth"]]); }
     // And what's said about them by people who'd know.
     const lionel = who(w, (a) => a.npc!.shop === "pawn");
     aside(w, sc, "lion", lionel, [["Mind who you ask. An honest one screams the place down.", "honest"]]);
-    aside(w, sc, "del", who(w, (a) => a.npc!.shop === "tout"), [["That ref? Three ex-wives and a boat. He takes offers.", "ref"], ["Never in company, mind. Get your man on his own.", "quiet"]]);
+    aside(w, sc, "del", who(w, (a) => a.npc!.shop === "tout"), [["That ref? Three ex-wives, all big girls, and a boat. He takes offers.", "ref"], ["Never in company, mind. Get your man on his own.", "quiet"]]);
     aside(w, sc, "mop", who(w, (a) => a.npc!.job === "cleaner"), [["Fourth official tapped me for a tenner. Me. A cleaner.", "fourth"]]);
   },
   things: (w, sc) => {

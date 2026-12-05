@@ -9,6 +9,7 @@ import { crime } from "./security";
 import { can as roleCan, invades } from "./roles";
 import type { Actor } from "../core/types";
 import { registerVerb } from "../core/verbs";
+import { lured } from "./lure";
 
 export const DELAY_SECONDS = 45;
 export const MAX_DELAYS = 6;
@@ -81,6 +82,8 @@ export function stepKickoff(w: World): void {
   // A bomb threat stops it until the sweep's done.
   if (m.halted === "bomb" && (f.bombUntil ?? 0) <= tick) { resumePlay(w); w.bus.emit({ type: "bomb_clear", t: tick }); }
 
+  // (The referee is off with a lady, lure.ts: nobody kicks off, or comes back out, without him. Two minutes at most.)
+  if (lured(w) && (m.phase === "pre" || m.phase === "break")) m.phaseUntil = Math.max(m.phaseUntil, tick + 60 * 85);
   if (m.phase !== "pre" || st.ending) return;
   if (m.phaseUntil - tick > 2) return;
   const delays = f.kickoffDelays ?? 0;

@@ -477,6 +477,11 @@ export function installRules(): void {
         actor.x += (t.x - actor.x) * k; actor.y += (t.y - actor.y) * k;
         w.bus.emit({ type: "lunged", t: w.state.tick, who: actor.id, dist: gap - 0.95 });
       }
+      // (In the back, while the referee counts to ten (lure.ts): the blade comes out of the pocket for that.)
+      if (act.arg === "backstab" && !actor.npc && !sharpInHand(w, actor)) {
+        const b = actor.pockets.map((id) => w.state.items[id]).find((i) => !!i && hasProp(i, "sharp"));
+        if (b) { if (actor.hand) { const old = w.state.items[actor.hand]; moveItem(w.state, old.id, canPocket(actor, old) ? { k: "pocket", a: actor.id } : { k: "ground", x: actor.x, y: actor.y }); } moveItem(w.state, b.id, { k: "hand", a: actor.id }); }
+      }
       if (sharpInHand(w, actor) && !t.dead) return stab(w, actor, t);
       // Whatever's in your hand counts, if it's any use in a fight. Grozz reaches for whatever he's got
       // on him that'll do (a bottle, a brick), without being told; a blade only if he's got it out.

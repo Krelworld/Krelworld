@@ -72,7 +72,7 @@ export function present(e: GameEvent, w: World): Cue | null {
       if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, p: 0.6, weird: 1, who: e.by };
       // (England's own goal for spite, in the written match: stadium/script.ts. Owner, 5 Dec: "for the hell of it", "to
       // rub it in".)
-      if (e.og && e.team === 1 && (w.state.stadium?.script?.beat ?? 0) === 8) return { key: "og_spite", rank: 5, weird: 2, who: e.by, tag };
+      if (e.og && e.team === 1 && w.state.stadium?.script?.cur === "spite") return { key: "og_spite", rank: 5, weird: 2, who: e.by, tag };
       if (e.og) return { key: e.team === 0 ? "og_opp" : "og_eng", rank: 5, who: e.by, tag };
       // A goal that changes who is going through is called as that: the lead taken, or the equaliser.
       { const mine = m.score[e.team as 0 | 1], theirs = m.score[e.team === 0 ? 1 : 0];

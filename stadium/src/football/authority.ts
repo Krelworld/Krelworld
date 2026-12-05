@@ -417,6 +417,9 @@ function stepBent(w: World, m: MatchState): boolean {
     if (m.phase === "live") beginRestart(w, m, "free_kick", bt.team, v.x, v.y, 4);
     return false;
   }
+  // A written match (stadium/script.ts): he does what it hands him, a red with a reason, and nothing of his own.
+  const scripted = !!m.mods?.script;
+  if (scripted) return bentScripted(w, m, ref, bt);
   if (!live) return false;
   // A penalty, out of nothing: their man near ours on the ball in the last third, and he points to the spot.
   const car = m.ball.owner ? s.actors[m.ball.owner] : undefined;
@@ -463,6 +466,28 @@ function stepBent(w: World, m: MatchState): boolean {
     w.bus.emit({ type: "fb_rage", t: tick, by: ref.id, on: v.id, team: bt.team, official: false, referee: true });
     return true;
   }
+  return false;
+}
+
+/** The script's red (stadium/script.ts sets `bt.red` with a reason): he walks up to the man and shows it, at a stoppage
+ *  as well as in play. A man shown it "under suspicion" stays where he is: what happens to him is the crowd's. */
+function bentScripted(w: World, m: MatchState, ref: Actor, bt: NonNullable<NonNullable<Actor["off"]>["bent"]>): boolean {
+  const s = w.state, tick = s.tick, r = bt.red;
+  if (!r?.why || r.done || (m.phase !== "live" && m.phase !== "restart")) return false;
+  const t = s.actors[r.on];
+  if (!t?.fb || t.fb.status !== "playing" || t.dead) { bt.red = undefined; return false; }
+  if (m.restart) m.restart.readyAt = Math.max(m.restart.readyAt, tick + 60);
+  const d = Math.hypot(t.x - ref.x, t.y - ref.y);
+  if (d > 2.2) { moveTo(ref, t.x, t.y, 7.4); return true; }
+  ref.vx = ref.vy = 0; ref.facing = Math.atan2(t.y - ref.y, t.x - ref.x);
+  r.done = true;
+  const opp = t.fb.team;
+  m.stats[opp].fouls++; m.stats[opp].reds++;
+  w.bus.emit({ type: "fb_foul", t: tick, by: t.id, on: null, team: opp, card: "red", penalty: false, phantom: true, bent: "red", why: r.why });
+  const x = t.x, y = t.y;
+  if (r.why === "paedo") { t.fb.stunUntil = Math.max(t.fb.stunUntil, tick + 60 * 30); t.vx = t.vy = 0; if (m.ball.owner === t.id) { m.ball.owner = null; m.ball.held = false; } }
+  else sendOff(w, m, t, "sent_off");
+  if (m.phase === "live") beginRestart(w, m, "free_kick", bt.team, x, y, 4);
   return false;
 }
 

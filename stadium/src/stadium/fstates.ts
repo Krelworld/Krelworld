@@ -195,6 +195,12 @@ const fit = (w: World, a: Actor | undefined): boolean => !!a?.off && !a.dead && 
 /** The appointed referee is on his feet and on the job. */
 const refFit = (w: World): boolean => fit(w, refOf(w));
 
+/** Grozz has the whistle, as far as the written match is concerned (script.ts): in the black, on the pitch, with the real
+ *  one out of it. (The "grozz" state itself is part of the no-referee flow, which is switched off: NO_REF_FLOW.) */
+export function grozzWhistle(w: World): boolean {
+  const s = w.state, pc = pcOf(w);
+  return !!pc && !pc.dead && !pc.heldBy && inPlay(w) && !refFit(w) && areaAt(pc.x, pc.y).pitch === true && appearance(s, pc).role === "referee";
+}
 /** Grozz is the referee: in the black, on the pitch, with the real one out of it, and nobody arguing. Where
  *  the referee scheme is running it has the say on whether he's believed (scheme_referee.ts, vars.stands);
  *  without it he's taken for one for exactly as long as the real one isn't about (rules.ts, impostorRuling). */
@@ -425,6 +431,8 @@ function stepBias(w: World): void {
 function heat(w: World, amount: number): void {
   const s = w.state, f = s.stadium!.flags;
   if ((f.fsWarnUntil ?? 0) > s.tick) return;
+  // (A written match's referee is past being rumbled: script.ts.)
+  if (s.stadium!.script && !s.stadium!.script.done) return;
   f.fsHeat = (f.fsHeat ?? 0) + amount;
   if (f.fsHeat < HEAT_MAX) return;
   f.fsHeat = 0; f.fsWarnUntil = s.tick + Math.round(60 * rndRange(s.rng.world, 60, 90));

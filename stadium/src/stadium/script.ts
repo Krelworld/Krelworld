@@ -4,28 +4,44 @@
 // the player responds by killing him". This overrules, for a plan that has taken, the old rule that nothing scripts a
 // result (DECISION_LOG 5 Dec). With no plan taken the football is as free as ever, and England can still lose.
 //
-// THE PILLS (England's HOME pipe took the gear, scheme_special.ts): one of each thing, each worse than the last, then
-// the payoff, and the match is over in the first half:
-//   1 PUNCH    a wired England man lamps one of theirs.
-//   2 STAMP    another floors one and goes back for his head (ai.ts finishOff).
-//   3 BLADE    a third has a blade (the one Grozz gave him; if not, his own, down his sock) and kills a man.
-//   4 RED      the referee shows him red for it, and he isn't having it (authority.ts defies): the referee is killed.
-//   5 KEEPER   their keeper has seen enough: off up the tunnel; the bench goes with him. England score into an empty net.
-//   6 FLEE     the rest of them go, every one: nobody left on the pitch (owner, 5 Dec: "literally no one on pitch and
-//              England are just scoring").
-//   7 EMPTY    England put them into the empty net till they're four up.
-//   8 SPITE    and then into their own, twice, "for the hell of it", "to rub it in": their keeper steps aside for it.
-//   9 WHISTLE  the referee blows early. Nobody objects. There is nobody to object.
-// Between the beats nothing else happens (football/ai.ts: with `script` on, nobody goes after anybody unless sent),
-// and the view runs the clock on at speed (stadium.ts reads `scriptQuiet`).
+// What has taken, by the time the match is under way, are the INGREDIENTS (owner, 5 Dec: "account for mixtures of match
+// paths ... obviously you can't both bribe and impersonate the ref"):
+//   pills  England's HOME pipe took the gear (scheme_special.ts).
+//   bent   the referee has been paid, or had a word (phone.ts, rules.ts).
+//   grozz  Grozz is the referee.
+// Each mixture is one written match, beat after beat, each worse than the last, and over early:
+//   pills          punch, stamp, blade, red, keeper, flee, empty, spite, whistle
+//   bent           foreign, gay, paedo, reds, empty, spite, whistle
+//   pills + bent   punch, stamp, foreign, gay, paedo, blade, red, keeper, flee, empty, spite, whistle
+//   grozz          walkout, empty, spite                      (the whistle is his to blow)
+//   pills + grozz  punch, stamp, blade, rage, keeper, flee, empty, spite
+// The beats:
+//   PUNCH    Shawcross lamps Vitinho.                      STAMP    Fodder floors Felisberto, and goes back for his head.
+//   BLADE    Bellingham-Smythe has a blade (Grozz's; if not, his own, down his sock) and kills Ronaldinho Jr.
+//   RED      the referee shows him red (the bent one: out of the wrong pocket), and he isn't having it: the referee dies.
+//   FOREIGN  the bent referee sends Diaspora off for being foreign.     GAY  Bernardim, for running like a gay man.
+//   PAEDO    Pepino, "under suspicion": and the crowd stone him to death where he stands. (Owner, 5 Dec.)
+//   REDS     and the rest, one after another, for less and less, the keeper last: nobody left.
+//   RAGE     one of theirs goes for the referee (Grozz); two wired England lads get to him first.
+//   WALKOUT  they've had enough of the referee (Grozz): the lot of them walk off.
+//   KEEPER   their keeper has seen enough: off up the tunnel; the bench goes with him. England score into an empty net.
+//   FLEE     the rest of them go, every one (owner, 5 Dec: "literally no one on pitch and England are just scoring").
+//   EMPTY    England put them into the empty net till they're four up.
+//   SPITE    then into their own, twice, "for the hell of it", "to rub it in".
+//   WHISTLE  the referee blows early. Nobody objects. There is nobody to object.
+// An ingredient that comes later (the referee bought at half-time, Grozz in the black after the real one's dead) rewrites
+// what is left; what has happened has happened. A beat that can't happen any more (the bent referee is dead) is passed.
+// Between the beats nothing else happens (football/ai.ts: with `script` on, nobody goes after anybody unless sent), and
+// the view runs the clock on at speed (stadium.ts reads `scriptQuiet`). While one of Grozz's special balls is about, the
+// next beat waits for it a while: one thing at a time.
 //
-// The football still plays itself: who has the ball, who scores and when is its own business. The script only sends men
-// after men, holds up one card, and makes their side run. Each beat has a time limit: if it can't happen (nobody near
-// enough, play stopped) it waits, and after a while it is skipped rather than holding up the rest.
+// The football still plays itself: who has the ball, who scores and when is its own business. The script sends men after
+// men, holds up cards, and makes their side run.
 import type { World } from "../core/world";
 import type { Actor, Id } from "../core/types";
 import { moveItem, spawnItem } from "../core/items";
-import { boltPlayer, removePlayer } from "../football/api";
+import { rnd } from "../core/rng";
+import { bendReferee, boltPlayer, removePlayer } from "../football/api";
 import { shootAt } from "../football/ball";
 import { HW } from "../football/config";
 import { armOf, sendAfter } from "../football/ai";
@@ -33,47 +49,83 @@ import { redAndRefused } from "../football/authority";
 import type { MatchMods, TeamMods } from "../football/types";
 import { dirOf, isDown } from "../football/util";
 import { schemeState } from "./schemes";
+import { grozzWhistle, hasState } from "./fstates";
+import { kill } from "./knife";
 
-export type ScriptKind = "pills";
+export type Ingredient = "pills" | "bent" | "grozz";
+export type Beat = "punch" | "stamp" | "blade" | "red" | "foreign" | "gay" | "paedo" | "reds" | "rage" | "walkout" | "keeper" | "flee" | "empty" | "spite" | "whistle";
 export interface ScriptState {
-  kind: ScriptKind;
-  /** The beat under way (0: waiting for the first), and when it began. */
-  beat: number; at: number;
+  /** What has taken (it only grows; grozz puts bent out: he'd be dead). */
+  has: Ingredient[];
+  /** Beats done or passed. */
+  did: Beat[];
+  /** The beat under way, and when it began; null between beats. */
+  cur: Beat | null; at: number;
   /** Not before this tick does the next beat start (the gap between them). */
   next: number;
-  /** The beat's men: who was sent, and after whom. */
+  /** The beat's men: who was sent, and after whom. (The blade's man is kept for his red.) */
   by?: Id; on?: Id;
   /** England's goals when their keeper went. */
   goals0?: number;
-  /** Own goals done for spite so far. */
+  /** Own goals done for spite so far; the reds shown in the run. */
   spite?: number;
-  /** The referee at the start: once it's somebody else, the red card beat has happened (or can't). */
+  /** The referee when the script began. */
   ref0?: Id;
+  /** The stoning: when he goes down, when he dies, when the last brick has landed. */
+  stone?: { on: Id; until: number; flat: number; dead: number; fallen?: boolean };
   done?: boolean;
 }
 
-const BEATS = ["", "punch", "stamp", "blade", "red", "keeper", "flee", "empty", "spite", "whistle"] as const;
-/** Seconds of play between one beat's end and the next. */
-const GAP = 14;
+const PLANS: Record<string, Beat[]> = {
+  pills: ["punch", "stamp", "blade", "red", "keeper", "flee", "empty", "spite", "whistle"],
+  bent: ["foreign", "gay", "paedo", "reds", "empty", "spite", "whistle"],
+  "pills+bent": ["punch", "stamp", "foreign", "gay", "paedo", "blade", "red", "keeper", "flee", "empty", "spite", "whistle"],
+  grozz: ["walkout", "empty", "spite"],
+  "pills+grozz": ["punch", "stamp", "blade", "rage", "keeper", "flee", "empty", "spite"],
+};
 /** Seconds a beat may take before it is given up. */
-const LIMIT = [0, 20, 25, 25, 40, 40, 20, 70, 40, 0];
+const LIMIT: Record<Beat, number> = { punch: 20, stamp: 25, blade: 25, red: 40, foreign: 25, gay: 25, paedo: 30, reds: 90, rage: 30, walkout: 25, keeper: 40, flee: 20, empty: 70, spite: 40, whistle: 0 };
+/** Seconds of play after a beat before the next. */
+const GAP: Record<Beat, number> = { punch: 12, stamp: 12, blade: 4, red: 8, foreign: 7, gay: 7, paedo: 10, reds: 3, rage: 8, walkout: 3, keeper: 6, flee: 3, empty: 4, spite: 5, whistle: 0 };
+/** The written men (setup.ts squads): who does it to whom. With either of them not there, whoever is nearest. */
+const CAST: Partial<Record<Beat, [string | null, string]>> = {
+  punch: ["Shawcross", "Vitinho"], stamp: ["Fodder", "Felisberto"], blade: ["Bellingham-Smythe", "Ronaldinho Jr"],
+  foreign: [null, "Diaspora"], gay: [null, "Bernardim"], paedo: [null, "Pepino"],
+};
 
-/** Which written match, if any: what has taken (not what was picked on Kev's card: however it came about). */
-export function scriptKind(w: World): ScriptKind | null {
+/** What has taken: not what was picked on Kev's card, however it came about. */
+export function ingredients(w: World): Ingredient[] {
+  const s = w.state, m = s.match, out: Ingredient[] = [];
   // (got_home: the token England's drinks carried, an index into TOKENS plus one; 4 is the gear.)
-  return schemeState(w, "special")?.vars.got_home === 4 ? "pills" : null;
+  if (schemeState(w, "special")?.vars.got_home === 4) out.push("pills");
+  if (hasState(w, "grozz") || grozzWhistle(w)) out.push("grozz");
+  else if (m) {
+    const ref = s.actors[m.officials.referee];
+    if (ref?.off && !ref.dead && (ref.off.bent?.team === 0 || hasState(w, "biased", 0))) out.push("bent");
+  }
+  return out;
 }
+/** For the plan card and the ending: the mixture's name. */
+export const scriptKind = (w: World): string | null => { const h = ingredients(w); return h.length ? h.join("+") : null; };
+const planOf = (has: Ingredient[]): Beat[] => {
+  const k = (["pills", "bent", "grozz"] as Ingredient[]).filter((i) => has.includes(i)).join("+");
+  return PLANS[k] ?? PLANS.pills;
+};
 const sst = (w: World): ScriptState | undefined => w.state.stadium?.script;
 export function scriptOn(w: World): boolean { const x = sst(w), m = w.state.match; return !!x && !x.done && !!m && m.phase !== "finished"; }
+/** The beat under way (present.ts: the own goal for spite is said as that). */
+export const scriptBeat = (w: World): Beat | null => sst(w)?.cur ?? null;
+/** Nobody left: their side walked, fled, or was sent off to a man. */
+export const scriptEmptied = (w: World): boolean => { const d = sst(w)?.did ?? []; return d.includes("flee") || d.includes("reds") || d.includes("walkout"); };
 /** Nothing of the script's is happening, and nothing will for a while: the view may run the clock on. */
 export function scriptQuiet(w: World): boolean {
   const x = sst(w), m = w.state.match, s = w.state;
-  if (!x || x.done || !m || m.halted || m.defy || m.refKilled) return false;
+  if (!x || x.done || x.cur || x.stone || !m || m.halted || m.defy || m.refKilled) return false;
   if (m.phase !== "live" && m.phase !== "restart") return false;
   const busy = (id?: Id) => { const a = id ? s.actors[id] : undefined; return !!a?.fb && (!!a.fb.assault || !!a.fb.finish || !!a.fb.butcher || (a.fb.strike?.until ?? 0) > s.tick); };
   if (busy(x.by)) return false;
   // (The last few seconds before a beat: back to normal speed, so it isn't missed.)
-  return s.tick < x.next - 60 * 4 && x.beat !== 5 && x.beat !== 8;
+  return s.tick < x.next - 60 * 4;
 }
 
 const blankTeam = (): TeamMods => ({ hyper: 0, slow: 0, lost: 0, ragged: 0, keen: 0, swarm: 0, feed: 0, clumsy: [], shun: null });
@@ -83,13 +135,14 @@ export function scriptMods(w: World, mods: MatchMods | null): MatchMods | null {
   if (!x || x.done) return mods;
   const out: MatchMods = mods ?? { team: [blankTeam(), blankTeam()], lawless: 0, card: [0, 0], see: [1, 1] };
   out.script = true; out.mustWin = 0;
-  const m = w.state.match;
-  const b = Math.abs(x.beat);
-  if (b >= 3 && b <= 4 && x.by) out.defyBy = x.by;
+  const m = w.state.match, did = x.did;
+  if ((x.cur === "blade" || x.cur === "red" || (did.includes("blade") && !did.includes("red"))) && x.by) out.defyBy = x.by;
   // With their keeper gone: England sharp, and the rest of them looking over their shoulders.
-  if (b >= 5) { out.team[0].keen = 1; out.team[1].slow = Math.max(out.team[1].slow, 0.7); out.team[1].lost = Math.max(out.team[1].lost, 0.5); }
-  // (England's own fouls in the run-in are nobody's business: one more red and there was no run-in.)
-  if (m && b >= 5) { out.see[0] = 0; out.card[0] = -1; }
+  const late = did.includes("keeper") || did.includes("reds") || did.includes("walkout") || x.cur === "keeper";
+  if (late) { out.team[0].keen = 1; out.team[1].slow = Math.max(out.team[1].slow, 0.7); out.team[1].lost = Math.max(out.team[1].lost, 0.5); }
+  // (England's own fouls are nobody's business: the written red is the only one. A straight red for the stamp took
+  // the stamper off before the blade, 5 Dec.)
+  if (m) { out.see[0] = 0; out.card[0] = -1; }
   return out;
 }
 
@@ -97,12 +150,19 @@ const playingOf = (w: World, t: 0 | 1): Actor[] => {
   const m = w.state.match!, s = w.state;
   return m.teams[t].squad.map((id) => s.actors[id]).filter((a) => a?.fb && a.fb.status === "playing" && !a.dead && !a.fb.boltAt);
 };
+const fit = (a: Actor | undefined, tick: number, used: Id[]) => !!a?.fb && a.fb.role !== "GK" && !isDown(a, tick) && !a.fb.finish && !a.fb.butcher && !used.includes(a.id);
+const named = (w: World, t: 0 | 1, name: string | null) => (name ? playingOf(w, t).find((a) => a.name === name) : undefined);
 /** One of ours, fit and on his feet, and one of theirs near him (the nearer the ball the better: it's where the picture
- *  is). Not the keepers. */
-function pair(w: World, used: Id[], armed = false): [Actor, Actor] | null {
-  const s = w.state, m = s.match!, tick = s.tick, b = m.ball;
-  const ours = playingOf(w, 0).filter((a) => a.fb!.role !== "GK" && !isDown(a, tick) && !a.fb!.finish && !a.fb!.butcher && !used.includes(a.id) && (!armed || !!armOf(w, a)));
-  const theirs = playingOf(w, 1).filter((a) => a.fb!.role !== "GK" && !isDown(a, tick));
+ *  is). Not the keepers. The written pair if both are there and not too far apart. */
+function pair(w: World, beat: Beat, used: Id[], armed = false): [Actor, Actor] | null {
+  const s = w.state, m = s.match!, tick = s.tick, b = m.ball, c = CAST[beat];
+  const ok0 = (a: Actor) => fit(a, tick, used) && (!armed || !!armOf(w, a));
+  const ok1 = (v: Actor) => v.fb!.role !== "GK" && !isDown(v, tick);
+  if (c) {
+    const a = named(w, 0, c[0]), v = named(w, 1, c[1]);
+    if (a && v && ok0(a) && ok1(v) && Math.hypot(a.x - v.x, a.y - v.y) < 25) return [a, v];
+  }
+  const ours = playingOf(w, 0).filter(ok0), theirs = playingOf(w, 1).filter(ok1);
   let best: [Actor, Actor] | null = null, bd = 1e9;
   for (const a of ours) for (const v of theirs) {
     const d = Math.hypot(a.x - v.x, a.y - v.y);
@@ -112,124 +172,222 @@ function pair(w: World, used: Id[], armed = false): [Actor, Actor] | null {
   }
   return best;
 }
+/** The bent referee, if there is one still standing (and it is still him). */
+function bentRef(w: World): Actor | undefined {
+  const s = w.state, m = s.match!, ref = s.actors[m.officials.referee];
+  if (!ref?.off || ref.dead || ref.off.incapacitated || ref.id === s.stadium!.pc) return undefined;
+  if (!ref.off.bent || ref.off.bent.team !== 0) { if (!hasState(w, "biased", 0)) return undefined; bendReferee(w, 0, 1); }
+  return ref;
+}
+/** A special ball (machine.ts, special.ts) about the pitch: the next beat waits for it, a while. */
+const specialAbout = (w: World): boolean => { const m = w.state.match!; return !!m.second || !!m.ball.kind; };
+
+/** The run of reds, for less and less (present.ts says each; the keeper's is his own). */
+const REASONS = ["haircut", "related", "looked", "sat", "shorts", "name", "smiled"];
 
 export function stepScript(w: World): void {
   const s = w.state, st = s.stadium, m = s.match, tick = s.tick;
-  if (!st || !m || tick % 30 !== 15) return;
+  if (!st || !m) return;
+  // The bricks fly every few ticks; the rest of it twice a second.
+  if (st.script?.stone) stepStone(w, st.script);
+  if (tick % 30 !== 15) return;
   let x = st.script;
   if (!x) {
-    const k = m.phase === "live" && m.period <= 2 ? scriptKind(w) : null;
-    if (!k) return;
-    x = st.script = { kind: k, beat: 0, at: tick, next: tick + 60 * 10, ref0: m.officials.referee };
-    w.bus.emit({ type: "script_start", t: tick, kind: k });
+    const has = m.phase === "live" && m.period <= 2 ? ingredients(w) : [];
+    if (!has.length) return;
+    x = st.script = { has, did: [], cur: null, at: tick, next: tick + 60 * 10, ref0: m.officials.referee };
+    w.bus.emit({ type: "script_start", t: tick, kind: has.join("+") });
   }
   if (x.done) return;
   if (m.phase === "finished") { x.done = true; return; }
+  // Something new has taken: what is left is rewritten.
+  for (const i of ingredients(w)) if (!x.has.includes(i)) {
+    x.has.push(i);
+    if (i === "grozz") x.has = x.has.filter((h) => h !== "bent");
+    w.bus.emit({ type: "script_start", t: tick, kind: x.has.join("+"), more: i });
+  }
   const live = m.phase === "live" && !m.halted && !m.defy && !m.refKilled;
-  const age = (tick - x.at) / 60, used = [x.by ?? ""];
-  const go = (beat: number, by?: Id, on?: Id) => {
-    x!.beat = beat; x!.at = tick; x!.by = by; x!.on = on;
-    w.bus.emit({ type: "script_beat", t: tick, beat: BEATS[beat], by, on });
+  const age = (tick - x.at) / 60;
+  if (x.cur) { stepBeat(w, x, x.cur, age); return; }
+
+  const n = planOf(x.has).find((b) => !x!.did.includes(b));
+  if (!n) { x.done = true; return; }
+  if (tick < x.next) return;
+  const late = (tick - x.next) / 60;
+  const pass = () => { x!.did.push(n); x!.next = tick; };
+  const go = (by?: Id, on?: Id) => {
+    x!.cur = n; x!.at = tick; x!.by = by; x!.on = on;
+    w.bus.emit({ type: "script_beat", t: tick, beat: n, by, on, kind: x!.has.join("+") });
   };
-  /** This beat is over: the next after the gap. */
-  const after = (gap = GAP) => { x!.next = tick + 60 * gap; x!.by = x!.beat === 3 ? x!.by : undefined; x!.on = undefined; x!.at = tick; x!.beat = -x!.beat; };
-  // A beat over and the gap still running: wait; then the next.
-  if (x.beat <= 0) {
-    const n = -x.beat + 1;
-    // (The card waits for a stoppage, so the ball isn't in the net behind it before he gets there: up to twenty
-    // seconds, and then it's shown with play going on.)
+  // The red waits for a stoppage, so the ball isn't in the net behind it before he gets there: up to twenty seconds,
+  // and then it's shown with play going on.
+  if (n === "red") {
+    const a = x.by ? s.actors[x.by] : undefined;
+    if (x.has.includes("grozz") || m.officials.referee !== x.ref0 || !a?.fb || a.fb.status !== "playing") { x.by = undefined; return pass(); }
     const dead = m.phase === "restart" && !m.halted && !m.defy && !m.refKilled;
-    if (n === 4 && tick >= x.next && (dead || (live && tick > x.next + 60 * 20))) { /* below */ }
-    else if (tick < x.next || !live) return;
-    if (n === 1 || n === 2) {
-      const p = pair(w, used);
-      if (!p) { if (tick > x.next + 60 * 20) { x.beat = -n; x.next = tick; } return; }
-      if (sendAfter(w, p[0], p[1], n === 1 ? "punch" : "kick", n === 2)) go(n, p[0].id, p[1].id);
+    if (!dead && !(live && late > 20)) return;
+    go(a.id);
+    if (!m.defy && !m.refKilled) redAndRefused(w, a);
+    return;
+  }
+  if (!live) return;
+  if (specialAbout(w) && late < 20 && ["punch", "stamp", "blade", "foreign", "gay", "paedo", "rage"].includes(n)) return;
+  switch (n) {
+    case "punch": case "stamp": {
+      const p = pair(w, n, [x.by ?? ""]);
+      if (!p) { if (late > 20) pass(); return; }
+      if (sendAfter(w, p[0], p[1], n === "punch" ? "punch" : "kick", n === "stamp")) go(p[0].id, p[1].id);
       return;
     }
-    if (n === 3) {
-      // Armed already (Grozz saw to it)? Him. If not, he brought his own.
-      let p = pair(w, used, true);
+    case "blade": {
+      // Armed already (Grozz saw to it)? Him. If not, the written man brought his own.
+      let p = pair(w, n, [], true);
       if (!p) {
-        p = pair(w, used);
-        if (!p) return;
+        p = pair(w, n, []);
+        if (!p) { if (late > 25) pass(); return; }
         const a = p[0];
         if (a.hand && s.items[a.hand]) moveItem(s, a.hand, { k: "gone" });
         a.hand = spawnItem(s, "knife", { k: "hand", a: a.id }).id;
         w.bus.emit({ type: "script_sock", t: tick, by: a.id, team: 0 });
       }
-      if (sendAfter(w, p[0], p[1])) go(3, p[0].id, p[1].id);
+      if (sendAfter(w, p[0], p[1])) go(p[0].id, p[1].id);
       return;
     }
-    if (n === 4) {
-      if (!dead && tick <= x.next + 60 * 20) return;
-      // The knifeman's card. (Usually the stabbing has already brought it: authority.ts gives it, and defies, since
-      // he is `defyBy`. This is for when the referee didn't see it.)
-      // (Already done, the referee is somebody else: on to the keeper. Nor if the man has gone.)
-      const a = x.by ? s.actors[x.by] : undefined;
-      if (m.officials.referee !== x.ref0 || !a?.fb || a.fb.status !== "playing") { x.beat = -4; x.next = tick + 60 * 6; x.by = undefined; return; }
-      go(4, a.id);
-      if (!m.defy && !m.refKilled) redAndRefused(w, a);
+    case "foreign": case "gay": case "paedo": {
+      const ref = bentRef(w);
+      if (!ref) return pass();
+      const c = CAST[n]!, v = named(w, 1, c[1]) ?? playingOf(w, 1).filter((o) => o.fb!.role !== "GK" && !isDown(o, tick)).sort((p, q) => Math.hypot(p.x - ref.x, p.y - ref.y) - Math.hypot(q.x - ref.x, q.y - ref.y))[0];
+      if (!v || isDown(v, tick)) { if (late > 20) pass(); return; }
+      ref.off!.bent!.red = { on: v.id, why: n };
+      go(ref.id, v.id);
       return;
     }
-    if (n === 5) {
+    case "reds": {
+      const ref = bentRef(w);
+      if (!ref) return pass();
+      x.spite = 0;
+      go(ref.id);
+      return;
+    }
+    case "rage": {
+      const pc = s.actors[st.pc];
+      if (!pc || !x.has.includes("grozz")) return pass();
+      // The nearest of theirs to him goes for him; the nearest two of ours to that man go for that man.
+      const near = (t: 0 | 1, to: Actor, k: number) => playingOf(w, t).filter((o) => fit(o, tick, [])).sort((p, q) => Math.hypot(p.x - to.x, p.y - to.y) - Math.hypot(q.x - to.x, q.y - to.y)).slice(0, k);
+      const man = near(1, pc, 1)[0];
+      if (!man || Math.hypot(man.x - pc.x, man.y - pc.y) > 35) { if (late > 20) pass(); return; }
+      man.fb!.assault = { on: pc.id, until: tick + 60 * 14, kind: "punch" }; man.fb!.assaultAt = tick;
+      go(man.id, pc.id);
+      w.bus.emit({ type: "script_rage", t: tick, by: man.id, on: pc.id });
+      near(0, man, 2).forEach((a, i) => sendAfter(w, a, man, i ? "kick" : "punch", true));
+      return;
+    }
+    case "walkout": {
+      // He's sent two off, or it's been long enough: they've had enough of him.
+      if ((m.stats[1].reds ?? 0) < 2 && late < 50) return;
+      const left = playingOf(w, 1);
+      const t1 = m.teams[1]; t1.subsLeft = 0; t1.pendingSubs = [];
+      go();
+      for (const a of left) boltPlayer(w, a.id);
+      w.bus.emit({ type: "script_walkout", t: tick, team: 1, n: left.length });
+      return;
+    }
+    case "keeper": {
       const gk = playingOf(w, 1).find((a) => a.fb!.role === "GK");
       // And nobody to come on for him, or for anyone after: the bench has gone with him.
       const t1 = m.teams[1]; t1.subsLeft = 0; t1.pendingSubs = [];
       x.goals0 = m.score[0];
-      go(5, gk?.id);
+      go(gk?.id);
       if (gk) boltPlayer(w, gk.id);
       w.bus.emit({ type: "script_terror", t: tick, team: 1, keeper: gk?.id });
       return;
     }
-    if (n === 6) {
-      // The rest of them: every one.
+    case "flee": {
       const left = playingOf(w, 1);
-      go(6);
+      go();
       for (const a of left) boltPlayer(w, a.id);
       w.bus.emit({ type: "script_flee", t: tick, team: 1, n: left.length });
       return;
     }
-    if (n === 7) { go(7); return; }
-    if (n === 8) { x.spite = 0; go(8); return; }
-    if (n === 9) { whistle(w); return; }
-    return;
+    case "empty": go(); return;
+    case "spite": x.spite = 0; go(); return;
+    case "whistle": x.did.push("whistle"); whistle(w); return;
   }
+}
 
-  // A beat under way.
-  const by = x.by ? s.actors[x.by] : undefined, on = x.on ? s.actors[x.on] : undefined;
-  switch (x.beat) {
-    case 1: case 2: case 3: {
+function stepBeat(w: World, x: ScriptState, beat: Beat, age: number): void {
+  const s = w.state, m = s.match!, tick = s.tick;
+  const by = x.by ? s.actors[x.by] : undefined;
+  const end = (gap = GAP[beat], keepBy = false) => {
+    x.did.push(beat); x.cur = null; x.at = tick; x.next = tick + 60 * gap; x.on = undefined;
+    if (!keepBy) x.by = undefined;
+  };
+  const busy = !!by?.fb && (!!by.fb.assault || !!by.fb.finish || !!by.fb.butcher || (by.fb.strike?.until ?? 0) > tick);
+  switch (beat) {
+    case "punch": case "stamp": case "blade": {
       // (The blade: over once he has finished at the body as well; the card comes after that, for all of it.)
-      const busy = !!by?.fb && (!!by.fb.assault || !!by.fb.finish || !!by.fb.butcher || (by.fb.strike?.until ?? 0) > tick);
-      const over = !busy && age > (x.beat === 3 ? 3 : 2);
-      if (over || age > LIMIT[x.beat]) {
-        // (The blade: a few seconds over the body before the card; the stamp and the punch: the gap.)
-        if (x.beat === 3) { x.beat = -3; x.next = tick + 60 * 4; x.at = tick; x.on = undefined; }
-        else after();
-      }
+      if ((!busy && age > (beat === "blade" ? 3 : 2)) || age > LIMIT[beat]) end(GAP[beat], beat === "blade");
       return;
     }
-    case 4:
+    case "rage": {
+      // Over when the man who went for him is down (or dead, or gone), and the lads have finished with him.
+      const lads = m.teams[0].squad.some((id) => { const a = s.actors[id]; return !!a?.fb && (a.fb.assault?.on === x.by || a.fb.finish?.on === x.by); });
+      const down = !by || by.dead || by.fb?.status !== "playing" || isDown(by, tick);
+      if ((down && !lads && age > 3) || age > LIMIT.rage) { if (by?.fb) by.fb.assault = undefined; end(); }
+      return;
+    }
+    case "red":
       // Over when the referee is dead and somebody has the whistle again, or when it didn't come off.
-      if ((m.refKilled === undefined && !m.defy && !m.halted && age > 6) || age > LIMIT[4]) { x.by = undefined; after(8); }
+      if ((m.refKilled === undefined && !m.defy && !m.halted && age > 6) || age > LIMIT.red) end();
       return;
-    case 5:
-      // England put one into the empty net, or it has gone on long enough.
-      if (m.score[0] > (x.goals0 ?? 0) && m.phase === "live") after(6);
-      else if (age > LIMIT[5]) after(2);
+    case "foreign": case "gay": case "paedo": {
+      const ref = s.actors[m.officials.referee], r = ref?.off?.bent?.red;
+      const shown = !!r && r.on === x.on && !!r.done;
+      if (beat === "paedo") {
+        // The card's up. A second of nothing; then the first brick.
+        if (shown && !x.stone && age < LIMIT.paedo) {
+          const v = x.on ? s.actors[x.on] : undefined;
+          if (v && !v.dead) { x.stone = { on: v.id, until: tick + 60 * 6.5, flat: tick + 60 * 3.6, dead: tick + 60 * 5 }; w.bus.emit({ type: "script_stoning", t: tick, on: v.id, x: v.x, y: v.y }); }
+          else end();
+          return;
+        }
+        if ((x.stone && tick >= x.stone.until) || age > LIMIT.paedo || (!r && !x.stone)) { x.stone = undefined; end(); }
+        return;
+      }
+      if ((shown && age > 2.5) || age > LIMIT[beat] || !r) end();
       return;
-    case 6:
+    }
+    case "reds": {
+      // One after another, the nearest first; the keeper last.
+      const ref = bentRef(w), bt = ref?.off?.bent;
+      if (!ref || !bt || age > LIMIT.reds) { end(); return; }
+      if (bt.red && !bt.red.done) return;
+      const left = playingOf(w, 1);
+      if (!left.length) { x.goals0 = m.score[0]; end(); return; }
+      if (tick < x.next) return;
+      const field = left.filter((o) => o.fb!.role !== "GK"), pool = field.length ? field : left;
+      const v = pool.sort((p, q) => Math.hypot(p.x - ref.x, p.y - ref.y) - Math.hypot(q.x - ref.x, q.y - ref.y))[0];
+      const n = x.spite ?? 0; x.spite = n + 1;
+      bt.red = { on: v.id, why: v.fb!.role === "GK" ? "keeper" : REASONS[Math.min(n, REASONS.length - 1)] };
+      x.next = tick + 60 * 1.2;
+      return;
+    }
+    case "walkout": case "flee":
       // They're off. Once they're all over the line, there is nobody.
-      if (!playingOf(w, 1).length && !anyBolting(w) || age > LIMIT[6]) after(3);
+      if ((!playingOf(w, 1).length && !anyBolting(w)) || age > LIMIT[beat]) { if (beat === "walkout") x.goals0 = m.score[0]; end(); }
       return;
-    case 7:
-      // Three up and the net's still empty: the spite. Or the time's up.
-      if ((m.score[0] - m.score[1] >= 4 && m.phase === "live") || age > LIMIT[7]) after(m.score[0] - m.score[1] >= 3 ? 4 : 2);
+    case "keeper":
+      // England put one into the empty net, or it has gone on long enough.
+      if (m.score[0] > (x.goals0 ?? 0) && m.phase === "live") end();
+      else if (age > LIMIT.keeper) end(2);
       return;
-    case 8: {
+    case "empty":
+      // Four up and the net's still empty: the spite. Or the time's up.
+      if ((m.score[0] - m.score[1] >= 4 && m.phase === "live") || age > LIMIT.empty) end(m.score[0] - m.score[1] >= 3 ? 4 : 2);
+      return;
+    case "spite": {
       // (Only two or more up: one into their own and they still win it.)
-      if (m.score[0] - m.score[1] < 2 || (x.spite ?? 0) >= 2 || age > LIMIT[8]) { after(5); return; }
+      if (m.score[0] - m.score[1] < 2 || (x.spite ?? 0) >= 2 || age > LIMIT.spite) { end(); return; }
       if (m.phase !== "live" || tick < x.next) return;
       const b = m.ball, a = b.owner ? s.actors[b.owner] : undefined;
       if (!a?.fb || a.fb.team !== 0 || a.fb.role === "GK" || a.fb.status !== "playing") return;
@@ -242,6 +400,42 @@ export function stepScript(w: World): void {
       shootAt(w, m, a, goal, 0, 0.6, 27, "shot", 0.2);
       return;
     }
+  }
+}
+
+/** Where the bricks come from: anybody in a seat. */
+function thrower(w: World): Actor | undefined {
+  const s = w.state, ids = Object.keys(s.actors);
+  for (let k = 0; k < 16; k++) {
+    const a = s.actors[ids[Math.floor(rnd(s.rng.world) * ids.length)]];
+    if (a?.npc && a.seated && !a.dead && (Math.abs(a.y) > HW + 6 || Math.abs(a.x) > 47)) return a;
+  }
+  return undefined;
+}
+/** The stoning (owner, 5 Dec: "the crowd all throwing bricks at the player, killing him and crushing his head"). Bricks
+ *  from every stand, a dozen a second; he goes down; he stays down; the last ones land on his head. */
+function stepStone(w: World, x: ScriptState): void {
+  const s = w.state, m = s.match!, tick = s.tick, k = x.stone!, v = s.actors[k.on];
+  if (!v || tick >= k.until) return;
+  if (m.restart) m.restart.readyAt = Math.max(m.restart.readyAt, tick + 60);
+  if (!v.dead && v.fb) { v.fb.stunUntil = Math.max(v.fb.stunUntil, tick + 60); v.vx = v.vy = 0; }
+  if (tick % 5 === 0 && tick < k.dead + 50) {
+    const by = thrower(w);
+    if (by) {
+      const z0 = 3, r = s.rng.world, tx = v.x + (rnd(r) - 0.5) * 1.6, ty = v.y + (rnd(r) - 0.5) * 1.2;
+      const dx = tx - by.x, dy = ty - by.y, T = Math.max(0.9, Math.hypot(dx, dy) / 19);
+      spawnItem(s, "brick", { k: "air", x: by.x, y: by.y, z: z0, vx: dx / T, vy: dy / T, vz: (0.4 - z0 + 0.5 * 9.8 * T * T) / T, by: by.id });
+    }
+  }
+  if (!k.fallen && tick >= k.flat) {
+    k.fallen = true; v.downUntil = Math.max(v.downUntil, tick + 60 * 60);
+    w.bus.emit({ type: "script_stoned_down", t: tick, on: v.id, x: v.x, y: v.y });
+  }
+  if (!v.dead && tick >= k.dead) {
+    kill(w, v);
+    v.splat = tick;
+    w.bus.emit({ type: "headsplat", t: tick, who: v.id, x: v.x, y: v.y, stoned: true });
+    w.bus.emit({ type: "script_stoned", t: tick, on: v.id, x: v.x, y: v.y });
   }
 }
 
@@ -263,7 +457,7 @@ function whistle(w: World): void {
   x.done = true;
   if (m.phase === "finished") return;
   // (Only with England ahead: mustWin keeps it going otherwise, and so does this.)
-  if (m.score[0] <= m.score[1]) { x.done = false; x.beat = -7; x.next = s.tick + 60 * 2; return; }
+  if (m.score[0] <= m.score[1]) { x.done = false; x.did = x.did.filter((b) => b !== "empty" && b !== "whistle"); x.next = s.tick + 60 * 2; return; }
   m.phase = "finished"; m.winner = 0; m.halted = null;
   w.bus.emit({ type: "script_whistle", t: s.tick, score: [...m.score] });
   w.bus.emit({ type: "fb_match_end", t: s.tick, winner: 0, score: [...m.score], pens: null });

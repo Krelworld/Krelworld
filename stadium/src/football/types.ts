@@ -105,7 +105,8 @@ export interface Official {
 export interface Bent {
   team: TeamIdx; level: number;
   pens: number; nextPen: number;
-  red?: { on: string; done?: boolean };
+  /** `why`: a written match's red (stadium/script.ts), for that reason, and nothing else of his own. */
+  red?: { on: string; done?: boolean; why?: string };
   kills: number; nextKill: number;
   kill?: { on: string; stage: "go" | "down" | "book"; n: number; next: number; until: number };
 }

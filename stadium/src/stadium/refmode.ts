@@ -68,6 +68,18 @@ export function sentOffRage(w: World, by: Actor, man: Actor): boolean {
   return true;
 }
 
+/** The written match's (script.ts): one of theirs has had enough of the referee and is coming for him, card or no card.
+ *  Fair game from the off, as if sent off. */
+export function forceRage(w: World, man: Actor): void {
+  const s = w.state;
+  sceneOf(w).rage = { who: man.id, until: s.tick + 60 * 30, nextHit: s.tick + 50, hits: 0 };
+  s.stadium!.flags[`fair_${man.id}`] = 1;
+  say(w, man, pick(s.rng.world, SENT), 2.4);
+  w.bus.emit({ type: "ref_rage", t: s.tick, by: man.id, on: s.stadium!.pc, stage: "go" });
+}
+/** Who is coming for him, if anyone. */
+export const ragingAt = (w: World): Id | undefined => (w.state.stadium as unknown as { refScene?: RefScene }).refScene?.rage?.who;
+
 export function stepRefMode(w: World): void {
   const s = w.state, st = s.stadium!, tick = s.tick, sc = (st as unknown as { refScene?: RefScene }).refScene;
   if (!sc) return;

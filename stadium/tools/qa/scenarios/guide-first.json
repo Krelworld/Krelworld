@@ -1,0 +1,309 @@
+{
+ "name": "guide-first",
+ "seed": "guide-first",
+ "about": "WP9a: a cold first match, following only the Next line and the arrow: the number on the pub bog wall, ring Ricky, buy powder, pour it down England's pipe, then the ball machine.",
+ "everyMs": 6000,
+ "maxShots": 70,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'guided='+sc.s.stadium.flags.guided+' fixture='+(window.__campaign?.fixture)",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "s": 7
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g1-start"
+  },
+  {
+   "do": "walk",
+   "x": -56.5,
+   "y": 66.8,
+   "r": 0.8,
+   "max": 70
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g2-number"
+  },
+  {
+   "do": "click",
+   "sel": "#phoneBtn"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "g3-phone"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ph=dealer]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g4-ringing"
+  },
+  {
+   "do": "until",
+   "event": "dealer_here",
+   "max": 60
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g5-ricky"
+  },
+  {
+   "do": "option",
+   "match": "Buy from"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "g6-shop"
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=powder]"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g7-fruit-next"
+  },
+  {
+   "do": "walk",
+   "x": -36,
+   "y": 65.6,
+   "r": 1.0,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Kick the fruit machine"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g7b-fruit-paid"
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.6,
+   "max": 50
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g8-at-pipe"
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g8b-looked"
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 15
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Put in HOME"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "g9-dose"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"2\"]"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g10-ball-next"
+  },
+  {
+   "do": "walk",
+   "x": -29.1,
+   "y": 65.5,
+   "r": 0.8,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g11-at-machine"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.map(o=>o.label+':'+o.priority).join(' | ')",
+   "ms": 300
+  },
+  {
+   "do": "option",
+   "match": "Use the ball machine"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "g11b-ball-sheet"
+  },
+  {
+   "do": "click",
+   "sel": "[data-stock=decoy]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g12-bought"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g13-after-guide"
+  }
+ ]
+}

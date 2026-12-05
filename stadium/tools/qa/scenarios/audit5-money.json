@@ -1,0 +1,132 @@
+{
+ "name": "audit5-money",
+ "seed": "qa-audit5",
+ "about": "After the audit of 5 Dec: Lenny with a knife in his fist at the turnstile (pockets it, waved in); inside with a ticket and the knife out, a lap of the concourse past the stewards; then out to the pub to kick the fruit machine twice.",
+ "everyMs": 2000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const pc=sc.pc; const m=window.__give('mascot_suit','hand'); sc.run({label:'Wear',priority:1,action:{verb:'wear',actor:pc.id,item:m}}); window.__give('knife','hand'); return 'hand='+(pc.hand&&sc.s.items[pc.hand].def)+' money='+pc.money",
+   "ms": 800
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 45.8,
+   "r": 0.6,
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "lion-at-turnstile"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.slice(0,5).map(o=>o.priority.toFixed(0)+':'+o.label).join(' | ')"
+  },
+  {
+   "do": "option",
+   "match": "Go through"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "lion-flash"
+  },
+  {
+   "do": "eval",
+   "js": "return 'hand='+(sc.pc.hand&&sc.s.items[sc.pc.hand].def)+' pockets='+sc.pc.pockets.map(i=>sc.s.items[i].def).join(',')+' opts='+sc.opts.slice(0,3).map(o=>o.label).join(' | ')"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 41,
+   "r": 1.2,
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "lion-in"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, pc=sc.pc; return 'admitted='+s.stadium.admitted+' held='+!!pc.heldBy+' y='+pc.y.toFixed(1)"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, pc=sc.pc; if (pc.worn.outer) { s.items[pc.worn.outer].loc={k:'gone'}; pc.worn.outer=null; } if (pc.worn.head) { s.items[pc.worn.head].loc={k:'gone'}; pc.worn.head=null; } window.__give('ticket','pocket'); window.__give('knife','hand'); return 'outer='+(pc.worn.outer&&s.items[pc.worn.outer].def)+' inner='+(pc.worn.inner&&s.items[pc.worn.inner].def)+' hand='+(pc.hand&&s.items[pc.hand].def)",
+   "ms": 800
+  },
+  {
+   "do": "walk",
+   "x": -30,
+   "y": 41,
+   "r": 1.5,
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "concourse-w"
+  },
+  {
+   "do": "walk",
+   "x": 30,
+   "y": 41,
+   "r": 1.5,
+   "max": 60
+  },
+  {
+   "do": "shot",
+   "name": "concourse-e"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, pc=sc.pc; let n=0; for (const id in s.actors){ const a=s.actors[id]; if(a.npc && (a.npc.sus[pc.id]??0)>0.4) n++; } return 'held='+!!pc.heldBy+' suspicious='+n+' hand='+(pc.hand&&s.items[pc.hand].def)"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.x=-36; pc.y=65.5; return 'to the pub'",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "pub"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.slice(0,4).map(o=>o.priority.toFixed(0)+':'+o.label).join(' | ')"
+  },
+  {
+   "do": "option",
+   "match": "fruit machine"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "fruit-1"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "fruit-1b"
+  },
+  {
+   "do": "eval",
+   "js": "return 'money='+sc.pc.money"
+  }
+ ]
+}

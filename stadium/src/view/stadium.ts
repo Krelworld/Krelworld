@@ -5568,7 +5568,7 @@ export class StadiumScene extends Phaser.Scene {
       else if (!on && !this.uiShown[id]) el.hidden = true;
     };
     show("bag", veteran || late || held > this.bag0 || this.sheetKind === "bag");
-    show("phone", veteran || late || !!this.callOn || Object.keys(this.incoming).length > 0);
+    show("phone", veteran || late || !!this.callOn || Object.keys(this.incoming).length > 0 || knows(this.w, "dealer") || knows(this.w, "boxer"));
   }
   /** The match as director: one job at a time, read off the score and the clock (director.ts). When it
    *  changes it's said once on a strap, it heads the notes, and whoever it names gets the warm rim. */

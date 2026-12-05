@@ -114,7 +114,7 @@ export function stepMissions(w: World): void {
 // The two objectives.
 
 export interface Objective { id: "in" | "win"; icon: string; title: string; done: boolean; line: string }
-const TICKET = 45;
+export const TICKET = 45;
 const carriedDefs = (w: World): string[] => { const pc = w.state.actors[w.state.stadium!.pc]; return pc ? [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => w.state.items[id]).filter((i) => i && !i.void && !i.used).map((i) => i.def) : []; };
 const mmss = (secs: number) => { const t = Math.max(0, Math.ceil(secs)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 

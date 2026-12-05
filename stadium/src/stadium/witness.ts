@@ -26,6 +26,8 @@ export function maybeSnitch(w: World, wtn: Actor, by: Actor, what: string, sever
   if (st.snitches?.some((x) => x.by === wtn.id)) return true;
   // (A man holding his insides in is not off to tell anyone anything: "He's off to grass" was said of the gutted.)
   if (wtn.effects.gutted || wtn.dead) return true;
+  // (Spliff Ricky does not go looking for the police. Ever.)
+  if (n.shop === "dealer") { say(w, wtn, "Nothing to do with me.", 2.5); return true; }
   // One of ours, doing one of theirs: have it.
   const ours = appearance(s, by).team === s.match!.teams[0].short;
   if (ours && victim?.npc?.team === 1 && wtn.npc!.team !== 1 && severity <= 2 && wtn !== victim) {

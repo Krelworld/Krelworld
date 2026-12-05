@@ -1,0 +1,743 @@
+{
+ "name": "cold-run",
+ "seed": "cold-run",
+ "about": "WP9d: a cold first-time run, following only the guide's Next line and arrow from the yard: number, Ricky, powder, fruit machine, pipes, ball, beer lorry into the ground, kick-off, the written match at 4x, full time.",
+ "everyMs": 5000,
+ "maxShots": 160,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'guided='+sc.s.stadium.flags.guided+' fixture='+(window.__campaign?.fixture)",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "s": 7
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g1-start"
+  },
+  {
+   "do": "walk",
+   "x": -56.5,
+   "y": 66.8,
+   "r": 0.8,
+   "max": 70
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g2-number"
+  },
+  {
+   "do": "click",
+   "sel": "#phoneBtn"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "g3-phone"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ph=dealer]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g4-ringing"
+  },
+  {
+   "do": "until",
+   "event": "dealer_here",
+   "max": 60
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g5-ricky"
+  },
+  {
+   "do": "option",
+   "match": "Buy from"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "g6-shop"
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=powder]"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g7-fruit-next"
+  },
+  {
+   "do": "walk",
+   "x": -36,
+   "y": 65.6,
+   "r": 1.0,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Kick the fruit machine"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g7b-fruit-paid"
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.6,
+   "max": 50
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g8-at-pipe"
+  },
+  {
+   "do": "option",
+   "match": "Look at the pipes"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g8b-looked"
+  },
+  {
+   "do": "walk",
+   "x": -25.15,
+   "y": 66.1,
+   "r": 0.3,
+   "max": 15
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "option",
+   "match": "Put in HOME"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "g9-dose"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"2\"]"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g10-ball-next"
+  },
+  {
+   "do": "walk",
+   "x": -29.1,
+   "y": 65.5,
+   "r": 0.8,
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g11-at-machine"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.map(o=>o.label+':'+o.priority).join(' | ')",
+   "ms": 300
+  },
+  {
+   "do": "option",
+   "match": "Use the ball machine"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "g11b-ball-sheet"
+  },
+  {
+   "do": "click",
+   "sel": "[data-stock=decoy]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g12-bought"
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "g13-after-guide"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, it=Object.values(s.items).find(i=>i.def==='lorry_cargo'); if(sc.pc.hiddenIn) return 'HIDDEN in '+sc.pc.hiddenIn; if(!it||it.loc.k!=='ground') return 'no lorry'; const d=Math.hypot(it.loc.x-sc.pc.x,it.loc.y-sc.pc.y); const o=sc.opts.find(o=>/Hide in the back/.test(o.label)); if(o){sc.walkTo=null; sc.run(o); return 'HID d='+d.toFixed(1);} sc.walkTo={x:it.loc.x,y:it.loc.y,path:[],pathAt:0,until:performance.now()+20000}; return 'walking d='+d.toFixed(1)+' lorry '+it.loc.x.toFixed(0)+','+it.loc.y.toFixed(0)+' '+(Object.values(s.stadium.vehicles).find(v=>v.cargo===it.id)||{}).state",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "c1-in-lorry"
+  },
+  {
+   "do": "speed",
+   "n": 4
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "eval",
+   "js": "const v=Object.values(sc.s.stadium.vehicles).find(v=>sc.s.items[v.cargo]?.def==='lorry_cargo'); if(!sc.pc.hiddenIn) return 'out at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted; if(v&&v.state==='unloading'){const o=sc.opts.find(o=>/Climb out/.test(o.label)); if(o){sc.run(o); return 'CLIMBED OUT';}} return 'riding '+(v&&v.state)",
+   "ms": 2500
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const g=window.__guideProbe=(()=>{const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':a.style.left+','+a.style.top+' '+a.style.transform)+' money='+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)})();return g",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "c2-in-the-ground"
+  },
+  {
+   "do": "eval",
+   "js": "return 'clock=['+document.getElementById('clock').textContent+'] skip hidden='+document.getElementById('koSkip').hidden+' phase='+sc.s.match.phase"
+  },
+  {
+   "do": "click",
+   "sel": "#koSkip"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 480
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "c3-kicked-off"
+  },
+  {
+   "do": "speed",
+   "n": 4
+  },
+  {
+   "do": "until",
+   "event": "fb_match_end",
+   "max": 900
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "c4-full-time"
+  },
+  {
+   "do": "eval",
+   "js": "return 'score '+sc.s.match.score.join('-')+' phase '+sc.s.match.phase+' script '+JSON.stringify(sc.s.stadium.script||sc.s.match.script||null).slice(0,300)"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "shot",
+   "name": "c5-after"
+  }
+ ]
+}

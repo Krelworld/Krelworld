@@ -360,8 +360,9 @@
   /* The two objectives (Option F): both, the one he's on lit; its line for a few seconds. Tap for the menu. */
   #plan { display: block; width: 100%; max-width: 430px; min-height: 0; text-align: left; padding: 5px 10px 6px; background: rgba(10,14,20,.92); color: #f4efe0; border: 0; border-left: 5px solid #f2c94c; box-shadow: 0 2px 0 rgba(0,0,0,.4); text-transform: none; letter-spacing: 0; }
   #plan[hidden], #score .clock[hidden] { display: none; }
-  #guideArrow { position: fixed; z-index: 40; width: 36px; height: 36px; line-height: 36px; text-align: center; font-size: 26px; color: #f2c94c; text-shadow: 0 0 3px #000, 0 2px 0 #000; pointer-events: none; }
+  #guideArrow { position: fixed; z-index: 40; width: 36px; height: 36px; line-height: 36px; text-align: center; font-size: 34px; animation: guidePulse 1.1s ease-in-out infinite; color: #f2c94c; text-shadow: 0 0 3px #000, 0 2px 0 #000; pointer-events: none; }
   #guideArrow[hidden] { display: none; }
+  @keyframes guidePulse { 50% { opacity: .55; } }
   /* Inside before kick-off (owner, 5 Dec): the clock runs, and this takes him to the whistle. */
   #koSkip { align-self: flex-start; padding: 7px 11px; background: #f2c94c; color: #12141a; border: 0; box-shadow: 0 2px 0 rgba(0,0,0,.4); font: 800 12px/1 var(--display); letter-spacing: .06em; }
   #koSkip[hidden] { display: none; }

@@ -181,6 +181,8 @@ export const STW_LINES = {
   detain: ["You're coming with me.", "Right, you. That's you held.", "Got you, you little sod.", "That's enough of that. You're coming with me."],
   eject: ["Right. Out you go.", "You're done, pal. Out.", "Come on. Out. Now."],
   warn: ["You can't be in here, pal. Come on.", "Wrong way, mate. Back you go.", "Staff only, sunshine. Out."],
+  // A warning where he's allowed to be, for something he did (the fruit machine): a word, no march anywhere.
+  word: ["Seen you. Pack it in.", "I've got my eye on you, sunshine. Behave.", "One more of those and it's the van."],
   arrest: ["You're nicked, sunshine."],
   struggle: ["Stop wriggling!", "Pack it in!", "Don't make this worse, son."],
   seat: ["Sit there and don't move. The police are on their way.", "Sit down. Don't touch anything.", "Wait there. Old Bill'll be along."],
@@ -421,7 +423,8 @@ function apprehend(w: World, g: Actor, t: Actor): void {
   if (streaker && n.crime < 3) n.intent = "detain";
   t.heldBy = g.id; t.seated = false;
   t.moveX = t.moveY = 0;
-  say(w, g, line(w, g, streaker && n.intent === "detain" ? "tackle" : n.intent as "warn" | "eject" | "detain" | "arrest"));
+  const word = n.intent === "warn" && !trespass(w, t, areaAt(t.x, t.y), g);
+  say(w, g, line(w, g, streaker && n.intent === "detain" ? "tackle" : word ? "word" : n.intent as "warn" | "eject" | "detain" | "arrest"));
   w.bus.emit({ type: "caught", t: w.state.tick, by: g.id, who: t.id, intent: n.intent, tackle: streaker && n.intent === "detain" });
   if (n.intent === "arrest") { finishArrest(w, t, "Arrested at the ground."); return; }
   if (n.intent === "warn") st.warnings++;
@@ -508,15 +511,21 @@ function resolveNow(w: World, g: Actor, t: Actor): void {
     if (n.post) n.plan.push({ k: "go", ...n.post });
     return;
   }
-  w.bus.emit({ type: "escort_fade", t: s.tick, who: t.id, intent });
+  // (A word where he's allowed to be: let go on the spot, no fade, no march.)
+  const word = intent === "warn" && !trespass(w, t, areaAt(t.x, t.y), g);
+  if (!word) w.bus.emit({ type: "escort_fade", t: s.tick, who: t.id, intent });
   t.heldBy = undefined;
   if (intent === "warn") {
-    const to = warnDestination(w, t);
-    t.x = to.x; t.y = to.y; t.seated = false;
-    say(w, g, "Don't let me see you back in there.");
+    if (!word) {
+      const to = warnDestination(w, t);
+      t.x = to.x; t.y = to.y; t.seated = false;
+      say(w, g, "Don't let me see you back in there.");
+    }
     n.sus[t.id] = 0.35;
     calmDown(w, t, 8);
-    w.bus.emit({ type: "escort_cut", t: s.tick, who: t.id, intent });
+    // (A word settles a small thing: the next copper along doesn't have it out with him all over again.)
+    if (word) { const ap = appearance(s, t); st.wanted = st.wanted.filter((wd) => wd.severity > 0.6 || (wd.look !== ap.look && wd.face !== ap.faceId)); }
+    if (!word) w.bus.emit({ type: "escort_cut", t: s.tick, who: t.id, intent });
   } else if (intent === "eject") {
     eject(w, g, t);
   } else {

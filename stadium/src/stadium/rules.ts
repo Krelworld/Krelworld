@@ -139,7 +139,7 @@ export function installRules(): void {
     perform: (w, _act, actor) => {
       const st = w.state.stadium!, r = w.state.rng.world, first = !st.flags.fruitKicked;
       st.flags.fruitKicked = w.state.tick || 1;
-      const win = first ? 25 + Math.floor(rnd(r) * 16) : rnd(r) < 0.35 ? 1 + Math.floor(rnd(r) * 3) : 0;
+      const win = first ? 30 + Math.floor(rnd(r) * 16) : rnd(r) < 0.35 ? 1 + Math.floor(rnd(r) * 3) : 0;
       actor.money += win;
       w.bus.emit({ type: "fruit", t: w.state.tick, by: actor.id, reels: win >= 20 ? ["lion", "lion", "lion"] : ["bar", win ? "cherry" : "bell", "pint"], win, kicked: true });
       crime(w, actor, "kicking the fruit machine", 1, undefined, false);

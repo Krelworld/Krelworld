@@ -211,7 +211,7 @@ test("the to-do list pays once per item; the fruit machine, booted, spills the l
   g.w.bus.on((e: any) => { if (e.type === "fruit") wins.push(e.win); });
   const m1 = pc.money;
   for (let i = 0; i < 6; i++) assert.equal(dispatch(g.w, { verb: "fruit", actor: pc.id }).ok, true);
-  assert.ok(wins[0] >= 25 && wins[0] <= 40, `first kick ${wins[0]}`);
+  assert.ok(wins[0] >= 30 && wins[0] <= 45, `first kick ${wins[0]}`);
   assert.ok(wins.slice(1).every((x) => x <= 3), wins.join());
   assert.equal(pc.money, m1 + wins.reduce((p, q) => p + q, 0), "it never takes a penny");
 });

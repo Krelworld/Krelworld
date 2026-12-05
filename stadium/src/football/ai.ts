@@ -338,6 +338,21 @@ function refKilled(w: World, m: MatchState, by: Actor, ref: Actor, how: "stab" |
   if (!m.halted) { m.halted = "ref_killed"; w.bus.emit({ type: "fb_halted", t: tick, reason: "ref_killed" }); }
 }
 
+/** Taken up with something that isn't football (stadium/story.ts `pose`): to his spot, then still there, facing whoever
+ *  it's with, till it's over (or he's knocked down). True while it lasts. */
+export function posed(w: World, m: MatchState, a: Actor): boolean {
+  const fb = a.fb!, p = fb.pose!, tick = w.state.tick, b = m.ball;
+  if (tick >= p.until || fb.status !== "playing" || a.dead) { fb.pose = undefined; return false; }
+  if (isDown(a, tick)) { steer(a, tick); return true; }
+  if (b.owner === a.id) { b.owner = null; b.held = false; }
+  const d = Math.hypot(p.x - a.x, p.y - a.y);
+  if (d > 0.3) { fb.tx = p.x; fb.ty = p.y; fb.sprint = d > 6; fb.intent = "position"; steer(a, tick, 0.75, 0.4); return true; }
+  a.vx = a.vy = 0; a.x += (p.x - a.x) * 0.2; a.y += (p.y - a.y) * 0.2;
+  const o = p.with ? w.state.actors[p.with] : undefined;
+  if (o) a.facing = Math.atan2(o.y - a.y, o.x - a.x);
+  return true;
+}
+
 /** Gone for the lion on the touchline (assault, `prey`): a stoppage in a match he is no longer playing is nothing to
  *  him, and he carries on through it (restarts.ts). (Filmed and simmed 4 Dec: the whistle went for some other foul
  *  each time he was a yard from him, and he trotted back to his place.) True while he's at it. */
@@ -791,6 +806,8 @@ export function stepPlayers(w: World, m: MatchState): void {
     for (const a of mates) {
       const fb = a.fb!;
       if (fb.controlled) continue;
+      // Busy with something that isn't football (stadium/story.ts): he goes there and stays there.
+      if (fb.pose && posed(w, m, a)) continue;
       // In the air, celebrating, or in the crowd (prep.ts moves him).
       if ((fb.leap || fb.partyKind || fb.orbitUntil !== undefined) && stepBusy(w, m, a)) continue;
       if (m.second && lured(m, a)) continue; // special.ts moves him

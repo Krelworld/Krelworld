@@ -1876,6 +1876,62 @@
   "mutiny_done": [
    "A: And the Portugal manager is dead. Killed by his own players. | B: The board will be meeting in the morning. I think we can say his position is now untenable.",
    "[1] A: Rui Tremoço lies dead in the technical area. | B: He told them. He told them it was a trick. Nobody listens to the manager. Nobody ever listens to the manager."
+  ],
+  "burgers": [
+   "A: The referee has stopped play. There's no foul. There's no injury. | B: He's reaching into his pocket. Is that a card? It's not a card. It's... it's a voucher. McDonald's. He's sponsored by McDonald's.",
+   "[1] A: Play has been halted, and I'm told it's for a sponsorship announcement. | B: In a World Cup quarter-final. A free burger. Two for one if you're a centre-half."
+  ],
+  "burgers_go": [
+   "A: And two of them have taken the vouchers and they're leaving! They're leaving the pitch! | B: They've gone for the burgers. In the middle of the game. Mid-game! For a burger!",
+   "[1] A: Off they go, up the tunnel, vouchers in hand. | B: You can hear the manager from here. I can't repeat what he's saying. He's saying it in two languages."
+  ],
+  "flash": [
+   "A: He scores and... oh, no. Oh, he's dropped his shorts. And his underpants. | B: I can't believe it! He's exposing his penis! To the whole stadium! It's on the big screen!",
+   "[1] A: A goal, and the celebration is... oh dear. Everything's down. Everything. | B: There are children watching this. There were children watching this.",
+   "[2] A: The shorts are round his ankles. | B: In my day you took your shirt off. That was the scandal. Your shirt."
+  ],
+  "flash_card": [
+   "A: The referee's coming over. He's reaching for his pocket. | B: A yellow card for indecent exposure. I'm not sure it's in the laws. I'm not sure he's sure.",
+   "[1] A: Here's the referee to have a word. | B: I'd keep my eyes up, ref. Keep your eyes up."
+  ],
+  "brains": [
+   "A: He's... he's kneeling down by the body. What is he doing? | B: He's eating him! He's eating the brains! I heard him say it! \"Mmm, brains!\" On live television!",
+   "[1] A: I don't know how to describe what I'm seeing. | B: He's eating him. He's eating a fellow professional. In front of forty thousand people. Some of them have paid.",
+   "[2] A: Is he... is he checking the man's pulse? | B: No. No, he isn't. Oh my God. Oh my God, he's having his brains."
+  ],
+  "hugs": [
+   "A: Two Portugal players have stopped playing to hug each other. | B: A long hug. A meaningful hug. The ball's gone past them both. They don't care.",
+   "[1] A: There's an embrace in the middle of the park. | B: Tender, that. He's stroking his hair. Lovely hair, to be fair."
+  ],
+  "dance": [
+   "A: And now they're dancing. Four of them, in a little circle. | B: There's no music. They don't need the music. They've got the music inside them.",
+   "[1] A: Portugal appear to have abandoned the tactics for... a sort of rave. | B: Arms in the air. One of them's doing the lasso. It's really quite good."
+  ],
+  "comeout": [
+   "A: Two of the Portugal players are walking to the centre circle. Hand in hand. | B: And they've kissed. They've come out! On the pitch! In a World Cup quarter-final! And the crowd... oh, the crowd are booing. Forty thousand people booing a kiss.",
+   "[1] A: That's a kiss. That's a proper kiss. They've come out. | B: Good for them. And listen to the boos. Listen to that. That's the sound of a country that hasn't changed since nineteen sixty-six."
+  ],
+  "couple": [
+   "A: Hang on. Two players, one from each side, they've stopped. They're... oh. | B: They're making love! On the halfway line! Well, there are no rules. There are literally no rules. Nobody can stop them. Nobody should, by the look of it.",
+   "[1] A: I think we're seeing something that's been going on for a while. | B: Since the under-twenty-ones, I'd guess. Look at them. They're very gentle with each other. The broadcaster has pixelated it. Not enough."
+  ],
+  "couple@Ricketts": [
+   "A: Ricketts and Leandro. England and Portugal. They've stopped playing and... oh, oh my word. | B: They're having sex! Ricketts and Leandro, in the centre circle! It's been an open secret in the game for years, apparently. It's a lot more open now."
+  ],
+  "invader": [
+   "A: There's a man on the pitch! A supporter has come out of the crowd! | B: He's absolutely furious. He's going straight for him. Oh, he's brave. He's very, very stupid.",
+   "[1] A: The fans are on their feet, and one of them's come over the hoardings. | B: Outraged, understandably. I'm outraged. I'm staying in the gantry."
+  ],
+  "invader_brawl": [
+   "A: A fan on the pitch, and he's gone for the player! | B: Wrong man to pick, son. Wrong man, wrong day, wrong drugs."
+  ],
+  "invader_shot": [
+   "A: Gunshots! The armed police have shot him! | B: On the pitch! They've shot a supporter on the pitch! He's down. He isn't getting up. And the game... the game goes on.",
+   "[1] A: He's been shot. A pitch invader shot dead by the police. | B: There's a lesson there. Stay in your seat. I've always said it. Stay in your seat."
+  ],
+  "gibs": [
+   "A: The ball's exploded! And he's... he's gone! He's in pieces! | B: That's a leg. That's a leg in the centre circle. And that's... I don't know what that is. I don't want to know.",
+   "[1] A: An explosion, and there are bits of players everywhere. | B: Limbs. There are limbs. The physio's running on and he's just stopped. He doesn't know where to start."
   ]
  },
  "tags": {

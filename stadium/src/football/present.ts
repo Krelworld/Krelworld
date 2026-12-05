@@ -260,6 +260,18 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "story_pleas": return { key: "pleas", rank: 4, weird: 1 };
     case "story_mutiny": return { key: "mutiny", rank: 5, weird: 2, who: e.by };
     case "story_mutiny_done": return { key: "mutiny_done", rank: 5, weird: 2, who: e.by };
+    case "story_burgers": return { key: "burgers", rank: 5, weird: 2 };
+    case "story_burgers_go": return { key: "burgers_go", rank: 5, weird: 2, who: e.men?.[0] };
+    case "story_flash": return { key: "flash", rank: 5, weird: 2, who: e.by };
+    case "story_flash_card": return { key: "flash_card", rank: 4, weird: 1, who: e.by };
+    case "story_brains": return { key: "brains", rank: 5, weird: 2, who: e.by };
+    case "story_hugs": return { key: "hugs", rank: 4, weird: 1, who: e.by };
+    case "story_dance": return { key: "dance", rank: 3, weird: 1, who: e.by };
+    case "story_comeout": return { key: "comeout", rank: 5, weird: 2, who: e.by };
+    case "story_couple": return { key: "couple", rank: 5, weird: 2, who: e.by };
+    case "story_invader": return { key: e.shot ? "invader" : "invader_brawl", rank: 4, weird: 1, who: e.on };
+    case "story_invader_shot": return { key: "invader_shot", rank: 5, weird: 2 };
+    case "story_gibs": return { key: "gibs", rank: 5, weird: 2, who: e.who?.[0] };
     // Two referees dead: no rules at all from here to the final whistle (fstates.ts).
     case "anarchy": return { key: "anarchy", rank: 5, weird: 2 };
     case "noref": return e.on ? { key: "noref_on", rank: 5, weird: 2 } : { key: "noref_off", rank: 5 };

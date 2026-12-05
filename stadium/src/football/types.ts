@@ -68,6 +68,9 @@ export interface Footballer {
   controlled?: boolean;
   /** Tick he set off for the tunnel at a run (caught short). He takes no further part. */
   boltAt?: number;
+  /** Taken by something that isn't football (stadium/story.ts): eating the dead, a hug, a dance, his shorts down, a kiss,
+   *  the secret couple. He goes to (x, y) and stays there till `until`, facing `with` if there is one; the view draws `kind`. */
+  pose?: { kind: "eat" | "hug" | "dance" | "flash" | "kiss" | "sex"; until: number; x: number; y: number; with?: Id };
   /** Squaring up to somebody (an opponent, the referee) at the next stoppage, until this tick. */
   beefWith?: Id;
   beefUntil?: number;

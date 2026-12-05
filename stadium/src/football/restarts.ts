@@ -3,7 +3,7 @@ import { chance, rnd, rndRange } from "../core/rng";
 import type { Actor, WorldState } from "../core/types";
 import { clamp } from "../core/vec";
 import type { World } from "../core/world";
-import { bestPass, chasingPrey, defying, offsideLine, slotTarget, steer, unfinished } from "./ai";
+import { bestPass, chasingPrey, defying, offsideLine, posed, slotTarget, steer, unfinished } from "./ai";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import type { MatchState, Restart, RestartType, TeamIdx } from "./types";
@@ -288,6 +288,8 @@ export function stepRestart(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick, r = m.restart!;
   if ((tick & 7) === 0 || tick === r.readyAt) setTargets(w, m, r);
   for (const t of [0, 1] as TeamIdx[]) for (const a of playing(s, m, t)) {
+    // At something that isn't football (stadium/story.ts): he carries on with that too.
+    if (a.fb!.pose && posed(w, m, a)) continue;
     // In the air, celebrating or in the crowd (prep.ts): he carries on with that.
     if ((a.fb!.leap || a.fb!.partyKind || a.fb!.orbitUntil !== undefined) && stepBusy(w, m, a)) continue;
     // Shown a card and going for the referee instead of to his place (ai.ts defying).

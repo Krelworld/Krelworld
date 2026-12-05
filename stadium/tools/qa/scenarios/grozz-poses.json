@@ -3,7 +3,7 @@
  "seed": "qa-brawl",
  "about": "Grozz's eight weapon blows, each held at three points (wind-up, impact, follow-through), facing west, on a cleared bit of street. Rendering only; grozz-weapons.json plays the real blows.",
  "everyMs": 600000,
- "maxShots": 40,
+ "maxShots": 45,
  "steps": [
   {
    "do": "wait",
@@ -456,6 +456,134 @@
   {
    "do": "eval",
    "js": "return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pint_glass','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).find(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hidden&&!(x.downUntil>sc.s.tick)); f.x=pc.x-1.2; f.y=pc.y+0.4; window.__one=f.id; return 'staged melee pint_glass '+f.id"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; t.x=pc.x-1.2; t.y=pc.y+0.4; t.downUntil=0; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1200) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); return 'melee '+JSON.stringify(sc.lunge.get(pc.id)&&sc.lunge.get(pc.id).wb)"
+  },
+  {
+   "do": "wait",
+   "s": 0.42
+  },
+  {
+   "do": "shot",
+   "name": "melee-pintglass"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('corner_flag','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).find(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hidden&&!(x.downUntil>sc.s.tick)); f.x=pc.x-1.2; f.y=pc.y+0.4; window.__one=f.id; return 'staged melee corner_flag '+f.id"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; t.x=pc.x-1.2; t.y=pc.y+0.4; t.downUntil=0; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1200) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); return 'melee '+JSON.stringify(sc.lunge.get(pc.id)&&sc.lunge.get(pc.id).wb)"
+  },
+  {
+   "do": "wait",
+   "s": 0.42
+  },
+  {
+   "do": "shot",
+   "name": "melee-cornerflag"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('wrench','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).find(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hidden&&!(x.downUntil>sc.s.tick)); f.x=pc.x-1.2; f.y=pc.y+0.4; window.__one=f.id; return 'staged melee wrench '+f.id"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; t.x=pc.x-1.2; t.y=pc.y+0.4; t.downUntil=0; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1200) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); return 'melee '+JSON.stringify(sc.lunge.get(pc.id)&&sc.lunge.get(pc.id).wb)"
+  },
+  {
+   "do": "wait",
+   "s": 0.42
+  },
+  {
+   "do": "shot",
+   "name": "melee-wrench"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pool_cue','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).find(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hidden&&!(x.downUntil>sc.s.tick)); f.x=pc.x-1.2; f.y=pc.y+0.4; window.__one=f.id; return 'staged melee pool_cue '+f.id"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; t.x=pc.x-1.2; t.y=pc.y+0.4; t.downUntil=0; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1200) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); return 'melee '+JSON.stringify(sc.lunge.get(pc.id)&&sc.lunge.get(pc.id).wb)"
+  },
+  {
+   "do": "wait",
+   "s": 0.42
+  },
+  {
+   "do": "shot",
+   "name": "melee-poolcue"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)"
   }
  ]
 }

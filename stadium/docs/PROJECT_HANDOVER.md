@@ -3,6 +3,54 @@
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 
+## WP8p: the match made worth watching (5 Dec; work branch; NOT deployed yet)
+
+**Owner, 5 Dec:** "continue on the other work"; the match fun audit approved ("Ok": build the best, film, deploy,
+send him the list to veto). The audit (`scratchpad match-fun-audit.md`, 14 proposals) found a clean match a
+screensaver: a fixed 34 m view, a 3 px ball, 79% of 1x time with no line in the last 4 s, no shot ever shown.
+
+Built by the lead session and two helpers (worktree branches merged: VAR, stretchers). Emulated phone only
+(iPhone 13 size, 3D); nothing heard; nothing on a real device.
+
+- **The booth fills the silence with the day** (`booth.ts` `FILLER_AFTER` 20, `FILLERS` 12, `NEWS_AFTER` 13;
+  `boothView.ts` passes `digest(w).facts`): in a lull it reads what Grozz did around the ground (`news_*`: alarm,
+  flares, breach, drinks, dog, mauled, bus, face, killed one/many, glass, riot, milk, ejected, player arrested,
+  exploding ball, streak), else sponsor reads, Scronson, Lenny, the fourth official. Filmed: fillers every 23-67 s
+  in a clean match (was a 48 s silence); no news in a clean day, correctly.
+- **Chances get a picture** (`broadcast.ts`, key `chance`, rank 2): a shot on target or the woodwork beyond
+  HL*0.35, at 1x or 2x, pushes in 2.6 s to 13-24 m between shooter and goal. Filmed at 1x: the shooter, the shot,
+  the keeper beaten, the net, the scorer's caption. Not at 4x (by design).
+- **A ball you can follow** (`stage.ts ball(d)`, `stadium.ts`): drawn up to 2x in wide shots, 0.62 in the net.
+- **A camera that breathes** (`stadium.ts seatW`, `seatWide()`): 34 m in midfield, easing to 23 m when the ball is
+  past HL*0.42. Filmed.
+- **Referee mode shows who the red card is for** (`sendoffMark`, `stage.ts card`): a red card floats by the man the
+  "Send off" button names. Filmed.
+- **The corner flag stays in the man** (`impaled`, `stage.ts flagIn`), pinned where he fell. Filmed.
+- **The ball hitting Grozz the referee** (`present.ts` `ball_hit_grozz_ref`; `booth.ts ABOUT_REF`): the booth
+  treats him as a referee who's been hit. Filmed ("That has hit the referee. Flush in the face.").
+- **No hole in the pitch** (`stage.ts farGround`/`farPrev`): changing the small ground copies' size threw the sheet
+  away and half the pitch went black for a moment when the camera breathed or pushed in (filmed twice); the old
+  sheet now stays up behind the new until it covers the view. Hole detector over the films: none since.
+- **VAR you can watch** (helper; `authority.ts CONDUCT_CHECKS` 18 checks, never twice a match, `stepMonitor`,
+  `VAR_MONITOR`; `prepView.ts drawVar`; `broadcast.ts` one line): red and blue lines through the body, the strap's
+  procedure ("CHECKING: WAS THE HEAD OFFSIDE"), the referee jogs to a pitchside monitor and draws the screen, then
+  the verdict. Movement only: the verdict, its reason and timing unchanged. `var_check` lines (2).
+- **Bodies stay down; the stretcher** (helper; `restarts.ts offField`, `stretchers.ts`, `api.ts removePlayer`): a
+  hurt man lies where he fell; two first-aiders (job `cleanup`: they witness nothing) roll him on and carry him to
+  the tunnel; on the KILL talk 45% they slip and drop him in the blood. The dead stay where they fall. Announcer:
+  "X has been carried off." 9 `injury_off`, 3 `stretcher_dropped` lines. `test/stretcher.test.ts`. The ball off a
+  first-aider is not news.
+
+Tests (one file at a time): stretcher, booth, broadcast, football, special, refkill, aftermath, atrocity, blades,
+refmode, scrapper, streak, varraid pass. **`balls` "an untouched match is the same match" fails, and fails the same
+on the deployed commit `d55ec82d`: not this package's; open.** 2,336 utterances recorded (~7k characters today).
+
+Not built from the audit (for the owner to veto or choose): 8 Portugal "terrified"; 9 a longer invasion; 10 seat
+actions; 11 face props; 12 a half-time studio; 13 referee-mode procedure.
+
+Open: the stretcher has no broadcast shot (seen small from the seat); first-aiders pass through the hoardings by the
+tunnel for a moment; the VAR referee's jog to the monitor is off camera; the push-in is not used at 4x.
+
 ## WP8o: speed that sticks, the streak, match events and commentary, weapons for footballers, doors, the evening (4 Dec, late; DEPLOYED `e35e0110cf`)
 
 Built by the lead session and four helpers (worktree branches merged: camera/speed, events, streak, evening, doors).

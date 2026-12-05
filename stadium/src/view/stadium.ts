@@ -2997,12 +2997,16 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** A chain Grozz set off, named like a TV graphic as it grows ("KEG → DRAYMAN GOES AFTER IT → …"). */
   chainTimer = 0;
-  chainStrap(links: string[], label?: string, tries = 0) {
+  chainSeq = 0;
+  chainStrap(links: string[], label?: string, tries = 0, seq = 0) {
     if (links.length < 2) return;
-    if (this.boothHolds() && tries < 8) { setTimeout(() => this.chainStrap(links, label, tries + 1), 1500); return; }
+    // (Only the newest waits its turn: one held back behind the commentators came up ten seconds late, saying the decoy
+    // was in play over England's goal at the other end. Film, 5 Dec.)
+    if (tries === 0) seq = ++this.chainSeq; else if (seq !== this.chainSeq) return;
+    if (this.boothHolds() && tries < 8) { setTimeout(() => this.chainStrap(links, label, tries + 1, seq), 1500); return; }
     // (Not over a cut-away's caption: one piece of writing at a time. It waits for the picture to come back.)
-    if (this.sceneOn && tries < 12) { setTimeout(() => this.chainStrap(links, label, tries + 1), 700); return; }
-    if (this.hands?.fighting && tries < 12) { setTimeout(() => this.chainStrap(links, label, tries + 1), 800); return; }
+    if (this.sceneOn && tries < 12) { setTimeout(() => this.chainStrap(links, label, tries + 1, seq), 700); return; }
+    if (this.hands?.fighting && tries < 12) { setTimeout(() => this.chainStrap(links, label, tries + 1, seq), 800); return; }
     const el = $("chainStrap");
     // Short: how long it's got, and the last two links (the whole thing is in the replay and the paper).
     const shown = label ? links : links.slice(-1);

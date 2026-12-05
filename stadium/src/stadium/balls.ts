@@ -392,7 +392,8 @@ export function installBallsWatch(w: World): void {
       case "fb_decoy_ruled": {
         // The referee, over at the corner flag, tells them; and the side that kept the real ball have it to themselves.
         const sec = s.match?.second, side = e.team ?? sec?.team ?? 1, ref = e.official ? s.actors[e.official] : undefined;
-        if (ref) { const n = (b.decoyRuled = (b.decoyRuled ?? 0) + 1) - 1; say(w, ref, refLine(w, side, n), 4.5); }
+        // (Staged: he stands and says it, and it's a line that matters, not crowd chatter the view leaves out.)
+        if (ref) { const n = (b.decoyRuled = (b.decoyRuled ?? 0) + 1) - 1; say(w, ref, refLine(w, side, n), 4.5); if (ref.npc) ref.npc.staged = tick + 270; }
         if (b.live) linkCause(w, b.live.cause, `NO GOAL. ${teamName(w, other(side)).toUpperCase()} HAVE THE REAL BALL TO THEMSELVES`, sec ? { x: sec.x, y: sec.y } : undefined, "process");
         break;
       }

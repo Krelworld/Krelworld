@@ -147,6 +147,8 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
     else if (!pc.hand) spawnItem(s, d, { k: "hand", a: pc.id });
     else if (def.size === "small") spawnItem(s, d, { k: "pocket", a: pc.id });
   }
+  // The first match is guided (guide.ts): a Next line and an arrow down the prime route.
+  if (campaign.fixture === 0) st.flags.guided = 1;
   // Fame travels. A known face is barred before he arrives, and stewards have his description.
   if (campaign.notoriety >= 1) {
     st.banned.push(pc.faceId);

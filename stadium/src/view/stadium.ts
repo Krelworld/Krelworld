@@ -70,6 +70,7 @@ import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
 import { inDrag as inDragSim } from "../stadium/drag";
 import { lured } from "../stadium/lure";
+import { nextStep } from "../stadium/guide";
 import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
@@ -1693,14 +1694,18 @@ export class StadiumScene extends Phaser.Scene {
   planAt = 0; planHtml = ""; planBigUntil = 0; planLine = ""; planLineUntil = 0; fstHtml = "";
   updatePlan(now: number): void {
     const el = $("plan"), st = this.s.stadium!, pc = this.pc;
-    if (!st.missions || !PACE.calm || !pc || !this.started) { el.hidden = true; return; }
+    if (!st.missions || !PACE.calm || !pc || !this.started) { el.hidden = true; $("guideArrow").hidden = true; return; }
+    this.guideArrow(pc);
     if (now - this.planAt < 250) return;
     this.planAt = now;
     if (!this.planBigUntil) this.planBigUntil = now + 10000;
-    const [gin, gwin] = objectives(this.w), cur = gin.done || this.s.match!.phase !== "pre" ? gwin : gin;
+    const [gin, gwin] = objectives(this.w); let cur = gin.done || this.s.match!.phase !== "pre" ? gwin : gin;
     // (Compared without the clock: "Kick-off in 3:58" changing every second kept the line up for four minutes over the
     // play. Owner, 4 Dec: "the visual noise text that lingers on screen when you enter the stadium". It says its piece
     // once, for six seconds, and comes back only when something has really changed.)
+    // (The first match is guided, guide.ts: while there's a step, it is the line, and it stays.)
+    const step = nextStep(this.w);
+    if (step && cur === gin) cur = { ...cur, line: `Next: ${step.text}` };
     const said = cur.line.replace(/\d+:\d\d/g, "#");
     if (said !== this.planLine) { this.planLine = said; this.planLineUntil = now + 6000; }
     // (The score is on the scoreboard a finger's width above: the line under it says only what to make of it.
@@ -1716,7 +1721,7 @@ export class StadiumScene extends Phaser.Scene {
     const tip = !this.lookedOnce && this.s.tick < 60 * 12 && now < this.planLineUntil;
     if (tip) this.tipInPlan = true;
     const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
-    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
+    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil || !!step) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
     if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
     el.classList.toggle("big", big);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
@@ -1727,6 +1732,22 @@ export class StadiumScene extends Phaser.Scene {
     const fh = bs.map((b) => `<button class="${b.team === undefined ? "ref" : `t${b.team}`}" data-fst="${esc(b.text)}">${b.team === undefined ? "" : esc(this.s.match!.teams[b.team].short) + " "}${esc(b.short)}</button>`).join("");
     if (fh !== this.fstHtml) { this.fstHtml = fh; fEl.innerHTML = fh; }
     fEl.hidden = !fh || this.sceneOn;
+  }
+  /** The guide's arrow (guide.ts): at the edge of the screen, pointing at the next thing while it's off screen. */
+  guideArrow(pc: Actor): void {
+    const el = $("guideArrow"), step = this.sceneOn || this.sheetKind ? null : nextStep(this.w);
+    if (!step?.at) { el.hidden = true; return; }
+    const P = this.P, cam = this.cameras.main, v = cam.worldView;
+    const tx = P.sx(step.at.x, step.at.y), ty = P.sy(step.at.x, step.at.y);
+    const inside = tx > v.x + 20 && tx < v.right - 20 && ty > v.y + 40 && ty < v.bottom - 20;
+    if (inside) { el.hidden = true; return; }
+    const cx = (v.x + v.right) / 2, cy = (v.y + v.bottom) / 2, a = Math.atan2(ty - cy, tx - cx);
+    const W = window.innerWidth, H = window.innerHeight, mx = W / 2 - 30, my = H / 2 - 90;
+    const k = Math.min(mx / Math.max(1e-6, Math.abs(Math.cos(a))), my / Math.max(1e-6, Math.abs(Math.sin(a))));
+    el.style.left = `${W / 2 + Math.cos(a) * k - 18}px`; el.style.top = `${H / 2 + 20 + Math.sin(a) * k - 18}px`;
+    el.style.transform = `rotate(${a}rad)`;
+    el.hidden = false;
+    void pc;
   }
   missionEvent(e: any): void {
     switch (e.type) {

@@ -100,6 +100,7 @@ function spatter(cx: CanvasRenderingContext2D, cv: HTMLCanvasElement, C: number,
  *  NE, N, NW, W, SW: across for standing, down the rows for animations). A face that's turned
  *  away gets no moustache; a wig is all you see from behind. */
 function dressHead(cx: CanvasRenderingContext2D, cv: HTMLCanvasElement, sheet: string, rc: Recolour, C: number): void {
+  const weapon = /^w(hammer|wrench|brick|bottle|glass|chair|cue|flag)$/.test(sheet);
   if (rc.tache === undefined && rc.wig === undefined && rc.bald === undefined && rc.mask === undefined) return;
   const img = cx.getImageData(0, 0, cv.width, cv.height), d = img.data, W = cv.width;
   const cols = Math.floor(cv.width / C), rows = Math.floor(cv.height / C);
@@ -114,10 +115,23 @@ function dressHead(cx: CanvasRenderingContext2D, cv: HTMLCanvasElement, sheet: s
     // Lying down (the back half of a fall): the head's not at the top any more; leave it.
     if (sheet === "fall" && col >= 4) continue;
     const x0 = col * C, y0 = row * C;
-    let top = -1;
-    for (let y = y0; y < y0 + C && top < 0; y++) for (let x = x0; x < x0 + C; x++) if (op(x, y)) { top = y; break; }
+    let top = -1, xa = x0, xb = x0 + C;
+    if (weapon) {
+      // A weapon swung over his head is the top of the picture, not his head: find the head by its skin instead,
+      // the first row of it with skin under it for a few rows, and look only either side of it.
+      const skin = (x: number, y: number) => { const i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        return d[i + 3] > 100 && r > 120 && g > r * 0.45 && g < r * 0.8 && b > r * 0.3 && b < g; };
+      const mid = (y: number) => { let n = 0, sx = 0; for (let x = x0; x < x0 + C; x++) if (skin(x, y)) { n++; sx += x; } return n >= 3 ? sx / n : -1; };
+      for (let y = y0; y < y0 + C - 8 && top < 0; y++) {
+        const m = mid(y); if (m < 0) continue;
+        let ok = true; for (let k = 2; k <= 6 && ok; k += 2) { const m2 = mid(y + k); if (m2 < 0 || Math.abs(m2 - m) > 6) ok = false; }
+        if (ok) { top = y; xa = Math.max(x0, Math.round(m) - 13); xb = Math.min(x0 + C, Math.round(m) + 14); }
+      }
+    } else for (let y = y0; y < y0 + C && top < 0; y++) for (let x = x0; x < x0 + C; x++) if (op(x, y)) { top = y; break; }
     if (top < 0) continue;
-    const span = (y: number) => { let l = -1, r = -1; for (let x = x0; x < x0 + C; x++) if (op(x, y)) { if (l < 0) l = x; r = x; } return [l, r]; };
+    // (The head's own outline sits a row or two above its first skin.)
+    if (weapon && top > y0) for (let x = xa; x < xb; x++) if (op(x, top - 1)) { top--; break; }
+    const span = (y: number) => { let l = -1, r = -1; for (let x = xa; x < xb; x++) if (op(x, y)) { if (l < 0) l = x; r = x; } return [l, r]; };
     const [hl, hr] = span(top + 6), hc = (hl + hr) / 2, hw = hr - hl;
     if (hl < 0 || hw > 26) continue;
     const front = dir === 0 || dir === 1 || dir === 7, back = dir === 3 || dir === 4 || dir === 5;
@@ -540,7 +554,7 @@ export class SpriteBank {
     }
     // (Grozz's weapon blows are drawn bald already, and the weapon is often the highest thing in the frame: what is
     // painted on the top of a head would go on the hammer. A wig or a stick-on face is off for the half-second of one.)
-    if (!/^w(hammer|wrench|brick|bottle|glass|chair|cue|flag)$/.test(sheet)) dressHead(cx, cv, sheet, rc, cellOf(base));
+    dressHead(cx, cv, sheet, rc, cellOf(base));
     if (rc.blood) spatter(cx, cv, cellOf(base), sheet);
     return cv;
   }

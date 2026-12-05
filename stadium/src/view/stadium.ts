@@ -3280,7 +3280,7 @@ export class StadiumScene extends Phaser.Scene {
     const pc = this.pc, it = pc?.hand ? this.s.items[pc.hand] : undefined, wb = it ? GROZZ_WEAPON[it.def] : undefined;
     if (!pc || !wb) return null;
     const { base, rc } = this.spriteFor(pc);
-    if (base !== "fan" || !this.bank.sheetReady(this.bank.variant(base, rc), wb.sheet, true)) return null;
+    if ((base !== "fan" && base !== "fandress") || !this.bank.sheetReady(this.bank.variant(base, rc), wb.sheet, true)) return null;
     return this.ultraWas ? { ...wb, ms: Math.round(wb.ms * 0.68) } : wb;
   }
   startCine(ms: number, opts: { focus?: { x: number; y: number }; lead?: { x: number; y: number }; zoomAdd?: number; slow?: number; caption?: string }): void {
@@ -5484,7 +5484,7 @@ export class StadiumScene extends Phaser.Scene {
     }
     const now = performance.now(), has = (sheet: string) => this.bank.sheetReady(key, sheet, a.id === this.s.stadium!.pc);
     // (His weapon's blow is fetched and painted while it is in his hand, so the first swing is already the weapon's.)
-    if (a.id === this.s.stadium!.pc && a.hand && base === "fan") { const wb0 = GROZZ_WEAPON[this.s.items[a.hand]?.def ?? ""]; if (wb0) has(wb0.sheet); }
+    if (a.id === this.s.stadium!.pc && a.hand && (base === "fan" || base === "fandress")) { const wb0 = GROZZ_WEAPON[this.s.items[a.hand]?.def ?? ""]; if (wb0) has(wb0.sheet); }
     if (a.chute || a.roof) {
       // Hanging in the harness (or standing on the roof edge): upright, facing where he's headed.
       sp.setTexture(`${key}-rot`, a.chute ? 0 : 4).setAngle(a.chute ? Math.sin(tick * 0.05) * 6 : 0).setOrigin(0.5, feetOf(base) / cellOf(base)).setCrop().setPosition(x, y).clearTint();

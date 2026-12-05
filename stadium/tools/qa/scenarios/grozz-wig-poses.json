@@ -1,0 +1,309 @@
+{
+ "name": "grozz-wig-poses",
+ "seed": "qa-brawl",
+ "about": "Grozz's weapon blows in the long wig and moustache, in his own clothes and in the dress: the hair and tache must stay on his head through the swing.",
+ "everyMs": 600000,
+ "maxShots": 30,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; try{sc.closeSheet()}catch(e){}; return 'ok'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('long_wig','head'); wear('moustache','face');window.__give('hammer','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged fan hammer '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-hammer-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-hammer-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('long_wig','head'); wear('moustache','face');window.__give('chair','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged fan chair '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-chair-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-chair-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('long_wig','head'); wear('moustache','face');window.__give('bottle','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged fan bottle '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-bottle-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-bottle-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('long_wig','head'); wear('moustache','face');window.__give('pool_cue','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged fan pool_cue '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-poolcue-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "fan-poolcue-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('dress','outer');wear('long_wig','head'); wear('moustache','face');window.__give('hammer','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged dress hammer '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-hammer-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-hammer-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('dress','outer');wear('long_wig','head'); wear('moustache','face');window.__give('chair','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged dress chair '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-chair-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-chair-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('dress','outer');wear('long_wig','head'); wear('moustache','face');window.__give('bottle','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged dress bottle '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-bottle-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-bottle-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; const wear=(def,slot)=>{const id=window.__give(def); const it=sc.s.items[id]; pc.pockets=pc.pockets.filter(x=>x!==id); const old=pc.worn[slot]; if(old) sc.s.items[old].loc={k:'gone'}; it.loc={k:'worn',a:pc.id,slot}; pc.worn[slot]=id;};wear('dress','outer');wear('long_wig','head'); wear('moustache','face');window.__give('pool_cue','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged dress pool_cue '+sc.spriteFor(pc).base"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-poolcue-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "dress-poolcue-62"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  }
+ ]
+}

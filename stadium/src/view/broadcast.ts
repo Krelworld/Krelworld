@@ -185,6 +185,16 @@ export class Broadcast {
     // (A man walking off or carried off: if the ball goes at goal meanwhile, back to the ball. The tunnel was on
     // screen under "Skewed away from goal". Critic, 3 Dec.)
     if (this.plan && /^(removed|injury_off|bolted)/.test(this.plan.key) && /^fb_(shot|miss|save|woodwork|block|goal|assault|foul)$/.test(e.type)) this.release(now, false);
+    // A chance (fun audit, 5 Dec: in a clean match nothing was ever close; a shot and a save were specks): a shot on
+    // target or one off the woodwork, the shooter and the goal in one picture, while the ball goes. Not at 4x.
+    const chanceBy = speed < 4 && ((e.type === "fb_shot" && e.onTarget && e.kind !== "penalty") || e.type === "fb_woodwork") && typeof e.by === "string" ? w.state.actors[e.by] : undefined;
+    if (chanceBy && (!c0 || c0.rank < 2) && Math.abs(chanceBy.x) > HL * 0.35) {
+      if (this.plan?.key === "chance") { this.plan.until = Math.max(this.plan.until, now + 1800); return; }
+      if (this.plan || now < this.quietUntil || now - this.cutAt < 2000) return;
+      const gx = Math.sign(chanceBy.x) * HL, d = Math.abs(gx - chanceBy.x);
+      this.begin(now, { key: "chance", rank: 2 }, [{ at: { x: (chanceBy.x + gx) / 2 + Math.sign(gx) * 1.5, y: chanceBy.y * 0.5 }, span: Math.min(24, Math.max(13, d * 0.9 + 6)), ms: 2600 }], [chanceBy.id], "", 0);
+      return;
+    }
     if (!c0 || c0.rank < 2) return;
     // A blow: the first, and then one every quarter of a minute, shown close whatever else is on; the rest when
     // there's nothing better, like any heavy challenge. (Not at 4x: a punch is not what the speed comes down for.)

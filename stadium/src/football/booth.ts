@@ -85,7 +85,7 @@ const FALLBACK: Record<string, string> = {
 const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
 /** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
 const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill)/;
-const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 45, FILLERS = 5;
+const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 20, FILLERS = 12, NEWS_AFTER = 13;
 
 interface Waiting extends Cue { at: number; until: number; again?: boolean }
 
@@ -99,6 +99,8 @@ export class Booth {
   private used = new Set<string>();
   private weird = 0;
   private fillers = 0;
+  /** The day's news already read out (reports from around the ground). */
+  private newsSaid = new Set<string>();
   /** Exchanges heard, oldest first, across matches (the view saves it). */
   recent: string[];
   /** What happened to every cue, for the tests and the QA log. */
@@ -156,7 +158,8 @@ export class Booth {
   }
 
   /** Once a frame (or a tick). `live`: the ball is in play, so a long silence may be filled. */
-  tick(now: number, live = false): void {
+  /** `news`: what has happened around the ground today, as commentary keys (`news_<fact>`), the newest worth saying first. */
+  tick(now: number, live = false, news?: () => string[]): void {
     for (const q of this.queue) if (q.until < now) this.log.push({ key: q.key, rank: q.rank, at: q.at, dropped: "expired", obvious: obvious(q) });
     this.queue = this.queue.filter((q) => q.until >= now);
     const top = this.queue.reduce<Waiting | null>((b, q) => (!b || q.rank > b.rank || (q.rank === b.rank && q.at < b.at) ? q : b), null);
@@ -189,7 +192,14 @@ export class Booth {
       // The killing has been called and the booth has gone quiet: they try to carry on. (Whether or not the ball is in
       // play: after a killing it seldom is. Film, 4 Dec: never heard, the restart and the VAR check took the window.)
       if (this.carryDue && now - this.killAt > 5 && now - this.killAt < HOLD_AFTER_KILL + 4 && now - this.lastEnd > 1.4) { this.carryDue = false; this.carryAt = now; this.cue({ key: "after_kill", rank: 3, p: 1 }, now); return; }
-      if (live && this.fillers < FILLERS && now - Math.max(this.lastEnd, this.fillAt) > FILLER_AFTER + this.fillers * 25 && now - this.incidentAt > 25) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
+      // A lull: the day's news first, what he has done around the ground coming back as reports (fun audit, 5 Dec: the
+      // booth was silent 79% of a clean match); then the ordinary filler, sooner and more of it than before.
+      const quiet = now - Math.max(this.lastEnd, this.fillAt);
+      if (live && news && quiet > NEWS_AFTER && now - this.incidentAt > 12) {
+        const k = news().find((x) => !this.newsSaid.has(x) && !!this.bank.lines[x]?.length);
+        if (k) { this.newsSaid.add(k); this.fillAt = now; this.cue({ key: k, rank: 0 }, now); return; }
+      }
+      if (live && this.fillers < FILLERS && quiet > FILLER_AFTER + this.fillers * 8 && now - this.incidentAt > 20) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
       return;
     }
     this.queue = this.queue.filter((q) => q !== top);

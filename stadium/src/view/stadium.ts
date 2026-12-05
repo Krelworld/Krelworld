@@ -2046,11 +2046,14 @@ export class StadiumScene extends Phaser.Scene {
 
 
   /** Exploring: about 40 metres across. Sitting: the whole width of the pitch, like the telly. */
+  /** The seated picture's width: the zoom button's, or at the ordinary step the breathing one. */
+  seatW = 34;
+  seatWide(): number { return this.zoomLevel === 0 ? this.seatW : [34, 26, 60][Math.min(this.zoomLevel, 2)]; }
   targetZoom() {
     const w = this.scale.width, h = this.scale.height;
     // Sat watching: a TV camera on the ball, close enough to read the players (34 m across); the zoom
     // button steps in closer (26 m) or out to the whole pitch (60 m).
-    if (this.pc?.seated) { const wide = [34, 26, 60][Math.min(this.zoomLevel, 2)], sh = this.shotNow, span = ballsSeat(this)?.span ?? (sh ? sh.span + (wide - sh.span) * (sh.out ?? 0) : wide); return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
+    if (this.pc?.seated) { const wide = this.seatWide(), sh = this.shotNow, span = ballsSeat(this)?.span ?? (sh ? sh.span + (wide - sh.span) * (sh.out ?? 0) : wide); return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
     // Whole screen pixels per art pixel, so every pixel of the art is the same size; a bigger screen shows more.
     const steps = zoomSteps();
     if (this.cine && !this.pc?.seated) return Math.max(1, steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd);
@@ -4544,7 +4547,10 @@ export class StadiumScene extends Phaser.Scene {
     // Camera: follow the player; sitting down gives the TV view of the pitch.
     let tx: number, ty: number;
     if (pc?.seated) {
-      const two = ballsSeat(this), span = two?.span ?? [34, 26, 60][Math.min(this.zoomLevel, 2)], edge = two?.edge ?? Math.max(0, HL + 4 - span / 2);
+      // (The ordinary width breathes: in towards 23 m as the ball goes into a final third, back out in midfield, slowly.
+      // A whole half at 34 m was the main reason a clean match felt thin. Fun audit, 5 Dec.)
+      if (this.zoomLevel === 0) { const near = Math.abs(b.x) > HL * 0.42 ? 23 : 34, dt = Math.min(0.1, this.game.loop.delta / 1000); this.seatW += (near - this.seatW) * Math.min(1, dt * 0.55); }
+      const two = ballsSeat(this), span = two?.span ?? this.seatWide(), edge = two?.edge ?? Math.max(0, HL + 4 - span / 2);
       const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
       // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.
@@ -4826,12 +4832,15 @@ export class StadiumScene extends Phaser.Scene {
     if (dog?.visible && dg) st.blob(dg.x, dg.y, 1.05, 0.6);
     const b = s.match!.ball;
     // (In the net it is drawn twice the size: a true-size ball behind the netting was eight pixels on a phone. Film, 5 Dec.)
-    if (!ballsOwnBall(this)) st.ball(b.x, b.y, b.z, s.match!.phase === "goal_pause" && Math.abs(b.x) > HL ? 0.62 : 0.3);
+    // (And bigger the wider the picture: at the seated 34 m it was three pixels. Fun audit, 5 Dec.)
+    { const cm = this.cameras.main, across = cm.width / (cm.zoom * this.P.S), grow = Math.max(1, Math.min(2, across / 16));
+      if (!ballsOwnBall(this)) st.ball(b.x, b.y, b.z, s.match!.phase === "goal_pause" && Math.abs(b.x) > HL ? 0.62 : 0.3 * grow); }
     // The card up: for a booking, a couple of seconds; to a man who won't go, until he goes or it is too late.
     { const m = s.match!, df = m.defy && !m.defy.struck && s.tick < m.defy.until ? m.defy : null, now = performance.now();
       const rf = s.actors[df ? df.on : this.cardUp && now < this.cardUp.until ? this.cardUp.ref : ""];
       if (rf && !rf.dead && !rf.splat) st.card(rf.x, rf.y, df ? df.card !== "yellow" : !!this.cardUp?.red);
-      for (const f of this.impaled.values()) st.flagIn(f.x, f.y, f.lean); }
+      for (const f of this.impaled.values()) st.flagIn(f.x, f.y, f.lean);
+      const mk = this.sendoffMark ? s.actors[this.sendoffMark] : undefined; if (mk && !mk.dead) st.card(mk.x, mk.y, true); }
     // Rain where the picture is, not where he is: a cut to a room indoors is dry.
     const cf = this.cine?.focus, ch = cf ? areaAt(cf.x, cf.y) : null;
     const wet = cf ? !!(ch?.outside || ch?.seats || ch?.pitch) && !inB(cf.x, cf.y) : this.outdoorsNow && !this.roomShown;
@@ -6396,16 +6405,19 @@ export class StadiumScene extends Phaser.Scene {
     const w = held && hasProp(held, "weapon");
     return { label: `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Punch"} ${personName(t)}`, priority: 1, action: { verb: "strike", ...base } };
   }
-  refOpts: Option[] = []; refKey = "";
+  refOpts: Option[] = []; refKey = ""; sendoffMark = "";
   refMode(rulings: Option[]): void {
     const el = $("refBar"), on = rulings.length > 0 && !this.cine && !this.sceneOn;
     document.body.classList.toggle("refmode", on);
-    if (!on) { if (!el.hidden) el.hidden = true; this.refKey = ""; return; }
+    if (!on) { if (!el.hidden) el.hidden = true; this.refKey = ""; this.sendoffMark = ""; return; }
     const by = (arg: string) => rulings.find((o) => o.action!.arg === arg);
     // Three at most: a goal to give or take back comes first when there is one; then the penalty and the red card.
     const m = this.s.match!, goalLately = !!this.s.stadium!.flags.lastOppGoal && this.s.tick - this.s.stadium!.flags.lastOppGoal < 60 * 40;
     const pick = [by("give"), goalLately ? by("disallow") : undefined, by("penalty"), by("sendoff"), by("halftime") ?? by("fulltime")].filter((o): o is Option => !!o).slice(0, 4);
     this.refOpts = pick;
+    // (The man the red-card button names, marked on the pitch with a card over his head: the name changed seven times in
+    // seventy seconds and nothing said which man it meant. Fun audit, 5 Dec.)
+    { const so = by("sendoff")?.action?.target; this.sendoffMark = so && so.k === "actor" ? so.id : ""; }
     const lab = (o: Option) => { const a = o.action!.arg; return a === "penalty" ? ["pen", "Penalty to England"] : a === "sendoff" ? ["red", o.label.replace(/^Send off /, "Send off: ")] : a === "disallow" ? ["no", "No goal"] : a === "give" ? ["yes", "Goal: England"] : a === "fulltime" ? ["no", "Full time"] : ["no", "Half-time"]; };
     const key = pick.map((o) => o.label).join("|");
     if (key !== this.refKey) { this.refKey = key; el.innerHTML = pick.map((o, i) => { const [c, t] = lab(o); return `<button class="${c}" data-ref="${i}">${esc(t)}</button>`; }).join(""); }

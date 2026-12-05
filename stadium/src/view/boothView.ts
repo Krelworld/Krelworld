@@ -4,6 +4,7 @@
 import type { World } from "../core/world";
 import { Booth, parseBank, type Said } from "../football/booth";
 import { areaAt } from "../stadium/layout";
+import { digest } from "../stadium/aftermath";
 import type { Clip } from "./audio";
 import { guarded } from "./health";
 import type { StadiumScene } from "./stadium";
@@ -30,10 +31,12 @@ export class BoothView {
     this.off = w.bus.on(guarded("booth", (e) => this.booth.hear(e, w, now())));
   }
   stop(): void { this.off(); this.booth.hush(); }
+  /** What has happened around the ground, as the booth's report keys (the same facts as the evening news). */
+  private news = (): string[] => { try { return digest(this.w).facts.map((f) => `news_${f}`); } catch { return []; } };
   /** Once a frame. */
   frame(): void {
     const m = this.w.state.match;
-    this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending);
+    this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending, this.news);
   }
   /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */
   cue(key: string, onlyIfQuiet = false): void { if (!onlyIfQuiet || !this.booth.busy) this.booth.cue({ key, rank: 5 }, now()); }

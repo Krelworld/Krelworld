@@ -113,20 +113,20 @@ test("the broadcast camera: one shot at a time, only a higher rank replaces it, 
   m.ball.x = HL + 0.5; m.ball.y = 2;
   bc.hear({ type: "fb_goal", t: 0, team: 0, by: eng[3].id, legit: true }, w, 1400, 1, true);
   s = bc.frame(w, 1500, true)!;
-  assert.ok(Math.abs(s.x - (HL + 0.2)) < 0.01 && Math.abs(s.y - 2) < 0.01 && s.span <= 8, `the net first: ${JSON.stringify(s)}`);
-  s = bc.frame(w, 1400 + 1300, true)!;
+  assert.ok(Math.abs(s.x - (HL + 0.6)) < 0.01 && Math.abs(s.y - 2) < 0.01 && s.span <= 6, `the net first: ${JSON.stringify(s)}`);
+  s = bc.frame(w, 1400 + 1800, true)!;
   assert.ok(Math.hypot(s.x - eng[3].x, s.y - eng[3].y) < 0.01, "then the scorer");
-  s = bc.frame(w, 1400 + 1200 + 3500 + 100, true)!;
+  s = bc.frame(w, 1400 + 1700 + 3800 + 100, true)!;
   assert.ok(Math.abs(Math.abs(s.y) - (HW + 5)) < 0.01 && s.span > 18, "then the stand");
   // (Then it pulls back off the stand: broadcast.ts release.)
-  bc.frame(w, 1400 + 1200 + 3500 + 1500 + 50, true);
+  bc.frame(w, 1400 + 1700 + 3800 + 1500 + 50, true);
   // The visitors score: the net, their scorer, then England's keeper.
   const opp = Object.values(w.state.actors).find((a) => a.fb?.team === 1 && a.fb.role !== "GK")!;
   bc.hear({ type: "fb_goal", t: 0, team: 1, by: opp.id, legit: true }, w, 9000, 1, true);
   bc.frame(w, 9100, true);
-  s = bc.frame(w, 9000 + 1300, true)!;
+  s = bc.frame(w, 9000 + 1800, true)!;
   assert.ok(Math.hypot(s.x - opp.x, s.y - opp.y) < 0.01, `their scorer: ${JSON.stringify(s)} ${opp.x},${opp.y} ${JSON.stringify(bc.shown.slice(-2))}`);
-  s = bc.frame(w, 9000 + 1200 + 2700, true)!;
+  s = bc.frame(w, 9000 + 1700 + 2700, true)!;
   const gk = Object.values(w.state.actors).find((a) => a.fb?.team === 0 && a.fb.role === "GK")!;
   assert.ok(Math.hypot(s.x - gk.x, s.y - gk.y) < 0.01);
   assert.equal(bc.shown.filter((x) => !x.more).length, 3);

@@ -702,7 +702,15 @@
    "A: A scrappy passage. Neither side can keep it for long.",
    "A: England work it across the back. | B: They are looking for the gap. It is not there yet.",
    "A: The visitors are getting men behind the ball. | B: Organised. Somebody has to pull them out of position.",
-   "A: A battle in midfield at the moment. | B: Whoever wins that area usually wins the match."
+   "A: A battle in midfield at the moment. | B: Whoever wins that area usually wins the match.",
+   "A: This half is brought to you by Cash Kings. | B: Cash for gold. Cash for teeth. Cash for anything that comes out.",
+   "A: Scronson Flabbergast on the touchline. | B: He has not moved for twenty minutes. Somebody should check he is all right. Nobody is going to.",
+   "A: The England manager is writing something down. | B: It is a list. It is a long list. I would like to know whose names are on it.",
+   "[1] A: Krunch News would like to remind viewers that the stadium is a smoke-free environment. | B: The away end is on fire.",
+   "A: Lenny the Lion down by the corner flag. | B: Grown man in there. Thirty-two degrees. Not had a drink since Tuesday.",
+   "[1] A: The fourth official checking his board. | B: He has been checking it for some time. I think it has stopped working. I think he has.",
+   "A: A word for the groundstaff, who have done a magnificent job with the pitch. | B: They will have a busier evening than the players.",
+   "[2] A: Some lovely movement there. | B: I do not know what I am looking at any more. My wife has stopped ringing."
   ],
   "victory": [
    "A: The supporters are on the pitch. Flags everywhere. | B: You cannot begrudge them. They have waited a long time.",
@@ -1650,6 +1658,72 @@
   "assault_swing": [
    "A: He's broken it over him! Smashed it to bits across his back! | B: There's splinters in the centre circle. There's a man under the splinters.",
    "A: What a swing! Like a batsman, right across the shoulders! | B: He's gone down like a sack of spuds, and he's taken the linesman's flag with him."
+  ],
+  "news_alarm": [
+   "A: Reports of a fire alarm in the South concourse. Stewards are asking people to remain seated. | B: Nobody has remained seated.",
+   "A: The fire alarm is going off in one of the stands. | B: It's been going off since kick-off. Somebody keeps pulling it. You can see him. He's waving."
+  ],
+  "news_flares": [
+   "A: There has been a flare let off in the away end. | B: There has been a flare let off in a man, as I understand it.",
+   "A: Some pyrotechnics in the crowd. | B: The smoke is coming off a steward. He is still working."
+  ],
+  "news_breach": [
+   "A: We understand there has been a breach of the perimeter wall. | B: A breach. A hole. Somebody has gone through a wall to see a quarter-final.",
+   "A: Reports of a hole in the stadium wall. The police are looking at it. | B: They are looking at it as if it might do it again."
+  ],
+  "news_drinks": [
+   "A: Word reaches us that there may have been a problem with the drinks in the players' tunnel. | B: Somebody's been at the water. I wouldn't drink anything here. I've stopped my coffee. I had a sip.",
+   "A: A note has been passed to us about the half-time drinks. | B: It says do not drink the half-time drinks. It is underlined. Twice."
+  ],
+  "news_dog": [
+   "A: There are reports of a dog loose in the ground. | B: An XL bully. It has bitten a steward. The steward has been given a sticker.",
+   "A: A dog has been seen in the concourse. | B: It had a man's arm. Not in its mouth. Just. Carrying it."
+  ],
+  "news_mauled": [
+   "A: We are hearing that a man has been badly mauled by a dog outside the ground. | B: The dog has been described as friendly. By its owner. Who is here. Watching the match.",
+   "A: There has been a serious dog attack near the turnstiles. | B: The St John Ambulance have gone out with a stretcher and a bucket. Mainly the bucket."
+  ],
+  "news_bus": [
+   "A: Some news from outside: a coach has crashed near the ground. | B: The visitors' coach. Driven into a wall, I'm told. By a man in a hi-vis jacket who is not a driver.",
+   "A: There has been a road accident involving a team bus. | B: The police say they are not looking for anyone. They have said that without being asked."
+  ],
+  "news_face": [
+   "A: We have had a report that a man in the ground is wearing someone else's face. | B: Stewards have spoken to him. His ticket is valid. The face is not.",
+   "A: A strange one: a supporter has been seen wearing, and I am reading this, another man's face. | B: The other man has not come forward. He is not in a position to come forward."
+  ],
+  "news_killed_one": [
+   "A: I have to tell you there are reports of a death in the ground this afternoon. | B: The match goes on. I imagine he'd have wanted that. I imagine he'd have wanted a lot of things.",
+   "A: News reaching us of a fatality on the concourse. | B: The club have put out a statement. It says they are aware. That is the whole statement."
+  ],
+  "news_killed_many": [
+   "A: We are getting reports that several people have been killed in and around the ground. | B: Several. I asked how many. The man said several. Then he left.",
+   "A: The police have confirmed there have been a number of deaths at the stadium. | B: The match has not been stopped. Nobody has asked them to stop it. I am not going to be the first."
+  ],
+  "news_glass": [
+   "A: There has been glass thrown in the concourse. | B: Pint glasses. Into faces. The bars were told to use plastic. They'll look at it after the match.",
+   "A: A disturbance at one of the bars. | B: A man has been glassed for asking for a receipt."
+  ],
+  "news_riot": [
+   "A: There is trouble outside the ground. | B: There is a riot. I can hear it from here. It is louder than the match. It is better than the match.",
+   "A: We understand there is a disturbance in the streets around the stadium. | B: They have set fire to a lion. I hope it was not the real lion. I am told it was the real lion."
+  ],
+  "news_milk": [
+   "A: Reports from the home end of a, um. A disturbance involving milk. | B: Breast milk. I am told breast milk. I am not going to ask any follow-up questions.",
+   "A: Something has happened with milk in the home end. | B: I have the details. I am not going to read the details."
+  ],
+  "news_ejected": [
+   "A: Several supporters have been ejected from the ground today. | B: One of them came back in. Twice. Through the same wall.",
+   "A: The stewards have been busy. | B: They threw a man out for being drunk. Third drunkest in his row. The other two held his coat."
+  ],
+  "news_player_arrested": [
+   "A: We are hearing a player has been arrested. | B: In the tunnel. He had something on him. Says it was planted. They all say that. I believe him.",
+   "A: A footballer has been taken away by police during the match. | B: The manager has said he will not be commenting. He then commented for four minutes."
+  ],
+  "news_ball_exploding": [
+   "A: I am told the match ball earlier was, in some way, explosive. | B: FIFA say it passed every test. Nobody had tested whether it explodes. Now they will."
+  ],
+  "news_streak": [
+   "A: A streaker earlier this afternoon. | B: The stewards caught him. They had to. Nobody else wanted to be the one."
   ]
  },
  "tags": {

@@ -1,0 +1,145 @@
+{
+ "name": "funaudit-invader",
+ "seed": "funaudit-invader",
+ "about": "Fun audit 4: Grozz in his own clothes onto the pitch with a hammer: what he is offered near the ball and the players, a blow on one of theirs, then whatever comes for him, unscripted, for 40 s.",
+ "everyMs": 3000,
+ "maxShots": 80,
+ "film": true,
+ "filmFps": 4,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 3
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__L=[]; window.__S=[]; const T=()=>((performance.now()-window.__T0)/1000).toFixed(1); const nm=id=>id?(sc.s.actors[id]?.name||id):''; sc.w.bus.on(e=>{ if(!/^(fb_|killed|struck|impostor|ref_|two_refs|headsplat|mascot|arrest|custody|caught|streak|incident|ejected|chase)/.test(e.type)) return; if(/^fb_(pass|touch|kick|dribble)$/.test(e.type)) return; window.__L.push([T(), 'c'+((sc.s.match?.clock)|0), e.type, nm(e.by||e.actor), nm(e.on||e.who), e.kind||e.card||e.how||e.what||e.reason||e.key||e.why||''].join(' ')); }); const cam=sc.cameras.main, P=sc.P; window.__SI=setInterval(()=>{ const s=sc.s, m=s.match; if(!m) return; const v=cam.worldView; let on=0, ballOn=0; for(const id of [...m.teams[0].squad,...m.teams[1].squad]){ const a=s.actors[id]; if(!a||a.dead||a.fb?.status!=='playing') continue; const x=P.sx(a.x,a.y), y=P.sy(a.x,a.y); if(x>=v.x&&x<=v.right&&y>=v.y&&y<=v.bottom) on++; } const b=m.ball; if(b){ const x=P.sx(b.x,b.y), y=P.sy(b.x,b.y); ballOn=(x>=v.x&&x<=v.right&&y>=v.y&&y<=v.bottom)?1:0; } const tk=document.getElementById('ticker'); window.__S.push([+T(), s.tick, m.clock|0, m.score.join('-'), m.phase+(m.halted?'/H':''), sc.speed, sc.broadcast?.on?1:0, sc.broadcast?.slow?1:0, +cam.zoom.toFixed(2), +(v.width/32).toFixed(0), on, ballOn, (sc.tvCap||'').slice(0,60), (tk&&!tk.hidden?tk.textContent:'').slice(0,90), [...document.querySelectorAll('#refBar:not([hidden]) button')].map(x=>x.textContent).join('/')]); },500); return 'instrumented '+(window.__give('hammer','hand'),'hammer')"
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.s.match.ball; sc.pc.x=b.x+0.9; sc.pc.y=b.y+0.3; return 'by the ball'",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return 'opts@ball '+(sc.opts||[]).map(o=>o.label).join(' / ')",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "by-ball"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, m=s.match; const o=m.teams[1].squad.map(i=>s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK').sort((a,b)=>Math.hypot(a.x-sc.pc.x,a.y-sc.pc.y)-Math.hypot(b.x-sc.pc.x,b.y-sc.pc.y))[0]; sc.pc.x=o.x+0.8; sc.pc.y=o.y; window.__o=o.id; return 'beside '+o.name",
+   "ms": 150
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.s.actors[window.__o]; sc.pc.x=o.x+0.8; sc.pc.y=o.y; return 'opts@player '+(sc.opts||[]).map(x=>x.label).slice(0,10).join(' / ')",
+   "ms": 150
+  },
+  {
+   "do": "option",
+   "match": "Hit"
+  },
+  {
+   "do": "shot",
+   "name": "hit-0"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "hit-0.5"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "hit-1.5"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "hit-3.5"
+  },
+  {
+   "do": "eval",
+   "js": "const o=sc.s.actors[window.__o]; return 'target dead '+o.dead+' down '+(o.downUntil>sc.s.tick)+' opts '+(sc.opts||[]).map(x=>x.label).slice(0,8).join(' / ')"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "shot",
+   "name": "after-4"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "after-10"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "shot",
+   "name": "after-20"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "shot",
+   "name": "after-30"
+  },
+  {
+   "do": "eval",
+   "js": "return 'custody '+!!sc.s.stadium.custody+' heldBy '+sc.pc.heldBy+' wanted '+sc.s.stadium.wanted.length+' phase '+sc.s.match.phase+' halted '+sc.s.match.halted+' opts '+(sc.opts||[]).map(x=>x.label).slice(0,8).join(' / ')"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__SI); const C=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>[((e.ms-window.__T0)/1000).toFixed(1), e.who, e.key, e.rank, e.dur, e.heard, e.text]); return 'DUMP '+JSON.stringify({L:window.__L, S:window.__S, C, shown:(sc.broadcast?.shown||[]).filter(x=>x.at>=window.__T0).map(x=>[((x.at-window.__T0)/1000).toFixed(1),x.key,x.rank,x.more?1:0]), score:sc.s.match.score, clock:sc.s.match.clock})"
+  }
+ ]
+}

@@ -93,7 +93,7 @@ export function installBallOut(): void {
       const s = w.state;
       keep(w, a);
       const t = taker(w);
-      if (t) say(w, t, pick(s.rng.world, ["Keep it then, you fat ****!", "We've got another, you know!", "Unbelievable."]), 3);
+      if (t) say(w, t, pick(s.rng.world, ["Keep it then, you fat bastard!", "We've got another, you know!", "Unbelievable."]), 3);
       knockOn(w, undefined, "search", 0, "THE BALL COMES TO GROZZ", "UP HIS JUMPER");
       sendSteward(w, a, "The ball. Hand it over, sunshine.", "STEWARD COMES FOR THE BALL");
     },
@@ -144,7 +144,7 @@ export function stepBallOut(w: World): void {
       const held = tick - bo.t0, t = taker(w);
       if (held === 80 && t) say(w, t, pick(s.rng.world, ["Ball, mate!", "Over here, big man!", "Chuck it, then!"]), 2);
       if (held === 60 * 6) {
-        if (t) say(w, t, pick(s.rng.world, ["Give us the ball, you fat ****!", "Any time today!", "BALL!"]), 3);
+        if (t) say(w, t, pick(s.rng.world, ["Give us the ball, you fat bastard!", "Any time today!", "BALL!"]), 3);
         const ref = referee(w);
         if (ref) say(w, ref, "Come on, sir. Ball back, please.", 3);
         chainLink(w, "THE WHOLE MATCH WAITS ON GROZZ");

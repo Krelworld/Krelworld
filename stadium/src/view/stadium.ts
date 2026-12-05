@@ -61,7 +61,7 @@ import { RIG_IDS, RIGS, rigReady, type RigId } from "../stadium/rigs";
 import { drawPranks, prankEvent } from "./prankView";
 import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
-import { notebook, schemeOptions, schemeThings } from "../stadium/schemes";
+import { notebook, schemeOptions, schemeState, schemeThings } from "../stadium/schemes";
 import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
 import { badges, pending, setManState, setState, sideName } from "../stadium/fstates";
 import { scriptOn, scriptQuiet } from "../stadium/script";
@@ -524,7 +524,7 @@ export class StadiumScene extends Phaser.Scene {
   /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
   newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
     this.quickPending = false; this.hideDead?.(); this.hl.reset(); document.querySelector("#intro .goals2 li")?.classList.remove("done");
-    this.htSkipped = false; this.koSkipped = false; // (a new match has its own half-time to skip: it was skipped once in a sitting, and never again)
+    this.htSkipped = false; this.koSkipped = false; this.powderSaid = false; // (a new match has its own half-time to skip: it was skipped once in a sitting, and never again)
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     setPace({ kickoffAt, calm: true, soft: true });
@@ -941,7 +941,10 @@ export class StadiumScene extends Phaser.Scene {
         if (e.team === 0) { a.play("goal_roar", vol, { muffle, minGap: 2 }); if (this.pc?.seated && e.legit !== false) setTimeout(guarded("roar2", () => { if (this.pc?.seated && this.s.match?.phase === "goal_pause") { a.play("goal_roar", vol * 0.8, { muffle, minGap: 2 }); a.play("chant_eng", vol * 0.6, { muffle, minGap: 5 }); } }), 4500 / Math.max(1, Math.min(this.speed, 3))); }
         else { a.play("groan", vol, { muffle, minGap: 2 }); a.play("goal_roar", vol * 0.25, { muffle: 0.5, minGap: 0.1 }); }
         break;
-      case "fb_kickoff": case "fb_period_start": a.play("whistle", vol * 0.8, { muffle, minGap: 1 }); break;
+      case "fb_kickoff": case "fb_period_start": a.play("whistle", vol * 0.8, { muffle, minGap: 1 });
+        // (What he did, said at the whistle, not at 3-0: critic, 5 Dec. The win line keeps it after.)
+        if (e.type === "fb_period_start" && this.s.match?.period === 1 && !this.powderSaid && schemeState(this.w, "special")?.vars?.got_home) { this.powderSaid = true; this.stripLine("powder", "England have drunk your powder.", 4200); }
+        break;
       case "fb_rage": {
         // He's on his way to somebody: have the files for the blow here before he gets there (the first blow of
         // the match otherwise asks for them as it lands, and gets the lunge).
@@ -6611,6 +6614,7 @@ export class StadiumScene extends Phaser.Scene {
   skipPhase: string = "pre";
   htSkipped = false;
   koSkipped = false;
+  powderSaid = false;
   skipToKickoff(): void {
     const m = this.s.match, ht = m?.phase === "break" && m.period === 1;
     if ((m?.phase !== "pre" && !ht) || this.skipping) return;

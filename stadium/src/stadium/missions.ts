@@ -151,6 +151,8 @@ export function objectives(w: World): Objective[] {
     winLine = PACE.soft && !st.flags.koGo ? "Kick-off waits till you're in. Get at them first." : `Kick-off in ${mmss(left)}. Get at them before it starts.`;
     // Until he's used any of them: where matches get fixed (preparations.ts). The one hint there is.
     if (!meddled(w)) winLine = `${PACE.soft && !st.flags.koGo ? "Kick-off waits till you're in." : `Kick-off in ${mmss(left)}.`} ${FIX_HINT}`;
+    // (Guided, in and sat: the view skips to kick-off, so not "get at them" with nothing to get at them with. Critic, 5 Dec.)
+    if (st.flags.guided && inNow && pc?.seated) winLine = "You're in. Sit back: kick-off's coming.";
   } else if (m.phase === "finished" || m.phase === "shootout") {
     won = m.phase === "finished" && m.winner === 0;
     winLine = m.phase === "shootout" ? `${sc}. Penalties.` : won ? `${sc}. England win.` : `${sc}. England lose.`;

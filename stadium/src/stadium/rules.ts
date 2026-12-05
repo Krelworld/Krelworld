@@ -142,7 +142,9 @@ export function installRules(): void {
       const win = first ? 30 + Math.floor(rnd(r) * 16) : rnd(r) < 0.35 ? 1 + Math.floor(rnd(r) * 3) : 0;
       actor.money += win;
       w.bus.emit({ type: "fruit", t: w.state.tick, by: actor.id, reels: win >= 20 ? ["lion", "lion", "lion"] : ["bar", win ? "cherry" : "bell", "pint"], win, kicked: true });
-      crime(w, actor, "kicking the fruit machine", 1, undefined, false);
+      // (Guided, the guide sent him to boot it: no heat for it, or the next copper has a word at the turnstile and
+      // nothing on screen says why. Critic, 5 Dec. From the second play on, it counts.)
+      if (!(w.state.stadium!.flags.guided && actor.id === w.state.stadium!.pc)) crime(w, actor, "kicking the fruit machine", 1, undefined, false);
       const lan = Object.values(w.state.actors).find((a) => a.npc?.shop === "pub");
       if (lan && !lan.dead) grieve(w, lan, actor, 1);
     },

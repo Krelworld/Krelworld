@@ -5,28 +5,116 @@
  "everyMs": 3000,
  "maxShots": 160,
  "steps": [
-  {"do": "wait", "s": 3},
-  {"do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); window.__ev=[]; const t0=()=>sc.s.match?Math.round(sc.s.match.clock+(sc.s.match.period-1)*150):-1; sc.w.bus.on(e=>{ if(/^(story_|anarchy|fb_ref_killed|ref_replaced|fb_goal$|fb_match_end|ball_fired|fb_ball_exploded|fb_headstamp|killed)/.test(e.type)) window.__ev.push(t0()+'s '+e.type+(e.by&&sc.s.actors[e.by]?' by '+sc.s.actors[e.by].name:'')+(e.on&&sc.s.actors[e.on]?' on '+sc.s.actors[e.on].name:'')+(e.kind?' '+e.kind:'')); }); return 'hooked'"},
-  {"do": "eval", "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); return 'to kick-off'", "ms": 1500},
-  {"do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 6},
-  {"do": "option", "match": "Sit down"},
-  {"do": "until", "event": "fb_period_start", "max": 200, "speed": 4},
-  {"do": "eval", "js": "return window.__story({ pills: true, loved: true })"},
-  {"do": "speed", "n": 1},
-  {"do": "shot", "name": "kickoff"},
-  {"do": "wait", "s": 25},
-  {"do": "eval", "js": "const f=(k)=>sc.w.bus.emit({type:'ball_fired',t:sc.s.tick,kind:k,fx:0,fy:0,tx:0,ty:0,t1:sc.s.tick,restart:'kickoff',first:false}); f('chocolate'); return 'ball 1 (story count)'"},
-  {"do": "wait", "s": 30},
-  {"do": "eval", "js": "const f=(k)=>sc.w.bus.emit({type:'ball_fired',t:sc.s.tick,kind:k,fx:0,fy:0,tx:0,ty:0,t1:sc.s.tick,restart:'kickoff',first:false}); f('magnetic'); return 'ball 2 (story count)'"},
-  {"do": "wait", "s": 40},
-  {"do": "eval", "js": "const f=(k)=>sc.w.bus.emit({type:'ball_fired',t:sc.s.tick,kind:k,fx:0,fy:0,tx:0,ty:0,t1:sc.s.tick,restart:'kickoff',first:false}); f('exploding'); return 'ball 3 (story count)'"},
-  {"do": "wait", "s": 20},
-  {"do": "eval", "js": "const m=sc.s.match; const men=m.teams[1].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.slot!==0); const a=men[0]; if(!a) return 'nobody'; sc.w.bus.emit({type:'fb_ball_exploded',t:sc.s.tick,by:a.id,x:a.x,y:a.y,out:men.slice(0,3).map(x=>x.id),thrown:[]}); return 'bang by '+a.name"},
-  {"do": "wait", "s": 60},
-  {"do": "eval", "js": "return 'clock '+Math.round(sc.s.match.clock)+' period '+sc.s.match.period+' score '+sc.s.match.score.join('-')+'\\n'+window.__ev.join('\\n')"},
-  {"do": "until", "event": "fb_match_end", "max": 400},
-  {"do": "wait", "s": 3},
-  {"do": "shot", "name": "whistle"},
-  {"do": "eval", "js": "return 'score '+sc.s.match.score.join('-')+'\\n'+window.__ev.join('\\n')"}
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__ev=[]; const t0=()=>sc.s.match?Math.round(sc.s.match.clock+(sc.s.match.period-1)*150):-1; sc.w.bus.on(e=>{ if(/^(story_|anarchy|fb_ref_killed|ref_replaced|fb_goal$|fb_match_end|ball_fired|fb_ball_exploded|fb_headstamp|killed)/.test(e.type)) window.__ev.push(t0()+'s '+e.type+(e.by&&sc.s.actors[e.by]?' by '+sc.s.actors[e.by].name:'')+(e.on&&sc.s.actors[e.on]?' on '+sc.s.actors[e.on].name:'')+(e.kind?' '+e.kind:'')); }); return 'hooked'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 500 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "return 'seated '+!!sc.pc.seated"
+  },
+  {
+   "do": "eval",
+   "js": "return window.__story({ pills: true, loved: true })"
+  },
+  {
+   "do": "speed",
+   "n": 1
+  },
+  {
+   "do": "shot",
+   "name": "kickoff"
+  },
+  {
+   "do": "wait",
+   "s": 25
+  },
+  {
+   "do": "eval",
+   "js": "const f=(k)=>sc.w.bus.emit({type:'ball_fired',t:sc.s.tick,kind:k,fx:0,fy:0,tx:0,ty:0,t1:sc.s.tick,restart:'kickoff',first:false}); f('chocolate'); return 'ball 1 (story count)'"
+  },
+  {
+   "do": "wait",
+   "s": 30
+  },
+  {
+   "do": "eval",
+   "js": "const f=(k)=>sc.w.bus.emit({type:'ball_fired',t:sc.s.tick,kind:k,fx:0,fy:0,tx:0,ty:0,t1:sc.s.tick,restart:'kickoff',first:false}); f('magnetic'); return 'ball 2 (story count)'"
+  },
+  {
+   "do": "wait",
+   "s": 40
+  },
+  {
+   "do": "eval",
+   "js": "const f=(k)=>sc.w.bus.emit({type:'ball_fired',t:sc.s.tick,kind:k,fx:0,fy:0,tx:0,ty:0,t1:sc.s.tick,restart:'kickoff',first:false}); f('exploding'); return 'ball 3 (story count)'"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; const men=m.teams[1].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.slot!==0); const a=men[0]; if(!a) return 'nobody'; sc.w.bus.emit({type:'fb_ball_exploded',t:sc.s.tick,by:a.id,x:a.x,y:a.y,out:men.slice(0,3).map(x=>x.id),thrown:[]}); return 'bang by '+a.name"
+  },
+  {
+   "do": "wait",
+   "s": 60
+  },
+  {
+   "do": "eval",
+   "js": "return 'clock '+Math.round(sc.s.match.clock)+' period '+sc.s.match.period+' score '+sc.s.match.score.join('-')+'\\n'+window.__ev.join('\\n')"
+  },
+  {
+   "do": "until",
+   "event": "fb_match_end",
+   "max": 400
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "whistle"
+  },
+  {
+   "do": "eval",
+   "js": "return 'score '+sc.s.match.score.join('-')+'\\n'+window.__ev.join('\\n')"
+  }
  ]
 }

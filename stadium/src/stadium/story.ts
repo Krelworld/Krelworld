@@ -110,7 +110,8 @@ function hook(w: World): void {
     if (e.type === "fb_ball_exploded") gibs(w, e.x, e.y, [...(e.out ?? []), ...(e.thrown ?? [])]);
   });
 }
-function outrage(x: StoryState, tick: number, px: number, py: number, on?: Id): void { if (!x.outrage) x.outrage = { x: px, y: py, on, at: tick }; }
+/** Something for the crowd to be outraged at: the newest, unless one's only just happened. */
+function outrage(x: StoryState, tick: number, px: number, py: number, on?: Id): void { if (!x.outrage || tick - x.outrage.at > 60 * 12) x.outrage = { x: px, y: py, on, at: tick }; }
 
 /** Within a few yards of it: dead, in bits. The kicker first. Three at most. */
 function gibs(w: World, bx: number, by: number, ids: Id[]): void {
@@ -184,7 +185,7 @@ function ready(w: World, x: StoryState, b: StoryBeat): boolean {
     case "dance": return live && lovedSide(w) >= 0 && x.did.includes("hugs") && outfield(w, lovedSide(w) as TeamIdx).length >= 4;
     case "comeout": return live && lovedSide(w) >= 0 && x.did.includes("dance") && outfield(w, lovedSide(w) as TeamIdx).length >= 3;
     case "couple": return !!f.fsAnarchy && tick - f.fsAnarchy > 60 * 8 && m.phase === "live" && !!couple(w);
-    case "invader": { const o = x.outrage; if (!o) return false; if (tick - o.at > 60 * 25 || (x.nInvaders ?? 0) >= 2) { x.outrage = undefined; return false; } return m.phase !== "finished"; }
+    case "invader": { const o = x.outrage; if (!o) return false; if (tick - o.at > 60 * 40 || (x.nInvaders ?? 0) >= 2) { x.outrage = undefined; return false; } return m.phase !== "finished"; }
   }
 }
 const refFit = (w: World) => { const s = w.state, r = s.actors[s.match!.officials.referee]; return !!r?.off && !r.dead && !r.off.incapacitated && r.downUntil <= s.tick; };
@@ -404,6 +405,8 @@ export function stepStory(w: World): void {
     }
     return;
   }
-  if (tick < x.next || scriptBeat(w)) return;
+  // (Not waiting on the written match: its later beats run to the whistle, and the story starved behind them. The two
+  // that would fight it for the same men, the second referee and the burgers, ask for themselves.)
+  if (tick < x.next) return;
   for (const b of ORDER) if (ready(w, x, b) && start(w, x, b)) { x.cur = b; x.at = tick; return; }
 }

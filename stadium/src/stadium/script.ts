@@ -210,6 +210,9 @@ export function stepScript(w: World): void {
     w.bus.emit({ type: "script_start", t: tick, kind: x.has.join("+"), more: i });
   }
   const live = m.phase === "live" && !m.halted && !m.defy && !m.refKilled;
+  // (The half-time break doesn't count against a beat: with 150 s halves the spite started near the whistle and ran out
+  // in the dressing room, with no own goal. 5 Dec.)
+  if (x.cur && m.phase === "break") x.at += 30;
   const age = (tick - x.at) / 60;
   if (x.cur) { stepBeat(w, x, x.cur, age); return; }
 

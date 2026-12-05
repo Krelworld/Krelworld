@@ -239,7 +239,7 @@ export class Broadcast {
     }
     // ---- Something else. ----
     // (A killing, or VAR's look at one, that can't be shown this moment: in a moment, if the picture is free then.)
-    const wait = () => { if (!again && (blow?.kill || k === "var_conduct")) this.late = { e, at: now, ttl: k === "var_conduct" ? 7000 : 5000, speed }; };
+    const wait = () => { if (!again && (blow?.kill || k === "var_conduct" || STORY_SLOW.test(k))) this.late = { e, at: now, ttl: k === "var_conduct" || STORY_SLOW.test(k) ? 7000 : 5000, speed }; };
     if (goal) { if (plan && GOAL.test(plan.key)) return; }
     else if (!over) {
       if (plan && c.rank <= plan.rank) return wait();

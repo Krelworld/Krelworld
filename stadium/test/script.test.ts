@@ -16,7 +16,7 @@ import { setState } from "../src/stadium/fstates";
 import { schemeState } from "../src/stadium/schemes";
 import { bendReferee } from "../src/football/api";
 
-const TYPES = /^(script_|fb_rage|fb_assault|fb_headstamp|fb_stabbed|fb_ref_defied|fb_ref_killed|fb_bolted|fb_goal$|fb_match_end|fb_injury|fb_removed|fb_foul$|killed|headsplat|ref_rage)/;
+const TYPES = /^(script_|story_|anarchy|fb_rage|fb_assault|fb_headstamp|fb_stabbed|fb_ref_defied|fb_ref_killed|fb_bolted|fb_goal$|fb_match_end|fb_injury|fb_removed|fb_foul$|killed|headsplat|ref_rage)/;
 
 function play(seed: string, has: { pills?: boolean; bent?: boolean; grozz?: boolean }) {
   setPace({ kickoffAt: 60, calm: true });
@@ -62,7 +62,7 @@ for (const seed of ["script-a", "script-b", "script-c"]) test(`pills, ${seed}: o
   const punch = ev.find((e) => e.type === "script_beat" && e.beat === "punch");
   assert.ok(punch, "a punch");
   // Halves are 150 s now (owner, 5 Dec: the match is a 5-6 minute story), so it runs into the second; still short.
-  assert.ok(m.period === 1 || m.clock < 120, "over well before time");
+  assert.ok(m.period === 1 || m.clock < 140, "over well before time");
 });
 
 for (const seed of ["bent-a", "bent-b"]) test(`bent referee, ${seed}: foreign, gay, the stoning, the rest, and England's`, () => {

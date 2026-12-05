@@ -16,9 +16,9 @@ import type { World3D } from "./world3d";
 export const WORKS = { body: 0x7a1c1c, bodyDark: 0x581212, brass: 0xc8a040, brassDark: 0x8a6a24, cream: 0xf0e6c8, ink: 0x15171a, steel: 0x8f959c, glass: 0x1c2630, rail: 0x3a3f46 };
 /** The lift tower: half its width and depth, and the radius of the two wheels on its face (ballsView draws the buckets and the spokes over them). */
 export const LIFT = { hw: 0.4, hd: 0.32, gear: 0.42 };
-/** Ball colours: the same four as the icons and the pitch. */
+/** Ball colours: the same three as the icons and the pitch. */
 export const BALL_COL: Record<string, { a: number; b: number }> = {
-  exploding: { a: 0x1c1c1c, b: 0x3a3a3a }, magnetic: { a: 0xc8102e, b: 0x1b4fd8 }, decoy: { a: 0xff7a1a, b: 0x15171a }, chocolate: { a: 0x5a3418, b: 0xd8b040 },
+  exploding: { a: 0x1c1c1c, b: 0x3a3a3a }, magnetic: { a: 0xc8102e, b: 0x1b4fd8 }, chocolate: { a: 0x5a3418, b: 0xd8b040 },
 };
 /** Where things are on the feeder, launcher and hatch (shared with the view so the moving parts line up). */
 /** (The column stands on the feeder's top, beside the funnel, so it shows over the head of whoever is stood at it.) */
@@ -55,13 +55,12 @@ export function paintBall(c: Ctx, kind: string, x: number, y: number, r: number)
   c.fillStyle = H(WORKS.ink); c.beginPath(); c.arc(x, y, r + 1, 0, 7); c.fill();
   c.fillStyle = H(C.a); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   if (kind === "magnetic") { c.fillStyle = H(C.b); c.beginPath(); c.arc(x, y, r, Math.PI / 2, Math.PI * 1.5); c.fill(); rect(c, x - r, y - 1, r * 2, 2, H(0xc9cdd2)); }
-  if (kind === "decoy") { c.fillStyle = H(C.b); for (const [dx, dy] of [[0, 0], [-r * 0.6, -r * 0.45], [r * 0.6, -r * 0.45], [0, r * 0.7]]) { c.beginPath(); c.arc(x + dx, y + dy, r * 0.26, 0, 7); c.fill(); } }
   if (kind === "chocolate") { c.fillStyle = H(C.b); c.beginPath(); c.moveTo(x - r, y + 1); c.lineTo(x + r, y + 1); c.lineTo(x + r * 0.7, y + r * 0.75); c.lineTo(x - r * 0.7, y + r * 0.75); c.closePath(); c.fill(); rect(c, x - r * 0.5, y - r * 0.5, 2, 2, H(0x7a4a24)); }
   if (kind === "exploding") { c.strokeStyle = H(0x9a8a6a); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + r * 0.5, y - r * 0.8); c.quadraticCurveTo(x + r * 0.9, y - r * 1.5, x + r * 0.5, y - r * 1.8); c.stroke(); rect(c, x + r * 0.35, y - r * 2.1, 3, 3, "#ffe24a"); }
   c.fillStyle = "rgba(255,255,255,0.45)"; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.28, 0, 7); c.fill();
 }
 
-/** The cabinet's front, 64 px to the metre: the banner, four windows with a ball in each, a price plate under each, the tray's mouth. */
+/** The cabinet's front, 64 px to the metre: the banner, three windows with a ball in each, a price plate under each, the tray's mouth. */
 function cabinetFront(c: Ctx, w: number, h: number, wins: { kind: string; u: number }[], prices: Record<string, number>) {
   const body = hex(WORKS.body);
   rect(c, 0, 0, w, h, css(body));
@@ -115,7 +114,7 @@ function glassColumn(c: Ctx, w: number, h: number) {
 export function buildBallWorks(w: World3D): void {
   if (!PACE.calm || !w.host.areas.some((a) => a.id === "pub_yard")) return;
   const sp = ballSpots(), a = w.atlas, s = sp.flip ? -1 : 1;
-  const prices: Record<string, number> = { exploding: 75, magnetic: 95, decoy: 50, chocolate: 60 };
+  const prices: Record<string, number> = { exploding: 75, magnetic: 95, chocolate: 60 };
 
   // ---- In the yard: the cabinet, the feeder and the tower (one part).
   {

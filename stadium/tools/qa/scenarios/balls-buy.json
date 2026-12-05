@@ -1,7 +1,7 @@
 {
  "name": "balls-buy",
  "seed": "qa-balls-buy",
- "about": "WP5: the ball works from the coach. Money in his pocket; walk to the machine's windows; buy an exploding ball and a decoy; load both in the feeder; pull the lever; watch the lift and the run; wait for them to arrive in the magazine; the pause menu's one line; the HUD measured (it must not have grown); then a look at the hatch and the launcher. (Each walk ends with a nudge of under half a metre onto the exact spot: tap-to-walk stops 0.45 m short, and the windows are 0.6 m apart.) Last, a wider look at the works beside the hydration plant. Before that, still in the yard at the kick-off: the one cut, to the launcher and to the landing.",
+ "about": "WP5: the ball works from the coach. Money in his pocket; walk to the machine's windows; buy an exploding ball and a chocolate one (bought is in a slot at the lever); a tap on the machine opens its sheet: the three balls, and how many more today (three a match in all); pull the lever; watch the lift and the run; wait for them to arrive in the magazine; the pause menu's one line; the HUD measured (it must not have grown); then a look at the hatch and the launcher. (Each walk ends with a nudge of under half a metre onto the exact spot: tap-to-walk stops 0.45 m short, and the windows are 0.8 m apart.) Last, a wider look at the works beside the hydration plant. Before that, still in the yard at the kick-off: the one cut, to the launcher and to the landing.",
  "everyMs": 600000,
  "maxShots": 40,
  "steps": [
@@ -19,14 +19,14 @@
   },
   {
    "do": "walk",
-   "x": -30.3,
+   "x": -30.2,
    "y": 65.5,
    "r": 0.6,
    "max": 30
   },
   {
    "do": "tp",
-   "x": -30.3,
+   "x": -30.2,
    "y": 65.5,
    "settle": 2
   },
@@ -64,33 +64,29 @@
    "name": "at-the-feeder"
   },
   {
-   "do": "option",
-   "match": "Put ball in feeder"
-  },
-  {
    "do": "wait",
    "s": 2
   },
   {
    "do": "walk",
-   "x": -32.1,
+   "x": -28.6,
    "y": 65.5,
    "r": 0.6,
    "max": 20
   },
   {
    "do": "tp",
-   "x": -32.1,
+   "x": -28.6,
    "y": 65.5,
    "settle": 2
   },
   {
    "do": "shot",
-   "name": "at-the-decoy-window"
+   "name": "at-the-chocolate-window"
   },
   {
    "do": "option",
-   "match": "Buy decoy ball"
+   "match": "Buy chocolate ball"
   },
   {
    "do": "wait",
@@ -110,16 +106,32 @@
    "settle": 1
   },
   {
-   "do": "option",
-   "match": "Put ball in feeder"
-  },
-  {
    "do": "wait",
    "s": 2
   },
   {
    "do": "shot",
    "name": "two-in-the-column"
+  },
+  {
+   "do": "tap",
+   "x": -29.4,
+   "y": 64.3
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "js": "return 'sheet '+sc.sheetKind+'; wares '+document.querySelectorAll('#sheet [data-stock]').length+' ('+[...document.querySelectorAll('#sheet [data-stock]')].map(e=>e.dataset.stock).join(',')+'); '+(document.querySelector('#sheet .feed small')?.textContent||'')"
+  },
+  {
+   "do": "shot",
+   "name": "ball-sheet"
+  },
+  {
+   "do": "close"
   },
   {
    "do": "option",

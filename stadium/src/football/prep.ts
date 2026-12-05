@@ -3,7 +3,7 @@
 // per-side VAR (`MatchMods.var`); it never asks who did it. With none of them in force nothing here runs and
 // no dice are rolled: a match nobody has interfered with plays exactly as it always did.
 //
-// Here: the leaps, the celebrations (and the man in the crowd), the pass chain, VAR's reviews and its gridlock.
+// Here: the leaps, the celebrations (and the man in the crowd), the pass chain, VAR's reviews.
 // The AI's own changes (positions, tackling, passing, shooting) are in ai.ts, each behind `men`.
 import { chance, rnd, rndRange } from "../core/rng";
 import { DT, type Actor, type Id } from "../core/types";
@@ -56,7 +56,7 @@ function stepLeap(w: World, m: MatchState, a: Actor): boolean {
 
 // ------------------------------------------------------------------ celebrations
 
-const PARTY_GAP = 18 * 60, PARTY_MAX = 2, ORBIT_SECS = 40, ROUTINE_SECS = 25;
+const PARTY_GAP = 18 * 60, PARTY_MAX = 2, ORBIT_SECS = 40;
 const KINDS = ["slide", "plane", "flag", "shirt", "kiss"] as const;
 const corner = (a: Actor) => ({ x: (a.x >= 0 ? 1 : -1) * (HL - 0.6), y: (a.y >= 0 ? 1 : -1) * (HW - 0.6) });
 
@@ -191,22 +191,6 @@ function stepOrbit(w: World, m: MatchState, a: Actor): boolean {
   return false;
 }
 
-/** THE ROUTINE: a decoy "goal" by a side that celebrates everything: all of them, keeper too, at the corner flag. */
-export function routine(w: World, m: MatchState, team: TeamIdx, at: { x: number; y: number }): void {
-  const s = w.state, tick = s.tick;
-  const men = playing(s, m, team).filter((a) => !a.fb!.controlled && !a.fb!.boltAt && !(a.fb!.orbitUntil ?? 0));
-  if (!men.some((a) => manOf(m, a)?.party)) return;
-  const cx = Math.sign(at.x || 1) * (HL - 3), cy = Math.sign(at.y || 1) * (HW - 3);
-  men.forEach((a, i) => {
-    const fb = a.fb!;
-    fb.partyUntil = tick + ROUTINE_SECS * 60; fb.partyKind = "routine"; fb.partyNext = fb.partyUntil + PARTY_GAP;
-    // Two lines of five and the keeper at the front, by the flag.
-    fb.partyX = cx - Math.sign(cx) * (1.2 + (i % 5) * 1.3); fb.partyY = cy - Math.sign(cy) * (1 + Math.floor(i / 5) * 1.5);
-    if (m.ball.owner === a.id) { m.ball.owner = null; m.ball.held = false; m.ball.freeUntil = tick + 6; }
-  });
-  ev(w, "fb_routine", { team, x: cx, y: cy, n: men.length });
-}
-
 // ------------------------------------------------------------------ the pass chain (TEAMWORK)
 
 /** A pass has reached a team-mate (ball.ts, at the moment of control). */
@@ -227,7 +211,7 @@ export const chainOf = (m: MatchState, t: TeamIdx): number => (m.chain && m.chai
 
 /** Run from stepMatch every tick. Returns at once in a match nobody has interfered with. */
 export function stepPrep(w: World, m: MatchState): void {
-  if (!anyMen(m) && !m.review && !m.gridlock) return;
+  if (!anyMen(m) && !m.review) return;
   const s = w.state, tick = s.tick, r = s.rng.match;
   if (m.possession !== -1 && (!m.chain || m.chain.team !== m.possession)) m.chain = { team: m.possession, n: 0 };
   if (m.phase === "live") for (const t of [0, 1] as TeamIdx[]) {
@@ -273,16 +257,9 @@ export function varCovers(m: MatchState, team: TeamIdx, actor: Id | null | undef
   return v.some((x) => x.team === team && (x.ids === null || (!!actor && x.ids.includes(actor))));
 }
 
-/** authority.ts ruleGoal asks this first. "give": rule as usual; "wait": still under review (or gridlocked: said); "off": struck off. */
+/** authority.ts ruleGoal asks this first. "give": rule as usual; "wait": still under review; "off": struck off. */
 export function varGoal(w: World, m: MatchState, c: Candidate): "give" | "wait" | "off" {
   const s = w.state, tick = s.tick, r = s.rng.match;
-  if (m.gridlock) {
-    // Nothing can be given while VAR is stuck on the orange ball. It goes on the pile for the break.
-    (m.unrecognised ??= []).push(c);
-    ev(w, "fb_goal_pending", { team: c.team, by: c.actor, og: !!c.ownGoal, var: true });
-    m.next = { type: "kickoff", team: other(c.team), x: 0, y: 0 };
-    return "off";
-  }
   if (m.review && m.review.c === c) {
     const rv = m.review;
     if (tick >= rv.next && tick < rv.until) { rv.step++; rv.next = tick + Math.round(rndRange(r, 3.5, 5.5) * 60); ev(w, "fb_var_check", { team: c.team, text: CHECKS[rv.step % CHECKS.length] }); }
@@ -330,20 +307,4 @@ export function stepVarPen(w: World, m: MatchState): void {
   ev(w, "fb_var_end", { team, by: rv.c.actor, given: false, pen: true, reason: "the contact began outside the area, in the opinion of the technology" });
   m.restart = null;
   beginRestart(w, m, "free_kick", team, dir * (HL - PITCH.boxL - 1), y, 3);
-}
-
-/** VAR GRIDLOCK: the decoy's "goal" by a side VAR is watching. VAR takes it under review and cannot get out. */
-export function gridlock(w: World, m: MatchState, team: TeamIdx, men: Id[]): void {
-  if (m.gridlock || !(m.mods?.var ?? []).some((v) => v.team === team && (v.ids === null || v.ids.some((id) => men.includes(id))))) return;
-  m.gridlock = { team, from: w.state.tick };
-  ev(w, "fb_var_gridlock", { team });
-}
-/** The break: VAR comes out of it and rules on the pile at once: the side it was watching struck off, the rest given. */
-export function endGridlock(w: World, m: MatchState, settle: (give: (c: Candidate) => boolean) => [number, number]): void {
-  const g = m.gridlock;
-  if (!g) return;
-  delete m.gridlock;
-  const had = (m.unrecognised ?? []).length;
-  const given = settle((c) => c.team !== g.team);
-  ev(w, "fb_var_gridlock_end", { team: g.team, given, struck: had - given[0] - given[1] });
 }

@@ -32,7 +32,7 @@
   },
   {
    "do": "eval",
-   "js": "return sc.qaBalls(['decoy','exploding','magnetic'])",
+   "js": "return sc.qaBalls(['chocolate','exploding','magnetic'])",
    "ms": 300
   },
   {

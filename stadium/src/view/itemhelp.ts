@@ -61,10 +61,9 @@ export const ITEM_TIPS: Record<string, string> = {
  *  those ways" there is a chime and something to press). Not the things that are only for hitting people with. */
 export const WAY_ITEMS = new Set(["ticket", "wrench", "kit_card", "staff_pass", "press_pass", "hivis", "police_uniform", "ref_kit", "kit_eng", "kit_opp",
   "mascot_suit", "parachute", "knife", "face", "whistle", "laxative", "powder", "radio", "rifle", "hammer", "flare", "fart_can", "boot_bag", "burner",
-  "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet", "censored_bar"]);
+  "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "ball_exploding", "ball_magnetic", "ball_chocolate", "magnet", "censored_bar"]);
 const OPPN: Record<string, string> = { POR: "Portugal", BRA: "Brazil", ARG: "Argentina" };
 Object.defineProperties(ITEM_TIPS, {
-  ball_decoy: { enumerable: true, get: () => `A second ball. ${OPPN[VENUE.opp] ?? "They"} think it's the match ball. Goals with it don't count.` },
   ball_chocolate: { enumerable: true, get: () => `A second ball, all chocolate. ${OPPN[VENUE.opp] ?? "They"} stop and eat it.` },
 });
 

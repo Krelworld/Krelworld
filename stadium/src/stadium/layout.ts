@@ -207,7 +207,7 @@ export const hasVat = () => PACE.calm && VENUE.id !== "sf";
 export const BALLWORKS = {
   vend: { x0: -30.6, y0: 63.9, x1: -28.2, y1: 64.7, h: 2.1 },
   /** Window x for each ball, and the line to stand on in front of them. */
-  windows: { exploding: -30.3, magnetic: -29.7, decoy: -29.1, chocolate: -28.5 },
+  windows: { exploding: -30.2, magnetic: -29.4, chocolate: -28.6 },
   windowY: 65.5,
   feeder: { x0: -27.9, y0: 63.9, x1: -26.5, y1: 64.9, h: 1.6 },
   mouth: { x: -27.5, y: 64.9 }, lever: { x: -26.8, y: 64.9 }, feedStand: { x: -27.2, y: 65.7 },

@@ -76,7 +76,7 @@ export interface Footballer {
   leap?: { from: number; until: number; h: number; fall?: boolean; flip?: boolean };
   /** Celebrating something (or nothing) until this tick, and how. */
   partyUntil?: number;
-  partyKind?: "slide" | "plane" | "flag" | "shirt" | "kiss" | "pile" | "flip" | "routine";
+  partyKind?: "slide" | "plane" | "flag" | "shirt" | "kiss" | "pile" | "flip";
   /** Where the celebration is headed (a corner flag, the man to pile on). */
   partyX?: number; partyY?: number;
   /** No celebrating again before this tick. */
@@ -114,7 +114,7 @@ export interface Bent {
 /** The official ball, altered (special.ts). Absent: the ordinary match ball. */
 export type BallKind = "exploding" | "magnetic";
 /** A second ball on the pitch (special.ts). Never official: it can never score. */
-export type SecondKind = "decoy" | "chocolate";
+export type SecondKind = "chocolate";
 
 export interface SecondBall {
   kind: SecondKind;
@@ -128,10 +128,6 @@ export interface SecondBall {
   from: number; until: number;
   /** Chocolate: how much of it has gone, 0..1, and the tick of the first bite. */
   eaten: number; eatFrom?: number;
-  /** Decoy: the tick it went in the net, and the tick that was ruled on. */
-  goalAt?: number; ruled?: boolean; ruledAt?: number;
-  /** Decoy: the other side's goals when it came on (it stays until they've had one), and their last shot at an empty net. */
-  g0?: number; shotAt?: number;
 }
 
 export interface Ball {
@@ -376,6 +372,4 @@ export interface MatchState {
   /** The referee killed by a player (ai.ts refKilled): play is stopped until somebody has walked on and taken the
    *  whistle off him, or nobody has come. */
   refKilled?: { ref: Id; by: Id; at: number; x: number; y: number; arrived?: number };
-  /** VAR has seized up (the decoy ball): no goal is given until the end of the period. */
-  gridlock?: { team: TeamIdx; from: number };
 }

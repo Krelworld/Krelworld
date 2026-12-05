@@ -249,8 +249,6 @@ export function stepPrep(w: World): void { if (ps(w)?.waiting.length) settle(w);
 
 const COMBO: Record<string, { name: string; text: string; call: string }> = {
   fb_orbit: { name: "INTO THE CROWD", text: "Springs and celebrations: a backflip clean over the boards. He's in the crowd.", call: "orbit" },
-  fb_routine: { name: "THE ROUTINE", text: "Celebrations and a decoy: all of them at the corner flag. The keeper too.", call: "routine" },
-  fb_var_gridlock: { name: "VAR GRIDLOCK", text: "VAR and a decoy: VAR can't work out which ball. Nothing given till the break.", call: "gridlock" },
   fb_trampoline: { name: "THE TRAMPOLINE", text: "Springs and the bus: their box is a trampoline. Shots come back out.", call: "trampoline" },
 };
 const hooked = new WeakSet<object>();

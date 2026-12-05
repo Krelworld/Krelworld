@@ -15,7 +15,7 @@
   { "do": "eval", "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated", "ms": 800 },
   { "do": "eval", "js": "return 'seated now '+sc.pc.seated" },
   { "do": "until", "event": "fb_period_start", "max": 200, "speed": 4 },
-  { "do": "eval", "js": "window.__T0=performance.now(); window.__bs0=sc.broadcast.shown.length; window.__ev=[]; sc.w.bus.on(e=>{ if(/^fb_(goal|foul|ball|decoy|var|halted|resumed|kickoff|period)|^ball_fired/.test(e.type)) window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.kind||e.card||e.reason||'', e.penalty?'PEN':'', e.phantom?'PHANTOM':'', sc.speed].join(' ')); }); return 'hooked'" },
+  { "do": "eval", "js": "window.__T0=performance.now(); window.__bs0=sc.broadcast.shown.length; window.__ev=[]; sc.w.bus.on(e=>{ if(/^fb_(goal|foul|ball|var|halted|resumed|kickoff|period)|^ball_fired/.test(e.type)) window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), e.type, e.by?(sc.s.actors[e.by]?.name||e.by):'', e.kind||e.card||e.reason||'', e.penalty?'PEN':'', e.phantom?'PHANTOM':'', sc.speed].join(' ')); }); return 'hooked'" },
   { "do": "until", "event": "ball_fired", "max": 200 },
   { "do": "shot", "name": "ball-fired" },
   { "do": "until", "event": "fb_ball_exploded", "max": 120 },

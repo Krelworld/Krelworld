@@ -189,7 +189,6 @@ export class Commentator {
         const lines: Record<string, [string, string]> = {
           exploding: ["A new ball has come on from the touchline. It is ticking.", "Another new ball. This one is also ticking."],
           magnetic: ["Replacement ball. It appears to be humming.", "A replacement ball again. Humming again."],
-          decoy: [`There are now two balls on the pitch. ${opp} have chosen the wrong one.`, `Two balls on the pitch once more. ${opp} have chosen the wrong one again.`],
           chocolate: [`A second ball has come on. It is brown, and ${opp} have all turned to look at it.`, `Another brown ball. ${opp} have seen it.`],
         };
         const l = lines[e.kind];
@@ -204,19 +203,11 @@ export class Commentator {
       case "fb_ball_pulled":
         this.out(e, this.again("pulled") ? "It has changed its mind again. Off it goes on its own." : "That pass has changed its mind. It is going to the far goal on its own.", true);
         break;
-      case "fb_decoy_goal":
-        this.out(e, `${this.team(e.team)} have scored. With the other ball.`, true);
-        break;
-      case "fb_decoy_ruled":
-        // (With a referee about, he says it himself: the stadium has his line.)
-        if (!e.official) this.out(e, `Nobody has given it. The scoreboard has not moved. ${this.scoreline()}`, true);
-        break;
       case "fb_choc_bite":
         this.out(e, `${this.team(e.team ?? 1)} have committed ${e.n} men to the chocolate.`, true);
         break;
       case "fb_second_end":
-        if (e.kind === "decoy" && e.why === "out") this.out(e, "Their ball has gone out of play. Nobody is taking the throw.", true);
-        else if (e.kind === "chocolate" && e.why === "eaten") this.out(e, `The chocolate has gone. ${this.team(e.team ?? 1)} are getting up. Slowly.`, true);
+        if (e.kind === "chocolate" && e.why === "eaten") this.out(e, `The chocolate has gone. ${this.team(e.team ?? 1)} are getting up. Slowly.`, true);
         break;
       case "fb_intruder_kick":
         if (!this.w.state.actors[e.actor]?.fb) this.out(e, "A spectator has kicked the ball. We have not received confirmation of a substitution.", true);

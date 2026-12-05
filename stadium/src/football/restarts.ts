@@ -229,16 +229,6 @@ function execute(w: World, m: MatchState, r: Restart): void {
   fb.gotBallAt = s.tick;
   const nearestMate = () => mates.filter((a) => a.id !== taker.id && a.fb!.role !== "GK")
     .sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
-  // Their keeper takes it because the rest of them are after the decoy: nobody to give it to, so into the stand it
-  // goes. (He took free kicks at England's goal from his own half, and one went in. Seeds e17, e53, 5 Dec.)
-  if (m.second?.kind === "decoy" && m.second.team === team && fb.role === "GK" && r.type !== "kickoff" && r.type !== "penalty") {
-    const side = b.y >= 0 ? 1 : -1;
-    kick(w, m, taker, clamp(b.x + dir * 22, -HL + 2, HL - 2), side * (HW + 6), 21, 7, "clear");
-    m.offside = null;
-    w.bus.emit({ type: "fb_keeper_hoof", t: s.tick, by: taker.id, team, restart: r.type });
-    return;
-  }
-
   switch (r.type) {
     case "kickoff": {
       const mid = mates.filter((a) => a.fb!.role === "MID").sort((p, q) => Math.abs(p.y) - Math.abs(q.y))[0] ?? nearestMate();
@@ -315,8 +305,6 @@ export function stepRestart(w: World, m: MatchState): void {
   }
   if (m.halted) { r.readyAt = Math.max(r.readyAt, tick + 150); return; }
   if (tick < r.readyAt) return;
-  // A decoy on its way into the net: nobody takes anything till it's in (ten seconds at most). Everybody's watching.
-  if (m.second?.kind === "decoy" && m.second.goalAt === undefined && tick - m.second.from < 600) return;
   // Put the ball back where it should be before anyone takes it.
   b.x = r.x; b.y = r.y; b.z = 0; b.vx = b.vy = b.vz = 0;
   const taker = r.taker ? s.actors[r.taker] : null;

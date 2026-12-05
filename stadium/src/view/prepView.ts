@@ -1,7 +1,7 @@
 // Preparations in the view (the sim is stadium/preparations.ts and football/prep.ts; the things in the rooms are
 // built by three/preprooms.ts). Here, on the pitch: men on springs bouncing and going up, the celebrations
 // posed from the sheets there are (a knee slide, the aeroplane, the corner flag, a shirt over the head, the
-// badge kissed, a pile, the routine), the backflip over the boards and the man in the crowd, the VAR strap.
+// badge kissed, a pile), the backflip over the boards and the man in the crowd, the VAR strap.
 // In the rooms: what shows that a thing has been set off (the card pinned up, the tape in and turning, the boots
 // on their springs, the programme gone from its clip, the flag up over a telex key), and the noises.
 import type Phaser from "phaser";
@@ -60,12 +60,10 @@ export function prepLift(s: WorldState, a: Actor): number {
     return 0.32 * Math.abs(Math.sin(ph));
   }
   // A celebration starts with a jump, arms or no arms (the first half-second).
-  if (fb.partyKind && fb.partyKind !== "routine" && fb.partyKind !== "pile" && (fb.partyUntil ?? 0) > tick) {
+  if (fb.partyKind && fb.partyKind !== "pile" && (fb.partyUntil ?? 0) > tick) {
     const since = tick - ((fb.partyNext ?? 0) - 18 * 60);
     if (since >= 0 && since < 32) return 0.55 * Math.sin((since / 32) * Math.PI);
   }
-  // The routine: a hop on the beat.
-  if (fb.partyKind === "routine" && (fb.partyUntil ?? 0) > tick) return Math.floor(tick / 18) % 2 ? 0.12 : 0;
   if (fb.partyKind === "flag" && (fb.partyUntil ?? 0) > tick && Math.hypot((fb.partyX ?? a.x) - a.x, (fb.partyY ?? a.y) - a.y) < 1.5) return 0.2 * Math.abs(Math.sin(tick * 0.25));
   return 0;
 }
@@ -99,11 +97,6 @@ export function prepPose(s: WorldState, a: Actor, key: string, di: number, frame
       // Down on top of him: lying, a little higher each.
       if (at && has("fall")) { const n = frames(`${key}-fall`); return { tex: `${key}-fall`, frame: di * n + n - 1 }; }
       return walk(0.24);
-    case "routine": {
-      // In step: all of them turn on the beat, lean on the off-beat.
-      const beat = Math.floor(tick / 36) % 4, d = [1, 7, 3, 5][beat];
-      return at ? { tex: `${key}-rot`, frame: d, angle: (beat % 2 ? 1 : -1) * 12 } : walk(0.24);
-    }
   }
   return null;
 }
@@ -317,8 +310,6 @@ export function prepEvent(h: PrepHost, e: any): void {
       if (e.conduct) { h.stripLine("VAR · PLAY ON", `${cap(e.reason ?? "no specific law against this")}. Play continues.`, 6500, 99); break; }
       h.stripLine(e.given ? "VAR · GOAL STANDS" : e.pen ? "VAR · NO PENALTY" : "VAR · NO GOAL", e.given ? (e.pen ? "Penalty stands." : "The goal stands.") : e.reason ? cap(e.reason) + "." : "", 6500, 99);
       break;
-    case "fb_var_gridlock": h.stripLine("VAR GRIDLOCK", "Your complaint and your decoy: VAR can't decide which ball. Nothing is given till the break.", 9000, 99); break;
-    case "fb_var_gridlock_end": h.stripLine("VAR · RULED", `${e.given?.[0] ?? 0} given to England, ${e.given?.[1] ?? 0} to them, ${e.struck ?? 0} struck off.`, 7000, 99); break;
   }
 }
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

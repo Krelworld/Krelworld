@@ -2,7 +2,7 @@
 import { installDoors } from "./doors";
 import { dispatch } from "../core/verbs";
 import { turnstileNear } from "./rules";
-import { ITEM_DEFS, pocketSlots, spawnItem } from "../core/items";
+import { forgetUnknownItems, ITEM_DEFS, pocketSlots, spawnItem } from "../core/items";
 import { pick, rndRange, seedRng } from "../core/rng";
 import type { Actor, WorldState } from "../core/types";
 import { createWorld, spawnActor, stepWorld, type World } from "../core/world";
@@ -53,7 +53,7 @@ import { installDrugs } from "./scheme_drugs";
 import { installBribe } from "./scheme_bribe";
 import { installSpecial } from "./scheme_special";
 import { installVat } from "./vat";
-import { installBalls, installBallsWatch, stepBalls } from "./balls";
+import { forgetRetiredBalls, installBalls, installBallsWatch, stepBalls } from "./balls";
 import { installPrep, installPrepWatch, stepPrep } from "./preparations";
 import { installSocial, installSocialWatch, stepSocial } from "./social";
 import { installBallOut, installBallWatch, stepBallOut } from "./ballout";
@@ -651,6 +651,8 @@ export function loadCheckpoint(g: Game, id: Checkpoint["id"]): void {
   setVenue(g.venue);
   g.w.state = structuredClone(cp.state);
   g.w.state.rng.match = seedRng(`${Date.now()}:${Math.random()}`);
+  // (A save from an older build: whatever the game no longer has goes.)
+  forgetRetiredBalls(g.w); forgetUnknownItems(g.w.state);
   const order: Checkpoint["id"][] = ["arrival", "admission", "kickoff", "halftime"];
   const keep = new Set(order.slice(0, order.indexOf(id) + 1));
   g.checkpoints = g.checkpoints.filter((c) => keep.has(c.id));

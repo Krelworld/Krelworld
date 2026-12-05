@@ -1,6 +1,6 @@
 // SPECIAL DELIVERY: official experimental balls, and the machine that gets them onto the pitch.
 //
-// In the top corner of the pub yard, beside the hydration plant, a red vending machine sells four balls and a
+// In the top corner of the pub yard, beside the hydration plant, a red vending machine sells three balls and a
 // feeder takes them: put one in, pull the lever, and a bucket lift carries it up a tower and a chain drags it
 // along an overhead cage run over the plaza and the outer wall into the ground, to a magazine by a spring
 // launcher on the south verge. At the next kick-off, goal kick or corner the launcher flings the next ball
@@ -10,7 +10,6 @@
 //   BALL        what it is                    doorway (matchfx)
 //   exploding   the official ball, altered    specialBall: goes off at its first kick
 //   magnetic    the official ball, altered    specialBall + magnetPull: kicked, it flies to the magnet
-//   decoy       a second ball                 secondBall: their outfield play with it; goals don't count
 //   chocolate   a second ball                 secondBall: their outfield stop and eat it
 //
 // Only the official ball scores; after every special ball the match is one ball and one score again
@@ -28,8 +27,7 @@
 //   magnet_set    { x, y, end }                          the magnet put down (end: 1 or -1 for a net, 0 elsewhere)
 // From the football (football/special.ts):
 //   fb_ball_in { kind, x, y, second, team }, fb_ball_exploded { x, y, by, team, r, thrown, out, restart },
-//   fb_ball_pulled { x, y, tx, ty }, fb_ball_plain { was, why }, fb_decoy_shot { by },
-//   fb_decoy_goal { team, by, x, y }, fb_decoy_ruled { official }, fb_choc_bite { n, team },
+//   fb_ball_pulled { x, y, tx, ty }, fb_ball_plain { was, why }, fb_choc_bite { n, team },
 //   fb_second_end { kind, why, x, y, team }, fb_second_kicked { kind, by }
 import type { World } from "../core/world";
 import type { Actor, Id, Item } from "../core/types";
@@ -45,7 +43,6 @@ import { setState } from "./fstates";
 import { defineMission, type Prep } from "./missions";
 import { defineScheme, type SchemeAction, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 import { SHOPS } from "./rules";
-import { say } from "./npc";
 
 export type AnyKind = BallKind | SecondKind;
 export interface BallsState {
@@ -65,8 +62,6 @@ export interface BallsState {
   coolUntil: number;
   /** Balls that have been on the pitch and ended. */
   used: number;
-  /** How many decoy goals the referee has ruled out (he says something different each time). */
-  decoyRuled?: number;
   /** The one magnet's item id, once bought. */
   magnet?: Id;
   /** The tick each kind was last fired. */
@@ -83,11 +78,10 @@ export interface BallsState {
   autoPulled?: boolean;
 }
 
-/** The four balls, in window order. */
+/** The three balls, in window order. (There were four; one came out on 5 Dec, the owner: "it isn't so funny".) */
 export const BALLS: { kind: AnyKind; def: string; name: string; price: number; second: boolean }[] = [
   { kind: "exploding", def: "ball_exploding", name: "exploding", price: 75, second: false },
   { kind: "magnetic", def: "ball_magnetic", name: "magnetic", price: 95, second: false },
-  { kind: "decoy", def: "ball_decoy", name: "decoy", price: 50, second: true },
   { kind: "chocolate", def: "ball_chocolate", name: "chocolate", price: 60, second: true },
 ];
 /** The most the feeder, the run and the magazine hold between them. */
@@ -179,8 +173,8 @@ const ballIn = (w: World, pc: Actor): Item | undefined => { const it = pc.hand ?
 const held = (w: World, pc: Actor): Item[] => [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => w.state.items[id]).filter((i) => !!i);
 const magnetOn = (w: World, pc: Actor): Item | undefined => held(w, pc).find((i) => i.def === "magnet");
 const loaded = (b: BallsState) => b.hopper.length + b.transit.length + b.queue.length;
-/** Six a match in all, three slots at the lever at a time (owner, 4 Dec: "6 balls is fine"). */
-export const BALLS_MATCH = 6;
+/** Three a match in all, and three slots at the lever (owner, 5 Dec: "Crazy balls are capped at 3"; it was six). */
+export const BALLS_MATCH = 3;
 export const ballsLeft = (b: BallsState): number => Math.max(0, Math.min(BALLS_MAX - b.hopper.length, BALLS_MATCH - (b.spent ?? 0) - b.hopper.length, BALLS_MATCH - loaded(b)));
 /** The net spot he's close enough to lob into, if any: within 6.5 m of it and level with the goal. */
 function netNear(pc: Actor): { x: number; y: number; end: number } | null {
@@ -199,7 +193,6 @@ export function ballDoes(w: World, kind: AnyKind): string {
   void opp;
   return kind === "exploding" ? "Packed with something it shouldn't be. Don't head it."
     : kind === "magnetic" ? "Thinks the goal frame's a magnet. It isn't wrong."
-    : kind === "decoy" ? "The spit of the match ball. It isn't."
     : "Solid chocolate, in a foil kit.";
 }
 /** The magnet's line (its bag tile, and "Put the magnet down"). */
@@ -207,6 +200,8 @@ export const MAGNET_DOES = "The magnetic ball flies to it, wherever it's lying."
 
 // ------------------------------------------------------------------ the actions
 
+/** Why no more will go in: three's all there is in a match. */
+const full = (b: BallsState): string => (b.hopper.length ? "Three's the lot. Pull the lever." : "Three's the lot. The machine's empty.");
 const refuse = (w: World, pc: Actor, arg: string, reason: string): void => {
   w.bus.emit({ type: "action_failed", t: w.state.tick, action: { verb: "scheme", actor: pc.id, arg: `balls:${arg}` }, reason });
 };
@@ -220,7 +215,7 @@ function buy(w: World, pc: Actor, kind: AnyKind): void { stock(w, pc, kind); }
  *  feeder's button. */
 function stock(w: World, pc: Actor, kind: AnyKind): void {
   const s = w.state, b = bs(w)!, ball = ballOf(kind);
-  if (!ballsLeft(b)) return refuse(w, pc, `stock_${kind}`, (b.spent ?? 0) + b.hopper.length >= BALLS_MATCH ? "Six's the lot for one match." : "The lever's three slots are full. Pull it.");
+  if (!ballsLeft(b)) return refuse(w, pc, `stock_${kind}`, full(b));
   if (pc.money < ball.price) return refuse(w, pc, `stock_${kind}`, `£${ball.price}. You've got £${Math.max(0, Math.floor(pc.money))}.`);
   pc.money -= ball.price;
   const it = spawnItem(s, ball.def, { k: "ground", x: pc.x, y: pc.y + 0.3 });
@@ -232,7 +227,7 @@ function stock(w: World, pc: Actor, kind: AnyKind): void {
 
 function load(w: World, pc: Actor, at: "feeder" | "hatch"): void {
   const s = w.state, b = bs(w)!, it = ballIn(w, pc)!, kind = kindOfDef(it.def)!.kind;
-  if (!ballsLeft(b)) return refuse(w, pc, at === "feeder" ? "load" : "drop", b.hopper.length >= BALLS_MAX ? "The lever's three slots are full. Pull it." : "Six's the lot for one match.");
+  if (!ballsLeft(b)) return refuse(w, pc, at === "feeder" ? "load" : "drop", full(b));
   moveItem(s, it.id, { k: "gone" });
   if (at === "feeder") {
     b.hopper.push(kind);
@@ -359,15 +354,14 @@ export function ballTargets(w: World, pc: Actor, it: Item): { x: number; y: numb
 
 // ------------------------------------------------------------------ the queue and the release
 
-/** Where a second ball lands: the decoy in England's half, thirty yards out (they're in on goal with it before England
- *  have got anywhere with the real one), the chocolate by their own corner. */
-function landing(w: World, kind: AnyKind): P {
+/** Where the second ball (the chocolate) lands: by their own corner. */
+function landing(w: World): P {
   const m = w.state.match!, d1 = dirOf(m, 1);
-  return kind === "decoy" ? { x: 22 * d1, y: -12 } : { x: -(HL - 6) * d1, y: -17 };
+  return { x: -(HL - 6) * d1, y: -17 };
 }
 const CAUSE: Record<AnyKind, string> = {
   exploding: "GROZZ SENDS AN EXPLODING BALL TO THE PITCH", magnetic: "GROZZ SENDS A MAGNETIC BALL TO THE PITCH",
-  decoy: "GROZZ SENDS A DECOY BALL TO THE PITCH", chocolate: "GROZZ SENDS A CHOCOLATE BALL TO THE PITCH",
+  chocolate: "GROZZ SENDS A CHOCOLATE BALL TO THE PITCH",
 };
 
 /** Per game: the restarts the launcher may fire at, and the end of each ball. */
@@ -382,21 +376,11 @@ export function installBallsWatch(w: World): void {
         if (e.restart === "kickoff" || e.restart === "goal_kick" || e.restart === "corner") b.wantAt = tick + 1;
         break;
       case "fb_ball_exploded": blast(w, e as any); if (b.live) linkCause(w, b.live.cause, `${nameUp(w, e.by)} KICKS IT. IT EXPLODES`, { x: e.x, y: e.y }, "process"); break;
-      case "fb_goal_line": if (b.live?.kind === "decoy" && s.match?.second?.ruled && e.team !== s.match.second.team) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE REAL ONE`, undefined, "process");
-        if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process");
+      case "fb_goal_line": if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process");
         // The goal stands, and the side it went in against have seen how: up for it for a minute and a half. (Until 3 Dec
         // it cost them nothing more, and one magnetic ball took England from 13 wins in 30 to 28; the owner: "slightly
         // less OP". Now 23: tools/ball-balance.ts.)
         setState(w, "motivated", def, 90, "a football that flew into their net by itself"); } break;
-      case "fb_decoy_goal": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE WRONG BALL`, { x: e.x, y: e.y }, "process"); break;
-      case "fb_decoy_ruled": {
-        // The referee, over at the corner flag, tells them; and the side that kept the real ball have it to themselves.
-        const sec = s.match?.second, side = e.team ?? sec?.team ?? 1, ref = e.official ? s.actors[e.official] : undefined;
-        // (Staged: he stands and says it, and it's a line that matters, not crowd chatter the view leaves out.)
-        if (ref) { const n = (b.decoyRuled = (b.decoyRuled ?? 0) + 1) - 1; say(w, ref, refLine(w, side, n), 4.5); if (ref.npc) ref.npc.staged = tick + 270; }
-        if (b.live) linkCause(w, b.live.cause, `NO GOAL. ${teamName(w, other(side)).toUpperCase()} HAVE THE REAL BALL TO THEMSELVES`, sec ? { x: sec.x, y: sec.y } : undefined, "process");
-        break;
-      }
       case "fb_choc_bite": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team ?? 1).toUpperCase()} STOP TO EAT THE BALL`, undefined, "process"); break;
       case "fb_ball_plain": if (b.live && b.live.kind === e.was) {
         // Gone off without a moment (it ran out, or the time was up): say so, and that the game's back to normal.
@@ -408,16 +392,6 @@ export function installBallsWatch(w: World): void {
       case "ball_kept": case "ball_hoofed": matchfx.plainBall(w, "kept"); break;
     }
   });
-}
-/** What the referee says to a side that's scored with the decoy: a different one each time. */
-const ADJ: Record<string, string> = { Portugal: "Portuguese", Brazil: "Brazilian", Argentina: "Argentinian", England: "English" };
-function refLine(w: World, side: TeamIdx, n: number): string {
-  const name = teamName(w, side), adj = ADJ[name] ?? name;
-  return [
-    `NO GOAL! Wrong ball, you moronic ${adj} bastards!`,
-    `That is NOT the match ball! Moronic! The whole bloody lot of you!`,
-    `AGAIN?! The wrong ball AGAIN! ${name}: the most moronic side I've ever reffed!`,
-  ][Math.min(n, 2)];
 }
 const nameUp = (w: World, id: Id | null | undefined) => (id ? w.state.actors[id]?.name.split(" ").pop()?.toUpperCase() : undefined) ?? "SOMEBODY";
 function ended(w: World): void {
@@ -504,13 +478,13 @@ export function stepBalls(w: World): void {
 
 function fire(w: World, r: NonNullable<NonNullable<World["state"]["match"]>["restart"]>): void {
   const s = w.state, b = bs(w)!, tick = s.tick, kind = b.queue.shift()!, sp = ballSpots();
-  const to = isSecond(kind) ? landing(w, kind) : { x: r.x, y: r.y };
+  const to = isSecond(kind) ? landing(w) : { x: r.x, y: r.y };
   const first = !Object.keys(b.fired).length;
   b.fired[kind] = tick;
   const cause = rootCause(w, CAUSE[kind], sp.launcher, "process");
   b.flight = { kind, t0: tick, t1: tick + FLIGHT_TICKS, tx: to.x, ty: to.y, cause };
-  // (The restart waits for it to land; the decoy as well, so it's on the pitch before England's restart is.)
-  if (!isSecond(kind) || kind === "decoy") r.readyAt = Math.max(r.readyAt, b.flight.t1 + 45);
+  // (The restart waits for it to land.)
+  if (!isSecond(kind)) r.readyAt = Math.max(r.readyAt, b.flight.t1 + 45);
   w.bus.emit({ type: "ball_fired", t: tick, kind, fx: sp.launcher.x, fy: sp.launcher.y, tx: to.x, ty: to.y, t1: b.flight.t1, restart: r.type, first });
 }
 
@@ -575,11 +549,21 @@ export function ballsClean(w: World): string[] {
   return out;
 }
 
+/** A saved game from an older build: any ball the machine no longer sells is taken out of it, and off the pitch. */
+export function forgetRetiredBalls(w: World): void {
+  const s = w.state, b = s.stadium?.balls, known = (k: string) => BALLS.some((q) => q.kind === k);
+  if (s.match?.second && !known(s.match.second.kind)) delete s.match.second;
+  if (!b) return;
+  b.hopper = b.hopper.filter(known); b.queue = b.queue.filter(known); b.transit = b.transit.filter((t) => known(t.kind));
+  if (b.flight && !known(b.flight.kind)) delete b.flight;
+  if (b.live && !known(b.live.kind)) delete b.live;
+}
+
 /** QA only: put these balls straight in the pitch-side magazine (as many as fit). */
 export function qaFill(w: World, kinds: AnyKind[]): void {
   const b = w.state.stadium?.balls;
   if (!b) return;
-  for (const k of kinds) if (loaded(b) < BALLS_MATCH) { b.queue.push(k); w.bus.emit({ type: "ball_queued", t: w.state.tick, kind: k, n: b.queue.length }); }
+  for (const k of kinds) if (loaded(b) < BALLS_MATCH && BALLS.some((q) => q.kind === k)) { b.queue.push(k); w.bus.emit({ type: "ball_queued", t: w.state.tick, kind: k, n: b.queue.length }); }
 }
 
 // ------------------------------------------------------------------ the scheme and the one line in the pause menu
@@ -591,8 +575,8 @@ const DEF: SchemeDef = {
   actions: actions(),
   init: (w, _sc) => {
     w.state.stadium!.balls = { hopper: [], transit: [], queue: [], coolUntil: 0, used: 0, fired: {} };
-    // Elsewhere: the chocolate one at the snack kiosk inside, the decoy at the merch stall.
-    SHOPS.kiosk.stock.ball_chocolate = 60; SHOPS.merch.stock.ball_decoy = 50;
+    // Elsewhere: the chocolate one at the snack kiosk inside.
+    SHOPS.kiosk.stock.ball_chocolate = 60;
   },
   step: () => {},
   things: (w, _sc: SchemeState) => {
@@ -608,7 +592,6 @@ const DEF: SchemeDef = {
 const NEXT: Record<AnyKind, (opp: string) => string> = {
   exploding: () => "The next ball explodes at its first kick.",
   magnetic: () => "The next ball goes for the goal frame once it's kicked.",
-  decoy: (opp) => `A second ball goes on. ${opp} chase that one; England get the real one to themselves.`,
   chocolate: (opp) => `A chocolate ball goes on. ${opp} stop to eat it.`,
 };
 /** Every ball he has going, next first: in the magazine, on its way, in the feeder, in his hand. */

@@ -45,7 +45,6 @@ const T: Record<string, ItemVerb[]> = {
   whistle: ["tool"],
   ball_exploding: ["tool"],
   ball_magnetic: ["tool"],
-  ball_decoy: ["tool"],
   ball_chocolate: ["tool"],
   magnet: ["tool"],
 };

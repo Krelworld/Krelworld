@@ -225,9 +225,7 @@ export class Stage3D {
       this.world.leaves.tick(now, x0, z0, x1, z1, f.near, f.doorSound);
       // Far enough out that a tile's pixels are smaller than the screen's: the small copies will do.
       // (Sat watching the match, a tile is drawn at about two thirds of its size: half-size copies. The whole-pitch view: quarter-size.)
-      // (Never down to the coarser copies once the finer ones are up: changing size throws the sheet away, and the seated
-      // camera breathing in and out across the line made a hole of half the pitch for a moment each time.)
-      const pxm = (this.canvas.width || 1) / this.viewW, lod0 = pxm < 15.5 ? 128 : pxm < 26 ? 256 : 0, lod = lod0 && this.far ? Math.max(lod0, this.far.cell) : lod0;
+      const pxm = (this.canvas.width || 1) / this.viewW, lod = pxm < 15.5 ? 128 : pxm < 26 ? 256 : 0;
       this.farOn = lod > 0 && this.farGround(x0 - 3, z0 - 3, x1 + 3, z1 + 3, this.first ? 99 : 3, lod);
       if (this.farOn) this.world.ground(this.focus.x, this.focus.z, this.focus.x, this.focus.z, 0); // (nothing new; lets the big tiles nobody is looking at go)
       else { this.world.ground(x0 - 4, z0 - 4, x1 + 4, z1 + 4, this.first ? 99 : 2); this.farShow(false); }
@@ -255,7 +253,11 @@ export class Stage3D {
     const w = this.world!, spec = (w as unknown as { spec?: GroundSpec }).spec, SZ = Stage3D.FAR_SIZE, per = Math.floor(SZ / (C + 2));
     if (!spec || !spec.areas) return false;
     let f = this.far;
-    if (f && f.cell !== C) { this.farDrop(); f = null; }
+    // Changing size: the old sheet stays up behind the new one until the new one covers the view. (Thrown away at once,
+    // half the pitch was a black hole for a moment each time the seated camera breathed in or out across the line.)
+    if (f && f.cell !== C) {
+      this.farPrevDrop(); this.farPrev = f; f.mat.polygonOffsetUnits = 8; f.mat.needsUpdate = true; this.far = f = null;
+    }
     if (!f) {
       const tex = new THREE.FramebufferTexture(SZ, SZ); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.flipY = false;
       const handle = handleOf(this.renderer, tex); if (!handle) return false;
@@ -308,9 +310,16 @@ export class Stage3D {
       geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
       f.mesh.geometry.dispose(); f.mesh.geometry = geo;
     }
+    if (this.farPrev) {
+      let short = false;
+      for (let cz = c0z; cz <= c1z && !short; cz++) for (let cx = c0x; cx <= c1x; cx++) if (!f.slot.has(`${cx},${cz}`)) { short = true; break; }
+      if (!short) this.farPrevDrop();
+    }
     this.farShow(true);
     return true;
   }
+  private farPrev: Stage3D["far"] = null;
+  private farPrevDrop(): void { const f = this.farPrev; if (!f) return; this.scene.remove(f.mesh); f.mesh.geometry.dispose(); f.mat.dispose(); f.tex.dispose(); this.farPrev = null; }
   /** Swap between the small ground and the full-size tiles (a full-size tile stays up until its small copy exists). */
   private farShow(on: boolean): void {
     const f = this.far, w = this.world;
@@ -325,7 +334,7 @@ export class Stage3D {
     // Not looked at for a while: give the sheet back.
     if (f && !on && performance.now() - f.used > 30000) this.farDrop();
   }
-  private farDrop(): void { const f = this.far; if (!f) return; this.scene.remove(f.mesh); f.mesh.geometry.dispose(); f.mat.dispose(); f.tex.dispose(); this.far = null; }
+  private farDrop(): void { this.farPrevDrop(); const f = this.far; if (!f) return; this.scene.remove(f.mesh); f.mesh.geometry.dispose(); f.mat.dispose(); f.tex.dispose(); this.far = null; }
   /** How it has been running since timing began (or was last reset): the time covered, and the typical frame rate
    *  (from the middle frame time, so one hitch while a sheet loads counts for nothing). */
   measured(): { fps: number; ms: number; frames: number } { const d = this.dts.slice().sort((a, b) => a - b); return { fps: d.length ? 1000 / d[d.length >> 1] : 60, ms: this.timedMs, frames: d.length }; }

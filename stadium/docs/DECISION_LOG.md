@@ -5,6 +5,15 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 5 Dec | Once a plan has taken, the match is written and England win; with no plan the football is free and England can lose | Owner: "England should obviously definitely win"; the match was too long and the violence repeated (his brother's play). Overrules "nothing scripts a result" for plans that take |
+| 5 Dec | No kick-off countdown outside the ground; kick-off waits till Grozz is in; inside, a Skip to kick-off button | Owner's plan |
+| 5 Dec | Footballers can't be bribed; Portugal's kit doesn't make Grozz one of theirs | Owner's plan |
+| 5 Dec | Cut: rumours and Tell lines, orders, the queue, the gents' sign, Found this, the custody form, the bike, the noise-only pranks, the burner | Owner: remove what doesn't serve the two objectives ("all the 'tell' nonsense... no point to it") |
+| 5 Dec | Starting money stays £50; money comes from booting the fruit machine (first kick £30 to £45), uniforms' pockets, Lionel buying faces, the roof | Owner's £50 (the opening line says it); the guided route must afford powder and a ball |
+| 5 Dec | The referee can be lured to his room in the frock and killed unseen; the officials' room is private | Owner, 5 Dec |
+| 5 Dec | The first fixture is guided (a Next line and an edge arrow); nothing is locked; no guide from the second fixture | Owner: "a touch more linear, while keeping the options" |
+| 5 Dec | A warning where Grozz is allowed to be is a word on the spot, not a march, and settles a small offence | The guided film: two coppers marched him about the public yard over a fruit machine, with a trespass line |
+| 5 Dec | Commentary: the lead measured and descriptive, the co-commentator literal-minded; no fixture or kit colours named | Owner's commentary note; the old bank named the wrong fixture |
 | 3 Dec | The world's haze and vignette sit under the interface (`#game` isolated); the top row is a quarter bigger | The owner found the top row tiny and washed out on his phone |
 | 3 Dec | Every evening scene fills one 400×300 box: the camera closes on the news and the coach | The picture changed size between scenes and the news sat in black bands (critic) |
 | 3 Dec | The bunting comes down while he lies dead | It hid his body on the card; bunting overhead for a moment is missed by nobody |

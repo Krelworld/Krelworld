@@ -3,6 +3,75 @@
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 
+## WP9: the owner's plan after his brother's cold play (5 Dec; NOT deployed yet, see the end of this section)
+
+**Owner, 5 Dec**, after his brother played it cold: the match too long and the violence "redundant because it
+happened dozens and dozens of times"; "script the match better"; "England should obviously definitely win"; a first
+game "a touch more linear, while keeping the options". Then: "Do a full ruthless audit of gameplay... Remove things
+which don't add to the gameplay (including all the 'tell' nonsense...)" and "do all the other shit in the backlog".
+
+Emulated phone only (iPhone 13 size, 3D, headless Chromium); nothing heard; nothing on a real device.
+
+- **Written matches (WP9b/c, `script.ts`).** Once a plan has taken (England's pipe took the gear: `pills`; the referee
+  bought or had a word: `bent`; Grozz is the referee: `grozz`), the match is written beat by beat, each worse than the
+  last, and over early with England winning (the list of beats per mixture is at the top of `script.ts`). This
+  overrules the old "nothing scripts a result" for a plan that has taken (DECISION_LOG). With no plan, the football is
+  free as before and England can lose. Between beats the clock runs on at speed (`scriptQuiet`). Films:
+  `script-pills.json`, `script-bent.json`.
+- **Footballers aren't for sale; no playing for Portugal** (`18e882bd`): the keeper bribe, its mission and clues are
+  gone; Portugal's kit no longer makes Grozz one of theirs.
+- **No kick-off countdown outside** (`3fcbba66`): kick-off waits till Grozz is in; inside, the clock runs with a
+  Skip to kick-off button. Filmed (`ko-skip.json`).
+- **The audit's cuts** (`48af1e39`; each made a noise and got Grozz neither in nor a goal): the rumours and "Tell"
+  lines (`belief.ts` gone), giving orders, the queue, the gents' sign, "Found this", the custody form, the bike
+  (`bike.ts` gone), and the noise-only pranks (bins, street signs, the pub phone, SOLD OUT, the telly cable, the bar's
+  gas, the scoreboard, the hoarding). The burner phone went earlier (4 Dec).
+- **Money** (`48af1e39`, this package): starting money stays at the owner's £50. The pub fruit machine is booted, not
+  played: the first good kick pays £30 to £45 (raised from 25 to 40 so the guided route always affords the ball), after
+  that the odd coin; the landlord minds. Uniforms carry money; Lionel buys faces without asking; the roof pays.
+- **Steward and turnstile fixes** (`48af1e39`): a small blade in a fist no longer sets stewards off; Lenny pockets his
+  knife at the turnstile instead of being turned back. Filmed (`audit5-money.json`).
+- **The referee likes a big girl** (`lure.ts`, `3f9143cf`, `9ec6c2ac`): in the frock, "Chat up the referee" by the
+  tunnel before kick-off or in the break; he walks her to the officials' room (now `private`) past the man on the door
+  (his guest within 12 m: `roles.ts escorted`), waits when she drops behind, sends his assistants to the tunnel, turns
+  to the wall and counts to ten over 20 s. "Stab the referee in the back" (or "Take the referee down from behind") is
+  the big button in reach; nobody sees it; the kit is there and the wig comes off (`items.ts shedWig`). Leave him
+  counting and he turns round ("You're a bloke. Out. OUT!"). The kick-off waits for him, two minutes at most.
+  `test/lure.test.ts`; filmed (`lure.json`): counting at 2.2 m, the stab on top, dead, nobody wanted, his kit on.
+- **Commentary rewritten** (`10339ec4`): the lead describes, measured; the co-commentator's asides are literal-minded;
+  no fixture named, no kit colours guessed. 569 lines re-recorded with the same stock voices, old clips pruned
+  (24,840 ElevenLabs characters; about 82k left this cycle, to 13 Dec). `balls` golden c re-recorded for the new bank.
+- **The first play is guided; from the second, Kev's card (WP9a, `guide.ts`, `993780dd`, `898a88ea`, and the
+  card commit after them).** The view counts plays on the phone (`localStorage kd-plays`). The first play is walked
+  down the pipe route without asking. From the second, 5 s in, Kev's card: "Charlie in our pipe", "Bung the ref",
+  "Be the ref", "I'll wing it" (verb `plan`; `flags.plan`, `flags.guided`). `?plancard` forces the card. A chosen plan
+  gives a persistent "Next:" line under the two objectives and a yellow arrow at the screen's edge pointing at the
+  thing while it is off screen:
+  - pipe: Ricky's number on the pub bog wall, ring him (the phone button shows once a number is saved), buy powder,
+    the fruit machine if short, look at the pipes, powder in HOME, a ball at the red machine;
+  - bung: ring the ref and pay him (the phone shows from the start), the fruit machine if short of £20;
+  - be the ref: a frock at Second Hand Rose (the wear button is the big one once it's in his hand), then in, then
+    round the concourse to the Main Stand by the tunnel (not across the pitch: stewards), chat him up, go with him,
+    the knife while he counts, his kit;
+  - then the way in for all: a ticket through a turnstile, Del's ticket, or wait at the bay and hide in the lorry.
+  Nothing is locked; a step done another way, or unaffordable, is passed. Winging it, no line. On a guided play the
+  gate guard doesn't look in the back of the lorry the guide put him in (the cold film was caught there, 25% plus
+  incidents plus second trip, and the guide then sent him 130 m back to the pub). The tap tip isn't added under a
+  Next line. `test/guide.test.ts` (2). Filmed: `guide-first.json` (every pipe step followed to the ball),
+  `plan-card.json` (the card, "Be the ref" and "Bung the ref" lines, winging it). The bung and be-the-ref routes
+  are tested in simulation, not filmed end to end.
+- **From the guided film:** a copper's warning where Grozz is allowed to be (he'd booted the fruit machine) is now a
+  word on the spot ("Seen you. Pack it in."), no fade, no march, and it settles it for the next copper (it was
+  "Staff only, sunshine" and a march in the public yard, twice). Spliff Ricky never grasses ("Nothing to do with me.").
+  The fruit machine's button says the landlord will mind.
+
+Tests (one file at a time): all fast files pass except **`prep` "each thing can only be set off in its room"
+(prep_seen at least 2), which fails the same on `3fcbba66` and its parent: not this package's; open.** `pranks` 18/18,
+`new` by pattern (fruit, contraption, knife, steward, beer, warn, trespass, escort, security) passes.
+
+Open: the guided route's arrow only leads; a first-timer who ignores it is not nagged. Unguided, gate inspection can
+still catch the lorry.
+
 ## WP8p: the match made worth watching (5 Dec; DEPLOYED, see below)
 
 **Owner, 5 Dec:** "continue on the other work"; the match fun audit approved ("Ok": build the best, film, deploy,

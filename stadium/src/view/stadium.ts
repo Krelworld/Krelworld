@@ -449,7 +449,7 @@ export class StadiumScene extends Phaser.Scene {
         for (let i = 1; i <= 5; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) this.spray(w3.x, w3.y, 0.9, dx, dy, Math.round(16 - i * 2), 2.2 - i * 0.3); }, i * 260);
         this.pools.push({ x: w2.x + dx * 0.5, y: w2.y + dy * 0.5, r: 0.1, max: 1.9, grow: 0.8 });
         // (The flag stays in him, still flying: the commentary says so. Critic, 5 Dec: "plays over a body with no flag".)
-        this.impaled.set(w2.id, dx >= 0 ? 1 : -1);
+        this.impaled.set(w2.id, { x: w2.x, y: w2.y, lean: dx >= 0 ? 1 : -1 });
       } else {
         a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.7 }); a.play("head_splat", 0.4 + 0.4 * k, { rate: 0.8 });
         this.flyHead(w2, dx, dy);
@@ -4831,7 +4831,7 @@ export class StadiumScene extends Phaser.Scene {
     { const m = s.match!, df = m.defy && !m.defy.struck && s.tick < m.defy.until ? m.defy : null, now = performance.now();
       const rf = s.actors[df ? df.on : this.cardUp && now < this.cardUp.until ? this.cardUp.ref : ""];
       if (rf && !rf.dead && !rf.splat) st.card(rf.x, rf.y, df ? df.card !== "yellow" : !!this.cardUp?.red);
-      for (const [id, lean] of this.impaled) { const v = s.actors[id]; if (v) st.flagIn(v.x, v.y, lean); } }
+      for (const f of this.impaled.values()) st.flagIn(f.x, f.y, f.lean); }
     // Rain where the picture is, not where he is: a cut to a room indoors is dry.
     const cf = this.cine?.focus, ch = cf ? areaAt(cf.x, cf.y) : null;
     const wet = cf ? !!(ch?.outside || ch?.seats || ch?.pitch) && !inB(cf.x, cf.y) : this.outdoorsNow && !this.roomShown;
@@ -6464,8 +6464,9 @@ export class StadiumScene extends Phaser.Scene {
   tvCap = ""; tvCapUp = ""; tvCapAt = 0; tvCapFits: RegExp | undefined;
   /** A card just shown (fb_foul with a card): who is holding it up, and till when. */
   cardUp: { ref: string; red: boolean; until: number } | null = null;
-  /** Men with a corner flag through them, and which way it leans. */
-  impaled = new Map<string, number>();
+  /** Men with a corner flag through them: where they went down (the body stays there; the man himself is taken off the
+   *  pitch, football/api.ts removePlayer), and which way it leans. */
+  impaled = new Map<string, { x: number; y: number; lean: number }>();
   renderTicker() {
     const el = $("ticker");
     el.textContent = "";

@@ -7,7 +7,9 @@
 import type Phaser from "phaser";
 import type { Actor, WorldState } from "../core/types";
 import type { World } from "../core/world";
-import type { ManMods } from "../football/types";
+import type { ManMods, MatchState } from "../football/types";
+import { HW } from "../football/config";
+import { VAR_MONITOR } from "../football/authority";
 import { CARD, DONE_WORD, prepCurrent, prepFixtures, type Fixture, type Source } from "../stadium/preparations";
 import type { Audio } from "./audio";
 import { Pen } from "./ballsView";
@@ -22,16 +24,20 @@ export interface PrepHost {
   stripLine(mark: string, text: string, ms?: number, tries?: number): void;
 }
 type G = Phaser.GameObjects.Graphics;
-interface View { top: G; prop: G; stage: Stage3D | null; var: string | null }
+/** `look`: VAR's look at a body (where its two lines go; when it began and ended, in ticks). `sign`: the referee
+ *  drawing the screen in the air. */
+interface View { top: G; prop: G; lines: G; stage: Stage3D | null; var: string | null; look: { x1: number; x2: number; y: number; t0: number; end: number | null } | null; sign: { by: string; t: number } | null }
 const VIEWS = new WeakMap<object, View>();
 function view(h: PrepHost): View {
   let v = VIEWS.get(h);
   const pens = () => ({
     prop: h.stage ? (h.stage.paint({ mode: "up", order: 5.3 }) as unknown as G) : h.add.graphics().setDepth(0.65),
     top: h.stage ? (h.stage.paint({ mode: "up", order: 5.8 }) as unknown as G) : h.add.graphics().setDepth(9.7e6),
+    // (VAR's lines: over everything on the grass, the body included, the way television draws them.)
+    lines: h.stage ? (h.stage.paint({ mode: "flat", order: 5.85, always: true }) as unknown as G) : h.add.graphics().setDepth(0.66),
   });
-  if (!v) { v = { ...pens(), stage: h.stage, var: null }; VIEWS.set(h, v); }
-  else if (v.stage !== h.stage) { if (!v.stage) { v.prop.destroy(); v.top.destroy(); } Object.assign(v, pens()); v.stage = h.stage; }
+  if (!v) { v = { ...pens(), stage: h.stage, var: null, look: null, sign: null }; VIEWS.set(h, v); }
+  else if (v.stage !== h.stage) { if (!v.stage) { v.prop.destroy(); v.top.destroy(); v.lines.destroy(); } Object.assign(v, pens()); v.stage = h.stage; }
   return v;
 }
 
@@ -111,6 +117,7 @@ export function drawPrep(h: PrepHost): void {
   const p3 = h.stage ? (tg as unknown as Paint3D) : null;
   const pen = new Pen(tg, p3, P);
   void g;
+  drawVar(h, v, m, pen);
   for (const t of [0, 1] as const) {
     const col = m.teams[t].colour;
     for (const id of m.teams[t].squad) {
@@ -129,6 +136,51 @@ export function drawPrep(h: PrepHost): void {
   // The things in the rooms: what shows they've been set off (and, with no 3D world, the things themselves).
   { const pc = h.pc, cine = (h as unknown as { cine?: { focus?: { x: number; y: number } } }).cine;
     if ((!!pc && pc.y < -36) || (!!cine?.focus && cine.focus.y < -36)) drawFixtures(h, new Pen(g, h.stage ? (g as unknown as Paint3D) : null, P), !h.stage); }
+}
+
+/** VAR's look at a man done to death (football/authority.ts conductReview), as television would do it: the two lines
+ *  drawn across the pitch straight through the body; the pitchside monitor by the halfway line, with the body on it
+ *  while VAR looks; the referee drawing the screen in the air before the verdict. The verdict is VAR's and waits on
+ *  none of this. (Fun audit, 5 Dec: "one still picture of a blood pool for eleven seconds".) */
+function drawVar(h: PrepHost, v: View, m: MatchState, pen: Pen): void {
+  const P = h.P, s = h.s, tick = s.tick, g = v.lines.clear(), look = v.look, mon = VAR_MONITOR;
+  // The monitor: a hooded screen on a post at the touchline, there all match; the body on it while VAR looks.
+  const on = !!m.conduct && !!look;
+  pen.at(mon.x, mon.y, 0.1).box(0, 0, 3, 36, 0x2a2d33).box(0, 33, 32, 22, 0x2a2d33).box(0, 35, 28, 17, on ? 0x3f7d36 : 0x1c2c44).box(0, 55, 34, 3, 0x1a1c20);
+  if (on) pen.dot(-3, 42, 3.4, 0x7e0d10).dot(-1, 44, 1.6, 0xd9c7a0).box(-4, 35, 1.2, 17, 0xff2a2a).box(2, 35, 1.2, 17, 0x3a8dff);
+  // The lines: from the far touchline to the near one, the red through the body, the blue a stride off it.
+  if (look) {
+    const since = tick - look.t0, gone = look.end === null ? 0 : tick - look.end;
+    if (gone > 260) v.look = null;
+    else if (since >= 50) {
+      const grow = Math.min(1, (since - 50) / 40), a = gone > 200 ? 1 - (gone - 200) / 60 : 1, y0 = -HW, y1 = -HW + 2 * HW * grow;
+      const pt = (x: number, y: number) => ({ x: P.sx(x, y), y: P.sy(x, y) });
+      const strip = (x: number, hw: number, col: number, al: number) => g.fillStyle(col, al).fillPoints([pt(x - hw, y0), pt(x + hw, y0), pt(x + hw, y1), pt(x - hw, y1)] as Phaser.Math.Vector2[], true);
+      strip(look.x2, 0.28, 0x3a8dff, 0.2 * a); strip(look.x2, 0.07, 0x7ab4ff, 0.95 * a);
+      strip(look.x1, 0.28, 0xff2a2a, 0.2 * a); strip(look.x1, 0.07, 0xff6a5a, 0.95 * a);
+      // (The man the lines are about, ringed, the way they ring a striker's boot.)
+      if (grow >= 1) g.lineStyle(0.09 * P.S, 0xffffff, 0.75 * a).strokeEllipse(P.sx(look.x1, look.y), P.sy(look.x1, look.y), 2.2 * P.S, 2.2 * P.S * P.K);
+    }
+  }
+  // The referee drawing the screen in the air, as they do on television: both forefingers from the top middle, out,
+  // down, and in to meet at the bottom; held a moment, and gone.
+  const sg = v.sign, ref = sg ? s.actors[sg.by] : undefined;
+  if (sg && (!ref || tick - sg.t > 175)) v.sign = null;
+  else if (sg && ref) {
+    const T = 54, B = 30, W = 25, k = Math.max(0, Math.min(1, (tick - sg.t - 15) / 75)), a = tick - sg.t > 145 ? Math.max(0, 1 - (tick - sg.t - 145) / 30) : 1;
+    pen.at(ref.x, ref.y, 0.35);
+    for (const sd of [-1, 1]) {
+      const c: [number, number][] = [[0, T], [sd * W, T], [sd * W, B], [0, B]], len = [W, T - B, W], tot = W * 2 + T - B;
+      let left = k * tot, tip = c[0];
+      for (let i = 0; i < 3 && left > 0; i++) {
+        const f = Math.min(1, left / len[i]), [x0, u0] = c[i], x1 = x0 + (c[i + 1][0] - x0) * f, u1 = u0 + (c[i + 1][1] - u0) * f;
+        pen.line(x0, u0, x1, u1, 6, 0xffffff, 0.22 * a).line(x0, u0, x1, u1, 2.2, 0xffffff, 0.95 * a);
+        tip = [x1, u1]; left -= len[i];
+      }
+      // (His arms out to his fingertips while he draws it: without them it was a box round his head.)
+      if (k < 1) pen.line(sd * 6, 38, tip[0], tip[1], 3.6, 0x15171a).dot(tip[0], tip[1], 2.2, 0xd9b08a);
+    }
+  }
 }
 
 // ------------------------------------------------------------------ the rooms
@@ -246,10 +298,19 @@ export function prepEvent(h: PrepHost, e: any): void {
     case "fb_spring_leap": { const b = s.actors[e.by]; if (b) a.play("spring_boing", 0.2 + near(b.x, b.y, 30) * 0.6, { minGap: 0.3, rate: 0.85 + Math.random() * 0.3 }); break; }
     case "fb_trampoline": { const b = s.actors[e.by]; if (b) a.play("spring_boing", 0.3 + near(b.x, b.y, 30) * 0.6, { minGap: 0.2, rate: 0.7 }); break; }
     case "fb_orbit": a.play("crowd_ooh", 0.6, { minGap: 2 }); break;
-    case "fb_var_start": v.var = VAR_LEAD[e.what] ?? "VAR"; h.stripLine(v.var, e.what === "penalty" ? "Possible penalty" : e.what === "conduct" ? "What happened to the man on the floor" : "Goal", 3600, 99); break;
+    case "fb_var_sign": if (typeof e.by === "string") v.sign = { by: e.by, t: s.tick }; break;
+    case "fb_var_start": v.var = VAR_LEAD[e.what] ?? "VAR";
+      if (e.what === "conduct") {
+        // Where the lines go: through the body (where it fell, if the man has since been moved), and through the man
+        // who did it if he is a stride or two off, else a stride off.
+        const on = typeof e.on === "string" ? s.actors[e.on] : undefined, by = typeof e.by === "string" ? s.actors[e.by] : undefined;
+        const here = !!on && Math.hypot(on.x - e.x, on.y - e.y) < 8, x1 = here ? on!.x : e.x, d = by ? by.x - x1 : 0;
+        v.look = { x1, x2: Math.abs(d) > 0.4 && Math.abs(d) < 4 ? by!.x : x1 + (x1 > 0 ? -0.7 : 0.7), y: here ? on!.y : e.y, t0: s.tick, end: null };
+      } h.stripLine(v.var, e.what === "penalty" ? "Possible penalty" : e.what === "conduct" ? "What happened to the man on the floor" : "Goal", 3600, 99); break;
     case "fb_var_check": h.stripLine("VAR", e.text, 4200, 99); break;
     case "fb_var_end":
       v.var = null;
+      if (e.conduct && v.look) v.look.end = s.tick;
       // (The VAR officials murdered by an England man: nobody to decide it, so it went England's way. Owner, 4 Dec.)
       if (e.raid) { h.stripLine("VAR · NO LONGER AVAILABLE", `The VAR officials are dead. ${e.team === 0 ? (e.given ? (e.pen ? "Penalty stands." : "Goal stands.") : "Play on.") : e.pen ? "No penalty." : e.given === false && !e.conduct ? "No goal." : "Play on."}`, 7000, 99); break; }
       // (A man done to death: no law against it. Owner, 3 Dec.)

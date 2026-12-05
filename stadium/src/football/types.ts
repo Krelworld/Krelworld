@@ -337,7 +337,9 @@ export interface MatchState {
   /** Passes strung together by each side since they last won the ball (kept only while somebody's TEAMWORK). */
   chain?: { team: TeamIdx; n: number };
   /** VAR looking at something done to a man on the floor (authority.ts conduct): play is stopped while it looks. */
-  conduct?: { c: Candidate; until: number; next: number; step: number };
+  conduct?: { c: Candidate; until: number; next: number; step: number; at?: number; signed?: boolean };
+  /** How many of VAR's procedural checks have been put up this match (authority.ts CONDUCT_CHECKS): none twice. */
+  conductChecks?: number;
   /** The tick each side last went back to stamp on a head (ai.ts strike): one now and then. */
   stampAt?: [number, number];
   /** The tick the last of those reviews ended. */

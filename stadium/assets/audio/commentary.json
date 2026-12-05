@@ -658,10 +658,6 @@
    "A: A new ball. You can hear it from here. It is humming. | B: The manufacturers call that a feature.",
    "[1] A: The replacement ball has a hum to it. | B: The keeper's watch has stopped. I mention it in case it matters."
   ],
-  "ball_decoy": [
-   "A: A second ball is on. The visitors have gone after that one. | B: All of them. The match ball is at the other end.",
-   "[1] A: Two footballs in play. The visitors are attacking with the spare. | B: They are playing well with it. That is the sad part."
-  ],
   "ball_chocolate": [
    "A: A second ball has come on. It is brown. | B: The visitors have stopped. Every one of them is looking at it.",
    "[1] A: There is another ball out there, a dark one. | B: I am informed it is confectionery. The visitors have worked that out."
@@ -676,25 +672,9 @@
    "[1] A: That ball has turned in the air and left. | B: It was a good pass when it set off.",
    "[2] A: The ball has gone the length of the pitch by itself. | B: I am told it is within the specification."
   ],
-  "decoy_goal": [
-   "A: The visitors have scored. With the other ball. | B: A good goal. I do not think it is a goal.",
-   "[1] A: It is in the England net. It is not the match ball. | B: They are celebrating. Nobody has the heart to tell them."
-  ],
-  "decoy_no_official": [
-   "A: The referee has had a look. No goal. Not the match ball. | B: He is right. It will not feel right to them.",
-   "[1] A: Ruled out. The wrong ball was used. | B: I have not heard that sentence before."
-  ],
-  "decoy_no_nobody": [
-   "A: Nobody has given it. The scoreboard has not changed. | B: The visitors are walking back for a kick-off. There is not one.",
-   "[1] A: No signal, no goal, no announcement. | B: They have scored in a match that is not this one."
-  ],
   "choc_bite": [
    "A: The visitors have committed several men to the chocolate ball. | B: They are eating it. The back four are eating it.",
    "[1] A: Four of the visitors are on their knees around the second ball. | B: They are sharing. I will give them that."
-  ],
-  "decoy_out": [
-   "A: Their ball has gone out of play. Nobody is taking the throw. | B: They are waiting for a ball boy. He is not coming.",
-   "[1] A: The other ball is in touch. The visitors are standing over it. | B: You can see them beginning to wonder."
   ],
   "choc_gone": [
    "A: The chocolate is finished. The visitors are getting up. | B: Slowly. That will sit heavy.",
@@ -1128,26 +1108,6 @@
    "A: He comes back over the hoardings, with assistance, and takes his place again. | B: He ought to have the referee's permission to re-enter. I would let it go.",
    "[1] A: The crowd hand him back down, and he is on the field again. | B: He has not come back with everything he went in with. I will leave it there.",
    "[2] A: Returned by the spectators. He carries on. | B: He was in there a while. He has come back very quiet."
-  ],
-  "routine": [
-   "A: The visitors think they have scored, and they are all at the corner flag, in formation. | B: Hours on the training ground, that. The match ball is still in play.",
-   "A: A full team celebration from the visitors, goalkeeper included. The match ball is still live.",
-   "A: The whole visiting side has gone to the corner for a routine. Their goal is unattended. | B: Well drilled. Every man knows his steps. Nobody knows where the ball is.",
-   "[1] A: The visitors are performing in unison by the flag. It was not the match ball that went in. | B: They are in time with each other. That is what frightens me.",
-   "[2] A: The visitors' routine goes on at the corner, keeper and all, with play continuing behind them. | B: Turn round. Any of you. Just turn round."
-  ],
-  "gridlock": [
-   "A: VAR has taken up the goal with the other ball. Until it rules, nothing else can be given. | B: It was never the match ball. They need a law that says so.",
-   "A: The review goes on. Any goal scored in the meantime will have to wait its turn.",
-   "A: The video officials are still on the decoy ball. All other decisions are held behind it. | B: A backlog. You get them in any office.",
-   "[1] A: Still no verdict from VAR. No goal can be recorded while they deliberate. | B: The ball went in the net. Which ball. They are stuck on which ball.",
-   "[2] A: The check continues. The scoreboard cannot move until it finishes. | B: I think they have stopped answering the referee. He presses his ear and nothing comes."
-  ],
-  "gridlock_end": [
-   "A: The break arrives, and VAR has ruled on the whole backlog in a single announcement. | B: Everything together. Some given, some gone. Read the board, not me.",
-   "A: The review is finally over. Every outstanding goal has been settled at a stroke.",
-   "[1] A: VAR clears its desk at the break. The scoreline has been rewritten. | B: All of that, decided in a car park. We need not have played it.",
-   "[2] A: All decisions are in. The goals are given or struck off, in a batch. | B: I wrote down what I saw out there. I am told to throw that away."
   ],
   "trampoline": [
    "A: The shot is blocked. The defender went straight up in his own area to meet it. | B: Good defending. He got himself in the way, at altitude.",

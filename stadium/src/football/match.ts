@@ -8,8 +8,7 @@ import { stepBall, type DeadBall } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
 import { beginRestart, queueSub, stepRestart, takePenalty } from "./restarts";
 import { clearSpecial, stepSpecial } from "./special";
-import { celebrate, endGridlock, manOf, stepBusy, stepPrep } from "./prep";
-import { settleUnrecognised } from "./authority";
+import { celebrate, manOf, stepBusy, stepPrep } from "./prep";
 import type { MatchState, TeamIdx } from "./types";
 import { dirOf, keeperOf, other, playing } from "./util";
 
@@ -97,8 +96,6 @@ export function endPeriod(w: World, m: MatchState): void {
   const s = w.state, tick = s.tick;
   w.bus.emit({ type: "fb_period_end", t: tick, period: m.period, score: [...m.score] });
   m.restart = null; m.pending = []; delete m.review;
-  // VAR stuck on the orange ball comes out of it at the break and rules on everything at once.
-  if (m.gridlock) endGridlock(w, m, (give) => settleUnrecognised(w, m, m.officials.referee, give));
   // Whatever special ball was on goes with the period (special.ts). Nothing at all in a match without one.
   if (m.ball.kind || m.ball.kicked !== undefined || m.second) clearSpecial(w, m, "play_stopped");
   m.ball.owner = null; m.ball.held = false; m.ball.vx = m.ball.vy = m.ball.vz = 0; m.ball.z = 0; m.ball.shot = null;

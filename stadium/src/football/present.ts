@@ -72,8 +72,6 @@ export function present(e: GameEvent, w: World): Cue | null {
       // Scored against a side with nobody left on the pitch (the owner: England "just decimate it"): called as that,
       // some of the time, for as long as there are ways left of saying it.
       if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, p: 0.6, weird: 1, who: e.by };
-      // (Walked in while the other lot are at the corner flag arguing about the decoy: called as an empty net, every time.)
-      if ((e.team === 0 || e.team === 1) && m.second?.kind === "decoy" && m.second.ruled && m.second.team !== e.team) return { key: `goal_empty_${side(e.team)}`, rank: 5, weird: 1, who: e.by };
       // (England's own goal for spite, in the written match: stadium/script.ts. Owner, 5 Dec: "for the hell of it", "to
       // rub it in".)
       if (e.og && e.team === 1 && w.state.stadium?.script?.cur === "spite") return { key: "og_spite", rank: 5, weird: 2, who: e.by, tag };
@@ -82,7 +80,7 @@ export function present(e: GameEvent, w: World): Cue | null {
       { const mine = m.score[e.team as 0 | 1], theirs = m.score[e.team === 0 ? 1 : 0];
         return { key: `goal_${side(e.team)}${mine === theirs ? "_level" : mine === theirs + 1 ? "_lead" : ""}`, rank: 5, who: e.by, tag }; }
     case "fb_no_goal": return e.reason === "var" ? null : { key: e.reason === "unrecognised" ? "nogoal_unrec" : "nogoal_dis", rank: 5, weird: 1 };
-    case "fb_goal_pending": return e.var ? { key: "gridlock", rank: 4, weird: 1 } : { key: "goal_pending", rank: 4, weird: 1, who: e.by };
+    case "fb_goal_pending": return { key: "goal_pending", rank: 4, weird: 1, who: e.by };
     case "fb_foul_unjudged": return (e.severity ?? 0) > 0.8 ? { key: "foul_unjudged", rank: 1, p: 0.5 } : null;
     case "fb_clattered": {
       const p = e.power ?? 0;
@@ -225,15 +223,11 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_resumed": return { key: "resumed", rank: 1 };
     case "fb_dead_ball_net": return { key: "dead_net", rank: 3 };
     // ---- Special footballs. ----
-    case "fb_ball_in": return ["exploding", "magnetic", "decoy", "chocolate"].includes(e.kind) ? { key: `ball_${e.kind}`, rank: 3, weird: 1 } : null;
+    case "fb_ball_in": return ["exploding", "magnetic", "chocolate"].includes(e.kind) ? { key: `ball_${e.kind}`, rank: 3, weird: 1 } : null;
     case "fb_ball_exploded": return { key: "exploded", rank: 4, weird: 2, who: e.by };
     case "fb_ball_pulled": return { key: "pulled", rank: 4, weird: 1 };
-    case "fb_decoy_goal": return { key: "decoy_goal", rank: 4, weird: 1 };
-    // (The referee says it himself now, to their faces: the booth saying it again after him was two pieces of writing
-    // at once, and held England's goal call up behind it. Critic, 5 Dec.)
-    case "fb_decoy_ruled": return e.official ? null : { key: "decoy_no_nobody", rank: 5 };
     case "fb_choc_bite": return { key: "choc_bite", rank: 3, weird: 1 };
-    case "fb_second_end": return e.kind === "decoy" && e.why === "out" ? { key: "decoy_out", rank: 2 } : e.kind === "chocolate" && e.why === "eaten" ? { key: "choc_gone", rank: 2 } : null;
+    case "fb_second_end": return e.kind === "chocolate" && e.why === "eaten" ? { key: "choc_gone", rank: 2 } : null;
     case "fb_intruder_kick": return w.state.actors[e.actor]?.fb ? null : { key: "intruder_kick", rank: 3, weird: 1, who: e.actor };
     // ---- Preparations (stadium/preparations.ts, WP7). ----
     case "fb_spring_leap": return { key: "spring_leap", rank: 2, p: 0.35, weird: 1, who: e.by };
@@ -257,9 +251,6 @@ export function present(e: GameEvent, w: World): Cue | null {
       if (e.conduct) return { key: "var_conduct_end", rank: 5, weird: 2, who: e.on ?? e.by }; return e.pen ? (e.given ? null : { key: "var_pen_off", rank: 5, weird: 1, who: m.officials.referee }) : e.given ? { key: "var_given", rank: 4 } : { key: "var_off", rank: 5, weird: 1, who: m.officials.referee };
     case "fb_orbit": return { key: "orbit", rank: 4, weird: 2, who: e.by };
     case "fb_orbit_back": return { key: "orbit_back", rank: 2, who: e.by };
-    case "fb_routine": return { key: "routine", rank: 4, weird: 2, who: (m.teams[e.team as 0 | 1]?.squad ?? []).find((id) => w.state.actors[id]?.fb?.role === "GK" && w.state.actors[id].fb!.status === "playing") };
-    case "fb_var_gridlock": return { key: "gridlock", rank: 4, weird: 2, who: m.officials.referee };
-    case "fb_var_gridlock_end": return { key: "gridlock_end", rank: 5, weird: 1 };
     case "fb_trampoline": return { key: "trampoline", rank: 3, p: 0.35, weird: 1, who: e.by };
     case "prep_seen": return (e.team === 0 || e.team === 1) ? { key: `pr_${e.machine === "springs" ? "springs" : e.machine === "party" ? "party" : e.kind}_${side(e.team)}`, rank: 3, weird: 1 } : null;
     // ---- From the stadium round the match. ----

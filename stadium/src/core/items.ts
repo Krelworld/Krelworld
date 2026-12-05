@@ -90,7 +90,6 @@ export const ITEM_DEFS: Record<string, ItemDef> = Object.fromEntries(
     // at a time, so he carries it. The chocolate one is not food: one tap in the bag must not eat £60.
     { id: "ball_exploding", name: "Exploding ball", props: [], size: "large", price: 75, colour: 0x1c1c1c },
     { id: "ball_magnetic", name: "Magnetic ball", props: [], size: "large", price: 95, colour: 0x8f959c },
-    { id: "ball_decoy", name: "Decoy ball", props: [], size: "large", price: 50, colour: 0xff7a1a },
     { id: "ball_chocolate", name: "Chocolate ball", props: [], size: "large", price: 60, colour: 0x5a3418 },
     { id: "magnet", name: "Giant horseshoe magnet", props: ["metal"], size: "small", colour: 0xc8102e },
   ] as ItemDef[]).map((d) => [d.id, d]),
@@ -113,6 +112,17 @@ function detach(s: WorldState, it: Item): void {
   if (l.k === "hand") { const a = s.actors[l.a]; if (a && a.hand === it.id) a.hand = null; }
   else if (l.k === "pocket") { const a = s.actors[l.a]; if (a) a.pockets = a.pockets.filter((i) => i !== it.id); }
   else if (l.k === "worn") { const a = s.actors[l.a]; if (a && a.worn[l.slot] === it.id) delete a.worn[l.slot]; }
+}
+
+/** A saved game from an older build can hold things the game no longer has (a ball taken out of the machine, say):
+ *  they're let go of and forgotten, so nothing asks what they are. */
+export function forgetUnknownItems(s: WorldState): void {
+  for (const id of Object.keys(s.items)) {
+    const it = s.items[id];
+    if (ITEM_DEFS[it.def]) continue;
+    detach(s, it);
+    delete s.items[id];
+  }
 }
 
 /** The single place an item's location changes, so actors and items never disagree. */

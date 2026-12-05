@@ -270,7 +270,7 @@
   },
   {
    "do": "click",
-   "sel": "[data-stock=decoy]"
+   "sel": "[data-stock=chocolate]"
   },
   {
    "do": "wait",

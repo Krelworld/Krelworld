@@ -79,7 +79,7 @@ const near = (a: Actor, b: { x: number; y: number }, r: number) => Math.hypot(a.
 /** A second ball (football/special.ts) at his feet, nearer than the match ball: the kick is at that one. */
 const secondNearer = (w: World, a: Actor): boolean => {
   const m = w.state.match, sec = m?.second;
-  if (!m || !sec || sec.z > 1.2 || sec.goalAt !== undefined || !near(a, sec, 1.5)) return false;
+  if (!m || !sec || sec.z > 1.2 || !near(a, sec, 1.5)) return false;
   const b = m.ball;
   return b.held || b.z > 1.2 || Math.hypot(a.x - sec.x, a.y - sec.y) < Math.hypot(a.x - b.x, a.y - b.y);
 };
@@ -376,7 +376,7 @@ export function installRules(): void {
     perform: (w, act, actor) => {
       const dx = act.dirX ?? Math.cos(actor.facing), dy = act.dirY ?? Math.sin(actor.facing);
       const run = Math.hypot(actor.vx, actor.vy);
-      // The second ball (a decoy, the chocolate), if that's the one at his feet.
+      // The second ball (the chocolate), if that's the one at his feet.
       if (secondNearer(w, actor)) { kickSecond(w, actor.id, dx, dy, 11 + run * 1.2, 1.2); return; }
       intruderKick(w, actor.id, dx, dy, 11 + run * 1.2, 1.2);
     },

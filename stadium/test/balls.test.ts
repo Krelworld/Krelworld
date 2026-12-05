@@ -46,8 +46,8 @@ const plainMatch = (w: World, m: MatchState) => {
   return out;
 };
 const teamOf = (w: World, id: string | null | undefined) => (id ? w.state.actors[id]?.fb?.team : undefined);
-/** The decoy's spot in England's half, and the chocolate's by their corner. */
-const landing = (m: MatchState, kind: "decoy" | "chocolate") => { const d1 = dirOf(m, 1); return kind === "decoy" ? { x: 22 * d1, y: -12 } : { x: -(HL - 6) * d1, y: -17 }; };
+/** The chocolate's spot, by their corner. */
+const landing = (m: MatchState) => { const d1 = dirOf(m, 1); return { x: -(HL - 6) * d1, y: -17 }; };
 
 test("an untouched match is the same match", () => {
   // Recorded from the code as it was before any of WP5 went in (b re-recorded 5 Dec: the written matches moved its dice; c the same day, the new commentary bank).
@@ -165,66 +165,19 @@ test("a magnetic ball with no magnet is just a ball", () => {
 });
 
 test("only the official ball scores", () => {
-  const { w, m, ev } = match("decoy-net", { half: 300 });
+  const { w, m, ev } = match("second-net", { half: 300 });
   until(w, () => m.phase === "live");
   for (let i = 0; i < 60; i++) stepWorld(w);
-  // England's outfield stand still for this one, so the only goal about is theirs, with the wrong ball.
+  // England's outfield stand still for this one, so the only thing going in is the wrong ball, rolled into the net.
   for (const a of playing(w.state, m, 0)) if (a.fb!.role !== "GK") a.fb!.controlled = true;
   const gs = dirOf(m, 1), score = [...m.score], phys = [...m.physicalGoals], t0 = w.state.tick;
-  assert.equal(secondBall(w, "decoy", 1, gs * (HL - 14), 0), true);
+  assert.equal(secondBall(w, "chocolate", 1, gs * (HL - 6), 0), true);
+  m.second!.vx = gs * 20; m.second!.freeUntil = w.state.tick + 60;
   assert.ok(until(w, () => !m.second, 60 * 60));
-  const seq = ev.filter((e) => e.t >= t0 && /^fb_(decoy_goal|decoy_ruled|second_end)$/.test(e.type)).map((e) => e.type);
-  assert.deepEqual(seq, ["fb_decoy_goal", "fb_decoy_ruled", "fb_second_end"]);
-  assert.equal(ev.find((e) => e.type === "fb_second_end").why, "no_goal");
+  assert.equal(ev.find((e) => e.type === "fb_second_end").why, "out");
   assert.deepEqual(m.score, score); assert.deepEqual(m.physicalGoals, phys);
   assert.ok(!ev.some((e) => e.t >= t0 && (e.type === "fb_goal" || e.type === "fb_goal_line")));
   assert.equal(m.second, undefined);
-});
-
-test("the decoy: they score with it, the referee rules it out, and England score with the real one", () => {
-  // (The owner, 5 Dec: "Portugal are distracted by it, leaving England with total possession of the real ball, and they
-  // score at least once and the referee comments on the moronic Portuguese team, who score with the decoy ball but it
-  // doesn't count".) At different points of a match, from where the machine drops it.
-  for (let k = 0; k < 6; k++) {
-    const { w, m, ev } = match(`decoy-pays${k}`, { half: 300 });
-    until(w, () => m.phase === "live");
-    // (The machine fires at a restart, as here; the restart waits for the decoy to go in.)
-    for (let i = 0; i < 300 + k * 1300 || m.phase !== "restart"; i++) stepWorld(w);
-    const p = landing(m, "decoy"), t0 = w.state.tick, s0 = [...m.score];
-    assert.equal(secondBall(w, "decoy", 1, p.x, p.y), true);
-    assert.ok(until(w, () => !m.second, 60 * 70), "the decoy ends");
-    const seq = ev.filter((e) => e.t >= t0 && /^fb_(decoy_goal|decoy_ruled|goal)$/.test(e.type));
-    assert.deepEqual(seq.map((e) => e.type), ["fb_decoy_goal", "fb_decoy_ruled", "fb_goal"], `seed ${k}`);
-    assert.equal(seq[1].official, m.officials.referee, "the referee rules on it");
-    assert.equal(seq[2].team, 0, "England's");
-    assert.deepEqual(m.score, [s0[0] + 1, s0[1]]);
-    // He went over to them to say it.
-    const ref = w.state.actors[m.officials.referee];
-    assert.ok(ref, "a referee");
-  }
-});
-
-test("the fooled side leave the real ball alone and the others never touch the decoy", () => {
-  for (let k = 0; k < 3; k++) {
-    const { w, m } = match(`fooled${k}`);
-    until(w, () => m.phase === "live");
-    for (let i = 0; i < 200; i++) stepWorld(w);
-    const p = landing(m, "decoy");
-    assert.equal(secondBall(w, "decoy", 1, p.x, p.y), true);
-    const men = new Set(m.second!.men), gk = playing(w.state, m, 1).find((a) => a.fb!.role === "GK")!;
-    assert.ok(!men.has(gk.id), "their keeper plays the real match");
-    assert.equal(men.size, 10);
-    let touched = 0;
-    for (let i = 0; i < 60 * 45 && m.second; i++) {
-      stepWorld(w);
-      const sec = m.second as MatchState["second"];
-      if (!sec) break;
-      assert.ok(!m.ball.owner || !men.has(m.ball.owner) || m.phase !== "live", "a fooled man has the real ball");
-      if (m.restart && m.phase === "restart") assert.ok(!m.restart.taker || !men.has(m.restart.taker) || m.restart.team !== 1, "a fooled man takes a restart");
-      if (sec.lastTouch) { assert.ok(men.has(sec.lastTouch), "somebody else touched the decoy"); touched++; }
-    }
-    assert.ok(touched > 0, "they played with it");
-  }
 });
 
 test("chocolate: their outfield stop, their keeper doesn't, and it's gone in 25 seconds", () => {
@@ -232,7 +185,7 @@ test("chocolate: their outfield stop, their keeper doesn't, and it's gone in 25 
     const { w, m, ev } = match(`choc${k}`);
     until(w, () => m.phase === "live");
     for (let i = 0; i < 120; i++) stepWorld(w);
-    const p = landing(m, "chocolate"), t0 = w.state.tick;
+    const p = landing(m), t0 = w.state.tick;
     secondBall(w, "chocolate", 1, p.x, p.y);
     let most = 0;
     while (m.second && w.state.tick - t0 < 60 * 30) {
@@ -257,7 +210,7 @@ test("a real goal, half-time and full time clear every special ball", () => {
     const { w, m, ev } = match("clear-goal");
     toRestart(w, m);
     specialBall(w, "magnetic"); setPull(w, { x: dirOf(m, 0) * 37.2, y: 0 });
-    const p = landing(m, "chocolate"); secondBall(w, "chocolate", 1, p.x, p.y);
+    const p = landing(m); secondBall(w, "chocolate", 1, p.x, p.y);
     assert.ok(until(w, () => ev.some((e) => e.type === "fb_goal_line"), 60 * 30));
     stepWorld(w);
     assert.deepEqual(plainMatch(w, m), []);
@@ -268,7 +221,7 @@ test("a real goal, half-time and full time clear every special ball", () => {
     if (when === "full") until(w, () => m.period === 2 && m.phase === "restart");
     else toRestart(w, m);
     specialBall(w, "exploding");
-    const p = landing(m, "decoy"); secondBall(w, "decoy", 1, p.x, p.y);
+    const p = landing(m); secondBall(w, "chocolate", 1, p.x, p.y);
     endPeriod(w, m);
     assert.equal(m.phase, when === "half" ? "break" : "finished");
     stepWorld(w);
@@ -276,20 +229,20 @@ test("a real goal, half-time and full time clear every special ball", () => {
   }
 });
 
-/** A scripted mix of all four at the restarts that take them (and a magnet that moves about). */
+/** A scripted mix of all three at the restarts that take them (and a magnet that moves about). */
 function mixed(seed: string, half = 90) {
   const { w, m, ev } = match(seed, { half });
-  const kinds: AnyKind[] = ["exploding", "decoy", "magnetic", "chocolate"];
+  const kinds: AnyKind[] = ["exploding", "magnetic", "chocolate"];
   let want = -1, i = 0;
   w.bus.on((e) => { if (e.type === "fb_restart" && ["kickoff", "goal_kick", "corner"].includes(e.restart)) want = w.state.tick + 1; });
   while (m.phase !== "finished" && w.state.tick < 60 * 60 * 30) {
     stepWorld(w);
     if (want >= 0 && w.state.tick >= want) {
       want = -1;
-      const k = kinds[i++ % 4], pick = i % 3;
+      const k = kinds[i++ % kinds.length], pick = i % 3;
       setPull(w, pick === 0 ? null : { x: (pick === 1 ? 1 : -1) * 37.2, y: 0 });
       if (k === "exploding" || k === "magnetic") specialBall(w, k);
-      else { const p = landing(m, k); secondBall(w, k, 1, p.x, p.y); }
+      else { const p = landing(m); secondBall(w, k, 1, p.x, p.y); }
     }
   }
   return { w, m, ev };
@@ -313,7 +266,7 @@ test("a checkpoint mid-special replays the same", () => {
   const { w, m } = match("cp-special");
   toRestart(w, m);
   specialBall(w, "magnetic"); setPull(w, { x: 37.2, y: 0 });
-  const p = landing(m, "decoy"); secondBall(w, "decoy", 1, p.x, p.y);
+  const p = landing(m); secondBall(w, "chocolate", 1, p.x, p.y);
   for (let i = 0; i < 200; i++) stepWorld(w);
   assert.ok(m.second || m.ball.kind, "something special is on");
   const cp = snapshot(w);
@@ -380,7 +333,7 @@ test("buy, lever: two presses, each says what it does", () => calm(() => {
   assert.deepEqual(b.hopper, ["exploding"], "straight into a slot");
   // Each window is its own button.
   for (const wd of sp.windows) { at(pc, wd.stand); const q = main(g, pc)!; assert.match(q.label, new RegExp(`^Buy ${wd.kind} ball £\\d+$`)); assert.ok(whatItDoes(w, pc, q).length > 10); steps.push([q.label, wd.kind]); }
-  assert.equal(new Set(steps.map((x) => x[0])).size, 4);
+  assert.equal(new Set(steps.map((x) => x[0])).size, 3);
   at(pc, sp.feedStand);
   o = main(g, pc)!;
   assert.equal(o.label, "Pull the lever");
@@ -395,8 +348,8 @@ test("buy, lever: two presses, each says what it does", () => calm(() => {
   assert.deepEqual(b.queue, ["exploding"]);
 }));
 
-// Six a match, three slots at a time (owner, 4 Dec: "6 balls is fine"); and the lever pulls itself before kick-off.
-test("six balls a match, three at a time; the lever pulls itself before kick-off", () => calm(() => {
+// Three a match in all (owner, 5 Dec: "Crazy balls are capped at 3"; it was six); and the lever pulls itself before kick-off.
+test("three balls a match; the lever pulls itself before kick-off", () => calm(() => {
   const { g, w, pc, ev, sp, b } = game("three");
   pc.money = 1000;
   at(pc, sp.windows[2].stand);
@@ -405,13 +358,9 @@ test("six balls a match, three at a time; the lever pulls itself before kick-off
   assert.equal(ev.filter((e) => e.type === "ball_sent").length, 1);
   at(pc, sp.windows[2].stand);
   for (let k = 0; k < 3; k++) dispatch(w, main(g, pc)!.action!);
-  dispatch(w, main(g, pc)!.action!);
-  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "The lever's three slots are full. Pull it.");
-  at(pc, sp.feedStand); dispatch(w, main(g, pc)!.action!);
-  at(pc, sp.windows[2].stand);
-  for (let k = 0; k < 3; k++) dispatch(w, main(g, pc)!.action!);
-  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Six's the lot for one match.");
-  assert.equal(b.hopper.length, 2, "one sent, three sent, two more: that's six");
+  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Three's the lot. Pull the lever.");
+  assert.equal(b.hopper.length, 2, "one sent, two more: that's three");
+  assert.equal(pc.money, 1000 - 3 * 60, "the one refused cost nothing");
   const m = w.state.match!;
   assert.equal(m.phase, "pre");
   run(g, Math.ceil((m.phaseUntil - w.state.tick) / 60) - 5);
@@ -419,6 +368,9 @@ test("six balls a match, three at a time; the lever pulls itself before kick-off
   assert.equal(auto.auto, true, "nobody pulled it: it pulled itself");
   assert.ok(m.phaseUntil - auto.t >= 19 * 60, `in time (${((m.phaseUntil - auto.t) / 60).toFixed(1)} s before kick-off)`);
   assert.equal(b.hopper.length, 0);
+  // And that's the machine empty for the day.
+  at(pc, sp.windows[0].stand); dispatch(w, main(g, pc)!.action!);
+  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Three's the lot. The machine's empty.");
 }));
 
 test("too poor, hopper full", () => calm(() => {
@@ -431,20 +383,20 @@ test("too poor, hopper full", () => calm(() => {
   assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "£75. You've got £40.");
   assert.equal(pc.money, 40);
   assert.ok(!ev.some((e) => e.type === "ball_bought"));
-  qaFill(w, ["decoy", "decoy", "decoy", "decoy", "decoy", "decoy"]);
+  qaFill(w, ["chocolate", "chocolate", "chocolate", "chocolate"]);
   give("ball_chocolate");
   at(pc, sp.feedStand);
   const p = main(g, pc)!;
   assert.equal(p.label, "Put ball in feeder");
   dispatch(w, p.action!);
-  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Six's the lot for one match.");
+  assert.equal(ev.filter((e) => e.type === "action_failed").pop()?.reason, "Three's the lot. The machine's empty.");
   assert.equal(w.state.items[pc.hand!].def, "ball_chocolate");
-  assert.equal(b.queue.length, 6);
+  assert.equal(b.queue.length, 3, "as many as fit");
 }));
 
 test("taken back out before the lever, never after", () => calm(() => {
   const { g, w, pc, sp, b, press, give } = game("unload");
-  give("ball_decoy");
+  give("ball_chocolate");
   at(pc, sp.feedStand);
   press(/^Put ball in feeder$/);
   const out = opt(g, pc, /^Take ball back out$/)!;
@@ -452,7 +404,7 @@ test("taken back out before the lever, never after", () => calm(() => {
   assert.equal(out.priority, 0, "in the ... list, not the big button");
   assert.equal(whatItDoes(w, pc, out), "Back in your hands.");
   dispatch(w, out.action!);
-  assert.equal(w.state.items[pc.hand!].def, "ball_decoy");
+  assert.equal(w.state.items[pc.hand!].def, "ball_chocolate");
   assert.deepEqual(b.hopper, []);
   press(/^Put ball in feeder$/);
   press(/^Pull the lever$/);
@@ -461,9 +413,9 @@ test("taken back out before the lever, never after", () => calm(() => {
 
 test("one ball a kick-off, goal kick or corner, never a throw-in, twenty seconds apart", () => calm(() => {
   const { g, w, s, ev, b } = game("release");
-  qaFill(w, ["chocolate", "decoy", "exploding"]);
+  qaFill(w, ["chocolate", "exploding", "chocolate"]);
   while (s.match!.phase === "pre") stepGame(g);
-  // (Until there's been a throw-in to not fire at: the decoy's goals moved the dice on 5 Dec, and 240 s had none.)
+  // (Until there's been a throw-in to not fire at: 240 s once had none.)
   for (let k = 0; k < 10 && (k < 4 || !ev.some((e) => e.type === "fb_restart" && e.restart === "throw_in")); k++) run(g, 60);
   const fired = ev.filter((e) => e.type === "ball_fired");
   assert.ok(fired.length >= 2, `${fired.length} fired`);
@@ -479,7 +431,7 @@ test("one ball a kick-off, goal kick or corner, never a throw-in, twenty seconds
 
 test("turn the magazine", () => calm(() => {
   const { g, w, pc, ev, sp, b } = game("turn");
-  qaFill(w, ["exploding", "decoy"]);
+  qaFill(w, ["exploding", "chocolate"]);
   at(pc, sp.feedStand);
   assert.equal(opt(g, pc, /^Turn the magazine$/), undefined, "not at the feeder");
   at(pc, { x: sp.launcher.x + 1, y: sp.launcher.y - 0.5 });
@@ -487,10 +439,10 @@ test("turn the magazine", () => calm(() => {
   at(pc, sp.hatchStand);
   const o = opt(g, pc, /^Turn the magazine$/)!;
   assert.ok(o, "at the hatch");
-  assert.equal(whatItDoes(w, pc, o), "The next ball goes to the back. Next up: the decoy one.");
+  assert.equal(whatItDoes(w, pc, o), "The next ball goes to the back. Next up: the chocolate one.");
   dispatch(w, o.action!);
-  assert.deepEqual(b.queue, ["decoy", "exploding"]);
-  assert.equal(ev.find((e) => e.type === "ball_turned").next, "decoy");
+  assert.deepEqual(b.queue, ["chocolate", "exploding"]);
+  assert.equal(ev.find((e) => e.type === "ball_turned").next, "chocolate");
   at(pc, { x: 0, y: 50 });
   assert.equal(opt(g, pc, /^Turn the magazine$/), undefined, "not anywhere else");
 }));
@@ -535,7 +487,7 @@ test("a magnetic ball's goal stands, and the side it went in against are up for 
   assert.ok(!hasState(w, "motivated", 1), "and it wears off");
 }));
 
-const PAYOFF: Record<AnyKind, RegExp> = { exploding: /^fb_ball_exploded$/, magnetic: /^fb_ball_pulled$/, decoy: /^fb_decoy_(shot|goal)$/, chocolate: /^fb_choc_bite$/ };
+const PAYOFF: Record<AnyKind, RegExp> = { exploding: /^fb_ball_exploded$/, magnetic: /^fb_ball_pulled$/, chocolate: /^fb_choc_bite$/ };
 
 test("every ball in every role", () => calm(() => {
   const seen: string[] = [];
@@ -553,7 +505,7 @@ test("every ball in every role", () => calm(() => {
     // (In their kit he's a disguise, not a player, since 5 Dec.)
     if (role === "eng") assert.ok(pc.fb?.controlled, `${role}: he's playing`);
     if (role === "opp") assert.ok(!pc.fb, "opp: their kit doesn't put him in their side");
-    for (const kind of ["exploding", "magnetic", "decoy", "chocolate"] as AnyKind[]) {
+    for (const kind of ["exploding", "magnetic", "chocolate"] as AnyKind[]) {
       const label = `${role}/${kind}`;
       b.coolUntil = 0;
       if (kind === "magnetic") { const mg = spawnItem(s, "magnet", { k: "ground", x: dirOf(m, 0) * 37.2, y: 0 }); b.magnet = mg.id; }
@@ -595,13 +547,7 @@ test("every ball in every role", () => calm(() => {
         if (role === "invader") assert.deepEqual(pay.out, [], `${label}: an invader's kick removes no player`);
         if (pc.fb) assert.equal(pc.fb.status, "playing", `${label}: never removed`);
       }
-      if (role === "lenny" && kind === "decoy") {
-        // Lenny can kick it too: stood at it.
-        const sec = m.second;
-        if (sec && sec.goalAt === undefined) { at(pc, { x: sec.x - 0.6, y: sec.y }); pc.downUntil = 0; sec.owner = null; sec.vx = sec.vy = 0; assert.equal(kickSecond(w, pc.id, 1, 0, 12), true); }
-      }
-      // (The decoy stays on after its goal until England have had theirs with the real one: up to 45 s. Owner, 5 Dec.)
-      const lim = kind === "decoy" ? 50 : 30;
+      const lim = 30;
       let clean = false;
       for (let i = 0; i < 60 * lim && !clean; i++) { stepGame(g); clean = ballsClean(w).length === 0; }
       assert.deepEqual(ballsClean(w), [], `${label}: clean within ${lim} s`);
@@ -609,7 +555,7 @@ test("every ball in every role", () => calm(() => {
       pc.downUntil = 0; delete pc.knock; delete pc.heldBy;
     }
   }
-  assert.equal(seen.length, 24);
+  assert.equal(seen.length, 18);
 }, 20));
 
 test("one line in the pause menu", () => calm(() => {
@@ -634,15 +580,13 @@ test("one line in the pause menu", () => calm(() => {
   assert.equal(p.who, "Both sides");
   assert.equal(p.note, `Lands at kick-off. ${s.match!.teams[s.match!.firstKick].name} take it.`);
   // More of them: still one line.
-  give("ball_decoy");
-  b.queue.push("decoy", "chocolate");
+  give("ball_chocolate");
+  b.queue.push("magnetic", "chocolate");
   run(g, 0.5);
   p = mine()[0];
-  assert.equal(p.what, "The next ball explodes at its first kick. Then: decoy, chocolate, decoy.");
+  assert.equal(p.what, "The next ball explodes at its first kick. Then: magnetic, chocolate, chocolate.");
   assert.equal(mine().length, 1);
   moveItem(s, pc.hand!, { k: "gone" }); // (the one in his hand counts too: put it away)
-  b.queue = ["decoy"];
-  assert.deepEqual([mine()[0].what, mine()[0].who], ["A second ball goes on. Portugal chase that one; England get the real one to themselves.", "Portugal"]);
   b.queue = ["chocolate"];
   assert.deepEqual([mine()[0].what, mine()[0].who], ["A chocolate ball goes on. Portugal stop to eat it.", "Portugal"]);
   b.queue = ["magnetic"];
@@ -653,12 +597,12 @@ test("one line in the pause menu", () => calm(() => {
   assert.equal(mine().length, 1);
 }));
 
-/** A whole match at the game's length, with all four used well: the bomb at one of their restarts, the magnet in
- *  the net England attack, then the decoy and the chocolate; the launcher's rules (kick-off, goal kick or corner,
+/** A whole match at the game's length, with all three used well: the bomb at one of their restarts, the magnet in
+ *  the net England attack, then the chocolate; the launcher's rules (kick-off, goal kick or corner,
  *  twenty seconds after the last one ended). */
 function wellUsed(seed: string) {
   const { w, m } = match(seed, { half: 450 });
-  const plan: AnyKind[] = ["exploding", "magnetic", "decoy", "chocolate"];
+  const plan: AnyKind[] = ["exploding", "magnetic", "chocolate"];
   let want = -1, cool = 0, live = "";
   w.bus.on((e) => {
     if (e.type === "fb_restart" && ["kickoff", "goal_kick", "corner"].includes(e.restart)) want = w.state.tick + 1;
@@ -672,15 +616,15 @@ function wellUsed(seed: string) {
     if (!k || !r || m.phase !== "restart" || live || w.state.tick < cool || m.period > 4) continue;
     if (k === "exploding") { if (r.team === 1 && specialBall(w, k)) { live = k; plan.shift(); } continue; }
     if (k === "magnetic") { setPull(w, { x: dirOf(m, 0) * 37.2, y: 0 }); if (specialBall(w, k)) { live = k; plan.shift(); } continue; }
-    const p = landing(m, k as "decoy" | "chocolate");
-    if (secondBall(w, k as "decoy" | "chocolate", 1, p.x, p.y)) { live = k; plan.shift(); }
+    const p = landing(m);
+    if (secondBall(w, "chocolate", 1, p.x, p.y)) { live = k; plan.shift(); }
   }
-  return { m, used: 4 - plan.length };
+  return { m, used: 3 - plan.length };
 }
 
 test("England can still lose (untouched), and the balls are worth having", () => {
-  // (Twenty-four seeded matches with all four used well; the first ten of them untouched, for the comparison.
-  // Measured over thirty on 2 Dec: 13 won untouched, 28 with all four, 27 with the magnetic ball alone.)
+  // (Twenty-four seeded matches with all three used well; the first ten of them untouched, for the comparison.
+  // Measured over thirty on 2 Dec: 13 won untouched, 28 with all four as there were then, 27 with the magnetic ball alone.)
   const N = 24;
   let won = 0, base = 0, used = 0;
   for (let k = 0; k < N; k++) {
@@ -692,10 +636,10 @@ test("England can still lose (untouched), and the balls are worth having", () =>
     until(u.w, () => u.m.phase === "finished", 60 * 60 * 60);
     if (u.m.winner === 0) base++;
   }
-  console.log(`# England win ${won} of ${N} with all four used well (${used} of ${N * 4} used); ${base} of the first 10 untouched`);
-  assert.ok(used >= N * 4 * 0.9, "they were used");
-  // (Untouched, they can lose. With all four used well they needn't: the decoy hands them a goal now, and the owner's
-  // word on a plan that takes is that England win. 18 of 24 before 5 Dec; 24 of 24 since.)
+  console.log(`# England win ${won} of ${N} with all three used well (${used} of ${N * 3} used); ${base} of the first 10 untouched`);
+  assert.ok(used >= N * 3 * 0.9, "they were used");
+  // (Untouched, they can lose. With all three used well they needn't: the owner's word on a plan that takes is that
+  // England win. 20 of 24 on 5 Dec, with three balls; 5 of the first 10 untouched.)
   assert.ok(base < 10, "England won every untouched match");
   assert.ok(won > base * (N / 10), "and they are worth having");
 });

@@ -12,7 +12,6 @@ import { dirOf, inBox, isDown, other, playing } from "./util";
 import { celebrateGoal, stepVarPen, varGoal, varPenalty } from "./prep";
 import { armOf } from "./ai";
 import { stepVarRaid } from "./varraid";
-import { decoyRefBusy, decoyRefSpot } from "./special";
 
 const available = (a: Actor | undefined, tick: number): boolean =>
   !!a && !!a.off && !a.off.incapacitated && a.downUntil <= tick;
@@ -241,7 +240,7 @@ function ruleGoal(w: World, m: MatchState, c: Candidate): boolean {
     by = s.actors[m.officials.fourth];
   }
   // VAR (WP7): this side's goals are being looked at. With nobody's being looked at, this is "give" at once.
-  if (m.mods?.var || m.gridlock || m.review) { const v = varGoal(w, m, c); if (v === "wait") return false; if (v === "off") return true; }
+  if (m.mods?.var || m.review) { const v = varGoal(w, m, c); if (v === "wait") return false; if (v === "off") return true; }
   const scorer = c.actor ? s.actors[c.actor] : undefined;
   const legit = !!scorer?.fb && scorer.fb.status === "playing";
   if (!legit) {
@@ -325,7 +324,7 @@ const CONDUCT_WHY = ["no specific law against this", "no specific law against th
  *  review and it can come back like saying VAR can't find a specific rule against this so play continues".) */
 function conductReview(w: World, m: MatchState, c: Candidate): boolean {
   const s = w.state, tick = s.tick;
-  if (m.varDead || m.conduct || m.review || m.gridlock || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
+  if (m.varDead || m.conduct || m.review || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
   if (tick - (m.conductAt ?? -1e9) < 60 * 150 || !chance(s.rng.match, 0.6)) return false;
   // (About ten seconds, three or four checks: at 15 to 20 it was a long look at nothing. Critic, 3 Dec.)
   m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 10, 13) * 60), next: tick + 120, step: 0, at: tick };
@@ -530,11 +529,6 @@ export function stepOfficials(w: World, m: MatchState): void {
   const ref = s.actors[m.officials.referee];
   if (stepBent(w, m) || walkingOn || m.defy) { /* his own feet */ }
   else if (m.conduct && available(ref, tick)) stepMonitor(m, ref, tick);
-  else if (available(ref, tick) && decoyRefBusy(m, tick)) {
-    // A goal with the wrong ball: over to the corner flag, to tell them.
-    const p = decoyRefSpot(m)!;
-    if (Math.hypot(p.x - ref.x, p.y - ref.y) > 1.5) moveTo(ref, p.x, p.y, 6.2); else ref.vx = ref.vy = 0;
-  }
   else if (available(ref, tick) && !(m.cfg.venue && (m.phase === "pre" || m.phase === "break"))) {
     if (m.phase === "live" || m.phase === "restart") {
       const tx = clamp(b.x - Math.sign(b.x || 1) * 4, -HL + 3, HL - 3), ty = clamp(b.y + (b.y > 0 ? -7 : 7), -HW + 2, HW - 2);

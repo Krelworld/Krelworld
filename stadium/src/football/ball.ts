@@ -39,9 +39,7 @@ export function kick(w: World, m: MatchState, by: Actor, tx: number, ty: number,
     const fb = by.fb;
     fb.kickLock = tick + 20;
     m.possession = fb.team;
-    // (Nor while the other lot are all at the far end with the decoy: the linesman's watching it too. With nobody but
-    // their keeper in their half, every England forward was offside, four free kicks running. Seed e11, 5 Dec.)
-    if (kind === "throw" || !by.fb || m.phase !== "live" || (m.second?.kind === "decoy" && m.second.team !== fb.team)) m.offside = null;
+    if (kind === "throw" || !by.fb || m.phase !== "live") m.offside = null;
     else snapshotOffside(w, m, by);
     if (kind === "pass" || kind === "cross" || kind === "throw") m.stats[fb.team].passes++;
   } else m.offside = null;

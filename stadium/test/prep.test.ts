@@ -134,40 +134,6 @@ test("VAR: goals by the side it watches are held, checked, and stand or go; the 
   assert.ok(given > 0 && off > 0, `given ${given}, struck off ${off}`);
 });
 
-test("VAR and a decoy: gridlock till the break, then it rules on the lot", () => {
-  const { w, m, ev } = match("gridlock");
-  until(w, () => m.phase === "live");
-  give(w, m, 1, () => null, true);
-  const d1 = dirOf(m, 1);
-  // A decoy ball rolled into England's net by the visitors.
-  assert.ok(secondBall(w, "decoy", 1, d1 * (HL - 6), 0));
-  const sec = m.second!;
-  sec.vx = d1 * 9; sec.vy = 0;
-  assert.ok(until(w, () => count(ev, "fb_var_gridlock") > 0, 60 * 20), "gridlock");
-  assert.ok(m.gridlock);
-  // A goal by anybody now is not given.
-  const before = [...m.score];
-  until(w, () => count(ev, "fb_goal_pending") > 0 || m.phase === "break", 60 * 60 * 10);
-  assert.deepEqual(m.score.slice(), before);
-  until(w, () => m.phase === "break" || m.phase === "finished");
-  assert.equal(m.gridlock, undefined, "over at the break");
-  assert.equal(count(ev, "fb_var_gridlock_end"), 1);
-});
-
-test("celebrations and a decoy goal: THE ROUTINE, keeper and all", () => {
-  const { w, m, ev } = match("routine");
-  until(w, () => m.phase === "live");
-  give(w, m, 1, () => ({ party: true }));
-  const d1 = dirOf(m, 1);
-  assert.ok(secondBall(w, "decoy", 1, d1 * (HL - 6), 0));
-  m.second!.vx = d1 * 9; m.second!.vy = 0;
-  assert.ok(until(w, () => count(ev, "fb_routine") > 0, 60 * 20), "the routine");
-  for (let i = 0; i < 60 * 8; i++) stepWorld(w);
-  const gk = playing(w.state, m, 1).find((a) => a.fb!.role === "GK")!;
-  assert.equal(gk.fb!.partyKind, "routine");
-  assert.ok(Math.abs(gk.x - dirOf(m, 1) * HL) > 20 || Math.abs(gk.y) > 14, "their keeper has left his goal");
-});
-
 test("springs and the bus: THE TRAMPOLINE", () => {
   let n = 0;
   for (let k = 0; k < 4 && !n; k++) {

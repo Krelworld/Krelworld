@@ -166,7 +166,7 @@ interface TickerLine { text: string; src: string; big: boolean; key?: string }
 
 /** A PixelLab picture of an item, if there is one. */
 const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
-  "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet"]);
+  "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle", "ball_exploding", "ball_magnetic", "ball_chocolate", "magnet"]);
 interface RingItem { label: string; icon: string; kind: string; item?: string; arg?: string; main?: boolean; glyph?: string; opt?: Option }
 export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
 
@@ -620,7 +620,7 @@ export class StadiumScene extends Phaser.Scene {
       // a change, the ref going down), so you never miss the moment.
       // (At 4x only what he did and the first floored referee: with a wired side the shots, saves and floorings came
       // so often that 4x ran at 2x. Critic, 3 Dec.)
-      const big = (e.type === "fb_mutilate" || e.type === "fb_headstamp") && e.n === 0 || ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_decoy_goal", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
+      const big = (e.type === "fb_mutilate" || e.type === "fb_headstamp") && e.n === 0 || ["fb_removed", "ball_to_pc", "ball_fired", "fb_ball_exploded", "fb_choc_bite"].includes(e.type) || e.type === "fb_ref_down" && !this.refDownSeen;
       if (e.type === "fb_ref_down") this.refDownSeen = true;
       if (this.speed > 1 && !this.s.stadium!.custody && big && !this.pc?.seated) this.dropSpeed(5000); // (Not for every shot and save any more: he chose the speed. 4 Dec.)
       if (e.type === "ball_to_pc") { this.audio.play("pickup", 1); this.cameras.main.shake(120, 0.004); }
@@ -632,8 +632,8 @@ export class StadiumScene extends Phaser.Scene {
         setTimeout(nag, 6000);
         this.buzz([80, 60, 80]);
       }
-      if (["fb_goal", "fb_ball_exploded", "fb_decoy_goal", "fb_ball_pulled", "fb_choc_bite", "fb_second_end"].includes(e.type) && this.s.match && this.onPitchLive()) {
-        const mb = this.s.match.second && (e.type === "fb_decoy_goal" || e.type === "fb_choc_bite" || e.type === "fb_second_end") ? this.s.match.second : this.s.match.ball;
+      if (["fb_goal", "fb_ball_exploded", "fb_ball_pulled", "fb_choc_bite", "fb_second_end"].includes(e.type) && this.s.match && this.onPitchLive()) {
+        const mb = this.s.match.second && (e.type === "fb_choc_bite" || e.type === "fb_second_end") ? this.s.match.second : this.s.match.ball;
         this.pitchLook = { x: (e as { x?: number }).x ?? mb.x, y: (e as { y?: number }).y ?? mb.y, until: performance.now() + (e.type === "fb_goal" ? 3200 : 2400) };
       }
       // (On their feet and jumping for as long as the goal is on screen: the broadcast's last shot of it is the stand.)
@@ -800,7 +800,6 @@ export class StadiumScene extends Phaser.Scene {
       case "pitch_invasion": if (!s.actors[e.who]?.naked) f = ["invasion"]; break; // (a naked one is the streak's footage)
       case "fb_ball_exploded": f = ["ball_exploding"]; break;
       case "fb_choc_bite": f = ["ball_chocolate"]; break;
-      case "fb_decoy_goal": f = ["ball_decoy"]; break;
       case "breach": f = ["breach"]; break;
       case "item_hit": if (m && e.target === m.officials.referee) f = ["ref_hit"]; break;
       case "smoke": f = ["flares"]; break;
@@ -3043,8 +3042,8 @@ export class StadiumScene extends Phaser.Scene {
   chainSeq = 0;
   chainStrap(links: string[], label?: string, tries = 0, seq = 0) {
     if (links.length < 2) return;
-    // (Only the newest waits its turn: one held back behind the commentators came up ten seconds late, saying the decoy
-    // was in play over England's goal at the other end. Film, 5 Dec.)
+    // (Only the newest waits its turn: one held back behind the commentators came up ten seconds late, saying a second
+    // ball was in play over England's goal at the other end. Film, 5 Dec.)
     if (tries === 0) seq = ++this.chainSeq; else if (seq !== this.chainSeq) return;
     if (this.boothHolds() && tries < 8) { setTimeout(() => this.chainStrap(links, label, tries + 1, seq), 1500); return; }
     // (Not over a cut-away's caption: one piece of writing at a time. It waits for the picture to come back.)
@@ -5668,7 +5667,7 @@ export class StadiumScene extends Phaser.Scene {
     const job = matchJob(this.w), now = performance.now();
     // (Sat watching, a goal belongs to the picture and the commentators for a few seconds: the job waits.)
     if (this.boothHolds()) return;
-    // (Nor while a second ball's on: "Their number 10 is running the game" over Portugal stood round the decoy. Critic, 5 Dec.)
+    // (Nor while a second ball's on: "Their number 10 is running the game" over Portugal stood round the other ball. Critic, 5 Dec.)
     if (this.s.match?.second) return;
     const changed = (job?.id ?? "") !== (this.job?.id ?? "");
     this.job = job;
@@ -7895,11 +7894,11 @@ export class StadiumScene extends Phaser.Scene {
     this.setWalk(to.x, to.y);
     if (this.walkTo) this.walkTo.then = { x: to.x, y: to.y, r: 0.5, when: () => pipeChoices(this.w, this.pc)?.pipe === pipe, go };
   }
-  /** The ball machine on one sheet: what's in the feeder, the four balls (each bought and loaded in one), the lever. */
+  /** The ball machine on one sheet: what's in the feeder, the three balls (each bought and loaded in one), the lever. */
   openWorks(): void {
     const pc = this.pc, v = ballsView(this.w);
     if (!v || !atWorks(pc)) return;
-    // The lever's three slots, and six a match in all (owner, 4 Dec).
+    // The lever's three slots, and three a match in all (owner, 5 Dec: "Crazy balls are capped at 3").
     const b0 = this.s.stadium!.balls!, inFeed = v.hopper, room = ballsLeft(b0), today = Math.max(0, BALLS_MATCH - (b0.spent ?? 0) - inFeed.length);
     const slots = Array.from({ length: BALLS_MAX }, (_, i) => (i < inFeed.length ? `<u class="on">${icon(BALLS.find((b) => b.kind === inFeed[i])!.def)}</u>` : "<u></u>")).join("");
     const held = pc.hand ? this.s.items[pc.hand] : undefined, holding = !!held && BALLS.some((b) => b.def === held.def);
@@ -7909,7 +7908,7 @@ export class StadiumScene extends Phaser.Scene {
     }).join("");
     const n = inFeed.length;
     this.sheet("balls", `<h2>Experimental balls</h2><p class="dim">Bought is in a slot. The lever sends them over the stand, onto the pitch at the next kick-off, goal kick or corner. Leave it and it pulls itself before kick-off.</p>
-      <div class="feed"><small>At the lever · ${today} more today</small>${slots}</div>
+      <div class="feed"><small>At the lever · ${today ? `${today} more today` : "three's the lot today"}</small>${slots}</div>
       <div class="wares">${rows}</div>
       ${holding ? `<button data-sact="balls:load_any">Put the ball you're holding in</button>` : ""}
       <button class="primary lever" data-sact="balls:lever"${n ? "" : " disabled"}>${n ? `Pull the lever: send ${n === 1 ? "it" : `all ${n}`}` : "Pull the lever (nothing in it)"}</button>`);

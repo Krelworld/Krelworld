@@ -49,7 +49,7 @@
   },
   {
    "do": "click",
-   "sel": "[data-stock=\"decoy\"]"
+   "sel": "[data-stock=\"chocolate\"]"
   },
   {
    "do": "wait",
@@ -57,7 +57,7 @@
   },
   {
    "do": "eval",
-   "js": "window.__taps++; return 'TAP 2 decoy: hopper '+sc.s.stadium.balls.hopper.join(',')+' money '+sc.pc.money"
+   "js": "window.__taps++; return 'TAP 2 chocolate: hopper '+sc.s.stadium.balls.hopper.join(',')+' money '+sc.pc.money"
   },
   {
    "do": "click",

@@ -30,15 +30,15 @@ test("the ball machine: a ball is bought and loaded in one press from anywhere i
   const station = options(w, pc, null).find((o) => o.sheet?.kind === "balls");
   assert.ok(station, "the machine is a button of its own here: " + options(w, pc, null).map((o) => o.label).join(" | "));
   assert.ok(whatItDoes(w, pc, station!).length > 10, "and says what it does");
-  // Sheet-only: none of the four is in the list.
+  // Sheet-only: none of the three is in the list.
   assert.ok(!schemeOptions(w, pc).some((o) => /stock_/.test(o.arg)));
-  for (const k of ["decoy", "exploding", "chocolate"]) assert.equal(dispatch(w, { verb: "scheme", actor: pc.id, arg: `balls:stock_${k}` }).ok, true);
-  assert.deepEqual(st.balls!.hopper, ["decoy", "exploding", "chocolate"]);
+  for (const k of ["magnetic", "exploding", "chocolate"]) assert.equal(dispatch(w, { verb: "scheme", actor: pc.id, arg: `balls:stock_${k}` }).ok, true);
+  assert.deepEqual(st.balls!.hopper, ["magnetic", "exploding", "chocolate"]);
   assert.ok(pc.money < 400);
   assert.equal(pc.hand, null, "nothing left in his hand");
-  dispatch(w, { verb: "scheme", actor: pc.id, arg: "balls:stock_magnetic" });
-  assert.equal(st.balls!.hopper.length, 3, "a fourth is refused: three's its lot");
-  assert.ok(ev.some((e) => e.type === "action_failed" && /full/.test(e.reason)));
+  dispatch(w, { verb: "scheme", actor: pc.id, arg: "balls:stock_chocolate" });
+  assert.equal(st.balls!.hopper.length, 3, "a fourth is refused: three's the lot");
+  assert.ok(ev.some((e) => e.type === "action_failed" && e.reason === "Three's the lot. Pull the lever."));
   assert.equal(dispatch(w, { verb: "scheme", actor: pc.id, arg: "balls:lever" }).ok, true);
   assert.ok(ev.some((e) => e.type === "ball_sent" && e.kinds.length === 3));
   // Too far off: not offered.

@@ -30,7 +30,7 @@ const TALLY: Record<string, (e: Record<string, unknown>) => string | null> = {
   noref: (e) => (e.on ? "tl_noRef" : null),
   special_served: (e) => (e.team === 1 ? "tl_drinksOpp" : "tl_drinksEng"),
   fb_ball_exploded: () => "tl_ballExploding",
-  ball_fired: (e) => (e.kind === "magnetic" ? "tl_ballMagnetic" : e.kind === "decoy" ? "tl_ballDecoy" : e.kind === "chocolate" ? "tl_ballChocolate" : null),
+  ball_fired: (e) => (e.kind === "magnetic" ? "tl_ballMagnetic" : e.kind === "chocolate" ? "tl_ballChocolate" : null),
   detained: () => "tl_detained",
   script_stoned: () => "tl_stoned",
 };
@@ -84,7 +84,6 @@ export function digest(w: World): Digest {
   add(n("tl_mauled") || n("maulings"), "mauled");
   add(n("tl_ballChocolate"), "ball_chocolate");
   add(n("tl_ballMagnetic"), "ball_magnetic");
-  add(n("tl_ballDecoy"), "ball_decoy");
   add(n("tl_noRef"), "no_ref");
   add(n("tl_twoRefs") || n("twoRefs"), "two_refs");
   // Grozz the referee (refmode.ts): the whistle long before time; the man he sent off and then killed.
@@ -160,7 +159,6 @@ export const LINES: Record<string, Line> = {
   f_mauled: { who: "pen", dir: N, text: "A dog mauled a number of people. Its owner describes it as a therapy dog, and the people as stressful." },
   f_ball_chocolate: { who: "pen", dir: N, text: "Play was held up while one side ate a football. Nutritionists are furious." },
   f_ball_magnetic: { who: "pen", dir: N, text: "One of the goals was found to contain a magnet. It has been given a formal warning." },
-  f_ball_decoy: { who: "pen", dir: N, text: "For a time there were two footballs. A goal scored with the wrong one has been described as a learning opportunity." },
   f_no_ref: { who: "pen", dir: N, text: "For part of the match there was no referee. Viewers have written in to say it was the best part." },
   f_two_refs: { who: "pen", dir: N, text: "For a time there were two referees. Each sent the other off." },
   f_early_ft: { who: "pen", dir: N, text: "The match was ended early by a referee nobody appointed. He is understood to have had somewhere to be. The result stands." },
@@ -272,7 +270,7 @@ export const STRAPS: Record<string, string> = {
   stoned: "Suspect stoned by crowd", ref_killed: "Referee dies", player_killed: "Footballer killed", killed_many: "Deaths at the ground", killed_one: "Death at the ground",
   face: "Man in another man's face", riot: "Mascot kicked by sixty", glass: "Supporter glassed", milk: "Crowd sprayed with milk", ball_exploding: "Match ball explodes",
   breach: "Coach through wall", mauled: "Dog mauls several", ball_chocolate: "Team eats football", ball_magnetic: "Magnet found in goal",
-  ball_decoy: "Two footballs", no_ref: "No referee", two_refs: "Two referees", impostor: "Unappointed referee", early_ft: "Match ends early", ref_killer: "Referee kills player", twelfth: "Unknown goalscorer",
+  no_ref: "No referee", two_refs: "Two referees", impostor: "Unappointed referee", early_ft: "Match ends early", ref_killer: "Referee kills player", twelfth: "Unknown goalscorer",
   drinks: "Players' drinks tested", player_arrested: "Footballer arrested", bus: "Team bus crashes", streak: "Naked man on pitch",
   ref_hit: "Referee struck by pie", dog: "Dog bites several", alarm: "Fire alarm, no fire", invasion: "Spectator on pitch", flares: "Flares in stands",
   ejected: "Same man removed repeatedly", bet: "Bookmakers suspicious", none: "No incidents",

@@ -55,15 +55,6 @@ def ball_magnetic():
         d.point((x, y), fill=(138, 200, 255, 255))
     return finish(im)
 
-def ball_decoy():
-    im, d = canvas()
-    d.ellipse((3, 4, 20, 21), fill=(255, 122, 26, 255))             # hi-vis orange
-    for box in ((10, 10, 13, 13), (5, 7, 7, 9), (16, 7, 18, 9), (6, 16, 8, 18), (15, 16, 17, 18)):
-        d.ellipse(box, fill=(21, 23, 26, 255))                      # black panels
-    d.rectangle((9, 5, 14, 5), fill=(255, 190, 120, 255))
-    shine(d, 7, 6)
-    return finish(im)
-
 def ball_chocolate():
     im, d = canvas()
     d.ellipse((2, 3, 21, 22), fill=(90, 52, 24, 255))               # the chocolate
@@ -86,6 +77,6 @@ def magnet():
     return finish(im)
 
 if __name__ == "__main__":
-    for name, fn in (("ball_exploding", ball_exploding), ("ball_magnetic", ball_magnetic), ("ball_decoy", ball_decoy), ("ball_chocolate", ball_chocolate), ("magnet", magnet)):
+    for name, fn in (("ball_exploding", ball_exploding), ("ball_magnetic", ball_magnetic), ("ball_chocolate", ball_chocolate), ("magnet", magnet)):
         fn().save(os.path.join(OUT, f"{name}.png"))
         print("wrote", name)

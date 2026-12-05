@@ -35,7 +35,7 @@ test("the guide: the number, Ricky, the fruit machine when short, the pipes, a t
   pc.money = 60;
   const b = nextStep(g.w);
   assert.equal(b?.id, "ball", "a ticket in hand and money over: a ball that helps");
-  assert.match(b!.text, /chocolate/, "named, and not the decoy");
+  assert.match(b!.text, /chocolate/, "named");
   st.admitted = true; pc.x = 0; pc.y = 41;
   assert.equal(nextStep(g.w)?.id, "seat", "in: to a seat");
   pc.seated = true;

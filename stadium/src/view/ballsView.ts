@@ -1,7 +1,7 @@
-// The ball works and the four balls on screen (the sim's side is stadium/balls.ts and football/special.ts; the
+// The ball works and the three balls on screen (the sim's side is stadium/balls.ts and football/special.ts; the
 // static machine is three/ballworks.ts). Here: everything that moves (the ball dropping into the tray, the balls
 // in the glass column, the lever, the lift's buckets and gears, each ball travelling the run, the lamps, the
-// rack, the launcher's arm, the flight), the four balls and the magnet on the pitch, the payoffs and their
+// rack, the launcher's arm, the flight), the three balls and the magnet on the pitch, the payoffs and their
 // noises, and the whole machine drawn flat for when the 3D world is off. Read-only over the sim.
 // Drawn with the same Pen as prankView.ts: Phaser Graphics in the flat picture, the same calls re-targeted
 // into the world (three/gfx.ts) in the 3D one, stood up at their own depth.
@@ -56,8 +56,6 @@ interface View {
   thrown: Map<string, number>;
   /** The feast: when each man went down to it (sim tick), and when each of the three began to bring it up (wall clock). */
   ate: Map<string, number>; sick: Map<string, number>;
-  /** The decoy's goal waved off: a red cross over the net (wall clock). */
-  cross: { x: number; y: number; t0: number } | null;
   hold: BallsHold;
   frame: number;
 }
@@ -69,7 +67,7 @@ function view(h: BallsHost): View {
     prop: h.stage ? (h.stage.paint({ mode: "up", order: 5.25 }) as unknown as G) : h.add.graphics().setDepth(0.64),
     top: h.stage ? (h.stage.paint({ mode: "up", order: 5.75 }) as unknown as G) : h.add.graphics().setDepth(9.69e6),
   });
-  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, arriveCut: false, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, cross: null, thrown: new Map(), ate: new Map(), sick: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
+  if (!v) { v = { ...pens(), stage: h.stage, bought: null, leanUntil: 0, arriveCut: false, armAt: -1e9, fired: null, blast: null, boots: [], pulledAt: 0, trail: [], stuck: null, puffs: [], gulped: false, secondFrom: -1, thrown: new Map(), ate: new Map(), sick: new Map(), hold: {}, frame: 0 }; VIEWS.set(h, v); }
   else if (v.stage !== h.stage) { if (!v.stage) { v.prop.destroy(); v.top.destroy(); } Object.assign(v, pens()); v.stage = h.stage; }
   return v;
 }
@@ -141,11 +139,6 @@ function ballPic(pen: Pen, kind: AnyKind | "plain", z: number, d: number, t: num
     case "magnetic":
       // One red half, one blue, a steel band round the middle.
       pen.half(0, up, r, Math.PI / 2, C.a).half(0, up, r, -Math.PI / 2, C.b).box(0, up - r * 0.18, r * 2, r * 0.36, 0xa9afb6).dot(-r * 0.35, up + r * 0.4, r * 0.22, 0xffffff, 0.5);
-      break;
-    case "decoy":
-      pen.dot(0, up, r, C.a);
-      for (const [dx, du] of [[0, 0], [-r * 0.62, r * 0.42], [r * 0.62, r * 0.42], [-r * 0.45, -r * 0.55], [r * 0.45, -r * 0.55]]) pen.dot(dx, up + du, r * 0.24, C.b);
-      pen.dot(-r * 0.3, up + r * 0.55, r * 0.16, 0xffffff, 0.55);
       break;
     case "chocolate": {
       pen.dot(0, up, r, C.a).dot(-r * 0.3, up + r * 0.3, r * 0.45, 0x7a4a24);
@@ -323,7 +316,6 @@ export function drawBalls(h: BallsHost): void {
       const dia = sec.kind === "chocolate" ? atLeast(0.5, 13) * (1 - 0.6 * sec.eaten) : atLeast(0.45, 11);
       if (sec.kind === "chocolate") { pen.flat(0.035); pen.pool(sec.x, sec.y, atLeast(0.7, 16) + 1.8 * sec.eaten, atLeast(0.5, 12) + 1.2 * sec.eaten, 0x4a2a12, 0.6); }
       if (h.stage) h.stage.blob(sec.x, sec.y, 0.5, 0.32); else { pen.flat(); pen.pool(sec.x, sec.y + 0.05, 0.6, 0.3, 0x000000, 0.3); }
-      if (sec.kind === "decoy") { const rd = atLeast(1.1, 28); pen.flat(0.04); pen.oval(sec.x, sec.y, rd, rd, 0xff7a1a, 0.5, Math.max(1.8, 2.2 * mpp * 32)); }
       pen.at(sec.x, sec.y, 0.08); ballPic(pen, sec.kind, sec.z, dia, tsec, v.frame, sec.eaten);
       if (sec.kind === "chocolate") {
         // Crumbs popping up round it, and a brown dot at each mouth.
@@ -361,11 +353,6 @@ export function drawBalls(h: BallsHost): void {
     const k = atLeast(0.35, 7) / 0.35;
     pen.at(b.x, b.y, 0.08).slab(-5 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(-3 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).slab(6 * k, 0, 8 * k, 6 * k, 0x1d1f24).slab(8 * k, 6 * k, 4 * k, 5 * k, 0x1d1f24).box(-6 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4).box(5 * k, 0, 8 * k, 1.5 * k, 0xf4f4f4);
     for (let i = 0; i < 3; i++) { const q = (tsec * 0.6 + i / 3) % 1; fxp.at(b.x, b.y, 0.1).dot(Math.sin(i * 2 + tsec) * 4 * k, (12 + q * 40) * k, (3 + q * 6) * k, 0x6a6e75, 0.5 * (1 - q)); }
-  }
-  if (v.cross) {
-    const t = (now - v.cross.t0) / 1000;
-    if (t > 2.4) v.cross = null;
-    else { const k = Math.min(1, t / 0.18), a2 = t > 1.9 ? 1 - (t - 1.9) / 0.5 : 1, z = atLeast(2.4, 46) / 2.4, r = 38 * z * k; fxp.at(v.cross.x, v.cross.y, 0.4).line(-r, 40 * z - r, r, 40 * z + r, 13 * z, INK, a2).line(-r, 40 * z + r, r, 40 * z - r, 13 * z, INK, a2).line(-r, 40 * z - r, r, 40 * z + r, 8 * z, 0xe02828, a2).line(-r, 40 * z + r, r, 40 * z - r, 8 * z, 0xe02828, a2); }
   }
   v.puffs = v.puffs.filter((q) => now - q.t0 < 1600);
   for (const q of v.puffs) { if (now - q.t0 > 400) continue; const k = (now - q.t0) / 400, z = atLeast(0.45, 11) / 0.45; fxp.at(q.x, q.y, 0.2); for (let i = 0; i < 7; i++) { const a = i * 0.9; fxp.dot(Math.cos(a) * 14 * k * z, (8 + Math.sin(a) * 10 * k + k * 8) * z, 6 * (1 - k * 0.5) * z, q.c, 0.85 * (1 - k)); } }
@@ -461,18 +448,9 @@ export function ballsEvent(h: BallsHost, e: any): void {
       break;
     }
     case "fb_ball_plain": if (e.why !== "goal") v.pulledAt = 0; break;
-    case "fb_decoy_goal": a.play("crowd_jeer", 0.6); break;
-    case "fb_decoy_ruled": {
-      // Waved off: the whistle, a red cross over the net, and the men at the corner flag stop dancing and look.
-      const sec = h.s.match?.second;
-      a.play("whistle", 0.6);
-      if (sec) { v.cross = { x: sec.x, y: sec.y, t0: now }; for (const id of sec.men) if (!h.react.has(id)) h.react.set(id, { sheet: "notice", at: now, dur: 1100, face: { x: sec.x, y: sec.y } }); }
-      break;
-    }
     case "fb_choc_bite": a.play("munch", 0.55); later(700, () => a.play("munch", 0.5)); later(1500, () => a.play("munch", 0.5)); break;
     case "fb_second_end": {
       // (Not when play's stopped: that's a goal at the other end, and the picture belongs to it.)
-      if (e.kind === "decoy" && e.why !== "play_stopped") v.puffs.push({ x: e.x, y: e.y, t0: now, c: 0xff7a1a });
       if (e.kind === "chocolate" && e.why === "eaten") {
         // Three of them bring it back up, one after another, where they kneel.
         const near: { p: Actor; d: number }[] = [];
@@ -506,19 +484,8 @@ export function ballsSeat(h: BallsHost): { span: number; x: number; y: number; e
   // (Sat waiting on the spot, ticking or humming: near enough to see which ball it is.)
   if (b.kind && b.kicked === undefined && Math.hypot(b.vx, b.vy) < 0.5) return { span: 22, x: b.x, y: b.y };
   if (sec) {
-    // The feast from the first bite to the last; a decoy all the while it is live (it is the joke, not the match).
+    // The feast from the first bite to the last.
     if (sec.kind === "chocolate" && sec.eatFrom !== undefined) return { span: 15, x: sec.x, y: sec.y };
-    // (In the net: the picture takes in the net and the corner flag they have run to, to dance.)
-    if (sec.kind === "decoy" && sec.goalAt !== undefined) {
-      // (Ruled out and the referee's had his say: back to the real ball, which the other lot have to themselves.)
-      // (Critic, 5 Dec: the goal itself was missed. So: on the real ball, close, till they've scored.)
-      // (280: after the referee's line, 270 ticks, is off: else it is cut at the edge. Sooner if the real ball is
-      // already within thirty metres of their goal: one in eleven went in before then, unseen.)
-      const gs = Math.sign(sec.x) || 1;
-      if (sec.ruled && (tick - (sec.ruledAt ?? 0) > 280 || Math.hypot(b.x + gs * HL, b.y) < 30)) return { span: 28, x: b.x, y: b.y };
-      const fy = sec.y >= 0 ? 1 : -1; return { span: 22, x: gs * (HL - 2.5), y: sec.y * 0.5 + fy * 8, edge: HL };
-    }
-    if (sec.kind === "decoy") return { span: 26, x: sec.x, y: sec.y };
     return { span: 60, x: (b.x + sec.x) / 2, y: (b.y + sec.y) / 2 };
   }
   // (And for a moment after it goes, so the puff it goes in is still in the picture.)

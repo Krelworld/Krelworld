@@ -1,7 +1,7 @@
 {
  "name": "balls-eng",
  "seed": "qa-balls-eng",
- "about": "WP5 in every role: an England player (England's spare kit on, onto the pitch in play: he joins the match as a controlled player). Never lured, never removed. Stewards and police are sent far off at the start (or he is in custody before the third ball). The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding, decoy and chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
+ "about": "WP5 in every role: an England player (England's spare kit on, onto the pitch in play: he joins the match as a controlled player). Never lured, never removed. Stewards and police are sent far off at the start (or he is in custody before the third ball). The magnet comes with a magnetic ball bought in the yard and is lobbed into the East net; the magazine is filled straight from QA in two goes (exploding and two chocolate, then magnetic); Grozz is put beside each restart and each second ball (a look, not a play test). The flight and the blast are held still once each for the camera.",
  "everyMs": 600000,
  "maxShots": 40,
  "steps": [
@@ -36,7 +36,7 @@
   },
   {
    "do": "eval",
-   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 515 - sc.s.tick / 60)); return sc.qaBalls(['exploding', 'decoy', 'chocolate'])",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 515 - sc.s.tick / 60)); return sc.qaBalls(['exploding', 'chocolate', 'chocolate'])",
    "ms": 1500
   },
   {

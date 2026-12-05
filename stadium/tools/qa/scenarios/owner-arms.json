@@ -1,0 +1,278 @@
+{
+ "name": "owner-arms",
+ "seed": "owner-crash",
+ "about": "The owner set-up: are all three weapons drawn in the players hands, and used?",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; try{sc.closeSheet()}catch(e){}; sc.pc.money=500; return 'ok'"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(async r=>{const s=sc.s,m=s.match,out=[];const sp=s.stadium.schemes&&s.stadium.schemes.special; if(sp) sp.vars.got_home=1;\nconst eng=m.teams[0].squad.map(id=>s.actors[id]).filter(a=>a&&a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK');\ns.stadium.mstates=[{id:'talk',kind:'kill',team:0,who:eng.map(a=>a.id),group:'special',from:s.tick,cause:'Home Advantage'}];\nfor (const [def,i,lab] of [['knife',2,'knife'],['wrench',5,'wrench'],['hammer',8,'hammer']]) { window.__give(def,'pocket'); const t=eng[i]; sc.pc.x=t.x+1; sc.pc.y=t.y; sc.pc.vx=sc.pc.vy=0;\n let o=null; for(let n=0;n<40&&!o;n++){ await new Promise(q=>setTimeout(q,100)); o=sc.opts.find(o=>/^Give him the/.test(o.label)&&o.label.toLowerCase().includes(lab)); }\n if(o){sc.run(o); out.push('gave '+lab);} else out.push('NO '+lab+': '+sc.opts.map(o=>o.label).join('|')); }\nr(out.join('; '));})",
+   "ms": 500
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "shot",
+   "name": "armed"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls(['decoy','exploding','magnetic'])",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(async r=>{window.__give('mascot_suit','hand'); let o=null; for(let n=0;n<40&&!o;n++){ await new Promise(q=>setTimeout(q,100)); o=sc.opts.find(o=>/^Put on the lion/i.test(o.label)); } if(o){sc.run(o); r('wearing: '+o.label);} else r('NO wear: '+sc.opts.map(o=>o.label).join('|'));})",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "setup"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 4
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 400,
+   "speed": 2
+  },
+  {
+   "do": "shot",
+   "name": "kickoff"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play0"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play1"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play2"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play3"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play4"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play5"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play6"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play7"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play8"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play9"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play10"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "wait",
+   "s": 5
+  },
+  {
+   "do": "shot",
+   "name": "play11"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s;return 't'+Math.round(s.tick/60)+' '+s.match.phase+' ARMED: '+Object.values(s.actors).filter(a=>a.fb&&a.hand).map(a=>a.name+(a.dead?'(dead)':'')+'='+s.items[a.hand].def+(sc.blades.has(a.id)?'*':'')).join(', ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  }
+ ]
+}

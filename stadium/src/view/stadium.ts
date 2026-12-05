@@ -138,6 +138,10 @@ function zoomSteps(): number[] {
   return small ? [...new Set([z + 1, z, Math.max(1, z - 1), z + 2])] : [...new Set([z, z + 1, Math.max(1, z - 1)])];
 }
 const ZOOMS = [0, 1, 2];
+/** The sheets of a blow: the weapon is drawn in them. */
+const BLOWS = ["punch", "kick", "headbutt", "stab", "club", "swing", "throat", "gut", "hack", "stamp"];
+/** How big a weapon in a footballer's hand is drawn (screen px at zoom 1); anything else is 34. */
+const HELD_SIZE: Record<string, number> = { knife: 32, chair: 46, corner_flag: 56, pool_cue: 56 };
 const SKIN = [0xf1c7a5, 0xd9a47e, 0xb07a52, 0x8a5a3b, 0x5e3b26, 0xe8b896];
 const pick2 = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
@@ -2497,17 +2501,24 @@ export class StadiumScene extends Phaser.Scene {
       h.obj.setPosition(P.sx(x, y), P.sy(x, y, hgt)).setScale((46 * DPR) / z / Math.max(1, h.obj.width)).setAngle(-35 + 250 * e);
       return true;
     });
-    // A footballer carrying a blade: it is in his hand for all to see, glinting, until it's used or gone.
+    // A footballer carrying a weapon: it is in his hand for all to see until it's used or gone. (Only a knife was
+    // drawn: given a knife, a wrench and a hammer, the owner saw one armed man on the pitch, not three. 5 Dec.)
     const seen = new Set<string>();
     for (const id in s.actors) {
       const a = s.actors[id];
       if (!a.fb || a.dead || a.hiddenIn || !a.hand || this.handovers.some((h) => h.to === id)) continue;
-      const it = s.items[a.hand]; if (!it || it.def !== "knife") continue;
-      const k = key("knife"); if (!k) continue;
+      const it = s.items[a.hand]; if (!it || !hasProp(it, "weapon")) continue;
+      const k = key(it.def); if (!k) continue;
+      // (Mid-blow his own animation has the weapon in it: the one in his hand is not drawn as well.)
+      const tk = this.spritePool.get(id)?.texture.key ?? "";
+      if (BLOWS.some((b) => tk.endsWith(`-${b}`))) continue;
       let im = this.blades.get(id);
       if (!im) { im = this.add.image(0, 0, k).setDepth(1e7); this.blades.set(id, im); }
-      const side = a.facing + Math.PI / 2, hx = a.x + Math.cos(side) * 0.32, hy = a.y + Math.sin(side) * 0.32, glint = 0.75 + 0.25 * Math.sin(now / 160);
-      im.setPosition(P.sx(hx, hy), P.sy(hx, hy, 0.95)).setScale((32 * DPR) / z / Math.max(1, im.width)).setAngle(Math.cos(a.facing) >= 0 ? 55 : -55).setAlpha(glint).setVisible(true);
+      else if (im.texture.key !== k) im.setTexture(k);
+      // (Steel glints; a chair or a pole doesn't. The long things are drawn bigger.)
+      const metal = ["knife", "hammer", "wrench"].includes(it.def), size = HELD_SIZE[it.def] ?? 34;
+      const side = a.facing + Math.PI / 2, hx = a.x + Math.cos(side) * 0.32, hy = a.y + Math.sin(side) * 0.32, glint = metal ? 0.75 + 0.25 * Math.sin(now / 160) : 1;
+      im.setPosition(P.sx(hx, hy), P.sy(hx, hy, 0.95)).setScale((size * DPR) / z / Math.max(1, im.width)).setAngle(Math.cos(a.facing) >= 0 ? 55 : -55).setAlpha(glint).setVisible(true);
       seen.add(id);
     }
     for (const [id, im] of this.blades) if (!seen.has(id)) { im.destroy(); this.blades.delete(id); }

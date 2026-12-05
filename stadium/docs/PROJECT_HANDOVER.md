@@ -1,9 +1,13 @@
+**Deployed 5 Dec, evening (packs `9b305ea766`): WP9 whole (the written matches, the ruthless audit's cuts, money, the
+lure, the commentary, the guided first play and Kev's plan card, and WP9d's two critic rounds on a cold first run). See
+the WP9 section. Emulated phone only; nothing heard; not seen on a real device.**
+
 **Redeployed 5 Dec (packs `adf4d0ab88`): armed men followed from their run-up and held over the blow for a second (`ai.ts strike` hold, `broadcast.ts runUp` any weapon); replay captions name the weapon and the skull/impale kills; a linesman hit gets assault lines, not "the referee has gone down". `refkill` lion test reseeded (l5).** **Deployed 4 Dec, ~23:50 UTC, on the owner's word ("Once the following are done, deploy: the 2x/4x speed ..., the naked streak, match commentary and events"): packs `e35e0110cf`, WP8o (the next section) on top of the earlier 4 Dec builds (referee mode, one-press face, scrappers, the coke rampage: packs `a42274f247`, `39cd3da9ea`). Main branch fast-forwarded. Sourcemaps uploaded (the Sentry CLI is signed in now: `sentry issue list --period 3d`). Awaiting the owner's phone.** # Project handover
 
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 
-## WP9: the owner's plan after his brother's cold play (5 Dec; NOT deployed yet, see the end of this section)
+## WP9: the owner's plan after his brother's cold play (5 Dec; DEPLOYED with WP9d, see below)
 
 **Owner, 5 Dec**, after his brother played it cold: the match too long and the violence "redundant because it
 happened dozens and dozens of times"; "script the match better"; "England should obviously definitely win"; a first
@@ -64,6 +68,23 @@ Emulated phone only (iPhone 13 size, 3D, headless Chromium); nothing heard; noth
   word on the spot ("Seen you. Pack it in."), no fade, no march, and it settles it for the next copper (it was
   "Staff only, sunshine" and a march in the public yard, twice). Spliff Ricky never grasses ("Nothing to do with me.").
   The fruit machine's button says the landlord will mind.
+
+- **WP9d, the cold first-time run (`cold-run.json`), two critic rounds (Opus medium for Fable; `CRITIC_LOG`).** The
+  film now follows only what the Next line says (`window.__qaNext`, the step's `act`: walk where it points, press the
+  button it names). Round 1 found the match invisible (he stood in the loading yard), half the run waiting, the way
+  in reading as caught, the line and the big button disagreeing, a decoy ball for nothing. Changed: once in, a seat
+  step (the stand's camera is the match); sat on a guided play, the skip, and every skip 60 ms a frame; the pipe
+  route buys Del's ticket with the fruit machine's money before any ball (a ball only if a useful one is affordable
+  with the ticket in hand, named); each step's button to the top of the big button (`context.ts`, priority 120);
+  guided, the gate guard and the drayman say nothing and the fruit-machine kick carries no heat; no ride-back button
+  once in; Ricky never grasses on his way off either; commentary text not under a cut-away caption or the skip strap;
+  the win line and a Kick-off strap say "England have drunk your powder"; in the seat, "Sit back: kick-off's
+  coming"; ambient lines once a match (`npc.ts say`; a distant "!" shout after four minutes); "you fat bastard"
+  written out; Ronaldinho Jr is Bacalhau. Round 2: ready for the owner's phone. The run: number, ring, powder, fruit
+  machine, look, pipe, Del, turnstile, seat, about two real minutes to kick-off in the emulator; England 4-2; the
+  riot coda and the full-time card. Left (round 2): a ball landing at his feet with no Next; the "Fixed, your way"
+  chips on a cold run; the coda unskippable, the breast-milk caption long; the card doesn't name the powder; the
+  horn count (event log only; the audio is distance-gated); the red "you" marker kept.
 
 Tests (one file at a time): all fast files pass except **`prep` "each thing can only be set off in its room"
 (prep_seen at least 2), which fails the same on `3fcbba66` and its parent: not this package's; open.** `pranks` 18/18,

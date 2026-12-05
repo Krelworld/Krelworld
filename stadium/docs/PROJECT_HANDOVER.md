@@ -21,13 +21,15 @@ Emulated phone only (iPhone 13 size, 3D, headless Chromium); nothing heard; noth
   (`authority.ts`, `decoyRefSpot`) and rules it out with a bubble, one of three lines in turn ("NO GOAL! Wrong ball,
   you moronic Portuguese bastards!", "That is NOT the match ball! Moronic!...", "AGAIN?! ... the most moronic side
   I've ever reffed!"); strap "NO GOAL. ENGLAND HAVE THE REAL BALL TO THEMSELVES". Portugal stay at the flag arguing,
-  and a second later their keeper goes up to argue too, so the net is empty (`keeperGoes`); England's man on the ball
+  and once the picture is on the real ball their keeper goes up to argue too (`keeperGoes`, 300 ticks after the
+  ruling), so the net is empty; England's man on the ball
   goes in and puts it in (`emptyNet`, from 30 m, 42 after a wait), strap "ENGLAND SCORE WITH THE REAL ONE",
   commentary `goal_empty_eng`. The decoy stays on till England have scored (45 s at most).
 - **Supporting rules**: restarts are held while the decoy is unscored (up to 10 s); no offside against England while
   the decoy is on (only their keeper was in Portugal's half: constant offsides); Portugal's keeper, alone, hoofs the
   real ball into touch instead of running the length of the pitch with it (he scored doing that), at a restart too
-  (`restarts.ts`); the camera stays on the referee till his line is off (280 ticks), then on the real ball, close;
+  (`restarts.ts`); the camera stays on the referee till his line is off (280 ticks), then on the real ball, close (sooner if England
+  already have it within 30 m of goal: one in eleven went in before the camera turned);
   the booth doesn't repeat the referee; no "THE JOB" strap while a second ball is on; cause straps newest-wins
   (`chainSeq`, a stale "THE DECOY BALL IS IN PLAY" had come up over England's goal); the guide offers the decoy when
   it's the ball he can afford.
@@ -35,7 +37,7 @@ Emulated phone only (iPhone 13 size, 3D, headless Chromium); nothing heard; noth
   real ball; 91 in the full order (their goal, ruled out, England's), 5 England scored before the ruling (it's ruled
   at the stop), 4 England scored in the first 3 s before the decoy did (open-play firing; in the game it fires at a
   restart, which waits for it). `balls.test.ts`: 26 pass, 1 fail, "an untouched match is the same match", which fails
-  identically on the commit before this work (`57c211c0`): pre-existing, not re-recorded. England win 23 of 24 with
+  identically on the commit before this work (`57c211c0`): pre-existing, not re-recorded. England win 22 of 24 with
   all four balls used well.
 - **Film**: `decoy-pays.json` (slowed to half speed after the ruling and a fifth for the shot, so the frames catch it;
   `session.cjs` `until` takes `"every"` for frames while it waits). Critic: two rounds (CRITIC_LOG).

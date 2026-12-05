@@ -177,6 +177,8 @@ export class Broadcast {
     }
     // (The review over, whichever way: the look at the body does not wait out its time.)
     if (e.type === "fb_var_end" && p0 && p0.key === "var_conduct") p0.until = Math.min(p0.until, now + fast(3500));
+    // (The referee at the pitchside monitor drawing the screen in the air: on him till the verdict takes it back to the body.)
+    if (e.type === "fb_var_sign" && p0 && p0.key === "var_conduct" && typeof e.by === "string") { this.carry(w, now, e.by, undefined, 9, fast(4000), "var_sign"); return; }
     // A man going after another (the paid referee's run is `ref_charge`, below).
     if (e.type === "fb_rage" && !e.referee) { this.runUp(e, w, now, speed, again); return; }
     // (The boot on a head, the carving: the booth has a line for the first and the last of it; the camera can come to

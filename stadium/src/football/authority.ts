@@ -289,8 +289,20 @@ function moveTo(a: Actor, tx: number, ty: number, speed: number): void {
   a.x += (dx / d) * st; a.y += (dy / d) * st; a.facing = Math.atan2(dy, dx);
 }
 
-/** What VAR looks at, when it looks at a man done to death on the pitch. */
-const CONDUCT_CHECKS = ["CHECKING: VIOLENT CONDUCT", "CONSULTING THE LAWS", "LAW 12: READING IT AGAIN", "CHECKING: WAS THE BALL IN PLAY", "CHECKING: IS THERE A LAW", "CONTACTING THE GOVERNING BODY", "CHECKING: INTENT", "CHECKING: THE HANDBOOK"];
+/** What VAR looks at, when it looks at a man done to death on the pitch: one at a time on the strap, and none of them
+ *  twice in a match (the order starts somewhere different for each fixture). The procedure, followed to the letter.
+ *  (Fun audit, 5 Dec: one still picture of a blood pool and "CHECKING: VIOLENT CONDUCT" for eleven seconds.) */
+export const CONDUCT_CHECKS = [
+  "CHECKING: POSSIBLE HANDBALL", "CHECKING: WAS THE HEAD OFFSIDE", "CHECKING: WHO TOUCHED IT LAST", "CHECKING: IS HE STILL A PLAYER",
+  "CHECKING: WAS THE BALL IN PLAY", "CHECKING: CLEAR AND OBVIOUS ERROR", "CHECKING: WAS HE MAKING THE MOST OF IT", "CHECKING: STUDS SHOWING",
+  "CHECKING: IS HE INTERFERING WITH PLAY", "CHECKING: DOES THE BODY COUNT AS PART OF THE WALL", "CHECKING: ATTEMPT TO PLAY THE BALL",
+  "CHECKING: IS HE TIME-WASTING", "CHECKING: WHICH PARTS OF HIM ARE ONSIDE", "LAW 12: READING IT AGAIN", "CHECKING: SHOULD THE LINESMAN HAVE FLAGGED",
+  "CHECKING: PERSISTENT INFRINGEMENT", "CHECKING: DOES HE NEED TO LEAVE THE FIELD FOR TREATMENT", "CONTACTING THE GOVERNING BODY",
+];
+/** Where the pitchside monitor stands: the tunnel side, by the halfway line, between the tunnel and the home dugout. */
+export const VAR_MONITOR = { x: 3, y: -HW - 1.3 };
+/** How long before the verdict the referee turns from the monitor and draws the screen in the air (ticks). */
+const SIGN_TICKS = 170;
 const CONDUCT_WHY = ["no specific law against this", "no specific law against this", "nothing in the laws covers it", "the laws do not mention it"];
 /** A stabbing or a head stamped flat, about to be ruled on: now and then VAR takes it instead. Play stops while it
  *  looks; it finds no law against it, and play goes on: no card. (Owner, 3 Dec: "sometimes a pause in play for VAR
@@ -300,7 +312,7 @@ function conductReview(w: World, m: MatchState, c: Candidate): boolean {
   if (m.varDead || m.conduct || m.review || m.gridlock || m.halted || (m.phase !== "live" && m.phase !== "restart")) return false;
   if (tick - (m.conductAt ?? -1e9) < 60 * 150 || !chance(s.rng.match, 0.6)) return false;
   // (About ten seconds, three or four checks: at 15 to 20 it was a long look at nothing. Critic, 3 Dec.)
-  m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 10, 13) * 60), next: tick + 120, step: 0 };
+  m.conduct = { c, until: tick + Math.round(rndRange(s.rng.match, 10, 13) * 60), next: tick + 120, step: 0, at: tick };
   m.conductAt = tick;
   m.halted = "var";
   w.bus.emit({ type: "fb_halted", t: tick, reason: "var" });
@@ -309,11 +321,35 @@ function conductReview(w: World, m: MatchState, c: Candidate): boolean {
 }
 function stepConduct(w: World, m: MatchState): void {
   const cr = m.conduct!, s = w.state, tick = s.tick, r = s.rng.match;
-  if (tick >= cr.next && tick < cr.until) { cr.step++; cr.next = tick + Math.round(rndRange(r, 2.6, 3.2) * 60); w.bus.emit({ type: "fb_var_check", t: tick, team: cr.c.team, text: CONDUCT_CHECKS[(cr.step - 1) % CONDUCT_CHECKS.length] }); }
+  if (tick >= cr.next && tick < cr.until) {
+    cr.step++; cr.next = tick + Math.round(rndRange(r, 2.6, 3.2) * 60);
+    // (Once the whole procedure has been gone through this match, the strap stays on the last of it: nothing again. And
+    // nothing new once the referee has drawn the screen: the verdict is next.)
+    const n = m.conductChecks ?? 0;
+    if (n < CONDUCT_CHECKS.length && !cr.signed) { m.conductChecks = n + 1; w.bus.emit({ type: "fb_var_check", t: tick, team: cr.c.team, conduct: true, n: cr.step, text: CONDUCT_CHECKS[(n + fixtureHash(m)) % CONDUCT_CHECKS.length] }); }
+  }
+  // The referee, at the monitor (or wherever he has got to), turns and draws the screen in the air: the verdict is coming.
+  if (!cr.signed && tick >= cr.until - SIGN_TICKS) {
+    const ref = s.actors[m.officials.referee];
+    cr.signed = true;
+    if (available(ref, tick)) w.bus.emit({ type: "fb_var_sign", t: tick, by: ref.id, x: ref.x, y: ref.y, atMonitor: Math.hypot(ref.x - VAR_MONITOR.x, ref.y - VAR_MONITOR.y) < 2.5 });
+  }
   if (tick < cr.until) return;
   delete m.conduct; m.conductEnd = tick;
   w.bus.emit({ type: "fb_var_end", t: tick, team: cr.c.team, by: cr.c.actor, on: cr.c.victim, given: false, conduct: true, reason: CONDUCT_WHY[Math.floor(rnd(r) * CONDUCT_WHY.length)] });
   if (m.halted === "var") { m.halted = null; w.bus.emit({ type: "fb_resumed", t: tick }); }
+}
+
+/** Where in the procedure a fixture starts (the same match, the same order; the next match, somewhere else). */
+const fixtureHash = (m: MatchState): number => { let h = 0; for (const c of `${m.teams[0].name}|${m.teams[1].name}`) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+/** The referee during VAR's look at a body: a moment to take it in, a jog to the pitchside monitor, his head in it; from
+ *  the sign till the verdict, stood still facing the pitch. His feet only: the verdict is VAR's, and was always going
+ *  to be the same. */
+function stepMonitor(m: MatchState, ref: Actor, tick: number): void {
+  const cr = m.conduct!, tx = VAR_MONITOR.x - 1, ty = VAR_MONITOR.y + 0.75;
+  if (cr.signed || tick < (cr.at ?? 0) + 40) { ref.vx = ref.vy = 0; if (cr.signed) ref.facing = Math.PI / 2; return; }
+  if (Math.hypot(tx - ref.x, ty - ref.y) > 0.3) moveTo(ref, tx, ty, 6.8);
+  else { ref.vx = ref.vy = 0; ref.facing = Math.atan2(VAR_MONITOR.y - ref.y, VAR_MONITOR.x - ref.x); }
 }
 
 /** How many penalties out of nothing he'll give, by how much he's had. */
@@ -452,6 +488,7 @@ export function stepOfficials(w: World, m: MatchState): void {
   // Positions. (A paid referee about his business goes where that takes him.)
   const ref = s.actors[m.officials.referee];
   if (stepBent(w, m) || walkingOn || m.defy) { /* his own feet */ }
+  else if (m.conduct && available(ref, tick)) stepMonitor(m, ref, tick);
   else if (available(ref, tick) && !(m.cfg.venue && (m.phase === "pre" || m.phase === "break"))) {
     if (m.phase === "live" || m.phase === "restart") {
       const tx = clamp(b.x - Math.sign(b.x || 1) * 4, -HL + 3, HL - 3), ty = clamp(b.y + (b.y > 0 ? -7 : 7), -HW + 2, HW - 2);

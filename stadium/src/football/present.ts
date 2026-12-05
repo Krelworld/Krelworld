@@ -222,6 +222,8 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_greedy": return { key: "greedy", rank: 2, p: 0.6, who: e.by };
     // VAR on a man done to death (authority.ts conductReview): it looks, and finds no law against it.
     case "fb_var_start": return e.what === "penalty" ? null : e.what === "conduct" ? { key: "var_conduct", rank: 5, weird: 2, who: e.on ?? e.by } : { key: "var_start", rank: 5, weird: 1, who: m.officials.referee };
+    // (Partway through that look, while the strap goes through the procedure: a line about the procedure.)
+    case "fb_var_check": return e.conduct && e.n === 2 ? { key: "var_check", rank: 3, p: 0.9 } : null;
     // An England man gone to the VAR room (varraid.ts): off down the tunnel, the room's feed, and the verdict nobody gave.
     case "fb_var_raid": return e.stage === "run" ? { key: "var_raid_run", rank: 5, weird: 2, who: e.by } : e.stage === "dead" ? { key: "var_raid_dead", rank: 5, weird: 3 } : null;
     case "fb_var_end": if (e.raid) return { key: "var_raid_end", rank: 5, weird: 2 };

@@ -7,6 +7,7 @@ import { createGame, stepGame } from "../src/stadium/game";
 import { setPace } from "../src/stadium/layout";
 import { setManState, setState } from "../src/stadium/fstates";
 import { RAID } from "../src/football/varraid";
+import { CONDUCT_CHECKS, VAR_MONITOR } from "../src/football/authority";
 
 function run(seed: string, knife: boolean, mins: number) {
   setPace({ kickoffAt: 60, calm: true });
@@ -17,7 +18,7 @@ function run(seed: string, knife: boolean, mins: number) {
   setManState(w, "talk", "kill", 0, men, "test", "test");
   if (knife) spawnItem(s, "knife", { k: "hand", a: men[4] });
   const ev: any[] = [];
-  w.bus.on((e: any) => { if (/^(fb_headstamp|fb_mutilate|fb_var_start|fb_var_end|fb_foul|killed|headsplat|fb_halted|fb_resumed)$/.test(e.type)) ev.push({ ...e, at: s.tick }); });
+  w.bus.on((e: any) => { if (/^(fb_headstamp|fb_mutilate|fb_var_start|fb_var_check|fb_var_sign|fb_var_end|fb_foul|killed|headsplat|fb_halted|fb_resumed)$/.test(e.type)) ev.push({ ...e, at: s.tick }); });
   for (let i = 0; i < mins * 3600 && m.phase !== "finished"; i++) stepGame(g);
   return { ev, s, m };
 }
@@ -41,6 +42,13 @@ test("a knifeman carries on at the body, the face first; VAR looks and finds no 
   assert.ok(end && end.given === false && /law/.test(end.reason), "no law against it");
   assert.ok(ev.some((e) => e.type === "fb_resumed" && e.at === end.at), "play goes on");
   assert.ok(!ev.some((e) => e.type === "fb_foul" && e.by === st.by && e.card === "red" && e.at >= st.at && e.at <= end.at + 60), "no card for it");
+  // (Fun audit, 5 Dec: what it looks at goes up on the strap one check at a time, none of them twice in the match; the
+  // referee jogs to the pitchside monitor and draws the screen in the air before the verdict.)
+  const checks = ev.filter((e) => e.type === "fb_var_check" && e.conduct).map((e) => e.text);
+  assert.ok(checks.length >= 2 && new Set(checks).size === checks.length && checks.every((t) => CONDUCT_CHECKS.includes(t)), `checks: ${checks.join(" / ")}`);
+  const sign = ev.find((e) => e.type === "fb_var_sign" && e.at > st.at && e.at < end.at);
+  assert.ok(sign && !!s.actors[sign.by]?.off && sign.atMonitor, `the referee at the monitor (${VAR_MONITOR.x}, ${VAR_MONITOR.y}): ${JSON.stringify(sign)}`);
+  assert.ok(!ev.some((e) => e.type === "fb_var_check" && e.at > sign.at && e.at <= end.at), "nothing more to check once he has drawn it");
 });
 
 test("on the coke, a floored man's head is stamped till it goes: three times, dead, burst", () => {

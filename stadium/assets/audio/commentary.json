@@ -1267,6 +1267,10 @@
    "A: A VAR review of what we have just seen. | B: They have it from six angles. I had it from one. One was plenty.",
    "[1] A: We are held up while the video officials look at it. | B: They are in a van. They cannot get out. They have to watch."
   ],
+  "var_check": [
+   "A: They are going through it line by line. | B: There is a man in pieces on the grass and they are checking him for handball.",
+   "A: The referee is at the monitor now. | B: He has his head right in it. That is the closest any official has been to it all afternoon."
+  ],
   "var_conduct_end": [
    "A: VAR has looked at it, and cannot find a specific law against it. Play continues. | B: No law against it. Well. There is a precedent now.",
    "A: The review is over. Nothing in the laws covers it. Play on. | B: He stays on the pitch. He has still got the knife. Play on.",

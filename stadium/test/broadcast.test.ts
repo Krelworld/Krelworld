@@ -148,3 +148,18 @@ test("pressing a speed while a killing is up: it is his at once", () => {
   hear({ type: "fb_mutilate", by: a.id, on: v.id, team: 0, n: 0, part: "face", x: v.x, y: v.y }, 4);
   assert.ok(!b.slow, "and what he does next to the body does not take it back");
 });
+
+test("VAR's look at a body: the referee drawing the screen at the monitor is on screen till the verdict, then the body", () => {
+  const { m, s, eng, opp, run, hear } = setup("cam-v");
+  const a = eng[3], v = opp[2], ref = s.actors[m.officials.referee];
+  a.x = 0; a.y = 0; v.x = 1; v.y = 0; ref.x = 2; ref.y = -23.5;
+  hear({ type: "fb_var_start", team: 0, by: a.id, on: v.id, what: "conduct", x: v.x, y: v.y });
+  const look = run(6000);
+  assert.ok(look.every((x) => x && Math.hypot(x.x - v.x, x.y - v.y) < 3), "on the body while VAR looks");
+  hear({ type: "fb_var_sign", by: ref.id, x: ref.x, y: ref.y, atMonitor: true });
+  const sign = run(2500);
+  assert.ok(sign.every((x) => x && Math.hypot(x.x - ref.x, x.y - ref.y) < 0.01), "on the referee drawing it");
+  hear({ type: "fb_var_end", team: 0, by: a.id, on: v.id, given: false, conduct: true, reason: "no specific law against this" });
+  const after = run(2000);
+  assert.ok(after.every((x) => x && Math.hypot(x.x - v.x, x.y - v.y) < 3), "the verdict over the body");
+});

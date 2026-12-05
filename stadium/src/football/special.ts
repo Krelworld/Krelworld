@@ -40,6 +40,7 @@ export const MAG_SECS = 45, DECOY_SECS = 80, CHOC_SECS = 25, EAT_SECS = 12;
  *  whole thing over HOLD_MAX after the goal, whatever has happened. */
 // (SHOT_AFTER is longer than the picture stays on the referee, ballsView's 280 ticks: at 150 England had scored before
 // the camera got there. Critic, 5 Dec.)
+const KEEPER_GOES = 300; // (ballsView turns to the real ball at 280)
 const RULE_TICKS = 150, RULE_MAX = 480, SHOT_AFTER = 380, HOLD_MAX = 60 * 45;
 export const REF_NEAR = 8;
 const SHOOT_FROM = 22, BOARDS = 2.5;
@@ -376,12 +377,13 @@ function emptyNet(w: World, m: MatchState, sec: SecondBall): void {
   shootAt(w, m, a, goal, aimY, 0.5, 24, "shot", 0.25);
 }
 
-/** A second after the ruling their keeper goes up the other end to argue as well, so the net England shoot at is
- *  empty (critic, 5 Dec: "Not a soul between him and the goal" with a keeper stood on the line). Only in open play,
- *  and not with the ball at his feet; at a restart he's let go, so nobody waits on him. */
+/** Once the picture's on the real ball, their keeper goes up the other end to argue as well, so the net England
+ *  shoot at is empty (critic, 5 Dec: "Not a soul between him and the goal" with a keeper stood on the line). Only in
+ *  open play, and not with the ball at his feet; at a restart he's let go, so nobody waits on him. (He went a second
+ *  after the ruling at first, and England's next shot went in before the camera had left the referee.) */
 function keeperGoes(w: World, m: MatchState, sec: SecondBall): void {
   const gk = keeperOf(w.state, m, sec.team);
-  if (!gk?.fb || w.state.tick - sec.ruledAt! < 60) return;
+  if (!gk?.fb || w.state.tick - sec.ruledAt! < KEEPER_GOES) return;
   const i = sec.men.indexOf(gk.id), go = m.phase === "live" && m.ball.owner !== gk.id && !gk.fb.controlled;
   if (go && i < 0) sec.men.push(gk.id);
   else if (!go && i >= 0) sec.men.splice(i, 1);

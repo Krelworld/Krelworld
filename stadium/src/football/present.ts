@@ -150,6 +150,8 @@ export function present(e: GameEvent, w: World): Cue | null {
     // body. A man carried off: the injury line, not the walk-off one. Critic, 3 Dec.)
     case "fb_removed": return e.reason === "killed" ? null
       : { key: e.reason === "arrested" ? "removed_arrested" : e.reason === "injured" ? "injury_off" : "removed", rank: 4, weird: 1, who: e.id };
+    // The first-aiders have gone over in the blood and dropped him (stadium/stretchers.ts: a side on the KILL talk).
+    case "stretcher_dropped": return { key: "stretcher_dropped", rank: 3, weird: 2, who: e.who };
     // A side short, under seven, or gone (match.ts headcount): baffled when they are simply not there, something
     // else when they are lying on the pitch.
     case "fb_headcount": {

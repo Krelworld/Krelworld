@@ -1,6 +1,6 @@
 // Dead-ball situations: who takes them, where everyone stands, and the kick itself.
 import { chance, rnd, rndRange } from "../core/rng";
-import type { Actor } from "../core/types";
+import type { Actor, WorldState } from "../core/types";
 import { clamp } from "../core/vec";
 import type { World } from "../core/world";
 import { bestPass, chasingPrey, defying, offsideLine, slotTarget, steer, unfinished } from "./ai";
@@ -18,7 +18,21 @@ export function queueSub(w: World, m: MatchState, off: Actor, reason: string): v
   const pick = bench.find((a) => a.fb!.role === fb.role) ?? bench.find((a) => (a.fb!.role === "GK") === (fb.role === "GK")) ?? (fb.role === "GK" ? bench[0] : undefined);
   fb.goneReason = reason;
   if (team.subsLeft - team.pendingSubs.length > 0 && pick) team.pendingSubs.push({ off: off.id, on: pick.id });
-  else if (reason !== "tactical" && fb.status === "playing") { fb.status = "gone"; if (!off.dead) { off.x = 0; off.y = -HW - 8; } }
+  else if (reason !== "tactical" && fb.status === "playing") { fb.status = "gone"; offField(s, off, 0, -HW - 8); }
+}
+
+/** Where a man who has just left the game goes. Hurt on the grass, he stays where he went down, out of the match,
+ *  lying there till the first-aiders have carried him off (stadium/stretchers.ts: he used to vanish the tick he was
+ *  hit; audit, 5 Dec). The dead stay where they fell. Anyone else goes where the off always went. */
+export function offField(s: WorldState, a: Actor, x: number, y: number): void {
+  const fb = a.fb!;
+  a.vx = a.vy = 0;
+  if (a.dead || fb.lying !== undefined) return;
+  if (fb.goneReason === "injured" && !a.hiddenIn && Math.abs(a.x) < HL + 4 && Math.abs(a.y) < HW + 4) {
+    fb.lying = s.tick; fb.tx = a.x; fb.ty = a.y; a.downUntil = Number.MAX_SAFE_INTEGER;
+    return;
+  }
+  a.x = x; a.y = y;
 }
 
 function processSubs(w: World, m: MatchState): void {
@@ -28,14 +42,16 @@ function processSubs(w: World, m: MatchState): void {
     for (const sub of team.pendingSubs) {
       const off = s.actors[sub.off], on = s.actors[sub.on];
       // (A man killed on the bench since he was told to warm up does not come on: his side plays short.)
-      if (on.fb!.status !== "bench" || on.dead) { if (off.fb!.goneReason !== "tactical" && off.fb!.status === "playing") off.fb!.status = "gone"; continue; }
+      if (on.fb!.status !== "bench" || on.dead) { if (off.fb!.goneReason !== "tactical" && off.fb!.status === "playing") { off.fb!.status = "gone"; offField(s, off, off.x, off.y); } continue; }
       on.fb!.status = "playing"; on.fb!.slot = off.fb!.slot;
       if (off.fb!.role === "GK") on.fb!.role = "GK";
       else if (on.fb!.role === "GK") on.fb!.role = off.fb!.role;
       on.x = -dir * 3; on.y = -HW; on.fb!.tx = on.x; on.fb!.ty = on.y;
+      const was = off.fb!.status;
       off.fb!.status = "gone"; off.fb!.goneReason ??= "subbed";
-      // (The dead stay where they fell: only the living walk off to the bench.)
-      if (!off.dead) { off.x = -dir * 8; off.y = -HW - 4.5; off.vx = off.vy = 0; }
+      // (The dead stay where they fell, and the hurt till the stretcher has them: only the living walk off to the bench.)
+      if (was === "playing") offField(s, off, -dir * 8, -HW - 4.5);
+      else if (!off.dead && off.fb!.lying === undefined) { off.x = -dir * 8; off.y = -HW - 4.5; off.vx = off.vy = 0; }
       team.subsLeft--; m.stoppage += 2;
       w.bus.emit({ type: "fb_sub", t: s.tick, team: t, on: on.id, off: off.id, reason: off.fb!.goneReason });
     }

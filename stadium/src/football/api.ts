@@ -5,7 +5,7 @@ import type { World } from "../core/world";
 import { settleUnrecognised } from "./authority";
 import { kick } from "./ball";
 import { HW } from "./config";
-import { queueSub } from "./restarts";
+import { offField, queueSub } from "./restarts";
 import { kickSecondBall, plain, putSecond, putSpecial } from "./special";
 import type { BallKind, Candidate, MatchMods, SecondKind, TeamIdx } from "./types";
 
@@ -15,7 +15,7 @@ export function removePlayer(w: World, id: Id, reason: string): boolean {
   if (!m || !a?.fb || a.fb.status !== "playing") return false;
   a.fb.status = "gone"; a.fb.goneReason = reason;
   if (m.ball.owner === id) { m.ball.owner = null; m.ball.held = false; }
-  a.x = 0; a.y = -26 - 8; a.vx = a.vy = 0;
+  offField(w.state, a, 0, -26 - 8);
   w.bus.emit({ type: "fb_removed", t: w.state.tick, id, team: a.fb.team, reason });
   queueSub(w, m, a, reason);
   return true;

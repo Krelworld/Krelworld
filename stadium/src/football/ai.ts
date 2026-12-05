@@ -5,7 +5,7 @@ import { clamp, pointSegment } from "../core/vec";
 import type { World } from "../core/world";
 import { maybePhantomFoul } from "./authority";
 import { hasProp, moveItem } from "../core/items";
-import { queueSub } from "./restarts";
+import { offField, queueSub } from "./restarts";
 import { kick, passTo, shootAt } from "./ball";
 import { FORMATIONS, HL, HW, PITCH, TUNE } from "./config";
 import { busy, celebrate, chainOf, stepBusy } from "./prep";
@@ -540,7 +540,13 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void
   vf.stunUntil = Math.max(vf.stunUntil, tick + Math.round(60 * out * (arm ? 18 : kind === "headbutt" ? 11 : kind === "kick" ? 6 : 7)));
   // Some of them don't get up again: off injured (and once the bench is empty, his side plays a man short).
   const finish = (arm ? 0.55 : kind === "headbutt" ? 0.35 : kind === "kick" ? 0.15 : 0.06) * (out > 1 ? 1.8 : 1);
-  if (chance(rng, finish)) { w.bus.emit({ type: "fb_injury", t: tick, id: v.id, team: vf.team, leaves: true }); queueSub(w, m, v, "injured"); }
+  if (chance(rng, finish)) {
+    w.bus.emit({ type: "fb_injury", t: tick, id: v.id, team: vf.team, leaves: true });
+    // (Off the team sheet there and then, and lying where he went down till the stretcher has him, restarts.ts offField:
+    // he used to get up and play on till the next dead ball, then vanish. Audit, 5 Dec.)
+    vf.status = "gone"; vf.goneReason = "injured"; if (b.owner === v.id) { b.owner = null; b.held = false; }
+    offField(s, v, 0, -HW - 8); queueSub(w, m, v, "injured");
+  }
   // (Owner, 3 Dec: the head stamp, "to potentially play when players are on coke".) Now and then he isn't done: once
   // the man's on the floor he goes back and stamps on his head till it goes. Likelier on the KILL talk.
   // (At most one a side every 40 s: three in a minute in the first phone session.)

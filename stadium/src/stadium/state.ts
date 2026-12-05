@@ -212,6 +212,8 @@ export interface StadiumState {
   /** His clothes, in a heap where he took them off (naked.ts): what came off which part of him. The stewards bring
    *  them to the cabin if he is held with nothing on. */
   heap?: { id: Id; slot: string }[];
+  /** Footballers being carried off by the first-aiders (stretchers.ts). */
+  stretchers?: import("./stretchers").Stretcher[];
   /** Out cold in the medical room until this tick. */
   recover?: { until: number; calmed?: boolean };
   /** A fan's pint left on the wall while he's away (lulls.ts). */

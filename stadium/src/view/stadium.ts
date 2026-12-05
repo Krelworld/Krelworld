@@ -80,11 +80,14 @@ import { Fx } from "./fx";
 import { FirstPerson, type FpSprite } from "./fp";
 import { holeState, inCubicle, knifeOn } from "../stadium/gloryhole";
 import { dropsBy, hasPile, incapacitated, knockedOut, KO_SECONDS, lootable, scrapper, stance } from "../stadium/combat";
+import { stretcherOf } from "../stadium/stretchers";
 import { hasRadio } from "../stadium/coverup";
 import { SECURITY_JOBS } from "../stadium/security";
 const isSecurityJob = (j: string) => SECURITY_JOBS.has(j);
 /** A punch, from the fist going back to the arm back in (the punch sheet: wind-up, contact on the fourth of eight, hold). */
 const PUNCH_MS = 300;
+/** How high a man is carried on a stretcher, in metres (stretchers.ts). */
+const STRETCHER_Z = 0.45;
 import { findPath } from "../stadium/nav";
 import { LEADS } from "../stadium/entries";
 import { playOpening } from "./opening";
@@ -458,6 +461,15 @@ export class StadiumScene extends Phaser.Scene {
         this.pools.push({ x: w2.x, y: w2.y, r: 0.1, max: 1.6, grow: 0.7 });
       }
     }), StadiumScene.STAB_STAND);
+  }
+  /** A first-aiders' stretcher, across the picture (its two men are at its ends), `z` metres up: orange canvas, alloy poles. */
+  stretcher(g: Phaser.GameObjects.Graphics, x: number, y: number, z: number): void {
+    const P = this.P, L = 0.8, W = 0.28;
+    const pt = (dx: number, dy: number) => ({ x: P.sx(x + dx, y + dy), y: P.sy(x + dx, y + dy, z) });
+    const c = [pt(-L, -W), pt(L, -W), pt(L, W), pt(-L, W)];
+    g.fillStyle(0xd8621c, 1).fillPoints(c as any, true);
+    g.lineStyle(Math.max(1, P.S * 0.05), 0xc9cdd2, 1);
+    for (const dy of [-W, W]) { const p0 = pt(-L - 0.2, dy), p1 = pt(L + 0.2, dy); g.lineBetween(p0.x, p0.y, p1.x, p1.y); }
   }
   /** The head, off: the top of the man's own picture, up and away the way the blade went, end over end, and a roll
    *  when it lands. It stays where it stops. */
@@ -1302,6 +1314,7 @@ export class StadiumScene extends Phaser.Scene {
         else if (e.up && s.actors[e.by]?.npc) this.hint(`${personName(s.actors[e.by])} is coming up the ladder.`);
         break;
       case "dropped": if (e.by === pcId) { a.play("bodyfall", 1); this.trauma = Math.min(1, this.trauma + 0.4); if (e.inside) this.hint("Over the edge and into the ground."); } break;
+      case "stretcher_dropped": a.play("bodyfall", 0.3 + near(e.x, e.y, 40) * 0.7); this.pools.push({ x: e.x, y: e.y, r: 0.05, max: 0.45, grow: 0.3 }); break;
       case "window_smashed": a.play("glass_smash", 0.5 + near(e.x, e.y, 40) * 0.5); this.tick("window"); if (e.by === pcId) this.hint("Smashed. Climb through before the stewards come and look."); break;
       case "climbed_window": if (e.by === pcId && e.inside) this.hint("In through the window."); break;
       case "stench": a.play("fart", 0.4 + near(e.x, e.y, 40) * 0.6, { minGap: 0.3 }); if (e.by === pcId) this.tick("stench"); break;
@@ -2499,6 +2512,7 @@ export class StadiumScene extends Phaser.Scene {
     // Kept within a screen of the ground (the camera follows your feet): the shadow tells the height.
     if (a.roof) { const r = roofOf(a); return r ? this.roofLift(r, a.y) : roofHeight(a); }
     if (a.bike) return 0.3; // up on the saddle
+    if (a.fb?.lying !== undefined && stretcherOf(this.w, a.id)?.phase === "carry") return STRETCHER_Z; // carried off (stretchers.ts)
     if (a.chute) { const c = a.chute, k = Math.min(1, (this.s.tick - c.t0) / (c.t1 - c.t0)); return 8 * (1 - k * k); }
     if (a.fb) { const th = ballsThrown(this, a.id); if (th && th.lift > 0) return th.lift; } // (thrown by the exploding ball)
     if (a.fb) { const pl = prepLift(this.s, a); if (pl > 0) return pl + (this.stage?.world?.standLift(a.x, a.y) ?? 0); } // (springs, the routine: prepView.ts)
@@ -3807,8 +3821,11 @@ export class StadiumScene extends Phaser.Scene {
     // People.
     for (const id in s.actors) {
       const a = s.actors[id];
-      if (a.hiddenIn || (a.fb && a.fb.status === "gone" && !a.dead)) continue;
+      if (a.hiddenIn || (a.fb && a.fb.status === "gone" && !a.dead && a.fb.lying === undefined)) continue;
       if (st.horse?.rider === a.id) continue; // drawn as the horse
+      // Out of the match and lying where he went down: the first-aiders' stretcher, under him (stretchers.ts).
+      { const sj = a.fb?.lying !== undefined ? stretcherOf(this.w, a.id) : undefined;
+        if (sj && sj.phase !== "out" && onScreen(sj.x, sj.y)) things.push({ d: sj.y - 0.001, x: sj.x, y: sj.y, draw: () => this.stretcher(g, sj.x, sj.y, sj.phase === "carry" ? STRETCHER_Z - 0.05 : 0.03) }); }
       if (!onScreen(a.x, a.y)) continue;
       if (this.finale.hides(a)) { this.spritePool.get(a.id)?.setVisible(false); continue; }
       // In a room: only the people in it.

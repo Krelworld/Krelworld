@@ -318,7 +318,21 @@
   "injury_off": [
    "A: He cannot continue. He is helped from the field.",
    "A: That is the end of his match. | B: Cruel. A quarter-final, and it ends on a stretcher.",
-   "[1] A: He goes off, and he will not be back. | B: He is being carried away from it. There are worse directions."
+   "[1] A: He goes off, and he will not be back. | B: He is being carried away from it. There are worse directions.",
+   "A: He is not getting up. They are sending for the stretcher. | B: The stretcher men have been warming up. They are the only ones who have.",
+   "A: He is down, and the stretcher is on its way. Play goes on round him. | B: Nobody has kicked it out. Nobody is going to.",
+   "A: That is him finished for the day. | B: For the day. Possibly for solid food.",
+   "A: A player is down and staying down. | B: He will not be back. You can tell from which way his knee is facing.",
+   "[1] A: The first-aiders are coming on. At a jog. | B: They are paid by the hour. You cannot blame them.",
+   "[1] A: He is lying very still in the inside-left channel. | B: The game has moved on without him. The game always does.",
+   "[1] A: They are rolling him onto the stretcher. | B: Rolling is the word. It is not a gentle word, and it was not a gentle roll.",
+   "[2] A: Another one for the stretcher. | B: They have stopped folding it up between trips.",
+   "[2] A: He is carried off past the dugout. His manager does not look up. | B: He is writing something down. I would not want to read it."
+  ],
+  "stretcher_dropped": [
+   "A: Oh, they have dropped him. | B: There is a lot of blood on that grass. You have to watch your footing. He was not watching his.",
+   "[1] A: One of the first-aiders has gone over and the man has come off the stretcher. | B: Face down. In it. Of all the places.",
+   "[2] A: They have dropped him again. | B: They are not trained for this. Nobody is trained for this. There is no course."
   ],
   "sub": [
    "A: A substitution.",

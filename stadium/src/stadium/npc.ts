@@ -367,6 +367,7 @@ function idleIn(w: World, a: Actor, p: { cx: number; cy: number }, k: number): v
 function teamWalk(w: World, a: Actor): void {
   const s = w.state, m = s.match!, n = a.npc!, st = s.stadium!;
   if (m.cfg.venue !== true || (m.phase !== "pre" && m.phase !== "break")) { n.goal = null; n.path = []; return; }
+  if (a.fb?.lying !== undefined) { n.goal = null; n.path = []; a.moveX = a.moveY = 0; return; } // on the grass till the stretcher has him (stretchers.ts)
   // Stood somewhere for a scene (a scheme's payoff): he stays put till it's over.
   if ((n.staged ?? 0) > s.tick) { if (a.fb) { a.fb.tx = a.x; a.fb.ty = a.y; a.fb.sprint = false; } a.moveX = a.moveY = 0; return; }
   // The away team come by bus: wait at the hotel, then board when it's time.

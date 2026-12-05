@@ -1,0 +1,1845 @@
+{
+ "lines": {
+  "start_1": [
+   "A: And we're off! Gavin Plinth, with Ken Sheepshanks. Ken? | B: Three pens, Gavin. One each half, one for emergencies.",
+   "A: Kick-off! I've done breakfast on Radio Fenland, Ken, and nothing compares. | B: Nothing does, Gavin.",
+   "A: Under way, and England get us going! | B: Sheepskin on. You don't change a winning coat.",
+   "A: And it's kicked off! Here we go!",
+   "[1] A: And we're under way, eventually. | B: I've dropped the kick-off page down the back of the gantry.",
+   "[2] A: They've kicked off. Somebody has. | B: Kick-off. Lovely clean thing, a kick-off."
+  ],
+  "start_2": [
+   "A: The second half, and they're back out! | B: I had a Bovril at the break. Very settling.",
+   "A: Here we go again, the second half under way.",
+   "A: The second half begins! I had coronation chicken at the break, Ken. Bold. | B: You're a brave man, Gavin.",
+   "[1] A: Back under way. Everyone who went in has come back out. | B: I counted. Twice. Different both times.",
+   "[2] A: The second half. I didn't think there'd be one. | B: I've written second half on a fresh page. It looks so hopeful."
+  ],
+  "start_et": [
+   "A: Extra time! Thirty more minutes, and I'm thrilled. | B: Legs have gone. Look at the calves.",
+   "[1] A: Extra time, and I've rung my agent to say I'll be late. | B: Mine's dead, Gavin. I still ring."
+  ],
+  "start_et2": [
+   "A: The second period of extra time. They've changed ends. | B: Fresh end. Same grass.",
+   "[2] A: The last bit of extra time, and I've been magnificent. | B: You have. I've been here. Some of me has."
+  ],
+  "end_ht": [
+   "A: Half-time! And what a half, Ken! | B: Forty-seven minutes, with the added. I timed it twice.",
+   "A: That's half-time, and they head for the tunnel. | B: Orange segments, I hope.",
+   "A: Half-time.",
+   "[1] A: And that's half-time. Ken, process that for the viewers. | B: I've drawn a diagram. It's mostly arrows.",
+   "[2] A: Half-time. They're going in. Not all of them. | B: I'm going to lie down on the coat."
+  ],
+  "end_ft": [
+   "A: Full-time! It's all over! | B: You can't argue with full-time. You can. It doesn't listen.",
+   "A: And that is full-time! Over!",
+   "[2] A: That's full-time, and I'm told all of it counts. | B: Every bit of it, Gavin. In ink. God help us."
+  ],
+  "end_ft_et": [
+   "A: Full-time, and they can't be separated! Extra time! | B: More football. Lovely.",
+   "[1] A: Ninety minutes, level, and we go again. | B: Oh no. There's more of it."
+  ],
+  "end_et_pens": [
+   "A: That's extra time, and it's penalties! I'm known for loving penalties. | B: I've got a folder. It's very thick and very sad.",
+   "[2] A: The end of extra time. A shoot-out. | B: Twelve yards and a ball. If only."
+  ],
+  "match_eng": [
+   "A: It's over! England are through! England are through!",
+   "A: That's it! They've done it! England go through! | B: I'm going to cry into the coat. It's absorbent.",
+   "[1] A: England are through, and I'd like to thank my producer, Clive. | B: I've written through. With an exclamation mark.",
+   "[2] A: England are through. I'm not sure how, but they're through. | B: The how is for the inquiry, Gavin."
+  ],
+  "match_opp": [
+   "A: It's over. England are out. England are going home.",
+   "A: That's it, and the visitors go through. England go out. | B: Oh dear. Oh dear, oh dear, oh dear.",
+   "[1] A: England are out, and I'm devastated, which I'll discuss on my podcast. | B: All that running. For what?",
+   "[2] A: The visitors go through, after all of that. | B: There'll be an inquiry. I hope it's into the result."
+  ],
+  "added": [
+   "A: The board goes up for added time.",
+   "A: Added time, and England need to see this out! | B: I'm counting every second.",
+   "A: Stoppage time to be played.",
+   "A: The fourth official has the board up. | B: Lit up. We had cardboard when I started.",
+   "[1] A: Added time is shown. | B: How they've added that up, I'll never know.",
+   "[2] A: Added time. For which bits, nobody's said. | B: Don't add any more. Please."
+  ],
+  "shoot_start": [
+   "A: The penalty shoot-out. Ken, do you get nervous? | B: Since Turin, Gavin. Pick your spot, son.",
+   "[1] A: Penalties. The first man makes the long walk. | B: Everyone knows where to stand. First time all day."
+  ],
+  "shoot_in": [
+   "A: Scored! He sends the keeper the wrong way!",
+   "A: In! No messing about! | B: Conviction. And a ball.",
+   "A: Tucked away, low into the corner.",
+   "[1] A: He scores. Just a man and a ball. | B: I find that very restful.",
+   "[1] A: In it goes. | B: Something normal. I could kiss him.",
+   "[2] A: Penalty scored, apparently with a foot. | B: A foot! In football! I've missed that."
+  ],
+  "shoot_miss": [
+   "A: Missed! He's missed it!",
+   "A: Not scored! He holds his head! | B: The longest walk in football, Gavin. And now he's doing it the other way.",
+   "A: He's missed it! Oh, he's missed it! | B: Hit the target, son. They teach you that at seven.",
+   "[1] A: Wide. He's put it wide. | B: An ordinary miss. I could hug it.",
+   "[1] A: That has not gone in. It may have left the stadium. | B: Somebody up there will keep that. Good luck to them.",
+   "[2] A: Missed. Just missed. | B: No blood, Gavin. A man missed a penalty and nobody bled. That's football, that."
+  ],
+  "goal_eng": [
+   "A: England score! Oh, that is delicious! That is a goal you could serve with a jus! | B: Their first lead in a knockout tie since a wet Tuesday in Turin, Gavin. I've got it on a card.",
+   "A: GOAL! England! Did you see that? Ken, did you SEE that? | B: I've stood up! My knee's gone!",
+   "A: It's in! England have scored! What a moment for me personally! | B: And the team, Gavin.",
+   "A: England score! Right in the corner! | B: Oh, I say! I've dropped my pen.",
+   "A: England have scored, and I've gone hot! | B: Me too. It's the coat. And the goal.",
+   "A: That's in! England have it!",
+   "[1] A: England score, and it's a proper goal! With a ball! | B: Nobody hurt! I could weep!",
+   "[1] A: In! England! A normal, legal goal! | B: Somebody write that down.",
+   "[2] A: England have put it in the net. The net is still there. | B: The scorer's got all his limbs. Lovely."
+  ],
+  "goal_opp": [
+   "A: The visitors score. And the England end goes very quiet. | B: You could hear a Wotsit land.",
+   "A: It's in, and it's the visitors. Oh, no.",
+   "A: The visitors have scored, and I'm gutted, as an Englishman and a broadcaster. | B: Pick it out, son.",
+   "A: Goal for the visitors. England were warned. | B: Twice. It's in my notes twice.",
+   "A: Past the England keeper, and the visitors celebrate.",
+   "[1] A: The visitors have scored, of all things. A goal. | B: A plain goal. I'm almost grateful.",
+   "[1] A: The visitors find the net, and they look as surprised as I am. | B: Like a man let off a parking fine.",
+   "[2] A: The visitors score. The ball went in the goal. | B: Against us! I don't even mind!"
+  ],
+  "og_eng": [
+   "A: Oh no. He's put it in his own net. The England defender.",
+   "A: Off the England man, and in! An own goal! | B: I had a cousin did that. Nobody spoke to him at the wedding.",
+   "[1] A: Past his own keeper. England's own man. | B: Nobody made him do that. I don't think."
+  ],
+  "og_opp": [
+   "A: Own goal! The visitors' defender has put it in his own net!",
+   "A: Diverted in by the visitors! England will take that! | B: They all count. I said that at my wife's funeral.",
+   "[2] A: The visitors have scored for England. On purpose, possibly. | B: He was facing the right way. Can't explain it."
+  ],
+  "goal_late": [
+   "A: Hold on. A goal has been given. The one from earlier. | B: By an official who wasn't here for it.",
+   "[2] A: The earlier effort now stands. He's taken it on trust. | B: Trust. In this stadium. Brave man."
+  ],
+  "goal_pc": [
+   "A: The goal is given! And the scorer is not on the team sheet! | B: He's not on any team sheet, Gavin. Look at him. Look at the size of him.",
+   "[2] A: It stands. And I have no name for the scorer. | B: Heavy. Bald. Well into his forties. Lovely touch, mind."
+  ],
+  "goal_odd": [
+   "A: The goal's been given, and no player scored it. | B: The ball crossed the line. That's all the law asks. The law's not fussy.",
+   "[2] A: It counts. Nobody touched it. It counts! | B: I'd like the laws looked at in the morning. With a torch."
+  ],
+  "nogoal_unrec": [
+   "A: For the record, the earlier one does not count. | B: I saw it go in. I accept I'm not an official. I've been told. Often.",
+   "[2] A: Officially, that goal didn't happen. | B: Then what did I watch, Gavin? What was it? I wrote it down!"
+  ],
+  "nogoal_dis": [
+   "A: Disallowed! The scorer doesn't appear to be a player! | B: He appears to be a member of the public, Gavin. With a lager.",
+   "[1] A: No goal. The man who scored it isn't registered. | B: He's gone back to his seat. That tells you something."
+  ],
+  "yellow": [
+   "A: Yellow card! He's in the book!",
+   "A: He's booked, and he has no complaints. | B: Takes it like a man.",
+   "A: Yellow card, and that was cynical. Cynical! | B: Tiptoe now, son. Like past an Alsatian.",
+   "A: Into the book he goes! | B: First of the tournament. Colour-coded in my notes.",
+   "A: A caution, and quite right too.",
+   "A: He's been booked. Ken, I once got booked. On a fun run. | B: You told me, Gavin. Twice.",
+   "A: The referee reaches for his top pocket. Yellow. | B: Out and up. Lovely technique.",
+   "[1] A: A booking. For a normal foul. | B: Thank God. A foul I recognise.",
+   "[1] A: Booked, and the referee writes it down very carefully. | B: You need a list on a day like this.",
+   "[2] A: Yellow card. He's cautioned. | B: Is that all we're doing now? Cards? After everything?"
+  ],
+  "red": [
+   "A: Red card! He's off! He is OFF!",
+   "A: Straight red, and no complaints! | B: Can't go in like that. Not even at a wedding.",
+   "A: Sent off! And he takes the long walk!",
+   "A: Red card! Ken, red card! | B: Fourth of the tournament. I keep them on red paper.",
+   "[1] A: He's been sent off. | B: So there is a line! Good. I like a line.",
+   "[2] A: The referee shows red. | B: For that. I almost want to thank him."
+  ],
+  "second_yellow": [
+   "A: A second yellow! That's his evening over!",
+   "A: Two yellows make a red, and off he goes! | B: Like maths, but angry.",
+   "[1] A: Second booking. He walks. | B: Under his own power. Not everyone's managed that."
+  ],
+  "pen_eng": [
+   "A: Penalty to England!",
+   "A: He points to the spot! England have a penalty! | B: Oh, my stomach.",
+   "[1] A: Penalty England. A foul, then a whistle. In that order. | B: In that order! Lovely!"
+  ],
+  "pen_opp": [
+   "A: Penalty to the visitors. Oh no.",
+   "A: He's given it! A spot kick against England! | B: You stay on your feet in there. You stay up.",
+   "[2] A: The visitors will have a penalty. | B: No observations. I'm saving them for the inquest."
+  ],
+  "freekick": [
+   "A: Free kick.",
+   "A: Free kick, and the wall is being paced out. | B: You'd be amazed who can't do ten yards.",
+   "A: A foul, and the free kick is given.",
+   "A: Pulled back by the shirt! Free kick! | B: Never gets old, a shirt.",
+   "A: Free kick in a dangerous area. Ooh, Ken. | B: Ooh indeed, Gavin.",
+   "A: A free kick for the challenge.",
+   "[1] A: The whistle goes for a push. Just a push. | B: A push! I remember pushes!",
+   "[2] A: A trip, and a free kick. | B: Someone tripped. I'm going to have a little cry."
+  ],
+  "phantom_fk": [
+   "A: Free kick given. I didn't see an offence. | B: Nor did I. Nor, I think, did anybody.",
+   "[1] A: He's blown up. Nobody was near anybody. | B: He seems very sure. He's not looked up.",
+   "[2] A: A free kick, for reasons not yet available. | B: I'd ask the governing body to look at the referee's whole evening."
+  ],
+  "phantom_pen": [
+   "A: He's pointing to the spot! Nobody appealed! | B: The attackers look as surprised as the defenders.",
+   "[2] A: A penalty. There was no contact. There was no incident. | B: There'll be a written explanation. In crayon, possibly."
+  ],
+  "foul_missed": [
+   "A: That's a foul! And he's waving play on! | B: High and late. Like a sash window coming down.",
+   "A: Nothing given! I don't believe it! | B: Ten yards away. Saw it all. Said nothing.",
+   "A: He's still down, and play goes on. | B: If that's not a foul, I'd like it in writing.",
+   "A: The referee sees nothing in that. Nothing! | B: Shin on shin. Like two dustbin lids.",
+   "[1] A: No whistle. Nothing. | B: Some days you get those. Like the bins.",
+   "[2] A: Play on, says the referee. | B: Fair enough, Gavin. It's only a leg."
+  ],
+  "offside": [
+   "A: Offside.",
+   "A: The flag's up. He went too early.",
+   "A: Offside! He's furious! | B: He has to watch the line. That's basic. They teach that at nine.",
+   "A: Offside, and the move breaks down. | B: Hold the run one more second, and he's through.",
+   "[1] A: Flagged offside. | B: A correct decision. I'd like that minuted.",
+   "[2] A: He's strayed beyond the last man. | B: The line still means something. To the linesman, at least. To him."
+  ],
+  "offside_wrong": [
+   "A: The flag's up! He was level! He was level, Ken! | B: Level. I'd stake my coat on it.",
+   "A: Given offside. That's tight. That's very tight. | B: He's guessed. The linesman's guessed.",
+   "[1] A: Offside, says the assistant. | B: He was on. Of all the things to get wrong today, that one."
+  ],
+  "save": [
+   "A: Saved! Oh, what a save!",
+   "A: Good save! Strong wrists!",
+   "A: Kept out with the legs! | B: Any part of the body. Very generous to keepers.",
+   "A: Saved! The keeper gets down brilliantly!",
+   "A: What a stop! What a stop, Ken! | B: Like Hereford in the mud. I was a boy.",
+   "A: Strong hands from the keeper. | B: Like oven gloves.",
+   "A: The keeper's equal to it, and smothers.",
+   "[1] A: Parried away by the keeper. | B: A man doing his job. Lovely.",
+   "[1] A: Stopped by the keeper. | B: He's stood in his goal! Where he's meant to be!",
+   "[2] A: A fine stop. | B: Football, Gavin! For a second, football!"
+  ],
+  "held": [
+   "A: Held.",
+   "A: Straight at the keeper.",
+   "A: The keeper gathers. No danger. | B: Never looked like dropping it, Gavin.",
+   "A: Comfortable for the keeper. | B: Lovely word, comfortable. I envy him it.",
+   "[1] A: Claimed by the keeper. | B: He's holding it like a baby, Gavin. A baby with a lovely panel finish.",
+   "[1] A: Taken cleanly. | B: Clean. Something was clean.",
+   "[2] A: He holds on to it. | B: I'd hold on to it as well. I wouldn't let it go again."
+  ],
+  "miss": [
+   "A: Wide! Just wide!",
+   "A: Over the bar and into the crowd! | B: Somebody's got a souvenir.",
+   "A: He's not hit the target, and he knows it. | B: Head over the ball, son. They teach you that at nine.",
+   "A: He had all the time in the world and he's snatched at it! | B: Like a man grabbing the last sausage roll.",
+   "A: Skewed wide. | B: Skewed! That's a proper football word.",
+   "A: That's high and wide. Very high, and very wide. | B: Hit it like a man paying a parking fine.",
+   "A: He's leant back and it's gone. | B: You can't shoot off a lilo, Gavin.",
+   "[1] A: Off target. | B: Gone in the stand. Like a ball over next door's fence.",
+   "[1] A: Sliced away off the outside of the boot. | B: A normal bad miss. That's lovely to see.",
+   "[2] A: Well wide. | B: Nobody died. He missed and nobody died."
+  ],
+  "post": [
+   "A: Off the post! Oh, inches!",
+   "A: It's hit the upright and away! | B: The width of a post. That's how fine it is at this level.",
+   "[1] A: He's struck the post. | B: The post's still standing. I mention it for completeness.",
+   "A: Off the woodwork! The post saves the keeper! | B: Best defender on the pitch, that post. Hasn't put a foot wrong."
+  ],
+  "bar": [
+   "A: Off the bar!",
+   "A: It's crashed back off the crossbar! | B: He caught that too well if anything.",
+   "A: The bar keeps it out! | B: An inch lower, Gavin, and we're talking about a goal.",
+   "[2] A: Against the woodwork and over. | B: The frame's doing its job. It may be alone in that."
+  ],
+  "fluke": [
+   "A: That's come off his shin and gone goalwards! He didn't mean it! | B: He was looking the other way. I was watching his face.",
+   "[1] A: It's struck a man tying his bootlace and flown at goal! | B: I wouldn't call that an effort. I'd call it an event."
+  ],
+  "injury_down": [
+   "A: He's down, and staying down. The physio's on. | B: You hope it's a good honest knock.",
+   "A: A player down in the centre circle. | B: He's moving. First thing you look for.",
+   "A: A stoppage while a player gets treatment.",
+   "[1] A: The stretcher men are waiting on the touchline. | B: Like men at a car boot sale.",
+   "[2] A: The medical staff have asked us to stop counting. | B: We've stopped. It was eleven. It's still eleven."
+  ],
+  "injury_off": [
+   "A: He can't continue. He's helped from the field. | B: Cruel, Gavin. All those years, and it ends on a stretcher.",
+   "A: That's the end of his match. | B: For the day. Possibly for solid food.",
+   "A: He's not getting up. They're sending for the stretcher. | B: The stretcher men are the only ones who've warmed up properly.",
+   "A: He's going off, and he won't be back. | B: You can tell from which way the knee's facing.",
+   "[1] A: The first-aiders are coming on. At a jog. | B: They're paid by the hour. You can't blame them.",
+   "[1] A: They're rolling him on to the stretcher. | B: Rolling. It's not a gentle word. It wasn't a gentle roll.",
+   "[2] A: Another one for the stretcher. | B: They've stopped folding it up between trips, Gavin.",
+   "[2] A: He's carried off past the dugout. His manager doesn't look up. | B: He's writing something down. I wouldn't want to read it."
+  ],
+  "stretcher_dropped": [
+   "A: Oh, they've dropped him! They've dropped him! | B: There's a lot of blood on that grass. You have to watch your footing.",
+   "[1] A: One of the first-aiders has gone over, and the man's come off the stretcher! | B: Face down in it. Of all the places.",
+   "[2] A: They've dropped him again. | B: There's no course for this. I've asked. There's no course."
+  ],
+  "sub": [
+   "A: A substitution.",
+   "A: The board's up. One off, one on.",
+   "A: A change for the bench. | B: Run himself into the ground. Sensible.",
+   "A: The substitute comes on. | B: Lovely haircut. A lot of it at the sides.",
+   "A: He's replaced.",
+   "A: A change of personnel. | B: Personnel. I use that at home.",
+   "[1] A: A substitution. The man going off doesn't look sorry. | B: I'd go with him.",
+   "[2] A: Another change. | B: I admire anyone who volunteers now."
+  ],
+  "sub_arrested": [
+   "A: A substitution, and the man going off is helping police with their enquiries. | B: That's the wording we've been given.",
+   "[1] A: A change. Not tactical. Custodial. | B: They've let him shake hands with his replacement. Nice touch."
+  ],
+  "removed_arrested": [
+   "A: Two officers on the pitch, and they're leaving with the full-back! | B: Play hasn't stopped. Perhaps it should.",
+   "[1] A: A player's being walked off by police. | B: They've let him keep his boots on. That's usually a good sign.",
+   "[2] A: He's in handcuffs. The ball is still live. | B: We don't comment on matters that may come before a court. I've written that down."
+  ],
+  "removed": [
+   "A: He's just walked off. Nobody sent him. | B: He didn't look at the bench. He didn't look at anyone.",
+   "[2] A: A man has walked off down the tunnel. No reason given. | B: I understand the impulse, Gavin."
+  ],
+  "keeper_emergency": [
+   "A: An outfield player has the gloves! He's going in goal! | B: You find out who your friends are.",
+   "[1] A: There's a midfielder between the posts. | B: The gloves don't fit. Nothing about this fits."
+  ],
+  "clatter_light": [
+   "A: A shove in the back. No need for it.",
+   "A: He's pushed him over, well after the ball's gone. | B: Niggly. Somebody needs a word.",
+   "[1] A: Another push off the ball. | B: They're doing it for something to do.",
+   "[2] A: He's barged him aside. | B: By today's standards, a courtesy."
+  ],
+  "clatter_mid": [
+   "A: A man's gone down off the ball. He was nowhere near it.",
+   "A: He's been taken out thirty yards from play! | B: The ball was on the other wing. I don't see the thinking.",
+   "[1] A: Flattened, away from the action. | B: He didn't see it coming. He was watching the football. Silly boy.",
+   "[2] A: Another body check, away from play. | B: The ball's becoming incidental, Gavin. I say that as an observation."
+  ],
+  "clatter_heavy": [
+   "A: He's been thrown! That's the word! Thrown! | B: Three men down. One of them did it.",
+   "A: Bodies on the turf! A challenge, of a kind! | B: He travelled some distance. Not all of it on the ground.",
+   "[1] A: A man's left the ground and landed on two others! | B: That's not in any coaching manual I've read. And I've read the lot.",
+   "[2] A: Several players down after a collision. | B: Collision. Yes. We'll go with collision, Gavin."
+  ],
+  "lunge": [
+   "A: Two feet, off the ground, from a long way out! | B: He'd decided on that well before he got there, Gavin.",
+   "A: Oh, that's a horrible lunge! Studs showing! | B: You can't defend that. Nobody should try.",
+   "[1] A: He's launched himself at the man! | B: There was a run-up. I timed it.",
+   "[2] A: Both feet. Knee height. | B: The governing body has a phrase. Excessive force. It'll do for now."
+  ],
+  "confront": [
+   "A: Two of them, forehead to forehead! Ooh, it's getting tasty! | B: Handbags. It'll blow over.",
+   "[1] A: They're nose to nose in the centre circle. | B: Neither's blinked. It's been a while.",
+   "[2] A: A confrontation. Heads together. | B: Something's the matter with these men. I don't mean their temper."
+  ],
+  "dissent_yellow": [
+   "A: He's run thirty yards to shout at the referee, and he's booked! | B: Long way to go for a yellow card.",
+   "[1] A: Booked for dissent. He came from his own half to do it. | B: The veins in the neck. That's not a football matter."
+  ],
+  "dissent_second": [
+   "A: He's talked himself into a second yellow! And he's still talking! | B: He's off. Nobody's managed to tell him.",
+   "[2] A: Second booking, for what he said. He hasn't finished saying it. | B: He's addressing the corner flag now."
+  ],
+  "slip": [
+   "A: He's gone over! Nobody near him!",
+   "A: Down he goes, on a dry pitch. | B: Wrong studs. I'd look at the studs.",
+   "[1] A: He's lost his footing again. | B: He's running as if the pitch were tilted.",
+   "[2] A: Another slip. | B: A professional footballer, unable to stand. I offer it without comment."
+  ],
+  "heavy_touch": [
+   "A: A poor first touch, and it's run away from him.",
+   "A: He couldn't kill it. Out for a throw. | B: At this level that has to stick.",
+   "[1] A: His touch has taken it fifteen yards! | B: It came off him like he was made of something else, Gavin.",
+   "[2] A: Control's let him down again. | B: He's trapped it further than he can kick it, Gavin."
+  ],
+  "bolted": [
+   "A: He's stopped. He's changed colour. He's making for the tunnel! | B: At pace. Fastest he's moved all day.",
+   "[1] A: A player has left the pitch at a sprint, holding himself. | B: We wish him well, Gavin. We won't follow him with the camera.",
+   "[2] A: He's gone grey, and he's gone. | B: I'm told it's not a tactical matter."
+  ],
+  "pulled_up": [
+   "A: He's pulled up, clutching the back of his thigh! | B: Hamstring. That's what a warm-up's for.",
+   "[1] A: He's stopped mid-stride. That's a muscle. | B: A simple injury. He'll be envied in that dressing room."
+  ],
+  "st_hyper_eng": [
+   "A: England are flying into everything! I love it! I love the energy! | B: I'd like to see some of it aimed.",
+   "[1] A: The England players cannot keep still. | B: Their eyes are very wide. All of them. It's not the occasion."
+  ],
+  "st_hyper_opp": [
+   "A: The visitors are pressing in packs, at a sprint! | B: You can't keep that up. Nobody can keep that up. Not without help.",
+   "[1] A: The visitors are chasing everything, including each other. | B: One of them's grinding his teeth. I can hear it from up here."
+  ],
+  "st_lethargic_eng": [
+   "A: England look heavy-legged. Ken, is this a tactic? | B: No tempo. They're walking to the throw-ins.",
+   "[1] A: England are barely out of a stroll. | B: The centre-half's leaning on the post. I think he's resting his eyes."
+  ],
+  "st_lethargic_opp": [
+   "A: The visitors are second to everything. | B: Flat. Like they've played already today. Twice.",
+   "[1] A: Very little movement from the visitors. | B: One of them's sat down. Not injured. Sat."
+  ],
+  "st_confused_eng": [
+   "A: England have no shape at all! | B: Two right-backs and nobody on the left. Somebody's not listened.",
+   "[1] A: The England players are pointing at each other. | B: One's asked the linesman where he should stand."
+  ],
+  "st_confused_opp": [
+   "A: The visitors are all over the place! | B: Three men marking the same man. He's one of theirs.",
+   "[1] A: The visitors look lost. | B: Their captain's studying a bit of paper. He's turned it over twice."
+  ],
+  "st_sick_eng": [
+   "A: England look off colour. One or two are holding their stomachs. | B: Something they ate. Hotel buffet. Never trust a hotel prawn.",
+   "[1] A: An England player has just swallowed, hard, twice. | B: I know that swallow, Gavin. Nothing good comes after that swallow."
+  ],
+  "st_sick_opp": [
+   "A: The visitors don't look well. One of them's gone a very odd colour. | B: A bug in the camp. It happens at tournaments.",
+   "[1] A: Several of the visitors are holding their stomachs. | B: They're sweating, and nobody's run anywhere yet."
+  ],
+  "st_late_eng": [
+   "A: England arrived late, Ken. There was no warm-up. | B: You can see it, Gavin. Stiff. You can't walk off a coach and play.",
+   "[1] A: England are still finding their legs. | B: The coach was held up, I'm told. Nobody will say by what."
+  ],
+  "st_late_opp": [
+   "A: The visitors only got to the ground just before kick-off. | B: No preparation. Some of them are still stretching.",
+   "[1] A: The visitors haven't settled at all. | B: One of them's doing his laces, Gavin. He's been doing them since kick-off."
+  ],
+  "st_kitchaos_eng": [
+   "A: England aren't all in the same kit, Ken. | B: Problem with the bags. That's a training top.",
+   "[1] A: Several England shirts don't match. | B: The left-back is in a cardigan. I've looked twice. It's a cardigan."
+  ],
+  "st_kitchaos_opp": [
+   "A: The visitors appear to be in borrowed kit. | B: Odd socks, odd shorts. The kit man will have questions to answer.",
+   "[1] A: The visitors' kit is not what was registered. | B: One of them's in his own clothes. He's wearing a belt."
+  ],
+  "st_motivated_eng": [
+   "A: England are right up for this! Look at them! | B: First to every ball. Somebody's said the right thing.",
+   "A: England are winning every second ball. | B: That's desire. You can't coach desire. I've tried. On my nephew."
+  ],
+  "st_motivated_opp": [
+   "A: The visitors have started with real purpose. | B: They want it. You can see it in the tackles.",
+   "A: The visitors are sharper to everything. | B: Whatever was said in that dressing room, it's landed."
+  ],
+  "st_biased": [
+   "A: Another decision the same way! | B: That's every one. I've kept a tally. Every one.",
+   "[1] A: The referee gives it against them again. | B: He's entitled to his view. He seems to have just the one.",
+   "[2] A: The referee's given it his way again. | B: I've stopped the tally. The pen won't go that way any more."
+  ],
+  "ref_distracted": [
+   "A: The referee isn't watching the play! | B: He's looking into the crowd, Gavin. Something's got his attention.",
+   "[1] A: The referee's got his back to the ball. | B: He's staring at the lower tier. I can't see what at.",
+   "[2] A: The referee is facing the wrong way entirely. | B: Like a man waiting for a bus that went past an hour ago."
+  ],
+  "ref_down": [
+   "A: The referee is on the floor! And nobody's stopped! | B: He's not moving a great deal. They're playing round him.",
+   "[1] A: The referee's gone down, and the ball's still in play. | B: You'd normally stop for that. Somebody would normally stop it.",
+   "[2] A: The referee's down. Again. | B: He's been down more than the corner flag today."
+  ],
+  "ball_hit_ref": [
+   "A: That's hit the referee! Play goes on.",
+   "[1] A: The ball's hit the referee hard, right in the face. | B: He's stayed on his feet, Gavin. He's not stayed with us.",
+   "[2] A: Off the referee. | B: Even the ball's having a go at him now."
+  ],
+  "noref_on": [
+   "A: We have no referee. We have no assistants. We have a match. | B: Then there's nobody to say what's allowed.",
+   "[2] A: There's not a recognised official left on the field. | B: The laws are still in force. There's just nobody left to mention them."
+  ],
+  "goal_pending": [
+   "A: It's in the net, and there's nobody to give it! | B: Somebody will have to decide. Not us.",
+   "A: Over the line! No whistle, no official! | B: Both sides are celebrating. That can't be right.",
+   "[1] A: The ball's gone in, and nobody's in charge to say so. | B: I'll give it. I'll give it. Goal. There.",
+   "[2] A: That's in, and there's nobody alive to award it. | B: I'm writing it in pencil. For now."
+  ],
+  "foul_unjudged": [
+   "A: That's a foul! And there's no one to give it!",
+   "A: He's been brought down, and nobody's in charge to say so. | B: He's appealing to an empty space, Gavin.",
+   "[1] A: A horrible challenge, and nothing happens. | B: Nothing can happen. There's no one to make it happen.",
+   "[2] A: He's been chopped in half. No free kick. No one. | B: The book's still out there somewhere. Nobody to read it."
+  ],
+  "noref_off": [
+   "A: We have an official again! He's consulting his notebook! | B: He's got a lot to get through, Gavin.",
+   "[1] A: A referee is back on the field, working out what stood. | B: He's asking the players. I wouldn't."
+  ],
+  "ref_replaced": [
+   "A: The fourth official has taken the whistle. He'll referee. | B: He's watched all of it from the touchline. He knows what he's walking into.",
+   "[1] A: A change of referee. The fourth official takes charge. | B: He didn't hurry on, Gavin. I noticed that."
+  ],
+  "two_refs": [
+   "A: There are two referees on the pitch! One's given a corner, one's given a goal kick! | B: They haven't looked at each other.",
+   "[2] A: Two officials, two whistles, two decisions. | B: The players are obeying whichever's nearer."
+  ],
+  "impostor_ruling": [
+   "A: The decision's been made by a large bald man in black. And it stands! | B: He's not the appointed referee. He has got a whistle.",
+   "[1] A: The big man's given it, and the players have accepted it! | B: He's not on any list I've got. The shirt doesn't meet in the middle.",
+   "[2] A: Another ruling from the big fella. | B: He's eating a pasty. While refereeing. Where did he get a pasty?"
+  ],
+  "impostor_pen": [
+   "A: The big referee's pointed to the spot! Nothing happened! Nothing at all! | B: He pointed before he looked! I watched him do it!",
+   "[1] A: Penalty to England, from the big man, for an offence he hasn't described. | B: He's rubbing his thumb and fingers together at their bench.",
+   "[2] A: Another penalty from him. Out of thin air. | B: He hasn't even blown. He just shouted penalty and pointed."
+  ],
+  "ref_mobbed": [
+   "A: Every one of their players is round the referee! | B: He's enjoying it! Look at him! He's grinning at them!",
+   "[1] A: The players have surrounded the official. He's put his fingers in his ears! | B: Both ears. He's humming. I can see him humming!",
+   "[2] A: They're all round him again. | B: He's blowing a kiss at one of them. A big wet one."
+  ],
+  "ref_rage": [
+   "A: He's been sent off and he's not going! He's going the other way! He's going at the referee! | B: He's swung at him! He's swung at the referee!",
+   "[1] A: The red card's out and so are the fists! He's gone for the referee! | B: And the referee's put the card away and put his hands up!",
+   "[2] A: He's going for the big man! | B: Oh, wrong man, son. Wrong man. Look at the size of him."
+  ],
+  "ref_kills_player": [
+   "A: The referee has killed him! The referee has beaten a footballer to death in front of us! | B: And nobody's stopping him. Who would? He's the referee!",
+   "[1] A: He's dead. The referee sent him off, and then the referee killed him. | B: Is that a double punishment? I think that's a double punishment.",
+   "[2] A: The referee has killed a player. With his hands. | B: I've got a card for a referee killing a player. It's blank. I made it this afternoon."
+  ],
+  "early_halftime": [
+   "A: The referee's blown for half-time! Nobody else thinks it's half-time! | B: He's off! He's walking off! He's patting his stomach!",
+   "[1] A: That's half-time, some way short of half-time. | B: He wants his tea. That's a man who's heard there are pies.",
+   "[2] A: Half-time, apparently, says the big man. | B: I checked my watch. I checked his. He hasn't got one."
+  ],
+  "early_fulltime_eng": [
+   "A: He's blown for full-time! With most of the match still to play! England have won! | B: He's put the ball under his arm! He's going home with it!",
+   "[1] A: That's full-time, a good deal earlier than usual. The result stands, I'm told. | B: Nobody's ever checked the rules on this. There may not be one.",
+   "[2] A: Full-time! Early! England win it! | B: I'll take it. I'm not proud. I'll take it."
+  ],
+  "early_fulltime_lose": [
+   "A: He's blown for full-time and England aren't winning! I can't explain that! | B: He's looking at the scoreboard. He's gone white!",
+   "[1] A: Full-time, early, and it hasn't gone England's way. | B: He thought they were winning. He can't count!"
+  ],
+  "halt_dog": [
+   "A: Play's been stopped. There's a dog on the pitch! A very big dog! | B: Nobody's going near it. I think that's correct.",
+   "[1] A: We're held up by an animal. A dog, I believe. | B: It's the size that gives me doubt."
+  ],
+  "halt_intruder": [
+   "A: Play's been halted. There's somebody on the pitch. | B: The stewards are discussing it. From a distance.",
+   "[1] A: A stoppage. A person is on the field of play. | B: He doesn't look like he came in with a ticket."
+  ],
+  "halt_smoke": [
+   "A: It's been stopped! Nobody can see the ball for smoke! | B: I can see the near touchline. I can't see past it.",
+   "[1] A: We've lost the pitch in smoke. Play's suspended. | B: Somebody's still playing in there. I can hear them."
+  ],
+  "halt_impostor": [
+   "A: Play's been stopped. Not by the referee we started with. | B: By a referee. I'll go that far.",
+   "[2] A: The whistle's gone, and it's a different man holding it. | B: Everyone's stopped. That seems to be all it takes."
+  ],
+  "halt": [
+   "A: Play has stopped. We've not been told why.",
+   "[1] A: A stoppage. No explanation has reached us. | B: I'm not sure I'd want it."
+  ],
+  "resumed": [
+   "A: A dropped ball, and we're under way again.",
+   "A: Play restarts with a dropped ball.",
+   "A: And we're going again. | B: Lovely. Football. Football's back.",
+   "[1] A: We're back under way. | B: Like nothing happened. Which is one way of looking at it.",
+   "[2] A: Play resumes. | B: Does it? Does it really?"
+  ],
+  "dead_net": [
+   "A: It's in the net, but play had been stopped. It won't count. | B: He knows, Gavin. He's put it in anyway.",
+   "[1] A: The whistle had gone well before that. No goal. | B: Best finish of the day, Gavin, and it didn't happen."
+  ],
+  "ball_hit_intruder": [
+   "A: The ball's struck somebody who shouldn't be out there! | B: It's fallen kindly off him, Gavin. Play on, I suppose.",
+   "[1] A: That's hit a man who isn't taking part. | B: He didn't flinch, Gavin. He didn't seem to notice.",
+   "[2] A: Off the man who shouldn't be there. | B: He's in the starting eleven now, as far as I'm concerned."
+  ],
+  "intruder_kick": [
+   "A: The ball's been played by a member of the crowd! | B: Decent strike, in fairness. He's done that before.",
+   "[1] A: A spectator has put his foot through it! | B: Neither side's claimed him.",
+   "[2] A: The man from the crowd is playing now. | B: Better first touch than most of them. That's going in the notes."
+  ],
+  "streak": [
+   "A: There's a man on the pitch with no clothes on! | B: A very big man, Gavin. With one exception.",
+   "A: We've got a streaker! We won't be showing a close-up! | B: Wouldn't help. I've got binoculars. They don't help.",
+   "A: A naked man has stopped the game! | B: First streaker at a World Cup since... no. Nothing that size.",
+   "A: Play has stopped. Because of the naked man. | B: Nobody wants to tackle him. Where would you hold?",
+   "A: He's still out there, completely naked. | B: The stewards are drawing straws.",
+   "A: He's running at the camera! | B: Pull back. Pull back. Pull back!",
+   "A: Naked, and heading for the centre circle! | B: Arms out, like an aeroplane. A small aeroplane.",
+   "A: He's sliding on his front, Ken! Naked! | B: That'll sting. All down the front.",
+   "[1] A: He's doing a lap of honour. Without honour. | B: Or clothing. Or, from here, much of a reason.",
+   "[1] A: The naked man is waving up at the gantry. | B: I waved back. I'm not proud of it.",
+   "[1] A: He's doing star jumps on the halfway line! | B: Everything's going up and down, Gavin. Everything.",
+   "[2] A: The streaker is still on. | B: I've seen him from every angle. I'd like to stop.",
+   "[2] A: He's lying in the centre circle, naked. | B: Snow angels, without the snow. Or the angel."
+  ],
+  "streak_caught": [
+   "A: The stewards have got him! He's down! And a coat's on its way! | B: A coat. A glove would do. One finger of a glove.",
+   "A: He's been brought down face first, and that's the end of it. | B: The end of it was never much. They've put a hat over it. A small hat.",
+   "[1] A: They've sat on him! Three of them! | B: The one at the front's going to need counselling.",
+   "[2] A: They've caught the naked man. | B: Somebody had to, Gavin. Nobody wanted to be the one."
+  ],
+  "streak_away": [
+   "A: He's gone back over the hoardings! The stewards have lost him! | B: They'll never pick him out from a description, Gavin. Not of that part of him.",
+   "[1] A: The naked man has left the field of his own accord. | B: Taking it with him, Gavin. Such as it is.",
+   "[2] A: He's gone. Into the crowd, naked. | B: Somebody's sat next to him now. I feel for them."
+  ],
+  "invasion": [
+   "A: A supporter's on the pitch! The stewards are going after him! | B: He's no business being out there. Get him off.",
+   "[1] A: One's come over the hoardings! | B: He's heading for the centre circle. He seems to have a plan."
+  ],
+  "twelfth": [
+   "A: I make that twelve on the field for one side! | B: I've counted twice. Twelve. Twelve!",
+   "[1] A: They have an extra man. I don't mean that as a figure of speech. | B: Nobody's objected. That's what troubles me."
+  ],
+  "joined": [
+   "A: A man in the kit has joined the play. He's not on the team sheet! | B: He's calling for the ball. They're giving it to him!",
+   "[1] A: There's a player out there I cannot identify. | B: The kit's right. The shape of him's wrong."
+  ],
+  "ball_exploding": [
+   "A: A new match ball has come on, and I think it's ticking. | B: An official product, we're told. Approved for use.",
+   "[1] A: The replacement ball is making a regular noise. | B: The authorities call it an innovation. The players are standing well back."
+  ],
+  "ball_magnetic": [
+   "A: A new ball, and you can hear it from up here. It's humming! | B: The manufacturers call that a feature.",
+   "[1] A: The replacement ball has a hum to it. | B: My watch has stopped. I mention it in case it matters."
+  ],
+  "ball_chocolate": [
+   "A: A second ball's come on, and it's brown! | B: The visitors have stopped. Every one of them's looking at it.",
+   "[1] A: There's another ball out there, a dark one. | B: I'm told it's confectionery. The visitors have worked that out."
+  ],
+  "exploded": [
+   "A: He's kicked it and it's gone off! It's exploded! There are men down! | B: Good technique. Not his fault.",
+   "[1] A: The ball has detonated on contact! We'll need another one! | B: The wall's gone. I mean the players in it.",
+   "[2] A: Another explosion on the pitch. | B: I've stopped ducking. I'm sixty-eight. My knees can't keep doing it."
+  ],
+  "pulled": [
+   "A: The pass has changed direction in mid-air! It's heading for the far goal! | B: Nobody touched that. I was watching.",
+   "[1] A: That ball has turned in the air and left! | B: It was a good pass when it set off.",
+   "[2] A: The ball's gone off on its own again. | B: Like a dog after a cat."
+  ],
+  "choc_bite": [
+   "A: The visitors have committed several men to the chocolate ball! | B: They're eating it, Gavin. The back four are eating it.",
+   "[1] A: Four of the visitors are on their knees round the second ball. | B: They're sharing it. I'll give them that."
+  ],
+  "choc_gone": [
+   "A: The chocolate's all gone. The visitors are getting up. | B: Slowly, Gavin. That'll sit heavy.",
+   "[1] A: The second ball's been eaten, and the visitors are back on their feet. | B: One isn't. He's lying very still with his eyes open."
+  ],
+  "filler": [
+   "A: A quiet spell, Ken. Talk to me. | B: I've got a lovely fact about corner flags. They used to be wooden.",
+   "A: England knocking it about at the back. | B: Patience. It'll come. Like a bus.",
+   "A: Ken, I was once considered for Match of the Day. By me, in the mirror. I nailed it. | B: I was considered once, Gavin. For a quiz on the radio. I came fourth.",
+   "A: Possession for England, square and square again. | B: Hypnotic. I've gone a bit heavy-eyed.",
+   "A: A lull in proceedings. Ken, what's in the flask? | B: Bovril. And a drop of something Brenda doesn't know about.",
+   "A: The visitors keeping the ball for a spell. | B: Lovely shape. I've drawn it. It looks like a kite.",
+   "A: I've got a book out, Ken. Plinth on Football. Available at most garages. | B: You mentioned. In the car park. And the lift. And the gents.",
+   "A: Both sides sounding each other out. | B: Like two dogs in a park. Sniffing.",
+   "A: Not a lot happening, so hello to everyone at the Little Chef near Swaffham. | B: Lovely bunch. Good gravy.",
+   "A: A throw-in, and it's taken quickly. | B: Throw-ins win matches, Gavin. Nobody believes me. I've got figures.",
+   "[1] A: Ken, are you all right? You've gone a bit pale. | B: I'm fine. I've just been reading my notes back. None of them help.",
+   "[1] A: The ball's in the middle of the park, and that's where it's staying. | B: Good. Stay there. Don't do anything, ball.",
+   "[1] A: A moment of calm. | B: I don't trust it. Calm's how it starts.",
+   "[1] A: I'd like to take this moment to say I'm available for corporate events. Especially now. | B: Now, Gavin? Now?",
+   "[1] A: England keeping it simple. | B: Simple. Simple's lovely. Simple never killed anyone. Not today, anyway.",
+   "[1] A: Nothing much going on in midfield. | B: I'd like it to stay like that until about Thursday.",
+   "[2] A: Ken, you've taken your coat off. | B: I've wrapped it round my notes, Gavin. To keep them warm. They've had a shock.",
+   "[2] A: Here in the gantry, it's very quiet. | B: I've been praying. To God. And a bit to Bobby Robson.",
+   "[2] A: The match carries on, I'm told. | B: I've started a new page. It just says why. I keep underlining it.",
+   "[2] A: Ken, give me a statistic. Any statistic. | B: Two. That's the only number I'm sure of. Two. I'm holding on to it.",
+   "[2] A: Lovely to be here. Lovely to be anywhere, frankly. | B: I've had the flask. All of it. The whole flask.",
+   "[2] A: Do you know, I once interviewed a man who'd been struck by lightning? | B: Lucky man. He's not here.",
+   "[2] A: The ball's still being played. With a foot. | B: I'm watching the ball, Gavin. Only the ball. Nothing else on the pitch. Just the ball.",
+   "[2] A: My producer's asked me to describe the mood in the ground. | B: Tell him no. Tell him we're not doing the mood."
+  ],
+  "victory": [
+   "A: The supporters are on the pitch! Flags everywhere! | B: You can't begrudge them, Gavin. They've waited a lifetime.",
+   "A: Scenes of absolute joy down there! | B: Fathers and sons. That's what the game's for.",
+   "[2] A: The pitch is full of England supporters, and I'd like to be among them, safely. | B: I'm staying up here with the coat."
+  ],
+  "riot_glass": [
+   "A: A supporter's put a pint glass into the face of the man next to him! | B: They looked like they were together.",
+   "[1] A: The big bald fellow has glassed his neighbour! No provocation! | B: And he's gone back to singing, Gavin. Lovely voice, oddly."
+  ],
+  "riot_lenny": [
+   "A: Lenny the Lion's on the ground, and they're kicking him! | B: The mascot, Gavin. Dozens of them. In a ring.",
+   "A: The lion is taking a sustained beating. | B: He's stopped waving. He was waving for a while.",
+   "[2] A: They're kicking the mascot to pieces. | B: I went to his christening. Not his. The suit's."
+  ],
+  "riot_end": [
+   "A: It goes on. We'll hand you back to the studio. | B: From all of us here, good night. God help us.",
+   "[2] A: And with that, back to the studio. I've been Gavin Plinth. | B: And I've been Ken Sheepshanks, Gavin. I think. I'll check my notes."
+  ],
+  "shoot_in_eng": [
+   "A: England score! Lovely penalty!",
+   "A: In! England's penalty is in! | B: Never in doubt. I doubted it. Never in doubt.",
+   "A: He puts it away! England! | B: Thank you, son. Thank you.",
+   "[1] A: England's kick is in. | B: Oh, my heart. My poor heart.",
+   "[2] A: Scored. England. | B: I've kissed my notes. I've kissed the penalty page."
+  ],
+  "shoot_in_opp": [
+   "A: The visitors score their penalty.",
+   "A: In, for the visitors. Ice cold. | B: Like a fish counter.",
+   "A: The visitors' penalty is in. | B: Never looked like missing. I hate him a bit.",
+   "[1] A: Scored, by the visitors. | B: I've stopped writing theirs down. It doesn't help.",
+   "[2] A: In. The visitors. | B: They don't even look pleased. They just look tired."
+  ],
+  "shoot_miss_eng": [
+   "A: England have missed! Oh, no! Oh, no, no, no! | B: The folder. Get the folder.",
+   "A: Saved! The England penalty is saved! | B: Not again. Please, not again.",
+   "A: England's penalty is over the bar! | B: He's leant back. They always lean back.",
+   "[1] A: England have not scored. | B: There's a page in my notes for this. It's very worn.",
+   "[2] A: England miss. | B: Of course they do. Of course they do. Nothing else stayed the same today, but that has."
+  ],
+  "shoot_miss_opp": [
+   "A: The visitors have missed! He's missed! | B: Get in! Sorry. Sorry, Gavin. Get in, though.",
+   "A: Saved! The England keeper's saved it! | B: Oh, he's a hero! A hero! I'd let him marry my daughter!",
+   "A: Wide! The visitors' penalty is wide! | B: Thank you, Lord. And thank you, Gavin.",
+   "[1] A: The visitors' kick stays out. | B: I didn't even look, Gavin. I've had my eyes shut since the coin toss.",
+   "[2] A: The visitors miss. | B: Don't cheer, Gavin. Don't cheer. Something will hear us."
+  ],
+  "shoot_run": [
+   "A: Another one missed! Nobody can find the net! | B: Nerves. It gets into the whole group. Like nits.",
+   "[1] A: That's several in a row that have stayed out. | B: The goal is regulation size. I asked.",
+   "[2] A: Missed. And again. And again. | B: It's the goal. Somebody's moved the goal."
+  ],
+  "match_eng_pens": [
+   "A: It's over! England win on penalties! England win on penalties! | B: I've waited my whole life! My whole life! I'm going to ring Brenda!",
+   "A: England are through on penalties! | B: Not how you'd choose it. I'll take it. I'll take it and frame it.",
+   "[2] A: England win the shoot-out. They're through. | B: I'm going to lie on the floor of the gantry for a bit."
+  ],
+  "match_opp_pens": [
+   "A: It's over. England are out on penalties. Again. | B: Of course they are, Gavin. Of course they are.",
+   "A: The visitors win the shoot-out. England go home. | B: You can't practise for that. They'll tell you they did.",
+   "[2] A: England are out on penalties. | B: I'm putting it in the folder. The folder's full. I'll need a second folder."
+  ],
+  "pen_in_eng": [
+   "A: England score the penalty! | B: Never in doubt. Put the ball down like he meant it.",
+   "A: The penalty's converted! England! | B: Given and taken. Nothing more to say. Lovely.",
+   "[1] A: England's penalty goes in. | B: Thank God for a penalty. You know where you are with a penalty."
+  ],
+  "pen_in_opp": [
+   "A: The visitors score the penalty. | B: England gave it away and England pay for it.",
+   "A: Converted by the visitors. | B: You concede a penalty at this level, that's what happens.",
+   "[2] A: The visitors' penalty goes in. | B: I'm not upset, Gavin. I'm not anything. I've gone past it."
+  ],
+  "pen_out_eng": [
+   "A: England have missed the penalty! | B: A big moment, and it's gone. He knows.",
+   "A: The England penalty stays out! Oh, no! | B: You don't get many chances like that.",
+   "[1] A: England's spot kick doesn't go in. | B: Of course it doesn't. It's England. It's a penalty."
+  ],
+  "pen_out_opp": [
+   "A: The visitors have missed the penalty! | B: A let-off for England! A big one!",
+   "A: The visitors' spot kick stays out! | B: That could change the whole mood of this, Gavin.",
+   "[2] A: The penalty's not gone in. | B: Good. Good. Something went right. Write it down."
+  ],
+  "goal_eng_lead": [
+   "A: England score, and England lead! | B: Now they have to come out.",
+   "A: England are in front! Ken, they're in front! | B: I've written it down! Ahead! In capitals!",
+   "[1] A: England lead! England actually lead! | B: Something's gone right. I'm frightened.",
+   "[2] A: England go ahead. | B: Nobody move. Nobody move till the end."
+  ],
+  "goal_eng_level": [
+   "A: England are level! England are back in it! | B: All square, and the momentum's theirs.",
+   "A: England have the equaliser! | B: That's a weight off my chest.",
+   "[1] A: England draw level! | B: Back where we started. Today, that's a nice place.",
+   "[2] A: England equalise. | B: Level. Whatever level means now."
+  ],
+  "goal_opp_lead": [
+   "A: The visitors score, and the visitors lead. | B: England have it all to do.",
+   "A: The visitors are in front! | B: England must chase it now.",
+   "[1] A: The visitors take the lead, and I'm genuinely angry. | B: I've snapped a pencil, Gavin.",
+   "[2] A: The visitors go ahead. | B: Doesn't seem to matter, after all this. It does, though."
+  ],
+  "goal_opp_level": [
+   "A: The visitors are level. | B: England had it in their grasp.",
+   "A: The visitors have the equaliser! | B: They sat on the lead. You can't sit on a lead.",
+   "[1] A: The visitors draw level. | B: All that, and it's level.",
+   "[2] A: The visitors equalise. | B: I've rubbed out winning. I'd only just written it."
+  ],
+  "pr_springs_eng": [
+   "A: England are getting real lift in their stride today! | B: It's the boots. Something's been fitted to the boots.",
+   "A: The England players are leaving the ground with every step! | B: Good spring. You look for spring in a side.",
+   "[1] A: England are bouncing. I mean literally bouncing. | B: Like the Tigger, Gavin. In the books.",
+   "[2] A: Every England player is airborne. | B: Like kangaroos at a barn dance."
+  ],
+  "pr_springs_opp": [
+   "A: The visitors have come out with coils in their boots! | B: Nothing in the laws on it. I suspect nobody thought to write it.",
+   "A: The visitors are rising and falling as they run. | B: Quick in a straight line, Gavin. Watch them try to turn.",
+   "[1] A: The visitors are boinging. That's the only word. | B: It's not a football word, Gavin. It is now.",
+   "[2] A: The visitors are going up and down like pistons. | B: My stomach's going with them, Gavin."
+  ],
+  "spring_leap": [
+   "A: He's gone up! He was running, and now he's well above the play! | B: No challenge on him. All his own work.",
+   "A: He's left the ground mid-stride and come down some distance on.",
+   "A: Look at the height on that! | B: Higher than the crossbar. I've measured it with my thumb.",
+   "[1] A: He's bounced over two of them! | B: Like a space hopper, Gavin.",
+   "[1] A: Up he goes again. | B: He's waving down at us. He's level with the gantry.",
+   "[2] A: He's in the air again. | B: I said hello to him. He was passing."
+  ],
+  "spring_fall": [
+   "A: He's come down on his face! | B: The springs get you up. Coming down's your own affair.",
+   "A: A heavy landing, face first. He'll want a moment.",
+   "A: He's landed badly! Very badly! | B: Ankle's gone the wrong way. Like a deckchair in the wind.",
+   "[1] A: He's come down in a heap. | B: Gravity, Gavin. It always wins. Ask Newton.",
+   "[2] A: Down he comes again. | B: Splat. That's the only word I've got. I've written splat."
+  ],
+  "spring_header": [
+   "A: He's won that header well above everybody else! | B: Nobody else was in the contest. Nobody else was at that altitude.",
+   "A: He climbs, and climbs, and wins it in the air!",
+   "[1] A: That's a header from twelve feet up! | B: The ball came to him like a pigeon.",
+   "[2] A: Another header from the sky. | B: He's above the floodlights. I'm getting a crick in my neck."
+  ],
+  "pr_attack_eng": [
+   "A: England have men camped on the last defender, and they're not coming back! | B: Brave. It leaves a lot of grass behind them, Gavin.",
+   "A: England have pushed everyone forward and left them there! | B: That's an instruction. Somebody's handed them that on paper.",
+   "[1] A: England have six men in the visitors' box, and the ball's in England's. | B: Bold, Gavin. Very bold. Possibly mad.",
+   "[2] A: England are all up the other end. All of them. | B: The keeper's on his own. He's waving. Nobody's waving back."
+  ],
+  "pr_attack_opp": [
+   "A: The visitors have pushed men right up, and they won't track back! | B: All-out attack. It was a tactic once. Then people found out.",
+   "A: The visitors are leaving players high whether they've got the ball or not. | B: A gamble. If it reaches them, they're in. If.",
+   "[1] A: The visitors have five up front. Five! | B: Like a pub side, Gavin. On a Sunday. After a wedding.",
+   "[2] A: The visitors have abandoned defending entirely. | B: I respect it, Gavin. Some days I'd like to abandon things entirely."
+  ],
+  "pr_bus_eng": [
+   "A: England have men stationed in their own box, and that's where they're staying! | B: Compact. You could throw a blanket over them.",
+   "A: England have dropped as deep as the pitch allows! | B: Parking the bus, Gavin. They've taken it at its word.",
+   "[1] A: Every England player is in his own penalty area. | B: Ten men and a keeper in a space the size of my garage, Gavin.",
+   "[2] A: England are defending in a huddle. | B: Like penguins. In the snow. Keeping warm."
+  ],
+  "pr_bus_opp": [
+   "A: The visitors have a crowd in their own box, and no interest in coming out! | B: Hard to break down. Hard to do anything with, including for them.",
+   "A: The visitors are defending their area with everyone they've got. | B: Men behind the ball. A long way behind it.",
+   "[1] A: The visitors' whole side is in their own penalty area. | B: Like a queue at a cashpoint, Gavin.",
+   "[2] A: The visitors have bricked up their goal with men. | B: There's no gap. I've looked through the binoculars. Not even for a letter."
+  ],
+  "pr_keeper_eng": [
+   "A: England have surrounded the visitors' goalkeeper! A ring of them! | B: Man-marking the keeper. You see it at corners. Not all match.",
+   "A: England have put a guard on the opposing keeper, and it doesn't leave him. | B: He can't throw it out. In its way, that's a press.",
+   "[1] A: Four England players are standing round the visitors' keeper. | B: Like a stag do round a stripper.",
+   "[2] A: England are still round their keeper. He can't move. | B: He's crying. I think he's crying."
+  ],
+  "pr_keeper_opp": [
+   "A: The visitors have men posted round the England goalkeeper! | B: Legal, while the ball's elsewhere. Somebody's read the book.",
+   "A: The England keeper is ringed by visiting shirts. | B: If it breaks to them, they're already in front of goal, Gavin.",
+   "[1] A: The England keeper is completely surrounded. | B: Like a celebrity at a petrol station.",
+   "[2] A: The England keeper has disappeared behind visiting players. | B: He's in there somewhere, Gavin. I can see a glove."
+  ],
+  "pr_party_eng": [
+   "A: England are enjoying their football! Every bit of it! | B: Good to see a side express itself. Maybe not after a throw-in.",
+   "A: England are celebrating everything today. Absolutely everything. | B: A back-pass. They celebrated a back-pass.",
+   "[1] A: England are high-fiving after every touch. | B: It's lovely. It's also not football.",
+   "[2] A: England are doing the conga. | B: In the middle of a match. I've joined in up here. I'm conga-ing on my own."
+  ],
+  "pr_party_opp": [
+   "A: The visitors are celebrating. I cannot tell you what. | B: Belief with nothing behind it.",
+   "A: The visitors greet every touch like they've won the cup! | B: Costs them a man each time. He's no use while he does that.",
+   "[1] A: The visitors are celebrating a goal kick. | B: A goal kick. They've done a slide.",
+   "[2] A: The visitors are dancing in the centre circle. Unprompted. | B: I'd like to be that happy. Just once more."
+  ],
+  "celebrate_pass": [
+   "A: He's found his man, and he's off celebrating it! | B: It was a decent ball. It was a pass. It reached somebody.",
+   "A: A completed pass, and the passer's taken himself out of the game to mark it.",
+   "A: He's done a knee slide. For a pass. | B: Fair play. I've seen worse passes celebrated less.",
+   "[1] A: Pass, and celebration. | B: He's kissing the badge, Gavin. For a five-yard ball.",
+   "[1] A: That pass found a team-mate, and he's run to the fans. | B: The fans look confused, Gavin. So am I.",
+   "[2] A: Another pass, another party. | B: I'm going to celebrate the next one with him. Why not?"
+  ],
+  "celebrate_nothing": [
+   "A: He's celebrating. He hasn't touched the ball. | B: A celebration with no source.",
+   "A: A celebration there, in open play, with no cause I can identify.",
+   "[1] A: He's run off with his arms out. Nothing's happened. | B: Something's happened to him. Inside.",
+   "[1] A: He's slid on his knees towards the corner flag, for no reason at all. | B: Grass burns. That's all he's got out of that.",
+   "[2] A: He's celebrating again. Nothing. | B: I'm with him. Let's celebrate nothing. Nothing's the best thing that's happened today."
+  ],
+  "celebrate_pile": [
+   "A: They're piling on him now! For the pass! | B: Togetherness. Several men out of the game at once, mind.",
+   "A: His team-mates have joined him, bodily. He's underneath. | B: I hope he can breathe, Gavin.",
+   "[1] A: A pile-on, in the middle of play. | B: Six men in a heap. The ball's going past them.",
+   "[2] A: Another pile of bodies. Live ones, this time. | B: Lovely to see bodies moving."
+  ],
+  "pr_polite_eng": [
+   "A: England are standing off. They're waiting before every challenge. | B: Giving him time on the ball, Gavin. As a courtesy.",
+   "A: A very sporting England today. To a fault. | B: Fair play's in the charter. Not this much of it.",
+   "[1] A: England are letting them go past. With a little wave. | B: Lovely manners, Gavin. My mother would've loved this side.",
+   "[2] A: England are holding doors open. Metaphorically. | B: And literally. One of them's held the tunnel door."
+  ],
+  "pr_polite_opp": [
+   "A: The visitors are being extremely correct in the tackle. They're barely tackling. | B: Clean, Gavin. Nobody could call it anything but clean.",
+   "A: Courtesy from the visitors, all over the pitch. | B: You earn the right to play. They're giving it away.",
+   "[1] A: The visitors are stepping aside for every England man. | B: Like a butler.",
+   "[2] A: A visiting player has apologised to the ball. | B: I'd apologise to it too. It's had a day."
+  ],
+  "polite": [
+   "A: A courtesy there, where the game asked for something firmer. | B: Lovely manners. His manager didn't ask for manners.",
+   "A: He's done the decent thing. It wasn't the football thing.",
+   "A: He's let him go. After you, he's said. | B: You don't see that at this level. And there's a reason.",
+   "[1] A: He's helped the opponent up and given him the ball back. | B: Like a vicar at a fete.",
+   "[1] A: He's stood aside and let the man through. | B: The manager's head's in his hands.",
+   "[2] A: Another act of kindness. | B: Kindness. I'd forgotten it existed. I'll write it down."
+  ],
+  "pr_team_eng": [
+   "A: England are keeping the ball, and turning down every chance to shoot. | B: They want the perfect goal, Gavin. They may not get any other kind.",
+   "A: Pass and pass again. England won't pull the trigger. | B: Possession is the plan. I'm waiting to hear the rest of the plan.",
+   "[1] A: England have passed it back to the keeper. From the edge of the visitors' box. | B: Lovely. I've no idea why.",
+   "[2] A: England are passing it among themselves like a secret. | B: It is a secret, Gavin. Nobody's told the goal."
+  ],
+  "pr_team_opp": [
+   "A: The visitors are moving it between themselves and showing no wish to shoot. | B: Everybody gets a touch, Gavin. That seems to be the point.",
+   "A: Long spells of possession for the visitors. No end product, by choice. | B: You can't fault the unity. You can fault most other things.",
+   "[1] A: The visitors have made forty passes and not crossed halfway. | B: I've counted them. It's forty-two.",
+   "[2] A: The visitors keep passing. Round and round. | B: Like water round a plughole, Gavin."
+  ],
+  "pass_chain": [
+   "A: Still they pass it. This move has been going for some time. | B: The shot's on, Gavin. It's been on for a while.",
+   "A: Another pass. And another. No sign of a shot.",
+   "A: Twenty passes, Ken! Twenty! | B: Twenty-three. I've been counting on the back of my hand.",
+   "[1] A: They're still passing. | B: Somebody shoot. Anybody. I'm begging.",
+   "[2] A: The passing goes on. | B: I've lost count, Gavin. I counted to forty and then I just wept a bit."
+  ],
+  "pr_me_eng": [
+   "A: England aren't passing! The man on the ball goes alone, every time! | B: Confidence is fine. Some of them have team-mates in space.",
+   "A: A lot of individual running from England, and no combination play. | B: Somebody's told each of them he's the main man. Separately.",
+   "[1] A: Three England players are dribbling. At once. In different directions. | B: That's not a formation. That's a fire drill.",
+   "[2] A: Every England player wants the ball for himself. | B: Like my grandchildren with the remote."
+  ],
+  "pr_me_opp": [
+   "A: The visitors have stopped passing to each other! | B: Greedy. Every man wants to be the story.",
+   "A: Each visitor who gets the ball keeps the ball, for as long as he can. | B: Easy to defend, in theory. You know what he'll do.",
+   "[1] A: The visitors are tackling each other for the ball. | B: Their own man. That's a new one.",
+   "[2] A: A visiting player has refused a pass from his own captain. | B: Turned his back on him. Like a cat."
+  ],
+  "greedy": [
+   "A: He shoots from there! From a very long way out! | B: He had options, Gavin. He didn't look at any of them.",
+   "A: He's had a go from distance, and I mean real distance.",
+   "A: He's ignored three men in space and shot! | B: Me, me, me. That's all you hear in the modern game.",
+   "[1] A: He's tried it from his own half. | B: Ambitious. Like my brother-in-law's conservatory.",
+   "[2] A: Another wild shot. | B: Into the crowd. They're throwing it back at him now."
+  ],
+  "pr_kill_eng": [
+   "A: England are going into everything, and going in hard! | B: Up for the physical side. A touch more than up for it.",
+   "A: England have come out with real aggression! The challenges are late and meant! | B: Somebody needs to get hold of this early.",
+   "[1] A: England are tackling men who haven't got the ball. | B: Or anywhere near it.",
+   "[2] A: England are hunting them. That's the only word. | B: Like a pack. I've stopped writing it down."
+  ],
+  "pr_kill_opp": [
+   "A: The visitors are flying into challenges! There's malice in it! | B: Whatever was said in that dressing room, it wasn't about football.",
+   "A: A violent start from the visitors. They're playing the man. | B: Letting England know they're there. And then again.",
+   "[1] A: The visitors are going through the backs of England players. | B: With some relish.",
+   "[2] A: The visitors are out for blood. | B: And they're getting it. That's the worry."
+  ],
+  "pr_drill_eng": [
+   "A: England are holding their shape. Rigidly. Not a man out of his slot. | B: Organised, Gavin. You want that. You also want them to go to the ball.",
+   "A: England keep their positions as though the pitch were painted for them. | B: Discipline. Whether any football comes of it is another matter.",
+   "[1] A: England are standing in a perfect grid. | B: Like a Subbuteo team. Flicked into position.",
+   "[2] A: England won't move out of position. Not for anything. | B: Not even the ball. It's just gone past one of them."
+  ],
+  "pr_drill_opp": [
+   "A: The visitors are set out in exact lines, and they're staying in them. | B: You could run a ruler along that. It wouldn't help them.",
+   "A: Perfect shape from the visitors. They won't be pulled out of it by anything. | B: Including the ball, as far as I can see.",
+   "[1] A: The visitors are standing very, very still. | B: Like a garden full of gnomes.",
+   "[2] A: The visitors haven't moved. | B: I thought they'd died. Honestly. I've checked. They're breathing."
+  ],
+  "pr_var_eng": [
+   "A: We understand a complaint's been lodged, and VAR will look at every England goal. | B: Every goal. They'll call that thorough.",
+   "A: England's goals are to be reviewed as a matter of course from here. | B: If the goal's good, they've nothing to fear. That's the theory.",
+   "[1] A: Every England goal now goes to VAR, Ken. Every one. | B: There's a man in a van outside with a protractor."
+  ],
+  "pr_var_opp": [
+   "A: Word reaches us that every goal by the visitors will be referred to VAR. | B: A complaint went in. On paper. It was stamped.",
+   "A: The visitors are under review. Whatever they score will be checked. | B: Rigorous. Nobody can object to rigour. They will, mind.",
+   "[1] A: Any goal by the visitors goes to VAR. | B: Somebody's had a word. Somebody's had a very quiet word."
+  ],
+  "var_start": [
+   "A: The goal's being checked. We're waiting on VAR. | B: They'll look at everything. It's the everything that worries people.",
+   "A: It's in the net, and it's gone to VAR. We wait. | B: I've brought a book.",
+   "A: VAR's having a look. Ken, do you trust VAR? | B: I trust a man with a whistle. And my wife. Mostly my wife.",
+   "[1] A: A check for the goal. | B: They'll find something, Gavin. They always do. They have to justify the vans.",
+   "[1] A: The goal's under review. | B: I'm holding my breath. I'm sixty-eight. I can't hold it long.",
+   "[2] A: VAR is looking at the goal. | B: Somebody's alive in the VAR room, then. That's nice."
+  ],
+  "var_given": [
+   "A: The goal stands! VAR's found nothing! | B: Lovely. They looked hard, mind.",
+   "A: The review is complete. The goal is given. | B: Disappointment upstairs. You can feel it through the floor.",
+   "[1] A: It stands! It stands! | B: Thank God. They let something stand.",
+   "[2] A: VAR says goal. | B: Goal. Lovely word. I've written it down six times."
+  ],
+  "var_off": [
+   "A: The goal's ruled out! The reason's on the screen! | B: It's worded as a reason, Gavin. I'll say that for it.",
+   "A: No goal! VAR's found an infringement! | B: An armpit, Gavin. It's always an armpit.",
+   "A: Disallowed! Ken, what's he done? | B: I don't know, Gavin. Neither does he. Neither does the screen.",
+   "[1] A: No goal, after review. | B: They've drawn lines on him. Lots of lines. One of them's on his ear.",
+   "[1] A: The goal is chalked off. | B: Chalked. Lovely old word. Chalk. Simpler times.",
+   "[2] A: VAR says no. | B: Of course it does. It always says no. It's the one thing that's not changed."
+  ],
+  "var_pen_off": [
+   "A: The penalty's overturned! VAR has stepped in! | B: Given and then taken back. That's hard on a side.",
+   "A: No penalty! The referee's changed his mind after review! | B: He's gone red, Gavin. Bright red. Like a postbox.",
+   "[1] A: The penalty's gone. | B: I'd written penalty. I've crossed it out. My page looks like a ransom note.",
+   "[2] A: No penalty after all. | B: There's never anything after all, Gavin. Not today."
+  ],
+  "orbit": [
+   "A: He celebrates with a backflip, and he's cleared the hoardings! He's in the crowd! | B: Too much height on it. He'll be a while getting back.",
+   "A: The backflip's taken him over the advertising boards and into the stand!",
+   "A: He's somersaulted into row twelve! | B: I hope he's got a ticket.",
+   "[2] A: Another backflip into the crowd. | B: They're keeping him. I think they're keeping him."
+  ],
+  "orbit_back": [
+   "A: He's back! The crowd have passed him down over the boards! | B: Hand to hand, down the rows. Decent of them.",
+   "A: The supporters have returned him to the pitch, and he rejoins play.",
+   "[1] A: He's back on, minus his shirt and one boot. | B: Souvenirs. You can't blame them."
+  ],
+  "trampoline": [
+   "A: Blocked! The defender went straight up in his own box to meet it! | B: Good defending. He's got himself in the way, at altitude.",
+   "A: Blocked, by a man rising vertically out of the penalty area!",
+   "[1] A: He's bounced up and headed it clear! | B: Off what? Off what?",
+   "[2] A: Another block from the sky. | B: He came up out of the ground like a mole."
+  ],
+  "heave_first_opp": [
+   "A: One of the visitors has stopped running. He's on his knees. | B: That's not a prayer. That's his lunch.",
+   "[1] A: A visiting player is being sick on the pitch! Properly sick! | B: And now the other end. Both ends. We can see both ends."
+  ],
+  "heave_second_opp": [
+   "A: A second man is down for the visitors, and it's the same complaint. | B: Coming out of him like a burst main.",
+   "[1] A: Another of the visitors has gone! Hands and knees! | B: He's filled his shorts. I wouldn't normally say. He has, though."
+  ],
+  "heave_four_opp": [
+   "A: Four of the visitors have gone down together! Nobody's touched them! | B: The defence has collapsed, Gavin. I mean that medically.",
+   "[1] A: The visitors' entire back four are on their knees, in a line! | B: Still holding the offside trap. You have to admire it.",
+   "[2] A: The whole back line's being sick at once. | B: In unison. They've drilled it."
+  ],
+  "heave_more_opp": [
+   "A: Another of the visitors is down, and he's not getting up quickly. | B: Leave him. Nobody's going to mark him.",
+   "A: The visitors are dropping like flies! | B: Flies that have eaten something.",
+   "[1] A: We're a long way up in this gantry, Ken. | B: Not far enough. It's reached us. The smell's reached us.",
+   "[2] A: More of the visitors on their knees. | B: The pitch looks like a lay-by."
+  ],
+  "heave_carry_opp": [
+   "A: Back on his feet, the visiting player, and back in the game. | B: He wants the ball, Gavin. Nobody wants to give it him.",
+   "[1] A: He's up. He's playing on, in those shorts. | B: Nobody's going near him. Most space he's had all day.",
+   "[2] A: He's up again, and he's dripping. | B: Like a dog out of a canal, Gavin."
+  ],
+  "heave_first_eng": [
+   "A: An England player is on his knees, and he's being ill. | B: Not now, son. Not here."
+  ],
+  "heave_second_eng": [
+   "A: A second England man is down with it now! | B: It's going through the squad. And the squad's going through its shorts."
+  ],
+  "heave_four_eng": [
+   "[1] A: England's back four have all gone down at once, being sick! | B: Something in the water. I've always said, drink nothing. Bring a flask."
+  ],
+  "heave_more_eng": [
+   "A: England are playing through it. Some of them are kneeling through it. | B: Stiff upper lip. It's the other end that's the trouble.",
+   "[1] A: Another England player is doubled up on the grass. | B: I can see what he had for breakfast. So can the lower tier."
+  ],
+  "heave_carry_eng": [
+   "[1] A: The England man is back up, and he wants the ball! | B: That's the spirit. Somebody hose him down at the break."
+  ],
+  "stabbed": [
+   "A: He's put a knife in him! In open play! A knife! | B: Didn't look at the ball once.",
+   "A: That's a blade! He's stabbed him! He has STABBED him! | B: That's a long stay-down.",
+   "A: Oh, he's knifed him! Ken, he's knifed him! | B: I've a note on a biting. Nothing for this.",
+   "A: A knife, from nowhere, into the side of him! | B: Under the ribs. He knew where the ribs stop.",
+   "A: He's stuck him! Right in the middle of the park!",
+   "[1] A: He's got a knife, and it's gone in, and in again! | B: The ball's gone for a throw. Nobody's taking it.",
+   "[1] A: Another stabbing! I'm sorry, but that's what it is! | B: Describe, Gavin. That's the job. I've been sick in my hat.",
+   "[1] A: He's knifed him in the back, Ken! In the back! | B: In my day you'd stab a man from the front.",
+   "[2] A: Oh, he's stabbed another one! Another one! | B: I've a tally on my hand. I've run out of hand.",
+   "[2] A: He's put the knife in him. Again. | B: Wiping it on the grass. Clean for the next one.",
+   "A: He's knifed him! In front of the dugout! | B: The bench have stood up. To get a better look.",
+   "A: That's a knife! Out of nowhere! Into him! | B: Small blade. Kitchen size. Very domestic.",
+   "A: He's stabbed him in the chest! | B: Right through the badge. You can't kiss that badge now.",
+   "[1] A: The knife's out again, and he's used it! | B: He's got a technique now, Gavin. That worries me.",
+   "[2] A: Stabbed. On the halfway line. | B: I've gone very calm, Gavin. Is that bad? I've gone ever so calm."
+  ],
+  "stabbed_ref": [
+   "A: He's stabbed the referee! He's STABBED the referee! | B: Over a throw-in. I think it was a throw-in.",
+   "A: The referee is down, and there's a knife involved! | B: Somebody'll take the whistle off him, Gavin. Not yet. Give it a minute.",
+   "A: A knife, into the referee! I've never seen anything like it, and I've done Wimbledon! | B: Thirty years he's been refereeing. Thirty years and a knife.",
+   "[1] A: He's gone straight through the referee's ribs! | B: The cards have gone everywhere. Red and yellow, all over the grass.",
+   "[2] A: The referee's been stabbed. Of course he has. | B: I'm not even surprised. That's the worst thing. I'm not surprised.",
+   "[2] A: The knife's gone into the referee! | B: They'll have to run out of referees soon. Nobody's that many referees.",
+   "A: The referee's been knifed! The referee! | B: Somebody blow the whistle for him. He can't.",
+   "A: He's put a blade into the referee! | B: Right through the shirt pocket. Through the cards.",
+   "A: The referee is down, and it's a knife! | B: Over a free kick. Over a free kick, Gavin!",
+   "A: Oh, they've stabbed the referee! | B: Every decision he's made, Gavin. Every one of them, in that knife.",
+   "A: The ref's been stabbed in the back! | B: From behind. He never saw it. Typical referee.",
+   "[1] A: A knife, and the referee goes down! | B: He's still holding his notebook. He's writing something.",
+   "[1] A: They've done the referee with a blade! | B: There's no law about the referee being stabbed. I've looked.",
+   "[2] A: The new referee's been stabbed. | B: Barely had the shirt on, Gavin. Still had the creases in.",
+   "[2] A: Another referee, another knife. | B: There's a queue of them, Gavin. They keep coming on, and they keep going down."
+  ],
+  "stamp": [
+   "A: He's stamping on him! On the head! | B: The head's gone. Like a pumpkin the week after Halloween.",
+   "A: He's gone back to the man on the floor and stamped on his head! | B: Grass. Grass and some of him.",
+   "A: Stamp, stamp, stamp! Ken, he won't stop! | B: Size eleven. You can tell from the print. What's left of the print.",
+   "A: He's brought his boot down on the man's face! Again! And again! | B: That's not a face any more, Gavin. That's a sort of crumble.",
+   "A: Oh, he's stamped his head flat! Flat as a pancake! | B: Lovely metaphor. Horribly accurate.",
+   "[1] A: He's on his head, with both feet, like a man treading grapes! | B: I've stopped writing. The pen's shaking.",
+   "[1] A: He's stamped on him till the head has gone! | B: The studs are full of it. Full of him.",
+   "[1] A: Down comes the boot, and the head goes like a wasps' nest! | B: Something's come out of it and landed by the corner flag.",
+   "[2] A: Another head stamped flat. | B: I was a boy at Hereford. They stamped on a programme. That was the worst thing I saw.",
+   "[2] A: He's jumping up and down on him. | B: It's a dance. A horrible little dance.",
+   "A: He's stamping on his face! | B: Heel first. They don't teach heel first.",
+   "A: He's jumped on his head with both feet! | B: Like a man getting the lid on a wheelie bin.",
+   "A: He won't stop stamping! The head's gone! | B: Gone, Gavin. Gone flat. Flat as a doormat.",
+   "[1] A: Back he goes for another stamp, and that's the head finished! | B: You could post him under a door.",
+   "[2] A: Stamping again. On a head. | B: I've started to hum, Gavin. I find it helps to hum."
+  ],
+  "mutilate": [
+   "A: He's still going! The man is dead, and he's still going! | B: He's cutting his face off. He's actually cutting the face off.",
+   "A: He's bent down over the body. What's he doing? Ken, what's he doing? | B: He's taking the face, Gavin. Round the jaw first. Like you would a sticker.",
+   "A: He's carving him up! Live on air! | B: There are children watching. Some of them are cheering.",
+   "A: The man's dead and he's opening him up anyway! | B: Like a Sunday joint. Except nobody's hungry.",
+   "[1] A: He's kneeling over the body with the knife, sawing! | B: Methodical. Unhurried. Like a man doing his tax return.",
+   "[1] A: He's cutting bits off him now! | B: He's laying them out on the grass. In a row. Like a buffet.",
+   "[2] A: He's at the body again. | B: Don't look, Gavin. I'm looking. I can't stop looking.",
+   "[2] A: He's dismantling him. | B: Like flatpack. In reverse. With a worse instruction leaflet.",
+   "A: He's cutting at the body! The man's dead! | B: It's not enough for him, Gavin. Dead isn't enough.",
+   "A: He's gone back to the body with the blade! | B: He's kneeling, like a man weeding a border.",
+   "A: Oh, he's cutting him up! In front of everybody! | B: There's a family in the front row. They've stayed.",
+   "[1] A: He's at the corpse again, with the knife! | B: Taking his time. Very thorough. Like a dentist.",
+   "[1] A: The body's being carved up, in the six-yard box! | B: The keeper's stood watching. Arms folded. No idea what to do.",
+   "[1] A: He's sawing at him now! | B: Back and forth. Back and forth. I can hear it, Gavin.",
+   "[2] A: Cutting again. | B: I'm doing the crossword, Gavin. I've stopped watching. Four letters, blood."
+  ],
+  "mutilate_more": [
+   "A: He's still at it. | B: There's less of the man every time I look.",
+   "A: Play's gone up the other end. He hasn't. | B: He's working very carefully. I hate that he's working carefully.",
+   "[2] A: Still cutting. | B: I think he's whistling. Whistling while he works."
+  ],
+  "var_conduct": [
+   "A: Play's been stopped, and it's going to VAR! | B: Good. Somebody needs to look at that. Properly.",
+   "A: We're waiting on VAR. They're looking at the incident. | B: The incident. A man's been taken apart, and it's the incident.",
+   "A: The referee's gone to the screen. | B: He's watching it back. The whole thing. He's turned the brightness up.",
+   "[1] A: VAR's having a look at the killing. | B: Checking for offside, I imagine.",
+   "[2] A: VAR are reviewing. Again. | B: There's a man in pieces, and they're drawing lines on him."
+  ],
+  "var_check": [
+   "A: They're going through it line by line. | B: There's a man dead on the grass and they're checking him for handball.",
+   "A: The referee's looking very closely at the monitor. | B: Nose right up to it. Closest any official's been to it all day."
+  ],
+  "var_conduct_end": [
+   "A: VAR has looked at it, and can't find a specific law against it! Play continues! | B: No law against it. Well. There's a precedent now.",
+   "A: The review's over. Nothing in the laws covers it. Play on! | B: He stays on the pitch. He's still got the knife. Play on.",
+   "[1] A: No action from VAR. | B: The laws are silent. I'm not. I'm screaming. Inside.",
+   "[2] A: VAR finds nothing wrong. | B: Of course not, Gavin. Murder isn't in the laws. Neither's a bobble hat. Same thing, apparently."
+  ],
+  "stabbed_stays": [
+   "A: A knife. He's stabbed him.",
+   "A: That's a blade. He's put it in him.",
+   "A: The knife's gone in, and he's left it there. | B: Like a flag on the moon.",
+   "A: Stabbed! And the knife's still in him!",
+   "[1] A: Another knife, and it's stayed in. | B: Like a pencil behind his ear.",
+   "[1] A: He's stabbed him, and walked off. | B: Left it in. Like an umbrella on a bus.",
+   "[2] A: Stabbed. Again. | B: I can't keep up. Cramp in my writing hand.",
+   "[2] A: Knife in. He's still up. | B: Still running, with a knife in him. Commitment."
+  ],
+  "mutilate_ear": [
+   "A: Now the ear! | B: He's taken the ear. He's putting it in his sock.",
+   "A: He's at the side of the head. | B: That's an ear. He's got the ear. He's holding it up to his own ear."
+  ],
+  "mutilate_nose": [
+   "A: Now the nose! | B: He's had the nose off. I can't watch this. I am watching it.",
+   "A: He's working at the middle of the face. | B: The nose. What's left of it. Which is the nostrils."
+  ],
+  "mutilate_fingers": [
+   "A: Now the hands! | B: The fingers. One at a time. He's being thorough.",
+   "A: He's taken hold of the hand. | B: He's counting the fingers as he goes. Out loud."
+  ],
+  "mutilate_eyes": [
+   "A: He's going for the eyes now! | B: Oh, not the eyes, Gavin. There's nothing to look out of now.",
+   "A: The knife is at the eyes! | B: I'm closing mine, Gavin. Tell me when it's over. Don't tell me."
+  ],
+  "mutilate_throat": [
+   "A: Now the throat! | B: As if there were any doubt. Belt and braces.",
+   "A: He's opened the throat. | B: He was dead. He's very dead now."
+  ],
+  "mutilate_scalp": [
+   "A: He's at the top of the head! | B: The scalp. He's holding it up to the crowd. Like the cup.",
+   "A: Now he's taking the scalp! | B: Like a Western. With a worse ending. And worse hair."
+  ],
+  "men_short_opp": [
+   "A: The visitors are short of a full side, and nobody's been sent off! | B: I've counted them twice. You don't mislay a full-back.",
+   "[1] A: The visitors have men missing. Nobody sent off, nobody subbed, no explanation. | B: Somebody on their bench should be asking where everyone's gone.",
+   "[2] A: The visitors are a few short. | B: They'll turn up. Some of them. In bits."
+  ],
+  "men_short_eng": [
+   "A: England are short of a full side, and nobody's been sent off! | B: I've counted twice. You don't mislay an England international.",
+   "[1] A: England have men missing. No sending-off, no substitution, no explanation. | B: Flabbergast is looking at his bench. His bench is looking at the floor.",
+   "[2] A: There are fewer England players than there were. | B: I had a full set in my notes this morning."
+  ],
+  "men_few_opp_gone": [
+   "A: The visitors have fewer than seven on the field! In the laws, that's not a team! | B: Where are they, Gavin? Serious question. Where are the visitors?",
+   "[1] A: The visitors are down to a handful, and there's no word from their dressing room. | B: Somebody should go down there. Not me. Somebody.",
+   "[2] A: Most of the visitors are not here. | B: They've gone. Where, nobody knows. Who could blame them."
+  ],
+  "men_few_opp_pitch": [
+   "A: The visitors have fewer than seven standing. The rest are on the pitch, and they're not getting up! | B: Those are bodies. We're broadcasting bodies.",
+   "[1] A: There are more of the visitors lying down than standing up. | B: Nobody's treating them, Gavin. There's nothing to treat.",
+   "[2] A: The visitors' half is mostly corpses now. | B: The ones left are playing round them. Like cones."
+  ],
+  "men_few_eng_gone": [
+   "A: England have fewer than seven on the field! In the laws, that's not a team! | B: Where are they? Where's the England football team?",
+   "[1] A: England are down to a handful, and nothing from the dressing room. | B: Forty years I've followed England. I've never had to count them.",
+   "[2] A: Most of the England side is not here. | B: I watched them get off the coach. Where are they?"
+  ],
+  "men_few_eng_pitch": [
+   "A: England have fewer than seven standing. The rest are on the turf, and they're not moving! | B: Those are England players. Those are dead England players.",
+   "[1] A: There are more England shirts lying down than standing up. | B: You plan for injuries, Gavin. Nobody plans for this.",
+   "[2] A: What's left of England is playing on, among their own. | B: He's stepped over his captain. Stepped over him and called for it."
+  ],
+  "men_none_opp_gone": [
+   "A: The visitors have no players on the field! None! And it hasn't been stopped! | B: England are attacking an empty half. Somebody tell them. No. Don't.",
+   "[1] A: There's no visiting team. There was one. There isn't now. | B: Fifty years in this game, and I've never had to find the opposition.",
+   "[2] A: England have the ball, and the pitch, to themselves. | B: Eleven men don't vanish. Eleven men get taken somewhere."
+  ],
+  "men_none_opp_pitch": [
+   "A: Every one of the visitors is down! None of them is moving! | B: That's a football team. That was a football team.",
+   "[1] A: The visitors have nobody left standing! Their half is covered in them! | B: England are passing round the bodies. Lovely triangles. God forgive me.",
+   "[2] A: There's no visiting side left alive on this pitch. | B: I counted them at the anthem. Same number now. Just lower."
+  ],
+  "men_none_eng_gone": [
+   "A: England have no players on the field! Not one! | B: A World Cup knockout match, and nobody's come out for England!",
+   "[1] A: There's no England team on this pitch! The visitors are playing against grass! | B: Ring somebody, Gavin. Ring the hotel. Ring their mothers.",
+   "[2] A: England have vanished. That's the only word for it. | B: All those years of hurt, and they're not even here to lose."
+  ],
+  "men_none_eng_pitch": [
+   "A: Every England player is down! None of them is getting up! | B: That's the England team. All of it. On the floor.",
+   "[1] A: England have nobody left standing! The visitors are walking it through them! | B: Don't show the children. Whoever's directing, don't show the children.",
+   "[2] A: There's no England side left alive on this pitch. | B: Eleven funerals, an inquiry, and a new manager."
+  ],
+  "kill_pitch": [
+   "A: A man's walked on and killed a player! | B: On the pitch. With the game going on.",
+   "A: A man who's no footballer has killed a footballer! | B: The stewards are looking the other way. Alertly.",
+   "A: He's killed him! In a World Cup knockout match! | B: Walked on like a stretcher bearer. Confident.",
+   "[1] A: Somebody's come on and killed a player! | B: Not from either bench. Bit heavy for a footballer.",
+   "[1] A: A player's been killed, and not by a player! | B: Big bald fella. Shirt riding up. I'd know him again.",
+   "[2] A: Another player killed, by a man from outside. | B: The pitch is open to the public now. Like a garden centre."
+  ],
+  "goal_empty_eng": [
+   "A: England score! There was nobody to stop them! There's nobody at all! | B: They all count, Gavin. That's what they'll say. They all count.",
+   "A: Into an empty net, past an empty defence, in an empty half! | B: He's celebrated. I wouldn't have celebrated.",
+   "A: England again! And the visitors have not replied. | B: They're not going to reply. They're not in a position to.",
+   "A: England walk it in! | B: Like a man posting a letter. Nobody at the door.",
+   "[1] A: Another England goal against nobody! | B: It's like shooting at a bus shelter.",
+   "[1] A: England score again! The keeper's gone, the defence has gone, everyone's gone! | B: Lovely finish, mind. You still have to put it in.",
+   "[2] A: England score, unopposed. | B: I'm writing them all down. My hand's going numb.",
+   "[2] A: And again. England. Nobody there. | B: I'd like to say well played. I'd like to."
+  ],
+  "goal_empty_opp": [
+   "A: The visitors score! England had nobody back! England have nobody! | B: You can't defend with no defenders, Gavin. That's not opinion. That's arithmetic.",
+   "A: Into an empty England net! There's no England to speak of! | B: He didn't even smile, Gavin. Credit to him.",
+   "[1] A: The visitors walk it in. Not an England shirt within sixty yards. | B: Not an England shirt at all, Gavin.",
+   "[2] A: The visitors score against no one. | B: I'm not even sad. I've gone through sad and out the other side."
+  ],
+  "bent_pen": [
+   "A: Penalty! He's given a penalty! Nobody touched him! | B: He pointed at the spot like he'd been waiting all day. I think he had.",
+   "A: The referee blows, and it's a penalty, for... I genuinely can't tell you what for! | B: The defender had his hands up the whole time. Penalty for having hands.",
+   "[1] A: Another penalty! He's not even looking at the incident! He's looking into the stand! | B: He's nodding at somebody in the stand. Oh, that's not good."
+  ],
+  "bent_pen_far": [
+   "A: He's given a penalty for something well outside the box! Well outside! | B: That was nearer halfway than the spot. He's walking it into the box himself.",
+   "A: That's a penalty! That was thirty yards from goal! Thirty yards! | B: Geography's left the building.",
+   "[1] A: Penalty, from the edge of the centre circle, more or less! | B: He's put the ball on the spot himself, and he's winked at the camera."
+  ],
+  "bent_red": [
+   "A: Red card! For what? He walked thirty yards to show it! The lad hadn't done anything! | B: He was tying his laces! He's been sent off for tying his laces!",
+   "A: The referee's marched up to their best player and sent him off! No foul, nothing! | B: Look at his face. He doesn't know what he's done. He hasn't done anything.",
+   "[1] A: Straight red, for absolutely nothing, and the referee is smirking! He's smirking! | B: That's the face of a man who's been paid. I'm not saying he's been paid. Look at him."
+  ],
+  "ref_charge": [
+   "A: The referee is sprinting! Not after the ball! He's sprinting at one of their players! | B: Where's he going? Oh, no. Oh, he's going for him.",
+   "A: Hold on, the referee's left play entirely, and he's charging at one of their lads! | B: He's taken his watch off, Gavin! He's thrown it on the grass!"
+  ],
+  "ref_attack": [
+   "A: The referee has punched him! The referee has punched a player full in the face! | B: He's knocked him clean out! The referee! Fifty years I've been in this game!",
+   "A: Oh, he's hit him! The referee has decked him! | B: That's assault! He's the one who's supposed to stop that!"
+  ],
+  "ref_stamp": [
+   "A: He's stamping on him! The referee is stamping on his head! Oh, God, the head's gone! | B: It's burst all over his socks! The referee's killed a man with his boots!",
+   "A: The referee has stamped on his head until it came apart! | B: There's brain on his whistle. I can see it from here.",
+   "[1] A: Again! The referee's done it again! The same stamp! Oh, it's gone! | B: Somebody take his boots off him! Why is nobody taking his boots off him?"
+  ],
+  "bent_corpse": [
+   "A: And now... he's booking him. He's showing the dead man a yellow card. | B: For what? Going down too easily? He hasn't got a head!",
+   "A: The referee's got his notebook out. He's writing the dead man's name down! | B: He's asked him his name. He's waiting for an answer.",
+   "[1] A: Yellow card. To the corpse. Free kick to England. | B: I want the governing body to hear this live. That man is dead, and he's been cautioned."
+  ],
+  "stabbed_throat": [
+   "A: He's cut his throat! Straight across his throat! | B: It's reached the corner flag!",
+   "A: Across the throat, ear to ear, in open play! | B: Like a split hosepipe.",
+   "A: He's opened his throat! Ken, he's opened his throat!",
+   "A: The blade's gone across his neck! | B: Hands on his neck. Like he's keeping a secret.",
+   "[1] A: He's slit his throat, and he's stood there watching! | B: Admiring it. Like a new shelf.",
+   "[1] A: Another throat cut! In front of the dugout! | B: The bench have lifted their feet up.",
+   "[2] A: He's opened another throat! | B: For listeners on the radio, the grass is now red.",
+   "[2] A: Throat. Cut. Again. | B: I've had to borrow a pen. Mine's run out. Of red."
+  ],
+  "stabbed_gut": [
+   "A: He's opened him up! Gutted him, on the edge of the area! | B: Those are his insides! He's trying to pick them up!",
+   "A: The knife goes in low and comes up, and oh, oh my word! | B: Like a bag of sausages from the Co-op.",
+   "A: He's slit his belly open! Everything's coming out! | B: He's holding it in his arms. Like shopping. Like heavy shopping.",
+   "A: Oh, he's disembowelled him! In a World Cup! | B: A first for the tournament, Gavin. I'd have bet my house against it.",
+   "[1] A: He's gutted him! Right there in the middle of the park! | B: They're slipping on it. You want screw-in studs for that.",
+   "[1] A: The knife's gone in his stomach and gone right across! | B: Unzipped him, Gavin. Like a sleeping bag.",
+   "[2] A: He's gutted another one! It's all over his boots! | B: I've seen worse. No. No, I haven't. I've never seen worse.",
+   "[2] A: He's opened another one up. | B: Lovely technique. I'm sorry. I don't know why I said that."
+  ],
+  "stabbed_behead": [
+   "A: He's taken his head off! The whole head! Ken, tell me you saw that! | B: First head off at a World Cup since... no. No, I've nothing. I've looked under heads.",
+   "A: He's cut his head off! Clean off! It's rolling! | B: Towards the goal! Nobody kick it! Please!",
+   "A: Oh my word, his head! His head has come off his body! | B: The body's still standing! Sit the body down!",
+   "A: He's sawn through the neck! The head's off! | B: Not the cleanest. Took a few goes. You could see the effort.",
+   "[1] A: He's beheaded him! He's beheaded a professional footballer! | B: He's holding it up. By the hair. Like a lantern.",
+   "[1] A: Off comes the head, and it's bounced twice! | B: Fell like a good ball. Dead weight. Lovely drop.",
+   "[2] A: Another head off! That's two heads on this pitch! | B: Man in the front row's been sick in his hat. A trilby holds a lot.",
+   "[2] A: He's taken another head. | B: I'm keeping a head count. That's not a joke. It's a list."
+  ],
+  "var_raid_run": [
+   "A: Hang on, one of the England lads has left the pitch! He's sprinting down the tunnel! | B: Where's he going? Oh. Oh, I think he knows where VAR is, Gavin.",
+   "A: An England player is running off in the middle of the review! Straight down the tunnel! | B: Can somebody ring the VAR room? Quickly?"
+  ],
+  "var_raid_dead": [
+   "A: We're getting pictures from the VAR room. Oh my God. There's blood on the screens! | B: That was the VAR officials. They're not checking anything now.",
+   "A: The feed from the VAR room has gone red! There's a hand on the lens! | B: I think we can safely say the check is complete, Gavin."
+  ],
+  "var_raid_end": [
+   "A: And VAR has... VAR has concluded. In England's favour. | B: Nobody left to disagree. That's one way to speed it up.",
+   "A: The decision stands, because there's nobody left to make one! Play on! | B: People have moaned about VAR for years. Somebody's finally done something."
+  ],
+  "assault_punch": [
+   "A: He's punched him! Full in the face, off the ball! | B: Walked twenty yards to do it. Had time to think.",
+   "A: A closed fist to the jaw while the man tied his bootlace! | B: Right on the button. Like a doorbell.",
+   "A: A right hand, and the man's down! | B: That's a car park right hand. Lovely shape.",
+   "A: He's smacked him in the mouth! | B: Teeth on the grass. Three. Four. Make that four.",
+   "A: Bang! Right on the nose! | B: Burst like a ketchup sachet.",
+   "A: He's lamped him! | B: Lamped, Gavin. Lovely old word.",
+   "A: An uppercut, and he's gone over backwards! | B: Feet left the floor. Both of them.",
+   "[1] A: He's punching him! On the floor! | B: Never hit a man when he's down. Unless he's easier to reach.",
+   "[1] A: Another punch, and down he goes! | B: Left, right, left, hospital.",
+   "[2] A: He's hit him. Again. | B: I've stopped flinching. My face has just stayed like this."
+  ],
+  "assault_kick": [
+   "A: He's kicked him! Not the ball! Him! In the stomach! | B: Laces. Right through it.",
+   "A: A boot into the man's midriff, after a three-step run-up! | B: Same as for his free kicks. Consistent.",
+   "A: He's kicked an opponent, well away from play! | B: Cleanest strike of the day.",
+   "A: He's booted him in the knee! | B: That knee's facing the dugout now.",
+   "A: Oh, he's kicked him in the groin! | B: Right where the cup would be. If he'd worn one.",
+   "A: He's kicked his legs from under him! | B: Like a chair at a wedding.",
+   "A: A boot in the back, and he's sprawling! | B: Very late. About a week late.",
+   "[1] A: He's kicking him on the ground! | B: Like a man getting a vending machine going.",
+   "[1] A: Another kick, into the ribs! | B: Heard that crack from up here. Like a twig in the frost.",
+   "[2] A: He's kicking him now. | B: Kick, kick, kick. It's almost restful, the rhythm."
+  ],
+  "assault_headbutt": [
+   "A: He's headbutted him! Forehead onto the nose! | B: Top of the forehead. The bit they teach you.",
+   "A: A headbutt! He's put the head in! | B: Like a snooker break. Lovely sound.",
+   "A: He's butted him, and the man's dropped! | B: Didn't fall. Switched off. Like a telly.",
+   "A: The head's gone in! Bang! | B: A full Glasgow kiss. Nearly with tongue.",
+   "A: He's nutted him! | B: Not heard that word on air since nineteen ninety. Lovely to have it back.",
+   "A: Forehead first, right into his face! | B: Like a ram at a gate.",
+   "A: He's stuck the head on him! | B: And he's gone down like a dropped tray.",
+   "[1] A: He's grabbed his ears and headbutted him! | B: Two-handed. Like drinking from a tap.",
+   "[1] A: Another headbutt! | B: His own forehead's split. He's going again.",
+   "[2] A: Head in again. | B: Crack. That's all I've written. Crack."
+  ],
+  "assault": [
+   "A: He's gone for him! Off the ball, with intent! | B: Ran straight past the ball. Great focus.",
+   "A: An assault, I think, is the word, by the centre circle! | B: Good base. Like a man moving a wardrobe.",
+   "A: He's set about him, with both hands, from behind! | B: You have to admire the commitment, Gavin.",
+   "[1] A: He's battering him! | B: Not a football word. It is today.",
+   "[1] A: They're scrapping on the halfway line! | B: Like two cats in a sack.",
+   "[2] A: He's laying into another one. | B: I've stopped being shocked. I'm just tired."
+  ],
+  "ref_defied": [
+   "A: The card's up, and the player hasn't moved! | B: Now he's looking at the referee. I preferred the card.",
+   "A: He's been shown the card and he's not having it! | B: He's walking towards him. Off is the other way.",
+   "A: The card held aloft, and the player just stares. | B: Arm straight up. Like asking a question in class.",
+   "[1] A: The player's ignored the card entirely! | B: He's laughing. He's laughing at the card.",
+   "[1] A: The referee's holding the card up, and the player has taken it off him! | B: He's eaten it, Gavin. He's eaten the card.",
+   "[2] A: Another card. Another man who won't go. | B: Cards mean nothing now. They're just bits of plastic.",
+   "[2] A: The referee shows a card to a man who's ignoring him. | B: Like Brenda, when I talk about formations.",
+   "A: He's been shown red, and he's still standing there! | B: Like a man refusing to leave a pub.",
+   "A: The card's out! He's shaking his head at it! | B: You can't shake your head at a red card, son. You just can't.",
+   "[1] A: The red card's up, and he's put his hands on his hips! | B: Hands on hips. That's never a man about to walk."
+  ],
+  "ref_defied_blade": [
+   "A: The referee is showing a card to a man holding a knife! | B: Don't wave it at him, ref. Like with a wasp.",
+   "A: The card's out, and the man it's for has a blade in his hand! | B: Holding it higher than the card.",
+   "A: A card for the man with the knife, and the referee stands his ground! | B: Feet planted. Lovely posture. Brave posture.",
+   "[1] A: He's showing a red card to the knifeman! | B: Bravest thing I've ever seen. And the stupidest.",
+   "[2] A: The referee's carded the man with the blade. | B: Write your will on the back of it, ref.",
+   "A: Red card, to a man with a knife in his hand! | B: Oh, ref. Oh, ref, no.",
+   "A: The referee is booking the man with the blade! | B: He's writing his name down. Slowly. Very slowly.",
+   "[2] A: Another card held up at a knife. | B: The card's shaking, Gavin. You can see it shaking from here."
+  ],
+  "ref_killed": [
+   "A: He's killed the referee, and the card's still in his hand! | B: Dead, and still sending him off, Gavin.",
+   "A: The referee is down! The player he carded has killed him! | B: Over a bit of card, Gavin. From a newsagent.",
+   "A: He's done the referee, there on the spot, for the card! | B: The card's face up on him. He's booked himself.",
+   "A: The referee is dead! Killed by the man he sent off! | B: Twenty-two years on the list. Never had a fixture like it.",
+   "[1] A: The referee's been killed! For the card! | B: He'd have been better with a warning. In hindsight.",
+   "[1] A: He's killed the referee, right in front of the dugout! | B: The bench haven't moved. I don't think they're allowed to.",
+   "[2] A: Another referee killed. | B: Somebody ring the referees' association. They'll need a new list.",
+   "A: The referee is down and he's dead! For showing a card! | B: Thirty years on the list. Ended by a bit of plastic.",
+   "A: He's killed the referee! He's actually killed the referee! | B: The whistle's still round his neck. Nobody's touching it.",
+   "A: The man he sent off has gone back and killed him! | B: Never turn your back after a red card. Never.",
+   "[1] A: The referee's been done in! Over a decision! | B: They'll want a minute's silence. They'll want several.",
+   "[2] A: The referee is dead. Another one. | B: I'd like it noted, Gavin, I was always nice about referees."
+  ],
+  "ref_replaced_dead": [
+   "A: The fourth official is walking on. He'll take the whistle. | B: He has to take it off the last man first. He's bending down for it now.",
+   "A: A replacement referee, and the fourth official comes on to take charge. | B: He's stepped over him. He's wiped the whistle on his shorts.",
+   "[1] A: The fourth official takes over, and he's collected the cards. | B: From the body. He's gone through a dead man's pockets live on air.",
+   "[2] A: Another new referee. | B: Brave lad. Or he's not seen the earlier ones.",
+   "A: Somebody's picked up the whistle off the dead referee. | B: And wiped it. And blown it. Unbelievable.",
+   "[1] A: A new man takes charge, standing over the old one. | B: He's not looked down once. Very professional."
+  ],
+  "after_kill": [
+   "A: We'll, er. We'll return to the football. | B: Yes. The football. Lovely.",
+   "A: Play continues. That's all I'm able to tell you. | B: Tell them the score. People like the score.",
+   "A: Well. Erm. Ken? | B: Lovely weather for it, Gavin. Lovely weather.",
+   "A: Right. Moving on. | B: Moving on. Yes. Moving on.",
+   "A: That's, erm. That's football. | B: Is it? I'm not sure it is.",
+   "[1] A: So. The match goes on. A throw-in, I believe. | B: You know where you are with a throw-in.",
+   "[1] A: Back to the action, then. | B: Must we?",
+   "[1] A: I'm told we're still on air. | B: Hello, everyone at home. Sorry. Sorry, everyone at home.",
+   "[2] A: The ball's in play again. | B: I've taken my coat off, Gavin. I'm sitting on it. I needed to hold on to something.",
+   "[2] A: Ken, a fact, please. Anything. | B: The pitch is a hundred and five metres long. It's still a hundred and five metres long.",
+   "A: And, er, the game is still on. | B: Lovely. Good. The game.",
+   "[2] A: I'm told we must continue. So. Continue. | B: Shall I do the possession figures? I'll do the possession figures."
+  ],
+  "mascot_attack": [
+   "A: He's left the pitch and gone for the England mascot! | B: The lion was waving at him at the time.",
+   "A: A player has attacked Lenny the Lion on the touchline! | B: Ran the width of the pitch, Gavin. Great desire.",
+   "A: The mascot is down! One of the players has put him down! | B: There's a man in there. He's got a flask.",
+   "[1] A: They're kicking Lenny the Lion! | B: The tail's come off. They're whipping him with his own tail.",
+   "[2] A: Lenny the Lion is under attack again. | B: Poor old Lenny. He only wanted a wave.",
+   "A: A player's run off the pitch and gone for the mascot! | B: Lenny's got his paws up. Very sporting."
+  ],
+  "mascot_killed": [
+   "A: He's stamping on the mascot's head, and it's burst! | B: All stuffing. No. Not all stuffing.",
+   "A: The lion's head has exploded under his boot! | B: Plastic eye on the pitch. Strictly speaking that's in play.",
+   "A: He's stamped the mascot's head flat, on the touchline! | B: The children's section has gone very quiet.",
+   "[1] A: Lenny the Lion is dead! There was a man in there! | B: I knew him. Terry. He did the panto at Lowestoft.",
+   "[1] A: He's killed the mascot! He's killed Lenny! | B: Thirty years in that suit. Never missed a game. Won't miss this one now.",
+   "[2] A: The lion's dead. | B: I've seen two men killed today, and it's the lion that's got me.",
+   "A: He's killed Lenny the Lion! He's stamped his head in! | B: The mane's come off. And then the man's head.",
+   "A: The mascot's head has gone under his boot! | B: There's a little zip at the back. It's burst open.",
+   "A: He's put his boot through the lion's head! | B: Squelch, Gavin. I heard a squelch.",
+   "[1] A: Lenny the Lion has been stamped to death on the touchline! | B: The kids' section is in tears. And so is the man next to me.",
+   "[1] A: That's the end of Lenny! The head's gone! | B: He did birthday parties. He did my grandson's.",
+   "[2] A: They've killed the lion again. Another lion. | B: How many lions have we got, Gavin? Where do they keep finding lions?"
+  ],
+  "riot_stamp": [
+   "A: They've stood back. One man has stepped forward. He's over the lion's head.",
+   "A: The kicking's stopped. They've made room for one of them, at the head.",
+   "A: One supporter has the lion to himself now. He's lifting his boot."
+  ],
+  "riot_burst": [
+   "A: The lion's head has gone! It's burst on the fourth stamp! | B: Stuffing, Gavin. And a plastic eye. And then everything that wasn't stuffing.",
+   "A: He's stamped the mascot's head until it exploded! | B: They're cheering. Louder than for the goals.",
+   "A: Lenny the Lion's head has come apart under a supporter's boot! | B: The eye's still rolling. The only thing leaving here with any sense.",
+   "[2] A: Lenny is no more. | B: He's gone to the big zoo. The big zoo in the sky."
+  ],
+  "stabbed_skull": [
+   "A: He's caved his head in! Right down on the crown! | B: You heard that. The whole ground heard that. Like a coconut off a wall.",
+   "A: The skull's gone! He's brought it down on the skull, and the skull's lost! | B: Not enough of him left up top to get up.",
+   "[1] A: Another head stoved in! | B: I've stopped counting heads. I'm counting bits of heads now."
+  ],
+  "stabbed_impale": [
+   "A: He's run him through with the corner flag! Straight through him! | B: The flag's come out the other side. It's still flying.",
+   "A: Impaled! On the corner flag! In open play! | B: Pinned to the pitch like a butterfly in a museum. A very big dead butterfly."
+  ],
+  "assault_club": [
+   "A: He's clubbed him! Right across the head with it! | B: That's not in the laws. I've got the book here. I've checked.",
+   "A: Whack! Full swing, round the side of the skull! | B: He's twitching. His legs are going like he's on a bike."
+  ],
+  "assault_glass": [
+   "A: He's glassed him! Smashed it right over his head! | B: He's picking glass out of his eyebrows, Gavin. Some of it is his eyebrows.",
+   "A: Bottled! Over the head, in front of the dugout! | B: Proper Saturday night stuff. The grassroots game coming through."
+  ],
+  "assault_swing": [
+   "A: He's broken it over him! Smashed it to bits across his back! | B: Splinters in the centre circle. And a man under the splinters.",
+   "A: What a swing! Like a batsman, right across the shoulders! | B: Down like a sack of spuds. Taken the corner flag with him."
+  ],
+  "news_alarm": [
+   "A: Reports of a fire alarm in one of the concourses. Stewards are asking people to stay seated. | B: Nobody has stayed seated, Gavin.",
+   "A: The fire alarm's going off in one of the stands, Ken. | B: Since kick-off, Gavin. Somebody keeps pulling it. You can see him. He's waving."
+  ],
+  "news_flares": [
+   "A: There's been a flare let off in the away end. | B: A flare let off in a man, as I understand it.",
+   "A: Some pyrotechnics in the crowd. | B: The smoke's coming off a steward. He's still working."
+  ],
+  "news_breach": [
+   "A: We understand there's been a breach of the perimeter wall. | B: A hole. Somebody's gone through a wall to see a football match.",
+   "A: Reports of a hole in the stadium wall. The police are looking at it. | B: Looking at it like it might do it again."
+  ],
+  "news_drinks": [
+   "A: Word reaches us of a problem with the drinks in the players' tunnel. | B: I've stopped my Bovril. I had a sip. I'm watching myself.",
+   "A: A note's been passed to us about the half-time drinks. | B: It says don't drink the half-time drinks. It's underlined twice."
+  ],
+  "news_dog": [
+   "A: There are reports of a dog loose in the ground, Ken. | B: An XL bully. It's bitten a steward. The steward's been given a sticker.",
+   "A: A dog's been seen on the concourse. | B: It had a man's arm. Not in its mouth. Just carrying it."
+  ],
+  "news_mauled": [
+   "A: We're hearing a man's been badly mauled by a dog outside the ground. | B: Described as friendly. By the owner. Who is here, watching the match.",
+   "A: There's been a serious dog attack near the turnstiles. | B: The first-aiders went out with a stretcher and a bucket. Mainly the bucket."
+  ],
+  "news_bus": [
+   "A: News from outside: a coach has crashed near the ground. | B: Into a wall. Driven by a man in a hi-vis who isn't a driver.",
+   "A: There's been a road accident involving a team bus. | B: The police say they're not looking for anyone. They said it without being asked."
+  ],
+  "news_face": [
+   "A: We've had a report that a man in the ground is wearing someone else's face. | B: His ticket's valid. The face isn't.",
+   "A: A strange one, Ken. A supporter's been seen wearing, and I'm reading this, another man's face. | B: The other man hasn't come forward. He's not in a position to."
+  ],
+  "news_killed_one": [
+   "A: I have to tell you there are reports of a death in the ground this afternoon. | B: The match goes on. I imagine he'd have wanted that. He'd have wanted a lot of things.",
+   "A: News reaching us of a fatality on the concourse. | B: The club say they are aware. That's the whole statement."
+  ],
+  "news_killed_many": [
+   "A: We're getting reports that several people have been killed in and around the ground. | B: Several. I asked how many. The man said several. Then he left.",
+   "A: The police have confirmed a number of deaths at the stadium. | B: The match hasn't been stopped. I'm not going to be the first to ask."
+  ],
+  "news_glass": [
+   "A: There's been glass thrown on the concourse. | B: Pint glasses. Into faces. The bars were told to use plastic.",
+   "A: A disturbance at one of the bars. | B: A man's been glassed for asking for a receipt."
+  ],
+  "news_riot": [
+   "A: There's trouble outside the ground. | B: There's a riot. I can hear it from here. It's better than the match.",
+   "A: We understand there's a disturbance in the streets around the stadium. | B: They've set fire to a lion. I'm told it was the real lion."
+  ],
+  "news_milk": [
+   "A: Reports from the home end of a, um. A disturbance involving milk. | B: Breast milk, Gavin. I'm told breast milk. I won't be asking a follow-up.",
+   "A: Something's happened with milk in the home end. | B: I have the details, Gavin. I'm not going to read the details."
+  ],
+  "news_ejected": [
+   "A: Several supporters have been thrown out of the ground today. | B: One came back in. Twice. Through the same wall.",
+   "A: The stewards have been busy, Ken. | B: They threw a man out for being drunk. Third drunkest in his row. The other two held his coat."
+  ],
+  "news_player_arrested": [
+   "A: We're hearing a player has been arrested. | B: In the tunnel. He had something on him. Says it was planted. I believe him.",
+   "A: A footballer's been taken away by police during the match. | B: The manager won't be commenting, Gavin. He then commented for four minutes."
+  ],
+  "news_ball_exploding": [
+   "A: I'm told the match ball earlier was, in some way, explosive. | B: It passed every test. Nobody had tested whether it explodes. They will now."
+  ],
+  "news_streak": [
+   "A: We had a streaker earlier this afternoon, Ken. | B: We did. I've drawn him. I've had to tear it out."
+  ],
+  "ball_hit_grozz_ref": [
+   "A: That's hit the referee! Flush in the face! | B: He's not seen a ball before, by the look of him.",
+   "[1] A: Off the referee's backside! Play on! | B: He's turned round to see who did it, Gavin. It was the ball.",
+   "[2] A: The ball strikes the referee. | B: Big unit. It's come off him like a wall."
+  ],
+  "assault_punch@Shawcross": [
+   "A: Shawcross has gone straight through Vitinho! And the ball's twenty yards away! | B: Old-school centre-half, Shawcross. A right hand his dad would be proud of.",
+   "A: Oh, and Shawcross has decked him! Vitinho never saw it coming! | B: I roomed with Shawcross's uncle. He did that to a waiter once. Over a fish.",
+   "A: Shawcross! A big right hand, and Vitinho is face down on the halfway line! | B: That's a statement. You won't see Vitinho down that channel again."
+  ],
+  "assault_kick@Fodder": [
+   "A: Fodder's booted him right in the knee, and he's down! | B: That's just the set-up, Gavin. Watch Fodder now. He's not finished.",
+   "A: Fodder, through the back of him, and he's on the floor! | B: He's had a look at the head, Fodder. I don't like where this is going."
+  ],
+  "stamp@Fodder": [
+   "A: Fodder has gone back to him, and he's stamped on his head! And again! | B: That's a burst head. You don't come back from that. Not at any level.",
+   "A: Fodder, again and again, right on the head, and the head's gone! | B: You see that on a Sunday morning on the rec, Gavin. You don't expect it here.",
+   "A: Fodder has stamped on his head until there's nothing left of it! | B: Lovely lad, Fodder. Does a lot of work for charity. Hospices, mainly."
+  ],
+  "script_sock": [
+   "A: Hang on, he's reached into his sock, and he's come up with a knife! | B: I've had a few things down my sock in my time, Gavin. Never that. Well. Once. In Belgium.",
+   "A: A knife, out of his sock! He's been carrying that since kick-off! | B: Since the coach, I'd say, Gavin. You don't find one of those lying about on the pitch."
+  ],
+  "script_sock@Bellingham-Smythe": [
+   "A: Bellingham-Smythe has gone down to his sock, and he's come up with a knife! | B: Shinpad, sock, knife. That's how they're taught at the academies now.",
+   "A: What's Bellingham-Smythe got there? That's a blade! Out of his sock! | B: Very good school, Bellingham-Smythe. You can tell by the knife."
+  ],
+  "stabbed@Bellingham-Smythe": [
+   "A: Bellingham-Smythe has gone straight into him with the knife! | B: That's not a booking. I'll go out on a limb. That's not a booking.",
+   "A: Bellingham-Smythe, the knife, and he's on the floor, and he's not moving! | B: Eighty million that lad cost. Somewhere an accountant is crying.",
+   "A: Oh, he's opened him right up! Bellingham-Smythe, with the blade! | B: He did that in training on Thursday. Not to a person. To a bag of sand."
+  ],
+  "ref_defied_blade@Bellingham-Smythe": [
+   "A: And the referee's reaching for the red card. For Bellingham-Smythe. Who's holding a knife. | B: Oh, I wouldn't, ref. Not to him. Not today.",
+   "A: It's a red card for Bellingham-Smythe! He's looking at it. Now he's looking at the referee. | B: That's not a man walking to the tunnel."
+  ],
+  "ref_defied_bent": [
+   "A: The referee's gone to his pocket, and it's a red card. For an England player! | B: Wrong pocket. Look at his face. He's realised. Wrong pocket.",
+   "A: A red card, for England! From this referee! Has he picked the wrong pocket? | B: Right all afternoon. First one he's got wrong. Last one he'll get wrong."
+  ],
+  "ref_killed@Bellingham-Smythe": [
+   "A: He's killed him! Bellingham-Smythe has killed the referee! | B: Lovely family, the Bellingham-Smythes. Lovely family. They'll be furious.",
+   "A: The referee is down, and he's not getting up! Bellingham-Smythe has done him! | B: Well, he's not going to the tunnel now. Nobody left to send him there."
+  ],
+  "script_keeper": [
+   "A: Their goalkeeper has walked out of his goal, and he's heading for the tunnel! | B: The bench are going with him. The physio. The kit man. The cones are staying.",
+   "A: The keeper's running for the tunnel, and nobody's stopping him! | B: There's an open goal there. Somebody tell England. No, they've seen it."
+  ],
+  "script_keeper@Costinha": [
+   "A: And Costinha has seen enough! The goalkeeper is running for the tunnel! | B: Quickest he's moved all afternoon. Should've done that for the free kick.",
+   "A: Costinha's off! He's left his goal, he's left his gloves, he's just left! | B: I've seen keepers come off their line. Never off the pitch. Into a taxi."
+  ],
+  "script_flee": [
+   "A: And they're going! All of them! They're leaving the field! | B: First thing they've done together all afternoon, and they've done it well.",
+   "A: The whole side is running for the tunnel! There's nobody left on the pitch! | B: Two in the tunnel, six on the coach. Tactically, that's a new one.",
+   "A: That's it! They've gone! The other side have simply left the pitch! | B: There's nothing in the manuals for that. I've got them all. I've looked."
+  ],
+  "goal_empty_eng@Kaneham": [
+   "A: Kaneham, into the empty net! Nobody to beat, and he's beaten them! | B: They all count. His agent will count it twice.",
+   "A: Kaneham again! He's walked it in! | B: He's done a little dance at the corner flag. There's nobody to do it at."
+  ],
+  "goal_empty_eng@Rashbrook": [
+   "A: Rashbrook rolls it in! Not a soul between him and the goal! | B: He's celebrated with the crowd. The ones not still throwing things.",
+   "A: Rashbrook! Picks his spot, and his spot is anywhere! | B: Put me out there now. Bad hip, and I'd get a hat-trick."
+  ],
+  "script_turn": [
+   "A: Hold on! He's turned round! He's running at his own goal! | B: Oh, he's not. He is. He's going to rub their noses in it.",
+   "A: What's he doing? He's turned, and he's taking it back towards his own keeper! | B: For the hell of it. That's what this is. For the hell of it."
+  ],
+  "og_spite": [
+   "A: And he's put it in his own net! On purpose! England have scored for the other lot! | B: Just to rub it in, Gavin. Pickles stepped aside. Held the net open for him.",
+   "A: Another own goal, deliberately, to make it look closer than it is! | B: It's charity. Gives them something for the highlights.",
+   "A: Into his own goal, and he's celebrating! | B: Pickles is applauding. The keeper. He's applauded being scored past."
+  ],
+  "script_whistle": [
+   "A: And there's the whistle! He's blown early! And nobody's complaining! | B: Nobody left to complain, Gavin. Nobody left at all. England have won it.",
+   "A: The referee's seen enough, and he's blown for full-time with half the match to go! | B: They'd run out of opponents. They'd nearly run out of nets."
+  ],
+  "script_rage": [
+   "A: One of them is charging at the referee! He's had enough of him! | B: And here come England. Two of them. The referee won't need protecting.",
+   "A: He's going for the referee! He's going to hit the referee! | B: Not if those two England lads get there first. Look at the eyes on them."
+  ],
+  "script_walkout": [
+   "A: They're walking off! The whole side's walking off in protest at the referee! | B: Can't blame them, Gavin. I wouldn't be in a lift with him.",
+   "A: They've had enough! They're leaving the field, all of them, in protest! | B: The referee's waving them off. Smiling. That's not a referee's smile."
+  ],
+  "bent_red_foreign": [
+   "A: Red card! He's sent him off! For what? What's the offence? | B: I can read his lips. Being foreign. He's been sent off for being foreign.",
+   "A: The referee's shown a straight red, and it's for, I'm told, being foreign. | B: Well, he is, in fairness. They all are. Long afternoon for them."
+  ],
+  "bent_red_foreign@Diaspora": [
+   "A: Diaspora is off! Straight red, and the offence is being foreign! | B: It's not in the laws. He's looked at Diaspora. It's in there now.",
+   "A: Red card for Diaspora, and the referee says it's for being foreign! | B: He's protesting in a foreign accent, Gavin. That'll be another one."
+  ],
+  "bent_red_gay": [
+   "A: Another one off! The referee says he was running like a gay man! | B: There's a signal for it. I didn't know there was a signal. He's done the wrist.",
+   "A: A second straight red, and this one's for the way he runs. Like a gay man, says the referee. | B: Light on his feet. I've said that about a few. Never sent anyone off."
+  ],
+  "bent_red_gay@Bernardim": [
+   "A: Another red! The referee says Bernardim was running like a gay man! | B: It's the referee. Not Bernardim. It's always the referee.",
+   "A: Bernardim, off! For running like a gay man! | B: He's walking off now. Very straight. Too late, son."
+  ],
+  "bent_red_paedo": [
+   "A: The referee has sent him off under suspicion of being a paedophile. | B: Under suspicion, Gavin. Nobody's said what it's based on. Nobody's asked.",
+   "A: Red card, and it's, I'm told, under suspicion of being a paedo. | B: That's a serious thing to say about a man, Gavin. In front of seventy thousand. With bricks."
+  ],
+  "bent_red_paedo@Pepino": [
+   "A: Red card for Pepino. The referee informs us it's under suspicion of being a paedophile. | B: Of what exactly, nobody's said. And nobody, you'll notice, has asked.",
+   "A: Pepino's off, under suspicion of being a paedo! He's protesting his innocence! | B: They always do. That's the suspicion, I think. That he's protesting."
+  ],
+  "script_stoning": [
+   "A: And here come the bricks! From every stand! The crowd are stoning him! | B: Where've they got the bricks? There was a wall behind the away end. There was a wall.",
+   "A: The crowd have taken it upon themselves! Bricks, from all four sides! | B: Nobody's asked what the suspicion was. Nobody's going to now."
+  ],
+  "script_stoned": [
+   "A: He's down, and they're still coming, and that's his head. That's his head gone. | B: The crowd have reached a verdict, Gavin. Quicker than VAR.",
+   "A: He's dead. Stoned to death, on the pitch, under suspicion. | B: I'd like to know what the suspicion was, Gavin. In a way. I'd like to know."
+  ],
+  "bent_red_haircut": [
+   "A: And another one off! For his haircut! | B: It is a bad haircut. I'll give the referee that."
+  ],
+  "bent_red_related": [
+   "A: Another red. I'm told he's related to the last one. | B: He isn't. Nobody's going to tell the referee."
+  ],
+  "bent_red_looked": [
+   "A: Off! For looking at the referee!",
+   "A: Red card. He looked at him. That's all he did. He looked."
+  ],
+  "bent_red_sat": [
+   "A: He's sent off the one who sat down! For sitting down! | B: He sat down because he was frightened. Not a defence, apparently."
+  ],
+  "bent_red_shorts": [
+   "A: Red card. His shorts, apparently. | B: They're the team shorts. They all wear them. Oh. He's looking at the others."
+  ],
+  "bent_red_name": [
+   "A: Another one! I didn't catch it. I think it's his name. He's been sent off for his name."
+  ],
+  "bent_red_smiled": [
+   "A: Another red, for smiling. | B: He wasn't smiling, Gavin. He isn't now."
+  ],
+  "bent_red_run": [
+   "A: And another one off. I've lost count. The referee hasn't.",
+   "A: Off. Another one. That's a red card a minute now."
+  ],
+  "bent_red_keeper": [
+   "A: And the goalkeeper, last of all. Sent off for handball. | B: He's the goalkeeper. That's his job. Well. It was.",
+   "A: And now the keeper. Red card, for handball. He's the keeper! | B: Picked it up in his own area, Gavin. With his hands. Bang to rights."
+  ],
+  "ref_assistant": [
+   "[1] A: The linesman! He's dropped his flag, he's run on, he's picked up the whistle! | B: Off the body. He's wiped it. He's blown it. God help him.",
+   "[1] A: And it's the assistant who steps up! Promoted on the field of play! | B: A minute ago he was waving a flag. Now he's in charge of a murder scene.",
+   "[2] A: New referee. The linesman. He's looking at the man who did it. | B: And the man who did it is looking at him. I wouldn't, son. I really wouldn't."
+  ],
+  "anarchy": [
+   "[1] A: He's killed him! He's killed the second ref! | B: Then there's nobody left to run it, Gavin. There are no rules any more. None.",
+   "[2] A: Two referees dead, and we're not even at full-time. | B: No rules, Gavin. None. Anything goes. I've never said that on air before.",
+   "[2] A: No ref, no linesman, nobody in charge. | B: So technically, nothing that happens from here on is a foul. Lord help us."
+  ],
+  "pleas": [
+   "A: Listen to their manager, Ken! He's screaming at them! | B: Don't touch it, it's a trick. He's seen one of these before. He's seen the last one.",
+   "[1] A: Their manager is beside himself on the touchline! | B: He's doing a mime of an explosion. Lovely mime. Very clear.",
+   "[2] A: Their manager is begging them. Actually begging. | B: On his knees in the technical area. That's the last page of the coaching manual."
+  ],
+  "mutiny": [
+   "[1] A: Hang on. Their players are walking towards their own manager. | B: That isn't to shake his hand. Oh, no. It's a mutiny on the touchline!",
+   "[1] A: They're not listening to him any more! They're going for him! | B: Captain Bligh in a quilted coat, Gavin. They've had enough of the tactics.",
+   "[2] A: Three of his own players, and they're not there for a team talk! | B: I've never seen a dressing room lost so literally."
+  ],
+  "mutiny_done": [
+   "[1] A: And their manager is dead! Killed by his own players! | B: The board will meet in the morning. I think his position is untenable.",
+   "[2] A: Their manager lies dead in the technical area. | B: He told them it was a trick, Gavin. Nobody listens to the manager. Nobody ever does."
+  ],
+  "burgers": [
+   "A: The referee's stopped play. No foul. No injury. | B: Is that a card? It's not a card. It's a voucher. A burger voucher.",
+   "[1] A: Play's been halted, and I'm told it's for a sponsorship announcement. | B: Free burger. Two for one if you're a centre-half. Mid-match."
+  ],
+  "burgers_go": [
+   "A: Two of them have taken the vouchers, and they're leaving! They're leaving the pitch! | B: Gone for the burgers, Gavin. In the middle of the game! For a burger!",
+   "[1] A: Off they go, up the tunnel, vouchers in hand! | B: Listen to their manager. I can't repeat it. He's saying it in two languages."
+  ],
+  "flash": [
+   "A: He scores and... oh, no. Oh, he's dropped his shorts. And his pants. | B: He's exposing himself, Gavin! To the whole stadium! It's on the big screen!",
+   "[1] A: A goal, and the celebration is... oh dear. Everything's down. Everything. | B: There are children watching this. There were children watching this.",
+   "[2] A: The shorts are round his ankles. | B: In my day you took your shirt off. That was the scandal. Your shirt."
+  ],
+  "flash_card": [
+   "A: The referee's coming over. He's reaching for his pocket. | B: A yellow for indecent exposure. I'm not sure it's in the laws. I'm not sure he's sure.",
+   "[1] A: Here's the referee to have a word. | B: Keep your eyes up, ref. Keep your eyes up."
+  ],
+  "brains": [
+   "[1] A: He's kneeling down by the body. What is he doing? Ken, what's he doing? | B: He's eating him! He's eating the brains! I heard him! Mmm, brains, he said!",
+   "[1] A: I don't know how to describe what I'm seeing. | B: He's eating a fellow professional. In front of forty thousand people. Some have paid.",
+   "[2] A: Is he... is he checking the man's pulse? | B: No. No, he isn't. Oh my God. He's having his brains."
+  ],
+  "hugs": [
+   "A: Two of their players have stopped playing to hug each other. | B: A long hug. A meaningful hug. The ball's gone past them both.",
+   "[1] A: There's an embrace in the middle of the park. | B: Tender, that. He's stroking his hair. Lovely hair, to be fair.",
+   "[2] A: Two of their players are cuddling on the halfway line. | B: Nicest thing I've seen all day. I'm going to have a little cry."
+  ],
+  "dance": [
+   "A: And now they're dancing! Four of them, in a little circle! | B: There's no music. They don't need the music. They've got it inside them.",
+   "[1] A: They appear to have abandoned the tactics for a sort of rave. | B: Arms in the air, Gavin. One of them's doing the lasso. It's really quite good.",
+   "[2] A: They're dancing. In the middle of all this, they're dancing. | B: I'd join them. I would. My hips are gone, but I'd join them."
+  ],
+  "comeout": [
+   "A: And they've kissed. In the centre circle. And listen to that. The whole ground is booing! | B: Loudest they've been all day, Gavin. Same lot sang all the way through the minute's silence.",
+   "[1] A: They've kissed! Two of them, in the centre circle! And the stand is booing them! | B: Seventy thousand booing a kiss. Half that stand's been arrested for worse in a Wetherspoons.",
+   "[2] A: They've kissed, Ken. Two lads, in the centre circle. And the stand is booing. | B: After everything they've cheered today. That's what they boo."
+  ],
+  "couple": [
+   "[1] A: Hang on. Two players, one from each side, they've stopped. They're... oh. | B: They're making love! On the halfway line! Well, there are no rules. Literally none.",
+   "[2] A: I think we're seeing something that's been going on for a while. | B: Since the under-twenty-ones, I'd guess. It's been pixelated. Not enough."
+  ],
+  "couple@Ricketts": [
+   "[2] A: Ricketts and Leandro. One from each side. They've stopped and... oh my word. | B: They're having sex! An open secret in the game for years. It's a lot more open now."
+  ],
+  "invader": [
+   "A: There's a man on the pitch! A supporter's come out of the crowd! | B: He's furious. He's going straight for him. Oh, he's brave. He's very, very stupid.",
+   "[1] A: The fans are on their feet, and one of them's come over the hoardings! | B: Outraged, Gavin. I'm outraged. I'm staying in the gantry.",
+   "[2] A: Another one's come out of the crowd! | B: He's had enough, and so have I. Go on, son. No. Come back, son."
+  ],
+  "invader_brawl": [
+   "[1] A: A fan on the pitch, and he's gone for the player! | B: Wrong man to pick, son. Wrong man, wrong day, wrong drugs."
+  ],
+  "invader_shot": [
+   "A: Gunshots! The armed police have shot him! | B: They've shot a supporter on the pitch! He's down. And the game goes on.",
+   "[1] A: He's been shot! A pitch invader, shot dead by the police! | B: Stay in your seat, Gavin. I've always said it. Stay in your seat.",
+   "[2] A: They've shot him. They've just shot him. | B: First man today the authorities have actually stopped."
+  ],
+  "gibs": [
+   "A: The ball's exploded! And he's... he's gone! He's in pieces! | B: That's a leg in the centre circle. And that's... I don't know what that is.",
+   "[1] A: An explosion, and there are bits of players everywhere! | B: Limbs. The physio's run on and stopped. He doesn't know where to start.",
+   "[2] A: The ball's gone off, and it's taken men with it. | B: There's a boot with a foot still in it by the dugout. Somebody claim that."
+  ]
+ },
+ "tags": {
+  "sc_1_0": "A: One-nil, England.",
+  "sc_0_1": "A: The visitors lead one-nil.",
+  "sc_1_1": "A: One-all.",
+  "sc_2_0": "A: Two-nil, England.",
+  "sc_0_2": "A: Two-nil to the visitors.",
+  "sc_2_1": "A: Two-one, England.",
+  "sc_1_2": "A: The visitors lead two-one.",
+  "sc_2_2": "A: Two-all.",
+  "sc_3_0": "A: Three-nil, England.",
+  "sc_0_3": "A: The visitors lead three-nil.",
+  "sc_3_1": "A: Three-one, England.",
+  "sc_1_3": "A: Three-one to the visitors.",
+  "sc_3_2": "A: England lead three-two.",
+  "sc_2_3": "A: The visitors lead three-two.",
+  "sc_3_3": "A: Three-all.",
+  "sc_4_0": "A: Four-nil, England.",
+  "sc_0_4": "A: Four-nil to the visitors.",
+  "sc_4_1": "A: Four-one, England.",
+  "sc_1_4": "A: The visitors lead four-one.",
+  "sc_4_2": "A: England lead four-two.",
+  "sc_2_4": "A: Four-two to the visitors.",
+  "sc_4_3": "A: Four-three, England.",
+  "sc_3_4": "A: The visitors lead four-three.",
+  "sc_4_4": "A: Four-all.",
+  "sc_5_0": "A: Five-nil. Five.",
+  "sc_0_5": "A: Five-nil to the visitors. Five.",
+  "sc_5_1": "A: Five-one, England.",
+  "sc_1_5": "A: The visitors lead five-one.",
+  "sc_5_2": "A: England lead five-two.",
+  "sc_2_5": "A: Five-two to the visitors.",
+  "sc_5_3": "A: Five-three, England.",
+  "sc_3_5": "A: The visitors lead five-three.",
+  "sc_5_4": "A: Five-four, England.",
+  "sc_4_5": "A: The visitors lead five-four.",
+  "sc_5_5": "A: Five-all. Five-all.",
+  "pk_0_1": "A: One-nil to the visitors on penalties.",
+  "pk_0_2": "A: Two-nil, the visitors, on penalties.",
+  "pk_0_3": "A: The visitors lead three-nil on penalties.",
+  "pk_0_4": "A: Four-nil to the visitors on penalties.",
+  "pk_0_5": "A: Five-nil, the visitors, on penalties.",
+  "pk_0_6": "A: The visitors lead six-nil on penalties.",
+  "pk_1_0": "A: England lead one-nil on penalties.",
+  "pk_1_1": "A: One each in the shoot-out.",
+  "pk_1_2": "A: The visitors lead two-one on penalties.",
+  "pk_1_3": "A: Three-one to the visitors on penalties.",
+  "pk_1_4": "A: Four-one, the visitors, on penalties.",
+  "pk_1_5": "A: The visitors lead five-one on penalties.",
+  "pk_1_6": "A: Six-one to the visitors on penalties.",
+  "pk_2_0": "A: England lead two-nil in the shoot-out.",
+  "pk_2_1": "A: Two-one to England on penalties.",
+  "pk_2_2": "A: Two-all on penalties.",
+  "pk_2_3": "A: Three-two, the visitors, on penalties.",
+  "pk_2_4": "A: The visitors lead four-two on penalties.",
+  "pk_2_5": "A: Five-two to the visitors on penalties.",
+  "pk_2_6": "A: Six-two, the visitors, on penalties.",
+  "pk_3_0": "A: Three-nil to England on penalties.",
+  "pk_3_1": "A: England lead three-one on penalties.",
+  "pk_3_2": "A: England lead three-two in the shoot-out.",
+  "pk_3_3": "A: Three apiece in the shoot-out.",
+  "pk_3_4": "A: Four-three to the visitors on penalties.",
+  "pk_3_5": "A: Five-three, the visitors, on penalties.",
+  "pk_3_6": "A: The visitors lead six-three on penalties.",
+  "pk_4_0": "A: England lead four-nil on penalties.",
+  "pk_4_1": "A: England lead four-one in the shoot-out.",
+  "pk_4_2": "A: Four-two to England on penalties.",
+  "pk_4_3": "A: England lead four-three on penalties.",
+  "pk_4_4": "A: Four-all on penalties.",
+  "pk_4_5": "A: The visitors lead five-four on penalties.",
+  "pk_4_6": "A: Six-four to the visitors on penalties.",
+  "pk_5_0": "A: England lead five-nil in the shoot-out.",
+  "pk_5_1": "A: Five-one to England on penalties.",
+  "pk_5_2": "A: England lead five-two on penalties.",
+  "pk_5_3": "A: England lead five-three in the shoot-out.",
+  "pk_5_4": "A: Five-four to England on penalties.",
+  "pk_5_5": "A: Five each in the shoot-out.",
+  "pk_5_6": "A: Six-five, the visitors, on penalties.",
+  "pk_6_0": "A: Six-nil to England on penalties.",
+  "pk_6_1": "A: England lead six-one on penalties.",
+  "pk_6_2": "A: England lead six-two in the shoot-out.",
+  "pk_6_3": "A: Six-three to England on penalties.",
+  "pk_6_4": "A: England lead six-four on penalties.",
+  "pk_6_5": "A: England lead six-five in the shoot-out.",
+  "pk_6_6": "A: Six-all on penalties."
+ }
+}

@@ -218,7 +218,9 @@ export class Broadcast {
     // and the look waited, timed out, and the lines and the referee at the monitor were never seen. Critic, 5 Dec.)
     // (The story's big beats over anything but a goal or another of them, once what's on has been up a moment: the stamps
     // and stabbings came one on another and the manager, the kiss, the mutiny were never on screen. Film, 5 Dec.)
-    const storyOver = STORY_BIG.test(k) && !!plan && !STORY.test(plan.key) && !GOAL.test(plan.key) && now - plan.from >= 2500;
+    // (And over a small one of its own, the wide "no rules" or a hug: the couple waited behind the wide shot of the whole
+    // pitch and were six seconds as dots. Film, 5 Dec.)
+    const storyOver = STORY_BIG.test(k) && !!plan && (!STORY.test(plan.key) || !STORY_BIG.test(plan.key)) && !GOAL.test(plan.key) && now - plan.from >= (STORY.test(plan.key) ? 1500 : 2500);
     const over = storyOver || k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
     if (plan && !goal && !over && (mine(e.by) || mine(e.on) || mine(who))) {
       // VAR on it: the body, the man who did it (if he has gone off somewhere), the body again, for the whole look;
@@ -420,7 +422,7 @@ export class Broadcast {
     }
     // (Then the story's, while still fresh: twelve seconds.)
     while (this.storyQ.length && now - this.storyQ[0].at > 12000) this.storyQ.shift();
-    if (!this.late && this.storyQ.length && (this.plan ? (this.plan.rank < 5 && now - this.plan.from >= MIN_ON) || (!STORY.test(this.plan.key) && !GOAL.test(this.plan.key) && now - this.plan.from >= 2500) : now >= this.quietUntil)) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
+    if (!this.late && this.storyQ.length && (this.plan ? (this.plan.rank < 5 && now - this.plan.from >= MIN_ON) || (!STORY_BIG.test(this.plan.key) && !GOAL.test(this.plan.key) && now - this.plan.from >= (STORY.test(this.plan.key) ? 1500 : 2500)) : now >= this.quietUntil)) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
     const p = this.plan;
     if (!p) {
       // The way back: pull out from where it was, then the ball at a middle width, widening.

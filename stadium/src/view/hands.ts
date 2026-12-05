@@ -178,7 +178,7 @@ export class Hands {
     if (now - this.lastBlow > 2500) this.chain = 0;
     this.lastBlow = now;
     if (!t) { // Nobody there: he swings at the air (so the button always answers).
-      sc.fp.punchAt = now; sc.lunge.set(pc.id, { dx: Math.cos(pc.facing), dy: Math.sin(pc.facing), at: now }); sc.audio.play("whoosh" as never, 0.5); this.nextSwing = now + SWING_MS; return;
+      const wb0 = sc.weaponBlow(); sc.fp.punchAt = now; sc.lunge.set(pc.id, { dx: Math.cos(pc.facing), dy: Math.sin(pc.facing), at: now, wb: wb0 }); sc.audio.play("whoosh" as never, 0.5); this.nextSwing = now + (wb0 ? wb0.ms + 120 : SWING_MS); return;
     }
     // The follow-through: every third swing of a run, if there is a man on the floor at his feet, goes into him
     // (an arm, a leg, his head) and then it is back to whoever is standing. That is what keeps a brawl moving.
@@ -224,14 +224,17 @@ export class Hands {
       sc.pursue = null; sc.walkTo = null;
       // The wind-up: the fist goes back first, and the blow is only struck as it comes through (the punch sheet's
       // fourth frame). Before, the man was on the floor before the arm went out (critic, 4 Dec).
-      const l = d || 1, id = t.id, act0 = { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) };
-      sc.lunge.set(pc.id, { dx: (t.x - pc.x) / l, dy: (t.y - pc.y) / l, at: now }); sc.fp.punchAt = now; sc.windUpAt = now;
-      window.setTimeout(() => { if (sc.s.actors[id] && this.able()) sc.run({ label: "", priority: 1, action: act0 }); }, WIND_MS);
+      // (A weapon goes up and over first: the blow lands at its own contact frame, later and harder.)
+      const l = d || 1, id = t.id, act0 = { verb: "strike", ...base, ...(heavy ? { arg: "haymaker" } : {}) }, wb = sc.weaponBlow();
+      sc.lunge.set(pc.id, { dx: (t.x - pc.x) / l, dy: (t.y - pc.y) / l, at: now, wb }); sc.fp.punchAt = now; sc.windUpAt = now;
+      window.setTimeout(() => { if (sc.s.actors[id] && this.able()) sc.run({ label: "", priority: 1, action: act0 }); }, wb ? wb.ms * wb.land : WIND_MS);
     }
     // (With a finger held down he gives up a man who's running after a second and a half and takes whoever's nearer.)
     else sc.setPursue({ id: t.id, kind: heavy ? "haymaker" : "punch", until: now + (this.hold ? 1500 : 6000), path: [], pathAt: 0 });
     // (On the rampage the next one comes sooner: a head, a bound, a head.)
-    this.nextSwing = now + (sc.ultraWas ? 300 : SWING_MS);
+    // (A weapon is heavier: the next one waits for this one to come all the way through.)
+    const wbN = sc.weaponBlow();
+    this.nextSwing = now + (wbN ? wbN.ms + (sc.ultraWas ? 40 : 120) : sc.ultraWas ? 300 : SWING_MS);
     const act = $("act"); act.classList.add("swing"); setTimeout(() => act.classList.remove("swing"), 110);
   }
 

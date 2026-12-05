@@ -138,8 +138,22 @@ function zoomSteps(): number[] {
   return small ? [...new Set([z + 1, z, Math.max(1, z - 1), z + 2])] : [...new Set([z, z + 1, Math.max(1, z - 1)])];
 }
 const ZOOMS = [0, 1, 2];
+/** Grozz's own blow with each weapon: its sheet (the bald fat fan, `assets/art/fan-w*.png`), how long it takes,
+ *  and how far through it lands. (Every weapon was his punch: the owner, 5 Dec: "it should feel different or
+ *  weightier".) Only the fat fan's body has them: in the lion suit, the frock or starkers it is still the punch. */
+export const GROZZ_WEAPON: Record<string, { sheet: string; ms: number; land: number }> = {
+  // (ms is the whole blow; land is where in it the weapon comes down, read off the frames: 7 of 9 for the hammer.)
+  hammer: { sheet: "whammer", ms: 600, land: 0.78 },
+  wrench: { sheet: "wwrench", ms: 560, land: 0.7 },
+  brick: { sheet: "wbrick", ms: 540, land: 0.78 },
+  bottle: { sheet: "wbottle", ms: 540, land: 0.8 },
+  pint_glass: { sheet: "wglass", ms: 500, land: 0.72 },
+  chair: { sheet: "wchair", ms: 680, land: 0.78 },
+  pool_cue: { sheet: "wcue", ms: 600, land: 0.82 },
+  corner_flag: { sheet: "wflag", ms: 560, land: 0.76 },
+};
 /** The sheets of a blow: the weapon is drawn in them. */
-const BLOWS = ["punch", "kick", "headbutt", "stab", "club", "swing", "throat", "gut", "hack", "stamp"];
+const BLOWS = ["punch", "kick", "headbutt", "stab", "club", "swing", "throat", "gut", "hack", "stamp", ...Object.values(GROZZ_WEAPON).map((w) => w.sheet)];
 /** How big a weapon in a footballer's hand is drawn (screen px at zoom 1); anything else is 34. */
 const HELD_SIZE: Record<string, number> = { knife: 32, chair: 46, corner_flag: 56, pool_cue: 56 };
 const SKIN = [0xf1c7a5, 0xd9a47e, 0xb07a52, 0x8a5a3b, 0x5e3b26, 0xe8b896];
@@ -1142,6 +1156,15 @@ export class StadiumScene extends Phaser.Scene {
         if (e.heavy) { a.play("haymaker", 0.4 + v * 0.6); this.trauma = Math.min(1, this.trauma + 0.35); this.hitStopUntil = Math.max(this.hitStopUntil, performance.now() + 110); }
         if (v > 0.3 && !this.mute(who)) a.play("gasp", 0.3 + v * 0.4, { minGap: 5 });
         this.impact(e.by, e.who, e.dx, e.dy, e.weapon ? 1.4 : 1, v);
+        // His own weapon: it lands like a weapon. The world stops a beat longer, the picture lurches, a deep crack
+        // under the smack, and the phone kicks in his hand.
+        if (e.by === pcId && e.weapon) {
+          const now = performance.now();
+          this.hitStopUntil = Math.max(this.hitStopUntil, now + 150); this.trauma = Math.min(1, this.trauma + 0.3);
+          this.kick = { x: e.dx * 9, y: e.dy * 9 }; this.buzz([25, 15, 45]);
+          a.play("weaponhit", 0.8, { minGap: 0.05, rate: 0.62 }); a.play("haymaker", 0.55, { rate: 0.8 });
+          this.spray(who.x, who.y, 1.6, e.dx, e.dy, 14, 1.4);
+        }
         break;
       }
       case "smoke": a.play("flare", 0.4 + near(e.x, e.y, 40) * 0.6); break;
@@ -2533,7 +2556,9 @@ export class StadiumScene extends Phaser.Scene {
   pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean; seen?: boolean }[] = [];
   /** White flash on a sprite (ms timestamp), and the attacker's lunge. */
   flashAt = new Map<string, number>();
-  lunge = new Map<string, { dx: number; dy: number; at: number }>();
+  /** A blow under way: which way, since when, and (his own, with a weapon) that weapon's blow, kept to the end of it
+   *  even if the weapon goes to pieces on landing. */
+  lunge = new Map<string, { dx: number; dy: number; at: number; wb?: { sheet: string; ms: number; land: number } | null }>();
   burst: { x: number; y: number; at: number; k: number } | null = null;
   decalG!: Phaser.GameObjects.Graphics;
   kick = { x: 0, y: 0 };
@@ -3249,6 +3274,15 @@ export class StadiumScene extends Phaser.Scene {
   choking = new Map<string, number>();
   /** When his fist last went back (hands.ts swing): the blow that follows does not start the punch again. */
   windUpAt = 0;
+  /** His blow with what is in his hand, if he has a sheet for it here and now (and it is drawn): else null, the punch.
+   *  On the rampage it comes quicker (a third off), as everything he does does. */
+  weaponBlow(): { sheet: string; ms: number; land: number } | null {
+    const pc = this.pc, it = pc?.hand ? this.s.items[pc.hand] : undefined, wb = it ? GROZZ_WEAPON[it.def] : undefined;
+    if (!pc || !wb) return null;
+    const { base, rc } = this.spriteFor(pc);
+    if (base !== "fan" || !this.bank.sheetReady(this.bank.variant(base, rc), wb.sheet, true)) return null;
+    return this.ultraWas ? { ...wb, ms: Math.round(wb.ms * 0.68) } : wb;
+  }
   startCine(ms: number, opts: { focus?: { x: number; y: number }; lead?: { x: number; y: number }; zoomAdd?: number; slow?: number; caption?: string }): void {
     const now = performance.now();
     this.cine = { until: now + ms, focus: opts.focus ?? null, lead: opts.lead ?? null, zoomAdd: opts.zoomAdd ?? 1 };
@@ -3318,7 +3352,11 @@ export class StadiumScene extends Phaser.Scene {
     if (whoId === this.pc?.id) { const v = $("hurt"); v.classList.remove("on"); void v.offsetWidth; v.classList.add("on"); }
     this.flashAt.set(whoId, now);
     // (The blow lands on the punch's fourth frame: anyone else's punch starts there; his own has wound up already.)
-    if (by && byId !== whoId && !(byId === this.pc?.id && now - this.windUpAt < PUNCH_MS)) this.lunge.set(byId, { dx, dy, at: now - PUNCH_MS * 0.37 });
+    // (His weapon blow under way is left to finish, even when the weapon broke on landing and is no longer in his hand:
+    // a chair, a cue or a bottle went straight from its own blow to a punch.)
+    const cur = this.lunge.get(byId), going = !!cur?.wb && now - cur.at < cur.wb.ms;
+    const wb = byId === this.pc?.id ? this.weaponBlow() : null, dur = wb ? wb.ms : PUNCH_MS, land = wb ? wb.land : 0.37;
+    if (by && byId !== whoId && !going && !(byId === this.pc?.id && now - this.windUpAt < dur)) this.lunge.set(byId, { dx, dy, at: now - dur * land, wb });
     this.burst = { x: who.x - dx * 0.3, y: who.y - dy * 0.3, at: now, k };
     this.spray(who.x, who.y, 1.55, dx, dy, Math.round(16 * k), 1 + k * 0.5);
     // Ultra violence: his blows take bits off. Three times the blood, a fan of it either side, teeth and worse.
@@ -5445,6 +5483,8 @@ export class StadiumScene extends Phaser.Scene {
       this.canopy?.setVisible(true).setDepth(depth + 1).setPosition(x, Math.round(y - 2.1 * P.S)).setAngle(Math.sin(this.s.tick * 0.05) * 6);
     }
     const now = performance.now(), has = (sheet: string) => this.bank.sheetReady(key, sheet, a.id === this.s.stadium!.pc);
+    // (His weapon's blow is fetched and painted while it is in his hand, so the first swing is already the weapon's.)
+    if (a.id === this.s.stadium!.pc && a.hand && base === "fan") { const wb0 = GROZZ_WEAPON[this.s.items[a.hand]?.def ?? ""]; if (wb0) has(wb0.sheet); }
     if (a.chute || a.roof) {
       // Hanging in the harness (or standing on the roof edge): upright, facing where he's headed.
       sp.setTexture(`${key}-rot`, a.chute ? 0 : 4).setAngle(a.chute ? Math.sin(tick * 0.05) * 6 : 0).setOrigin(0.5, feetOf(base) / cellOf(base)).setCrop().setPosition(x, y).clearTint();
@@ -5567,14 +5607,16 @@ export class StadiumScene extends Phaser.Scene {
       } else sp.setTexture(`${key}-rot`, di);
     } else sp.setTexture(`${key}-rot`, Math.sin(a.facing) < 0 ? 4 : 0);
     // Throwing a punch: the punch frames (or a lunge) for a fifth of a second.
-    const lg = this.lunge.get(a.id), la = lg ? (now - lg.at) / PUNCH_MS : 1;
+    const lg = this.lunge.get(a.id), wb = lg?.wb ?? null, la = lg ? (now - lg.at) / (wb ? wb.ms : PUNCH_MS) : 1;
     let lx = 0, ly = 0;
     // The double-take starts with a little jump, cartoon-style: the body says "eh?!" before the head turns.
     if (re && re.sheet === "notice" && now - re.at < re.dur * 0.35 && !a.seated) ly -= Math.round(Math.sin(((now - re.at) / (re.dur * 0.35)) * Math.PI) * 6);
     if (lg && la < 1 && !a.seated) {
-      const d = this.P.dir(lg.dx, lg.dy), push = Math.sin(Math.min(1, la * 1.6) * Math.PI) * 7;
+      // (A weapon: he rocks back as it goes up, and his whole weight goes in as it lands.)
+      const d = this.P.dir(lg.dx, lg.dy), push = wb ? (la < wb.land ? -Math.sin((la / wb.land) * Math.PI) * 3 : Math.sin(Math.min(1, (la - wb.land) / (1 - wb.land) + 0.5) * Math.PI) * 11) : Math.sin(Math.min(1, la * 1.6) * Math.PI) * 7;
       lx = Math.round(d.x * push); ly = Math.round(d.y * push);
-      if (has("punch")) { const n = this.frames(`${key}-punch`); sp.setTexture(`${key}-punch`, dirIndex(Math.atan2(lg.dy, lg.dx)) * n + Math.min(n - 1, Math.floor(la * n))); }
+      if (wb && has(wb.sheet)) { const n = this.frames(`${key}-${wb.sheet}`); sp.setTexture(`${key}-${wb.sheet}`, dirIndex(Math.atan2(lg.dy, lg.dx)) * n + Math.min(n - 1, Math.floor(la * n))); }
+      else if (has("punch")) { const n = this.frames(`${key}-punch`); sp.setTexture(`${key}-punch`, dirIndex(Math.atan2(lg.dy, lg.dx)) * n + Math.min(n - 1, Math.floor(la * n))); }
       else sp.setTexture(`${key}-rot`, dirIndex(Math.atan2(lg.dy, lg.dx)));
     } else if (lg) this.lunge.delete(a.id);
     if (flashing) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
@@ -6757,12 +6799,14 @@ export class StadiumScene extends Phaser.Scene {
     const hard = !!ta && hasProp(this.s.items[pc.hand], "weapon");
     if (ta) Object.assign(act, aimThrow(pc, ta, hard));
     else { act.dirX = Math.cos(pc.facing); act.dirY = Math.sin(pc.facing); act.dist = 8; }
+    // (Taken before it leaves his hand: a thrown bottle or brick goes with his arm over the top, not a jab.)
+    const wb = hard ? this.weaponBlow() : null;
     const r = dispatch(this.w, act);
     if (!r.ok && r.reason) this.hint(r.reason);
     else if (hard) {
       // The throw itself: he goes with it, the picture jerks the way it went, and it leaves with a crack of air.
       const l = Math.hypot(act.dirX ?? 0, act.dirY ?? 0) || 1, dx = (act.dirX ?? 0) / l, dy = (act.dirY ?? 0) / l, now = performance.now();
-      this.lunge.set(pc.id, { dx, dy, at: now }); this.fp.punchAt = now;
+      this.lunge.set(pc.id, { dx, dy, at: wb ? now - wb.ms * 0.4 : now, wb }); this.fp.punchAt = now;
       this.kick = { x: dx * 4, y: dy * 4 }; this.buzz(20);
       this.audio.play("whoosh", 1, { rate: 0.8 });
     }
@@ -7557,8 +7601,9 @@ export class StadiumScene extends Phaser.Scene {
       // A blow at the end of a chase winds up like one where he stands (hands.ts swing): the fist back, then it lands.
       if (act && act.verb === "strike" && act.arg !== "takedown" && this.hands.combat) {
         const l = Math.hypot(t.x - pc.x, t.y - pc.y) || 1, now = performance.now();
-        this.lunge.set(pc.id, { dx: (t.x - pc.x) / l, dy: (t.y - pc.y) / l, at: now }); this.fp.punchAt = now; this.windUpAt = now;
-        window.setTimeout(() => { if (this.s.actors[t.id]) this.run({ label: "", priority: 1, action: act }); }, PUNCH_MS * 0.37);
+        const wb = this.weaponBlow();
+        this.lunge.set(pc.id, { dx: (t.x - pc.x) / l, dy: (t.y - pc.y) / l, at: now, wb }); this.fp.punchAt = now; this.windUpAt = now;
+        window.setTimeout(() => { if (this.s.actors[t.id]) this.run({ label: "", priority: 1, action: act }); }, wb ? wb.ms * wb.land : PUNCH_MS * 0.37);
         return;
       }
       if (act) this.run({ label: "", priority: 1, action: act });

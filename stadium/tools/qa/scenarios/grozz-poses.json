@@ -1,0 +1,461 @@
+{
+ "name": "grozz-poses",
+ "seed": "qa-brawl",
+ "about": "Grozz's eight weapon blows, each held at three points (wind-up, impact, follow-through), facing west, on a cleared bit of street. Rendering only; grozz-weapons.json plays the real blows.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; try{sc.closeSheet()}catch(e){}; return 'ok'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('hammer','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged hammer'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "hammer-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "hammer-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "hammer-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('wrench','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged wrench'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "wrench-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "wrench-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "wrench-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('brick','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged brick'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "brick-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "brick-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "brick-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('bottle','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged bottle'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "bottle-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "bottle-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "bottle-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pint_glass','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged pint_glass'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "pintglass-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "pintglass-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "pintglass-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('chair','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged chair'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "chair-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "chair-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "chair-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pool_cue','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged pool_cue'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "poolcue-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "poolcue-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "poolcue-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('corner_flag','hand'); pc.facing=Math.PI; Object.values(sc.s.actors).filter(x=>x.npc&&!x.dead&&Math.hypot(x.x-pc.x,x.y-pc.y)<5).forEach(x=>{x.x+=12}); return 'staged corner_flag'"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.35; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.35 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "cornerflag-35"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.62; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.62 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "cornerflag-62"
+  },
+  {
+   "do": "eval",
+   "js": "const wb=sc.weaponBlow(); if(!wb) return 'no wb'; clearInterval(window.__hold); const lg={dx:-1,dy:0.35,at:0,wb}; window.__hold=setInterval(()=>{lg.at=performance.now()-wb.ms*0.9; sc.lunge.set(sc.pc.id,lg)},16); return 'pose 0.9 '+wb.sheet"
+  },
+  {
+   "do": "wait",
+   "s": 0.12
+  },
+  {
+   "do": "shot",
+   "name": "cornerflag-90"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); sc.lunge.delete(sc.pc.id); return 'free'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('bottle','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).find(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hidden); f.x=pc.x-4; f.y=pc.y+0.5; f.npc.job='fan'; window.__one=f.id; return 'staged throw bottle '+f.id"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; t.x=sc.pc.x-4; t.y=sc.pc.y+0.5; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1200) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); return 'throw '+JSON.stringify(sc.lunge.get(sc.pc.id)&&sc.lunge.get(sc.pc.id).wb)+' hand '+sc.pc.hand"
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "throw-bottle"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('brick','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).find(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hidden); f.x=pc.x-4; f.y=pc.y+0.5; f.npc.job='fan'; window.__one=f.id; return 'staged throw brick '+f.id"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; t.x=sc.pc.x-4; t.y=sc.pc.y+0.5; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1200) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); return 'throw '+JSON.stringify(sc.lunge.get(sc.pc.id)&&sc.lunge.get(sc.pc.id).wb)+' hand '+sc.pc.hand"
+  },
+  {
+   "do": "wait",
+   "s": 0.25
+  },
+  {
+   "do": "shot",
+   "name": "throw-brick"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')"
+  }
+ ]
+}

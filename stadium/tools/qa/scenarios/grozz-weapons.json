@@ -1,0 +1,593 @@
+{
+ "name": "grozz-weapons",
+ "seed": "qa-brawl",
+ "about": "Grozz's own weapon blows (owner, 5 Dec: 'no unique animations... it should feel different or weightier'): each of the eight held at the wind-up and at the blow, then one played through with its frames recorded.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; try{sc.closeSheet()}catch(e){}; return 'ok'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('hammer','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'hammer at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('hammer','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'hammer at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "hammer-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "hammer-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('wrench','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'wrench at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('wrench','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'wrench at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "wrench-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "wrench-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('brick','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'brick at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('brick','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'brick at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "brick-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "brick-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('bottle','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'bottle at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('bottle','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'bottle at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "bottle-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "bottle-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pint_glass','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'pint_glass at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pint_glass','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'pint_glass at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "pintglass-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "pintglass-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('chair','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'chair at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('chair','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'chair at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "chair-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "chair-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pool_cue','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'pool_cue at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('pool_cue','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'pool_cue at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "poolcue-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "poolcue-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('corner_flag','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'corner_flag at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; pc.heldBy=undefined; pc.downUntil=0; pc.knock=undefined; pc.effects.ko=0; return 'up'"
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; if(!window.__staged){sc.cycleZoom(); pc.x=-8; pc.y=77.5; window.__staged=1} Object.values(sc.s.actors).filter(x=>x.npc&&['police','patrol','turnstile','armed','chief','doorguard','mounted','gateguard','pitchsteward','corridor','warden'].includes(x.npc.job)&&Math.abs(x.x-pc.x)<200).forEach(x=>{x.x+=300;}); pc.heldBy=undefined; sc.s.stadium.heat=0; if(pc.hand){const it=sc.s.items[pc.hand]; it.loc={k:'gone'}; pc.hand=null}; window.__give('corner_flag','hand'); pc.facing=Math.PI; const f=Object.values(sc.s.actors).filter(x=>x.npc&&x.npc.job==='fan'&&!x.dead&&!x.hiddenIn&&!x.female&&x.downUntil<=sc.s.tick&&Math.hypot(x.x-pc.x,x.y-pc.y)>3).sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0]; f.x=pc.x-1.2; f.y=pc.y+0.6; f.npc.staged=sc.s.tick+60*40; f.npc.goal=null; f.npc.path=[]; f.vx=f.vy=0; f.facing=0; window.__one=f.id; return 'corner_flag at '+f.name"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "js": "sc.hands.setCombat(true); const t=sc.s.actors[window.__one]; window.__rec=[]; const t0=performance.now(); const g=()=>{const sp=sc.spritePool.get(sc.pc.id); if(sp){const k=sp.texture.key.split('-').pop()+':'+sp.frame.name; const l=window.__rec[window.__rec.length-1]; if(!l||l[0]!==k) window.__rec.push([k,Math.round(performance.now()-t0)])} if(performance.now()-t0<1400) requestAnimationFrame(g)}; requestAnimationFrame(g); sc.hands.swing(t); const lg=sc.lunge.get(sc.pc.id); window.__lg=lg; return 'blow '+JSON.stringify(lg&&lg.wb)"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.45; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.45'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "cornerflag-up"
+  },
+  {
+   "do": "eval",
+   "js": "const lg=window.__lg; if(!lg||!lg.wb) return 'no blow'; clearInterval(window.__hold); window.__hold=setInterval(()=>{lg.at=performance.now()-lg.wb.ms*0.86; sc.lunge.set(sc.pc.id,lg)},16); return 'hold 0.86'"
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "shot",
+   "name": "cornerflag-down"
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__hold); return 'free'"
+  },
+  {
+   "do": "wait",
+   "s": 0.8
+  },
+  {
+   "do": "eval",
+   "js": "const a=sc.s.actors[window.__one]; return 'seq '+window.__rec.map(r=>r[0]+'@'+r[1]).join(' ')+' | down '+(a.downUntil>sc.s.tick)+' dead '+!!a.dead"
+  }
+ ]
+}

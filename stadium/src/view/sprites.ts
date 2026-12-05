@@ -538,7 +538,9 @@ export class SpriteBank {
       }
       cx.putImageData(img, 0, 0);
     }
-    dressHead(cx, cv, sheet, rc, cellOf(base));
+    // (Grozz's weapon blows are drawn bald already, and the weapon is often the highest thing in the frame: what is
+    // painted on the top of a head would go on the hammer. A wig or a stick-on face is off for the half-second of one.)
+    if (!/^w(hammer|wrench|brick|bottle|glass|chair|cue|flag)$/.test(sheet)) dressHead(cx, cv, sheet, rc, cellOf(base));
     if (rc.blood) spatter(cx, cv, cellOf(base), sheet);
     return cv;
   }

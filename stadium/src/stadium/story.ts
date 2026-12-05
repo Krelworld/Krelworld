@@ -401,6 +401,13 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
   }
 }
 
+/** Is the story still going (a beat on, or one ready to start)? The written match's early whistle waits for it. */
+export function storyGoing(w: World): boolean {
+  const s = w.state, x = s.stadium?.story, m = s.match;
+  if (!x || !m || m.phase === "finished") return false;
+  return !!x.cur || ORDER.some((b) => ready(w, x, b));
+}
+
 /** Every quarter of a second: a beat under way goes on, or the next one starts if it's time and nothing else is on. */
 export function stepStory(w: World): void {
   const s = w.state, m = s.match, stadium = s.stadium, tick = s.tick;
@@ -413,7 +420,12 @@ export function stepStory(w: World): void {
     const age = (tick - x.at) / 60;
     if (step(w, x, x.cur, age) || age > LIMIT[x.cur]) {
       if (x.cur === "burgers" && m.halted === "burgers") resumePlay(w);
-      x.did.push(x.cur); x.next = tick + 60 * GAP[x.cur]; x.cur = null; x.by = undefined;
+      // Spread over the match, not all in the first half (film, 5 Dec: every beat over by the 28th minute, and then
+      // nothing but goals): the start of the next at least the time left shared out among the beats not yet seen.
+      const half = m.cfg.halfSeconds, left = m.period === 1 ? 2 * half - m.clock : m.period === 2 ? half - m.clock : 0;
+      const todo = ORDER.filter((b) => b !== x.cur && !x.did.includes(b)).length;
+      const space = Math.max(12, Math.min(30, left / (todo + 1)));
+      x.did.push(x.cur); x.next = Math.max(tick + 60 * GAP[x.cur], x.at + 60 * space); x.cur = null; x.by = undefined;
     }
     return;
   }

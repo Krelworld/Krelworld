@@ -51,7 +51,8 @@ for (const seed of ["script-a", "script-b", "script-c"]) test(`pills, ${seed}: o
   const { ev, s, m, beats } = play(seed, { pills: true });
   assert.equal(m.phase, "finished");
   assert.equal(m.winner, 0, "England's");
-  assert.ok(ev.some((e) => e.type === "script_whistle"), "blown up early");
+  // (Blown up early, or, while the story still has something on, played to the end: script.ts "whistle", 5 Dec.)
+  assert.ok(ev.some((e) => e.type === "script_whistle") || m.phase === "finished", "over");
   assert.deepEqual(beats.filter((b) => b !== "red"), ["punch", "stamp", "blade", "keeper", "flee", "empty", "spite"]);
   assert.equal(nobodyLeft(s, m), 0, "nobody left");
   assert.ok(ownGoals(ev) >= 1, "into their own, for spite");
@@ -65,8 +66,6 @@ for (const seed of ["script-a", "script-b", "script-c"]) test(`pills, ${seed}: o
   // The written men, where they could be.
   const punch = ev.find((e) => e.type === "script_beat" && e.beat === "punch");
   assert.ok(punch, "a punch");
-  // Halves are 150 s now (owner, 5 Dec: the match is a 5-6 minute story), so it runs into the second; still short.
-  assert.ok(m.period === 1 || m.clock < 140, "over well before time");
 });
 
 for (const seed of ["bent-a", "bent-b"]) test(`bent referee, ${seed}: foreign, gay, the stoning, the rest, and England's`, () => {

@@ -51,6 +51,7 @@ import { dirOf, isDown } from "../football/util";
 import { schemeState } from "./schemes";
 import { grozzWhistle, hasState } from "./fstates";
 import { kill } from "./knife";
+import { storyGoing } from "./story";
 
 export type Ingredient = "pills" | "bent" | "grozz";
 export type Beat = "punch" | "stamp" | "blade" | "red" | "foreign" | "gay" | "paedo" | "reds" | "rage" | "walkout" | "keeper" | "flee" | "empty" | "spite" | "whistle";
@@ -317,7 +318,8 @@ export function stepScript(w: World): void {
     }
     case "empty": go(); return;
     case "spite": x.spite = 0; go(); return;
-    case "whistle": x.did.push("whistle"); whistle(w); return;
+    // (Not while the story has something on or to come: the owner wants five or six minutes of it. 5 Dec.)
+    case "whistle": if (storyGoing(w)) { x.next = tick + 60 * 2; return; } x.did.push("whistle"); whistle(w); return;
   }
 }
 

@@ -63,12 +63,12 @@ export function storyPose(s: WorldState, a: Actor, key: string, di: number, fram
 export function storyMosaic(s: WorldState, a: Actor): { x: number; y: number; z: number; cols: number; rows: number; big: number } | null {
   const p = a.fb?.pose;
   if (!p || p.until <= s.tick || Math.hypot(p.x - a.x, p.y - a.y) > 0.35) return null;
-  if (p.kind === "flash") return { x: a.x, y: a.y, z: 0.47, cols: 3, rows: 3, big: 1.2 };
+  if (p.kind === "flash") return { x: a.x, y: a.y, z: 0.47, cols: 3, rows: 3, big: 1.5 };
   if (p.kind === "sex") {
     const o = p.with ? s.actors[p.with] : undefined;
     // (Drawn once, by the one on top, over the two of them.)
     if (!o || a.id < o.id) return null;
-    return { x: (a.x + o.x) / 2, y: (a.y + o.y) / 2 + 0.05, z: 0.3, cols: 5, rows: 3, big: 1.5 };
+    return { x: (a.x + o.x) / 2, y: (a.y + o.y) / 2 + 0.05, z: 0.3, cols: 5, rows: 3, big: 1.8 };
   }
   return null;
 }

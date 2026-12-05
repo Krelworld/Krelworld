@@ -352,6 +352,8 @@ export class StadiumScene extends Phaser.Scene {
       this.decalG.destroy(); this.decalG = G(st.paint({ mode: "flat", persistent: true, order: 2.6 }));
       this.pg = st.paint({ mode: "up", auto: true, order: 5 });
       this.pgAir = st.paint({ mode: "up", auto: true, order: 5.4 });
+      // The broadcaster's mosaic: over everything, as on the telly (in the world it sat behind the man it covered).
+      this.pgTop = st.paint({ mode: "up", auto: true, order: 6.5, always: true });
       this.ringG = st.paint({ mode: "flat", auto: true, order: 3.2 });
       const fx = this.fx as unknown as { ground: Phaser.GameObjects.Graphics; air: Phaser.GameObjects.Graphics };
       fx.ground.destroy(); fx.air.destroy();
@@ -4034,14 +4036,18 @@ export class StadiumScene extends Phaser.Scene {
       // mosaic over it, bigger than Grozz's. (storyView.ts.)
       const mz = a.fb?.pose ? storyMosaic(this.s, a) : null;
       if (mz) things.push({ d: a.y + 0.0005, x: a.x, y: a.y, draw: () => {
-        const band = shortsDown(a), q = Math.max(2, Math.round(P.S * 0.045 * mz.big)), cx = Math.round(P.sx(mz.x, mz.y)), cy = Math.round(P.sy(mz.x, mz.y, mz.z));
+        // (In 3D, on its own layer over everything: in the world it was behind his own sprite and never seen. Film, 5 Dec.)
+        const top = this.pgTop, mg = (top as unknown as Phaser.GameObjects.Graphics | null) ?? g;
+        if (top) top.at(mz.x, mz.y, 0.06);
+        // (The stood-up sprites in 3D come out taller than these heights: measured off the film, 5 Dec.)
+        const k = top ? 1.45 : 1, band = shortsDown(a), q = Math.max(3, Math.round(P.S * 0.05 * mz.big)), cx = Math.round(P.sx(mz.x, mz.y)), cy = Math.round(P.sy(mz.x, mz.y, mz.z * k));
         if (band !== null) {
-          // Bare legs where the shorts were, and the shorts in a ring at his ankles.
-          const lw = Math.round(P.S * 0.26), top = Math.round(P.sy(a.x, a.y, 0.5)), knee = Math.round(P.sy(a.x, a.y, 0.22)), ank = Math.round(P.sy(a.x, a.y, 0.07));
-          g.fillStyle(0xd99a7e, 1).fillRect(cx - Math.round(lw / 2), top, lw, Math.max(2, knee - top));
-          g.fillStyle(band, 1).fillRect(cx - Math.round(lw * 0.65), ank - Math.max(2, Math.round(P.S * 0.05)), Math.round(lw * 1.3), Math.max(3, Math.round(P.S * 0.07)));
+          // Bare legs where the shorts were (waist to knee), and the shorts in a ring at his ankles.
+          const lw = Math.round(P.S * (top ? 0.5 : 0.32)), hip = Math.round(P.sy(a.x, a.y, top ? 0.84 : 0.52)), knee = Math.round(P.sy(a.x, a.y, top ? 0.47 : 0.22)), ank = Math.round(P.sy(a.x, a.y, 0.07));
+          mg.fillStyle(0xd99a7e, 1).fillRect(cx - Math.round(lw / 2), hip, lw, Math.max(2, knee - hip));
+          mg.fillStyle(band, 1).fillRect(cx - Math.round(lw * 0.65), ank - Math.max(2, Math.round(P.S * 0.05)), Math.round(lw * 1.3), Math.max(3, Math.round(P.S * 0.07)));
         }
-        this.mosaic(g, cx, cy, q, mz.cols, mz.rows, Math.floor(tick / 6));
+        this.mosaic(mg, cx, cy, q, mz.cols, mz.rows, Math.floor(tick / 6));
       } });
       // Out cold: little stars going round; the dead lie still in their own blood.
       if (knockedOut(this.w, a) && !a.dead) things.push({ d: a.y + 0.0003, x: a.x, y: a.y, draw: () => {
@@ -4889,7 +4895,7 @@ export class StadiumScene extends Phaser.Scene {
   drop3D(): void {
     const st = this.stage;
     if (!st) return;
-    this.stage = null; this.pg = this.pgAir = this.ringG = null;
+    this.stage = null; this.pg = this.pgAir = this.pgTop = this.ringG = null;
     this.bank.holdGL(true);
     try { st.dispose(); } catch (e) { console.warn(e); }
     delete (window as any).__stage;
@@ -4913,7 +4919,7 @@ export class StadiumScene extends Phaser.Scene {
   /** The Three world under this canvas, when the switch is on and the browser can do it. */
   stage: Stage3D | null = null;
   /** In 3D: where things draw the marks they wear (hats, stars, rubble), what floats in the air, and rings on the ground. */
-  pg: Paint3D | null = null; pgAir: Paint3D | null = null; ringG: Paint3D | null = null;
+  pg: Paint3D | null = null; pgAir: Paint3D | null = null; pgTop: Paint3D | null = null; ringG: Paint3D | null = null;
   stageVenue = "";
   insNow = false;
   outdoorsNow = true;

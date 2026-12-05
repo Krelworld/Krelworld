@@ -37,6 +37,7 @@ interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: num
 /** The run-up is given up on after this long with no blow (he gives it up himself after six seconds, ai.ts). */
 /** The story's beats (stadium/story.ts), and those the speed comes down for. */
 const STORY = /^(anarchy|pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs)$/;
+const STORY_BIG = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|comeout|couple|gibs|invader_shot)$/;
 const STORY_SLOW = /^(mutiny|burgers|flash|brains|comeout|couple|invader_shot|gibs)$/;
 const RUN_MS = 6200;
 /** Pulling back from a shot; then the ball's picture widening out from the middle width. */
@@ -215,7 +216,10 @@ export class Broadcast {
     // to the VAR room, over the shot of what VAR is looking at: those two take the picture whatever is on.)
     // (And VAR's look at a killing, once whatever is on has been up a moment: a second killing's shot held the picture
     // and the look waited, timed out, and the lines and the referee at the monitor were never seen. Critic, 5 Dec.)
-    const over = k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
+    // (The story's big beats over anything but a goal or another of them, once what's on has been up a moment: the stamps
+    // and stabbings came one on another and the manager, the kiss, the mutiny were never on screen. Film, 5 Dec.)
+    const storyOver = STORY_BIG.test(k) && !!plan && !STORY.test(plan.key) && !GOAL.test(plan.key) && now - plan.from >= 2500;
+    const over = storyOver || k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
     if (plan && !goal && !over && (mine(e.by) || mine(e.on) || mine(who))) {
       // VAR on it: the body, the man who did it (if he has gone off somewhere), the body again, for the whole look;
       // the verdict over the body. The same shot carries on. (Critic, 3 Dec: "15-20 s of a static wide shot with the
@@ -416,7 +420,7 @@ export class Broadcast {
     }
     // (Then the story's, while still fresh: twelve seconds.)
     while (this.storyQ.length && now - this.storyQ[0].at > 12000) this.storyQ.shift();
-    if (!this.late && this.storyQ.length && (this.plan ? this.plan.rank < 5 && now - this.plan.from >= MIN_ON : now >= this.quietUntil)) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
+    if (!this.late && this.storyQ.length && (this.plan ? (this.plan.rank < 5 && now - this.plan.from >= MIN_ON) || (!STORY.test(this.plan.key) && !GOAL.test(this.plan.key) && now - this.plan.from >= 2500) : now >= this.quietUntil)) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
     const p = this.plan;
     if (!p) {
       // The way back: pull out from where it was, then the ball at a middle width, widening.

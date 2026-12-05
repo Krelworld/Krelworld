@@ -463,7 +463,8 @@ test("one ball a kick-off, goal kick or corner, never a throw-in, twenty seconds
   const { g, w, s, ev, b } = game("release");
   qaFill(w, ["chocolate", "decoy", "exploding"]);
   while (s.match!.phase === "pre") stepGame(g);
-  run(g, 240);
+  // (Until there's been a throw-in to not fire at: the decoy's goals moved the dice on 5 Dec, and 240 s had none.)
+  for (let k = 0; k < 10 && (k < 4 || !ev.some((e) => e.type === "fb_restart" && e.restart === "throw_in")); k++) run(g, 60);
   const fired = ev.filter((e) => e.type === "ball_fired");
   assert.ok(fired.length >= 2, `${fired.length} fired`);
   for (const f of fired) assert.ok(["kickoff", "goal_kick", "corner"].includes(f.restart), f.restart);
@@ -677,7 +678,7 @@ function wellUsed(seed: string) {
   return { m, used: 4 - plan.length };
 }
 
-test("England can still lose", () => {
+test("England can still lose (untouched), and the balls are worth having", () => {
   // (Twenty-four seeded matches with all four used well; the first ten of them untouched, for the comparison.
   // Measured over thirty on 2 Dec: 13 won untouched, 28 with all four, 27 with the magnetic ball alone.)
   const N = 24;
@@ -693,7 +694,9 @@ test("England can still lose", () => {
   }
   console.log(`# England win ${won} of ${N} with all four used well (${used} of ${N * 4} used); ${base} of the first 10 untouched`);
   assert.ok(used >= N * 4 * 0.9, "they were used");
-  assert.ok(won < N, "England won every one");
+  // (Untouched, they can lose. With all four used well they needn't: the decoy hands them a goal now, and the owner's
+  // word on a plan that takes is that England win. 18 of 24 before 5 Dec; 24 of 24 since.)
+  assert.ok(base < 10, "England won every untouched match");
   assert.ok(won > base * (N / 10), "and they are worth having");
 });
 

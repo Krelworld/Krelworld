@@ -10,12 +10,15 @@ import type { World } from "../core/world";
 import type { Actor } from "../core/types";
 import { registerVerb } from "../core/verbs";
 import { areaAt, SPOTS } from "./layout";
-import { say } from "./npc";
+import { say as say0 } from "./npc";
 import { inDrag } from "./roles";
+
+/** Said to her: it's the scene, so it gets the bubble (the view's text budget counts a line said to Grozz). */
+const say = (w: World, a: Actor, text: string, secs = 3.5): void => { say0(w, a, text, secs); if (a.npc) a.npc.told = w.state.tick + Math.round(secs * 60); };
 
 export interface Lure { ref: string; until: number; phase: "walk" | "count" | "done"; countAt?: number; farAt?: number }
 
-const LURE_SECS = 120, COUNT_SECS = 16, LOSE_AT = 12;
+const LURE_SECS = 120, COUNT_SECS = 20, LOSE_AT = 12;
 /** Where he stands in his room to count: facing the far wall, his back to the door. */
 const WALL = () => ({ x: SPOTS.refRoom.x + 2.4, y: SPOTS.refRoom.y - 2.6 });
 
@@ -48,7 +51,12 @@ export function lureGoal(w: World, a: Actor): { x: number; y: number } | null {
   if (a.off && lured(w) && !lured(w, a)) return { x: SPOTS.tunnelTop.x - 1 + (a.off.line > 0 ? 0 : 1.6), y: SPOTS.tunnelTop.y - 5 };
   if (!lured(w, a)) return null;
   const l = w.state.stadium!.lure!;
-  return l.phase === "count" ? WALL() : SPOTS.refRoom;
+  if (l.phase === "count") return WALL();
+  // (A gentleman: he waits for her when she's dropped behind, and looks round.)
+  const pc = w.state.actors[w.state.stadium!.pc];
+  const toRoom = (p: { x: number; y: number }) => Math.hypot(p.x - SPOTS.refRoom.x, p.y - SPOTS.refRoom.y);
+  if (pc && Math.hypot(pc.x - a.x, pc.y - a.y) > 2.6 && toRoom(pc) > toRoom(a) && toRoom(a) > 1) { a.facing = Math.atan2(pc.y - a.y, pc.x - a.x); return { x: a.x, y: a.y }; }
+  return SPOTS.refRoom;
 }
 
 export function installLure(): void {
@@ -102,7 +110,7 @@ export function stepLure(w: World): void {
   const w0 = WALL();
   if (Math.hypot(ref.x - w0.x, ref.y - w0.y) < 0.4) ref.facing = Math.atan2(-1, 0.4);
   const n = Math.floor((tick - l.countAt!) / (60 * COUNT_SECS / 10)) + 1;
-  if (ref.npc && (tick - l.countAt!) % Math.round(60 * COUNT_SECS / 10) === 0 && n >= 2 && n <= 9) ref.npc.bubble = { text: ["", "", "Two...", "Three...", "Four...", "Five...", "Six...", "Seven...", "Eight...", "Nine..."][n], until: tick + 70 };
+  if (ref.npc && (tick - l.countAt!) % Math.round(60 * COUNT_SECS / 10) === 0 && n >= 2 && n <= 9) { ref.npc.bubble = { text: ["", "", "Two...", "Three...", "Four...", "Five...", "Six...", "Seven...", "Eight...", "Nine..."][n], until: tick + 70 }; ref.npc.told = tick + 70; }
   if (tick - l.countAt! >= 60 * COUNT_SECS) {
     ref.facing = Math.atan2(pc.y - ref.y, pc.x - ref.x);
     end(inRoom(pc) ? "Ten. Ready or n... You're a bloke. Out. OUT!" : "Ten. Darling? Oh, for God's sake.");

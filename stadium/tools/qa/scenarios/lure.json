@@ -1,0 +1,147 @@
+{
+ "name": "lure",
+ "seed": "qa-lure",
+ "about": "In the frock and wig, inside: chat the referee up at the tunnel mouth, walk with him to his room, stab him in the back while he counts, then become him.",
+ "everyMs": 2000,
+ "maxShots": 60,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const s=sc.s, pc=sc.pc; pc.x=0; pc.y=41; s.stadium.admitted=true; window.__fast(20); const d=window.__give('dress','hand'); sc.run({label:'Wear',priority:1,action:{verb:'wear',actor:pc.id,item:d}}); const w=window.__give('long_wig','hand'); sc.run({label:'Wear',priority:1,action:{verb:'wear',actor:pc.id,item:w}}); window.__give('knife','pocket'); const r=s.actors[s.match.officials.referee]; pc.x=r.x+2.5; pc.y=r.y-0.3; return 'ref at '+r.x.toFixed(1)+','+r.y.toFixed(1)+' phase '+s.match.phase",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "by-the-tunnel"
+  },
+  {
+   "do": "eval",
+   "js": "return sc.opts.slice(0,5).map(o=>o.priority.toFixed(0)+':'+o.label).join(' | ')"
+  },
+  {
+   "do": "option",
+   "match": "Chat up the referee"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "shot",
+   "name": "chatted-up"
+  },
+  {
+   "do": "walk",
+   "x": 0.3,
+   "y": -36,
+   "r": 1.2,
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "tunnel"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": -46,
+   "r": 1.2,
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "corridor"
+  },
+  {
+   "do": "walk",
+   "x": -0.6,
+   "y": -53,
+   "r": 1.0,
+   "max": 20
+  },
+  {
+   "do": "until",
+   "event": "lure_count",
+   "max": 30
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "counting"
+  },
+  {
+   "do": "walk",
+   "x": 1.6,
+   "y": -55.0,
+   "r": 0.6,
+   "max": 10
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "behind-him"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, r=s.actors[s.match.officials.referee], pc=sc.pc; return 'phase='+(s.stadium.lure&&s.stadium.lure.phase)+' d='+Math.hypot(r.x-pc.x,r.y-pc.y).toFixed(1)+' pcxy='+pc.x.toFixed(1)+','+pc.y.toFixed(1)+' n='+sc.opts.length+' '+sc.opts.slice(0,4).map(o=>o.priority.toFixed(0)+':'+o.label).join(' | ')"
+  },
+  {
+   "do": "option",
+   "match": "in the back"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "stab"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, r=s.actors[s.match.officials.referee]; return 'dead='+r.dead+' wanted='+s.stadium.wanted.length+' held='+!!sc.pc.heldBy"
+  },
+  {
+   "do": "option",
+   "match": "Become"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "become"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "as-him"
+  },
+  {
+   "do": "eval",
+   "js": "return 'head='+(sc.pc.worn.head&&sc.s.items[sc.pc.worn.head].def)+' outer='+(sc.pc.worn.outer&&sc.s.items[sc.pc.worn.outer].def)+' wanted='+sc.s.stadium.wanted.length"
+  }
+ ]
+}

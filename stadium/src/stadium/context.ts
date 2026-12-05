@@ -209,9 +209,6 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
       if (!s.stadium!.admitted && !(gateNear(pc) && canGoThrough(w, pc, gateNear(pc)!))) push(roleCan(appearance(s, pc).role, "arrest") ? `Flash the uniform: "Police. Let me through."` : `Flash the vest: "I'm working"`, 86 - d, { verb: "colleague", ...base, target: { k: "actor", id: a.id } });
     }
     if (canLure(w, pc, a)) push(`Chat up the referee`, 66 - d, { verb: "lure", ...base, target: { k: "actor", id: a.id } });
-    // (His back to her, counting to ten: the one thing to do, on the big button.)
-    if (counting(w, a) && d < 2.4) { const blade = [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).find((i) => i && hasProp(i, "sharp"));
-      push(blade ? `Stab the referee in the back` : `Take the referee down from behind`, 74, { verb: "strike", ...base, arg: blade ? "backstab" : "takedown", target: { k: "actor", id: a.id } }); }
     if (n && isWoman(a)) push(`Leer at ${name}`, 2, { verb: "lech", ...base, target: { k: "actor", id: a.id } });
     if (n && hasWord(w, pc, a)) push(`Talk to ${name}`, (n.job === "fan" ? 12 : n.job === "local" ? 25 : 40) - d, { verb: "talk", ...base, target: { k: "actor", id: a.id } });
     // (Never the big button on the pitch: a player or a referee has the game to play or run, and "Offer money" was what
@@ -239,6 +236,10 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     push(label, windup ? 60 : sneak && isSecurity(a) ? 30 : -1, { verb: "strike", ...base, ...(sneak && !windup ? { arg: "takedown" } : {}), target: { k: "actor", id: a.id } });
   }
 
+  // (His back to her, counting to ten (lure.ts): the one thing to do, on the big button, anywhere in his room.)
+  { const l = s.stadium!.lure, r = l ? s.actors[l.ref] : undefined;
+    if (r && counting(w, r) && areaAt(pc.x, pc.y).id === areaAt(r.x, r.y).id) { const blade = [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).find((i) => i && hasProp(i, "sharp"));
+      push(blade ? `Stab the referee in the back` : `Take the referee down from behind`, 74, { verb: "strike", ...base, arg: blade ? "backstab" : "takedown", target: { k: "actor", id: r.id } }); } }
   // Dressed as the referee, on the pitch: make some decisions.
   if (roleCan(appearance(s, pc).role, "rule") && areaAt(pc.x, pc.y).pitch) {
     // (The same man while he stays within reach: the button changed its name seven times in seventy seconds and

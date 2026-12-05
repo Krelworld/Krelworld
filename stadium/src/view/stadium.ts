@@ -69,6 +69,7 @@ import { RAID } from "../football/varraid";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
 import { inDrag as inDragSim } from "../stadium/drag";
+import { lured } from "../stadium/lure";
 import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
@@ -1791,7 +1792,8 @@ export class StadiumScene extends Phaser.Scene {
     // In a frock or the long wig: now and then, under his breath, what it's doing for him (owner, 4 Dec). His own
     // voice; each line once a match, the first a quarter of a minute in, then about a minute apart; never over a line.
     if (this.dragFor !== this.game2) { this.dragFor = this.game2; this.dragSaid = new Set(); this.dragSince = 0; }
-    if (this.inDrag() && !this.callOn && !this.sheetKind && !pc.heldBy && !this.inTrouble() && !this.cine) {
+    // (Not while the referee has her on his arm, lure.ts: his lines are the scene.)
+    if (this.inDrag() && !this.callOn && !this.sheetKind && !pc.heldBy && !this.inTrouble() && !this.cine && !lured(this.w)) {
       if (!this.dragSince) this.dragSince = now;
       const pool = (PC_LINES.drag ?? []).filter(([t]) => !this.dragSaid.has(t));
       if (pool.length && now - this.dragSince > 15000 && now - this.dragAt > 60000 && now - this.lastBark > 6000 && !(this.pcLine && this.pcLine.until > now)) {

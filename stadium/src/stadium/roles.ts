@@ -284,7 +284,7 @@ export function escorted(w: World, t: Actor): boolean {
   const s = w.state, st = s.stadium, l = st?.lure;
   if (!st || !l || t.id !== st.pc || l.phase === "done" || l.until <= s.tick) return false;
   const ref = s.actors[l.ref];
-  return !!ref && !ref.dead && ref.downUntil <= s.tick && Math.hypot(ref.x - t.x, ref.y - t.y) < 4.5;
+  return !!ref && !ref.dead && ref.downUntil <= s.tick && Math.hypot(ref.x - t.x, ref.y - t.y) < 12; // (the man on the door saw them go through together)
 }
 
 export function outOfPlace(w: World, t: Actor, area: { id: string; access: Access; pitch?: boolean }, viewer?: Actor): number {

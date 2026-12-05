@@ -39,13 +39,16 @@ export function say(w: World, a: Actor, text: string, seconds = 3.5): void {
   // in certain alert situations"). A shout isn't heard again from anyone for twelve seconds, any other line
   // for four; the second man keeps his mouth shut and his body says it. Whatever asks, however often.
   if (PACE.calm && text.length > 2) {
-    // (Said to nobody in particular, a line waits four minutes: a steward said "Stay in your seat, please" sixteen
-    // times in one match. Critic, 3 Dec. Said to Grozz's face, an answer can come again: he asked.)
+    // (Said to nobody in particular, a line is said once: a steward said "Stay in your seat, please" sixteen times in
+    // one match. Critic, 3 Dec. Said to Grozz's face, an answer can come again: he asked.)
     const st = w.state.stadium!, at = (st.saidAt ??= {}), tick = w.state.tick, last = at[text], pc = w.state.actors[st.pc];
     const toHim = !!pc && Math.hypot(pc.x - a.x, pc.y - a.y) < 2.5;
-    if (last !== undefined && tick - last < (toHim ? (text.endsWith("!") ? 720 : 240) : 14400)) return;
+    // (Critic, 5 Dec: the drayman's two lines and the lads off for a slash came round twice in a twelve-minute run.
+    // Now: to nobody, once a match; to his face, a shout again after 12 s, anything else after five minutes.)
+    // (A shout from further off, "Oi!", is a chase going on: it can come again after four minutes, as before.)
+    const shout = text.endsWith("!");
+    if (last !== undefined && (toHim ? tick - last < (shout ? 720 : 18000) : !shout || tick - last < 14400)) return;
     at[text] = tick;
-    if (tick % 64 === 0) for (const k in at) if (tick - at[k] > 14400) delete at[k];
   }
   a.npc.bubble = { text, until: w.state.tick + Math.round(seconds * 60) };
   w.bus.emit({ type: "say", t: w.state.tick, by: a.id, text });

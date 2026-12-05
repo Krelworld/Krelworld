@@ -524,7 +524,7 @@ export class StadiumScene extends Phaser.Scene {
   /** A new match day. `kickoffAt`: seconds from getting off the coach to kick-off (the quick start's day is a minute). */
   newGame(campaign: Campaign = newCampaign(), kickoffAt = 540) {
     this.quickPending = false; this.hideDead?.(); this.hl.reset(); document.querySelector("#intro .goals2 li")?.classList.remove("done");
-    this.htSkipped = false; // (a new match has its own half-time to skip: it was skipped once in a sitting, and never again)
+    this.htSkipped = false; this.koSkipped = false; // (a new match has its own half-time to skip: it was skipped once in a sitting, and never again)
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     setPace({ kickoffAt, calm: true, soft: true });
@@ -715,6 +715,7 @@ export class StadiumScene extends Phaser.Scene {
     if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
     // Kev's plan (guide.ts, owner's plan 5 Dec): the first play on this phone is walked down the pipe route; from the
     // second, Kev asks how he's doing it, after the HUD is in. Not on a Quick start (straight to the match).
+    (window as unknown as { __qaNext?: () => unknown }).__qaNext = () => nextStep(this.w); // (QA films follow the line)
     let askPlan = false;
     if (!this.quickPending) {
       let plays = 0;
@@ -2206,7 +2207,7 @@ export class StadiumScene extends Phaser.Scene {
       // (And the skip ends here, the frame its phase does, not in the HUD's check: that runs on every sixth tick, and a
       // skip that had stopped stepping on any other tick stood still for good. Filmed, 4 Dec: the second half's restart
       // frozen at 16x until the watchdog.)
-      if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === this.skipPhase) { stepGame(this.game2); ann.tick(); this.applyInput(); } if (this.skipping && (this.s.match?.phase !== this.skipPhase || st.ending)) this.stopSkip(); }
+      if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = 3000, ms = 60 /* (a skip is a cut: at 24 ms a frame it took two minutes. Critic, 5 Dec.) */; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === this.skipPhase) { stepGame(this.game2); ann.tick(); this.applyInput(); } if (this.skipping && (this.s.match?.phase !== this.skipPhase || st.ending)) this.stopSkip(); }
       // (A written match between its moments: sat watching, the clock runs on at three times whatever he chose, and comes
       // back down a few seconds before the next thing. Owner's brother, 5 Dec: "the match was way too long". script.ts.)
       else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow * (this.pc?.seated && scriptQuiet(this.w) ? 3 : 1)) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
@@ -6425,6 +6426,9 @@ export class StadiumScene extends Phaser.Scene {
       // Half-time, sat watching: two and a half minutes of an empty pitch (the match audit, 4 Dec). It goes by at the
       // skip's speed by itself, once; a tap stops it, for anyone who stayed sat to plan the second half.
       { const m0 = this.s.match; if (m0 && m0.phase === "break" && m0.period === 1 && pc.seated && !this.htSkipped && !this.sceneOn && !this.broadcast.on && !this.pausers().length) { this.htSkipped = true; this.skipToKickoff(); } }
+      // Guided, in and sat down before kick-off: nothing left on the plan, so on to the whistle (critic, 5 Dec: four
+      // minutes stood waiting). Once; a tap stops it.
+      { const m0 = this.s.match; if (m0 && m0.phase === "pre" && pc.seated && st.flags.guided && !this.koSkipped && !this.sceneOn && !this.broadcast.on && !this.pausers().length) { this.koSkipped = true; this.skipToKickoff(); } }
       if (this.sheetKind === "more") this.openMore();
     }
   }
@@ -6515,6 +6519,9 @@ export class StadiumScene extends Phaser.Scene {
     this.log.push({ text, src });
     if (this.log.length > 30) this.log.shift();
     if (!show) return;
+    // (The booth's line is not written over a cut-away's caption, which is the one piece of writing and says it
+    // sooner; nor under the skip strap. Critic, 5 Dec: "A kick at an opponent" under "STAMPS ON PEPINO'S HEAD".)
+    if (src === "Commentary" && (this.skipping || (!!this.cine && !!$("cineCap").textContent))) return;
     // (A small line is not shown over a fight: it is in the log. The fight film, 4 Dec, had the tannoy card, a bubble,
     // a toast and a popup on one frame.)
     if (this.hands?.fighting) { const n = (this.hintWaits.get("say:" + text) ?? 0) + 1; this.hintWaits.set("say:" + text, n); if (big && n <= 6) setTimeout(() => this.say(text, src, big, show, ms, key), 1500); else this.hintWaits.delete("say:" + text); if (big && n <= 6) this.log.pop(); return; }
@@ -6603,6 +6610,7 @@ export class StadiumScene extends Phaser.Scene {
   /** The phase a skip runs through: before kick-off, or the half-time break. */
   skipPhase: string = "pre";
   htSkipped = false;
+  koSkipped = false;
   skipToKickoff(): void {
     const m = this.s.match, ht = m?.phase === "break" && m.period === 1;
     if ((m?.phase !== "pre" && !ht) || this.skipping) return;

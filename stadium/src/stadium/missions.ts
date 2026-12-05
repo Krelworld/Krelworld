@@ -159,6 +159,11 @@ export function objectives(w: World): Objective[] {
     const onPitch = !!pc && areaAt(pc.x, pc.y).pitch, whistle = onPitch && roleCan(appearance(s, pc).role, "rule");
     const todo = whistle ? "You've got the whistle. Give England something." : onPitch && pc.fb ? "You're on. Get it in their net." : !meddled(w) ? FIX_HINT : "Do something.";
     winLine = `${sc}. ${lead > 0 ? (whistle ? "Hold on to it. Blow up when you like." : "Hold on to it.") : `${lead === 0 ? "Level." : "Losing."} ${todo}`}`;
+    // (What he did, said while it works: the critic, 5 Dec, saw carnage and an "ENG WIRED" chip and nothing to tie the
+    // one to the other.)
+    const ref = s.actors[m.officials.referee];
+    const cause = whistle ? "" : schemeState(w, "special")?.vars?.got_home ? "England have drunk your powder." : ref?.off?.bent?.team === 0 && !ref.dead ? "The ref's in your pocket." : "";
+    if (cause && lead >= 0) winLine = `${sc}. ${cause}${lead > 0 ? " Hold on to it." : ""}`;
   }
   return [
     { id: "in", icon: "🏟", title: "Get into the ground", done: inNow || (!!pc?.hiddenIn && VENUE.inside(pc.x, pc.y)), line: inLine },

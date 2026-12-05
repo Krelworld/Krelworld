@@ -29,7 +29,7 @@ export const TEAMS: Record<string, TeamDef> = {
   },
   POR: {
     name: "Portugal", short: "POR", colour: 0xb3122a, colour2: 0x0b6b3a, strength: 0.7, formation: "4-3-3",
-    names: ["Costinha", "Canelas", "Diaspora", "Pepino", "Mendonca", "Vitinho", "Nevoeiro", "Bernardim", "Leandro", "Ronaldinho Jr", "Felisberto",
+    names: ["Costinha", "Canelas", "Diaspora", "Pepino", "Mendonca", "Vitinho", "Nevoeiro", "Bernardim", "Leandro", "Bacalhau", "Felisberto",
       "Patricio", "Dalote", "Palhaco", "Otavio", "Ramosa"],
     stars: [9],
   },

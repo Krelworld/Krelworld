@@ -7,7 +7,7 @@ import { nextStep } from "../src/stadium/guide";
 import { KICKOFF_AT, setPace } from "../src/stadium/layout";
 import { schemeState } from "../src/stadium/schemes";
 
-test("the guide: the number, Ricky, the fruit machine when short, the pipes, the ball; then the objectives' own line", () => {
+test("the guide: the number, Ricky, the fruit machine when short, the pipes, a ticket, a seat", () => {
   setPace({ kickoffAt: KICKOFF_AT, calm: true });
   const g = createGame("guide-test"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
   st.flags.guided = 0; assert.equal(nextStep(g.w), null, "unguided: nothing");
@@ -19,22 +19,27 @@ test("the guide: the number, Ricky, the fruit machine when short, the pipes, the
   assert.equal(nextStep(g.w)?.at, null, "no arrow for the phone");
   const p = spawnItem(s, "powder", { k: "pocket", a: pc.id }); if (!pc.pockets.includes(p.id)) pc.pockets.push(p.id);
   pc.money = 20;
-  assert.equal(nextStep(g.w)?.id, "fruit", "short for a ball while still in the pub");
+  assert.equal(nextStep(g.w)?.id, "fruit", "short for a ticket while still in the pub");
   st.flags.fruitKicked = 1;
   assert.equal(nextStep(g.w)?.id, "look", "the pipe takes nothing till he's looked");
   const sp = schemeState(g.w, "special")!; sp.clues.pipes = 1;
   assert.equal(nextStep(g.w)?.id, "pipe");
-  sp.vars.got_home = 1; pc.money = 60;
-  assert.equal(nextStep(g.w)?.id, "ball");
+  assert.ok(nextStep(g.w)?.act?.test("Put in HOME pipe"), "the line's button");
+  sp.vars.got_home = 1; pc.money = 63;
+  assert.equal(nextStep(g.w)?.id, "del", "then a ticket, not a ball first");
   pc.money = 10;
-  assert.ok(["lorry", "bay"].includes(nextStep(g.w)?.id ?? ""), "can't afford a ball, fruit gone: on to getting in, skint");
-  pc.money = 45;
-  assert.ok(["del", "ball"].includes(nextStep(g.w)?.id ?? ""), "or a ticket off Del");
+  assert.ok(["lorry", "bay"].includes(nextStep(g.w)?.id ?? ""), "fruit gone and skint: the lorry");
   const t = spawnItem(s, "ticket", { k: "pocket", a: pc.id }); if (!pc.pockets.includes(t.id)) pc.pockets.push(t.id);
   pc.money = 0;
   assert.equal(nextStep(g.w)?.id, "turnstile");
-  st.admitted = true; pc.money = 60;
-  assert.equal(nextStep(g.w), null, "inside: no guide");
+  pc.money = 60;
+  const b = nextStep(g.w);
+  assert.equal(b?.id, "ball", "a ticket in hand and money over: a ball that helps");
+  assert.match(b!.text, /chocolate/, "named, and not the decoy");
+  st.admitted = true; pc.x = 0; pc.y = 41;
+  assert.equal(nextStep(g.w)?.id, "seat", "in: to a seat");
+  pc.seated = true;
+  assert.equal(nextStep(g.w), null, "sat: nothing more");
 });
 
 test("Kev's plans: bung the ref is a phone call; be the ref is a frock, round to the tunnel, the chat-up, his kit", async () => {

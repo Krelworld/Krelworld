@@ -17,7 +17,7 @@
 //   pills + grozz  punch, stamp, blade, rage, keeper, flee, empty, spite
 // The beats:
 //   PUNCH    Shawcross lamps Vitinho.                      STAMP    Fodder floors Felisberto, and goes back for his head.
-//   BLADE    Bellingham-Smythe has a blade (Grozz's; if not, his own, down his sock) and kills Ronaldinho Jr.
+//   BLADE    Bellingham-Smythe has a blade (Grozz's; if not, his own, down his sock) and kills Bacalhau.
 //   RED      the referee shows him red (the bent one: out of the wrong pocket), and he isn't having it: the referee dies.
 //   FOREIGN  the bent referee sends Diaspora off for being foreign.     GAY  Bernardim, for running like a gay man.
 //   PAEDO    Pepino, "under suspicion": and the crowd stone him to death where he stands. (Owner, 5 Dec.)
@@ -89,7 +89,7 @@ const LIMIT: Record<Beat, number> = { punch: 20, stamp: 25, blade: 25, red: 40, 
 const GAP: Record<Beat, number> = { punch: 12, stamp: 12, blade: 4, red: 8, foreign: 7, gay: 7, paedo: 10, reds: 3, rage: 8, walkout: 3, keeper: 6, flee: 3, empty: 4, spite: 5, whistle: 0 };
 /** The written men (setup.ts squads): who does it to whom. With either of them not there, whoever is nearest. */
 const CAST: Partial<Record<Beat, [string | null, string]>> = {
-  punch: ["Shawcross", "Vitinho"], stamp: ["Fodder", "Felisberto"], blade: ["Bellingham-Smythe", "Ronaldinho Jr"],
+  punch: ["Shawcross", "Vitinho"], stamp: ["Fodder", "Felisberto"], blade: ["Bellingham-Smythe", "Bacalhau"],
   foreign: [null, "Diaspora"], gay: [null, "Bernardim"], paedo: [null, "Pepino"],
 };
 

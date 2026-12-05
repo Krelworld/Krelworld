@@ -8,6 +8,7 @@ import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { bladeOn, sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
+import { nextStep } from "./guide";
 import { fromBehind, stance, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
 import { hasRadio, reportable } from "./coverup";
 import { isWoman } from "./lech";
@@ -158,8 +159,9 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     if (hasProp(it, "container") && it.def !== "locker" && it.def !== "police_box" && it.def !== "bus_cab" && it.def !== "kitbag") {
       const v = Object.values(s.stadium!.vehicles).find((vv) => vv.cargo === it.id);
       const label = it.def === "bus_hold" ? "Hide in the bus's luggage hold" : it.def === "laundry" || it.def === "kit_hamper" ? "Climb into the laundry hamper" : `Hide in the back of the ${VENUE.delivery.name}`;
-      push(label, 72 - d, { verb: "hide", ...base, target: { k: "item", id: it.id } });
-      void v;
+      // (In, and it's unloading at the ground: riding it back to the pub is not the big button. Critic, 5 Dec: he'd
+      // just climbed out and the button said ride it.)
+      push(label, s.stadium!.admitted && v?.state === "unloading" ? 3 : 72 - d, { verb: "hide", ...base, target: { k: "item", id: it.id } });
     }
     // Containers with things inside: the police van, the confiscation locker.
     if (hasProp(it, "container") && d < 2.6) {
@@ -352,6 +354,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (climbPointNear(pc) && !pc.seated) out.push({ label: "Squeeze through the loose panel", priority: 50, action: { verb: "vault", ...base } });
   if (areaAt(pc.x, pc.y).seats && !pc.seated) push("Sit down and watch", 45, { verb: "sit", ...base });
 
+  // The guide's step, if its button is on offer here, is the big button (guide.ts).
+  if (pc.id === s.stadium!.pc) { const act = nextStep(w)?.act; if (act) for (const o of out) if (o.priority > -50 && act.test(o.label)) o.priority = Math.max(o.priority, 120); }
   out.sort((p, q) => q.priority - p.priority);
   return out;
 }

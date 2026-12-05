@@ -348,7 +348,10 @@ export function installRules(): void {
         actor.downUntil = s.tick + 100;
         w.bus.emit({ type: "fell_out", t: s.tick, who: actor.id });
       }
-      if (crimeSeenQuietly(w, actor, false)) crime(w, actor, "climbing out of a lorry", 1, undefined, false);
+      // (Guided, the guide put him in it: the drayman doesn't shout as he climbs out, as the guard didn't look. Critic,
+      // 5 Dec: getting in read as getting caught.)
+      const guided = !!s.stadium!.flags.guided && actor.id === s.stadium!.pc && !!v;
+      if (!guided && crimeSeenQuietly(w, actor, false)) crime(w, actor, "climbing out of a lorry", 1, undefined, false);
     },
   });
 

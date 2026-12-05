@@ -943,7 +943,7 @@ export class StadiumScene extends Phaser.Scene {
         break;
       case "fb_kickoff": case "fb_period_start": a.play("whistle", vol * 0.8, { muffle, minGap: 1 });
         // (What he did, said at the whistle, not at 3-0: critic, 5 Dec. The win line keeps it after.)
-        if (e.type === "fb_period_start" && this.s.match?.period === 1 && !this.powderSaid && schemeState(this.w, "special")?.vars?.got_home) { this.powderSaid = true; this.stripLine("powder", "England have drunk your powder.", 4200); }
+        if (e.type === "fb_period_start" && this.s.match?.period === 1 && !this.powderSaid && schemeState(this.w, "special")?.vars?.got_home) { this.powderSaid = true; this.stripLine("Kick-off", "England have drunk your powder.", 6000); }
         break;
       case "fb_rage": {
         // He's on his way to somebody: have the files for the blow here before he gets there (the first blow of

@@ -1,0 +1,18 @@
+{
+ "name": "powder-ko",
+ "seed": "powder-ko",
+ "about": "WP9d round 2: the powder's down England's pipe; sat in the stand on a guided play, the skip to kick-off and the line at the whistle.",
+ "everyMs": 1500,
+ "maxShots": 80,
+ "steps": [
+  { "do": "wait", "s": 4 },
+  { "do": "eval", "js": "const sp=sc.s.stadium.schemes&&sc.s.stadium.schemes.special; if(sp) sp.vars.got_home=1; return 'guided='+sc.s.stadium.flags.guided+' piped='+!!(sp&&sp.vars.got_home)", "ms": 300 },
+  { "do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 2 },
+  { "do": "option", "match": "Sit down" },
+  { "do": "wait", "s": 2 },
+  { "do": "eval", "js": "return 'line=['+document.getElementById('plan').textContent+'] skip='+(document.getElementById('skipStrap').hidden?'off':'on')", "ms": 300 },
+  { "do": "until", "event": "fb_period_start", "max": 600 },
+  { "do": "wait", "s": 20 },
+  { "do": "eval", "js": "return 'phase='+sc.s.match.phase", "ms": 300 }
+ ]
+}

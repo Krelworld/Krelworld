@@ -1,0 +1,26 @@
+{
+ "name": "ko-skip",
+ "seed": "ko-skip",
+ "about": "No clock outside (kick-off waits till he's in); inside, the clock runs with a Skip to kick-off button, pressed.",
+ "everyMs": 2000,
+ "maxShots": 60,
+ "steps": [
+  { "do": "wait", "s": 4 },
+  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); return 'ok'", "ms": 500 },
+  { "do": "shot", "name": "outside-start" },
+  { "do": "fast", "s": 150 },
+  { "do": "eval", "js": "return 'clock text=['+document.getElementById('clock').textContent+'] hidden='+document.getElementById('clock').hidden+' phase='+sc.s.match.phase+' koHeld='+sc.s.stadium.flags.koHeld+' koGo='+sc.s.stadium.flags.koGo+' skipBtn hidden='+document.getElementById('koSkip').hidden" },
+  { "do": "shot", "name": "outside-held" },
+  { "do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 4 },
+  { "do": "eval", "js": "return 'clock=['+document.getElementById('clock').textContent+'] koGo='+sc.s.stadium.flags.koGo+' skipBtn hidden='+document.getElementById('koSkip').hidden" },
+  { "do": "shot", "name": "inside-clock" },
+  { "do": "click", "sel": "#koSkip" },
+  { "do": "wait", "s": 2 },
+  { "do": "shot", "name": "skipping" },
+  { "do": "eval", "js": "window.__T0=performance.now(); return 'go'" },
+  { "do": "until", "event": "fb_period_start", "max": 300 },
+  { "do": "eval", "js": "return 'skip took '+((performance.now()-window.__T0)/1000).toFixed(1)+'s; phase='+sc.s.match.phase" },
+  { "do": "wait", "s": 3 },
+  { "do": "shot", "name": "kicked-off" }
+ ]
+}

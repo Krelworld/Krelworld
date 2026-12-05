@@ -837,7 +837,7 @@ export class StadiumScene extends Phaser.Scene {
     $("introRound").textContent = `World Cup ${VENUE.round}\n${VENUE.ground}`;
     $("introKo").textContent = PACE.soft ? "KO when you're in" : `KO in ${Math.floor(KICKOFF_AT / 60)}:${String(KICKOFF_AT % 60).padStart(2, "0")}`;
     $("introText").textContent = c.fixture === 0
-      ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "The kick-off clock stops at four minutes until you go in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
+      ? `You are outside ${VENUE.ground} with £${c.money} and an England shirt. ${opp} are the opposition. ${PACE.soft ? "Kick-off waits till you're in." : "Kick-off is in five and a half minutes."} Give England an advantage before you do.`
       : `${VENUE.ground}, against ${opp}. You have £${c.money}${kit.length ? ` and you've brought: ${kit.join(", ").toLowerCase()}` : ""}. ${notorietyText(c.notoriety)}${c.home ? " " + homeCarry(c.home) : ""} This ground has metal detectors and face-recognition cameras at the turnstiles, and staff need a pass.${VENUE.features.penisDetector ? " And, following recent incidents, a penis detector." : ""}`;
     this.introMore = c.fixture === 0 ? "" : $("introText").textContent ?? "";
     $("intro").hidden = true; $("intro").classList.remove("out");
@@ -1828,7 +1828,9 @@ export class StadiumScene extends Phaser.Scene {
     if (key !== this.todoKey) { const first = !this.todoKey; this.todoKey = key; if (!first) this.todoOpenUntil = now + 6000; }
     const open = now < this.todoOpenUntil;
     nEl.classList.toggle("shut", !open);
-    const nx = next && !st0.admitted ? `<p class="nx">NEXT <i>${fmtTime(left)}</i> ${esc(next[1])}</p>` : "";
+    // (Outside, while kick-off waits for him, no times: nothing runs against a clock he can't see. Owner, 5 Dec.)
+    const held = PACE.soft && !st0.flags.koGo;
+    const nx = next && !st0.admitted && !(held && next[1] === "Kick-off") ? `<p class="nx">NEXT ${held ? "" : `<i>${fmtTime(left)}</i> `}${esc(next[1])}</p>` : "";
     const html = open ? `<b>TO DO</b>${must.length ? must.slice(0, 3).map((t) => `<p>☐ ${esc(t)}</p>`).join("") : "<p>Watch England win.</p>"}${nx}`
       : `<b>TO DO${must.length ? ` · ${Math.min(3, must.length)}` : " ✓"}</b>`;
     // Pointing you at the side jobs once you're into it (and a dot on the menu till you've looked).
@@ -2845,7 +2847,7 @@ export class StadiumScene extends Phaser.Scene {
         break;
       // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
       // Critic, 3 Dec.)
-      case "scheme_cond": if (e.on && !scriptOn(this.w) && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { this.stripLine("✓", text); this.audio.blip("step"); }); } break;
+      case "scheme_cond": if (e.on && !scriptOn(this.w) && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { if (scriptOn(this.w)) return; this.stripLine("✓", text); this.audio.blip("step"); }); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
         // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
@@ -6203,12 +6205,16 @@ export class StadiumScene extends Phaser.Scene {
   drawHud() {
     const s = this.s, m = s.match!, pc = this.pc, st = s.stadium!;
     const t = secs(this.w);
-    const label = m.phase === "pre" && PACE.soft && st.flags.koHeld && !st.flags.koGo ? "KO WAITS" : m.phase === "pre" ? `KO ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}${st.flags.kickoffDelays ? " (late)" : ""}` : m.phase === "finished" ? "FT" : m.phase === "break" ? (m.period === 1 ? `HT ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}` : "…") : clockLabel(m);
+    // Outside, no clock at all (owner, 5 Dec): kick-off waits till he's in. Inside it runs, with a skip.
+    const waiting = m.phase === "pre" && PACE.soft && !st.flags.koGo;
+    const label = waiting ? "" : m.phase === "pre" ? `KO ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}${st.flags.kickoffDelays ? " (late)" : ""}` : m.phase === "finished" ? "FT" : m.phase === "break" ? (m.period === 1 ? `HT ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}` : "…") : clockLabel(m);
     const pens = m.shootout ? ` (${m.shootout.scored[0]}–${m.shootout.scored[1]})` : "";
     // A goal nobody with a whistle has given yet (no referee on the pitch) shows as a question mark.
     const pend = pending(this.w), q = (i: 0 | 1) => (pend[i] ? "?" : "");
     const key = `${m.score[0]}${q(0)}–${m.score[1]}${q(1)}|${label}${pens}`;
-    if (key !== this.lastScore) { this.lastScore = key; $("sc").textContent = `${m.score[0]}${q(0)}–${m.score[1]}${q(1)}`; $("clock").textContent = label + pens; }
+    if (key !== this.lastScore) { this.lastScore = key; $("sc").textContent = `${m.score[0]}${q(0)}–${m.score[1]}${q(1)}`; $("clock").textContent = label + pens; $("clock").hidden = !label; }
+    const skip = m.phase === "pre" && !waiting && !this.skipping && !!pc && !pc.heldBy && !st.custody && VENUE.inside(pc.x, pc.y) && (m.phaseUntil - s.tick) / 60 > 12;
+    if ($("koSkip").hidden === skip) $("koSkip").hidden = !skip;
     if (!pc) return;
     $("money").textContent = `£${pc.money}`;
     { const hpNow = Math.round(health(this.w)); if (hpNow !== this.hpShown) { this.hpShown = hpNow; $("hpFill").style.width = `${hpNow}%`; const el = $("hp"); el.classList.toggle("mid", hpNow <= 60 && hpNow > 30); el.classList.toggle("low", hpNow <= 30); el.classList.toggle("full", hpNow >= 100); } }
@@ -8587,6 +8593,7 @@ export class StadiumScene extends Phaser.Scene {
     window.addEventListener("keyup", (e) => { if (e.key.toLowerCase() === "i") instOff(); });
     // Folded: open it out. Open: Side jobs opens the jobs sheet, anywhere else folds it again.
     $("refBar").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; const o = b ? this.refOpts[Number(b.dataset.ref)] : null; if (o) { this.run(o); this.buzz(30); } });
+    $("koSkip").addEventListener("click", (ev) => { ev.stopPropagation(); this.skipToKickoff(); });
     $("plan").addEventListener("click", () => (this.sheetKind === "menu" ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
     $("fst").addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (t?.dataset.fst) this.hint(t.dataset.fst); });
     $("todo").addEventListener("click", (e) => {

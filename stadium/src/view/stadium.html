@@ -359,7 +359,10 @@
   body.fbmode #bagBtn, body.fbmode #useBtn, body.fbmode #instBtn { display: none !important; }
   /* The two objectives (Option F): both, the one he's on lit; its line for a few seconds. Tap for the menu. */
   #plan { display: block; width: 100%; max-width: 430px; min-height: 0; text-align: left; padding: 5px 10px 6px; background: rgba(10,14,20,.92); color: #f4efe0; border: 0; border-left: 5px solid #f2c94c; box-shadow: 0 2px 0 rgba(0,0,0,.4); text-transform: none; letter-spacing: 0; }
-  #plan[hidden] { display: none; }
+  #plan[hidden], #score .clock[hidden] { display: none; }
+  /* Inside before kick-off (owner, 5 Dec): the clock runs, and this takes him to the whistle. */
+  #koSkip { align-self: flex-start; padding: 7px 11px; background: #f2c94c; color: #12141a; border: 0; box-shadow: 0 2px 0 rgba(0,0,0,.4); font: 800 12px/1 var(--display); letter-spacing: .06em; }
+  #koSkip[hidden] { display: none; }
   .goals2 { margin: 6px 0 10px; padding: 0; list-style: none; counter-reset: g; }
   .goals2 li { counter-increment: g; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 8px 12px; background: #f5c400; color: #0b1220; font: 800 22px/1.05 var(--display); letter-spacing: .03em; text-transform: uppercase; }
   .goals2 li::before { content: counter(g) "."; }
@@ -1069,6 +1072,7 @@
     <div id="score" class="panel"><span id="sc0">ENG</span><b id="sc">0–0</b><span id="sc1">OPP</span><span class="clock" id="clock">0:00</span></div>
     <div id="status">
       <button id="plan" class="panel" hidden></button>
+      <button id="koSkip" hidden>SKIP TO KICK-OFF ▸</button>
       <div id="fst" hidden></div>
       <div id="where" class="panel">Outside the ground</div>
       <div id="eye" class="panel" hidden>Being watched</div>

@@ -436,6 +436,8 @@ function stepStone(w: World, x: ScriptState): void {
   }
   if (!v.dead && tick >= k.dead) {
     kill(w, v);
+    // (In front of the whole ground: nobody "finds" this body, and nobody comes for Grozz. knife.ts does the same.)
+    w.state.stadium!.flags[`found_${v.id}`] = 1;
     v.splat = tick;
     w.bus.emit({ type: "headsplat", t: tick, who: v.id, x: v.x, y: v.y, stoned: true });
     w.bus.emit({ type: "script_stoned", t: tick, on: v.id, x: v.x, y: v.y });

@@ -341,7 +341,8 @@ export function setPace(o: { kickoffAt: number; calm: boolean; soft?: boolean })
 /** The kick-off moves (only the soft clock does this; game.ts keeps it in step with the saved state). */
 export function setKickoff(secs: number): void { KICKOFF_AT = secs; }
 /** How long before kick-off the soft clock holds, and the longest it will hold for. */
-export const KO_HOLD = 240, KO_HOLD_MAX = 480;
+// (No cap on the wait, owner 5 Dec: no clock outside, so nothing may kick off behind his back.)
+export const KO_HOLD = 240, KO_HOLD_MAX = Infinity;
 /** Where the coach drops Grozz. In the game, the top of the pub yard (the drayman, his lorry and his
  *  kegs in view, the first thing to mess with); the tests keep the old spot on the approach. */
 /** Where Ronson's tied up. In the game he's in the pub yard with the kegs, the lorry and the hose, so the

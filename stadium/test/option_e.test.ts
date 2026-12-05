@@ -78,7 +78,7 @@ test("the two objectives: get in (with a one-line how that follows his pocket), 
   } finally { back(); }
 });
 
-test("the kick-off waits: it holds at four minutes until he goes in or says so, never more than eight minutes; the coach and anything timed against kick-off wait with it; without the soft clock nothing changes", () => {
+test("the kick-off waits: it holds at four minutes until he goes in or says so, however long that is (owner, 5 Dec: no clock outside); the coach and anything timed against kick-off wait with it; without the soft clock nothing changes", () => {
   try {
     const ko = (soft: boolean, at: (g: Game, t: number) => void = () => {}) => {
       calm(soft);
@@ -89,10 +89,10 @@ test("the kick-off waits: it holds at four minutes until he goes in or says so, 
     // As it always was.
     const plain = ko(false);
     assert.equal(plain.at, 540); assert.equal(plain.tick("ko_wait"), -1);
-    // Left alone: held from 5:00 for eight minutes, then four more.
+    // Left alone: held from 5:00, and still held twenty minutes in.
     const idle = ko(true);
-    assert.equal(idle.tick("ko_wait"), 300); assert.equal(idle.tick("ko_go"), 780); assert.equal(idle.at, 1020);
-    assert.equal(Math.round(KICKOFF_AT), 1020);
+    assert.equal(idle.tick("ko_wait"), 300); assert.equal(idle.tick("ko_go"), -1); assert.equal(idle.at, 1200);
+    assert.equal(idle.g.w.state.match!.phase, "pre");
     // "Head in" at 6:40: four minutes from then. Their coach hadn't left while it waited, and leaves on time after.
     let busAt400 = "";
     const said = ko(true, (g, t) => { if (t === 400 * 60) { busAt400 = g.w.state.stadium!.vehicles.bus!.state; assert.equal(dispatch(g.w, { verb: "headin", actor: g.w.state.stadium!.pc }).ok, true); } });

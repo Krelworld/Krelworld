@@ -57,7 +57,11 @@ for (const seed of ["script-a", "script-b", "script-c"]) test(`pills, ${seed}: o
   assert.ok(ownGoals(ev) >= 1, "into their own, for spite");
   assert.ok(ev.some((e) => e.type === "fb_ref_killed"), "the referee is killed");
   // One of each: no more blows than the beats ask for (the punch, the stamp's floor, the blade, the referee).
-  assert.ok(ev.filter((e) => e.type === "fb_assault").length <= 5, "nothing in between");
+  // (The story's own blows on top, stadium/story.ts: an invader seen to, the flasher at the referee, the assistant who took
+  // the whistle. Owner, 5 Dec: the match as a story.)
+  const flasher = ev.find((e) => e.type === "story_flash")?.by, up = ev.find((e) => e.type === "story_whistle2");
+  const storyBlow = (e: any) => s.actors[e.on]?.name === "Pitch invader" || (flasher && e.by === flasher) || (up && e.at >= up.at && e.official);
+  assert.ok(ev.filter((e) => e.type === "fb_assault" && !storyBlow(e)).length <= 5, "nothing in between");
   // The written men, where they could be.
   const punch = ev.find((e) => e.type === "script_beat" && e.beat === "punch");
   assert.ok(punch, "a punch");

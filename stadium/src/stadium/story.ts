@@ -178,7 +178,7 @@ function ready(w: World, x: StoryState, b: StoryBeat): boolean {
     case "pleas": return x.balls >= 2 && !!managerOf(w, 1);
     case "mutiny": return x.balls >= 3 && x.did.includes("pleas") && !!managerOf(w, 1) && mutineers(w).length > 0;
     // (The first half, a while in, with the first referee still there to do it: it's his sponsorship.)
-    case "burgers": return live && m.period === 1 && secs > half * 0.4 && !f.fsAnarchy && !f.fsRefKills && refFit(w) && !scriptBeat(w);
+    case "burgers": return live && m.period === 1 && secs > half * 0.4 && !f.fsAnarchy && !f.fsRefKills && refFit(w) && !scriptBeat(w) && (!wired(w, 0) || !wired(w, 1));
     case "flash": { const a = x.flashBy ? s.actors[x.flashBy] : undefined; if (!a?.fb || a.fb.status !== "playing") { x.flashBy = undefined; return false; } return true; }
     case "brains": { const b2 = x.brains; if (!b2) return false; const a = s.actors[b2.by], v = s.actors[b2.on]; if (!a?.fb || a.fb.status !== "playing" || !v) { x.brains = undefined; return false; } return !a.fb.finish && !a.fb.butcher && !a.fb.strike; }
     case "hugs": return live && lovedSide(w) >= 0 && secs > 15 && outfield(w, lovedSide(w) as TeamIdx).length >= 4;
@@ -346,7 +346,9 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
       const ref = s.actors[m.officials.referee];
       if (n === 0 && age >= 3) {
         // The two nearest him take one each and are off up the tunnel with it.
-        const men = [...outfield(w, 0), ...outfield(w, 1)].sort((a, c) => Math.hypot(a.x - ref.x, a.y - ref.y) - Math.hypot(c.x - ref.x, c.y - ref.y)).slice(0, 2);
+        // (Not a man on the gear, and not one with a weapon in his hand: the burger took the knifeman the script had for the
+        // referee, and nobody killed him. Test, 5 Dec. A man who's wired doesn't want a burger.)
+        const men = ([0, 1] as TeamIdx[]).filter((t) => !wired(w, t)).flatMap((t) => outfield(w, t)).filter((a) => !a.hand).sort((a, c) => Math.hypot(a.x - ref.x, a.y - ref.y) - Math.hypot(c.x - ref.x, c.y - ref.y)).slice(0, 2);
         for (const a of men) boltPlayer(w, a.id);
         x.men = men.map((a) => a.id); x.n = 1;
         w.bus.emit({ type: "story_burgers_go", t: tick, men: x.men, teams: men.map((a) => a.fb!.team) });

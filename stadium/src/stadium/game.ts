@@ -73,6 +73,7 @@ import { changedClothes, isSecurity, stepDetention, stepHeat, stepRadio, stepSec
 import type { StadiumState } from "./state";
 import { LORRY_LEN, LORRY_WID, lorryHits, stepVehicle } from "./vehicles";
 import { stepCreeps } from "./drag";
+import { stepStretchers } from "./stretchers";
 
 export interface Checkpoint { id: "arrival" | "admission" | "kickoff" | "halftime"; label: string; tick: number; state: WorldState }
 
@@ -504,6 +505,7 @@ function stepInner(g: Game): void {
   stepDrayman(w);
   stepRigs(w);
   stepPranks(w);
+  stepStretchers(w);
   stepMachine(w);
   stepBelief(w);
   stepBeer(w);

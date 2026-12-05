@@ -1,0 +1,60 @@
+{
+ "name": "stretcher",
+ "seed": "stretcher",
+ "about": "Bodies stay down: England wired on the kill talk (no knives) from the seat. A man they put down stays where he fell, out of the match; two first-aiders jog on from the tunnel, roll him on and carry him off while play goes on round them. Now and then, on the kill talk, they slip and drop him. Nothing is forced: it comes out of the states.",
+ "everyMs": 1500,
+ "maxShots": 70,
+ "film": false,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__ev=[]; const T=()=>((performance.now()-window.__T0)/1000).toFixed(1)+' t'+sc.s.tick; const nm=(id)=>id?(sc.s.actors[id]?.name||id):''; sc.w.bus.on(e=>{ if(/^(fb_injury|fb_removed|stretcher_out|stretcher_dropped|stretchered_off|fb_sub|fb_goal|fb_stabbed|fb_headstamp|fb_ball_hit)$/.test(e.type)) { const a=sc.s.actors[e.who||e.id]; window.__ev.push([T(), e.type, nm(e.who||e.id), e.reason||'', e.leaves?'LEAVES':'', a?('at '+a.x.toFixed(1)+','+a.y.toFixed(1)):''].join(' ')); } }); return window.__wired(0,0)",
+   "ms": 500
+  },
+  {
+   "do": "until",
+   "event": "stretcher_out",
+   "max": 240,
+   "speed": 2
+  },
+  {
+   "do": "wait",
+   "s": 40
+  },
+  {
+   "do": "eval",
+   "js": "const c=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>((e.ms-window.__T0)/1000).toFixed(1)+' t'+e.t+' SAID '+e.who+' ['+e.key+'] '+e.text); return window.__ev.concat(c).sort((a,b)=>parseFloat(a)-parseFloat(b)).join('\\n')+'\\nstretchers '+JSON.stringify(sc.s.stadium.stretchers)"
+  }
+ ]
+}

@@ -1,0 +1,281 @@
+{
+ "name": "stretcher-close",
+ "seed": "stretcher2",
+ "about": "The same, with the camera held on the man going off (a cine focus moved with him, for filming only; Grozz stands in the south stand, not seated, so the ordinary camera can be held), and one drop in the blood forced for the camera (slipAt set) if none comes by itself.",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "film": false,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__ev=[]; const T=()=>((performance.now()-window.__T0)/1000).toFixed(1)+' t'+sc.s.tick; const nm=(id)=>id?(sc.s.actors[id]?.name||id):''; sc.w.bus.on(e=>{ if(/^(fb_injury|fb_removed|stretcher_out|stretcher_dropped|stretchered_off|fb_sub|fb_goal|fb_stabbed|fb_headstamp|fb_ball_hit)$/.test(e.type)) { const a=sc.s.actors[e.who||e.id]; window.__ev.push([T(), e.type, nm(e.who||e.id), e.reason||'', e.leaves?'LEAVES':'', a?('at '+a.x.toFixed(1)+','+a.y.toFixed(1)):''].join(' ')); } }); sc.w.bus.on(e=>{ if(e.type==='stretcher_dropped') window.__dropped=1; }); return window.__wired(0,0)",
+   "ms": 500
+  },
+  {
+   "do": "until",
+   "event": "stretcher_out",
+   "max": 240,
+   "speed": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close0"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close1"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close2"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close3"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close4"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close5"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close6"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close7"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close8"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close9"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close10"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close11"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close12"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close13"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close14"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close15"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close16"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const st=sc.s.stadium, j=(st.stretchers||[])[0], a=j?sc.s.actors[j.who]:sc.s.actors[window.__pat]; if(j) window.__pat=j.who; if(j && !window.__forced && j.phase==='carry' && j.slipAt===undefined && !window.__dropped){ j.slipAt=sc.s.tick+90; window.__forced=1; } if(a && !window.__done) sc.startCine(4000,{focus:{x:j&&j.phase!=='out'?j.x:a.x,y:j&&j.phase!=='out'?j.y:a.y},zoomAdd:1}); if(!j) window.__done=1; return j?(j.phase+' '+a.x.toFixed(1)+','+a.y.toFixed(1)+' by '+j.by.map(id=>{const b=sc.s.actors[id]; return b?b.x.toFixed(1)+','+b.y.toFixed(1):'-'}).join(' ')):'none'",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "close17"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const c=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>((e.ms-window.__T0)/1000).toFixed(1)+' t'+e.t+' SAID '+e.who+' ['+e.key+'] '+e.text); return window.__ev.concat(c).sort((a,b)=>parseFloat(a)-parseFloat(b)).join('\\n')+'\\nstretchers '+JSON.stringify(sc.s.stadium.stretchers)"
+  }
+ ]
+}

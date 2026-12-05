@@ -80,8 +80,10 @@ export class Announcer {
       }
       case "fb_removed":
         if (e.reason === "toilet") this.out({ t: e.t, text: `${s.actors[e.id]?.name ?? "A player"} has left the field. He appears to be running towards the tunnel.`, src: "commentary", big: true });
-        else if (e.reason === "injured") this.out({ t: e.t, text: `${s.actors[e.id]?.name ?? "A player"} has been taken off on a stretcher.`, src: "commentary", big: true });
+        // (Hurt on the grass, he lies there till the stretcher has him: said when it has, stretchers.ts.)
+        else if (e.reason === "injured" && s.actors[e.id]?.fb?.lying === undefined) this.out({ t: e.t, text: `${s.actors[e.id]?.name ?? "A player"} has been taken off on a stretcher.`, src: "commentary", big: true });
         break;
+      case "stretchered_off": this.out({ t: e.t, text: `${s.actors[e.who]?.name ?? "A player"} has been carried off.`, src: "commentary", big: true }); break;
       // ---- Football states (fstates.ts): one line when each first shows in play, one per combination. ----
       case "fstate_seen":
         this.once(`fs_${e.id}${e.team ?? ""}`, e.text, "commentary", e.id === "none");

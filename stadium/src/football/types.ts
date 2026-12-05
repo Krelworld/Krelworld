@@ -17,6 +17,9 @@ export interface Footballer {
   status: PlayerStatus;
   /** Why a player left: sent_off, injured, subbed, arrested, missing... */
   goneReason?: string;
+  /** Gone, but still lying on the grass where he went down (restarts.ts offField), since this tick: out of the
+   *  match, till the first-aiders have carried him off (stadium/stretchers.ts). */
+  lying?: number;
   fatigue: number;
   yellows: number;
   goals: number;

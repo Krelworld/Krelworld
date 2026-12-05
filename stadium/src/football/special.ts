@@ -262,7 +262,7 @@ function stepDecoy(w: World, m: MatchState, men: Actor[]): void {
         ev(w, "fb_decoy_ruled", { official: here ? m.officials.referee : null, team: sec.team });
       }
     }
-    if (sec.ruled) emptyNet(w, m, sec);
+    if (sec.ruled) { keeperGoes(w, m, sec); emptyNet(w, m, sec); }
     loneKeeper(w, m, sec);
     if (t >= HOLD_MAX) endSecond(w, m, "no_goal");
     return;
@@ -374,6 +374,17 @@ function emptyNet(w: World, m: MatchState, sec: SecondBall): void {
   sec.shotAt = tick;
   ev(w, "fb_empty_net", { by: a.id, team, d: Math.round(d) });
   shootAt(w, m, a, goal, aimY, 0.5, 24, "shot", 0.25);
+}
+
+/** A second after the ruling their keeper goes up the other end to argue as well, so the net England shoot at is
+ *  empty (critic, 5 Dec: "Not a soul between him and the goal" with a keeper stood on the line). Only in open play,
+ *  and not with the ball at his feet; at a restart he's let go, so nobody waits on him. */
+function keeperGoes(w: World, m: MatchState, sec: SecondBall): void {
+  const gk = keeperOf(w.state, m, sec.team);
+  if (!gk?.fb || w.state.tick - sec.ruledAt! < 60) return;
+  const i = sec.men.indexOf(gk.id), go = m.phase === "live" && m.ball.owner !== gk.id && !gk.fb.controlled;
+  if (go && i < 0) sec.men.push(gk.id);
+  else if (!go && i >= 0) sec.men.splice(i, 1);
 }
 
 /** Their keeper, with the ball and not a team-mate to give it to (they're all after the other one): he doesn't

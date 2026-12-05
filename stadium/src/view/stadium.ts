@@ -5606,6 +5606,8 @@ export class StadiumScene extends Phaser.Scene {
     const job = matchJob(this.w), now = performance.now();
     // (Sat watching, a goal belongs to the picture and the commentators for a few seconds: the job waits.)
     if (this.boothHolds()) return;
+    // (Nor while a second ball's on: "Their number 10 is running the game" over Portugal stood round the decoy. Critic, 5 Dec.)
+    if (this.s.match?.second) return;
     const changed = (job?.id ?? "") !== (this.job?.id ?? "");
     this.job = job;
     if (!job || !changed) return;

@@ -348,7 +348,7 @@ export class Broadcast {
       else if (k === "brains") parts.push({ who, span: 7, ms: 6000 });
       else if (k === "hugs") parts.push({ who, span: 8, ms: 3600 });
       else if (k === "dance") parts.push({ who, span: 10, ms: 4000 });
-      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 13, ms: 2600 }, { who, span: 7, ms: 5500 });
+      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 8, ms: 7500 });
       else if (k === "couple") parts.push({ who, span: 7, ms: 7000 });
       else if (k === "invader_shot") parts.push({ who: id(e.on), span: 10, ms: 3400 });
       else if (/^invader/.test(k)) parts.push({ who: id(e.by), span: 13, ms: 3200 });

@@ -158,7 +158,7 @@ export function storyMods(w: World, mods: MatchMods | null): MatchMods | null {
   return out;
 }
 
-const LIMIT: Record<StoryBeat, number> = { whistle2: 30, pleas: 9, mutiny: 30, burgers: 12, flash: 14, brains: 10, hugs: 8, dance: 8, comeout: 17, couple: 22, invader: 16 };
+const LIMIT: Record<StoryBeat, number> = { whistle2: 30, pleas: 9, mutiny: 30, burgers: 12, flash: 14, brains: 10, hugs: 8, dance: 8, comeout: 24, couple: 22, invader: 16 };
 const GAP: Record<StoryBeat, number> = { whistle2: 6, pleas: 3, mutiny: 6, burgers: 6, flash: 5, brains: 4, hugs: 8, dance: 8, comeout: 6, couple: 6, invader: 4 };
 /** In order of who goes first when two are ready at once. */
 const ORDER: StoryBeat[] = ["whistle2", "mutiny", "pleas", "flash", "brains", "invader", "couple", "comeout", "hugs", "dance", "burgers"];
@@ -283,9 +283,9 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
       const t = lovedSide(w) as TeamIdx, men = outfield(w, t).sort((a, c) => Math.hypot(a.x, a.y) - Math.hypot(c.x, c.y)), p = pairOf(men.slice(0, 4));
       if (!p) return false;
       // Hand in hand, into the centre circle, and a kiss.
-      pose(w, p[0], "kiss", 15, { x: -0.3, y: 0 }, p[1].id); pose(w, p[1], "kiss", 15, { x: 0.3, y: 0 }, p[0].id);
+      // (Said, filmed and booed when they get there, not when they set off: the camera was on an empty circle. Film, 5 Dec.)
+      pose(w, p[0], "kiss", 22, { x: -0.3, y: 0 }, p[1].id); pose(w, p[1], "kiss", 22, { x: 0.3, y: 0 }, p[0].id);
       x.men = [p[0].id, p[1].id];
-      w.bus.emit({ type: "story_comeout", t: tick, by: p[0].id, on: p[1].id, team: t, x: 0, y: 0 });
       return true;
     }
     case "couple": {
@@ -372,7 +372,14 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
     }
     case "brains": return !posed(x.by ? [x.by] : []);
     case "hugs": case "dance": return !posed(x.men);
-    case "comeout": return !posed(x.men);
+    case "comeout": {
+      const [a, b] = (x.men ?? []).map((id) => s.actors[id]);
+      if (n === 0 && a && b && ((Math.hypot(a.x, a.y) < 1.2 && Math.hypot(b.x, b.y) < 1.2) || age >= 12)) {
+        w.bus.emit({ type: "story_comeout", t: tick, by: a.id, on: b.id, team: a.fb!.team, x: 0, y: 0 });
+        x.n = 1;
+      }
+      return !posed(x.men);
+    }
     case "couple": return !posed(x.men);
     case "invader": {
       const inv = x.inv ? s.actors[x.inv] : undefined, cop = x.cop ? s.actors[x.cop] : undefined;

@@ -1234,7 +1234,8 @@ export class StadiumScene extends Phaser.Scene {
         // Down England's pipe: a clank all the way, and the line says where it went.
         a.play("whoosh", 0.5, { rate: 0.6 }); this.buzz(20);
         const to = s.actors[e.to];
-        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has a ${(ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase()} now.`, 4500, true);
+        const nm = (ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase();
+        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has ${/^[aeiou]/.test(nm) ? "an" : "a"} ${nm} now.`, 4500, true);
         break;
       }
       case "special_armed": {
@@ -2957,7 +2958,9 @@ export class StadiumScene extends Phaser.Scene {
         break;
       // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
       // Critic, 3 Dec.)
-      case "scheme_cond": if (e.on && !scriptOn(this.w) && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { if (scriptOn(this.w)) return; this.stripLine("✓", text); this.audio.blip("step"); }); } break;
+      // (A weapon he has just sent England on purpose is not a clue to having one of them searched: the drugs test's
+      // "It's on a man who's on the team sheet" landed on "Down the pipe it goes" and read as a warning. 5 Dec.)
+      case "scheme_cond": if (e.on && !scriptOn(this.w) && !this.condShown.has(e.text) && !(e.scheme === "drugs" && e.cond === "on" && this.s.stadium?.flags.armedEng)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { if (scriptOn(this.w)) return; this.stripLine("✓", text); this.audio.blip("step"); }); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
         // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
@@ -7686,7 +7689,9 @@ export class StadiumScene extends Phaser.Scene {
     const go = (tries: number) => {
       const pc = this.pc, t = this.s.tick;
       const busy = !!pc && Object.values(this.s.actors).some((a) => a.id !== pc.id && !a.dead && !!a.npc?.bubble && a.npc.bubble.until > t && (a.npc.told ?? 0) > t && Math.hypot(a.x - pc.x, a.y - pc.y) < 16);
-      if ((busy && tries > 0) || ((this.streakOn() || this.finale.on) && tries > -40)) setTimeout(() => go(tries - 1), 700); else fn();
+      // (Nor over a line marked as needing reading, "Down the pipe it goes": one piece of writing at a time.)
+      const held = performance.now() < this.hintHold && !$("hint").hidden;
+      if (((busy || held) && tries > 0) || ((this.streakOn() || this.finale.on) && tries > -40)) setTimeout(() => go(tries - 1), 700); else fn();
     };
     setTimeout(() => go(8), 300);
   }

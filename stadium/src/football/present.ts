@@ -70,6 +70,9 @@ export function present(e: GameEvent, w: World): Cue | null {
       // Scored against a side with nobody left on the pitch (the owner: England "just decimate it"): called as that,
       // some of the time, for as long as there are ways left of saying it.
       if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, p: 0.6, weird: 1, who: e.by };
+      // (England's own goal for spite, in the written match: stadium/script.ts. Owner, 5 Dec: "for the hell of it", "to
+      // rub it in".)
+      if (e.og && e.team === 1 && (w.state.stadium?.script?.beat ?? 0) === 8) return { key: "og_spite", rank: 5, weird: 2, who: e.by, tag };
       if (e.og) return { key: e.team === 0 ? "og_opp" : "og_eng", rank: 5, who: e.by, tag };
       // A goal that changes who is going through is called as that: the lead taken, or the equaliser.
       { const mine = m.score[e.team as 0 | 1], theirs = m.score[e.team === 0 ? 1 : 0];
@@ -87,7 +90,13 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_slip": return { key: "slip", rank: 1, p: 0.5, who: e.by };
     case "fb_heavy_touch": return { key: "heavy_touch", rank: 1, p: 0.3, who: e.by };
     case "fb_fluke": return { key: "fluke", rank: 3, who: e.by };
-    case "fb_bolted": return { key: "bolted", rank: 4, weird: 1, who: e.id };
+    case "fb_bolted": return w.state.stadium?.script && !w.state.stadium.script.done ? null : { key: "bolted", rank: 4, weird: 1, who: e.id };
+    // The written match's own moments (stadium/script.ts).
+    case "script_sock": return { key: "script_sock", rank: 4, weird: 2, who: e.by };
+    case "script_terror": return { key: "script_keeper", rank: 5, weird: 2, who: e.keeper };
+    case "script_flee": return { key: "script_flee", rank: 5, weird: 2 };
+    case "script_spite": return e.n === 1 ? { key: "script_turn", rank: 4, weird: 2, who: e.by } : null;
+    case "script_whistle": return { key: "script_whistle", rank: 5, weird: 2 };
     case "fb_pulled_up": return { key: "pulled_up", rank: 2, who: e.id };
     case "fb_save": return { key: e.held ? "held" : "save", rank: 1, p: 0.45 };
     case "fb_miss": return { key: "miss", rank: 1, p: 0.4 };

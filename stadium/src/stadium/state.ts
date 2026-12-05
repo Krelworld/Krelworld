@@ -199,6 +199,8 @@ export interface StadiumState {
   missions?: import("./missions").MissionState;
   /** Football states the plans have written (fstates.ts): the match reads these, never the plans. */
   fstates?: import("./fstates").FState[];
+  /** The written match, once a plan has taken (script.ts). */
+  script?: import("./script").ScriptState;
   /** What has been done to men by name (preparations.ts), and whose goals VAR is reviewing. */
   mstates?: import("./fstates").ManState[];
   vstates?: import("./fstates").VarState[];

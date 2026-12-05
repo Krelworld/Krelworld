@@ -44,6 +44,7 @@ import { initSchemes, installSchemes, stepSchemes } from "./schemes";
 import { initMissions, installMissions, stepMissions } from "./missions";
 import { installMissionDefs } from "./mission_defs";
 import { stepStates } from "./fstates";
+import { stepScript } from "./script";
 import { recordTick, startRecording, stepping } from "./replay";
 import { stepDeadpan, stepFaceThought } from "./knife";
 import { DEADPAN } from "../core/identity";
@@ -512,6 +513,7 @@ function stepInner(g: Game): void {
   stepSchemes(w);
   stepMissions(w);
   stepStates(w);
+  stepScript(w);
   stepBalls(w);
   stepPrep(w);
   stepDeadpan(w);
@@ -620,6 +622,7 @@ function endings(g: Game): void {
   const forfeit = st.flags.forfeit;
   const line = forfeit === 1 ? `${m.teams[1].name} couldn't put eleven men on the pitch, or even seven. The match is awarded to England without a ball being kicked.`
     : forfeit === 2 ? "England couldn't field a team. The match is awarded to the other lot."
+    : st.script?.done && st.script.beat <= -8 ? `England ${m.score[0]}, ${m.teams[1].name} ${m.score[1]}. Blown up early: ${m.teams[1].name} had nobody left.`
     : `England ${m.score[0]}, ${m.teams[1].name} ${m.score[1]}${pens}.`;
   st.ending = m.winner === 0
     ? { kind: "through", title: VENUE.id === "final" ? "England are world champions" : "England are through", text: line }

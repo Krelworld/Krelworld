@@ -36,7 +36,7 @@ export interface Footballer {
   /** Stabbed (ai.ts stab): he lies where he fell, and is carried off at the first stoppage after this tick. */
   carryAt?: number;
   /** Got at (ai.ts assault): the man he is going after, ball or no ball, and when he gives up on it. */
-  assault?: { on: string; until: number };
+  assault?: { on: string; until: number; /** A written match's (stadium/script.ts): the blow, and the boot after it. */ kind?: "punch" | "kick" | "headbutt"; stamp?: boolean };
   /** Tick before which he won't go after anybody again. */
   assaultAt?: number;
   /** Got at, he has floored a man and goes back to stamp on his head (ai.ts finishOff): who, from when, how many
@@ -289,6 +289,13 @@ export interface MatchMods {
   /** Somebody beside the pitch who is nothing to do with the match, whom a man out for blood may go for (the stadium
    *  names him and says what he is: the mascot on the touchline). */
   prey?: { id: Id; what: string }[];
+  /** A written match (owner, 5 Dec: "script the match better, so there aren't a million possibilities"; stadium/script.ts):
+   *  nobody goes after anybody unless the script sends him, and the only card refused is `defyBy`'s. */
+  script?: boolean;
+  defyBy?: Id;
+  /** This side must win it: the second half has no end while they don't lead (owner, 5 Dec: "England should obviously
+   *  definitely win", once a plan has taken). */
+  mustWin?: TeamIdx;
 }
 
 export interface MatchState {

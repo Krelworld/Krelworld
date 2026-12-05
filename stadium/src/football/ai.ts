@@ -459,7 +459,11 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
   // (Not the keeper, unless he's got a blade: a coked keeper went to the centre circle to hit people at 0:16.)
   // (Unfinished business first: a man on the floor to stamp on, a body to carry on at.)
   if (unfinished(w, m, a, sp)) return true;
-  const lvl0 = m.phase === "live" ? rageOf(w, a, tm, mm) : 0, lvl = fb.role === "GK" && lvl0 < 3 ? 0 : lvl0;
+  // (A written match: only the man the script has sent goes after anybody. Stadium/script.ts. Owner, 5 Dec: the violence
+  // "became redundant because it happened dozens and dozens of times".)
+  const forced = !!m.mods?.script;
+  if (forced && !fb.assault) return false;
+  const lvl1 = m.phase === "live" ? rageOf(w, a, tm, mm) : 0, lvl0 = forced ? Math.max(1, lvl1) : lvl1, lvl = fb.role === "GK" && lvl0 < 3 ? 0 : lvl0;
   if (!lvl) { fb.assault = undefined; return false; }
   let tgt = fb.assault ? s.actors[fb.assault.on] : undefined;
   const gone = (o: Actor | undefined) => !o || o.dead || (o.fb ? o.fb.status !== "playing" || isDown(o, tick) : o.downUntil > tick || !!o.off?.incapacitated);
@@ -504,10 +508,22 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
   return true;
 }
 
+/** The script sends him (stadium/script.ts): after this man, now, with this blow (a blade if he has one), and the boot
+ *  after it if `stamp`. False if he's in no state to. */
+export function sendAfter(w: World, a: Actor, on: Actor, kind?: "punch" | "kick" | "headbutt", stamp = false): boolean {
+  const fb = a.fb, tick = w.state.tick, m = w.state.match;
+  if (!m || !fb || fb.status !== "playing" || fb.boltAt || fb.controlled || isDown(a, tick) || fb.finish || fb.butcher) return false;
+  fb.assault = { on: on.id, until: tick + 60 * 12, kind, stamp };
+  fb.assaultAt = tick;
+  w.bus.emit({ type: "fb_rage", t: tick, by: a.id, on: on.id, team: fb.team, official: !!on.off });
+  return true;
+}
+
 /** He gets to him. A punch, a boot, the head; a blade if he has one, and that one doesn't get up. */
 function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void {
   const s = w.state, tick = s.tick, fb = a.fb!, rng = s.rng.match, b = m.ball;
-  const arm = armOf(w, a), r = rnd(rng), kind = arm ? arm.kind : r < 0.5 ? "punch" : r < 0.8 ? "kick" : "headbutt";
+  const want = fb.assault?.on === v.id ? fb.assault : undefined;
+  const arm = armOf(w, a), r = rnd(rng), kind = arm ? arm.kind : want?.kind ?? (r < 0.5 ? "punch" : r < 0.8 ? "kick" : "headbutt");
   // Anything but a blade: it may or may not kill him (a blade always does). How it kills: the head stoved in, or run through.
   const lethal = !!arm && (arm.kind === "stab" || chance(rng, FATAL[arm.def] ?? 0.4));
   const how = !arm || arm.kind === "stab" ? undefined : arm.def === "corner_flag" ? "impale" : "skull";
@@ -540,7 +556,12 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void
   vf.stunUntil = Math.max(vf.stunUntil, tick + Math.round(60 * out * (arm ? 18 : kind === "headbutt" ? 11 : kind === "kick" ? 6 : 7)));
   // Some of them don't get up again: off injured (and once the bench is empty, his side plays a man short).
   const finish = (arm ? 0.55 : kind === "headbutt" ? 0.35 : kind === "kick" ? 0.15 : 0.06) * (out > 1 ? 1.8 : 1);
-  if (chance(rng, finish)) {
+  // (The script's stamp: the boot always follows, and nobody is carried off first.)
+  if (want?.stamp) {
+    fb.finish = { on: v.id, at: tick + 70, n: 0, next: tick + 70, until: tick + 60 * 9 };
+    (m.stampAt ??= [-1e9, -1e9])[fb.team] = tick;
+  }
+  else if (chance(rng, finish)) {
     w.bus.emit({ type: "fb_injury", t: tick, id: v.id, team: vf.team, leaves: true });
     // (Off the team sheet there and then, and lying where he went down till the stretcher has him, restarts.ts offField:
     // he used to get up and play on till the next dead ball, then vanish. Audit, 5 Dec.)
@@ -550,7 +571,7 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void
   // (Owner, 3 Dec: the head stamp, "to potentially play when players are on coke".) Now and then he isn't done: once
   // the man's on the floor he goes back and stamps on his head till it goes. Likelier on the KILL talk.
   // (At most one a side every 40 s: three in a minute in the first phone session.)
-  else if (tick - (m.stampAt?.[fb.team] ?? -1e9) > 60 * 40 && chance(rng, out > 1 ? 0.25 : 0.1)) {
+  else if (!m.mods?.script && tick - (m.stampAt?.[fb.team] ?? -1e9) > 60 * 40 && chance(rng, out > 1 ? 0.25 : 0.1)) {
     fb.finish = { on: v.id, at: tick + 70, n: 0, next: tick + 70, until: tick + 60 * 7 };
     (m.stampAt ??= [-1e9, -1e9])[fb.team] = tick;
   }

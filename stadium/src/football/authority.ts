@@ -38,18 +38,33 @@ function defies(w: World, m: MatchState, offender: Actor, card: "yellow" | "seco
   const s = w.state, tick = s.tick, md = m.mods, fb = offender.fb!, ref = s.actors[m.officials.referee];
   // (Not Grozz with the whistle: his own sent-off man coming for him is refmode.ts's.)
   if (!md || md.lawless || m.defy || m.refKilled || m.halted || fb.controlled || fb.boltAt || !available(ref, tick) || !ref.off || ref.id === s.stadium?.pc) return false;
-  if ((m.phase !== "live" && m.phase !== "restart") || tick - (m.defyAt ?? -1e9) < 60 * 60) return false;
+  if (m.phase !== "live" && m.phase !== "restart") return false;
   const tm = md.team[fb.team], arm = armOf(w, offender), blade = arm?.kind === "stab", kill = tm.men?.[offender.id]?.talk === "kill";
-  if (!arm && !kill) return false;
-  // (Armed, told to kill and wired: seven times in ten for a red. One of the three: a good deal less. A booking: less
-  // again. A hammer or a bottle in his hand counts, a little less than a blade.)
-  const p = ((blade ? 0.4 : arm ? 0.3 : 0) + (kill ? 0.2 : 0) + (tm.hyper > 0 ? 0.1 : 0)) * (card === "yellow" ? 0.6 : 1);
-  if (!chance(s.rng.match, p)) return false;
+  // (A written match: this man's card is refused, and nobody else's. Stadium/script.ts.)
+  if (md.script) { if (md.defyBy !== offender.id || card === "yellow") return false; }
+  else {
+    if (tick - (m.defyAt ?? -1e9) < 60 * 60) return false;
+    if (!arm && !kill) return false;
+    // (Armed, told to kill and wired: seven times in ten for a red. One of the three: a good deal less. A booking: less
+    // again. A hammer or a bottle in his hand counts, a little less than a blade.)
+    const p = ((blade ? 0.4 : arm ? 0.3 : 0) + (kill ? 0.2 : 0) + (tm.hyper > 0 ? 0.1 : 0)) * (card === "yellow" ? 0.6 : 1);
+    if (!chance(s.rng.match, p)) return false;
+  }
   m.defy = { by: offender.id, on: ref.id, card, at: tick, until: tick + 60 * 10 };
   m.defyAt = tick;
   fb.assault = undefined; fb.stunUntil = Math.min(fb.stunUntil, tick);
   w.bus.emit({ type: "fb_ref_defied", t: tick, by: offender.id, on: ref.id, team: fb.team, card, blade, item: arm?.def, x: ref.x, y: ref.y });
   return true;
+}
+/** The script's red card (stadium/script.ts): the referee holds it up to this man whatever he has or hasn't done, and he
+ *  isn't having it. False if there is no referee fit to, or a card is already up. */
+export function redAndRefused(w: World, a: Actor): boolean {
+  const m = w.state.match;
+  if (!m || !a.fb || a.fb.status !== "playing" || !m.mods?.script) return false;
+  m.mods.defyBy = a.id;
+  // (Whatever he was at, he leaves it: the card is up.)
+  a.fb.finish = undefined; a.fb.butcher = undefined; a.fb.assault = undefined;
+  return defies(w, m, a, "red");
 }
 /** While that lasts: the referee stands where he is with the card up, the kick waits, and if the man is stopped some
  *  other way (floored, the referee got at by somebody else, too long about it) the card is a card again. */

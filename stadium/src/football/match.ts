@@ -312,7 +312,9 @@ export function stepMatch(w: World): void {
       if (over >= 0) {
         const safe = m.phase === "restart" ? m.restart!.type !== "penalty" : Math.abs(m.ball.x) < HL - 16;
         // With no referee there is nobody to blow for time. They play on until somebody takes charge.
-        if ((safe || over > 7) && !(m.mods && m.mods.lawless)) endPeriod(w, m);
+        // (Nor while the side that must win it doesn't lead at the end: stadium/script.ts. Owner, 5 Dec.)
+        const mw = m.mods?.mustWin, owed = mw !== undefined && m.period >= 2 && m.score[mw] <= m.score[1 - mw];
+        if ((safe || over > 7) && !(m.mods && m.mods.lawless) && !owed) endPeriod(w, m);
       }
     }
   }

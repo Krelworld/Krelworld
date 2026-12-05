@@ -24,6 +24,7 @@ import { areaAt, PACE } from "./layout";
 import { matchfx } from "./matchfx";
 import { newNpc } from "./npc";
 import { schemeState } from "./schemes";
+import { scriptMods } from "./script";
 
 export type TeamIdx = 0 | 1;
 /** What a side can be. */
@@ -631,7 +632,7 @@ export function stepStates(w: World): void {
   stepReferee(w);
   stepBias(w);
   // Nothing written, nothing derived, nothing to tell the match: the usual case, and it costs next to nothing.
-  if (!st.fstates?.length && !st.mstates?.length && !st.vstates?.length) { if (m.mods) setMods(w, null); return; }
+  if (!st.fstates?.length && !st.mstates?.length && !st.vstates?.length) { const sm = scriptMods(w, null); if (sm || m.mods) setMods(w, sm); return; }
 
   let c = ctxOf(w);
   const live = m.phase === "live" && m.period <= 4;
@@ -670,5 +671,5 @@ export function stepStates(w: World): void {
   }
   // Their own lot have started to wonder about the big lad.
   if (c.plays !== -1 && (st.flags.pcOwnGoals ?? 0) >= 2 && !st.flags.fsSuspect) { st.flags.fsSuspect = s.tick; w.bus.emit({ type: "sabotage_suspected", t: s.tick, team: c.plays, tolerated: cs.some((x) => x.id === "tolerated") }); }
-  setMods(w, modsOf(w, c, cs));
+  setMods(w, scriptMods(w, modsOf(w, c, cs)));
 }

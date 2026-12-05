@@ -3,7 +3,7 @@
  "seed": "qa-balls-decoy",
  "about": "The decoy ball pays off (owner, 5 Dec): it lands, Portugal's outfield chase it and score with it, the referee goes over and rules it out with a word about them, and England put the real ball in the empty net.",
  "everyMs": 600000,
- "maxShots": 120,
+ "maxShots": 90,
  "steps": [
   {
    "do": "wait",
@@ -124,50 +124,332 @@
    "max": 20
   },
   {
-   "do": "shot",
-   "name": "ruling"
+   "do": "eval",
+   "js": "sc.stepper.timeScale = 0.25; return 'quarter speed'"
   },
   {
    "do": "wait",
-   "s": 1
+   "s": 0.6
   },
   {
    "do": "shot",
-   "name": "ruling-b"
+   "name": "slow00"
   },
   {
    "do": "wait",
-   "s": 1.5
+   "s": 0.6
   },
   {
    "do": "shot",
-   "name": "ruling-c"
-  },
-  {
-   "do": "until",
-   "event": "fb_empty_net",
-   "max": 40
-  },
-  {
-   "do": "shot",
-   "name": "england-shoot"
+   "name": "slow01"
   },
   {
    "do": "wait",
-   "s": 0.3
+   "s": 0.6
   },
   {
    "do": "shot",
-   "name": "england-shoot-b"
+   "name": "slow02"
   },
   {
-   "do": "until",
-   "event": "fb_goal",
-   "max": 10
+   "do": "wait",
+   "s": 0.6
   },
   {
    "do": "shot",
-   "name": "england-goal"
+   "name": "slow03"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow04"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow05"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow06"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow07"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow08"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow09"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow10"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow11"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow12"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow13"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow14"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow15"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow16"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow17"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow18"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow19"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow20"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow21"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow22"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow23"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow24"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow25"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow26"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow27"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow28"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow29"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow30"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow31"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow32"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow33"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow34"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow35"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow36"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow37"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow38"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "shot",
+   "name": "slow39"
+  },
+  {
+   "do": "eval",
+   "js": "sc.stepper.timeScale = 1; const m = sc.s.match; return 'score ' + m.score.join('-') + ' second ' + (m.second ? m.second.kind : '-')"
   },
   {
    "do": "wait",
@@ -192,34 +474,6 @@
   {
    "do": "shot",
    "name": "after2"
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "shot",
-   "name": "after3"
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "shot",
-   "name": "after4"
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "shot",
-   "name": "after5"
-  },
-  {
-   "do": "eval",
-   "js": "const m = sc.s.match; return 'score ' + m.score.join('-') + ' second ' + (m.second ? m.second.kind : '-')"
   }
  ]
 }

@@ -24,7 +24,7 @@ import type { World } from "../core/world";
 import { offsideLine, slotTarget, steer } from "./ai";
 import { refereeAvailable } from "./authority";
 import { HL, HW, PITCH, TUNE } from "./config";
-import { shootAt } from "./ball";
+import { kick, shootAt } from "./ball";
 import { beginRestart, queueSub } from "./restarts";
 import type { BallKind, MatchState, RestartType, SecondBall, SecondKind, TeamIdx } from "./types";
 import { dirOf, isDown, keeperOf, lured, other, playing, topSpeed } from "./util";
@@ -38,7 +38,9 @@ export const MAG_SECS = 45, DECOY_SECS = 80, CHOC_SECS = 25, EAT_SECS = 12;
 /** Decoy, in ticks from its goal: the ruling no sooner than RULE_TICKS, when the referee has got within REF_NEAR
  *  metres of them, and RULE_MAX at the latest; the other side's go at the empty net SHOT_AFTER the ruling; and the
  *  whole thing over HOLD_MAX after the goal, whatever has happened. */
-const RULE_TICKS = 150, RULE_MAX = 480, SHOT_AFTER = 150, HOLD_MAX = 60 * 45;
+// (SHOT_AFTER is longer than the picture stays on the referee, ballsView's 240 ticks: at 150 England had scored before
+// the camera got there. Critic, 5 Dec.)
+const RULE_TICKS = 150, RULE_MAX = 480, SHOT_AFTER = 330, HOLD_MAX = 60 * 45;
 export const REF_NEAR = 8;
 const SHOOT_FROM = 22, BOARDS = 2.5;
 
@@ -261,10 +263,12 @@ function stepDecoy(w: World, m: MatchState, men: Actor[]): void {
       }
     }
     if (sec.ruled) emptyNet(w, m, sec);
+    loneKeeper(w, m, sec);
     if (t >= HOLD_MAX) endSecond(w, m, "no_goal");
     return;
   }
   if (tick >= sec.until) return endSecond(w, m, "cleared");
+  loneKeeper(w, m, sec);
   moveSecond(w, m);
   // Out of play, or in England's net.
   if (Math.abs(sec.x) > HL + 0.11 || Math.abs(sec.y) > HW + 0.11) {
@@ -361,14 +365,27 @@ function emptyNet(w: World, m: MatchState, sec: SecondBall): void {
   // (Not a man somebody else is steering: Grozz, in an England shirt, takes his own shots.)
   if (!a || !fb || fb.team !== team || fb.role === "GK" || fb.controlled || b.held || isDown(a, tick) || (b.owner === a.id && tick - fb.gotBallAt < 10)) return;
   const goal = dirOf(m, team), d = Math.hypot(goal * HL - a.x, a.y);
-  // From thirty-odd yards, or from fifty once he's had long enough to think about it. (A loose ball: from thirty.)
-  if (d > (b.owner === a.id ? (tick - sec.ruledAt! > SHOT_AFTER + 60 * 8 ? 50 : 38) : 30)) return;
+  // From thirty yards, or from forty-odd once he's had long enough to think about it. (A loose ball: from twenty-five.)
+  // (A shot from thirty-eight went wide, and the goal kick was the start of their keeper's run. Seed e20, 5 Dec.)
+  if (d > (b.owner === a.id ? (tick - sec.ruledAt! > SHOT_AFTER + 60 * 8 ? 42 : 30) : 26)) return;
   const gk = keeperOf(s, m, sec.team);
   if (gk) { gk.fb!.kickLock = tick + 60 * 3; gk.fb!.diveAt = 0; gk.fb!.diveUntil = 0; }
   const aimY = (gk && gk.y > 0 ? -1 : 1) * (PITCH.goalW / 2 - 1.4);
   sec.shotAt = tick;
   ev(w, "fb_empty_net", { by: a.id, team, d: Math.round(d) });
   shootAt(w, m, a, goal, aimY, 0.5, 24, "shot", 0.25);
+}
+
+/** Their keeper, with the ball and not a team-mate to give it to (they're all after the other one): he doesn't
+ *  go on a run with it (one did, the length of the pitch, and scored). He boots it into the stand. */
+function loneKeeper(w: World, m: MatchState, sec: SecondBall): void {
+  const s = w.state, b = m.ball, a = b.owner ? s.actors[b.owner] : undefined;
+  if (m.phase !== "live" || !a?.fb || a.fb.team !== sec.team || a.fb.role !== "GK" || b.held || a.fb.controlled) return;
+  if (s.tick - a.fb.gotBallAt < 20) return;
+  const dir = dirOf(m, sec.team), side = a.y >= 0 ? 1 : -1;
+  kick(w, m, a, clamp(a.x + dir * 22, -HL + 2, HL - 2), side * (HW + 6), 21, 7, "clear");
+  m.offside = null;
+  ev(w, "fb_keeper_hoof", { by: a.id, team: sec.team });
 }
 
 function stepChocolate(w: World, m: MatchState, men: Actor[]): void {

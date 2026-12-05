@@ -40,6 +40,9 @@ export interface Recolour {
   skin?: number;
   /** Trousers off (the fat fan with no shirt): everything from the waist to the ankles goes this skin tone. */
   naked?: number;
+  /** A footballer's shorts and pants round his ankles: waistband to hem painted this skin tone (wristbands too, on a
+   *  Portugal man: the same green). The ring at his ankles and the mosaic are drawn over him (storyView.ts). */
+  bare?: number;
   /** A stick-on moustache, painted on the face in every frame (so it moves with the head). */
   tache?: number;
   /** A wig, painted over the head in every frame; `wigLong` 1 for the long one down to the shoulders. */
@@ -542,6 +545,15 @@ export class SpriteBank {
           if (classify(base, d[i], d[i + 1], d[i + 2], y) !== "skin" && l > 0.1) {
             // A flat-ish pink: the trousers' own folds only faintly, so no camouflage pattern shows through.
             const k = Math.max(0.7, Math.min(1.12, 0.92 + (lum(d[i], d[i + 1], d[i + 2]) - 0.4) * 0.45)), [r0, g0, b0] = rgb(rc.naked);
+            d[i] = Math.min(255, r0 * k); d[i + 1] = Math.min(255, g0 * k); d[i + 2] = Math.min(255, b0 * k);
+            continue;
+          }
+        }
+        if (rc.bare !== undefined && (base === "england" || base === "portugal") && !lyingNow && y >= 47 && y <= 56) {
+          // Not skin, not white (socks, shirt, England's wristbands) and not the outline: bare.
+          const [, sat, l] = hsl(d[i], d[i + 1], d[i + 2]);
+          if (classify(base, d[i], d[i + 1], d[i + 2], y) !== "skin" && !(sat < 0.3 && l > 0.5) && l > 0.12) {
+            const k = Math.max(0.72, Math.min(1.1, 0.9 + (lum(d[i], d[i + 1], d[i + 2]) - 0.2) * 0.6)), [r0, g0, b0] = rgb(rc.bare);
             d[i] = Math.min(255, r0 * k); d[i + 1] = Math.min(255, g0 * k); d[i + 2] = Math.min(255, b0 * k);
             continue;
           }

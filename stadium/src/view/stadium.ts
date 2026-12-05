@@ -4042,9 +4042,8 @@ export class StadiumScene extends Phaser.Scene {
         // (The stood-up sprites in 3D come out taller than these heights: measured off the film, 5 Dec.)
         const k = top ? 1.45 : 1, band = shortsDown(a), q = Math.max(3, Math.round(P.S * 0.05 * mz.big)), cx = Math.round(P.sx(mz.x, mz.y)), cy = Math.round(P.sy(mz.x, mz.y, mz.z * k));
         if (band !== null) {
-          // Bare legs where the shorts were (waist to knee), and the shorts in a ring at his ankles.
-          const lw = Math.round(P.S * (top ? 0.5 : 0.32)), hip = Math.round(P.sy(a.x, a.y, top ? 0.84 : 0.52)), knee = Math.round(P.sy(a.x, a.y, top ? 0.47 : 0.22)), ank = Math.round(P.sy(a.x, a.y, 0.07));
-          mg.fillStyle(0xd99a7e, 1).fillRect(cx - Math.round(lw / 2), hip, lw, Math.max(2, knee - hip));
+          // The shorts in a ring at his ankles. (His legs are bared in the sprite: spriteFor.)
+          const lw = Math.round(P.S * 0.36), ank = Math.round(P.sy(a.x, a.y, 0.07));
           mg.fillStyle(band, 1).fillRect(cx - Math.round(lw * 0.65), ank - Math.max(2, Math.round(P.S * 0.05)), Math.round(lw * 1.3), Math.max(3, Math.round(P.S * 0.07)));
         }
         this.mosaic(mg, cx, cy, q, mz.cols, mz.rows, Math.floor(tick / 6));
@@ -5384,6 +5383,9 @@ export class StadiumScene extends Phaser.Scene {
     if (out.base === "woman" && this.afterparty.bare(a.id) && this.bank.hasRot("womanbare")) { out.base = "womanbare"; out.rc = { skin: out.rc.skin }; }
     // (And the England players in their own scene of it, whose shirts are off too.)
     if (out.base === "england" && this.afterparty.bare(a.id) && this.bank.hasRot("englandbare")) { out.base = "englandbare"; out.rc = {}; }
+    // (A scorer with his shorts round his ankles (stadium/story.ts): his shorts painted as bare skin, in the sprite itself, so
+    // no corner of them shows past the mosaic. Owner, 5 Dec: "You can still see he's wearing shorts at the side".)
+    if ((out.base === "england" || out.base === "portugal") && shortsDown(a) !== null) out.rc = { ...out.rc, bare: 0xd99a7e };
     if (!this.bank.has(out.base) && out.base !== "womanbare" && out.base !== "englandbare") out.base = out.base === "police" ? "steward" : "fan";
     if (out.base === "steward" && a.npc?.job === "police" && !out.rc.vest) out.rc = { vest: 0x1c2a4a };
     // A stick-on moustache and a wig are painted into the frames themselves, so they sit on the head

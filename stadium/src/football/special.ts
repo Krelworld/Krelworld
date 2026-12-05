@@ -38,9 +38,9 @@ export const MAG_SECS = 45, DECOY_SECS = 80, CHOC_SECS = 25, EAT_SECS = 12;
 /** Decoy, in ticks from its goal: the ruling no sooner than RULE_TICKS, when the referee has got within REF_NEAR
  *  metres of them, and RULE_MAX at the latest; the other side's go at the empty net SHOT_AFTER the ruling; and the
  *  whole thing over HOLD_MAX after the goal, whatever has happened. */
-// (SHOT_AFTER is longer than the picture stays on the referee, ballsView's 240 ticks: at 150 England had scored before
+// (SHOT_AFTER is longer than the picture stays on the referee, ballsView's 280 ticks: at 150 England had scored before
 // the camera got there. Critic, 5 Dec.)
-const RULE_TICKS = 150, RULE_MAX = 480, SHOT_AFTER = 330, HOLD_MAX = 60 * 45;
+const RULE_TICKS = 150, RULE_MAX = 480, SHOT_AFTER = 380, HOLD_MAX = 60 * 45;
 export const REF_NEAR = 8;
 const SHOOT_FROM = 22, BOARDS = 2.5;
 

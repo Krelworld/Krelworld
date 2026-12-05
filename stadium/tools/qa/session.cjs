@@ -29,6 +29,7 @@
 //   { "do": "option", "match": "Roll the keg" }    press whichever action (main or in "...") matches
 //   { "do": "speed", "n": 6 }                      run the clock faster (1, 2, 4, 6)
 //   { "do": "until", "event": "scheme_play", "max": 400, "speed": 6 }  run until an event (or max seconds)
+//     ("every": 1 also takes a frame every real second while it waits)
 //   { "do": "shot", "name": "label" }              an extra frame
 //   { "do": "click", "sel": "[data-buy=tankard]" } click something in the HUD or a sheet
 //   { "do": "close" }                              close whatever sheet is open
@@ -156,12 +157,14 @@ function serve(dir) {
     return ev;
   };
   let periodic = Date.now();
-  const run = async (ms, until) => {
+  let lastEvery = 0;
+  const run = async (ms, until, every) => {
     const end = Date.now() + ms;
     while (Date.now() < end) {
       await p.waitForTimeout(250);
       const ev = await watch();
       if (until && ev.some(until)) return true;
+      if (every && Date.now() - lastEvery > every * 1000) { lastEvery = Date.now(); await shot(`t${Math.round((await tick()) / 60)}-every`); }
       if (Date.now() - periodic > (scen.everyMs ?? 12000)) { periodic = Date.now(); await shot(`t${Math.round((await tick()) / 60)}-frame`); }
     }
     return false;
@@ -260,7 +263,7 @@ function serve(dir) {
       // (Anything since the last wait counts, wherever in the steps between it fell.)
       const past = await p.evaluate((n) => window.__qa.events.slice(n).map((e) => e.type), untilMark), at = past.indexOf(st.event);
       let hit = at >= 0; if (hit) untilMark += at + 1; const giveUp = Date.now() + (st.max ?? 300) * 4000 + 60000;
-      while (!hit && (await tick()) < stopAt && Date.now() < giveUp) hit = await run(3000, (e) => e.type === st.event);
+      while (!hit && (await tick()) < stopAt && Date.now() < giveUp) hit = await run(3000, (e) => e.type === st.event, st.every);
       if (st.speed) await setSpeed(1);
       if (at < 0) untilMark = seen;
       fs.appendFileSync(path.join(OUT, "steps.log"), `until ${st.event}: ${hit ? "reached" : "NOT reached"}\n`);

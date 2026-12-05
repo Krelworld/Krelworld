@@ -193,6 +193,8 @@ export function present(e: GameEvent, w: World): Cue | null {
       // (A steward or a cameraman stood a pace behind the line is not news; somebody on the grass is.)
       const hit = w.state.actors[e.actor];
       if (!hit || (!hit.off && (Math.abs(hit.x) > HL || Math.abs(hit.y) > HW))) return null;
+      // (Nor the first-aiders on with the stretcher: they are meant to be there. stadium/stretchers.ts)
+      if (hit.npc?.job === "cleanup") return null;
       // (Grozz in the black is the referee as far as the booth knows: he isn't an intruder, he's a referee who's been hit.)
       if (!hit.off && hit.id === w.state.stadium?.pc && appearance(w.state, hit).role === "referee") return { key: "ball_hit_grozz_ref", rank: 3, weird: 1, who: e.actor };
       return hit.off ? { key: "ball_hit_ref", rank: 1, p: 0.5 } : { key: "ball_hit_intruder", rank: 3, weird: 1, who: e.actor };

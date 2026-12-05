@@ -72,19 +72,22 @@ for (const d of ["kit", "tiles", "scenes"]) {
   const MIME = { ".png": "image/png", ".mp3": "audio/mpeg" };
   const index = { packs: {}, files: {} };
   mkdirSync("dist/stadium/packs", { recursive: true });
-  for (const [name, dirs] of Object.entries(groups)) {
-    const parts = [];
-    let off = 0;
+  // (No pack over 30 MB: GitHub warns at 50 and refuses at 100, and the audio passed 50 on 4 Dec. A group that
+  // outgrows it goes on in audio2, audio3...; the loader takes whatever packs the index names.)
+  const CAP = 30e6;
+  for (const [group, dirs] of Object.entries(groups)) {
+    let k = 1, name = group, parts = [], off = 0;
+    const flush = () => { writeFileSync(`dist/stadium/packs/${name}.pack.mp3`, Buffer.concat(parts)); index.packs[name] = off; };
     for (const d of dirs) for (const f of readdirSync(`dist/stadium/${d}`).sort()) {
       const ext = f.slice(f.lastIndexOf("."));
       if (!MIME[ext]) continue;
       const b = readFileSync(`dist/stadium/${d}/${f}`);
+      if (off > 0 && off + b.length > CAP) { flush(); k++; name = `${group}${k}`; parts = []; off = 0; }
       index.files[`${d}/${f}`] = [name, off, b.length, MIME[ext]];
       parts.push(b); off += b.length;
     }
     // Served as .mp3: the host only serves known types, and the game reads these as raw bytes anyway.
-    writeFileSync(`dist/stadium/packs/${name}.pack.mp3`, Buffer.concat(parts));
-    index.packs[name] = off;
+    flush();
   }
   // A version stamp: the page asks for game.js?v=..., and the packs by the same stamp, so a phone never
   // mixes a new game with old cached art (or the other way round).

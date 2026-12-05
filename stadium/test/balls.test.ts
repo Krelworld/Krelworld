@@ -526,7 +526,9 @@ test("every ball in every role", () => calm(() => {
     else at(pc, { x: 6, y: 9 });
     if (role === "ref") matchfx.standDown(w, 0);
     run(g, 1);
-    if (role === "eng" || role === "opp") assert.ok(pc.fb?.controlled, `${role}: he's playing`);
+    // (In their kit he's a disguise, not a player, since 5 Dec.)
+    if (role === "eng") assert.ok(pc.fb?.controlled, `${role}: he's playing`);
+    if (role === "opp") assert.ok(!pc.fb, "opp: their kit doesn't put him in their side");
     for (const kind of ["exploding", "magnetic", "decoy", "chocolate"] as AnyKind[]) {
       const label = `${role}/${kind}`;
       b.coolUntil = 0;

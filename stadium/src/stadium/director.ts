@@ -5,6 +5,7 @@
 // Read-only.
 import type { World } from "../core/world";
 import { FIXES, theirKeeper, theirStar } from "./fixes";
+import { scriptOn } from "./script";
 
 export interface Job { id: string; short: string; text: string; target?: string; urgent: boolean }
 
@@ -13,6 +14,8 @@ const done = (w: World, id: "star" | "keeper" | "ref") => FIXES.find((f) => f.id
 export function matchJob(w: World): Job | null {
   const s = w.state, m = s.match;
   if (!m || m.phase === "pre" || m.phase === "finished") return null;
+  // The match is written (script.ts): nothing left to do but watch it.
+  if (scriptOn(w)) return null;
   const half = m.cfg.halfSeconds, p = Math.min(1, ((Math.min(m.period, 2) - 1) * half + m.clock) / (2 * half));
   const left = Math.max(1, Math.round((1 - p) * 90)), diff = m.score[0] - m.score[1];
   const score = `${m.score[0]}–${m.score[1]}`;

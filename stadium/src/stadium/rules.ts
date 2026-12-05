@@ -253,6 +253,8 @@ export function installRules(): void {
     check: (w, act, actor) => {
       const t = targetActor(w, act);
       if (!t || (!t.npc && !t.fb && !t.off)) return "nobody to bribe";
+      // (Not the players: owner, 5 Dec, "take out the things about bribing the teams".)
+      if (t.fb) return "footballers aren't for sale";
       if (!near(actor, t, 2.2) && !heldBy(w, actor, t)) return "too far";
       if ((act.amount ?? 0) <= 0 || actor.money < (act.amount ?? 0)) return "not enough money";
       return null;
@@ -568,12 +570,7 @@ function bribe(w: World, by: Actor, t: Actor, amount: number): void {
   if (fix === "done") return;
 
   if (t.fb) {
-    const theirs = t.fb.team === 1;
-    if (!theirs) return refuse("Are you mad? I play for England.", 0);
-    if (amount < 100) return refuse("Is that a joke?", 1);
-    const p = (t.fb.role === "GK" ? 0.5 : 0.35) + (amount >= 300 ? 0.2 : 0);
-    if (fix ? fix === "take" : chance(r, p)) { accept(t.fb.role === "GK" ? "...I didn't see you. Go." : "Fine. Now go."); bribePlayer(w, t.id); return; }
-    return refuse("I'm reporting this.", 2);
+    return refuse(t.fb.team === 1 ? "I'm reporting this." : "Are you mad? I play for England.", 0);
   }
   if (t.off) {
     if (t.off.job !== "referee") return refuse("Not my department.", 1);
@@ -692,7 +689,7 @@ export function installReactions(w: World): void {
       if (by) crime(w, by, "throwing a smoke flare", 2);
       if (areaAt(e.x, e.y).pitch && s.match && (s.match.phase === "live" || s.match.phase === "restart")) { haltPlay(w, "smoke"); st.flags.smokeHalt = 1; }
     }
-    if (e.type === "item_hit") {
+    if (e.type === "item_hit" && !e.scripted) {
       const t = s.actors[e.target], by = s.actors[e.by], it = s.items[e.item];
       if (!t || !by) return;
       const weapon = hasProp(it, "weapon");

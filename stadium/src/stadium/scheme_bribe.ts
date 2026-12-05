@@ -1,9 +1,8 @@
 // A WORD IN HIS EAR. An authored scheme, on at every ground.
 //
 // Money's always been offerable (the bribe sheet, rules.ts), and it's always been a toss of a coin. This is
-// who the coin was never needed for. Three men at every match are skint, each known to somebody who'd know:
-//   THEIR KEEPER         pawned his watch at Cash Kings and owes half the bookies in town (Lionel). A hundred.
-//                        He's on the phone to one of them in the far corner of the hotel lobby till the coach goes;
+// who the coin was never needed for. Two men at every match are skint, each known to somebody who'd know (their keeper
+// was a third till 5 Dec: the owner took the bribing of players out):
 //   THE REFEREE          three ex-wives and a boat (Dodgy Del). A hundred and fifty. He has a fag in the mouth of
 //                        the tunnel before kick-off;
 //   THE FOURTH OFFICIAL  forty quid a match to hold a board up (the cleaner lent him a tenner). Twenty. Pre-match
@@ -30,7 +29,6 @@ import { lineOfSight } from "./nav";
 import { say as say0 } from "./npc";
 import { bribeFix } from "./rules";
 import { alert, isSecurity } from "./security";
-import { theirKeeper } from "./fixes";
 import { linkCause, rootCause } from "./cause";
 import { defineScheme, learn, play, schemeState, type Beat, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 
@@ -43,7 +41,9 @@ const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y);
 const tr = (pt: string, es: string) => (VENUE.opp === "ARG" ? es : pt);
 const pcOf = (w: World) => w.state.actors[w.state.stadium!.pc];
 const who = (w: World, f: (a: Actor) => boolean) => Object.values(w.state.actors).find((a) => a.npc && !a.dead && f(a));
-const men = (w: World): (Actor | undefined)[] => { const m = w.state.match!; return [undefined, theirKeeper(w), w.state.actors[m.officials.referee], w.state.actors[m.officials.fourth]]; };
+// (Their keeper is no longer for sale: owner, 5 Dec, "take out the things about bribing the teams". His slot is kept empty so
+// the numbering stays.)
+const men = (w: World): (Actor | undefined)[] => { const m = w.state.match!; return [undefined, undefined, w.state.actors[m.officials.referee], w.state.actors[m.officials.fourth]]; };
 const bent = (w: World, a: Actor | undefined) => (a ? Math.max(0, men(w).findIndex((x) => x?.id === a.id)) : 0);
 const up = (w: World, a: Actor | undefined): a is Actor => !!a && !a.dead && a.downUntil <= w.state.tick && !a.hiddenIn && !a.heldBy && a.fb?.status !== "gone" && !a.off?.incapacitated;
 /** Who'd hear it said: his own lot, a steward, a copper. A few yards, and not through a wall. */
@@ -54,9 +54,7 @@ const ears = (w: World, a: Actor): Actor[] => Object.values(w.state.actors)
 const reach = (w: World, sc: SchemeState) => { const pc = pcOf(w); return men(w).find((a, i) => i > 0 && up(w, a) && !!pc && !!sc.clues[CLUE[i]] && !sc.vars[PAID[i]] && dist(a, pc) < 3); };
 const manOf = (w: World, sc: SchemeState) => (sc.vars.man ? men(w)[sc.vars.man] : w.state.actors[w.state.match!.teams[1].squad[sc.vars.who]]);
 const mate = (w: World, sc: SchemeState) => { const t = manOf(w, sc); return t ? w.state.match!.teams[1].squad.map((id) => w.state.actors[id]).filter((a) => a?.fb?.status === "playing" && a.id !== t.id).sort((p, q) => dist(p, t) - dist(q, t))[0] : undefined; };
-const sg = () => Math.sign(SPOTS.hotelLobby.x) || 1;
 /** Where each of them is to be found on his own before kick-off. */
-const CORNER = (): P => ({ x: SPOTS.hotelLobby.x + 5 * sg(), y: SPOTS.hotelLobby.y - 12 });
 const FAG = (): P => ({ x: SPOTS.tunnelTop.x + 1.1, y: SPOTS.tunnelTop.y - 1.4 });
 const GENTS = (): P => { const a = AREAS.find((x) => x.id === "toilet_s"); return a ? { x: a.x + a.w * 0.56, y: a.y + 1.6 } : SPOTS.refRoom; };
 const news = (w: World, text: string) => w.bus.emit({ type: "scheme_news", t: w.state.tick, scheme: "bribe", text });
@@ -137,13 +135,11 @@ const DEF: SchemeDef = {
   on: () => PACE.calm,
   clues: [
     { id: "bent", note: "One or two men in football are for sale. Most aren't.", mutter: "" },
-    { id: "keeper", note: "Their keeper's pawned his watch. He owes half the bookies in town.", mutter: "Skint. A keeper." },
     { id: "ref", note: "The referee's got three ex-wives and a boat.", mutter: "A boat." },
     { id: "fourth", note: "The fourth official's on forty quid. He borrows off the cleaner.", mutter: "" },
     { id: "honest", note: "Ask an honest one and he screams the place down.", mutter: "" },
     { id: "quiet", note: "Never in company. He's got to be on his own.", mutter: "On his own, then." },
-    { id: "price", note: "A board-holder's twenty. A keeper's a ton. A referee's one-fifty.", mutter: "" },
-    { id: "watch", note: "The keeper's watch is out of Lionel's window. Paid cash.", mutter: "My cash." },
+    { id: "price", note: "A board-holder's twenty. A referee's one-fifty.", mutter: "" },
   ],
   conds: [
     { id: "man", clue: "bent", known: "A man who'd take it is within reach.", unknown: "Who'd take it?",
@@ -160,18 +156,6 @@ const DEF: SchemeDef = {
       run: (w, pc) => { dispatch(w, { verb: "bribe", actor: pc.id, target: { k: "actor", id: men(w)[FOURTH]!.id }, amount: Math.min(pc.money, PRICE[FOURTH]) }); } },
   ],
   variants: [
-    // The first shot on his goal. He goes the other way, with feeling, and then he looks at the time.
-    { id: "keeper", when: (sc) => has(sc, "man") && has(sc, "cash") && has(sc, "alone") && sc.vars.man === KEEPER, beats: [
-      B(2.4, at, undefined, { caption: "MEANWHILE: IN THEIR GOAL", link: "THE FIRST SHOT ON HIS GOAL" }),
-      B(2.6, at, (w, sc) => {
-        const k = manOf(w, sc), pc = pcOf(w); if (!k) return;
-        if (pc) k.facing = Math.atan2(pc.y - k.y, pc.x - k.x);
-        say(w, k, sc.vars.goal ? `(looks at his ${sc.vars.watch ? "watch" : "bare wrist"}) ${tr("Ui. Já é tão tarde?", "Uy. ¿Ya es tan tarde?")}` : `(looks at the stand) ${tr("Calma! Estou a tentar!", "¡Tranquilo! ¡Lo intento!")}`);
-        if (sc.cause) linkCause(w, sc.cause, sc.vars.goal ? "HE DIVES THE WRONG WAY AND CHECKS HIS WATCH" : "HE DOES HIS BEST TO LET IT IN. IT WON'T GO", k, "authored");
-      }),
-      B(2.6, at, (w, sc) => say(w, mate(w, sc), sc.vars.goal ? tr("Estavas a ver as HORAS?!", "¿Estabas mirando la HORA?!") : tr("Com quem estás a falar, pá?", "¿Con quién hablás, che?"))),
-      { secs: 3, at: me, go: (w, sc) => { sc.vars.result = sc.vars.goal ? 3 : 1; mutter(w, sc.vars.goal ? "Money well spent." : "I paid for that, you tart."); news(w, sc.vars.goal ? "THEIR KEEPER SAYS HE WAS UNSIGHTED. BY WHAT, HE CAN'T SAY." : "THEIR KEEPER HAS APOLOGISED. NOBODY KNOWS WHO TO."); } },
-    ] },
     // The first call that could have gone either way.
     { id: "referee", when: (sc) => has(sc, "man") && has(sc, "cash") && has(sc, "alone") && sc.vars.man === REF, beats: [
       B(2.4, at, (w, sc) => say(w, manOf(w, sc), sc.vars.call === 2 ? "Free kick, England. Don't look at me like that." : "Play on! He slipped! Onto an elbow!"), { caption: "MEANWHILE: THE MAN IN THE MIDDLE", link: "THE REFEREE SEES IT ENGLAND'S WAY" }),
@@ -202,32 +186,26 @@ const DEF: SchemeDef = {
     w.bus.on((e: any) => {
       const s = w.state, sc = s.stadium ? schemeState(w, "bribe") : undefined;
       if (!sc) return;
-      if (e.type === "say" && /pawning his watch/.test(e.text ?? "")) know(w, sc, "keeper", true); // Lionel, asked
       if (e.type === "pawned") sc.vars.src = 1; else if (e.type === "stole" && e.what === "cash") sc.vars.src = 2; else if (e.type === "fruit" && e.win) sc.vars.src = 3;
       if (e.type === "fb_goal" && e.team === 0 && sc.vars.shot && s.tick - sc.vars.shot < 60 * 6) sc.vars.goal = 1;
-      if (e.type === "fb_shot" && e.team === 0 && sc.vars.keeperPaid && !sc.vars.keeperShown) { sc.vars.shot = s.tick; sc.vars.goal = 0; if (show(w, sc, KEEPER)) sc.vars.keeperShown = 1; }
       if (((e.type === "fb_foul_missed" && e.team === 0) || (e.type === "fb_foul" && e.team === 1)) && sc.vars.refPaid && !sc.vars.refShown) { sc.vars.call = e.type === "fb_foul" ? 2 : 1; if (show(w, sc, REF)) sc.vars.refShown = 1; }
     });
   },
   step: (w, sc) => {
-    const s = w.state, st = s.stadium!, m = s.match!, tick = s.tick, pc = pcOf(w), [, k, ref, fo] = men(w), bus = st.vehicles.bus;
+    const s = w.state, st = s.stadium!, m = s.match!, tick = s.tick, pc = pcOf(w), [, , ref, fo] = men(w);
     if (!pc) return;
     // Every payoff but the last leaves the others still for sale.
     if (sc.done) { sc.variant = undefined; sc.done = false; sc.beat = undefined; sc.vars.offer = 0; }
     // Where each of them is before kick-off, on his own, and what he says to himself there.
     if (m.phase !== "pre" || (m.phaseUntil - tick) / 60 <= 80) sc.vars.out = 1; // once they've gone to line up they don't come back, however late it kicks off
     const early = !sc.vars.out;
-    if (up(w, k) && m.phase === "pre" && bus?.state === "parked" && !st.flags.busArrived && !st.flags.awayOnFoot) { post(w, k, CORNER(), -Math.PI / 2); aside(w, sc, "gk", k, [["Next week. On my mother's life. Next week!", "keeper"]]); }
     if (up(w, ref) && early) { post(w, ref, FAG(), Math.PI / 2); aside(w, sc, "ref", ref, [["Boat wants a new engine. Boats always do.", "ref"]]); }
     if (up(w, fo) && early) { post(w, fo, GENTS(), -Math.PI / 2); aside(w, sc, "fo", fo, [["Forty quid a match. Forty. To hold a board up.", "fourth"]]); }
     // And what's said about them by people who'd know.
     const lionel = who(w, (a) => a.npc!.shop === "pawn");
-    aside(w, sc, "lion", lionel, [["Their keeper's watch is in my window. Likes a bet, him.", "keeper"], ["Mind who you ask. An honest one screams the place down.", "honest"]]);
+    aside(w, sc, "lion", lionel, [["Mind who you ask. An honest one screams the place down.", "honest"]]);
     aside(w, sc, "del", who(w, (a) => a.npc!.shop === "tout"), [["That ref? Three ex-wives and a boat. He takes offers.", "ref"], ["Never in company, mind. Get your man on his own.", "quiet"]]);
     aside(w, sc, "mop", who(w, (a) => a.npc!.job === "cleaner"), [["Fourth official tapped me for a tenner. Me. A cleaner.", "fourth"]]);
-    // The money stays in the world: the first thing a paid keeper does with it is get his watch back.
-    if (sc.vars.keeperPaid && !sc.vars.watch && k && lionel && k.money >= 60) { k.money -= 60; lionel.money += 60; sc.vars.watch = 1; if (sc.cause) linkCause(w, sc.cause, "HIS WATCH COMES OUT OF CASH KINGS", lionel, "authored"); }
-    if (sc.vars.watch) aside(w, sc, "watch", lionel, [["He's been in. Paid cash. Wouldn't say where from.", "watch"]]);
   },
   things: (w, sc) => {
     const out: Thing[] = [], pre = w.state.match!.phase === "pre", r = reach(w, sc), e = r && sc.clues.quiet ? ears(w, r)[0] : undefined;

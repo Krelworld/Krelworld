@@ -45,7 +45,7 @@ export interface ItemDef {
 
 export type ItemLoc =
   | { k: "ground"; x: number; y: number }
-  | { k: "air"; x: number; y: number; z: number; vx: number; vy: number; vz: number; by: Id }
+  | { k: "air"; x: number; y: number; z: number; vx: number; vy: number; vz: number; by: Id; only?: Id }
   | { k: "hand"; a: Id }
   | { k: "pocket"; a: Id }
   | { k: "worn"; a: Id; slot: WearSlot }

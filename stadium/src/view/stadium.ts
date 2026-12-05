@@ -65,7 +65,7 @@ import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes"
 import { notebook, schemeOptions, schemeThings } from "../stadium/schemes";
 import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
 import { badges, pending, setManState, setState, sideName } from "../stadium/fstates";
-import { scriptQuiet } from "../stadium/script";
+import { scriptOn, scriptQuiet } from "../stadium/script";
 import { RAID } from "../football/varraid";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
@@ -2845,7 +2845,7 @@ export class StadiumScene extends Phaser.Scene {
         break;
       // (Each once a day: "The real referee's out of it" came up every time he was floored, 22 times in a match.
       // Critic, 3 Dec.)
-      case "scheme_cond": if (e.on && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { this.stripLine("✓", text); this.audio.blip("step"); }); } break;
+      case "scheme_cond": if (e.on && !scriptOn(this.w) && !this.condShown.has(e.text)) { this.condShown.add(e.text); const text = e.text; this.whenQuiet(() => { this.stripLine("✓", text); this.audio.blip("step"); }); } break;
       case "scheme_did": this.audio.play(e.what === "sent" ? "keg_roll" as Clip : "tap", 0.6); break;
       case "scheme_play": {
         // A whole one (the pipes: in, poured, drunk, and what it does) plays every beat, his own end included.
@@ -8159,9 +8159,8 @@ export class StadiumScene extends Phaser.Scene {
     const later = (ms: number, f: () => void) => setTimeout(f, ms);
     if (e.type === "fb_period_end" && e.period === 1) {
       if (this.incoming.kev) return;
-      const f = st.flags, pickFix = !f.fix_keeper ? "keeper" : !f.fix_ref ? "ref" : !f.fix_star ? "star" : null;
+      const f = st.flags, pickFix = !f.fix_ref ? "ref" : !f.fix_star ? "star" : null;
       const L: Record<string, [string, string]> = {
-        keeper: ["Kev here. Half-time. Word is their keeper likes a bet. Bung him a ton and he might let one in. Just saying.", "v_in_kev_keeper"],
         ref: ["Kev. The ref has his tea at half-time from the urn in the corridor. Two sugars. I'm not saying nothing.", "v_in_kev_ref"],
         star: ["Kev. Their number ten. Take him out and they've got nothing. That's all I'm saying.", "v_in_kev_star"],
         cheer: ["Kev! I've just seen you on the big screen! You absolute nutter! Keep going, son!", "v_in_kev_cheer"],

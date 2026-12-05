@@ -136,57 +136,17 @@ test("a random drugs test: on the referee. 'I am the referee!' 'Then you'll know
   assert.equal(sc.vars.arrested, 1); assert.equal(sc.vars.arrestedOfficial, 1);
 }));
 
-test("a word in his ear: their keeper. Short, he names his price; in company, 'Not here.'; alone and paid, he dives the other way", () => calm(() => {
-  const { g, s, pc, ev, by, at, m, sc } = start("bent3", "bribe");
-  const k = theirKeeper(g.w)!, lionel = by((a) => a.npc!.shop === "pawn"), till = lionel.money;
+// (Their keeper was for sale till 5 Dec. Owner: "take out the things about bribing the teams".)
+test("a word in his ear: their keeper isn't for sale, and nor is any footballer", () => calm(() => {
+  const { g, pc, at, sc } = start("bent3", "bribe");
+  const k = theirKeeper(g.w)!;
   run(g, 2);
-  // Lionel, asked, says where the watch came from.
-  at(lionel.x, lionel.y + 1.6);
-  for (let i = 0; i < 4 && !sc.clues.keeper; i++) { dispatch(g.w, { verb: "talk", actor: pc.id, target: { k: "actor", id: lionel.id } }); run(g, 1); }
-  assert.ok(sc.clues.keeper && sc.clues.bent, "he knows who's skint");
-  // He's on the phone in the far corner of the lobby, away from his own lot.
-  assert.ok(dist(k, SPOTS.hotelLobby) > 9, "the keeper's on his own");
   at(k.x - 1.3, k.y + 0.8); run(g, 1);
-  assert.equal(sc.met.man, "their keeper"); assert.equal(sc.met.alone, "alone"); assert.ok(!sc.met.cash, "forty quid isn't it");
-  const offer = (amount: number) => dispatch(g.w, { verb: "bribe", actor: pc.id, target: { k: "actor", id: k.id }, amount });
-  // Short.
-  assert.equal(offer(40).ok, true);
-  assert.equal(pc.money, 50, "he keeps his money");
-  assert.ok(ev.some((e) => e.type === "say" && e.by === k.id && /throw-in/.test(e.text)), "he names his price, as an insult");
-  assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "short"));
-  run(g, 4);
-  assert.ok(sc.clues.price && !sc.variant, "and he can be asked again");
-  // In company.
-  pc.money = 120;
-  const stw = by((a) => a.npc!.job === "patrol"), home = { x: stw.x, y: stw.y };
-  stw.x = k.x - 3; stw.y = k.y + 2;
-  assert.equal(offer(100).ok, true);
-  stw.x = home.x; stw.y = home.y; stw.npc!.sus = {};
-  assert.equal(pc.money, 120);
-  assert.ok(ev.some((e) => e.type === "say" && e.by === k.id && e.text === "Not here."));
-  assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "nothere"));
-  run(g, 4);
-  assert.ok(sc.clues.quiet && !sc.variant);
-  assert.ok(!k.fb!.bribed && !ev.some((e) => e.type === "incident"), "nothing's happened yet, and nobody's after him");
-  // Alone, with the money.
-  assert.equal(offer(100).ok, true);
-  assert.equal(pc.money, 20);
-  assert.ok(ev.some((e) => e.type === "bribed" && e.who === k.id && e.amount === 100) && ev.some((e) => e.type === "fb_bribed" && e.id === k.id && e.on), "the old bribe, without the coin");
-  assert.ok(k.fb!.bribed);
-  assert.equal(sc.vars.keeperPaid, 1);
-  assert.ok(!ev.some((e) => e.type === "incident"));
-  run(g, 2);
-  assert.equal(sc.vars.watch, 1); assert.equal(lionel.money, till + 60, "and the watch money's in Lionel's till");
-  // The first shot on his goal.
-  at(SPOTS.pubYard.x, SPOTS.pubYard.y);
-  assert.ok(until(g, 1100, () => ev.some((e) => e.type === "scheme_play" && e.variant === "keeper")), `England have a shot (${m.phase} ${JSON.stringify(sc.vars)})`);
-  const played = ev.find((e) => e.type === "scheme_play" && e.variant === "keeper"), shot = ev.filter((e) => e.type === "fb_shot" && e.team === 0)[0];
-  assert.equal(played.t, shot.t, "staged at the first shot on his goal, not before");
-  const cut = cutMs(ev, "keeper");
-  assert.ok(cut > 0 && cut <= 15000, String(cut));
-  assert.ok(until(g, 30, () => ev.some((e) => e.type === "scheme_done" && e.variant === "keeper")));
-  assert.ok(ev.some((e) => e.type === "chain" && e.links.some((l: string) => /TAKES THE MONEY/.test(l)) && e.links.some((l: string) => /FIRST SHOT/.test(l))), "his chain, for the paper");
-  assert.ok(ev.some((e) => e.type === "say" && e.by === k.id && /looks at (his watch|the stand)/.test(e.text)));
+  const r = dispatch(g.w, { verb: "bribe", actor: pc.id, target: { k: "actor", id: k.id }, amount: 100 });
+  assert.equal(r.ok, false);
+  assert.equal(pc.money, 50);
+  assert.ok(!k.fb!.bribed && !sc.vars.keeperPaid);
+  assert.ok(!sc.clues.keeper);
 }));
 
 test("a word in his ear: the wrong man shouts the place down; and the fourth official stops counting for twenty quid", () => calm(() => {
@@ -203,17 +163,9 @@ test("a word in his ear: the wrong man shouts the place down; and the fourth off
   assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "fourth"));
   run(g, 9);
   assert.ok(!sc.variant, "and the others are still for sale");
-  // Their number ten is not for sale.
+  // Their number ten is not for sale: nobody on the pitch is (5 Dec).
   pc.money = 150;
-  for (const a of Object.values(s.actors)) if (a.npc) a.npc.sus = {};
   at(star.x + 1, star.y);
-  assert.equal(dispatch(g.w, { verb: "bribe", actor: pc.id, target: { k: "actor", id: star.id }, amount: 100 }).ok, true);
+  assert.equal(dispatch(g.w, { verb: "bribe", actor: pc.id, target: { k: "actor", id: star.id }, amount: 100 }).ok, false);
   assert.equal(pc.money, 150); assert.ok(!star.fb!.bribed);
-  assert.ok(ev.some((e) => e.type === "say" && e.by === star.id && /reporting this/.test(e.text)), "the old refusal");
-  assert.ok(ev.some((e) => e.type === "incident" && e.what === "attempted bribery"));
-  assert.ok(ev.some((e) => e.type === "scheme_play" && e.variant === "honest" && !e.beats.some((b: any) => b.cut)), "in front of him: no cut");
-  run(g, 8);
-  assert.ok(ev.some((e) => e.type === "crime_reported" && e.who === pc.id), "and it's got to a steward");
-  assert.ok(Object.values(s.actors).some((a) => a.npc?.target === pc.id), "who's coming");
-  assert.ok(sc.clues.honest);
 }));

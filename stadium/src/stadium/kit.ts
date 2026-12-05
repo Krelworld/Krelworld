@@ -25,7 +25,9 @@ function kitTeam(w: World, pc: Actor): TeamIdx | null {
   const m = w.state.match!, ap = appearance(w.state, pc);
   if (ap.role !== "footballer") return null;
   if (ap.team === m.teams[0].short) return 0;
-  if (ap.team === m.teams[1].short || ap.team === "OPP") return 1;
+  // (Not theirs any more: in their kit he's a disguise, not a player. Owner, 5 Dec: take out "playing as members of other
+  // teams".)
+  if (ap.team === m.teams[1].short || ap.team === "OPP") return null;
   return null;
 }
 

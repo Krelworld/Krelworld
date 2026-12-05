@@ -119,34 +119,13 @@ test("a whistle and no kit: a fat man with a whistle stops play once and is thro
   assert.ok(sc.clues.kit, "and he learns what was missing");
 }));
 
-test("the twelfth man: their captain's withdrawn, Grozz is him in their shirt, and puts it in their own net", () => calm(() => {
-  const { g, w, s, m, pc, ev, stand, cuts, news } = kickedOff("twelfth-theirs"), sc = schemeState(w, "twelfth")!;
-  const star = theirStar(w)!, surname = star.name.split(" ").pop()!.toUpperCase();
-  assert.equal(matchfx.withdraw(w, star.id, "unwell"), true); // what the keg does to him
+// (The twelfth man in THEIR shirt is gone: owner, 5 Dec, take out "playing as members of other teams". Their kit is a
+// disguise, never a place in their side.)
+test("the twelfth man: in their shirt he's on the pitch in a disguise, not in their side", () => calm(() => {
+  const { g, s, pc, stand } = kickedOff("twelfth-theirs");
   spawnItem(s, "kit_opp", { k: "worn", a: pc.id, slot: "outer" });
-  const dir = dirOf(m, 0), score = m.score[0]; // England attack this way: that's the net a Portugal shirt defends
-  let kicked = false;
-  assert.ok(until(g, 60, () => ev.some((e) => e.type === "fb_goal" && e.by === pc.id), () => {
-    if (kicked) return;
-    stand(dir * (HL - 6), 0);
-    if (m.phase !== "live" || !pc.fb || m.ball.owner || m.halted) return;
-    m.ball.x = pc.x + dir * 0.6; m.ball.y = 0; m.ball.z = 0; m.ball.vx = m.ball.vy = 0;
-    for (const a of m.teams[1].squad.map((id) => s.actors[id])) if (a.fb!.role === "GK" && a.fb!.status === "playing") { a.x = dir * (HL - 0.5); a.y = 12; }
-    kicked = dispatch(w, { verb: "kick", actor: pc.id, dirX: dir, dirY: 0 }).ok;
-  }), "he puts it in");
-  assert.equal(sc.variant, "theirs", JSON.stringify(sc.met));
-  assert.equal(sc.met.gap, "unwell");
-  const goal = ev.find((e) => e.type === "fb_goal" && e.by === pc.id);
-  assert.equal(goal.og, true); assert.equal(goal.team, 0); assert.equal(goal.legit, true);
-  assert.ok(news(new RegExp(`${surname} RETURNS FROM SICKBED, SCORES AT THE WRONG END`)), JSON.stringify(ev.filter((e) => e.type === "scheme_news")));
-  assert.ok(lines(ev).includes("That's OUR net! You're on OUR side!"));
-  assert.ok(cuts("twelfth") > 0 && cuts("twelfth") <= 15000);
-  assert.ok(until(g, 30, () => ev.some((e) => e.type === "caught" && e.who === pc.id)), "then somebody looks at his face");
-  run(g, 20);
-  // (England may well score again in the meantime; what matters is that his isn't taken back.)
-  assert.ok(m.score[0] >= score + 1 && !ev.some((e) => e.type === "fb_no_goal"), "and the own goal stands");
-  assert.ok(!ev.some((e) => e.type === "twelfth_man"), "nobody ever counted twelve");
-  assert.ok(ev.some((e) => e.type === "chain" && e.links.some((l: string) => /NET HIS SHIRT DEFENDS/.test(l))));
+  until(g, 4, () => false, () => stand(0, 0));
+  assert.equal(pc.fb, undefined);
 }));
 
 test("the twelfth man, nothing arranged: counted at the next restart, led off, and in an England shirt it's England who pay", () => calm(() => {

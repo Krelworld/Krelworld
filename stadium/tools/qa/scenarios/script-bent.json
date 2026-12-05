@@ -1,0 +1,92 @@
+{
+ "name": "script-bent",
+ "seed": "script-bent",
+ "about": "The written match, the bent referee (phone bung, top tier) seated: foreign, gay, the stoning, the rest sent off, empty net, spite, whistle.",
+ "everyMs": 2500,
+ "maxShots": 160,
+ "film": true,
+ "filmFps": 4,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.pc.money = 260; document.getElementById('phoneBtn').hidden=false; window.__T0=performance.now(); window.__ev=[]; sc.w.bus.on(e=>{ if(/^(script_|fb_foul|fb_assault|fb_headstamp|fb_stabbed|fb_ref_defied|fb_ref_killed|killed|headsplat|fb_goal|fb_match_end)/.test(e.type)) window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), (sc.s.match.clock).toFixed(0), e.type, e.beat||e.why||e.kind||e.card||'', e.by?(sc.s.actors[e.by]?.name||e.by):'', (e.on||e.who)?(sc.s.actors[e.on||e.who]?.name||''):''].join(' ')); }); window.__said=[]; return 'logging'"
+  },
+  {
+   "do": "click",
+   "sel": "#phoneBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "button[data-ph=ref]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "button[data-pt='ref:4']"
+  },
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "until",
+   "event": "fb_match_end",
+   "max": 400,
+   "speed": 1
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "eval",
+   "js": "return (window.__ev||[]).join('\\n')"
+  }
+ ]
+}

@@ -755,7 +755,7 @@ class OpeningScene extends Phaser.Scene {
     await say("g11", G, "Like what?");
     await say("k21", K, "Bit of Charlie off Spliff Ricky, ours run through walls. Or the waste tank round the side of the pub. Pour that down theirs.");
     await say("k22", K, "Next to it, the ball machine. Experimental match balls, fired straight on the pitch. Some of 'em go off.");
-    await say("k23", K, "Everyone's got a price. Players, keepers. And the ref takes calls. More you bung him, the further he goes.");
+    await say("k23", K, "The ref's got a price, and he takes calls. More you bung him, the further he goes.");
     await say("k24", K, "Or do the ref yourself. Kill him, cut his face off, wear it. Then you're the ref.");
     await say("g10", G, "Kill 'em. Cut the face off. Wear it. Got it.");
     await say("k25", K, "Slip something in one of theirs' pockets and ring the Old Bill. Nicked before half-time.");

@@ -48,7 +48,9 @@ const hampers = (w: World) => Object.values(w.state.items).filter((i) => i.def =
 function side(w: World): Side | null {
   const m = w.state.match!, ap = appearance(w.state, pcOf(w));
   if (ap.role !== "footballer") return null;
-  return ap.team === m.teams[0].short ? 0 : ap.team === m.teams[1].short || ap.team === "OPP" ? 1 : null;
+  // (England's only: their kit is a disguise now, not a place in their side. Owner, 5 Dec: take out "playing as members of
+  // other teams". The "theirs" variant below is left unreachable.)
+  return ap.team === m.teams[0].short ? 0 : null;
 }
 /** What each way of losing a man looks like when he "comes back": the line a team-mate has for it, and the headline. */
 const BACK: Record<string, [string, string]> = {
@@ -141,7 +143,6 @@ const DEF: SchemeDef = {
     if (!pc) return;
     const t = side(w);
     if (hampers(w).some((p) => dist(pc, p) < 2.6) || t !== null) learn(w, DEF, sc, "kit", t !== null);
-    if (t === 1) learn(w, DEF, sc, "theirs");
     if (!sc.variant) {
       const wally = who(w, (a) => a.npc!.job === "kitman");
       aside(w, sc, "wa", wally, "Spare strip in each hamper, ours and theirs. I count them.", "kit");

@@ -31,9 +31,8 @@ export const FIXES: FixDef[] = [
   },
   {
     id: "keeper", title: () => "Their goalkeeper",
-    done: (w) => { const k = theirKeeper(w); return out(k) || !!k?.fb?.bribed; },
+    done: (w) => out(theirKeeper(w)),
     ways: [
-      { id: "bribe", text: "He likes a bet. Wave a hundred quid at him (more is better) and he might just let one in." },
       { id: "cooler", text: "Keepers drink from the cooler like everyone else." },
       { id: "warmup", text: "He warms up in the goalmouth on his own before kick-off. Nobody's near him." },
     ],
@@ -61,7 +60,6 @@ const HINTS: { re: RegExp; fix: FixDef["id"]; way?: string }[] = [
   { re: /cooler/i, fix: "star", way: "cooler" },
   { re: /last on (the|their) coach|out of the team hotel/i, fix: "star", way: "hotel" },
   { re: /their keeper|their goalkeeper|goalie/i, fix: "keeper" },
-  { re: /likes a bet|on himself to concede/i, fix: "keeper", way: "bribe" },
   { re: /goalmouth|warms up/i, fix: "keeper", way: "warmup" },
   { re: /\bref\b|referee/i, fix: "ref" },
   { re: /tea at half-time|two sugars|\burn\b/i, fix: "ref", way: "tea" },

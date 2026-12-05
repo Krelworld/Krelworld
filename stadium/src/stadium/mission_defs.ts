@@ -105,7 +105,7 @@ export function installMissionDefs(): void {
     dead: (w) => fullTime(w),
   });
 
-  // A WORD IN HIS EAR. Three men at every match are for sale. The cheapest is inside, and twenty quid.
+  // A WORD IN HIS EAR. Two men at every match are for sale (their keeper was, till 5 Dec). The cheapest is inside, and twenty quid.
   const bribeVars = (w: World) => schemeState(w, "bribe")?.vars ?? {};
   defineMission({
     id: "fourth", scheme: "bribe", title: "The Man with the Board",
@@ -117,16 +117,5 @@ export function installMissionDefs(): void {
         done: (w) => !!bribeVars(w).fourthPaid },
     ],
     dead: (w) => fullTime(w) ?? (!up(w, fourth(w)) && !bribeVars(w).fourthPaid ? "He's in no state to take it." : null),
-  });
-  defineMission({
-    id: "bribe", scheme: "bribe", title: "A Quiet Word",
-    buys: "Their keeper's looking at his watch for the first shot on his goal.",
-    hits: "them", lands: "at the first shot on their goal",
-    on: () => PACE.calm,
-    stages: [
-      { text: "Offer their keeper a hundred when he's on his own",
-        done: (w) => !!bribeVars(w).keeperPaid },
-    ],
-    dead: (w) => fullTime(w) ?? (inPlay(w) && !bribeVars(w).keeperPaid ? "He's on the pitch now. Too late for a word." : null),
   });
 }

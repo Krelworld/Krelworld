@@ -132,7 +132,7 @@ export function installMissiles(w: World): void {
       const ws = windows();
       for (let i = 0; i < ws.length; i++) if (Math.abs(e.x - ws[i].x) < 1.6 && Math.abs(e.y - ws[i].y) < 1.6) smash(w, i, s.actors[e.by]);
     }
-    if (e.type === "item_hit" && e.itemDef === "brick") {
+    if (e.type === "item_hit" && e.itemDef === "brick" && !e.scripted) {
       const t = s.actors[e.target], by = s.actors[e.by];
       if (t?.npc && !t.dead && t.npc.job !== "dog") { knockOut(w, t, by ?? null, false); t.effects.bloody = Math.max(t.effects.bloody ?? 0, s.tick + 60 * 120); }
     }

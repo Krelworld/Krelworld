@@ -25,7 +25,7 @@ LINES = {
  "g11": (GROZZ, G + ", baffled", "Like what?"),
  "k21": (KEV, K + ", relishing it", "Bit of Charlie off Spliff Ricky, ours run through walls. Or the waste tank round the side of the pub. Pour that down theirs."),
  "k22": (KEV, K, "Next to it, the ball machine. Experimental match balls, fired straight on the pitch. Some of 'em go off."),
- "k23": (KEV, K + ", knowing", "Everyone's got a price. Players, keepers. And the ref takes calls. More you bung him, the further he goes."),
+ "k23": (KEV, K + ", knowing", "The ref's got a price, and he takes calls. More you bung him, the further he goes."),
  "k24": (KEV, K + ", as if it were obvious", "Or do the ref yourself. Kill him, cut his face off, wear it. Then you're the ref."),
  "k25": (KEV, K + ", conspiratorial", "Slip something in one of theirs' pockets and ring the Old Bill. Nicked before half-time."),
  "k26": (KEV, K + ", fond", "Army surplus does knives. Get our lads on the gear, put a blade in one's hand, and stand well back."),

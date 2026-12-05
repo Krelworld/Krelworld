@@ -386,7 +386,8 @@ export function bribeWhy(w: World, pc: Actor, a: Actor): "snitch" | "ticket" | "
   const s = w.state, n = a.npc;
   if (a.dead || a.downUntil > s.tick) return null;
   if (snitchOf(w, a.id)) return "snitch";
-  if (a.fb) return a.fb.team === 1 ? "player" : null;
+  // (Footballers aren't for sale any more: owner, 5 Dec, "take out the things about bribing the teams".)
+  if (a.fb) return null;
   if (a.off) return a.off.job === "referee" ? "referee" : null;
   if (!n) return null;
   if (isSecurity(a) && n.job !== "police") return "staff";

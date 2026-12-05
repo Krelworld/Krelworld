@@ -98,7 +98,10 @@ export function ingredients(w: World): Ingredient[] {
   const s = w.state, m = s.match, out: Ingredient[] = [];
   // (got_home: the token England's drinks carried, an index into TOKENS plus one; 4 is the gear.)
   if (schemeState(w, "special")?.vars.got_home === 4) out.push("pills");
-  if (hasState(w, "grozz") || grozzWhistle(w)) out.push("grozz");
+  // Grozz has the whistle for good: not while the real one's only caught short and on his way back (rules.ts,
+  // refBackAt), nor while the two of them are arguing it out in front of the fourth official (scheme_referee.ts).
+  const ref = schemeState(w, "referee"), back = (s.stadium?.flags.refBackAt ?? 0) > 0 || (!!ref?.variant && !ref.done);
+  if (hasState(w, "grozz") || (grozzWhistle(w) && !back)) out.push("grozz");
   else if (m) {
     const ref = s.actors[m.officials.referee];
     if (ref?.off && !ref.dead && (ref.off.bent?.team === 0 || hasState(w, "biased", 0))) out.push("bent");
@@ -424,7 +427,7 @@ function stepStone(w: World, x: ScriptState): void {
     if (by) {
       const z0 = 3, r = s.rng.world, tx = v.x + (rnd(r) - 0.5) * 1.6, ty = v.y + (rnd(r) - 0.5) * 1.2;
       const dx = tx - by.x, dy = ty - by.y, T = Math.max(0.9, Math.hypot(dx, dy) / 19);
-      spawnItem(s, "brick", { k: "air", x: by.x, y: by.y, z: z0, vx: dx / T, vy: dy / T, vz: (0.4 - z0 + 0.5 * 9.8 * T * T) / T, by: by.id });
+      spawnItem(s, "brick", { k: "air", x: by.x, y: by.y, z: z0, vx: dx / T, vy: dy / T, vz: (0.4 - z0 + 0.5 * 9.8 * T * T) / T, by: by.id, only: v.id });
     }
   }
   if (!k.fallen && tick >= k.flat) {

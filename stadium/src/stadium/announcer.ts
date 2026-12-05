@@ -64,6 +64,7 @@ export class Announcer {
         if (e.who === pc) this.out({ t: e.t, text: "Police have made an arrest inside the ground.", src: "commentary", big: true });
         break;
       case "item_hit": {
+        if (e.scripted) break;
         const tgt = s.actors[e.target];
         const what = e.itemDef === "pie" ? "a pastry" : e.itemDef === "pint" ? "a pint" : e.itemDef === "knife" ? "a kitchen knife" : "an object";
         if (tgt?.off?.job === "referee") this.out({ t: e.t, text: `The referee appears to have been struck by ${what}. ${e.itemDef === "knife" ? "He has gone down." : "Play continues."}`, src: "commentary", big: true });

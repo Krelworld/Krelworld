@@ -1,0 +1,64 @@
+{
+ "name": "script-pills",
+ "seed": "script-pills",
+ "about": "The written match, pills: wired England from kick-off, seated, watched to the whistle at 1x (the view fast-forwards the quiet spells).",
+ "everyMs": 2500,
+ "maxShots": 160,
+ "film": true,
+ "filmFps": 4,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "eval",
+   "js": "const s=sc.s, st=s.stadium; (st.fstates??=[]).push({id:'hyper',team:0,from:s.tick,until:Number.MAX_SAFE_INTEGER,cause:'pipe'}); st.schemes??={}; st.schemes.special??={clues:{},met:{},vars:{}}; st.schemes.special.vars.got_home=4; window.__T0=performance.now(); window.__ev=[]; sc.w.bus.on(e=>{ if(/^(script_|fb_foul|fb_assault|fb_headstamp|fb_stabbed|fb_ref_defied|fb_ref_killed|killed|headsplat|fb_goal|fb_match_end)/.test(e.type)) window.__ev.push([((performance.now()-window.__T0)/1000).toFixed(1), (sc.s.match.clock).toFixed(0), e.type, e.beat||e.why||e.kind||e.card||'', e.by?(sc.s.actors[e.by]?.name||e.by):'', (e.on||e.who)?(sc.s.actors[e.on||e.who]?.name||''):''].join(' ')); }); window.__said=[]; return 'logging'"
+  },
+  {
+   "do": "until",
+   "event": "fb_match_end",
+   "max": 400,
+   "speed": 1
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "eval",
+   "js": "return (window.__ev||[]).join('\\n')"
+  }
+ ]
+}

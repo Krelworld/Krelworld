@@ -7,6 +7,42 @@ the WP9 section. Emulated phone only; nothing heard; not seen on a real device.*
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 
+## WP9f: the decoy ball pays off for England (5 Dec, late)
+
+**Owner, 5 Dec**, on the cold-run critic's "a decoy ball that did nothing for England": "Well it needs to. It comes on
+pitch, Portugal are distracted by it, leaving England with total possession of the real ball, and they score at least
+once and the referee comments on the 'moronic' Portuguese team, who score with the decoy ball but it doesn't count."
+
+Emulated phone only (iPhone 13 size, 3D, headless Chromium); nothing heard; nothing on a real device.
+
+- **What happens now** (`football/special.ts`, `stadium/balls.ts`): the machine fires the decoy at a restart; it lands
+  in England's half (22 m out), Portugal's outfield all go after it and score with it (shooting from 22 m); off the
+  boards it bounces back in rather than going dead. They celebrate at the corner flag; the referee walks over
+  (`authority.ts`, `decoyRefSpot`) and rules it out with a bubble, one of three lines in turn ("NO GOAL! Wrong ball,
+  you moronic Portuguese bastards!", "That is NOT the match ball! Moronic!...", "AGAIN?! ... the most moronic side
+  I've ever reffed!"); strap "NO GOAL. ENGLAND HAVE THE REAL BALL TO THEMSELVES". Portugal stay at the flag arguing,
+  and a second later their keeper goes up to argue too, so the net is empty (`keeperGoes`); England's man on the ball
+  goes in and puts it in (`emptyNet`, from 30 m, 42 after a wait), strap "ENGLAND SCORE WITH THE REAL ONE",
+  commentary `goal_empty_eng`. The decoy stays on till England have scored (45 s at most).
+- **Supporting rules**: restarts are held while the decoy is unscored (up to 10 s); no offside against England while
+  the decoy is on (only their keeper was in Portugal's half: constant offsides); Portugal's keeper, alone, hoofs the
+  real ball into touch instead of running the length of the pitch with it (he scored doing that), at a restart too
+  (`restarts.ts`); the camera stays on the referee till his line is off (280 ticks), then on the real ball, close;
+  the booth doesn't repeat the referee; no "THE JOB" strap while a second ball is on; cause straps newest-wins
+  (`chainSeq`, a stale "THE DECOY BALL IS IN PLAY" had come up over England's goal); the guide offers the decoy when
+  it's the ball he can afford.
+- **Numbers**: a 100-seed simulation of the decoy fired in open play: England score in 100, Portugal never with the
+  real ball; 91 in the full order (their goal, ruled out, England's), 5 England scored before the ruling (it's ruled
+  at the stop), 4 England scored in the first 3 s before the decoy did (open-play firing; in the game it fires at a
+  restart, which waits for it). `balls.test.ts`: 26 pass, 1 fail, "an untouched match is the same match", which fails
+  identically on the commit before this work (`57c211c0`): pre-existing, not re-recorded. England win 23 of 24 with
+  all four balls used well.
+- **Film**: `decoy-pays.json` (slowed to half speed after the ruling and a fifth for the shot, so the frames catch it;
+  `session.cjs` `until` takes `"every"` for frames while it waits). Critic: two rounds (CRITIC_LOG).
+- **Left over** (critic round 2): Portugal swarming the decoy and their shot fall between frames (the film's 0.8 s
+  steps; a player sees it run); the commentary panel is up with the referee's bubble for a moment; the England
+  celebration is seen only far off; "A clean start" can play over the decoy coming on.
+
 ## WP9: the owner's plan after his brother's cold play (5 Dec; DEPLOYED with WP9d, see below)
 
 **Owner, 5 Dec**, after his brother played it cold: the match too long and the violence "redundant because it

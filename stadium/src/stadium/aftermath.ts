@@ -32,6 +32,7 @@ const TALLY: Record<string, (e: Record<string, unknown>) => string | null> = {
   fb_ball_exploded: () => "tl_ballExploding",
   ball_fired: (e) => (e.kind === "magnetic" ? "tl_ballMagnetic" : e.kind === "decoy" ? "tl_ballDecoy" : e.kind === "chocolate" ? "tl_ballChocolate" : null),
   detained: () => "tl_detained",
+  script_stoned: () => "tl_stoned",
 };
 /** Count the day's newsworthy events as they happen. Called once when the day is made. */
 export function watchDay(w: World): void {
@@ -67,6 +68,8 @@ export function digest(w: World): Digest {
     return lvl >= 3 && team.shortWhere === "pitch";
   };
   const oppDead = gone(1, "opp"), engDead = gone(0, "eng");
+  // (The bent referee's "under suspicion" red, and the crowd's verdict: script.ts. Owner, 5 Dec.)
+  add(n("tl_stoned"), "stoned");
   add(n("tl_refKilled"), "ref_killed");
   // (Eleven of them dead on the pitch has been said: "a footballer was killed" after it is the same news, smaller.)
   add(n("tl_playerKilled") && !oppDead && !engDead, "player_killed");
@@ -143,6 +146,7 @@ export const LINES: Record<string, Line> = {
   f_eng_wiped_pitch: { who: "pen", dir: N, text: "The England team died on the pitch during the match. The Football Association says the players gave everything." },
   f_eng_wiped_gone: { who: "pen", dir: N, text: "England finished the match without any players. The Football Association has described it as a selection issue." },
   f_eng_few: { who: "pen", dir: N, text: "England finished the match with fewer than seven players. The manager says the ones who stayed showed real character." },
+  f_stoned: { who: "pen", dir: N, text: "A player sent off under suspicion was stoned to death by the crowd. Police have since confirmed there was never any evidence. Lessons will be learned." },
   f_ref_killed: { who: "pen", dir: N, text: "The referee died during the match. He is expected to miss the next round." },
   f_player_killed: { who: "pen", dir: N, text: "A footballer was killed during the match. His manager says he will learn from it." },
   f_killed_many: { who: "pen", dir: N, text: "Several people were killed at the ground. The match was not stopped." },
@@ -265,7 +269,7 @@ export interface Beat { key: string; fact?: string }
 export const STRAPS: Record<string, string> = {
   opp_wiped_pitch: "Opposing team dead on pitch", opp_wiped_gone: "Opposing team missing", opp_few: "Opponents run out of men",
   eng_wiped_pitch: "England team dead on pitch", eng_wiped_gone: "England team missing", eng_few: "England run out of men",
-  ref_killed: "Referee dies", player_killed: "Footballer killed", killed_many: "Deaths at the ground", killed_one: "Death at the ground",
+  stoned: "Suspect stoned by crowd", ref_killed: "Referee dies", player_killed: "Footballer killed", killed_many: "Deaths at the ground", killed_one: "Death at the ground",
   face: "Man in another man's face", riot: "Mascot kicked by sixty", glass: "Supporter glassed", milk: "Crowd sprayed with milk", ball_exploding: "Match ball explodes",
   breach: "Coach through wall", mauled: "Dog mauls several", ball_chocolate: "Team eats football", ball_magnetic: "Magnet found in goal",
   ball_decoy: "Two footballs", no_ref: "No referee", two_refs: "Two referees", impostor: "Unappointed referee", early_ft: "Match ends early", ref_killer: "Referee kills player", twelfth: "Unknown goalscorer",

@@ -65,6 +65,7 @@ import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes"
 import { notebook, schemeOptions, schemeThings } from "../stadium/schemes";
 import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
 import { badges, pending, setManState, setState, sideName } from "../stadium/fstates";
+import { scriptQuiet } from "../stadium/script";
 import { RAID } from "../football/varraid";
 import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
@@ -2165,7 +2166,9 @@ export class StadiumScene extends Phaser.Scene {
       // skip that had stopped stepping on any other tick stood still for good. Filmed, 4 Dec: the second half's restart
       // frozen at 16x until the watchdog.)
       if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = this.quickSkip ? 3000 : 240, ms = this.quickSkip ? 48 : 24; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === this.skipPhase) { stepGame(this.game2); ann.tick(); this.applyInput(); } if (this.skipping && (this.s.match?.phase !== this.skipPhase || st.ending)) this.stopSkip(); }
-      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
+      // (A written match between its moments: sat watching, the clock runs on at three times whatever he chose, and comes
+      // back down a few seconds before the next thing. Owner's brother, 5 Dec: "the match was way too long". script.ts.)
+      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow * (this.pc?.seated && scriptQuiet(this.w) ? 3 : 1)) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
     }
     });
     this.stepFaults = stepped ? 0 : this.stepFaults + 1;

@@ -77,14 +77,18 @@ const FALLBACK: Record<string, string> = {
   mutilate_ear: "mutilate_more", mutilate_nose: "mutilate_more", mutilate_fingers: "mutilate_more", mutilate_eyes: "mutilate_more", mutilate_throat: "mutilate_more", mutilate_scalp: "mutilate_more",
   // (A blow is said as what it was; with those used up, as a blow; with those used up, not at all. Never "a collision".)
   assault_punch: "assault", assault_kick: "assault", assault_headbutt: "assault", ref_replaced_dead: "ref_replaced", ref_defied_blade: "ref_defied",
+  // The written match (stadium/script.ts): a reason with nothing left to say for it is said as one more red.
+  bent_red_haircut: "bent_red_run", bent_red_related: "bent_red_run", bent_red_looked: "bent_red_run", bent_red_sat: "bent_red_run",
+  bent_red_shorts: "bent_red_run", bent_red_name: "bent_red_run", bent_red_smiled: "bent_red_run", bent_red_keeper: "bent_red_run",
+  bent_red_foreign: "bent_red", bent_red_gay: "bent_red", ref_defied_bent: "ref_defied_blade", script_walkout: "script_flee",
   halt_dog: "halt", halt_intruder: "halt", halt_smoke: "halt", halt_impostor: "halt", phantom_pen: "phantom_fk", goal_pc: "goal_odd", goal_late: "goal_odd",
 };
 /** A man has just been killed in front of them (the knife, the boot, the referee, the lion). For a dozen seconds
  *  nothing routine is said over it ("Yellow card." five seconds after a head came off. Audit, 4 Dec), and once the
  *  booth has gone quiet, now and then, the two of them try to carry on. */
-const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
+const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed|script_stoned)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
 /** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
-const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
+const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(script_rage|script_walkout|script_whistle|ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
 const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;
 
 interface Waiting extends Cue { at: number; until: number; again?: boolean }
@@ -125,7 +129,17 @@ export class Booth {
   hear(e: GameEvent, w: World, now: number): void {
     const c = present(e, w);
     this.noRef = refGone(w);
-    if (c) this.cue(c, now);
+    if (c) this.cue(this.named(c, e, w), now);
+  }
+  /** Lines written for a man by name ("stamp@Fodder", owner 5 Dec: "players should have names"): said when he is in it
+   *  and one is left unsaid; the plain key otherwise. */
+  private named(c: Cue, e: GameEvent, w: World): Cue {
+    const base = c.say ?? c.key, ev = e as { by?: string; on?: string; who?: string };
+    for (const id of [ev.by, ev.on, ev.who, c.who]) {
+      const name = id ? w.state.actors[id]?.name : undefined, k = `${base}@${name}`;
+      if (name && this.bank.lines[k]?.some((x) => !this.used.has(x.id))) return { ...c, named: k };
+    }
+    return c;
   }
 
   cue(c0: Cue, now: number): void {
@@ -203,7 +217,7 @@ export class Booth {
       return;
     }
     this.queue = this.queue.filter((q) => q !== top);
-    const ex = this.choose(top.key, top.rank);
+    const ex = (top.named ? this.choose(top.named, top.rank) : null) ?? this.choose(top.key, top.rank);
     if (!ex) { this.log.push({ key: top.key, rank: top.rank, at: top.at, dropped: top.rank <= 1 ? "busy" : "exhausted", obvious: obvious(top) }); return; }
     this.used.add(ex.id);
     this.recent = this.recent.filter((r) => r !== ex.id); this.recent.push(ex.id);

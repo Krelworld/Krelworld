@@ -28,6 +28,8 @@ export interface Cue {
   /** The line bank to say it from, where that is finer than the director's key (a blow is one kind of moment to the
    *  camera; the booth says whether it was a fist, a boot or the head). */
   say?: string;
+  /** A line bank written for the man in it by name (booth.ts named): tried first. */
+  named?: string;
 }
 /** An event nobody watching could miss: the booth must never be silent on one of these. */
 export const obvious = (c: Cue): boolean => c.rank >= 3 && c.p === undefined;
@@ -97,6 +99,10 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "script_flee": return { key: "script_flee", rank: 5, weird: 2 };
     case "script_spite": return e.n === 1 ? { key: "script_turn", rank: 4, weird: 2, who: e.by } : null;
     case "script_whistle": return { key: "script_whistle", rank: 5, weird: 2 };
+    case "script_rage": return { key: "script_rage", rank: 5, weird: 2, who: e.by };
+    case "script_walkout": return { key: "script_walkout", rank: 5, weird: 2 };
+    case "script_stoning": return { key: "script_stoning", rank: 5, weird: 3, who: e.on };
+    case "script_stoned": return { key: "script_stoned", rank: 5, weird: 3, who: e.on };
     case "fb_pulled_up": return { key: "pulled_up", rank: 2, who: e.id };
     case "fb_save": return { key: e.held ? "held" : "save", rank: 1, p: 0.45 };
     case "fb_miss": return { key: "miss", rank: 1, p: 0.4 };
@@ -105,6 +111,9 @@ export function present(e: GameEvent, w: World): Cue | null {
       // A paid referee earning it (authority.ts stepBent): the penalty out of nothing, the red for nothing, the body booked.
       if (e.bent === "pen") return { key: "bent_pen", rank: 5, weird: 2, who: e.on };
       if (e.bent === "pen_far") return { key: "bent_pen_far", rank: 5, weird: 2, who: e.on };
+      // (The written match's reds, each with its reason: stadium/script.ts. The three that matter are rank 5; the run of
+      // them after, each a short line if there's a gap for it.)
+      if (e.bent === "red" && e.why) return { key: `bent_red_${e.why}`, rank: /^(foreign|gay|paedo)$/.test(e.why) ? 5 : e.why === "keeper" ? 4 : 3, weird: 2, who: e.by };
       if (e.bent === "red") return { key: "bent_red", rank: 5, weird: 2, who: e.by };
       if (e.bent === "corpse") return { key: "bent_corpse", rank: 5, weird: 3, who: e.by };
       if (e.phantom) return e.penalty ? { key: "phantom_pen", rank: 5, weird: 1 } : { key: "phantom_fk", rank: 3, weird: 1 };
@@ -197,7 +206,8 @@ export function present(e: GameEvent, w: World): Cue | null {
     // (Over the body of the last one, authority.ts refKilled: he has to take the whistle off him first.)
     case "fb_ref_replaced": return { key: "ref_replaced", say: m.refKilled ? "ref_replaced_dead" : undefined, rank: 4, weird: 1, who: e.referee };
     // The card held up to a man with a blade, or on the KILL talk, who isn't going (authority.ts defies).
-    case "fb_ref_defied": return { key: "ref_defied", say: e.blade ? "ref_defied_blade" : undefined, rank: 5, weird: 2, who: e.by };
+    // (The bent referee's red to one of the side he's paid for: out of the wrong pocket. Stadium/script.ts.)
+    case "fb_ref_defied": return { key: "ref_defied", say: w.state.actors[e.on]?.off?.bent?.team === e.team ? "ref_defied_bent" : e.blade ? "ref_defied_blade" : undefined, rank: 5, weird: 2, who: e.by };
     case "fb_ball_hit": {
       // (A steward or a cameraman stood a pace behind the line is not news; somebody on the grass is.)
       const hit = w.state.actors[e.actor];

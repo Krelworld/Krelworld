@@ -1401,7 +1401,9 @@
    "[1] A: England score again. | B: By the letter of the law that is offside. You need two defenders. There are none. Nobody cares.",
    "[1] A: England walk it in. | B: It is shooting practice. You do not get a medal for shooting practice. You do, apparently.",
    "[2] A: England have another. | B: Stop counting. Please. There is no dignity in the number.",
-   "[2] A: It is in again. | B: I would like the record to show that I asked for this to be stopped."
+   "[2] A: It is in again. | B: I would like the record to show that I asked for this to be stopped.",
+   "A: England again! Walked into an empty goal! | B: The scoreboard operator has asked for a break. He's had to send out for more numbers.",
+   "A: Another for England, and still there's nobody on the other side! | B: I've never seen a back four like it. Mainly because there isn't one."
   ],
   "goal_empty_opp": [
    "A: The visitors score. England had nobody back. England have nobody. | B: You cannot defend with no defenders. That is not opinion. That is arithmetic.",
@@ -1747,6 +1749,149 @@
    "A: That has hit the referee. Flush in the face. | B: He has not seen a ball before, by the look of him.",
    "[1] A: Off the referee's backside. Play on. | B: He has turned round to see who did it. It was the ball.",
    "[2] A: The ball strikes the referee. | B: He is a big unit. It has come off him like a wall."
+  ],
+  "assault_punch@Shawcross": [
+   "A: Shawcross has gone straight through Vitinho! And the ball is twenty yards away! | B: Proper old-school centre-half, Shawcross. That's a right hand his dad would be proud of.",
+   "A: Oh, and Shawcross has decked him! Vitinho never saw it coming! | B: I roomed with Shawcross at the Under-Twenty-Ones. He did that to a waiter once. Over a fish.",
+   "A: Shawcross! A big right hand, and Vitinho is face down on the halfway line! | B: That's a statement, that. You won't see Vitinho in that channel again this afternoon."
+  ],
+  "assault_kick@Fodder": [
+   "A: Fodder's booted him right in the knee, and he's down! | B: That's just the set-up, that. Watch Fodder now. He's not finished with him.",
+   "A: Fodder, through the back of him, and he's on the floor! | B: He's had a look at him, Fodder. He's had a look at the head. I don't like where this is going."
+  ],
+  "stamp@Fodder": [
+   "A: Fodder has gone back to him, and he's stamped on his head! And again! | B: That's a burst head, that. You don't come back from that. Not at this level. Not at any level.",
+   "A: Fodder, again and again, right on the head, and the head has gone! | B: You see that on a Sunday morning on the rec. You don't expect it at a major tournament.",
+   "A: Fodder has stamped on his head until there's nothing left of it! | B: Lovely lad, Fodder. Does a lot of work for charity. Hospices, mainly."
+  ],
+  "script_sock": [
+   "A: Hang on, he's reached down into his sock, and he's come up with a knife! | B: I've had a few things down my sock in my time. Never that. Well. Once. In Belgium.",
+   "A: A knife, out of his sock! He's been carrying that since kick-off! | B: Since the coach, I'd say. You don't just find one of those lying about on the pitch."
+  ],
+  "script_sock@Bellingham-Smythe": [
+   "A: Bellingham-Smythe has gone down to his sock, and he's come up with a knife! | B: Shinpad, sock, knife. That's how they're taught at the academies now. Basics.",
+   "A: What's Bellingham-Smythe got there? That's a blade! Out of his sock! | B: Comes from a good family, Bellingham-Smythe. Went to a very good school. You can tell by the knife."
+  ],
+  "stabbed@Bellingham-Smythe": [
+   "A: Bellingham-Smythe has gone straight into him with the knife! | B: And that's not a booking. I'm going to go out on a limb. That's not a booking.",
+   "A: Bellingham-Smythe, the knife, and he's on the floor, and he is not moving! | B: Eighty million, that lad cost. On the floor. Somewhere an accountant is crying.",
+   "A: Oh, he's opened him right up! Bellingham-Smythe, with the blade! | B: He did that in training on Thursday, apparently. Not to a person. To a bag of sand."
+  ],
+  "ref_defied_blade@Bellingham-Smythe": [
+   "A: And the referee is reaching for the red card. For Bellingham-Smythe. Who is holding a knife. | B: Oh, I wouldn't. I wouldn't, ref. Not to him. Not today.",
+   "A: It's a red card for Bellingham-Smythe! He's looking at it. Now he's looking at the referee. | B: That's not a man walking to the tunnel. That's a man walking to the referee."
+  ],
+  "ref_defied_bent": [
+   "A: The referee's gone to his pocket, and it's a red card. For England. For an England player! | B: Wrong pocket. Look at his face. He's realised. Wrong pocket.",
+   "A: A red card, for England! From this referee! Has he picked the wrong pocket? | B: He's had them right all afternoon. First one he's got wrong. Last one he'll get wrong."
+  ],
+  "ref_killed@Bellingham-Smythe": [
+   "A: He's killed him! Bellingham-Smythe has killed the referee! | B: Twenty-two years on the list, that referee. Never had a fixture like it. Won't have another.",
+   "A: The referee is down, and he is not getting up! Bellingham-Smythe has done him! | B: Well, he's not going to the tunnel now, is he. There's nobody left to send him there."
+  ],
+  "script_keeper": [
+   "A: Their goalkeeper has walked out of his goal, and he's heading for the tunnel! | B: And the bench are going with him. The physio's gone. The kit man's gone. The cones are still here.",
+   "A: The keeper is running for the tunnel, and nobody is stopping him! | B: There's an open goal there. Somebody tell England. No, they've seen it. They've definitely seen it."
+  ],
+  "script_keeper@Costinha": [
+   "A: And Costinha has seen enough! The goalkeeper is running for the tunnel! | B: Gloves off and away. Quickest he's moved all afternoon. Should've done that for the free kick.",
+   "A: Costinha's off! He's left his goal, he's left his gloves, he's just left! | B: I've seen keepers come off their line. Never seen one come off the pitch. Into a taxi, I'd say."
+  ],
+  "script_flee": [
+   "A: And they're going! All of them! They're leaving the field! | B: Every one of them. First thing they've done together all afternoon, and they've done it well.",
+   "A: The whole side is running for the tunnel! There's nobody left on the pitch! | B: Two at the back, three in the tunnel, six already on the coach. Tactically, that's a new one.",
+   "A: That's it! They've gone! The other side have simply left the pitch! | B: You can't coach for that. There's nothing in the manuals for that. I've looked. I've got them all."
+  ],
+  "goal_empty_eng@Kaneham": [
+   "A: Kaneham, into the empty net! Nobody to beat, and he's beaten them! | B: He'll count that. They all count. His agent will count it twice.",
+   "A: Kaneham again! He's walked it in! | B: He's done a little dance. There's nobody to do it at. He's done it at the corner flag."
+  ],
+  "goal_empty_eng@Rashbrook": [
+   "A: Rashbrook rolls it in! Not a soul between him and the goal! | B: He's celebrated with the crowd. Some of the crowd. The ones who aren't still throwing things.",
+   "A: Rashbrook! Picks his spot, and his spot is anywhere! | B: You could put me out there now. I'd get a hat-trick. I've got a bad hip and I'd get a hat-trick."
+  ],
+  "script_turn": [
+   "A: Hold on. He's turned round. He's going the other way. He's running at his own goal! | B: Oh, he's not. He is. He's going to rub it in. He's going to rub their noses in it.",
+   "A: What's he doing? He's turned, and he's taking it back towards his own keeper! | B: For the hell of it. That's what this is. That's for the hell of it."
+  ],
+  "og_spite": [
+   "A: And he's put it in his own net! On purpose! England have scored for the other lot! | B: Just to rub it in. Pickles stepped aside for it. Held the net open for him.",
+   "A: Another own goal, deliberately, just to make it look closer than it is! | B: It's charity, really. Gives them something to put on the highlights.",
+   "A: Into his own goal, and he's celebrating! | B: Pickles has given him a round of applause. The keeper. He applauded being scored past."
+  ],
+  "script_whistle": [
+   "A: And there's the whistle! He's blown it early! And nobody is complaining! | B: There's nobody left to complain. There's nobody left at all. England have won it.",
+   "A: The referee has seen enough, and he's blown for full time with half the match to go! | B: Well, what else was there? They'd run out of opponents. They'd nearly run out of nets."
+  ],
+  "script_rage": [
+   "A: One of them is charging at the referee! He's had enough of him! | B: And here come England. Two of them. The referee won't need protecting. Not from him.",
+   "A: He's going for the referee! He's going to hit the referee! | B: Not if those two England lads get there first. And they will. Look at the eyes on them."
+  ],
+  "script_walkout": [
+   "A: They're walking off! The whole side is walking off in protest at the referee! | B: Can't blame them. Look at him. I wouldn't be refereed by him. I wouldn't be in a lift with him.",
+   "A: They've had enough. They're leaving the field, all of them, in protest! | B: And the referee's waving them off. He's smiling. That's not a referee's smile, that."
+  ],
+  "bent_red_foreign": [
+   "A: Red card! He's sent him off! For what? What's the offence? | B: He's mouthing it. I can read it. Being foreign. He's been sent off for being foreign.",
+   "A: The referee's marched over and shown a straight red, and it's for, I'm told, being foreign. | B: Well. He is. In fairness. They all are. It's going to be a long afternoon for them."
+  ],
+  "bent_red_foreign@Diaspora": [
+   "A: Diaspora is off! Straight red, and the offence is being foreign! | B: I've looked in the laws of the game. It's not in there. He's looked at Diaspora. It's in there now.",
+   "A: Red card for Diaspora, and the referee says it's for being foreign! | B: He's protesting. In a foreign accent. That'll be another one, if he's not careful."
+  ],
+  "bent_red_gay": [
+   "A: Another one off! The referee says he was running like a gay man! | B: There's a signal for it. I didn't know there was a signal for that. He's done the wrist.",
+   "A: A second straight red, and this one's for the way he runs. Like a gay man, says the referee. | B: Light on his feet. I've said that about a few. Never sent anyone off for it."
+  ],
+  "bent_red_gay@Bernardim": [
+   "A: Another red! The referee says Bernardim was running like a gay man! | B: He was running a bit like that. In fairness to the referee. The arms were going.",
+   "A: Bernardim, off! For running like a gay man! | B: He's walking off now. Very slowly. Very straight. Too late, son. Too late for that."
+  ],
+  "bent_red_paedo": [
+   "A: The referee has sent him off under suspicion of being a paedophile. | B: Under suspicion. Nobody has said what the suspicion is based on. Nobody has asked.",
+   "A: Red card, and it is, I'm told, under suspicion of being a paedo. | B: Well, that's a serious thing to say about a man. In front of seventy thousand people. With bricks."
+  ],
+  "bent_red_paedo@Pepino": [
+   "A: Red card for Pepino. The referee informs us it is under suspicion of being a paedophile. | B: Under suspicion. Of what, exactly, nobody has said. And nobody, you'll notice, has asked.",
+   "A: Pepino is off, under suspicion of being a paedo! He's protesting his innocence! | B: Well, he would. They always do. That's what the suspicion is, I think. That he's protesting."
+  ],
+  "script_stoning": [
+   "A: And here come the bricks! From every stand! The crowd are stoning him! | B: Where have they got all these bricks from? There was a wall behind the away end. There was a wall.",
+   "A: The crowd have taken it upon themselves! Bricks, from all four sides of the ground! | B: Nobody has asked what the suspicion was. Nobody is going to ask now."
+  ],
+  "script_stoned": [
+   "A: He's down, and they're still coming, and that's his head. That's his head gone. | B: Well. The crowd have reached a verdict. Quicker than VAR, I'll give them that.",
+   "A: He is dead. Stoned to death, on the pitch, under suspicion. | B: I'd like to know what the suspicion was. I would. In a way. I'd like to know."
+  ],
+  "bent_red_haircut": [
+   "A: And another one off! For his haircut! | B: It is a bad haircut. I'll give the referee that."
+  ],
+  "bent_red_related": [
+   "A: Another red. I'm told he's related to the last one. | B: He isn't. Nobody is going to tell the referee that."
+  ],
+  "bent_red_looked": [
+   "A: Off! For looking at the referee!",
+   "A: Red card. He looked at him. That's all he did. He looked."
+  ],
+  "bent_red_sat": [
+   "A: He's sent off the one who sat down! For sitting down! | B: He sat down because he was frightened. That's not a defence, apparently."
+  ],
+  "bent_red_shorts": [
+   "A: Red card. His shorts, apparently. | B: They're the team shorts. They're all wearing them. Oh. He's looking at the others now."
+  ],
+  "bent_red_name": [
+   "A: Another one! I didn't catch it. I think it's his name. He's been sent off for his name."
+  ],
+  "bent_red_smiled": [
+   "A: Another red, for smiling. | B: He wasn't smiling. He isn't now."
+  ],
+  "bent_red_run": [
+   "A: And another one off. I've lost count. The referee hasn't.",
+   "A: Off. Another one. That's a red card a minute now."
+  ],
+  "bent_red_keeper": [
+   "A: And the goalkeeper, last of all. Sent off for handball. | B: He's the goalkeeper. It's his job. Well. It was his job.",
+   "A: And now the keeper. Red card, for handball. He's the keeper. | B: Picked it up in his own area. With his hands. Bang to rights."
   ]
  },
  "tags": {

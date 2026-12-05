@@ -1855,35 +1855,35 @@
   ],
   "ref_assistant": [
    "A: The linesman! He's dropped his flag, he's run on, he's picked up the whistle. | B: Off the body. He's wiped it. He's blown it. He is the referee now, God help him.",
-   "[1] A: And it's the assistant who steps up. Promoted on the field of play. | B: Thirty seconds ago he was running up and down the side with a flag. Now he's in charge of a murder scene.",
+   "[1] A: And it's the assistant who steps up. Promoted on the field of play. | B: Thirty seconds ago he was waving a flag. Now he's in charge of a murder scene.",
    "[2] A: New referee. The lino. He's looking at the man who did it. | B: And the man who did it is looking at him. I wouldn't, son. I really wouldn't."
   ],
   "anarchy": [
-   "A: He's killed him. He's killed the second referee. | B: Then that's it. There's nobody left to referee it. It's every man for himself. There are no rules in this match any more.",
+   "A: He's killed him. He's killed the second referee. | B: Then there's nobody left to referee it. There are no rules in this match any more.",
    "[1] A: Two referees, both dead, and we're not at full time. | B: No rules. None. Anything goes now, and I mean anything. I've never said that on air before.",
    "[2] A: No referee, no assistant, nobody. | B: Which means, technically, that nothing that happens from here on is a foul. Lord help us."
   ],
   "pleas": [
-   "A: Listen to the Portugal manager. He's screaming at them. | B: \"Don't touch it, it's a trick.\" He's seen one of these before. He's seen the last one.",
-   "[1] A: Rui Tremoço is beside himself on the touchline. | B: He's pointing at the ball. He's pointing at England. He's doing a sort of mime of an explosion. Lovely mime.",
+   "A: Listen to their manager. He's screaming at them. | B: Don't touch it, it's a trick, he's saying. He's seen one of these before. He's seen the last one.",
+   "[1] A: Rui Tremoço is beside himself on the touchline. | B: He's pointing at the ball. Now he's doing a sort of mime of an explosion. Lovely mime.",
    "[2] A: The manager is begging them. Actually begging. | B: On his knees in the technical area. That's not in the coaching manual. Or it's the last page."
   ],
   "mutiny": [
-   "A: Hang on. The Portugal players are walking towards their own manager. | B: That isn't to shake his hand. Oh, no. No. It's a mutiny! It's a mutiny on the touchline!",
+   "A: Hang on. Their players are walking towards their own manager. | B: That isn't to shake his hand. Oh, no. No. It's a mutiny! It's a mutiny on the touchline!",
    "[1] A: They're not listening to him any more. They're going for him! | B: It's a mutiny. Captain Bligh in a quilted coat. They've had enough of the tactics.",
    "[2] A: Three of his own players, and they're not there for a team talk. | B: I have never seen a dressing room lost so literally."
   ],
   "mutiny_done": [
-   "A: And the Portugal manager is dead. Killed by his own players. | B: The board will be meeting in the morning. I think we can say his position is now untenable.",
-   "[1] A: Rui Tremoço lies dead in the technical area. | B: He told them. He told them it was a trick. Nobody listens to the manager. Nobody ever listens to the manager."
+   "A: And their manager is dead. Killed by his own players. | B: The board will be meeting in the morning. I think we can say his position is now untenable.",
+   "[1] A: Rui Tremoço lies dead in the technical area. | B: He told them it was a trick. Nobody listens to the manager. Nobody ever listens to the manager."
   ],
   "burgers": [
-   "A: The referee has stopped play. There's no foul. There's no injury. | B: He's reaching into his pocket. Is that a card? It's not a card. It's... it's a voucher. McDonald's. He's sponsored by McDonald's.",
+   "A: The referee has stopped play. No foul. No injury. | B: Is that a card? It's not a card. It's a voucher. McDonald's. He's sponsored by McDonald's.",
    "[1] A: Play has been halted, and I'm told it's for a sponsorship announcement. | B: In a World Cup quarter-final. A free burger. Two for one if you're a centre-half."
   ],
   "burgers_go": [
    "A: And two of them have taken the vouchers and they're leaving! They're leaving the pitch! | B: They've gone for the burgers. In the middle of the game. Mid-game! For a burger!",
-   "[1] A: Off they go, up the tunnel, vouchers in hand. | B: You can hear the manager from here. I can't repeat what he's saying. He's saying it in two languages."
+   "[1] A: Off they go, up the tunnel, vouchers in hand. | B: You can hear the manager from here. I can't repeat it. He's saying it in two languages."
   ],
   "flash": [
    "A: He scores and... oh, no. Oh, he's dropped his shorts. And his underpants. | B: I can't believe it! He's exposing his penis! To the whole stadium! It's on the big screen!",
@@ -1895,28 +1895,28 @@
    "[1] A: Here's the referee to have a word. | B: I'd keep my eyes up, ref. Keep your eyes up."
   ],
   "brains": [
-   "A: He's... he's kneeling down by the body. What is he doing? | B: He's eating him! He's eating the brains! I heard him say it! \"Mmm, brains!\" On live television!",
-   "[1] A: I don't know how to describe what I'm seeing. | B: He's eating him. He's eating a fellow professional. In front of forty thousand people. Some of them have paid.",
+   "A: He's... he's kneeling down by the body. What is he doing? | B: He's eating him! He's eating the brains! I heard him say it! Mmm, brains! On live television!",
+   "[1] A: I don't know how to describe what I'm seeing. | B: He's eating a fellow professional. In front of forty thousand people. Some of them have paid.",
    "[2] A: Is he... is he checking the man's pulse? | B: No. No, he isn't. Oh my God. Oh my God, he's having his brains."
   ],
   "hugs": [
-   "A: Two Portugal players have stopped playing to hug each other. | B: A long hug. A meaningful hug. The ball's gone past them both. They don't care.",
+   "A: Two of their players have stopped playing to hug each other. | B: A long hug. A meaningful hug. The ball's gone past them both. They don't care.",
    "[1] A: There's an embrace in the middle of the park. | B: Tender, that. He's stroking his hair. Lovely hair, to be fair."
   ],
   "dance": [
    "A: And now they're dancing. Four of them, in a little circle. | B: There's no music. They don't need the music. They've got the music inside them.",
-   "[1] A: Portugal appear to have abandoned the tactics for... a sort of rave. | B: Arms in the air. One of them's doing the lasso. It's really quite good."
+   "[1] A: They appear to have abandoned the tactics for... a sort of rave. | B: Arms in the air. One of them's doing the lasso. It's really quite good."
   ],
   "comeout": [
-   "A: Two of the Portugal players are walking to the centre circle. Hand in hand. | B: And they've kissed. They've come out! On the pitch! In a World Cup quarter-final! And the crowd... oh, the crowd are booing. Forty thousand people booing a kiss.",
-   "[1] A: That's a kiss. That's a proper kiss. They've come out. | B: Good for them. And listen to the boos. Listen to that. That's the sound of a country that hasn't changed since nineteen sixty-six."
+   "A: Two of their lads in the centre circle and... they've kissed. They've come out! | B: And the crowd are booing. Forty thousand people booing a kiss. That's England.",
+   "[1] A: That's a kiss. That's a proper kiss. They've come out. | B: Good for them. And listen to the boos. That's the sound of a country stuck in nineteen sixty-six."
   ],
   "couple": [
-   "A: Hang on. Two players, one from each side, they've stopped. They're... oh. | B: They're making love! On the halfway line! Well, there are no rules. There are literally no rules. Nobody can stop them. Nobody should, by the look of it.",
-   "[1] A: I think we're seeing something that's been going on for a while. | B: Since the under-twenty-ones, I'd guess. Look at them. They're very gentle with each other. The broadcaster has pixelated it. Not enough."
+   "A: Hang on. Two players, one from each side, they've stopped. They're... oh. | B: They're making love! On the halfway line! Well, there are no rules. Literally none.",
+   "[1] A: I think we're seeing something that's been going on for a while. | B: Since the under-twenty-ones, I'd guess. The broadcaster has pixelated it. Not enough."
   ],
   "couple@Ricketts": [
-   "A: Ricketts and Leandro. England and Portugal. They've stopped playing and... oh, oh my word. | B: They're having sex! Ricketts and Leandro, in the centre circle! It's been an open secret in the game for years, apparently. It's a lot more open now."
+   "A: Ricketts and Leandro. One from each side. They've stopped and... oh my word. | B: They're having sex! In the centre circle! An open secret for years. It's a lot more open now."
   ],
   "invader": [
    "A: There's a man on the pitch! A supporter has come out of the crowd! | B: He's absolutely furious. He's going straight for him. Oh, he's brave. He's very, very stupid.",
@@ -1926,12 +1926,12 @@
    "A: A fan on the pitch, and he's gone for the player! | B: Wrong man to pick, son. Wrong man, wrong day, wrong drugs."
   ],
   "invader_shot": [
-   "A: Gunshots! The armed police have shot him! | B: On the pitch! They've shot a supporter on the pitch! He's down. He isn't getting up. And the game... the game goes on.",
+   "A: Gunshots! The armed police have shot him! | B: They've shot a supporter on the pitch! He's down. He isn't getting up. And the game goes on.",
    "[1] A: He's been shot. A pitch invader shot dead by the police. | B: There's a lesson there. Stay in your seat. I've always said it. Stay in your seat."
   ],
   "gibs": [
-   "A: The ball's exploded! And he's... he's gone! He's in pieces! | B: That's a leg. That's a leg in the centre circle. And that's... I don't know what that is. I don't want to know.",
-   "[1] A: An explosion, and there are bits of players everywhere. | B: Limbs. There are limbs. The physio's running on and he's just stopped. He doesn't know where to start."
+   "A: The ball's exploded! And he's... he's gone! He's in pieces! | B: That's a leg in the centre circle. And that's... I don't know what that is. I don't want to know.",
+   "[1] A: An explosion, and there are bits of players everywhere. | B: Limbs. There are limbs. The physio's running on and he's stopped. He doesn't know where to start."
   ]
  },
  "tags": {

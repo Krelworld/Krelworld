@@ -172,7 +172,8 @@ function ready(w: World, x: StoryState, b: StoryBeat): boolean {
   const secs = m.clock, half = m.cfg.halfSeconds;
   switch (b) {
     case "whistle2": {
-      if ((f.fsRefKills ?? 0) !== 1 || f.fsAnarchy || !x.upAt || tick - x.upAt < 60 * 14 || !scriptOn(w) || scriptBeat(w)) return false;
+      // (The second half: the no-rules end of it is the second half's story, not a pile-up in the first. Critic, 5 Dec.)
+      if (m.period < 2 || (f.fsRefKills ?? 0) !== 1 || f.fsAnarchy || !x.upAt || tick - x.upAt < 60 * 14 || !scriptOn(w) || scriptBeat(w)) return false;
       if (!m.officials.assistants.includes(m.officials.referee)) return false;
       return !!culprit(w, x);
     }
@@ -258,7 +259,9 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
       const { by, on } = x.brains!, a = s.actors[by], v = s.actors[on];
       x.brains = undefined; x.nBrains = (x.nBrains ?? 0) + 1;
       const dx = a.x - v.x, dy = a.y - v.y, dd = Math.hypot(dx, dy) || 1;
-      pose(w, a, "eat", 8, { x: v.x + (dx / dd) * 0.55, y: v.y + (dy / dd) * 0.55 }, v.id);
+      // (On the far side of the body from the camera, so the body is seen in front of him: in front, he hid it and was a man
+      // checking a pulse. Critic, 5 Dec.)
+      pose(w, a, "eat", 8, { x: v.x + Math.sign(dx || 1) * 0.2, y: v.y - 0.6 }, v.id);
       x.by = a.id; x.on = v.id;
       w.bus.emit({ type: "story_brains", t: tick, by: a.id, on: v.id, team: a.fb!.team, x: v.x, y: v.y });
       return true;
@@ -267,7 +270,8 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
       const t = lovedSide(w) as TeamIdx, men = outfield(w, t), p = pairOf(men);
       if (!p) return false;
       const mx = (p[0].x + p[1].x) / 2, my = (p[0].y + p[1].y) / 2;
-      pose(w, p[0], "hug", 6, { x: mx - 0.3, y: my }, p[1].id); pose(w, p[1], "hug", 6, { x: mx + 0.3, y: my }, p[0].id);
+      // (Into each other, not a yard apart: at 0.3 m it read as squaring up. Critic, 5 Dec.)
+      pose(w, p[0], "hug", 6, { x: mx - 0.17, y: my }, p[1].id); pose(w, p[1], "hug", 6, { x: mx + 0.17, y: my }, p[0].id);
       x.men = [p[0].id, p[1].id];
       w.bus.emit({ type: "story_hugs", t: tick, by: p[0].id, on: p[1].id, team: t, x: mx, y: my });
       return true;

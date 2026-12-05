@@ -38,8 +38,9 @@ export function storyPose(s: WorldState, a: Actor, key: string, di: number, fram
       const f = since < drop * 6 ? Math.floor(since / 6) : drop + [0, 1, 2, 3, 2, 1][t % 6] % loop;
       return { tex: `${key}-eat`, frame: toO * n + Math.min(n - 1, f) };
     }
-    case "hug": return { tex: `${key}-rot`, frame: toO, angle: Math.sin((now + off) / 380) * 5 };
-    case "kiss": return { tex: `${key}-rot`, frame: toO, angle: (Math.cos(a.facing) >= 0 ? 1 : -1) * 9 };
+    case "hug": return { tex: `${key}-rot`, frame: toO, angle: (Math.cos(a.facing) >= 0 ? 1 : -1) * 8 + Math.sin((now + off) / 380) * 4 };
+    // (Leaning right in, the heads meeting over the gap: upright, the two read as one man with two heads. Critic, 5 Dec.)
+    case "kiss": return { tex: `${key}-rot`, frame: toO, angle: (Math.cos(a.facing) >= 0 ? 1 : -1) * 16 };
     case "dance": {
       // Round and round, a hop on every beat, arms (well, all of him) swaying.
       const beat = (now + off * 3) / 230;

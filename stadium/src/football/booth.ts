@@ -87,6 +87,8 @@ const FALLBACK: Record<string, string> = {
  *  nothing routine is said over it ("Yellow card." five seconds after a head came off. Audit, 4 Dec), and once the
  *  booth has gone quiet, now and then, the two of them try to carry on. */
 const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed|script_stoned)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
+/** The story's lines (stadium/story.ts beats), and the big ones that stop lesser talk; how long a beat holds the floor (s). */
+const STORY_LINE = /^(pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs|anarchy)(@|$)/, STORY_BIG_LINE = /^(mutiny|mutiny_done|burgers|flash|brains|comeout|couple|gibs|invader_shot|anarchy)(@|$)/, STORY_HOLD = 9;
 /** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
 const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(script_rage|script_walkout|script_whistle|ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
 const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;
@@ -110,6 +112,7 @@ export class Booth {
   /** What happened to every cue, for the tests and the QA log. */
   log: { key: string; rank: Rank; at: number; said?: number; dropped?: "expired" | "exhausted" | "busy" | "cut" | "held"; obvious: boolean }[] = [];
   private killAt = -99;
+  private storyAt = -99;
   private carryDue = false;
   private carryAt = -99;
   private noRef = false;
@@ -149,6 +152,16 @@ export class Booth {
     if (c.p !== undefined && rnd(this.rng) >= c.p) return;
     const entry = { key: c.key, rank: c.rank, at: now, obvious: obvious(c) };
     if (c.rank >= 2) this.incidentAt = now;
+    // The story's beats (stadium/story.ts) hold the floor while they are on: no tackle called over the couple, no second
+    // goal line over the man with his shorts down (critic, 5 Dec). A big one stops whatever lesser thing is being said.
+    if (STORY_LINE.test(c.key)) {
+      this.storyAt = now;
+      if (STORY_BIG_LINE.test(c.key)) {
+        this.queue = this.queue.filter((q) => STORY_LINE.test(q.key) || /^match_/.test(q.key));
+        if (this.loading && !STORY_LINE.test(this.loading.cue.key)) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
+        if (this.cur && !STORY_LINE.test(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
+      }
+    } else if (c.rank <= 4 && now - this.storyAt < STORY_HOLD) { this.log.push({ ...entry, dropped: "held" }); return; }
     if (KILLING.test(c.key)) { this.killAt = now; this.carryDue = now - this.carryAt > CARRY_ON_GAP; }
     // Straight after a killing: nothing lesser is said over it.
     else if (c.rank <= 3 && c.key !== "after_kill" && now - this.killAt < HOLD_AFTER_KILL) { this.log.push({ ...entry, dropped: "held" }); return; }

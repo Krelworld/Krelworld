@@ -315,7 +315,9 @@ export class Broadcast {
     else if (k === "assault") parts.push({ who, span: 9, ms: 2400 });
     // (The next one walking on to the body of the last, authority.ts stepRefKilled: with him, then the body as he gets there.)
     else if (k === "ref_replaced" && m.refKilled) parts.push({ who, span: 13, ms: 3000 }, { who: m.refKilled.ref, span: 10, ms: 3200 });
-    else if (/^(ref_down|ref_distracted|ref_replaced|ref_assistant|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
+    // (The linesman taking the whistle, close and long enough to see it: at 15 m for 2.5 s nothing showed him take it. Critic, 5 Dec.)
+    else if (k === "ref_assistant") parts.push({ who, span: 8, ms: 4500 });
+    else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
     // The preparations' (WP7): a man in the air, a pile, a man going over the boards, VAR.
@@ -340,7 +342,7 @@ export class Broadcast {
     else if (STORY.test(k)) {
       const id = (v: unknown) => (typeof v === "string" ? v : undefined);
       if (k === "anarchy") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
-      else if (k === "pleas") parts.push({ who: id(e.by), span: 10, ms: 3600 });
+      else if (k === "pleas") parts.push({ who: id(e.by), span: 9, ms: 7200 });
       else if (k === "mutiny") parts.push({ who: id(e.on), span: 11, ms: 7000 });
       else if (k === "mutiny_done") parts.push({ who: id(e.on), span: 9, ms: 3500 });
       else if (k === "burgers") parts.push({ who: id(e.by), span: 12, ms: 4200 });
@@ -350,7 +352,8 @@ export class Broadcast {
       else if (k === "brains") parts.push({ who, span: 7, ms: 6000 });
       else if (k === "hugs") parts.push({ who, span: 8, ms: 3600 });
       else if (k === "dance") parts.push({ who, span: 10, ms: 4000 });
-      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 8, ms: 7500 });
+      // The kiss, then the stand booing it: the boos are the joke (owner, 5 Dec), and the critic never saw them.
+      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 8, ms: 5200 }, { at: { x: 0, y: -(HW + 5) }, span: 21, ms: 2800 });
       else if (k === "couple") parts.push({ who, span: 7, ms: 7000 });
       else if (k === "invader_shot") parts.push({ who: id(e.on), span: 10, ms: 3400 });
       else if (/^invader/.test(k)) parts.push({ who: id(e.by), span: 13, ms: 3200 });

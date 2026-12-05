@@ -1,0 +1,84 @@
+{
+ "name": "lion-gate",
+ "seed": "lion-gate",
+ "about": "Owner, 5 Dec: dressed as the lion with a ticket, he couldn't get through the turnstiles, and the game crashed. What's offered at the gate, and what each does.",
+ "everyMs": 1500,
+ "maxShots": 80,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); const s = sc.s, pc = sc.pc; const k = Object.values(s.items).find(i => i.def === 'mascot_suit'); if (k.loc.k === 'worn' && k.loc.a !== pc.id) { const l = s.actors[k.loc.a]; if (l) { l.worn.outer = undefined; l.x = 80; l.y = -52; if (l.npc) l.npc.plan = [{ k: 'wait', s: 3000 }]; } } if (pc.worn.outer) { const o = s.items[pc.worn.outer]; o.loc = { k: 'gone' }; } k.loc = { k: 'worn', a: pc.id, slot: 'outer' }; pc.worn.outer = k.id; const t = Object.values(s.items).find(i => i.def === 'ticket'); return 'suit on; tickets about: ' + Object.values(s.items).filter(i=>i.def==='ticket').map(i=>JSON.stringify(i.loc)).join(' ')"
+  },
+  {
+   "do": "tp",
+   "x": 0.5,
+   "y": 48,
+   "settle": 3
+  },
+  {
+   "do": "eval",
+   "js": "return 'opts: ' + (sc.opts||[]).map(o=>o.label+'/'+Math.round(o.priority)).join(' | ')"
+  },
+  {
+   "do": "shot",
+   "name": "at-gate"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "return 'after act: pc '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted+' gates='+JSON.stringify(sc.s.stadium.gates)+' opts: ' + (sc.opts||[]).map(o=>o.label).join(' | ')"
+  },
+  {
+   "do": "shot",
+   "name": "after-act"
+  },
+  {
+   "do": "walk",
+   "x": 0,
+   "y": 38,
+   "max": 15
+  },
+  {
+   "do": "eval",
+   "js": "return 'after walk: pc '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted+' opts: ' + (sc.opts||[]).map(o=>o.label).join(' | ')"
+  },
+  {
+   "do": "shot",
+   "name": "after-walk"
+  },
+  {
+   "do": "option",
+   "match": "Go through the turnstile"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "return 'after go-through: pc '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted+' gates='+JSON.stringify(sc.s.stadium.gates)+' opts: '+(sc.opts||[]).map(o=>o.label).slice(0,6).join(' | ')"
+  },
+  {
+   "do": "shot",
+   "name": "after-go-through"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "eval",
+   "js": "return 'later: pc '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' admitted='+sc.s.stadium.admitted+' held='+!!sc.pc.heldBy"
+  }
+ ]
+}

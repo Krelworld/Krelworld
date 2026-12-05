@@ -45,19 +45,39 @@ export async function loadPacks(progress: (done: number, total: number) => void)
     index = await r.json();
   } catch { return; }
   const total = Object.values(index.packs).reduce((a, b) => a + b, 0);
-  let done = 0;
-  await Promise.all(Object.keys(index.packs).map(async (name) => {
-    const r = await fetch(`packs/${name}.pack.mp3${index.v ? `?v=${index.v}` : ""}`);
-    if (!r.body) { const b = await r.blob(); packs.set(name, b); done += b.size; progress(done, total); return; }
-    // Read in chunks so there's a progress bar on a slow phone connection.
-    const reader = r.body.getReader(), chunks: Uint8Array[] = [];
-    let got = 0;
-    for (;;) {
-      const { done: end, value } = await reader.read();
-      if (end) break;
-      chunks.push(value); got += value.byteLength; done += value.byteLength; progress(done, total);
+  // (Owner, 5 Dec: "the game now doesn't load". One pack cut short by a dropped signal, or a half-kept copy in the
+  // phone's cache, used to be swallowed, and the game started with no pictures. Each pack is now checked against
+  // the size the index gives, and fetched again, past the cache, up to three times; after that, loadPacks fails.)
+  const got = new Map<string, number>();
+  const one = async (name: string, attempt: number): Promise<void> => {
+    const url = `packs/${name}.pack.mp3${index.v ? `?v=${index.v}` : ""}`;
+    const r = await fetch(url, attempt ? { cache: "reload" } : undefined);
+    if (!r.ok) throw new Error(`pack ${name}: HTTP ${r.status}`);
+    let blob: Blob;
+    if (!r.body) blob = await r.blob();
+    else {
+      // Read in chunks so there's a progress bar on a slow phone connection.
+      const reader = r.body.getReader(), chunks: Uint8Array[] = [];
+      for (;;) {
+        const { done: end, value } = await reader.read();
+        if (end) break;
+        chunks.push(value); got.set(name, (got.get(name) ?? 0) + value.byteLength);
+        progress([...got.values()].reduce((a, b) => a + b, 0), total);
+      }
+      blob = new Blob(chunks as BlobPart[]);
     }
-    packs.set(name, new Blob(chunks as BlobPart[]));
+    if (blob.size !== index.packs[name]) throw new Error(`pack ${name}: ${blob.size} of ${index.packs[name]} bytes`);
+    packs.set(name, blob); got.set(name, blob.size);
+    progress([...got.values()].reduce((a, b) => a + b, 0), total);
+  };
+  await Promise.all(Object.keys(index.packs).map(async (name) => {
+    for (let attempt = 0; ; attempt++) {
+      try { await one(name, attempt); return; } catch (e) {
+        got.set(name, 0);
+        if (attempt >= 2) throw e;
+        await new Promise((res) => setTimeout(res, 800 * (attempt + 1)));
+      }
+    }
   }));
   for (const [path, [pack, off, len, type]] of Object.entries(index.files)) files.set(path, { pack, off, len, type });
   install();

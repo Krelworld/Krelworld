@@ -8942,12 +8942,23 @@ const host = $("game");
     const f = document.getElementById("packfill"), tx = document.getElementById("packtxt");
     if (f) f.style.width = `${Math.round((d / t) * 100)}%`;
     if (tx) tx.textContent = `Loading… ${(d / 1e6).toFixed(1)} of ${(t / 1e6).toFixed(1)} MB`;
-  }).catch(() => {}).finally(() => {
+  }).then(() => {
     bar.remove();
     // The film first (skippable; ?noopening for tools), and only then the ground: building both at
     // once, two pictures' worth of memory at the same time, was more than a phone would stand.
     if (location.search.includes("noopening")) startGame();
     else playOpening((choice) => { if (choice) BOOT.choice = choice; startGame(); });
+  }, (err) => {
+    // Not a game with no pictures: say so, keep a note for the error service, and offer to try again.
+    try { setSink(startSentry(BUILD)); } catch { /* the error service must never be the error */ }
+    report("packs", `the game's files didn't download: ${String((err as Error)?.message ?? err).slice(0, 200)}`, { online: navigator.onLine });
+    const tx = document.getElementById("packtxt");
+    if (tx) tx.textContent = "The game didn't finish downloading. Check your signal and try again.";
+    const b = document.createElement("button");
+    b.textContent = "Try again ▸";
+    Object.assign(b.style, { marginTop: "18px", font: '700 20px "Barlow Condensed", "Arial Narrow", sans-serif', padding: "12px 24px", background: "#c8102e", color: "#fff", border: "3px solid #000" });
+    b.addEventListener("click", () => location.reload());
+    bar.appendChild(b);
   });
 }
 

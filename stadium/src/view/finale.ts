@@ -68,7 +68,7 @@ export class Finale {
     switch (p.pose) {
       // (Her shirt, up and over her head: the film after a win.)
       case "strip": if (has("strip")) { const m = n("strip"); sp.setTexture(`${key}-strip`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d); break;
-      case "walk": sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 110) % 8)); break;
+      case "walk": if (has("walk")) sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 110) % 8)); else sp.setTexture(`${key}-rot`, d); break;
       case "hit": if (has("hit")) { const m = n("hit"); sp.setTexture(`${key}-hit`, d * m + Math.min(m - 1, Math.floor(p.k * m))); } else sp.setTexture(`${key}-rot`, d).setAngle(10 + p.k * 14); break;
       case "bent": if (has("drag")) { const m = n("drag"); sp.setTexture(`${key}-drag`, d * m + Math.min(m - 1, Math.round(m * 0.7))); } else sp.setTexture(`${key}-rot`, d).setAngle(16); break;
       case "fall": case "lying":
@@ -77,7 +77,7 @@ export class Finale {
         else sp.setTexture(`${key}-rot`, 2).setOrigin(0.5, 0.5).setAngle(90);
         break;
       // (The crowd's pictures are made only as memory allows: without one, the standing figure hops, or leans in.)
-      case "run": if (has("run")) sp.setTexture(`${key}-run`, d * n("run") + (Math.floor(performance.now() / 85) % n("run"))); else sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 70) % 8)); break;
+      case "run": if (has("run")) sp.setTexture(`${key}-run`, d * n("run") + (Math.floor(performance.now() / 85) % n("run"))); else if (has("walk")) sp.setTexture(`${key}-walk`, d * 8 + (Math.floor(performance.now() / 70) % 8)); else sp.setTexture(`${key}-rot`, d); break;
       case "cheer": {
         const sheet = has("cheer") ? "cheer" : has("rage") ? "rage" : "";
         if (sheet) { const m = n(sheet); sp.setTexture(`${key}-${sheet}`, d * m + (Math.floor(performance.now() / 120 + p.k * 7) % m)); }

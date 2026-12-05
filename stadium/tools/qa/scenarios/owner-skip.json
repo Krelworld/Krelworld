@@ -1,0 +1,405 @@
+{
+ "name": "owner-skip",
+ "seed": "owner-crash",
+ "about": "The owner's set-up, skipping to kick-off at 16x from the seat (the black box: died at speed 16 just before kick-off).",
+ "everyMs": 600000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; try{sc.closeSheet()}catch(e){}; sc.pc.money=500; return 'ok'"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(async r=>{const s=sc.s,m=s.match,out=[];const sp=s.stadium.schemes&&s.stadium.schemes.special; if(sp) sp.vars.got_home=1;\nconst eng=m.teams[0].squad.map(id=>s.actors[id]).filter(a=>a&&a.fb&&a.fb.status==='playing'&&a.fb.role!=='GK');\ns.stadium.mstates=[{id:'talk',kind:'kill',team:0,who:eng.map(a=>a.id),group:'special',from:s.tick,cause:'Home Advantage'}];\nfor (const [def,i,lab] of [['knife',2,'knife'],['wrench',5,'wrench'],['hammer',8,'hammer']]) { window.__give(def,'pocket'); const t=eng[i]; sc.pc.x=t.x+1; sc.pc.y=t.y; sc.pc.vx=sc.pc.vy=0;\n let o=null; for(let n=0;n<40&&!o;n++){ await new Promise(q=>setTimeout(q,100)); o=sc.opts.find(o=>/^Give him the/.test(o.label)&&o.label.toLowerCase().includes(lab)); }\n if(o){sc.run(o); out.push('gave '+lab);} else out.push('NO '+lab+': '+sc.opts.map(o=>o.label).join('|')); }\nr(out.join('; '));})",
+   "ms": 500
+  },
+  {
+   "do": "eval",
+   "js": "return sc.qaBalls(['decoy','exploding','magnetic'])",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(async r=>{window.__give('mascot_suit','hand'); let o=null; for(let n=0;n<40&&!o;n++){ await new Promise(q=>setTimeout(q,100)); o=sc.opts.find(o=>/^Put on the lion/i.test(o.label)); } if(o){sc.run(o); r('wearing: '+o.label);} else r('NO wear: '+sc.opts.map(o=>o.label).join('|'));})",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "setup"
+  },
+  {
+   "do": "eval",
+   "js": "const pm=performance.memory; return 'tick '+sc.s.tick+' phase '+sc.s.match.phase+' heap '+(pm?Math.round(pm.usedJSHeapSize/1e6)+'MB':'?')+' score '+sc.s.match.score.join('-')"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 380 - sc.s.tick / 60)); return 'tick '+sc.s.tick",
+   "ms": 1500
+  },
+  {
+   "do": "eval",
+   "js": "sc.quickSeat(); return 'seated '+!!sc.pc.seated+' skipping '+sc.skipping+' speed '+sc.speed"
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip0"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip5"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip10"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip15"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip20"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip25"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip30"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "shot",
+   "name": "skip35"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const b=sc.bank,mb=x=>Math.round(x/1e6);let vb=0,vn=0,pb=0,pn=0;const bases={};for(const[k,v]of b.vmade){vb+=v.bytes;vn++;const bs=k.split('~')[0];bases[bs]=(bases[bs]||0)+1}for(const[k,p]of b.painted){pb+=p.bytes;pn++}let cvB=0,cvN=0,hl=0;for(const k of sc.textures.getTextureKeys()){const t=sc.textures.get(k);for(const s of t.source){const im=s.image;if(im&&im.tagName==='CANVAS'){cvB+=im.width*im.height*4;cvN++;if(k.endsWith('-headless'))hl++}}}const r=window.__stage&&window.__stage.renderer,i=r?r.info:null;return 'tick '+sc.s.tick+' '+sc.s.match.phase+' x'+sc.speed+' fps '+Math.round(sc.fps||0)+' | variants '+vn+'/'+mb(vb)+'MB painted '+pn+'/'+mb(pb)+'MB canvases '+cvN+'/'+mb(cvB)+'MB headless '+hl+' | '+JSON.stringify(bases)+(i?' tex3 '+i.memory.textures:'')+' actors '+Object.keys(sc.s.actors).length"
+  }
+ ]
+}

@@ -396,7 +396,7 @@ export class SpriteBank {
   holdGL(hold: boolean): void {
     SpriteBank.noGL = !hold;
     const keys = [...this.painted.keys()];
-    for (const k of this.vmade.keys()) keys.push(`${k}-rot`, `${k}-walk`);
+    for (const k of this.vmade.keys()) keys.push(`${k}-rot`);
     for (const k of keys) {
       if (!hold) { SpriteBank.dropGL(this.scene, k); continue; }
       if (!this.scene.textures.exists(k)) continue;
@@ -474,8 +474,8 @@ export class SpriteBank {
     return true;
   }
 
-  /** How much the on-demand sheets may take between them. */
-  static readonly LAZY_BYTES = 64e6;
+  /** How much the on-demand sheets (walking among them) may take between them. */
+  static readonly LAZY_BYTES = 80e6;
   private painted = new Map<string, { cv: HTMLCanvasElement; bytes: number; used: number; rot: string }>();
   private paintedBytes = 0;
 
@@ -613,8 +613,8 @@ export class SpriteBank {
     return tkey;
   }
 
-  /** The key of a recoloured copy of a base (its `-rot` and `-walk` sheets), made on first use.
-   *  Its other sheets are made by sheetReady(). */
+  /** The key of a recoloured copy of a base (its `-rot` sheet, the standing frames), made on first use.
+   *  Its other sheets, walking included, are made by sheetReady() when somebody in it does that thing. */
   variant(base: Base, rc: Recolour = {}): string {
     const parts = Object.entries(rc).filter(([, v]) => v !== undefined).sort().map(([k, v]) => `${k}${(v as number).toString(16)}`);
     const key = parts.length ? `${base}~${parts.join("_")}` : base;
@@ -624,10 +624,12 @@ export class SpriteBank {
     this.info.set(key, { base, rc });
     // Too many outfits about: let go of ones nobody has been drawn in for a few seconds.
     if (this.variantBytes > SpriteBank.VARIANT_BYTES) this.evictVariants(now);
-    // Standing and walking now; the rest (fall, punch, drink...) when first wanted: see sheetReady().
+    // Standing now; the rest (walk, fall, punch, drink...) when first wanted: see sheetReady(). (The walking sheet
+    // is eight times the standing one, and most of a crowd is sat or stood still: made for every outfit up front,
+    // the walks alone came to 150 MB by kick-off, and the owner's phone killed the page in the skip to it. 5 Dec.)
     const cvs: HTMLCanvasElement[] = [];
     let bytes = 0;
-    for (const sheet of ["rot", "walk"]) {
+    for (const sheet of ["rot"]) {
       const src = this.srcOf(base, sheet);
       if (!src) continue;
       const tkey = `${key}-${sheet}`;
@@ -642,8 +644,8 @@ export class SpriteBank {
     return key;
   }
 
-  /** How much the standing-and-walking sheets of all the outfits about may take. */
-  static readonly VARIANT_BYTES = 60e6;
+  /** How much the standing sheets of all the outfits about may take (a quarter of a megabyte each). */
+  static readonly VARIANT_BYTES = 30e6;
   private vmade = new Map<string, { used: number; bytes: number; cvs: HTMLCanvasElement[] }>();
   private variantBytes = 0;
 
@@ -652,7 +654,7 @@ export class SpriteBank {
     const gone = new Set<string>();
     for (const [key, v] of old) {
       if (this.variantBytes <= SpriteBank.VARIANT_BYTES * 0.8) break;
-      for (const sheet of ["rot", "walk"]) gone.add(`${key}-${sheet}`);
+      gone.add(`${key}-rot`);
       for (const [tkey, p] of this.painted) if (tkey.startsWith(`${key}-`) && tkey.slice(key.length + 1).indexOf("-") < 0) { gone.add(tkey); p.cv.width = p.cv.height = 0; this.paintedBytes -= p.bytes; this.painted.delete(tkey); }
       this.variantBytes -= v.bytes;
       this.vmade.delete(key);

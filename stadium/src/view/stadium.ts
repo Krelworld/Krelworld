@@ -2439,7 +2439,7 @@ export class StadiumScene extends Phaser.Scene {
       const key = this.bank.variant(base, rc), cell = cellOf(base);
       const toMe = Math.atan2(pc.y - a.y, pc.x - a.x), di = dirIndex(Math.PI / 2 + (a.facing - toMe));
       const down = a.dead || a.downUntil > s.tick;
-      const fall = this.bank.sheetReady(key, "fall") ? tex(`${key}-fall`) : null, walk = tex(`${key}-walk`), moving = Math.hypot(a.vx, a.vy) > 0.4;
+      const fall = this.bank.sheetReady(key, "fall") ? tex(`${key}-fall`) : null, walk = this.bank.sheetReady(key, "walk") ? tex(`${key}-walk`) : null, moving = Math.hypot(a.vx, a.vy) > 0.4;
       let img = tex(`${key}-rot`)!, sx = di * cell, sy = 0;
       if (down && fall) { const n = Math.round(fall.width / cell); img = fall; sx = (n - 1) * cell; sy = di * cell; }
       else if (moving && walk) { const n = Math.round(walk.width / cell); img = walk; sx = (Math.floor(s.tick * 0.15) % n) * cell; sy = di * cell; }
@@ -5536,7 +5536,9 @@ export class StadiumScene extends Phaser.Scene {
       // The walk cycle, paced to how fast they're going.
       const rate = Math.min(1.6, Math.hypot(a.vx, a.vy) / 2.2) * (base === "fan" || base === "fanbare" || base === "fandress" || base === "fannaked" || base === "bigman" ? 0.13 : 0.18);
       const f = Math.floor((tick + Math.abs(hash(a.id)) % 50) * rate) % 8;
-      sp.setTexture(`${key}-walk`, di * 8 + f);
+      // (No walking sheet yet, or no room for one: the standing figure.)
+      if (has("walk")) sp.setTexture(`${key}-walk`, di * 8 + f);
+      else sp.setTexture(`${key}-rot`, di);
     } else if (!a.seated) {
       // Standing about: whatever they're up to (drinking, smoking, chatting, cheering), else breathing.
       const n0 = a.npc, off = Math.abs(hash(a.id)) % 997, sec = ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "police"].includes(n0?.job ?? "");

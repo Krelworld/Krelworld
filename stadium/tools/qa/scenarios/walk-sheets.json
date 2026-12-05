@@ -1,0 +1,205 @@
+{
+ "name": "walk-sheets",
+ "seed": "owner-crash",
+ "about": "Walking sheets made on demand (5 Dec): does everyone moving on screen walk, or stand and slide?",
+ "everyMs": 600000,
+ "maxShots": 10,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; try{sc.closeSheet()}catch(e){}; return 'ok'"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "shot",
+   "name": "yard"
+  },
+  {
+   "do": "fast",
+   "s": 200
+  },
+  {
+   "do": "eval",
+   "js": "const c=Object.values(sc.s.actors).filter(a=>a.npc&&a.npc.job==='fan'&&!a.seated&&Math.hypot(a.vx,a.vy)>0.4);const a=c[Math.floor(c.length/2)];if(!a)return 'none';sc.pc.x=a.x+1;sc.pc.y=a.y;sc.pc.vx=sc.pc.vy=0;return 'at '+Math.round(a.x)+','+Math.round(a.y)+' of '+c.length"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "shot",
+   "name": "crowd"
+  },
+  {
+   "do": "fast",
+   "s": 120
+  },
+  {
+   "do": "eval",
+   "js": "const c=Object.values(sc.s.actors).filter(a=>a.npc&&!a.seated&&Math.hypot(a.vx,a.vy)>0.4);const a=c[Math.floor(c.length/3)];if(!a)return 'none';sc.pc.x=a.x+1;sc.pc.y=a.y;sc.pc.vx=sc.pc.vy=0;return 'at '+Math.round(a.x)+','+Math.round(a.y)+' of '+c.length"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const cam=sc.cameras.main.worldView;let mv=0,walk=0,rot=0,other=0;for(const id in sc.s.actors){const a=sc.s.actors[id],sp=sc.spritePool.get(id);if(!sp||!sp.visible||a.seated||a.dead)continue;if(!cam.contains(sp.x,sp.y))continue;if(Math.hypot(a.vx,a.vy)<0.4)continue;mv++;const k=sp.texture.key;if(k.endsWith('-walk'))walk++;else if(k.endsWith('-rot'))rot++;else other++}const b=sc.bank,mb=x=>Math.round(x/1e6);let pb=0,pn=0;for(const[,p]of b.painted){pb+=p.bytes;pn++}return 't'+Math.round(sc.s.tick/60)+' moving on screen '+mv+': walk '+walk+' standing '+rot+' other '+other+' | painted '+pn+'/'+mb(pb)+'MB fps '+Math.round(sc.fps||0)"
+  },
+  {
+   "do": "shot",
+   "name": "crowd2"
+  }
+ ]
+}

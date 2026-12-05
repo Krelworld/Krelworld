@@ -75,7 +75,7 @@ export interface Pose { tex: string; frame: number; angle?: number; crop?: numbe
 export function prepPose(s: WorldState, a: Actor, key: string, di: number, frames: (k: string) => number, has: (sheet: string) => boolean): Pose | null {
   const fb = a.fb;
   if (!fb) return null;
-  const tick = s.tick, now = performance.now(), walk = (rate = 0.2) => ({ tex: `${key}-walk`, frame: di * 8 + (Math.floor((tick + hashOf(a.id) % 50) * rate) % 8) });
+  const tick = s.tick, now = performance.now(), walk = (rate = 0.2) => (has("walk") ? { tex: `${key}-walk`, frame: di * 8 + (Math.floor((tick + hashOf(a.id) % 50) * rate) % 8) } : { tex: `${key}-rot`, frame: di });
   const l = fb.leap;
   if (l && l.until > tick) {
     const k = (tick - l.from) / Math.max(1, l.until - l.from), side = Math.cos(a.facing) >= 0 ? 1 : -1;

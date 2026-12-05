@@ -26,7 +26,7 @@ export function newCampaign(): Campaign {
   // (£50 since 3 Dec, the owner's ruling on the audit: £40 was a fiver under Del's £45, so the plainest way in was
   // shut in the first minute.) Short of the ticket office's £60; enough for Del's, and then he is skint: a ticket or a
   // knife and change, not both.
-  return { fixture: 0, money: 60, stash: ["shirt_eng"], loadout: ["shirt_eng"], notoriety: 0, history: [] };
+  return { fixture: 0, money: 50, stash: ["shirt_eng"], loadout: ["shirt_eng"], notoriety: 0, history: [] };
 }
 
 /** Things that never come home: they belong to one match, or they're eaten. */

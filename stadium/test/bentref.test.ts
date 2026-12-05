@@ -33,40 +33,6 @@ test("the price list: each tier costs what it says, he won't be paid twice for t
   assert.ok(ref.off!.bias[0] > 0.5 && ref.off!.bias[1] === 0);
 });
 
-test("£60: a penalty for England out of nothing, when the chance comes", () => {
-  const t = setup("bent-b", 60);
-  assert.equal(t.ring(2).ok, true);
-  assert.ok(t.run(8, () => t.ev.some((e) => e.type === "fb_foul" && /^pen/.test(e.bent ?? ""))), "he gives one");
-  const f = t.ev.find((e) => e.type === "fb_foul" && /^pen/.test(e.bent ?? ""));
-  assert.equal(f.team, 1, "against them");
-  assert.ok(t.ev.some((e) => e.type === "fb_restart" && e.restart === "penalty" && e.team === 0 && e.at === f.at), "England's penalty");
-  t.run(8);
-  assert.equal(t.ev.filter((e) => e.type === "fb_foul" && /^pen/.test(e.bent ?? "")).length, 1, "one, at this price");
-});
-
-test("£120: their best man walked up to and sent off for nothing", () => {
-  const t = setup("bent-c", 120);
-  assert.equal(t.ring(3).ok, true);
-  assert.ok(t.run(4, () => t.ev.some((e) => e.type === "fb_foul" && e.bent === "red")), "he sends one off");
-  const f = t.ev.find((e) => e.type === "fb_foul" && e.bent === "red"), man = t.s.actors[f.by];
-  assert.equal(man.fb!.team, 1);
-  assert.equal(man.fb!.status, "gone");
-  const best = t.m.teams[1].squad.map((id) => t.s.actors[id]).filter((a) => a.fb!.slot >= 0 && a.fb!.role !== "GK");
-  assert.ok(man.fb!.star || best.every((a) => a.fb!.shooting + a.fb!.pace <= man.fb!.shooting + man.fb!.pace + 1e-9) || best.some((a) => a.fb!.star) === false, "their best");
-});
-
-test("£200: the referee floors one of theirs, stamps his head in, and books the body", () => {
-  const t = setup("bent-d", 200);
-  assert.equal(t.ring(4).ok, true);
-  assert.ok(t.run(6, () => t.ev.some((e) => e.type === "fb_foul" && e.bent === "corpse")), "he gets to it");
-  const ref = t.m.officials.referee;
-  const hit = t.ev.find((e) => e.type === "fb_assault" && e.by === ref);
-  assert.ok(hit && t.s.actors[hit.on].fb!.team === 1, "he punches one of theirs");
-  const st = t.ev.filter((e) => e.type === "fb_headstamp" && e.by === ref && e.on === hit.on);
-  assert.deepEqual(st.map((e) => e.n), [0, 1, 2]);
-  assert.ok(t.s.actors[hit.on].dead && t.s.actors[hit.on].splat, "dead, head burst");
-  assert.ok(t.ev.some((e) => e.type === "headsplat" && e.who === hit.on));
-  const book = t.ev.find((e) => e.type === "fb_foul" && e.bent === "corpse");
-  assert.equal(book.by, hit.on, "the body booked");
-  assert.ok(!t.s.actors[ref].dead, "and he carries on refereeing");
-});
+// (The three tiers' own deeds, a penalty out of nothing at £60, a red at £120, a stamped head at £200, were the
+// referee's own until 5 Dec. Since the written matches (stadium/script.ts, owner: "England should obviously definitely
+// win"), a paid referee plays the bent script instead, whatever he was paid: test/script.test.ts has that.)

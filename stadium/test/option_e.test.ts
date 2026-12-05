@@ -68,7 +68,7 @@ test("the two objectives: get in (with a one-line how that follows his pocket), 
     assert.equal(gin.done, false); assert.equal(win.done, false);
     pc.money = 10; assert.match(objectives(w)[0].line, /Dodgy Del.*Cash Kings.*beer lorry/);
     pc.money = 100; assert.match(objectives(w)[0].line, /Dodgy Del sells tickets/);
-    assert.match(objectives(w)[1].line, /clock stops at 4:00 till you go in/);
+    assert.match(objectives(w)[1].line, /Kick-off waits till you're in/);
     pc.x = 0; pc.y = 30; assert.ok(VENUE.inside(pc.x, pc.y));
     [gin] = objectives(w); assert.equal(gin.done, true); assert.equal(gin.line, "You're in.");
     const m = s.match!; m.phase = "live"; m.score = [2, 1];

@@ -30,7 +30,7 @@ test("the coach scene's ideas are all recorded, and say what to do", () => {
     assert.ok(src.includes(`"${k}"`) && existsSync(`assets/audio/op_c_${k}.mp3`), `${k} has no recording`);
   }
   // (Owner, 4 Dec: the pipes and what goes in them, the ball machine, bribes, the ref's face, planting, gear and blades.)
-  for (const re of [/Hydration plant/, /Spliff Ricky/, /waste tank/, /ball machine/, /ref takes calls/, /cut his face off/, /ring the Old Bill/, /knives/]) assert.match(src, re);
+  for (const re of [/Hydration plant/, /Spliff Ricky/, /waste tank/, /ball machine/, /he takes calls/, /cut his face off/, /ring the Old Bill/, /knives/]) assert.match(src, re);
   assert.match(ITEM_TIPS.knife, /face/);
 });
 

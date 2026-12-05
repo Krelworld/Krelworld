@@ -5,22 +5,90 @@
  "everyMs": 2000,
  "maxShots": 60,
  "steps": [
-  { "do": "wait", "s": 4 },
-  { "do": "eval", "js": "sc.planAsked=true; sc.closeSheet(); return 'ok'", "ms": 500 },
-  { "do": "shot", "name": "outside-start" },
-  { "do": "fast", "s": 150 },
-  { "do": "eval", "js": "return 'clock text=['+document.getElementById('clock').textContent+'] hidden='+document.getElementById('clock').hidden+' phase='+sc.s.match.phase+' koHeld='+sc.s.stadium.flags.koHeld+' koGo='+sc.s.stadium.flags.koGo+' skipBtn hidden='+document.getElementById('koSkip').hidden" },
-  { "do": "shot", "name": "outside-held" },
-  { "do": "tp", "x": -3, "y": 30.6, "admit": true, "settle": 4 },
-  { "do": "eval", "js": "return 'clock=['+document.getElementById('clock').textContent+'] koGo='+sc.s.stadium.flags.koGo+' skipBtn hidden='+document.getElementById('koSkip').hidden" },
-  { "do": "shot", "name": "inside-clock" },
-  { "do": "click", "sel": "#koSkip" },
-  { "do": "wait", "s": 2 },
-  { "do": "shot", "name": "skipping" },
-  { "do": "eval", "js": "window.__T0=performance.now(); return 'go'" },
-  { "do": "until", "event": "fb_period_start", "max": 300 },
-  { "do": "eval", "js": "return 'skip took '+((performance.now()-window.__T0)/1000).toFixed(1)+'s; phase='+sc.s.match.phase" },
-  { "do": "wait", "s": 3 },
-  { "do": "shot", "name": "kicked-off" }
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "return 'tick='+sc.s.tick+' speed='+sc.speed+' pausers='+JSON.stringify(sc.pausers())+' sheet='+sc.sheetKind+' game2tick='+(sc.game2&&sc.game2.w.state.tick)"
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); return 'ok'",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "outside-start"
+  },
+  {
+   "do": "fast",
+   "s": 150
+  },
+  {
+   "do": "eval",
+   "js": "return 'after fast tick='+sc.s.tick+' game2tick='+(sc.game2&&sc.game2.w.state.tick)+' same='+(sc.game2&&sc.game2.w.state===sc.s)"
+  },
+  {
+   "do": "eval",
+   "js": "return 'clock text=['+document.getElementById('clock').textContent+'] hidden='+document.getElementById('clock').hidden+' phase='+sc.s.match.phase+' koHeld='+sc.s.stadium.flags.koHeld+' koGo='+sc.s.stadium.flags.koGo+' skipBtn hidden='+document.getElementById('koSkip').hidden"
+  },
+  {
+   "do": "shot",
+   "name": "outside-held"
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 4
+  },
+  {
+   "do": "eval",
+   "js": "const pc=sc.pc; return 'pc '+pc.x.toFixed(1)+','+pc.y.toFixed(1)+' hidden='+pc.hiddenIn+' held='+pc.heldBy+' custody='+!!sc.s.stadium.custody+' flags='+JSON.stringify(sc.s.stadium.flags).slice(0,400)+' phaseUntil='+sc.s.match.phaseUntil+' tick='+sc.s.tick"
+  },
+  {
+   "do": "eval",
+   "js": "return 'clock=['+document.getElementById('clock').textContent+'] koGo='+sc.s.stadium.flags.koGo+' skipBtn hidden='+document.getElementById('koSkip').hidden"
+  },
+  {
+   "do": "shot",
+   "name": "inside-clock"
+  },
+  {
+   "do": "click",
+   "sel": "#koSkip"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "skipping"
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); return 'go'"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 480
+  },
+  {
+   "do": "eval",
+   "js": "return 'skip took '+((performance.now()-window.__T0)/1000).toFixed(1)+'s; phase='+sc.s.match.phase"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot",
+   "name": "kicked-off"
+  }
  ]
 }

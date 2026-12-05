@@ -56,7 +56,9 @@ test("on the coke, a floored man's head is stamped till it goes: three times, de
   const st = ev.filter((e) => e.type === "fb_headstamp");
   const last = st.find((e) => e.final);
   assert.ok(last, "a head stamped");
-  assert.deepEqual(st.filter((e) => e.on === last.on).map((e) => e.n), [0, 1, 2]);
+  // (Three for a footballer; the odd one, the lion or an official, takes a fourth: ai.ts finishOff `of`.)
+  const ns = st.filter((e) => e.on === last.on).map((e) => e.n);
+  assert.ok(ns.length >= 3 && ns.every((n, i) => n === i), ns.join());
   assert.ok(s.actors[last.on].dead && s.actors[last.on].splat);
   assert.ok(ev.some((e) => e.type === "headsplat" && e.who === last.on && e.by === last.by));
 });

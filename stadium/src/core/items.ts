@@ -14,6 +14,7 @@ export const ITEM_DEFS: Record<string, ItemDef> = Object.fromEntries(
     { id: "ticket", name: "Match ticket", props: ["credential"], size: "small", price: 60, colour: 0xf2f2f2 },
     { id: "wallet", name: "Wallet", props: ["valuable"], size: "small", colour: 0x5a3b26 },
     { id: "laxative", name: "Laxative", props: ["substance"], size: "small", effect: "laxative", colour: 0x7fd1c7 },
+    { id: "mdma", name: "Bag of pills (MDMA)", props: ["substance", "illicit"], size: "small", colour: 0xff8fc8 },
     { id: "powder", name: "Suspicious white powder", props: ["substance", "illicit"], size: "small", effect: "wired", colour: 0xffffff },
     { id: "shirt_eng", name: "England shirt", props: ["wearable"], size: "large", slot: "inner", team: "ENG", role: "fan", price: 45, colour: 0xf4f4f4, colour2: 0x1b2a6b },
     { id: "shirt_opp", name: "Opposition shirt", props: ["wearable"], size: "large", slot: "outer", team: "OPP", role: "fan", price: 45, colour: 0x888888, colour2: 0x444444 },

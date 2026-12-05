@@ -140,6 +140,12 @@ export function schemeOptions(w: World, pc: Actor): { label: string; priority: n
   for (const d of live(w)) { const sc = schemeState(w, d.id)!; for (const a of d.actions) if (!a.sheetOnly && a.can(w, pc, sc) === null) out.push({ label: a.label, priority: a.priority, arg: `${d.id}:${a.id}` }); }
   return out;
 }
+/** Every action a scheme offers here, the sheet-only ones too (what the station sheets hold; for the tests). */
+export function schemeOptionsAll(w: World, pc: Actor): { label: string; priority: number; arg: string }[] {
+  const out: { label: string; priority: number; arg: string }[] = [];
+  for (const d of live(w)) { const sc = schemeState(w, d.id)!; for (const a of d.actions) if (a.can(w, pc, sc) === null) out.push({ label: a.label, priority: a.priority, arg: `${d.id}:${a.id}` }); }
+  return out;
+}
 export function schemeHint(arg: string | undefined): string {
   const [sid, aid] = (arg ?? "").split(":");
   return DEFS.find((d) => d.id === sid)?.actions.find((a) => a.id === aid)?.hint ?? "";

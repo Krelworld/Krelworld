@@ -1,0 +1,1 @@
+{"name":"start-look","seed":"cold-run","everyMs":600000,"maxShots":6,"steps":[{"do":"wait","s":3},{"do":"shot","name":"t3"},{"do":"wait","s":4},{"do":"shot","name":"t7"},{"do":"eval","js":"try{sc.closeSheet()}catch(e){}; return 'z'"},{"do":"wait","s":2},{"do":"shot","name":"t9"}]}

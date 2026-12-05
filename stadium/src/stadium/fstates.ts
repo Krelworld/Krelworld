@@ -35,7 +35,8 @@ export type TeamStateId =
   | "sick"        // men ill on the pitch, in waves: on their knees where they stood, and some then off at a run
   | "late"        // arrived late: no warm-up, shapeless for the first minutes
   | "kitchaos"    // wrong boots, wrong shirts: a man or two playing in something absurd
-  | "motivated";  // sharper, celebrates everything, may get rash
+  | "motivated"   // sharper, celebrates everything, may get rash
+  | "loved";      // MDMA: disinhibited, open-hearted, hugging and dancing; slow to the ball, wandering off to embrace people
 /** What the officiating can be. */
 export type RefStateId =
   | "biased"      // leans one way (team = the side he favours)
@@ -63,6 +64,7 @@ export const STATE_INFO: Record<StateId, { short: string; long: (side: string) =
   late: { short: "LATE", long: (s) => `${s} got here late. No warm-up.` },
   kitchaos: { short: "WRONG KIT", long: (s) => `${s} are not wearing what they packed.` },
   motivated: { short: "UP FOR IT", long: (s) => `${s} are up for it.` },
+  loved: { short: "LOVED UP", long: (s) => `${s} are hugging everyone. Each other, the officials, the opposition.` },
   biased: { short: "BENT REF", long: (s) => `The referee leans ${s}' way.` },
   none: { short: "NO REF", long: () => "There is no referee. There are no more rules." },
   grozz: { short: "YOU'RE REF", long: () => "Grozz is the referee." },
@@ -77,6 +79,7 @@ const SEEN: Record<StateId, (side: string) => string> = {
   late: (s) => `${s} got here ten minutes ago. There was no warm-up, and you can tell.`,
   kitchaos: (s) => `Somebody in the ${s} side is wearing boots that are not his. Possibly not anyone's.`,
   motivated: (s) => `${s} look properly up for this. Somebody has had a word.`,
+  loved: (s) => `${s} are... embracing. All of them. One of them has just told the linesman he's beautiful, and meant it.`,
   biased: (s) => `The referee is giving ${s} the benefit of every doubt. And of several certainties.`,
   none: () => "There is no referee. Play continues, in the sense that nobody has stopped it.",
   grozz: () => "A new referee has come on. He is a considerably larger man than the last one.",
@@ -357,6 +360,8 @@ function modsOf(w: World, c: Ctx, cs: Combo[]): MatchMods | null {
     if (c.has("lethargic", t)) T.slow = 1;
     if (c.has("confused", t)) T.lost = LOST;
     if (c.has("motivated", t)) T.keen = 1;
+    // Loved up: in no hurry to get anywhere but somebody's arms, and not at all where the shape says.
+    if (c.has("loved", t)) { T.slow = Math.max(T.slow, 0.45); T.lost = Math.max(T.lost, 0.35); }
     // Sick: it's mostly the men on their knees (stepSick), but nobody with his stomach in knots is sprinting either.
     if (c.has("sick", t)) T.slow = Math.max(T.slow, 0.25);
     const late = find(w, "late", t);

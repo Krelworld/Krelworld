@@ -11,7 +11,7 @@ import { hasState } from "../src/stadium/fstates";
 import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
-import { schemeState, schemeThings } from "../src/stadium/schemes";
+import { schemeOptionsAll, schemeState, schemeThings } from "../src/stadium/schemes";
 import { afterKey, doseAsk, nearPlant, pipeChoices, plantSpots, plantView, SERVE_SECS, TOASTS, TOKENS, VOICED_AFTER } from "../src/stadium/scheme_special";
 import { existsSync } from "node:fs";
 
@@ -19,8 +19,12 @@ const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
 /** The game as the build runs it: nine minutes to kick-off, the calm street. */
 const calm = <T>(f: () => T, soft = false): T => { setPace({ kickoffAt: 540, calm: true, soft }); try { return f(); } finally { setPace({ kickoffAt: 330, calm: false }); } };
-const main = (g: Game, pc: Actor): Option | undefined => options(g.w, pc, null).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
-const opt = (g: Game, pc: Actor, re: RegExp) => options(g.w, pc, null).find((o) => re.test(o.label));
+// (Since 5 Dec the plant's own actions are on its sheet, not the big button, which says "Use the drinks machine": these
+// helpers put them back in the list, so the tests still say what the sheet would do at each hatch.)
+const all = (g: Game, pc: Actor): Option[] => [...options(g.w, pc, null).filter((o) => o.sheet?.kind !== "plant"),
+  ...schemeOptionsAll(g.w, pc).filter((o) => o.arg.startsWith("special:") && !options(g.w, pc, null).some((x) => x.action?.arg === o.arg)).map((o) => ({ label: o.label, priority: o.priority, action: { verb: "scheme", actor: pc.id, arg: o.arg } }) as Option)];
+const main = (g: Game, pc: Actor): Option | undefined => all(g, pc).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
+const opt = (g: Game, pc: Actor, re: RegExp) => all(g, pc).find((o) => re.test(o.label));
 
 /** A game with Grozz stood at the plant and the drayman out of the way (sat in his cab), the pipes already looked at. */
 function atPlant(seed: string, o: { looked?: boolean; dray?: "gone" | "here" } = {}) {
@@ -31,7 +35,7 @@ function atPlant(seed: string, o: { looked?: boolean; dray?: "gone" | "here" } =
   const sc = schemeState(w, "special")!;
   const stand = (p: "home" | "away" | "front") => { const q = p === "home" ? sp.atHome : p === "away" ? sp.atAway : sp.front; pc.x = q.x; pc.y = q.y; pc.moveX = pc.moveY = 0; };
   const give = (def: string) => { if (pc.hand) { delete s.items[pc.hand]; pc.hand = null; } return spawnItem(s, def, { k: "hand", a: pc.id }); };
-  const press = (re: RegExp) => { const q = opt(g, pc, re); assert.ok(q?.action, `no option matching ${re} (there are: ${options(w, pc, null).map((x) => x.label).join(" | ")})`); return dispatch(w, q!.action!); };
+  const press = (re: RegExp) => { const q = opt(g, pc, re); assert.ok(q?.action, `no option matching ${re} (there are: ${all(g, pc).map((x) => x.label).join(" | ")})`); return dispatch(w, q!.action!); };
   stand("front");
   if (o.looked ?? true) { assert.equal(press(/^Look at the pipes$/).ok, true); assert.ok(sc.clues.pipes); }
   return { g, w, s, st, pc, ev, sp, sc, dray, stand, give, press };
@@ -425,3 +429,12 @@ test("what a captain says over the special drink is recorded: every toast and ev
   }
   assert.deepEqual(missing, []);
 });
+
+test("by the plant the big button only opens it: one tap to use the machine, then the choices (owner, 5 Dec)", () => calm(() => {
+  const { g, pc, stand, give } = atPlant("plant-one-button", { looked: false });
+  give("powder"); stand("home");
+  const big = options(g.w, pc, null).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
+  assert.equal(big?.label, "Use the drinks machine");
+  assert.equal(big?.sheet?.kind, "plant");
+  assert.ok(!options(g.w, pc, null).some((o) => /^(Look at the pipes|Put in )/.test(o.label)), "no pipe of its own on the buttons");
+}));

@@ -19,7 +19,7 @@ import type { TeamIdx } from "../football/types";
 import { playing } from "../football/util";
 import { Announcer } from "../stadium/announcer";
 import { isNaked } from "../stadium/naked";
-import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantChoices, plantSpots as plantAt } from "../stadium/scheme_special";
+import { doseAsk, nearPlant, pipeChoices, pipesKnown, plantChoices, plantSpots as plantAt, sendable } from "../stadium/scheme_special";
 import { atWorks, BALLS, BALLS_MAX, BALLS_MATCH, ballDoes, ballSpots, ballsLeft, ballsView } from "../stadium/balls";
 import { Drain } from "./drain";
 import { GateDoors } from "./gatedoors";
@@ -62,7 +62,7 @@ import { drawPranks, prankEvent } from "./prankView";
 import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
 import { notebook, schemeOptions, schemeState, schemeThings } from "../stadium/schemes";
-import { achieved, objectives, preparations, type Prep } from "../stadium/missions";
+import { achieved, objectives, preparations, todos, type Prep } from "../stadium/missions";
 import { badges, pending, setManState, setState, sideName } from "../stadium/fstates";
 import { scriptOn, scriptQuiet } from "../stadium/script";
 import { RAID } from "../football/varraid";
@@ -165,7 +165,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 interface TickerLine { text: string; src: string; big: boolean; key?: string }
 
 /** A PixelLab picture of an item, if there is one. */
-const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
+const ICONS = new Set(["mdma", "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
   "staff_pass", "radio", "hivis", "ref_kit", "police_hat", "mask", "flat_cap", "sunglasses", "moustache", "tracksuit", "chef_whites", "overalls", "balaclava", "hammer", "flare", "betslip", "face", "hands", "censored_bar", "wrench", "kit_card", "parachute", "mascot_suit", "press_pass", "bottle", "pint_glass", "chair", "corner_flag", "wig", "long_wig", "dress", "pool_cue", "bicycle", "ball_exploding", "ball_magnetic", "ball_decoy", "ball_chocolate", "magnet"]);
 interface RingItem { label: string; icon: string; kind: string; item?: string; arg?: string; main?: boolean; glyph?: string; opt?: Option }
 export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${assetURL(`icons/${def}.png`)}" alt="" onerror="this.remove()">` : `<span class="ico none"></span>`);
@@ -180,7 +180,7 @@ function shortLabel(o: Option): string {
   if (v === "hide" && /lorry|van/.test(L)) return "Ride in the lorry";
   if (v === "hide" && /hold/.test(L)) return "Ride in the hold";
   if (o.sheet?.kind === "loot") return "Search";
-  const map: Record<string, string> = { talk: "Talk", show: "Show ticket", drive: "Drive the bus", getout: "Get out", hide: "Hide inside", unhide: "Climb out", sit: "Sit down", stand: "Stand up",
+  const map: Record<string, string> = { talk: "Talk", show: "Show ticket", drive: "Drive the bus", getout: "Get out", hide: "Hide inside", unhide: "Climb out", sit: "Sit down", stand: "Leave your seat",
     untie: "Untie Ronson", release: "Let Ronson go", leash: "Grab Ronson", sic: "Set Ronson on him", servicedog: "\"Service dog\"", alarm: "Pull the fire alarm", vault: "Climb over",
     struggle: "Struggle", wear: "Put it on", take: "Pick up", takeout: "Take it", horn: "Beep", arrest: "Arrest", pickpocket: "Pickpocket", tamper: "Tamper with it", plant: "Plant it on him", loot: "Take his stuff" };
   if (v && map[v]) return map[v];
@@ -744,9 +744,11 @@ export class StadiumScene extends Phaser.Scene {
     if (!this.quickPending) {
       let plays = 0;
       try { plays = Number(localStorage.getItem("kd-plays") || 0) || 0; localStorage.setItem("kd-plays", String(plays + 1)); } catch { /* storage may be blocked: first play */ }
-      if (location.search.includes("plancard")) plays = Math.max(1, plays);
-      if (plays === 0) dispatch(this.w, { verb: "plan", actor: this.pc.id, arg: "1" });
-      else askPlan = true;
+      // (Since 5 Dec every play is guided down the four things to do; Kev's card is gone. The arrow is on by itself
+      // the first time, and after that whenever the objectives are tapped. Owner: "the option to press objectives to
+      // have an arrow pointing you in the right way".)
+      dispatch(this.w, { verb: "plan", actor: this.pc.id, arg: "1" });
+      this.arrowOn = plays === 0;
     }
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     // (Pulled back and pushing in already if the curtain's lift or the new day began it: no second snap.)
@@ -761,9 +763,11 @@ export class StadiumScene extends Phaser.Scene {
       setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 4100),
       setTimeout(() => app.classList.remove("hud2"), 4600),
     ];
-    if (askPlan) this.bootTimers.push(setTimeout(() => this.openPlanCard(), 5200));
+    void askPlan;
   }
   easeInAt = -1e9;
+  /** The guide's arrow showing (tap the objectives to turn it on and off). */
+  arrowOn = false;
   /** Kev, on the coach: how are we doing it, then? Three plans and winging it (guide.ts PLANS). */
   openPlanCard(): void {
     if (!this.started || this.s.match?.phase !== "pre" || this.s.stadium!.flags.plan !== undefined) return;
@@ -1226,6 +1230,13 @@ export class StadiumScene extends Phaser.Scene {
       }
       // The knife, handed over (owner, 4 Dec: "it should actually show you handing him the knife"): Grozz turns to him,
       // the world holds its breath for half a second, and the blade goes from his hand to the footballer's.
+      case "special_sent": {
+        // Down England's pipe: a clank all the way, and the line says where it went.
+        a.play("whoosh", 0.5, { rate: 0.6 }); this.buzz(20);
+        const to = s.actors[e.to];
+        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has a ${(ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase()} now.`);
+        break;
+      }
       case "special_armed": {
         const by = s.actors[e.by], to = s.actors[e.to];
         if (!by || !to) break;
@@ -1763,6 +1774,8 @@ export class StadiumScene extends Phaser.Scene {
     // (The first match is guided, guide.ts: while there's a step, it is the line, and it stays.)
     const step = nextStep(this.w);
     if (step && cur === gin) cur = { ...cur, line: `Next: ${step.text}` };
+    // (Before kick-off, the four things to do, ticked as they're done: owner, 5 Dec.)
+    const pre = this.s.match!.phase === "pre", tds = todos(this.w), nowTd = tds.find((t) => !t.done);
     const said = cur.line.replace(/\d+:\d\d/g, "#");
     if (said !== this.planLine) { this.planLine = said; this.planLineUntil = now + 6000; }
     // (The score is on the scoreboard a finger's width above: the line under it says only what to make of it.
@@ -1779,7 +1792,9 @@ export class StadiumScene extends Phaser.Scene {
     const tip = !step && !this.lookedOnce && this.s.tick < 60 * 12 && now < this.planLineUntil;
     if (tip) this.tipInPlan = true;
     const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
-    const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil || !!step) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
+    const tpill = (t: (typeof tds)[number], n: number) => `<u class="${t.done ? "done" : t === nowTd ? "now" : ""}">${big ? `${n}. ${esc(t.title)}` : esc(t.short)}${t.done ? " ✓" : ""}</u>`;
+    const pills = pre ? tds.map((t, i) => tpill(t, i + 1)).join("") : pill(gwin, 1);
+    const html = `${big ? `<em>${pre ? "Four things to do today" : "Make England win"}</em>` : ""}<b>${pills}</b>${(big || now < this.planLineUntil || !!step) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
     if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
     el.classList.toggle("big", big);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
@@ -1793,7 +1808,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** The guide's arrow (guide.ts): at the edge of the screen, pointing at the next thing while it's off screen. */
   guideArrow(pc: Actor): void {
-    const el = $("guideArrow"), step = this.sceneOn || this.sheetKind ? null : nextStep(this.w);
+    const el = $("guideArrow"), step = this.sceneOn || this.sheetKind || !this.arrowOn ? null : nextStep(this.w);
     if (!step?.at) { el.hidden = true; return; }
     const P = this.P, cam = this.cameras.main, v = cam.worldView;
     const tx = P.sx(step.at.x, step.at.y), ty = P.sy(step.at.x, step.at.y);
@@ -3475,7 +3490,8 @@ export class StadiumScene extends Phaser.Scene {
       return;
     }
     let l = Math.hypot(x, y);
-    if (l > 0.12 && pc.seated && !pc.heldBy) { dispatch(this.w, { verb: "stand", actor: pc.id }); this.setZoom(); this.setSpeed(1); }
+    // (Sat down, the stick does nothing either: the Leave your seat button is the only way up.)
+    if (pc.seated && !pc.heldBy) { pc.moveX = 0; pc.moveY = 0; return; }
     if (pc.effects.drunk > this.s.tick && l > 0.1) {
       const wob = Math.sin(this.s.tick * 0.05) * 0.5;
       const c = Math.cos(wob), sn = Math.sin(wob);
@@ -7394,6 +7410,9 @@ export class StadiumScene extends Phaser.Scene {
    *  and he stays put. The same thing again: he goes to the front of it, and a contraption is set off. The ground:
    *  he walks there. */
   tapWorld(gx: number, gy: number, hit: { who: Actor | null; act?: (() => void) | null } | null): void {
+    // Sat down, a tap on the picture does nothing: one button gets him up (owner, 5 Dec: "any click on the screen when
+    // the game is on makes you start running on pitch. Nope").
+    if (this.pc?.seated) return;
     // (The two stations: one tap anywhere on either does it, no card first. Its sheet says what everything does.)
     { const st = !hit?.who ? this.stationAt(gx, gy) : null; if (st) { this.goStation(st); return; } }
     const look = !hit?.who ? this.whatsThat(gx, gy) : null, fresh = !!look && this.lookFresh;
@@ -7883,7 +7902,9 @@ export class StadiumScene extends Phaser.Scene {
       return `<section class="pcol">${head}${c.items.map((it) => `<button class="ware swap pipe" data-plant="${esc(it.arg)}" data-def="${it.def}" data-pp="${c.pipe}" data-lines="${it.lines ?? 0}">${icon(it.def)}<span class="nm">${esc(it.name)}${it.lines ? ` ×${it.lines}` : ""}</span><span class="pr">Put in</span><small class="tip">${esc(it.does)}</small></button>`).join("")}</section>`;
     };
     const none = ch.every((c) => !c.items.length);
-    this.sheet("plant", `<h2>The hydration plant</h2><p class="dim">Whatever goes in a pipe, that side drinks before the match.</p><div class="pcols">${col(ch[0])}${col(ch[1])}</div>${take ? `<button class="ware swap" data-sact="special:take">${icon("rocket_tonic")}<span class="nm">Take a Rocket Tonic</span><span class="pr">Free</span><small class="tip">From the crate. In England's pipe it fires them up.</small></button>` : none ? `<p class="dim">Pipe stuff: the crate here, the cellar, the dog.</p>` : ""}`);
+    // A weapon on him: down England's pipe with the drinks (owner, 5 Dec).
+    const arms = sendable(this.w, pc), send = arms.length ? `<h3 class="pipe-home">A WEAPON FOR ENGLAND<small>Down their pipe, into their dressing room</small></h3>${arms.map((x) => `<button class="ware swap" data-sact="${esc(x.arg)}">${icon(x.def)}<span class="nm">Send England the ${esc(x.name)}</span><small class="tip">One of theirs keeps it. On the coke, he uses it.</small></button>`).join("")}` : "";
+    this.sheet("plant", `<h2>The hydration plant</h2><p class="dim">Whatever goes in a pipe, that side drinks before the match.</p><div class="pcols">${col(ch[0])}${col(ch[1])}</div>${send}${take ? `<button class="ware swap" data-sact="special:take">${icon("rocket_tonic")}<span class="nm">Take a Rocket Tonic</span><span class="pr">Free</span><small class="tip">From the crate. In England's pipe it fires them up.</small></button>` : none ? `<p class="dim">Pipe stuff: the crate here, the cellar, the dog.</p>` : ""}`);
   }
   /** Into a pipe from the sheet: he walks the step to its hatch and it goes in (powder asks how much first). */
   plantPut(arg: string, def: string, pipe: "home" | "away", lines: number, amount?: number): void {
@@ -8699,7 +8720,12 @@ export class StadiumScene extends Phaser.Scene {
     // Folded: open it out. Open: Side jobs opens the jobs sheet, anywhere else folds it again.
     $("refBar").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; const o = b ? this.refOpts[Number(b.dataset.ref)] : null; if (o) { this.run(o); this.buzz(30); } });
     $("koSkip").addEventListener("click", (ev) => { ev.stopPropagation(); this.skipToKickoff(); });
-    $("plan").addEventListener("click", () => (this.sheetKind === "menu" ? (this.closeSheet(), this.setSpeed(1)) : this.openMenu()));
+    // (Tapping the objectives turns the arrow to the next one on or off; the menu is the ☰ button.)
+    $("plan").addEventListener("click", () => {
+      if (this.sheetKind === "menu") { this.closeSheet(); this.setSpeed(1); return; }
+      this.arrowOn = !this.arrowOn; this.planLineUntil = performance.now() + 6000; this.planAt = 0;
+      this.hint(this.arrowOn ? (nextStep(this.w)?.at ? "Arrow on: it points at the next thing to do." : "Arrow on.") : "Arrow off. Tap the objectives for it again.");
+    });
     $("fst").addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (t?.dataset.fst) this.hint(t.dataset.fst); });
     $("todo").addEventListener("click", (e) => {
       const now = performance.now();

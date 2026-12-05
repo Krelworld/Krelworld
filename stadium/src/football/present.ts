@@ -46,7 +46,7 @@ export function refGone(w: World): boolean {
   return !!m && (!ref || !!ref.dead || !!ref.off?.incapacitated || ref.downUntil > w.state.tick);
 }
 
-const STATES = new Set(["hyper", "lethargic", "confused", "sick", "late", "kitchaos", "motivated"]);
+const STATES = new Set(["hyper", "lethargic", "confused", "sick", "late", "kitchaos", "motivated", "loved"]);
 
 export function present(e: GameEvent, w: World): Cue | null {
   // (After the final whistle the view asks for its own lines: the pitch full of supporters, and what follows.)

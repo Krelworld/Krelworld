@@ -22,8 +22,9 @@ import type { Actor } from "../core/types";
 import { schemeState } from "./schemes";
 import { pipesKnown, plantSpots } from "./scheme_special";
 import { ballSpots, BALLS } from "./balls";
-import { areaAt, areaById, SPOTS, VENUE } from "./layout";
-import { TICKET } from "./missions";
+import { areaAt, areaById, hasVat, SPOTS, VAT, VENUE } from "./layout";
+import { balledUp, englandArmed, spiked, TICKET } from "./missions";
+import { emptyGlass } from "./vat";
 
 /** A step: what the Next line says, where the arrow points, and (act) the words of the button that does it, which
  *  goes to the top of the big button whenever it is on offer (critic, 5 Dec: the line said hide, the button said
@@ -47,68 +48,70 @@ export function installGuide(): void {
   });
 }
 const carries = (w: World, pc: Actor, f: (def: string) => boolean) => [pc.hand, ...pc.pockets].some((id) => !!id && !!w.state.items[id] && f(w.state.items[id].def));
-const balledUp = (w: World, pc: Actor) => { const b = w.state.stadium!.balls; return (!!b && (b.hopper.length + b.transit.length + b.queue.length + (b.spent ?? 0)) > 0) || carries(w, pc, (d) => d.startsWith("ball_")); };
 const FRUIT = () => VENUE.furniture.find((f) => f.key === "fruitmachine" && f.room === "pub");
+/** What a weapon costs at the Army & Navy, and what goes in Portugal's pipe for nothing (a glass of the pub's waste) or
+ *  for £20 (Ricky's pills). */
+const HAMMER = 14, PILLS = 20;
+const WEAPONS = ["knife", "hammer", "wrench", "brick", "corner_flag", "bottle", "pint_glass", "chair", "pool_cue"];
+/** Portugal's pipe takes anything that does them harm. */
+const AWAY_OK = ["mdma", "pint_filth", "ronson_filth", "sleepy_syrup", "dodgy_electrolytes", "powder"];
 
-/** The step he's on, or null (not guided, done, or past the point where it helps: inside, or kicked off). */
+/** The step he's on, or null (not guided, done, or past the point where it helps). Since 5 Dec (owner, the structural
+ *  redesign) the route is the four things the game wants: both pipes, a crazy ball, a weapon for England, a seat. Each
+ *  is skipped once done any way at all; short of money, the line says how to get it. Getting in comes before the seat. */
 export function nextStep(w: World): Step | null {
   const s = w.state, st = s.stadium!, m = s.match, pc = s.actors[st.pc];
   if (!st.flags.guided || !pc || !m || st.custody || pc.heldBy) return null;
-  const plan = st.flags.plan ?? 1;
-  if (plan === 3) { const k = kitInside(w, pc); if (k !== undefined) return k; }
   if (m.phase !== "pre") return null;
-  // In: to a seat, where the match is (critic, 5 Dec: he stood in the loading yard and watched a wall for the whole
-  // match). Sat down, the view skips to kick-off on a guided play.
-  if (st.admitted || VENUE.inside(pc.x, pc.y)) return pc.seated || pc.hiddenIn ? null : seatStep(pc);
-  const fruit = FRUIT(), short = (n: number, what = ""): Step | null => (!st.flags.fruitKicked && fruit ? { id: "fruit", text: `Short of the £${n}${what ? " " + what : ""}. Boot the fruit machine in the pub till it pays.`, at: { x: fruit.x, y: fruit.y + 1 }, act: /fruit machine/i } : null);
-  // BENT: a bung, on the phone. KIT: a frock, on.
-  if (plan === 2) {
-    const ref = s.actors[m.officials.referee];
-    if (ref && !ref.dead && ref.off?.bent?.team !== 0) {
-      if (pc.money >= REF_TIERS[0].price) return { id: "bung", text: `Ring the ref on your phone and bung him. £${REF_TIERS[0].price} buys every close call; more goes further.`, at: null };
-      const f = short(REF_TIERS[0].price, "for the ref"); if (f) return f;
+  const inside = !!st.admitted || VENUE.inside(pc.x, pc.y);
+  const plant = plantSpots(), atPlant = { x: plant.cx, y: plant.y1 + 1.2 };
+  // Short of money: the three ways (owner, 5 Dec: "pickpocketing (low risk), taking out people (high risk) or
+  // miscellaneous achievements"), and the fruit machine first if it hasn't been booted, since it's in the pub.
+  const broke = (n: number, what: string): Step => {
+    const fruit = FRUIT(), short = n - pc.money;
+    if (!inside && !st.flags.fruitKicked && fruit) return { id: "fruit", text: `£${short} short for ${what}. Boot the fruit machine in the pub, pick a pocket (low risk), or rob a man you've flattened (high risk).`, at: { x: fruit.x, y: fruit.y + 1 }, act: /fruit machine/i };
+    return { id: "money", text: `£${short} short for ${what}. Pick a pocket (low risk), rob a man you've flattened (high risk), or a side job (menu).`, at: null };
+  };
+  const ricky = (what: string, n: number): Step => {
+    const r = Object.values(s.actors).find((a) => a.npc?.shop === "dealer" && !a.dead && !a.heldBy);
+    if (pc.money < n) return broke(n, what);
+    if (r) return { id: "ricky", text: `Buy ${what} off Spliff Ricky, £${n}.`, at: { x: r.x, y: r.y }, act: /^Buy from spliff/i };
+    // (Ricky delivers: his number's on the wall of the pub bogs, and he comes when you ring.)
+    if (!st.flags.contact_dealer) { const t = areaById("pub_toilet"); if (t) return { id: "number", text: `Spliff Ricky sells ${what}. His number's on the wall of the pub bogs.`, at: { x: t.x + t.w - 2.5, y: t.y + t.h - 1.2 } }; }
+    return { id: "ring", text: `Ring Spliff Ricky on your phone for ${what}. He comes to you.`, at: null };
+  };
+  if (!inside) {
+    // 1. Both pipes: England's on the powder (it's what makes them use a weapon), Portugal's on anything that hurts.
+    const [home, away] = spiked(w);
+    if (!home) {
+      if (carries(w, pc, (d) => d === "powder")) return { id: "pipe", text: "Use the drinks machine: the powder in the HOME pipe, England's.", at: atPlant, act: /^Use the drinks machine/ };
+      return ricky(!away && pc.money >= POWDER + PILLS ? "powder for England (£30) and pills for Portugal" : "powder for England", !away && pc.money >= POWDER + PILLS ? POWDER + PILLS : POWDER);
+    }
+    if (!away) {
+      if (carries(w, pc, (d) => AWAY_OK.includes(d))) return { id: "pipe2", text: "Use the drinks machine: something in the VISITORS pipe, Portugal's.", at: atPlant, act: /^Use the drinks machine/ };
+      if (hasVat() && emptyGlass(w, pc)) return { id: "vat", text: "Fill your glass at the pub's waste vat, round the side of the pub. Portugal can drink that.", at: { x: VAT.stand.x, y: VAT.stand.y }, act: /vat|Fill/i };
+      return ricky("pills for Portugal", PILLS);
+    }
+    // 2. A crazy ball at the red machine.
+    if (!balledUp(w)) {
+      const cheap = BALLS.slice().sort((p, q) => p.price - q.price)[0], sp = ballSpots();
+      const at = { x: (sp.vend.x0 + sp.vend.x1) / 2, y: sp.windows[0]?.stand.y ?? sp.vend.y1 + 0.8 };
+      if (cheap && pc.money < cheap.price) return broke(cheap.price, "a crazy ball");
+      if (cheap) return { id: "ball", text: "Use the ball machine: buy a crazy ball. It gets itself onto the pitch.", at, act: /^Use the ball machine/ };
+    }
+    // 3. A weapon for England, down their pipe.
+    if (!englandArmed(w)) {
+      if (carries(w, pc, (d) => WEAPONS.includes(d))) return { id: "send", text: "Use the drinks machine: send England your weapon down their pipe.", at: atPlant, act: /^Use the drinks machine/ };
+      const sarge = Object.values(s.actors).find((a) => a.npc?.shop === "surplus" && !a.dead && !a.heldBy);
+      if (pc.money < HAMMER) return broke(HAMMER, "a hammer");
+      if (sarge) return { id: "hammer", text: `Buy England a hammer at the Army & Navy, £${HAMMER}. Or take one off somebody.`, at: { x: sarge.x, y: sarge.y }, act: /^Buy from (sarge|army)/i };
     }
   }
-  if (plan === 3 && !inDrag(w, pc)) {
-    const held = pc.hand ? s.items[pc.hand] : undefined;
-    if (held?.def === "dress" || held?.def === "long_wig") return { id: "wear", text: "Put the frock on. The referee likes a big girl.", at: null, act: /^Put on the/ };
-    if (carries(w, pc, (d) => d === "dress" || d === "long_wig")) return { id: "wear", text: "Put the frock on: it's in your bag. The referee likes a big girl.", at: null };
-    if (pc.money >= FROCK) { const rose = Object.values(s.actors).find((a) => a.npc?.shop === "charity" && !a.dead); if (rose) return { id: "frock", text: `Buy a frock at Second Hand Rose, £${FROCK}. The referee likes a big girl.`, at: { x: rose.x, y: rose.y }, act: /^Buy from second hand rose/i }; }
-    else { const f = short(FROCK, "for a frock"); if (f) return f; }
-  }
-  // (For a ticket, before the long walk: the fruit machine, if it's not been booted.)
-  if (plan !== 1 && pc.money < TICKET && !carries(w, pc, (d) => d === "ticket")) { const f = short(TICKET, "for a ticket"); if (f) return f; }
-  // 1. Powder down England's pipe.
-  const sp = schemeState(w, "special")?.vars ?? {}, piped = !!sp.got_home || plan !== 1;
-  if (!piped) {
-    if (carries(w, pc, (d) => d === "powder")) {
-      // (Still in the pub and short for a ticket: the fruit machine's on the way out. Not a ball first: the money
-      // went on one that did nothing for England and he rode in a lorry for want of a ticket. Critic, 5 Dec.)
-      if (pc.money < TICKET && !carries(w, pc, (d) => d === "ticket")) { const f = short(TICKET, "for a ticket"); if (f) return f; }
-      // (The pipe takes nothing till he's had a look where it goes: that's the big button there.)
-      return pipesKnown(w)
-        ? { id: "pipe", text: "Put the powder in the HOME pipe: England's drinks.", at: plantSpots().atHome, act: /Put in HOME/ }
-        : { id: "look", text: "Look at the pipes in the yard. The HOME one goes to England's drinks.", at: plantSpots().atHome, act: /Look at the pipes/ };
-    }
-    if (pc.money >= POWDER) {
-      const ricky = Object.values(s.actors).find((a) => a.npc?.shop === "dealer" && !a.dead && !a.heldBy);
-      if (ricky) return { id: "powder", text: `Buy a bag of powder off Spliff Ricky, £${POWDER}.`, at: { x: ricky.x, y: ricky.y }, act: /^Buy from spliff/i };
-      // (Ricky delivers: his number's on the wall of the pub bogs, and he comes when you ring.)
-      if (!st.flags.contact_dealer) { const t = areaById("pub_toilet"); if (t) return { id: "number", text: "Spliff Ricky sells powder. His number's on the wall of the pub bogs.", at: { x: t.x + t.w - 2.5, y: t.y + t.h - 1.2 } }; }
-      else return { id: "ring", text: "Ring Spliff Ricky on your phone. He comes to you.", at: null };
-    } else { const f = short(POWDER); if (f) return f; }
-  }
-  // 3. In: a ticket through any turnstile, a ticket off Del, or (skint, as he will be by now) the back of the beer lorry.
+  // 4. In, and sat down. (Sat down, the view skips to kick-off on a guided play.)
+  if (inside) return pc.seated || pc.hiddenIn ? null : seatStep(pc);
   if (carries(w, pc, (d) => d === "ticket")) {
-    // (A ball in the red machine by the pipes, if there's the money for one: it goes into the ground by itself. Every
-    // kind does England some good now: the decoy, since 5 Dec, leaves them the real ball to themselves.)
-    if (plan === 1 && !balledUp(w, pc)) {
-      const good = BALLS.filter((x) => x.price <= pc.money).sort((p, q) => q.price - p.price)[0];
-      const win = good && ballSpots().windows.find((x) => x.kind === good.kind);
-      if (good && win) return { id: "ball", text: `Buy the ${good.name} ball at the red machine by the pipes, £${good.price}. It gets itself onto the pitch.`, at: win.stand, act: new RegExp(`^Buy ${good.name} ball`) };
-    }
     const t = SPOTS.turnstiles.slice().sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0];
-    if (t) return { id: "turnstile", text: "Ticket in your pocket. Through a turnstile.", at: { x: t.x, y: t.y + 1.5 }, act: /^Go through the turnstile|^Show your ticket/ };
+    if (t) return { id: "turnstile", text: "Ticket in your pocket. Through a turnstile, then find a seat.", at: { x: t.x, y: t.y + 1.5 }, act: /^Go through the turnstile|^Show your ticket/ };
   }
   if (pc.money >= TICKET) { const del = Object.values(s.actors).find((a) => a.npc?.shop === "tout" && !a.dead && !a.heldBy); if (del) return { id: "del", text: `Buy a ticket off Dodgy Del, £${TICKET}.`, at: { x: del.x, y: del.y }, act: /^Buy from (dodgy )?del/i }; }
   const v = Object.values(st.vehicles ?? {}).find((x) => !!x.cargo && s.items[x.cargo]?.def === "lorry_cargo"), lorry = v ? s.items[v.cargo!] : undefined;
@@ -117,10 +120,10 @@ export function nextStep(w: World): Step | null {
   if (v && lorry?.loc.k === "ground") {
     const bay = VENUE.delivery.loadDoor, loading = v.state === "loading" && Math.hypot(lorry.loc.x - bay.x, lorry.loc.y - bay.y) < 12;
     return loading
-      ? { id: "lorry", text: `Short of the £${TICKET} for a ticket. Hide in the back of the beer lorry: it drives into the ground.`, at: { x: lorry.loc.x, y: lorry.loc.y }, act: /^Hide in the back/ }
-      : { id: "bay", text: `Short of the £${TICKET} for a ticket. Wait in the yard for the beer lorry, and hide in the back: it drives into the ground.`, at: { x: bay.x, y: bay.y + 1.5 } };
+      ? { id: "lorry", text: `No ticket? Hide in the back of the beer lorry: it drives into the ground.`, at: { x: lorry.loc.x, y: lorry.loc.y }, act: /^Hide in the back/ }
+      : { id: "bay", text: `No ticket? Wait in the yard for the beer lorry and hide in the back: it drives into the ground.`, at: { x: bay.x, y: bay.y + 1.5 } };
   }
-  return null;
+  return broke(TICKET, "a ticket");
 }
 
 /** In and not sat down: the nearest seat with a view (the stands either side of halfway). */
@@ -128,29 +131,4 @@ function seatStep(pc: Actor): Step {
   const spots = [{ x: -3, y: 30.6 }, { x: 3, y: -31 }, { x: -20, y: 30.6 }, { x: 20, y: -31 }].filter((p) => areaAt(p.x, p.y).seats);
   const at = spots.sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0] ?? null;
   return { id: "seat", text: "You're in. Find a seat in the stand and sit down: the match is on its way.", at, act: /^Sit down/ };
-}
-
-/** BE THE REF, once he's in (or undefined: not this plan's business yet). Round the concourse to the Main Stand by the
- *  tunnel, never across the pitch; the chat-up; on his arm to his room; the count; the kit. */
-function kitInside(w: World, pc: Actor): Step | null | undefined {
-  const s = w.state, st = s.stadium!, m = s.match!;
-  const ref = s.actors[st.lure?.ref ?? m.officials.referee];
-  if (appearance(s, pc).role === "referee") return null;
-  if (ref && incapacitated(w, ref) && st.lure?.ref === ref.id) return { id: "kit", text: "Take his kit. You're the referee now.", at: { x: ref.x, y: ref.y }, act: /^Become |^Put on .*'s / };
-  if (!VENUE.inside(pc.x, pc.y) || !inDrag(w, pc) || (m.phase !== "pre" && m.phase !== "break")) return undefined;
-  if (!ref || ref.dead) return null;
-  if (counting(w, ref)) return { id: "count", text: "He's counting to ten. Take him from behind.", at: { x: ref.x, y: ref.y }, act: /^Stab the referee/ };
-  if (lured(w, ref)) return { id: "arm", text: "Go with him. On his arm, nobody stops you.", at: { x: ref.x, y: ref.y } };
-  if (st.lure) return null;
-  const by = { x: SPOTS.tunnelTop.x + 3.6, y: SPOTS.tunnelTop.y - 1.5 }, here = areaAt(pc.x, pc.y).id;
-  if (here === "stand_n" && Math.hypot(pc.x - by.x, pc.y - by.y) < 8) {
-    const near = Math.hypot(ref.x - SPOTS.tunnelTop.x, ref.y - SPOTS.tunnelTop.y) < 6;
-    return near ? { id: "chat", text: "Chat up the referee. He likes a big girl.", at: { x: ref.x, y: ref.y }, act: /^Chat up/ }
-      : { id: "wait", text: "Wait here by the tunnel. The referee comes out before kick-off.", at: null };
-  }
-  // (Round, not across: the pitch is the stewards'.)
-  const side = pc.x < 0 ? -1 : 1, text = `Round the ${side < 0 ? "West" : "East"} concourse to the Main Stand, by the tunnel.`;
-  if (here === "stand_n" || here === "corner_ne" || here === "corner_nw") return { id: "round", text, at: by };
-  if (pc.y < -27 || Math.abs(pc.x) > 50) return { id: "round", text, at: { x: side * 45, y: -32 } };
-  return { id: "round", text, at: { x: side * 53, y: 30 } };
 }

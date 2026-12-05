@@ -15,6 +15,7 @@ import { areaAt, PACE, VENUE } from "./layout";
 import { schemeState, type SchemeState } from "./schemes";
 import { can as roleCan } from "./roles";
 import { appearance } from "../core/identity";
+import { ITEM_DEFS } from "../core/items";
 
 export interface Stage {
   /** The thing still to do, as an instruction, under 60 characters ("Put it in the VISITORS pipe"). */
@@ -117,6 +118,38 @@ export interface Objective { id: "in" | "win"; icon: string; title: string; done
 export const TICKET = 45;
 const carriedDefs = (w: World): string[] => { const pc = w.state.actors[w.state.stadium!.pc]; return pc ? [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => w.state.items[id]).filter((i) => i && !i.void && !i.used).map((i) => i.def) : []; };
 const mmss = (secs: number) => { const t = Math.max(0, Math.ceil(secs)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+
+// ---------------------------------------------------------------------------------------------------------
+// The four things the game wants done (owner, 5 Dec, the structural redesign): spike both sides' drinks, buy a ball, get
+// England a weapon, sit down and watch. All of it is still optional; this is the route the game pushes.
+
+export interface Todo { id: "spike" | "ball" | "arm" | "seat"; title: string; short: string; done: boolean }
+/** A crazy ball bought (in the machine, on its way, used, or in his hand). */
+export function balledUp(w: World): boolean {
+  const b = w.state.stadium!.balls;
+  return (!!b && (b.hopper.length + b.transit.length + b.queue.length + (b.spent ?? 0)) > 0) || carriedDefs(w).some((d) => d.startsWith("ball_"));
+}
+/** England's pipe and Portugal's pipe each with something in (or already drunk). */
+export function spiked(w: World): [boolean, boolean] {
+  const v = schemeState(w, "special")?.vars ?? {};
+  return [!!(v.in_home || v.got_home), !!(v.in_away || v.got_away)];
+}
+/** An England man with a weapon from Grozz (or any England man with one in his hand). */
+export function englandArmed(w: World): boolean {
+  const s = w.state, m = s.match;
+  return !!s.stadium!.flags.armedEng || (!!m && m.teams[0].squad.some((id) => { const a = s.actors[id], it = a?.hand ? s.items[a.hand] : undefined; return !!it && !a.dead && (ITEM_DEFS[it.def]?.props ?? []).includes("weapon"); }));
+}
+export function todos(w: World): Todo[] {
+  const s = w.state, st = s.stadium!, pc = s.actors[st.pc], m = s.match;
+  const [h, a] = spiked(w);
+  const sat = !!pc && pc.seated && VENUE.inside(pc.x, pc.y);
+  return [
+    { id: "spike", title: "Spike both teams' drinks", short: h && !a ? "Spike Portugal" : !h && a ? "Spike England" : "Spike both", done: h && a },
+    { id: "ball", title: "Buy a crazy ball", short: "A crazy ball", done: balledUp(w) },
+    { id: "arm", title: "Get England a weapon", short: "Arm England", done: englandArmed(w) },
+    { id: "seat", title: "Sit down and watch", short: "Sit & watch", done: sat || (!!m && m.phase === "finished") },
+  ];
+}
 
 /** Is he in the ground now (and free)? */
 export function inTheGround(w: World): boolean {

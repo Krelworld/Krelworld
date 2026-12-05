@@ -108,7 +108,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (hand0 && hasProp(hand0, "gun")) out.push({ label: "Look through the scope", priority: 66, sheet: { kind: "scope", who: pc.id } });
   if (!pc.seated && fruitNear(pc)) push("Kick the fruit machine till it pays", 60, { verb: "fruit", ...base });
   if (!pc.seated && ladderNear(pc)) push(`Climb the ladder: ${ladderNear(pc)!.roof.name.replace(/^The /, "the ")}`, 70, { verb: "ladder", ...base });
-  if (pc.seated) out.push({ label: "Stand up", priority: 90, action: { verb: "stand", ...base } });
+  if (pc.seated) out.push({ label: "Leave your seat", priority: 90, action: { verb: "stand", ...base } });
   // Gear on you: a line, there and then (it's in the ring; the view also offers one as it wears off).
   { const g = [pc.hand, ...pc.pockets].map((id) => (id ? s.items[id] : undefined)).find((i) => i?.def === "powder" && (i.uses ?? 4) > 0);
     // (Not by the hydration plant: there the bag is for the pipes. Owner, 4 Dec.)
@@ -138,7 +138,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     const pl = !!plantChoices(w, pc), bw = !!s.stadium?.balls && atWorks(pc), sp = ballSpots();
     // (Both in reach by the feeder: the nearer is the big button.)
     const plantNearer = Math.abs(pc.x - plantSpots().cx) < Math.abs(pc.x - (Math.min(sp.vend.x0, sp.feeder.x0) + Math.max(sp.vend.x1, sp.feeder.x1)) / 2);
-    if (pl) out.push({ label: "Use the pipes", priority: !bw || plantNearer ? 76 : 75.5, sheet: { kind: "plant", who: pc.id } });
+    if (pl) out.push({ label: "Use the drinks machine", priority: !bw || plantNearer ? 76 : 75.5, sheet: { kind: "plant", who: pc.id } });
     if (bw) out.push({ label: "Use the ball machine", priority: !pl || !plantNearer ? 76 : 75.5, sheet: { kind: "balls", who: pc.id } });
   }
   // The drayman's filling hose, and the drain beside it.

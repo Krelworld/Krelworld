@@ -49,6 +49,9 @@ export const TOKENS: Token[] = [
   { def: "powder", name: "Powder", away: "hyper", home: "hyper", whole: true },
   { def: "ronson_filth", name: "Ronson Filth", away: "sick", home: "sick", whole: true },
   { def: "pint_filth", name: "Pub Waste", away: "sick", home: "sick", whole: true },
+  // (Owner, 5 Dec: MDMA makes them disinhibited, open-hearted: hugging, dancing, some of them coming out. Never sex: what
+  // a spike leads to is never that. Stage 2 of WP10 gives the match its beats.)
+  { def: "mdma", name: "MDMA", away: "loved", home: "loved", whole: true },
 ];
 /** What each thing is, on the plant's sheet (owner, 4 Dec: "I don't think that the items need to necessarily say what
  *  will explicitly happen when on pitch"). The pitch shows what it does. */
@@ -59,6 +62,7 @@ export const FLAVOUR: Record<string, string> = {
   powder: "You know what it is.",
   ronson_filth: "Ronson's. Still warm.",
   pint_filth: "From the pub's drains. Hops, and worse.",
+  mdma: "Pink, with a dove on. Ricky swears they're clean.",
 };
 const PIPES: Pipe[] = ["away", "home"];
 const PIPE_NAME: Record<Pipe, string> = { home: "HOME", away: "VISITORS" };
@@ -81,7 +85,7 @@ const linesOf = (it: Item) => it.uses ?? 4;
 /** Seconds after loading that the far end's crate gets its mark (the view draws it from this). */
 export const STAMP_SECS = CUT_HATCH + 0.9;
 const REACH = 1.7;
-const WORD: Record<TeamStateId, string> = { hyper: "Wired", lethargic: "Half asleep", confused: "Lost", sick: "Sick", motivated: "Up for it", late: "Late", kitchaos: "In the wrong kit" };
+const WORD: Record<TeamStateId, string> = { hyper: "Wired", lethargic: "Half asleep", confused: "Lost", sick: "Sick", motivated: "Up for it", loved: "Loved up", late: "Late", kitchaos: "In the wrong kit" };
 
 const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
 const m2 = (p: P): P => ({ x: mx(p.x), y: p.y });
@@ -205,7 +209,7 @@ const TOAST_AWAY = ["My friends. The special drink. All of it.", "The English ho
 /** What it does to him, said the instant it's down (England's captain, then theirs): coke by the line, the rest by
  *  what it is. Each is voiced, as the toasts are (tools/drink_lines.py: clips v_sd_<side>_<key>). */
 export const VOICED_AFTER: Record<string, [string, string]> = {
-  coke3: ["I wish someone would give me a knife. Then England win. Guaranteed.", "Somebody give me a knife. I will finish these English myself."],
+  coke3: ["I wish someone would give me a weapon. Then England win. Guaranteed.", "Somebody give me a weapon. I will finish these English myself."],
   coke1: ["I can see through time, lads. I can see through TIME.", "Why is everybody so slow? WHY IS EVERYBODY SO SLOW?"],
   ronson: ["That's not Lucozade. That's... that's dog.", "Why does it taste of... dog?"],
   pint: ["It's warm. Why is it warm?", "This is beer? This is what English drink?"],
@@ -294,10 +298,10 @@ function load(w: World, pc: Actor, sc: SchemeState, pipe: Pipe, it: Item, dose?:
 
 const NEWS: Record<TeamStateId, string> = {
   hyper: "'THE LADS CAN'T SIT STILL'", lethargic: "'HALF THE SQUAD'S ASLEEP'", confused: "'NOBODY CAN FIND THE COACH'", sick: "'A QUEUE FOR EVERY TOILET'",
-  motivated: "'THEY'RE UP FOR IT'", late: "", kitchaos: "",
+  motivated: "'THEY'RE UP FOR IT'", loved: "'THEY KEEP HUGGING THE KIT MAN'", late: "", kitchaos: "",
 };
 const SCREEN: Record<TeamStateId, string> = {
-  hyper: "HE HASN'T BLINKED YET", lethargic: "LYING DOWN", confused: "AT THE WRONG END", sick: "NEXT TO A BUCKET", motivated: "", late: "", kitchaos: "",
+  hyper: "HE HASN'T BLINKED YET", lethargic: "LYING DOWN", confused: "AT THE WRONG END", sick: "NEXT TO A BUCKET", motivated: "", loved: "STROKING A STEWARD'S FACE", late: "", kitchaos: "",
 };
 /** One of theirs, for the big screen to pick on: the same man every time for the same match. */
 const theirMan = (w: World) => { const sq = w.state.match!.teams[1].squad.map((id) => w.state.actors[id]).filter((a) => a?.fb && a.fb.role !== "GK"); return (sq[3] ?? sq[0])?.name.split(" ").pop()?.toUpperCase() ?? "THEIR NUMBER SEVEN"; };
@@ -332,14 +336,14 @@ function screen(w: World, sc: SchemeState, id: TeamStateId): void {
 const at = (w: World, pc: Actor, sc: SchemeState) => (pc.id === w.state.stadium!.pc && !sc.vars.off ? pipeAt(pc) : null);
 function actions(): SchemeAction[] {
   const out: SchemeAction[] = [
-    { id: "look", label: "Look at the pipes", hint: "A proper look at where they go.", priority: 78,
+    { id: "look", label: "Look at the pipes", hint: "A proper look at where they go.", priority: 78, sheetOnly: true,
       can: (w, pc, sc) => (!sc.clues.pipes && (at(w, pc, sc) || (pc.id === w.state.stadium!.pc && nearPlant(w, pc))) ? null : "no"),
       run: (w, pc, sc) => {
         learn(w, DEF, sc, "pipes");
         // Said plainly, once, where the tick for a condition goes.
         w.bus.emit({ type: "scheme_cond", t: w.state.tick, scheme: "special", cond: "pipes", on: true, how: "looked", text: `Whatever goes in here reaches ${sideName(w, 1)}'s drinks.` });
       } },
-    { id: "take", label: "Take a Rocket Tonic", hint: "The first one's free.", priority: 77,
+    { id: "take", label: "Take a Rocket Tonic", hint: "The first one's free.", priority: 77, sheetOnly: true,
       can: (w, pc, sc) => (sc.clues.pipes && (sc.vars.crate ?? 0) > 0 && at(w, pc, sc) && !carried(w, pc).some((i) => tokenIdx(i)) && (!pc.hand || pc.pockets.length < pocketSlots(pc)) ? null : "no"),
       run: (w, pc, sc) => {
         sc.vars.crate--;
@@ -351,13 +355,13 @@ function actions(): SchemeAction[] {
     // (The big button shows a label's first four words, so the pipe's name is in them. The line over it names the token.)
     const open = (w: World, pc: Actor, sc: SchemeState) => !!sc.clues.pipes && !sc.vars[`in_${pipe}`] && at(w, pc, sc) === pipe;
     out.push({
-      id: `put_${pipe}`, label: `Put in ${PIPE_NAME[pipe]} pipe`, hint: "", priority: 82,
+      id: `put_${pipe}`, label: `Put in ${PIPE_NAME[pipe]} pipe`, hint: "", priority: 82, sheetOnly: true,
       can: (w, pc, sc) => (open(w, pc, sc) && offerable(w, pc).length ? null : "no"),
       run: (w, pc, sc, act) => load(w, pc, sc, pipe, offerable(w, pc)[0], act?.amount),
     });
     // With more than one token in his pockets, the others are in the list.
     TOKENS.forEach((tk, k) => out.push({
-      id: `put_${pipe}_${k + 1}`, label: `Put in ${PIPE_NAME[pipe]} pipe: ${tk.name}`, hint: "", priority: 0,
+      id: `put_${pipe}_${k + 1}`, label: `Put in ${PIPE_NAME[pipe]} pipe: ${tk.name}`, hint: "", priority: 0, sheetOnly: true,
       can: (w, pc, sc) => (open(w, pc, sc) && offerable(w, pc).slice(1).some((i) => i.def === tk.def) && offerable(w, pc)[0].def !== tk.def ? null : "no"),
       run: (w, pc, sc, act) => load(w, pc, sc, pipe, offerable(w, pc).find((i) => i.def === tk.def)!, act?.amount),
     }));
@@ -372,9 +376,32 @@ function actions(): SchemeAction[] {
       const it = armOf(w, pc, def)!, f = armable(w, pc)!;
       moveItem(w.state, it.id, { k: "hand", a: f.id });
       if (f.npc) say0(w, f, f.fb!.team === 0 ? (def === "knife" ? "Now we win. Now we definitely win." : pick(w.state.rng.world, ARM_THANKS)) : "Thank you, English. Very kind.", 3);
+      if (f.fb!.team === 0) w.state.stadium!.flags.armedEng = 1;
       w.bus.emit({ type: "special_armed", t: w.state.tick, by: pc.id, to: f.id, team: f.fb!.team, item: it.id });
     } }));
+  // Or down England's pipe from the machine's sheet (owner, 5 Dec: "acquire and give England at least one weapon"): it
+  // turns up in their dressing room with the drinks, and one of theirs with empty hands keeps it. On the coke, he uses it.
+  ARMS.forEach(([def, name]) => out.push({ id: `send_${def}`, label: `Send England the ${name}`, hint: "", priority: 0, sheetOnly: true,
+    can: (w, pc) => (pc.id === w.state.stadium!.pc && nearPlant(w, pc) && armOf(w, pc, def) && englandHand(w) ? null : "no"),
+    run: (w, pc) => {
+      const it = armOf(w, pc, def)!, f = englandHand(w)!;
+      moveItem(w.state, it.id, { k: "hand", a: f.id });
+      w.state.stadium!.flags.armedEng = 1;
+      w.bus.emit({ type: "special_sent", t: w.state.tick, by: pc.id, to: f.id, team: 0, item: it.id, def });
+    } }));
   return out;
+}
+/** An England outfield man with nothing in his hands: who a weapon sent down the pipe goes to (the same one each time
+ *  for the same squad, the first in the list: the captain's lot get first pick). */
+function englandHand(w: World): Actor | undefined {
+  const s = w.state, m = s.match; if (!m) return undefined;
+  return m.teams[0].squad.map((id) => s.actors[id]).find((a) => !!a?.fb && a.fb.status === "playing" && a.fb.role !== "GK" && !a.dead && !a.hand);
+}
+/** What he could send England from here, for the plant's sheet. */
+export function sendable(w: World, pc: Actor): { def: string; name: string; arg: string }[] {
+  if (!nearPlant(w, pc) || !englandHand(w)) return [];
+  const seen = new Set<string>();
+  return ARMS.filter(([def]) => { if (seen.has(def) || !armOf(w, pc, def)) return false; seen.add(def); return true; }).map(([def, name]) => ({ def, name, arg: `special:send_${def}` }));
 }
 /** What he can hand over, the name on the button, and what it will do (said before it's pressed). */
 const ARMS: [string, string, string][] = [

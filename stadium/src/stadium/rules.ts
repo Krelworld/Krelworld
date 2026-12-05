@@ -48,7 +48,7 @@ export const SHOPS: Record<string, { name: string; stock: Record<string, number>
   charity: { name: "Second Hand Rose", stock: { flat_cap: 6, sunglasses: 5, moustache: 3, wig: 9, long_wig: 12, dress: 15, tracksuit: 12, chef_whites: 18, overalls: 15 } },
   tout: { name: "Dodgy Del", stock: { ticket: 45 } },
   surplus: { name: "Army & Navy Surplus", stock: { balaclava: 10, hammer: 14, flare: 20, knife: 25, fart_can: 15 } },
-  dealer: { name: "Spliff Ricky", stock: { powder: 30, laxative: 12, fart_can: 15 } },
+  dealer: { name: "Spliff Ricky", stock: { powder: 30, mdma: 20, laxative: 12, fart_can: 15 } },
 };
 
 export const fruitNear = (a: Actor) => VENUE.furniture.some((f) => f.key === "fruitmachine" && f.room === "pub" && Math.hypot(f.x - a.x, f.y + 0.6 - a.y) < 1.8);

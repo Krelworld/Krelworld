@@ -2,7 +2,7 @@
 import { DT, type Actor } from "../core/types";
 import { clamp } from "../core/vec";
 import type { World } from "../core/world";
-import { keeperDive, steer, stepPlayers } from "./ai";
+import { keeperDive, posed, steer, stepPlayers } from "./ai";
 import { stepOfficials } from "./authority";
 import { stepBall, type DeadBall } from "./ball";
 import { FORMATIONS, HL, HW, PITCH } from "./config";
@@ -202,6 +202,7 @@ function idle(w: World, m: MatchState, tx?: (a: Actor, t: TeamIdx, i: number) =>
   const s = w.state;
   for (const t of [0, 1] as TeamIdx[]) playing(s, m, t).forEach((a, i) => {
     if (a.fb!.boltAt) { steer(a, s.tick, 1.05); return; } // off to the tunnel, whatever everyone else is doing
+    if (a.fb!.pose && posed(w, m, a)) return; // (at something that isn't football, stadium/story.ts: a goal or the break doesn't stop it)
     if ((a.fb!.leap || a.fb!.partyKind || a.fb!.orbitUntil !== undefined) && stepBusy(w, m, a)) return; // (prep.ts)
     a.fb!.sprint = false; if (tx) tx(a, t, i); steer(a, s.tick, 0.85, 0.8);
   });

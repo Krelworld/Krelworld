@@ -244,6 +244,9 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
       const a = s.actors[x.flashBy!];
       x.flashBy = undefined;
       if (!a?.fb) return false;
+      // (Not the slide or the pile-on: he stops where he is and they come to him. The celebration had him till the pose
+      // was over, and nobody saw it. Film, 5 Dec.)
+      a.fb.partyKind = undefined; a.fb.partyUntil = 0; a.fb.leap = undefined;
       pose(w, a, "flash", 9);
       x.by = a.id;
       w.bus.emit({ type: "story_flash", t: tick, by: a.id, team: a.fb.team, x: a.x, y: a.y });

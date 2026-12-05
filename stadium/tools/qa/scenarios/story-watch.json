@@ -2,8 +2,8 @@
  "name": "story-watch",
  "seed": "story-a",
  "about": "WP10b (owner, 5 Dec): the match as a story. England coked (HOME pipe), Portugal on MDMA (AWAY pipe), three balls from the machine; watched from a seat at 1x from kick-off to the whistle. Expect: the referee killed, his assistant takes the whistle and is killed, no rules; Portugal's manager pleads then is killed by his own men; burgers; a flash; MDMA hugs, dance, the coming-out booed; the couple; invaders; gibs if the bomb goes off by them.",
- "everyMs": 3000,
- "maxShots": 160,
+ "everyMs": 1500,
+ "maxShots": 300,
  "steps": [
   {
    "do": "wait",
@@ -90,6 +90,14 @@
   {
    "do": "eval",
    "js": "const m=sc.s.match; const men=m.teams[1].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.slot!==0); const a=men[0]; if(!a) return 'nobody'; sc.w.bus.emit({type:'fb_ball_exploded',t:sc.s.tick,by:a.id,x:a.x,y:a.y,out:men.slice(0,3).map(x=>x.id),thrown:[]}); return 'bang by '+a.name"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "eval",
+   "js": "const m=sc.s.match; const dead=m.teams[1].squad.map(i=>sc.s.actors[i]).find(a=>a.dead); const by=m.teams[0].squad.map(i=>sc.s.actors[i]).filter(a=>a.fb&&a.fb.status==='playing'&&a.fb.slot!==0&&!a.fb.pose).sort((p,q)=>dead?Math.hypot(p.x-dead.x,p.y-dead.y)-Math.hypot(q.x-dead.x,q.y-dead.y):0)[0]; if(!dead||!by) return 'no body'; sc.s.stadium.story.brains={by:by.id,on:dead.id}; return by.name+' to eat '+dead.name"
   },
   {
    "do": "wait",

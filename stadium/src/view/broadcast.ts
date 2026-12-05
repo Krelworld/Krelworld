@@ -99,6 +99,8 @@ export class Broadcast {
   /** A killing, or VAR's look at one, that came while the picture could not change: shown when it can, if that is
    *  soon (one, never a queue). */
   private late: { e: GameEvent; at: number; ttl: number; speed: number } | null = null;
+  /** The story's beats that couldn't be shown when they happened (stadium/story.ts), oldest first. */
+  private storyQ: { e: GameEvent; at: number; speed: number }[] = [];
   private cutFlag = false;
   private smallAt = -1e9;
   /** The last blow by a man Grozz got at that was shown close (owner, 3 Dec: "events that you have triggered need
@@ -239,7 +241,13 @@ export class Broadcast {
     }
     // ---- Something else. ----
     // (A killing, or VAR's look at one, that can't be shown this moment: in a moment, if the picture is free then.)
-    const wait = () => { if (!again && (blow?.kill || k === "var_conduct" || STORY_SLOW.test(k))) this.late = { e, at: now, ttl: k === "var_conduct" || STORY_SLOW.test(k) ? 7000 : 5000, speed }; };
+    const wait = () => {
+      if (again) return;
+      // (A beat of the story waits its turn in a queue of its own, which a new shot doesn't clear: in a dense match the
+      // one slot was taken by the next killing and the manager, the kiss, the mutiny went by unseen. Film, 5 Dec.)
+      if (STORY.test(k)) { if (!this.storyQ.some((q) => q.e === e)) this.storyQ.push({ e, at: now, speed }); if (this.storyQ.length > 3) this.storyQ.shift(); return; }
+      if (blow?.kill || k === "var_conduct") this.late = { e, at: now, ttl: k === "var_conduct" ? 7000 : 5000, speed };
+    };
     if (goal) { if (plan && GOAL.test(plan.key)) return; }
     else if (!over) {
       if (plan && c.rank <= plan.rank) return wait();
@@ -398,7 +406,7 @@ export class Broadcast {
 
   /** The shot for this frame, or null for the ordinary camera on the ball. */
   frame(w: World, now: number, watching: boolean): Shot | null {
-    if (!watching) { this.plan = null; this.back = null; this.late = null; this.at = null; return null; }
+    if (!watching) { this.plan = null; this.back = null; this.late = null; this.storyQ = []; this.at = null; return null; }
     this.clock = now;
     // (A killing that had to wait: now, if the picture can change and it is not old news.)
     const l = this.late;
@@ -406,6 +414,9 @@ export class Broadcast {
       if (now - l.at > l.ttl) this.late = null;
       else if (this.plan ? this.plan.rank < 5 && now - this.plan.from >= MIN_ON : now >= this.quietUntil) { this.late = null; this.hear(l.e, w, now, l.speed, true, true); }
     }
+    // (Then the story's, while still fresh: twelve seconds.)
+    while (this.storyQ.length && now - this.storyQ[0].at > 12000) this.storyQ.shift();
+    if (!this.late && this.storyQ.length && (this.plan ? this.plan.rank < 5 && now - this.plan.from >= MIN_ON : now >= this.quietUntil)) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
     const p = this.plan;
     if (!p) {
       // The way back: pull out from where it was, then the ball at a middle width, widening.
@@ -453,5 +464,5 @@ export class Broadcast {
   get caption(): string { const p = this.plan; return p && !p.parts[p.i]?.run ? p.cap : ""; }
   /** The commentary that belongs under the caption (by its key). */
   get captionFits(): RegExp | undefined { return this.plan?.fits; }
-  reset(): void { this.plan = null; this.back = null; this.late = null; this.at = null; this.cutFlag = false; }
+  reset(): void { this.plan = null; this.back = null; this.late = null; this.storyQ = []; this.at = null; this.cutFlag = false; }
 }

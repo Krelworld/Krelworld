@@ -24,7 +24,7 @@ def after(key, eng):
     m = re.search(r"VOICED_AFTER[^{]*\{(.*?)\n\};", src, re.S).group(1)
     row = re.search(rf"^\s*{key}: \[\"(.*?)\", \"(.*?)\"\]", m, re.M)
     return row.group(1 if eng else 2)
-KEYS = {"coke3": "manic, dangerous", "coke1": "manic, wide-eyed", "ronson": "disgusted, retching", "pint": "disgusted", "tonic": "roaring, fired up", "syrup": "drowsy, drifting off", "lytes": "confused, lost"}
+KEYS = {"coke3": "manic, dangerous", "coke1": "manic, wide-eyed", "ronson": "disgusted, retching", "pint": "disgusted", "tonic": "roaring, fired up", "syrup": "drowsy, drifting off", "lytes": "confused, lost", "loved": "tender, tearful, overflowing with love"}
 def tts(text, voice):
     body = json.dumps({"inputs": [{"text": text, "voice_id": voice}], "model_id": "eleven_v3", "settings": {"stability": 0.5}}).encode()
     req = urllib.request.Request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_64", data=body, headers={"xi-api-key": "dummy", "Content-Type": "application/json"}, method="POST")

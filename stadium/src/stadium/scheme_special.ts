@@ -215,12 +215,13 @@ export const VOICED_AFTER: Record<string, [string, string]> = {
   pint: ["It's warm. Why is it warm?", "This is beer? This is what English drink?"],
   tonic: ["I would die for this badge. I would die for it TODAY.", "More! MORE! Open the doors, I want to run!"],
   syrup: ["Lovely. I'm just going to have a little... a little...", "Lovely. I'm just going to have a little... a little..."],
+  loved: ["Lads. I love you. I've never said it. I've wanted to say it for years. I love you.", "I love you, my brothers. And the English. Even the English, I love."],
   lytes: ["Which way are we kicking? Where's the pitch gone?", "Which way are we kicking? Where's the pitch gone?"],
 };
 export const TOASTS = TOAST.length;
 /** Which of those a thing (and, for coke, how many lines of it) gets. */
 export const afterKey = (def: string, dose: number): string =>
-  def === "powder" ? (dose >= 3 ? "coke3" : "coke1") : ({ ronson_filth: "ronson", pint_filth: "pint", rocket_tonic: "tonic", sleepy_syrup: "syrup", dodgy_electrolytes: "lytes" } as Record<string, string>)[def] ?? "";
+  def === "powder" ? (dose >= 3 ? "coke3" : "coke1") : ({ ronson_filth: "ronson", pint_filth: "pint", rocket_tonic: "tonic", sleepy_syrup: "syrup", dodgy_electrolytes: "lytes", mdma: "loved" } as Record<string, string>)[def] ?? "";
 function afterLine(def: string, pipe: Pipe, dose: number): string {
   const r = VOICED_AFTER[afterKey(def, dose)];
   return r ? r[pipe === "home" ? 0 : 1] : "Mm.";

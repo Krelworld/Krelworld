@@ -6473,6 +6473,8 @@ export class StadiumScene extends Phaser.Scene {
       const carrying = !!h || pc.pockets.length > 0 || Object.values(pc.worn).some(Boolean);
       const busy = !!pc.heldBy || !!pc.hiddenIn || !!pc.seated;
       ub.hidden = !h || busy;
+      // (Sat watching, one button and one only: the one that gets him up. Owner, 5 Dec: "a solitary button that exits match view".)
+      { const ib = $("instBtn"); if (ib.hidden !== !!pc.seated) ib.hidden = !!pc.seated; }
       bb.hidden = !!h || busy || !carrying || !this.uiShown.bag;
       if (h && ub.dataset.item !== h.id) { ub.dataset.item = h.id; ub.innerHTML = `${icon(h.def)}<span>${esc(itemName(h))}</span>`; }
       // "…" only when there's something besides the big button.

@@ -146,6 +146,7 @@ test("the plant: each token is one football state, on whichever side's pipe it w
   const want: Record<string, [string, string, boolean]> = {
     rocket_tonic: ["hyper", "motivated", false], sleepy_syrup: ["lethargic", "lethargic", false], dodgy_electrolytes: ["confused", "confused", false],
     powder: ["hyper", "hyper", true], ronson_filth: ["sick", "sick", true], pint_filth: ["sick", "sick", true],
+    mdma: ["loved", "loved", true],
   };
   assert.deepEqual(TOKENS.map((t) => t.def).sort(), Object.keys(want).sort());
   for (const tk of TOKENS) for (const pipe of ["away", "home"] as const) {
@@ -298,7 +299,7 @@ test("coke at the pipe: he's asked how much (up to the four in a bag); three lin
   const kill = (s.stadium!.mstates ?? []).find((x) => x.id === "talk" && x.kind === "kill" && x.team === 1);
   assert.ok(kill && kill.who.length >= 9, "out to hurt people, the lot of them");
   const play = ev.find((e) => e.type === "scheme_play" && e.scheme === "special")!;
-  assert.match(play.beats[play.beats.length - 1].caption, /knife/);
+  assert.match(play.beats[play.beats.length - 1].caption, /weapon/);
   // One line, England's pipe: wired till half-time, nobody hurt.
   const b = atPlant("special-dose-1"), bag2 = b.give("powder"); bag2.uses = 2;
   b.stand("home");

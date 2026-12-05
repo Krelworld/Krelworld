@@ -180,7 +180,10 @@ export function restartLoop(loop: Loop): void {
 }
 
 /** Everything thrown anywhere that nobody caught, and every promise that failed unheard. */
+let errorsOn = false;
 export function watchErrors(): void {
+  if (errorsOn) return;
+  errorsOn = true;
   window.addEventListener("error", (e) => {
     // (Pictures and scripts that fail to load arrive here too, with no error object: not ours to report.)
     if (!e.error && !e.message) return;
@@ -273,7 +276,15 @@ export class Panel {
 // every two seconds the page writes down what it is doing; leaving properly (the app put away, the tab closed) marks the
 // note closed. A note still open at the next load is a page that died mid-play, and it is reported with that note.
 const BOX = "kd-box";
-export function startBlackBox(state: () => Record<string, unknown>): void {
+// (Started at page load, before the ground is built, so a page that dies or sticks while building is reported too:
+// owner, 5 Dec, a crash at kick-off and then a game stuck at "Still building the ground", and nothing ever arrived,
+// because the box only opened once the ground was up. The scene hands over its fuller note when it can.)
+let boxState: () => Record<string, unknown> = () => ({ stage: "building" });
+let boxOn = false;
+export function startBlackBox(state?: () => Record<string, unknown>): void {
+  if (state) boxState = state;
+  if (boxOn) return;
+  boxOn = true;
   let old: { when: number; tick: number; state: Record<string, unknown>; crumbs: Crumb[]; closed: boolean } | null = null;
   try { old = JSON.parse(localStorage.getItem(BOX) ?? "null"); } catch { old = null; }
   if (old && !old.closed && Date.now() - old.when < 30 * 60 * 1000) {
@@ -282,7 +293,7 @@ export function startBlackBox(state: () => Record<string, unknown>): void {
     crumbs.splice(0, crumbs.length, ...was);
   }
   let closed = false;
-  const write = () => { try { localStorage.setItem(BOX, JSON.stringify({ when: Date.now(), tick: tickOf(), state: state(), crumbs: crumbs.slice(-20), closed })); } catch { /* storage full or blocked */ } };
+  const write = () => { try { localStorage.setItem(BOX, JSON.stringify({ when: Date.now(), tick: tickOf(), state: boxState(), crumbs: crumbs.slice(-20), closed })); } catch { /* storage full or blocked */ } };
   const close = () => { closed = true; write(); };
   addEventListener("pagehide", close);
   document.addEventListener("visibilitychange", () => { if (document.hidden) close(); else { closed = false; write(); } });

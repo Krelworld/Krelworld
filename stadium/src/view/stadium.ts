@@ -238,6 +238,11 @@ export class StadiumScene extends Phaser.Scene {
   useSprites = true;
 
   preload() {
+    // (Where a build that never finishes got to, for the black box: owner, 5 Dec, stuck at "Still building the ground".)
+    let quarter = 0;
+    this.load.on("progress", (v: number) => { const q = Math.floor(v * 4); if (q > quarter) { quarter = q; crumb("build", `pictures ${q * 25}%`); } });
+    this.load.on("loaderror", (f: { key?: string }) => report("build", `a picture didn't load: ${f?.key ?? "?"}`));
+    crumb("build", "pictures");
     SpriteBank.preload(this); WorldArt.preload(this);
     for (const k of TILE_FILES) this.load.image(`tile-${k}`, `tiles/${k}.png`);
     for (const k of ICONS) this.load.image(`ico-${k}`, `icons/${k}.png`);
@@ -250,6 +255,7 @@ export class StadiumScene extends Phaser.Scene {
   placed: { venue: string; list: Placement[] } = { venue: "", list: [] };
 
   create() {
+    crumb("build", "create");
     (window as any).__scene = this; // for automated checks
     (window as any).__dispatch = (a: any) => dispatch(this.w, a);
     (window as any).__give = (def: string, where: "pocket" | "hand" = "pocket") => spawnItem(this.s, def, where === "hand" ? { k: "hand", a: this.pc.id } : { k: "pocket", a: this.pc.id }).id; // for scripted sessions
@@ -827,6 +833,7 @@ export class StadiumScene extends Phaser.Scene {
     const c = document.getElementById("curtain");
     if (!c || c.classList.contains("up")) return;
     c.classList.add("up");
+    crumb("build", "up");
     this.primeStart();
     // (The card comes up once the title has gone, not through it: on a slow phone the timers ran ahead of the fade
     // and both were up at once. Critic, 3 Dec. So: when the curtain's fade has actually finished.)
@@ -6758,8 +6765,7 @@ export class StadiumScene extends Phaser.Scene {
     if (StadiumScene.healthOn) return;
     StadiumScene.healthOn = true;
     setTickSource(() => this.s?.tick ?? 0);
-    watchErrors();
-    setSink(startSentry(BUILD));
+    earlyHealth();
     protectLoop(this.game.loop as never);
     this.panel = new Panel({ build: BUILD, live: () => this.healthState(), unstick: () => this.unstick(), old: earlier() });
     startBlackBox(() => { try { return this.healthState(); } catch { return {}; } });
@@ -9003,9 +9009,29 @@ const host = $("game");
   });
 }
 
+/** The error service, the error watch and the black box, from the moment the game starts building (once a page). */
+let earlyOn = false;
+function earlyHealth(): void {
+  if (earlyOn) return;
+  earlyOn = true;
+  try { watchErrors(); setSink(startSentry(BUILD)); startBlackBox(); } catch { /* the error service must never be the error */ }
+}
+
 function startGame(): void {
-// (If the ground never draws, say so on the curtain rather than leave it saying it's getting off the coach.)
-setTimeout(() => { const c = document.getElementById("curtain"); const t = c?.querySelector("span"); if (c && t && !c.classList.contains("up")) t.textContent = "Still building the ground. If it stays like this, reload the page."; }, 45000);
+earlyHealth();
+crumb("build", "start");
+// (If the ground never draws, say so on the curtain rather than leave it saying it's getting off the coach; and send
+// word, with whatever went wrong while building. No 3D on the phone, after a crash, is the likeliest: owner, 5 Dec.)
+setTimeout(() => {
+  const c = document.getElementById("curtain"), t = c?.querySelector("span");
+  if (!c || !t || c.classList.contains("up")) return;
+  const errs = allReports().filter((r) => r.kind === "error").map((r) => r.msg);
+  const no3d = errs.some((m) => /webgl|context/i.test(m));
+  report("build", "the ground did not finish building in 45 s", { errors: errs.slice(0, 4), no3d });
+  t.textContent = no3d
+    ? "The phone has switched off 3D for this page (it does that after a crash). Close the tab completely, swiping it away, and open the game again."
+    : "Still building the ground. If it stays like this, close the tab completely, swiping it away, and open the game again.";
+}, 45000);
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",

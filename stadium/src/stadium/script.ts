@@ -51,7 +51,7 @@ import { dirOf, isDown } from "../football/util";
 import { schemeState } from "./schemes";
 import { grozzWhistle, hasState } from "./fstates";
 import { kill } from "./knife";
-import { storyGoing } from "./story";
+import { storyGoing, storyNeedsThem } from "./story";
 
 export type Ingredient = "pills" | "bent" | "grozz";
 export type Beat = "punch" | "stamp" | "blade" | "red" | "foreign" | "gay" | "paedo" | "reds" | "rage" | "walkout" | "keeper" | "flee" | "empty" | "spite" | "whistle";
@@ -310,6 +310,8 @@ export function stepScript(w: World): void {
       return;
     }
     case "flee": {
+      // (Not while the story still has Portugal at something: the hug that's to be a kiss, the manager's last stand.)
+      if (storyNeedsThem(w)) { x.next = tick + 60 * 2; return; }
       const left = playingOf(w, 1);
       go();
       for (const a of left) boltPlayer(w, a.id);

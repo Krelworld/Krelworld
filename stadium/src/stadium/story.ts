@@ -160,8 +160,9 @@ export function storyMods(w: World, mods: MatchMods | null): MatchMods | null {
 
 const LIMIT: Record<StoryBeat, number> = { whistle2: 30, pleas: 9, mutiny: 30, burgers: 12, flash: 14, brains: 10, hugs: 8, dance: 8, comeout: 24, couple: 22, invader: 16 };
 const GAP: Record<StoryBeat, number> = { whistle2: 6, pleas: 3, mutiny: 6, burgers: 6, flash: 5, brains: 4, hugs: 8, dance: 8, comeout: 6, couple: 6, invader: 4 };
-/** In order of who goes first when two are ready at once. */
-const ORDER: StoryBeat[] = ["whistle2", "mutiny", "pleas", "flash", "brains", "invader", "couple", "comeout", "hugs", "dance", "burgers"];
+/** In order of who goes first when two are ready at once: a story already begun goes on before a new one starts (film,
+ *  5 Dec: the hug, then the dance and the kiss lost every turn to invaders and brains until Portugal had run off). */
+const ORDER: StoryBeat[] = ["whistle2", "mutiny", "comeout", "dance", "flash", "couple", "pleas", "hugs", "brains", "invader", "burgers"];
 const REPEAT = new Set<StoryBeat>(["brains", "invader"]);
 
 /** Can it start now? */
@@ -323,7 +324,12 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
   const s = w.state, m = s.match!, f = s.stadium!.flags, tick = s.tick, mg = managerOf(w, 1), n = x.n ?? 0;
   const posed = (ids?: Id[]) => (ids ?? []).some((id) => !!s.actors[id]?.fb?.pose);
   switch (b) {
-    case "whistle2": return (f.fsRefKills ?? 0) >= 2;
+    case "whistle2": {
+      // (Floored and left, not killed: film, 5 Dec. He goes back and finishes it.)
+      const a = x.by ? s.actors[x.by] : undefined, ref = s.actors[m.officials.referee];
+      if (age >= 5 && tick % 60 === 0 && a?.fb && ref && !ref.dead && !a.fb.assault && !a.fb.finish) sendAfter(w, a, ref, "kick", true);
+      return (f.fsRefKills ?? 0) >= 2;
+    }
     case "pleas": {
       if (!mg) return true;
       // One line as it lands, another as somebody goes for it.
@@ -399,6 +405,16 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
       return age > LIMIT.invader - 1;
     }
   }
+}
+
+/** Does the story still want Portugal on the pitch (the MDMA lads not yet out, the manager not yet dealt with)? The
+ *  written match's walk-off waits for it. */
+export function storyNeedsThem(w: World): boolean {
+  const s = w.state, x = s.stadium?.story, m = s.match;
+  if (!x || !m || m.phase === "finished") return false;
+  if (x.cur && ["hugs", "dance", "comeout", "pleas", "mutiny", "burgers", "couple"].includes(x.cur)) return true;
+  const d = x.did;
+  return (lovedSide(w) === 1 && d.includes("hugs") && !d.includes("comeout")) || (d.includes("pleas") && !d.includes("mutiny") && !!managerOf(w, 1));
 }
 
 /** Is the story still going (a beat on, or one ready to start)? The written match's early whistle waits for it. */

@@ -10,6 +10,7 @@
 // by their type alone: the football never imports the stadium.
 import type { GameEvent } from "../core/bus";
 import type { World } from "../core/world";
+import { appearance } from "../core/identity";
 import { HL, HW } from "./config";
 
 export type Rank = 0 | 1 | 2 | 3 | 4 | 5;
@@ -190,6 +191,8 @@ export function present(e: GameEvent, w: World): Cue | null {
       // (A steward or a cameraman stood a pace behind the line is not news; somebody on the grass is.)
       const hit = w.state.actors[e.actor];
       if (!hit || (!hit.off && (Math.abs(hit.x) > HL || Math.abs(hit.y) > HW))) return null;
+      // (Grozz in the black is the referee as far as the booth knows: he isn't an intruder, he's a referee who's been hit.)
+      if (!hit.off && hit.id === w.state.stadium?.pc && appearance(w.state, hit).role === "referee") return { key: "ball_hit_grozz_ref", rank: 3, weird: 1, who: e.actor };
       return hit.off ? { key: "ball_hit_ref", rank: 1, p: 0.5 } : { key: "ball_hit_intruder", rank: 3, weird: 1, who: e.actor };
     }
     // (A streaker: the line about him says play has stopped. "We have not been told why" went over a naked man.)

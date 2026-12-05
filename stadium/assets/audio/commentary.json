@@ -1724,6 +1724,11 @@
   ],
   "news_streak": [
    "A: A streaker earlier this afternoon. | B: The stewards caught him. They had to. Nobody else wanted to be the one."
+  ],
+  "ball_hit_grozz_ref": [
+   "A: That has hit the referee. Flush in the face. | B: He has not seen a ball before, by the look of him.",
+   "[1] A: Off the referee's backside. Play on. | B: He has turned round to see who did it. It was the ball.",
+   "[2] A: The ball strikes the referee. | B: He is a big unit. It has come off him like a wall."
   ]
  },
  "tags": {

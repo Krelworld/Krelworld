@@ -225,7 +225,9 @@ export class Stage3D {
       this.world.leaves.tick(now, x0, z0, x1, z1, f.near, f.doorSound);
       // Far enough out that a tile's pixels are smaller than the screen's: the small copies will do.
       // (Sat watching the match, a tile is drawn at about two thirds of its size: half-size copies. The whole-pitch view: quarter-size.)
-      const pxm = (this.canvas.width || 1) / this.viewW, lod = pxm < 15.5 ? 128 : pxm < 26 ? 256 : 0;
+      // (Never down to the coarser copies once the finer ones are up: changing size throws the sheet away, and the seated
+      // camera breathing in and out across the line made a hole of half the pitch for a moment each time.)
+      const pxm = (this.canvas.width || 1) / this.viewW, lod0 = pxm < 15.5 ? 128 : pxm < 26 ? 256 : 0, lod = lod0 && this.far ? Math.max(lod0, this.far.cell) : lod0;
       this.farOn = lod > 0 && this.farGround(x0 - 3, z0 - 3, x1 + 3, z1 + 3, this.first ? 99 : 3, lod);
       if (this.farOn) this.world.ground(this.focus.x, this.focus.z, this.focus.x, this.focus.z, 0); // (nothing new; lets the big tiles nobody is looking at go)
       else { this.world.ground(x0 - 4, z0 - 4, x1 + 4, z1 + 4, this.first ? 99 : 2); this.farShow(false); }

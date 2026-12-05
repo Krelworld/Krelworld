@@ -1,0 +1,66 @@
+{
+ "name": "seated-1x",
+ "seed": "seated-1x-b",
+ "about": "A clean match seated at 1x for 150 s: the push-in on chances, the ball, the breathing camera, the fillers.",
+ "everyMs": 3000,
+ "maxShots": 80,
+ "film": true,
+ "filmFps": 4,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 512 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "eval",
+   "js": "if(!sc.pc.seated) sc.run({label:'Sit',priority:1,action:{verb:'sit',actor:sc.pc.id}}); return 'seated '+sc.pc.seated",
+   "ms": 800
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200,
+   "speed": 4
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "window.__T0=performance.now(); window.__L=[]; window.__S=[]; const T=()=>((performance.now()-window.__T0)/1000).toFixed(1); const nm=id=>id?(sc.s.actors[id]?.name||id):''; sc.w.bus.on(e=>{ if(!/^(fb_|killed|struck|impostor|ref_|two_refs|headsplat|mascot|arrest|custody|caught|streak|incident|ejected|chase)/.test(e.type)) return; if(/^fb_(pass|touch|kick|dribble)$/.test(e.type)) return; window.__L.push([T(), 'c'+((sc.s.match?.clock)|0), e.type, nm(e.by||e.actor), nm(e.on||e.who), e.kind||e.card||e.how||e.what||e.reason||e.key||e.why||''].join(' ')); }); const cam=sc.cameras.main, P=sc.P; window.__SI=setInterval(()=>{ const s=sc.s, m=s.match; if(!m) return; const v=cam.worldView; let on=0, ballOn=0; for(const id of [...m.teams[0].squad,...m.teams[1].squad]){ const a=s.actors[id]; if(!a||a.dead||a.fb?.status!=='playing') continue; const x=P.sx(a.x,a.y), y=P.sy(a.x,a.y); if(x>=v.x&&x<=v.right&&y>=v.y&&y<=v.bottom) on++; } const b=m.ball; if(b){ const x=P.sx(b.x,b.y), y=P.sy(b.x,b.y); ballOn=(x>=v.x&&x<=v.right&&y>=v.y&&y<=v.bottom)?1:0; } const tk=document.getElementById('ticker'); window.__S.push([+T(), s.tick, m.clock|0, m.score.join('-'), m.phase+(m.halted?'/H':''), sc.speed, sc.broadcast?.on?1:0, sc.broadcast?.slow?1:0, +cam.zoom.toFixed(2), +(v.width/32).toFixed(0), on, ballOn, (sc.tvCap||'').slice(0,60), (tk&&!tk.hidden?tk.textContent:'').slice(0,90), [...document.querySelectorAll('#refBar:not([hidden]) button')].map(x=>x.textContent).join('/')]); },500); return 'instrumented '+'clean'"
+  },
+  {
+   "do": "wait",
+   "s": 150
+  },
+  {
+   "do": "eval",
+   "js": "window.__T4=((performance.now()-window.__T0)/1000).toFixed(1); return 'to 4x at '+window.__T4"
+  },
+  {
+   "do": "wait",
+   "s": 50
+  },
+  {
+   "do": "eval",
+   "js": "clearInterval(window.__SI); const C=(window.__qa.events||[]).filter(e=>e.type==='commentary'&&e.ms>=window.__T0).map(e=>[((e.ms-window.__T0)/1000).toFixed(1), e.who, e.key, e.rank, e.dur, e.heard, e.text]); return 'DUMP '+JSON.stringify({L:window.__L, S:window.__S, C, shown:(sc.broadcast?.shown||[]).filter(x=>x.at>=window.__T0).map(x=>[((x.at-window.__T0)/1000).toFixed(1),x.key,x.rank,x.more?1:0]), score:sc.s.match.score, clock:sc.s.match.clock})"
+  }
+ ]
+}

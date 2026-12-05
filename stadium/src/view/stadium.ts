@@ -106,6 +106,7 @@ import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, drinkRacks, hydroEvent, RACK } from "./hydroView";
 import { drawVat, vatEvent, vatPose } from "./vatView";
+import { shortsDown, storyEvent, storyMosaic, storyPose } from "./storyView";
 import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import { drawPrep, prepEvent, prepLift, prepPose, type Pose } from "./prepView";
 import type { Paint3D } from "./three/gfx";
@@ -289,6 +290,13 @@ export class StadiumScene extends Phaser.Scene {
       setManState(this.w, "talk", "kill", 0, men, "qa", "qa");
       for (let i = 0; i < knives; i++) spawnItem(this.s, "knife", { k: "hand", a: men[(4 + 2 * i) % men.length] });
       return men.length + " men";
+    };
+    // (For filming the match as a story, stadium/story.ts: the pills down the HOME pipe as the plant leaves them, and the
+    // MDMA down the AWAY one.)
+    (window as any).__story = (o: { pills?: boolean; loved?: boolean } = {}) => {
+      if (o.pills !== false) { const sp = schemeState(this.w, "special"); if (sp) sp.vars.got_home = 4; setState(this.w, "hyper", 0, 0, "qa"); }
+      if (o.loved) setState(this.w, "loved", 1, 0, "qa");
+      return "story set";
     };
     (window as any).__scrappers = () => Object.values(this.s.actors).filter((a) => scrapper(a) && !a.dead).map((a) => a.id);
     this.startHealth();
@@ -642,6 +650,7 @@ export class StadiumScene extends Phaser.Scene {
       // (The referee done on the pitch: every stand in the ground is up for it, as for a goal. Nobody is on his side.)
       if (e.type === "fb_ref_killed") { this.crowdJump = 240; this.crowdUpUntil = performance.now() + 4200; this.crowdUpSide = "all"; if (this.pc?.seated) this.audio.play("goal_roar", 0.7, { minGap: 2 }); }
       this.newsEvents(e);
+      if (e.type.startsWith("story_")) guard("story", () => storyEvent(this, e));
       this.callTriggers(e);
       if (e.type === "stole") this.hint(e.what === "ticket" ? "You lifted a ticket." : `You lifted £${e.amount}.`);
       if (e.type === "ejected" && e.who === this.s.stadium!.pc) this.hint(e.soft ? "Walked back to the coach. Nothing taken, nobody's remembered you. Try something else." : this.s.tick - (this.s.stadium!.flags.seenThroughAt ?? -1e9) < 60 * 90 ? "Thrown out. The clothes were right. The face wasn't: one of theirs, cut off and worn, would have done it." : e.taken.length ? `Thrown out. They took your ${e.taken.join(", ")}.` : "Thrown out. They'll know your face now.");
@@ -4021,6 +4030,19 @@ export class StadiumScene extends Phaser.Scene {
         const cx = Math.round(P.sx(a.x + shiver, a.y) + side * P.S * 0.06), cy = Math.round(P.sy(a.x, a.y, this.liftOf(a) + 0.47));
         this.mosaic(g, cx, cy, Math.max(2, Math.round(P.S * 0.045)), Math.abs(side) === 1 ? 2 : 3, 3, Math.floor(tick / 6));
       } });
+      // His shorts round his ankles after a goal, or the two of them on the halfway line (stadium/story.ts): the telly's
+      // mosaic over it, bigger than Grozz's. (storyView.ts.)
+      const mz = a.fb?.pose ? storyMosaic(this.s, a) : null;
+      if (mz) things.push({ d: a.y + 0.0005, x: a.x, y: a.y, draw: () => {
+        const band = shortsDown(a), q = Math.max(2, Math.round(P.S * 0.045 * mz.big)), cx = Math.round(P.sx(mz.x, mz.y)), cy = Math.round(P.sy(mz.x, mz.y, mz.z));
+        if (band !== null) {
+          // Bare legs where the shorts were, and the shorts in a ring at his ankles.
+          const lw = Math.round(P.S * 0.26), top = Math.round(P.sy(a.x, a.y, 0.5)), knee = Math.round(P.sy(a.x, a.y, 0.22)), ank = Math.round(P.sy(a.x, a.y, 0.07));
+          g.fillStyle(0xd99a7e, 1).fillRect(cx - Math.round(lw / 2), top, lw, Math.max(2, knee - top));
+          g.fillStyle(band, 1).fillRect(cx - Math.round(lw * 0.65), ank - Math.max(2, Math.round(P.S * 0.05)), Math.round(lw * 1.3), Math.max(3, Math.round(P.S * 0.07)));
+        }
+        this.mosaic(g, cx, cy, q, mz.cols, mz.rows, Math.floor(tick / 6));
+      } });
       // Out cold: little stars going round; the dead lie still in their own blood.
       if (knockedOut(this.w, a) && !a.dead) things.push({ d: a.y + 0.0003, x: a.x, y: a.y, draw: () => {
         const cx = P.sx(a.x, a.y), cy = P.sy(a.x, a.y, 0.7), t = tick * 0.08 + Math.abs(hash(a.id)) % 7;
@@ -5572,7 +5594,9 @@ export class StadiumScene extends Phaser.Scene {
     const re = this.react.get(a.id);
     if (re && now - re.at >= re.dur) this.react.delete(a.id);
     // Celebrating, in the air on springs, or in the crowd (prepView.ts).
-    const pose: Pose | null = a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null;
+    // (Or at something that isn't football, stadium/story.ts: a body, a hug, a dance, his shorts down, the couple. storyView.ts.)
+    const pose: (Pose & { dy?: number }) | null = (a.fb?.pose ? storyPose(this.s, a, key, di, (k) => this.frames(k), has) : null)
+      ?? (a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null);
     if (pose) { sp.setTexture(pose.tex, pose.frame); if (pose.angle) sp.setAngle(pose.angle); }
     else if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
@@ -5655,7 +5679,7 @@ export class StadiumScene extends Phaser.Scene {
       sp.setCrop(0, 0, CELL, 52);
       sp.setPosition(x, y + (FEET - 52) * scale * 0.8);
     } else if (pose?.crop) { sp.setCrop(0, 0, CELL, pose.crop); sp.setPosition(x, y + (FEET - pose.crop) * scale * 0.8); } // (a knee slide: on his knees)
-    else { sp.setCrop(); sp.setPosition(x + lx, y + ly); }
+    else { sp.setCrop(); sp.setPosition(x + lx, y + ly + (pose?.dy ?? 0) * scale); }
     if (!a.seated && this.relevant.has(a.id)) this.rim(a.id, sp, depth);
   }
   /** Background crowd (the report: lower-detail silhouettes, compressed palette): an ordinary fan who's no

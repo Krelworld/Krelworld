@@ -35,6 +35,9 @@ interface Plan { rank: Rank; parts: Part[]; i: number; until: number; key: strin
 interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: number; cap: string; fits: RegExp }
 
 /** The run-up is given up on after this long with no blow (he gives it up himself after six seconds, ai.ts). */
+/** The story's beats (stadium/story.ts), and those the speed comes down for. */
+const STORY = /^(anarchy|pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs)$/;
+const STORY_SLOW = /^(mutiny|burgers|flash|brains|comeout|couple|invader_shot|gibs)$/;
 const RUN_MS = 6200;
 /** Pulling back from a shot; then the ball's picture widening out from the middle width. */
 const OUT_MS = 700, SETTLE_MS = 1300, MID = 22;
@@ -298,7 +301,7 @@ export class Broadcast {
     else if (k === "assault") parts.push({ who, span: 9, ms: 2400 });
     // (The next one walking on to the body of the last, authority.ts stepRefKilled: with him, then the body as he gets there.)
     else if (k === "ref_replaced" && m.refKilled) parts.push({ who, span: 13, ms: 3000 }, { who: m.refKilled.ref, span: 10, ms: 3200 });
-    else if (/^(ref_down|ref_distracted|ref_replaced|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
+    else if (/^(ref_down|ref_distracted|ref_replaced|ref_assistant|impostor_ruling)$/.test(k)) parts.push({ who, span: 15, ms: 2500 });
     else if (/^(ball_hit_intruder|intruder_kick|invasion)$/.test(k)) parts.push({ who, span: 16, ms: 2800 });
     else if (k === "noref_on") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
     // The preparations' (WP7): a man in the air, a pile, a man going over the boards, VAR.
@@ -319,13 +322,33 @@ export class Broadcast {
       const near = playing(w.state, m, t).filter((a) => a.fb!.role !== "GK").sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
       if (near) parts.push({ who: near.id, span: 14, ms: 2600 });
     }
+    // The match as a story (stadium/story.ts): on whoever it's about, close, long enough to see what they're at.
+    else if (STORY.test(k)) {
+      const id = (v: unknown) => (typeof v === "string" ? v : undefined);
+      if (k === "anarchy") parts.push({ at: { x: 0, y: 0 }, span: 60, ms: 3500 });
+      else if (k === "pleas") parts.push({ who: id(e.by), span: 10, ms: 3600 });
+      else if (k === "mutiny") parts.push({ who: id(e.on), span: 11, ms: 7000 });
+      else if (k === "mutiny_done") parts.push({ who: id(e.on), span: 9, ms: 3500 });
+      else if (k === "burgers") parts.push({ who: id(e.by), span: 12, ms: 4200 });
+      else if (k === "burgers_go") parts.push({ who, span: 15, ms: 4000 });
+      else if (k === "flash") parts.push({ who, span: 7, ms: 5000 });
+      else if (k === "flash_card") parts.push({ who, span: 9, ms: 3000 });
+      else if (k === "brains") parts.push({ who, span: 7, ms: 6000 });
+      else if (k === "hugs") parts.push({ who, span: 8, ms: 3600 });
+      else if (k === "dance") parts.push({ who, span: 10, ms: 4000 });
+      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 13, ms: 2600 }, { who, span: 7, ms: 5500 });
+      else if (k === "couple") parts.push({ who, span: 7, ms: 7000 });
+      else if (k === "invader_shot") parts.push({ who: id(e.on), span: 10, ms: 3400 });
+      else if (/^invader/.test(k)) parts.push({ who: id(e.by), span: 13, ms: 3200 });
+      else if (k === "gibs") parts.push({ at: { x: Number(e.x) || 0, y: Number(e.y) || 0 }, span: 12, ms: 3800 });
+    }
     const ok = parts.filter((p) => p.at || (p.who && w.state.actors[p.who]));
     // (Something that matters more than what's on, with no shot of its own, a penalty given: back to the ball, not
     // the tunnel left up under "The visitors will have a penalty". Critic, 3 Dec.)
     if (!ok.length) { if (this.plan && c.rank > this.plan.rank) this.release(now, false); return; }
     // The speed comes down for a goal, a killing and the referee going down, and those are shown at their full
     // length. (The audit, 4 Dec: a stabbing at 4x was on screen for 1.1 s.)
-    const slow = goal || !!blow?.slow || (k === "ref_down" && who === m.officials.referee) ? this.slowFor(now, speed, goal) : 0;
+    const slow = goal || !!blow?.slow || STORY_SLOW.test(k) || (k === "ref_down" && who === m.officials.referee) ? this.slowFor(now, speed, goal) : 0;
     // One man on another: the two of them, held; cut in a little wide, and close in.
     if (blow && w.state.actors[blow.on] && w.state.actors[blow.by]) ok.splice(0, ok.length, { who: blow.on, with: blow.by, span: 9, ms: blow.hold, push: true });
     if (!slow) for (const p of ok) p.ms = fast(p.ms);

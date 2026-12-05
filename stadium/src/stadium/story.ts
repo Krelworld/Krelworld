@@ -52,7 +52,7 @@ export interface StoryState {
   /** Lines said, or steps taken, so far in a beat. */
   n?: number;
   /** Waiting to be told: the scorer with his shorts to come down; the man with a body; an outrage for an invader. */
-  flashBy?: Id; brains?: { by: Id; on: Id }; outrage?: { x: number; y: number; on?: Id; at: number };
+  flashBy?: Id; flashAt?: number; brains?: { by: Id; on: Id }; outrage?: { x: number; y: number; on?: Id; at: number };
   /** How many times: the cannibal, the invader. */
   nBrains?: number; nInvaders?: number;
   /** The invader and his shooter. */
@@ -98,7 +98,7 @@ function hook(w: World): void {
     // The manager's head, stamped till it went (football/ai.ts finishOff, `prey`): he's dead.
     if (e.type === "fb_headstamp" && e.final && e.what === "manager") { const v = s.actors[e.on]; if (v && !v.dead) kill(w, v, s.actors[e.by]); w.bus.emit({ type: "story_mutiny_done", t: s.tick, on: e.on, by: e.by }); outrage(x, s.tick, v?.x ?? 0, v?.y ?? 0, e.by); }
     // A goal for a side on the gear: his shorts come down (owner: "sometimes").
-    if (e.type === "fb_goal" && e.legit && !e.og && e.by && !x.flashBy && !x.did.includes("flash")) { const a = s.actors[e.by]; if (a?.fb && wired(w, a.fb.team) && chance(s.rng.world, 0.75)) x.flashBy = a.id; }
+    if (e.type === "fb_goal" && e.legit && !e.og && e.by && !x.flashBy && !x.did.includes("flash")) { const a = s.actors[e.by]; if (a?.fb && wired(w, a.fb.team) && chance(s.rng.world, 0.75)) { x.flashBy = a.id; x.flashAt = s.tick; } }
     // A head stamped in, a man opened up, by a coked man: he may go down on him.
     if ((e.type === "fb_headstamp" && e.final && !e.what && !e.official) || e.type === "fb_mutilate" || (e.type === "fb_stabbed" && (e.how === "gut" || e.how === "behead"))) {
       const by = s.actors[e.by], on = s.actors[e.on];
@@ -162,7 +162,7 @@ const LIMIT: Record<StoryBeat, number> = { whistle2: 30, pleas: 9, mutiny: 30, b
 const GAP: Record<StoryBeat, number> = { whistle2: 6, pleas: 3, mutiny: 6, burgers: 6, flash: 5, brains: 4, hugs: 8, dance: 8, comeout: 6, couple: 6, invader: 4 };
 /** In order of who goes first when two are ready at once: a story already begun goes on before a new one starts (film,
  *  5 Dec: the hug, then the dance and the kiss lost every turn to invaders and brains until Portugal had run off). */
-const ORDER: StoryBeat[] = ["whistle2", "mutiny", "comeout", "dance", "flash", "couple", "pleas", "hugs", "brains", "invader", "burgers"];
+const ORDER: StoryBeat[] = ["whistle2", "couple", "mutiny", "comeout", "dance", "flash", "pleas", "hugs", "burgers", "brains", "invader"];
 const REPEAT = new Set<StoryBeat>(["brains", "invader"]);
 
 /** Can it start now? */
@@ -179,8 +179,9 @@ function ready(w: World, x: StoryState, b: StoryBeat): boolean {
     case "pleas": return x.balls >= 2 && !!managerOf(w, 1);
     case "mutiny": return x.balls >= 3 && x.did.includes("pleas") && !!managerOf(w, 1) && mutineers(w).length > 0;
     // (The first half, a while in, with the first referee still there to do it: it's his sponsorship.)
-    case "burgers": return live && m.period === 1 && secs > half * 0.4 && !f.fsAnarchy && !f.fsRefKills && refFit(w) && !scriptBeat(w) && (!wired(w, 0) || !wired(w, 1));
-    case "flash": { const a = x.flashBy ? s.actors[x.flashBy] : undefined; if (!a?.fb || a.fb.status !== "playing") { x.flashBy = undefined; return false; } return true; }
+    case "burgers": return live && m.period === 1 && secs > half * 0.2 && !f.fsAnarchy && !f.fsRefKills && refFit(w) && !scriptBeat(w) && (!wired(w, 0) || !wired(w, 1));
+    // (In the celebration or not at all: a man dropping his shorts a minute after his goal, or at half-time, is nothing.)
+    case "flash": { const a = x.flashBy ? s.actors[x.flashBy] : undefined; if (!a?.fb || a.fb.status !== "playing" || tick - (x.flashAt ?? 0) > 60 * 20) { x.flashBy = undefined; return false; } return true; }
     case "brains": { const b2 = x.brains; if (!b2) return false; const a = s.actors[b2.by], v = s.actors[b2.on]; if (!a?.fb || a.fb.status !== "playing" || !v) { x.brains = undefined; return false; } return !a.fb.finish && !a.fb.butcher && !a.fb.strike; }
     case "hugs": return live && lovedSide(w) >= 0 && secs > 15 && outfield(w, lovedSide(w) as TeamIdx).length >= 4;
     case "dance": return live && lovedSide(w) >= 0 && x.did.includes("hugs") && outfield(w, lovedSide(w) as TeamIdx).length >= 4;
@@ -414,6 +415,7 @@ export function storyNeedsThem(w: World): boolean {
   if (!x || !m || m.phase === "finished") return false;
   if (x.cur && ["hugs", "dance", "comeout", "pleas", "mutiny", "burgers", "couple"].includes(x.cur)) return true;
   const d = x.did;
+  if (s.stadium!.flags.fsAnarchy && !d.includes("couple") && couple(w)) return true;
   return (lovedSide(w) === 1 && d.includes("hugs") && !d.includes("comeout")) || (d.includes("pleas") && !d.includes("mutiny") && !!managerOf(w, 1));
 }
 
@@ -447,6 +449,10 @@ export function stepStory(w: World): void {
   }
   // (Not waiting on the written match: its later beats run to the whistle, and the story starved behind them. The two
   // that would fight it for the same men, the second referee and the burgers, ask for themselves.)
+  // (Nothing new at half-time: nobody is watching the pitch, and nor is the camera. Film, 5 Dec.)
+  if (m.phase === "break") return;
+  // The shorts come down in the celebration, whatever the spacing says.
+  if (ready(w, x, "flash") && start(w, x, "flash")) { x.cur = "flash"; x.at = tick; return; }
   if (tick < x.next) return;
   for (const b of ORDER) if (ready(w, x, b) && start(w, x, b)) { x.cur = b; x.at = tick; return; }
 }

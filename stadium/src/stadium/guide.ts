@@ -100,10 +100,10 @@ export function nextStep(w: World): Step | null {
   }
   // 3. In: a ticket through any turnstile, a ticket off Del, or (skint, as he will be by now) the back of the beer lorry.
   if (carries(w, pc, (d) => d === "ticket")) {
-    // (A ball in the red machine by the pipes, if there's the money for one that does England some good: it goes into
-    // the ground by itself. The decoy only ever gave Portugal a goal that was ruled out. Critic, 5 Dec.)
+    // (A ball in the red machine by the pipes, if there's the money for one: it goes into the ground by itself. Every
+    // kind does England some good now: the decoy, since 5 Dec, leaves them the real ball to themselves.)
     if (plan === 1 && !balledUp(w, pc)) {
-      const good = BALLS.filter((x) => !x.second || x.kind === "chocolate").filter((x) => x.price <= pc.money).sort((p, q) => q.price - p.price)[0];
+      const good = BALLS.filter((x) => x.price <= pc.money).sort((p, q) => q.price - p.price)[0];
       const win = good && ballSpots().windows.find((x) => x.kind === good.kind);
       if (good && win) return { id: "ball", text: `Buy the ${good.name} ball at the red machine by the pipes, £${good.price}. It gets itself onto the pitch.`, at: win.stand, act: new RegExp(`^Buy ${good.name} ball`) };
     }

@@ -471,7 +471,8 @@ export function ballsEvent(h: BallsHost, e: any): void {
     }
     case "fb_choc_bite": a.play("munch", 0.55); later(700, () => a.play("munch", 0.5)); later(1500, () => a.play("munch", 0.5)); break;
     case "fb_second_end": {
-      if (e.kind === "decoy") v.puffs.push({ x: e.x, y: e.y, t0: now, c: 0xff7a1a });
+      // (Not when play's stopped: that's a goal at the other end, and the picture belongs to it.)
+      if (e.kind === "decoy" && e.why !== "play_stopped") v.puffs.push({ x: e.x, y: e.y, t0: now, c: 0xff7a1a });
       if (e.kind === "chocolate" && e.why === "eaten") {
         // Three of them bring it back up, one after another, where they kneel.
         const near: { p: Actor; d: number }[] = [];
@@ -508,7 +509,11 @@ export function ballsSeat(h: BallsHost): { span: number; x: number; y: number; e
     // The feast from the first bite to the last; a decoy all the while it is live (it is the joke, not the match).
     if (sec.kind === "chocolate" && sec.eatFrom !== undefined) return { span: 15, x: sec.x, y: sec.y };
     // (In the net: the picture takes in the net and the corner flag they have run to, to dance.)
-    if (sec.kind === "decoy" && sec.goalAt !== undefined) { const gs = Math.sign(sec.x) || 1; return { span: 22, x: gs * (HL - 2.5), y: sec.y * 0.5, edge: HL }; }
+    if (sec.kind === "decoy" && sec.goalAt !== undefined) {
+      // (Ruled out and the referee's had his say: back to the real ball, which the other lot have to themselves.)
+      if (sec.ruled && tick - (sec.ruledAt ?? 0) > 200) return null;
+      const gs = Math.sign(sec.x) || 1, fy = sec.y >= 0 ? 1 : -1; return { span: 22, x: gs * (HL - 2.5), y: sec.y * 0.5 + fy * 8, edge: HL };
+    }
     if (sec.kind === "decoy") return { span: 26, x: sec.x, y: sec.y };
     return { span: 60, x: (b.x + sec.x) / 2, y: (b.y + sec.y) / 2 };
   }

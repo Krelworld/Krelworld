@@ -12,6 +12,7 @@ import { dirOf, inBox, isDown, other, playing } from "./util";
 import { celebrateGoal, stepVarPen, varGoal, varPenalty } from "./prep";
 import { armOf } from "./ai";
 import { stepVarRaid } from "./varraid";
+import { decoyRefBusy, decoyRefSpot } from "./special";
 
 const available = (a: Actor | undefined, tick: number): boolean =>
   !!a && !!a.off && !a.off.incapacitated && a.downUntil <= tick;
@@ -529,6 +530,11 @@ export function stepOfficials(w: World, m: MatchState): void {
   const ref = s.actors[m.officials.referee];
   if (stepBent(w, m) || walkingOn || m.defy) { /* his own feet */ }
   else if (m.conduct && available(ref, tick)) stepMonitor(m, ref, tick);
+  else if (available(ref, tick) && decoyRefBusy(m, tick)) {
+    // A goal with the wrong ball: over to the corner flag, to tell them.
+    const p = decoyRefSpot(m)!;
+    if (Math.hypot(p.x - ref.x, p.y - ref.y) > 1.5) moveTo(ref, p.x, p.y, 6.2); else ref.vx = ref.vy = 0;
+  }
   else if (available(ref, tick) && !(m.cfg.venue && (m.phase === "pre" || m.phase === "break"))) {
     if (m.phase === "live" || m.phase === "restart") {
       const tx = clamp(b.x - Math.sign(b.x || 1) * 4, -HL + 3, HL - 3), ty = clamp(b.y + (b.y > 0 ? -7 : 7), -HW + 2, HW - 2);

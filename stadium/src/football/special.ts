@@ -8,7 +8,10 @@
 //              Everything else (deflections, saves, what counts as a goal) is the engine's own. Plain again at
 //              its first dead ball, a goal, 45 seconds, or the end of the period.
 //   decoy      a second ball (m.second). One side's outfield take it for the real one and play with it; the
-//              other side never touch it. It can go in the net and it never counts.
+//              other side never touch it. It goes in the net and it never counts: the referee goes over and
+//              says so, and while that side stand at the corner flag arguing, the other side have the real ball
+//              to themselves and their keeper is watching the wrong end. It stays on until they've scored with
+//              it (the owner, 5 Dec: "the decoy ball did nothing for England. Well it needs to").
 //   chocolate  a second ball. One side's outfield stop and eat it, and get up again when it's gone.
 //
 // The guarantees: only m.ball scores (this file never writes m.score, m.physicalGoals, m.pending or m.next);
@@ -21,19 +24,23 @@ import type { World } from "../core/world";
 import { offsideLine, slotTarget, steer } from "./ai";
 import { refereeAvailable } from "./authority";
 import { HL, HW, PITCH, TUNE } from "./config";
+import { shootAt } from "./ball";
 import { beginRestart, queueSub } from "./restarts";
-import type { BallKind, MatchState, RestartType, SecondKind, TeamIdx } from "./types";
-import { dirOf, isDown, lured, other, playing, topSpeed } from "./util";
+import type { BallKind, MatchState, RestartType, SecondBall, SecondKind, TeamIdx } from "./types";
+import { dirOf, isDown, keeperOf, lured, other, playing, topSpeed } from "./util";
 import { gridlock, routine } from "./prep";
 
 /** Blast radius, metres. */
 export const BLAST_R = 13;
 const PULL_ACC = 30, PULL_BLEND = 0.1, PULL_MAX = 24, PULL_Z = 1.0, PULL_WAIT = 6;
 /** Seconds each lasts at most. */
-export const MAG_SECS = 45, DECOY_SECS = 40, CHOC_SECS = 25, EAT_SECS = 12;
-/** Decoy: seconds from its goal to the ruling, and to the end. */
-const RULE_TICKS = 150, NOGOAL_TICKS = 270;
-const SHOOT_FROM = 15;
+export const MAG_SECS = 45, DECOY_SECS = 80, CHOC_SECS = 25, EAT_SECS = 12;
+/** Decoy, in ticks from its goal: the ruling no sooner than RULE_TICKS, when the referee has got within REF_NEAR
+ *  metres of them, and RULE_MAX at the latest; the other side's go at the empty net SHOT_AFTER the ruling; and the
+ *  whole thing over HOLD_MAX after the goal, whatever has happened. */
+const RULE_TICKS = 150, RULE_MAX = 480, SHOT_AFTER = 150, HOLD_MAX = 60 * 45;
+export const REF_NEAR = 8;
+const SHOOT_FROM = 22, BOARDS = 2.5;
 
 const ev = (w: World, type: string, o: Record<string, unknown>) => w.bus.emit({ type, t: w.state.tick, ...o });
 
@@ -82,6 +89,7 @@ export function putSecond(w: World, m: MatchState, kind: SecondKind, team: TeamI
   m.second = {
     kind, team, men, x: clamp(x, -HL + 1, HL - 1), y: clamp(y, -HW + 1, HW - 1), z: 0, vx: 0, vy: 0, vz: 0,
     owner: null, lastTouch: null, freeUntil: tick + 20, from: tick, until: tick + 60 * (kind === "decoy" ? DECOY_SECS : CHOC_SECS), eaten: 0,
+    g0: m.score[other(team)],
   };
   // A man holding the real ball lets go of it: there's a better one.
   const b = m.ball;
@@ -189,6 +197,11 @@ function stepMagnetic(w: World, m: MatchState): void {
 export function endSecond(w: World, m: MatchState, why: string): void {
   const s = w.state, sec = m.second;
   if (!sec) return;
+  // (In the net and not yet ruled on, and play stops: it's ruled on now, so it's never left standing.)
+  if (sec.kind === "decoy" && sec.goalAt !== undefined && !sec.ruled) {
+    sec.ruled = true; sec.ruledAt = s.tick;
+    ev(w, "fb_decoy_ruled", { official: refereeAvailable(w, m) ? m.officials.referee : null, team: sec.team });
+  }
   for (const id of sec.men) {
     const fb = s.actors[id]?.fb;
     if (!fb) continue;
@@ -231,26 +244,30 @@ function stepSecond(w: World, m: MatchState): void {
 function stepDecoy(w: World, m: MatchState, men: Actor[]): void {
   const s = w.state, tick = s.tick, sec = m.second!, gs = dirOf(m, sec.team);
   if (sec.goalAt !== undefined) {
-    // In the net. Off to the corner flag to celebrate, until somebody tells them.
-    const t = tick - sec.goalAt;
+    // In the net. Off to the corner flag to celebrate until the referee gets there; then stood there, arguing.
+    const t = tick - sec.goalAt, fy = decoyFlagY(sec);
     men.forEach((a, i) => {
       const fb = a.fb!;
       if (fb.partyKind === "routine") return; // (THE ROUTINE: prep.ts has them)
-      fb.intent = t < 270 ? "celebrate" : "position";
-      fb.tx = gs * (HL - 1.5 - (i % 3)); fb.ty = (sec.y >= 0 ? 1 : -1) * (HW - 1.5 - Math.floor(i / 3)); fb.sprint = true;
+      fb.intent = !sec.ruled || tick - sec.ruledAt! < 60 ? "celebrate" : "position";
+      fb.tx = gs * (HL - 1.5 - (i % 3)); fb.ty = fy * (HW - 1.5 - Math.floor(i / 3)); fb.sprint = true;
       steer(a, tick, 1, 0.6);
     });
-    if (t >= RULE_TICKS && !sec.ruled) {
-      sec.ruled = true;
-      ev(w, "fb_decoy_ruled", { official: refereeAvailable(w, m) ? m.officials.referee : null });
+    if (!sec.ruled && t >= RULE_TICKS) {
+      const ref = s.actors[m.officials.referee], here = refereeAvailable(w, m), spot = decoyRefSpot(m, sec)!;
+      if (!here || t >= RULE_MAX || Math.hypot(ref.x - spot.x, ref.y - spot.y) < REF_NEAR) {
+        sec.ruled = true; sec.ruledAt = tick;
+        ev(w, "fb_decoy_ruled", { official: here ? m.officials.referee : null, team: sec.team });
+      }
     }
-    if (t >= NOGOAL_TICKS) endSecond(w, m, "no_goal");
+    if (sec.ruled) emptyNet(w, m, sec);
+    if (t >= HOLD_MAX) endSecond(w, m, "no_goal");
     return;
   }
   if (tick >= sec.until) return endSecond(w, m, "cleared");
   moveSecond(w, m);
   // Out of play, or in England's net.
-  if (Math.abs(sec.x) > HL + 0.11) {
+  if (Math.abs(sec.x) > HL + 0.11 || Math.abs(sec.y) > HW + 0.11) {
     if (Math.sign(sec.x) === gs && Math.abs(sec.y) < PITCH.goalW / 2 && sec.z < PITCH.goalH) {
       sec.goalAt = tick; sec.x = gs * (HL + 0.9); sec.vx = sec.vy = sec.vz = 0; sec.z = 0; sec.owner = null;
       ev(w, "fb_decoy_goal", { team: sec.team, by: sec.lastTouch, x: sec.x, y: sec.y });
@@ -259,9 +276,10 @@ function stepDecoy(w: World, m: MatchState, men: Actor[]): void {
       if (m.mods?.var) gridlock(w, m, sec.team, sec.men);
       return;
     }
-    return endSecond(w, m, "out");
+    // Wide: off the advertising boards and back on. It's their ball and they want it.
+    if (Math.abs(sec.x) > HL + BOARDS) { sec.x = Math.sign(sec.x) * (HL + BOARDS); sec.vx = -sec.vx * 0.5; sec.vy *= 0.6; }
+    if (Math.abs(sec.y) > HW + BOARDS) { sec.y = Math.sign(sec.y) * (HW + BOARDS); sec.vy = -sec.vy * 0.5; sec.vx *= 0.6; }
   }
-  if (Math.abs(sec.y) > HW + 0.11) return endSecond(w, m, "out");
 
   // Somebody takes it.
   if (!sec.owner && tick >= sec.freeUntil && sec.z < TUNE.controlHeight) {
@@ -304,12 +322,53 @@ function shootDecoy(w: World, m: MatchState, a: Actor, gs: number): void {
   const s = w.state, rng = s.rng.match, sec = m.second!, fb = a.fb!;
   const aimY = (chance(rng, 0.5) ? 1 : -1) * rndRange(rng, 0.6, PITCH.goalW / 2 - 0.6);
   const gx = gs * HL, D = Math.hypot(gx - sec.x, aimY - sec.y) || 1;
-  const sigma = 0.065 + 0.16 * (1 - fb.shooting);
+  // (Nobody's in the way and nobody's in goal: it goes in. Sloppy shooting only sent it wide, and a decoy that went
+  // out was over before anybody had scored with it.)
+  const sigma = 0.3 * (0.065 + 0.16 * (1 - fb.shooting));
   const ang = Math.atan2(aimY - sec.y, gx - sec.x) + gauss(rng) * sigma;
   const speed = 21, t = D / speed, z = rndRange(rng, 0.2, 1.4);
   sec.owner = null; sec.vx = Math.cos(ang) * speed; sec.vy = Math.sin(ang) * speed; sec.vz = (z + 0.5 * TUNE.gravity * t * t) / t; sec.z = 0.05;
   sec.lastTouch = a.id; sec.freeUntil = s.tick + 30; fb.kickLock = s.tick + 20;
   ev(w, "fb_decoy_shot", { by: a.id });
+}
+
+/** Which corner flag the decoy's side celebrate at: the side of the pitch it went in. */
+const decoyFlagY = (sec: SecondBall): number => (sec.y >= 0 ? 1 : -1);
+
+/** Where the referee goes to rule on a decoy goal: just in from that corner flag. Null with no decoy goal to rule
+ *  on, and a couple of seconds after the ruling (he has his say, then back to the match). */
+export function decoyRefSpot(m: MatchState, sec = m.second): { x: number; y: number } | null {
+  if (!sec || sec.kind !== "decoy" || sec.goalAt === undefined) return null;
+  const gs = dirOf(m, sec.team), fy = decoyFlagY(sec);
+  return { x: gs * (HL - 6), y: fy * (HW - 5) };
+}
+export function decoyRefBusy(m: MatchState, tick: number): boolean {
+  const sec = m.second;
+  return !!sec && sec.kind === "decoy" && sec.goalAt !== undefined && (!sec.ruled || tick - sec.ruledAt! < 150);
+}
+
+/** The decoy's been ruled out and its side are stood at the corner flag. The other side have the real ball to
+ *  themselves, and the keeper is watching the wrong end: whoever has it goes in on goal and puts it in. Again,
+ *  if he misses, until they've scored once. */
+function emptyNet(w: World, m: MatchState, sec: SecondBall): void {
+  const s = w.state, tick = s.tick, b = m.ball, team = other(sec.team);
+  if (m.phase !== "live" || m.score[team] > (sec.g0 ?? 0)) return;
+  if (tick - sec.ruledAt! < SHOT_AFTER || tick - (sec.shotAt ?? -1e9) < 90) return;
+  // Whoever has it; or, loose, whoever of theirs is on it, first time.
+  let a = b.owner ? s.actors[b.owner] : undefined;
+  if (!a && b.z < 1) for (const p of playing(s, m, team)) if (p.fb!.role !== "GK" && !p.fb!.controlled && !isDown(p, tick) && Math.hypot(p.x - b.x, p.y - b.y) < 1.3) { a = p; break; }
+  const fb = a?.fb;
+  // (Not a man somebody else is steering: Grozz, in an England shirt, takes his own shots.)
+  if (!a || !fb || fb.team !== team || fb.role === "GK" || fb.controlled || b.held || isDown(a, tick) || (b.owner === a.id && tick - fb.gotBallAt < 10)) return;
+  const goal = dirOf(m, team), d = Math.hypot(goal * HL - a.x, a.y);
+  // From thirty-odd yards, or from fifty once he's had long enough to think about it. (A loose ball: from thirty.)
+  if (d > (b.owner === a.id ? (tick - sec.ruledAt! > SHOT_AFTER + 60 * 8 ? 50 : 38) : 30)) return;
+  const gk = keeperOf(s, m, sec.team);
+  if (gk) { gk.fb!.kickLock = tick + 60 * 3; gk.fb!.diveAt = 0; gk.fb!.diveUntil = 0; }
+  const aimY = (gk && gk.y > 0 ? -1 : 1) * (PITCH.goalW / 2 - 1.4);
+  sec.shotAt = tick;
+  ev(w, "fb_empty_net", { by: a.id, team, d: Math.round(d) });
+  shootAt(w, m, a, goal, aimY, 0.5, 24, "shot", 0.25);
 }
 
 function stepChocolate(w: World, m: MatchState, men: Actor[]): void {

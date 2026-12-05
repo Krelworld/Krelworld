@@ -128,8 +128,10 @@ export interface SecondBall {
   from: number; until: number;
   /** Chocolate: how much of it has gone, 0..1, and the tick of the first bite. */
   eaten: number; eatFrom?: number;
-  /** Decoy: the tick it went in the net, and whether that has been ruled on. */
-  goalAt?: number; ruled?: boolean;
+  /** Decoy: the tick it went in the net, and the tick that was ruled on. */
+  goalAt?: number; ruled?: boolean; ruledAt?: number;
+  /** Decoy: the other side's goals when it came on (it stays until they've had one), and their last shot at an empty net. */
+  g0?: number; shotAt?: number;
 }
 
 export interface Ball {

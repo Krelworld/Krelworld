@@ -45,6 +45,7 @@ import { setState } from "./fstates";
 import { defineMission, type Prep } from "./missions";
 import { defineScheme, type SchemeAction, type SchemeDef, type SchemeState, type Thing } from "./schemes";
 import { SHOPS } from "./rules";
+import { say } from "./npc";
 
 export type AnyKind = BallKind | SecondKind;
 export interface BallsState {
@@ -64,6 +65,8 @@ export interface BallsState {
   coolUntil: number;
   /** Balls that have been on the pitch and ended. */
   used: number;
+  /** How many decoy goals the referee has ruled out (he says something different each time). */
+  decoyRuled?: number;
   /** The one magnet's item id, once bought. */
   magnet?: Id;
   /** The tick each kind was last fired. */
@@ -356,10 +359,11 @@ export function ballTargets(w: World, pc: Actor, it: Item): { x: number; y: numb
 
 // ------------------------------------------------------------------ the queue and the release
 
-/** Where a second ball lands: the decoy just inside their half, the chocolate by their own corner. */
+/** Where a second ball lands: the decoy in England's half, thirty yards out (they're in on goal with it before England
+ *  have got anywhere with the real one), the chocolate by their own corner. */
 function landing(w: World, kind: AnyKind): P {
   const m = w.state.match!, d1 = dirOf(m, 1);
-  return kind === "decoy" ? { x: -6 * d1, y: -12 } : { x: -(HL - 6) * d1, y: -17 };
+  return kind === "decoy" ? { x: 22 * d1, y: -12 } : { x: -(HL - 6) * d1, y: -17 };
 }
 const CAUSE: Record<AnyKind, string> = {
   exploding: "GROZZ SENDS AN EXPLODING BALL TO THE PITCH", magnetic: "GROZZ SENDS A MAGNETIC BALL TO THE PITCH",
@@ -378,13 +382,20 @@ export function installBallsWatch(w: World): void {
         if (e.restart === "kickoff" || e.restart === "goal_kick" || e.restart === "corner") b.wantAt = tick + 1;
         break;
       case "fb_ball_exploded": blast(w, e as any); if (b.live) linkCause(w, b.live.cause, `${nameUp(w, e.by)} KICKS IT. IT EXPLODES`, { x: e.x, y: e.y }, "process"); break;
-      case "fb_goal_line": if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process");
+      case "fb_goal_line": if (b.live?.kind === "decoy" && s.match?.second?.ruled && e.team !== s.match.second.team) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE REAL ONE`, undefined, "process");
+        if (b.live?.kind === "magnetic" && s.match?.ball.kind === "magnetic") { const def = other(e.team); linkCause(w, b.live.cause, `IT FLIES INTO ${teamName(w, def).toUpperCase()}'S NET`, undefined, "process");
         // The goal stands, and the side it went in against have seen how: up for it for a minute and a half. (Until 3 Dec
         // it cost them nothing more, and one magnetic ball took England from 13 wins in 30 to 28; the owner: "slightly
         // less OP". Now 23: tools/ball-balance.ts.)
         setState(w, "motivated", def, 90, "a football that flew into their net by itself"); } break;
       case "fb_decoy_goal": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team).toUpperCase()} SCORE WITH THE WRONG BALL`, { x: e.x, y: e.y }, "process"); break;
-      case "fb_decoy_ruled": { const sec = s.match?.second; if (b.live) linkCause(w, b.live.cause, "NO GOAL. IT ISN'T THE MATCH BALL", sec ? { x: sec.x, y: sec.y } : undefined, "process"); break; }
+      case "fb_decoy_ruled": {
+        // The referee, over at the corner flag, tells them; and the side that kept the real ball have it to themselves.
+        const sec = s.match?.second, side = e.team ?? sec?.team ?? 1, ref = e.official ? s.actors[e.official] : undefined;
+        if (ref) { const n = (b.decoyRuled = (b.decoyRuled ?? 0) + 1) - 1; say(w, ref, refLine(w, side, n), 4.5); }
+        if (b.live) linkCause(w, b.live.cause, `NO GOAL. ${teamName(w, other(side)).toUpperCase()} HAVE THE REAL BALL TO THEMSELVES`, sec ? { x: sec.x, y: sec.y } : undefined, "process");
+        break;
+      }
       case "fb_choc_bite": if (b.live) linkCause(w, b.live.cause, `${teamName(w, e.team ?? 1).toUpperCase()} STOP TO EAT THE BALL`, undefined, "process"); break;
       case "fb_ball_plain": if (b.live && b.live.kind === e.was) {
         // Gone off without a moment (it ran out, or the time was up): say so, and that the game's back to normal.
@@ -396,6 +407,16 @@ export function installBallsWatch(w: World): void {
       case "ball_kept": case "ball_hoofed": matchfx.plainBall(w, "kept"); break;
     }
   });
+}
+/** What the referee says to a side that's scored with the decoy: a different one each time. */
+const ADJ: Record<string, string> = { Portugal: "Portuguese", Brazil: "Brazilian", Argentina: "Argentinian", England: "English" };
+function refLine(w: World, side: TeamIdx, n: number): string {
+  const name = teamName(w, side), adj = ADJ[name] ?? name;
+  return [
+    `NO GOAL! Wrong ball, you moronic ${adj} bastards!`,
+    `That is NOT the match ball! Moronic! The whole bloody lot of you!`,
+    `AGAIN?! The wrong ball AGAIN! ${name}: the most moronic side I've ever reffed!`,
+  ][Math.min(n, 2)];
 }
 const nameUp = (w: World, id: Id | null | undefined) => (id ? w.state.actors[id]?.name.split(" ").pop()?.toUpperCase() : undefined) ?? "SOMEBODY";
 function ended(w: World): void {
@@ -487,7 +508,8 @@ function fire(w: World, r: NonNullable<NonNullable<World["state"]["match"]>["res
   b.fired[kind] = tick;
   const cause = rootCause(w, CAUSE[kind], sp.launcher, "process");
   b.flight = { kind, t0: tick, t1: tick + FLIGHT_TICKS, tx: to.x, ty: to.y, cause };
-  if (!isSecond(kind)) r.readyAt = Math.max(r.readyAt, b.flight.t1 + 45);
+  // (The restart waits for it to land; the decoy as well, so it's on the pitch before England's restart is.)
+  if (!isSecond(kind) || kind === "decoy") r.readyAt = Math.max(r.readyAt, b.flight.t1 + 45);
   w.bus.emit({ type: "ball_fired", t: tick, kind, fx: sp.launcher.x, fy: sp.launcher.y, tx: to.x, ty: to.y, t1: b.flight.t1, restart: r.type, first });
 }
 
@@ -585,7 +607,7 @@ const DEF: SchemeDef = {
 const NEXT: Record<AnyKind, (opp: string) => string> = {
   exploding: () => "The next ball explodes at its first kick.",
   magnetic: () => "The next ball goes for the goal frame once it's kicked.",
-  decoy: (opp) => `A second ball goes on. ${opp} play with it; their goal doesn't count.`,
+  decoy: (opp) => `A second ball goes on. ${opp} chase that one; England get the real one to themselves.`,
   chocolate: (opp) => `A chocolate ball goes on. ${opp} stop to eat it.`,
 };
 /** Every ball he has going, next first: in the magazine, on its way, in the feeder, in his hand. */

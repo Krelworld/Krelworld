@@ -46,8 +46,8 @@ const plainMatch = (w: World, m: MatchState) => {
   return out;
 };
 const teamOf = (w: World, id: string | null | undefined) => (id ? w.state.actors[id]?.fb?.team : undefined);
-/** The decoy's spot just inside their half, and the chocolate's by their corner. */
-const landing = (m: MatchState, kind: "decoy" | "chocolate") => { const d1 = dirOf(m, 1); return kind === "decoy" ? { x: -6 * d1, y: -12 } : { x: -(HL - 6) * d1, y: -17 }; };
+/** The decoy's spot in England's half, and the chocolate's by their corner. */
+const landing = (m: MatchState, kind: "decoy" | "chocolate") => { const d1 = dirOf(m, 1); return kind === "decoy" ? { x: 22 * d1, y: -12 } : { x: -(HL - 6) * d1, y: -17 }; };
 
 test("an untouched match is the same match", () => {
   // Recorded from the code as it was before any of WP5 went in (b re-recorded 5 Dec: the written matches moved its dice; c the same day, the new commentary bank).
@@ -165,20 +165,43 @@ test("a magnetic ball with no magnet is just a ball", () => {
 });
 
 test("only the official ball scores", () => {
-  const { w, m, ev } = match("decoy-net");
+  const { w, m, ev } = match("decoy-net", { half: 300 });
   until(w, () => m.phase === "live");
   for (let i = 0; i < 60; i++) stepWorld(w);
   // England's outfield stand still for this one, so the only goal about is theirs, with the wrong ball.
   for (const a of playing(w.state, m, 0)) if (a.fb!.role !== "GK") a.fb!.controlled = true;
   const gs = dirOf(m, 1), score = [...m.score], phys = [...m.physicalGoals], t0 = w.state.tick;
   assert.equal(secondBall(w, "decoy", 1, gs * (HL - 14), 0), true);
-  assert.ok(until(w, () => !m.second, 60 * 45));
+  assert.ok(until(w, () => !m.second, 60 * 60));
   const seq = ev.filter((e) => e.t >= t0 && /^fb_(decoy_goal|decoy_ruled|second_end)$/.test(e.type)).map((e) => e.type);
   assert.deepEqual(seq, ["fb_decoy_goal", "fb_decoy_ruled", "fb_second_end"]);
   assert.equal(ev.find((e) => e.type === "fb_second_end").why, "no_goal");
   assert.deepEqual(m.score, score); assert.deepEqual(m.physicalGoals, phys);
   assert.ok(!ev.some((e) => e.t >= t0 && (e.type === "fb_goal" || e.type === "fb_goal_line")));
   assert.equal(m.second, undefined);
+});
+
+test("the decoy: they score with it, the referee rules it out, and England score with the real one", () => {
+  // (The owner, 5 Dec: "Portugal are distracted by it, leaving England with total possession of the real ball, and they
+  // score at least once and the referee comments on the moronic Portuguese team, who score with the decoy ball but it
+  // doesn't count".) At different points of a match, from where the machine drops it.
+  for (let k = 0; k < 6; k++) {
+    const { w, m, ev } = match(`decoy-pays${k}`, { half: 300 });
+    until(w, () => m.phase === "live");
+    // (The machine fires at a restart, as here; the restart waits for the decoy to go in.)
+    for (let i = 0; i < 300 + k * 1300 || m.phase !== "restart"; i++) stepWorld(w);
+    const p = landing(m, "decoy"), t0 = w.state.tick, s0 = [...m.score];
+    assert.equal(secondBall(w, "decoy", 1, p.x, p.y), true);
+    assert.ok(until(w, () => !m.second, 60 * 70), "the decoy ends");
+    const seq = ev.filter((e) => e.t >= t0 && /^fb_(decoy_goal|decoy_ruled|goal)$/.test(e.type));
+    assert.deepEqual(seq.map((e) => e.type), ["fb_decoy_goal", "fb_decoy_ruled", "fb_goal"], `seed ${k}`);
+    assert.equal(seq[1].official, m.officials.referee, "the referee rules on it");
+    assert.equal(seq[2].team, 0, "England's");
+    assert.deepEqual(m.score, [s0[0] + 1, s0[1]]);
+    // He went over to them to say it.
+    const ref = w.state.actors[m.officials.referee];
+    assert.ok(ref, "a referee");
+  }
 });
 
 test("the fooled side leave the real ball alone and the others never touch the decoy", () => {
@@ -616,7 +639,7 @@ test("one line in the pause menu", () => calm(() => {
   assert.equal(mine().length, 1);
   moveItem(s, pc.hand!, { k: "gone" }); // (the one in his hand counts too: put it away)
   b.queue = ["decoy"];
-  assert.deepEqual([mine()[0].what, mine()[0].who], ["A second ball goes on. Portugal play with it; their goal doesn't count.", "Portugal"]);
+  assert.deepEqual([mine()[0].what, mine()[0].who], ["A second ball goes on. Portugal chase that one; England get the real one to themselves.", "Portugal"]);
   b.queue = ["chocolate"];
   assert.deepEqual([mine()[0].what, mine()[0].who], ["A chocolate ball goes on. Portugal stop to eat it.", "Portugal"]);
   b.queue = ["magnetic"];

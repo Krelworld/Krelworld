@@ -306,6 +306,8 @@ export function stepRestart(w: World, m: MatchState): void {
   }
   if (m.halted) { r.readyAt = Math.max(r.readyAt, tick + 150); return; }
   if (tick < r.readyAt) return;
+  // A decoy on its way into the net: nobody takes anything till it's in (ten seconds at most). Everybody's watching.
+  if (m.second?.kind === "decoy" && m.second.goalAt === undefined && tick - m.second.from < 600) return;
   // Put the ball back where it should be before anyone takes it.
   b.x = r.x; b.y = r.y; b.z = 0; b.vx = b.vy = b.vz = 0;
   const taker = r.taker ? s.actors[r.taker] : null;

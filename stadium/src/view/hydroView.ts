@@ -38,6 +38,8 @@ function glyph(g: G, def: string, x: number, y: number, u: number): void {
     case "sleepy_syrup": r(INK, -4.5, -5, 9, 14); r(INK, -2.5, -10, 5, 6); r(0x683eaa, -3.5, -4, 7, 12); r(0xece8dc, -1.5, -9, 3, 3); r(0x683eaa, -1.5, -6, 3, 2); r(0xf4eede, -2.5, -1, 5, 6); r(0xf0be28, -1.5, 0, 2.5, 3.5); break;
     case "dodgy_electrolytes": r(INK, -6, -8, 12, 16); r(0x28beb8, -5, -7, 10, 14); r(0x168280, -5, -7, 10, 2); g.fillStyle(0xf6d628, 1).fillTriangle(x + 1.5 * u, y - 4 * u, x - 3 * u, y + 1 * u, x + 0.5 * u, y + 1 * u).fillTriangle(x - 0.5 * u, y - 0.5 * u, x + 3 * u, y - 0.5 * u, x - 1.5 * u, y + 5 * u); break;
     case "powder": r(INK, -6, -7, 12, 14); r(0xe8eaec, -5, -6, 10, 12); r(0xffffff, -4, -3, 8, 8); r(0xb8bcc2, -5, -6, 10, 1.5); break;
+    // (A pink bag of pills, a dove on it: the turd it used to fall through to read as sewage. Critic, 5 Dec.)
+    case "mdma": r(INK, -6, -7, 12, 14); r(0xf2a6c8, -5, -6, 10, 12); r(0xd8709e, -5, -6, 10, 1.5); r(0xffffff, -2.5, -2, 5, 2.5); r(0xffffff, -1, -3.5, 2, 1.5); r(0xffffff, 1.5, -1, 2, 1); break;
     default: g.fillStyle(INK, 1).fillEllipse(x, y + 3 * u, 15 * u, 11 * u).fillEllipse(x, y - 4 * u, 8 * u, 8 * u); g.fillStyle(0x5c3e1a, 1).fillEllipse(x, y + 3 * u, 13 * u, 9 * u); g.fillStyle(0x6c4a1e, 1).fillEllipse(x, y - 1 * u, 9 * u, 7 * u); g.fillStyle(0x7a5624, 1).fillEllipse(x, y - 4.5 * u, 5.5 * u, 5.5 * u); break;
   }
 }

@@ -7946,8 +7946,8 @@ export class StadiumScene extends Phaser.Scene {
       return `<button class="ware${poor ? " poor" : ""}" data-stock="${b.kind}">${icon(b.def)}<span class="nm">${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))} ball</span><span class="pr">£${b.price}</span><small class="tip">${esc(ballDoes(this.w, b.kind))}</small></button>`;
     }).join("");
     const n = inFeed.length;
-    this.sheet("balls", `<h2>The ball machine</h2><p class="dim">Bought is in a slot. It goes over the stand and onto the pitch by itself at kick-off, or pull the lever to send it now (it comes on at the next kick-off, goal kick or corner).</p>
-      <div class="feed"><small>At the lever · ${today ? `${today} more today` : "three's the lot today"}</small>${slots}</div>
+    this.sheet("balls", `<h2>The ball machine</h2><p class="dim">Whatever you buy waits at the lever. It goes over the stand and onto the pitch by itself at kick-off, or pull the lever to send it now (it comes on at the next kick-off, goal kick or corner).</p>
+      <div class="feed"><small>Waiting at the lever · ${today ? `${today} more allowed this match` : "three's the lot this match"}</small>${slots}</div>
       <div class="wares">${rows}</div>
       ${holding ? `<button data-sact="balls:load_any">Put the ball you're holding in</button>` : ""}
       <button class="primary lever" data-sact="balls:lever"${n ? "" : " disabled"}>${n ? `Pull the lever: send ${n === 1 ? "it" : `all ${n}`}` : "Pull the lever (nothing in it)"}</button>`);

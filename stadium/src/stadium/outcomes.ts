@@ -13,6 +13,7 @@ import { stance } from "./combat";
 import { schemeHint } from "./schemes";
 import { pipeChoices, specialHint } from "./scheme_special";
 import { ballsHint } from "./balls";
+import { spiked } from "./missions";
 import { prepHint } from "./preparations";
 import { rigDoes } from "./rigs";
 
@@ -22,7 +23,7 @@ const lorryOf = (w: World, cargo: string | undefined) => Object.values(w.state.s
 /** One line on what pressing it will do. Empty when the label already says it all. */
 export function whatItDoes(w: World, pc: Actor, o: Option): string {
   const s = w.state, st = s.stadium!, tick = s.tick, a = o.action, L = o.label;
-  if (o.sheet) return o.sheet.kind === "plant" ? "Both pipes in one: choose what goes in whose drinks." : o.sheet.kind === "balls" ? "Choose a ball. It goes onto the pitch by itself at kick-off, or pull the lever to send it now." : o.sheet.kind === "report" ? "The copper goes and searches whoever you name." : o.sheet.kind === "bribe" ? (st.custody && w.state.actors[o.sheet.who]?.npc?.job === "warden" ? "Enough, and he forgets you were ever in here." : "Money for a favour. Some won't take it.") : o.sheet.kind === "loot" ? "His money, and anything he's carrying." : "";
+  if (o.sheet) return o.sheet.kind === "plant" ? (spiked(w).every(Boolean) ? "Both pipes done. A weapon goes down England's too." : "Both pipes in one: choose what goes in whose drinks.") : o.sheet.kind === "balls" ? "Choose a ball. It goes onto the pitch by itself at kick-off, or pull the lever to send it now." : o.sheet.kind === "report" ? "The copper goes and searches whoever you name." : o.sheet.kind === "bribe" ? (st.custody && w.state.actors[o.sheet.who]?.npc?.job === "warden" ? "Enough, and he forgets you were ever in here." : "Money for a favour. Some won't take it.") : o.sheet.kind === "loot" ? "His money, and anything he's carrying." : "";
   if (!a) return "";
   const t = a.target?.k === "actor" ? s.actors[a.target.id] : undefined;
   const it = a.item ? s.items[a.item] : undefined;

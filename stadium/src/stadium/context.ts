@@ -137,7 +137,10 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (!pc.seated && !pc.heldBy && pc.id === s.stadium?.pc) {
     const pl = !!plantChoices(w, pc), bw = !!s.stadium?.balls && atWorks(pc), sp = ballSpots();
     // (Both in reach by the feeder: the nearer is the big button.)
-    const plantNearer = Math.abs(pc.x - plantSpots().cx) < Math.abs(pc.x - (Math.min(sp.vend.x0, sp.feeder.x0) + Math.max(sp.vend.x1, sp.feeder.x1)) / 2);
+    // (Both in reach: the one the Next line names wins, then the nearer. Critic, 5 Dec: "Use the ball machine" over a
+    // button that said the drinks machine.)
+    const nx = pl && bw ? nextStep(w)?.id : undefined;
+    const plantNearer = nx === "ball" ? false : nx === "pipe" || nx === "pipe2" || nx === "send" ? true : Math.abs(pc.x - plantSpots().cx) < Math.abs(pc.x - (Math.min(sp.vend.x0, sp.feeder.x0) + Math.max(sp.vend.x1, sp.feeder.x1)) / 2);
     // (Only the big button when there's something to do there: at the start, with £50 and nothing for a pipe, "Use the
     // drinks machine" sat under a Next line about Ricky's number. Critic, 5 Dec. Still in "..." to look.)
     const plUse = pl && (plantChoices(w, pc)!.some((c) => c.items.length > 0) || sendable(w, pc).length > 0);

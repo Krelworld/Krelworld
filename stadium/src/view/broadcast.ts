@@ -248,7 +248,7 @@ export class Broadcast {
       const stand = { x: Math.max(-22, Math.min(22, pt ? pt.x : b.x * 0.6)), y: pt ? pt.y + sd * 10.6 * wide : sd * (HW + 5) };
       // (On the ball itself, close: from the edge of the box, a white ball in a white net was a few pixels at the frame's
       // edge. Film, 4 Dec.)
-      parts.push({ at: { x: Math.sign(b.x || 1) * (HL + 0.2), y: b.y }, span: 8, ms: 1200 });
+      parts.push({ at: { x: Math.sign(b.x || 1) * (HL + 0.6), y: b.y }, span: 5.5, ms: 1700 });
       if (ours) parts.push({ who, span: 13, ms: 3500 }, { at: stand, span: 21 * wide, ms: 1500 });
       // (Theirs: the scorer, and England's keeper picking it out; no stand of ours is jumping.)
       else { parts.push({ who, span: 13, ms: 2600 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1600 }); }

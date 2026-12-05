@@ -4823,7 +4823,8 @@ export class StadiumScene extends Phaser.Scene {
     const dog = this.worldSprites.get("dog-sprite"), dg = stad.dog ? s.actors[stad.dog.id] : null;
     if (dog?.visible && dg) st.blob(dg.x, dg.y, 1.05, 0.6);
     const b = s.match!.ball;
-    if (!ballsOwnBall(this)) st.ball(b.x, b.y, b.z);
+    // (In the net it is drawn twice the size: a true-size ball behind the netting was eight pixels on a phone. Film, 5 Dec.)
+    if (!ballsOwnBall(this)) st.ball(b.x, b.y, b.z, s.match!.phase === "goal_pause" && Math.abs(b.x) > HL ? 0.62 : 0.3);
     // Rain where the picture is, not where he is: a cut to a room indoors is dry.
     const cf = this.cine?.focus, ch = cf ? areaAt(cf.x, cf.y) : null;
     const wet = cf ? !!(ch?.outside || ch?.seats || ch?.pitch) && !inB(cf.x, cf.y) : this.outdoorsNow && !this.roomShown;

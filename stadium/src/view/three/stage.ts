@@ -133,7 +133,7 @@ export class Stage3D {
     this.m4.makeRotationY(this.yaw).scale(this.tmp.set(w, 1, d)).setPosition(x + 0.03, 0.025, y + 0.02);
     this.blobs.setMatrixAt(this.blobN++, this.m4);
   }
-  ball(x: number, y: number, z: number) { this.bridge.upright(this.ballTex, x, y, z, 0.3, 0.3 * STRETCH / STRETCH); this.blob(x, y, 0.45 + z * 0.05, 0.3); }
+  ball(x: number, y: number, z: number, d = 0.3) { this.bridge.upright(this.ballTex, x, y, z, d, d * STRETCH / STRETCH); this.blob(x, y, 1.5 * d + z * 0.05, 0.3); }
 
   /** In shade? A ray toward the sun against the big boxes. */
   shaded(x: number, y: number): boolean {

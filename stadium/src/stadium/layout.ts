@@ -199,20 +199,21 @@ export const PLANT = {
 export const VAT = { x0: -69.0, y0: 62.4, x1: -67.0, y1: 64.4, h: 1.05, wallX: -62.5, spoutX: -67.8, pipeY: 63.4, pipeZ: 2.2, stand: { x: -68.0, y: 65.2 } };
 export const hasVat = () => PACE.calm && VENUE.id !== "sf";
 /** The ball works (balls.ts): a vending machine of official experimental balls and a feeder in the top corner
- *  of the pub yard, right beside the hydration plant (owner, 3 Dec: "proximate to the drink pipes"); a lift up the feeder's back; an overhead cage run north over
+ *  of the pub yard, four metres west of the hydration plant (owner, 3 Dec: "proximate to the drink pipes"; 5 Dec: "further
+ *  apart... both clearer in view of the screen when you start"); a lift up the feeder's back; an overhead cage run north over
  *  the plaza and the outer wall into the ground; a hatch on the south concourse; and a launcher on the south
  *  verge that flings the next ball onto the pitch at a kick-off, goal kick or corner. Quarter-final
  *  coordinates (`ballSpots()` mirrors them for the semi-final). `run` is [x, y, height] from the top of the
  *  lift to the launcher's cup. Only the vending machine and the feeder are solid. */
 export const BALLWORKS = {
-  vend: { x0: -30.6, y0: 63.9, x1: -28.2, y1: 64.7, h: 2.1 },
+  vend: { x0: -33.6, y0: 63.9, x1: -31.2, y1: 64.7, h: 2.1 },
   /** Window x for each ball, and the line to stand on in front of them. */
-  windows: { exploding: -30.2, magnetic: -29.4, chocolate: -28.6 },
+  windows: { exploding: -33.2, magnetic: -32.4, chocolate: -31.6 },
   windowY: 65.5,
-  feeder: { x0: -27.9, y0: 63.9, x1: -26.5, y1: 64.9, h: 1.6 },
-  mouth: { x: -27.5, y: 64.9 }, lever: { x: -26.8, y: 64.9 }, feedStand: { x: -27.2, y: 65.7 },
-  lift: { x: -27.2, y: 64.2, h: 6.2 },
-  run: [[-27.2, 64.2, 6.2], [-27.2, 45.5, 6.0], [-9, 45.5, 5.8], [-9, 38.8, 5.6], [-9, 28.6, 2.6], [-9, 27.7, 1.9]] as [number, number, number][],
+  feeder: { x0: -30.9, y0: 63.9, x1: -29.5, y1: 64.9, h: 1.6 },
+  mouth: { x: -30.5, y: 64.9 }, lever: { x: -29.8, y: 64.9 }, feedStand: { x: -30.2, y: 65.7 },
+  lift: { x: -30.2, y: 64.2, h: 6.2 },
+  run: [[-30.2, 64.2, 6.2], [-30.2, 45.5, 6.0], [-9, 45.5, 5.8], [-9, 38.8, 5.6], [-9, 28.6, 2.6], [-9, 27.7, 1.9]] as [number, number, number][],
   hatch: { x: -9.0, y: 39.0 }, hatchStand: { x: -9, y: 39.9 },
   launcher: { x: -9.0, y: 27.7, w: 1.4, d: 0.7 },
 };
@@ -348,7 +349,7 @@ export const KO_HOLD = 240, KO_HOLD_MAX = Infinity;
 /** Where Ronson's tied up. In the game he's in the pub yard with the kegs, the lorry and the hose, so the
  *  first frame holds the whole of the opening's machinery (the reports' opening teaching space). */
 export const dogPost = () => (PACE.calm && VENUE.id === "qf" ? { x: -22.2, y: 72.2 } : SPOTS.dogPost);
-export const arrivalSpot = () => (PACE.calm ? { x: VENUE.id === "sf" ? 26.6 : -26.6, y: 65.6 } : SPOTS.arrival);
+export const arrivalSpot = () => (PACE.calm ? { x: VENUE.id === "sf" ? 28.3 : -28.3, y: 66.4 } : SPOTS.arrival);
 /** When the fans rush the gates: the last three minutes. */
 export const rushAt = () => KICKOFF_AT - 180;
 

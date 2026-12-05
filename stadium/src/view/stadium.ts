@@ -33,7 +33,7 @@ import { isSecurity } from "../stadium/security";
 import { huntPie } from "../stadium/dog";
 import { aimThrow, bribeWhy, itemName, itemOptions, looksOutOfPlace, options, personName, primary, throwTarget, type Option } from "../stadium/context";
 import { createGame, loadCheckpoint, saveCheckpoint, stepGame, type Game } from "../stadium/game";
-import { AREAS, areaAt, BOUNDS, dogPost, KICKOFF_AT, PACE, rushAt, setBreaches, setPace, SOLID, SPOTS, VENUE } from "../stadium/layout";
+import { AREAS, areaAt, arrivalSpot, BOUNDS, dogPost, KICKOFF_AT, PACE, rushAt, setBreaches, setPace, SOLID, SPOTS, VENUE } from "../stadium/layout";
 import { afterMatch, describeDef, FIXTURES, loadoutProblem, newCampaign, notorietyText, type Campaign } from "../stadium/campaign";
 import { TEAMS } from "../football/setup";
 import { canBetHere, prices } from "../stadium/betting";
@@ -871,6 +871,7 @@ export class StadiumScene extends Phaser.Scene {
   primeStart(): void {
     if (this.started) return;
     $("app").classList.remove("hud1", "hud2"); $("app").classList.add("boot"); document.body.classList.add("strap");
+    this.openWide = !this.s.stadium?.admitted && !!this.pc && Math.hypot(this.pc.x - arrivalSpot().x, this.pc.y - arrivalSpot().y) < 2.5;
     this.cameras.main.setZoom(this.targetZoom() * 0.72);
     this.easeInAt = this.primedAt = performance.now();
   }
@@ -2183,9 +2184,17 @@ export class StadiumScene extends Phaser.Scene {
     // On the pitch while they're playing: the widest view he has. (Nine metres across on a phone showed him and
     // nothing of the match: five goals went in off screen. The match audit, 4 Dec.)
     if (this.onPitchLive()) return Math.min(...steps);
+    // The opening: a step wider, so the two machines either side of him are both in the picture, till he walks off
+    // or half a minute's gone. (Owner, 5 Dec: "They should both be clearer in view of the screen when you start".)
+    if (this.openWide) {
+      const pc = this.pc, a = arrivalSpot();
+      if (!pc || this.roomShown || this.cine || Math.hypot(pc.x - a.x, pc.y - a.y) > 2.5 || (this.started && performance.now() - this.primedAt > 30000)) this.openWide = false;
+      else if (this.zoomLevel === 0) return Math.max(1, steps[0] - 1);
+    }
     return steps[Math.min(this.zoomLevel, steps.length - 1)];
   }
   zoomLevel = 0;
+  openWide = false;
   /** Grozz is on the grass (not sat) with the ball in play or about to be. */
   onPitchLive(): boolean {
     const pc = this.pc, m = this.s?.match;
@@ -7904,7 +7913,7 @@ export class StadiumScene extends Phaser.Scene {
     };
     const none = ch.every((c) => !c.items.length);
     // A weapon on him: down England's pipe with the drinks (owner, 5 Dec).
-    const arms = sendable(this.w, pc), send = arms.length ? `<h3 class="pipe-home">A WEAPON FOR ENGLAND<small>Down their pipe, into their dressing room</small></h3>${arms.map((x) => `<button class="ware swap" data-sact="${esc(x.arg)}">${icon(x.def)}<span class="nm">Send England the ${esc(x.name)}</span><small class="tip">One of theirs keeps it. On the coke, he uses it.</small></button>`).join("")}` : "";
+    const arms = sendable(this.w, pc), send = arms.length ? `<h3 class="send-head">A weapon for England</h3><p class="dim">Down their pipe with the drinks, into their dressing room.</p>${arms.map((x) => `<button class="ware swap" data-sact="${esc(x.arg)}">${icon(x.def)}<span class="nm">Send England the ${esc(x.name)}</span><small class="tip">One of theirs keeps it. On the coke, he uses it.</small></button>`).join("")}` : "";
     this.sheet("plant", `<h2>The hydration plant</h2><p class="dim">Whatever goes in a pipe, that side drinks before the match.</p><div class="pcols">${col(ch[0])}${col(ch[1])}</div>${send}${take ? `<button class="ware swap" data-sact="special:take">${icon("rocket_tonic")}<span class="nm">Take a Rocket Tonic</span><span class="pr">Free</span><small class="tip">From the crate. In England's pipe it fires them up.</small></button>` : none ? `<p class="dim">Pipe stuff: the crate here, the cellar, the dog.</p>` : ""}`);
   }
   /** Into a pipe from the sheet: he walks the step to its hatch and it goes in (powder asks how much first). */

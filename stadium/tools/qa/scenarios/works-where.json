@@ -1,0 +1,1 @@
+{"name":"works-where","seed":"cold-run","everyMs":600000,"maxShots":6,"steps":[{"do":"wait","s":3},{"do":"tp","x":-32.4,"y":66.6,"settle":3},{"do":"shot","name":"at-works"},{"do":"eval","js":"return JSON.stringify(window.__sc ? 1 : Object.keys(window).filter(k=>/sc|game/i.test(k)).slice(0,10))"}]}

@@ -11,7 +11,7 @@ import { options, type Option } from "../src/stadium/context";
 import { hasState, setState } from "../src/stadium/fstates";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
-import { schemeState } from "../src/stadium/schemes";
+import { schemeState, schemeOptionsAll } from "../src/stadium/schemes";
 import { plantSpots, SERVE_SECS, TOKENS } from "../src/stadium/scheme_special";
 import { atVat, BAR_CUT, HOSE_CUT, vatView } from "../src/stadium/vat";
 import { hoseAt } from "../src/stadium/beer";
@@ -21,8 +21,11 @@ const run = (g: Game, seconds: number, each?: () => void) => { for (let i = 0; i
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
 /** The game as the build runs it: nine minutes to kick-off, the calm street. */
 const calm = <T>(f: () => T): T => { setPace({ kickoffAt: 540, calm: true }); try { return f(); } finally { setPace({ kickoffAt: 330, calm: false }); } };
-const main = (g: Game, pc: Actor): Option | undefined => options(g.w, pc, null).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
-const opt = (g: Game, pc: Actor, re: RegExp) => options(g.w, pc, null).find((o) => re.test(o.label));
+// (The pipes' own buttons live in the drinks machine's sheet since 5 Dec: these merge them back in, as the sheet offers them.)
+const all = (g: Game, pc: Actor): Option[] => [...options(g.w, pc, null).filter((o) => o.sheet?.kind !== "plant"),
+  ...schemeOptionsAll(g.w, pc).filter((o) => o.arg.startsWith("special:") && !options(g.w, pc, null).some((x) => x.action?.arg === o.arg)).map((o) => ({ label: o.label, priority: o.priority, action: { verb: "scheme", actor: pc.id, arg: o.arg } }) as Option)];
+const main = (g: Game, pc: Actor): Option | undefined => all(g, pc).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
+const opt = (g: Game, pc: Actor, re: RegExp) => all(g, pc).find((o) => re.test(o.label));
 const carrying = (g: Game, pc: Actor) => [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => g.w.state.items[id].def);
 
 function start(seed: string) {

@@ -12,6 +12,7 @@
 //   3 KIT    a frock from the charity shop; in; round to the Main Stand by the tunnel; chat the referee up; take
 //            him from behind in his room while he counts (lure.ts); his kit.
 import type { World } from "../core/world";
+import { ITEM_DEFS } from "../core/items";
 import { appearance } from "../core/identity";
 import { registerVerb } from "../core/verbs";
 import { incapacitated } from "./combat";
@@ -75,7 +76,7 @@ export function nextStep(w: World): Step | null {
   const ricky = (what: string, n: number): Step => {
     const r = Object.values(s.actors).find((a) => a.npc?.shop === "dealer" && !a.dead && !a.heldBy);
     if (pc.money < n) return broke(n, what);
-    if (r) return { id: "ricky", text: `Buy ${what} off Spliff Ricky, £${n}.`, at: { x: r.x, y: r.y }, act: /^Buy from spliff/i };
+    if (r) return { id: "ricky", text: `Buy ${what} off Spliff Ricky${/£/.test(what) ? "" : `, £${n}`}.`, at: { x: r.x, y: r.y }, act: /^Buy from spliff/i };
     // (Ricky delivers: his number's on the wall of the pub bogs, and he comes when you ring.)
     if (!st.flags.contact_dealer) { const t = areaById("pub_toilet"); if (t) return { id: "number", text: `Spliff Ricky sells ${what}. His number's on the wall of the pub bogs.`, at: { x: t.x + t.w - 2.5, y: t.y + t.h - 1.2 } }; }
     return { id: "ring", text: `Ring Spliff Ricky on your phone for ${what}. He comes to you.`, at: null };
@@ -85,7 +86,7 @@ export function nextStep(w: World): Step | null {
     const [home, away] = spiked(w);
     if (!home) {
       if (carries(w, pc, (d) => d === "powder")) return { id: "pipe", text: "Use the drinks machine: the powder in the HOME pipe, England's.", at: atPlant, act: /^Use the drinks machine/ };
-      return ricky(!away && pc.money >= POWDER + PILLS ? "powder for England (£30) and pills for Portugal" : "powder for England", !away && pc.money >= POWDER + PILLS ? POWDER + PILLS : POWDER);
+      return ricky(!away && pc.money >= POWDER + PILLS ? `powder (£${POWDER}) for England and pills (£${PILLS}) for Portugal` : "powder for England", !away && pc.money >= POWDER + PILLS ? POWDER + PILLS : POWDER);
     }
     if (!away) {
       if (carries(w, pc, (d) => AWAY_OK.includes(d))) return { id: "pipe2", text: "Use the drinks machine: something in the VISITORS pipe, Portugal's.", at: atPlant, act: /^Use the drinks machine/ };
@@ -101,7 +102,8 @@ export function nextStep(w: World): Step | null {
     }
     // 3. A weapon for England, down their pipe.
     if (!englandArmed(w)) {
-      if (carries(w, pc, (d) => WEAPONS.includes(d))) return { id: "send", text: "Use the drinks machine: send England your weapon down their pipe.", at: atPlant, act: /^Use the drinks machine/ };
+      const armId = [pc.hand, ...pc.pockets].find((id) => !!id && !!w.state.items[id] && WEAPONS.includes(w.state.items[id].def)), arm = armId ? w.state.items[armId] : undefined;
+      if (arm) return { id: "send", text: `Use the drinks machine: send England your ${(arm.label ?? ITEM_DEFS[arm.def]?.name ?? "weapon").toLowerCase()} down their pipe. A weapon's a weapon.`, at: atPlant, act: /^Use the drinks machine/ };
       const sarge = Object.values(s.actors).find((a) => a.npc?.shop === "surplus" && !a.dead && !a.heldBy);
       if (pc.money < HAMMER) return broke(HAMMER, "a hammer");
       if (sarge) return { id: "hammer", text: `Buy England a hammer at the Army & Navy, £${HAMMER}. Or take one off somebody.`, at: { x: sarge.x, y: sarge.y }, act: /^Buy from (sarge|army)/i };

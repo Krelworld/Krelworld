@@ -25,6 +25,8 @@
 //   { "do": "hold", "keys": "WD", "s": 2 }         hold movement keys (W A S D)
 //   { "do": "walk", "x": -28, "y": 70, "max": 20 } walk there the way a tap on the ground would
 //   { "do": "tap", "x": -30, "y": 69 }             tap a world point (the game's own tap handling)
+//   { "do": "follow", "max": 60 }                   walk to where the Next line points (the guide's own target)
+//   { "do": "dip" }                                 pick the nearest pocket worth picking
 //   { "do": "act" }                                press the main button, if it is showing
 //   { "do": "option", "match": "Roll the keg" }    press whichever action (main or in "...") matches
 //   { "do": "speed", "n": 6 }                      run the clock faster (1, 2, 4, 6)
@@ -190,6 +192,28 @@ function serve(dir) {
         await run(300);
       }
       await p.evaluate(() => { const sc = window.__scene; sc.walkTo = null; sc.pc.moveX = sc.pc.moveY = 0; });
+    } else if (st.do === "follow") {
+      // Walk to wherever the Next line points (window.__qaNext().at), re-read as he goes; logs the line it followed.
+      const end = Date.now() + (st.max ?? 60) * 1000; let line = "";
+      while (Date.now() < end) {
+        const r = await p.evaluate((rr) => { const sc = window.__scene, pc = sc.pc, n = window.__qaNext && window.__qaNext(); if (!n || !n.at) return { done: true, line: n ? n.id + ": " + n.text : "none" }; const d = Math.hypot(pc.x - n.at.x, pc.y - n.at.y); if (d < rr) return { done: true, line: n.id + ": " + n.text }; if (!sc.walkTo || Math.hypot(sc.walkTo.x - n.at.x, sc.walkTo.y - n.at.y) > 0.3) sc.walkTo = { x: n.at.x, y: n.at.y, path: [], pathAt: 0, until: performance.now() + 20000 }; return { done: false, line: n.id + ": " + n.text }; }, st.r ?? 1.2);
+        line = r.line; if (r.done) break;
+        await run(300);
+      }
+      await p.evaluate(() => { const sc = window.__scene; sc.walkTo = null; sc.pc.moveX = sc.pc.moveY = 0; });
+      fs.appendFileSync(path.join(OUT, "steps.log"), `follow: ${line}\n`);
+    } else if (st.do === "dip") {
+      // Pick the nearest pocket worth picking (no police, stewards, shopkeepers or players): walk up behind him, press it.
+      const end = Date.now() + (st.max ?? 40) * 1000; let res = "nobody";
+      while (Date.now() < end) {
+        const r = await p.evaluate(() => { const sc = window.__scene, pc = sc.pc, s = sc.s; const ok = (a) => a.npc && !a.dead && !a.hiddenIn && !a.heldBy && a.money > 0 && !a.fb && !a.npc.shop && !/police|steward|dog|official/.test(a.npc.job || "") && a.downUntil <= s.tick; const t = Object.values(s.actors).filter(ok).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))[0]; if (!t) return { done: true, res: "nobody" }; const d = Math.hypot(t.x - pc.x, t.y - pc.y); if (d < 1.3) { const o = sc.opts.find((q) => /pocket/i.test(q.label)); if (o) { const m0 = pc.money; sc.run(o); return { done: true, res: o.label + " (had £" + m0 + ")" }; } } sc.walkTo = { x: t.x, y: t.y, path: [], pathAt: 0, until: performance.now() + 20000 }; return { done: false, res: "walking to " + (t.name || t.id) }; });
+        res = r.res; if (r.done) break;
+        await run(300);
+      }
+      await p.evaluate(() => { const sc = window.__scene; sc.walkTo = null; sc.pc.moveX = sc.pc.moveY = 0; });
+      await run(1500);
+      const m = await p.evaluate(() => window.__scene.pc.money);
+      fs.appendFileSync(path.join(OUT, "steps.log"), `dip: ${res} -> £${m}\n`);
     } else if (st.do === "tap") { const c = await toClient(st.x, st.y); await p.mouse.click(c.cx, c.cy); await run(400); }
     else if (st.do === "tp") { await p.evaluate(([x, y, adm]) => { const sc = window.__scene; sc.pc.x = x; sc.pc.y = y; sc.pc.moveX = sc.pc.moveY = 0; if (adm) sc.s.stadium.admitted = true; }, [st.x, st.y, !!st.admit]); await run((st.settle ?? 7) * 1000); }
     else if (st.do === "strike") { await p.evaluate(() => { const sc = window.__scene, pc = sc.pc; const t = Object.values(sc.s.actors).filter((a) => a.npc && !a.dead && !a.hiddenIn && a.id !== pc.id).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))[0]; if (t) { pc.x = t.x + 0.8; pc.y = t.y; sc.run({ label: "Punch", priority: 1, action: { verb: "strike", actor: pc.id, target: { k: "actor", id: t.id } } }); } }); await run(st.ms ?? 700); }

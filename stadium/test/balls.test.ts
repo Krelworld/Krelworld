@@ -20,7 +20,7 @@ import { matchfx } from "../src/stadium/matchfx";
 import { preparations } from "../src/stadium/missions";
 import { findPath } from "../src/stadium/nav";
 import { whatItDoes } from "../src/stadium/outcomes";
-import { schemeState } from "../src/stadium/schemes";
+import { schemeOptionsAll, schemeState } from "../src/stadium/schemes";
 import { ballSpots, ballsClean, ballsView, qaFill, type AnyKind } from "../src/stadium/balls";
 import { hasState } from "../src/stadium/fstates";
 
@@ -284,13 +284,16 @@ test("a checkpoint mid-special replays the same", () => {
 const calm = <T>(f: () => T, kickoffAt = 540): T => { setPace({ kickoffAt, calm: true }); try { return f(); } finally { setPace({ kickoffAt: 330, calm: false }); } };
 const run = (g: Game, seconds: number) => { for (let i = 0; i < seconds * 60; i++) stepGame(g); };
 const events = (g: Game) => { const out: any[] = []; g.w.bus.on((e) => out.push(e)); return out; };
-const main = (g: Game, pc: Actor): Option | undefined => options(g.w, pc, null).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
-const opt = (g: Game, pc: Actor, re: RegExp) => options(g.w, pc, null).find((o) => re.test(o.label));
+// (The machine's own buttons live in its sheet since 5 Dec: these merge them back in, as the sheet offers them.)
+const all = (g: Game, pc: Actor): Option[] => [...options(g.w, pc, null).filter((o) => o.sheet?.kind !== "balls"),
+  ...schemeOptionsAll(g.w, pc).filter((o) => o.arg.startsWith("balls:") && !options(g.w, pc, null).some((x) => x.action?.arg === o.arg)).map((o) => ({ label: o.label, priority: o.priority, action: { verb: "scheme", actor: pc.id, arg: o.arg } }) as Option)];
+const main = (g: Game, pc: Actor): Option | undefined => all(g, pc).filter((o) => o.priority > 0).sort((a, b) => b.priority - a.priority)[0];
+const opt = (g: Game, pc: Actor, re: RegExp) => all(g, pc).find((o) => re.test(o.label));
 const at = (pc: Actor, p: { x: number; y: number }) => { pc.x = p.x; pc.y = p.y; pc.moveX = pc.moveY = 0; pc.vx = pc.vy = 0; };
 function game(seed: string) {
   const g = createGame(seed), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc], ev = events(g), sp = ballSpots();
   run(g, 0.5);
-  const press = (re: RegExp) => { const q = opt(g, pc, re); assert.ok(q?.action, `no option matching ${re} (there are: ${options(w, pc, null).map((x) => x.label).join(" | ")})`); return dispatch(w, q!.action!); };
+  const press = (re: RegExp) => { const q = opt(g, pc, re); assert.ok(q?.action, `no option matching ${re} (there are: ${all(g, pc).map((x) => x.label).join(" | ")})`); return dispatch(w, q!.action!); };
   const give = (def: string) => { if (pc.hand) moveItem(s, pc.hand, { k: "gone" }); return spawnItem(s, def, { k: "hand", a: pc.id }); };
   return { g, w, s, st, pc, ev, sp, b: st.balls!, press, give };
 }
@@ -416,7 +419,9 @@ test("one ball a kick-off, goal kick or corner, never a throw-in, twenty seconds
   qaFill(w, ["chocolate", "exploding", "chocolate"]);
   while (s.match!.phase === "pre") stepGame(g);
   // (Until there's been a throw-in to not fire at: 240 s once had none.)
-  for (let k = 0; k < 10 && (k < 4 || !ev.some((e) => e.type === "fb_restart" && e.restart === "throw_in")); k++) run(g, 60);
+  // (And until two have gone: a stretch of free kicks and throw-ins has nothing to fire at, and how long one lasts is the
+  // match's business, not the machine's.)
+  for (let k = 0; k < 10 && (k < 4 || !ev.some((e) => e.type === "fb_restart" && e.restart === "throw_in") || ev.filter((e) => e.type === "ball_fired").length < 2); k++) run(g, 60);
   const fired = ev.filter((e) => e.type === "ball_fired");
   assert.ok(fired.length >= 2, `${fired.length} fired`);
   for (const f of fired) assert.ok(["kickoff", "goal_kick", "corner"].includes(f.restart), f.restart);

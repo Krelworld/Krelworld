@@ -1,0 +1,795 @@
+{
+ "name": "stage1-cold",
+ "seed": "cold-run",
+ "about": "Stage 1 (5 Dec): a cold first match following only the Next line: Ricky for powder and pills, both pipes through the drinks machine, money, a crazy ball, a hammer down England's pipe, in, sat down.",
+ "everyMs": 20000,
+ "maxShots": 80,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "01-start"
+  },
+  {
+   "do": "eval",
+   "js": "if(document.getElementById('guideArrow').hidden) document.getElementById('plan').click(); return 'arrow on'"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "02-arrow-on"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 80
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "03-number"
+  },
+  {
+   "do": "click",
+   "sel": "#phoneBtn"
+  },
+  {
+   "do": "click",
+   "sel": "[data-ph=dealer]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "04-ring"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "until",
+   "event": "dealer_here",
+   "max": 90
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "option",
+   "match": "Buy from"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "05-ricky"
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=powder]"
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=mdma]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "06-bought"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 80
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "07-at-plant"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "08-plant-sheet"
+  },
+  {
+   "do": "click",
+   "sel": "[data-pp=home][data-def=powder]"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "09-dose"
+  },
+  {
+   "do": "click",
+   "sel": "[data-dose=\"3\"]"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "10-home-done"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 30
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "11-plant-again"
+  },
+  {
+   "do": "click",
+   "sel": "[data-pp=away][data-def=mdma]"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "12-away-done"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "13-after-pipes"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 60
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "option",
+   "match": "fruit machine"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "14-fruit"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "dip",
+   "max": 40
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "15-dip0"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "dip",
+   "max": 40
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "dip",
+   "max": 40
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "dip",
+   "max": 40
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "dip",
+   "max": 40
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "dip",
+   "max": 40
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "15-dip5"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 80
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "16-at-works"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "17-works-sheet"
+  },
+  {
+   "do": "click",
+   "sel": "[data-stock=chocolate]"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "18-ball-bought"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 90
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "21-send-sheet"
+  },
+  {
+   "do": "click",
+   "sel": "[data-sact^=\"special:send_\"]"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "22-sent"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "23-after-send"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 120
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=ticket]"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "24-in0"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 120
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=ticket]"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "24-in1"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 120
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=ticket]"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "24-in2"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 120
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "[data-buy=ticket]"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "24-in3"
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "25-admitted"
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "follow",
+   "max": 120
+  },
+  {
+   "do": "eval",
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.broadcast?.on&&!sc.cine)?c+1:0;if(c>=12||n>200){clearInterval(t);r('settled after '+n*250+'ms')}},250)})",
+   "ms": 500
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "26-seated"
+  },
+  {
+   "do": "tap",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "27-tap-pitch"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "28-watching"
+  }
+ ]
+}

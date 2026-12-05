@@ -280,10 +280,12 @@ function actions(): SchemeAction[] {
   const on = (w: World) => !!bs(w);
   const out: SchemeAction[] = BALLS.map((ball) => ({
     // Always offered at its window (so he can read it): too poor is said when he presses it.
-    id: `buy_${ball.kind}`, label: `Buy ${ball.name} ball £${ball.price}`, hint: "", priority: 82,
+    id: `buy_${ball.kind}`, label: `Buy ${ball.name} ball £${ball.price}`, hint: "", priority: 82, sheetOnly: true,
     can: (w, pc) => (on(w) && free(w, pc) && windowAt(pc) === ball.kind ? null : "no"),
     run: (w, pc) => buy(w, pc, ball.kind),
   }));
+  // (Owner, 5 Dec: "click a machine to open its UI": at the works the one button is "Use the ball machine"; buying at a
+  // window, the feeder and the lever are the sheet's, not buttons of their own.)
   // The station sheet's: buy and load in one, from anywhere in front of the machine (not on the big button: the sheet is).
   for (const ball of BALLS) out.push({
     id: `stock_${ball.kind}`, label: `Buy and load ${ball.name} ball £${ball.price}`, hint: "", priority: 0, sheetOnly: true,
@@ -291,16 +293,16 @@ function actions(): SchemeAction[] {
     run: (w, pc) => stock(w, pc, ball.kind),
   });
   out.push(
-    { id: "load", label: "Put ball in feeder", hint: "Into one of the lever's three slots.", priority: 83,
+    { id: "load", label: "Put ball in feeder", hint: "Into one of the lever's three slots.", priority: 83, sheetOnly: true,
       can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && ballIn(w, pc) ? null : "no"),
       run: (w, pc) => load(w, pc, "feeder") },
     { id: "load_any", label: "Put the ball you're holding in", hint: "", priority: 0, sheetOnly: true,
       can: (w, pc) => (on(w) && free(w, pc) && atWorks(pc) && ballIn(w, pc) ? null : "no"),
       run: (w, pc) => load(w, pc, "feeder") },
-    { id: "unload", label: "Take ball back out", hint: "Back in your hands.", priority: 0,
+    { id: "unload", label: "Take ball back out", hint: "Back in your hands.", priority: 0, sheetOnly: true,
       can: (w, pc) => (on(w) && free(w, pc) && atFeeder(pc) && bs(w)!.hopper.length && !pc.hand ? null : "no"),
       run: (w, pc) => unload(w, pc) },
-    { id: "lever", label: "Pull the lever", hint: "Up, over the wall, into the ground, and onto the pitch at the next kick-off, goal kick or corner. Left alone, it pulls itself before kick-off.", priority: 81,
+    { id: "lever", label: "Pull the lever", hint: "Up, over the wall, into the ground, and onto the pitch at the next kick-off, goal kick or corner. Left alone, it pulls itself before kick-off.", priority: 81, sheetOnly: true,
       can: (w, pc) => (on(w) && free(w, pc) && (atFeeder(pc) || atWorks(pc)) && bs(w)!.hopper.length ? null : "no"),
       run: (w) => lever(w) },
     { id: "drop", label: "Drop ball down hatch", hint: "Straight to the pitch-side magazine. No getting it back.", priority: 83,

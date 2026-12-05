@@ -70,7 +70,7 @@ import { EXTRAS, setExtras } from "../stadium/context";
 import { matchJob, type Job } from "../stadium/director";
 import { inDrag as inDragSim } from "../stadium/drag";
 import { lured } from "../stadium/lure";
-import { nextStep } from "../stadium/guide";
+import { nextStep, PLANS } from "../stadium/guide";
 import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
@@ -713,6 +713,16 @@ export class StadiumScene extends Phaser.Scene {
     { const more = this.introMore; this.introMore = ""; if (more) window.setTimeout(() => this.hint(more, 6500), 3400); }
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
     if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
+    // Kev's plan (guide.ts, owner's plan 5 Dec): the first play on this phone is walked down the pipe route; from the
+    // second, Kev asks how he's doing it, after the HUD is in. Not on a Quick start (straight to the match).
+    let askPlan = false;
+    if (!this.quickPending) {
+      let plays = 0;
+      try { plays = Number(localStorage.getItem("kd-plays") || 0) || 0; localStorage.setItem("kd-plays", String(plays + 1)); } catch { /* storage may be blocked: first play */ }
+      if (location.search.includes("plancard")) plays = Math.max(1, plays);
+      if (plays === 0) dispatch(this.w, { verb: "plan", actor: this.pc.id, arg: "1" });
+      else askPlan = true;
+    }
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     // (Pulled back and pushing in already if the curtain's lift or the new day began it: no second snap.)
     if (performance.now() - this.primedAt > 2500) { this.cameras.main.setZoom(this.targetZoom() * 0.72); this.easeInAt = performance.now(); }
@@ -726,8 +736,17 @@ export class StadiumScene extends Phaser.Scene {
       setTimeout(() => { app.classList.remove("hud1"); app.classList.add("hud2"); }, 4100),
       setTimeout(() => app.classList.remove("hud2"), 4600),
     ];
+    if (askPlan) this.bootTimers.push(setTimeout(() => this.openPlanCard(), 5200));
   }
   easeInAt = -1e9;
+  /** Kev, on the coach: how are we doing it, then? Three plans and winging it (guide.ts PLANS). */
+  openPlanCard(): void {
+    if (!this.started || this.s.match?.phase !== "pre" || this.s.stadium!.flags.plan !== undefined) return;
+    // (Something else open: ask when it's shut.)
+    if (this.sheetKind || this.sceneOn) { window.setTimeout(() => this.openPlanCard(), 1500); return; }
+    const rows = PLANS.map((p) => `<button class="ware" data-plan="${p.id}"><span class="nm">${esc(p.label)}</span><small class="tip">${esc(p.line)}</small></button>`).join("");
+    this.sheet("plan", `<h2>Kev: how we doing it, then?</h2><div class="list">${rows}</div>`, false);
+  }
   strapTimer = 0;
   /** What a later round's ground has waiting (its detectors and cameras), said once play starts. */
   introMore = "";
@@ -1718,7 +1737,8 @@ export class StadiumScene extends Phaser.Scene {
     const big = now < this.planBigUntil;
     // (The first plan line carries the tap tip, so a first-timer is told at once and it is still one piece of writing:
     // on its own it came 14 s in, after the opening's lines. Critic, 4 Dec.)
-    const tip = !this.lookedOnce && this.s.tick < 60 * 12 && now < this.planLineUntil;
+    // (Not under a Next line: that is the one instruction. 5 Dec.)
+    const tip = !step && !this.lookedOnce && this.s.tick < 60 * 12 && now < this.planLineUntil;
     if (tip) this.tipInPlan = true;
     const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
     const html = `${big ? "<em>Two things to do today</em>" : ""}<b>${pill(gin, 1)}${pill(gwin, 2)}</b>${(big || now < this.planLineUntil || !!step) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
@@ -5568,7 +5588,7 @@ export class StadiumScene extends Phaser.Scene {
       else if (!on && !this.uiShown[id]) el.hidden = true;
     };
     show("bag", veteran || late || held > this.bag0 || this.sheetKind === "bag");
-    show("phone", veteran || late || !!this.callOn || Object.keys(this.incoming).length > 0 || knows(this.w, "dealer") || knows(this.w, "boxer"));
+    show("phone", veteran || late || !!this.callOn || Object.keys(this.incoming).length > 0 || knows(this.w, "dealer") || knows(this.w, "boxer") || this.s.stadium!.flags.plan === 2);
   }
   /** The match as director: one job at a time, read off the score and the clock (director.ts). When it
    *  changes it's said once on a strap, it heads the notes, and whoever it names gets the warm rim. */
@@ -6828,7 +6848,7 @@ export class StadiumScene extends Phaser.Scene {
 
   // ---------- Sheets ----------
   /** Rummaging in the bag, changing, on the phone: the world waits (the speed it was going at comes back after). */
-  static readonly PAUSING = new Set(["menu", "notebook", "goback", "settings", "bag", "wardrobe", "phone", "jobs"]);
+  static readonly PAUSING = new Set(["plan", "menu", "notebook", "goback", "settings", "bag", "wardrobe", "phone", "jobs"]);
   /** The pause menu and the sheets off it. */
   static readonly MENUS = new Set(["menu", "notebook", "goback", "settings"]);
   pausedFrom: number | null = null;
@@ -8650,6 +8670,7 @@ export class StadiumScene extends Phaser.Scene {
       if (!d.buy && !d.bag) this.audio.play("tap", 0.5);
       if (d.close) { if (StadiumScene.MENUS.has(this.sheetKind ?? "")) this.setSpeed(1); this.closeSheet(); return; }
       if (d.opt) { this.run(((this as any).moreOpts as Option[])[+d.opt]); this.closeSheet(); return; }
+      if (d.plan !== undefined) { dispatch(this.w, { verb: "plan", actor: this.pc.id, arg: d.plan }); this.closeSheet(); this.planLineUntil = 0; return; }
       if (d.pm) { const m = this.personItems[+d.pm]; this.closeSheet(); if (m) this.choosePerson(m); return; }
       if (d.buy) {
         const r = dispatch(this.w, { verb: "buy", actor: this.pc.id, target: { k: "actor", id: d.who! }, arg: d.buy });

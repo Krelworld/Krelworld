@@ -73,6 +73,7 @@ import type { StadiumState } from "./state";
 import { LORRY_LEN, LORRY_WID, lorryHits, stepVehicle } from "./vehicles";
 import { stepCreeps } from "./drag";
 import { installLure, stepLure } from "./lure";
+import { installGuide } from "./guide";
 import { stepStretchers } from "./stretchers";
 
 export interface Checkpoint { id: "arrival" | "admission" | "kickoff" | "halftime"; label: string; tick: number; state: WorldState }
@@ -100,7 +101,7 @@ export const HALFTIME_SECONDS = 150;
 const halfSecs = () => (PACE.calm ? 240 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 75 : HALFTIME_SECONDS);
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installLech(); installLure(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installLech(); installLure(); installGuide(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -147,8 +148,6 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
     else if (!pc.hand) spawnItem(s, d, { k: "hand", a: pc.id });
     else if (def.size === "small") spawnItem(s, d, { k: "pocket", a: pc.id });
   }
-  // The first match is guided (guide.ts): a Next line and an arrow down the prime route.
-  if (campaign.fixture === 0) st.flags.guided = 1;
   // Fame travels. A known face is barred before he arrives, and stewards have his description.
   if (campaign.notoriety >= 1) {
     st.banned.push(pc.faceId);

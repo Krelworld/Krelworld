@@ -1,0 +1,22 @@
+{
+ "name": "plan-card",
+ "seed": "plan-card",
+ "query": "plancard",
+ "about": "WP9a: from the second play on, Kev's card: three plans or wing it. Pick each in turn and see the Next line it gives.",
+ "everyMs": 0,
+ "maxShots": 60,
+ "steps": [
+  { "do": "wait", "s": 7 },
+  { "do": "shot", "name": "card" },
+  { "do": "eval", "js": "return 'sheet='+(document.querySelector('[data-plan]')?'open':'none')+' rows='+[...document.querySelectorAll('[data-plan]')].map(b=>b.textContent.slice(0,40)).join(' | ')", "ms": 300 },
+  { "do": "click", "sel": "[data-plan=\"3\"]" },
+  { "do": "wait", "s": 2 },
+  { "do": "eval", "js": "return 'plan='+sc.s.stadium.flags.plan+' line=['+document.querySelector('#plan')?.innerText.replace(/\\n/g,' ')+'] arrow='+(document.querySelector('#guideArrow').hidden?'hidden':'shown')", "ms": 300 },
+  { "do": "shot", "name": "be-the-ref" },
+  { "do": "eval", "js": "sc.s.stadium.flags.plan=2; return 'ok'", "ms": 1500 },
+  { "do": "eval", "js": "return 'plan='+sc.s.stadium.flags.plan+' line=['+document.querySelector('#plan')?.innerText.replace(/\\n/g,' ')+'] phone='+(document.querySelector('#phoneBtn')?.hidden?'hidden':'shown')", "ms": 300 },
+  { "do": "shot", "name": "bung" },
+  { "do": "eval", "js": "sc.s.stadium.flags.plan=0; sc.s.stadium.flags.guided=0; return 'ok'", "ms": 1500 },
+  { "do": "shot", "name": "wing-it" }
+ ]
+}

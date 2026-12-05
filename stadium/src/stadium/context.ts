@@ -127,7 +127,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   // Clothes in his hand: putting them on is the obvious thing, so it's on the button, unless the place he's stood at
   // has its own (the audit, 4 Dec: "Put on" was the big button at the urn, the bus, the cellar, the hatch and the staff
   // door). Above the odd pickpocket and leer, below anything a place is for.
-  if (hand0 && !pc.seated && can(hand0, "wear") && hand0.loc.k !== "worn") push(`Put on the ${lc(itemName(hand0))}`, 9, { verb: "wear", ...base, item: hand0.id });
+  // (On Kev's "Be the ref" plan, the frock just bought is the next thing: guide.ts.)
+  if (hand0 && !pc.seated && can(hand0, "wear") && hand0.loc.k !== "worn") push(`Put on the ${lc(itemName(hand0))}`, s.stadium!.flags.plan === 3 && (hand0.def === "dress" || hand0.def === "long_wig") ? 84 : 9, { verb: "wear", ...base, item: hand0.id });
   // What an authored scheme adds, just here.
   if (!pc.seated) for (const o of schemeOptions(w, pc)) push(o.label, o.priority, { verb: "scheme", ...base, arg: o.arg });
   // The two stations in the yard corner: one big button each, opening a sheet that does the lot (owner, 4 Dec: "the

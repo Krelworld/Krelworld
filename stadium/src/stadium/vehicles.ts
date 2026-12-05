@@ -110,7 +110,10 @@ export function stepVehicle(w: World, v: Vehicle): void {
         const p = D.gateInspect + Math.min(0.5, st.incidents.length * 0.1) + (v.cycle > 1 ? 0.15 : 0);
         const cargo = s.items[v.cargo];
         const hidden = Object.values(s.actors).filter((a) => a.hiddenIn === cargo.id && !a.npc);
-        if (chance(r, p)) {
+        // (The guided first game: the guide sent him into the back of this lorry, so the guard waves it through.
+        // From the second game on, he may look.)
+        const guided = !!st.flags.guided && hidden.some((a) => a.id === st.pc);
+        if (!guided && chance(r, p)) {
           if (hidden.length) {
             const stow = hidden[0];
             stow.hiddenIn = undefined;

@@ -27,7 +27,7 @@ test("the guide: the number, Ricky, the fruit machine when short, the pipes, the
   sp.vars.got_home = 1; pc.money = 60;
   assert.equal(nextStep(g.w)?.id, "ball");
   pc.money = 10;
-  assert.equal(nextStep(g.w)?.id, "lorry", "can't afford a ball, fruit gone: on to getting in, skint");
+  assert.ok(["lorry", "bay"].includes(nextStep(g.w)?.id ?? ""), "can't afford a ball, fruit gone: on to getting in, skint");
   pc.money = 45;
   assert.ok(["del", "ball"].includes(nextStep(g.w)?.id ?? ""), "or a ticket off Del");
   const t = spawnItem(s, "ticket", { k: "pocket", a: pc.id }); if (!pc.pockets.includes(t.id)) pc.pockets.push(t.id);
@@ -35,4 +35,31 @@ test("the guide: the number, Ricky, the fruit machine when short, the pipes, the
   assert.equal(nextStep(g.w)?.id, "turnstile");
   st.admitted = true; pc.money = 60;
   assert.equal(nextStep(g.w), null, "inside: no guide");
+});
+
+test("Kev's plans: bung the ref is a phone call; be the ref is a frock, round to the tunnel, the chat-up, his kit", async () => {
+  const { dispatch } = await import("../src/core/verbs");
+  setPace({ kickoffAt: KICKOFF_AT, calm: true });
+  const g = createGame("guide-plans"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
+  for (let i = 0; i < 240; i++) stepGame(g);
+  assert.equal(dispatch(g.w, { verb: "plan", actor: pc.id, arg: "0" }).ok, true);
+  assert.equal(nextStep(g.w), null, "winging it: no guide");
+  dispatch(g.w, { verb: "plan", actor: pc.id, arg: "2" });
+  assert.equal(nextStep(g.w)?.id, "bung");
+  s.actors[s.match!.officials.referee].off!.bent = { team: 0 } as never;
+  assert.ok(["fruit", "del"].includes(nextStep(g.w)?.id ?? ""), "bent: on to getting in");
+  dispatch(g.w, { verb: "plan", actor: pc.id, arg: "3" });
+  assert.equal(nextStep(g.w)?.id, "frock");
+  const d = spawnItem(s, "dress", { k: "hand", a: pc.id }); pc.hand = d.id;
+  assert.equal(nextStep(g.w)?.id, "wear");
+  const { options } = await import("../src/stadium/context");
+  const top = options(g.w, pc).sort((a, b) => b.priority - a.priority)[0];
+  assert.match(top.label, /Put on the/, "the frock's the big button");
+  dispatch(g.w, top.action!);
+  assert.ok(["fruit", "del"].includes(nextStep(g.w)?.id ?? ""), "then in");
+  st.admitted = true; pc.x = 0; pc.y = 41;
+  const r = nextStep(g.w);
+  assert.equal(r?.id, "round"); assert.ok(r!.at!.x > 40, "round the concourse, not across the pitch");
+  pc.x = 4; pc.y = -30;
+  assert.ok(["chat", "wait"].includes(nextStep(g.w)?.id ?? ""), "by the tunnel");
 });

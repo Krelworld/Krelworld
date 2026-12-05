@@ -511,7 +511,8 @@ export function ballsSeat(h: BallsHost): { span: number; x: number; y: number; e
     // (In the net: the picture takes in the net and the corner flag they have run to, to dance.)
     if (sec.kind === "decoy" && sec.goalAt !== undefined) {
       // (Ruled out and the referee's had his say: back to the real ball, which the other lot have to themselves.)
-      if (sec.ruled && tick - (sec.ruledAt ?? 0) > 200) return null;
+      // (Critic, 5 Dec: the goal itself was missed. So: on the real ball, close, till they've scored.)
+      if (sec.ruled && tick - (sec.ruledAt ?? 0) > 200) return { span: 28, x: b.x, y: b.y };
       const gs = Math.sign(sec.x) || 1, fy = sec.y >= 0 ? 1 : -1; return { span: 22, x: gs * (HL - 2.5), y: sec.y * 0.5 + fy * 8, edge: HL };
     }
     if (sec.kind === "decoy") return { span: 26, x: sec.x, y: sec.y };

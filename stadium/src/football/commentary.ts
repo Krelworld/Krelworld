@@ -208,7 +208,8 @@ export class Commentator {
         this.out(e, `${this.team(e.team)} have scored. With the other ball.`, true);
         break;
       case "fb_decoy_ruled":
-        this.out(e, e.official ? `The referee has had a look and says no goal: it is not the match ball. ${this.scoreline()}` : `Nobody has given it. The scoreboard has not moved. ${this.scoreline()}`, true);
+        // (With a referee about, he says it himself: the stadium has his line.)
+        if (!e.official) this.out(e, `Nobody has given it. The scoreboard has not moved. ${this.scoreline()}`, true);
         break;
       case "fb_choc_bite":
         this.out(e, `${this.team(e.team ?? 1)} have committed ${e.n} men to the chocolate.`, true);

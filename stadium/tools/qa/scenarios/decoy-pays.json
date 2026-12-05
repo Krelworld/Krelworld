@@ -67,7 +67,7 @@
   },
   {
    "do": "shot",
-   "name": "t00"
+   "name": "a0"
   },
   {
    "do": "wait",
@@ -75,7 +75,7 @@
   },
   {
    "do": "shot",
-   "name": "t01"
+   "name": "a1"
   },
   {
    "do": "wait",
@@ -83,7 +83,7 @@
   },
   {
    "do": "shot",
-   "name": "t02"
+   "name": "a2"
   },
   {
    "do": "wait",
@@ -91,7 +91,7 @@
   },
   {
    "do": "shot",
-   "name": "t03"
+   "name": "a3"
   },
   {
    "do": "wait",
@@ -99,307 +99,127 @@
   },
   {
    "do": "shot",
-   "name": "t04"
+   "name": "a4"
   },
   {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t05"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
+   "do": "until",
+   "event": "fb_decoy_goal",
+   "max": 40
   },
   {
    "do": "shot",
-   "name": "t06"
+   "name": "their-goal"
   },
   {
    "do": "wait",
-   "s": 0.8
+   "s": 1
   },
   {
    "do": "shot",
-   "name": "t07"
+   "name": "celebrating"
+  },
+  {
+   "do": "until",
+   "event": "fb_decoy_ruled",
+   "max": 20
+  },
+  {
+   "do": "shot",
+   "name": "ruling"
   },
   {
    "do": "wait",
-   "s": 0.8
+   "s": 1
   },
   {
    "do": "shot",
-   "name": "t08"
+   "name": "ruling-b"
   },
   {
    "do": "wait",
-   "s": 0.8
+   "s": 1.5
   },
   {
    "do": "shot",
-   "name": "t09"
+   "name": "ruling-c"
+  },
+  {
+   "do": "until",
+   "event": "fb_empty_net",
+   "max": 40
+  },
+  {
+   "do": "shot",
+   "name": "england-shoot"
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "shot",
+   "name": "england-shoot-b"
+  },
+  {
+   "do": "until",
+   "event": "fb_goal",
+   "max": 10
+  },
+  {
+   "do": "shot",
+   "name": "england-goal"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "after0"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "after1"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "after2"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "after3"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "after4"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "after5"
   },
   {
    "do": "eval",
-   "js": "const m = sc.s.match, sec = m.second; return 'phase ' + m.phase + ' score ' + m.score.join('-') + ' sec ' + (sec ? sec.kind + ' goalAt ' + sec.goalAt + ' ruled ' + sec.ruled : '-')"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t10"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t11"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t12"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t13"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t14"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t15"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t16"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t17"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t18"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t19"
-  },
-  {
-   "do": "eval",
-   "js": "const m = sc.s.match, sec = m.second; return 'phase ' + m.phase + ' score ' + m.score.join('-') + ' sec ' + (sec ? sec.kind + ' goalAt ' + sec.goalAt + ' ruled ' + sec.ruled : '-')"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t20"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t21"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t22"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t23"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t24"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t25"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t26"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t27"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t28"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t29"
-  },
-  {
-   "do": "eval",
-   "js": "const m = sc.s.match, sec = m.second; return 'phase ' + m.phase + ' score ' + m.score.join('-') + ' sec ' + (sec ? sec.kind + ' goalAt ' + sec.goalAt + ' ruled ' + sec.ruled : '-')"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t30"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t31"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t32"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t33"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t34"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t35"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t36"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t37"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t38"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "shot",
-   "name": "t39"
-  },
-  {
-   "do": "eval",
-   "js": "const m = sc.s.match, sec = m.second; return 'phase ' + m.phase + ' score ' + m.score.join('-') + ' sec ' + (sec ? sec.kind + ' goalAt ' + sec.goalAt + ' ruled ' + sec.ruled : '-')"
-  },
-  {
-   "do": "wait",
-   "s": 0.8
+   "js": "const m = sc.s.match; return 'score ' + m.score.join('-') + ' second ' + (m.second ? m.second.kind : '-')"
   }
  ]
 }

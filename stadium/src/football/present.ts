@@ -72,6 +72,8 @@ export function present(e: GameEvent, w: World): Cue | null {
       // Scored against a side with nobody left on the pitch (the owner: England "just decimate it"): called as that,
       // some of the time, for as long as there are ways left of saying it.
       if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, p: 0.6, weird: 1, who: e.by };
+      // (Walked in while the other lot are at the corner flag arguing about the decoy: called as an empty net, every time.)
+      if ((e.team === 0 || e.team === 1) && m.second?.kind === "decoy" && m.second.ruled && m.second.team !== e.team) return { key: `goal_empty_${side(e.team)}`, rank: 5, weird: 1, who: e.by };
       // (England's own goal for spite, in the written match: stadium/script.ts. Owner, 5 Dec: "for the hell of it", "to
       // rub it in".)
       if (e.og && e.team === 1 && w.state.stadium?.script?.cur === "spite") return { key: "og_spite", rank: 5, weird: 2, who: e.by, tag };
@@ -227,7 +229,9 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_ball_exploded": return { key: "exploded", rank: 4, weird: 2, who: e.by };
     case "fb_ball_pulled": return { key: "pulled", rank: 4, weird: 1 };
     case "fb_decoy_goal": return { key: "decoy_goal", rank: 4, weird: 1 };
-    case "fb_decoy_ruled": return { key: e.official ? "decoy_no_official" : "decoy_no_nobody", rank: 5 };
+    // (The referee says it himself now, to their faces: the booth saying it again after him was two pieces of writing
+    // at once, and held England's goal call up behind it. Critic, 5 Dec.)
+    case "fb_decoy_ruled": return e.official ? null : { key: "decoy_no_nobody", rank: 5 };
     case "fb_choc_bite": return { key: "choc_bite", rank: 3, weird: 1 };
     case "fb_second_end": return e.kind === "decoy" && e.why === "out" ? { key: "decoy_out", rank: 2 } : e.kind === "chocolate" && e.why === "eaten" ? { key: "choc_gone", rank: 2 } : null;
     case "fb_intruder_kick": return w.state.actors[e.actor]?.fb ? null : { key: "intruder_kick", rank: 3, weird: 1, who: e.actor };

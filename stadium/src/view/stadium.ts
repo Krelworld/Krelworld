@@ -1234,7 +1234,7 @@ export class StadiumScene extends Phaser.Scene {
         // Down England's pipe: a clank all the way, and the line says where it went.
         a.play("whoosh", 0.5, { rate: 0.6 }); this.buzz(20);
         const to = s.actors[e.to];
-        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has a ${(ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase()} now.`);
+        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has a ${(ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase()} now.`, 4500);
         break;
       }
       case "special_armed": {
@@ -2195,6 +2195,8 @@ export class StadiumScene extends Phaser.Scene {
   }
   zoomLevel = 0;
   openWide = false;
+  /** Till when a first tap on "Leave your seat" holds, waiting for the second (performance.now ms). */
+  standArmed = 0;
   /** Grozz is on the grass (not sat) with the ball in play or about to be. */
   onPitchLive(): boolean {
     const pc = this.pc, m = this.s?.match;
@@ -6460,7 +6462,7 @@ export class StadiumScene extends Phaser.Scene {
       act.style.visibility = this.ring ? "hidden" : "";
       $("fightRow").style.visibility = this.ring ? "hidden" : "";
       $("moreBtn").style.visibility = this.ring ? "hidden" : "";
-      { const lab = brawl ? this.hands.label(foe) : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
+      { const lab = brawl ? this.hands.label(foe) : performance.now() < this.standArmed && this.pc?.seated ? "Tap again to get up" : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
       // What it'll do, in a line, right over it. (Nothing when the button's own words say it all.)
       { const hEl = $("actHint"), strip = !$("chainStrap").hidden && performance.now() - this.stripAt < 2600, ht = p && !this.ring && !fighting && !st.custody && !document.body.classList.contains("refmode") && !document.body.classList.contains("fbmode") && !this.cine && !strip && !this.afterCut() && this.talkN < 2 && $("hint").hidden ? whatItDoes(this.w, pc, p) : ""; if (hEl.textContent !== ht) hEl.textContent = ht; hEl.hidden = !ht; }
       this.primaryAt = brawl ? (foe ? { x: foe.x, y: foe.y } : null) : p ? this.optionSpot(p) : null;
@@ -7913,8 +7915,8 @@ export class StadiumScene extends Phaser.Scene {
     };
     const none = ch.every((c) => !c.items.length);
     // A weapon on him: down England's pipe with the drinks (owner, 5 Dec).
-    const arms = sendable(this.w, pc), send = arms.length ? `<h3 class="send-head">A weapon for England</h3><p class="dim">Down their pipe with the drinks, into their dressing room.</p>${arms.map((x) => `<button class="ware swap" data-sact="${esc(x.arg)}">${icon(x.def)}<span class="nm">Send England the ${esc(x.name)}</span><small class="tip">One of theirs keeps it. On the coke, he uses it.</small></button>`).join("")}` : "";
-    this.sheet("plant", `<h2>The hydration plant</h2><p class="dim">Whatever goes in a pipe, that side drinks before the match.</p><div class="pcols">${col(ch[0])}${col(ch[1])}</div>${send}${take ? `<button class="ware swap" data-sact="special:take">${icon("rocket_tonic")}<span class="nm">Take a Rocket Tonic</span><span class="pr">Free</span><small class="tip">From the crate. In England's pipe it fires them up.</small></button>` : none ? `<p class="dim">Pipe stuff: the crate here, the cellar, the dog.</p>` : ""}`);
+    const arms = sendable(this.w, pc), send = arms.length ? `<h3 class="send-head">A weapon for England</h3><p class="dim">Down their pipe with the drinks, into their dressing room.</p>${arms.map((x) => `<button class="ware swap" data-sact="${esc(x.arg)}">${icon(x.def)}<span class="nm">The ${esc(x.name)}</span><span class="pr">Send it</span><small class="tip">One of theirs keeps it. On the coke, he uses it.</small></button>`).join("")}` : "";
+    this.sheet("plant", `<h2>The drinks machine</h2><p class="dim">Whatever goes in a pipe, that side drinks before the match.</p><div class="pcols">${col(ch[0])}${col(ch[1])}</div>${send}${take ? `<button class="ware swap" data-sact="special:take">${icon("rocket_tonic")}<span class="nm">Take a Rocket Tonic</span><span class="pr">Free</span><small class="tip">From the crate. In England's pipe it fires them up.</small></button>` : none ? `<p class="dim">Pipe stuff: the crate here, the cellar, the dog.</p>` : ""}`);
   }
   /** Into a pipe from the sheet: he walks the step to its hatch and it goes in (powder asks how much first). */
   plantPut(arg: string, def: string, pipe: "home" | "away", lines: number, amount?: number): void {
@@ -7939,7 +7941,7 @@ export class StadiumScene extends Phaser.Scene {
       return `<button class="ware${poor ? " poor" : ""}" data-stock="${b.kind}">${icon(b.def)}<span class="nm">${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))} ball</span><span class="pr">£${b.price}</span><small class="tip">${esc(ballDoes(this.w, b.kind))}</small></button>`;
     }).join("");
     const n = inFeed.length;
-    this.sheet("balls", `<h2>Experimental balls</h2><p class="dim">Bought is in a slot. The lever sends them over the stand, onto the pitch at the next kick-off, goal kick or corner. Leave it and it pulls itself before kick-off.</p>
+    this.sheet("balls", `<h2>The ball machine</h2><p class="dim">Bought is in a slot. It goes over the stand and onto the pitch by itself at kick-off, or pull the lever to send it now (it comes on at the next kick-off, goal kick or corner).</p>
       <div class="feed"><small>At the lever · ${today ? `${today} more today` : "three's the lot today"}</small>${slots}</div>
       <div class="wares">${rows}</div>
       ${holding ? `<button data-sact="balls:load_any">Put the ball you're holding in</button>` : ""}
@@ -8475,6 +8477,9 @@ export class StadiumScene extends Phaser.Scene {
     if (this.hands?.fighting && tries < 12) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     // (Nor over a streak or the tackle that ends it: paid when he has been brought down.)
     if ((this.streakOn() || this.finale.on) && tries < 40) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
+    // (Nor over a hint in the same slot: one piece of writing at a time. A tick landed on "Down the pipe it goes",
+    // critic film 5 Dec. It waits for the hint to go.)
+    if (!$("hint").hidden && tries < 8) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     const el = document.createElement("div");
     el.className = "ticked"; el.textContent = text;
     $("app").appendChild(el);
@@ -8691,6 +8696,15 @@ export class StadiumScene extends Phaser.Scene {
         // Held on anything but a punch: everything else you could do here (the More list).
         if (el.id === "act" && held > 600 && o?.action?.verb !== "strike") { this.buzz(20); this.openMore(); return; }
         if (o && first?.(o, held > 380)) return;
+        // Sat watching, getting up takes two taps: one tap is what people do to stop the skip, or by accident, and
+        // up he got and missed the kick-off (critic, 5 Dec). The first says what the second does.
+        if (el.id === "act" && o?.action?.verb === "stand" && this.pc?.seated && performance.now() > this.standArmed) {
+          this.standArmed = performance.now() + 3500; this.buzz(10);
+          if (this.skipping) this.stopSkip();
+          this.hint("Tap again to leave your seat. You'll miss what happens on the pitch.", 3500);
+          return;
+        }
+        this.standArmed = 0;
         this.run(o && held > 380 && o.action?.verb === "strike" && o.action.arg !== "takedown" ? { ...o, action: { ...o.action, arg: "haymaker" } } : o);
       });
     };
@@ -8830,7 +8844,7 @@ export class StadiumScene extends Phaser.Scene {
       if (d.sact) {
         const r = dispatch(this.w, { verb: "scheme", actor: this.pc.id, arg: d.sact });
         if (!r.ok) { this.audio.play("nope", 0.8); this.hint(r.reason ?? ""); }
-        if (d.sact === "balls:lever" || !r.ok) this.closeSheet(); else setTimeout(() => (d.sact!.startsWith("balls") ? this.openWorks() : this.openPlant()), 250);
+        if (d.sact === "balls:lever" || d.sact.startsWith("special:send_") || !r.ok) this.closeSheet(); else setTimeout(() => (d.sact!.startsWith("balls") ? this.openWorks() : this.openPlant()), 250);
         return;
       }
       if (d.pipe) { this.pipePut(d.pipe, d.def ?? ""); return; }

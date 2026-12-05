@@ -494,7 +494,7 @@
   },
   {
    "do": "wait",
-   "s": 3
+   "s": 1.5
   },
   {
    "do": "eval",
@@ -776,6 +776,35 @@
   {
    "do": "shot",
    "name": "28-watching"
+  },
+  {
+   "do": "click",
+   "sel": "#act"
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "eval",
+   "js": "const n=window.__qaNext&&window.__qaNext();const el=document.getElementById('plan'),a=document.getElementById('guideArrow');return 'next=['+(n?n.id+': '+n.text:'none')+'] plan=['+el.textContent+'] arrow='+(a.hidden?'hidden':'shown')+' \u00a3'+sc.pc.money+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1)+' big=['+document.getElementById('act').textContent+']'",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "29-leave-once"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "js": "return 'seated='+!!sc.pc.seated"
+  },
+  {
+   "do": "shot",
+   "name": "30-still-seated"
   }
  ]
 }

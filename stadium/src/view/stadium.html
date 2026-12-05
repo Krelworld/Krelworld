@@ -649,7 +649,7 @@
   .ware:active { background: #1d2d4b; }
   /* The two stations: the whole tile is the button, and looks it (critic, round 2: only the small chip looked pressable). */
   #sheet .ware[data-stock], #sheet .ware[data-plant] { border: 2px solid #4a505c; border-radius: 6px; box-shadow: 0 3px 0 #000; }
-  #sheet .ware[data-stock] .pr, #sheet .ware[data-plant] .pr { justify-self: stretch; text-align: center; }
+  #sheet .ware[data-stock] .pr, #sheet .ware[data-plant] .pr, #sheet .ware[data-sact^="special:send_"] .pr { justify-self: stretch; text-align: center; }
   #sheet .ware[data-stock]:active, #sheet .ware[data-plant]:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; border-color: #f2c94c; }
   .item.bagged { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; align-items: center; }
   .item.bagged .col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -734,7 +734,7 @@
   .pcol h3 { margin: 0; padding: 8px 8px 7px; font: 800 17px/1 var(--display); letter-spacing: .04em; color: #fff; border: 2px solid #000; }
   .pcol h3 small { display: block; margin-top: 4px; font: 600 11px/1.2 var(--body); letter-spacing: 0; text-transform: none; opacity: .9; }
   .pcol h3.pipe-home { background: #1b3a8a; } .pcol h3.pipe-away { background: #c8102e; }
-  #sheet h3.send-head { margin: 12px 0 2px; font: 800 17px/1 var(--display); letter-spacing: .04em; color: #fff; text-transform: uppercase; }
+  #sheet h3.send-head { margin: 14px 0 2px; padding: 0 8px; font: 800 17px/1 var(--display); letter-spacing: .04em; color: #fff; text-transform: uppercase; }
   .pcol .ware { min-height: 64px; width: 100%; }
   .pcol p.dim { margin: 4px 2px; font-size: 13px; }
   .sheet .pcol button.ware, .sheet > button.ware { display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; align-items: center; text-align: left; text-transform: none; }

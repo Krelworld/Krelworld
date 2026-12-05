@@ -2,8 +2,8 @@
 // The view shows the best one on the action button and the rest in a list.
 import { canGoThrough, gateLabel, gateNear } from "./doors";
 import { schemeOptions } from "./schemes";
-import { doseAsk, nearPlant, plantChoices, plantSpots } from "./scheme_special";
-import { atWorks, ballSpots } from "./balls";
+import { doseAsk, nearPlant, plantChoices, plantSpots, sendable } from "./scheme_special";
+import { atWorks, ballSpots, BALLS } from "./balls";
 import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { bladeOn, sharpInHand } from "./knife";
@@ -138,8 +138,12 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     const pl = !!plantChoices(w, pc), bw = !!s.stadium?.balls && atWorks(pc), sp = ballSpots();
     // (Both in reach by the feeder: the nearer is the big button.)
     const plantNearer = Math.abs(pc.x - plantSpots().cx) < Math.abs(pc.x - (Math.min(sp.vend.x0, sp.feeder.x0) + Math.max(sp.vend.x1, sp.feeder.x1)) / 2);
-    if (pl) out.push({ label: "Use the drinks machine", priority: !bw || plantNearer ? 76 : 75.5, sheet: { kind: "plant", who: pc.id } });
-    if (bw) out.push({ label: "Use the ball machine", priority: !pl || !plantNearer ? 76 : 75.5, sheet: { kind: "balls", who: pc.id } });
+    // (Only the big button when there's something to do there: at the start, with £50 and nothing for a pipe, "Use the
+    // drinks machine" sat under a Next line about Ricky's number. Critic, 5 Dec. Still in "..." to look.)
+    const plUse = pl && (plantChoices(w, pc)!.some((c) => c.items.length > 0) || sendable(w, pc).length > 0);
+    const b0 = s.stadium?.balls, bwUse = bw && (!!b0 && (b0.hopper.length > 0 || pc.money >= Math.min(...BALLS.map((x) => x.price)) || [pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def.startsWith("ball_"))));
+    if (pl) out.push({ label: "Use the drinks machine", priority: plUse ? (!bwUse || plantNearer ? 76 : 75.5) : 8, sheet: { kind: "plant", who: pc.id } });
+    if (bw) out.push({ label: "Use the ball machine", priority: bwUse ? (!plUse || !plantNearer ? 76 : 75.5) : 7.5, sheet: { kind: "balls", who: pc.id } });
   }
   // The drayman's filling hose, and the drain beside it.
   if (hasBeerLine() && !pc.seated && (s.stadium!.beer?.hose ?? "lorry") === "lorry" && Math.hypot(hoseAt().x - pc.x, hoseAt().y - pc.y) < 2.2) push("Hose into the drain", 77, { verb: "hose", ...base });

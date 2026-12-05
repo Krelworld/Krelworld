@@ -112,7 +112,7 @@ export interface Badge { id: string; team?: TeamIdx; short: string; text: string
 const MAN_SHORT: Record<string, [string, string]> = {
   springs: ["SPRINGS", "on springs."], attack: ["ALL ATTACK", "never come back."], bus: ["THE BUS", "never leave their box."], keeper: ["ON THE KEEPER", "stand round the other keeper."],
   party: ["PARTY", "celebrate everything."], polite: ["MANNERS", "wait their turn to tackle."], team: ["TEAMWORK", "won't shoot till they've passed it about."],
-  me: ["ME ME ME", "won't pass."], kill: ["KILL", "are out to hurt people."], drill: ["DISCIPLINE", "won't leave their places."],
+  me: ["ME ME ME", "won't pass."], kill: ["OUT FOR BLOOD", "are out to hurt people."], drill: ["DISCIPLINE", "won't leave their places."],
 };
 const GROUP_SHORT: Record<string, string> = { "the lot": "", defence: "DEF ", midfield: "MID ", attack: "ATT ", star: "STAR " };
 /** What's in force, for the scoreboard: one small badge each. */

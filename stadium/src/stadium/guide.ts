@@ -98,7 +98,7 @@ export function nextStep(w: World): Step | null {
       const cheap = BALLS.slice().sort((p, q) => p.price - q.price)[0], sp = ballSpots();
       const at = { x: (sp.vend.x0 + sp.vend.x1) / 2, y: sp.windows[0]?.stand.y ?? sp.vend.y1 + 0.8 };
       if (cheap && pc.money < cheap.price) return broke(cheap.price, "a crazy ball");
-      if (cheap) return { id: "ball", text: "Use the ball machine: buy a crazy ball. It gets itself onto the pitch.", at, act: /^Use the ball machine/ };
+      if (cheap) return { id: "ball", text: "Use the ball machine: buy a crazy ball. It goes onto the pitch by itself at kick-off.", at, act: /^Use the ball machine/ };
     }
     // 3. A weapon for England, down their pipe.
     if (!englandArmed(w)) {

@@ -93,6 +93,7 @@ export class Announcer {
       case "fcombo":
         this.once(`fc_${e.id}${e.team ?? ""}`, e.call, "commentary", true);
         break;
+      case "anarchy": this.once("anarchy", "Ladies and gentlemen. With both of this afternoon's referees now deceased, there are no longer any rules in this match. Please remain in your seats.", "tannoy", true); break;
       case "noref": {
         if (e.on) break;
         const opp = s.match!.teams[1].name;

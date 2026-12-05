@@ -461,8 +461,10 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
   if (unfinished(w, m, a, sp)) return true;
   // (A written match: only the man the script has sent goes after anybody. Stadium/script.ts. Owner, 5 Dec: the violence
   // "became redundant because it happened dozens and dozens of times".)
-  const forced = !!m.mods?.script;
-  if (forced && !fb.assault) return false;
+  // (Nor does a man sent after somebody beside the pitch need rage of his own: his manager, when his side turns on him.
+  // Stadium/story.ts, the mutiny.)
+  const forced = !!m.mods?.script || (!!fb.assault && !!m.mods?.prey?.some((q) => q.id === fb.assault!.on));
+  if (!!m.mods?.script && !fb.assault) return false;
   const lvl1 = m.phase === "live" ? rageOf(w, a, tm, mm) : 0, lvl0 = forced ? Math.max(1, lvl1) : lvl1, lvl = fb.role === "GK" && lvl0 < 3 ? 0 : lvl0;
   if (!lvl) { fb.assault = undefined; return false; }
   let tgt = fb.assault ? s.actors[fb.assault.on] : undefined;

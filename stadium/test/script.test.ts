@@ -61,7 +61,8 @@ for (const seed of ["script-a", "script-b", "script-c"]) test(`pills, ${seed}: o
   // The written men, where they could be.
   const punch = ev.find((e) => e.type === "script_beat" && e.beat === "punch");
   assert.ok(punch, "a punch");
-  assert.equal(m.period, 1, "over in the first half");
+  // Halves are 150 s now (owner, 5 Dec: the match is a 5-6 minute story), so it runs into the second; still short.
+  assert.ok(m.period === 1 || m.clock < 120, "over well before time");
 });
 
 for (const seed of ["bent-a", "bent-b"]) test(`bent referee, ${seed}: foreign, gay, the stoning, the rest, and England's`, () => {

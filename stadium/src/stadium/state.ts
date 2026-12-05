@@ -3,7 +3,7 @@ import type { Id, Role } from "../core/types";
 
 export type Job =
   | "dog" | "fan" | "local" | "turnstile" | "doorguard" | "gateguard" | "pitchsteward" | "patrol" | "corridor" | "chief" | "warden"
-  | "police" | "barman" | "seller" | "cleaner" | "driver" | "worker" | "cook" | "player" | "official" | "armed" | "kitman" | "groundsman" | "press" | "mascot" | "para" | "cleanup";
+  | "police" | "barman" | "seller" | "cleaner" | "driver" | "worker" | "cook" | "player" | "official" | "armed" | "kitman" | "groundsman" | "press" | "mascot" | "para" | "cleanup" | "manager";
 
 export type Task =
   | { k: "go"; x: number; y: number; run?: boolean }
@@ -202,6 +202,8 @@ export interface StadiumState {
   fstates?: import("./fstates").FState[];
   /** The written match, once a plan has taken (script.ts). */
   script?: import("./script").ScriptState;
+  /** The match as a story (owner, 5 Dec): story.ts. */
+  story?: import("./story").StoryState;
   /** What has been done to men by name (preparations.ts), and whose goals VAR is reviewing. */
   mstates?: import("./fstates").ManState[];
   vstates?: import("./fstates").VarState[];

@@ -11,6 +11,7 @@
 // plain numbers (football/types MatchMods) and hands them to the match. The players read those numbers and
 // nothing else; the football never looks in here. With nothing in force there are no numbers, and the match
 // plays exactly as it would if this file didn't exist.
+import { storyMods } from "./story";
 import { appearance } from "../core/identity";
 import { spawnItem } from "../core/items";
 import { chance, rnd, rndRange } from "../core/rng";
@@ -453,7 +454,7 @@ function hook(w: World): void {
   w.bus.on((e) => {
     const st = w.state.stadium, m = w.state.match;
     // The referee killed by a player, and play stopped for it (football/ai.ts refKilled): somebody will have to go on.
-    if (st && m && e.type === "fb_ref_killed") st.flags.fsRefKilled = w.state.tick;
+    if (st && m && e.type === "fb_ref_killed") { st.flags.fsRefKilled = w.state.tick; st.flags.fsRefKills = (st.flags.fsRefKills ?? 0) + 1; }
     if (!st || !m || !st.fstates?.length) return;
     const f = st.flags;
     if (e.type === "fb_foul" || e.type === "fb_foul_missed") {
@@ -481,8 +482,19 @@ function reserve(w: World, at: { x: number; y: number }): Actor {
 /** Somebody takes the whistle: the fourth official if he's in any state to, with a reserve holding his board;
  *  a reserve straight on if he isn't. Whoever was referee is nothing to do with this match any more, and nor
  *  is whatever he was paid. */
-function replaceReferee(w: World): Actor {
+function replaceReferee(w: World, killed = false): Actor {
   const s = w.state, m = s.match!, f = s.stadium!.flags;
+  // Killed in front of everybody: the nearest assistant drops his flag and takes the whistle (owner, 5 Dec).
+  if (killed) {
+    const k = m.refKilled, near = (a: Actor) => (k ? Math.hypot(a.x - k.x, a.y - k.y) : 0);
+    const asst = m.officials.assistants.map((id) => s.actors[id]).filter((a) => fit(w, a)).sort((a, b) => near(a) - near(b))[0];
+    if (asst && appointOfficials(w, asst.id, m.officials.fourth)) {
+      f.refBackAt = 0; f.fsHeat = 0; f.fsWarnUntil = 0;
+      for (const t of [0, 1] as TeamIdx[]) { clearState(w, "biased", t); f[`fsBent${t}`] = 0; }
+      w.bus.emit({ type: "ref_replaced", t: s.tick, referee: asst.id, promoted: true, assistant: true });
+      return asst;
+    }
+  }
   const fourth = s.actors[m.officials.fourth], side = { x: fourth?.x ?? 0, y: fourth?.y ?? -26 };
   const res = reserve(w, side);
   const up = fit(w, fourth) ? fourth : res;
@@ -549,7 +561,13 @@ function stepReferee(w: World): void {
   // official puts his board down and walks on (the match walks him to the body and restarts it: authority.ts).
   if (f.fsRefKilled) {
     if (m.halted !== "ref_killed" || refFit(w) || !inPlay(w)) f.fsRefKilled = 0;
-    else if (tick - f.fsRefKilled >= 60 * 3.5) { f.fsRefKilled = 0; if (!grozzRefs(w)) { f.fsRefGone = 0; replaceReferee(w); } }
+    else if (tick - f.fsRefKilled >= 60 * 3.5) {
+      f.fsRefKilled = 0;
+      // (Owner, 5 Dec: "If a referee is killed, the assistant referee becomes the new referee, who can also be killed. If
+      // he's killed: it's now every man for himself, there are no longer any rules in this match.")
+      if ((f.fsRefKills ?? 0) >= 2) { if (!f.fsAnarchy) { f.fsAnarchy = tick; f.fsRefGone = 0; w.bus.emit({ type: "anarchy", t: tick }); } }
+      else if (!grozzRefs(w)) { f.fsRefGone = 0; replaceReferee(w, true); }
+    }
   }
   if (!NO_REF_FLOW) return;
   if (f.fsAdminUntil && tick >= f.fsAdminUntil) { f.fsAdminUntil = 0; if (m.halted === "administrators") matchfx.resume(w); }
@@ -645,7 +663,7 @@ export function stepStates(w: World): void {
   stepReferee(w);
   stepBias(w);
   // Nothing written, nothing derived, nothing to tell the match: the usual case, and it costs next to nothing.
-  if (!st.fstates?.length && !st.mstates?.length && !st.vstates?.length) { const sm = scriptMods(w, null); if (sm || m.mods) setMods(w, sm); return; }
+  if (!st.fstates?.length && !st.mstates?.length && !st.vstates?.length) { const sm = storyMods(w, scriptMods(w, null)); if (sm || m.mods) setMods(w, sm); return; }
 
   let c = ctxOf(w);
   const live = m.phase === "live" && m.period <= 4;
@@ -684,5 +702,5 @@ export function stepStates(w: World): void {
   }
   // Their own lot have started to wonder about the big lad.
   if (c.plays !== -1 && (st.flags.pcOwnGoals ?? 0) >= 2 && !st.flags.fsSuspect) { st.flags.fsSuspect = s.tick; w.bus.emit({ type: "sabotage_suspected", t: s.tick, team: c.plays, tolerated: cs.some((x) => x.id === "tolerated") }); }
-  setMods(w, scriptMods(w, modsOf(w, c, cs)));
+  setMods(w, storyMods(w, scriptMods(w, modsOf(w, c, cs))));
 }

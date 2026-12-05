@@ -204,7 +204,9 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_ref_distracted": return { key: "ref_distracted", rank: 3, who: m.officials.referee };
     case "fb_ref_down": return e.card ? null : { key: "ref_down", rank: 4, weird: 1, who: m.officials.referee };
     // (Over the body of the last one, authority.ts refKilled: he has to take the whistle off him first.)
-    case "fb_ref_replaced": return { key: "ref_replaced", say: m.refKilled ? "ref_replaced_dead" : undefined, rank: 4, weird: 1, who: e.referee };
+    // (The linesman, with the first one dead: owner, 5 Dec. He has dropped the flag for the whistle.)
+    case "fb_ref_replaced": if (m.officials.assistants.includes(e.referee) && (w.state.stadium?.flags.fsRefKills ?? 0) >= 1) return { key: "ref_assistant", rank: 5, weird: 2, who: e.referee };
+      return { key: "ref_replaced", say: m.refKilled ? "ref_replaced_dead" : undefined, rank: 4, weird: 1, who: e.referee };
     // The card held up to a man with a blade, or on the KILL talk, who isn't going (authority.ts defies).
     // (The bent referee's red to one of the side he's paid for: out of the wrong pocket. Stadium/script.ts.)
     case "fb_ref_defied": return { key: "ref_defied", say: w.state.actors[e.on]?.off?.bent?.team === e.team ? "ref_defied_bent" : e.blade ? "ref_defied_blade" : undefined, rank: 5, weird: 2, who: e.by };
@@ -254,6 +256,12 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_trampoline": return { key: "trampoline", rank: 3, p: 0.35, weird: 1, who: e.by };
     case "prep_seen": return (e.team === 0 || e.team === 1) ? { key: `pr_${e.machine === "springs" ? "springs" : e.machine === "party" ? "party" : e.kind}_${side(e.team)}`, rank: 3, weird: 1 } : null;
     // ---- From the stadium round the match. ----
+    // The match as a story (stadium/story.ts): Portugal's manager at the second ball, and his own men at the third.
+    case "story_pleas": return { key: "pleas", rank: 4, weird: 1 };
+    case "story_mutiny": return { key: "mutiny", rank: 5, weird: 2, who: e.by };
+    case "story_mutiny_done": return { key: "mutiny_done", rank: 5, weird: 2, who: e.by };
+    // Two referees dead: no rules at all from here to the final whistle (fstates.ts).
+    case "anarchy": return { key: "anarchy", rank: 5, weird: 2 };
     case "noref": return e.on ? { key: "noref_on", rank: 5, weird: 2 } : { key: "noref_off", rank: 5 };
     case "fstate_seen": return e.id === "biased" ? { key: "st_biased", rank: 3, weird: 1 } : STATES.has(e.id) && (e.team === 0 || e.team === 1) ? { key: `st_${e.id}_${side(e.team)}`, rank: 3, weird: 1 } : null;
     // A side that drank something: men on their knees on the grass, in waves (fstates.ts). The first man, the back

@@ -311,7 +311,7 @@ export function stepMatch(w: World): void {
         // With no referee there is nobody to blow for time. They play on until somebody takes charge.
         // (Nor while the side that must win it doesn't lead at the end: stadium/script.ts. Owner, 5 Dec.)
         const mw = m.mods?.mustWin, owed = mw !== undefined && m.period >= 2 && m.score[mw] <= m.score[1 - mw];
-        if ((safe || over > 7) && !(m.mods && m.mods.lawless) && !owed) endPeriod(w, m);
+        if ((safe || over > 7) && !(m.mods && m.mods.lawless && !m.mods.anarchy) && !owed) endPeriod(w, m);
       }
     }
   }

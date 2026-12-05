@@ -1,4 +1,5 @@
 // A match day at one stadium: setting it up, running it, and the checkpoints.
+import { stepStory } from "./story";
 import { installDoors } from "./doors";
 import { dispatch } from "../core/verbs";
 import { turnstileNear } from "./rules";
@@ -98,7 +99,9 @@ export const HALFTIME_SECONDS = 150;
  *  because the half-time water is drunk 70 s before the restart (rules.ts), the kit man goes through the shorts 45 s
  *  in (scheme_drugs.ts) and the sides come back out with 30 s left (npc.ts); sat watching, it is skipped anyway.
  *  The older tests keep the old length. */
-const halfSecs = () => (PACE.calm ? 240 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 75 : HALFTIME_SECONDS);
+// (5 Dec, the redesign: "matches should not take any longer than 5-6 real minutes". Two and a half minutes a half, the
+//  break skipped once he's sat down: five and a half with the stoppages.)
+const halfSecs = () => (PACE.calm ? 150 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 75 : HALFTIME_SECONDS);
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
   if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installLech(); installLure(); installGuide(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
@@ -524,6 +527,7 @@ function stepInner(g: Game): void {
   stepMissions(w);
   stepStates(w);
   stepScript(w);
+  stepStory(w);
   stepBalls(w);
   stepPrep(w);
   stepDeadpan(w);

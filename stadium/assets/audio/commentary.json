@@ -1852,6 +1852,30 @@
   "bent_red_keeper": [
    "A: And the goalkeeper, last of all. Sent off for handball. | B: He's the goalkeeper. It's his job. Well. It was his job.",
    "A: And now the keeper. Red card, for handball. He's the keeper. | B: Picked it up in his own area. With his hands. Bang to rights."
+  ],
+  "ref_assistant": [
+   "A: The linesman! He's dropped his flag, he's run on, he's picked up the whistle. | B: Off the body. He's wiped it. He's blown it. He is the referee now, God help him.",
+   "[1] A: And it's the assistant who steps up. Promoted on the field of play. | B: Thirty seconds ago he was running up and down the side with a flag. Now he's in charge of a murder scene.",
+   "[2] A: New referee. The lino. He's looking at the man who did it. | B: And the man who did it is looking at him. I wouldn't, son. I really wouldn't."
+  ],
+  "anarchy": [
+   "A: He's killed him. He's killed the second referee. | B: Then that's it. There's nobody left to referee it. It's every man for himself. There are no rules in this match any more.",
+   "[1] A: Two referees, both dead, and we're not at full time. | B: No rules. None. Anything goes now, and I mean anything. I've never said that on air before.",
+   "[2] A: No referee, no assistant, nobody. | B: Which means, technically, that nothing that happens from here on is a foul. Lord help us."
+  ],
+  "pleas": [
+   "A: Listen to the Portugal manager. He's screaming at them. | B: \"Don't touch it, it's a trick.\" He's seen one of these before. He's seen the last one.",
+   "[1] A: Rui Tremoço is beside himself on the touchline. | B: He's pointing at the ball. He's pointing at England. He's doing a sort of mime of an explosion. Lovely mime.",
+   "[2] A: The manager is begging them. Actually begging. | B: On his knees in the technical area. That's not in the coaching manual. Or it's the last page."
+  ],
+  "mutiny": [
+   "A: Hang on. The Portugal players are walking towards their own manager. | B: That isn't to shake his hand. Oh, no. No. It's a mutiny! It's a mutiny on the touchline!",
+   "[1] A: They're not listening to him any more. They're going for him! | B: It's a mutiny. Captain Bligh in a quilted coat. They've had enough of the tactics.",
+   "[2] A: Three of his own players, and they're not there for a team talk. | B: I have never seen a dressing room lost so literally."
+  ],
+  "mutiny_done": [
+   "A: And the Portugal manager is dead. Killed by his own players. | B: The board will be meeting in the morning. I think we can say his position is now untenable.",
+   "[1] A: Rui Tremoço lies dead in the technical area. | B: He told them. He told them it was a trick. Nobody listens to the manager. Nobody ever listens to the manager."
   ]
  },
  "tags": {

@@ -281,6 +281,9 @@ export interface MatchMods {
   var?: { team: TeamIdx; ids: Id[] | null }[];
   /** Nobody is refereeing: 0 no, otherwise how far it has gone (up to 1). Fouls aren't judged, goals wait. */
   lawless: number;
+  /** No rules at all (owner, 5 Dec: the referee killed, then the assistant who took over): nothing is judged, but a goal
+   *  is a goal (there is nobody to say otherwise) and time is time (the stadium clock, not a whistle). stadium/fstates.ts. */
+  anarchy?: boolean;
   /** Added to how seriously the referee takes a foul by each side (negative: waved away). */
   card: [number, number];
   /** How much of each side's fouling the referee chooses to see (1 = as normal). */

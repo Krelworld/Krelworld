@@ -226,7 +226,7 @@ function ruleGoal(w: World, m: MatchState, c: Candidate): boolean {
   const s = w.state, tick = s.tick, rng = s.rng.match;
   const ref = s.actors[m.officials.referee];
   let by = ref;
-  if (m.mods && m.mods.lawless) {
+  if (m.mods && m.mods.lawless && !m.mods.anarchy) {
     // No recognised referee at all. The ball's in the net and everybody saw it, but nobody can give it: the
     // goal goes on a list for whoever takes charge next, and they kick off again among themselves.
     (m.unrecognised ??= []).push(c);
@@ -234,7 +234,7 @@ function ruleGoal(w: World, m: MatchState, c: Candidate): boolean {
     m.next = { type: "kickoff", team: other(c.team), x: 0, y: 0 };
     return true;
   }
-  if (!available(ref, tick)) {
+  if (!m.mods?.anarchy && !available(ref, tick)) {
     // Nobody in charge. After a while the fourth official takes it upon himself.
     if (tick < c.t + 240) return false;
     by = s.actors[m.officials.fourth];

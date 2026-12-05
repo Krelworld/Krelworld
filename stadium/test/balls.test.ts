@@ -599,9 +599,11 @@ test("every ball in every role", () => calm(() => {
         const sec = m.second;
         if (sec && sec.goalAt === undefined) { at(pc, { x: sec.x - 0.6, y: sec.y }); pc.downUntil = 0; sec.owner = null; sec.vx = sec.vy = 0; assert.equal(kickSecond(w, pc.id, 1, 0, 12), true); }
       }
+      // (The decoy stays on after its goal until England have had theirs with the real one: up to 45 s. Owner, 5 Dec.)
+      const lim = kind === "decoy" ? 50 : 30;
       let clean = false;
-      for (let i = 0; i < 60 * 30 && !clean; i++) { stepGame(g); clean = ballsClean(w).length === 0; }
-      assert.deepEqual(ballsClean(w), [], `${label}: clean within 30 s`);
+      for (let i = 0; i < 60 * lim && !clean; i++) { stepGame(g); clean = ballsClean(w).length === 0; }
+      assert.deepEqual(ballsClean(w), [], `${label}: clean within ${lim} s`);
       if (pc.fb) assert.equal(pc.fb.status, "playing", `${label}: never removed`);
       pc.downUntil = 0; delete pc.knock; delete pc.heldBy;
     }

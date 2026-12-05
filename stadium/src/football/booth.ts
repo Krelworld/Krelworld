@@ -85,7 +85,7 @@ const FALLBACK: Record<string, string> = {
 const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
 /** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
 const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
-const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 20, FILLERS = 12, NEWS_AFTER = 13;
+const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;
 
 interface Waiting extends Cue { at: number; until: number; again?: boolean }
 
@@ -199,7 +199,7 @@ export class Booth {
         const k = news().find((x) => !this.newsSaid.has(x) && !!this.bank.lines[x]?.length);
         if (k) { this.newsSaid.add(k); this.fillAt = now; this.cue({ key: k, rank: 0 }, now); return; }
       }
-      if (live && this.fillers < FILLERS && quiet > FILLER_AFTER + this.fillers * 8 && now - this.incidentAt > 20) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
+      if (live && this.fillers < FILLERS && quiet > FILLER_AFTER + this.fillers * 2 && now - this.incidentAt > 16) { this.fillAt = now; this.fillers++; this.cue({ key: "filler", rank: 0 }, now); }
       return;
     }
     this.queue = this.queue.filter((q) => q !== top);
@@ -242,6 +242,9 @@ export class Booth {
     if (this.noRef && !ABOUT_REF.test(key)) free = free.filter((x) => !x.utts.some((u) => LIVING_REF.test(u.text)));
     // Routine talk heard in the last match or two is not worth saying again: let it go by.
     if (rank <= 1) { const lately = new Set(this.recent.slice(-HEARD_LATELY)); free = free.filter((x) => !lately.has(x.id)); }
+    // ("Another head stoved in!" was the first killing of the match: the tier goes by how strange the afternoon is,
+    // not by how many of these there have been. Critic, 5 Dec.) Nothing that says "another" before the first.
+    if (!this.log.some((l) => l.key === key && l.said !== undefined)) { const fresh = free.filter((x) => !/^(another|again)\b/i.test(x.utts[0]?.text ?? "")); if (fresh.length) free = fresh; }
     if (!free.length) { const f = FALLBACK[key]; return f && hops < 2 && rank >= 2 ? this.choose(f, rank, hops + 1) : null; }
     const t = this.tier, fit = free.filter((x) => x.tier <= t);
     let pool = fit.length ? fit : free.filter((x) => x.tier === Math.min(...free.map((y) => y.tier)));

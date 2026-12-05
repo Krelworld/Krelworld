@@ -28,12 +28,15 @@ import type { Action, Actor, Item } from "../core/types";
 import { possibleVerbs } from "../core/verbs";
 import type { World } from "../core/world";
 import { areaAt, dogPost, PACE, SPOTS, VENUE } from "./layout";
-import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS } from "./rules";
+import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS, SENDOFF_REACH } from "./rules";
 import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
 import { grudge, looNear } from "./social";
 import { tellsFor } from "./belief";
 import { holeState, inCubicle, knifeOn } from "./gloryhole";
+
+/** Who the referee's "Send off" button names, kept while he stays within reach (`SENDOFF_REACH`, rules.ts). */
+const SENDOFF_PICK = new WeakMap<World, string>();
 
 export interface Option {
   label: string;
@@ -260,8 +263,12 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
 
   // Dressed as the referee, on the pitch: make some decisions.
   if (roleCan(appearance(s, pc).role, "rule") && areaAt(pc.x, pc.y).pitch) {
-    const opp = Object.values(s.actors).filter((a) => a.fb?.team === 1 && a.fb.status === "playing" && Math.hypot(a.x - pc.x, a.y - pc.y) < 7)
-      .sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0];
+    // (The same man while he stays within reach: the button changed its name seven times in seventy seconds and
+    // came and went, as whoever was nearest changed. Audit and critic, 5 Dec.)
+    const inReach = (a: Actor | undefined) => !!a && a.fb?.team === 1 && a.fb.status === "playing" && Math.hypot(a.x - pc.x, a.y - pc.y) < SENDOFF_REACH;
+    const kept = s.actors[SENDOFF_PICK.get(w) ?? ""];
+    const opp = inReach(kept) ? kept : Object.values(s.actors).filter(inReach).sort((p, q) => Math.hypot(p.x - pc.x, p.y - pc.y) - Math.hypot(q.x - pc.x, q.y - pc.y))[0];
+    if (opp) SENDOFF_PICK.set(w, opp.id);
     push("Award England a penalty", 60, { verb: "rule", ...base, arg: "penalty" });
     if (opp) push(`Send off ${opp.name}`, 58, { verb: "rule", ...base, arg: "sendoff", target: { k: "actor", id: opp.id } });
     push("Disallow their goal", 62, { verb: "rule", ...base, arg: "disallow" });

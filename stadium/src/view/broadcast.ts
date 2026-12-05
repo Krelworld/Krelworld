@@ -208,7 +208,9 @@ export class Broadcast {
     const goal = e.type === "fb_goal" && GOAL.test(k), plan = this.plan;
     // (The paid referee booking the body he has just made, over the stamp's own shot on the same spot; one of ours off
     // to the VAR room, over the shot of what VAR is looking at: those two take the picture whatever is on.)
-    const over = k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied";
+    // (And VAR's look at a killing, once whatever is on has been up a moment: a second killing's shot held the picture
+    // and the look waited, timed out, and the lines and the referee at the monitor were never seen. Critic, 5 Dec.)
+    const over = k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
     if (plan && !goal && !over && (mine(e.by) || mine(e.on) || mine(who))) {
       // VAR on it: the body, the man who did it (if he has gone off somewhere), the body again, for the whole look;
       // the verdict over the body. The same shot carries on. (Critic, 3 Dec: "15-20 s of a static wide shot with the
@@ -269,7 +271,13 @@ export class Broadcast {
       // (The slide and the pile-on close: at 13 m they were 25-pixel men. Critic, 5 Dec.)
       if (ours) parts.push({ who, span: 9.5, ms: 3800 }, { at: stand, span: 21 * wide, ms: 1500 });
       // (Theirs: the scorer, and England's keeper picking it out; no stand of ours is jumping.)
-      else { parts.push({ who, span: 13, ms: 2600 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1600 }); }
+      // (On a point by him held inside the pitch: following him as he went for the ball behind the goal, the picture was
+      // the concourse behind the stand. Critic, 5 Dec.)
+      else {
+        parts.push({ who, span: 13, ms: 2600 });
+        const g = w.state.actors[keeper(0) ?? ""];
+        if (g) parts.push({ at: { x: Math.max(-HL + 4, Math.min(HL - 4, g.x)), y: Math.max(-HW + 3, Math.min(HW - 3, g.y)) }, span: 12, ms: 1600 });
+      }
     }
     // The card held up to a man with a blade who isn't going (authority.ts defies): the referee with it up, then the man
     // coming; the killing has its own shot (the stabbing's, the stamp's).

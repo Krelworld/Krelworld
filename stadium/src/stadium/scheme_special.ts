@@ -382,7 +382,7 @@ const ARMS: [string, string, string][] = [
   ["hammer", "hammer", "Down on the head: most don't get up."],
   ["wrench", "wrench", "Across the skull: half of them don't get up."],
   ["brick", "brick", "Into the face: some don't get up."],
-  ["corner_flag", "corner flag", "Run through on the pole, most of them."],
+  ["corner_flag", "flag", "Run through on the pole, most of them."], // ("Give him the corner" read as a corner kick, cut short. Critic, 5 Dec.)
   ["bottle", "bottle", "Smashed over a head, once."],
   ["pint_glass", "pint glass", "Glassed in the face, once."],
   ["chair", "chair", "Broken over somebody, once."],

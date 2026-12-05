@@ -353,7 +353,7 @@ test("three lines and a knife: give it him and, in play, he stabs one of theirs 
 });
 
 // Owner, 4 Dec: "allow footballers to be given any weapon, each with its own attack animation".
-for (const [def, label] of [["hammer", "Give him the hammer"], ["bottle", "Give him the bottle"], ["corner_flag", "Give him the corner flag"]] as const) {
+for (const [def, label] of [["hammer", "Give him the hammer"], ["bottle", "Give him the bottle"], ["corner_flag", "Give him the flag"]] as const) {
   test(`three lines and a ${def}: give it him and he goes at one of theirs with it, his own way`, () => {
     setPace({ kickoffAt: 20, calm: true });
     try {

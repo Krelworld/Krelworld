@@ -63,7 +63,7 @@
   },
   {
    "do": "eval",
-   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{const o=sc.opts.find(o=>o.label==='Give him the corner flag');if(o){clearInterval(iv);sc.run(o);r('ran '+o.label+' hand='+sc.s.items[sc.s.actors[window.__t].hand]?.def)}else if(++n>40){clearInterval(iv);r('NO OPTION: '+sc.opts.map(o=>o.label).join(' | '))}},100)})",
+   "js": "return new Promise(r=>{let n=0;const iv=setInterval(()=>{const o=sc.opts.find(o=>o.label==='Give him the flag');if(o){clearInterval(iv);sc.run(o);r('ran '+o.label+' hand='+sc.s.items[sc.s.actors[window.__t].hand]?.def)}else if(++n>40){clearInterval(iv);r('NO OPTION: '+sc.opts.map(o=>o.label).join(' | '))}},100)})",
    "ms": 300
   },
   {

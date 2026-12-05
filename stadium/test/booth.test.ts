@@ -128,7 +128,8 @@ test("the broadcast camera: one shot at a time, only a higher rank replaces it, 
   assert.ok(Math.hypot(s.x - opp.x, s.y - opp.y) < 0.01, `their scorer: ${JSON.stringify(s)} ${opp.x},${opp.y} ${JSON.stringify(bc.shown.slice(-2))}`);
   s = bc.frame(w, 9000 + 1700 + 2700, true)!;
   const gk = Object.values(w.state.actors).find((a) => a.fb?.team === 0 && a.fb.role === "GK")!;
-  assert.ok(Math.hypot(s.x - gk.x, s.y - gk.y) < 0.01);
+  // (On him, held inside the pitch: Critic, 5 Dec, the concourse behind the stand when he went for the ball.)
+  assert.ok(Math.hypot(s.x - Math.max(-HL + 4, Math.min(HL - 4, gk.x)), s.y - Math.max(-HW + 3, Math.min(HW - 3, gk.y))) < 0.01, "then England's keeper");
   assert.equal(bc.shown.filter((x) => !x.more).length, 3);
   // The card held up to a man who isn't going: the referee with it up, then the man; and the killing takes it over.
   const ref = m.officials.referee;

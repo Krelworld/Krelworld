@@ -31,6 +31,9 @@ import { schemeState } from "./schemes";
 import { mobReferee, sentOffRage } from "./refmode";
 import { pending, setState } from "./fstates";
 
+/** How far off the referee (Grozz) can send a man off from. */
+export const SENDOFF_REACH = 12;
+
 export const SHOPS: Record<string, { name: string; stock: Record<string, number> }> = {
   ticket: { name: "Ticket office", stock: { ticket: 60 } },
   merch: { name: "Merchandise stall", stock: { shirt_por: 45, shirt_eng: 45, mask: 8 } },
@@ -417,7 +420,7 @@ export function installRules(): void {
       if (!roleCan(appearance(w.state, actor).role, "rule")) return "you don't look like a referee";
       if (!areaAt(actor.x, actor.y).pitch) return "get on the pitch first";
       const kind = act.arg;
-      if (kind === "sendoff") { const t = targetActor(w, act); if (!t?.fb || t.fb.status !== "playing" || !near(actor, t, 7)) return "nobody close enough to send off"; }
+      if (kind === "sendoff") { const t = targetActor(w, act); if (!t?.fb || t.fb.status !== "playing" || !near(actor, t, SENDOFF_REACH)) return "nobody close enough to send off"; }
       if (kind === "disallow" && !pending(w)[1] && !(w.state.stadium!.flags.lastOppGoal && w.state.tick - w.state.stadium!.flags.lastOppGoal < 60 * 40)) return "no goal to disallow";
       if (kind === "give" && !pending(w)[0]) return "no goal to give";
       // (Whenever he likes: owner, 4 Dec, "half time whistle and full time whistle, which you can blow prematurely".)

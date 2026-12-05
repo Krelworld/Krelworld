@@ -1234,7 +1234,7 @@ export class StadiumScene extends Phaser.Scene {
         // Down England's pipe: a clank all the way, and the line says where it went.
         a.play("whoosh", 0.5, { rate: 0.6 }); this.buzz(20);
         const to = s.actors[e.to];
-        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has a ${(ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase()} now.`, 4500);
+        this.hint(`Down the pipe it goes. ${to ? personName(to) : "One of England's"} has a ${(ITEM_DEFS[e.def]?.name ?? "weapon").toLowerCase()} now.`, 4500, true);
         break;
       }
       case "special_armed": {
@@ -2427,7 +2427,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Told once what a raised guard means (the "blocked" event). */
   private toldGuard = false;
   /** An urgent hint is up till then: ordinary ones wait their turn. */
-  private hintHold = 0;
+  hintHold = 0;
   fixHinted = false;
   scoped = false;
   scopeOwnFp = false;
@@ -8479,7 +8479,7 @@ export class StadiumScene extends Phaser.Scene {
     if ((this.streakOn() || this.finale.on) && tries < 40) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     // (Nor over a hint in the same slot: one piece of writing at a time. A tick landed on "Down the pipe it goes",
     // critic film 5 Dec. It waits for the hint to go.)
-    if (!$("hint").hidden && tries < 8) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
+    if ((!$("hint").hidden || performance.now() < this.hintHold) && tries < 8) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     const el = document.createElement("div");
     el.className = "ticked"; el.textContent = text;
     $("app").appendChild(el);

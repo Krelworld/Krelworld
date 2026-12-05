@@ -3,7 +3,7 @@
 **Deployed 4 Dec, 11:43 UTC, on the owner's word ("Deploy, and then work on the things which you didn't get done"): Build 2026-12-04 11:43 UTC (packs `2ccfec15bb`), WP8i and WP8j (the first two sections below). Main branch fast-forwarded. 27 fast test files pass; slow suites not run; no sourcemaps uploaded (no Sentry CLI). Awaiting the owner's phone.** **Deployed 4 Dec, 01:33 UTC, on the owner's word ("Deploy"): Build 2026-12-04 01:33 UTC (packs `22a022d690`), WP8h, the still-open leftovers of both sessions (see "The still-open leftovers" section), on top of the build below. Main branch fast-forwarded. No sourcemaps uploaded. Awaiting the owner's phone.** **Deployed 3 Dec, 22:21 UTC, on the owner's word ("Okay done. Deploy"): Build 2026-12-03 22:21 UTC (packs `295f5c4f3e`), one build from the merge of this branch with the other session's (`claude/playability-intuition-audit-1i595l`: the audit's rulings, WP8f, and the face hints, WP8e) and the critic's leftovers (WP8g). Before deploying, on the merged code: all 27 fast test files pass, the six stress runs pass, and `dead-restart`, `two-speakers`, `wipeout`, `dressing-room` and `face-hints` played on an emulated iPhone 13 with 0 page errors (looked at; nothing heard). The two slow suites were last run on each side before the merge (stadium 73, new 36), not on the merge. No sourcemaps uploaded. Main branch fast-forwarded. Everything below marked NOT merged or NOT deployed is now both.** **Updated 3 Dec 2026, last thing: everything below is merged into the main branch and **deployed on the owner's word as the first build called Quest of Glory: Build 2026-12-03 17:24 UTC (packs `35d1bad5f5`)**, awaiting his phone. Where any section below says NOT deployed or not merged, it now is. No sourcemaps were uploaded for this build (the Sentry CLI is not installed here), so stacks from it in Sentry are minified. WP8d (the end of him as a GTA-style card instead of the front page, saves, Quick start, footage on the news, the crowd's lip and the death screams; no front page at full time either) is the first section. Before that, 3 Dec, night: WP8c (the start of a match, the critic's leftovers, and the owner's atrocities: head stamps, carrying on at a body, VAR finding no law) is on the work branch, not deployed (first two sections). Earlier 3 Dec: the overhaul after the owner's deep-research report, his six notes on it and his second round of five, are on the work branch, not deployed (next three sections). Before that, 2 Dec, late: after work package 8, a day of the owner's phone notes was built on top of it (health and loot, the controls and clutter pass, maiming, the Preparation Centre moved into the ground, the pub's waste vat). All of that, with knife work and hard throws, is on the main branch and **deployed on the owner's word: Build 2026-12-02 23:22 UTC (packs `3c9d23e728`)**, awaiting his phone. Where a section below says NOT deployed, it now is.** Update this file at the end of every package.
 
 
-## WP8p: the match made worth watching (5 Dec; work branch; NOT deployed yet)
+## WP8p: the match made worth watching (5 Dec; DEPLOYED, see below)
 
 **Owner, 5 Dec:** "continue on the other work"; the match fun audit approved ("Ok": build the best, film, deploy,
 send him the list to veto). The audit (`scratchpad match-fun-audit.md`, 14 proposals) found a clean match a
@@ -12,7 +12,7 @@ screensaver: a fixed 34 m view, a 3 px ball, 79% of 1x time with no line in the 
 Built by the lead session and two helpers (worktree branches merged: VAR, stretchers). Emulated phone only
 (iPhone 13 size, 3D); nothing heard; nothing on a real device.
 
-- **The booth fills the silence with the day** (`booth.ts` `FILLER_AFTER` 20, `FILLERS` 12, `NEWS_AFTER` 13;
+- **The booth fills the silence with the day** (`booth.ts` `FILLER_AFTER` 16, `FILLERS` 18, `NEWS_AFTER` 13;
   `boothView.ts` passes `digest(w).facts`): in a lull it reads what Grozz did around the ground (`news_*`: alarm,
   flares, breach, drinks, dog, mauled, bus, face, killed one/many, glass, riot, milk, ejected, player arrested,
   exploding ball, streak), else sponsor reads, Scronson, Lenny, the fourth official. Filmed: fillers every 23-67 s
@@ -44,6 +44,16 @@ Built by the lead session and two helpers (worktree branches merged: VAR, stretc
 Tests (one file at a time): stretcher, booth, broadcast, football, special, refkill, aftermath, atrocity, blades,
 refmode, scrapper, streak, varraid pass. **`balls` "an untouched match is the same match" fails, and fails the same
 on the deployed commit `d55ec82d`: not this package's; open.** 2,336 utterances recorded (~7k characters today).
+
+**Critic (Opus medium standing in for Fable; two rounds; `CRITIC_LOG.md` 5 Dec).** Fixed after round 2 and refilmed:
+VAR's look takes the picture from another killing's shot (`broadcast.ts` `over`, var_conduct after 1.5 s, not when
+it's the same men); fillers every 23-31 s; the send-off button keeps its man within `SENDOFF_REACH` 12 m
+(`context.ts SENDOFF_PICK`, `rules.ts`); no "Another..." before the first (`booth.ts choose`); "Give him the flag"
+(`scheme_special.ts`); the keeper shot after their goal on a point inside the pitch (it showed the concourse).
+**Open majors from the critic:** F1 the camera late to killings and the FIXED toast before the picture; F2 doping
+makes corpses but no goals; F3 in referee mode the penalty is taken off screen; F4 the send-off fight's attacker off
+screen and a white flash on Grozz. Minors open: F8 the half-time call over the screen; F9 the caption over the gore;
+F11 an ambiguous figure in black; the referee bar dropping to two buttons.
 
 Not built from the audit (for the owner to veto or choose): 8 Portugal "terrified"; 9 a longer invasion; 10 seat
 actions; 11 face props; 12 a half-time studio; 13 referee-mode procedure.

@@ -29,10 +29,10 @@ interface Part { who?: string; with?: string; at?: { x: number; y: number }; spa
  *  (0 to 1) from `span` to the ordinary width. */
 export interface Shot { x: number; y: number; span: number; out?: number }
 /** `slow`: the speed is down for this shot until then (0: it is not). */
-interface Plan { rank: Rank; parts: Part[]; i: number; until: number; key: string; from: number; men: string[]; cap: string; slow: number }
+interface Plan { rank: Rank; parts: Part[]; i: number; until: number; key: string; from: number; men: string[]; cap: string; slow: number; fits?: RegExp }
 /** What one man does to another, for the camera: who, whether it's a killing, whether the speed comes down for it,
  *  how long it's held, and its caption. */
-interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: number; cap: string }
+interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: number; cap: string; fits: RegExp }
 
 /** The run-up is given up on after this long with no blow (he gives it up himself after six seconds, ai.ts). */
 const RUN_MS = 6200;
@@ -61,7 +61,7 @@ function blowOf(e: GameEvent, w: World): Blow | null {
   if (!by || !on) return null;
   if (e.type === "fb_stabbed") {
     const cap = e.how === "throat" ? `${by} CUTS ${on}'S THROAT` : e.how === "gut" ? `${by} GUTS ${on}` : e.how === "behead" ? `${by} CUTS ${on}'S HEAD OFF` : e.how === "skull" ? `${by} CAVES IN ${on}'S HEAD` : e.how === "impale" ? `${by} RUNS ${on} THROUGH WITH THE CORNER FLAG` : `${by} STABS ${on}`;
-    return { by: e.by, on: e.on, kill: true, slow: true, hold: e.stays ? 9800 : 5200, cap };
+    return { by: e.by, on: e.on, kill: true, slow: true, hold: e.stays ? 9800 : 5200, cap, fits: /^(stabbed|after_kill|ref_killed)/ };
   }
   if (e.type === "fb_assault") {
     // (A blade: the stabbing is said straight after, by fb_stabbed.)
@@ -69,11 +69,15 @@ function blowOf(e: GameEvent, w: World): Blow | null {
     // (A weapon by name: what he hit him with is the story.)
     const what = String(e.item ?? "").replace("_", " ").toUpperCase();
     const verb = ({ punch: "PUNCHES", kick: "BOOTS", headbutt: "NUTS", glass: e.item === "pint_glass" ? "GLASSES" : "BOTTLES", club: `TAKES A ${what || "HAMMER"} TO`, swing: `TAKES A ${what || "CHAIR"} TO` } as Record<string, string>)[e.kind] ?? "HITS";
-    return { by: e.by, on: e.on, kill: false, slow: ref || !!e.referee, hold: ref ? 4200 : 3400, cap: `${by} ${verb} ${on}` };
+    return { by: e.by, on: e.on, kill: false, slow: ref || !!e.referee, hold: ref ? 4200 : 3400, cap: `${by} ${verb} ${on}`, fits: /^(assault|ref_down|ref_attack|ref_killed)/ };
   }
-  if (e.type === "fb_headstamp") return { by: e.by, on: e.on, kill: true, slow: true, hold: e.final ? 3800 : 3000, cap: `${by} STAMPS ON ${on}'S HEAD` };
-  return { by: e.by, on: e.on, kill: true, slow: true, hold: 3000, cap: `${by} CARVES UP ${on}` };
+  if (e.type === "fb_headstamp") return { by: e.by, on: e.on, kill: true, slow: true, hold: e.final ? 3800 : 3000, cap: `${by} STAMPS ON ${on}'S HEAD`, fits: /^(stamp|ref_stamp|after_kill)/ };
+  return { by: e.by, on: e.on, kill: true, slow: true, hold: 3000, cap: `${by} CARVES UP ${on}`, fits: /^mutilate/ };
 }
+/** Which commentary lines may be written under a caption: those about the same thing. (Critic, 5 Dec: "SHAWCROSS
+ *  PUNCHES LEANDRO" over "A dropped ball. Next to the last referee"; the line is still said, not written.) */
+const CAP_FITS: [RegExp, RegExp][] = [[GOAL, /^(goal|og_|pen_in|fluke)/], [CARD, /^(yellow|red|second|dissent|bent_|ref_defied)/]];
+const fitsOf = (key: string) => CAP_FITS.find(([k]) => k.test(key))?.[1];
 /** The caption under a card or a goal: who. */
 function capOf(e: GameEvent, w: World, key: string): string {
   const m = w.state.match, n = nm(w, e.by);
@@ -165,6 +169,7 @@ export class Broadcast {
       p0.men = [...new Set([...p0.men, blow.by, blow.on])];
       // (The carving keeps the stabbing's caption: that says who and whom.)
       if (e.type !== "fb_mutilate" || !p0.cap) p0.cap = blow.cap;
+      p0.fits = p0.fits ? new RegExp(`${p0.fits.source}|${blow.fits.source}`) : blow.fits;
       if (first || p0.parts[p0.i].who !== blow.on) this.carry(w, now, blow.on, blow.by, 9, ms, e.type.slice(3));
       else p0.until = Math.max(p0.until, now + ms);
       if (e.type === "fb_assault") this.blowAt = now;
@@ -208,7 +213,7 @@ export class Broadcast {
       if (k === "var_conduct_end" && who) { plan.key = k; plan.cap = ""; plan.slow = 0; this.carry(w, now, who, typeof e.by === "string" ? e.by : undefined, 11, fast(3500), k); plan.until = now + fast(3500); return; }
       // The card for it: on the man it is shown to.
       if (CARD.test(k) && typeof e.by === "string" && w.state.actors[e.by]) {
-        plan.key = k; plan.cap = capOf(e, w, k) || plan.cap; plan.slow = 0;
+        plan.key = k; plan.cap = capOf(e, w, k) || plan.cap; plan.fits = fitsOf(k) ?? plan.fits; plan.slow = 0;
         this.carry(w, now, e.by, plan.men.find((id) => id !== e.by), 11, fast(/^(yellow|dissent_yellow)$/.test(k) ? 2400 : 3200), k);
         return;
       }
@@ -249,7 +254,8 @@ export class Broadcast {
       // (On the ball itself, close: from the edge of the box, a white ball in a white net was a few pixels at the frame's
       // edge. Film, 4 Dec.)
       parts.push({ at: { x: Math.sign(b.x || 1) * (HL + 0.6), y: b.y }, span: 5.5, ms: 1700 });
-      if (ours) parts.push({ who, span: 13, ms: 3500 }, { at: stand, span: 21 * wide, ms: 1500 });
+      // (The slide and the pile-on close: at 13 m they were 25-pixel men. Critic, 5 Dec.)
+      if (ours) parts.push({ who, span: 9.5, ms: 3800 }, { at: stand, span: 21 * wide, ms: 1500 });
       // (Theirs: the scorer, and England's keeper picking it out; no stand of ours is jumping.)
       else { parts.push({ who, span: 13, ms: 2600 }); const g = keeper(0); if (g) parts.push({ who: g, span: 12, ms: 1600 }); }
     }
@@ -307,6 +313,7 @@ export class Broadcast {
     if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;
     const men = blow ? [blow.by, blow.on] : /^var_conduct/.test(k) || k === "ref_charge" || k === "ref_defied" || CARD.test(k) ? [e.by, e.on].filter((x): x is string => typeof x === "string") : [];
     this.begin(now, c, ok, men, blow?.cap ?? capOf(e, w, k), slow);
+    this.plan!.fits = blow?.fits ?? fitsOf(k);
     if (k === "assault") this.blowAt = now;
     // (The card held up to him: over anything, but the blow that follows is the same shot carried on, ai.ts defying.)
     if (k === "ref_defied") this.plan!.rank = 4;
@@ -402,5 +409,7 @@ export class Broadcast {
   get slow(): boolean { return !!this.plan && this.clock < this.plan.slow; }
   /** The names under the shot (a lower third), while it is up: who did what to whom, who was carded, who scored. */
   get caption(): string { const p = this.plan; return p && !p.parts[p.i]?.run ? p.cap : ""; }
+  /** The commentary that belongs under the caption (by its key). */
+  get captionFits(): RegExp | undefined { return this.plan?.fits; }
   reset(): void { this.plan = null; this.back = null; this.late = null; this.at = null; this.cutFlag = false; }
 }

@@ -133,6 +133,34 @@ export class Stage3D {
     this.m4.makeRotationY(this.yaw).scale(this.tmp.set(w, 1, d)).setPosition(x + 0.03, 0.025, y + 0.02);
     this.blobs.setMatrixAt(this.blobN++, this.m4);
   }
+  /** The referee's card, held up over his head: drawn big, a card at its true size was invisible on a phone (critic,
+   *  5 Dec: "during the stand-off no red card can be seen"). */
+  private cardTex: Record<string, HTMLCanvasElement> = {};
+  card(x: number, y: number, red: boolean) {
+    const k = red ? "r" : "y";
+    let cv = this.cardTex[k];
+    if (!cv) {
+      const [c, g] = makeCanvas(10, 14);
+      g.fillStyle = "#111"; g.fillRect(0, 0, 10, 14); g.fillStyle = red ? "#e0201c" : "#ffd21a"; g.fillRect(1, 1, 8, 12);
+      g.fillStyle = "rgba(255,255,255,0.45)"; g.fillRect(2, 2, 2, 5);
+      cv = this.cardTex[k] = c;
+    }
+    this.bridge.upright(cv, x + 0.25, y, 2.05, 0.42, 0.58);
+  }
+  /** A corner flag stuck in a body on the ground, leaning, the flag at the top. */
+  private flagTex: Record<number, HTMLCanvasElement> = {};
+  flagIn(x: number, y: number, lean: number) {
+    let cv = this.flagTex[lean];
+    if (!cv) {
+      const [c, g] = makeCanvas(16, 24);
+      if (lean < 0) { g.translate(16, 0); g.scale(-1, 1); }
+      g.fillStyle = "#f4f2ea"; for (let i = 0; i < 20; i++) g.fillRect(3 + Math.round(i * 0.35), 23 - i, 2, 2);
+      g.fillStyle = "#e0201c"; g.fillRect(10, 2, 6, 5); g.fillStyle = "#ffd21a"; g.fillRect(10, 2, 3, 2); g.fillRect(13, 4, 3, 3);
+      g.fillStyle = "#7a0c0c"; g.fillRect(3, 19, 3, 4);
+      cv = this.flagTex[lean] = c;
+    }
+    this.bridge.upright(cv, x + lean * 0.35, y, 0.1, 1.1, 1.65);
+  }
   ball(x: number, y: number, z: number, d = 0.3) { this.bridge.upright(this.ballTex, x, y, z, d, d * STRETCH / STRETCH); this.blob(x, y, 1.5 * d + z * 0.05, 0.3); }
 
   /** In shade? A ray toward the sun against the big boxes. */

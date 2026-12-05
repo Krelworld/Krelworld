@@ -139,7 +139,7 @@ const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) |
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-interface TickerLine { text: string; src: string; big: boolean }
+interface TickerLine { text: string; src: string; big: boolean; key?: string }
 
 /** A PixelLab picture of an item, if there is one. */
 const ICONS = new Set(["rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
@@ -408,7 +408,7 @@ export class StadiumScene extends Phaser.Scene {
     for (const h of this.handovers) h.obj?.destroy(); this.handovers = [];
     for (const im of this.blades.values()) im.destroy(); this.blades.clear();
     for (const g of this.guts) g.spr.destroy(); this.guts = [];
-    for (const h of this.heads) h.destroy(); this.heads = [];
+    for (const h of this.heads) h.destroy(); this.heads = []; this.impaled.clear(); this.cardUp = null;
   }
   /** Heads off (fbKill), where they came to rest. */
   heads: Phaser.GameObjects.Sprite[] = [];
@@ -448,6 +448,8 @@ export class StadiumScene extends Phaser.Scene {
         this.spray(w2.x, w2.y, 1.0, dx, dy, 40, 3.4);
         for (let i = 1; i <= 5; i++) setTimeout(() => { const w3 = this.s.actors[e.on]; if (w3) this.spray(w3.x, w3.y, 0.9, dx, dy, Math.round(16 - i * 2), 2.2 - i * 0.3); }, i * 260);
         this.pools.push({ x: w2.x + dx * 0.5, y: w2.y + dy * 0.5, r: 0.1, max: 1.9, grow: 0.8 });
+        // (The flag stays in him, still flying: the commentary says so. Critic, 5 Dec: "plays over a body with no flag".)
+        this.impaled.set(w2.id, dx >= 0 ? 1 : -1);
       } else {
         a.play("flesh_rip", 0.5 + 0.5 * k, { rate: 0.7 }); a.play("head_splat", 0.4 + 0.4 * k, { rate: 0.8 });
         this.flyHead(w2, dx, dy);
@@ -463,7 +465,7 @@ export class StadiumScene extends Phaser.Scene {
     const body = this.spritePool.get(v.id), P = this.P;
     if (!body?.texture || body.texture.key === "__MISSING") { this.gibs(v.x, v.y, 6); return; }
     const fr = body.frame, cut = Math.round(fr.height * 0.36);
-    const h = this.add.sprite(0, 0, body.texture.key, fr.name).setCrop(0, 0, fr.width, cut).setOrigin(0.5, (cut * 0.6) / fr.height).setScale(body.scaleX, body.scaleY).setFlipX(body.flipX).setTint(body.tintTopLeft);
+    const h = this.add.sprite(0, 0, body.texture.key, fr.name).setCrop(0, 0, fr.width, cut).setOrigin(0.5, (cut * 0.6) / fr.height).setScale(body.scaleX * 1.5, body.scaleY * 1.5).setFlipX(body.flipX).setTint(body.tintTopLeft);
     const head = this.headOf(v), from = { x: v.x, y: v.y }, land = { x: v.x + dx * 2.6 + (Math.random() - 0.5), y: v.y + dy * 2.6 + (Math.random() - 0.5) };
     const t0 = performance.now(), T = 900, roll = 700, z0 = 1.6, spin = (Math.random() < 0.5 ? -1 : 1) * 720;
     this.heads.push(h); if (this.heads.length > 8) this.heads.shift()!.destroy();
@@ -2098,7 +2100,7 @@ export class StadiumScene extends Phaser.Scene {
     $("zoomBtn").textContent = this.zoomLabel();
     try { localStorage.setItem("kd-zoom3", String(this.zoomLevel)); } catch { /* ignore */ }
   }
-  zoomLabel(): string { const st = zoomSteps(), z = st[Math.min(this.zoomLevel, st.length - 1)] / st[0]; return `${+z.toFixed(2)}×`; }
+  zoomLabel(): string { const st = zoomSteps(), z = st[Math.min(this.zoomLevel, st.length - 1)] / st[0]; return `🔍${+z.toFixed(1)}`; }  // (Not "1×": beside the speed buttons it read as the speed. Critic, 5 Dec.)
   setZoom() { this.cameras.main.setZoom(this.targetZoom()); }
 
   // ---------- Frame ----------
@@ -4553,7 +4555,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
       if (this.broadcast.slow && this.speed > 1 && this.speed <= 4) this.dropSpeed(0);
       // The names under the shot: who did it to whom, who was carded, who scored (the ticker's own top row).
-      { const cap = this.broadcast.caption; if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapAt = performance.now(); this.renderTicker(); } }
+      { const cap = this.broadcast.caption; if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapFits = this.broadcast.captionFits; this.tvCapAt = performance.now(); this.renderTicker(); } }
     } else if (pc) {
       if (this.shotNow) { this.shotNow = null; this.broadcast.reset(); }
       if (this.tvCap) { this.tvCap = ""; this.renderTicker(); }
@@ -4825,6 +4827,11 @@ export class StadiumScene extends Phaser.Scene {
     const b = s.match!.ball;
     // (In the net it is drawn twice the size: a true-size ball behind the netting was eight pixels on a phone. Film, 5 Dec.)
     if (!ballsOwnBall(this)) st.ball(b.x, b.y, b.z, s.match!.phase === "goal_pause" && Math.abs(b.x) > HL ? 0.62 : 0.3);
+    // The card up: for a booking, a couple of seconds; to a man who won't go, until he goes or it is too late.
+    { const m = s.match!, df = m.defy && !m.defy.struck && s.tick < m.defy.until ? m.defy : null, now = performance.now();
+      const rf = s.actors[df ? df.on : this.cardUp && now < this.cardUp.until ? this.cardUp.ref : ""];
+      if (rf && !rf.dead && !rf.splat) st.card(rf.x, rf.y, df ? df.card !== "yellow" : !!this.cardUp?.red);
+      for (const [id, lean] of this.impaled) { const v = s.actors[id]; if (v) st.flagIn(v.x, v.y, lean); } }
     // Rain where the picture is, not where he is: a cut to a room indoors is dry.
     const cf = this.cine?.focus, ch = cf ? areaAt(cf.x, cf.y) : null;
     const wet = cf ? !!(ch?.outside || ch?.seats || ch?.pitch) && !inB(cf.x, cf.y) : this.outdoorsNow && !this.roomShown;
@@ -6435,18 +6442,18 @@ export class StadiumScene extends Phaser.Scene {
   lineTimer = 0;
   /** Take a source's line off the screen now (the commentator has been cut off). */
   clearLine(src: string): void { if (this.lines[0]?.src === src) { clearTimeout(this.lineTimer); this.lines = []; this.renderTicker(); } }
-  say(text: string, src: string, big: boolean, show = true, ms?: number) {
+  say(text: string, src: string, big: boolean, show = true, ms?: number, key?: string) {
     this.log.push({ text, src });
     if (this.log.length > 30) this.log.shift();
     if (!show) return;
     // (A small line is not shown over a fight: it is in the log. The fight film, 4 Dec, had the tannoy card, a bubble,
     // a toast and a popup on one frame.)
-    if (this.hands?.fighting) { const n = (this.hintWaits.get("say:" + text) ?? 0) + 1; this.hintWaits.set("say:" + text, n); if (big && n <= 6) setTimeout(() => this.say(text, src, big, show, ms), 1500); else this.hintWaits.delete("say:" + text); if (big && n <= 6) this.log.pop(); return; }
+    if (this.hands?.fighting) { const n = (this.hintWaits.get("say:" + text) ?? 0) + 1; this.hintWaits.set("say:" + text, n); if (big && n <= 6) setTimeout(() => this.say(text, src, big, show, ms, key), 1500); else this.hintWaits.delete("say:" + text); if (big && n <= 6) this.log.pop(); return; }
     this.hintWaits.delete("say:" + text);
     // A minor line never pushes a big one off the screen early.
     const cur = this.lines[0];
     if (cur?.big && !big && cur.src !== src && performance.now() < (this as any).lineShownAt + 2500) return;
-    this.lines = [{ text, src, big }];
+    this.lines = [{ text, src, big, key }];
     (this as any).lineShownAt = performance.now();
     this.renderTicker();
     clearTimeout(this.lineTimer);
@@ -6454,7 +6461,11 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** The broadcast's caption under a close shot (broadcast.ts): the names. It is the ticker's own top row, and the
    *  commentators' line goes under it without its tag, so the two are one piece of writing, not two. */
-  tvCap = ""; tvCapUp = ""; tvCapAt = 0;
+  tvCap = ""; tvCapUp = ""; tvCapAt = 0; tvCapFits: RegExp | undefined;
+  /** A card just shown (fb_foul with a card): who is holding it up, and till when. */
+  cardUp: { ref: string; red: boolean; until: number } | null = null;
+  /** Men with a corner flag through them, and which way it leans. */
+  impaled = new Map<string, number>();
   renderTicker() {
     const el = $("ticker");
     el.textContent = "";
@@ -6466,6 +6477,8 @@ export class StadiumScene extends Phaser.Scene {
       // (A line the commentators were already on when the caption came up is about something else: "GOAL · TRIPPETT"
       // over "VAR has looked at it" read as one thing. It goes on being said; it is not written under the names.)
       if (cap && l.src === "Commentary" && ((this as any).lineShownAt ?? 0) < this.tvCapAt - 500) return;
+      // (Nor one about another incident that starts while the caption is up. Critic, 5 Dec.)
+      if (cap && l.src === "Commentary" && l.key && this.tvCapFits && !this.tvCapFits.test(l.key)) return;
       const d = document.createElement("div");
       d.className = "line" + (l.big ? " big" : "");
       const sp = document.createElement("span"); sp.className = "src"; sp.textContent = l.src;
@@ -8061,7 +8074,9 @@ export class StadiumScene extends Phaser.Scene {
     // while they are after him is the last thing wanted. It waits for a quiet moment (up to three minutes,
     // then it is not worth ringing about).
     // (Nor across the commentators while he is sat watching: the half-time call waits for the half-time words.)
-    if (this.callOn || this.sheetKind || this.miniBusy || this.drain?.open || this.sceneOn || this.inTrouble() || (!!this.pc?.seated && !!this.boothView?.booth.busy)) {
+    // (Nor through a skip: Kev's half-time call froze the skip for eight seconds with nothing saying it was still on.
+    // Critic, 5 Dec. It rings when the skip is over.)
+    if (this.callOn || this.sheetKind || this.miniBusy || this.drain?.open || this.sceneOn || this.skipping || this.inTrouble() || (!!this.pc?.seated && !!this.boothView?.booth.busy)) {
       // (One caller, one wait: a second reason to ring while the first is still waiting is the same call.)
       if (tries === 0 && this.callWaiting[key]) return;
       this.callWaiting[key] = tries < 60;
@@ -8202,6 +8217,7 @@ export class StadiumScene extends Phaser.Scene {
         if (this.s.stadium!.flags.fix_ref && !this.s.stadium!.flags.fixdone_ref) setTimeout(() => { this.pcLine = { text: "Ref'll be wanting his tea…", until: performance.now() + 3200 }; }, 2500);
       } break;
       // A goal that isn't a player's: the physical thing happened; what counts is what the officials decide.
+      case "fb_foul": if (e.card === "yellow" || e.card === "red" || e.card === "second_yellow") { const ref = this.s.match?.officials.referee; if (ref) this.cardUp = { ref, red: e.card !== "yellow", until: performance.now() + 2600 }; } break;
       case "fb_goal": if (e.legit === false && e.by !== this.s.stadium!.pc) this.chainStrap(["BALL IN THE NET", "THE REF NEVER SAW: IT STANDS"], "OFFICIAL DECISION"); break;
       case "fb_no_goal": if (!this.s.stadium!.chain || e.by !== this.s.stadium!.pc) this.chainStrap(["BALL IN THE NET", "NO GOAL"], "OFFICIAL DECISION"); this.audio.play("crowd_jeer" as Clip, 0.7); break;
       // (Owner, 4 Dec: "I feel as though his utility isn't obvious.") What the four buttons under him do, once.

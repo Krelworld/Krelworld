@@ -84,28 +84,15 @@ function cue(w: World, rig: string, who: Actor | string | undefined, pool: reado
 
 /** What people say, by what it's about. Four ways of saying each at the least. */
 export const SAY: Record<string, readonly string[]> = {
-  binPub: ["Every match day. EVERY match day.", "I only put that out this morning.", "That's the council's bin. I'm not paying for it.", "Animals. I serve animals."],
-  binPawn: ["I've a shop to run! Animals!", "Who's paying for this? Nobody. As usual.", "There was a perfectly good pie in there.", "Forty years on this street. Look at it."],
-  signFan: ["Entrance is this way, look. Says so.", "Hang on, it's THIS way now.", "They've moved the entrance. Typical.", "This way, lads. The sign says."],
-  signStw: ["Who's turned this round? There's a queue at a WALL.", "Every match. Every single match.", "It points at the BINS. Who does this?", "Round it goes. And stay round."],
   van: ["Flat as a pancake. And the jack's in the OTHER van.", "Who carries a jack? I don't carry a jack.", "That was fine when I parked it.", "Thirty-eight quid, a tyre. Out of MY budget."],
-  phoneA: ["Three Lions. ...Hello? HELLO?", "Three Lions, we're busy. ...Hello?", "If this is about the karaoke, no. ...Hello?", "Three Lions. Speak up! ...Anyone?"],
-  phoneB: ["Heavy breathing. On a MATCH day.", "Nobody there. Nobody's EVER there.", "Kids. It'll be kids.", "Hung up. I ran for that."],
-  soldFan: ["SOLD OUT? I've come from Carlisle!", "Sold out? It was open a minute ago!", "Sold OUT? I took the day off!", "It can't be sold out. I can see empty seats!"],
-  soldDel: ["Sold out, is it? Seventy now. Each.", "Form an orderly queue, gents. Cash.", "Funny thing, I've two left. Call it eighty.", "Supply and demand, my son. Ninety."],
-  soldStw: ["It's NOT sold out! Who's turned that round?", "Calm down! There's hundreds left!", "It says TICKETS on the other side. Look.", "Nobody panic. It's a bit of card."],
   fusePunter: ["Who's turned the lights off?", "Oi! The telly's gone off!", "I can't see me pint!", "Power cut! Everybody out!"],
   fuseBoss: ["Who's had the fuse out? I'll have his hands.", "Thirty years I've had this pub. Thirty years.", "It doesn't pull ITSELF out.", "The fridges are on that. The FRIDGES."],
   buntTrip: ["Who put that THERE?", "Me knee! Me good knee!", "I've gone over on the flags!", "That's a lawsuit, that is."],
   buntStw: ["Health and safety nightmare, this.", "Who's had the bunting down? It's a World Cup!", "Thirteen metres of it. In the wet.", "It took Dennis a morning to hang that."],
-  cableRep: ["We've lost the feed! We were LIVE!", "We're off air! Find the cable!", "Dead air! That's my career, that is!", "The studio's gone! Who's touched the truck?"],
-  cableFix: ["Who's pulled this out? WHO?", "It doesn't fall out. It's a LOCKING plug.", "Twelve million viewers. One plug.", "Back in. Don't anybody breathe on it."],
   horseA: ["Don't feed him, sir, he's got a delicate... oh. He's had it.", "Not kebab, sir. Anything but... well. Too late.", "He's on a special diet, that horse. Was.", "Sir, he can't have chilli sauce. Oh no."],
   horseB: ["He's never done that before.", "Stand back. Further than that.", "That's coming out of somebody's wages.", "Don't look at me. Look at HIM."],
   horseMop: ["I'm not paid enough. I am NOT paid enough.", "A shovel. I need a shovel and a pay rise.", "The roses'll love it. I don't.", "Every week. A different animal."],
   skipReg: ["Forty years. Forty years and they set fire to me skip.", "That's me good skip!", "There's a mower in there! Was.", "Who lights a SKIP? In the rain?"],
-  gasMaid: ["It's gone off. It's just FOAM.", "Nothing. Not a drop. Don't look at me like that.", "The lager's off. No, ALL of it.", "It's hissing. Why's it hissing?"],
-  gasFix: ["Who's been at my cellar tap?", "It was ON. I know it was on.", "Lefty loosey. There.", "Somebody's turned this. That's theft, that."],
   barRow: ["One at a time! It's only lager!", "Back from the bar! BACK from the bar!", "Nobody's dying of thirst! Queue!", "It's a bar, not a lifeboat!"],
   tannoyMaid: ["Free? Who said FREE?", "Nothing's free! Who told you free?", "Free pints? In THIS ground?", "I never said free. I've never said free."],
   tannoyFiesta: ["That's MY car! That's my Fiesta!", "Car on fire? Mine's in the car park!", "Not the Fiesta. NOT the Fiesta!", "I've only just had it valeted!"],
@@ -117,10 +104,7 @@ export const SAY: Record<string, readonly string[]> = {
   tannoyChild: ["Has anyone seen Mike Hunt? ...Oh, very good. Very funny.", "Mike Hunt? Anybody? ...Why are you all laughing?", "Calling Mike Hunt. Has anyone... oh. Oh, I see.", "Mike Hunt! Is Mike Hunt here? ...Right. Who wrote this?"],
   lights: ["It's the big red one. ...Which big red one?", "Who's got a torch? Has ANYONE got a torch?", "Don't touch anything. I said DON'T touch it.", "It says floodlights. Somebody's pulled it clean out."],
   sprinklers: ["REG! Where's the... oh. Lefty loosey.", "I'm soaked. I'm SOAKED.", "It's meant to be on a timer!", "Righty tighty. Righty. TIGHTY."],
-  scoreFan: ["SEVEN? When did they score SEVEN?", "Seven-nil? I only went for a pie!", "Nil-SEVEN? I've been here the whole time!", "Seven. I knew it. I KNEW it."],
-  scoreStw: ["Seven-nil. Very funny. There's meant to be a lock on this.", "Who's been at the scoreboard? It's not a toy.", "Nil-seven. As if. ...As if.", "There's a keypad. Nobody uses the keypad."],
   ball: ["Whose is this? ...Well, whose is THAT one?", "Two balls. Brilliant. Which one's ours?", "Not that one. The OTHER one. Probably.", "I'll take this. No, you play with that."],
-  hoarding: ["That's a four-grand advert, that.", "Give us a hand! ...No? Nobody?", "It was bolted down. It WAS.", "Up you come. Mind the lager logo."],
   medicA: ["Who's down? ...Nobody's down.", "Where's the casualty? ...There's no casualty.", "Stretcher for... who? Anyone?", "Somebody shouted. Who's hurt? Nobody?"],
   medicStw: ["Who's it for? ...Well, somebody shouted.", "Nobody? Then what are you two doing on?", "Off, the pair of you. They're all fine.", "False alarm. Again. Off you go."],
   dugout: ["That's not a formation. ...Is it?", "Every week. And always the same drawing.", "Wipe it off before the telly sees.", "They've been playing to THAT?"],
@@ -128,59 +112,6 @@ export const SAY: Record<string, readonly string[]> = {
 };
 
 // ---------------------------------------------------------------- outside
-
-/** A wheelie bin, booted over: rubbish across the pavement (a mess, and whoever's bin it is has to come out to it),
- *  and something in it the dog would like. */
-function bin(x: number, y: number, dx: number, its: (w: World) => Actor | undefined, label: string, lines: readonly string[], does: string): RigDef {
-  return {
-    label: "Boot the bin over", first: "GROZZ BOOTS A BIN OVER", r: 2.2, cool: 110, at: () => P(x, y), on: game, does, offence: "booting a bin over",
-    step: (w, c) => {
-      const s = w.state, spill = { x: c.at.x + mx(dx), y: c.at.y + 0.8 };
-      c.emit({ over: true, to: spill });
-      flinch(w, c.at, 5, 3);
-      // Half a pie in among it. (It's been in a bin. Whoever eats it will know about it.)
-      const old = c.r.item ? s.items[c.r.item] : undefined;
-      if (!old || old.loc.k !== "ground") {
-        const pie = spawnItem(s, "pie", { k: "ground", x: spill.x + mx(0.5 * Math.sign(dx)), y: spill.y + 0.3 });
-        pie.label = "A pie out of the bin"; pie.spiked = "laxative"; c.r.item = pie.id;
-      }
-      const owner = its(w);
-      problem(w, "mess", spill, { owner: whose(owner), key: c.id, cause: c.link("RUBBISH ALL OVER THE PAVEMENT", spill), fixSecs: 11, label: owner ? label : undefined });
-      cue(w, c.id, c.id, lines);
-      c.hold(85, 4);
-    },
-  };
-}
-
-/** A wayfinding sign, turned round: the next few supporters follow it to a blank wall and queue there
- *  (and a queue's a queue: others join). A turnstile steward has to come out and turn it back. */
-function sign(x: number, y: number, wx: number, wy: number): RigDef {
-  return {
-    label: "Turn the sign round", first: "GROZZ TURNS THE SIGN ROUND", r: 2.2, cool: 120, at: () => P(x, y), on: notFinal,
-    does: "Fans follow it to a blank wall. A gate steward comes to turn it back.", offence: "turning a sign round",
-    step: (w, c) => {
-      const wall = P(wx, wy);
-      if (c.step === 1) {
-        c.emit({ turn: true, to: wall });
-        const lost = people(w, c.at, 20, (a) => a.npc!.job === "fan" && !a.seated && !VENUE.inside(a.x, a.y) && idle(w, a)).slice(0, 2);
-        lost.forEach((a, i) => {
-          a.npc!.group = undefined;
-          a.npc!.plan = [{ k: "go", x: wall.x + (i ? 0.9 : -0.9), y: wall.y }, { k: "wait", s: 22 }];
-          carry(a, c.r.cause ?? 0, c.tick, 40);
-          w.bus.emit({ type: "flinch", t: c.tick, who: a.id, x: c.at.x, y: c.at.y });
-        });
-        cue(w, c.id, lost[0], SAY.signFan);
-        c.link(lost.length ? "FANS FOLLOW IT TO A BRICK WALL" : "IT POINTS AT A BRICK WALL NOW", wall);
-        stim(w, "queue", { x: wall.x, y: wall.y + 0.5 }, { r: 11, secs: 30, cap: 6, cause: c.r.cause, dx: 0, dy: 1 });
-        c.next(12);
-        return;
-      }
-      const stw = nearest(w, c.at, job("turnstile"));
-      if (stw) { problem(w, "fallen", { x: c.at.x, y: c.at.y + 0.5 }, { owner: stw.id, key: c.id, cause: c.r.cause, fixSecs: 7, label: `${SUR(stw)} COMES OUT TO TURN IT BACK` }); cue(w, c.id, c.id, SAY.signStw); }
-      c.hold(70, 6);
-    },
-  };
-}
 
 const dawson = (w: World) => named(w, "PC Dawson");
 /** A tyre on the police van (the near back wheel): the copper minding it gets down to change it, head down. */
@@ -197,57 +128,6 @@ const vanTyre: RigDef = {
     problem(w, "fallen", { x: c.at.x - mx(0.6), y: c.at.y + 0.3 }, { owner: whose(cop), key: c.id, cause: c.r.cause, fixSecs: 24, label: "DAWSON GETS DOWN TO CHANGE THE WHEEL" });
     cue(w, c.id, c.id, SAY.van);
     c.hold(75, 8);
-  },
-};
-
-/** The phone box: ring the pub. The landlord leaves the bar to answer it, and the pumps are nobody's for a bit.
- *  (If he's out seeing to something else it rings till he's back behind the bar, or a quarter of a minute's gone.) */
-const phone: RigDef = {
-  label: "Ring the pub", first: "GROZZ RINGS THE PUB", r: 2.2, cool: 110, at: () => P(-30, 83.4), on: game,
-  does: "The landlord leaves the bar to answer it. Nobody's minding the pumps.", offence: "making nuisance calls",
-  step: (w, c) => {
-    const s = w.state, boss = keeper(w, "pub");
-    if (c.step === 1) { c.emit({ ring: true, to: SPOTS.pubBarman }); c.r.v = 0; c.next(1.6); return; }
-    if (c.r.v) { c.emit({ hung: true }); c.done(); return; }
-    if (!idle(w, boss) || !boss.npc!.post || dist(boss, boss.npc!.post) > 4) {
-      if (c.step < 8) { c.next(2); return; }
-      c.link("IT RINGS AND RINGS. NOBODY COMES"); c.emit({ hung: true }); c.done(); return;
-    }
-    const at = { x: SPOTS.pubBar.x + mx(8.6), y: SPOTS.pubBar.y + 3.2 };
-    boss.npc!.plan = [{ k: "go", x: at.x, y: at.y, run: true }, { k: "wait", s: 13 }, { k: "go", ...boss.npc!.post }];
-    cue(w, c.id, boss, SAY.phoneA, 3); cue(w, c.id, boss, SAY.phoneB, 13.5);
-    const cause = leavePost(w, boss, c.link("THE LANDLORD LEAVES THE BAR TO ANSWER IT", boss), 26);
-    // The bar with nobody behind it: whoever's near helps himself, and there's the one he was pulling.
-    const e = stim(w, "freebie", { x: SPOTS.pubBar.x, y: SPOTS.pubBar.y + 0.4 }, { r: 12, secs: 15, cap: 4, cause, what: "the unattended pumps" });
-    watch(w, e.id, 15);
-    const old = c.r.item ? s.items[c.r.item] : undefined;
-    if (!old || old.loc.k !== "ground") { const pint = spawnItem(s, "pint", { k: "ground", x: SPOTS.pubBar.x + mx(1.4), y: SPOTS.pubBar.y - 0.7 }); pint.label = "The pint he was pulling"; c.r.item = pint.id; }
-    c.r.v = 1; c.next(24);
-  },
-};
-
-/** The ticket office sign, flipped to SOLD OUT: the queue gives up and goes to the tout, and there's a row at the window. */
-const soldOut: RigDef = {
-  label: "Flip to SOLD OUT", first: "GROZZ FLIPS THE SIGN TO SOLD OUT", r: 2, cool: 130,
-  at: () => ({ x: SPOTS.ticketWindow.x + mx(4.2), y: SPOTS.ticketWindow.y + 0.4 }), on: game,
-  does: "The queue gives up and goes to the tout. A steward comes to the row.", offence: "tampering with the ticket office sign",
-  step: (w, c) => {
-    const s = w.state, win = { x: SPOTS.ticketWindow.x, y: SPOTS.ticketWindow.y + 0.7 };
-    if (c.step === 1) {
-      c.emit({ flip: true });
-      const near = flinch(w, win, 9, 3).filter((a) => a.npc!.job === "fan" || a.npc!.job === "local")[0];
-      const del = keeper(w, "tout");
-      if (del) {
-        const e = stim(w, "freebie", { x: del.x, y: del.y + 0.3 }, { r: 30, secs: 22, cap: 5, cause: c.r.cause, what: "the tout's last tickets" });
-        watch(w, e.id, 22);
-      }
-      // One of them has something to say about it: whoever was at the window, or the man with tickets to shift.
-      if (near && (!del || !free(w, del) || chance(s.rng.world, 0.5))) cue(w, c.id, near, SAY.soldFan); else if (del && free(w, del)) cue(w, c.id, del, SAY.soldDel);
-      c.next(3.5); return;
-    }
-    problem(w, "row", win, { key: c.id, cause: c.link("A ROW AT THE TICKET WINDOW", win), fixSecs: 10, label: "A STEWARD COMES OUT TO THE TICKET OFFICE" });
-    cue(w, c.id, c.id, SAY.soldStw);
-    c.hold(65, 6);
   },
 };
 
@@ -305,28 +185,6 @@ const bunting: RigDef = {
   },
 };
 
-/** The TV truck's cable: the broadcast goes down, and the reporter and the camera run to the truck to find out why. */
-const cable: RigDef = {
-  label: "Unplug the TV truck", first: "GROZZ PULLS THE PLUG ON THE TELLY", r: 2.2, cool: 150, at: () => P(47.4, 66.2), on: game,
-  does: "The telly goes off air. Reporter and camera run to the truck.", offence: "unplugging the outside broadcast",
-  step: (w, c) => {
-    const rep = named(w, "Reporter"), cam = named(w, "Cameraman");
-    c.emit({ spark: true });
-    c.link("THE BROADCAST GOES DOWN");
-    const spot = { x: c.at.x + mx(0.6), y: c.at.y + 0.9 };
-    if (rep) {
-      if (free(w, rep)) cue(w, c.id, rep, SAY.cableRep);
-      problem(w, "fallen", spot, { owner: rep.id, key: c.id, cause: c.r.cause, fixSecs: 12, label: "THE REPORTER RUNS TO THE TRUCK" });
-      cue(w, c.id, c.id, SAY.cableFix);
-    }
-    if (idle(w, cam) && cam.npc!.post) {
-      cam.npc!.plan = [{ k: "wait", s: 1.2 }, { k: "go", x: spot.x - mx(1.6), y: spot.y + 1.2, run: true }, { k: "wait", s: 14 }, { k: "go", ...cam.npc!.post }];
-      leavePost(w, cam, c.link("THE CAMERA GOES WITH HIM", cam), 40);
-    }
-    c.hold(85, 6);
-  },
-};
-
 const rider = (w: World) => Object.values(w.state.actors).find((a) => a.npc?.mounted && !a.dead);
 /** Where the mounted copper is (kept from tick to tick, so the table's `at` has no world to ask). */
 let HORSE: At = { x: 0, y: -999 };
@@ -381,28 +239,6 @@ function barRow(w: World, c: RigCtx, label: string): void {
   problem(w, "row", { x: SPOTS.barS.x, y: SPOTS.barS.y - 0.5 }, { key: `${c.id}_row`, cause: c.link(label, SPOTS.barS), fixSecs: 9, label: "A STEWARD COMES TO CALM THE BAR" });
   cue(w, c.id, `${c.id}_row`, SAY.barRow);
 }
-
-/** The gas tap at the end of the concourse bar: no lager, a row, and the barmaid off round the end to find out why. */
-const gas: RigDef = {
-  label: "Turn the lager off", first: "GROZZ TURNS THE LAGER OFF", r: 2, cool: 130, at: () => ({ x: SPOTS.barS.x - mx(7.9), y: 42 }), on: game,
-  does: "No lager. A row at the bar, and she leaves it to find the tap.", offence: "turning the gas off at the bar",
-  step: (w, c) => {
-    const s = w.state, maid = keeper(w, "bar");
-    if (c.step === 1) {
-      c.emit({ off: true, to: SPOTS.barSman });
-      if (maid && free(w, maid)) cue(w, c.id, maid, SAY.gasMaid);
-      flinch(w, SPOTS.barS, 7, 3);
-      c.next(2); return;
-    }
-    barRow(w, c, "NO LAGER. A ROW AT THE BAR");
-    problem(w, "fallen", { x: c.at.x, y: c.at.y + 0.6 }, { owner: whose(maid), key: c.id, cause: c.r.cause, fixSecs: 9, label: maid ? "THE BARMAID GOES TO FIND THE GAS TAP" : undefined });
-    cue(w, c.id, c.id, SAY.gasFix);
-    // The one she was pulling when it went, left on the bar.
-    const old = c.r.item ? s.items[c.r.item] : undefined;
-    if (!old || old.loc.k !== "ground") { const pint = spawnItem(s, "pint", { k: "ground", x: SPOTS.barS.x + mx(1.6), y: SPOTS.barS.y + 0.5 }); pint.label = "The last pint before the gas went"; c.r.item = pint.id; }
-    c.hold(60, 8);
-  },
-};
 
 /** What Grozz says over the tannoy (owner, 2 Dec: "a battery of phrases Grozz can say over the tannoy"), one a press, in
  *  turn: what goes out, the few words of it on the button, what it sets off (said over the button first), and its kind.
@@ -572,21 +408,6 @@ const sprinklers: RigDef = {
   undo: (w) => restart(w, "sprinklers"),
 };
 
-/** The scoreboard's control box on the East concourse: a wrong score goes up, and somebody has to come and put it right. */
-const score: RigDef = {
-  label: "Scoreboard: England 0-7", first: "GROZZ PUTS 0-7 ON THE SCOREBOARD", r: 2, cool: 130, at: () => P(55.2, 3), on: game,
-  does: "The crowd believes it. A steward leaves his post to put it right.", offence: "tampering with the scoreboard",
-  step: (w, c) => {
-    c.emit({ wrong: true });
-    const cause = c.link("ENGLAND 0, THEM 7, SAYS THE BOARD");
-    cue(w, c.id, flinch(w, c.at, 12, 4).filter((a) => a.npc!.job === "fan")[0], SAY.scoreFan);
-    stim(w, "spectacle", c.at, { r: 10, secs: 8, cause, cap: 2 });
-    const stw = nearest(w, c.at, job("patrol", "pitchsteward"));
-    if (stw) { problem(w, "fallen", { x: c.at.x - mx(0.4), y: c.at.y }, { owner: stw.id, key: c.id, cause, fixSecs: 9, label: `${SUR(stw)} COMES TO PUT THE SCORE RIGHT` }); cue(w, c.id, c.id, SAY.scoreStw); }
-    c.hold(55, 10);
-  },
-};
-
 /** Where the second ball comes down: just inside the touchline, where it can be seen from the stand it was thrown from. */
 export const secondBall = (): At => { const a = RIGS.ball.at(); return { x: a.x - mx(3), y: 20.5 }; };
 /** The bag of spare balls below the South Stand: a second ball on the pitch. Play stops, the referee can't take his
@@ -607,23 +428,6 @@ const ball: RigDef = {
     c.hold(26, 5);
   },
   undo: (w) => restart(w, "two_balls"),
-};
-
-/** An advertising hoarding in front of the West End, shoved flat across the touchline. A steward has to come and stand it up. */
-const hoarding: RigDef = {
-  label: "Shove the hoarding over", first: "GROZZ FLATTENS A HOARDING", r: 2.6, cool: 100, at: () => P(-40.1, 0), on: game,
-  does: "Flat on the touchline. A steward leaves his spot to lift it.", offence: "pushing an advertising hoarding over",
-  step: (w, c) => {
-    const flat = { x: c.at.x + mx(1.3), y: c.at.y };
-    c.emit({ fall: true, to: flat });
-    for (const a of people(w, flat, 1.3)) { a.downUntil = c.tick + 80; w.bus.emit({ type: "bowled", t: c.tick, who: a.id, by: c.r.by, x: a.x, y: a.y }); }
-    flinch(w, flat, 8, 4);
-    const cause = c.link("FLAT ACROSS THE TOUCHLINE, WHERE THE LINESMAN RUNS", flat);
-    stim(w, "spectacle", flat, { r: 9, secs: 7, cause, cap: 1 });
-    problem(w, "fallen", flat, { key: c.id, cause, fixSecs: 9, label: "A STEWARD COMES TO STAND IT UP" });
-    cue(w, c.id, c.id, SAY.hoarding);
-    c.hold(50, 5);
-  },
 };
 
 /** The first-aid point by the tunnel: shout for the medics. Two of them run on, play stops, and nobody's down. */
@@ -692,12 +496,10 @@ const sinks: RigDef = {
 };
 
 export const PRANKS: Record<string, RigDef> = {
-  bin_w: bin(-34.3, 81.7, -1.4, (w) => keeper(w, "pub"), "THE LANDLORD COMES OUT WITH A BROOM", SAY.binPub, "Rubbish everywhere. The landlord leaves the bar to sweep it. A minute."),
-  bin_e: bin(46.9, 73.5, 1.4, (w) => keeper(w, "pawn"), "LIONEL COMES OUT WITH A BROOM", SAY.binPawn, "Rubbish everywhere. Lionel leaves his shop to sweep it. A minute."),
-  sign_w: sign(-16.2, 60.3, -49, 45.9), // (moved off the hydration plant: view totems())
-  sign_e: sign(24.5, 60.2, 37, 45.9),
-  van: vanTyre, phone, soldout: soldOut, fuse: pubFuse, bunting, cable, horse, skip,
-  gas, tannoy, lights, sprinklers, score, ball, hoarding, medics, dugout, sinks,
+  // (Audit, 5 Dec: the bins, the street signs, the pub phone, the SOLD OUT sign, the telly cable, the bar's gas, the
+  // scoreboard and the hoarding went. Each only made a noise; none got Grozz in or England a goal.)
+  van: vanTyre, fuse: pubFuse, bunting, horse, skip,
+  tannoy, lights, sprinklers, ball, medics, dugout, sinks,
 };
 export const PRANK_IDS = Object.keys(PRANKS);
 /** Where the bunting hangs (for the picture of it). */

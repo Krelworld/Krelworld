@@ -189,7 +189,6 @@ export interface StadiumState {
   chain?: import("./kegs").Chain;
   /** The cause graph (cause.ts), and the machine's open stimuli and problems (machine.ts). */
   causes?: import("./cause").Cause[]; causeSeq?: number;
-  rumours?: import("./belief").Rumour[];
   beer?: import("./beer").Beer;
   /** Authored schemes: what's been learnt, what's arranged, what's playing. */
   schemes?: Record<string, import("./schemes").SchemeState>;

@@ -304,22 +304,8 @@ function stepCustody(w: World): void {
   }
 }
 
-/** The Invisible Queue: stand like you're queuing and somebody will join. Then somebody else. */
-export function installMachineVerbs(): void {
-  registerVerb("queue", {
-    check: (w, _act, actor) => {
-      if (actor.seated || actor.roof || !areaAt(actor.x, actor.y).outside) return "not here";
-      if (M(w).stims.some((e) => e.tag === "queue")) return "there's a queue already";
-      return null;
-    },
-    perform: (w, _act, actor) => {
-      const c = rootCause(w, "GROZZ QUEUES FOR NOTHING", actor);
-      const e = stim(w, "queue", actor, { r: 10, secs: 14, cap: 9, cause: c, dx: -Math.cos(actor.facing), dy: -Math.sin(actor.facing) });
-      w.state.stadium!.flags.queueStim = e.id;
-      w.bus.emit({ type: "queued", t: w.state.tick, by: actor.id, x: actor.x, y: actor.y });
-    },
-  });
-}
+/** (The Invisible Queue went in the audit of 5 Dec: a joke that led nowhere.) */
+export function installMachineVerbs(): void { /* */ }
 
 export function installMachine(w: World): void {
   // Money stays in the world: every till has a float (and whatever you spend goes in it).

@@ -33,7 +33,7 @@ export function farSide(wl: Wall, a: Actor): { x: number; y: number } {
 
 const turnstile = (g: string) => TURNSTILES.includes(g);
 /** In a uniform the turnstile stewards wave through: a steward's vest, a copper's uniform, the lion. */
-const wavedThrough = (w: World, a: Actor) => { const ap = appearance(w.state, a); return (roleCan(ap.role, "colleague") || ap.role === "mascot") && !coverBlown(w, a, ap); };
+const wavedThrough = (w: World, a: Actor) => { const ap = appearance(w.state, a); return roleCan(ap.role, "colleague") || ap.role === "mascot"; }; // (Blown, the steward says so: rules.ts colleague. A missing button said nothing.)
 
 /** Would one press take him through this gate? (A turnstile only going in: the street side is the south.) */
 export function canGoThrough(w: World, a: Actor, wl: Wall): boolean {

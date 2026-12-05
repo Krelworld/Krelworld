@@ -32,7 +32,6 @@ import { climbPointNear, fruitNear, hasWord, turnstileNear, SHOPS, SENDOFF_REACH
 import { rigLabel, rigNear } from "./rigs";
 import { hasBeerLine, hoseAt } from "./beer";
 import { grudge, looNear } from "./social";
-import { tellsFor } from "./belief";
 import { holeState, inCubicle, knifeOn } from "./gloryhole";
 
 /** Who the referee's "Send off" button names, kept while he stays within reach (`SENDOFF_REACH`, rules.ts). */
@@ -44,7 +43,7 @@ export interface Option {
   priority: number;
   action?: Action;
   /** Opens a sheet instead of acting straight away. */
-  sheet?: { kind: "shop" | "bribe" | "bet" | "report" | "loot" | "phone" | "scope" | "rumour" | "pipe" | "plant" | "balls"; who: string };
+  sheet?: { kind: "shop" | "bribe" | "bet" | "report" | "loot" | "phone" | "scope" | "pipe" | "plant" | "balls"; who: string };
 }
 
 // (A country or somebody's name keeps its capital: "Put on the England playing kit".)
@@ -105,7 +104,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     push(VENUE.inside(pc.x, pc.y) ? "Climb out through the window" : "Climb in through the window", 75, { verb: "climbwindow", ...base });
   }
   if (hand0 && hasProp(hand0, "gun")) out.push({ label: "Look through the scope", priority: 66, sheet: { kind: "scope", who: pc.id } });
-  if (!pc.seated && fruitNear(pc)) push("Play the fruit machine (£1)", 60, { verb: "fruit", ...base });
+  if (!pc.seated && fruitNear(pc)) push("Kick the fruit machine till it pays", 60, { verb: "fruit", ...base });
   if (!pc.seated && ladderNear(pc)) push(`Climb the ladder: ${ladderNear(pc)!.roof.name.replace(/^The /, "the ")}`, 70, { verb: "ladder", ...base });
   if (pc.seated) out.push({ label: "Stand up", priority: 90, action: { verb: "stand", ...base } });
   // Gear on you: a line, there and then (it's in the ring; the view also offers one as it wears off).
@@ -141,12 +140,6 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   }
   // The drayman's filling hose, and the drain beside it.
   if (hasBeerLine() && !pc.seated && (s.stadium!.beer?.hose ?? "lorry") === "lorry" && Math.hypot(hoseAt().x - pc.x, hoseAt().y - pc.y) < 2.2) push("Hose into the drain", 77, { verb: "hose", ...base });
-  // The custody steward's form, while you're being held in the cabin.
-  if (s.stadium!.custody && !s.stadium!.custody.signed) push("Sign his custody form", 44, { verb: "form", ...base });
-  // The door of the gents: a sign's a sign.
-  { const loo = !pc.seated ? looNear(w, pc, 2.2) : undefined; if (loo) push(loo.shut ? "Take the OUT OF ORDER sign down" : "Hang up OUT OF ORDER", 38, { verb: "loosign", ...base }); }
-  // Stand like you're queuing (machine.ts): never the main thing, always there outdoors.
-  push("Queue here, for nothing", -1, { verb: "queue", ...base });
 
   // Things on the ground and fixtures.
   const bodies = pc.dragging ? [] : Object.values(s.actors).filter((a) => a.id !== pc.id && !a.hiddenIn && a.npc?.job !== "dog" && incapacitated(w, a) && Math.hypot(a.x - pc.x, a.y - pc.y) <= 2.4);
@@ -191,14 +184,6 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     if (cars[0]) push(cars[0].traffic ? "Kick the car" : "Kick the car (it's alarmed)", 4, { verb: "kickcar", ...base, arg: cars[0].id });
   }
 
-  // Bikes: on one, or one to get on.
-  if (pc.bike) push("Get off the bike", 3, { verb: "getoff", ...base });
-  else for (const it of Object.values(s.items)) {
-    if (it.def !== "bicycle" || it.loc.k !== "ground" || Math.hypot(it.loc.x - pc.x, it.loc.y - pc.y) > 1.9) continue;
-    push("Get on the bike", 46, { verb: "ride", ...base, item: it.id });
-    break;
-  }
-
   // People.
   const people = Object.values(s.actors)
     .filter((a) => a.id !== pc.id && !a.hiddenIn && !a.dead && !knockedOut(w, a) && a.npc?.job !== "dog" && (a.npc || a.fb || a.off) && (!a.fb || a.fb.status !== "gone"))
@@ -229,18 +214,6 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     const why = bribeWhy(w, pc, a);
     if (pc.money > 0 && d < 2.2 && why) out.push({ label: why === "snitch" ? `Pay ${name} to keep quiet` : why === "ticket" ? `Buy ${name}'s ticket` : `Offer ${name} money`, priority: why === "snitch" ? 60 : pc.fb || areaAt(pc.x, pc.y).pitch ? -1 : 5, sheet: { kind: "bribe", who: a.id } });
     if (snitchOf(w, a.id)) push(`Lean on ${name}: "You saw nothing"`, 58 - d, { verb: "threaten", ...base, target: { k: "actor", id: a.id } });
-    // Give an order, if you look like someone who can (social.ts); hand in what's somebody else's.
-    if (n && d < 3 && !n.shop && n.mode === "routine" && n.job !== "player" && n.job !== "official" && n.job !== "dog") {
-      const auth = appearance(s, pc).authority, rk = n.job === "police" || n.job === "chief" || n.job === "armed" ? 2 : isSecurity(a) ? 1 : 0;
-      if (auth > rk) push(rk ? `Tell ${name}: "Chief wants you. Now."` : `Tell ${name}: "Move along"`, rk ? 16 : 7, { verb: "order", ...base, target: { k: "actor", id: a.id } });
-      if (hand?.owner && s.actors[hand.owner]?.npc && hand.owner !== a.id && isSecurity(a)) push(`Hand in the ${lc(itemName(hand))}: "Found this"`, 18, { verb: "handin", ...base, target: { k: "actor", id: a.id } });
-    }
-    // A lie told to him (belief.ts): only one that lands on him, and each can come home to Grozz. Under "…", never
-    // the main button (owner, 4 Dec: the old "Tell him something" up front felt pointless).
-    if (n && d < 3) for (const tl of tellsFor(w, a)) {
-      const lab = tl.kind === "freebie" ? `Tell ${name}: "Free pints at the Three Lions"` : tl.kind === "paycut" ? `Tell ${name}: "They're cutting your pay"` : tl.kind === "injury" ? `Tell ${name}: "Their No.10's crocked at the hotel"` : `Tell ${name}: "${tl.victim ? personName(tl.victim) : "He"}'s been slagging you off"`;
-      push(lab, 0, { verb: "rumour", ...base, target: { k: "actor", id: a.id }, arg: tl.kind });
-    }
     if (n && n.job !== "player" && n.job !== "official" && !n.shop) push(`Pickpocket ${name}`, 6, { verb: "pickpocket", ...base, target: { k: "actor", id: a.id } });
     if (hand && can(hand, "give") && d < 1.7) push(`Hand ${name} the ${lc(itemName(hand))}`, 3, { verb: "give", ...base, item: hand.id, target: { k: "actor", id: a.id } });
     for (const sid of [pc.hand, ...pc.pockets]) {

@@ -323,7 +323,8 @@ export function talkTo(w: World, pc: Actor, t: Actor): void {
   const tipsLeft = TIPS.filter((x) => !(st.recent ?? []).includes(x) && !n.heard?.includes(x));
   const numbersLeft = NUMBERS.filter((x) => !st.flags[`contact_${x.contact}`]);
   const roll = rnd(r);
-  const wNum = numbersLeft.length ? 0.09 : 0, wTip = tipsLeft.length ? 0.22 : 0, wGift = 0.07, wScam = pc.money >= 5 ? 0.06 : 0, wHost = 0.08;
+  const wNum = numbersLeft.length ? 0.09 : 0, wTip = tipsLeft.length ? 0.22 : 0, wGift = 0.12, wScam = 0, // (No scams: audit, 5 Dec. Money only ever goes one way in a chat now: to Grozz.)
+    wHost = 0.08;
   let x = roll;
   if ((x -= wNum) < 0) { play(pick(r, numbersLeft)); return; }
   if ((x -= wTip) < 0) { const tip = pick(r, tipsLeft); remember(w, tip, t); play({ k: "tip", lines: [["t", tip]] }); return; }

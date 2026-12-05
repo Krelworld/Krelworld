@@ -59,7 +59,6 @@ import { PlayTest } from "./playtest";
 import { can } from "../stadium/affordances";
 import { RIG_IDS, RIGS, rigReady, type RigId } from "../stadium/rigs";
 import { drawPranks, prankEvent } from "./prankView";
-import { RUMOURS, type RumourKind } from "../stadium/belief";
 import { hasBeerLine, hoseAt, hoseWatched } from "../stadium/beer";
 import { openFor, statusOf, whatItDoes, type Status } from "../stadium/outcomes";
 import { notebook, schemeOptions, schemeThings } from "../stadium/schemes";
@@ -158,9 +157,6 @@ function shortLabel(o: Option): string {
   if (o.sheet?.kind === "bet") return "Bet";
   if (o.sheet?.kind === "bribe") return "Offer money";
   if (o.sheet?.kind === "report") return "Tip off";
-  if (o.sheet?.kind === "rumour") return "Tell him";
-  // The lies (belief.ts): each says which, so two never read the same on the ring.
-  if (v === "rumour") return ({ freebie: "Lie: free pints", paycut: "Lie: pay cut", injury: "Lie: No.10 crocked", slander: "Stir it up" } as Record<string, string>)[o.action?.arg as string] ?? "Tell him";
   if (v === "hide" && /lorry|van/.test(L)) return "Ride in the lorry";
   if (v === "hide" && /hold/.test(L)) return "Ride in the hold";
   if (o.sheet?.kind === "loot") return "Search";
@@ -1863,7 +1859,7 @@ export class StadiumScene extends Phaser.Scene {
   /** The fruit machine's window: three reels that spin and stop one by one on what the sim rolled. */
   fruitSpin(reels: string[], win: number) {
     const el = $("fruit");
-    el.innerHTML = `<div class="fm"><div class="top">THREE LIONS · £1 A GO</div><div class="reels">${[0, 1, 2].map((i) => `<canvas width="36" height="36" data-r="${i}"></canvas>`).join("")}</div><b class="msg"></b></div>`;
+    el.innerHTML = `<div class="fm"><div class="top">THREE LIONS · BOOT IT</div><div class="reels">${[0, 1, 2].map((i) => `<canvas width="36" height="36" data-r="${i}"></canvas>`).join("")}</div><b class="msg"></b></div>`;
     el.hidden = false;
     const cvs = [...el.querySelectorAll("canvas")] as HTMLCanvasElement[], SYM = ["lion", "cherry", "bell", "pint", "bar"];
     const draw = (cv: HTMLCanvasElement, sym: string, off = 0) => {
@@ -1878,7 +1874,7 @@ export class StadiumScene extends Phaser.Scene {
       c.restore();
     };
     const t0 = performance.now();
-    this.audio.play("stw_slot" as Clip, 0.6, { minGap: 0.1 });
+    this.audio.play("stw_slot" as Clip, 0.6, { minGap: 0.1 }); this.audio.play("barrier_clang" as Clip, 0.7); this.cameras.main.shake(140, 0.004);
     const step = () => {
       const t = performance.now() - t0;
       cvs.forEach((cv, i) => {
@@ -1889,7 +1885,7 @@ export class StadiumScene extends Phaser.Scene {
       });
       if (t < 600 + 2 * 380 + 50) { requestAnimationFrame(step); return; }
       const msg = el.querySelector(".msg") as HTMLElement;
-      msg.textContent = win ? `WINNER  +£${win}` : "NOTHING. AGAIN?";
+      msg.textContent = win >= 20 ? `IT SPEWS THE LOT  +£${win}` : win ? `A COIN DROPS  +£${win}` : "EMPTY. THE LANDLORD'S SEEN YOU.";
       el.classList.toggle("won", win > 0);
       if (win) { this.audio.play("kaching", 1); const money = $("money"); money.classList.remove("earned"); void money.offsetWidth; money.classList.add("earned"); }
       clearTimeout(this.fruitTimer); this.fruitTimer = window.setTimeout(() => { el.hidden = true; }, 1600);
@@ -2590,7 +2586,6 @@ export class StadiumScene extends Phaser.Scene {
     const rule: string = e.rule;
     if (rule === "custody") setTimeout(() => this.ruleCard("custody", "People go after their own things.", "Kegs, flasks, passes, boots: move what's somebody's and he'll leave what he's doing to get it back. Take it where he can't see and he'll search, then report it."), 1400);
     else if (rule === "attraction") setTimeout(() => this.ruleCard("attraction", "A scene pulls a crowd. And a camera.", "Anything worth a look brings the reporter running, and leaves what he was stood by. Smells and queues pull people too."), 1400);
-    else if (rule === "belief") setTimeout(() => this.ruleCard("belief", "Say it, and it gets round.", "Tell one person and it spreads, losing detail as it goes. Whoever it concerns acts on it. It can come back to you."), 1400);
     else if (rule === "grievance") setTimeout(() => this.ruleCard("grievance", "People remember who wronged them.", "They won't talk or trade with him, and when the two meet they have it out. That includes you."), 1400);
     else if (rule === "need") setTimeout(() => this.ruleCard("need", "A pint in means a trip out.", "Whoever drinks has to go, soon. If it was off, now."), 1400);
     else if (rule === "capacity") setTimeout(() => this.ruleCard("capacity", "A place only holds so many.", "Shut it, or fill it, and the rest queue. A queue that long ends up the wall."), 1400);
@@ -4365,13 +4360,6 @@ export class StadiumScene extends Phaser.Scene {
             const an = Math.atan2(o.y - it.loc.y, o.x - it.loc.x);
             for (let k2 = 0; k2 < 4; k2++) ui.fillStyle(0x7fd6ff, 0.8 - k2 * 0.2).fillCircle(x0 + Math.cos(an) * (6 + k2 * 6) * u3, y0 + Math.sin(an) * (6 + k2 * 6) * u3 * P.K, (2.4 - k2 * 0.4) * u3);
           }
-        }
-        // Who's heard what you started (once you know it spreads).
-        if (this.rules.has("belief")) for (const r of s.stadium!.rumours ?? []) for (const id in r.holders) {
-          const a = s.actors[id];
-          if (!a || a.dead || a.hiddenIn || Math.hypot(a.x - pc.x, a.y - pc.y) > 16 || tick - r.born > 60 * 120) continue;
-          const x = P.sx(a.x, a.y), y = headTop(P, a.x, a.y) - 6 * u3;
-          ui.fillStyle(0x000000, 0.8).fillCircle(x, y, 5 * u3); ui.fillStyle(r.bust ? 0xff6b6b : 0xb8f28a, 1).fillCircle(x, y, 3.4 * u3);
         }
       }
       for (const mk of marks) {
@@ -6668,7 +6656,7 @@ export class StadiumScene extends Phaser.Scene {
     if (opt.sheet?.kind === "plant" || opt.sheet?.kind === "balls") { this.goStation(opt.sheet.kind); return; }
     if (opt.sheet?.kind === "scope") { this.enterScope(); return; }
     if (opt.sheet?.kind === "phone") { this.openPhone(); return; }
-    if (opt.sheet) { const k = opt.sheet.kind; k === "shop" ? this.openShop(opt.sheet.who, true) : k === "bet" ? (this.greet(opt.sheet.who), this.openBet()) : k === "rumour" ? this.openRumour(opt.sheet.who) : k === "report" ? this.openReport() : k === "loot" ? this.openLoot(opt.sheet.who) : this.openBribe(opt.sheet.who); return; }
+    if (opt.sheet) { const k = opt.sheet.kind; k === "shop" ? this.openShop(opt.sheet.who, true) : k === "bet" ? (this.greet(opt.sheet.who), this.openBet()) : k === "report" ? this.openReport() : k === "loot" ? this.openLoot(opt.sheet.who) : this.openBribe(opt.sheet.who); return; }
     if (opt.action) {
       const before = this.pc.seated;
       const r = dispatch(this.w, opt.action);
@@ -7129,8 +7117,7 @@ export class StadiumScene extends Phaser.Scene {
         v === "sic" ? ["Set dog", act("dog")] : v === "give" ? ["Give", it ? ico(it.def) || act("give") : act("give")] : v === "plant" ? ["Plant", it ? ico(it.def) || act("pickpocket") : act("pickpocket")]
         : v === "show" ? ["Ticket", ico("ticket")] : v === "servicedog" ? ["Service dog", act("dog")] : v === "colleague" ? ["Vest", ico("hivis")] : v === "arrest" ? ["Arrest", act("cuffs")]
         : v === "lech" ? ["Leer", act("lech")] : v === "shop" ? ["Buy", act("coin")] : v === "bet" ? ["Bet", ico("betslip")] : v === "report" ? ["Tip off", ico("police_hat")]
-        : v === "rule" ? ["Ruling", ico("whistle")] : v === "threaten" ? ["Lean on", act("haymaker")]
-        : v === "rumour" ? [({ freebie: "Lie: free pints", paycut: "Lie: pay cut", injury: "Lie: No.10 hurt", slander: "Wind him up" } as Record<string, string>)[o.action!.arg as string] ?? "Tell", act("talk")] : [o.label.split(" ").slice(0, 2).join(" "), ""];
+        : v === "rule" ? ["Ruling", ico("whistle")] : v === "threaten" ? ["Lean on", act("haymaker")] : [o.label.split(" ").slice(0, 2).join(" "), ""];
       out.push({ label, icon, kind: "opt", opt: o, glyph: label.slice(0, 1) });
     }
     return out;
@@ -7532,7 +7519,7 @@ export class StadiumScene extends Phaser.Scene {
     const main = who(this.mainOpt);
     const focus = main && ids.includes(main) ? main : this.picked && ids.includes(this.picked) ? this.picked : ids.sort((a, b) => d(a) - d(b))[0];
     // (Somebody who has hold of him, a shop's counter, the turnstile he is at: those are the place, whoever is nearer.)
-    const place = (o: Option) => !!o.sheet && o.sheet.kind !== "rumour" || ["show", "servicedog", "colleague", "struggle", "arrest", "rule"].includes(o.action?.verb ?? "");
+    const place = (o: Option) => !!o.sheet || ["show", "servicedog", "colleague", "struggle", "arrest", "rule"].includes(o.action?.verb ?? "");
     this.moreWho = focus;
     return opts.filter((o) => { const t = who(o); return !t || t === focus || place(o); });
   }
@@ -7641,14 +7628,6 @@ export class StadiumScene extends Phaser.Scene {
     this.sheet("bet", `<h2>${where === "phone" ? "Betting app" : "Bookmaker"}</h2>${where === "phone" ? "" : this.keeperHtml()}<p>You have £${pc.money}. Settled on the official result only.</p><div class="list">${rows}</div>${slipHtml}`);
   }
 
-  /** Tell someone something that isn't true, and let it get round. */
-  openRumour(who: string) {
-    const t = this.s.actors[who];
-    if (!t) return;
-    const fits = (k: RumourKind) => k === "slander" || RUMOURS[k].who(t) || (k !== "injury" && (t.npc?.job === "fan" || t.npc?.job === "local"));
-    const rows = (Object.keys(RUMOURS) as RumourKind[]).filter(fits).map((k) => `<button data-rumour="${k}" data-who="${who}">"${esc(RUMOURS[k].tell)}"</button>`).join("");
-    this.sheet("report", `<h2>Tell ${esc(personName(t))}...</h2><p>It needn't be true. It'll get round, and whoever it concerns will act on it.</p><div class="list">${rows}</div>`);
-  }
   /** Who is carrying something Grozz planted on them, and what (living, and still carrying it). */
   plantedOn(): Map<string, string> {
     const s = this.s, pc = this.pc, out = new Map<string, string>();
@@ -8294,11 +8273,12 @@ export class StadiumScene extends Phaser.Scene {
     { id: "boxer", text: "Have somebody sorted out" }, { id: "secret", text: "Find a hidden story" },
 { id: "window", text: "Put a brick through a window" }, { id: "stench", text: "Clear a crowd with a stink bomb" },
     { id: "rifle", text: "Take a shot from a long way off" }, { id: "creep", text: "Flatten a bloke who gets handsy" },
+    { id: "roof", text: "Get up on a roof" },
   ];
   mayhemDone = new Set<string>();
   /** Feats that unlock a starting item for the next match day. */
   static readonly UNLOCKS: Record<string, string> = {
-    streak: "long_wig", roof: "brick", stench: "fart_can", bomb: "burner", ko_stw: "hivis", evade: "sunglasses", horse: "flat_cap",
+    streak: "long_wig", roof: "brick", stench: "fart_can", bomb: "flare", ko_stw: "hivis", evade: "sunglasses", horse: "flat_cap",
     lenny: "mask", car: "wrench", creep: "dress", bus: "radio", secret: "moustache", window: "hammer", dog: "balaclava",
   };
   static unlocked(): string[] { try { return JSON.parse(localStorage.getItem("kd-unlocks") ?? "[]"); } catch { return []; } }
@@ -8665,7 +8645,6 @@ export class StadiumScene extends Phaser.Scene {
         return;
       }
       if (d.bet) { const r = dispatch(this.w, { verb: "bet", actor: this.pc.id, arg: d.bet, amount: +d.amt! }); if (!r.ok) this.hint(r.reason ?? ""); this.openBet(); return; }
-      if (d.rumour) { const r = dispatch(this.w, { verb: "rumour", actor: this.pc.id, arg: d.rumour, target: { k: "actor", id: d.who! } }); if (!r.ok) this.hint(r.reason ?? ""); else this.pcLine = { text: pick2(["Pass it on.", "Don't say I told you.", "Heh."]), until: performance.now() + 2000 }; this.closeSheet(); return; }
       if (d.report) { const r = dispatch(this.w, { verb: "report", actor: this.pc.id, target: { k: "actor", id: d.report } }); if (!r.ok) this.hint(r.reason ?? ""); this.closeSheet(); return; }
       if (d.putdown) {
         const r = dispatch(this.w, { verb: "drop", actor: this.pc.id, item: d.putdown });

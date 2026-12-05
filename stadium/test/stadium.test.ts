@@ -1220,28 +1220,6 @@ test("stewards: a punch nobody sees brings nobody; one a steward sees brings him
   assert.equal(hunting().length, 0);
 });
 
-test("a bike: get on and you outrun a steward; grabbed, you come off it", () => {
-  const g = createGame("bike");
-  const s = g.w.state, pc = pcOf(g);
-  run(g, 2);
-  const bike = Object.values(s.items).find((i) => i.def === "bicycle" && i.loc.k === "ground")!;
-  const l = bike.loc as { x: number; y: number };
-  pc.x = l.x + 1; pc.y = l.y;
-  assert.equal(dispatch(g.w, { verb: "take", actor: pc.id, item: bike.id }).ok, false, "you can't pocket a bike");
-  assert.equal(dispatch(g.w, { verb: "ride", actor: pc.id, item: bike.id }).ok, true);
-  // Pedal along the street for two seconds: much further than a sprint.
-  const x0 = pc.x, y0 = pc.y;
-  run(g, 2, () => { pc.moveX = 0; pc.moveY = -1; });
-  assert.ok(Math.hypot(pc.x - x0, pc.y - y0) > 15, `went ${Math.hypot(pc.x - x0, pc.y - y0).toFixed(1)} m`);
-  const bl = s.items[bike.id].loc as { x: number; y: number };
-  assert.ok(Math.hypot(bl.x - pc.x, bl.y - pc.y) < 0.1, "the bike comes too");
-  // Grabbed: off it.
-  pc.heldBy = Object.values(s.actors).find((a) => a.npc?.job === "patrol")!.id;
-  run(g, 0.1);
-  assert.equal(pc.bike, undefined);
-  assert.equal(s.items[bike.id].loc.k, "ground");
-});
-
 test("cars: stand in the road till one stops, drag the driver out, drive it, run someone down, get out", () => {
   const g = createGame("cars");
   const s = g.w.state, pc = pcOf(g), st = s.stadium!;

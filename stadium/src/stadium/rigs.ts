@@ -12,7 +12,6 @@ import { crime, isSecurity } from "./security";
 import { say } from "./npc";
 import { linkCause, rootCause } from "./cause";
 import { free, leavePost, problem, stim } from "./machine";
-import { startRumour } from "./belief";
 
 /** The five here, plus whatever pranks.ts registers. */
 export type RigId = string;
@@ -39,14 +38,12 @@ export interface RigDef {
 
 const mx = (x: number) => (VENUE.id === "sf" ? -x : x);
 const BARRIERS = [-9, -3, 3, 9];
-const CORE = ["pigeons_w", "barriers", "pigeons_e", "burger", "board"];
+const CORE = ["barriers", "pigeons_e", "burger"];
 
 export const RIGS: Record<RigId, RigDef> = {
-  pigeons_w: { label: "Boot the pigeons", r: 2.6, at: () => ({ x: mx(-15), y: 55.5 }), cool: 80 },
   barriers: { label: "Shove the crowd barrier over", r: 2.2, at: () => ({ x: mx(-9), y: 50.9 }), cool: 70 },
   pigeons_e: { label: "Boot the pigeons", r: 2.6, at: () => ({ x: mx(34), y: 58.2 }), cool: 80 },
   burger: { label: "Turn the burger van's gas right up", r: 2.6, at: () => ({ x: mx(46), y: 54.2 }), cool: 120 },
-  board: { label: "Chalk \"STEWARDS' PAY CUT\" on the board", r: 2.2, at: () => ({ x: mx(-9.5), y: 59.2 }), cool: 150 },
 };
 export const RIG_IDS: RigId[] = Object.keys(RIGS);
 const FIRST: Record<RigId, string> = { pigeons_w: "GROZZ BOOTS THE PIGEONS", pigeons_e: "GROZZ BOOTS THE PIGEONS", barriers: "GROZZ SHOVES A BARRIER", burger: "GROZZ TURNS THE GAS RIGHT UP", board: "GROZZ CHALKS UP A PAY CUT" };
@@ -216,12 +213,6 @@ export function stepRigs(w: World): void {
         stim(w, "smell", { x: at.x + 1.2, y: at.y + 0.8 }, { r: 26, secs: 24, cause: link("THE SMELL OF BURNT ONIONS"), cap: 2, what: "burnt burgers" });
         const clive = people(w, at, 26, (a) => a.npc!.job === "doorguard")[0];
         if (clive) say(w, clive, pick(s.rng.world, ["Is that free? It's free if it's on fire.", "Bit well done. I'll have two.", "Smells like my nan's house. Lovely."]), 3.5);
-        done(); break;
-      }
-      case "board": {
-        if (step === 1) { emit({ chalk: true }); next(2.5); break; }
-        // Written up, it's a rumour like any other: whoever it concerns reads it, and tells the rest.
-        startRumour(w, "paycut", at, r.cause ?? 0);
         done(); break;
       }
     }

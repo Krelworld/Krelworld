@@ -95,18 +95,6 @@ test("time served: let out by the cabin door, outside, with nothing extra", calm
   assert.ok(Math.hypot(wd.x - SPOTS.cabinBack.x, wd.y - SPOTS.cabinBack.y) < 2.5, "and the steward's back round the back: the cabin is as open as it was");
 }));
 
-test("sign the form: less time, same door", calm(() => {
-  const r = held("cab-form"), { g, st, pc, ev } = r;
-  const until = st.custody!.until;
-  const wd = warden(g);
-  pc.x = wd.x - 1; pc.y = wd.y + 1.5;
-  assert.equal(dispatch(g.w, { verb: "form", actor: pc.id }).ok, true);
-  assert.ok(st.custody!.until < until);
-  run(g, 60);
-  assert.ok(ev.some((e) => e.type === "form_signed") && ev.some((e) => e.type === "custody_end" && !e.escaped));
-  outsideAndNoBetterOff(r, "signed");
-}));
-
 test("bribe the custody steward: the door's yours, and walking out of it is no crime", calm(() => {
   const r = held("cab-bribe"), { g, s, st, pc, ev } = r;
   const wd = warden(g);

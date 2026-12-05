@@ -38,7 +38,6 @@ import { installChainHooks, stepDrayman, stepPawnBack, stepPawnSeek } from "./ke
 import { installRigs, stepRigs } from "./rigs";
 import { installPranks, stepPranks } from "./pranks";
 import { installMachine, installMachineVerbs, stepMachine } from "./machine";
-import { installBelief, stepBelief } from "./belief";
 import { installBeer, installBeerWatch, stepBeer } from "./beer";
 import { initSchemes, installSchemes, stepSchemes } from "./schemes";
 import { initMissions, installMissions, stepMissions } from "./missions";
@@ -68,7 +67,6 @@ import { installNaked, stepNaked } from "./naked";
 import { installRefModeWatch, stepRefMode } from "./refmode";
 import { noteKnockout, spawnScenarios, stepScenarios } from "./scenarios";
 import { driveCar, installCars } from "./cars";
-import { BIKE_SPEED, BIKE_SPRINT, installBike, stepBikes } from "./bike";
 import { installReactions, installRules, SHOPS, stepRules } from "./rules";
 import { changedClothes, isSecurity, stepDetention, stepHeat, stepRadio, stepSecurity, installCustody } from "./security";
 import type { StadiumState } from "./state";
@@ -101,7 +99,7 @@ export const HALFTIME_SECONDS = 150;
 const halfSecs = () => (PACE.calm ? 240 : HALF_SECONDS), breakSecs = () => (PACE.calm ? 75 : HALFTIME_SECONDS);
 
 export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: Campaign = newCampaign()): Game {
-  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installBike(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBelief(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
+  if (!rulesInstalled) { installSchemes(); installMissions(); installMissionDefs(); installReferee(); installTwelfth(); installDrugs(); installBribe(); installSpecial(); installBalls(); installPrep(); installRules(); installBetting(); installPolice(); installBus(); installDog(); installKickoff(); installKnife(); installGloryHole(); installCombat(); installHorse(); installRoutes(); installEntries(); installDetector(); installCoverup(); installLech(); installCars(); installWitness(); installPhone(); installNaked(); installRoofs(); installRigs(); installMachineVerbs(); installBeer(); installSocial(); installCustody(); installBallOut(); installCoke(); installPranks(); installMaim(); installBlades(); installVat(); installDoors(); rulesInstalled = true; }
   setVenue(venueId);
   setKickoff(PACE.base);
   const oppKey = VENUE.opp;
@@ -283,6 +281,17 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   DEADPAN.on = PACE.calm;
   initSchemes(w);
   initMissions(w);
+  // (Audit, 5 Dec: the uniforms carried nothing, so hitting the people in Grozz's way never paid. Now they've a bit on
+  // them, and the officials a brown envelope each.)
+  // (From his id, not the day's dice: drawing on those here would change every seeded day after it.)
+  const purse = (a: { id: string }, lo: number, hi: number) => { let h = 7; for (let i = 0; i < a.id.length; i++) h = (h * 31 + a.id.charCodeAt(i)) >>> 0; return lo + (h % (hi - lo + 1)); };
+  for (const a of Object.values(s.actors)) {
+    if (a.money || a.fb || a.id === st.pc) continue;
+    const j = a.npc?.job;
+    if (a.off) a.money = purse(a, 20, 60);
+    else if (j === "police" || j === "armed" || j === "chief") a.money = purse(a, 10, 30);
+    else if (j && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "warden"].includes(j)) a.money = purse(a, 5, 20);
+  }
   installSocialWatch(w);
   installKnifeWatch(w);
   installRefModeWatch(w);
@@ -471,7 +480,6 @@ function stepInner(g: Game): void {
     if (f.winded && f.stamina > 0.35) f.winded = 0;
     const comedown = (pc.effects.comedown ?? 0) > s.tick && !wired;
     pc.speed = (run ? 7.3 : 5.2) * (wired ? 1.3 : comedown ? 0.85 : 1) * (drunk ? 0.92 : 1) * (f.winded ? 0.75 : 1) * (pc.dragging ? 0.45 : 1) * ((pc.effects.ultra ?? 0) > s.tick ? 1 / ULTRA_SLOW : 1);
-    if (pc.bike) pc.speed = (wantRun ? BIKE_SPRINT : BIKE_SPEED) * (drunk ? 0.85 : 1);
   }
   const reins = takeReins(w);
   stepWorld(w);
@@ -508,7 +516,6 @@ function stepInner(g: Game): void {
   stepPranks(w);
   stepStretchers(w);
   stepMachine(w);
-  stepBelief(w);
   stepBeer(w);
   stepSchemes(w);
   stepMissions(w);
@@ -537,7 +544,6 @@ function stepInner(g: Game): void {
   stepPhone(w);
   stepNaked(w);
   stepScenarios(w);
-  stepBikes(w);
   stepRadio(w);
   stepHeat(w);
   stepArmed(w);

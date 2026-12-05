@@ -22,7 +22,7 @@ const lorryOf = (w: World, cargo: string | undefined) => Object.values(w.state.s
 /** One line on what pressing it will do. Empty when the label already says it all. */
 export function whatItDoes(w: World, pc: Actor, o: Option): string {
   const s = w.state, st = s.stadium!, tick = s.tick, a = o.action, L = o.label;
-  if (o.sheet) return o.sheet.kind === "plant" ? "Both pipes in one: choose what goes in whose drinks." : o.sheet.kind === "balls" ? "Choose a ball: bought and in the feeder in one go. Then pull the lever." : o.sheet.kind === "rumour" ? "It needn't be true. It'll get round." : o.sheet.kind === "report" ? "The copper goes and searches whoever you name." : o.sheet.kind === "bribe" ? (st.custody && w.state.actors[o.sheet.who]?.npc?.job === "warden" ? "Enough, and he forgets you were ever in here." : "Money for a favour. Some won't take it.") : o.sheet.kind === "loot" ? "His money, and anything he's carrying." : "";
+  if (o.sheet) return o.sheet.kind === "plant" ? "Both pipes in one: choose what goes in whose drinks." : o.sheet.kind === "balls" ? "Choose a ball: bought and in the feeder in one go. Then pull the lever." : o.sheet.kind === "report" ? "The copper goes and searches whoever you name." : o.sheet.kind === "bribe" ? (st.custody && w.state.actors[o.sheet.who]?.npc?.job === "warden" ? "Enough, and he forgets you were ever in here." : "Money for a favour. Some won't take it.") : o.sheet.kind === "loot" ? "His money, and anything he's carrying." : "";
   if (!a) return "";
   const t = a.target?.k === "actor" ? s.actors[a.target.id] : undefined;
   const it = a.item ? s.items[a.item] : undefined;
@@ -47,13 +47,11 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     case "hose": return "The ground's kegs fill from the drain. It shows up inside, later.";
     case "rig": return ({ pigeons_w: "They go up over the queue. People duck into things.", pigeons_e: "They go up over the copper by the van.", barriers: "They all go over. A steward has to come out to them.", burger: "A bang, and the gas bottle goes through the ground's wall: a hole you can crawl in by. Everybody comes to look.", board: "Any steward who reads it will stop work to moan." } as Record<string, string>)[a.arg ?? ""] ?? rigDoes(w, a.arg ?? "");
     case "hole": return a.arg === "knock" ? (/again/.test(L) ? "See if anyone's still in there." : "Somebody in the next stall. They'll answer.") : a.arg === "yes" ? "Something comes through the hole. It's censored." : a.arg === "no" ? "They go quiet." : a.arg === "chop" ? "Off. It comes with you, bar and all. So does the blood." : a.arg === "leave" ? "They'll take that personally." : "";
-    case "queue": return "Stand still. Somebody will join. Then somebody else.";
     // (Naked: what it gets him, said before he does it. In the ground, with the match on, it is the pitch.)
     case "strip": { const m = s.match, on = !!m && (m.phase === "live" || m.phase === "restart" || m.phase === "goal_pause");
       return VENUE.inside(pc.x, pc.y) && on ? "Run on the pitch like that: the match stops, the stewards bring you down, and it's a spell in the cabin. Everyone sees it. So does the news."
         : "Everything off. Any steward who sees it comes for you: the cabin. On the pitch in a match, it stops play, and everyone sees it."; }
     case "dress": return "Covered up. Nobody's looking for a naked man any more.";
-    case "loosign": return /down/i.test(L) ? "It opens again." : "Nobody gets in. They'll queue till they can't.";
     case "show": return it?.def === "ticket" ? "Scanned once, and you're in." : "Waved through, no ticket.";
     case "vault": return /panel/i.test(L) ? "In, without a ticket." : "In, without a ticket. They'll come for you if it's seen.";
     case "colleague": return "He takes you for staff and lets you by.";
@@ -79,18 +77,10 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
     }
     case "plant": return "It's in his pocket. Tip off a copper and he's searched.";
     case "pickpocket": return "What's in his pocket. He may feel it.";
-    case "rumour": return a.arg === "freebie" ? "Half the yard runs for the pub. When there's nothing free, they come back for whoever said it."
-      : a.arg === "paycut" ? "He walks off his post to moan, and his mates with him. When it's not on the board, he points you out if you're stood there."
-      : a.arg === "injury" ? "The press run to the team hotel. When nobody's hurt, the reporter points you out if you're there."
-      : "He goes for the other one, fists first. Whoever's watching saw you start it.";
-    case "order": return t && isSecurity(t) ? "He leaves his post to go and see. He'll work it out." : "They clear off for a bit.";
-    case "handin": return "On the record, you found it. Its owner walks to the cabin for it.";
-    case "form": return "Twelve seconds off your stay.";
     case "takeout": return /locker/.test(L) ? "Yours again. Not while he's looking." : /van/.test(L) ? "A crime, if anyone sees." : "";
     case "use": return tItem && hasProp(tItem, "spikable") ? (tItem.def === "tea_urn" ? "The ref drinks from this at half-time." : tItem.def.startsWith("cooler") ? "Their players drink from this at half-time." : hasProp(tItem, "food") ? "Whoever eats it gets it." : "Whoever drinks it gets it.") : "";
     case "line": return "Everyone else in slow motion for a bit, and you hit harder. Wired after, and it stops hurting. Not in front of a steward.";
     case "mount": return "Fast, and everybody notices.";
-    case "ride": return "Faster than walking.";
     case "hidebody": return "Out of sight, nobody raises the alarm.";
     case "radio": return a.arg === "decoy" ? "Every steward in earshot runs to a fight that isn't there." : "It's official. Nobody raises the alarm over him.";
     case "tamper": return "A minute under there. It comes off the road on the way.";
@@ -157,9 +147,6 @@ export function statusOf(w: World, pc: Actor): Status | null {
     if (it && (it.def === "laundry" || it.def === "kit_hamper")) return { title: "IN THE HAMPER", text: st.flags.wheeling ? "Wally's wheeling you in. Keep still." : "Wally takes it into the kit room on his next run.", wait: !st.flags.wheeling };
     return { title: "HIDDEN", text: "Nobody can see you in here. Climb out when it's clear.", wait: false };
   }
-  // Queuing for nothing.
-  const q = (st.stims ?? []).find((e) => e.tag === "queue");
-  if (q && Math.hypot(q.x - pc.x, q.y - pc.y) < 1.4) return { title: "QUEUING", text: q.n >= 4 ? "It's got a life of its own. You can walk away." : q.n ? `${q.n} behind you. Stay put.` : "Stand still. Somebody will join.", wait: false };
   return null;
 }
 

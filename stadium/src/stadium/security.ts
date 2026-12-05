@@ -316,7 +316,10 @@ export function stepSecurity(w: World, g: Actor): void {
           const text = "That's one of our vests. That's not one of our faces.";
           say(w, g, text, 5); hearLead(w, text);
         }
-        if (appearance(s, t).alarming) rate += 1.4;
+        // A weapon out is a worry when it's big, a gun, or wet. A small one in a fist, in a crowd, nobody clocks (owner, 5 Dec:
+        // with a ticket and a vest on, "constantly had stewards trying to kick me out": he'd a knife in his hand).
+        { const ap = appearance(s, t), held = t.hand ? s.items[t.hand] : undefined;
+          if (held && (hasProp(held, "gun") || (ap.alarming && (ap.bloody || defOf(held).size !== "small")))) rate += 1.4; }
         rate += wantedMatch(w, g, t);
         // Gate staff only worry about people near their post.
         if ((n.job === "turnstile" || n.job === "doorguard" || n.job === "gateguard") && Math.hypot(t.x - g.x, t.y - g.y) > 9) rate *= 0.3;
@@ -683,24 +686,8 @@ function endCustody(w: World, pc: Actor, how: "served" | "walked"): void {
   w.bus.emit({ type: "custody_end", t: s.tick, who: pc.id, taken: c.taken, escaped: how === "walked", bribed: !!c.bribed });
 }
 
-/** The custody steward's form. Sign it and he knocks a bit off (he doesn't read what you put). */
-export function installCustody(): void {
-  registerVerb("form", {
-    check: (w, _act, actor) => {
-      const st = w.state.stadium!, c = st.custody;
-      if (!c || actor.id !== st.pc || c.signed) return "nothing to sign";
-      const wd = wardenOf(w);
-      if (!wd || wd.downUntil > w.state.tick || Math.hypot(wd.x - actor.x, wd.y - actor.y) > 3.4) return "nobody to give it to";
-      return null;
-    },
-    perform: (w) => {
-      const s = w.state, c = s.stadium!.custody!, wd = wardenOf(w)!;
-      c.signed = true; c.until -= 60 * 12;
-      say(w, wd, pick(s.rng.world, ["'M. Mouse.' Thank you, Mr Mouse. That's the paperwork done.", "Right. That's you processed. Twelve seconds off for good behaviour.", "'Occupation: legend.' ...Fine."]), 4);
-      w.bus.emit({ type: "form_signed", t: s.tick });
-    },
-  });
-}
+/** (The custody form went in the audit of 5 Dec: paperwork for twelve seconds off.) */
+export function installCustody(): void { /* */ }
 
 /** Detention: the police turn up, unless he has slipped away first. */
 export function stepDetention(w: World): void {

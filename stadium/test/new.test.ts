@@ -200,18 +200,20 @@ test("the pawnbroker buys what you've lifted, and won't touch a face", () => {
   assert.equal(dispatch(g.w, { verb: "buy", actor: pc.id, target: { k: "actor", id: ron.id }, arg: "radio" }).ok, true);
 });
 
-test("the to-do list pays once per item; the fruit machine takes a quid", () => {
+test("the to-do list pays once per item; the fruit machine, booted, spills the lot once and then only rattles", () => {
   const g = createGame("pay1"), pc = pcOf(g);
   const m0 = pc.money;
   assert.equal(dispatch(g.w, { verb: "payout", actor: pc.id, arg: "roof" }).ok, true);
   assert.equal(pc.money, m0 + 10);
   assert.equal(dispatch(g.w, { verb: "payout", actor: pc.id, arg: "roof" }).ok, false);
   pc.x = -36; pc.y = 65.4;
-  let spent = 0, won = 0;
-  g.w.bus.on((e: any) => { if (e.type === "fruit") { spent++; won += e.win; } });
-  for (let i = 0; i < 20; i++) dispatch(g.w, { verb: "fruit", actor: pc.id });
-  assert.equal(spent, 20);
-  assert.ok(won < 60, `won ${won}`);
+  const wins: number[] = [];
+  g.w.bus.on((e: any) => { if (e.type === "fruit") wins.push(e.win); });
+  const m1 = pc.money;
+  for (let i = 0; i < 6; i++) assert.equal(dispatch(g.w, { verb: "fruit", actor: pc.id }).ok, true);
+  assert.ok(wins[0] >= 25 && wins[0] <= 40, `first kick ${wins[0]}`);
+  assert.ok(wins.slice(1).every((x) => x <= 3), wins.join());
+  assert.equal(pc.money, m1 + wins.reduce((p, q) => p + q, 0), "it never takes a penny");
 });
 
 test("in a frock, a bloke gets handsy; flattening him isn't a crime, hitting an innocent man still is", () => {
@@ -481,10 +483,10 @@ test("caught in the game build: no march; detained means time passes in the stew
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
 
-test("forecourt contraptions: boot the pigeons and the barriers go over and a turnstile's left free; the gas brings the door man over", async () => {
+test("forecourt contraptions: shove the barriers and they go over and a turnstile's left free; the gas brings the door man over", async () => {
   const { RIGS } = await import("../src/stadium/rigs");
 
-  const run = (id: "pigeons_w" | "burger") => {
+  const run = (id: "barriers" | "burger") => {
     const g = createGame(`rig-${id}`), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
     for (let i = 0; i < 60 * 20; i++) stepGame(g);
     const at = RIGS[id].at(); pc.x = at.x; pc.y = at.y + 0.5;
@@ -495,7 +497,7 @@ test("forecourt contraptions: boot the pigeons and the barriers go over and a tu
     for (let i = 0; i < 60 * 8; i++) stepGame(g);
     return { g, st, links: st.chain?.links ?? [] };
   };
-  const a = run("pigeons_w");
+  const a = run("barriers");
   assert.ok(a.links.includes("THE BARRIER GOES OVER") && a.links.includes("THE STEWARD COMES OUT TO PICK THEM UP"), a.links.join(" > "));
   assert.ok(Object.values(a.st.gates).some((v) => v.for === a.st.pc && v.until > a.g.w.state.tick), "a turnstile's open for you while he's out");
   const b = run("burger");
@@ -522,68 +524,6 @@ test("the machine: an owned thing moved is fetched back by its owner, whoever he
     for (let i = 0; i < 60 * 40; i++) stepGame(g);
     assert.ok(flask.loc.k === "ground" && Math.hypot(flask.loc.x - home.x, flask.loc.y - home.y) < 1.5, "it's back where it lives");
     assert.ok(Math.hypot(owner.x - owner.npc!.post!.x, owner.y - owner.npc!.post!.y) < 1.5, "and so is he");
-  } finally { setPace({ kickoffAt: before, calm: false }); }
-});
-
-test("the machine: a queue for nothing grows by itself and the reporter comes; a rumour spreads, is found out, and both know who started them", async () => {
-  const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
-  const before = KICKOFF_AT;
-  setPace({ kickoffAt: 540, calm: true });
-  try {
-    const a = createGame("queue"), s = a.w.state, st = s.stadium!, pc = s.actors[st.pc];
-    for (let i = 0; i < 60 * 30; i++) stepGame(a);
-    pc.x = 6; pc.y = 57.5; pc.facing = -Math.PI / 2;
-    assert.equal(dispatch(a.w, { verb: "queue", actor: pc.id }).ok, true);
-    for (let i = 0; i < 60 * 30; i++) stepGame(a);
-    const q = st.chain!.links;
-    assert.ok(q[0] === "GROZZ QUEUES FOR NOTHING" && q.includes("THE QUEUE HAS A LIFE OF ITS OWN"), q.join(" > "));
-    assert.ok(q.includes("THE REPORTER SMELLS A STORY"), "a queue that long is news");
-    const rep = Object.values(s.actors).find((x) => x.name === "Reporter")!;
-    assert.ok(Math.hypot(rep.x - rep.npc!.post!.x, rep.y - rep.npc!.post!.y) > 3, "so he's left his pitch (and his spare pass)");
-
-    const b = createGame("rumour"), s2 = b.w.state, st2 = s2.stadium!, pc2 = s2.actors[st2.pc];
-    for (let i = 0; i < 60 * 30; i++) stepGame(b);
-    const fan = Object.values(s2.actors).filter((x) => x.npc?.job === "fan" && x.npc.mode === "routine" && !x.hiddenIn && x.y > 46 && x.y < 84)
-      .sort((p, q) => Object.values(s2.actors).filter((o) => o.npc?.job === "fan" && Math.hypot(o.x - q.x, o.y - q.y) < 4).length - Object.values(s2.actors).filter((o) => o.npc?.job === "fan" && Math.hypot(o.x - p.x, o.y - p.y) < 4).length)[0];
-    pc2.x = fan.x + 1; pc2.y = fan.y;
-    assert.equal(dispatch(b.w, { verb: "rumour", actor: pc2.id, arg: "freebie", target: { k: "actor", id: fan.id } }).ok, true);
-    pc2.x = 80; pc2.y = 90;
-    for (let i = 0; i < 60 * 60; i++) stepGame(b);
-    const r = st2.rumours![0], links = st2.chain!.links;
-    assert.ok(Object.keys(r.holders).length >= 3 && r.acted.length >= 2, "it got round, and people went");
-    assert.ok(links.includes("FANS HEAD FOR THE FREE PINTS") && links.includes("THERE ARE NO FREE PINTS"), links.join(" > "));
-    assert.ok(st2.chain?.rules?.includes("belief"));
-  } finally { setPace({ kickoffAt: before, calm: false }); }
-});
-
-test("tells: only the lies that land on him, never the main button, and a pay cut found out comes back on Grozz", async () => {
-  const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
-  const { tellsFor } = await import("../src/stadium/belief");
-  const { grudge } = await import("../src/stadium/social");
-  const before = KICKOFF_AT;
-  setPace({ kickoffAt: 540, calm: true });
-  try {
-    const g = createGame("tells"), s = g.w.state, st = s.stadium!, pc = s.actors[st.pc];
-    for (let i = 0; i < 60 * 30; i++) stepGame(g);
-    const free = (a: Actor) => a.npc?.mode === "routine" && !a.hiddenIn && !a.npc.shop;
-    const fan = Object.values(s.actors).find((a) => a.npc?.job === "fan" && free(a))!;
-    const kinds = (a: Actor) => tellsFor(g.w, a).map((t) => t.kind);
-    const stew = Object.values(s.actors).filter((a) => free(a) && kinds(a).includes("paycut")).sort((p, q) => Math.hypot(p.x + 9.5, p.y - 59) - Math.hypot(q.x + 9.5, q.y - 59))[0];
-    assert.ok(kinds(fan).includes("freebie") && !kinds(fan).includes("paycut"), kinds(fan).join());
-    assert.ok(kinds(stew).includes("paycut") && !kinds(stew).includes("freebie"), kinds(stew).join());
-    pc.x = fan.x + 1; pc.y = fan.y; pc.facing = Math.PI;
-    const opts = options(g.w, pc, fan.id), tells = opts.filter((o) => o.action?.verb === "rumour");
-    assert.ok(tells.length >= 1 && tells.every((o) => o.priority === 0 && /^Tell .+: "/.test(o.label)), tells.map((o) => o.label).join(" | "));
-    assert.ok(!opts.some((o) => /something/.test(o.label)), "no catch-all");
-    // The pay cut: he leaves his post for the board, finds nothing there, and holds it against Grozz.
-    pc.x = stew.x + 1; pc.y = stew.y;
-    assert.equal(dispatch(g.w, { verb: "rumour", actor: pc.id, arg: "paycut", target: { k: "actor", id: stew.id } }).ok, true);
-    assert.equal(tellsFor(g.w, stew).some((t) => t.kind === "paycut"), false, "not offered twice running");
-    pc.x = 80; pc.y = 90;
-    for (let i = 0; i < 60 * 90 && !st.rumours![0].bust; i++) stepGame(g);
-    const links = st.chain!.links;
-    assert.ok(links.includes("THERE IS NO PAY CUT"), links.join(" > "));
-    assert.ok(grudge(stew, pc.id) > 0, "the steward he told holds it against him");
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
 
@@ -637,34 +577,6 @@ test("more than moving people: a pint means the gents; an order from the right h
     assert.ok(st.chain?.links.some((l: string) => /HAS TO GO/.test(l)) && st.chain?.rules?.includes("need"), (st.chain?.links ?? []).join(" > "));
     assert.ok(Math.hypot(clive.x - clive.npc!.post!.x, clive.y - clive.npc!.post!.y) > 3 || st.chain!.links.includes("STAFF DOOR LEFT PROPPED OPEN"), "he's left his door for it");
 
-    // Authority: in a police uniform a steward goes where he's sent; in a football shirt he doesn't. He works it out.
-    const g2 = createGame("order"), s2 = g2.w.state, pc2 = pcOf(g2);
-    run(g2, 15);
-    const ts = find(g2, (a) => a.npc?.job === "turnstile");
-    pc2.x = ts.x + 0.6; pc2.y = ts.y + 2.4;
-    assert.equal(dispatch(g2.w, { verb: "order", actor: pc2.id, target: { k: "actor", id: ts.id } }).ok, false, "not from a fan");
-    spawnItem(s2, "police_uniform", { k: "worn", a: pc2.id, slot: "outer" });
-    assert.equal(dispatch(g2.w, { verb: "order", actor: pc2.id, target: { k: "actor", id: ts.id } }).ok, true);
-    run(g2, 6);
-    assert.ok(Math.hypot(ts.x - ts.npc!.post!.x, ts.y - ts.npc!.post!.y) > 2, "off he goes");
-    assert.ok(s2.stadium!.chain?.rules?.includes("authority"));
-    run(g2, 50);
-    assert.ok(grudge(ts, pc2.id) >= 1, "and he's worked out he was had");
-
-    // Recognition: hand a steward's flask in to another steward. On the record you found it, and its owner has to fetch it.
-    const g3 = createGame("handin"), s3 = g3.w.state, st3 = s3.stadium!, pc3 = pcOf(g3);
-    run(g3, 15);
-    const flask = Object.values(s3.items).find((i) => i.def === "flask")!, owner = s3.actors[flask.owner!];
-    const other = find(g3, (a) => a.npc?.job === "turnstile" && a.id !== owner.id);
-    flask.loc = { k: "hand", a: pc3.id }; pc3.hand = flask.id;
-    pc3.x = other.x + 0.5; pc3.y = other.y + 2.4;
-    other.npc!.sus[pc3.id] = 0.8;
-    assert.equal(dispatch(g3.w, { verb: "handin", actor: pc3.id, target: { k: "actor", id: other.id } }).ok, true);
-    assert.equal(other.npc!.sus[pc3.id], 0, "he thinks better of you");
-    assert.ok(Math.hypot((flask.loc as unknown as { x: number }).x - SPOTS.cabinHook.x, (flask.loc as unknown as { y: number }).y - SPOTS.cabinHook.y) < 3, "it's in lost property");
-    run(g3, 5);
-    assert.ok(st3.chain?.rules?.includes("recognition") && st3.chain?.links.some((l: string) => /GOES AFTER IT/.test(l)), (st3.chain?.links ?? []).join(" > "));
-
     // Grievance: two people with something between them have it out when they meet, and a steward comes.
     const g4 = createGame("grudge"), s4 = g4.w.state, st4 = s4.stadium!, ev4 = events(g4);
     run(g4, 20);
@@ -677,29 +589,6 @@ test("more than moving people: a pint means the gents; an order from the right h
     assert.ok((st4.problems ?? []).some((p) => p.kind === "row") || ev4.some((e) => e.type === "fixed" && e.kind === "row"), "and it's somebody's to break up");
     assert.ok(grudge(a, b.id) < 1.5, "he's got some of it off his chest");
     void ev;
-  } finally { setPace({ kickoffAt: before, calm: false }); }
-});
-
-test("the gents holds so many: hang up the sign and they queue, and a queue that long ends up the wall", async () => {
-  const { setPace, KICKOFF_AT } = await import("../src/stadium/layout");
-  const { urge } = await import("../src/stadium/social");
-  const before = KICKOFF_AT;
-  setPace({ kickoffAt: 540, calm: true });
-  try {
-    const g = createGame("loo"), s = g.w.state, st = s.stadium!, pc = pcOf(g), ev = events(g);
-    run(g, 20);
-    // Outside the ground it's the pub's. Put the sign up, then give four drinkers the urge.
-    const drinkers = Object.values(s.actors).filter((a) => a.npc?.job === "fan" && a.npc.mode === "routine" && !a.hiddenIn && a.y > 46).slice(0, 4);
-    for (const a of drinkers) urge(g.w, a, 1);
-    run(g, 3);
-    const loo = st.loos!.find((l) => l.id === "pub")!;
-    pc.x = loo.qx + 0.6; pc.y = loo.qy + 0.6;
-    assert.equal(dispatch(g.w, { verb: "loosign", actor: pc.id }).ok, true);
-    assert.equal(loo.shut, true);
-    run(g, 45);
-    assert.equal(loo.users.length, 0, "nobody gets in");
-    assert.ok(ev.some((e) => e.type === "spew" && e.wee), "somebody couldn't wait");
-    assert.ok(st.causes!.some((c) => c.rule === "capacity"));
   } finally { setPace({ kickoffAt: before, calm: false }); }
 });
 

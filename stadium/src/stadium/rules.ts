@@ -17,6 +17,7 @@ import { sendOff } from "../football/authority";
 import { draymanWatching } from "./beer";
 import { endPeriod, periodSeconds } from "../football/match";
 import { beginRestart } from "../football/restarts";
+import { grieve } from "./social";
 import { areaAt, SPOTS, TURNSTILES, VENUE, WALLS, PACE } from "./layout";
 import { FAN_POOL, say, STAFF_LINES } from "./npc";
 import { alert, crime, isSecurity, letOut, offDuty, struggle, wantedMatch, witnessesOf } from "./security";
@@ -42,7 +43,7 @@ export const SHOPS: Record<string, { name: string; stock: Record<string, number>
   bookies: { name: "Bookmaker", stock: {} },
   // Lucky Lionel's is a pawnbroker now: a few useful things to buy, and cash for whatever you've
   // lifted off people (betting made the money side a sum; this makes it a loop: rob, sell, spend).
-  pawn: { name: "Cash Kings Pawnbrokers", stock: { radio: 30, bicycle: 25, sunglasses: 5 } },
+  pawn: { name: "Cash Kings Pawnbrokers", stock: { radio: 30, sunglasses: 5 } },
   kiosk: { name: "Snack kiosk", stock: { pie: 4, pint: 7 } },
   charity: { name: "Second Hand Rose", stock: { flat_cap: 6, sunglasses: 5, moustache: 3, wig: 9, long_wig: 12, dress: 15, tracksuit: 12, chef_whites: 18, overalls: 15 } },
   tout: { name: "Dodgy Del", stock: { ticket: 45 } },
@@ -62,9 +63,11 @@ export const REWARDS: Record<string, number> = {
 
 /** What the pawnbroker gives for a thing (0: he won't have it). Stolen goods go for about half. */
 const PAWN: Record<string, number> = {
-  wallet: 15, radio: 15, match_ball: 25, boot_bag: 20, burner: 12, ticket: 30, press_pass: 20, staff_pass: 15, warrant_card: 35, police_hat: 10, police_uniform: 25,
-  kit_card: 10, whistle: 5, ref_kit: 20, kit_eng: 40, kit_opp: 25, mascot_suit: 30, rifle: 120, bicycle: 12, knife: 6, hammer: 6, wrench: 8,
+  wallet: 15, radio: 15, match_ball: 25, boot_bag: 20, ticket: 30, press_pass: 20, staff_pass: 15, warrant_card: 35, police_hat: 10, police_uniform: 25,
+  kit_card: 10, whistle: 5, ref_kit: 20, kit_eng: 40, kit_opp: 25, mascot_suit: 30, rifle: 120, knife: 6, hammer: 6, wrench: 8,
   shirt_eng: 15, shirt_opp: 10, shirt_por: 10, shirt_bra: 10, shirt_arg: 10, hivis: 8, parachute: 30, sunglasses: 2, flare: 6, powder: 0,
+  // (Audit, 5 Dec: Lionel doesn't ask where a face came from.)
+  face: 40, hands: 25, censored_bar: 30,
 };
 export function pawnOffer(def: string): number {
   if (def in PAWN) return PAWN[def];
@@ -128,17 +131,20 @@ export function installRules(): void {
     },
     perform: (w, act, actor) => colleague(w, actor, targetActor(w, act)!),
   });
-  // The pub fruit machine: a quid a go. Three lions pays twenty, three of anything else six, two
-  // cherries two. It takes more than it gives, like they do (about 80p back in the pound).
+  // The pub fruit machine (audit, 5 Dec: a quid a go lost money, and nobody plays a fruit machine to get into a football
+  // ground). Now it's a till you can boot: the first good kick spills the lot, after that it rattles out the odd coin.
+  // The landlord sees it, and minds.
   registerVerb("fruit", {
-    check: (w, _act, actor) => (!fruitNear(actor) ? "no fruit machine here" : actor.money < 1 ? "not enough money" : null),
+    check: (_w, _act, actor) => (!fruitNear(actor) ? "no fruit machine here" : null),
     perform: (w, _act, actor) => {
-      const r = w.state.rng.world, reel = () => { const x = rnd(r); return x < 0.12 ? "lion" : x < 0.38 ? "cherry" : x < 0.6 ? "bell" : x < 0.82 ? "pint" : "bar"; };
-      const reels = [reel(), reel(), reel()];
-      const same = reels[0] === reels[1] && reels[1] === reels[2], cherries = reels.filter((x) => x === "cherry").length;
-      const win = same ? (reels[0] === "lion" ? 20 : 6) : cherries >= 2 ? 2 : 0;
-      actor.money += win - 1;
-      w.bus.emit({ type: "fruit", t: w.state.tick, by: actor.id, reels, win });
+      const st = w.state.stadium!, r = w.state.rng.world, first = !st.flags.fruitKicked;
+      st.flags.fruitKicked = w.state.tick || 1;
+      const win = first ? 25 + Math.floor(rnd(r) * 16) : rnd(r) < 0.35 ? 1 + Math.floor(rnd(r) * 3) : 0;
+      actor.money += win;
+      w.bus.emit({ type: "fruit", t: w.state.tick, by: actor.id, reels: win >= 20 ? ["lion", "lion", "lion"] : ["bar", win ? "cherry" : "bell", "pint"], win, kicked: true });
+      crime(w, actor, "kicking the fruit machine", 1, undefined, false);
+      const lan = Object.values(w.state.actors).find((a) => a.npc?.shop === "pub");
+      if (lan && !lan.dead) grieve(w, lan, actor, 1);
     },
   });
 
@@ -736,9 +742,15 @@ export function installReactions(w: World): void {
 
 /** In a hi-vis vest, the turnstile staff take you for one of theirs; in the police uniform, they don't argue. */
 export function colleague(w: World, by: Actor, t: Actor): void {
-  const s = w.state, st = s.stadium!, ap = appearance(s, by);
+  const s = w.state, st = s.stadium!;
   const g = turnstileNear(t) ?? turnstileNear(by);
   if (!g?.gate) return;
+  // A small weapon in his fist: he tucks it away first, rather than be turned back for it (owner, 5 Dec: "couldn't get
+  // through the turnstiles in the lion outfit").
+  const held0 = by.hand ? s.items[by.hand] : undefined;
+  if (held0 && hasProp(held0, "weapon") && canPocket(by, held0)) moveItem(s, held0.id, { k: "pocket", a: by.id });
+  const ap = appearance(s, by);
+  if (coverBlown(w, by, ap)) return void say(w, t, ap.role === "mascot" ? "Not you, Lenny. Radio says the lion's been kicking off." : "Hang on. You're the one they've been on about on the radio.", 3.5);
   // (Lenny's face is a lion's: that's the point of him. Owner, 4 Dec: the lion walks in at the turnstile.)
   if (ap.role === "mascot" && !ap.alarming) { st.gates[g.gate] = { until: s.tick + 60 * 4, for: by.id }; return void say(w, t, pick(s.rng.world, ["Afternoon, Lenny. In you go.", "Lenny! Kids are waiting for you, mate.", "Mind your tail on the bar, Lenny."])); }
   if (ap.faceHidden || ap.alarming) return void say(w, t, "Whoa. Who are you with, mate?");

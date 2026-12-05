@@ -54,7 +54,7 @@ function listen(g: Game) {
 test("every one is offered at the thing, on the big button, with a short line saying what it will do", () => calm(() => {
   const g = createGame("pranks-offered"), w = g.w, s = w.state, pc = s.actors[s.stadium!.pc];
   run(g, 4);
-  assert.ok(PRANK_IDS.length >= 20, `at least fifteen of them (and then some): ${PRANK_IDS.length}`);
+  assert.ok(PRANK_IDS.length >= 12, `a dozen, each one worth doing (audit, 5 Dec): ${PRANK_IDS.length}`);
   for (const id of PRANK_IDS) {
     const { at } = standAt(g, id);
     stepGame(g);
@@ -223,11 +223,11 @@ test("seen at it by a steward it's a minor offence: clocked, then a word, never 
   {
     const g = createGame("pranks-seen"), w = g.w, s = w.state, st = s.stadium!;
     run(g, 5);
-    const { at, pc } = standAt(g, "bin_e");
+    const { at, pc } = standAt(g, "van");
     const alan = Object.values(s.actors).find((a) => a.npc?.job === "patrol")!;
     alan.x = at.x - 5; alan.y = at.y + 3; alan.facing = Math.atan2(pc.y - alan.y, pc.x - alan.x); alan.npc!.plan = [{ k: "wait", s: 60 }]; alan.npc!.goal = null;
     const { ev } = listen(g);
-    assert.equal(dispatch(w, offer(g, "bin_e")!.action!).ok, true);
+    assert.equal(dispatch(w, offer(g, "van")!.action!).ok, true);
     const inc = ev.find((e) => e.type === "incident");
     assert.ok(inc.severity === 1 && inc.seen >= 1, "seen, and minor");
     assert.ok(ev.some((e) => e.type === "say" && e.by === alan.id && /I saw that/.test(e.text)), "he says he saw");
@@ -236,7 +236,7 @@ test("seen at it by a steward it's a minor offence: clocked, then a word, never 
     const caught = ev.filter((e) => e.type === "caught");
     assert.ok(caught.every((e) => e.intent === "warn"), `the worst of it is a talking-to: ${caught.map((e) => e.intent).join(", ")}`);
     assert.ok(!st.custody && !st.ending, "not the cells, and not the end of his day");
-    assert.ok(st.rigs!.bin_e.step !== 0 || ev.some((e) => e.type === "fixed" && e.key === "bin_e"), "and the bin's still over (till Lionel's swept up)");
+    assert.ok(st.rigs!.van.step !== 0 || ev.some((e) => e.type === "fixed" && e.key === "van"), "and the tyre's still flat (till the copper's changed it)");
   }
 }));
 
@@ -244,7 +244,7 @@ test("the same day twice is the same day", () => calm(() => {
   const day = () => {
     const g = createGame("pranks-twice"), w = g.w, s = w.state, st = s.stadium!;
     run(g, 5);
-    for (const id of ["bin_w", "sign_e", "tannoy", "sprinklers", "sinks"]) { standAt(g, id); stepGame(g); assert.equal(dispatch(w, offer(g, id)!.action!).ok, true, id); run(g, 7); }
+    for (const id of ["van", "bunting", "tannoy", "sprinklers", "sinks"]) { standAt(g, id); stepGame(g); assert.equal(dispatch(w, offer(g, id)!.action!).ok, true, id); run(g, 7); }
     run(g, 25);
     return JSON.stringify({
       who: Object.values(s.actors).map((a) => [a.id, Math.round(a.x * 1000), Math.round(a.y * 1000)]),

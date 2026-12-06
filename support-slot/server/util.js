@@ -76,6 +76,9 @@ export function parseLooseDate(s, ref = todayBoston()) {
   s = String(s).trim();
   let m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
   if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  // Drop clock times first: in "06 December 5:00 PM" the hour must not be read as the day.
+  s = s.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?/gi, ' ').replace(/\b\d{1,2}\s*[ap]\.?m\b\.?/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
   m = s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?/);
   if (m && MONTHS[m[1].toLowerCase().slice(0, 4)] || (m && MONTHS[m[1].toLowerCase().slice(0, 3)])) {
     const mo = MONTHS[m[1].toLowerCase().slice(0, 4)] || MONTHS[m[1].toLowerCase().slice(0, 3)];

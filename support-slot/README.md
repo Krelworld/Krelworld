@@ -138,13 +138,18 @@ Every source runs independently, so one failure never stops the others. Each run
 | The Middle East and Sonia | Official calendar (TicketWeb plugin), paginated | Lineups are enriched from TicketWeb event pages, but only inside the crawl window robots.txt asks for (09:00–13:00 UTC); cached copies are used outside it. |
 | Crystal Ballroom | Official calendar and event pages | The host sometimes serves a captcha. That run is logged as blocked and retried at the next scheduled refresh. G2G and Ticketmaster also cover this venue. |
 | Bowery Presents (The Sinclair, etc.) | Public AEG event feed | Includes real announcement dates. |
+| Deep Cuts | DICE's public venue and event pages | Headliner flags and presenters come from event pages, which are cached for 3 days. The partner API key embedded in the venue's widget is not used. |
+| Arts at the Armory | The venue's public iCal feed | One request per refresh. |
+| Red Room at Cafe 939 | Berklee calendar, first page only | robots.txt disallows the later pages, so Go See This fills the gap. |
+| Go See This, Pushpin Boston | Public listing data and an iCal feed (independent aggregators) | Secondary sources. Only listings at venues in the directory are kept, and they merge with first-party listings. |
 | Ticketmaster Discovery API | Official API (your key) | Covers Brighton Music Hall, Paradise, Crossroads and MassConcerts. |
 | Any page with schema.org events | JSON-LD | Configured with the `generic_jsonld_pages` setting. |
 | MusicBrainz and Last.fm | Official APIs | Artist identity, tags and similar artists. |
 
 Investigated but **not automated** (listed in the app with the reasons):
 
-- Tixr, because of DataDome bot protection;
+- Tixr and MassConcerts, because of DataDome bot protection;
+- AXS, which serves a Cloudflare block page;
 - the Instagram website;
 - the Crossroads site and The Sinclair's site, which are blocked, but their listings come through Ticketmaster and the AEG feed;
 - Bandcamp, Songkick, Bandsintown, DICE and Eventbrite.
@@ -152,6 +157,7 @@ Investigated but **not automated** (listed in the app with the reasons):
 The deduplication rules:
 
 - Listings from different sources merge into one canonical event, and every source URL and per-performer evidence is kept.
+- After each refresh, events that turn out to be the same show (same venue and night, with a matching title or lineup) are merged. Two shows listed separately by one calendar stay separate.
 - A show missing from one source is **not** treated as removed. It is flagged and kept.
 - Lineup changes, reschedules and cancellations are logged in each event's timeline.
 

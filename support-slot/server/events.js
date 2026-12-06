@@ -1,7 +1,7 @@
 // Canonical event database: consolidates listings from many sources into one record per gig,
 // keeping every source URL and per-performer evidence. Absence from one source never removes a
 // performer; disappearances are logged as possible changes for review.
-import { get, all, insert, update, run, now } from './db.js';
+import { get, all, insert, update, run, now, tx } from './db.js';
 import { norm, jaccard, tokens } from './util.js';
 import { resolveVenue, resolvePromoters } from './resolve.js';
 import { findOrCreateArtist, findArtist, mergeLinks, addEvidence, textLocalityHints, isBostonArea } from './artists.js';
@@ -194,8 +194,9 @@ export function consolidate(eventId) {
 
 function pickTitle(srcs) {
   // Prefer the venue's own listing, then anything not in ALL CAPS.
-  const order = ['crystal_ballroom', 'rockwell', 'middle_east', 'aeg_bowery', 'ticketmaster', 'generic_jsonld', 'g2g', 'manual'];
-  const sorted = [...srcs].sort((a, b) => order.indexOf(a.source) - order.indexOf(b.source));
+  const order = ['crystal_ballroom', 'rockwell', 'middle_east', 'aeg_bowery', 'deep_cuts_dice', 'armory_ics', 'red_room_berklee', 'ticketmaster', 'generic_jsonld', 'g2g', 'manual', 'goseethis', 'pushpin_ics'];
+  const rank = x => (order.indexOf(x) + 1) || 99;
+  const sorted = [...srcs].sort((a, b) => rank(a.source) - rank(b.source));
   return (sorted.find(s => s.title && /[a-z]/.test(s.title)) || sorted[0])?.title;
 }
 
@@ -220,4 +221,48 @@ export function recordTourDate(listing, sourceId) {
       a.id, listing.date, listing.extra?.city || null, listing.extra?.state || null, 'US', listing.venue_raw, sourceId, listing.url,
       p.role === 'headliner' || p.role === 'co_headliner' ? 'headliner' : 'support', names.filter(n => n !== p.name), now());
   }
+}
+
+/** Merge events that turn out to be the same gig (same venue and night, matching title or lineup) —
+ *  e.g. when one source's date was corrected after another source had already created its own copy.
+ *  Two events that share a source are never merged: one calendar listing both means two shows. */
+export function mergeDuplicates({ from = null } = {}) {
+  const groups = all(`SELECT venue_slug, date, group_concat(id) ids FROM events WHERE venue_slug IS NOT NULL ${from ? 'AND date >= ?' : ''}
+    GROUP BY venue_slug, date HAVING count(*) > 1`, ...(from ? [from] : []));
+  let merged = 0;
+  for (const g of groups) {
+    const ids = g.ids.split(',').map(Number).sort((a, b) => a - b);
+    const gone = new Set();
+    for (const a of ids) for (const b of ids) {
+      if (b <= a || gone.has(a) || gone.has(b)) continue;
+      const A = get('SELECT * FROM events WHERE id = ?', a), B = get('SELECT * FROM events WHERE id = ?', b);
+      const srcA = new Set(all('SELECT source FROM event_sources WHERE event_id = ?', a).map(r => r.source));
+      if (all('SELECT source FROM event_sources WHERE event_id = ?', b).some(r => srcA.has(r.source))) continue;
+      const bNames = all('SELECT a.name FROM event_performers ep JOIN artists a ON a.id = ep.artist_id WHERE ep.event_id = ? AND ep.removed = 0 ORDER BY ep.billing_order', b);
+      const pseudo = { title: B.title, time: B.time, url: (B.ticket_urls || [])[0], ticket_url: (B.ticket_urls || [])[1], lineup: { performers: bNames } };
+      if (matchScore(A, pseudo, eventPerformerNames(a)) < 0.6) continue;
+      tx(() => mergeInto(A, B));
+      gone.add(b); merged++;
+    }
+  }
+  return merged;
+}
+
+function mergeInto(A, B) {
+  run('UPDATE event_sources SET event_id = ? WHERE event_id = ?', A.id, B.id);
+  for (const p of all('SELECT * FROM event_performers WHERE event_id = ?', B.id)) {
+    const q = get('SELECT * FROM event_performers WHERE event_id = ? AND artist_id = ?', A.id, p.artist_id);
+    if (q) { update('event_performers', q.id, { evidence: [...(q.evidence || []), ...(p.evidence || [])], manual: q.manual || p.manual }); run('DELETE FROM event_performers WHERE id = ?', p.id); }
+    else run('UPDATE event_performers SET event_id = ? WHERE id = ?', A.id, p.id);
+  }
+  for (const t of ['outreach', 'event_changes', 'submissions']) run(`UPDATE ${t} SET event_id = ? WHERE event_id = ?`, A.id, B.id);
+  const patch = {};
+  if ((!A.pipeline || A.pipeline === 'discovered') && B.pipeline && B.pipeline !== 'discovered') patch.pipeline = B.pipeline;
+  if (!A.notes && B.notes) patch.notes = B.notes;
+  if (B.override && Object.keys(B.override).length) patch.override = { ...B.override, ...(A.override || {}) };
+  if (B.first_discovered_at && B.first_discovered_at < A.first_discovered_at) patch.first_discovered_at = B.first_discovered_at;
+  if (Object.keys(patch).length) update('events', A.id, patch);
+  run('DELETE FROM events WHERE id = ?', B.id);
+  logChange(A.id, 'merged', `Merged a duplicate listing (${B.title})`);
+  consolidate(A.id);
 }

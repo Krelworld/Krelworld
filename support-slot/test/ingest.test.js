@@ -47,3 +47,33 @@ test('TicketWeb event page JSON-LD parser', () => {
   assert.deepEqual(d.performers, ['Glass Harbor', 'Pale Ribbons', 'Static Oranges']);
   assert.match(d.description, /Manchester, UK/);
 });
+
+test('loose dates ignore clock times (Middle East "06 December 5:00 PM")', async () => {
+  const { parseLooseDate } = await import('../server/util.js');
+  const ref = '2026-12-01';
+  assert.equal(parseLooseDate('06 December 5:00 PM', ref), '2026-12-06');
+  assert.equal(parseLooseDate(' 31 December 9:30PM', ref), '2026-12-31');
+  assert.equal(parseLooseDate('14 March 7:00 PM', ref), '2027-03-14');
+  assert.equal(parseLooseDate('Sat, Jan 9 8pm', ref), '2027-01-09');
+  assert.equal(parseLooseDate('December 12, 2026 8:00 PM', ref), '2026-12-12');
+  assert.equal(parseLooseDate('2027-02-03T20:00', ref), '2027-02-03');
+});
+
+test('duplicates created before a date correction are merged; two shows on one calendar are not', async () => {
+  const { mergeDuplicates } = await import('../server/events.js');
+  const { get: g, all: a } = await import('../server/db.js');
+  const d = future(173);
+  const base = { venue_raw: 'Middle East Upstairs', date: d, time: '19:00', status: 'scheduled', kind: 'music', extra: {} };
+  const lu = names => ({ performers: names.map((name, i) => ({ name, role: i ? 'support' : 'headliner' })) });
+  // Fictional acts. Same gig from two sources, forced apart into separate events:
+  const x = ingestListing('middle_east', { ...base, source_event_id: 'me-1', title: 'Glass Harbor, Pale Ribbons', lineup: lu(['Glass Harbor', 'Pale Ribbons']) }).eventId;
+  const y = ingestListing('goseethis', { ...base, source_event_id: 'gst-1', date: future(174), title: 'Glass Harbor w/ Pale Ribbons', lineup: lu(['Glass Harbor', 'Pale Ribbons']) }).eventId;
+  const { run: r } = await import('../server/db.js'); r('UPDATE events SET date = ? WHERE id = ?', d, y);
+  // A genuinely different early show from the same calendar:
+  const z = ingestListing('middle_east', { ...base, source_event_id: 'me-2', time: '12:00', title: 'Static Oranges', lineup: lu(['Static Oranges']) }).eventId;
+  assert.notEqual(x, y);
+  assert.ok(mergeDuplicates() >= 1);
+  assert.equal(g('SELECT id FROM events WHERE id = ?', y), undefined);
+  assert.equal(a('SELECT source FROM event_sources WHERE event_id = ?', x).length, 2);
+  assert.ok(g('SELECT id FROM events WHERE id = ?', z));
+});

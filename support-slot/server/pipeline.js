@@ -2,7 +2,7 @@
 import { all, get, update, now, getSetting, setSetting, run } from './db.js';
 import { todayBoston, addMonths } from './util.js';
 import { ADAPTERS, adapterEnabled, runAdapter } from './sources/index.js';
-import { ingestListing, markMissing, recordTourDate, logChange } from './events.js';
+import { ingestListing, markMissing, recordTourDate, logChange, mergeDuplicates } from './events.js';
 import { researchArtist, needsResearch, refreshLocality, tourDateEvidence } from './artists.js';
 import { loadEventContext, classify } from './classify.js';
 import { scoreMain, scoreMoonshot, resetScoringCache } from './scoring.js';
@@ -24,9 +24,13 @@ export async function refresh(opts = {}) {
     let created = 0, seen = 0; const outOfTown = [];
     for (const [a, r] of results) {
       if (!r.ok) { log.push(`${a.name}: FAILED — ${r.error}`); continue; }
-      const ids = new Set();
+      const ids = new Set(); let offDirectory = 0;
       for (const l of r.items) {
         if (l.date > maxH) continue;
+        if (a.secondary) {
+          const slug = resolveVenue(l.venue_raw); const v = slug && get('SELECT category FROM venues WHERE slug = ?', slug);
+          if (!v || !['main', 'moonshot'].includes(v.category)) { offDirectory++; continue; }
+        }
         const local = l.region_ok !== false && (l.extra?.state ? /^MA$/i.test(l.extra.state) : true);
         if (!local || (a.id === 'aeg_bowery' && !resolveVenue(l.venue_raw) && !/MA/.test(l.extra?.state || ''))) { outOfTown.push([l, a.id]); continue; }
         try {
@@ -36,8 +40,10 @@ export async function refresh(opts = {}) {
       }
       // Only a complete, successful run may mark listings missing.
       if (r.items.length) markMissing(a.id, ids, today);
-      log.push(`${a.name}: ${r.items.length} listings`);
+      log.push(`${a.name}: ${r.items.length} listings${offDirectory ? ` (${offDirectory} at venues outside the directory skipped)` : ''}`);
     }
+    const merged = mergeDuplicates({ from: today });
+    if (merged) log.push(`Merged ${merged} duplicate event${merged === 1 ? '' : 's'}`);
     // Second pass: out-of-town listings, matched against every artist now known (tour cross-reference).
     for (const [l, sid] of outOfTown) recordTourDate(l, sid);
     log.push(`${seen} Boston-area listings processed, ${created} new events; ${outOfTown.length} out-of-town listings used for tour cross-reference`);

@@ -9,8 +9,17 @@ import crystal from './crystal_ballroom.js';
 import middleEast from './middle_east_ticketweb.js';
 import ticketmaster from './ticketmaster.js';
 import generic from './jsonld_generic.js';
+import deepCuts from './deep_cuts_dice.js';
+import armory from './armory_ics.js';
+import redRoom from './red_room_berklee.js';
+import pushpin from './pushpin_ics.js';
+import goSeeThis from './goseethis.js';
 
-export const ADAPTERS = [g2g, crystal, rockwell, middleEast, aeg, ticketmaster, generic];
+// Aggregators list shows at dozens of venues. Only listings at directory venues are kept, and they
+// count as secondary evidence next to first-party venue and promoter calendars.
+pushpin.secondary = true; goSeeThis.secondary = true;
+
+export const ADAPTERS = [g2g, crystal, rockwell, middleEast, aeg, deepCuts, armory, redRoom, ticketmaster, goSeeThis, pushpin, generic];
 
 // Sources investigated and deliberately NOT automated (documented for Source Health).
 export const MANUAL_SOURCES = [
@@ -21,7 +30,10 @@ export const MANUAL_SOURCES = [
   { id: 'bandcamp', name: 'Bandcamp', url: 'https://bandcamp.com/', reason: 'Blocks data-centre IPs (Varnish 403). Bandcamp links are recorded from other sources; no automated reads.' },
   { id: 'songkick', name: 'Songkick', url: 'https://www.songkick.com/developer', reason: 'API closed to new applicants; site refuses automated clients.' },
   { id: 'bandsintown', name: 'Bandsintown', url: 'https://help.artists.bandsintown.com/', reason: 'API requires an app_id issued per artist/partner under their terms; add one in Settings if obtained.' },
-  { id: 'dice', name: 'DICE', url: 'https://dice.fm/', reason: 'No public API; listings for DICE-ticketed shows normally also appear on the venue calendar.' },
+  { id: 'dice', name: 'DICE (other venues)', url: 'https://dice.fm/', reason: 'No public API. Deep Cuts is read from its public DICE venue page; the partner API key embedded in venue widgets is not used, because that would be unauthorised access.' },
+  { id: 'axs', name: 'AXS', url: 'https://www.axs.com/', reason: 'AXS answers automated requests with an HTTP 403 block page (Cloudflare), so it cannot be read; the Bowery/AEG rooms it tickets are covered by the AEG public feed.' },
+  { id: 'massconcerts', name: 'MassConcerts', url: 'https://www.massconcerts.com/', reason: "MassConcerts' website lists no events (only a directory of venue sites), and its Tixr ticketing is protected by DataDome; its Boston shows arrive through the venue calendars, Get To The Gig and the aggregators." },
+  { id: 'red_room_pages', name: 'Red Room calendar, later pages', url: 'https://www.berklee.edu/red-room-cafe-939/calendar', reason: "berklee.edu's robots.txt disallows the calendar's ?page= pagination and Etix serves a bot challenge, so only the first page (about 10 nearest events) is read; go see this fills the gap." },
   { id: 'eventbrite', name: 'Eventbrite', url: 'https://www.eventbrite.com/platform/api', reason: 'Public event search was removed from the API; venue calendars are used instead.' },
   { id: 'sonia', name: 'Sonia (official site)', url: 'https://www.soniacambridge.com/', reason: 'Calendar endpoint to be confirmed — Sonia shows appearing on Get To The Gig and other promoter calendars are captured meanwhile.' },
 ];

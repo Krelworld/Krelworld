@@ -1,0 +1,121 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Pushpin//Pushpin Boston//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Pushpin Boston · Music
+X-WR-CALDESC:Music around Boston\, Cambridge\, and Somerville\, from Pushpi
+ n Boston.
+X-WR-TIMEZONE:America/New_York
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:d72ccaaceceb279c230d34e64de6225f8dac43e1@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261207T000000Z
+DTEND:20261207T020000Z
+SUMMARY:Advance Base / Karima Walker / Jake McKelvie
+LOCATION:Deep Cuts\, 21 Main St\, Medford\, MA 02155
+DESCRIPTION:https://dice.fm/event/6a9b26caa3791b0001a34096\nFrom Pushpin Bo
+ ston: https://pushpin.city/
+URL:https://dice.fm/event/6a9b26caa3791b0001a34096
+END:VEVENT
+BEGIN:VEVENT
+UID:8b2525ccabaf55cc3bdf681056769dbe4e7f6c4c@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261206T231500Z
+DTEND:20261207T011500Z
+SUMMARY:Melissa Kassel & Tom Zicarelli Group
+LOCATION:The Lilypad\, 1353 Cambridge St\, Cambridge\, MA 02139
+DESCRIPTION:$15 admission / 6:15 doors / 6:30 start / seated Double-click t
+ o edit...\nhttps://www.lilypadinman.com/home/2026/melissa-kassel-tom-zicar
+ elli-group-oct-7w5w6\nFrom Pushpin Boston: https://pushpin.city/
+URL:https://www.lilypadinman.com/home/2026/melissa-kassel-tom-zicarelli-gro
+ up-oct-7w5w6
+END:VEVENT
+BEGIN:VEVENT
+UID:9954440a2ff4ef353de3b0f5b508660d15da0cc8@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261206T220000Z
+DTEND:20261207T000000Z
+SUMMARY:Bellydance w/ Cheryl Kalilia
+LOCATION:Middle East\, 472 Massachusetts Ave\, Cambridge\, MA 02139
+DESCRIPTION:https://www.ticketweb.com/event/bellydance-w-cheryl-kalilia-mid
+ dle-east-cornerbakery-tickets/14059594?pl=mideastclub&REFID=clientsitewp\n
+ From Pushpin Boston: https://pushpin.city/
+URL:https://www.ticketweb.com/event/bellydance-w-cheryl-kalilia-middle-east
+ -cornerbakery-tickets/14059594?pl=mideastclub&REFID=clientsitewp
+END:VEVENT
+BEGIN:VEVENT
+UID:3e32d2fb3d735d3a93c2ffcdceeb1462b9707f51@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261206T200000Z
+DTEND:20261206T220000Z
+SUMMARY:Martin / Morell / Fredette (monthly residency) with Larry Newman's 
+ Lonesome Wolves + Michael Boezi
+LOCATION:Midway Cafe\, 3496 Washington St\, Boston\, MA 02130
+DESCRIPTION:Doors at 3 pm | All Ages | $10 cover Every 1st Sunday of the mo
+ nth see Martin / Morell / Fredette live at Midway Cafe!\nhttps://tockify.c
+ om/midwaycafejp/detail/1474/1796587200000\nFrom Pushpin Boston: https://pu
+ shpin.city/
+URL:https://tockify.com/midwaycafejp/detail/1474/1796587200000
+END:VEVENT
+BEGIN:VEVENT
+UID:2041751a205c282a018e37e7688fad73f7439a28@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261206T160000Z
+DTEND:20261206T180000Z
+SUMMARY:Matt Heaton’s Burren Boogie - Family Music Sundays Holiday Editio
+ n
+LOCATION:The Burren\, 247 Elm St\, Somerville\, MA 02144
+DESCRIPTION:Matt Heaton’s fun for the whole family kids show residency co
+ ntinues!\nhttps://tickets.24hourmusic.com/eventperformances.asp?evt=1922\n
+ From Pushpin Boston: https://pushpin.city/
+URL:https://tickets.24hourmusic.com/eventperformances.asp?evt=1922
+END:VEVENT
+BEGIN:VEVENT
+UID:dc2a5e10475d8617f3b40f1e5aea308cf81834e4@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261207T000000Z
+DTEND:20261207T020000Z
+SUMMARY:Mercedes Escobar
+LOCATION:Club Passim\, 47 Palmer St\, Cambridge\, MA 02138
+DESCRIPTION:https://www.passim.org/live-music/events/mercedes-escobar/\nFro
+ m Pushpin Boston: https://pushpin.city/
+URL:https://www.passim.org/live-music/events/mercedes-escobar/
+END:VEVENT
+BEGIN:VEVENT
+UID:b125083e3453ade2c441e5f59b4c8889be35bac6@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Pigeons Playing Ping Pong: 2-DAY PASS [BOTH VENUES: BMH & CHOBB] (2
+ 1+)
+LOCATION:Brighton Music Hall\, 158 Brighton Ave\, Boston\, MA 02134
+DESCRIPTION:PLEASE NOTE: THIS IS FOR BOTH DAYS OF PIGEONS PLAYING PING PONG
+ . THIS PASS WILL BE VALID AT BOTH VENUES (BRIGHTON MUSIC HALL & CITIZENS H
+ OUSE OF BLUES BOSTON). THIS EVENT IS 21+ WITH A VALID I.D. DOORS: 7:00 PM 
+ SHOW: 7:30 PM ALL TIMES AND SUPPORT BANDS ARE SUBJECT TO CHANGE WITHOUT NO
+ TICE OR REFUND. Tickets purchased from third-party outlets CANNOT be verif
+ ied by our Box Office. If you sell/purchase your tickets from a third-part
+ y\, we are not liable for any entry issues you may have. Any disputes invo
+ lving third-party ticket purchases must be settled with the third-party ou
+ tlet directly.\nhttps://www.ticketmaster.com/pigeons-playing-ping-pong-2da
+ y-pass-boston-massachusetts-12-30-2026/event/010064F5F8548E5D\nFrom Pushpi
+ n Boston: https://pushpin.city/
+URL:https://www.ticketmaster.com/pigeons-playing-ping-pong-2day-pass-boston
+ -massachusetts-12-30-2026/event/010064F5F8548E5D
+END:VEVENT
+BEGIN:VEVENT
+UID:762d46dbb184e28e1e677637b7f18a44be4d7fee@pushpin.city
+DTSTAMP:20261206T133024Z
+DTSTART:20261206T210000Z
+DTEND:20261206T230000Z
+SUMMARY:Tim Gearan Band
+LOCATION:Toad\, 1912 Massachusetts Ave\, Cambridge\, MA 02140
+DESCRIPTION:Sunday Revival Series\nPut on your dancing shoes and stop by To
+ ad from 4-7 for another Sunday Revival session!\nhttps://www.mccarthystoad
+ .com/calendar\nFrom Pushpin Boston: https://pushpin.city/
+URL:https://www.mccarthystoad.com/calendar
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,211 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//wp-events-plugin.com//7.4.3//EN
+TZID:America/New_York
+X-WR-TIMEZONE:America/New_York
+BEGIN:VEVENT
+UID:17546@artsatthearmory.org
+DTSTART;TZID=America/New_York:20261206T100000
+DTEND;TZID=America/New_York:20261206T160000
+DTSTAMP:20261118T173141Z
+URL:https://artsatthearmory.org/events/somerville-flea-holiday-market-2026
+ /
+SUMMARY:Somerville Flea Holiday Market
+DESCRIPTION:Find that unique gift for that unique person. We'll have two ja
+ m-packed floors of gift buying goodness featuring curated vintage wares an
+ d artisan creations. Come and join us for our 14th annual Holiday Market a
+ t the Arts at the Armory in Somerville.\n\nSunday - Dec. 6th and 20th - 10
+ am -4pm\n\nMore information available here.\n\n\n\n\nArts at the Armory se
+ rves delicious locally sourced food and drink at the Performance Hall bar 
+ when doors open (usually one hour before the show). Please arrive early to
+  enjoy dinner and drinks before the event. The full menu can be viewed HE
+ RE. Check out Parking/Directions and FAQs for more information about o
+ ur venue.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 023/10/somerville-flea-market.webp
+CATEGORIES:Market,Performance Hall
+END:VEVENT
+BEGIN:VEVENT
+UID:20226@artsatthearmory.org
+DTSTART;TZID=America/New_York:20261210T190000
+DTEND;TZID=America/New_York:20261210T223000
+DTSTAMP:20260822T021953Z
+URL:https://artsatthearmory.org/events/the-bowery-presents-whitmer-thomas/
+SUMMARY:The Bowery Presents: Whitmer Thomas
+DESCRIPTION:The Bowery Presents: WHITMER THOMASwith comedy from CLAY TATUM\
+ nGet tickets now!\n\n\n  $('#getTixButton').click(function() {\n    fbq('t
+ rack'\, 'Purchase'\, {currency: "USD"\, value: 0.00})\;\n  })\;\n\n\nWhitm
+ er Thomas has most recently appeared in THE GOOD PLACE (NBC)\, THE WALKING
+  DEAD (AMC)\, GLOW (Netflix)\, YOU’RE THE WORST (FX)\, and voiced and cr
+ eated the ADHD animated series STONE QUACKERS on FXX (now available on Hul
+ u). Up next Whit can be seen in Lynn Shelton’s film\, SWORD OF TRUST\, o
+ pposite Marc Maron\, Jillian Bell\, and Michaela Watkins which just premie
+ red this year at SXSW and was acquired by IFC Films for distribution. Whit
+  has toured with Bo Burnham and appeared in colleges\, clubs and festivals
+ . He’s been featured as a New Face at Just For Laughs in Montreal and ha
+ s headlined at Melbourne International Comedy Festival. Whit is currently 
+ in pre-production on his hour special/documentary film THE GOLDEN ONE\, wi
+ th Bo Burnham and A24 producing.\n\nDoors open at 7:00 PM\nShow begins at 
+ 8:00 PM\n\nFollow this event on Facebook\n\n\nArts at the Armory serves de
+ licious locally sourced food and drink at the Performance Hall bar when do
+ ors open (usually one hour before the show). Please arrive early to enjoy 
+ dinner and drinks before the event. The full menu can be viewed HERE. Che
+ ck out Parking/Directions and FAQs for more information about our venu
+ e.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 026/08/bowery-presents-whitmer-thomas.webp
+CATEGORIES:Comedy,Performance Hall
+END:VEVENT
+BEGIN:VEVENT
+UID:19986@artsatthearmory.org
+DTSTART;TZID=America/New_York:20261211T190000
+DTEND;TZID=America/New_York:20261211T223000
+DTSTAMP:20260313T144110Z
+URL:https://artsatthearmory.org/events/arts-at-the-armory-spotlight-series
+ -presents-tito-puente-jr/
+SUMMARY:Arts at the Armory Spotlight Series Presents Tito Puente Jr.
+DESCRIPTION:Tito Puente Jr. comes to Arts at the Armory’s Spotlight Serie
+ s on Friday\, December 11\, 2026!\nThe heir to the "King of Mambo\," conti
+ nues his passionate mission to nurture his father's magnificent Latin jazz
+  and salsa legacy. Tito Puente\, Jr. has made a name for himself as one of
+  the most exciting Latin musicians touring today. Tito Puente Jr. carries 
+ his father with him – imprinted on his physical being and locked in his 
+ soul. It’s in his looks\, his joy\, and his music. Tito Jr. is on a pass
+ ionate mission\, determined to nurture the musical legacy left by his fath
+ er.\n\nGet tickets now!\n\n\n  $('#getTixButton').click(function() {\n    
+ fbq('track'\, 'Purchase'\, {currency: "USD"\, value: 0.00})\;\n  })\;\n\n\
+ nHe has found captive audiences who echo his passion. Crowds lured to a ve
+ nue by the father are returning to see the son — and to once again parti
+ cipate in the high voltage celebration that takes place on stage and spill
+ s onto the dance floor.\n\nTito Puente\, Jr. and his ensemble brings exhil
+ arating Latin rhythms that will get your feet moving. They will be joined 
+ by dancers and musicians from MetaMovements who will energize an immersive
+  evening that will begin with complimentary dance lessons when doors open.
+  The evening will continue with an opening set by MetaMovements’ Conjunt
+ o Obaye and their unique blend of Cuban music designed for dancing\, inclu
+ ding Afro-Cuban\, Rumba\, Salsa and Son. With one foot in Boston and the o
+ ther in the Caribbean\, MetaMovements is an artist collective advancing co
+ mmunity engagement and well-being through music\, dance and participatory 
+ cultural events.\nThis concert will be proudly co-presented by Ágora Cult
+ ural Architects.\n\nTickets available now for this exciting Spotlight offe
+ ring! Doors will open for dance lessons at 7:00pm on Dec 11\; live music a
+ nd more dancing will begin at 8:00pm.\n\nTickets: $40 for General Admissio
+ n (Standing Room Only). The Mezzanine and main floor will have limited tab
+ les and seating available on a first come first serve basis.\n\nQuestions?
+  Contact Arts at the Armory at 617-718-2191 or info@artsatthearmory.org\n\
+ nTickets purchased for Tito Puente Jr. are non-refundable. All sales are f
+ inal.\nWe strive to be a welcoming\, accessible community arts space. We a
+ re delighted to participate in Mass Cultural Council’s Card to Culture p
+ rogram.\n\nArts at the Armory will offer 10 free tickets (max of 2 free ti
+ ckets per person) to EBT\, WIC and ConnectCareholders for each Spotlight S
+ eries performance. Please contact administrator@artsatthearmory.org for mo
+ re information. Ticket requests must be submitted 3 business days before a
+ n event occurs.\n\n\nArts at the Armory serves delicious locally sourced f
+ ood and drink at the Performance Hall bar when doors open (usually one hou
+ r before the show). Please arrive early to enjoy dinner and drinks before 
+ the event. The full menu can be viewed HERE. Check out Parking/Direction
+ s and FAQs for more information about our venue.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 026/03/spotlight-series-tito-puente-jr-metamovements.webp
+CATEGORIES:Dance,Music,Performance Hall
+END:VEVENT
+BEGIN:VEVENT
+UID:20188@artsatthearmory.org
+DTSTART;TZID=America/New_York:20270316T190000
+DTEND;TZID=America/New_York:20270316T223000
+DTSTAMP:20260710T140142Z
+URL:https://artsatthearmory.org/events/massconcerts-presents-valencia-grac
+ e/
+SUMMARY:MassConcerts Presents Valencia Grace
+DESCRIPTION:Get tickets now!\nDoors open at 7:00 PM\nShow begins at 8:00 PM
+ \nVALENCIA GRACE is a British-born\, transatlantic-raised artist redefini
+ ng modern pop through a dark\, theatrical lens. As an independent artist\,
+  Valencia has entered a bold new creative chapter\, collaborating with pro
+ ducer CJ Baran (MARINA\, Melanie Martinez\, Nessa Barrett) to craft a soun
+ d that fuses noir-inspired storytelling\, synth-driven dance production\, 
+ and an operatic edge. Their music has amassed more than 10 million streams
+  to date.\nFollowing the standout releases “S!ut\,” “Lucky You’re 
+ a Star\,” and “Voodoo\,” Valencia has emerged as a distinctive new v
+ oice in contemporary pop. Their captivating live performances have brought
+  them to major festivals including Austin City Limits\, Lollapalooza\, Out
+ side Lands\, and BST Hyde Park.\n\n\n\nArts at the Armory serves delicious
+  locally sourced food and drink at the Performance Hall bar when doors ope
+ n (usually one hour before the show). Please arrive early to enjoy dinner 
+ and drinks before the event. The full menu can be viewed HERE. Check out
+  Parking/Directions and FAQs for more information about our venue.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 026/07/ValenciaGraceArmory.webp
+CATEGORIES:Music,Performance Hall
+END:VEVENT
+BEGIN:VEVENT
+UID:20244@artsatthearmory.org
+DTSTART;TZID=America/New_York:20270116T190000
+DTEND;TZID=America/New_York:20270116T220000
+DTSTAMP:20260921T145925Z
+URL:https://artsatthearmory.org/events/jean-michael-blais/
+SUMMARY:The Bowery Presents Jean-Michel Blais
+DESCRIPTION:The Bowery Presents Jean-Michel Blais\nGet tickets!\n\n\n  $('#
+ getTixButton').click(function() {\n    fbq('track'\, 'Purchase'\, {currenc
+ y: "USD"\, value: 0.00})\;\n  })\;\n\n\nDoors open at 7:00 PM\nShow begins
+  at 8:00 PM\n\n\nArts at the Armory serves delicious locally sourced food 
+ and drink at the Performance Hall bar when doors open (usually one hour be
+ fore the show). Please arrive early to enjoy dinner and drinks before the 
+ event. The full menu can be viewed HERE. Check out Parking/Directions a
+ nd FAQs for more information about our venue.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 026/09/jean-michael-blais-bowery.webp
+CATEGORIES:Music,Performance Hall
+END:VEVENT
+BEGIN:VEVENT
+UID:20409@artsatthearmory.org
+DTSTART;TZID=America/New_York:20270206T171500
+DTEND;TZID=America/New_York:20270206T230000
+DTSTAMP:20261204T155034Z
+URL:https://artsatthearmory.org/events/boston-minifest/
+SUMMARY:Boston miniFEST
+DESCRIPTION:Bridging The Music Presents: Boston miniFEST!\nBridging The Mus
+ ic is headed to Massachusetts for an evening of music\, art &amp\; communi
+ ty in a festival-style atmosphere!\nCome support top-notch local and touri
+ ng acts\, visual artists and more!\n\nGet tickets now!\n\n\n  $('#getTixBu
+ tton').click(function() {\n    fbq('track'\, 'Purchase'\, {currency: "USD"
+ \, value: 0.00})\;\n  })\;\n\n\nFollow us on Instagram @bridgingthemusic\n
+ \n\nArts at the Armory serves delicious locally sourced food and drink at 
+ the Performance Hall bar when doors open (usually one hour before the show
+ ). Please arrive early to enjoy dinner and drinks before the event. The fu
+ ll menu can be viewed HERE. Check out Parking/Directions and FAQs for
+  more information about our venue.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 026/12/boston-mini-fest.webp
+CATEGORIES:Community,Music,Performance Hall
+END:VEVENT
+BEGIN:VEVENT
+UID:20130@artsatthearmory.org
+DTSTART;TZID=America/New_York:20261211T200000
+DTEND;TZID=America/New_York:20261211T200000
+DTSTAMP:20260703T152900Z
+URL:https://artsatthearmory.org/events/the-nova-comedy-collective-presents
+ -nebula-night-2026-12-11/
+SUMMARY:The Nova Comedy Collective Presents: Nebula Night
+DESCRIPTION:Nova Comedy Collective presents Nebula Night\, featuring local 
+ talent from Boston’s comedy\, music\, arts scene\, and beyond.
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 024/03/nebula-night.webp
+CATEGORIES:Cafe,Comedy
+END:VEVENT
+BEGIN:VEVENT
+UID:20359@artsatthearmory.org
+DTSTART;TZID=America/New_York:20261212T100000
+DTEND;TZID=America/New_York:20261212T130000
+DTSTAMP:20261030T153519Z
+URL:https://artsatthearmory.org/events/rick-friends-3-2026-04-18-2026-04-2
+ 5-2026-05-02-2026-05-09-2026-05-16-2026-05-23-2026-05-30-2026-06-06-2026-0
+ 6-13-2026-06-20-2026-06-27-2026-07-04-2026-07-11-2026-07-18-2026-07-25-202
+ 6-0-05-2026-12-12/
+SUMMARY:Rick & Friends
+DESCRIPTION:Dave\, Ben & Rick play music at the Somerville Armory Cafe Satu
+ rdays from 10 am - 1 pm!
+ATTACH;FMTTYPE=image/jpeg:https://artsatthearmory.org/wp-content/uploads/2
+ 024/10/rick-and-friends-flag.webp
+CATEGORIES:Cafe,Music
+END:VEVENT
+END:VCALENDAR

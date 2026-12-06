@@ -289,3 +289,6 @@ td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align
 .mini .s { display: block; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini .r { white-space: nowrap; }
 .src.attention { border-left: 2px solid var(--gold); padding-left: .6rem; }
+
+/* iOS Safari zooms the page into any field under 16px when it is tapped, and stays zoomed (cut-off layout). */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }

@@ -43,9 +43,20 @@ p(`\nUpcoming events stored: **${total}** across ${byVenue.length} venues (${byV
 p(`\n## Duplication`);
 const multi = get(`SELECT count(*) n FROM (SELECT event_id FROM event_sources es JOIN events e ON e.id = es.event_id WHERE e.date >= '${today}' GROUP BY event_id HAVING count(DISTINCT source) > 1)`).n;
 const listings = get(`SELECT count(*) n FROM event_sources es JOIN events e ON e.id = es.event_id WHERE e.date >= '${today}'`).n;
-const sameSlot = all(`SELECT venue_slug, date, count(*) n, group_concat(title, ' | ') t FROM events WHERE ${upcoming} AND venue_slug IS NOT NULL AND status != 'cancelled' GROUP BY venue_slug, date HAVING n > 1`);
-p(`${listings} source listings resolved to ${total} events; **${multi}** events are confirmed by more than one source. ${sameSlot.length} venue/date slots still hold more than one event (early and late shows, or separate rooms are legitimate; anything else is a missed merge):`);
-for (const s of sameSlot.slice(0, 12)) p(`- ${s.date} ${s.venue_slug}: ${s.t}`);
+const sameSlot = all(`SELECT venue_slug, date, group_concat(id) ids FROM events WHERE ${upcoming} AND venue_slug IS NOT NULL AND status != 'cancelled' GROUP BY venue_slug, date HAVING count(*) > 1`);
+const STOP = new Set(['with', 'presents', 'present', 'live', 'the', 'and', 'tour', 'night', 'show', 'special', 'guests', 'guest', 'from', 'featuring', 'feat', 'plus', 'band', 'music', 'evening', 'boston', 'somerville']);
+const words = t => new Set(String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOP.has(w)));
+const suspects = [];
+for (const s of sameSlot) {
+  const rows = s.ids.split(',').map(id => get('SELECT id, title, time FROM events WHERE id = ?', +id));
+  for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
+    if (rows[i].time && rows[j].time && rows[i].time !== rows[j].time) continue;   // early and late shows
+    const a = words(rows[i].title), shared = [...words(rows[j].title)].filter(w => a.has(w));
+    if (shared.length) suspects.push(`${s.date} ${s.venue_slug}: "${rows[i].title}"${rows[i].time ? ` ${rows[i].time}` : ''} / "${rows[j].title}"${rows[j].time ? ` ${rows[j].time}` : ''}`);
+  }
+}
+p(`${listings} source listings resolved to ${total} events; **${multi}** events are confirmed by more than one source. ${sameSlot.length} venue/date slots hold more than one event (mostly separate rooms or day-and-evening events). Pairs at the same time (or with no time) whose titles share a name, i.e. possible missed merges: **${suspects.length}**${suspects.length ? '' : '.'}`);
+for (const x of suspects.slice(0, 15)) p(`- ${x}`);
 
 p(`\n## Lineup and eligibility distribution (upcoming)`);
 const dist = (col) => all(`SELECT ${col} k, count(*) n FROM events WHERE ${upcoming} GROUP BY k ORDER BY n DESC`).map(r => `${r.k ?? 'null'} ${r.n}`).join(' · ');

@@ -24,6 +24,11 @@ export interface StoryHost {
   litter(fx: number, fy: number, tx: number, ty: number): void;
 }
 
+/** The eat sheet's row for a facing. Its SE and SW rows lie face down nearly flat and its N row is a back bent over
+ *  nothing: from the stands he was hard to see at all (Stage 4 left-over). Those use the side-on rows next to them,
+ *  where he is on all fours with his head in it. (Rows: S, SE, E, NE, N, NW, W, SW.) */
+export const EAT_ROW = [0, 2, 2, 3, 3, 5, 6, 6];
+
 const hashOf = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 
 /** The sprite for a man in a story pose, or null to draw him as anything else. `dy` lifts him (pixels, up is minus). */
@@ -41,7 +46,7 @@ export function storyPose(s: WorldState, a: Actor, key: string, di: number, fram
       const n = frames(`${key}-eat`), loop = Math.min(4, n - 1), drop = n - loop, t = Math.floor((now + off) / 110);
       const since = Math.max(0, tick - (p.until - 14 * 60)); // (story.ts: fourteen seconds at it)
       const f = since < drop * 6 ? Math.floor(since / 6) : drop + [0, 1, 2, 3, 2, 1][t % 6] % loop;
-      return { tex: `${key}-eat`, frame: toO * n + Math.min(n - 1, f) };
+      return { tex: `${key}-eat`, frame: EAT_ROW[toO] * n + Math.min(n - 1, f) };
     }
     case "hug": {
       // Arms out and round him (the hug sheet: the reach, then the hold, rocking between its two best frames). Side-on

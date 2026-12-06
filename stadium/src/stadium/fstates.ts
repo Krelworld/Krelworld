@@ -539,7 +539,7 @@ function endNone(w: World, how: NoRefEnd): void {
     // (the real one if he's only indisposed, otherwise whoever's holding the board), and start again from the middle.
     const ref = refOf(w), back = !!ref?.off && !ref.dead && !ref.hiddenIn && ((f.refBackAt ?? 0) > 0 || !ref.off.incapacitated);
     given = recognise(w, null, () => false);
-    if (back) { ref!.off!.incapacitated = false; ref!.downUntil = Math.min(ref!.downUntil, tick); f.refBackAt = 0; w.bus.emit({ type: "ref_back", t: tick }); }
+    if (back) { ref!.off!.incapacitated = false; ref!.downUntil = Math.min(ref!.downUntil, tick); f.refBackAt = 0; f.refBackTick = tick; w.bus.emit({ type: "ref_back", t: tick }); }
     else replaceReferee(w);
     if (m.phase === "live" || m.phase === "restart" || m.phase === "goal_pause") {
       for (const t of [0, 1] as TeamIdx[]) for (const id of m.teams[t].squad) { const a = s.actors[id]; if (a.fb!.status === "playing") a.fb!.stunUntil = Math.min(a.fb!.stunUntil, tick + 60); }

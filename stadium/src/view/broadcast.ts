@@ -506,5 +506,15 @@ export class Broadcast {
   get caption(): string { const p = this.plan; return p && !p.parts[p.i]?.run ? p.cap : ""; }
   /** The commentary that belongs under the caption (by its key). */
   get captionFits(): RegExp | undefined { return this.plan?.fits; }
+  /** The picture's clock stood still this long (an action replay was on, replay.ts): everything waits that much longer. */
+  shift(ms: number): void {
+    const p = this.plan;
+    if (p) { p.until += ms; p.from += ms; if (p.slow) p.slow += ms; }
+    if (this.back) this.back.from += ms;
+    this.quietUntil += ms; this.cutAt += ms; this.smallAt += ms; this.blowAt += ms;
+    if (this.late) this.late.at += ms;
+    for (const q of this.storyQ) q.at += ms;
+    for (const v of this.storyLast.values()) v.at += ms;
+  }
   reset(): void { this.plan = null; this.back = null; this.late = null; this.storyQ = []; this.storyLast.clear(); this.at = null; this.cutFlag = false; }
 }

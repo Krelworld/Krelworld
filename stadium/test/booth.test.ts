@@ -84,6 +84,8 @@ test("priorities, interruption, expiry", () => {
   assert.equal(booth.log[booth.log.length - 1].dropped, "busy");
   while (booth.talking && t < 60) { t += 0.05; booth.tick(t); }
   const n = said.length;
+  // (After a goal, two seconds of the crowd before anyone speaks: research, 6 Dec.)
+  t += 2.4;
   booth.cue({ key: "yellow", rank: 3 }, t); booth.cue({ key: "red", rank: 5 }, t);
   booth.tick(t + 0.5);
   assert.equal(said[n].key, "red", "the higher rank goes first");
@@ -210,13 +212,13 @@ test("after a killing: nothing routine over it, then the two of them try to carr
   assert.equal(booth.log.filter((l) => l.dropped === "held").map((l) => l.key).join(), "yellow,corner");
   // A goal still is.
   booth.cue({ key: "goal_opp", rank: 5 }, t);
-  run(14);
+  run(20); // (the goal's exchange is not cut now, and two seconds of the crowd follow it: research, 6 Dec)
   assert.ok(said.some((u) => u.key === "goal_opp"));
   assert.ok(!said.some((u) => u.key === "yellow"));
   // And once it has gone quiet they try to carry on: once.
   const carry = said.filter((u) => u.key === "after_kill" && u.first);
   assert.equal(carry.length, 1, "one follow-up");
-  assert.ok(carry[0].at - kAt > 5 && carry[0].at - kAt < 17);
+  assert.ok(carry[0].at - kAt > 5 && carry[0].at - kAt < 21) // (the window is longer since the goal is no longer cut short, 6 Dec);
   // After the hold, the ordinary run of things is said again.
   run(4);
   booth.cue({ key: "yellow", rank: 3 }, t); run(6);

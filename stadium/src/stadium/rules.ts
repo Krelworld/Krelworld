@@ -913,7 +913,7 @@ export function stepRules(w: World): void {
     }
   }
   if (st.flags.refBackAt && tick >= st.flags.refBackAt) {
-    ref.off!.incapacitated = false; st.flags.refBackAt = 0;
+    ref.off!.incapacitated = false; st.flags.refBackAt = 0; st.flags.refBackTick = tick;
     w.bus.emit({ type: "ref_back", t: tick });
   }
 

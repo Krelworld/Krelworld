@@ -52,6 +52,8 @@ export interface StoryState {
   /** Lines said, or steps taken, so far in a beat. */
   n?: number;
   /** Waiting to be told: the scorer with his shorts to come down; the man with a body; an outrage for an invader. */
+  /** The last thing on the pitch worth letting sink in (a goal, a killing, a ball going off): the clock slows after it. */
+  breathAt?: number;
   flashBy?: Id; flashAt?: number; brains?: { by: Id; on: Id }; outrage?: { x: number; y: number; on?: Id; at: number };
   /** How many times: the cannibal, the invader. */
   nBrains?: number; nInvaders?: number;
@@ -93,6 +95,7 @@ function hook(w: World): void {
     const x = st(w), m = w.state.match, s = w.state;
     if (!x || !m) return;
     if (e.type === "ball_fired") { x.balls++; x.lastBall = e.kind; }
+    if (e.type === "fb_goal" || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final)) x.breathAt = s.tick;
     if (e.type === "fb_ref_killed") { if (!x.killer1) x.killer1 = e.by; outrage(x, s.tick, e.x, e.y, e.by); }
     if (e.type === "ref_replaced" && e.assistant) x.upAt = s.tick;
     // The manager's head, stamped till it went (football/ai.ts finishOff, `prey`): he's dead.
@@ -375,7 +378,10 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
         // The two nearest him take one each and are off up the tunnel with it.
         // (Not a man on the gear, and not one with a weapon in his hand: the burger took the knifeman the script had for the
         // referee, and nobody killed him. Test, 5 Dec. A man who's wired doesn't want a burger.)
-        const men = ([0, 1] as TeamIdx[]).filter((t) => !wired(w, t)).flatMap((t) => outfield(w, t)).filter((a) => !a.hand).sort((a, c) => Math.hypot(a.x - ref.x, a.y - ref.y) - Math.hypot(c.x - ref.x, c.y - ref.y)).slice(0, 2);
+        // (Nor a man the police have been given a name for: the burger took their number 10 up the tunnel with the gear
+        // in his boot bag before the copper got to him. Test, 6 Dec.)
+        const tipped = new Set((s.stadium?.tipoffs ?? []).map((t) => t.target));
+        const men = ([0, 1] as TeamIdx[]).filter((t) => !wired(w, t)).flatMap((t) => outfield(w, t)).filter((a) => !a.hand && !tipped.has(a.id)).sort((a, c) => Math.hypot(a.x - ref.x, a.y - ref.y) - Math.hypot(c.x - ref.x, c.y - ref.y)).slice(0, 2);
         for (const a of men) boltPlayer(w, a.id);
         x.men = men.map((a) => a.id); x.n = 1;
         w.bus.emit({ type: "story_burgers_go", t: tick, men: x.men, teams: men.map((a) => a.fb!.team) });
@@ -450,10 +456,23 @@ export function storyGoing(w: World): boolean {
   return !!x.cur || ORDER.some((b) => ready(w, x, b));
 }
 
+/** The match clock while something's being let play out (owner, 6 Dec: "too much weight placed on the match timer, not
+ *  enough on letting things play out"; research rule 20, docs/research/broadcast-direction.md). A beat of the story on,
+ *  play stopped, a goal being celebrated, or a killing or a goal in the last twelve seconds: the clock goes at under
+ *  half speed, so the minutes aren't spent while everyone's watching something else. The football itself is not
+ *  touched: only how much of the half it uses up. */
+function breathe(w: World, x: StoryState | undefined): void {
+  const s = w.state, m = s.match!;
+  if (!m.cfg.venue) return;
+  const slow = !!x?.cur || !!m.halted || m.phase === "goal_pause" || (x?.breathAt !== undefined && s.tick - x.breathAt < 60 * 12);
+  m.clockRate = slow ? 0.4 : 1;
+}
+
 /** Every quarter of a second: a beat under way goes on, or the next one starts if it's time and nothing else is on. */
 export function stepStory(w: World): void {
   const s = w.state, m = s.match, stadium = s.stadium, tick = s.tick;
   if (!m || !stadium || m.phase === "finished" || tick % 15 !== 0) return;
+  breathe(w, stadium.story);
   hook(w);
   const x = (stadium.story ??= { did: [], cur: null, at: tick, next: 0, balls: 0 });
   if (m.phase === "pre") return;
@@ -466,8 +485,10 @@ export function stepStory(w: World): void {
       // nothing but goals): the start of the next at least the time left shared out among the beats not yet seen.
       const half = m.cfg.halfSeconds, left = m.period === 1 ? 2 * half - m.clock : m.period === 2 ? half - m.clock : 0;
       const todo = ORDER.filter((b) => b !== x.cur && !x.did.includes(b)).length;
-      const space = Math.max(12, Math.min(30, left / (todo + 1)));
-      x.did.push(x.cur); x.next = Math.max(tick + 60 * GAP[x.cur], x.at + 60 * space); x.cur = null; x.by = undefined;
+      // (And room after each to take it in: eight seconds at least of nothing new, eighteen from the start of one to the
+      // start of the next. Owner, 6 Dec: "none of the plays are allowed to breathe".)
+      const space = Math.max(18, Math.min(30, left / (todo + 1)));
+      x.did.push(x.cur); x.next = Math.max(tick + 60 * Math.max(8, GAP[x.cur]), x.at + 60 * space); x.cur = null; x.by = undefined;
     }
     return;
   }
@@ -480,5 +501,9 @@ export function stepStory(w: World): void {
   if (tick < x.next) return;
   // (Not in a goal's celebration: the camera and the booth are on the goal, and the beat went by unseen. Critic, 6 Dec.)
   if (m.phase === "goal_pause") return;
+  // (Nor over something Grozz set up playing out: the burgers stopped play nine ticks after the real referee walked
+  // back on, and the two referees never had their argument. Test, 6 Dec.)
+  // (Schemes look every half second: two seconds after the real referee is back, so whatever it sets off goes first.)
+  if (Object.values(s.stadium!.schemes ?? {}).some((sc) => sc.variant && !sc.done) || tick - (s.stadium!.flags.refBackTick ?? -1e9) < 120) return;
   for (const b of ORDER) if (ready(w, x, b) && start(w, x, b)) { x.cur = b; x.at = tick; return; }
 }

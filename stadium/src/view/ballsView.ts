@@ -507,13 +507,15 @@ export function ballsEater(h: object, a: Actor, tick: number): { down: number; u
 }
 
 /** Thrown by the blast: how high off the grass he is just now (metres), and whether he is still black from it. */
-export function ballsThrown(h: object, id: string): { lift: number; scorch: boolean } | null {
+export function ballsThrown(h: object, id: string): { lift: number; scorch: boolean; soot: number } | null {
   const v = VIEWS.get(h), t0 = v?.thrown.get(id);
   if (t0 === undefined || !v) return null;
   const t = v.hold.blast !== undefined ? v.hold.blast : (performance.now() - t0) / 1000;
   if (t > 40) { v.thrown.delete(id); return null; }
   const k = t / 0.9;
-  return { lift: k < 1 ? 2.6 * 4 * k * (1 - k) : 0, scorch: true };
+  // (The soot: full as they land, gone ten seconds later. Owner, 6 Dec: "a bunch of the players ended up being shaded
+  // black": forty seconds of a dark brown multiply read, from the stand, as players drawn black for no reason.)
+  return { lift: k < 1 ? 2.6 * 4 * k * (1 - k) : 0, scorch: true, soot: t < 1.5 ? 1 : Math.max(0, 1 - (t - 1.5) / 9) };
 }
 
 /** QA only: put balls straight in the magazine, and hold a moment still for the camera (or let go, with `{}`). */

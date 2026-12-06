@@ -225,7 +225,12 @@ export class Stage3D {
       this.world.leaves.tick(now, x0, z0, x1, z1, f.near, f.doorSound);
       // Far enough out that a tile's pixels are smaller than the screen's: the small copies will do.
       // (Sat watching the match, a tile is drawn at about two thirds of its size: half-size copies. The whole-pitch view: quarter-size.)
-      const pxm = (this.canvas.width || 1) / this.viewW, lod = pxm < 15.5 ? 128 : pxm < 26 ? 256 : 0;
+      // (With a margin either side of each line, so the seated camera breathing in and out across one does not swap the
+      // sheet back and forth: every swap was a new 2048 × 2048 sheet on the card and every tile painted again, four
+      // a second, through a whole match. Owner, 6 Dec: "my game crashed at around halftime".)
+      const pxm = (this.canvas.width || 1) / this.viewW, was = this.farLod, m = 1.08;
+      const lod = was === 128 ? (pxm < 15.5 * m ? 128 : pxm < 26 ? 256 : 0) : was === 256 ? (pxm < 15.5 / m ? 128 : pxm < 26 * m ? 256 : 0) : pxm < 15.5 ? 128 : pxm < 26 / m ? 256 : 0;
+      this.farLod = lod;
       this.farOn = lod > 0 && this.farGround(x0 - 3, z0 - 3, x1 + 3, z1 + 3, this.first ? 99 : 3, lod);
       if (this.farOn) this.world.ground(this.focus.x, this.focus.z, this.focus.x, this.focus.z, 0); // (nothing new; lets the big tiles nobody is looking at go)
       else { this.world.ground(x0 - 4, z0 - 4, x1 + 4, z1 + 4, this.first ? 99 : 2); this.farShow(false); }
@@ -240,6 +245,7 @@ export class Stage3D {
     }
   }
   private first = true;
+  private farLod = 0;
   /** The same frame drawn again (after drawing it once with something hidden, for the news' footage). */
   redraw(): void { if (this.active) this.renderer.render(this.scene, this.camera); }
   /** The picture as it stands (drawn again this instant, so it can be read): for the newspaper's photograph. */
@@ -256,7 +262,12 @@ export class Stage3D {
     // Changing size: the old sheet stays up behind the new one until the new one covers the view. (Thrown away at once,
     // half the pitch was a black hole for a moment each time the seated camera breathed in or out across the line.)
     if (f && f.cell !== C) {
-      this.farPrevDrop(); this.farPrev = f; f.mat.polygonOffsetUnits = 8; f.mat.needsUpdate = true; this.far = f = null;
+      // (The other size kept from last time, if there is one: put back, with what it already has painted, rather than
+      // a new sheet made and painted again. At most the two sizes are ever held.)
+      const back = this.farPrev && this.farPrev.cell === C ? this.farPrev : null;
+      if (!back) this.farPrevDrop();
+      this.farPrev = f; f.mat.polygonOffsetUnits = 8; f.mat.needsUpdate = true; f.mesh.visible = true; this.far = f = back;
+      if (f) { f.mat.polygonOffsetUnits = 4; f.mat.needsUpdate = true; f.mesh.visible = true; f.born = performance.now(); }
     }
     if (!f) {
       const tex = new THREE.FramebufferTexture(SZ, SZ); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.flipY = false;
@@ -313,7 +324,7 @@ export class Stage3D {
     if (this.farPrev) {
       let short = false;
       for (let cz = c0z; cz <= c1z && !short; cz++) for (let cx = c0x; cx <= c1x; cx++) if (!f.slot.has(`${cx},${cz}`)) { short = true; break; }
-      if (!short) this.farPrevDrop();
+      if (!short) this.farPrev.mesh.visible = false; // (kept, out of sight, for the next time the camera crosses back)
     }
     this.farShow(true);
     return true;
@@ -340,7 +351,7 @@ export class Stage3D {
   measured(): { fps: number; ms: number; frames: number } { const d = this.dts.slice().sort((a, b) => a - b); return { fps: d.length ? 1000 / d[d.length >> 1] : 60, ms: this.timedMs, frames: d.length }; }
   resetTiming(): void { this.dts.length = 0; this.timedMs = 0; this.frames = 0; }
   /** Megabytes of texture on the card: the sprite sheets, the painted ground, the town's and the vehicles' sheets, the shadow map. */
-  texMB(): number { const MIP = 4 / 3, ch = this.world?.stats.chunks ?? 0; return (this.bridge.memory() + (this.far ? Stage3D.FAR_SIZE * Stage3D.FAR_SIZE * 4 : 0) + ch * CHUNK_PX * CHUNK_PX * 4 * MIP + 2048 * 2048 * 4 * MIP + 1024 * 1024 * 4 * MIP + 1024 * 1024 * 4 + 256 * 256 * 4) / 1048576; }
+  texMB(): number { const MIP = 4 / 3, ch = this.world?.stats.chunks ?? 0; return (this.bridge.memory() + ((this.far ? 1 : 0) + (this.farPrev ? 1 : 0)) * Stage3D.FAR_SIZE * Stage3D.FAR_SIZE * 4 + ch * CHUNK_PX * CHUNK_PX * 4 * MIP + 2048 * 2048 * 4 * MIP + 1024 * 1024 * 4 * MIP + 1024 * 1024 * 4 + 256 * 256 * 4) / 1048576; }
 
   info() { const i = this.renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, sprites: this.bridge.quads, spriteBatches: this.bridge.draws, staticTris: this.world?.stats.tris ?? 0, cells: this.bridge.cellCount, texMB: this.texMB(), paintTris: this.paints.reduce((n, q) => n + q.p.tris, 0), fps: this.fps, chunks: this.world?.stats.chunks ?? 0, chunkMs: this.world?.stats.paintMs ?? 0, dpr: this.dpr, viewW: this.viewW, viewH: this.viewH }; }
 

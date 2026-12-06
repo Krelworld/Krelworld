@@ -263,6 +263,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_116uoen": {
+"heard": "England are down to nine men.",
+"match": 1.0,
+"said": "England are down to nine men!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_118j6t2": {
 "heard": "The visitors are dropping like flies.",
 "match": 1.0,
@@ -739,6 +747,14 @@
 "heard": "That's come off his shin and gone goalwards. He didn't mean it.",
 "match": 1.0,
 "said": "That's come off his shin and gone goalwards! He didn't mean it!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_12qhr03": {
+"heard": "That's Portugal down to 10 men, Ken.",
+"match": 1.0,
+"said": "That's Portugal down to ten men, Ken.",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -1391,6 +1407,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_162hscf": {
+"heard": "Seven. Portugal are down to seven men. That is the legal minimum.",
+"match": 1.0,
+"said": "Seven! Portugal are down to seven men! That is the legal minimum!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1632gjw": {
 "heard": "I've counted twice. You don't mislay an England international.",
 "match": 1.0,
@@ -1695,6 +1719,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_178l3v7": {
+"heard": "Oh my God. Oh my God. He stabbed him. Somebody, anybody get on there.",
+"match": 0.99,
+"said": "Oh my God. Oh my God, he's stabbed him! Somebody, anybody, get on there!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_17beljq": {
 "heard": "A substitution. The man going off doesn't look sorry.",
 "match": 1.0,
@@ -1851,6 +1883,14 @@
 "heard": "He's given a penalty for something well outside the box. Well outside.",
 "match": 1.0,
 "said": "He's given a penalty for something well outside the box! Well outside!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_17wyavz": {
+"heard": "England are down to 10.",
+"match": 1.0,
+"said": "England are down to ten.",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -2015,6 +2055,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_18baw5u": {
+"heard": "The referee is dead. I've just watched a man die with a whistle in his mouth.",
+"match": 1.0,
+"said": "The referee is dead! I've just watched a man die with a whistle in his mouth!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_18bdlty": {
 "heard": "The referee is on the floor, and nobody stopped.",
 "match": 0.99,
@@ -2150,6 +2198,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_18vekpz": {
+"heard": "Say it again, Gavin, for the archive. Nobody will believe us.",
+"match": 1.0,
+"said": "Say it again, Gavin. For the archive. Nobody will believe us.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_18vk7l5": {
 "heard": "Impaled on the corner flag in open play.",
@@ -2495,6 +2551,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_19z5vac": {
+"heard": "The replay, if you can bear it. I can't. I'm watching it anyway.",
+"match": 1.0,
+"said": "The replay, if you can bear it. I can't. I'm watching it anyway.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_19zc619": {
 "heard": "\"Bravest thing I've ever seen, and the stupidest.\"",
 "match": 1.0,
@@ -2710,6 +2774,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_1av8a13": {
+"heard": "Two of them and 11 of ours. I've seen fairer fights in a slaughterhouse.",
+"match": 1.0,
+"said": "Two of them, and eleven of ours. I've seen fairer fights in a slaughterhouse.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_1avlxhz": {
 "heard": "The players are obeying whichever's nearer.",
@@ -3119,6 +3191,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1c8zgi0": {
+"heard": "Here it is again, slower. Look at the shape of that. Just look at the shape.",
+"match": 1.0,
+"said": "Here it is again, slower. Look at the shape of that. Just look at the shape.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_1c8zxcf": {
 "heard": "The children's section has gone very quiet.",
 "match": 1.0,
@@ -3191,6 +3271,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1cl1g69": {
+"heard": "Again, Gavin. The run, the touch, and the keeper's face. The keeper's face is the best bit.",
+"match": 1.0,
+"said": "Again, Gavin. The run, the touch, and the keeper's face. The keeper's face is the best bit.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_1cl44yu": {
 "heard": "Nothing much going on in midfield.",
 "match": 1.0,
@@ -3243,6 +3331,14 @@
 "heard": "The ball still being played with a foot.",
 "match": 0.98,
 "said": "The ball's still being played. With a foot.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_1crs09u": {
+"heard": "Dear God, I can hear it from up here. I can hear it.",
+"match": 1.0,
+"said": "Dear God. I can hear it from up here. I can hear it!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -3863,6 +3959,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1f14de7": {
+"heard": "Nine. Portugal have nine players left on the field.",
+"match": 1.0,
+"said": "Nine. Portugal have nine players left on the field.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1f232jt": {
 "heard": "A celebration there in open play with no cause I can identify.",
 "match": 1.0,
@@ -4239,6 +4343,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1gwi2uo": {
+"heard": "England are down to seven, the legal minimum.",
+"match": 1.0,
+"said": "England are down to seven, the legal minimum!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1gxayxy": {
 "heard": "Play's gone up the other end. He hasn't...",
 "match": 1.0,
@@ -4251,6 +4363,14 @@
 "heard": "He pointed at the spot like he'd been waiting all day. I think he had.",
 "match": 1.0,
 "said": "He pointed at the spot like he'd been waiting all day. I think he had.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_1gy72dm": {
+"heard": "Once more, watch his eyes. He's not looking at the ball. He was never looking at the ball.",
+"match": 1.0,
+"said": "Once more. Watch his eyes. He's not looking at the ball. He was never looking at the ball.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -4419,6 +4539,14 @@
 "heard": "Of course they do. Of course they do. Nothing else stayed the same today, but that has.",
 "match": 1.0,
 "said": "Of course they do. Of course they do. Nothing else stayed the same today, but that has.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_1hggs1w": {
+"heard": "Have another look at this. Watch the keeper. He's gone, and then he's gone again.",
+"match": 1.0,
+"said": "Have another look at this. Watch the keeper. He's gone, and then he's gone again.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -4735,6 +4863,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1ircxr9": {
+"heard": "Seven. Snow White had seven, and look what happened to her. Actually, she was fine.",
+"match": 1.0,
+"said": "Seven. Snow White had seven. And look what happened to her. Actually, she was fine.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_1isjbt1": {
 "heard": "And the goalkeeper, last of all, sent off for handball.",
 "match": 1.0,
@@ -4995,6 +5131,14 @@
 "heard": "A stoppage. No explanation has reached us.",
 "match": 1.0,
 "said": "A stoppage. No explanation has reached us.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_1jmoesp": {
+"heard": "Six. Portugal are down to six, and the game goes on.",
+"match": 1.0,
+"said": "Six. Portugal are down to six, and the game goes on!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -5767,6 +5911,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1mqfjxp": {
+"heard": "One more, Gavin, and it's not football. It's a crime scene with a crossbar.",
+"match": 1.0,
+"said": "One more, Gavin, and it's not football. It's a crime scene with a crossbar.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_1mqk02n": {
 "heard": "The visitors walk it in. Not an England shirt within 60 yards.",
 "match": 1.0,
@@ -5835,6 +5987,14 @@
 "heard": "There are children watching. Some of them are cheering.",
 "match": 1.0,
 "said": "There are children watching. Some of them are cheering.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_1n1vrgq": {
+"heard": "And one of those is eating. So, seven and a half.",
+"match": 1.0,
+"said": "And one of those is eating. So, seven and a half.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -6118,6 +6278,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_1o29dvg": {
+"heard": "Something, Gavin, has taken England.",
+"match": 1.0,
+"said": "Something, Gavin, has taken England.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_1o3158y": {
 "heard": "He didn't look at the bench. He didn't look at anyone.",
@@ -6839,6 +7007,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1qsufqe": {
+"heard": "Portugal have seven left. Seven.",
+"match": 1.0,
+"said": "Portugal have seven left. Seven!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1qta3pb": {
 "heard": "The referee's got his back to the ball.",
 "match": 1.0,
@@ -6870,6 +7046,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_1qwc8i5": {
+"heard": "In my day, you needed a war to lose two men and a half. Now you need a Tuesday.",
+"match": 0.98,
+"said": "In my day you needed a war to lose two men in a half. Now you need a Tuesday.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_1qwe7i2": {
 "heard": "Like a space hopper, Gavin.",
@@ -6967,6 +7151,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1rh43dn": {
+"heard": "Oh, Jesus Christ. They've been blown apart. Blown apart, Liv.",
+"match": 0.99,
+"said": "Oh, Jesus Christ! They've been blown apart! Blown apart, live!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1ri0wu4": {
 "heard": "The visitors only got to the ground just before kickoff.",
 "match": 1.0,
@@ -7047,6 +7239,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_1rphpfe": {
+"heard": "You could fit the whole team in a people carrier, which frankly is what's waiting for them.",
+"match": 1.0,
+"said": "You could fit the whole team in a people carrier. Which, frankly, is what's waiting for them.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_1rppv3p": {
 "heard": "The visitors are dancing in the center circle, unprompted.",
 "match": 0.98,
@@ -7123,6 +7323,14 @@
 "heard": "Thank God, a fowl I recognize.",
 "match": 0.91,
 "said": "Thank God. A foul I recognise.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_1rwchbd": {
+"heard": "Here it is again, slowed down. I don't know why we're slowing it down. Nobody asked for more of it.",
+"match": 1.0,
+"said": "Here it is again, slowed down. I don't know why we're slowing it down. Nobody asked for more of it.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -7735,6 +7943,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_1u2ie3b": {
+"heard": "That is a man raining down on the penalty area. A man.",
+"match": 1.0,
+"said": "That is a man, raining down on the penalty area! A man!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1u2s7n2": {
 "heard": "England had it in their grasp.",
 "match": 1.0,
@@ -7883,6 +8099,14 @@
 "heard": "Simple. Simple's lovely. Simple never killed anyone, not today anyway.",
 "match": 1.0,
 "said": "Simple. Simple's lovely. Simple never killed anyone. Not today, anyway.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_1ugyik6": {
+"heard": "He has killed him, Gavin. He's just finishing.",
+"match": 1.0,
+"said": "He has killed him, Gavin. He's just finishing.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -8099,6 +8323,14 @@
 "heard": "It's in the net, and there's nobody to give it.",
 "match": 1.0,
 "said": "It's in the net, and there's nobody to give it!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_1v4djox": {
+"heard": "Portugal are down to five. I've never, in 30 years, said that.",
+"match": 0.98,
+"said": "Portugal are down to five. I have never, in thirty years, said that.",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -8350,6 +8582,14 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
+},
+"cm_1vz13zb": {
+"heard": "Five. Portugal have five men left.",
+"match": 1.0,
+"said": "Five! Portugal have five men left!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
 },
 "cm_1w0k2g": {
 "heard": "Wide. The visitor's penalty is wide.",
@@ -8991,6 +9231,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1yftv3o": {
+"heard": "You do know better, Gavin. We all know better. Look at their pupils.",
+"match": 1.0,
+"said": "You do know better, Gavin. We all know better. Look at their pupils.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_1yfyp40": {
 "heard": "Free kick given. I didn't see an offense.",
 "match": 0.97,
@@ -9471,6 +9719,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_3fapdx": {
+"heard": "That noise will stay with me, Gavin. That's a noise for the rest of my life.",
+"match": 1.0,
+"said": "That noise will stay with me, Gavin. That's a noise for the rest of my life.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_3gg7ck": {
 "heard": "Of what exactly, nobody said. And nobody, you'll notice, has asked.",
 "match": 0.99,
@@ -9719,6 +9975,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_4faqkr": {
+"heard": "No, no, no, no. That is a knife. That is a man's life on a football pitch.",
+"match": 1.0,
+"said": "No! No, no, no! That is a knife, that is a man's life, on a football pitch!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_4fgoq6": {
 "heard": "The visitors have scored for England, on purpose possibly.",
 "match": 1.0,
@@ -9795,6 +10059,14 @@
 "heard": "The one at the front's going to need counseling.",
 "match": 0.99,
 "said": "The one at the front's going to need counselling.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_4lzk0a": {
+"heard": "Nobody's moving, Gavin. Nobody is moving.",
+"match": 1.0,
+"said": "Nobody's moving, Gavin. Nobody is moving.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -10051,6 +10323,14 @@
 "heard": "The left back is in a cardigan. I've looked twice. It's a cardigan.",
 "match": 1.0,
 "said": "The left-back is in a cardigan. I've looked twice. It's a cardigan.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_5luszb": {
+"heard": "I've been sick in my mouth. I'll carry on. I'm a professional.",
+"match": 1.0,
+"said": "I've been sick in my mouth. I'll carry on. I'm a professional.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -10543,6 +10823,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_78h7qd": {
+"heard": "Five. That's a basketball team, Gavin. They'd do better at basketball. They'd do better at anything.",
+"match": 1.0,
+"said": "Five. That's a basketball team, Gavin. They'd do better at basketball. They'd do better at anything.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_7as0dh": {
 "heard": "He's picking glass out of his eyebrows, Gavin. Some of it is his eyebrows.",
 "match": 1.0,
@@ -10711,6 +10999,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_7xv14z": {
+"heard": "10. Their manager's counting them on his fingers. He's used both hands, and he's still not happy.",
+"match": 1.0,
+"said": "Ten. Their manager's counting them on his fingers. He's used both hands and he's still not happy.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_7z2078": {
 "heard": "Half-time, and what a half, Ken.",
 "match": 1.0,
@@ -10790,6 +11086,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_85t5o7": {
+"heard": "It's still going, Gavin. Listen, that's his last breath going through the pee.",
+"match": 0.98,
+"said": "It's still going, Gavin. Listen. That's his last breath going through the pea.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_873ubq": {
 "heard": "Everyone knows where to stand. First time all day.",
@@ -11279,6 +11583,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_9r5szm": {
+"heard": "We'll need to dig in, Gavin. Dig deep, possibly literally, the way this is going.",
+"match": 1.0,
+"said": "We'll need to dig in, Gavin. Dig deep. Possibly literally, the way this is going.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_9s6a3e": {
 "heard": "Three England players are dribbling at once in different directions.",
 "match": 1.0,
@@ -11382,6 +11694,22 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
+},
+"cm_a42ddg": {
+"heard": "One man. Portugal are down to one man.",
+"match": 1.0,
+"said": "One man. Portugal are down to one man!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_a4msaw": {
+"heard": "Portugal are down to eight, eight men.",
+"match": 1.0,
+"said": "Portugal are down to eight. Eight men!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
 },
 "cm_a5j0tn": {
 "heard": "Several supporters have been thrown out of the ground today.",
@@ -11611,6 +11939,14 @@
 "heard": "He's going for the eyes now.",
 "match": 1.0,
 "said": "He's going for the eyes now!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_ax2snb": {
+"heard": "Portugal are down to nine. Nine men.",
+"match": 1.0,
+"said": "Portugal are down to nine! Nine men!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -12111,6 +12447,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_cypubd": {
+"heard": "Stop it! Stop it! Somebody stop him. He's killing him.",
+"match": 1.0,
+"said": "Stop it! Stop it! Somebody stop him! He's killing him!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_czzbk7": {
 "heard": "Two officers on the pitch, and they're leaving with the full back.",
 "match": 1.0,
@@ -12179,6 +12523,14 @@
 "heard": "He's gone gray, and he's gone.",
 "match": 0.94,
 "said": "He's gone grey, and he's gone.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_dbfp3i": {
+"heard": "Portugal are down to 10.",
+"match": 1.0,
+"said": "Portugal are down to ten.",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -12387,6 +12739,14 @@
 "heard": "The referee has sent him off under suspicion of being a pedophile.",
 "match": 0.99,
 "said": "The referee has sent him off under suspicion of being a paedophile.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_e7eaxu": {
+"heard": "Two. Portugal have two men left on this pitch.",
+"match": 1.0,
+"said": "Two! Portugal have two men left on this pitch!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -12671,6 +13031,22 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_f5evet": {
+"heard": "Four. Portugal have four men on the pitch. Four.",
+"match": 1.0,
+"said": "Four. Portugal have four men on the pitch. Four!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_f5rt8": {
+"heard": "I have to apologize to viewers at home. We cannot cut away. There's nowhere to cut to.",
+"match": 0.98,
+"said": "I have to apologise to viewers at home. We cannot cut away. There's nowhere to cut to.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_f9jrzr": {
 "heard": "The fans are on their feet, and one of them's come over the hoardings.",
 "match": 1.0,
@@ -12943,6 +13319,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_gbhk1m": {
+"heard": "England are down to eight.",
+"match": 1.0,
+"said": "England are down to eight!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_gbid8g": {
 "heard": "He stuck him right in the middle of the park.",
 "match": 0.99,
@@ -13039,6 +13423,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_gxugv4": {
+"heard": "Nobody wants to be the one to stop it, Gavin. Not now, not after all this.",
+"match": 1.0,
+"said": "Nobody wants to be the one to stop it, Gavin. Not now. Not after all this.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_gz26is": {
 "heard": "Lenny the lion is dead. There was a man in there.",
 "match": 1.0,
@@ -13110,6 +13502,14 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
+},
+"cm_hb4kkt": {
+"heard": "Portugal are down to six men. Six.",
+"match": 1.0,
+"said": "Portugal are down to six men! Six!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
 },
 "cm_hclya2": {
 "heard": "The manager's head's in his hands.",
@@ -13254,6 +13654,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_hvsbc3": {
+"heard": "10 men, and one of those is the goalkeeper, so really nine, and one of those is crying.",
+"match": 1.0,
+"said": "Ten men. And one of those is the goalkeeper, so really nine. And one of those is crying.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_hw9qr2": {
 "heard": "There's trouble outside the ground.",
@@ -13471,6 +13879,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_ii10cu": {
+"heard": "Three. You could call that a wall, a very nervous wall.",
+"match": 1.0,
+"said": "Three. You could call that a wall. A very nervous wall.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_ijcm80": {
 "heard": "Hold on, the referee's left play entirely, and he's charging at one of their lads.",
 "match": 1.0,
@@ -13631,6 +14047,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_j466pe": {
+"heard": "Ten men. We've been here before, Gavin, and we all know how that ended.",
+"match": 1.0,
+"said": "Ten men. We've been here before, Gavin, and we all know how that ended.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_j4jf9m": {
 "heard": "They've gone. Where? Nobody knows. Who could blame them?",
 "match": 1.0,
@@ -13646,6 +14070,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_j5rhr7": {
+"heard": "Several men, Gavin, in installments.",
+"match": 0.98,
+"said": "Several men, Gavin. In instalments.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_j7dvq8": {
 "heard": "He's not hit the target, and he knows it.",
@@ -13907,6 +14339,14 @@
 "heard": "Nothing given? I don't believe it.",
 "match": 1.0,
 "said": "Nothing given! I don't believe it!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_kg1i3x": {
+"heard": "They've killed the referee. They have killed the referee in front of the families.",
+"match": 1.0,
+"said": "They've killed the referee! They have killed the referee! In front of the families!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -15167,6 +15607,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_oviesj": {
+"heard": "A barbershop quartet without the barbershop or the singing, just the fear.",
+"match": 1.0,
+"said": "A barbershop quartet. Without the barbershop. Or the singing. Just the fear.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_oxcfcd": {
 "heard": "And VAR has, VAR has concluded in England's favor.",
 "match": 0.99,
@@ -15567,6 +16015,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_qe8a3p": {
+"heard": "That's eight. Portugal are playing with eight.",
+"match": 1.0,
+"said": "That's eight. Portugal are playing with eight.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_qfx9fh": {
 "heard": "2-1 to England on penalties.",
 "match": 1.0,
@@ -15579,6 +16035,14 @@
 "heard": "There's a player out there I cannot identify.",
 "match": 1.0,
 "said": "There's a player out there I cannot identify.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_qikyi4": {
+"heard": "If I didn't know any better, I'd say England have taken something.",
+"match": 1.0,
+"said": "If I didn't know any better, I'd say England have taken something.",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -15659,6 +16123,14 @@
 "heard": "Under suspicion, Gavin. Nobody said what it's based on. Nobody's asked.",
 "match": 0.99,
 "said": "Under suspicion, Gavin. Nobody's said what it's based on. Nobody's asked.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_qqj25j": {
+"heard": "Again. The director's put it in slow motion. The director needs help.",
+"match": 1.0,
+"said": "Again. The director's put it in slow motion. The director needs help.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -15955,6 +16427,14 @@
 "heard": "A normal bad miss. That's lovely to see.",
 "match": 1.0,
 "said": "A normal bad miss. That's lovely to see.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_rpq1vg": {
+"heard": "Nine, like the planets, before they took one off. Same feeling, I imagine.",
+"match": 1.0,
+"said": "Nine. Like the planets, before they took one off. Same feeling, I imagine.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -16527,6 +17007,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_trv7zv": {
+"heard": "If I didn't know any better, Ken, I'd say Portugal were on drugs.",
+"match": 1.0,
+"said": "If I didn't know any better, Ken, I'd say Portugal were on drugs.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_trvtar": {
 "heard": "Stoppage time to be played.",
 "match": 1.0,
@@ -16879,6 +17367,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_v5sz7g": {
+"heard": "Bring the children in from the car park. Actually, no, leave them in the car park.",
+"match": 1.0,
+"said": "Bring the children in from the car park. Actually, no. Leave them in the car park.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_v6ctgu": {
 "heard": "We're held up by an animal, a dog, I believe.",
 "match": 1.0,
@@ -16915,6 +17411,14 @@
 "heard": "First to every ball. Somebody said the right thing.",
 "match": 0.99,
 "said": "First to every ball. Somebody's said the right thing.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_vet8w3": {
+"heard": "Their number six has been stroking the corner flag for four minutes, Gavin. I'd say you know better.",
+"match": 1.0,
+"said": "Their number six has been stroking the corner flag for four minutes, Gavin. I'd say you know better.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -17063,6 +17567,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_w7nnvi": {
+"heard": "Hate Englishmen. Proud, outnumbered, covered in other people's blood.",
+"match": 0.94,
+"said": "Eight Englishmen. Proud. Outnumbered. Covered in other people's blood.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_w8gukm": {
 "heard": "Nothing does, Gavin.",
 "match": 1.0,
@@ -17134,6 +17646,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_wl952j": {
+"heard": "Watch it once more. Nobody picks him up. Nobody even waves at him.",
+"match": 1.0,
+"said": "Watch it once more. Nobody picks him up. Nobody even waves at him.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_wlmgj3": {
 "heard": "Somebody ring the Referees Association. They'll need a new list.",
@@ -17271,6 +17791,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_x1uws9": {
+"heard": "There's something on our window, Gavin. I'm not going to look at it.",
+"match": 1.0,
+"said": "There's something on our window, Gavin. I'm not going to look at it.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_x22l03": {
 "heard": "He stopped mid-stride. That's a muscle.",
 "match": 0.98,
@@ -17339,6 +17867,14 @@
 "heard": "You can't defend that. Nobody should try.",
 "match": 1.0,
 "said": "You can't defend that. Nobody should try.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_xfr13l": {
+"heard": "One more and it's abandoned, Gavin. I'm not sure anyone would notice.",
+"match": 1.0,
+"said": "One more and it's abandoned, Gavin. I'm not sure anyone would notice.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -17511,6 +18047,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_y3htwh": {
+"heard": "Eight. That's a five aside and three spares. The spares are hiding.",
+"match": 0.99,
+"said": "Eight. That's a five-a-side and three spares. The spares are hiding.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_y3ou8i": {
 "heard": "Strong hands from the keeper.",
 "match": 1.0,
@@ -17526,6 +18070,14 @@
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
+},
+"cm_y4hy5": {
+"heard": "Every camera's got blood on it, Gavin. Every single one.",
+"match": 1.0,
+"said": "Every camera's got blood on it, Gavin. Every single one.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
 },
 "cm_y4o8z2": {
 "heard": "Not scored. He holds his head.",
@@ -17719,6 +18271,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_ymekra": {
+"heard": "He's looking round. He's counting. He's just realized. Oh, his face, Gavin.",
+"match": 0.98,
+"said": "He's looking round. He's counting. He's just realised. Oh, his face, Gavin.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
 "cm_ymvrly": {
 "heard": "At pace, fastest he's moved all day.",
 "match": 1.0,
@@ -17731,6 +18291,14 @@
 "heard": "Just to rub it in, Gavin, Pickles stepped aside, held the net open for him.",
 "match": 1.0,
 "said": "Just to rub it in, Gavin. Pickles stepped aside. Held the net open for him.",
+"takes": 1,
+"voice": "fGIZlgPQ75MMlvQ6WxgY",
+"who": "B"
+},
+"cm_yp3u1s": {
+"heard": "Slower now. That's the moment he stops being a footballer. There. And there goes the rest of him.",
+"match": 1.0,
+"said": "Slower now. That's the moment he stops being a footballer. There. And there goes the rest of him.",
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
@@ -17782,6 +18350,14 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
+},
+"cm_yvtkvt": {
+"heard": "Portugal are down to three men, Ken. Three.",
+"match": 1.0,
+"said": "Portugal are down to three men, Ken! Three!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
 },
 "cm_yxqr1q": {
 "heard": "Down comes the boot, and the head goes like a wasp's nest.",
@@ -18011,6 +18587,14 @@
 "heard": "Off they go, up the tunnel, vouchers in hand.",
 "match": 1.0,
 "said": "Off they go, up the tunnel, vouchers in hand!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_zobnxk": {
+"heard": "And with respect to the Portuguese, Ken, if I didn't know better, I'd say Portugal were on drugs.",
+"match": 1.0,
+"said": "With respect to the Portuguese, Ken, if I didn't know better I'd say Portugal were on drugs.",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"

@@ -24,7 +24,7 @@ export class BoothView {
     try { recent = JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { /* none kept */ }
     this.booth = new Booth(BANK, DUR, {
       say: (u) => this.say(u),
-      cut: () => { sc.audio.hush(); sc.clearLine("Commentary"); },
+      cut: () => { sc.audio.hush(0.15); sc.clearLine("Commentary"); }, // (a 150 ms fade, research 6 Dec)
       prepare: (clips) => { if (this.where() !== "out") sc.audio.prepare(clips); },
       ready: (clip) => this.where() === "out" || sc.audio.has(clip),
     }, { seed: `booth:${Date.now()}`, recent: Array.isArray(recent) ? recent : [] });
@@ -39,6 +39,8 @@ export class BoothView {
     this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending, this.news);
   }
   /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */
+  /** A word from the co-commentator over what's on screen (an action replay), if the booth is free soon enough. */
+  aside(key: string, ttl?: number): void { this.booth.aside(key, now(), ttl); }
   cue(key: string, onlyIfQuiet = false): void { if (!onlyIfQuiet || !this.booth.busy) this.booth.cue({ key, rank: 5 }, now()); }
 
   private where(): "in" | "pub" | "radio" | "out" {

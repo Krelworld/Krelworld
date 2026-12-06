@@ -341,6 +341,9 @@ export interface MatchState {
   mentalityAt: number;
   /** Why play has been stopped from outside (an intruder, a dog), or null. */
   halted: string | null;
+  /** How fast the match clock runs (1, or slower while something on the pitch is being let play out). The stadium
+   *  sets it; the football never does. Absent: 1. */
+  clockRate?: number;
   /** Outside interference in force, if any (see TeamMods). Absent: the match plays as it always did. */
   mods?: MatchMods;
   /** Goals that went in while nobody was refereeing: not on the scoreboard until somebody rules on them. */

@@ -16,6 +16,7 @@ import type { GameEvent } from "../core/bus";
 import { rnd, seedRng, type RngState } from "../core/rng";
 import type { World } from "../core/world";
 import { obvious, present, refGone, type Cue, type Rank } from "./present";
+import { playing } from "./util";
 
 export interface Utter { clip: string; who: "A" | "B"; text: string }
 export interface Exchange { id: string; key: string; tier: number; utts: Utter[] }
@@ -60,6 +61,7 @@ export function parseBank(raw: { lines: Record<string, string[]>; tags?: Record<
 /** How long a waiting line stays worth saying, by rank (seconds). */
 const SUPERSEDES: Record<string, string[]> = {
   ref_attack: ["ref_charge"], ref_stamp: ["ref_charge", "ref_attack"], bent_corpse: ["ref_charge", "ref_attack"],
+  start_2: ["end_ht"], // (the second half under way stands for the half-time call still waiting behind a goal's)
   var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"], ref_killed: ["ref_defied", "ref_defied_blade"], mascot_killed: ["mascot_attack"], riot_burst: ["riot_stamp"],
 };
 const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
@@ -91,6 +93,8 @@ const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pit
 const STORY_LINE = /^(pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs|anarchy)(@|$)/, STORY_BIG_LINE = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|dance|comeout|couple|gibs|invader_shot|anarchy)(@|$)/, STORY_HOLD = 9;
 /** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
 const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(script_rage|script_walkout|script_whistle|ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
+const SUDDEN = /^(gibs|invader_shot|mutiny_done)(@|$)/;
+const AFTER_BIG = /^(goal_|pen_in_|og_|stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed|gibs|mutiny_done|brains)/;
 const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;
 
 interface Waiting extends Cue { at: number; until: number; again?: boolean }
@@ -134,6 +138,42 @@ export class Booth {
     const c = present(e, w);
     this.noRef = refGone(w);
     if (c) this.cue(this.named(c, e, w), now);
+    this.headcount(w, now);
+  }
+  // ---- The running story (research, 6 Dec, rules 17 and 18). Owner: "there was no commentary on how many men Portugal
+  // were down to, no 'if I didn't know any better I'd say Portugal were on drugs!'". ----
+  private counts: number[] | null = null;
+  private countAt = -99;
+  /** Said once the horror has been said and a breath has passed: the numbers, the callbacks. Newest first. */
+  private pend: { key: string; at: number }[] = [];
+  private facts = new Map<string, number>();
+  private once = new Set<string>();
+  /** Each side's men still playing; a side that has lost one is told, a few seconds on ("Portugal are down to eight"). */
+  private headcount(w: World, now: number): void {
+    const m = w.state.match;
+    if (!m || now - this.countAt < 0.5 || m.phase === "pre" || m.phase === "finished") return;
+    this.countAt = now;
+    const n = [0, 1].map((t) => playing(w.state, m, t as 0 | 1).length);
+    if (this.counts) for (const t of [0, 1]) {
+      const k = `down_${t ? "opp" : "eng"}_${n[t]}`;
+      if (n[t] < this.counts[t] && this.bank.lines[k]?.length) { this.pend = [{ key: k, at: now }, ...this.pend.filter((p) => !p.key.startsWith(`down_${t ? "opp" : "eng"}_`))]; }
+    }
+    this.counts = n;
+  }
+  /** What a beat says about a side (a fact kept for the match), and the callback it unlocks at a count. */
+  private fact(key: string, now: number): void {
+    const k = key.replace(/@.*$/, "");
+    const add = (f: string) => { const v = (this.facts.get(f) ?? 0) + 1; this.facts.set(f, v); return v; };
+    if (/^(hugs|dance|comeout|couple|st_(hyper|confused|sick|lethargic)_opp|heave_(first|second|four|more)_opp)$/.test(k) && add("drugs_opp") >= 2) this.pendOnce("drugs_opp", now);
+    if (/^st_hyper_eng$/.test(k)) add("coke_eng");
+    if (KILLING.test(k) && (this.facts.get("coke_eng") ?? 0) > 0 && add("kills_eng") >= 3) this.pendOnce("drugs_eng", now);
+  }
+  private pendOnce(key: string, now: number): void { if (!this.once.has(key) && this.bank.lines[key]?.length) { this.once.add(key); this.pend.push({ key, at: now }); } }
+  /** A word from the co-commentator over what is on screen (a replay): said if the booth is free within `ttl` s. */
+  aside(key: string, now: number, ttl = 2.5): void {
+    if (!this.bank.lines[key]?.length) return;
+    this.queue = this.queue.filter((q) => q.key !== key);
+    this.queue.push({ key, rank: 4, at: now, until: now + ttl });
   }
   /** Lines written for a man by name ("stamp@Fodder", owner 5 Dec: "players should have names"): said when he is in it
    *  and one is left unsaid; the plain key otherwise. */
@@ -153,6 +193,7 @@ export class Booth {
     if (c.p !== undefined && rnd(this.rng) >= c.p) return;
     const entry = { key: c.key, rank: c.rank, at: now, obvious: obvious(c) };
     if (c.rank >= 2) this.incidentAt = now;
+    this.fact(c.key, now);
     // The story's beats (stadium/story.ts) hold the floor while they are on: no tackle called over the couple, no second
     // goal line over the man with his shorts down (critic, 5 Dec). A big one stops whatever lesser thing is being said.
     if (STORY_LINE.test(c.key)) {
@@ -162,7 +203,16 @@ export class Booth {
         const base = (k: string) => k.replace(/@.*$/, ""), stale = (k: string) => STORY_LINE.test(k) && !STORY_BIG_LINE.test(k) && base(k) !== base(c.key);
         this.queue = this.queue.filter((q) => (STORY_LINE.test(q.key) && !stale(q.key)) || /^match_/.test(q.key));
         if (this.loading && (!STORY_LINE.test(this.loading.cue.key) || stale(this.loading.cue.key))) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
-        if (this.cur && !STORY_LINE.test(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
+        // (Never mid-sentence: the line being said finishes, and its reply is not said. Owner, 6 Dec: "The commentators
+        // don't get to finish their sentences half of the time.")
+        if (this.cur && !STORY_LINE.test(this.cur.cue.key)) this.finishOnly(this.cur);
+        // (Something sudden, a blast or a shot man, over another beat's talk: that sentence finishes and its reply is
+        // dropped, and the waiting lines of that other beat go, so this one is said while it's on the screen. The blast's
+        // lines came late, over the next thing. Stage 4 left-over.)
+        if (SUDDEN.test(c.key)) {
+          if (this.cur && base(this.cur.cue.key) !== base(c.key)) this.finishOnly(this.cur);
+          this.queue = this.queue.filter((q) => !STORY_LINE.test(q.key) || base(q.key) === base(c.key) || SUDDEN.test(q.key));
+        }
       }
     } else if (c.rank <= 4 && now - this.storyAt < STORY_HOLD) { this.log.push({ ...entry, dropped: "held" }); return; }
     // (While the lot of them are leaving, each man going is not news: "He's just walked off. Nobody sent him." straight
@@ -186,6 +236,7 @@ export class Booth {
       // (And if the earlier stage is being said, or is about to be, it stops: "He is holding the card up" went out over
       // the referee's body. Film, 4 Dec.)
       if (this.loading && over.includes(this.loading.cue.key)) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
+      // (The one other time a sentence is stopped: what it says has just stopped being true.)
       if (this.cur && over.includes(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
     }
     this.queue.push({ ...c, at: now, until: now + TTL[c.rank] });
@@ -199,16 +250,23 @@ export class Booth {
     const top = this.queue.reduce<Waiting | null>((b, q) => (!b || q.rank > b.rank || (q.rank === b.rank && q.at < b.at) ? q : b), null);
     const c = this.cur;
     if (c) {
-      if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3 && now < c.ends - 0.25) {
-        // Something that matters, over something that does not: stop talking.
+      if (top && top.rank === 5 && c.cue.rank <= 1 && now < c.ends - 0.25) {
+        // A goal or a killing over routine talk: the one time a line is stopped (the view fades it).
         this.io.cut();
         this.cur = null; this.lastEnd = now - BREATH + 0.12;
+      } else if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3) {
+        // Something that matters, over something that does not: the sentence finishes, and nothing more of it is said.
+        this.finishOnly(c);
+        if (now >= c.ends) { this.cur = null; this.lastEnd = c.ends; }
       } else if (now >= c.ends) {
         // The next voice of the exchange, unless something more important is waiting to be said.
         // (A goal or a ruling waiting is always more important than a reply: the deciding kick's is never heard.)
         const bigger = !!top && top.rank === 5 && top.rank > c.cue.rank, tagNext = c.utts[c.i + 1] && c.utts[c.i + 1].clip === this.tagClip;
-        if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + 0.12) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
-        else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; }
+        // (The other voice comes in after a breath, the same voice after a longer one. Research, 6 Dec: a handoff 0.3
+        // to 0.6 s; the same man at least 0.8 s.)
+        const gap = c.utts[c.i + 1] && c.utts[c.i + 1].who === c.utts[c.i].who ? 0.8 : 0.4;
+        if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + gap) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
+        else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; this.lastKey = c.cue.key; }
       }
     }
     if (this.cur) return;
@@ -221,11 +279,22 @@ export class Booth {
       }
       return;
     }
-    if (now < this.lastEnd + BREATH) return;
+    // (After a killing or a goal, two seconds of nothing but the crowd before anyone speaks again. Research, 6 Dec:
+    // Tyler's silence after Agüero; Davies, "the key is knowing when not to speak".)
+    if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) ? 2.2 : BREATH)) return;
+    // The running story, when nothing else is waiting: after the horror and its silence, never over a beat still on.
+    // (Within half a minute, or it is old news; the newest count stands for any before it.)
+    this.pend = this.pend.filter((p) => now - p.at < 30);
+    if (!top && this.pend.length && now - this.killAt > 4 && now - this.storyAt > STORY_HOLD && now - this.lastEnd > 1.2) {
+      const p = this.pend.shift()!;
+      this.queue.push({ key: p.key, rank: 3, at: now, until: now + 3 });
+      this.tick(now, live, news);
+      return;
+    }
     if (!top) {
       // The killing has been called and the booth has gone quiet: they try to carry on. (Whether or not the ball is in
       // play: after a killing it seldom is. Film, 4 Dec: never heard, the restart and the VAR check took the window.)
-      if (this.carryDue && now - this.killAt > 5 && now - this.killAt < HOLD_AFTER_KILL + 4 && now - this.lastEnd > 1.4) { this.carryDue = false; this.carryAt = now; this.cue({ key: "after_kill", rank: 3, p: 1 }, now); return; }
+      if (this.carryDue && now - this.killAt > 5 && now - this.killAt < HOLD_AFTER_KILL + 8 && now - this.lastEnd > 1.4) { this.carryDue = false; this.carryAt = now; this.cue({ key: "after_kill", rank: 3, p: 1 }, now); return; }
       // A lull: the day's news first, what he has done around the ground coming back as reports (fun audit, 5 Dec: the
       // booth was silent 79% of a clean match); then the ordinary filler, sooner and more of it than before.
       const quiet = now - Math.max(this.lastEnd, this.fillAt);
@@ -262,6 +331,9 @@ export class Booth {
     this.tick(now, live);
   }
   private fillAt = -99;
+  private lastKey = "";
+  /** The sentence being said finishes; the rest of its exchange is not said. */
+  private finishOnly(c: { utts: Utter[]; i: number }): void { if (c.utts.length > c.i + 1) c.utts.length = c.i + 1; }
   private incidentAt = -99;
   private lastTag = "";
   private tagsSaid = 0;

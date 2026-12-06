@@ -72,7 +72,8 @@ test("a random drugs test: gear in their ten's boot bag, a name to a copper, and
   assert.ok(cut > 0 && cut <= 15000, `control's away for fifteen seconds at most (${cut})`);
   const idx = (f: (e: any) => boolean) => ev.findIndex(f);
   const halted = idx((e) => e.type === "fb_halted" && e.reason === "police"), played = idx((e) => e.type === "scheme_play" && e.scheme === "drugs"), nicked = idx((e) => e.type === "tipoff_arrest" && e.who === star.id && e.planted);
-  const removed = idx((e) => e.type === "fb_removed" && e.id === star.id && e.reason === "arrested" && e.team === 1), resumed = idx((e) => e.type === "fb_resumed");
+  const removed = idx((e) => e.type === "fb_removed" && e.id === star.id && e.reason === "arrested" && e.team === 1), resumed = ev.findIndex((e, i) => i > removed && e.type === "fb_resumed");
+  // (The resume after the arrest: the story's beats stop and restart play too, the burgers before it. 6 Dec.)
   assert.ok(halted >= 0 && halted < played && played < nicked && nicked < removed && removed < resumed, `stopped, staged, searched (the old search), removed, restarted: ${[halted, played, nicked, removed, resumed]}`);
   assert.equal(star.fb!.status, "gone"); assert.equal(star.fb!.goneReason, "arrested");
   assert.equal(sc.vars.arrested, 1); assert.ok(!sc.vars.arrestedOfficial);

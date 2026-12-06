@@ -30,7 +30,7 @@ import { emptyGlass } from "./vat";
 /** A step: what the Next line says, where the arrow points, and (act) the words of the button that does it, which
  *  goes to the top of the big button whenever it is on offer (critic, 5 Dec: the line said hide, the button said
  *  Talk). */
-export interface Step { id: string; text: string; at: { x: number; y: number } | null; act?: RegExp }
+export interface Step { id: string; text: string; at: { x: number; y: number } | null; act?: RegExp; short?: string }
 
 const POWDER = 30, FROCK = 15;
 
@@ -60,7 +60,19 @@ const AWAY_OK = ["mdma", "pint_filth", "ronson_filth", "sleepy_syrup", "dodgy_el
 /** The step he's on, or null (not guided, done, or past the point where it helps). Since 5 Dec (owner, the structural
  *  redesign) the route is the four things the game wants: both pipes, a crazy ball, a weapon for England, a seat. Each
  *  is skipped once done any way at all; short of money, the line says how to get it. Getting in comes before the seat. */
+/** What the folded objectives strip says for each step: a few words, the arrow over his head does the rest. */
+const SHORT: Record<string, string> = {
+  fruit: "Get money: boot the fruit machine", money: "Get money: pick a pocket", ricky: "Buy off Spliff Ricky",
+  number: "Ricky's number: pub bogs", ring: "Ring Spliff Ricky", pipe: "Powder in the HOME pipe",
+  pipe2: "Something in the VISITORS pipe", vat: "Fill a glass at the waste vat", ball: "Buy a crazy ball",
+  send: "Send England a weapon", hammer: "Buy England a hammer", turnstile: "Through a turnstile",
+  del: "Buy a ticket off Del", ride: "Head down", lorry: "Hide in the beer lorry", bay: "Wait for the beer lorry", seat: "Find a seat",
+};
 export function nextStep(w: World): Step | null {
+  const st = stepOf(w);
+  return st ? { ...st, short: SHORT[st.id] ?? st.text } : null;
+}
+function stepOf(w: World): Step | null {
   const s = w.state, st = s.stadium!, m = s.match, pc = s.actors[st.pc];
   if (!st.flags.guided || !pc || !m || st.custody || pc.heldBy) return null;
   if (m.phase !== "pre") return null;

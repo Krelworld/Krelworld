@@ -26,11 +26,12 @@ function run(seed: string, knife: boolean, mins: number) {
 test("a knifeman carries on at the body, the face first; VAR looks and finds no law, play goes on", () => {
   // (Seeded: on "b", since the crowd started giving Grozz lip, the knifeman stabs one and is sent off before he can
   // carry on, which is a fair match too. "b3" is a day he is left at it.)
+  // ("b1" since 6 Dec, late: the match clock now slows while things play out, and on "b9" VAR never looked.)
   // ("b9" since 6 Dec: "b4" had stopped cutting before Stage 4 went in, the dice moved again.)
   // ("b4" since 4 Dec: the knifemen's new ways of killing moved the dice, and on "b3" he now takes a head off and
   // walks away. And no VAR-room raid in this one: it is the review itself that is being looked at.)
   RAID.chance = 0;
-  const { ev, s } = run("b9", true, 5);
+  const { ev, s } = run("b1", true, 5);
   RAID.chance = 0.5;
   const cuts = ev.filter((e) => e.type === "fb_mutilate");
   assert.ok(cuts.length >= 3, `cuts ${cuts.length}`);

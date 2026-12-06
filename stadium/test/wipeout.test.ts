@@ -89,10 +89,12 @@ test("a dead man is never sent on as a substitute", () => quick(() => {
   for (const p of bench) kill(a.w, p);
   for (const p of bench) assert.equal(p.fb!.status, "gone", "the dead are off the team sheet");
   for (const p of a.squad(1).filter((q) => q.fb!.status === "playing").slice(0, 3)) kill(a.w, p);
-  let wrong = "";
+  let wrong = "", walked = 0;
+  // (Men can still walk off for their own reasons, the story's burgers among them (stadium/story.ts): none is replaced.)
+  a.w.bus.on((e: any) => { if (e.type === "fb_removed" && e.team === 1) walked++; });
   for (let i = 0; i < 90 * 60 && !wrong; i++) { stepGame(a.g); const z = a.squad(1).find((p) => p.dead && (p.fb!.status === "playing" || p.fb!.status === "bench")); if (z) wrong = `${z.name} is dead and ${z.fb!.status}`; }
   assert.equal(wrong, "");
-  assert.equal(a.squad(1).filter((p) => p.fb!.status === "playing").length, 8);
+  assert.equal(a.squad(1).filter((p) => p.fb!.status === "playing").length, 8 - walked);
 }));
 
 test("a stabbing in the dressing room is seen by the team, who shout and get away from it; men in play still see nothing", () => quick(() => {

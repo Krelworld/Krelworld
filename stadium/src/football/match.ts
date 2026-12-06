@@ -241,12 +241,12 @@ export function stepMatch(w: World): void {
       }
       break;
     case "restart":
-      m.clock += DT;
-      if (m.halted) m.stoppage += DT * 0.8;
+      m.clock += DT * (m.clockRate ?? 1);
+      if (m.halted) m.stoppage += DT * 0.8 * (m.clockRate ?? 1);
       stepRestart(w, m);
       break;
     case "live": {
-      m.clock += DT;
+      m.clock += DT * (m.clockRate ?? 1);
       if (m.halted) {
         // Stopped from outside: drop ball to whoever had it when play resumes.
         const team: TeamIdx = m.possession === -1 ? 0 : m.possession;
@@ -262,7 +262,7 @@ export function stepMatch(w: World): void {
       break;
     }
     case "goal_pause": {
-      m.clock += DT;
+      m.clock += DT * (m.clockRate ?? 1);
       const scorers = m.next?.type === "kickoff" ? other(m.next.team) : -1;
       idle(w, m, (a, t, i) => {
         const fb = a.fb!, dir = dirOf(m, t);

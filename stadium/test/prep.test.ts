@@ -242,7 +242,8 @@ test("each thing can only be set off in its room, says what it does to whom, and
   assert.ok(men0.length >= 10 && men0.every((x) => x.talk === "kill" && !x.spring && !x.shape), JSON.stringify(men0[0]));
   assert.deepEqual(m.mods!.var?.map((x) => x.team), [1]);
   // (The commentators notice one at a time, twenty seconds apart.)
-  run(g, 25);
+  // (Up to a minute: only in open play, and a goal or a stoppage can take the next twenty seconds. 6 Dec.)
+  for (let i = 0; i < 60 && count(ev, "prep_seen") < 2; i++) run(g, 1);
   assert.ok(count(ev, "prep_seen") >= 2);
 }));
 

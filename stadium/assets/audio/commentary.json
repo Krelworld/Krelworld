@@ -1042,7 +1042,10 @@
    "A: That's a knife! Out of nowhere! Into him! | B: Small blade. Kitchen size. Very domestic.",
    "A: He's stabbed him in the chest! | B: Right through the badge. You can't kiss that badge now.",
    "[1] A: The knife's out again, and he's used it! | B: He's got a technique now, Gavin. That worries me.",
-   "[2] A: Stabbed. On the halfway line. | B: I've gone very calm, Gavin. Is that bad? I've gone ever so calm."
+   "[2] A: Stabbed. On the halfway line. | B: I've gone very calm, Gavin. Is that bad? I've gone ever so calm.",
+   "A: Oh my God. Oh my God, he's stabbed him! Somebody, anybody, get on there! | B: Nobody's moving, Gavin. Nobody is moving.",
+   "A: No! No, no, no! That is a knife, that is a man's life, on a football pitch! | B: I've been sick in my mouth. I'll carry on. I'm a professional.",
+   "A: I have to apologise to viewers at home. We cannot cut away. There's nowhere to cut to. | B: Every camera's got blood on it, Gavin. Every single one."
   ],
   "stabbed_ref": [
    "A: He's stabbed the referee! He's STABBED the referee! | B: Over a throw-in. I think it was a throw-in.",
@@ -1076,7 +1079,9 @@
    "A: He's jumped on his head with both feet! | B: Like a man getting the lid on a wheelie bin.",
    "A: He won't stop stamping! The head's gone! | B: Gone, Gavin. Gone flat. Flat as a doormat.",
    "[1] A: Back he goes for another stamp, and that's the head finished! | B: You could post him under a door.",
-   "[2] A: Stamping again. On a head. | B: I've started to hum, Gavin. I find it helps to hum."
+   "[2] A: Stamping again. On a head. | B: I've started to hum, Gavin. I find it helps to hum.",
+   "A: Stop it! Stop it! Somebody stop him! He's killing him! | B: He has killed him, Gavin. He's just finishing.",
+   "A: Dear God. I can hear it from up here. I can hear it! | B: That noise will stay with me, Gavin. That's a noise for the rest of my life."
   ],
   "mutilate": [
    "A: He's still going! The man is dead, and he's still going! | B: He's cutting his face off. He's actually cutting the face off.",
@@ -1378,7 +1383,9 @@
    "A: He's killed the referee! He's actually killed the referee! | B: The whistle's still round his neck. Nobody's touching it.",
    "A: The man he sent off has gone back and killed him! | B: Never turn your back after a red card. Never.",
    "[1] A: The referee's been done in! Over a decision! | B: They'll want a minute's silence. They'll want several.",
-   "[2] A: The referee is dead. Another one. | B: I'd like it noted, Gavin, I was always nice about referees."
+   "[2] A: The referee is dead. Another one. | B: I'd like it noted, Gavin, I was always nice about referees.",
+   "A: They've killed the referee! They have killed the referee! In front of the families! | B: Bring the children in from the car park. Actually, no. Leave them in the car park.",
+   "A: The referee is dead! I've just watched a man die with a whistle in his mouth! | B: It's still going, Gavin. Listen. That's his last breath going through the pea."
   ],
   "ref_replaced_dead": [
    "A: The fourth official is walking on. He'll take the whistle. | B: He has to take it off the last man first. He's bending down for it now.",
@@ -1754,7 +1761,77 @@
   "gibs": [
    "A: The ball's exploded! And he's... he's gone! He's in pieces! | B: That's a leg in the centre circle. And that's... I don't know what that is.",
    "[1] A: An explosion, and there are bits of players everywhere! | B: Limbs. The physio's run on and stopped. He doesn't know where to start.",
-   "[2] A: The ball's gone off, and it's taken men with it. | B: There's a boot with a foot still in it by the dugout. Somebody claim that."
+   "[2] A: The ball's gone off, and it's taken men with it. | B: There's a boot with a foot still in it by the dugout. Somebody claim that.",
+   "A: Oh, Jesus Christ! They've been blown apart! Blown apart, live! | B: There's something on our window, Gavin. I'm not going to look at it.",
+   "A: That is a man, raining down on the penalty area! A man! | B: Several men, Gavin. In instalments."
+  ],
+  "down_opp_10": [
+   "A: Portugal are down to ten. | B: Ten men. And one of those is the goalkeeper, so really nine. And one of those is crying.",
+   "A: That's Portugal down to ten men, Ken. | B: Ten. Their manager's counting them on his fingers. He's used both hands and he's still not happy."
+  ],
+  "down_opp_9": [
+   "A: Portugal are down to nine! Nine men! | B: In my day you needed a war to lose two men in a half. Now you need a Tuesday.",
+   "A: Nine. Portugal have nine players left on the field. | B: Nine. Like the planets, before they took one off. Same feeling, I imagine."
+  ],
+  "down_opp_8": [
+   "A: Portugal are down to eight. Eight men! | B: And one of those is eating. So, seven and a half.",
+   "A: That's eight. Portugal are playing with eight. | B: Eight. That's a five-a-side and three spares. The spares are hiding."
+  ],
+  "down_opp_7": [
+   "A: Seven! Portugal are down to seven men! That is the legal minimum! | B: One more, Gavin, and it's not football. It's a crime scene with a crossbar.",
+   "A: Portugal have seven left. Seven! | B: Seven. Snow White had seven. And look what happened to her. Actually, she was fine."
+  ],
+  "down_opp_6": [
+   "A: Six. Portugal are down to six, and the game goes on! | B: Nobody wants to be the one to stop it, Gavin. Not now. Not after all this.",
+   "A: Portugal are down to six men! Six! | B: You could fit the whole team in a people carrier. Which, frankly, is what's waiting for them."
+  ],
+  "down_opp_5": [
+   "A: Five! Portugal have five men left! | B: Five. That's a basketball team, Gavin. They'd do better at basketball. They'd do better at anything.",
+   "A: Portugal are down to five. I have never, in thirty years, said that. | B: Say it again, Gavin. For the archive. Nobody will believe us."
+  ],
+  "down_opp_4": [
+   "A: Four. Portugal have four men on the pitch. Four! | B: A barbershop quartet. Without the barbershop. Or the singing. Just the fear."
+  ],
+  "down_opp_3": [
+   "A: Portugal are down to three men, Ken! Three! | B: Three. You could call that a wall. A very nervous wall."
+  ],
+  "down_opp_2": [
+   "A: Two! Portugal have two men left on this pitch! | B: Two of them, and eleven of ours. I've seen fairer fights in a slaughterhouse."
+  ],
+  "down_opp_1": [
+   "A: One man. Portugal are down to one man! | B: He's looking round. He's counting. He's just realised. Oh, his face, Gavin."
+  ],
+  "down_eng_10": [
+   "A: England are down to ten. | B: Ten men. We've been here before, Gavin, and we all know how that ended."
+  ],
+  "down_eng_9": [
+   "A: England are down to nine men! | B: We'll need to dig in, Gavin. Dig deep. Possibly literally, the way this is going."
+  ],
+  "down_eng_8": [
+   "A: England are down to eight! | B: Eight Englishmen. Proud. Outnumbered. Covered in other people's blood."
+  ],
+  "down_eng_7": [
+   "A: England are down to seven, the legal minimum! | B: One more and it's abandoned, Gavin. I'm not sure anyone would notice."
+  ],
+  "drugs_opp": [
+   "A: If I didn't know any better, Ken, I'd say Portugal were on drugs. | B: You do know better, Gavin. We all know better. Look at their pupils.",
+   "A: With respect to the Portuguese, Ken, if I didn't know better I'd say Portugal were on drugs. | B: Their number six has been stroking the corner flag for four minutes, Gavin. I'd say you know better."
+  ],
+  "drugs_eng": [
+   "A: If I didn't know any better, I'd say England have taken something. | B: Something, Gavin, has taken England."
+  ],
+  "replay_goal": [
+   "B: Have another look at this. Watch the keeper. He's gone, and then he's gone again.",
+   "B: Here it is again, slower. Look at the shape of that. Just look at the shape.",
+   "B: Watch it once more. Nobody picks him up. Nobody even waves at him.",
+   "B: Again, Gavin. The run, the touch, and the keeper's face. The keeper's face is the best bit."
+  ],
+  "replay_kill": [
+   "B: Here it is again, slowed down. I don't know why we're slowing it down. Nobody asked for more of it.",
+   "B: Once more. Watch his eyes. He's not looking at the ball. He was never looking at the ball.",
+   "B: The replay, if you can bear it. I can't. I'm watching it anyway.",
+   "B: Slower now. That's the moment he stops being a footballer. There. And there goes the rest of him.",
+   "B: Again. The director's put it in slow motion. The director needs help."
   ]
  },
  "tags": {

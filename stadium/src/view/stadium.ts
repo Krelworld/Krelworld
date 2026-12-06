@@ -94,6 +94,7 @@ import { findPath } from "../stadium/nav";
 import { LEADS } from "../stadium/entries";
 import { playOpening } from "./opening";
 import { Highlights } from "./highlights";
+import { Replay } from "./replay";
 import { BOOT, savedGame, saveLabel, writeSave, type BootChoice, type Save } from "./saves";
 import { assetURL, loadPacks } from "./packs";
 import { Watch, Panel, crumb, report, guard, guarded, protectLoop, restartLoop, watchErrors, setSink, setTickSource, earlier, allReports, startBlackBox, type Finding } from "./health";
@@ -106,7 +107,7 @@ import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, drinkRacks, hydroEvent, RACK } from "./hydroView";
 import { drawVat, vatEvent, vatPose } from "./vatView";
-import { burgerWalk, pleadPose, shortsDown, storyEvent, storyMosaic, storyPose } from "./storyView";
+import { burgerWalk, EAT_ROW, pleadPose, shortsDown, storyEvent, storyMosaic, storyPose } from "./storyView";
 import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import { drawPrep, prepEvent, prepLift, prepPose, type Pose } from "./prepView";
 import type { Paint3D } from "./three/gfx";
@@ -298,6 +299,8 @@ export class StadiumScene extends Phaser.Scene {
       if (o.loved) setState(this.w, "loved", 1, 0, "qa");
       return "story set";
     };
+    // (For scripted sessions: put a weapon in the hands of n of a side's men on the pitch.)
+    (window as any).__arm = (def: string, team = 0, n = 1) => { const m = this.s.match; if (!m) return []; return m.teams[team].squad.map((i) => this.s.actors[i]).filter((a) => a?.fb?.status === "playing" && a.fb.role !== "GK" && !a.hand).slice(0, n).map((a) => (spawnItem(this.s, def, { k: "hand", a: a.id }), a.name)); };
     (window as any).__scrappers = () => Object.values(this.s.actors).filter((a) => scrapper(a) && !a.dead).map((a) => a.id);
     this.startHealth();
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, () => guard("shield3d", () => this.shield3D()));
@@ -589,6 +592,7 @@ export class StadiumScene extends Phaser.Scene {
     // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
     w.bus.on(guarded("sounds", (e) => this.sounds(e)));
     this.broadcast.reset(); this.shotNow = null;
+    w.bus.on(guarded("replay", (e) => this.replayHear(e)));
     w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speedBack?.to ?? (this.pc?.seated && this.speed === 1 ? this.chosenSpeed : this.speed), !!this.pc?.seated && !this.s.stadium!.ending)));
     w.bus.on(guarded("events", (e) => {
       this.reactTo(e);
@@ -759,7 +763,9 @@ export class StadiumScene extends Phaser.Scene {
       // the first time, and after that whenever the objectives are tapped. Owner: "the option to press objectives to
       // have an arrow pointing you in the right way".)
       dispatch(this.w, { verb: "plan", actor: this.pc.id, arg: "1" });
-      this.arrowOn = plays === 0;
+      // (Since 6 Dec the arrow is a setting, on unless switched off: owner, "the arrow above your icon (which you can switch off)".)
+      try { this.arrowOn = localStorage.getItem("kd-arrow") !== "0"; } catch { this.arrowOn = true; }
+      void plays;
     }
     if (this.quickPending) { this.quickPending = false; guard("quick", () => this.quickSeat()); }
     // (Pulled back and pushing in already if the curtain's lift or the new day began it: no second snap.)
@@ -767,7 +773,7 @@ export class StadiumScene extends Phaser.Scene {
     for (const t of this.bootTimers) clearTimeout(t);
     // (The picture alone for a second; then the top, with the objectives as the small strip, not the big panel the
     // card has just said; then the buttons. Critic, 3 Dec: everything was on screen within a second.)
-    this.planBigUntil = 1;
+    this.planBigUntil = 1; this.hudUpAt = performance.now() + 4600;
     this.bootTimers = [
       // (After the match's name has gone, not under it: one piece of writing at a time.)
       setTimeout(() => { app.classList.remove("boot"); app.classList.add("hud1"); document.body.classList.remove("strap"); }, 3500),
@@ -779,6 +785,8 @@ export class StadiumScene extends Phaser.Scene {
   easeInAt = -1e9;
   /** The guide's arrow showing (tap the objectives to turn it on and off). */
   arrowOn = false;
+  /** When the top of the screen is in (the plan line's nine seconds count from then). */
+  hudUpAt = 0;
   /** Kev, on the coach: how are we doing it, then? Three plans and winging it (guide.ts PLANS). */
   openPlanCard(): void {
     if (!this.started || this.s.match?.phase !== "pre" || this.s.stadium!.flags.plan !== undefined) return;
@@ -1771,10 +1779,12 @@ export class StadiumScene extends Phaser.Scene {
   /** The two objectives (Option F): a chip under the score with both, the one he's on lit, and its one line
    *  for a few seconds whenever it changes (at the very start: both, big, for ten). Tap it for the menu.
    *  And what the preparations have done to the match, as small tags under it. */
+  /** The guide's step, for the arrow over his head (refreshed with the plan, four times a second). */
+  headStep: ReturnType<typeof nextStep> = null;
   planAt = 0; planHtml = ""; planBigUntil = 0; planLine = ""; planLineUntil = 0; fstHtml = "";
   updatePlan(now: number): void {
     const el = $("plan"), st = this.s.stadium!, pc = this.pc;
-    if (!st.missions || !PACE.calm || !pc || !this.started) { el.hidden = true; $("guideArrow").hidden = true; return; }
+    if (!st.missions || !PACE.calm || !pc || !this.started) { el.hidden = true; $("guideArrow").hidden = true; this.headStep = null; return; }
     this.guideArrow(pc);
     if (now - this.planAt < 250) return;
     this.planAt = now;
@@ -1785,11 +1795,15 @@ export class StadiumScene extends Phaser.Scene {
     // once, for six seconds, and comes back only when something has really changed.)
     // (The first match is guided, guide.ts: while there's a step, it is the line, and it stays.)
     const step = nextStep(this.w);
+    this.headStep = step;
     if (step && cur === gin) cur = { ...cur, line: `Next: ${step.text}` };
     // (Before kick-off, the four things to do, ticked as they're done: owner, 5 Dec.)
     const pre = this.s.match!.phase === "pre", tds = todos(this.w), nowTd = tds.find((t) => !t.done);
     const said = cur.line.replace(/\d+:\d\d/g, "#");
-    if (said !== this.planLine) { this.planLine = said; this.planLineUntil = now + 6000; }
+    // (Owner, 6 Dec: "too much text noise that stays on screen … on screen for as long as needed to point you to the
+    // next directive". A new step says itself in full for nine seconds, from when the top is in, then folds to a few
+    // words; the arrow over his head points the way, and a tap on the strip says it again.)
+    if (said !== this.planLine) { this.planLine = said; this.planLineUntil = Math.max(now, this.hudUpAt) + (step ? 9000 : 6000); }
     // (The score is on the scoreboard a finger's width above: the line under it says only what to make of it.
     // And while he is sat down and the commentators are on something, it keeps quiet.)
     // (Nor on the pitch with the whistle or in a kit, nor under a fresh chain strap: a paragraph of objective over the
@@ -1805,10 +1819,14 @@ export class StadiumScene extends Phaser.Scene {
     if (tip) this.tipInPlan = true;
     const pill = (o: typeof gin, n: number) => `<u class="${o.done ? "done" : o === cur ? "now" : ""}">${o.icon} ${big ? `${n}. ${esc(o.title)}` : esc(o.id === "in" ? "Get in" : "England win")}${o.done ? " ✓" : ""}</u>`;
     const tpill = (t: (typeof tds)[number], n: number) => `<u class="${t.done ? "done" : t === nowTd ? "now" : ""}">${big ? `${n}. ${esc(t.title)}` : esc(t.short)}${t.done ? " ✓" : ""}</u>`;
-    const pills = pre ? tds.map((t, i) => tpill(t, i + 1)).join("") : pill(gwin, 1);
-    const html = `${big ? `<em>${pre ? "Four things to do today" : "Make England win"}</em>` : ""}<b>${pills}</b>${(big || now < this.planLineUntil || !!step) && !hush ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
+    const open = (big || now < this.planLineUntil) && !hush;
+    // (Folded, before kick-off: the one thing he's on, how many of the four are done, and the step in a few words.)
+    const nDone = tds.filter((t) => t.done).length;
+    const folded = pre && !big && !open && nowTd ? `<u class="now">${nDone}/${tds.length} ${esc(nowTd.short)}</u>${step?.short ? `<u class="step">▸ ${esc(step.short)}</u>` : ""}` : "";
+    const pills = folded || (pre ? tds.map((t, i) => tpill(t, i + 1)).join("") : pill(gwin, 1));
+    const html = `${big ? `<em>${pre ? "Four things to do today" : "Make England win"}</em>` : ""}<b>${pills}</b>${open ? `<span>${esc(line)}</span>${tip ? `<span class="tip">Tap anything to see what it is.</span>` : ""}` : ""}`;
     if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
-    el.classList.toggle("big", big);
+    el.classList.toggle("big", big); el.classList.toggle("folded", !!folded);
     el.hidden = this.sceneOn || !!st.custody || !!st.recover;
     // The match states.
     const all = badges(this.w), fEl = $("fst");
@@ -1818,22 +1836,9 @@ export class StadiumScene extends Phaser.Scene {
     if (fh !== this.fstHtml) { this.fstHtml = fh; fEl.innerHTML = fh; }
     fEl.hidden = !fh || this.sceneOn;
   }
-  /** The guide's arrow (guide.ts): at the edge of the screen, pointing at the next thing while it's off screen. */
-  guideArrow(pc: Actor): void {
-    const el = $("guideArrow"), step = this.sceneOn || this.sheetKind || !this.arrowOn ? null : nextStep(this.w);
-    if (!step?.at) { el.hidden = true; return; }
-    const P = this.P, cam = this.cameras.main, v = cam.worldView;
-    const tx = P.sx(step.at.x, step.at.y), ty = P.sy(step.at.x, step.at.y);
-    const inside = tx > v.x + 20 && tx < v.right - 20 && ty > v.y + 40 && ty < v.bottom - 20;
-    if (inside) { el.hidden = true; return; }
-    const cx = (v.x + v.right) / 2, cy = (v.y + v.bottom) / 2, a = Math.atan2(ty - cy, tx - cx);
-    const W = window.innerWidth, H = window.innerHeight, mx = W / 2 - 30, my = H / 2 - 90;
-    const k = Math.min(mx / Math.max(1e-6, Math.abs(Math.cos(a))), my / Math.max(1e-6, Math.abs(Math.sin(a))));
-    el.style.left = `${W / 2 + Math.cos(a) * k - 18}px`; el.style.top = `${H / 2 + 20 + Math.sin(a) * k - 18}px`;
-    el.style.transform = `rotate(${a}rad)`;
-    el.hidden = false;
-    void pc;
-  }
+  /** The guide's arrow (guide.ts): since 6 Dec over his head (drawn with the world, `headArrow`), not at the screen's
+   *  edge. Owner: "You should be guided appropriately, with the arrow above your icon (which you can switch off)". */
+  guideArrow(_pc: Actor): void { $("guideArrow").hidden = true; }
   missionEvent(e: any): void {
     switch (e.type) {
       // (Quietly: a note, and a dot on the menu button. The moment already has the button's line and his mutter.)
@@ -2108,9 +2113,12 @@ export class StadiumScene extends Phaser.Scene {
       // Arms up: everyone for a goal (their side), the near end when it's tight, a few anyway.
       const up = (performance.now() < this.crowdUpUntil && (this.crowdUpSide === "all" || (this.crowdUpSide === "away") === c.away)) || near > 0.55 && bob > 0.2 || bob > 0.985;
       // Booing: the jeering face, leaning and shaking a fist (row's last four frames), jerking on its own beat.
-      const boo = performance.now() < this.crowdBooUntil && bob > -0.85;
-      c.im.setFrame(c.fr + (boo ? 8 : up ? 4 : 0));
-      c.im.y = c.y - (boo ? (Math.sin(t * c.sp * 3 + c.ph) > 0.3 ? 1 : 0) : bob > 0.75 - near * 0.9 ? 1 + Math.round(near * 3) : 0);
+      // (At the stands' distance the jeering face is a few pixels, and a booing stand read as a cheering one: what
+      // carries is the movement. Each jabs, the fist up and down out of time with the next man, and rises off his seat
+      // to do it. Stage 4 left-over.)
+      const boo = performance.now() < this.crowdBooUntil && bob > -0.85, jab = boo && Math.sin(t * c.sp * 3 + c.ph) > 0.35;
+      c.im.setFrame(c.fr + (boo ? (jab ? 4 : 8) : up ? 4 : 0));
+      c.im.y = c.y - (boo ? (jab ? 3 : 1) : bob > 0.75 - near * 0.9 ? 1 + Math.round(near * 3) : 0);
     }
   }
 
@@ -2286,7 +2294,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = 3000, ms = 60 /* (a skip is a cut: at 24 ms a frame it took two minutes. Critic, 5 Dec.) */; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === this.skipPhase) { stepGame(this.game2); ann.tick(); this.applyInput(); } if (this.skipping && (this.s.match?.phase !== this.skipPhase || st.ending)) this.stopSkip(); }
       // (A written match between its moments: sat watching, the clock runs on at three times whatever he chose, and comes
       // back down a few seconds before the next thing. Owner's brother, 5 Dec: "the match was way too long". script.ts.)
-      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow * (this.pc?.seated && scriptQuiet(this.w) ? 3 : 1)) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24, 10);
+      else if (performance.now() >= this.hitStopUntil && !choosing && !this.replayStep(dms)) this.stepper.advance((dms * slow * (this.pc?.seated && scriptQuiet(this.w) ? 3 : 1)) / 1000, () => { this.snapPrev(); stepGame(this.game2); this.replay.record(this.w); ann.tick(); this.applyInput(); }, 24, 10);
     }
     });
     this.stepFaults = stepped ? 0 : this.stepFaults + 1;
@@ -2309,7 +2317,7 @@ export class StadiumScene extends Phaser.Scene {
     if (!st.ending) { this.endingShown = false; this.homeResult = null; this.finale.reset(); }
     guard("finale", () => this.finale.step());
     guard("after", () => this.afterparty.step());
-    guard("draw", () => this.finale.staged(() => this.draw(dms)));
+    guard("draw", () => { const rp = !!this.replay.on && !!this.pc?.seated; if (rp) this.replay.apply(this.w); try { this.finale.staged(() => this.draw(dms)); } finally { if (rp) this.replay.restore(this.w); } });
     guard("hud", () => this.frameHud());
     guard("booth", () => this.boothView?.frame());
   }
@@ -2317,6 +2325,41 @@ export class StadiumScene extends Phaser.Scene {
   afterparty = new Afterparty(this);
   broadcast = new Broadcast();
   shotNow: Shot | null = null;
+  /** The action replay (replay.ts): a goal, a killing, played back slower while the match waits. */
+  replay = new Replay();
+  replayDue: { at: number; tick: number; of: string; focus?: string; pre: number; post: number; rate: number; span: number } | null = null;
+  /** A goal or a killing just seen from the seat: its replay, once the live pictures of it have had their time.
+   *  (Owner, 6 Dec: "Goals aren't shown on-screen". Research, rules 7 to 10: no goal unseen; a killing gets one slow
+   *  replay; replays only while the clock is stopped.) */
+  replayHear(e: { type: string; [k: string]: unknown }): void {
+    const pc = this.pc, m = this.s.match;
+    if (!pc?.seated || !m || this.s.stadium!.ending || this.skipping) return;
+    const now = performance.now(), t = this.s.tick, due = this.replayDue;
+    if (e.type === "fb_goal" && e.legit !== false) { this.replayDue = { at: now + 4300, tick: t, of: "goal", pre: 4.4, post: 0.7, rate: 0.55, span: 15 }; return; }
+    if (due?.of === "goal" || now - this.replay.endedAt < 20000) return;
+    if (e.type === "fb_stabbed" && typeof e.on === "string") this.replayDue = { at: now + (e.stays ? 9800 : 5400), tick: t, of: "kill", focus: e.on, pre: 2.6, post: 1.2, rate: 0.42, span: 9 };
+    else if (e.type === "fb_headstamp" && e.final && typeof e.on === "string") this.replayDue = { at: now + 4000, tick: t, of: "kill", focus: e.on, pre: 2.4, post: 0.8, rate: 0.42, span: 9 };
+  }
+  /** The replay's part of a frame: one due starts, one on runs on. True while one is on (and the match waits). */
+  replayStep(dms: number): boolean {
+    const due = this.replayDue, pc = this.pc;
+    if (!this.replay.on && due && performance.now() >= due.at) {
+      this.replayDue = null;
+      const t = this.s.tick, ok = !!pc?.seated && !this.sheetKind && !this.callOn && !this.s.stadium!.ending && this.speed > 0 &&
+        this.replay.start(this.w, { from: t - due.tick + due.pre * 60, to: Math.max(0, t - due.tick - due.post * 60), rate: due.rate, span: due.span, focus: due.focus, of: due.of });
+      if (ok) { this.roomSnap = true; $("replayBadge").hidden = false; $("replayBadge").classList.remove("out"); document.body.classList.add("replaying"); this.boothView?.aside(due.of === "goal" ? "replay_goal" : "replay_kill", due.of === "goal" ? 4 : 3); }
+    }
+    if (!this.replay.on) return false;
+    this.broadcast.shift(dms);
+    if (!this.replay.advance(dms) || !pc?.seated) {
+      this.replay.on = null;
+      // (Back on the wide, held, before anything else: research rule 8.)
+      this.broadcast.quiet(performance.now(), 3000); this.roomSnap = true;
+      const b = $("replayBadge"); b.classList.add("out"); document.body.classList.remove("replaying"); window.setTimeout(() => { if (!this.replay.on) b.hidden = true; }, 350);
+      return false;
+    }
+    return true;
+  }
   /** The rest of the frame after the world is drawn: the HUD and the close-ups. */
   frameHud(): void {
     const st = this.s.stadium!;
@@ -2579,8 +2622,13 @@ export class StadiumScene extends Phaser.Scene {
       else if (im.texture.key !== k) im.setTexture(k);
       // (Steel glints; a chair or a pole doesn't. The long things are drawn bigger.)
       const metal = ["knife", "hammer", "wrench"].includes(it.def), size = HELD_SIZE[it.def] ?? 34;
-      const side = a.facing + Math.PI / 2, hx = a.x + Math.cos(side) * 0.32, hy = a.y + Math.sin(side) * 0.32, glint = metal ? 0.75 + 0.25 * Math.sin(now / 160) : 1;
-      im.setPosition(P.sx(hx, hy), P.sy(hx, hy, 0.95)).setScale((size * DPR) / z / Math.max(1, im.width)).setAngle(Math.cos(a.facing) >= 0 ? 55 : -55).setAlpha(glint).setVisible(true);
+      // (In his hand at his size, not a fixed size on the screen: from the seat a 34-pixel hammer was bigger than the man
+      // carrying it. Running, it hangs at his side, pointing down. Owner, 6 Dec: "the England players have large weapon
+      // sprites overlaid when they're running, it looks awkward".)
+      const run = Math.hypot(a.vx ?? 0, a.vy ?? 0) > 2.4, right = Math.cos(a.facing) >= 0;
+      const side = a.facing + Math.PI / 2, hx = a.x + Math.cos(side) * 0.3, hy = a.y + Math.sin(side) * 0.3, glint = metal ? 0.75 + 0.25 * Math.sin(now / 160) : 1;
+      const px = Math.min((size * DPR) / z, P.S * 0.62 * (size / 34) * (run ? 0.8 : 1));
+      im.setPosition(P.sx(hx, hy), P.sy(hx, hy, run ? 0.78 : 0.95)).setScale(px / Math.max(1, im.width)).setAngle(run ? (right ? 150 : -150) : right ? 55 : -55).setAlpha(glint).setVisible(true);
       seen.add(id);
     }
     for (const [id, im] of this.blades) if (!seen.has(id)) { im.destroy(); this.blades.delete(id); }
@@ -4086,7 +4134,7 @@ export class StadiumScene extends Phaser.Scene {
       if (st2.ring) ((this.ringG as unknown as Phaser.GameObjects.Graphics | null) ?? sh).lineStyle(3, st2.ring, 1).strokeEllipse(gx, gy, Wd * 2.9, Wd * (P.standing ? 1.25 : 2.9));
       seenSprites.add(a.id);
       // Up on the stand roof, or floating down under a canopy: drawn above everything.
-      things.push({ d: a.roof || this.liftOf(a) > 0 ? 1e5 + a.y : a.y, draw: () => {}, spr: (depth) => { this.placeSprite(a, st2, shiver, moving, depth); if (a.fb && ballsThrown(this, a.id)) this.spritePool.get(a.id)?.setTint(0x5a4a42).setTintMode(Phaser.TintModes.MULTIPLY); } });
+      things.push({ d: a.roof || this.liftOf(a) > 0 ? 1e5 + a.y : a.y, draw: () => {}, spr: (depth) => { this.placeSprite(a, st2, shiver, moving, depth); const bt = a.fb ? ballsThrown(this, a.id) : null; if (bt && bt.soot > 0) { const k = bt.soot, ch = (c: number) => Math.round(255 - (255 - c) * k); this.spritePool.get(a.id)?.setTint((ch(0x74) << 16) | (ch(0x62) << 8) | ch(0x56)).setTintMode(Phaser.TintModes.MULTIPLY); } } });
       // Starkers: the telly's pixelated blur over the crotch (a little mosaic of skin tones that
       // shimmers as he moves), not drawn from behind.
       if (isNaked(a) && !st2.down && !a.seated && dirIndex(a.facing) !== 4) things.push({ d: a.y + 0.0004, x: a.x, y: a.y, draw: () => {
@@ -4337,6 +4385,21 @@ export class StadiumScene extends Phaser.Scene {
       const over = !!this.s.stadium!.ending;
       // (Not at the hydration plant: it sat on the HOME sign, "HO▼E", in the visitors' red. Critic, 4 Dec.)
       if (!this.finale.on && !this.afterparty.quiet && !over && !nearPlant(this.w, pc)) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
+      // The way to the next thing to do (guide.ts): a yellow arrow over his head, turning to point at it, nudging that
+      // way; gone once he's nearly there (the red ring and the button take over), and switched off in Settings.
+      { const gs = this.headStep?.at, tgt = gs && this.arrowOn && !over && !this.sceneOn && !this.sheetKind && !pc.seated && !pc.hiddenIn ? gs : null;
+        if (tgt && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 3) {
+          const a = Math.atan2(P.sy(tgt.x, tgt.y) - P.sy(pc.x, pc.y), P.sx(tgt.x, tgt.y) - P.sx(pc.x, pc.y));
+          const dx = Math.cos(a), dy = Math.sin(a), nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 3 * u;
+          const cx = hx + dx * nud, cy = hy - 20 * u + dy * nud;
+          const pt = (f: number, s2: number) => [cx + dx * f * u - dy * s2 * u, cy + dy * f * u + dx * s2 * u] as const;
+          const arrow = (g: number, col: number) => {
+            const t = pt(9 + g, 0), l = pt(1 - g, -7 - g), r = pt(1 - g, 7 + g), s0 = pt(-7 - g, -2.5 - g), s1 = pt(-7 - g, 2.5 + g), s2 = pt(2, -2.5 - g), s3 = pt(2, 2.5 + g);
+            ui.fillStyle(col, 1).fillTriangle(t[0], t[1], l[0], l[1], r[0], r[1]);
+            ui.fillTriangle(s0[0], s0[1], s2[0], s2[1], s3[0], s3[1]).fillTriangle(s0[0], s0[1], s3[0], s3[1], s1[0], s1[1]);
+          };
+          arrow(2, 0x0b0d10); arrow(0, 0xf2c94c);
+        } }
       // What the red button would act on.
       // (While his boot is up and coming down the ring is on the man under it: it stayed on the last man he hit. Critic, 4 Dec.)
       const stampOn = this.stampRing && performance.now() < this.stampRing.until ? this.s.actors[this.stampRing.id] : undefined;
@@ -4792,13 +4855,16 @@ export class StadiumScene extends Phaser.Scene {
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
       // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.
       // (A special ball's own moment, ballsView's, comes first: the two never fight over the picture.)
-      const shot = this.shotNow = two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
+      // (Scripted sessions can hold the picture on one man: `window.__follow = id`.)
+      const qf = (window as any).__follow ? this.s.actors[(window as any).__follow] : undefined;
+      const rf = this.replay.on ? this.replay.focusAt() : qf ? { x: qf.x, y: qf.y } : null;
+      const shot = this.shotNow = rf ? { x: rf.x, y: rf.y, span: this.replay.on?.span ?? 12 } : two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
       // (On the way back out to the ordinary picture, `out`, the place is the ball's already and only the width is the shot's.)
       if (shot && shot.out === undefined) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
       if (this.broadcast.slow && this.speed > 1 && this.speed <= 4) this.dropSpeed(0);
       // The names under the shot: who did it to whom, who was carded, who scored (the ticker's own top row).
-      { const cap = this.broadcast.caption; if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapFits = this.broadcast.captionFits; this.tvCapAt = performance.now(); this.renderTicker(); } }
+      { const cap = this.replay.on ? "" : this.broadcast.caption; if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapFits = this.broadcast.captionFits; this.tvCapAt = performance.now(); this.renderTicker(); } }
     } else if (pc) {
       if (this.shotNow) { this.shotNow = null; this.broadcast.reset(); }
       if (this.tvCap) { this.tvCap = ""; this.renderTicker(); }
@@ -5725,7 +5791,7 @@ export class StadiumScene extends Phaser.Scene {
       else if (e && has("eat")) {
         const n = this.frames(`${key}-eat`), loop = Math.min(4, n - 1), drop = n - loop;
         const f = e.up < drop * 5 ? Math.max(0, Math.floor(e.up / 5)) : e.down < drop * 5 ? Math.floor(e.down / 5) : drop + [0, 1, 2, 3, 2, 1][Math.floor((e.down + Math.abs(hash(a.id)) % 40) / 7) % 6] % loop;
-        sp.setTexture(`${key}-eat`, toBall * n + Math.min(n - 1, f));
+        sp.setTexture(`${key}-eat`, EAT_ROW[toBall] * n + Math.min(n - 1, f));
       } else { const c = Math.cos(a.facing); sp.setTexture(`${key}-rot`, di).setAngle(58 * c).setScale(scale, scale * (0.74 + 0.26 * Math.abs(c))); } // (no sheet yet: bent to it)
     } else if (a.id === this.s.stadium!.pc && (this.sheetKind === "loot" || (a.effects.carving ?? 0) > tick) && has("search")) {
       const n = this.frames(`${key}-search`);
@@ -8709,7 +8775,7 @@ export class StadiumScene extends Phaser.Scene {
     this.setZoom();
   }
   openSettings() {
-    this.sheet("settings", `<h2>Settings</h2><div class="list"><button data-menu="menu">‹ Back</button>${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>`);
+    this.sheet("settings", `<h2>Settings</h2><div class="list"><button data-menu="menu">‹ Back</button>${this.pt ? `<button data-pt="1" class="primary">Playtest report</button>` : ""}<button data-mute="1">${this.audio.muted ? "Sound: off" : "Sound: on"}</button><button data-mini="1">Mini-games: ${this.miniOn ? "on" : "off"}</button><button data-buzz="1">Vibration: ${this.buzzOn ? "on" : "off"}</button><button data-arrow="1">Arrow to the next thing: ${this.arrowOn ? "on" : "off"}</button><button data-lefty="1">Buttons: ${document.body.classList.contains("lefty") ? "left hand" : "right hand"}</button><button data-zoom="1">Zoom: ${esc(this.zoomLabel())}</button><button data-gfx="1">${esc(this.gfxLabel())}</button>${EXTRAS ? `<button data-fp="1">${this.fp.on ? "Back to the overhead view" : "First-person view"}</button>` : ""}<button data-extras="1">Extras (driving, first-person): ${EXTRAS ? "on" : "off"}</button></div>`);
   }
 
   /** The fixes you've heard about, the ways in you know, and what's done. Nothing you haven't heard. */
@@ -8884,8 +8950,9 @@ export class StadiumScene extends Phaser.Scene {
     // (Tapping the objectives turns the arrow to the next one on or off; the menu is the ☰ button.)
     $("plan").addEventListener("click", () => {
       if (this.sheetKind === "menu") { this.closeSheet(); this.setSpeed(1); return; }
-      this.arrowOn = !this.arrowOn; this.planLineUntil = performance.now() + 6000; this.planAt = 0;
-      this.hint(this.arrowOn ? (nextStep(this.w)?.at ? "Arrow on: it points at the next thing to do." : "Arrow on.") : "Arrow off. Tap the objectives for it again.");
+      // (Since 6 Dec a tap says the step again in full; the arrow is switched in Settings.)
+      const now = performance.now(), open = now < this.planLineUntil;
+      this.planLineUntil = open ? 0 : now + 9000; this.planAt = 0;
     });
     $("fst").addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (t?.dataset.fst) this.hint(t.dataset.fst); });
     $("todo").addEventListener("click", (e) => {
@@ -9032,6 +9099,7 @@ export class StadiumScene extends Phaser.Scene {
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }
+      if (d.arrow) { this.arrowOn = !this.arrowOn; try { localStorage.setItem("kd-arrow", this.arrowOn ? "1" : "0"); } catch { /* */ } this.openSettings(); return; }
       if (d.extras) { setExtras(!EXTRAS); try { localStorage.setItem("kd-extras", EXTRAS ? "1" : "0"); } catch { /* */ } if (!EXTRAS && this.fp?.on) this.toggleFirstPerson(); this.openSettings(); return; }
       if (d.keepht) { saveCheckpoint(this.game2, "halftime", "Half-time"); this.hint("Saved. Half-time's under Checkpoints now if it all goes wrong."); this.openGoBack(); return; }
       if (d.new) { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; return; }

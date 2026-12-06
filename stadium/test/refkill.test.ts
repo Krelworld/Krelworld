@@ -74,7 +74,9 @@ function setPiece(seed: string, knives: number, how: "stab" | "stamp") {
 }
 
 test("a man with a blade is shown the card, does not go, and does the referee; the fourth official walks on", () => {
-  const ev = setPiece("pr-b", 3, "stab");
+  // ("pr-f" since 6 Dec: on "pr-b" he stamped instead; the story's beats moved the dice. "pr-a" since 6 Dec, late: the
+  // clock slowing while things play out moved them again, and on "pr-f" the referee was knifed in open play instead.)
+  const ev = setPiece("pr-a", 3, "stab");
   // With a chance: a card had been taken like any other before that one.
   const defied = ev.find((e) => e.type === "fb_ref_defied");
   assert.ok(ev.some((e) => e.type === "fb_foul" && !e.defied && e.card && e.card !== "none" && e.at < defied.at), "not every card");
@@ -121,7 +123,8 @@ test("a goal: the scorer is away celebrating it, the nearest of his side pile on
 // something else does not call him off (ai.ts chasingPrey). It comes out of the states: not every match.
 test("on the KILL talk, a man may go for the lion on the touchline and stamp his head in", () => {
   // ("l5" since 4 Dec, late: a man now stands over his blow for a second, which moved the dice; 3 seeds in 4 still get the lion.)
-  const { ev, s } = run("l5", 4, 0, true, (e) => e.some((x) => x.type === "fb_headstamp" && x.what === "mascot" && x.final));
+  // ("l6" since 6 Dec: on "l5" nobody went for the lion any more.)
+  const { ev, s } = run("l6", 4, 0, true, (e) => e.some((x) => x.type === "fb_headstamp" && x.what === "mascot" && x.final));
   const lion = Object.values(s.actors).find((a) => a.npc?.job === "mascot")!;
   assert.ok(lion.dead && lion.splat, "the lion is dead, his head gone");
   const rage = ev.find((e) => e.type === "fb_rage" && e.on === lion.id)!, hit = ev.find((e) => e.type === "fb_assault" && e.on === lion.id)!;

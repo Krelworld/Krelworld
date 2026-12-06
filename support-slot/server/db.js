@@ -455,6 +455,22 @@ CREATE TABLE IF NOT EXISTS notifications (
   silent INTEGER DEFAULT 0        -- recorded when alerts were first switched on; never shown
 );
 CREATE INDEX IF NOT EXISTS notif_created ON notifications(created_at);
+-- Tour stories from music-news RSS feeds (news.js). Leads only.
+CREATE TABLE IF NOT EXISTS news_items (
+  id INTEGER PRIMARY KEY,
+  feed TEXT NOT NULL,
+  url TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  published_at TEXT,
+  subject TEXT,                   -- who the headline is about, as written
+  artist_ids TEXT DEFAULT '[]',   -- known artists it names
+  venues TEXT DEFAULT '[]',       -- [{slug, name}] directory venues on a Boston line
+  boston INTEGER DEFAULT 0,       -- names Boston or a nearby city
+  boston_lines TEXT DEFAULT '[]', -- the lines that do, as published
+  music INTEGER,                  -- best musical-fit score of the named artists
+  seen_at TEXT,
+  dismissed INTEGER DEFAULT 0
+);
 CREATE INDEX IF NOT EXISTS ep_artist ON event_performers(artist_id);
 CREATE INDEX IF NOT EXISTS ep_event ON event_performers(event_id);
 CREATE INDEX IF NOT EXISTS td_artist ON tour_dates(artist_id, date);
@@ -520,7 +536,7 @@ export const now = () => new Date().toISOString();
 const JSON_COLS = new Set(['aliases', 'ticketing', 'promoters', 'booking', 'history', 'public_contact', 'venue_slugs',
   'locality_evidence', 'tags', 'descriptors', 'similar', 'links', 'management', 'agents', 'compat', 'manual', 'sources',
   'ticket_urls', 'eligibility', 'scores', 'override', 'review_reasons', 'lineup', 'extra', 'evidence', 'billed_with',
-  'detail', 'parsed', 'with_artists', 'value', 'kinds', 'facts', 'subjects', 'coverage', 'roster']);
+  'detail', 'parsed', 'with_artists', 'value', 'kinds', 'facts', 'subjects', 'coverage', 'roster', 'artist_ids', 'venues', 'boston_lines']);
 
 export function decode(row) {
   if (!row) return row;

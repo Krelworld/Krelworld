@@ -4222,6 +4222,1920 @@
    "confidence": "verified",
    "notes": "Page dated 25 Mar 2024; current status unknown. Listed for completeness; not recommended.",
    "region": "uk_ie"
+  },
+  {
+   "kind": "label",
+   "outlet": "Rough Trade Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK (also New York office)",
+   "covers": "indie rock, post-punk, art-rock, alt-pop",
+   "roster_examples": [
+    "Sleaford Mods",
+    "Jockstrap",
+    "black midi",
+    "Goat Girl",
+    "Parquet Courts"
+   ],
+   "website": "https://roughtraderecords.com/",
+   "reach": "large_indie",
+   "reach_basis": "Historic UK indie, part of Beggars Group; global distribution and major-press campaigns.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "demos@roughtraderecords.com",
+   "submission_url": null,
+   "submission_notes": "Contact page: 'Send demos to demos@roughtraderecords.com - Links only. No Attachments.'",
+   "contacts": [],
+   "source_urls": [
+    "https://roughtraderecords.com/contact/",
+    "https://roughtraderecords.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Aspirational. Homepage news feed current (e.g. Jockstrap signing, Sleaford Mods deluxe). Jockstrap and Sleaford Mods seen on homepage; other roster examples from general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Domino Recording Company",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK (US office Brooklyn, NY)",
+   "covers": "indie rock, art-rock, post-punk, experimental pop",
+   "roster_examples": [
+    "Arctic Monkeys",
+    "Franz Ferdinand",
+    "Wet Leg",
+    "Fat White Family",
+    "Dirty Projectors"
+   ],
+   "website": "https://www.dominomusic.com/",
+   "reach": "large_indie",
+   "reach_basis": "One of the largest independent labels worldwide; multiple territories (UK/US/FR/DE).",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://soundcloud.com/dominorecordco",
+   "submission_notes": "Contact form 'Demo policy' option: no longer accepts postal demos; 'If you believe, with unwavering certainty, that your music belongs on Domino and Domino only, you can submit your recordings via a message through Soundcloud' (soundcloud.com/dominorecordco).",
+   "contacts": [],
+   "source_urls": [
+    "https://www.dominomusic.com/contact",
+    "https://www.dominomusic.com/about-domino"
+   ],
+   "confidence": "verified",
+   "notes": "Aspirational; SoundCloud DM route is effectively a long shot. Domino says it only contacts from @dominorecordco.com addresses.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Partisan Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK / New York & Los Angeles, US",
+   "covers": "post-punk, indie rock, art-rock",
+   "roster_examples": [
+    "Fontaines D.C.",
+    "IDLES",
+    "Laura Marling",
+    "Cymande",
+    "Just Mustard"
+   ],
+   "website": "https://www.partisanrecords.com/",
+   "reach": "large_indie",
+   "reach_basis": "Transatlantic indie with chart-topping acts (Fontaines D.C., IDLES).",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Site 'Demo Policy': 'Partisan Records no longer has the capacity to accept unsolicited demos.'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.partisanrecords.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Best sonic fit (Fontaines D.C.) but closed to demos; route would be via manager/booking agent/PR relationships. Country set GB though label also operates US offices.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Speedy Wunderground",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "post-punk, art-rock, experimental indie (Dan Carey productions)",
+   "roster_examples": [
+    "Squid",
+    "black midi",
+    "Black Country, New Road",
+    "Tiña"
+   ],
+   "website": "https://www.speedywunderground.com/",
+   "reach": "small_indie",
+   "reach_basis": "Boutique singles-led label run by producer Dan Carey; small releases but very high press profile.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "speedywundergrounddemos@gmail.com",
+   "submission_url": null,
+   "submission_notes": "Contact page: 'All Speedy Wunderground releases are produced in house by Dan Carey. Please send demos as WAV or MP3 files to: speedywundergrounddemos@gmail.com'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.speedywunderground.com/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Notably accepts audio files (WAV/MP3) rather than links-only. Releases are recorded in-house with Dan Carey, so a deal implies a session at his studio. Last release date not captured. Strong sound fit (angular post-punk).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Heavenly Recordings",
+   "type": "label",
+   "country": "GB",
+   "location": "London (Notting Hill), UK",
+   "covers": "indie rock, post-punk, Brit-pop lineage, psych, electronic",
+   "roster_examples": [
+    "The Orielles",
+    "Baxter Dury",
+    "KNEECAP",
+    "Working Men's Club",
+    "Dexys Midnight Runners",
+    "Joshua Idehen"
+   ],
+   "website": "https://heavenlyrecordings.com/",
+   "reach": "indie",
+   "reach_basis": "Long-running London indie (est. 1990, Jeff Barrett); PIAS-distributed, national press reach.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": "daisy@heavenlyrecordings.com",
+   "submission_url": "https://s.disco.ac/rgymnjunruno",
+   "submission_notes": "About page: 'Demo Submissions - Please upload demos and relevant details here' (DISCO upload link). 'Alternatively please email demos to daisy@heavenlyrecordings.com (responses will be slower here).'",
+   "contacts": [
+    {
+     "name": "Daisy",
+     "role": "Demo contact (surname not published)",
+     "email": "daisy@heavenlyrecordings.com",
+     "source_url": "https://heavenlyrecordings.com/about/"
+    }
+   ],
+   "source_urls": [
+    "https://heavenlyrecordings.com/about/",
+    "https://heavenlyrecordings.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Homepage news dated Nov (2026) incl. Joshua Idehen, KNEECAP remix. Good Brit-pop/indie fit; prefer the DISCO upload route.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Transgressive Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "indie rock, art-pop, alt-folk, experimental",
+   "roster_examples": [
+    "Alvvays",
+    "Arlo Parks",
+    "Gengahr",
+    "Foals (early singles)"
+   ],
+   "website": "https://transgressiverecords.com/",
+   "reach": "large_indie",
+   "reach_basis": "Major-distributed (PIAS/Warner-backed) London indie with international campaigns.",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "general@transgressiverecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy published. Contact page: interviews/promo -> international@transgressive.co.uk; sync -> sync@transgressive.co.uk; 'Please direct all other enquiries to general@transgressiverecords.com'.",
+   "contacts": [],
+   "source_urls": [
+    "https://transgressiverecords.com/contact/",
+    "https://transgressiverecords.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Homepage JS-heavy; dated items up to December 2026 seen in raw HTML. Roster examples from general knowledge (roster page not rendered).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Dirty Hit",
+   "type": "label",
+   "country": "GB",
+   "location": "London / Los Angeles / Sydney / Tokyo",
+   "covers": "indie rock, alt-pop, art-rock",
+   "roster_examples": [
+    "The 1975",
+    "Wolf Alice",
+    "beabadoobee",
+    "Model/Actriz",
+    "Been Stellar",
+    "Pale Waves"
+   ],
+   "website": "https://dirtyhit.co.uk/",
+   "reach": "large_indie",
+   "reach_basis": "Global indie with arena-level acts (The 1975, Wolf Alice); offices in four cities.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No demo policy and no contact email found on site (about page lists only offices).",
+   "contacts": [],
+   "source_urls": [
+    "https://dirtyhit.co.uk/",
+    "https://dirtyhit.co.uk/about/"
+   ],
+   "confidence": "likely",
+   "notes": "Roster from site artist links (includes alumni). Aspirational; no public submission route.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Bella Union",
+   "type": "label",
+   "country": "GB",
+   "location": "Brighton/London, UK",
+   "covers": "indie, dream-pop, art-rock, alt-folk",
+   "roster_examples": [
+    "Pom Poko",
+    "Penelope Isles",
+    "Personal Trainer",
+    "Kisser",
+    "Ezra Furman",
+    "John Grant"
+   ],
+   "website": "https://bellaunion.com/",
+   "reach": "indie",
+   "reach_basis": "Established UK indie (Simon Raymonde, est. 1997); international releases via PIAS.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://bellaunion.com/pages/contact",
+   "submission_notes": "No demo policy published; contact page is a generic form (name/email/phone/message).",
+   "contacts": [],
+   "source_urls": [
+    "https://bellaunion.com/",
+    "https://bellaunion.com/pages/contact"
+   ],
+   "confidence": "likely",
+   "notes": "Possible link: Pom Poko, an act Viruette has opened for, are believed to be on this label (from general knowledge; not confirmed on the label's site). Only relevant if you are genuinely in touch with them. Personal Trainer (angular art-rock) is a comparable roster act.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Marathon Artists",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK (Marathon Music Group)",
+   "covers": "indie rock, alt-pop, garage",
+   "roster_examples": [
+    "Courtney Barnett",
+    "Jagwar Ma",
+    "Honeyblood",
+    "Real Lies",
+    "Forth Wanderers",
+    "Loose Tooth"
+   ],
+   "website": "https://www.marathonartists.com/",
+   "reach": "indie",
+   "reach_basis": "Part of Marathon Music Group (label + publishing); international roster.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@marathonartists.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; contact page lists only info@marathonartists.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.marathonartists.com/contact",
+    "https://www.marathonartists.com/"
+   ],
+   "confidence": "likely",
+   "notes": "No dated news visible; activity level unclear. Roster includes alumni.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Memphis Industries",
+   "type": "label",
+   "country": "GB",
+   "location": "North London, UK",
+   "covers": "indie, art-pop, post-punk",
+   "roster_examples": [
+    "Yard Act",
+    "Fat Dog",
+    "Field Music",
+    "Dutch Uncles",
+    "The Go! Team",
+    "Rozi Plain"
+   ],
+   "website": "https://www.memphis-industries.com/",
+   "reach": "indie",
+   "reach_basis": "Independent music group (label, publishing, management) founded 1998 by Matt and Ollie Jacob.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@memphis-industries.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy published; general contact info@memphis-industries.com on about page.",
+   "contacts": [
+    {
+     "name": "Matt Jacob",
+     "role": "Co-founder",
+     "email": null,
+     "source_url": "https://www.memphis-industries.com/about"
+    },
+    {
+     "name": "Ollie Jacob",
+     "role": "Co-founder",
+     "email": null,
+     "source_url": "https://www.memphis-industries.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://www.memphis-industries.com/about",
+    "https://www.memphis-industries.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Strong fit: Yard Act / Fat Dog / Field Music sit close to Viruette's angular Brit-pop/post-punk lane. No release dates on homepage.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Moshi Moshi Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "indie pop, electronic, art-pop",
+   "roster_examples": [
+    "Hot Chip",
+    "Girl Ray",
+    "Teleman",
+    "Slow Club",
+    "Anna Meredith",
+    "Alice Costelloe"
+   ],
+   "website": "https://www.moshimoshimusic.com/",
+   "reach": "small_indie",
+   "reach_basis": "Long-running London indie (25 years) known for early singles by breakthrough acts; modest current output.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "hello@moshimoshimusic.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; about page lists hello@moshimoshimusic.com as the only contact.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.moshimoshimusic.com/about",
+    "https://www.moshimoshimusic.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Footer reads (c) 2024; recent items are mostly anniversary reissues, so new-signing activity is unclear.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Chess Club Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "indie pop, alt-rock, post-punk",
+   "roster_examples": [
+    "Alfie Templeman",
+    "BLOXX",
+    "Pixey"
+   ],
+   "website": "https://chessclub-records.co.uk/",
+   "reach": "small_indie",
+   "reach_basis": "Boutique London label known for early singles (historically Wolf Alice, Jungle); partnered distribution.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://chessclub-records.co.uk/pages/contact",
+   "submission_notes": "No demo policy; contact page is a generic form only.",
+   "contacts": [],
+   "source_urls": [
+    "https://chessclub-records.co.uk/pages/contact",
+    "https://chessclub-records.co.uk/pages/about-alumni"
+   ],
+   "confidence": "likely",
+   "notes": "Footer (c) 2026. Site blocked plain fetches (403) but rendered via fetch tool.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Big Scary Monsters",
+   "type": "label",
+   "country": "GB",
+   "location": "Oxford, UK",
+   "covers": "indie rock, emo, math-rock, punk",
+   "roster_examples": [
+    "Lambrini Girls",
+    "Martha",
+    "Pool Kids",
+    "Orchards",
+    "Delta Sleep",
+    "Love Rarely"
+   ],
+   "website": "https://bsmrocks.com/",
+   "reach": "small_indie",
+   "reach_basis": "Independent Oxford label (Kev Douch), 25 years running, US webstore; mid-size cult roster.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "info@bsmrocks.com",
+   "submission_url": null,
+   "submission_notes": "About/FAQ: 'If you're looking to send a demo, please email a streaming link to info@bsmrocks.com' (contact list: 'Demos / Anything Else - info@bsmrocks.com').",
+   "contacts": [
+    {
+     "name": "Kev Douch",
+     "role": "Label owner (distribution & licensing)",
+     "email": "kev@bsmrocks.com",
+     "source_url": "https://bsmrocks.com/pages/about"
+    },
+    {
+     "name": "Josie",
+     "role": "Label manager (wholesale, festivals, PR)",
+     "email": "josie@bsmrocks.com",
+     "source_url": "https://bsmrocks.com/pages/about"
+    }
+   ],
+   "source_urls": [
+    "https://bsmrocks.com/pages/about",
+    "https://bsmrocks.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Streaming links only. BSM25 compilation in pre-order (2026). Leans emo/math-rock; fit is partial, but open demo policy.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Alcopop! Records",
+   "type": "label",
+   "country": "GB",
+   "location": "Oxford, UK",
+   "covers": "indie rock, indie pop, punk, art-punk",
+   "roster_examples": [
+    "Art Brut",
+    "The Wytches",
+    "Johnny Foreigner",
+    "Alien Chicks",
+    "Doss",
+    "Cheekface"
+   ],
+   "website": "https://ilovealcopop.co.uk/",
+   "reach": "small_indie",
+   "reach_basis": "DIY Oxford indie (est. 2006) with active singles/EP pipeline for new bands.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "jack@ilovealcopop.co.uk",
+   "submission_url": null,
+   "submission_notes": "No explicit demo policy. About page 'Get In Touch': 'Jack - Love, lemons and other stories - jack@ilovealcopop.co.uk'; press via Wall of Sound PR.",
+   "contacts": [
+    {
+     "name": "Jack",
+     "role": "Label head ('Love, lemons and other stories'; surname not published)",
+     "email": "jack@ilovealcopop.co.uk",
+     "source_url": "https://ilovealcopop.co.uk/pages/about"
+    }
+   ],
+   "source_urls": [
+    "https://ilovealcopop.co.uk/pages/about",
+    "https://ilovealcopop.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Recently signing new acts (Alien Chicks, Twat Union). Realistic UK target for an EP/single.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Nice Swan Records",
+   "type": "label",
+   "country": "GB",
+   "location": "UK (London)",
+   "covers": "post-punk, indie rock, guitar music",
+   "roster_examples": [
+    "English Teacher",
+    "SPRINTS",
+    "Deadletter",
+    "Courting",
+    "Sports Team",
+    "FUR."
+   ],
+   "website": "https://www.niceswanrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Indie known for first singles from acts later signed bigger (English Teacher, SPRINTS, Deadletter).",
+   "active": "yes",
+   "last_activity_seen": "2026-01",
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://niceswanrecords.bandcamp.com/",
+   "submission_notes": "No demo policy or email on site; Bandcamp offers only 'Send an email to Nice Swan Records' contact form.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.niceswanrecords.com/",
+    "https://niceswanrecords.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Excellent sound fit (angular UK post-punk). Latest dated news Jan 2026 (Blossom Caldarone EP). Roster partly alumni.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "So Young Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "post-punk, indie rock, alt-pop",
+   "roster_examples": [
+    "Lime Garden",
+    "Cardinals",
+    "Folly Group",
+    "Been Stellar",
+    "Humour",
+    "Man/Woman/Chainsaw"
+   ],
+   "website": "https://soyoungmagazine.com/",
+   "reach": "micro",
+   "reach_basis": "Label arm of So Young Magazine; DIY, small runs but strong scene credibility.",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@soyoungmagazine.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy. Magazine about page lists info@soyoungmagazine.com; label Bandcamp has only a contact form.",
+   "contacts": [],
+   "source_urls": [
+    "https://soyoungmagazine.com/about/",
+    "https://soyoungrecords.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Activity date is from the magazine (Dec 2026); label release cadence unclear. Signs mostly from its own live/scene network. Magazine coverage could be an indirect route.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Brace Yourself Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK (De Beauvoir Road, N1)",
+   "covers": "punk, post-punk, indie rock",
+   "roster_examples": [
+    "Panic Shack",
+    "Grandmas House",
+    "Slate",
+    "Dog Unit"
+   ],
+   "website": "https://braceyourselfrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Label arm (est. 2020) of PR company Brace Yourself; small runs with strong press access.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "hello@braceyourselfrecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; about page lists hello@braceyourselfrecords.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://braceyourselfrecords.com/about/",
+    "https://braceyourselfrecords.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Roster inferred from homepage image names (Panic Shack, Grandmas House, Slate, Dog Unit; uploads dated 2026-07).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Clue Records",
+   "type": "label",
+   "country": "GB",
+   "location": "Leeds, UK",
+   "covers": "indie rock, post-punk, indie pop",
+   "roster_examples": [
+    "The Wedding Present",
+    "Pit Pony",
+    "Treeboy & Arc",
+    "Bored at My Grandmas House",
+    "YOWL",
+    "FEHLT"
+   ],
+   "website": "https://cluerecords.bandcamp.com/",
+   "reach": "micro",
+   "reach_basis": "Small Leeds DIY label run by Scott Lewis (per press); 7\"/small-run releases.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://cluerecords.bandcamp.com/",
+   "submission_notes": "No demo policy or email; only Bandcamp contact form. No standalone official website found.",
+   "contacts": [],
+   "source_urls": [
+    "https://cluerecords.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "No release dates visible; press reported a merger with Hatch Records (2020), status unclear.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Practise Music",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "post-punk, art-rock, experimental indie",
+   "roster_examples": [
+    "Squid",
+    "deep tan",
+    "PEAKES",
+    "Bingo Fury",
+    "Woman's Hour",
+    "William Doyle"
+   ],
+   "website": "https://practisemusic.bandcamp.com/",
+   "reach": "small_indie",
+   "reach_basis": "Tastemaker London label (est. 2017) known for early Squid releases.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://practisemusic.bandcamp.com/",
+   "submission_notes": "No demo policy or email; Bandcamp 'Contact Practise Music' form only. practisemusic.com / .co.uk appear to be parked domains.",
+   "contacts": [],
+   "source_urls": [
+    "https://practisemusic.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Strong sound fit. Release dates not visible; activity unclear.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Blue Flowers Music",
+   "type": "label",
+   "country": "GB",
+   "location": "London (Chiswick origins), UK",
+   "covers": "indie, alt-soul, singer-songwriter",
+   "roster_examples": [
+    "Puma Blue",
+    "Nilüfer Yanya",
+    "Westerman",
+    "Yoshika Colwell"
+   ],
+   "website": null,
+   "reach": "small_indie",
+   "reach_basis": "London club-night-turned-label (founder Chris Pearson per press); JV with Imagem/Island historically.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No official label website or demo policy found (blueflowers.co.uk is an unrelated clothing brand). Rough Trade label page blocked (403).",
+   "contacts": [],
+   "source_urls": [
+    "https://www.roughtrade.com/gb/label/blue-flowers-music"
+   ],
+   "confidence": "unverified",
+   "notes": "Sound fit is weak (alt-soul/bedroom). Details from third-party sources only.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Fierce Panda Records",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "indie rock, Brit-pop lineage, alt-rock",
+   "roster_examples": [],
+   "website": "https://fiercepanda.co.uk/",
+   "reach": "small_indie",
+   "reach_basis": "Long-running London singles label famous for first releases (Coldplay, Keane historically).",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": "https://fiercepanda.co.uk/info.php",
+   "submission_notes": "Official site returned HTTP 503 on all attempts; third-party 2019 interview says artists send SoundCloud links by email and the label scouts live. Not verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://fiercepanda.co.uk/"
+   ],
+   "confidence": "unverified",
+   "notes": "Brit-pop lineage fit; recheck site when it is back up.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Upset The Rhythm",
+   "type": "label",
+   "country": "GB",
+   "location": "London, UK",
+   "covers": "post-punk, art-punk, experimental, DIY",
+   "roster_examples": [
+    "School Damage",
+    "The Yummy Fur",
+    "Trash Kit"
+   ],
+   "website": "https://www.upsettherhythm.co.uk/",
+   "reach": "micro",
+   "reach_basis": "DIY label + live promoter run by Christopher Tipton since 2003; small runs, big London show network.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "upset_the_rhythm@yahoo.com",
+   "submission_url": null,
+   "submission_notes": "About page: 'Drop us a line at upset_the_rhythm at yahoo dot com with all your questions, demo submission enquiries, etc.'",
+   "contacts": [
+    {
+     "name": "Christopher Tipton",
+     "role": "Runs label and promotions",
+     "email": null,
+     "source_url": "https://www.upsettherhythm.co.uk/about.shtml"
+    }
+   ],
+   "source_urls": [
+    "https://www.upsettherhythm.co.uk/about.shtml",
+    "https://www.upsettherhythm.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Also a promoter: a London show/support slot is a realistic first step. Has promoted shows for Sleaford Mods, Future Islands etc.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Venn Records",
+   "type": "label",
+   "country": "GB",
+   "location": "UK (Bristol area)",
+   "covers": "punk, hardcore, post-punk, alt-rock",
+   "roster_examples": [
+    "High Vis",
+    "Witch Fever",
+    "Bob Vylan",
+    "Marmozets",
+    "Gallows"
+   ],
+   "website": "https://vennrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Indie started by Gallows' Laurent Barnard (2012); punk-leaning roster with festival-level acts.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://vennrecords.com/pages/contact",
+   "submission_notes": "No demo policy; contact page is a generic form.",
+   "contacts": [
+    {
+     "name": "Laurent 'Lags' Barnard",
+     "role": "Founder",
+     "email": null,
+     "source_url": "https://vennrecords.com/pages/about"
+    }
+   ],
+   "source_urls": [
+    "https://vennrecords.com/pages/about",
+    "https://vennrecords.com/pages/contact"
+   ],
+   "confidence": "likely",
+   "notes": "Heavier lean; partial fit via High Vis/Witch Fever post-punk side. Location from general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Libertino Records",
+   "type": "label",
+   "country": "GB",
+   "location": "Wales, UK",
+   "covers": "Welsh-language and English indie, post-punk, alt-pop",
+   "roster_examples": [
+    "Adwaith",
+    "Los Blancos"
+   ],
+   "website": "https://www.libertinorecords.com/",
+   "reach": "micro",
+   "reach_basis": "Small Welsh indie; bilingual site.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "gruff.owen@libertinorecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; homepage 'CONTACT / CYSYLLTIAD' gruff.owen@libertinorecords.com.",
+   "contacts": [
+    {
+     "name": "Gruff Owen",
+     "role": "Label contact",
+     "email": "gruff.owen@libertinorecords.com",
+     "source_url": "https://www.libertinorecords.com/"
+    }
+   ],
+   "source_urls": [
+    "https://www.libertinorecords.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Roster examples from general knowledge (artists page not fetched). Footer (c) 2024.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Faction Records",
+   "type": "label",
+   "country": "IE",
+   "location": "Dublin, Ireland",
+   "covers": "Irish indie/alt (label + management + publishing)",
+   "roster_examples": [],
+   "website": "https://factionmusic.ie/",
+   "reach": "small_indie",
+   "reach_basis": "Dublin music company combining label, management and publishing.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@factionrecords.ie",
+   "submission_url": null,
+   "submission_notes": "No demo policy; site lists only info@factionrecords.ie.",
+   "contacts": [],
+   "source_urls": [
+    "https://factionmusic.ie/"
+   ],
+   "confidence": "likely",
+   "notes": "Roster/release info not on site. A Faction co-founder (Ken Allen) is reported as a partner in Inis Records (2026), an Irish-music-only label with Fontaines D.C.'s Tom Coll; Inis not included because it is Irish-artist-focused.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "PNKSLM Recordings",
+   "type": "label",
+   "country": "other",
+   "location": "Stockholm, Sweden / London, UK",
+   "covers": "garage, post-punk, psych, indie rock",
+   "roster_examples": [
+    "Clutter",
+    "Holiday Ghosts"
+   ],
+   "website": "https://pnkslm.substack.com/",
+   "reach": "small_indie",
+   "reach_basis": "Prolific Stockholm/London DIY label with UK/EU distribution.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@pnkslm.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy found. Substack about lists info@pnkslm.com ('Anything else'); press@ and store@ for other purposes per Bandcamp.",
+   "contacts": [],
+   "source_urls": [
+    "https://pnkslm.substack.com/about",
+    "https://pnkslm.substack.com/archive"
+   ],
+   "confidence": "likely",
+   "notes": "pnkslm.net unreachable; Bandcamp blocked to direct fetch. Roster examples partly general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Sub Pop Records",
+   "type": "label",
+   "country": "US",
+   "location": "Seattle, WA",
+   "covers": "indie rock, post-punk, alt-rock, noise-rock",
+   "roster_examples": [
+    "Beach House",
+    "METZ",
+    "Pissed Jeans",
+    "Shabazz Palaces",
+    "Wolf Parade"
+   ],
+   "website": "https://www.subpop.com/",
+   "reach": "large_indie",
+   "reach_basis": "Major US indie (Warner part-owned) with global distribution.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "demos@subpop.com",
+   "submission_url": null,
+   "submission_notes": "FAQ: share links (no audio files) to demos@subpop.com. 'Please don't call or email to follow up; if we want to reach you, we will.' Notes it is 'extremely rare that a band gets signed on the strengths of a demo alone' - advises playing out and building a fanbase.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.subpop.com/faq",
+    "https://www.subpop.com/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Aspirational; homepage dated items through Nov 2026.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Hardly Art",
+   "type": "label",
+   "country": "US",
+   "location": "Seattle, WA",
+   "covers": "indie rock, post-punk, garage, indie pop",
+   "roster_examples": [
+    "Tacocat",
+    "Chastity Belt (early)",
+    "Dumb"
+   ],
+   "website": "https://www.hardlyart.com/",
+   "reach": "indie",
+   "reach_basis": "Sub Pop sister label; smaller roster, same infrastructure.",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "info@hardlyart.com",
+   "submission_url": null,
+   "submission_notes": "FAQ: 'We accept demos and will make an effort to listen to everything sent in. However, we can't guarantee a response, nor can we return any materials sent... Demo submissions may be sent to info@hardlyart.com.'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.hardlyart.com/pages/faq",
+    "https://www.hardlyart.com/pages/contact-us"
+   ],
+   "confidence": "verified",
+   "notes": "Open demo policy with a realistic-size roster. Recent release dates not captured (site bot-checked on later fetches).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Matador Records",
+   "type": "label",
+   "country": "US",
+   "location": "New York, NY (134 Grand St)",
+   "covers": "indie rock, post-punk, art-rock",
+   "roster_examples": [
+    "Interpol",
+    "Horsegirl",
+    "Snail Mail",
+    "bar italia",
+    "Lifeguard"
+   ],
+   "website": "https://matadorrecords.com/",
+   "reach": "large_indie",
+   "reach_basis": "Flagship US indie (Beggars Group).",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Info page: 'We are sorry to say that we no longer accept unsolicited demo submissions.' Also asks not to send unsolicited attachments/MP3s.",
+   "contacts": [
+    {
+     "name": "Patrick Amory",
+     "role": "Runs label (co-head)",
+     "email": null,
+     "source_url": "https://matadorrecords.com/pages/info"
+    },
+    {
+     "name": "Chris Lombardi",
+     "role": "Founder / co-head",
+     "email": null,
+     "source_url": "https://matadorrecords.com/pages/info"
+    },
+    {
+     "name": "Gerard Cosloy",
+     "role": "Co-head",
+     "email": null,
+     "source_url": "https://matadorrecords.com/pages/info"
+    }
+   ],
+   "source_urls": [
+    "https://matadorrecords.com/pages/info",
+    "https://matadorrecords.com/pages/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Closed to demos. Roster examples from general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Merge Records",
+   "type": "label",
+   "country": "US",
+   "location": "Durham, NC",
+   "covers": "indie rock, alt-rock, indie pop",
+   "roster_examples": [
+    "Superchunk",
+    "Destroyer",
+    "Wye Oak",
+    "Titus Andronicus",
+    "Hiss Golden Messenger"
+   ],
+   "website": "https://mergerecords.com/",
+   "reach": "large_indie",
+   "reach_basis": "Major US indie (est. 1989) with chart-level releases.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "FAQ: 'Will you listen to my demo? We do not accept unsolicited demos.' Contact page: do not use help form for unsolicited album/song submissions.",
+   "contacts": [],
+   "source_urls": [
+    "https://mergerecords.com/pages/faq",
+    "https://mergerecords.com/pages/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Closed to demos.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Dead Oceans",
+   "type": "label",
+   "country": "US",
+   "location": "Bloomington, IN (Secretly Group)",
+   "covers": "indie rock, post-punk, indie pop",
+   "roster_examples": [
+    "Shame",
+    "Japanese Breakfast",
+    "Mitski",
+    "Kevin Morby",
+    "Slowdive",
+    "MUNA"
+   ],
+   "website": "https://deadoceans.com/",
+   "reach": "large_indie",
+   "reach_basis": "Secretly Group label with chart-topping acts.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@deadoceans.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy published; info page lists only info@deadoceans.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://deadoceans.com/info/",
+    "https://deadoceans.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Shame (UK post-punk) is a direct sonic comparable. Homepage news dated to 11.05.26. Aspirational.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Jagjaguwar",
+   "type": "label",
+   "country": "US",
+   "location": "Bloomington, IN (Secretly Group)",
+   "covers": "indie rock, art-rock, experimental",
+   "roster_examples": [
+    "Bon Iver",
+    "Sharon Van Etten",
+    "Angel Olsen",
+    "Unknown Mortal Orchestra",
+    "Dinosaur Jr."
+   ],
+   "website": "https://jagjaguwar.com/",
+   "reach": "large_indie",
+   "reach_basis": "Secretly Group label with major-press acts.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@jagjaguwar.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy published; info page lists info@, press@, radio@.",
+   "contacts": [],
+   "source_urls": [
+    "https://jagjaguwar.com/info/"
+   ],
+   "confidence": "likely",
+   "notes": "Aspirational.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Fat Possum Records",
+   "type": "label",
+   "country": "US",
+   "location": "Oxford, MS (also Nashville, TN)",
+   "covers": "indie rock, garage, psych, blues reissues",
+   "roster_examples": [
+    "Spiritualized",
+    "Wavves",
+    "Youth Lagoon",
+    "The Districts"
+   ],
+   "website": "https://fatpossum.com/",
+   "reach": "large_indie",
+   "reach_basis": "Large US indie with own distribution and pressing plant.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "submissions@fatpossum.com",
+   "submission_url": null,
+   "submission_notes": "Contact page: 'Demos: submissions@fatpossum.com'. No further rules published.",
+   "contacts": [],
+   "source_urls": [
+    "https://fatpossum.com/pages/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Roster examples from general knowledge. Contact page also lists named staff emails without roles (not recorded).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Captured Tracks",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "indie rock, jangle, dream-pop, post-punk",
+   "roster_examples": [
+    "Mac DeMarco (early)",
+    "Widowspeak",
+    "The Lemon Twigs",
+    "GIFT",
+    "girlpuppy",
+    "Wild Nothing"
+   ],
+   "website": "https://capturedtracks.com/",
+   "reach": "indie",
+   "reach_basis": "Brooklyn institution (est. 2008), own shop and distribution partners.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Official site returned HTTP 403 (bot check) to every fetch, so policy NOT verified. A search-engine snippet of capturedtracks.com/about says the label has an open demo policy (email a streaming link of a few tracks to a demos@ address; no downloads; no social-media DMs) - check the About page in a browser before sending.",
+   "contacts": [],
+   "source_urls": [
+    "https://capturedtracks.bandcamp.com/",
+    "https://capturedtracks.com/about"
+   ],
+   "confidence": "unverified",
+   "notes": "Bandcamp confirms Brooklyn base and current releases (GIFT, Widowspeak, Lemon Twigs). Email deliberately left null because the official page could not be fetched.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Sacred Bones Records",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "post-punk, darkwave, art-rock, experimental",
+   "roster_examples": [
+    "Zola Jesus",
+    "Amen Dunes",
+    "Lust for Youth",
+    "Pharmakon",
+    "Psychic Ills"
+   ],
+   "website": "https://www.sacredbonesrecords.com/",
+   "reach": "indie",
+   "reach_basis": "Influential Brooklyn indie distributed by Secretly Distribution.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@sacredbonesrecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; contact page: general information -> info@sacredbonesrecords.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.sacredbonesrecords.com/pages/contact",
+    "https://www.sacredbonesrecords.com/pages/about-us"
+   ],
+   "confidence": "likely",
+   "notes": "Roster from general knowledge; homepage showed Dins / Psychic Ills reissue items.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Polyvinyl Record Co.",
+   "type": "label",
+   "country": "US",
+   "location": "Champaign, IL",
+   "covers": "indie rock, indie pop, math-rock",
+   "roster_examples": [
+    "Palehound",
+    "Alvvays (US)",
+    "American Football",
+    "of Montreal",
+    "Deerhoof"
+   ],
+   "website": "https://www.polyvinylrecords.com/",
+   "reach": "indie",
+   "reach_basis": "Established US indie (partners with Double Double Whammy).",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@polyvinylrecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo article in help centre; contact page lists info@ / press@ / radio@ / retail@ / licensing@.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.polyvinylrecords.com/pages/contact",
+    "https://help.polyvinylrecords.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Palehound are a Boston band, a useful comparable. Roster from general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Saddle Creek",
+   "type": "label",
+   "country": "US",
+   "location": "Omaha, NE",
+   "covers": "indie rock, alt-rock, indie folk",
+   "roster_examples": [
+    "Big Thief (early)",
+    "Hop Along",
+    "Cursive",
+    "Black Belt Eagle Scout"
+   ],
+   "website": "https://saddle-creek.com/",
+   "reach": "indie",
+   "reach_basis": "Established US indie (est. 1993), Redeye-distributed.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://saddle-creek.com/pages/contact",
+   "submission_notes": "FAQ: 'Do you accept demos? Yes, we do.' Asks bands to check fit first; checked 'periodically'; 'Please do not follow up'; 'we have never signed a band based on a demo' - recommends playing shows, getting press and fans. Contact page is a form; postal: PO Box 8554, Omaha NE 68108.",
+   "contacts": [],
+   "source_urls": [
+    "https://saddle-creek.com/pages/faq",
+    "https://saddle-creek.com/pages/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Open but low-yield. Roster from general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Carpark Records",
+   "type": "label",
+   "country": "US",
+   "location": "Washington, DC / New York, NY",
+   "covers": "indie rock, indie pop, electronic",
+   "roster_examples": [
+    "Speedy Ortiz",
+    "Cloud Nothings",
+    "Toro y Moi",
+    "Beach House (early)"
+   ],
+   "website": "https://www.carparkrecords.com/",
+   "reach": "indie",
+   "reach_basis": "Established US indie with Wax Nine imprint.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@carparkrecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; contact page: General Inquiries info@carparkrecords.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.carparkrecords.com/contact/"
+   ],
+   "confidence": "likely",
+   "notes": "Speedy Ortiz (Western Mass/Boston scene) are a regional comparable. Roster from general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Thrill Jockey Records",
+   "type": "label",
+   "country": "US",
+   "location": "Chicago, IL",
+   "covers": "post-rock, experimental, psych, art-rock",
+   "roster_examples": [
+    "Tortoise",
+    "Wooden Shjips",
+    "Mary Lattimore",
+    "Matmos"
+   ],
+   "website": "https://www.thrilljockey.com/",
+   "reach": "indie",
+   "reach_basis": "Long-running Chicago indie.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Info page: 'Demo Policy - We currently do not accept demos. Any demos sent to the above emails will be ignored or deleted.'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.thrilljockey.com/info"
+   ],
+   "confidence": "verified",
+   "notes": "Closed to demos; marginal fit.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Mexican Summer",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "psych, indie rock, dream-pop, art-pop",
+   "roster_examples": [
+    "Allah-Las",
+    "Connan Mockasin",
+    "Drugdealer",
+    "Jessica Pratt"
+   ],
+   "website": "https://mexicansummer.com/",
+   "reach": "indie",
+   "reach_basis": "Brooklyn indie (since 2009) with Anthology Recordings/Editions arms.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "demos@mexicansummer.com",
+   "submission_url": null,
+   "submission_notes": "Site: 'Submit demos to demos@mexicansummer.com. We prefer not to receive physical demos in the mail.'",
+   "contacts": [],
+   "source_urls": [
+    "https://mexicansummer.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Read via fetch tool from official homepage footer. Roster from general knowledge; leans psych/soft-rock.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Suicide Squeeze Records",
+   "type": "label",
+   "country": "US",
+   "location": "Seattle, WA",
+   "covers": "garage, post-punk, indie rock, psych",
+   "roster_examples": [
+    "L.A. Witch",
+    "Death Valley Girls",
+    "Chastity Belt",
+    "Michael Nau",
+    "Holy Wave"
+   ],
+   "website": "https://suicidesqueeze.net/",
+   "reach": "indie",
+   "reach_basis": "Seattle indie (est. 1996), Secretly Distribution.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact page: 'Suicide Squeeze Records operates by referral only and cannot review unsolicited materials at this time.'",
+   "contacts": [
+    {
+     "name": "David",
+     "role": "Label contact (surname not published)",
+     "email": "david@suicidesqueeze.net",
+     "source_url": "https://suicidesqueeze.net/contact/"
+    },
+    {
+     "name": "Jessi",
+     "role": "Label contact (surname not published)",
+     "email": "jessi@suicidesqueeze.net",
+     "source_url": "https://suicidesqueeze.net/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://suicidesqueeze.net/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Referral only. L.A. Witch, an act Viruette has opened for, are believed to be on this label (from general knowledge; not confirmed on the label's site), so a referral would need someone who genuinely knows the label. Chastity Belt LP is a current release.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Run For Cover Records",
+   "type": "label",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "indie rock, emo, shoegaze, post-hardcore",
+   "roster_examples": [
+    "Citizen",
+    "Narrow Head",
+    "Sadurn",
+    "Armlock",
+    "Angel Du$t",
+    "Anxious"
+   ],
+   "website": "https://runforcoverrecords.com/",
+   "reach": "indie",
+   "reach_basis": "Boston's largest indie label (est. 2004), Secretly Distribution.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Label page: 'We do not accept unsolicited submissions.' General inquiries info@runforcoverrecords.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://runforcoverrecords.com/pages/label",
+    "https://runforcoverrecords.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Hometown label but closed to demos; relationships via local shows/press are the route. Upcoming releases and tours listed (late 2026 / early 2027).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Topshelf Records",
+   "type": "label",
+   "country": "US",
+   "location": "Portland, OR",
+   "covers": "indie rock, emo, math-rock, post-rock",
+   "roster_examples": [
+    "Peel Dream Magazine",
+    "Ratboys",
+    "Jay Som (early)",
+    "Into It. Over It.",
+    "Ekko Astral",
+    "Sweet Pill"
+   ],
+   "website": "https://www.topshelfrecords.com/",
+   "reach": "indie",
+   "reach_basis": "Large DIY-rooted indie (140+ artists, 20 years).",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "info@topshelfrecords.com",
+   "submission_url": null,
+   "submission_notes": "FAQ: accepts demo submissions; 'please only send URLs to your music' (Samply, Untitled, SoundCloud preferred; Dropbox/Drive/attachments discouraged) to info@topshelfrecords.com. Listens to everything; responds only if interested.",
+   "contacts": [
+    {
+     "name": "Kevin Duquette",
+     "role": "A&R / Creative",
+     "email": "kevin@topshelfrecords.com",
+     "source_url": "https://www.topshelfrecords.com/info"
+    }
+   ],
+   "source_urls": [
+    "https://www.topshelfrecords.com/faq",
+    "https://www.topshelfrecords.com/info",
+    "https://www.topshelfrecords.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Send demos to info@, not the A&R's personal address. Homepage news dated Nov 13, 2026.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Kanine Records",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "indie rock, dream-pop, post-punk, garage",
+   "roster_examples": [
+    "Grizzly Bear (debut LP)",
+    "Surfer Blood",
+    "Chairlift",
+    "Dallas Love Field",
+    "Diary",
+    "Sing-Sing"
+   ],
+   "website": "https://www.kaninerecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Long-running Brooklyn indie with small current roster.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact page: 'Demos - At this time we are not accepting submissions for new signings.'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.kaninerecords.com/contact/",
+    "https://www.kaninerecords.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Released Grizzly Bear's first album (general knowledge). Activity date inferred from 2026/11 upload folders (Dallas Love Field EP news).",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Fire Talk",
+   "type": "label",
+   "country": "US",
+   "location": "New York area (Brooklyn/NJ)",
+   "covers": "indie rock, post-punk, art-rock, folk",
+   "roster_examples": [
+    "Robber Robber",
+    "Wild Pink",
+    "Cola",
+    "Naima Bock",
+    "Mia Joy",
+    "Wombo"
+   ],
+   "website": "https://firetalkrecs.com/",
+   "reach": "small_indie",
+   "reach_basis": "'Purveyors of the underground since 2009'; Angel Tapes cassette imprint; growing press profile.",
+   "active": "yes",
+   "last_activity_seen": "2026-09",
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://firetalkrecs.com/contact",
+   "submission_notes": "No demo policy. Contact page: orders -> orders@firetalkrecords.com; 'For any other reason please use the form!'",
+   "contacts": [],
+   "source_urls": [
+    "https://firetalkrecs.com/contact",
+    "https://firetalkrecs.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Strong fit (Cola, Robber Robber are angular post-punk). Angel Tapes cassette imprint is a lower-stakes entry point.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Exploding In Sound Records",
+   "type": "label",
+   "country": "US",
+   "location": "Jersey City, NJ (via Brooklyn and Chicago); founded by ex-Boston college students",
+   "covers": "indie rock, noise-pop, post-punk, emo",
+   "roster_examples": [
+    "Krill",
+    "Ovlov",
+    "Pet Fox",
+    "Bimbo",
+    "Sad13",
+    "Anna McClellan"
+   ],
+   "website": "https://www.explodinginsoundrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Cult DIY indie (est. 2011), Redeye distribution.",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "dan@explodinginsound.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy. About page: 'Contact us at: dan @ explodinginsound . com / ben @ explodinginsound . com'.",
+   "contacts": [
+    {
+     "name": "Dan",
+     "role": "Label contact (co-runner; surname not published)",
+     "email": "dan@explodinginsound.com",
+     "source_url": "https://www.explodinginsoundrecords.com/about"
+    },
+    {
+     "name": "Ben",
+     "role": "Label contact (surname not published)",
+     "email": "ben@explodinginsound.com",
+     "source_url": "https://www.explodinginsoundrecords.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://www.explodinginsoundrecords.com/about",
+    "https://www.explodinginsoundrecords.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Emails published in spaced-out form ('dan @ explodinginsound . com'), normalised here. Boston roots (Krill were a Boston band). News dated Sept 2026, Krill LP out Nov 13.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Wharf Cat Records",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "post-punk, art-rock, no wave, indie",
+   "roster_examples": [
+    "Bambara",
+    "Bush Tetras",
+    "Drop Nineteens",
+    "Lily Konigsberg",
+    "La Peste",
+    "Gong Gong Gong"
+   ],
+   "website": "https://www.wharfcatrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Brooklyn indie with small, art-leaning roster.",
+   "active": "yes",
+   "last_activity_seen": "2026-10",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@wharfcatrecords.com",
+   "submission_url": null,
+   "submission_notes": "No demo policy; site footer mailto info@wharfcatrecords.com; Bandcamp contact form.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.wharfcatrecords.com/",
+    "https://wharfcatrecords.bandcamp.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Drop Nineteens are a Boston band. Bandcamp shows releases dated Oct 2026 plus pre-orders into early 2027.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Double Double Whammy",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "indie rock, indie pop, slowcore",
+   "roster_examples": [
+    "Frankie Cosmos",
+    "Florist",
+    "Hovvdy",
+    "Lomelda",
+    "2nd Grade",
+    "Great Grandpa"
+   ],
+   "website": "https://dbldblwhmmy.com/",
+   "reach": "small_indie",
+   "reach_basis": "Brooklyn indie (est. 2011) in partnership with Polyvinyl since 2018 (per press).",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://dbldblwhmmy.bandcamp.com/",
+   "submission_notes": "No demo policy found; official site returned 403/404; Bandcamp offers only a contact form.",
+   "contacts": [],
+   "source_urls": [
+    "https://dbldblwhmmy.bandcamp.com/"
+   ],
+   "confidence": "unverified",
+   "notes": "Gentler indie lean; partial fit.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Lame-O Records",
+   "type": "label",
+   "country": "US",
+   "location": "Philadelphia, PA",
+   "covers": "indie rock, power-pop, emo",
+   "roster_examples": [
+    "Dazy",
+    "2nd Grade",
+    "Radiator Hospital",
+    "Lily Seabird",
+    "Sidney Gish",
+    "Saintseneca"
+   ],
+   "website": "https://lameorecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Philadelphia indie founded 2012 by Eric Osman; Northeast DIY network.",
+   "active": "yes",
+   "last_activity_seen": "2026-09",
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No demo policy; only published email is help@lameorecords.com for order help.",
+   "contacts": [
+    {
+     "name": "Eric Osman",
+     "role": "Founder",
+     "email": null,
+     "source_url": "https://lameorecords.com/pages/about"
+    }
+   ],
+   "source_urls": [
+    "https://lameorecords.com/pages/about",
+    "https://lameorecords.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Sidney Gish is a Boston-area (Northeastern) artist. Do not use help@ for demos.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Born Losers Records",
+   "type": "label",
+   "country": "US",
+   "location": "Philadelphia, PA",
+   "covers": "indie rock, post-punk, darkwave, art-pop",
+   "roster_examples": [
+    "Preoccupations",
+    "Frankie Rose",
+    "Sean Nicholas Savage",
+    "Catherine Moan",
+    "Still Ruins",
+    "Sculpture Club"
+   ],
+   "website": "https://bornlosersrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Philly indie with mid-profile roster (Preoccupations).",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://bornlosersrecords.bandcamp.com/",
+   "submission_notes": "No demo policy or email on site or Bandcamp; Bandcamp contact form only.",
+   "contacts": [],
+   "source_urls": [
+    "https://bornlosersrecords.com/",
+    "https://bornlosersrecords.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Location from Bandcamp ('A label from Philly'). Preoccupations are a strong post-punk comparable.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Feel It Records",
+   "type": "label",
+   "country": "US",
+   "location": "Cincinnati, OH",
+   "covers": "punk, post-punk, garage, synth-punk",
+   "roster_examples": [
+    "CLASS",
+    "The Cowboys",
+    "MESH",
+    "Odor Eater",
+    "Choncy",
+    "Why Bother?"
+   ],
+   "website": "https://feelitrecords.bandcamp.com/",
+   "reach": "micro",
+   "reach_basis": "Label + record shop; small vinyl runs, strong underground cred.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://feelitrecords.bandcamp.com/",
+   "submission_notes": "No demo policy; Bandcamp contact form only. Label site is feelitrecordshop.com (403 to fetch).",
+   "contacts": [],
+   "source_urls": [
+    "https://feelitrecords.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "WARNING: feelitrecords.com is now a different business (a San Diego record store, 'FeeLIT Records'); do not use its info@ address for this label.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Sooper Records",
+   "type": "label",
+   "country": "US",
+   "location": "Chicago, IL",
+   "covers": "indie, art-pop, alt-R&B, rock",
+   "roster_examples": [
+    "Sen Morimoto",
+    "NNAMDÏ",
+    "Kara Jackson"
+   ],
+   "website": "https://www.sooperrecords.com/",
+   "reach": "small_indie",
+   "reach_basis": "Artist-run Chicago label, Secretly Distribution.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "email",
+   "submission_email": "info@sooperrecords.com",
+   "submission_url": null,
+   "submission_notes": "Submissions page: 'We are not currently seeking submissions. However, if you insist, you can send submissions to Info@SooperRecords.com. We may not respond.'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.sooperrecords.com/submissions"
+   ],
+   "confidence": "verified",
+   "notes": "Technically open but discouraged. Roster partly general knowledge.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Ernest Jenning Record Co.",
+   "type": "label",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "indie rock, post-punk, noise-rock",
+   "roster_examples": [
+    "SAVAK",
+    "Parts & Labor",
+    "Oneida",
+    "The Van Pelt",
+    "Perennial"
+   ],
+   "website": "https://www.ernestjenning.com/",
+   "reach": "small_indie",
+   "reach_basis": "Small Brooklyn indie with veteran indie/post-punk roster.",
+   "active": "yes",
+   "last_activity_seen": "2026-10",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "info@ernestjenning.com",
+   "submission_url": null,
+   "submission_notes": "FAQ/contact: 'General label inquires, demo submission: info@ernestjenning.com'. 'We try to listen to everything we get, so feel free to mail us a link to your recordings... Please be gentle and patient.'",
+   "contacts": [
+    {
+     "name": "Pete D'Angelo",
+     "role": "Label Manager",
+     "email": "pete@ernestjenning.com",
+     "source_url": "https://www.ernestjenning.com/pages/faq-contact"
+    }
+   ],
+   "source_urls": [
+    "https://www.ernestjenning.com/pages/faq-contact",
+    "https://www.ernestjenning.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Open demo policy (links). Perennial is a New England (CT) art-punk band - regional comparable.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Disposable America",
+   "type": "label",
+   "country": "US",
+   "location": "New England (Boston area)",
+   "covers": "indie rock, emo, DIY, lo-fi",
+   "roster_examples": [
+    "Gollylagging",
+    "prior panic",
+    "Squitch",
+    "Grace Givertz",
+    "Really Great",
+    "Carol"
+   ],
+   "website": "https://disposableamerica.bandcamp.com/",
+   "reach": "micro",
+   "reach_basis": "Cassette-rooted New England DIY label (est. 2012 per press).",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://disposableamerica.bandcamp.com/",
+   "submission_notes": "No demo policy; Bandcamp contact form only. disposableamerica.com is now a parked domain.",
+   "contacts": [],
+   "source_urls": [
+    "https://disposableamerica.bandcamp.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Boston-local and releasing (Gollylagging debut LP announced Aug 2026 per press). Realistic local target.",
+   "region": "labels"
+  },
+  {
+   "kind": "label",
+   "outlet": "Green Line Records",
+   "type": "label",
+   "country": "US",
+   "location": "Boston, MA (Northeastern University)",
+   "covers": "Boston local: indie, rock, R&B, pop",
+   "roster_examples": [
+    "Tennis and Racquetball Club",
+    "Part Time Girl",
+    "stonegarden",
+    "1Pressy"
+   ],
+   "website": "https://www.greenlinerecords.com/",
+   "reach": "micro",
+   "reach_basis": "Northeastern University student-run label (about 20 years); records singles in campus studios.",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": "officialgreenlinerecords@gmail.com",
+   "submission_url": "https://www.greenlinerecords.com/contact",
+   "submission_notes": "No open-demo statement. About page: A&R 'scour local shows and the internet' and approach artists to record a single. Contact form plus officialgreenlinerecords@gmail.com.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.greenlinerecords.com/about/about",
+    "https://www.greenlinerecords.com/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Hyper-local, free studio/marketing support; best as a single-release or showcase partner, not a career label.",
+   "region": "labels"
   }
  ]
 }

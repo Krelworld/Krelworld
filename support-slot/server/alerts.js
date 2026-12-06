@@ -13,6 +13,7 @@ export const ALERT_KINDS = {
   moonshot: 'Promising Moonshots',
   rep: 'Newly identified agents or managers',
   watchlist: 'Watchlisted artists announcing Boston dates',
+  news: 'Tour news naming Boston (music-news feeds)',
   no_longer: 'Shows that stopped qualifying',
   follow_up: 'Follow-ups due',
   source: 'Sources failing repeatedly',
@@ -122,11 +123,25 @@ export function scanAlerts() {
   for (const h of sourceHealth().filter(x => x.enabled && x.attention && x.last))
     add({ key: `source:${h.id}:${h.state}:${(h.last.started_at || '').slice(0, 10)}`, kind: 'source', title: `${h.name}: ${h.state === 'layout' ? 'probable layout change' : h.state === 'blocked' ? 'access refused' : 'failing'}`, detail: h.state_text });
 
+  newsAlerts(add);
+
   if (silent) setSetting('alerts_seeded_at', now());
   return added;
 }
 
 const ORDER = Object.keys(ALERT_KINDS);
+/** Tour stories from the news feeds that name Boston: an early warning before venue listings catch up. */
+function newsAlerts(add) {
+  const cursor = getSetting('news_alert_cursor', 0) || 0;
+  const rows = all('SELECT * FROM news_items WHERE id > ? AND boston = 1 AND dismissed = 0 ORDER BY id', cursor);
+  for (const n of rows) {
+    const where = (n.venues || []).map(v => v.name).join(', ') || 'Boston';
+    add({ key: `news:${n.url}`, kind: 'news', level: (n.venues || []).length || (n.music ?? 0) >= 70 ? 'high' : 'info', artist_id: (n.artist_ids || [])[0] ?? null,
+      title: `Tour news: ${n.subject || n.title} — ${where}`, detail: `${n.title}${(n.boston_lines || [])[0] ? ` · “${n.boston_lines[0].slice(0, 160)}”` : ''} · ${n.url}` });
+  }
+  if (rows.length) setSetting('news_alert_cursor', rows.at(-1).id);
+}
+
 export function listNotifications({ unread = false, limit = 100, hours = null } = {}) {
   const cond = ['silent = 0'];
   if (unread) cond.push('read_at IS NULL');

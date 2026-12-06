@@ -21,6 +21,7 @@ import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk
 import { exportCsv, backupDb, EXPORT_KINDS } from './export.js';
 import { FEEDBACK_TAGS, MIN_AGREEMENT, addFeedback, removeFeedback, preferences, setTagOverride, insights } from './feedback.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
+import { scanNews, newsItems, newsHealth, newsSettings, NEWS_DEFAULTS } from './news.js';
 import { pressOverview, pressFollowUpsDue, deletePressContact, refreshDirectory, DEFAULT_LABEL_TEMPLATES, savePressContact, saveRelease, extractFacts, pressDraft, logPressSent, updatePressOutreach, pressTemplates, DEFAULT_PRESS_TEMPLATES, RELEASE_KINDS } from './press.js';
 import { importData, listImports, undoImport, IMPORT_FORMAT } from './dataimport.js';
 
@@ -277,6 +278,25 @@ route('GET', '/api/preferences', () => {
 });
 route('PATCH', '/api/preferences/tags/:tag', ({ params, body }) => { setTagOverride(params.tag, body.mode); resetScoringCache(); evaluateAll(); return { ok: true }; });
 route('GET', '/api/insights', () => insights());
+
+// Tour news from music-news feeds (news.js). Stories are leads, shown with their source.
+route('GET', '/api/news', ({ q }) => ({ items: newsItems({ boston: q.get('boston') === '1' }), feeds: newsHealth(), settings: newsSettings(), last_scan: getSetting('news_last_scan') }));
+route('PATCH', '/api/news/:id', ({ params, body }) => { run('UPDATE news_items SET dismissed = ? WHERE id = ?', body.dismissed ? 1 : 0, +params.id); return { ok: true }; });
+let newsScanning = false;
+route('POST', '/api/news/scan', async () => {
+  if (newsScanning) throw new HttpError(409, 'A news scan is already running');
+  newsScanning = true;
+  try { const s = await scanNews(); scanAlerts(); return s; } finally { newsScanning = false; }
+});
+route('PATCH', '/api/news/settings', ({ body }) => {
+  const cur = newsSettings(); const next = { ...cur };
+  if (body.enabled !== undefined) next.enabled = !!body.enabled;
+  if (Array.isArray(body.disabled)) next.disabled = body.disabled.map(String).slice(0, 50);
+  for (const k of ['every_min', 'burst_every_min', 'burst_from', 'burst_to', 'from_hour', 'to_hour']) if (body[k] !== undefined && Number.isFinite(+body[k])) next[k] = Math.max(0, Math.min(k.includes('min') ? 1440 : 24, Math.round(+body[k])));
+  next.every_min = Math.max(30, next.every_min); next.burst_every_min = Math.max(10, next.burst_every_min);
+  setSetting('news_feeds', Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(NEWS_DEFAULTS[k]))));
+  return { ok: true, settings: newsSettings() };
+});
 
 route('POST', '/api/events/:id/performers', ({ params, body }) => {
   const id = +params.id; need(get('SELECT id FROM events WHERE id = ?', id));

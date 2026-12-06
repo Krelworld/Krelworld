@@ -79,6 +79,11 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - A source that answered with a bot check or refusal is not retried any sooner than the normal schedule.
   - Sources, interval (minimum 30 minutes) and hours are set in Settings.
 
+- **Tour news** (On the Radar) reads public RSS feeds from Stereogum, NME, DIY, Dork, Clash, Gorilla vs. Bear, Loud And Quiet and Vanyaland. It keeps the stories that name Boston on a tour line, or whose headline announces North American dates.
+  - Boston venues are recognised only on lines that also name Boston or a nearby city, because Crystal Ballroom, Sonia and Paradise exist elsewhere too.
+  - Stories naming Boston raise an alert ("Tour news"). *Watch* puts the act on the watchlist, so its Boston date alerts when it appears.
+  - Feeds are read every 20 minutes on weekday mornings (8:00–12:00 Boston time, when most tours are announced) and every 2 hours otherwise, 7:00–23:00. Change this, or switch feeds off, under *Feeds*.
+  - Feed text is treated as plain data. BrooklynVegan and Consequence are left out because their robots.txt asks automated readers not to fetch their feeds.
 - **Feedback and learning**:
   - On any show page, tell the app what you think: "Excellent musical fit", "Too heavy", "Promoter unlikely to consider us", "Venue inappropriate" and so on.
   - Each item nudges scores by a small, capped amount and appears as a reason on the score it changes.

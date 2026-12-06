@@ -15,6 +15,7 @@ import { match, HttpError, calendarIcs } from './api.js';
 import { refresh, isRunning } from './pipeline.js';
 import { pipelineMaintenance } from './outreach.js';
 import { scanAlerts, priorityScanDue } from './alerts.js';
+import { scanNews, newsScanDue } from './news.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, '..', 'web');
@@ -142,7 +143,16 @@ function priorityTick() {
   console.log(new Date().toISOString(), 'priority scan starting:', only.join(', '));
   refresh({ only, priority: true, researchBudget: 8 }).then(log => console.log(log.join('\n'))).catch(e => console.error('priority scan failed', e));
 }
-setInterval(() => { tick(); priorityTick(); }, 5 * 60e3).unref();
+// Tour news: feeds are read on their own schedule, separately from the full refresh, so a morning announcement
+// reaches the bell within minutes. Feed fetches are light (one request per feed).
+let newsRunning = false;
+function newsTick() {
+  if (process.env.DISABLE_SCHEDULER || newsRunning || !newsScanDue(bostonHour())) return;
+  newsRunning = true;
+  scanNews().then(s => { if (s.stored) console.log(new Date().toISOString(), `news: ${s.stored} new tour stories (${s.boston} naming Boston)`); try { scanAlerts(); } catch { /* next tick */ } })
+    .catch(e => console.error('news scan failed', e)).finally(() => { newsRunning = false; });
+}
+setInterval(() => { tick(); priorityTick(); newsTick(); }, 5 * 60e3).unref();
 setTimeout(tick, 20e3).unref();
 
 // HOST=127.0.0.1 keeps the app off every network interface except this machine (use with `tailscale serve`).

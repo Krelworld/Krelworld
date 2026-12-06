@@ -209,7 +209,7 @@
   },
   {
    "do": "eval",
-   "js": "const mg=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='manager'&&!a.dead&&a.name!=='Scronson Flabbergast'); if(!mg) return 'no manager'; sc.w.bus.emit({type:'story_pleas',t:sc.s.tick,by:mg.id,kind:'exploding'}); return 'pleas '+mg.name+' at '+mg.x.toFixed(1)+','+mg.y.toFixed(1)"
+   "js": "const mg=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='manager'&&!a.dead&&a.name!=='Scronson Flabbergast'); if(!mg) return 'no manager'; const spot={x:mg.x,y:-22}; mg.npc.goal={x:spot.x,y:spot.y,run:false}; mg.npc.path=[]; mg.npc.pathI=0; mg.npc.post=spot; sc.w.bus.emit({type:'story_pleas',t:sc.s.tick,by:mg.id,kind:'exploding',x:spot.x,y:spot.y}); return 'pleas '+mg.name+' at '+mg.x.toFixed(1)+','+mg.y.toFixed(1)"
   },
   {
    "do": "wait",

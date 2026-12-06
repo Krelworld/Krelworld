@@ -237,9 +237,9 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
     }
     case "pleas": {
       if (!mg) return false;
-      // Out of the dugout and down on his knees on the grass by the touchline, in front of the boards, where he stays (and
+      // Out of the dugout and down on his knees on the grass a metre inside the touchline, clear of the boards, where he stays (and
       // where they come for him). (Behind the board he was a man from the waist up wringing his hands. Critic, Stage 4.)
-      const spot = { x: mg.x, y: -HW - 0.8 };
+      const spot = { x: mg.x, y: -HW + 1 };
       goTo(mg, spot.x, spot.y); if (mg.npc) mg.npc.post = spot;
       w.bus.emit({ type: "story_pleas", t: tick, by: mg.id, kind: x.lastBall, x: spot.x, y: spot.y });
       return true;

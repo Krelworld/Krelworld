@@ -2,8 +2,8 @@
 
 Owner, 5 Dec: the commentators as a Partridge-and-Motson pair, conversational, incredulous, excited; research,
 rewrite, new library voices, re-record. Two voices you could tell apart blind. This note is the research, the two
-characters, the casting, and the state of the rewrite. Nothing in the game has changed yet: the new bank is
-`assets/audio/commentary.next.json` (same keys as the live bank), unrecorded.
+characters, the casting, and the state of the rewrite. Since 6 Dec the new bank is the live one
+(`assets/audio/commentary.json`), recorded in the owner's choice, pair 1 of the samples (see the end).
 
 ## What makes each style work
 
@@ -67,7 +67,7 @@ description and speech-to-text read-back only.
 
 ## The rewritten bank
 
-`assets/audio/commentary.next.json`: all 313 keys of the live bank, 1,130 exchanges (live 1,307), 2,184 utterances.
+`assets/audio/commentary.json` (written as `commentary.next.json`): all 313 keys of the live bank, 1,130 exchanges (live 1,307), 2,184 utterances.
 Checked: valid JSON; the same key set as the live bank; every string `A: ... | B: ...` or `A: ...` (optionally with
 `[n]`); no utterance written twice; none over 100 characters; no digits, brackets or double quotes; never
 "Portugal" (or Brazil, Argentina, a round's name); no player named outside a key written for him (`og_spite` keeps
@@ -84,7 +84,12 @@ knives) have shorter exchanges and more lines the lead says alone.
 106,170 characters of lines and 2,449 of tags, **108,619** in all at full rate. The account on 5 Dec, 23:50 UTC:
 1,065,827 of 1,281,011 used, **215,184 left**, resetting 13 Dec 2026, 15:02 UTC. It fits, with about 106,000 to spare.
 
-Still to do (not this stage's brief): the owner's ear on the samples; then `tools/commentary.py` with the chosen voice
-ids and the new bank put in place of the live one, `--prune`, `commentary.dur.json` rebuilt; the balls golden (it
-records booth lines) re-made; the story keys merged with whatever the match session has changed since; a phone
-session and the critic.
+**Put live, 6 Dec.** The owner chose pair 1 (Terry as Gavin, Gerald as Ken). The story keys: every one the live bank
+had was in the new bank too, so the new versions were taken whole (nothing kept from the live bank). The new bank
+replaced the live one; `tools/commentary.py` now has pair 1's ids and the samples' settings, reads every take back
+by speech-to-text (up to three takes, the closest kept) and keeps `assets/audio/commentary.rec.json`. 2,267
+recordings, about 109,000 characters sent, eleven takes made again; one never read back exactly ("Well. Erm. Ken?"
+heard as "Well, um, Ken": kept). 2,094 old recordings pruned, `commentary.dur.json` rebuilt. The account: 1,121,253
+of 1,281,011 used, 159,758 left. The balls golden ("an untouched match is the same match") hashes only the match's
+state, which never sees the bank: it was not re-made (it fails as it did before). Still to do: the owner's ear on the
+whole bank, a phone session and the critic.

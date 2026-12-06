@@ -53,12 +53,15 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   the PA sound and the ding-dong are made when played (`audio.ts`), never baked in. Grozz has a
   normal voice and a strained falsetto set for the dress. The other voice ids are in the generation scripts
   and clip names (`v_`, `pc_`, `stw_`, `op_`, `gh_` prefixes); record any new one here when it is chosen.
-- Commentators (WP6, cast 2 Dec by description, awaiting the owner's ear): A, the lead, "Russell - Dramatic British
-  TV" (`NYC9WEgkq1u4jiqBseQ9`); B, the co-commentator, "Archer - Conversational" (`Fahco4VZzobUeiPqni1S`). Both
-  library voices already on the account (its voice slots are full: 160 of 160). 969 recordings `cm_*.mp3`
-  (22 kHz, 32 kbps, 9.3 MB, 39 minutes), made by `tools/commentary.py` from `assets/audio/commentary.json`;
-  about 40,500 characters of text. To change a line, edit the JSON and run the script: only that line is
-  recorded again. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
+- Commentators (recast 6 Dec, Stage 3 / WP10c; the owner chose pair 1 of `docs/stage3-samples/`): A, the lead,
+  Gavin Plinth, "Terry - British male radio host" (`AKvWoJqSJof60xDVs07I`); B, the co-commentator, Ken Sheepshanks,
+  "Gerald - Exciting Older Character" (`fGIZlgPQ75MMlvQ6WxgY`). Library voices used by id, not added to the account
+  (its voice slots are full: 160 of 160). 2,267 recordings `cm_*.mp3` (22 kHz, 32 kbps, 27.9 MB, 116 minutes), made
+  by `tools/commentary.py` from `assets/audio/commentary.json` (about 109,000 characters of text); every take read
+  back by speech-to-text, and `assets/audio/commentary.rec.json` keeps which voice made each one and what was heard.
+  To change a line, edit the JSON and run the script (`KD_STT_MODEL` names the speech-to-text model): only that line
+  is recorded again; changing a voice in the script re-records everything that voice says. **Unheard by anybody**
+  beyond the three samples. `npx tsx tools/booth-transcript.ts 3` prints what they say across whole matches.
 - **The evening (WP8, 2 Dec; nobody has heard it):** 108 recordings `ev_<key>.mp3` (24 kHz mono, 48 kbps, 3.4 MB, under
   nine minutes), made by `tools/evening.py` from the lines in `src/stadium/aftermath.ts` (`npx tsx
   tools/evening-lines.ts > lines.json`, then the script; a line whose words have changed is recorded again, and

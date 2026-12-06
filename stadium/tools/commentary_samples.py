@@ -22,7 +22,7 @@ PAIRS = {
 SETTINGS = {"A": {"stability": 0.35, "similarity_boost": 0.8, "style": 0.45},
             "B": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.3}}
 # The same three in every pair: a goal, an atrocity, a story beat (the coming-out, the crowd booing). All three are in
-# assets/audio/commentary.next.json word for word.
+# assets/audio/commentary.json word for word.
 EXCHANGES = {
     "goal": "A: England score! Oh, that is delicious! That is a goal you could serve with a jus! | B: Their first lead in a knockout tie since a wet Tuesday in Turin, Gavin. I've got it on a card.",
     "behead": "A: He's taken his head off! The whole head! Ken, tell me you saw that! | B: First head off at a World Cup since... no. No, I've nothing. I've looked under heads.",

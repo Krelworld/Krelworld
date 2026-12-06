@@ -14,7 +14,7 @@ measured; that is all that has been checked.
 | `pair2_*` (recommended) | "Mark Munroe - British Radio Presenter" `nrD2uNU2IUYtedZegcGx` | "Grandfather Joe - Gentle, warm & wise" `0lp4RIz96WD1RUtvEu3Q` |
 | `pair3_*` | "Nathaniel - Live Football Commentator" `9rR45HW0vcBmpCbkc4m9` | "Peter Alec" `ItluBpGWT7OvTHpsgTJY` |
 
-The exchanges (word for word in `assets/audio/commentary.next.json`):
+The exchanges (word for word in `assets/audio/commentary.json`, the live bank since 6 Dec):
 
 - `*_goal` (goal_eng): "England score! Oh, that is delicious! That is a goal you could serve with a jus!" / "Their first lead
   in a knockout tie since a wet Tuesday in Turin, Gavin. I've got it on a card." (The longest goal exchange in the

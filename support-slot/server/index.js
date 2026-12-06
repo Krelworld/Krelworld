@@ -114,8 +114,10 @@ function tick() {
   if (process.env.DISABLE_SCHEDULER) return;
   const hours = getSetting('refresh_hours', [7, 13, 19]) || [];
   const h = bostonHour(); const slot = `${new Date().toISOString().slice(0, 10)}-${h}`;
-  if (!hours.includes(h) || lastSlot === slot || isRunning()) return;
   const last = getSetting('last_refresh')?.at;
+  // Catch-up: if the machine was off or asleep through a scheduled run, refresh as soon as it is back.
+  const overdue = hours.length && (!last || Date.now() - Date.parse(last) > 9 * 3600e3);
+  if ((!hours.includes(h) && !overdue) || lastSlot === slot || isRunning()) return;
   if (last && Date.now() - Date.parse(last) < 45 * 60e3) { lastSlot = slot; return; }
   lastSlot = slot;
   console.log(new Date().toISOString(), 'scheduled refresh starting');
@@ -124,6 +126,7 @@ function tick() {
 setInterval(tick, 5 * 60e3).unref();
 setTimeout(tick, 20e3).unref();
 
-server.listen(PORT, () => {
-  console.log(`Support Slot running on http://localhost:${PORT}${PASSWORD ? '' : '  (no APP_PASSWORD set — anyone who can reach this port can use it)'}`);
+// HOST=127.0.0.1 keeps the app off every network interface except this machine (use with `tailscale serve`).
+server.listen(PORT, process.env.HOST || undefined, () => {
+  console.log(`Support Slot running on http://${process.env.HOST || 'localhost'}:${PORT}${PASSWORD ? '' : '  (no APP_PASSWORD set — anyone who can reach this port can use it)'}`);
 });

@@ -56,6 +56,7 @@ Set these as environment variables. You can also paste the optional keys in **Se
 |---|---|
 | `APP_PASSWORD` | Password for the sign-in screen. **Required whenever the app is reachable from the internet.** |
 | `PORT` | Default `8787`. |
+| `HOST` | Interface to listen on. `127.0.0.1` keeps the app reachable only from the machine itself (for example, through `tailscale serve`). |
 | `DATA_DIR` | Where the database and uploaded posters live. Default `./data`. |
 | `TICKETMASTER_API_KEY` | Free key from <https://developer.ticketmaster.com/>. It adds Brighton Music Hall, Paradise and other Ticketmaster, Crossroads and MassConcerts listings, and touring itineraries for On the Radar. |
 | `LASTFM_API_KEY` | Free key from <https://www.last.fm/api/account/create>. It adds genre tags and similar artists, which greatly improves musical-fit scores. |
@@ -77,9 +78,26 @@ Long-lived tokens last about 60 days, so renew them before they expire. Without 
 
 ## Deployment
 
-### Option A — Fly.io
+### Option A (recommended, free): a Google Cloud e2-micro with Tailscale
 
-This needs one small always-on machine plus a 1 GB volume, which costs a few dollars a month.
+This runs on Google Cloud's Always Free tier (one e2-micro VM in us-east1, us-central1 or us-west1, with a 30 GB *standard* disk). Tailscale keeps the app private: it listens only on the VM itself and is reached through your own Tailscale network, so no port is open to the internet.
+
+1. Create a project at <https://console.cloud.google.com/>. A billing account is required. To keep the VM past the 90-day trial, **upgrade to a full account**; the free tier itself does not expire.
+2. Add a budget alert: *Billing → Budgets & alerts*, $1.
+3. Create the VM in *Compute Engine → VM instances → Create*:
+   - machine type **e2-micro**, region **us-east1**;
+   - boot disk **Debian 12**, 30 GB, disk type **Standard persistent disk**;
+   - leave the firewall boxes for HTTP and HTTPS unticked.
+4. Install the Tailscale app on your phone and sign in.
+5. On the VM's row, tap **SSH** and run:
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/krelworld/krelworld/claude/support-slot-booking-a0ya3v/support-slot/deploy/gcp/setup.sh | sudo bash
+   ```
+   The script asks for an app password, then for a Tailscale sign-in. It finishes by printing the address to open on your phone.
+
+To update later, run `sudo support-slot-update`. Database backups run daily to `/var/lib/support-slot/backups`, and the last 14 days are kept.
+
+### Option C: Fly.io (paid, a few dollars a month)
 
 ```sh
 fly launch --copy-config --no-deploy          # pick a unique app name
@@ -96,7 +114,7 @@ Back up the database with `fly ssh sftp get /data/support-slot.db`.
 npm install && APP_PASSWORD='…' npm start
 ```
 
-To keep it running, use a `launchd` agent or `pm2`. For phone access away from home, use [Tailscale](https://tailscale.com/), which keeps the app off the public internet. The data is a single file: copy `data/support-slot.db` to back it up.
+To keep it running, use a `launchd` agent or `pm2`. If the computer sleeps through a scheduled refresh, the app catches up when it wakes. For phone access away from home, use [Tailscale](https://tailscale.com/), which keeps the app off the public internet. The data is a single file: copy `data/support-slot.db` to back it up.
 
 ### Docker
 

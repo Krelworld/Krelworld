@@ -203,7 +203,8 @@ export class Booth {
       if (STORY_BIG_LINE.test(c.key)) {
         // (And a lesser beat's reply still waiting goes too: "Listen to their manager" over the blast. Stage 4.)
         const base = (k: string) => k.replace(/@.*$/, ""), stale = (k: string) => STORY_LINE.test(k) && !STORY_BIG_LINE.test(k) && base(k) !== base(c.key);
-        this.queue = this.queue.filter((q) => (STORY_LINE.test(q.key) && !stale(q.key)) || /^match_/.test(q.key));
+        // (Never a goal's own call: the flash came with the first goal and the goal went unsaid. Critic, 6 Dec.)
+        this.queue = this.queue.filter((q) => (STORY_LINE.test(q.key) && !stale(q.key)) || /^(match_|goal_|og_|pen_in_)/.test(q.key));
         if (this.loading && (!STORY_LINE.test(this.loading.cue.key) || stale(this.loading.cue.key))) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
         // (Never mid-sentence: the line being said finishes, and its reply is not said. Owner, 6 Dec: "The commentators
         // don't get to finish their sentences half of the time.")
@@ -238,8 +239,9 @@ export class Booth {
       // (And if the earlier stage is being said, or is about to be, it stops: "He is holding the card up" went out over
       // the referee's body. Film, 4 Dec.)
       if (this.loading && over.includes(this.loading.cue.key)) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
-      // (The one other time a sentence is stopped: what it says has just stopped being true.)
-      if (this.cur && over.includes(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
+      // (What it says has just stopped being true: the sentence finishes and nothing more of it is said. It was cut, and
+      // the critic heard the only cut of the match on the second referee's killing. 6 Dec.)
+      if (this.cur && over.includes(this.cur.cue.key)) this.finishOnly(this.cur);
     }
     this.queue.push({ ...c, at: now, until: now + TTL[c.rank] });
   }
@@ -252,12 +254,10 @@ export class Booth {
     const top = this.queue.reduce<Waiting | null>((b, q) => (!b || q.rank > b.rank || (q.rank === b.rank && q.at < b.at) ? q : b), null);
     const c = this.cur;
     if (c) {
-      // (Not with the end of the sentence in sight: under a second left of "lunge" and the kiss was cut in on. Film, 6 Dec.)
-      if (top && top.rank === 5 && c.cue.rank <= 1 && now < c.ends - 2) {
-        // A goal or a killing over routine talk: the one time a line is stopped (the view fades it).
-        this.io.cut();
-        this.cur = null; this.lastEnd = now - BREATH + 0.12;
-      } else if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3 || (top && top.rank === 5 && c.cue.rank <= 1)) {
+      // (No sentence is cut any more, not even routine talk under a goal: it finishes, and its reply is dropped. The fade
+      // still cut "lunge" and the news with two seconds of them left. Owner, 6 Dec: "The commentators don't get to finish
+      // their sentences".)
+      if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3) {
         // Something that matters, over something that does not: the sentence finishes, and nothing more of it is said.
         this.finishOnly(c);
         if (now >= c.ends) { this.cur = null; this.lastEnd = c.ends; }

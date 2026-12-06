@@ -47,14 +47,6 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
-"cm_10ajib2": {
-"heard": "The ball's gone off, and it's taken men with it.",
-"match": 1.0,
-"said": "The ball's gone off, and it's taken men with it.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
-},
 "cm_10d5cmi": {
 "heard": "A second ball's come on, and it's brown.",
 "match": 1.0,
@@ -862,14 +854,6 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
-},
-"cm_13h6q1e": {
-"heard": "The referee is dead. Another one.",
-"match": 1.0,
-"said": "The referee is dead. Another one.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
 },
 "cm_13ieeud": {
 "heard": "They're walking off. The whole side's walking off in protest at the referee.",
@@ -3391,6 +3375,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_1cwz5gh": {
+"heard": "Another referee? Dear God, they've killed another referee.",
+"match": 1.0,
+"said": "Another referee! Dear God, they've killed another referee!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_1cx2jng": {
 "heard": "Five-nil. Five.",
 "match": 1.0,
@@ -5851,6 +5843,14 @@
 "heard": "They're nose to nose in the center circle.",
 "match": 0.97,
 "said": "They're nose to nose in the centre circle.",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_1mmyizv": {
+"heard": "The referee is dead. Another one. They're going through them like crisps.",
+"match": 1.0,
+"said": "The referee is dead! Another one! They're going through them like crisps!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -12047,6 +12047,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_bb8ui9": {
+"heard": "They've killed him. His own players have stamped their manager to death.",
+"match": 1.0,
+"said": "They've killed him! His own players have stamped their manager to death!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_bboo0l": {
 "heard": "Like men to the car boot sale.",
 "match": 0.88,
@@ -12094,14 +12102,6 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
-},
-"cm_bhuwt8": {
-"heard": "Another referee killed.",
-"match": 1.0,
-"said": "Another referee killed.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
 },
 "cm_bhynql": {
 "heard": "Ones come over the hoardings.",
@@ -16263,14 +16263,6 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
-"cm_rbybc0": {
-"heard": "Their manager lies dead in the technical area.",
-"match": 1.0,
-"said": "Their manager lies dead in the technical area.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
-},
 "cm_rc6udi": {
 "heard": "Tucked away low into the corner.",
 "match": 1.0,
@@ -18246,6 +18238,14 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
+},
+"cm_ykl6uu": {
+"heard": "The ball's gone off. It's taken men with it. There are men in the air.",
+"match": 1.0,
+"said": "The ball's gone off! It's taken men with it! There are men in the air!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
 },
 "cm_yls8ac": {
 "heard": "That's in England, have it?",

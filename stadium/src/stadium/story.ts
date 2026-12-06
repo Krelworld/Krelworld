@@ -498,6 +498,9 @@ export function stepStory(w: World): void {
   // that would fight it for the same men, the second referee and the burgers, ask for themselves.)
   // (Nothing new at half-time: nobody is watching the pitch, and nor is the camera. Film, 5 Dec.)
   if (m.phase === "break") return;
+  // (Nothing new for twelve seconds after a goal, a killing or a blast: it has to be seen and said first. Critic, 6 Dec:
+  // a stamping, a goal, a flash, a stabbing, the manager's pleas and the referee's murder inside a minute.)
+  if (tick - (x.breathAt ?? -1e9) < 60 * 12) return;
   // The shorts come down in the celebration, whatever the spacing says.
   if (ready(w, x, "flash") && start(w, x, "flash")) { x.cur = "flash"; x.at = tick; return; }
   if (tick < x.next) return;

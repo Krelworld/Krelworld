@@ -584,6 +584,9 @@ export class StadiumScene extends Phaser.Scene {
       // Voiced tannoy lines are heard, not read (it's all in the log); only the ones that change what
       // you should do get a caption: an alarm, a breach, the cameras, the detector.
       const voiced = !!a.key && !!TANNOY[a.key], matters = ["alarm", "breach", "facerec", "detector", "forfeit", "incident", "lager"].includes(a.key ?? "");
+      // (A written commentary line while the commentators are speaking another: two lines at once, one of them unvoiced
+      // and not what is being said. Critic, 6 Dec. The voices have the floor; the written one goes.)
+      if (a.src === "commentary" && this.boothView?.booth.busy) return;
       this.say(a.text, a.src === "tannoy" ? "Tannoy" : "Commentary", a.big, !voiced || matters);
       const clip = a.key ? (TANNOY[a.key] ?? (a.key.startsWith("cam") ? "tannoy_supervisor" : undefined)) : undefined;
       if (clip && !(VENUE.id === "sf" && a.key === "lorry")) this.audio.tannoy(clip, this.hearsMatch() ? 0.9 : 0.5, this.hearsMatch() ? 0 : 0.6);
@@ -642,6 +645,11 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "fb_goal" && e.team === 1 && this.pc?.seated && e.legit !== false) {
         const [eng, opp] = e.score as number[];
         // (Not over the broadcast's cut to the scorer, or the commentators' call of it: once the picture is back on the ball.)
+        // (Once each: "They've pulled one back" came at 2-1, 5-2 and 5-3. Critic, 6 Dec. And not while England are
+        // well clear: a goal back at 5-2 is not a reason to get up.)
+        const kind = opp > eng ? "down" : opp === eng ? "level" : "back";
+        if (this.nagSaid.has(kind) || (kind === "back" && eng - opp > 1)) return;
+        this.nagSaid.add(kind);
         const nag = () => { if (!this.pc?.seated) return; if (this.broadcast.on || this.boothView?.booth.busy) { setTimeout(nag, 1500); return; } this.hint(opp > eng ? `${opp}-${eng} down. You can't just sit there, Grozz. Up you get.` : opp === eng ? "They've equalised. Time to get off your arse?" : "They've pulled one back. Keep an eye on it."); };
         setTimeout(nag, 6000);
         this.buzz([80, 60, 80]);
@@ -1781,6 +1789,8 @@ export class StadiumScene extends Phaser.Scene {
    *  And what the preparations have done to the match, as small tags under it. */
   /** The guide's step, for the arrow over his head (refreshed with the plan, four times a second). */
   headStep: ReturnType<typeof nextStep> = null;
+  /** The nudges after a Portugal goal already given (each once a match). */
+  nagSaid = new Set<string>();
   planAt = 0; planHtml = ""; planBigUntil = 0; planLine = ""; planLineUntil = 0; fstHtml = "";
   updatePlan(now: number): void {
     const el = $("plan"), st = this.s.stadium!, pc = this.pc;
@@ -2334,7 +2344,11 @@ export class StadiumScene extends Phaser.Scene {
   replayHear(e: { type: string; [k: string]: unknown }): void {
     const pc = this.pc, m = this.s.match;
     if (!pc?.seated || !m || this.s.stadium!.ending || this.skipping) return;
-    const now = performance.now(), t = this.s.tick, due = this.replayDue;
+    const now = performance.now(), t = this.s.tick;
+    // (Something newer and bigger, before the replay of the last thing has started: the replay would cover it. The ball
+    // went off and blew three men apart under a replay of the manager's murder. Critic, 6 Dec.)
+    if (this.replayDue && this.replayDue.tick < t && (e.type === "fb_goal" || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final))) this.replayDue = null;
+    const due = this.replayDue;
     if (e.type === "fb_goal" && e.legit !== false) { this.replayDue = { at: now + 4300, tick: t, of: "goal", pre: 4.4, post: 0.7, rate: 0.55, span: 15 }; return; }
     if (due?.of === "goal" || now - this.replay.endedAt < 20000) return;
     if (e.type === "fb_stabbed" && typeof e.on === "string") this.replayDue = { at: now + (e.stays ? 9800 : 5400), tick: t, of: "kill", focus: e.on, pre: 2.6, post: 1.2, rate: 0.42, span: 9 };

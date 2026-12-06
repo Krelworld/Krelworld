@@ -67,16 +67,17 @@ test("ten matches: no silence on an obvious event, no recording twice in a match
 test("priorities, interruption, expiry", () => {
   const said: Said[] = []; let cuts = 0;
   const booth = new Booth(BANK, {}, { say: (u) => said.push(u), cut: () => cuts++ }, { seed: "p" });
-  // A routine line is cut off by a goal.
+  // A routine line under a goal: it finishes its sentence (owner, 6 Dec: no line is cut), its reply isn't said, and the
+  // goal is called next.
   booth.cue({ key: "filler", rank: 0 }, 0); booth.tick(0);
   assert.equal(said.length, 1);
   booth.cue({ key: "goal_eng", rank: 5, tag: "sc_1_0" }, 0.5); booth.tick(0.5);
-  assert.equal(cuts, 1);
-  booth.tick(0.9);
+  let t0 = 0.5; while (said.length < 2 && t0 < 20) { t0 += 0.05; booth.tick(t0); }
+  assert.equal(cuts, 0);
   assert.equal(said[1].key, "goal_eng");
   // The score is said at the end of the exchange, after the reply (critic, 6 Dec: between the call and the reply, it
   // was where the reply was cut off).
-  let t = 0.9; while (booth.talking && t < 30) { t += 0.05; booth.tick(t); }
+  let t = t0; while (booth.talking && t < 40) { t += 0.05; booth.tick(t); }
   const goalSaid = said.filter((u) => u.key === "goal_eng");
   assert.equal(goalSaid[goalSaid.length - 1].text, BANK.tags.sc_1_0.text);
   // Routine talk is not started into a busy booth, and a waiting line that goes stale is dropped.
@@ -238,7 +239,7 @@ test("after a killing: nothing routine over it, then the two of them try to carr
   assert.ok(said2.length > 20);
   for (const u of said2) if (!/^(after_kill)/.test(u.key)) assert.ok(!/\breferee\b|\bwhistle\b|\bbooked\b|\bcard\b/i.test(u.text), `a living referee over a dead one: ${u.text}`);
 
-  // The card held up, and the referee killed while that is still being said: the card stops, the killing is called.
+  // The card held up, and the referee killed while that is still being said: the card line ends, the killing is called.
   // (Filmed 4 Dec: "He is holding the card up" went out three seconds after he was dead.)
   const said3: Said[] = [];
   let cuts = 0;
@@ -247,9 +248,12 @@ test("after a killing: nothing routine over it, then the two of them try to carr
   b3.cue({ key: "ref_defied", rank: 5, weird: 2 }, t3);
   for (let k = 0; k < 30; k++) { t3 += 0.05; b3.tick(t3, true); }
   assert.equal(said3[said3.length - 1]?.key, "ref_defied");
+  const n3 = said3.length;
   b3.cue({ key: "ref_killed", rank: 5, weird: 3 }, t3);
-  for (let k = 0; k < 30; k++) { t3 += 0.05; b3.tick(t3, true); }
-  assert.equal(cuts, 1, "the card line is stopped");
+  for (let k = 0; k < 160; k++) { t3 += 0.05; b3.tick(t3, true); }
+  // (Not cut: the sentence finishes, its reply isn't said, and the killing is called next. Owner, 6 Dec.)
+  assert.equal(cuts, 0, "no sentence is cut");
+  assert.ok(said3.slice(n3).every((u) => u.key === "ref_killed"), "nothing more of the card line");
   assert.equal(said3[said3.length - 1].key, "ref_killed");
 });
 

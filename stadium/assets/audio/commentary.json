@@ -1378,12 +1378,12 @@
    "A: The referee is dead! Killed by the man he sent off! | B: Twenty-two years on the list. Never had a fixture like it.",
    "[1] A: The referee's been killed! For the card! | B: He'd have been better with a warning. In hindsight.",
    "[1] A: He's killed the referee, right in front of the dugout! | B: The bench haven't moved. I don't think they're allowed to.",
-   "[2] A: Another referee killed. | B: Somebody ring the referees' association. They'll need a new list.",
+   "[2] A: Another referee! Dear God, they've killed another referee! | B: Somebody ring the referees' association. They'll need a new list.",
    "A: The referee is down and he's dead! For showing a card! | B: Thirty years on the list. Ended by a bit of plastic.",
    "A: He's killed the referee! He's actually killed the referee! | B: The whistle's still round his neck. Nobody's touching it.",
    "A: The man he sent off has gone back and killed him! | B: Never turn your back after a red card. Never.",
    "[1] A: The referee's been done in! Over a decision! | B: They'll want a minute's silence. They'll want several.",
-   "[2] A: The referee is dead. Another one. | B: I'd like it noted, Gavin, I was always nice about referees.",
+   "[2] A: The referee is dead! Another one! They're going through them like crisps! | B: I'd like it noted, Gavin, I was always nice about referees.",
    "A: They've killed the referee! They have killed the referee! In front of the families! | B: Bring the children in from the car park. Actually, no. Leave them in the car park.",
    "A: The referee is dead! I've just watched a man die with a whistle in his mouth! | B: It's still going, Gavin. Listen. That's his last breath going through the pea."
   ],
@@ -1699,7 +1699,7 @@
   ],
   "mutiny_done": [
    "[1] A: And their manager is dead! Killed by his own players! | B: The board will meet in the morning. I think his position is untenable.",
-   "[2] A: Their manager lies dead in the technical area. | B: He told them it was a trick, Gavin. Nobody listens to the manager. Nobody ever does."
+   "[2] A: They've killed him! His own players have stamped their manager to death! | B: He told them it was a trick, Gavin. Nobody listens to the manager. Nobody ever does."
   ],
   "burgers": [
    "A: The referee's stopped play. No foul. No injury. | B: Is that a card? It's not a card. It's a voucher. A burger voucher.",
@@ -1761,7 +1761,7 @@
   "gibs": [
    "A: The ball's exploded! And he's... he's gone! He's in pieces! | B: That's a leg in the centre circle. And that's... I don't know what that is.",
    "[1] A: An explosion, and there are bits of players everywhere! | B: Limbs. The physio's run on and stopped. He doesn't know where to start.",
-   "[2] A: The ball's gone off, and it's taken men with it. | B: There's a boot with a foot still in it by the dugout. Somebody claim that.",
+   "[2] A: The ball's gone off! It's taken men with it! There are men in the air! | B: There's a boot with a foot still in it by the dugout. Somebody claim that.",
    "A: Oh, Jesus Christ! They've been blown apart! Blown apart, live! | B: There's something on our window, Gavin. I'm not going to look at it.",
    "A: That is a man, raining down on the penalty area! A man! | B: Several men, Gavin. In instalments."
   ],

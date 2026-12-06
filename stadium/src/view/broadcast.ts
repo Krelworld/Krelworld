@@ -37,6 +37,7 @@ interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: num
 /** The run-up is given up on after this long with no blow (he gives it up himself after six seconds, ai.ts). */
 /** The story's beats (stadium/story.ts), and those the speed comes down for. */
 const STORY = /^(anarchy|pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs)$/;
+const KILL_KEY = /^(stabbed|stamp|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed|gibs|mutiny_done)/;
 const STORY_BIG = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|dance|comeout|couple|gibs|invader_shot)$/;
 const STORY_SLOW = /^(mutiny|burgers|flash|brains|dance|comeout|couple|invader_shot|gibs)$/;
 const RUN_MS = 6200;
@@ -247,7 +248,11 @@ export class Broadcast {
     // pitch and were six seconds as dots. Film, 5 Dec.)
     if (STORY.test(k) && !again) this.storyLast.set(k, { e, at: now });
     const storyOver = this.forceKey === k || STORY_BIG.test(k) && !!plan && (!STORY.test(plan.key) || !STORY_BIG.test(plan.key)) && !GOAL.test(plan.key) && now - plan.from >= (STORY.test(plan.key) ? 1500 : 2500);
-    const over = storyOver || k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
+    // (A killing over anything but a goal or another killing, once what's on has been up a moment: the stabbing, both
+    // referees and the blast were missed while the picture held a begging manager or a man sat on the referee, and
+    // only their pools were seen. Critic, 6 Dec.)
+    const killOver = stab && !!plan && !GOAL.test(plan.key) && !KILL_KEY.test(plan.key) && now - plan.from >= 1200;
+    const over = killOver || storyOver || k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
     if (plan && !goal && !over && (mine(e.by) || mine(e.on) || mine(who))) {
       // VAR on it: the body, the man who did it (if he has gone off somewhere), the body again, for the whole look;
       // the verdict over the body. The same shot carries on. (Critic, 3 Dec: "15-20 s of a static wide shot with the

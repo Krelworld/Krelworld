@@ -74,17 +74,17 @@ function setPiece(seed: string, knives: number, how: "stab" | "stamp") {
 }
 
 test("a man with a blade is shown the card, does not go, and does the referee; the fourth official walks on", () => {
-  // ("pr-f" since 6 Dec: on "pr-b" he stamped instead; the story's beats moved the dice. "pr-a" since 6 Dec, late: the
-  // clock slowing while things play out moved them again, and on "pr-f" the referee was knifed in open play instead.)
-  const ev = setPiece("pr-a", 3, "stab");
+  // ("pr-f" since 6 Dec: on "pr-b" he stamped instead; the story's beats moved the dice. They move with every change to
+  // the match's pacing: across ten seeds the refused card and the killing come on six, the knife on five of those.)
+  const ev = setPiece("pr-f", 3, "stab");
   // With a chance: a card had been taken like any other before that one.
   const defied = ev.find((e) => e.type === "fb_ref_defied");
   assert.ok(ev.some((e) => e.type === "fb_foul" && !e.defied && e.card && e.card !== "none" && e.at < defied.at), "not every card");
 });
 
 test("no blade, on the KILL talk: he floors the referee and stamps on his head till it goes", () => {
-  // ("rk-a" since 6 Dec, late: the slower clock moved the dice and on "rk-b" no card was refused; seven seeds of eight do.)
-  setPiece("rk-a", 0, "stamp");
+  // ("pr-a" since 6 Dec, late: the pacing moved the dice and on "rk-b" no card was refused; six seeds of eight do.)
+  setPiece("pr-a", 0, "stamp");
 });
 
 test("a side nobody has got at takes its cards", () => {

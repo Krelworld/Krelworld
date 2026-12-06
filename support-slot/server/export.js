@@ -46,6 +46,13 @@ const EXPORTS = {
     ['excludes_shows', r => r.blocks ? 'yes' : ''], ['notes', 'notes']]],
   contact_log: () => [all('SELECT l.*, v.name venue_name FROM contact_log l LEFT JOIN venues v ON v.slug = l.venue_slug ORDER BY l.date'), [
     ['id', 'id'], ['date', 'date'], ['venue', 'venue_name'], ['person', 'person'], ['organisation', 'org'], ['what', r => (r.kinds || []).join('; ')], ['notes', 'summary'], ['follow_up', 'follow_up_at']]],
+  press_contacts: () => [all('SELECT * FROM press_contacts ORDER BY lower(coalesce(outlet, name, email))'), [
+    ['id', 'id'], ['name', 'name'], ['email', 'email'], ['outlet', 'outlet'], ['role', 'role'], ['covers', 'beat'], ['location', 'location'], ['url', 'url'],
+    ['tags', r => (r.tags || []).join('; ')], ['coverage', r => (r.coverage || []).map(c => [c.title, c.url].filter(Boolean).join(' ')).join('; ')],
+    ['first_contact', 'first_contact_at'], ['last_contact', 'last_contact_at'], ['sent', 'sent'], ['received', 'received'], ['active', 'active'], ['notes', 'notes']]],
+  press_outreach: () => [all('SELECT p.*, r.title release FROM press_outreach p LEFT JOIN press_releases r ON r.id = p.release_id ORDER BY p.sent_at'), [
+    ['id', 'id'], ['sent', 'sent_at'], ['release', 'release'], ['to', 'to_name'], ['email', 'to_email'], ['outlet', 'outlet'], ['template', 'template'], ['status', 'status'],
+    ['follow_up_due', 'follow_up_at'], ['coverage', 'coverage_url'], ['subject', 'subject'], ['notes', 'notes']]],
 };
 export const EXPORT_KINDS = Object.keys(EXPORTS);
 

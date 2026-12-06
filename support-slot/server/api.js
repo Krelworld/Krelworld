@@ -21,6 +21,8 @@ import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk
 import { exportCsv, backupDb, EXPORT_KINDS } from './export.js';
 import { FEEDBACK_TAGS, MIN_AGREEMENT, addFeedback, removeFeedback, preferences, setTagOverride, insights } from './feedback.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
+import { pressOverview, savePressContact, saveRelease, extractFacts, pressDraft, logPressSent, updatePressOutreach, pressTemplates, DEFAULT_PRESS_TEMPLATES, RELEASE_KINDS } from './press.js';
+import { importData, listImports, undoImport, IMPORT_FORMAT } from './dataimport.js';
 
 const routes = [];
 const route = (method, pattern, fn) => {
@@ -866,6 +868,55 @@ route('PATCH', '/api/settings', ({ body }) => {
 
 route('GET', '/api/export/:kind', ({ params }) => exportCsv(params.kind.replace(/\.csv$/, '')));
 route('GET', '/api/backup', () => backupDb());
+
+// ---------------------------------------------------------------------------------------------
+// Press: contacts, releases, pitches. Drafts never send; a pitch is logged only when you say you sent it.
+route('GET', '/api/press', () => pressOverview());
+route('POST', '/api/press/contacts', ({ body }) => ({ id: savePressContact(body) }));
+route('PATCH', '/api/press/contacts/:id', ({ params, body }) => { need(get('SELECT id FROM press_contacts WHERE id = ?', +params.id)); savePressContact(body, +params.id); return { ok: true }; });
+route('DELETE', '/api/press/contacts/:id', ({ params }) => { run('DELETE FROM press_contacts WHERE id = ?', +params.id); return { ok: true }; });
+route('POST', '/api/press/extract', ({ body }) => ({ facts: extractFacts(body.text) }));
+route('POST', '/api/press/releases', ({ body }) => {
+  if (!String(body.text || '').trim() && !body.facts?.title) throw new HttpError(400, 'Paste the press release, or at least give it a title');
+  const id = saveRelease({ text: body.text || '', facts: body.facts, title: body.title, kind: body.kind });
+  return { id, release: get('SELECT * FROM press_releases WHERE id = ?', id) };
+});
+route('GET', '/api/press/releases/:id', ({ params }) => ({ release: need(get('SELECT * FROM press_releases WHERE id = ?', +params.id), 'Release not found'), kinds: RELEASE_KINDS }));
+route('PATCH', '/api/press/releases/:id', ({ params, body }) => {
+  const r = need(get('SELECT * FROM press_releases WHERE id = ?', +params.id), 'Release not found');
+  const facts = body.facts && typeof body.facts === 'object' ? Object.fromEntries(Object.entries({ ...r.facts, ...body.facts }).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 4000) : v])) : r.facts;
+  saveRelease({ id: r.id, text: body.text ?? r.body, facts, title: body.title ?? facts.title ?? r.title, kind: body.kind ?? facts.kind ?? r.kind });
+  return { ok: true };
+});
+route('POST', '/api/press/releases/:id/reextract', ({ params }) => { const r = need(get('SELECT * FROM press_releases WHERE id = ?', +params.id)); saveRelease({ id: r.id, text: r.body, facts: extractFacts(r.body) }); return { ok: true }; });
+route('DELETE', '/api/press/releases/:id', ({ params }) => { run('DELETE FROM press_releases WHERE id = ?', +params.id); return { ok: true }; });
+route('GET', '/api/press/releases/:id/draft', ({ params, q }) => pressDraft(+params.id, q.get('contact_id') ? +q.get('contact_id') : null, q.get('template') || null));
+route('POST', '/api/press/outreach', ({ body }) => {
+  if (!body.subject && !body.body) throw new HttpError(400, 'Nothing to log');
+  return { id: logPressSent(body) };
+});
+route('PATCH', '/api/press/outreach/:id', ({ params, body }) => { updatePressOutreach(+params.id, body); return { ok: true }; });
+route('DELETE', '/api/press/outreach/:id', ({ params }) => { run('DELETE FROM press_outreach WHERE id = ?', +params.id); return { ok: true }; });
+route('PATCH', '/api/press/templates/:key', ({ params, body }) => {
+  const saved = { ...(getSetting('press_templates', {}) || {}) };
+  if (body.reset) { delete saved[params.key]; }
+  else {
+    if (typeof body.body !== 'string' || !body.body.trim()) throw new HttpError(400, 'The message is empty');
+    if (!DEFAULT_PRESS_TEMPLATES[params.key] && !/^press_[a-z0-9_]{2,40}$/.test(params.key)) throw new HttpError(400, 'Unknown template');
+    saved[params.key] = { ...(saved[params.key] || {}), subject: String(body.subject || '').slice(0, 300), body: body.body.slice(0, 6000), ...(body.label ? { label: String(body.label).slice(0, 80) } : {}) };
+  }
+  setSetting('press_templates', saved); return { ok: true, templates: Object.values(pressTemplates()) };
+});
+route('PATCH', '/api/press/style', ({ body }) => {
+  const cur = getSetting('house_style', {}) || {};
+  setSetting('house_style', { ...cur, ...(body.sign_off !== undefined ? { sign_off: String(body.sign_off || '').slice(0, 120) || null } : {}), ...(body.notes !== undefined ? { notes: String(body.notes || '').slice(0, 4000) || null } : {}) });
+  return { ok: true };
+});
+
+// Private import (e.g. built from the band's own email history). ?dry=1 previews without saving.
+route('POST', '/api/data-import', ({ body, q }) => { const r = importData(body, { dry: q.get('dry') === '1' }); resetCaches(); return r; });
+route('GET', '/api/data-import', () => ({ format: IMPORT_FORMAT, imports: listImports() }));
+route('POST', '/api/data-import/:id/undo', ({ params }) => { const r = undoImport(params.id); resetCaches(); return r; });
 
 /** How much of what matters has actually been researched (upcoming Main and Moonshot shows that still qualify). */
 function researchCoverage() {

@@ -1,6 +1,7 @@
 // Relationship development with venues and talent buyers (brief §23) and the mini-EPK.
 // Everything here is built from what is recorded: verified profile facts, saved contacts, logged contact.
 // Familiarity is only ever set by the band; nothing infers that someone "knows" Viruette.
+import { venueCorrespondence } from './dataimport.js';
 import { all, get, insert, update, run, now, getSetting } from './db.js';
 import { todayBoston, addDays, norm } from './util.js';
 import { templates, fill, firstName, gmailLinks } from './outreach.js';
@@ -59,9 +60,12 @@ export function venueIntel(slug) {
   const log = all('SELECT * FROM contact_log WHERE venue_slug = ? ORDER BY date DESC, id DESC', slug).map(l => ({ ...l, kind_labels: (l.kinds || []).map(k => LOG_KINDS[k]) }));
   const outreach = all(`SELECT o.id, o.event_id, o.to_name, o.to_email, o.org, o.status, o.sent_at, o.response, o.outcome, e.title, e.date FROM outreach o JOIN events e ON e.id = o.event_id
     WHERE e.venue_slug = ? AND o.status != 'draft' ORDER BY o.sent_at DESC`, slug);
+  const corr = venueCorrespondence(slug, v.promoters || []);
   const history = [
     ...log.map(l => ({ type: 'log', id: l.id, date: l.date, who: l.person || l.org, what: l.kind_labels.join(', '), detail: l.summary, follow_up_at: l.follow_up_at })),
     ...outreach.map(o => ({ type: 'outreach', id: o.id, event_id: o.event_id, date: (o.sent_at || '').slice(0, 10), who: o.to_name || o.to_email || o.org, what: `Pitched for ${o.title} (${o.date}) — ${o.status.replace(/_/g, ' ')}`, detail: [o.response, o.outcome].filter(Boolean).join(' · ') || null })),
+    ...corr.map(c => ({ type: 'email', id: c.id, date: (c.last_at || '').slice(0, 10), who: c.name ? `${c.name} <${c.email}>` : c.email,
+      what: `Email history: ${c.sent} sent, ${c.received} received${c.first_at ? ` since ${c.first_at.slice(0, 7)}` : ''}`, detail: c.last_subject ? `Last: “${c.last_subject}”` : null })),
   ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const due = log.filter(l => l.follow_up_at && l.follow_up_at <= today);
   const upcoming = all(`SELECT id, date, title, category, eligibility, scores, pipeline FROM events WHERE venue_slug = ? AND date >= ? AND dismissed = 0 AND status != 'cancelled'
@@ -69,10 +73,11 @@ export function venueIntel(slug) {
     .map(e => ({ id: e.id, date: e.date, title: e.title, pipeline: e.pipeline, actionable: !!e.eligibility?.moonshot?.actionable, music: e.scores?.music ?? null, music_stars: e.scores?.music_stars ?? null, booking_stars: e.scores?.booking_stars ?? null, status: e.eligibility?.status }))
     .sort((a, b) => (b.actionable - a.actionable) || (b.music ?? -1) - (a.music ?? -1)).slice(0, 10);
   const familiar = contacts.filter(c => c.familiar);
-  const status = familiar.length ? { level: 'known', text: `${familiar.map(c => c.name).join(', ')} ${familiar.length === 1 ? 'knows' : 'know'} Viruette (recorded by you).` }
-    : log.length || outreach.length ? { level: 'started', text: `Contact started (${log.length + outreach.length} recorded), no one marked as familiar with Viruette yet.` }
+  const status = familiar.length ? { level: 'known', text: `${familiar.map(c => c.name).join(', ')} ${familiar.length === 1 ? 'knows' : 'know'} Viruette (recorded by you or from two-way email history).` }
+    : corr.some(c => c.received > 0) ? { level: 'started', text: `You've corresponded with ${corr.filter(c => c.received > 0).map(c => c.name || c.email).join(', ')} (email history) — mark them as knowing Viruette if that's fair.` }
+    : log.length || outreach.length || corr.length ? { level: 'started', text: `Contact started (${log.length + outreach.length + corr.length} recorded), no one marked as familiar with Viruette yet.` }
     : { level: 'none', text: 'No relationship yet. Viruette has not played here and no contact is recorded.' };
-  return { venue: v, contacts, history, follow_ups_due: due, upcoming, relationship: status, approaches: approaches(v, contacts, log, upcoming), log_kinds: LOG_KINDS };
+  return { venue: v, contacts, history, follow_ups_due: due, upcoming, relationship: status, approaches: approaches(v, contacts, log, upcoming), log_kinds: LOG_KINDS, correspondence: corr };
 }
 
 /** Honest, ranked ways in. Only genuine, recorded relationships are suggested as introductions. */

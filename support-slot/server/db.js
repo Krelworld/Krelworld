@@ -365,6 +365,81 @@ CREATE TABLE IF NOT EXISTS feedback (
   note TEXT,
   created_at TEXT
 );
+-- Press (music media) contacts, the band's press releases and pitches. Filled by hand or by a private import.
+CREATE TABLE IF NOT EXISTS press_contacts (
+  id INTEGER PRIMARY KEY,
+  name TEXT,
+  email TEXT,
+  outlet TEXT,                    -- publication, blog, radio show, playlist, PR company
+  role TEXT,                      -- writer | editor | music_editor | producer | dj | curator | publicist | other
+  beat TEXT,                      -- what they cover, in their own terms
+  location TEXT,
+  url TEXT,
+  tags TEXT DEFAULT '[]',
+  coverage TEXT DEFAULT '[]',     -- [{title, url, date}] things they actually covered
+  reach TEXT,                     -- major | national | regional | local | niche | radio (your judgement; see press.js)
+  reach_note TEXT,
+  fit_override INTEGER,           -- 0-100 genre fit set by you
+  stars_override INTEGER,         -- 1-5 overall rating set by you
+  source TEXT DEFAULT 'manual',   -- manual | import:<id>
+  first_contact_at TEXT,
+  last_contact_at TEXT,
+  sent INTEGER DEFAULT 0,
+  received INTEGER DEFAULT 0,
+  last_subject TEXT,
+  notes TEXT,
+  active INTEGER DEFAULT 1,
+  created_at TEXT,
+  updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS press_releases (
+  id INTEGER PRIMARY KEY,
+  title TEXT,
+  kind TEXT,
+  body TEXT,
+  facts TEXT DEFAULT '{}',
+  created_at TEXT,
+  updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS press_outreach (
+  id INTEGER PRIMARY KEY,
+  release_id INTEGER,
+  contact_id INTEGER,
+  to_name TEXT,
+  to_email TEXT,
+  outlet TEXT,
+  subject TEXT,
+  body TEXT,
+  template TEXT,
+  status TEXT DEFAULT 'sent',     -- sent | follow_up_sent | replied | covered | passed | no_reply
+  sent_at TEXT,
+  follow_up_at TEXT,
+  coverage_url TEXT,
+  notes TEXT,
+  created_at TEXT
+);
+-- Past email correspondence (who, when, how often — never message bodies), from a private import.
+CREATE TABLE IF NOT EXISTS correspondence (
+  id INTEGER PRIMARY KEY,
+  email TEXT UNIQUE,
+  name TEXT,
+  org TEXT,
+  kind TEXT,                      -- venue | promoter | agent | management | press | label | other
+  venue_slug TEXT,
+  promoter_slug TEXT,
+  contact_id INTEGER,
+  press_contact_id INTEGER,
+  first_at TEXT,
+  last_at TEXT,
+  sent INTEGER DEFAULT 0,
+  received INTEGER DEFAULT 0,
+  last_direction TEXT,
+  last_subject TEXT,
+  subjects TEXT DEFAULT '[]',
+  source TEXT,
+  imported_at TEXT
+);
+CREATE INDEX IF NOT EXISTS corr_venue ON correspondence(venue_slug);
 -- In-app alerts. key de-duplicates: the same fact never alerts twice.
 CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY,
@@ -406,6 +481,7 @@ const OUTREACH_COLS = { org: 'TEXT', role: 'TEXT', template: 'TEXT', response: '
 
 /** Additive, idempotent migrations for databases created by earlier versions. */
 const RUN_COLS = { created: 'INTEGER', updated: 'INTEGER' };
+const PRESS_COLS = { reach: 'TEXT', reach_note: 'TEXT', fit_override: 'INTEGER', stars_override: 'INTEGER' };
 function addCols(d, table, cols) {
   const have = new Set(d.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name));
   for (const [c, t] of Object.entries(cols)) if (!have.has(c)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${t}`);
@@ -413,6 +489,7 @@ function addCols(d, table, cols) {
 function migrate(d) {
   addCols(d, 'outreach', OUTREACH_COLS);
   addCols(d, 'source_runs', RUN_COLS);
+  addCols(d, 'press_contacts', PRESS_COLS);
   for (const [o, n] of Object.entries(LEGACY_PIPELINE)) d.prepare('UPDATE events SET pipeline = ? WHERE pipeline = ?').run(n, o);
   d.prepare("UPDATE events SET pipeline = 'discovered' WHERE pipeline IS NULL").run();
   d.prepare("UPDATE outreach SET status = 'follow_up_sent' WHERE status = 'follow_up'").run();
@@ -437,7 +514,7 @@ export const now = () => new Date().toISOString();
 const JSON_COLS = new Set(['aliases', 'ticketing', 'promoters', 'booking', 'history', 'public_contact', 'venue_slugs',
   'locality_evidence', 'tags', 'descriptors', 'similar', 'links', 'management', 'agents', 'compat', 'manual', 'sources',
   'ticket_urls', 'eligibility', 'scores', 'override', 'review_reasons', 'lineup', 'extra', 'evidence', 'billed_with',
-  'detail', 'parsed', 'with_artists', 'value', 'kinds']);
+  'detail', 'parsed', 'with_artists', 'value', 'kinds', 'facts', 'subjects', 'coverage']);
 
 export function decode(row) {
   if (!row) return row;

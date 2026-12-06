@@ -3,7 +3,7 @@ import { api, esc, attr, chip, toast, fail, ago, shortDate, copy } from '../lib.
 import { refreshCounts } from '../app.js';
 
 const STATE = { ok: ['ok', 'green'], empty: ['no listings', ''], layout: ['layout changed?', 'amber'], blocked: ['blocked', 'red'], failed: ['failed', 'red'], running: ['running', 'amber'], never: ['never run', ''] };
-const EXPORT_LABEL = { events: 'Shows', artists: 'Artists', contacts: 'Contacts', outreach: 'Outreach', band_dates: 'Band dates', contact_log: 'Venue contact log' };
+const EXPORT_LABEL = { events: 'Shows', artists: 'Artists', contacts: 'Contacts', outreach: 'Outreach', band_dates: 'Band dates', contact_log: 'Venue contact log', press_contacts: 'Press contacts', press_outreach: 'Press pitches' };
 const MAIN_W = { music: 'Musical fit', slot: 'Slot openness', promoter: 'Promoter relationship', venue: 'Venue', uk: 'UK / Irish connection', timing: 'Timing' };
 const MOON_W = { openness: 'Bill openness', scale: 'Artist scale', party: 'Touring party size', notice: 'Notice', local_history: 'Uses local openers', credentials: 'Viruette credentials', connections: 'Connections' };
 

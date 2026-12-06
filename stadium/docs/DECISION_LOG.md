@@ -5,6 +5,8 @@ is `DECISIONS.md` (archive; read only if you need the why in depth).
 
 | Date | Decision | Why |
 |---|---|---|
+| 6 Dec | The commentators are Gavin Plinth (lead) and Ken Sheepshanks, voiced by library pair 1 ("Terry - British male radio host" `AKvWoJqSJof60xDVs07I`, "Gerald - Exciting Older Character" `fGIZlgPQ75MMlvQ6WxgY`) | Owner chose pair 1 from the Stage 3 samples (`docs/stage3-samples/`) |
+| 6 Dec | Commentary may name Portugal | Owner: "it's fine if they say Portugal. The other games are going to have different mechanics" |
 | 5 Dec | Once a plan has taken, the match is written and England win; with no plan the football is free and England can lose | Owner: "England should obviously definitely win"; the match was too long and the violence repeated (his brother's play). Overrules "nothing scripts a result" for plans that take |
 | 5 Dec | No kick-off countdown outside the ground; kick-off waits till Grozz is in; inside, a Skip to kick-off button | Owner's plan |
 | 5 Dec | Footballers can't be bribed; Portugal's kit doesn't make Grozz one of theirs | Owner's plan |

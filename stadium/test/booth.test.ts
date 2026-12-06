@@ -17,7 +17,8 @@ test("the line bank: every utterance speakable, none written twice, every score 
     assert.ok(!seen.has(u.text), `written twice: ${u.text}`); seen.add(u.text);
     assert.ok(u.text.length <= 100, `too long: ${u.text}`);
     // (An exclamation mark is allowed since 4 Dec: the owner asked for the booth "shocked", and the voices take it.)
-    assert.ok(!/[0-9()\[\]"]|Portugal/.test(u.text), `not speakable as recorded: ${u.text}`);
+    // (Portugal may be named: owner, 6 Dec, "it's fine if they say Portugal. The other games are going to have different mechanics".)
+    assert.ok(!/[0-9()\[\]"]/.test(u.text), `not speakable as recorded: ${u.text}`);
   }
   // (A score or a tally is said straight after the first voice: that voice has to be the lead's.)
   const tagged = ["goal_eng", "goal_opp", "og_eng", "og_opp", "goal_eng_lead", "goal_eng_level", "goal_opp_lead", "goal_opp_level", "pen_in_eng", "pen_in_opp",

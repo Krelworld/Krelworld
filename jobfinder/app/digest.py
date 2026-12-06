@@ -3,6 +3,7 @@ per event type (new match / closing soon / saved-job change)."""
 from __future__ import annotations
 
 import html
+import re
 import smtplib
 import ssl
 from datetime import date, datetime, timedelta
@@ -22,7 +23,7 @@ def build() -> tuple[str, str, list[tuple[int, str]]] | None:
     s = db.all_settings()
     min_score = float(s.get("digest_min_score") or 70)
     sent = {(r["job_id"], r["kind"]) for r in db.q("SELECT job_id, kind FROM notifications")}
-    visible = ("eligible", "conditional_salary", "salary_unconfirmed")
+    visible = ("eligible", "conditional_salary", "salary_unconfirmed", "remote")
     new = [dict(r) for r in db.q(
         f"SELECT * FROM jobs WHERE relevance='candidate' AND hidden=0 AND excluded_by IS NULL AND verification_status='active' "
         f"AND eligibility IN ({','.join('?' * len(visible))}) AND score >= ? ORDER BY score DESC", (*visible, min_score))]
@@ -44,7 +45,13 @@ def build() -> tuple[str, str, list[tuple[int, str]]] | None:
 
     def li(j, extra=""):
         sal = (f"${j['salary_annual_min']:,.0f}–${j['salary_annual_max']:,.0f}" if j.get("salary_annual_min") else "salary not stated")
-        return (f"<li><b>{html.escape(j['title'])}</b> — {html.escape(j['employer_name'] or '')} · {j['score']:.0f}/100 · "
+        if j.get("salary_status") == "estimated":
+            sal += " (estimate)"
+        url = j.get("apply_url") or j.get("canonical_url") or ""
+        title = html.escape(j["title"])
+        if re.match(r"^https?://", url, re.I):
+            title = f'<a href="{html.escape(url, quote=True)}">{title}</a>'
+        return (f"<li><b>{title}</b> — {html.escape(j['employer_name'] or '')} · {j['score']:.0f}/100 · "
                 f"{html.escape(sal)}{extra}</li>")
     parts = [f"<h2>Job Finder – {datetime.now(ET):%A %B %-d}</h2>"]
     exceptional = [j for j in new if j["score"] >= 90]

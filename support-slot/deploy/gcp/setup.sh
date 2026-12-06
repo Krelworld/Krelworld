@@ -28,6 +28,14 @@ ask() { local v; read -r ${2:+-s} -p "$1" v </dev/tty; [ -n "${2:-}" ] && echo >
 pw_ok() { case "$1" in *[[:space:]\\\"\']*) return 1;; esac; [ ${#1} -ge 10 ]; }
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
 
+# Google's optional monitoring agent: on a VM whose service account may not write logs it floods the serial
+# console with "Permission denied" errors (hiding this script's progress) and uses memory the 1 GB e2-micro needs.
+# Switched off, not removed: `sudo systemctl enable --now google-cloud-ops-agent` turns it back on.
+if systemctl list-unit-files 'google-cloud-ops-agent*' 2>/dev/null | grep -q ops-agent && [ -z "${KEEP_OPS_AGENT:-}" ]; then
+  say "Switching off Google's monitoring agent (not needed; saves memory)"
+  systemctl disable --now 'google-cloud-ops-agent*' >/dev/null 2>&1 || true
+fi
+
 say "System updates and basic tools"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q

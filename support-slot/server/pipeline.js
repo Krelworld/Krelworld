@@ -1,4 +1,5 @@
 // Refresh pipeline: sources → canonical events → artist research → classification → scoring.
+import { scanAlerts } from './alerts.js';
 import { all, get, update, now, getSetting, setSetting, run } from './db.js';
 import { todayBoston, addMonths } from './util.js';
 import { ADAPTERS, adapterEnabled, runAdapter } from './sources/index.js';
@@ -52,10 +53,15 @@ export async function refresh(opts = {}) {
       const n = await researchQueue(opts.researchBudget ?? Number(process.env.RESEARCH_BUDGET || 40));
       log.push(`Researched ${n} artists`);
     }
-    try { const ig = await scanInstagram(); if (ig) log.push(ig); } catch (e) { log.push(`Instagram: ${e.message}`); }
-    try { const rr = await updateRadar(); if (rr) log.push(rr); } catch (e) { log.push(`Radar: ${e.message}`); }
+    // A priority scan (a few high-value sources, between full refreshes) skips Instagram and tour radar.
+    if (!opts.priority) {
+      try { const ig = await scanInstagram(); if (ig) log.push(ig); } catch (e) { log.push(`Instagram: ${e.message}`); }
+      try { const rr = await updateRadar(); if (rr) log.push(rr); } catch (e) { log.push(`Radar: ${e.message}`); }
+    }
     const ev = evaluateAll();
     log.push(`Evaluated ${ev} events in ${Math.round((Date.now() - t0) / 1000)}s`);
+    try { const n = scanAlerts(); if (n) log.push(`${n} new alert${n === 1 ? '' : 's'}`); } catch (e) { log.push(`Alerts: ${e.message}`); }
+    if (opts.priority) { setSetting('last_priority_scan', { at: now(), sources: opts.only, log }); return log; }
     setSetting('last_refresh', { at: now(), log });
     // Everything found by the very first run is the baseline: it is not "newly announced".
     if (!getSetting('baseline_at')) setSetting('baseline_at', now());

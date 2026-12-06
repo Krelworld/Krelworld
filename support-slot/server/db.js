@@ -339,6 +339,21 @@ CREATE TABLE IF NOT EXISTS band_dates (
   notes TEXT,
   created_at TEXT
 );
+-- In-app alerts. key de-duplicates: the same fact never alerts twice.
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY,
+  key TEXT UNIQUE NOT NULL,
+  kind TEXT NOT NULL,             -- new_top | uk_touring | moonshot | rep | tracked_change | no_longer | watchlist | source | follow_up
+  level TEXT DEFAULT 'info',      -- high | info
+  event_id INTEGER,
+  artist_id INTEGER,
+  title TEXT NOT NULL,
+  detail TEXT,
+  created_at TEXT NOT NULL,
+  read_at TEXT,
+  silent INTEGER DEFAULT 0        -- recorded when alerts were first switched on; never shown
+);
+CREATE INDEX IF NOT EXISTS notif_created ON notifications(created_at);
 CREATE INDEX IF NOT EXISTS ep_artist ON event_performers(artist_id);
 CREATE INDEX IF NOT EXISTS ep_event ON event_performers(event_id);
 CREATE INDEX IF NOT EXISTS td_artist ON tour_dates(artist_id, date);

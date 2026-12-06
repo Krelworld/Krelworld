@@ -7,7 +7,7 @@ import { all, get, run, insert, update, now, getSetting, setSetting, DATA_DIR, P
 import { norm, todayBoston, addDays, addMonths, daysBetween } from './util.js';
 import { loadEventContext } from './classify.js';
 import { musicScore, resetScoringCache, stars, connections, familyLabel } from './scoring.js';
-import { routeMain, routeMoonshot, draft, gmailLinks, outreachConflicts, templates, DEFAULT_TEMPLATES, pipelineMaintenance, followUpDate } from './outreach.js';
+import { routeMain, routeMoonshot, draft, gmailLinks, gmailUrl, outreachConflicts, templates, DEFAULT_TEMPLATES, pipelineMaintenance, followUpDate } from './outreach.js';
 import { evaluate, evaluateAll, refresh, isRunning, researchQueue } from './pipeline.js';
 import { bandIndex, warningsFor, toIcs } from './bandcal.js';
 import { findOrCreateArtist, refreshLocality, researchArtist, researchConfidence } from './artists.js';
@@ -16,6 +16,7 @@ import { sourceHealth, MANUAL_SOURCES, ADAPTERS } from './sources/index.js';
 import { applySubmission, acceptSubmission } from './instagram.js';
 import { previewFromUrl, previewFromText, saveManualGig } from './importer.js';
 import { aiEnabled, researchRepresentation } from './ai.js';
+import { scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
 
 const routes = [];
@@ -429,8 +430,26 @@ route('GET', '/api/dashboard', () => {
     top_main: main.filter(e => e.eligibility === 'eligible' && !e.scores.provisional).slice(0, 5),
     top_moonshots: moon.filter(e => e.moonshot?.actionable).slice(0, 4),
     newly: fresh.slice(0, 6),
+    unread_alerts: unreadCount(),
+    alerts: listNotifications({ unread: true, limit: 40 }).sort((a, b) => (a.level === 'high' ? 0 : 1) - (b.level === 'high' ? 0 : 1)).slice(0, 5),
     source_problems: health.filter(h => h.enabled && h.last && h.last.ok === 0).map(h => ({ id: h.id, name: h.name, message: h.last.message })),
   };
+});
+
+// ---------------------------------------------------------------------------------------------
+// Alerts & digest
+
+route('GET', '/api/notifications', ({ q }) => {
+  const items = listNotifications({ unread: q.get('unread') === '1', limit: Math.min(Number(q.get('limit') || 150), 500) });
+  return { unread: unreadCount(), items };
+});
+route('POST', '/api/notifications/read', ({ body }) => { markRead(body.all ? 'all' : (body.ids || []).map(Number)); return { ok: true, unread: unreadCount() }; });
+route('POST', '/api/notifications/scan', () => ({ added: scanAlerts(), unread: unreadCount() }));
+route('GET', '/api/digest', ({ q }) => {
+  const d = digest({ hours: Math.min(Math.max(Number(q.get('hours') || 24), 1), 24 * 14) });
+  // "Email it to myself" opens a Gmail draft with no recipient filled in; nothing is sent by the app.
+  const gmail = gmailUrl({ to: '', subject: `Support Slot digest — ${todayBoston()}`, body: d.text }, 'full');
+  return { ...d, gmail, gmail_long: gmail.length > 1800 };
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -706,7 +725,7 @@ route('PUT', '/api/templates/:key', ({ params, body }) => {
   return templates()[k];
 });
 
-const EDITABLE_SETTINGS = ['spacing_days', 'follow_up_days', 'max_follow_ups', 'gmail_authuser', 'weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
+const EDITABLE_SETTINGS = ['alerts', 'priority_scan', 'spacing_days', 'follow_up_days', 'max_follow_ups', 'gmail_authuser', 'weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
 route('GET', '/api/settings', () => {
   const out = {};
   for (const k of EDITABLE_SETTINGS) {
@@ -714,6 +733,9 @@ route('GET', '/api/settings', () => {
     out[k] = SECRET_KEYS.includes(k) ? { set: !!v, from_env: !!envFor(k), hint: v ? '••••' + String(v).slice(-4) : null } : v;
   }
   out.ics_token = getSetting('ics_token', null);
+  out.alerts = alertSettings(); out.priority_scan = prioritySettings(); out.alert_kinds = ALERT_KINDS;
+  out.last_priority_scan = getSetting('last_priority_scan', null);
+  out.adapters = ADAPTERS.map(a => ({ id: a.id, name: a.name }));
   out.status = {
     ai: aiEnabled(), instagram: instagramConfigured(), ticketmaster: !!(process.env.TICKETMASTER_API_KEY || getSetting('ticketmaster_api_key')),
     lastfm: !!(process.env.LASTFM_API_KEY || getSetting('lastfm_api_key')), password: !!process.env.APP_PASSWORD,
@@ -726,6 +748,14 @@ route('PATCH', '/api/settings', ({ body }) => {
   for (const [k, v] of Object.entries(body)) {
     if (!EDITABLE_SETTINGS.includes(k)) throw new HttpError(400, `Unknown setting ${k}`);
     if (SECRET_KEYS.includes(k) && (v === '' || v == null)) { run('DELETE FROM settings WHERE key = ?', k); continue; }
+    if (k === 'priority_scan') {
+      // More frequent checks stay polite: never more often than every 30 minutes, and only for known sources.
+      const ids = new Set(ADAPTERS.map(a => a.id));
+      setSetting(k, { ...prioritySettings(), ...v, sources: (v.sources || []).filter(x => ids.has(x)), every_min: Math.max(30, Number(v.every_min) || 120),
+        from_hour: Math.min(23, Math.max(0, Number(v.from_hour ?? 8))), to_hour: Math.min(24, Math.max(1, Number(v.to_hour ?? 22))) });
+      continue;
+    }
+    if (k === 'alerts') { setSetting(k, { ...alertSettings(), ...v, kinds: { ...alertSettings().kinds, ...(v.kinds || {}) } }); continue; }
     setSetting(k, v);
     if (['weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds'].includes(k)) rescore = true;
   }

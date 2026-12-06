@@ -14,6 +14,7 @@ import { seed } from './seed.js';
 import { match, HttpError, calendarIcs } from './api.js';
 import { refresh, isRunning } from './pipeline.js';
 import { pipelineMaintenance } from './outreach.js';
+import { scanAlerts, priorityScanDue } from './alerts.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, '..', 'web');
@@ -121,6 +122,7 @@ function bostonHour() { return Number(new Intl.DateTimeFormat('en-US', { timeZon
 let lastSlot = null;
 function tick() {
   try { pipelineMaintenance(); } catch (e) { console.error('pipeline maintenance failed', e); }
+  try { if (!isRunning()) scanAlerts(); } catch (e) { console.error('alert scan failed', e); }
   if (process.env.DISABLE_SCHEDULER) return;
   const hours = getSetting('refresh_hours', [7, 13, 19]) || [];
   const h = bostonHour(); const slot = `${new Date().toISOString().slice(0, 10)}-${h}`;
@@ -133,7 +135,14 @@ function tick() {
   console.log(new Date().toISOString(), 'scheduled refresh starting');
   refresh({ researchBudget: getSetting('research_budget', 40) }).then(log => console.log(log.join('\n'))).catch(e => console.error('scheduled refresh failed', e));
 }
-setInterval(tick, 5 * 60e3).unref();
+function priorityTick() {
+  if (process.env.DISABLE_SCHEDULER || isRunning()) return;
+  const only = priorityScanDue(bostonHour());
+  if (!only) return;
+  console.log(new Date().toISOString(), 'priority scan starting:', only.join(', '));
+  refresh({ only, priority: true, researchBudget: 8 }).then(log => console.log(log.join('\n'))).catch(e => console.error('priority scan failed', e));
+}
+setInterval(() => { tick(); priorityTick(); }, 5 * 60e3).unref();
 setTimeout(tick, 20e3).unref();
 
 // HOST=127.0.0.1 keeps the app off every network interface except this machine (use with `tailscale serve`).

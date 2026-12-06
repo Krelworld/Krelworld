@@ -270,3 +270,10 @@ td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align
 .more-filters > summary { list-style: none; display: inline-flex; }
 .more-filters > summary::-webkit-details-marker { display: none; }
 .conflicts { margin: .4rem 0; }
+
+/* Alerts */
+.bell { position: relative; display: inline-flex; align-items: center; padding: .4rem .55rem; }
+.bell .badge { position: absolute; top: -.15rem; right: -.2rem; font-size: .6rem; }
+.alert.unread .t { font-weight: 600; }
+.alert.unread .k::after { content: ''; display: block; width: .4rem; height: .4rem; border-radius: 50%; background: var(--gold); margin: .2rem auto 0; }
+.alert.high .k { color: var(--gold-2); }

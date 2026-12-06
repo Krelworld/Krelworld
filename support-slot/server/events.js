@@ -255,7 +255,10 @@ function mergeInto(A, B) {
     if (q) { update('event_performers', q.id, { evidence: [...(q.evidence || []), ...(p.evidence || [])], manual: q.manual || p.manual }); run('DELETE FROM event_performers WHERE id = ?', p.id); }
     else run('UPDATE event_performers SET event_id = ? WHERE id = ?', A.id, p.id);
   }
-  for (const t of ['outreach', 'event_changes', 'submissions']) run(`UPDATE ${t} SET event_id = ? WHERE event_id = ?`, A.id, B.id);
+  for (const t of ['outreach', 'event_changes', 'submissions', 'band_dates']) run(`UPDATE ${t} SET event_id = ? WHERE event_id = ?`, A.id, B.id);
+  // Alerts already raised for the duplicate count for the surviving event (no second alert for the same show).
+  run("UPDATE OR IGNORE notifications SET event_id = ?, key = kind || ':' || ? WHERE event_id = ? AND key = kind || ':' || ?", A.id, A.id, B.id, B.id);
+  run("UPDATE notifications SET event_id = ? WHERE event_id = ?", A.id, B.id);
   const patch = {};
   if ((!A.pipeline || A.pipeline === 'discovered') && B.pipeline && B.pipeline !== 'discovered') patch.pipeline = B.pipeline;
   if (!A.notes && B.notes) patch.notes = B.notes;

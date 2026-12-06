@@ -33,6 +33,22 @@ export async function render(el) {
       <label>Hide from review queue when musical fit is below</label><input type="number" data-rmin value="${s.review_min_music ?? 45}">
       <button data-save-thr style="margin-top:.6rem">Save</button></section>
   </div><div class="stack">
+    <section class="panel" data-alerts-panel><h3>Alerts &amp; digest</h3>
+      <label><input type="checkbox" data-al-on ${s.alerts.enabled ? 'checked' : ''}> Alerts on</label>
+      <div class="grid2"><div><label>Alert for Main shows rated at least</label><select data-al-stars>${[3, 4, 5].map(n => `<option value="${n}" ${s.alerts.min_stars === n ? 'selected' : ''}>${n}★</option>`).join('')}</select></div>
+        <div><label>Moonshots: musical fit at least</label><input type="number" min="0" max="100" data-al-moon value="${s.alerts.moonshot_min_music}"></div></div>
+      <label>Count shows as newly announced for (days)</label><input type="number" min="1" max="60" data-al-days value="${s.alerts.new_days}" style="width:6rem">
+      <label style="margin-top:.6rem">Alert me about</label>
+      <div class="stack" style="gap:.15rem">${Object.entries(s.alert_kinds).map(([k, l]) => `<label class="small" style="margin:0"><input type="checkbox" data-al-kind="${k}" ${s.alerts.kinds[k] ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div>
+      <h4 class="eyebrow" style="margin:1rem 0 .3rem">Priority scans</h4>
+      <p class="small muted">Check a few high-value sources more often than the three daily refreshes. Requests stay polite (robots.txt and crawl delays are respected) and never run more often than every 30 minutes.</p>
+      <div class="stack" style="gap:.15rem;max-height:10rem;overflow:auto">${s.adapters.map(a => `<label class="small" style="margin:0"><input type="checkbox" data-pr-src="${a.id}" ${s.priority_scan.sources.includes(a.id) ? 'checked' : ''}> ${esc(a.name)}</label>`).join('')}</div>
+      <div class="grid2"><div><label>Every (minutes)</label><input type="number" min="30" step="15" data-pr-every value="${s.priority_scan.every_min}"></div>
+        <div><label>Between (Boston hours)</label><div class="row"><input type="number" min="0" max="23" data-pr-from value="${s.priority_scan.from_hour}" style="width:4.5rem">–<input type="number" min="1" max="24" data-pr-to value="${s.priority_scan.to_hour}" style="width:4.5rem"></div></div></div>
+      <div class="small faint">${s.last_priority_scan ? `Last priority scan ${esc(ago(s.last_priority_scan.at))}.` : 'No priority scan yet.'}</div>
+      <p class="small muted" style="margin-top:.6rem">Alerts appear under the bell. Email: the digest page can open a Gmail draft to yourself — nothing is sent automatically. Phone notifications: see the note on the Alerts page.</p>
+      <button data-save-alerts style="margin-top:.4rem">Save</button>
+    </section>
     <section class="panel"><h3>Calendar</h3>
       <label>Warn when two Boston-area gigs are fewer than this many days apart</label><div class="row"><input type="number" min="0" data-spacing value="${s.spacing_days ?? 10}" style="width:6rem"><button data-save-spacing>Save</button></div>
       <div class="small faint">0 turns the warning off. Shows are never excluded for this — only flagged.</div>
@@ -77,6 +93,14 @@ export async function render(el) {
   </div></div>`;
 
   const patch = (body, msg = 'Saved') => api('/settings', { method: 'PATCH', body }).then(() => { toast(msg); render(el); }).catch(fail);
+  el.querySelector('[data-save-alerts]').onclick = () => {
+    const q = x => el.querySelector(x);
+    patch({
+      alerts: { enabled: q('[data-al-on]').checked, min_stars: +q('[data-al-stars]').value, moonshot_min_music: +q('[data-al-moon]').value || 0, new_days: Math.max(1, +q('[data-al-days]').value || 14),
+        kinds: Object.fromEntries([...el.querySelectorAll('[data-al-kind]')].map(c => [c.dataset.alKind, c.checked])) },
+      priority_scan: { sources: [...el.querySelectorAll('[data-pr-src]:checked')].map(c => c.dataset.prSrc), every_min: +q('[data-pr-every]').value, from_hour: +q('[data-pr-from]').value, to_hour: +q('[data-pr-to]').value },
+    });
+  };
   el.querySelector('[data-save-spacing]').onclick = () => patch({ spacing_days: Math.max(0, +el.querySelector('[data-spacing]').value || 0) }, 'Saved — shows re-checked');
   el.querySelector('[data-copy-ics]')?.addEventListener('click', () => copy(el.querySelector('[data-ics]').value));
   el.querySelectorAll('[data-ics-new]').forEach(b => b.onclick = () => api('/calendar/token', { method: 'POST', body: {} }).then(() => { toast('New link created — the old one no longer works'); render(el); }).catch(fail));

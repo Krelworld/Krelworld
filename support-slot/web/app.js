@@ -3,6 +3,7 @@ import { $, esc, api, sheet, toast, fail } from './lib.js';
 
 export const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', ico: '◆', group: 'Today' },
+  { id: 'alerts', label: 'Alerts & Digest', short: 'Alerts', ico: '◉', group: 'Today' },
   { id: 'main', label: 'Main Opportunities', short: 'Main', ico: '★', group: 'Discover' },
   { id: 'moonshots', label: 'Moonshots', ico: '☾', group: 'Discover' },
   { id: 'new', label: 'Newly Announced', short: 'New', ico: '✦', group: 'Discover' },
@@ -20,7 +21,7 @@ export const SECTIONS = [
 const TABS = ['dashboard', 'main', 'moonshots', 'new'];
 
 const VIEWS = {
-  dashboard: () => import('./views/dashboard.js'),
+  dashboard: () => import('./views/dashboard.js'), alerts: () => import('./views/alerts.js'),
   main: () => import('./views/lists.js'), moonshots: () => import('./views/lists.js'), new: () => import('./views/lists.js'),
   shortlist: () => import('./views/lists.js'), review: () => import('./views/lists.js'),
   radar: () => import('./views/radar.js'), calendar: () => import('./views/calendar.js'), pipeline: () => import('./views/pipeline.js'),
@@ -41,6 +42,7 @@ function shell() {
     <header class="topbar">
       <a class="brand mobile-only" href="#/dashboard"><img src="/icons/icon-192.png" alt=""><span>Support Slot<span class="sub">Viruette</span></span></a>
       <span class="spacer"></span>
+      <a class="btn btn-ghost bell" href="#/alerts" aria-label="Alerts" title="Alerts"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge hidden" data-bell-count></span></a>
       <button class="btn-ghost" data-global="search" aria-label="Search">⌕ <span class="small">Search</span></button>
       <button class="btn-ghost" data-global="addgig" title="Import a gig from a link, a pasted description, or type one in">＋ <span class="small">Add gig</span></button>
       <button class="btn-ghost" data-global="submit" title="Paste an Instagram post or upload a poster">◫ <span class="small">Post / poster</span></button>
@@ -111,8 +113,9 @@ export const rerender = render;
 export async function refreshCounts() {
   try {
     const d = await api('/dashboard');
-    counts = { review: d.metrics.review, new: d.metrics.new_7d, shortlist: d.metrics.shortlisted, pipeline: d.metrics.follow_ups_due || 0 };
+    counts = { alerts: d.unread_alerts, review: d.metrics.review, new: d.metrics.new_7d, shortlist: d.metrics.shortlisted, pipeline: d.metrics.follow_ups_due || 0 };
     document.querySelectorAll('[data-count]').forEach(b => { const n = counts[b.dataset.count]; b.textContent = n || ''; b.classList.toggle('hidden', !n); });
+    document.querySelectorAll('[data-bell-count]').forEach(b => { const n = d.unread_alerts; b.textContent = n > 99 ? '99+' : n || ''; b.classList.toggle('hidden', !n); });
     return d;
   } catch { return null; }
 }

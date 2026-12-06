@@ -24,6 +24,26 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - Default weights are music 40, slot 20, promoter 15, venue 10, UK/Irish 10 and timing 5. All weights and the star thresholds (90/75/60/40) are adjustable.
   - Unknown information counts as neutral and is flagged. A show whose musical fit has not been researched is marked **unrated**, never given stars.
   - Scores are judgement aids, not probabilities.
+- **Alerts & Digest** (the bell):
+  - Alerts are raised after every refresh for:
+    - new 4–5★ Main shows and promising Moonshots;
+    - newly announced UK touring acts;
+    - newly found agents or managers;
+    - watchlisted artists announcing Boston dates;
+    - follow-ups falling due;
+    - sources failing twice in a row.
+  - Any change to a show you've shortlisted or contacted also alerts: added or removed acts, local support, date, venue, status or promoter. Changes to one show are grouped into one alert.
+  - A show that was alerted and then stops qualifying is reported once. It leaves the active feed but keeps its history.
+  - Each fact alerts once, and one show never alerts twice for the same thing; merged duplicate listings keep a single alert.
+  - When alerts are first switched on, everything that already qualifies is recorded silently, so the first day is not a flood.
+  - Thresholds (minimum stars, Moonshot musical fit, how long counts as "new") and every alert type can be changed in Settings.
+  - **Daily digest:** the same items for the last 24 hours, 3 days or 7 days, grouped by the categories in the brief, plus follow-ups due in the next 3 days. *Copy digest* gives plain text. *Email it to myself* opens a Gmail draft for you to send; the app never sends email.
+  - **Phone notifications:** investigated but not built yet. Web Push works for Home Screen web apps on iOS 16.4+ over HTTPS (which Tailscale serve provides) and costs nothing. It is the natural next step if the bell isn't enough.
+- **Priority scans**:
+  - Get To The Gig and Crystal Ballroom are re-checked every 2 hours between 8:00 and 22:00 (Boston time), between the three full refreshes.
+  - Priority scans skip Instagram and tour radar and research at most 8 new artists.
+  - A source that answered with a bot check or refusal is not retried any sooner than the normal schedule.
+  - Sources, interval (minimum 30 minutes) and hours are set in Settings.
 
 ## Quick start (local)
 

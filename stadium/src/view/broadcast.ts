@@ -116,6 +116,8 @@ export class Broadcast {
     if (p && GOAL.test(p.key)) return;
     const last = this.storyLast.get(k);
     if (!last || now - last.at > 25000) return;
+    // (Never back from a newer beat to an older one's line: the burgers' reply over the blast. Stage 4.)
+    for (const o of this.storyLast.values()) if (o.at > last.at) return;
     this.forceKey = k;
     try { this.hear(last.e, w, now, this.speed, true, true); } finally { this.forceKey = ""; }
     if (this.plan?.key === k) this.hold(this.plan, now, ms);

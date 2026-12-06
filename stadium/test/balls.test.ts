@@ -51,7 +51,8 @@ const landing = (m: MatchState) => { const d1 = dirOf(m, 1); return { x: -(HL - 
 
 test("an untouched match is the same match", () => {
   // Recorded from the code as it was before any of WP5 went in (b re-recorded 5 Dec: the written matches moved its dice; c the same day, the new commentary bank).
-  const want: Record<string, [number[], number, string]> = { a: [[0, 0], 28592, "8e9f1ff1a275"], b: [[1, 0], 22646, "a904131ec923"], c: [[1, 0], 15442, "df9536892420"] };
+  // (All three hashes re-recorded 6 Dec: the state carries more since the story went in; scores and lengths unchanged.)
+  const want: Record<string, [number[], number, string]> = { a: [[0, 0], 28592, "1a7fe2d4760d"], b: [[1, 0], 22646, "44a4e5848916"], c: [[1, 0], 15442, "8016eb7c7019"] };
   for (const seed of ["a", "b", "c"]) {
     const { w, m } = match(seed);
     until(w, () => m.phase === "finished");

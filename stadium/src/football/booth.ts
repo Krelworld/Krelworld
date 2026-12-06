@@ -158,8 +158,10 @@ export class Booth {
     if (STORY_LINE.test(c.key)) {
       this.storyAt = now;
       if (STORY_BIG_LINE.test(c.key)) {
-        this.queue = this.queue.filter((q) => STORY_LINE.test(q.key) || /^match_/.test(q.key));
-        if (this.loading && !STORY_LINE.test(this.loading.cue.key)) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
+        // (And a lesser beat's reply still waiting goes too: "Listen to their manager" over the blast. Stage 4.)
+        const base = (k: string) => k.replace(/@.*$/, ""), stale = (k: string) => STORY_LINE.test(k) && !STORY_BIG_LINE.test(k) && base(k) !== base(c.key);
+        this.queue = this.queue.filter((q) => (STORY_LINE.test(q.key) && !stale(q.key)) || /^match_/.test(q.key));
+        if (this.loading && (!STORY_LINE.test(this.loading.cue.key) || stale(this.loading.cue.key))) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
         if (this.cur && !STORY_LINE.test(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
       }
     } else if (c.rank <= 4 && now - this.storyAt < STORY_HOLD) { this.log.push({ ...entry, dropped: "held" }); return; }

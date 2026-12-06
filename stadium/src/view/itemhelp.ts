@@ -21,7 +21,7 @@ export const ITEM_TIPS: Record<string, string> = {
   bicycle: "Faster than walking. Leave it and anyone can have it.",
   wallet: "Somebody's. Lionel at Cash Kings gives a few quid for it.",
   laxative: "In a drink, a pie, or the ref's tea. Then wait.",
-  powder: "Down England's pipe at the drinks machine: wired and out for blood. Or slip it in someone's pocket and grass them up.",
+  powder: "Down England's pipe at the drinks machine: wired and out for blood. Or plant it on someone and grass them up.",
   mdma: "Down Portugal's pipe at the drinks machine: they go soft and loved up.",
   radio: "Talk like a steward. Send them all the wrong way.",
   brick: "Through a window. Or someone's head.",

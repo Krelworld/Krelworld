@@ -39,7 +39,7 @@ export function storyPose(s: WorldState, a: Actor, key: string, di: number, fram
       // Down on his hands and knees at the body, face in it: the eat sheet, the drop and then the last frames over and over.
       if (!has("eat")) return { tex: `${key}-rot`, frame: toO, angle: 58 * Math.cos(a.facing) };
       const n = frames(`${key}-eat`), loop = Math.min(4, n - 1), drop = n - loop, t = Math.floor((now + off) / 110);
-      const since = Math.max(0, tick - (p.until - 8 * 60));
+      const since = Math.max(0, tick - (p.until - 14 * 60)); // (story.ts: fourteen seconds at it)
       const f = since < drop * 6 ? Math.floor(since / 6) : drop + [0, 1, 2, 3, 2, 1][t % 6] % loop;
       return { tex: `${key}-eat`, frame: toO * n + Math.min(n - 1, f) };
     }

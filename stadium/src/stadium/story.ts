@@ -158,7 +158,7 @@ export function storyMods(w: World, mods: MatchMods | null): MatchMods | null {
   return out;
 }
 
-const LIMIT: Record<StoryBeat, number> = { whistle2: 30, pleas: 9, mutiny: 30, burgers: 12, flash: 14, brains: 10, hugs: 8, dance: 8, comeout: 24, couple: 22, invader: 16 };
+const LIMIT: Record<StoryBeat, number> = { whistle2: 30, pleas: 9, mutiny: 30, burgers: 12, flash: 14, brains: 16, hugs: 8, dance: 8, comeout: 32, couple: 22, invader: 16 };
 const GAP: Record<StoryBeat, number> = { whistle2: 6, pleas: 3, mutiny: 6, burgers: 6, flash: 5, brains: 4, hugs: 8, dance: 8, comeout: 6, couple: 6, invader: 4 };
 /** In order of who goes first when two are ready at once: a story already begun goes on before a new one starts (film,
  *  5 Dec: the hug, then the dance and the kiss lost every turn to invaders and brains until Portugal had run off). */
@@ -276,7 +276,8 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
       const dx = a.x - v.x, dy = a.y - v.y, dd = Math.hypot(dx, dy) || 1;
       // (On the far side of the body from the camera, so the body is seen in front of him: in front, he hid it and was a man
       // checking a pulse. Critic, 5 Dec.)
-      pose(w, a, "eat", 8, { x: v.x + Math.sign(dx || 1) * 0.2, y: v.y - 0.6 }, v.id);
+      // (Fourteen seconds, not eight: both lines are nine, and he had got up and gone before "he's having his brains". Film, 6 Dec.)
+      pose(w, a, "eat", 14, { x: v.x + Math.sign(dx || 1) * 0.2, y: v.y - 0.6 }, v.id);
       x.by = a.id; x.on = v.id;
       w.bus.emit({ type: "story_brains", t: tick, by: a.id, on: v.id, team: a.fb!.team, x: v.x, y: v.y });
       return true;
@@ -400,7 +401,7 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
     case "hugs": case "dance": return !posed(x.men);
     case "comeout": {
       const [a, b] = (x.men ?? []).map((id) => s.actors[id]);
-      if (n === 0 && a && b && ((Math.hypot(a.x, a.y) < 1.2 && Math.hypot(b.x, b.y) < 1.2) || age >= 12)) {
+      if (n === 0 && a && b && ((Math.hypot(a.x, a.y) < 1.2 && Math.hypot(b.x, b.y) < 1.2) || age >= 20)) {  // (12 s was too short: "they've kissed" over two men still walking there. Film, 6 Dec.)
         w.bus.emit({ type: "story_comeout", t: tick, by: a.id, on: b.id, team: a.fb!.team, x: 0, y: 0 });
         x.n = 1;
       }

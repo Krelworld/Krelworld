@@ -2597,6 +2597,8 @@ export class StadiumScene extends Phaser.Scene {
   flashAt = new Map<string, number>();
   /** When each manager went down on his knees (story_pleas), and when each man set off for his burger (story_burgers_go). */
   pleadAt = new Map<string, number>();
+  /** When he got to the touchline and went down (the plead plays from there, not from when he set off). */
+  pleadDown = new Map<string, number>();
   burgerMen = new Map<string, number>();
   /** The whole ground booing (a kiss in the centre circle) until this time: the jeering faces in the crowd's atlas. */
   crowdBooUntil = 0;
@@ -3479,7 +3481,7 @@ export class StadiumScene extends Phaser.Scene {
       // One bounce, then it lies (on its side: the pictures are drawn lying), with a little of its blood under it.
       if (!l.bounced && l.vz < -3) { l.bounced = true; l.vz *= -0.3; l.vx *= 0.45; l.vy *= 0.45; l.spin *= 0.5; continue; }
       l.down = true; l.r = Math.round(l.r / 2) * 2;
-      this.pools.push({ x: l.x, y: l.y, r: 0.08, max: 0.4, grow: 0.5 });
+      this.pools.push({ x: l.x, y: l.y, r: 0.06, max: 0.22, grow: 0.4 }); // (Smaller than the piece: a pool bigger than it made every limb a red mound. Critic, Stage 4.)
     }
     const g = this.decalG;
     if (this.decals > 1500) { g.clear(); this.decals = 0; }
@@ -5653,10 +5655,20 @@ export class StadiumScene extends Phaser.Scene {
     // (Or at something that isn't football, stadium/story.ts: a body, a hug, a dance, his shorts down, the couple. storyView.ts.)
     // (A manager on his knees, begging; two men off up the tunnel eating a burger each. Stage 4.)
     const plead = this.pleadAt.get(a.id), burger = this.burgerMen.get(a.id);
+    if (plead !== undefined && Math.hypot(a.vx, a.vy) >= 0.3) this.pleadDown.delete(a.id);
     const pose: (Pose & { dy?: number }) | null = (a.fb?.pose ? storyPose(this.s, a, key, di, (k) => this.frames(k), has) : null)
       ?? (a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null)
-      ?? (plead !== undefined && now - plead < 7500 ? pleadPose(key, di, now - plead, (k) => this.frames(k), has) : null)
+      ?? (plead !== undefined && now - plead < 9000 && Math.hypot(a.vx, a.vy) < 0.3 ? pleadPose(key, di, now - (this.pleadDown.get(a.id) ?? (this.pleadDown.set(a.id, now), now)), (k) => this.frames(k), has) : null)
       ?? (burger !== undefined && now - burger < 15000 && a.fb?.status === "playing" ? burgerWalk(key, di, (k) => this.frames(k), has, hash(a.id) % 997) : null);
+    // A kiss or a hug: face to face across the screen, whatever way round the camera has them, and close enough to
+    // touch. (Critic, Stage 4: from the side stand they read as one man behind the other, both facing the same way.)
+    let pdx = 0;
+    const fp = a.fb?.pose, mate = pose && fp && (fp.kind === "kiss" || fp.kind === "hug") && fp.with ? this.s.actors[fp.with] : undefined;
+    if (pose && mate && pose.tex.endsWith(`-${fp!.kind}`)) {
+      const n = this.frames(pose.tex), me = P.sx(a.x, a.y), it = P.sx(mate.x, mate.y), left = me < it || (me === it && a.id < mate.id);
+      pose.frame = (left ? 2 : 6) * n + (pose.frame % n);
+      pdx = (me + it) / 2 - me + (left ? -1 : 1) * (fp!.kind === "kiss" ? 0.26 : 0.2) * P.S;
+    }
     if (pose) { sp.setTexture(pose.tex, pose.frame); if (pose.angle) sp.setAngle(pose.angle); }
     else if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.
@@ -5739,7 +5751,7 @@ export class StadiumScene extends Phaser.Scene {
       sp.setCrop(0, 0, CELL, 52);
       sp.setPosition(x, y + (FEET - 52) * scale * 0.8);
     } else if (pose?.crop) { sp.setCrop(0, 0, CELL, pose.crop); sp.setPosition(x, y + (FEET - pose.crop) * scale * 0.8); } // (a knee slide: on his knees)
-    else { sp.setCrop(); sp.setPosition(x + lx, y + ly + (pose?.dy ?? 0) * scale); }
+    else { sp.setCrop(); sp.setPosition(x + lx + pdx, y + ly + (pose?.dy ?? 0) * scale); }
     if (!a.seated && this.relevant.has(a.id)) this.rim(a.id, sp, depth);
   }
   /** Background crowd (the report: lower-detail silhouettes, compressed palette): an ordinary fan who's no

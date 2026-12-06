@@ -37,7 +37,7 @@ interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: num
 /** The run-up is given up on after this long with no blow (he gives it up himself after six seconds, ai.ts). */
 /** The story's beats (stadium/story.ts), and those the speed comes down for. */
 const STORY = /^(anarchy|pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs)$/;
-const STORY_BIG = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|comeout|couple|gibs|invader_shot)$/;
+const STORY_BIG = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|dance|comeout|couple|gibs|invader_shot)$/;
 const STORY_SLOW = /^(mutiny|burgers|flash|brains|comeout|couple|invader_shot|gibs)$/;
 const RUN_MS = 6200;
 /** Pulling back from a shot; then the ball's picture widening out from the middle width. */
@@ -347,12 +347,12 @@ export class Broadcast {
       else if (k === "mutiny") parts.push({ who: id(e.on), span: 11, ms: 7000 });
       else if (k === "mutiny_done") parts.push({ who: id(e.on), span: 9, ms: 3500 });
       else if (k === "burgers") parts.push({ who: id(e.by), span: 12, ms: 4200 });
-      else if (k === "burgers_go") parts.push({ who, span: 15, ms: 4000 });
+      else if (k === "burgers_go") parts.push({ who, span: 9, ms: 4500 });
       else if (k === "flash") parts.push({ who, span: 7, ms: 5000 });
       else if (k === "flash_card") parts.push({ who, span: 9, ms: 3000 });
       else if (k === "brains") parts.push({ who, span: 7, ms: 6000 });
       else if (k === "hugs") parts.push({ who, span: 8, ms: 3600 });
-      else if (k === "dance") parts.push({ who, span: 10, ms: 4000 });
+      else if (k === "dance") parts.push({ who, span: 8, ms: 4500 }); // (Close: from the wide shot it was a red smudge. Critic, Stage 4.)
       // The kiss, then the stand booing it: the boos are the joke (owner, 5 Dec), and the critic never saw them.
       else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 8, ms: 5200 }, { at: { x: 0, y: -(HW + 5) }, span: 21, ms: 2800 });
       else if (k === "couple") parts.push({ who, span: 7, ms: 7000 });

@@ -17,7 +17,7 @@ export interface StoryHost {
   crowdUpUntil: number; crowdUpSide: "home" | "away" | "all"; crowdJump: number;
   distTo(x: number, y: number): number;
   flashAt: Map<string, number>;
-  pleadAt: Map<string, number>; burgerMen: Map<string, number>; crowdBooUntil: number;
+  pleadAt: Map<string, number>; pleadDown: Map<string, number>; burgerMen: Map<string, number>; crowdBooUntil: number;
   /** Throw a piece of a man (an arm, a leg, the head...) from x, y: the PixelLab gibs, flying and landing. */
   limb(x: number, y: number, kind: "arm" | "leg" | "head" | "torso" | "guts", variant: number, speed: number): boolean;
 }
@@ -123,7 +123,7 @@ export function storyEvent(h: StoryHost, e: { [k: string]: any }): void {
   switch (e.type) {
     case "story_burgers": a.play("whistle", 0.7, { minGap: 1 }); break;
     case "story_burgers_go": a.play("crowd_jeer", 0.6, { minGap: 2 }); for (const id of e.men ?? []) h.burgerMen.set(id, now); h.crowdBooUntil = Math.max(h.crowdBooUntil, now + 3500); break;
-    case "story_pleas": if (e.by) h.pleadAt.set(e.by, now); break;
+    case "story_pleas": if (e.by) { h.pleadAt.set(e.by, now); h.pleadDown.delete(e.by); } break;
     case "story_flash": a.play("crowd_ooh", 0.8, { minGap: 2 }); setTimeout(() => a.play("crowd_jeer", 0.5, { minGap: 2 }), 1400); up(4000); break;
     case "story_brains": {
       // The crowd sees what he's at; and the eating, close to.

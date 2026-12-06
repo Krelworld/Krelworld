@@ -213,7 +213,9 @@ function mutineers(w: World): Actor[] {
 function couple(w: World): [Actor, Actor] | null {
   const e = outfield(w, 0), p = outfield(w, 1);
   const a = e.find((o) => surname(o) === COUPLE[0]) ?? e[e.length - 1], b = p.find((o) => surname(o) === COUPLE[1]) ?? p[p.length - 1];
-  return a && b ? [a, b] : null;
+  // (Both on their feet: two men floored in a brawl read as two injured men, not a couple. Critic, Stage 4.)
+  const t = w.state.tick;
+  return a && b && a.downUntil <= t && b.downUntil <= t ? [a, b] : null;
 }
 /** Two of them close together, for a hug. */
 function pairOf(men: Actor[]): [Actor, Actor] | null {
@@ -233,7 +235,15 @@ function start(w: World, x: StoryState, b: StoryBeat): boolean {
       w.bus.emit({ type: "story_whistle2", t: tick, by: a.id, ref: m.officials.referee });
       return true;
     }
-    case "pleas": if (!mg) return false; w.bus.emit({ type: "story_pleas", t: tick, by: mg.id, kind: x.lastBall }); return true;
+    case "pleas": {
+      if (!mg) return false;
+      // Out of the dugout and down on his knees on the grass by the touchline, in front of the boards, where he stays (and
+      // where they come for him). (Behind the board he was a man from the waist up wringing his hands. Critic, Stage 4.)
+      const spot = { x: mg.x, y: -HW - 0.8 };
+      goTo(mg, spot.x, spot.y); if (mg.npc) mg.npc.post = spot;
+      w.bus.emit({ type: "story_pleas", t: tick, by: mg.id, kind: x.lastBall, x: spot.x, y: spot.y });
+      return true;
+    }
     case "mutiny": {
       if (!mg) return false;
       const men = mutineers(w);

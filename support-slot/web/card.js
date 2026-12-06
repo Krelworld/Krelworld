@@ -37,7 +37,7 @@ export function cardHtml(e, { open = false } = {}) {
     e.category === 'moonshot' && e.moonshot ? chip(MOON[e.moonshot.class] || e.moonshot.class, e.moonshot.actionable ? 'gold' : 'blue') : chip(lu[0], lu[1]),
     e.bill_type && e.bill_type !== 'unknown' ? chip(e.bill_type === 'touring' ? 'Touring bill' : 'Local bill') : '',
     e.status && e.status !== 'scheduled' ? chip(e.status.replace('_', ' '), e.status === 'cancelled' ? 'red' : 'amber') : '',
-    e.pipeline && !['new', 'dismissed'].includes(e.pipeline) ? chip(PIPE_LABEL[e.pipeline], 'gold') : '',
+    e.pipeline && !['discovered', 'dismissed'].includes(e.pipeline) ? chip(PIPE_LABEL[e.pipeline], 'gold') : '',
     e.overridden ? chip('Manual override', 'gold') : '',
     e.needs_review ? chip('Needs review', 'amber') : '',
   ].join('');
@@ -149,7 +149,7 @@ export async function runAction(act, id, btn, { onChange, card } = {}) {
   if (act === 'shortlist') {
     const d = await loadDetail(id);
     const on = d.pipeline !== 'shortlisted';
-    await api(`/events/${id}`, { method: 'PATCH', body: { pipeline: on ? 'shortlisted' : 'new' } });
+    await api(`/events/${id}`, { method: 'PATCH', body: { pipeline: on ? 'shortlisted' : 'discovered' } });
     toast(on ? 'Added to shortlist' : 'Removed from shortlist');
   } else if (act === 'dismiss') {
     const d = await loadDetail(id);
@@ -163,9 +163,7 @@ export async function runAction(act, id, btn, { onChange, card } = {}) {
   } else if (act === 'gmail') {
     const d = await loadDetail(id);
     if (!d.draft) return toast('No draft for this event type', 'err');
-    if (!d.draft.to) toast('No verified email address — add the recipient in Gmail');
-    window.open(d.draft.gmail, '_blank', 'noopener');
-    return;
+    return openGmail(d.draft, 'full');
   } else if (act === 'contacted') {
     const d = await loadDetail(id);
     return contactedSheet(d, onChange);
@@ -180,21 +178,46 @@ export async function runAction(act, id, btn, { onChange, card } = {}) {
   onChange?.(id);
 }
 
+const blocking = dr => (dr?.conflicts || []).filter(c => c.level === 'block');
+export const conflictHtml = list => list?.length ? `<div class="conflicts">${list.map(c => `<p class="small ${c.level === 'block' ? 'loc-unknown' : 'muted'}">${c.level === 'block' ? '⚠ ' : 'ℹ '}${esc(c.text)}</p>`).join('')}</div>` : '';
+
+/** Open Gmail compose. Never records the message as sent — that is "Mark contacted". */
+export async function openGmail(dr, mode = 'full') {
+  if (blocking(dr).length && !confirm(`${blocking(dr).map(c => c.text).join('\n')}\n\nOpen a new message anyway?`)) return;
+  let url = mode === 'full' ? dr.gmail : dr.gmail_recipient;
+  if (mode === 'full' && dr.gmail_long) {
+    await copy(`${dr.body}`);
+    url = dr.gmail_recipient;
+    toast('Message is long for a link — opened Gmail with the recipient only and copied the message. Paste it in.');
+  } else if (!dr.to) toast('No verified email address — add the recipient in Gmail');
+  if (mode === 'recipient') { await copy(dr.body); toast('Opened Gmail with the recipient; message copied — paste it in.'); }
+  window.open(url, '_blank', 'noopener');
+}
+
 export function contactedSheet(d, onChange) {
   const r = d.route?.primary || {};
   const draft = d.draft || {};
   sheet('Mark as contacted', `<form>
-    <div class="grid2"><div><label>Name</label><input name="to_name" value="${attr(r.name || '')}"></div><div><label>Email / handle</label><input name="to_email" value="${attr(draft.to || r.email || '')}"></div></div>
+    <p class="small muted">Record this only once the message has actually gone out.</p>
+    ${conflictHtml(draft.conflicts)}
+    <div class="grid2"><div><label>Name</label><input name="to_name" value="${attr(draft.to_name || r.name || '')}"></div><div><label>Email / handle</label><input name="to_email" value="${attr(draft.to || r.email || '')}"></div></div>
+    <div class="grid2"><div><label>Organisation</label><input name="org" value="${attr(r.org || '')}"></div><div><label>Role</label><input name="role" value="${attr((r.role || '').replace(/_/g, ' '))}"></div></div>
     <div class="grid2"><div><label>Channel</label><select name="channel"><option value="email">Email</option><option value="instagram_dm">Instagram DM</option><option value="phone">Phone</option><option value="in_person">In person</option><option value="form">Web form</option></select></div>
-    <div><label>Follow up on</label><input type="date" name="follow_up_at" value="${new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)}"></div></div>
+    <div><label>Follow up on</label><input type="date" name="follow_up_at" placeholder="default"><div class="small faint">Blank = your default follow-up interval</div></div></div>
     <label>Subject</label><input name="subject" value="${attr(draft.subject || '')}">
     <label>Notes</label><textarea name="notes" placeholder="Anything worth remembering"></textarea>
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button type="button" data-close>Cancel</button><button class="btn-gold">Save</button></div></form>`, {
     onMount: (b, close) => b.querySelector('form').onsubmit = async e => {
       e.preventDefault();
-      const f = formData(e.target);
+      const f = formData(e.target); if (!f.follow_up_at) delete f.follow_up_at;
+      const body = { ...f, role: f.role ? f.role.replace(/ /g, '_') : null, contact_id: r.id || null, body: draft.body || null, template: draft.template || null, status: 'sent', ...(draft.fan_available ? { fan_confirmed: !!draft.fan } : {}) };
       try {
-        await api(`/events/${d.id}/outreach`, { method: 'POST', body: { ...f, contact_id: r.id || null, body: draft.body || null, status: 'sent' } });
+        try { await api(`/events/${d.id}/outreach`, { method: 'POST', body }); }
+        catch (err) {
+          if (err.status !== 409) throw err;
+          if (!confirm(`${err.message}\n\nRecord this as a separate contact anyway?`)) return;
+          await api(`/events/${d.id}/outreach`, { method: 'POST', body: { ...body, confirm_duplicate: true } });
+        }
         toast('Outreach recorded — follow-up reminder set'); close(); detailCache.delete(d.id); onChange?.(d.id);
       } catch (err) { fail(err); }
     },

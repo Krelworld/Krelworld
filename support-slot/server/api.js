@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { all, get, run, insert, update, now, getSetting, setSetting, DATA_DIR } from './db.js';
+import { all, get, run, insert, update, now, getSetting, setSetting, DATA_DIR, PIPELINE } from './db.js';
 import { norm, todayBoston, addDays, addMonths, daysBetween } from './util.js';
 import { loadEventContext } from './classify.js';
 import { musicScore, resetScoringCache, stars, connections, familyLabel } from './scoring.js';
-import { routeMain, routeMoonshot, draft, gmailUrl } from './outreach.js';
+import { routeMain, routeMoonshot, draft, gmailLinks, outreachConflicts, templates, DEFAULT_TEMPLATES, pipelineMaintenance, followUpDate } from './outreach.js';
 import { evaluate, evaluateAll, refresh, isRunning, researchQueue } from './pipeline.js';
 import { findOrCreateArtist, refreshLocality, researchArtist, researchConfidence } from './artists.js';
 import { logChange } from './events.js';
@@ -120,7 +120,8 @@ function listEvents(listName, q) {
   switch (listName) {
     case 'main':
       rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category = 'main'`, today);
-      if (!q.get('status')) rows = rows.filter(r => ['eligible', 'investigate', 'override'].includes(r.eligibility?.status) || (r.eligibility?.override && r.eligibility?.status !== 'excluded'));
+      // Default: eligible shows only. Uncertain bills live in the Review Queue (or ?status=eligible,investigate).
+      if (!q.get('status')) rows = rows.filter(r => r.eligibility?.status === 'eligible');
       break;
     case 'moonshot':
       rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category = 'moonshot'`, today);
@@ -137,7 +138,7 @@ function listEvents(listName, q) {
     case 'shortlist':
       rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND pipeline = 'shortlisted'`, today); defaultSort = 'date'; break;
     case 'pipeline':
-      rows = all(`SELECT * FROM events WHERE pipeline NOT IN ('new','dismissed') AND date >= ?`, addDays(today, -60)); defaultSort = 'date'; break;
+      rows = all(`SELECT * FROM events WHERE pipeline NOT IN ('discovered','dismissed') AND date >= ?`, addDays(today, -60)); defaultSort = 'date'; break;
     case 'review':
       rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category IN ('main','moonshot') AND dismissed = 0 AND kind = 'music' AND (needs_manual_review = 1 OR json_extract(eligibility,'$.status') = 'investigate')`, today);
       { // Not worth investigating a bill whose (researched) musical fit is clearly poor — unless sources conflict.
@@ -168,7 +169,7 @@ function artistFull(id) {
   return { ...a, music: m, music_stars: stars(m.score), connections: connections(a), watch: !!get('SELECT id FROM watchlist WHERE artist_id = ?', id) };
 }
 
-route('GET', '/api/events/:id', ({ params }) => {
+route('GET', '/api/events/:id', ({ params, q }) => {
   const id = +params.id;
   const ev = need(get('SELECT * FROM events WHERE id = ?', id));
   const ctx = loadEventContext(id);
@@ -180,7 +181,12 @@ route('GET', '/api/events/:id', ({ params }) => {
   const cls = ev.eligibility || {};
   if (ev.category === 'main') routeInfo = routeMain(ev);
   else if (ev.category === 'moonshot') routeInfo = routeMoonshot(ev, cls.headliner ? get('SELECT * FROM artists WHERE id = ?', cls.headliner.artist_id) : null, ctx.venue);
-  if (routeInfo) { msg = draft(ev, cls, routeInfo, ev.category === 'moonshot' ? 'moonshot' : 'main'); msg.gmail = gmailUrl(msg); }
+  if (routeInfo) {
+    const fan = q.get('fan') == null ? undefined : q.get('fan') === '1';
+    msg = draft(ev, cls, routeInfo, ev.category === 'moonshot' ? 'moonshot' : 'main', { template: q.get('template') || undefined, fan });
+    Object.assign(msg, gmailLinks(msg));
+    msg.conflicts = outreachConflicts(id, { contact_id: routeInfo.primary?.id, to_email: msg.to });
+  }
   const promoter = ev.promoter_slug ? get('SELECT * FROM promoters WHERE slug = ?', ev.promoter_slug) : null;
   return {
     ...s, event: ev, venue_detail: ctx.venue, promoter, performers, removed_performers: removed,
@@ -195,7 +201,7 @@ route('PATCH', '/api/events/:id', ({ params, body }) => {
   const id = +params.id; const ev = need(get('SELECT * FROM events WHERE id = ?', id));
   const patch = {};
   for (const k of EVENT_PATCH) if (k in body) patch[k] = body[k];
-  if ('dismissed' in body) { patch.dismissed = body.dismissed ? 1 : 0; if (body.dismissed) patch.pipeline = 'dismissed'; else if (ev.pipeline === 'dismissed') patch.pipeline = 'new'; }
+  if ('dismissed' in body) { patch.dismissed = body.dismissed ? 1 : 0; if (body.dismissed) patch.pipeline = 'dismissed'; else if (ev.pipeline === 'dismissed') patch.pipeline = 'discovered'; }
   if (body.override) {
     const ov = { ...(ev.override || {}) };
     for (const [k, v] of Object.entries(body.override)) { if (v === null || v === '') delete ov[k]; else ov[k] = v; }
@@ -204,6 +210,7 @@ route('PATCH', '/api/events/:id', ({ params, body }) => {
   }
   if ('status' in body && body.status !== ev.status) logChange(id, 'status', `Manually set to ${body.status}`);
   if ('promoter_slug' in body && body.promoter_slug !== ev.promoter_slug) logChange(id, 'manual', `Promoter manually set to ${body.promoter_slug || 'unknown'}`);
+  if ('pipeline' in body && !PIPELINE.includes(body.pipeline)) throw new HttpError(400, `Unknown pipeline stage ${body.pipeline}`);
   if ('pipeline' in body && body.pipeline !== ev.pipeline) logChange(id, 'pipeline', `${ev.pipeline} → ${body.pipeline}`);
   patch.updated_at = now();
   update('events', id, patch);
@@ -261,26 +268,56 @@ async function researchEvent(id, { representation = false } = {}) {
 }
 route('POST', '/api/events/:id/research', async ({ params, body }) => ({ ok: true, log: await researchEvent(+params.id, body) }));
 
+const PRE_CONTACT = ['discovered', 'investigating', 'shortlisted', 'ready'];
+// Outreach status → event pipeline stage.
+const OUTREACH_TO_PIPELINE = { replied: 'in_discussion', in_discussion: 'in_discussion', provisional: 'provisional', booked: 'booked', declined: 'rejected', no_response: 'no_response', unavailable: 'unavailable' };
+const OUTREACH_STATUSES = ['draft', 'sent', 'follow_up_sent', 'replied', 'in_discussion', 'provisional', 'declined', 'booked', 'no_response', 'unavailable'];
+
+// Recording that a message was sent is always a separate, deliberate step — opening Gmail never does it.
 route('POST', '/api/events/:id/outreach', ({ params, body }) => {
   const id = +params.id; const ev = need(get('SELECT * FROM events WHERE id = ?', id));
   const status = body.status || 'sent';
+  if (!OUTREACH_STATUSES.includes(status)) throw new HttpError(400, `Unknown outreach status ${status}`);
+  const conflicts = outreachConflicts(id, { contact_id: body.contact_id, to_email: body.to_email });
+  if (status !== 'draft' && conflicts.some(c => c.level === 'block') && !body.confirm_duplicate) {
+    const err = new HttpError(409, conflicts.filter(c => c.level === 'block').map(c => c.text).join(' ')); err.extra = { conflicts }; throw err;
+  }
+  const contact = body.contact_id ? get('SELECT org, role FROM contacts WHERE id = ?', body.contact_id) : null;
   const oid = insert('outreach', {
     event_id: id, artist_id: ev.eligibility?.headliner?.artist_id || null, contact_id: body.contact_id || null,
-    to_email: body.to_email || null, to_name: body.to_name || null, channel: body.channel || 'email', subject: body.subject || null, body: body.body || null,
-    status, sent_at: status === 'sent' ? now() : null, follow_up_at: body.follow_up_at || (status === 'sent' ? addDays(todayBoston(), 7) : null),
-    notes: body.notes || null, created_at: now(), updated_at: now(),
+    to_email: body.to_email || null, to_name: body.to_name || null, org: body.org || contact?.org || null, role: body.role || contact?.role || null,
+    channel: body.channel || 'email', template: body.template || null, subject: body.subject || null, body: body.body || null,
+    status, sent_at: status === 'sent' ? (body.sent_at || now()) : null, follow_up_at: body.follow_up_at || (status === 'sent' ? followUpDate() : null),
+    follow_up_count: 0, notes: body.notes || null, created_at: now(), updated_at: now(),
   });
-  if (['new', 'shortlisted', 'researching'].includes(ev.pipeline) && status === 'sent') update('events', id, { pipeline: 'contacted' });
-  logChange(id, 'outreach', `Contacted ${body.to_name || body.to_email || 'contact'}${body.channel && body.channel !== 'email' ? ` via ${body.channel}` : ''}`);
-  return { ok: true, id: oid };
+  if (status === 'sent' && PRE_CONTACT.includes(ev.pipeline)) update('events', id, { pipeline: 'contacted', updated_at: now() });
+  if (body.fan_confirmed != null && ev.eligibility?.headliner?.artist_id) setFan(ev.eligibility.headliner.artist_id, body.fan_confirmed);
+  logChange(id, 'outreach', `Contacted ${body.to_name || body.to_email || 'contact'}${body.channel && body.channel !== 'email' ? ` via ${body.channel}` : ''}${conflicts.some(c => c.level === 'block') ? ' (duplicate confirmed)' : ''}`);
+  return { ok: true, id: oid, conflicts };
 });
+
+function setFan(artistId, on) {
+  const a = get('SELECT manual FROM artists WHERE id = ?', artistId); if (!a) return;
+  const m = { ...(a.manual || {}) }; if (on) m.fan_confirmed = true; else delete m.fan_confirmed;
+  update('artists', artistId, { manual: m, updated_at: now() });
+}
+route('POST', '/api/artists/:id/fan', ({ params, body }) => { need(get('SELECT id FROM artists WHERE id = ?', +params.id)); setFan(+params.id, !!body.fan); return { ok: true }; });
+
 route('PATCH', '/api/outreach/:id', ({ params, body }) => {
   const o = need(get('SELECT * FROM outreach WHERE id = ?', +params.id));
   const patch = {};
-  for (const k of ['status', 'notes', 'follow_up_at', 'subject', 'body']) if (k in body) patch[k] = body[k];
+  for (const k of ['status', 'notes', 'follow_up_at', 'subject', 'body', 'response', 'outcome', 'org', 'role', 'to_name', 'to_email']) if (k in body) patch[k] = body[k];
+  if (patch.status && !OUTREACH_STATUSES.includes(patch.status)) throw new HttpError(400, `Unknown outreach status ${patch.status}`);
+  if (body.follow_up_sent) {
+    patch.status = 'follow_up_sent'; patch.follow_up_count = (o.follow_up_count || 0) + 1; patch.last_follow_up_at = now();
+    patch.follow_up_at = followUpDate();
+  }
+  if (['replied', 'in_discussion', 'declined', 'booked', 'provisional'].includes(patch.status) && !o.responded_at) patch.responded_at = now();
   patch.updated_at = now(); update('outreach', o.id, patch);
-  const map = { replied: 'replied', declined: 'declined', booked: 'booked', follow_up: 'follow_up' };
-  if (o.event_id && map[body.status]) { update('events', o.event_id, { pipeline: map[body.status] }); logChange(o.event_id, 'outreach', `Outreach marked ${body.status}`); }
+  if (o.event_id) {
+    const stage = body.follow_up_sent ? 'awaiting' : OUTREACH_TO_PIPELINE[patch.status];
+    if (stage) { update('events', o.event_id, { pipeline: stage, updated_at: now() }); logChange(o.event_id, 'outreach', body.follow_up_sent ? `Follow-up sent to ${o.to_name || o.to_email || 'contact'}` : `Outreach marked ${patch.status.replace(/_/g, ' ')}`); }
+  }
   return { ok: true };
 });
 route('GET', '/api/outreach', () => all(`SELECT o.*, e.title, e.date, e.venue_slug FROM outreach o LEFT JOIN events e ON e.id = o.event_id ORDER BY o.id DESC LIMIT 300`));
@@ -296,15 +333,21 @@ route('GET', '/api/dashboard', () => {
   const fresh = listEvents('new', new URLSearchParams('days=7')).items;
   const review = listEvents('review', q).items;
   const followUps = all(`SELECT o.*, e.title, e.date, e.venue_slug FROM outreach o LEFT JOIN events e ON e.id = o.event_id
-    WHERE o.status IN ('sent','follow_up') AND o.follow_up_at IS NOT NULL AND o.follow_up_at <= ? ORDER BY o.follow_up_at`, addDays(today, 1));
+    WHERE o.status IN ('sent','follow_up_sent') AND o.follow_up_at IS NOT NULL AND o.follow_up_at <= ? AND e.pipeline IN ('contacted','awaiting','follow_up_due') ORDER BY o.follow_up_at`, addDays(today, 1));
+  const maxFollowUps = getSetting('max_follow_ups', 1);
   const eligible = main.filter(e => e.eligibility === 'eligible');
   const actions = [];
-  for (const f of followUps.slice(0, 4)) actions.push({ kind: 'follow_up', event_id: f.event_id, text: `Follow up with ${f.to_name || f.to_email} about ${f.title} (${f.date})`, why: `Contacted ${f.sent_at?.slice(0, 10)}; no reply recorded.` });
-  for (const e of eligible.filter(e => !e.scores.provisional && (e.scores.stars || 0) >= 4 && ['new', 'shortlisted'].includes(e.pipeline)).slice(0, 5)) {
+  for (const f of followUps.slice(0, 4)) {
+    const done = (f.follow_up_count || 0) >= maxFollowUps;
+    actions.push(done
+      ? { kind: 'no_response', event_id: f.event_id, text: `No reply from ${f.to_name || f.to_email} about ${f.title} — mark as no response?`, why: `Contacted ${f.sent_at?.slice(0, 10)} and followed up ${f.follow_up_count}×. Your limit is ${maxFollowUps}.` }
+      : { kind: 'follow_up', event_id: f.event_id, text: `Follow up with ${f.to_name || f.to_email} about ${f.title} (${f.date})`, why: `Contacted ${f.sent_at?.slice(0, 10)}; no reply recorded.` });
+  }
+  for (const e of eligible.filter(e => !e.scores.provisional && (e.scores.stars || 0) >= 4 && ['discovered', 'investigating', 'shortlisted', 'ready'].includes(e.pipeline)).slice(0, 5)) {
     const d = daysBetween(today, e.date);
     actions.push({ kind: 'pitch', event_id: e.id, text: `Pitch for ${e.headliner?.name || e.title} — ${e.venue}, ${e.date}`, why: `${e.scores.stars}★ (${e.scores.overall}); ${e.scores.summary || ''}${d < 30 ? ` — only ${d} days away` : ''}` });
   }
-  for (const e of moon.filter(e => e.moonshot?.actionable && (e.scores.music ?? 0) >= 75 && e.pipeline === 'new').slice(0, 3))
+  for (const e of moon.filter(e => e.moonshot?.actionable && (e.scores.music ?? 0) >= 75 && ['discovered', 'investigating', 'shortlisted'].includes(e.pipeline)).slice(0, 3))
     actions.push({ kind: 'moonshot', event_id: e.id, text: `Moonshot: ${e.headliner?.name || e.title} at ${e.venue} (${e.date})`, why: `Musical fit ${e.scores.music_stars}★, booking potential ${e.scores.booking_stars}★ — research the right contact first.` });
   for (const e of fresh.filter(e => e.eligibility === 'eligible').slice(0, 3)) if (!actions.some(a => a.event_id === e.id))
     actions.push({ kind: 'new', event_id: e.id, text: `New: ${e.title} — ${e.venue}, ${e.date}`, why: 'Recently announced — earliest contact gives the best chance.' });
@@ -319,7 +362,7 @@ route('GET', '/api/dashboard', () => {
       moonshots_actionable: moon.filter(e => e.moonshot?.actionable).length, moonshots_total: moon.length,
       new_7d: fresh.length, review: review.length,
       shortlisted: get("SELECT count(*) n FROM events WHERE pipeline = 'shortlisted' AND date >= ?", today).n,
-      contacted: get("SELECT count(*) n FROM events WHERE pipeline IN ('contacted','follow_up','replied') AND date >= ?", today).n,
+      contacted: get("SELECT count(*) n FROM events WHERE pipeline IN ('contacted','awaiting','follow_up_due','in_discussion','provisional') AND date >= ?", today).n,
       booked: get("SELECT count(*) n FROM events WHERE pipeline = 'booked' AND date >= ?", today).n,
       follow_ups_due: followUps.length,
       radar: get('SELECT count(*) n FROM radar WHERE dismissed = 0 AND (window_end IS NULL OR window_end >= ?)', today).n,
@@ -592,7 +635,21 @@ route('PATCH', '/api/reference-families/:family', ({ params, body }) => {
 });
 
 const SECRET_KEYS = ['ticketmaster_api_key', 'lastfm_api_key', 'ig_access_token'];
-const EDITABLE_SETTINGS = ['weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
+// Outreach templates: the band's five messages, editable; a reset restores the original wording.
+route('GET', '/api/templates', () => Object.values(templates()));
+route('PUT', '/api/templates/:key', ({ params, body }) => {
+  const k = params.key; if (!DEFAULT_TEMPLATES[k]) throw new HttpError(404, 'Unknown template');
+  const saved = { ...(getSetting('outreach_templates', {}) || {}) };
+  if (body.reset) delete saved[k];
+  else {
+    const t = {}; for (const f of ['subject', 'body']) if (typeof body[f] === 'string' && body[f].trim()) t[f] = body[f];
+    saved[k] = { ...(saved[k] || {}), ...t };
+  }
+  setSetting('outreach_templates', saved);
+  return templates()[k];
+});
+
+const EDITABLE_SETTINGS = ['follow_up_days', 'max_follow_ups', 'gmail_authuser', 'weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
 route('GET', '/api/settings', () => {
   const out = {};
   for (const k of EDITABLE_SETTINGS) {

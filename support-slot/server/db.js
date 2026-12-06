@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS events (
   last_lineup_change_at TEXT,
   research_completed_at TEXT,
   updated_at TEXT,
-  pipeline TEXT DEFAULT 'new',    -- new | shortlisted | researching | contacted | follow_up | replied | declined | booked | dismissed
+  pipeline TEXT DEFAULT 'discovered', -- see PIPELINE below
   dismissed INTEGER DEFAULT 0,
   notes TEXT,
   override TEXT DEFAULT '{}',     -- manual overrides {eligibility, lineup_status, local_support, ...}
@@ -250,7 +250,7 @@ CREATE TABLE IF NOT EXISTS outreach (
   channel TEXT DEFAULT 'email',
   subject TEXT,
   body TEXT,
-  status TEXT DEFAULT 'draft',    -- draft | sent | follow_up | replied | declined | booked | no_response
+  status TEXT DEFAULT 'draft',    -- draft | sent | follow_up_sent | replied | in_discussion | provisional | declined | booked | no_response | unavailable
   sent_at TEXT,
   follow_up_at TEXT,
   notes TEXT,
@@ -335,11 +335,26 @@ export function db() {
   const file = process.env.DB_FILE || path.join(DATA_DIR, 'support-slot.db');
   _db = new DatabaseSync(file);
   _db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
-  _db.exec(SCHEMA);
+  _db.exec(SCHEMA); migrate(_db);
   return _db;
 }
 
-export function useDb(instance) { _db = instance; _db.exec(SCHEMA); return _db; }
+export function useDb(instance) { _db = instance; _db.exec(SCHEMA); migrate(_db); return _db; }
+
+/** The 14 booking-pipeline stages, in order. */
+export const PIPELINE = ['discovered', 'investigating', 'shortlisted', 'ready', 'contacted', 'awaiting', 'follow_up_due',
+  'in_discussion', 'provisional', 'booked', 'rejected', 'no_response', 'unavailable', 'dismissed'];
+const LEGACY_PIPELINE = { new: 'discovered', researching: 'investigating', follow_up: 'follow_up_due', replied: 'in_discussion', declined: 'rejected' };
+const OUTREACH_COLS = { org: 'TEXT', role: 'TEXT', template: 'TEXT', response: 'TEXT', outcome: 'TEXT', responded_at: 'TEXT', follow_up_count: 'INTEGER DEFAULT 0', last_follow_up_at: 'TEXT' };
+
+/** Additive, idempotent migrations for databases created by earlier versions. */
+function migrate(d) {
+  const have = new Set(d.prepare('PRAGMA table_info(outreach)').all().map(c => c.name));
+  for (const [c, t] of Object.entries(OUTREACH_COLS)) if (!have.has(c)) d.exec(`ALTER TABLE outreach ADD COLUMN ${c} ${t}`);
+  for (const [o, n] of Object.entries(LEGACY_PIPELINE)) d.prepare('UPDATE events SET pipeline = ? WHERE pipeline = ?').run(n, o);
+  d.prepare("UPDATE events SET pipeline = 'discovered' WHERE pipeline IS NULL").run();
+  d.prepare("UPDATE outreach SET status = 'follow_up_sent' WHERE status = 'follow_up'").run();
+}
 export function memoryDb() { const d = new DatabaseSync(':memory:'); return useDb(d); }
 
 export const now = () => new Date().toISOString();

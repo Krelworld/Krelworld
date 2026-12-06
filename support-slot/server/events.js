@@ -92,7 +92,7 @@ export function ingestListing(sourceId, listing, { sourceName } = {}) {
     const id = insert('events', {
       venue_slug: venueSlug, venue_raw: listing.venue_raw, room: listing.venue_raw, date: listing.date, time: listing.time, title: listing.title,
       status: listing.status || 'scheduled', image: listing.image, ticket_urls: [listing.ticket_url || listing.url].filter(Boolean),
-      tour_name: listing.lineup?.tour || null, kind: listing.kind || 'music',
+      tour_name: listing.lineup?.tour || null, kind: listing.kind || 'music', pipeline: 'discovered',
       first_discovered_at: ts, first_announced_at: listing.announced_at || null, last_verified_at: ts, updated_at: ts,
     });
     ev = get('SELECT * FROM events WHERE id = ?', id);

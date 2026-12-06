@@ -105,4 +105,6 @@ export const DEFAULT_SETTINGS = {
   boston_area_towns: ['boston', 'cambridge', 'somerville', 'allston', 'brighton', 'medford', 'malden', 'quincy', 'brookline', 'newton', 'watertown', 'arlington', 'jamaica plain', 'dorchester', 'roxbury', 'chelsea', 'everett', 'waltham', 'lowell', 'worcester', 'salem', 'lynn', 'framingham', 'massachusetts', 'ma', 'providence', 'rhode island', 'new england'],
   refresh_hours: [7, 13, 19],
   ai_enabled: true,
+  follow_up_days: 7,   // days after contacting before a follow-up is due
+  max_follow_ups: 1,   // after this many follow-ups, suggest marking as no response
 };

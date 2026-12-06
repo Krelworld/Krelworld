@@ -1,6 +1,6 @@
 // Full event page: evidence, lineup corrections, Instagram/poster submissions, outreach.
-import { api, esc, attr, stars, nat, chip, fmtDate, fmtTime, relDays, LINEUP, ELIG, MOON, PIPE, PIPE_LABEL, toast, fail, copy, sheet, formData, locLabel, ago, shortDate, prepareImage, igSearch } from '../lib.js';
-import { loadDetail, detailCache, actionsHtml, barsHtml, MAIN_LABELS, MOON_LABELS, runAction, contactedSheet } from '../card.js';
+import { api, esc, attr, stars, nat, chip, fmtDate, fmtTime, relDays, LINEUP, ELIG, MOON, PIPE_ALL, PIPE_LABEL, OUTREACH_STATUS, toast, fail, copy, sheet, formData, locLabel, ago, shortDate, prepareImage, igSearch } from '../lib.js';
+import { loadDetail, detailCache, actionsHtml, barsHtml, MAIN_LABELS, MOON_LABELS, runAction, contactedSheet, openGmail, conflictHtml } from '../card.js';
 import { refreshCounts } from '../app.js';
 
 export async function render(el, { arg, query }) {
@@ -90,19 +90,11 @@ export async function render(el, { arg, query }) {
         ${d.route?.alternatives?.length ? `<details><summary class="small muted" style="cursor:pointer">Alternatives (use one at a time)</summary>${d.route.alternatives.map(contactBlock).join('')}</details>` : ''}
       </section>
 
-      ${d.draft ? `<section class="panel"><h3>Draft message</h3>
-        <p class="small muted">Built only from verified facts in the Viruette profile. Edit freely before sending.</p>
-        <label>To</label><input data-d="to" value="${attr(d.draft.to)}" placeholder="Recipient email">
-        <label>Subject</label><input data-d="subject" value="${attr(d.draft.subject)}">
-        <label>Message</label><textarea class="draft" data-d="body">${esc(d.draft.body)}</textarea>
-        <div class="row" style="margin-top:.6rem"><button data-copy-draft>Copy message</button><button data-gmail-draft>Open in Gmail</button><button class="btn-gold" data-contacted>Mark contacted</button></div>
-      </section>` : ''}
+      ${d.draft ? `<section class="panel" data-draft-panel>${draftPanel(d.draft)}</section>` : ''}
 
       <section class="panel"><h3>Outreach</h3>
-        <div class="row"><label style="margin:0">Pipeline stage</label><select data-pipeline style="width:auto">${['new', ...PIPE, 'dismissed'].map(p => `<option value="${p}" ${d.pipeline === p ? 'selected' : ''}>${PIPE_LABEL[p]}</option>`).join('')}</select></div>
-        ${d.outreach.length ? d.outreach.map(o => `<div class="src"><strong>${esc(o.to_name || o.to_email || 'Contact')}</strong> · ${esc(o.channel)} · ${esc(shortDate(o.sent_at || o.created_at))}<br>
-          <select data-outreach="${o.id}" style="width:auto;margin-top:.3rem">${['sent', 'follow_up', 'replied', 'declined', 'booked', 'no_response'].map(x => `<option ${o.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-          ${o.follow_up_at ? `<span class="small muted"> follow up ${esc(o.follow_up_at)}</span>` : ''}${o.notes ? `<div class="small muted">${esc(o.notes)}</div>` : ''}</div>`).join('') : '<p class="small muted">No outreach recorded.</p>'}
+        <div class="row"><label style="margin:0">Pipeline stage</label><select data-pipeline style="width:auto">${PIPE_ALL.map(p => `<option value="${p}" ${d.pipeline === p ? 'selected' : ''}>${PIPE_LABEL[p]}</option>`).join('')}</select></div>
+        ${d.outreach.length ? d.outreach.map(outreachRow).join('') : '<p class="small muted">No outreach recorded.</p>'}
       </section>
 
       <section class="panel"><h3>Sources (${d.sources.length})</h3>
@@ -156,14 +148,13 @@ export async function render(el, { arg, query }) {
   el.querySelector('[data-submit]').onclick = () => submissionSheet({ eventId: id, onDone: reload });
   el.querySelectorAll('[data-review-sub]').forEach(a => a.onclick = async e => { e.preventDefault(); const subs = await api('/submissions'); const sub = subs.find(x => x.id === +a.dataset.reviewSub); confirmSubmission(sub, id, reload); });
   el.querySelector('[data-pipeline]').onchange = e => act(() => api(`/events/${id}`, { method: 'PATCH', body: e.target.value === 'dismissed' ? { dismissed: true } : { pipeline: e.target.value, dismissed: false } }), 'Stage updated');
-  el.querySelectorAll('[data-outreach]').forEach(s => s.onchange = () => act(() => api(`/outreach/${s.dataset.outreach}`, { method: 'PATCH', body: { status: s.value } }), 'Updated'));
-  const draftVal = () => ({ to: el.querySelector('[data-d=to]').value, subject: el.querySelector('[data-d=subject]').value, body: el.querySelector('[data-d=body]').value });
-  el.querySelector('[data-copy-draft]')?.addEventListener('click', () => { const x = draftVal(); copy(`Subject: ${x.subject}\n\n${x.body}`); });
-  el.querySelector('[data-gmail-draft]')?.addEventListener('click', () => {
-    const x = draftVal(); const q = new URLSearchParams({ view: 'cm', fs: '1', to: x.to, su: x.subject, body: x.body });
-    window.open(`https://mail.google.com/mail/?${q}`, '_blank', 'noopener');
+  el.querySelectorAll('[data-outreach]').forEach(row => {
+    const oid = row.dataset.outreach;
+    row.querySelector('[data-o-status]').onchange = e => act(() => api(`/outreach/${oid}`, { method: 'PATCH', body: { status: e.target.value } }), 'Updated');
+    row.querySelector('[data-o-followup]')?.addEventListener('click', () => act(() => api(`/outreach/${oid}`, { method: 'PATCH', body: { follow_up_sent: true } }), 'Follow-up recorded — next reminder set'));
+    row.querySelector('[data-o-save]').onclick = () => act(() => api(`/outreach/${oid}`, { method: 'PATCH', body: { response: row.querySelector('[data-o-response]').value, outcome: row.querySelector('[data-o-outcome]').value } }), 'Saved');
   });
-  el.querySelector('[data-contacted]')?.addEventListener('click', () => { const x = draftVal(); contactedSheet({ ...d, draft: { ...d.draft, ...x } }, reload); });
+  bindDraft(el.querySelector('[data-draft-panel]'), d, reload);
 }
 
 function performerRow(p) {
@@ -261,4 +252,65 @@ function perfEditRow(x, i) {
     <div class="row" style="margin-top:.35rem"><select name="loc" style="width:auto"><option value="unknown">locality unknown</option><option value="local" ${x.locality_hint === 'local' ? 'selected' : ''}>post says local</option><option value="touring" ${x.locality_hint === 'touring' ? 'selected' : ''}>post says touring</option></select>
     <input name="ig" class="grow" value="${attr(x.instagram_handle || '')}" placeholder="@handle only if tagged in the post"></div>
     ${x.evidence ? `<div class="small faint">“${esc(x.evidence.slice(0, 120))}”</div>` : ''}</div>`;
+}
+
+// ---- Draft message: template choice, fan confirmation, Gmail/copy options. Sending is recorded separately.
+function draftPanel(dr) {
+  return `<h3>Draft message</h3>
+    <div class="grid2"><div><label>Template</label><select data-tpl>${dr.options.map(o => `<option value="${o.key}" ${o.key === dr.template ? 'selected' : ''}>${esc(o.label)}${o.key === dr.template_auto ? ' (suggested)' : ''}</option>`).join('')}</select></div>
+      ${dr.fan_available ? `<div><label>&nbsp;</label><label class="small" style="margin:0"><input type="checkbox" data-fan ${dr.fan ? 'checked' : ''}> We're genuinely fans of this act</label></div>` : '<div></div>'}</div>
+    <p class="small muted">${esc(dr.template_why)}</p>
+    ${conflictHtml(dr.conflicts)}
+    ${dr.notes.length ? `<ul class="reasons">${dr.notes.map(n => `<li class="loc-unknown">${esc(n)}</li>`).join('')}</ul>` : ''}
+    <label>To</label><input data-d="to" value="${attr(dr.to)}" placeholder="Recipient email">
+    <label>Subject</label><input data-d="subject" value="${attr(dr.subject)}">
+    <label>Message</label><textarea class="draft" data-d="body">${esc(dr.body)}</textarea>
+    <div class="row" style="margin-top:.6rem;flex-wrap:wrap">
+      <button data-copy-email ${dr.to ? '' : 'disabled'}>Copy email address</button>
+      <button data-copy-draft>Copy message</button>
+      <button data-gmail="recipient">Gmail: recipient only</button>
+      <button data-gmail="full">Gmail: full draft</button>
+      <button class="btn-gold" data-contacted>Mark as contacted</button>
+    </div>
+    <p class="note">Opening Gmail doesn't record anything. Tap <em>Mark as contacted</em> once you've actually sent it.</p>`;
+}
+
+function bindDraft(panel, d, reload) {
+  if (!panel) return;
+  let dr = d.draft;
+  const val = () => ({ to: panel.querySelector('[data-d=to]').value.trim(), subject: panel.querySelector('[data-d=subject]').value, body: panel.querySelector('[data-d=body]').value });
+  const withEdits = () => {
+    const x = val();
+    const u = new URL(dr.gmail_recipient); u.searchParams.set('to', x.to);
+    const r = new URL(u); const full = new URL(u); full.searchParams.set('su', x.subject); full.searchParams.set('body', x.body);
+    return { ...dr, ...x, gmail_recipient: r.toString(), gmail: full.toString(), gmail_long: full.toString().length > 1800 };
+  };
+  const reDraft = async () => {
+    const q = new URLSearchParams({ template: panel.querySelector('[data-tpl]').value });
+    const fan = panel.querySelector('[data-fan]'); if (fan) q.set('fan', fan.checked ? '1' : '0');
+    try { const nd = await api(`/events/${d.id}?${q}`); dr = nd.draft; d.draft = dr; panel.innerHTML = draftPanel(dr); wire(); } catch (e) { fail(e); }
+  };
+  const wire = () => {
+    panel.querySelector('[data-tpl]').onchange = reDraft;
+    panel.querySelector('[data-fan]')?.addEventListener('change', reDraft);
+    panel.querySelector('[data-copy-email]').onclick = () => copy(val().to);
+    panel.querySelector('[data-copy-draft]').onclick = () => { const x = val(); copy(`Subject: ${x.subject}\n\n${x.body}`); };
+    panel.querySelectorAll('[data-gmail]').forEach(b => b.onclick = () => openGmail(withEdits(), b.dataset.gmail));
+    panel.querySelector('[data-contacted]').onclick = () => { const x = val(); contactedSheet({ ...d, draft: { ...dr, ...x } }, reload); };
+  };
+  wire();
+}
+
+function outreachRow(o) {
+  const canFollow = ['sent', 'follow_up_sent'].includes(o.status);
+  return `<div class="src" data-outreach="${o.id}"><strong>${esc(o.to_name || o.to_email || 'Contact')}</strong>${o.org ? ` · ${esc(o.org)}` : ''} · ${esc(o.channel)} · ${esc(shortDate(o.sent_at || o.created_at))}
+    ${o.follow_up_count ? `<span class="small muted"> · followed up ${o.follow_up_count}×</span>` : ''}
+    <div class="row" style="margin-top:.3rem;flex-wrap:wrap"><select data-o-status style="width:auto">${Object.entries(OUTREACH_STATUS).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      ${canFollow ? `<button class="btn-sm" data-o-followup>Follow-up sent</button>` : ''}
+      ${o.follow_up_at && canFollow ? `<span class="small muted">next follow-up ${esc(o.follow_up_at)}</span>` : ''}</div>
+    <details style="margin-top:.3rem"><summary class="small muted" style="cursor:pointer">Response &amp; outcome</summary>
+      <label>Their response</label><textarea data-o-response rows="2">${esc(o.response || '')}</textarea>
+      <label>Outcome / what we learned</label><input data-o-outcome value="${attr(o.outcome || '')}">
+      <button class="btn-sm" data-o-save style="margin-top:.4rem">Save</button></details>
+    ${o.notes ? `<div class="small muted">${esc(o.notes)}</div>` : ''}</div>`;
 }

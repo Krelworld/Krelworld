@@ -6,7 +6,7 @@ const MAIN_W = { music: 'Musical fit', slot: 'Slot openness', promoter: 'Promote
 const MOON_W = { openness: 'Bill openness', scale: 'Artist scale', party: 'Touring party size', notice: 'Notice', local_history: 'Uses local openers', credentials: 'Viruette credentials', connections: 'Connections' };
 
 export async function render(el) {
-  const [s, src] = await Promise.all([api('/settings'), api('/sources')]);
+  const [s, src, tpls] = await Promise.all([api('/settings'), api('/sources'), api('/templates')]);
   const st = s.status;
   const slider = (group, k, label, v, max = 60) => `<div class="bar" style="grid-template-columns:10rem 1fr 2.4rem"><span>${esc(label)}</span><input type="range" min="0" max="${max}" step="1" value="${v}" data-w="${group}.${k}"><span class="num" data-wv="${group}.${k}">${v}</span></div>`;
   const keyRow = (k, label, help, link) => { const x = s[k]; return `<div class="src"><div class="row" style="justify-content:space-between"><strong>${esc(label)}</strong>${x.from_env ? chip('set in environment', 'green') : x.set ? chip(`saved ${x.hint}`, 'green') : chip('not set', 'amber')}</div>
@@ -33,6 +33,19 @@ export async function render(el) {
       <label>Hide from review queue when musical fit is below</label><input type="number" data-rmin value="${s.review_min_music ?? 45}">
       <button data-save-thr style="margin-top:.6rem">Save</button></section>
   </div><div class="stack">
+    <section class="panel"><h3>Outreach</h3>
+      <div class="grid2"><div><label>Follow up after (days)</label><input type="number" min="1" data-fud value="${s.follow_up_days ?? 7}"></div>
+        <div><label>Follow-ups before suggesting "no response"</label><input type="number" min="0" data-mfu value="${s.max_follow_ups ?? 1}"></div></div>
+      <label>Gmail account to open (optional)</label><input data-authuser value="${attr(s.gmail_authuser ?? '')}" placeholder="e.g. 1, or the band's Gmail address">
+      <div class="small faint">If you're signed in to several Google accounts, this picks which one Gmail opens in. Stored only on your server.</div>
+      <button data-save-outreach style="margin-top:.6rem">Save</button>
+      <h4 class="eyebrow" style="margin:1.2rem 0 .4rem">Message templates</h4>
+      <p class="small muted">Placeholders: [Name] [Artist] [Artists] [Venue] [Date] [ShortDate] [Month] [Link]. <code>{{fan:A|B}}</code> uses A only when you've ticked "We're genuinely fans", and B otherwise.</p>
+      ${tpls.map(t => `<details class="src" data-tpl-edit="${t.key}"><summary style="cursor:pointer"><strong>${esc(t.label)}</strong>${t.customised ? ' ' + chip('edited', 'gold') : ''}<div class="small muted">${esc(t.when)}</div></summary>
+        <label>Subject</label><input data-tsub value="${attr(t.subject)}">
+        <label>Message</label><textarea data-tbody rows="9">${esc(t.body)}</textarea>
+        <div class="row" style="margin-top:.4rem"><button class="btn-sm btn-gold" data-tsave>Save</button>${t.customised ? '<button class="btn-sm btn-ghost" data-treset>Restore original</button>' : ''}</div></details>`).join('')}
+    </section>
     <section class="panel"><h3>Data connections</h3>
       ${keyRow('ticketmaster_api_key', 'Ticketmaster Discovery API', 'Free key. Adds Brighton Music Hall, Paradise and other Ticketmaster/Crossroads/MassConcerts listings, plus touring itineraries for the Radar.', 'https://developer.ticketmaster.com/')}
       ${keyRow('lastfm_api_key', 'Last.fm API', 'Free key. Adds genre tags and "similar artists" — greatly improves musical-fit scoring.', 'https://www.last.fm/api/account/create')}
@@ -55,6 +68,12 @@ export async function render(el) {
   </div></div>`;
 
   const patch = (body, msg = 'Saved') => api('/settings', { method: 'PATCH', body }).then(() => { toast(msg); render(el); }).catch(fail);
+  el.querySelector('[data-save-outreach]').onclick = () => patch({ follow_up_days: Math.max(1, +el.querySelector('[data-fud]').value || 7), max_follow_ups: Math.max(0, +el.querySelector('[data-mfu]').value || 0), gmail_authuser: el.querySelector('[data-authuser]').value.trim() || null });
+  el.querySelectorAll('[data-tpl-edit]').forEach(d => {
+    const k = d.dataset.tplEdit;
+    d.querySelector('[data-tsave]').onclick = () => api(`/templates/${k}`, { method: 'PUT', body: { subject: d.querySelector('[data-tsub]').value, body: d.querySelector('[data-tbody]').value } }).then(() => { toast('Template saved'); render(el); }).catch(fail);
+    d.querySelector('[data-treset]')?.addEventListener('click', () => api(`/templates/${k}`, { method: 'PUT', body: { reset: true } }).then(() => { toast('Original restored'); render(el); }).catch(fail));
+  });
   el.querySelectorAll('[data-w]').forEach(r => r.oninput = () => { el.querySelector(`[data-wv="${r.dataset.w}"]`).textContent = r.value; });
   el.querySelectorAll('[data-save-w]').forEach(b => b.onclick = () => {
     const body = {};

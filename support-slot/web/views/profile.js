@@ -24,6 +24,7 @@ export async function render(el) {
       <section class="panel"><h3>Links &amp; EPK</h3><form data-f="links" class="stack">
         ${['instagram', 'spotify', 'bandcamp', 'meridian', 'apple_music', 'youtube', 'twitter', 'website'].map(k => `<div class="row"><label style="width:7rem;margin:0">${k.replace('_', ' ')}</label><input class="grow" name="${k}" value="${attr(p.links?.[k] || '')}"></div>`).join('')}
         <div class="row"><label style="width:7rem;margin:0">EPK</label><input class="grow" name="epk_url" value="${attr(p.epk_url || '')}" placeholder="Link to your EPK"></div>
+        <div class="row"><label style="width:7rem;margin:0">Latest record</label><input class="grow" name="outreach_link" value="${attr(p.outreach_link || '')}" placeholder="Used for [Link] in messages (default: MERIDIAN link)"></div>
         <label>Photo links (one per line)</label><textarea name="photos">${esc((p.photos || []).join('\n'))}</textarea>
         <button>Save</button></form></section>
 
@@ -78,7 +79,7 @@ export async function render(el) {
 
   const form = n => el.querySelector(`[data-f="${n}"]`);
   form('bio').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ ...f, reference_points: f.reference_points.split(',').map(s => s.trim()).filter(Boolean) }); };
-  form('links').onsubmit = e => { e.preventDefault(); const f = formData(e.target); const { epk_url, photos, ...links } = f; save({ links: { ...p.links, ...links }, epk_url: epk_url || null, photos: photos.split('\n').map(s => s.trim()).filter(Boolean) }); };
+  form('links').onsubmit = e => { e.preventDefault(); const f = formData(e.target); const { epk_url, photos, outreach_link, ...links } = f; save({ links: { ...p.links, ...links }, epk_url: epk_url || null, outreach_link: outreach_link || null, photos: photos.split('\n').map(s => s.trim()).filter(Boolean) }); };
   form('members').onsubmit = e => { e.preventDefault(); const lines = e.target.members.value.split('\n').map(s => s.trim()).filter(Boolean); save({ members: lines.map(l => { const [name, roles = ''] = l.split('|'); const prev = (p.members || []).find(m => m.name === name.trim()); return { ...(prev || {}), name: name.trim(), roles: roles.split(',').map(s => s.trim()).filter(Boolean) }; }) }); };
   form('live').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ set_length_minutes: { typical: f.typical, min: f.min, max: f.max }, draw: { ...(p.draw || {}), verified: f.draw || null }, preferred: f.preferred.split('\n').map(s => s.trim()).filter(Boolean) }); };
   form('blackout').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ availability: { ...(p.availability || {}), blackout: [...(p.availability?.blackout || []), { from: f.from, to: f.to || f.from, note: f.note || null }].sort((a, b) => a.from.localeCompare(b.from)) } }, 'Blackout added — shows re-evaluated'); };

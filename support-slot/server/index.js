@@ -13,6 +13,7 @@ import { db, getSetting, DATA_DIR } from './db.js';
 import { seed } from './seed.js';
 import { match, HttpError } from './api.js';
 import { refresh, isRunning } from './pipeline.js';
+import { pipelineMaintenance } from './outreach.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(here, '..', 'web');
@@ -103,7 +104,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     const status = e.status || 500;
     if (status >= 500) console.error(req.method, p, e);
-    return send(req, res, status, { error: status >= 500 ? `Server error: ${e.message}` : e.message });
+    return send(req, res, status, { error: status >= 500 ? `Server error: ${e.message}` : e.message, ...(e.extra || {}) });
   }
 });
 
@@ -111,6 +112,7 @@ const server = http.createServer(async (req, res) => {
 function bostonHour() { return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date())); }
 let lastSlot = null;
 function tick() {
+  try { pipelineMaintenance(); } catch (e) { console.error('pipeline maintenance failed', e); }
   if (process.env.DISABLE_SCHEDULER) return;
   const hours = getSetting('refresh_hours', [7, 13, 19]) || [];
   const h = bostonHour(); const slot = `${new Date().toISOString().slice(0, 10)}-${h}`;

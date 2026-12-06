@@ -9,7 +9,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   let data = null;
   try { data = await r.json(); } catch { /* empty */ }
   if (r.status === 401 && data?.login) { window.dispatchEvent(new CustomEvent('ss:login')); throw new Error('Login required'); }
-  if (!r.ok) throw new Error(data?.error || `Request failed (${r.status})`);
+  if (!r.ok) { const e = new Error(data?.error || `Request failed (${r.status})`); e.status = r.status; e.data = data; throw e; }
   return data;
 }
 
@@ -70,8 +70,12 @@ export const MOON = {
   support_tba: 'Support TBA', no_local_announced: 'No local support announced', touring_support_only: 'Travelling support only',
   unknown_lineup: 'Support unverified', existing_local_support: 'Local support on bill', apparently_complete: 'Bill looks complete',
 };
-export const PIPE = ['shortlisted', 'researching', 'contacted', 'follow_up', 'replied', 'booked', 'declined'];
-export const PIPE_LABEL = { new: 'New', shortlisted: 'Shortlisted', researching: 'Researching', contacted: 'Contacted', follow_up: 'Follow up', replied: 'Replied', booked: 'Booked', declined: 'Declined', dismissed: 'Dismissed' };
+// The 14 booking-pipeline stages (matches server/db.js PIPELINE).
+export const PIPE_ALL = ['discovered', 'investigating', 'shortlisted', 'ready', 'contacted', 'awaiting', 'follow_up_due', 'in_discussion', 'provisional', 'booked', 'rejected', 'no_response', 'unavailable', 'dismissed'];
+// Stages shown as Pipeline board columns (everything you have acted on).
+export const PIPE = PIPE_ALL.filter(p => !['discovered', 'dismissed'].includes(p));
+export const PIPE_LABEL = { discovered: 'Discovered', investigating: 'Under investigation', shortlisted: 'Shortlisted', ready: 'Ready to contact', contacted: 'Contacted', awaiting: 'Awaiting response', follow_up_due: 'Follow-up due', in_discussion: 'In discussion', provisional: 'Provisionally offered', booked: 'Booked', rejected: 'Rejected', no_response: 'No response', unavailable: 'Unavailable', dismissed: 'Dismissed' };
+export const OUTREACH_STATUS = { sent: 'Sent', follow_up_sent: 'Follow-up sent', replied: 'Replied', in_discussion: 'In discussion', provisional: 'Provisionally offered', declined: 'Declined', booked: 'Booked', no_response: 'No response', unavailable: "We're unavailable" };
 export const chip = (text, cls = '') => `<span class="chip ${cls}">${esc(text)}</span>`;
 export const locLabel = l => `<span class="loc-${l || 'unknown'}">${l === 'local' ? 'Local' : l === 'touring' ? 'Touring' : 'Unknown'}</span>`;
 

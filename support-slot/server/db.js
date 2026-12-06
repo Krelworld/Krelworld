@@ -339,6 +339,21 @@ CREATE TABLE IF NOT EXISTS band_dates (
   notes TEXT,
   created_at TEXT
 );
+-- Relationship building with venues and talent buyers (mostly Moonshot rooms), separate from show pitches.
+CREATE TABLE IF NOT EXISTS contact_log (
+  id INTEGER PRIMARY KEY,
+  venue_slug TEXT,
+  promoter_slug TEXT,
+  contact_id INTEGER,
+  person TEXT,                    -- who, if not a saved contact
+  org TEXT,
+  kinds TEXT DEFAULT '[]',        -- intro | record | epk | future | introduction | feedback | follow_up | reply | meeting | note
+  date TEXT NOT NULL,
+  summary TEXT,
+  follow_up_at TEXT,
+  created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS cl_venue ON contact_log(venue_slug);
 -- In-app alerts. key de-duplicates: the same fact never alerts twice.
 CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY,
@@ -406,7 +421,7 @@ export const now = () => new Date().toISOString();
 const JSON_COLS = new Set(['aliases', 'ticketing', 'promoters', 'booking', 'history', 'public_contact', 'venue_slugs',
   'locality_evidence', 'tags', 'descriptors', 'similar', 'links', 'management', 'agents', 'compat', 'manual', 'sources',
   'ticket_urls', 'eligibility', 'scores', 'override', 'review_reasons', 'lineup', 'extra', 'evidence', 'billed_with',
-  'detail', 'parsed', 'with_artists', 'value']);
+  'detail', 'parsed', 'with_artists', 'value', 'kinds']);
 
 export function decode(row) {
   if (!row) return row;

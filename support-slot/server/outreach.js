@@ -94,6 +94,27 @@ export const DEFAULT_TEMPLATES = {
     subject: 'Boston support for [Artist] — [Venue], [ShortDate]',
     body: "Hey [Name],\n\nI'm with Viruette, a British-American indie/art-rock band based in Boston.\n\nSaw that [Artist] is playing [Venue] on [Date]. {{fan:We're big fans of what they're doing and would love|We'd love}} to be considered for local support if there's any scope for it.\n\nWe've previously opened for touring acts including Pom Poko and L.A. Witch, and have played Crystal Ballroom, Sonia and the Middle East.\n\nHere's our latest record: [Link]\n\nThanks for considering us!",
   },
+  venue_intro: {
+    scope: 'relationship',
+    label: 'Venue introduction — future support',
+    when: "Introducing the band to a talent buyer (not about one show), asking to be kept in mind",
+    subject: 'Viruette — Boston indie/art-rock, for future support at [Venue]',
+    body: "Hi [Name],\n\nI'm with Viruette, a British-American indie/art-rock band based in Boston. We've previously opened for touring acts including Pom Poko and L.A. Witch, and have played Crystal Ballroom, Sonia and the Middle East.\n\nWe'd love to be considered for future support slots at [Venue] whenever a suitable touring bill comes up.\n\nHere's our latest record: [Link]\nAnd a short EPK: [EPK]\n\nThanks for your time!",
+  },
+  venue_epk: {
+    scope: 'relationship',
+    label: 'Sharing the EPK',
+    when: 'Sending the EPK after a conversation or on request',
+    subject: 'Viruette EPK',
+    body: "Hi [Name],\n\nHere's Viruette's EPK: [EPK]\n\nIt has our latest record, live footage, press and previous support shows. Happy to send anything else that's useful.\n\nThanks!",
+  },
+  venue_follow_up: {
+    scope: 'relationship',
+    label: 'Relationship follow-up',
+    when: 'A gentle follow-up some weeks after an introduction',
+    subject: 'Re: Viruette — future support at [Venue]',
+    body: "Hi [Name],\n\nJust following up on my note from [Sent] about Viruette. No rush at all — we'd still love to be kept in mind for a suitable support slot at [Venue].\n\nOur latest record, in case it's useful: [Link]\n\nThanks!",
+  },
 };
 
 export function templates() {
@@ -128,7 +149,7 @@ export function firstName(primary) {
 
 export function fill(text, vars, fan) {
   let out = text.replace(/\{\{fan:([^|}]*)\|([^}]*)\}\}/g, (_, yes, no) => (fan ? yes : no));
-  out = out.replace(/\[(Name|Artist|Artists|Venue|Date|ShortDate|Month|Link)\]/g, (m, k) => vars[k] ?? m);
+  out = out.replace(/\[(Name|Artist|Artists|Venue|Date|ShortDate|Month|Link|EPK|Sent)\]/g, (m, k) => vars[k] ?? m);
   return out;
 }
 
@@ -137,7 +158,7 @@ export function draft(ev, cls, route, kind = 'main', opts = {}) {
   const p = getSetting('profile', {});
   const T = templates();
   const auto = chooseTemplate(ev, cls, route, kind);
-  const key = T[opts.template] ? opts.template : auto.key;
+  const key = T[opts.template] && !T[opts.template].scope ? opts.template : auto.key;
   const t = T[key];
   const venue = ev.venue_slug ? get('SELECT name FROM venues WHERE slug = ?', ev.venue_slug)?.name : ev.venue_raw;
   const head = cls.headliner?.name || ev.title;
@@ -163,7 +184,7 @@ export function draft(ev, cls, route, kind = 'main', opts = {}) {
     to: route?.primary?.email || '', to_name: route?.primary?.name || '', subject, body,
     template: key, template_label: t.label, template_auto: auto.key, template_why: auto.why,
     fan, fan_available: /\{\{fan:/.test(t.body), missing, notes,
-    options: Object.values(T).map(x => ({ key: x.key, label: x.label })),
+    options: Object.values(T).filter(x => !x.scope).map(x => ({ key: x.key, label: x.label })),
   };
 }
 

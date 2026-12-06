@@ -39,6 +39,28 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - Thresholds (minimum stars, Moonshot musical fit, how long counts as "new") and every alert type can be changed in Settings.
   - **Daily digest:** the same items for the last 24 hours, 3 days or 7 days, grouped by the categories in the brief, plus follow-ups due in the next 3 days. *Copy digest* gives plain text. *Email it to myself* opens a Gmail draft for you to send; the app never sends email.
   - **Phone notifications:** investigated but not built yet. Web Push works for Home Screen web apps on iOS 16.4+ over HTTPS (which Tailscale serve provides) and costs nothing. It is the natural next step if the bell isn't enough.
+- **Venue pages & relationship building** (Venues → *Venue page*; the Moonshot rooms are the point):
+  - Each page shows:
+    - the booking organisation and its policy, with sources;
+    - verified talent buyers and their contact details (rentals, private events and marketing are left out);
+    - suitable upcoming shows;
+    - the full contact history, covering show pitches and relationship contact;
+    - the relationship status;
+    - ranked, honest ways in.
+  - *Log contact* records any of:
+    - an introduction, the latest record or the EPK sent;
+    - a request to be considered for future slots;
+    - a useful introduction, professional feedback, a reply or a meeting.
+  - Outgoing contact suggests a follow-up after six weeks. A later reply or follow-up clears it. Due follow-ups appear on the dashboard and under the bell.
+  - Three editable templates: *Venue introduction*, *Sharing the EPK* and *Relationship follow-up*. These are never offered for single-show pitches.
+  - Missing facts stay as visible [Placeholders], unconfirmed contacts are flagged, and *I sent it — log it* is the only thing that records contact.
+  - *Knows Viruette* is ticked by you, never inferred. Once ticked, that person's show drafts use the familiar-promoter templates.
+  - Introductions through artists you've supported are suggested only as a question ("if you're genuinely on good terms"). A shared bill isn't a relationship.
+- **Mini-EPK** (Profile):
+  - Built only from verified profile facts: bio, latest LPs/EPs, live footage, verified support shows, venues played, press (newest first) and recognition.
+  - Anything unverified is listed under *Left out*. A ticket draw appears only if you enter one.
+  - *Copy as text*, or *Download EPK* for a self-contained web page to attach or upload.
+  - Support Slot is private (Tailscale), so it can't host a public EPK link. Upload the page somewhere you already use and paste its address into the EPK field, and drafts will fill [EPK] with it.
 - **Priority scans**:
   - Get To The Gig and Crystal Ballroom are re-checked every 2 hours between 8:00 and 22:00 (Boston time), between the three full refreshes.
   - Priority scans skip Instagram and tour radar and research at most 8 new artists.

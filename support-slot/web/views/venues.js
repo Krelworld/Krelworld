@@ -4,7 +4,7 @@ const CAT = { main: 'Main Opportunities', moonshot: 'Moonshots', proposed: 'Prop
 
 export async function render(el) {
   const venues = await api('/venues');
-  el.innerHTML = `<div class="page-head"><div class="eyebrow">Rooms</div><h1>Venues</h1><p>Approve proposed venues to start scoring their shows. Capacities and booking policies show their sources.</p></div>
+  el.innerHTML = `<div class="page-head"><div class="eyebrow">Rooms</div><h1>Venues</h1><p>Approve proposed venues to start scoring their shows. Capacities and booking policies show their sources. Each venue page shows its talent buyers, contact history and ways in — the Moonshot rooms are where relationships are built over time.</p></div>
     ${Object.entries(CAT).map(([cat, label]) => {
       const vs = venues.filter(v => v.category === cat); if (!vs.length) return '';
       return `<div class="section-head"><h2>${esc(label)}</h2><span class="count">${vs.length}</span></div><div class="cards two">${vs.map(v => venueCard(v)).join('')}</div>`;
@@ -31,6 +31,7 @@ function venueCard(v) {
       ${v.calendar_url ? `<a class="btn btn-sm" href="${attr(v.calendar_url)}" target="_blank" rel="noopener">Calendar</a>` : ''}
       ${v.category === 'proposed' ? `<button class="btn-sm btn-gold" data-cat="main" data-slug="${attr(v.slug)}">Approve for Main</button><button class="btn-sm" data-cat="excluded" data-slug="${attr(v.slug)}">Reject</button>` : ''}
       ${v.category === 'excluded' ? `<button class="btn-sm" data-cat="proposed" data-slug="${attr(v.slug)}">Reconsider</button>` : ''}
+      ${['main', 'moonshot'].includes(v.category) ? `<a class="btn btn-sm ${v.category === 'moonshot' ? 'btn-gold' : ''}" href="#/venue/${attr(v.slug)}">Venue page${v.category === 'moonshot' ? ' &amp; relationship' : ''} →</a>` : ''}
       <button class="btn-sm btn-ghost" data-edit="${attr(v.slug)}">Edit</button>
     </div></div>`;
 }

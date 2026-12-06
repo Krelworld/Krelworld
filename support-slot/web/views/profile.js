@@ -1,5 +1,5 @@
 // Viruette profile: identity, members, catalogue, press, EPK, availability, past gigs (rated), fingerprint.
-import { api, esc, attr, chip, toast, fail, sheet, formData, shortDate } from '../lib.js';
+import { api, esc, attr, chip, toast, fail, sheet, formData, shortDate, copy } from '../lib.js';
 
 const ASSESS = { excellent: 'Excellent fit', good: 'Good fit', neutral: 'Neutral', poor: 'Poor fit', unassessed: 'Not rated' };
 
@@ -27,6 +27,14 @@ export async function render(el) {
         <div class="row"><label style="width:7rem;margin:0">Latest record</label><input class="grow" name="outreach_link" value="${attr(p.outreach_link || '')}" placeholder="Used for [Link] in messages (default: MERIDIAN link)"></div>
         <label>Photo links (one per line)</label><textarea name="photos">${esc((p.photos || []).join('\n'))}</textarea>
         <button>Save</button></form></section>
+
+      <section class="panel"><h3>Mini-EPK</h3>
+        <p class="small muted">Built only from verified facts on this page: bio, press, latest music, live footage, verified support shows and venues played. Unverified items are left out and listed below — nothing is padded or estimated.</p>
+        <form data-f="booking" class="stack"><label>Booking contact for the EPK</label>
+          <div class="grid3"><input name="name" placeholder="Name (optional)" value="${attr(p.booking_contact?.name || '')}"><input name="email" type="email" placeholder="Booking email" value="${attr(p.booking_contact?.email || '')}"><input name="phone" placeholder="Phone (optional)" value="${attr(p.booking_contact?.phone || '')}"></div>
+          <button>Save contact</button></form>
+        <div data-epk style="margin-top:.8rem"><div class="loading"><span class="spinner"></span></div></div>
+      </section>
 
       <section class="panel"><h3>Members</h3>
         ${(p.members || []).map(m => `<div class="src"><strong>${esc(m.name)}</strong> <span class="muted small">${esc((m.roles || []).join(', '))}</span>${m.source_url ? ` <a class="small faint" href="${attr(m.source_url)}" target="_blank" rel="noopener">source</a>` : ''}</div>`).join('')}
@@ -78,6 +86,15 @@ export async function render(el) {
   const form = n => el.querySelector(`[data-f="${n}"]`);
   form('bio').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ ...f, reference_points: f.reference_points.split(',').map(s => s.trim()).filter(Boolean) }); };
   form('links').onsubmit = e => { e.preventDefault(); const f = formData(e.target); const { epk_url, photos, outreach_link, ...links } = f; save({ links: { ...p.links, ...links }, epk_url: epk_url || null, outreach_link: outreach_link || null, photos: photos.split('\n').map(s => s.trim()).filter(Boolean) }); };
+  form('booking').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ booking_contact: { name: f.name.trim() || null, email: f.email.trim() || null, phone: f.phone.trim() || null } }); };
+  api('/epk').then(x => {
+    const box = el.querySelector('[data-epk]');
+    box.innerHTML = `<div class="row" style="gap:.35rem;flex-wrap:wrap"><button class="btn-sm" data-epk-copy>Copy as text</button><a class="btn btn-sm btn-gold" href="/api/epk.html" download="Viruette-EPK.html">Download EPK (web page)</a><a class="btn btn-sm btn-ghost" href="/api/epk.html" target="_blank" rel="noopener">Preview</a></div>
+      <p class="small faint">To share by link: upload the downloaded page anywhere you already use (e.g. your website or a file host) and paste that address into the EPK field above — drafts then use it for [EPK]. Support Slot itself is private (Tailscale only), so it can't host a public link.</p>
+      ${x.left_out.length ? `<details class="small"><summary class="muted" style="cursor:pointer">Left out (${x.left_out.length})</summary><ul class="reasons">${x.left_out.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}
+      <pre class="small" style="white-space:pre-wrap;max-height:16rem;overflow:auto;background:var(--surface-2);padding:.7rem;border-radius:8px">${esc(x.text)}</pre>`;
+    box.querySelector('[data-epk-copy]').onclick = () => copy(x.text);
+  }).catch(fail);
   form('members').onsubmit = e => { e.preventDefault(); const lines = e.target.members.value.split('\n').map(s => s.trim()).filter(Boolean); save({ members: lines.map(l => { const [name, roles = ''] = l.split('|'); const prev = (p.members || []).find(m => m.name === name.trim()); return { ...(prev || {}), name: name.trim(), roles: roles.split(',').map(s => s.trim()).filter(Boolean) }; }) }); };
   form('live').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ set_length_minutes: { typical: f.typical, min: f.min, max: f.max }, draw: { ...(p.draw || {}), verified: f.draw || null }, preferred: f.preferred.split('\n').map(s => s.trim()).filter(Boolean) }); };
   el.querySelectorAll('[data-assess]').forEach(s => s.onchange = () => api(`/performances/${s.dataset.assess}`, { method: 'PATCH', body: { assessment: s.value } }).then(() => toast('Saved — musical fit recalculated')).catch(fail));

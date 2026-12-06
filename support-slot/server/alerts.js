@@ -112,6 +112,10 @@ export function scanAlerts() {
     WHERE o.status IN ('sent','follow_up_sent') AND o.follow_up_at IS NOT NULL AND o.follow_up_at <= ? AND e.pipeline IN ('contacted','awaiting','follow_up_due')`, today))
     add({ key: `follow_up:${o.id}:${o.follow_up_at}`, kind: 'follow_up', event_id: o.event_id, title: `Follow-up due: ${o.title}`, detail: `No reply recorded from ${o.to_name || o.to_email || 'your contact'} (due ${o.follow_up_at}).` });
 
+  for (const l of all(`SELECT l.id, l.venue_slug, l.person, l.org, l.date, l.follow_up_at, v.name venue_name FROM contact_log l JOIN venues v ON v.slug = l.venue_slug
+    WHERE l.follow_up_at IS NOT NULL AND l.follow_up_at <= ?`, today))
+    add({ key: `rel_follow_up:${l.venue_slug}:${l.id}:${l.follow_up_at}`, kind: 'follow_up', title: `Relationship follow-up: ${l.person || l.org} (${l.venue_name})`, detail: `Last contact ${l.date}. Open the venue page to draft a short check-in.` });
+
   // 5. Sources: one failure can be a blip; two in a row is worth knowing about. Events are never removed because of it.
   for (const s of all('SELECT DISTINCT source FROM source_runs')) {
     const last = all('SELECT ok, message, started_at FROM source_runs WHERE source = ? ORDER BY id DESC LIMIT 2', s.source);

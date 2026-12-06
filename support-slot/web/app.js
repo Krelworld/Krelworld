@@ -26,7 +26,7 @@ const VIEWS = {
   shortlist: () => import('./views/lists.js'), review: () => import('./views/lists.js'),
   radar: () => import('./views/radar.js'), calendar: () => import('./views/calendar.js'), pipeline: () => import('./views/pipeline.js'),
   artists: () => import('./views/artists.js'), artist: () => import('./views/artists.js'),
-  people: () => import('./views/people.js'), venues: () => import('./views/venues.js'),
+  people: () => import('./views/people.js'), venues: () => import('./views/venues.js'), venue: () => import('./views/venue.js'),
   profile: () => import('./views/profile.js'), settings: () => import('./views/settings.js'), event: () => import('./views/event.js'),
 };
 
@@ -94,7 +94,7 @@ function parseHash() {
 let current = 0;
 async function render() {
   const r = parseHash(); const token = ++current;
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === r.view || (r.view === 'artist' && a.dataset.nav === 'artists')));
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === r.view || (r.view === 'artist' && a.dataset.nav === 'artists') || (r.view === 'venue' && a.dataset.nav === 'venues')));
   const el = $('#view');
   el.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
   try {

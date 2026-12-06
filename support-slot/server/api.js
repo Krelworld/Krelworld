@@ -17,6 +17,7 @@ import { applySubmission, acceptSubmission } from './instagram.js';
 import { previewFromUrl, previewFromText, saveManualGig } from './importer.js';
 import { aiEnabled, researchRepresentation } from './ai.js';
 import { ACTIVE_STAGES, scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
+import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk, epkText, epkHtml, LOG_KINDS } from './relations.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
 
 const routes = [];
@@ -416,6 +417,8 @@ route('GET', '/api/dashboard', ({ q }) => {
       ? { kind: 'no_response', event_id: f.event_id, text: `No reply from ${f.to_name || f.to_email} about ${f.title} — mark as no response?`, why: `Contacted ${f.sent_at?.slice(0, 10)} and followed up ${f.follow_up_count}×. Your limit is ${maxFollowUps}.` }
       : { kind: 'follow_up', event_id: f.event_id, text: `Promoter response follow-up due: ${f.to_name || f.to_email} about ${f.title} (${f.date})`, why: `Contacted ${f.sent_at?.slice(0, 10)}; no reply recorded.` });
   }
+  for (const l of relationshipFollowUps().slice(0, 2))
+    push({ kind: 'follow_up', event_id: null, href: `#/venue/${l.venue_slug}`, text: `Relationship follow-up: ${l.person || l.org} at ${l.venue_name}`, why: `Last contact ${l.date} (${(l.kinds || []).map(k => LOG_KINDS[k]).join(', ').toLowerCase()}). A short, friendly check-in.` });
   for (const n of unread.filter(n => n.kind === 'tracked_change').slice(0, 3))
     push({ kind: 'change', event_id: n.event_id, text: n.title, why: (n.detail || '').split('\n')[0] });
   for (const e of eligible.filter(e => !e.scores.provisional && (e.scores.stars || 0) >= 4 && ['discovered', 'investigating', 'shortlisted', 'ready'].includes(e.pipeline)).slice(0, 5)) {
@@ -650,6 +653,22 @@ route('GET', '/api/venues', () => {
   return all('SELECT * FROM venues ORDER BY CASE category WHEN \'main\' THEN 0 WHEN \'moonshot\' THEN 1 WHEN \'proposed\' THEN 2 ELSE 3 END, priority, name')
     .map(v => ({ ...v, upcoming: counts.get(v.slug) || 0, contacts: contacts.filter(c => (c.venue_slugs || []).includes(v.slug)) }));
 });
+// Venue intelligence & relationship building (§23)
+route('GET', '/api/venues/:slug', ({ params }) => venueIntel(params.slug));
+route('POST', '/api/venues/:slug/log', ({ params, body }) => ({ ok: true, id: addLog(params.slug, body) }));
+route('DELETE', '/api/contact-log/:id', ({ params }) => { run('DELETE FROM contact_log WHERE id = ?', +params.id); return { ok: true }; });
+route('PATCH', '/api/contact-log/:id', ({ params, body }) => {
+  const l = need(get('SELECT * FROM contact_log WHERE id = ?', +params.id));
+  const patch = {};
+  if ('follow_up_at' in body) patch.follow_up_at = body.follow_up_at || null;
+  if ('summary' in body) patch.summary = body.summary || null;
+  update('contact_log', l.id, patch); return { ok: true };
+});
+route('PATCH', '/api/contacts/:id/familiar', ({ params, body }) => ({ ok: true, relationship: setFamiliar(+params.id, !!body.familiar) }));
+route('GET', '/api/venues/:slug/draft', ({ params, q }) => introDraft(params.slug, { contact_id: q.get('contact_id') ? +q.get('contact_id') : null, template: q.get('template') || 'venue_intro' }));
+route('GET', '/api/epk', () => { const e = epk(); return { ...e, text: epkText(e) }; });
+route('GET', '/api/epk.html', () => ({ __raw: epkHtml(), type: 'text/html; charset=utf-8', filename: 'Viruette-EPK.html' }));
+
 const VENUE_FIELDS = ['name', 'category', 'priority', 'played_before', 'horizon_months', 'notes', 'capacity', 'instagram', 'website', 'calendar_url', 'booking', 'promoters', 'aliases', 'area', 'address'];
 route('PATCH', '/api/venues/:slug', ({ params, body }) => {
   const v = need(get('SELECT * FROM venues WHERE slug = ?', params.slug));

@@ -6,7 +6,7 @@ export const KIND = {
   moonshot: ['☾', 'Moonshot'], rep: ['✉', 'Agent / manager found'], watchlist: ['◎', 'Watchlist'], no_longer: ['↓', 'No longer qualifies'],
   follow_up: ['↺', 'Follow-up due'], source: ['!', 'Source problem'],
 };
-const link = n => n.event_id ? `#/event/${n.event_id}` : n.artist_id ? `#/artist/${n.artist_id}` : n.kind === 'source' ? '#/settings' : null;
+const link = n => n.key?.startsWith('rel_follow_up:') ? `#/venue/${n.key.split(':')[1]}` : n.event_id ? `#/event/${n.event_id}` : n.artist_id ? `#/artist/${n.artist_id}` : n.kind === 'source' ? '#/settings' : null;
 
 export function alertRow(n) {
   const [ico, label] = KIND[n.kind] || ['•', n.kind];

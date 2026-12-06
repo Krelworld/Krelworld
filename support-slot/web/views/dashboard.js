@@ -13,7 +13,7 @@ export async function render(el) {
   const lr = d.last_refresh;
   const mini = (href, date, name, sub, right = '') => `<a class="mini" href="${href}"><span class="d">${esc(short(date))}</span><span class="n">${name}<span class="s">${sub}</span></span><span class="r">${right}</span></a>`;
   const panel = (title, href, body, empty) => `<section class="panel dash-panel"><div class="section-head" style="margin:0 0 .4rem"><h3>${esc(title)}</h3>${Array.isArray(href) ? `<span class="small">${href.map(([h, l]) => `<a href="${h}">${l} →</a>`).join(' · ')}</span>` : href ? `<a href="${href}" class="small">All →</a>` : ''}</div>${body || `<p class="muted small">${esc(empty)}</p>`}</section>`;
-  const actHref = a => a.event_id ? `#/event/${a.event_id}` : a.artist_id ? `#/artist/${a.artist_id}` : '#/dashboard';
+  const actHref = a => a.href ? a.href : a.event_id ? `#/event/${a.event_id}` : a.artist_id ? `#/artist/${a.artist_id}` : '#/dashboard';
 
   el.innerHTML = `
     <div class="hero banner" style="background-image:url(/icons/header.png)"><div class="inner" style="grid-template-columns:1fr;min-height:120px;align-items:end;background:linear-gradient(180deg,transparent,rgba(18,18,17,.85))">

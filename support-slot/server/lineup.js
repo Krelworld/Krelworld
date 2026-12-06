@@ -15,7 +15,7 @@ const NON_ACT_LINE = [
   /\b(standing room only|seated show|general admission)\b/i, /^(and|&)$/i,
 ];
 const PAREN_NOTE = /\b(full band|solo|acoustic|dj set|record release|album release|ep release|single release|release show|live|reunion|farewell|tour|duo|trio|band|set|20\d\d|anniversary|performing|plays|in the round)\b/i;
-const NON_MUSIC = /\b(trivia|comedy|comedian|stand[- ]?up|bellydance|belly dance|burlesque|drag (brunch|show|night)|karaoke|open mic|film|screening|movie|market|small mart|flea|ceilidh|book (launch|reading)|lecture|podcast|workshop|class|yoga|brunch|bingo|wrestling|craft|auction|private event|dance party|silent disco|game night|poetry)\b/i;
+const NON_MUSIC = /\b(trivia|comedy|comedian|stand[- ]?up|bellydance|belly dance|burlesque|drag (brunch|show|night)|karaoke|open mic|film|screening|movie|market|small mart|flea|ceilidh|book (launch|reading)|lecture|podcast|workshop|class|yoga|brunch|bingo|wrestling|craft|auction|private event|dance party|silent disco|game night|poetry|story ?slam|storytelling|the moth|improv|spelling bee|magic show)\b/i;
 const TRIBUTE = /\b(tribute|tributes|plays the music of|celebrating the music|a night of .* music|cover band|covers night)\b/i;
 const DJ_NIGHT = /\b(dj night|dance night|\d0s night|emo night|emo nite|pop punk night|club night|rave|disco night|goth night|dance party)\b/i;
 const FESTIVAL = /\b(fest(ival)?|day ?fest|full festival pass|showcase|battle of the bands|marathon)\b/i;
@@ -98,7 +98,12 @@ export function parseTitle(title) {
   if (hasSupportTBA(t)) { out.supportTBA = true; t = t.replace(TBA_RE, '').replace(/\s*(w\/|with|\+)\s*$/i, ''); }
   // strip status prefixes
   t = t.replace(/^(sold out|cancell?ed|postponed)\s*[:!-]\s*/i, '');
-  const wm = t.split(/\s+(?:w\/|with special guests?|with guests?|with|featuring|feat\.?|ft\.?)\s+/i);
+  // "An Evening With X" is X alone, not "An Evening" supported by X.
+  t = t.replace(/^(?:an evening with|a night with|evening with)\s+/i, '');
+  // "Artist: I Love You, Or Whatever Tour" — the tour name is not a list of acts.
+  const tm = t.match(/^(.+?)\s*(?::|\s[-–—]\s)\s*([^:]*\b(?:tour|tours|mini-tour)\b[^:]*)$/i);
+  if (tm) { out.tour = tm[2].trim(); t = tm[1]; }
+  const wm = t.split(/\s+(?:w\/|with special guests?|with guests?|with|featuring|feat\.?|ft\.?|plus)\s+/i);
   const head = wm[0]; const rest = wm.slice(1).join(', ');
   if (/\s\+\s/.test(head) && !/,|\s\/\s|\//.test(head)) for (const n of splitNames(head)) out.headliners.push(n);
   else {
@@ -155,7 +160,7 @@ export function extractLineup({ title = '', lines = [], headliners = null, suppo
     if (!performers.length && title) return extractLineup({ title, text, source });
   } else {
     const p = parseTitle(title);
-    presenter = p.presenter; supportTBA = supportTBA || p.supportTBA;
+    presenter = p.presenter; supportTBA = supportTBA || p.supportTBA; if (p.tour && !tour) tour = p.tour;
     for (const h of p.headliners) push(h, p.headliners.length > 1 ? 'co_headliner' : 'headliner', `title "${title}"`);
     for (const s of p.supports) push(s, 'support', `title "${title}"`);
   }

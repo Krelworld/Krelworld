@@ -63,7 +63,7 @@ export async function refresh(opts = {}) {
       try { const rr = await updateRadar(); if (rr) log.push(rr); } catch (e) { log.push(`Radar: ${e.message}`); }
     }
     const ev = evaluateAll();
-    log.push(`Evaluated ${ev} events in ${Math.round((Date.now() - t0) / 1000)}s`);
+    log.push(`Evaluated ${ev} events · whole refresh took ${Math.round((Date.now() - t0) / 1000)}s`);
     try { const n = scanAlerts(); if (n) log.push(`${n} new alert${n === 1 ? '' : 's'}`); } catch (e) { log.push(`Alerts: ${e.message}`); }
     if (opts.priority) { setSetting('last_priority_scan', { at: now(), sources: opts.only, log }); return log; }
     setSetting('last_refresh', { at: now(), log });

@@ -29,3 +29,16 @@ test('non-music events are recognised', () => {
   assert.equal(classifyKind('Comedy Bakery: stand-up night'), 'non_music');
   assert.equal(classifyKind('Himalayas'), 'music');
 });
+
+test('titles seen in live listings: "An Evening With", tour names after a colon, "plus", storytelling nights', () => {
+  assert.deepEqual(names(extractLineup({ title: 'An Evening With Möstly Maiden' })), [['Möstly Maiden', 'headliner']]);
+  const k = extractLineup({ title: 'Katherine Li: I love you, or whatever Tour' });
+  assert.deepEqual(names(k), [['Katherine Li', 'headliner']]);
+  assert.equal(k.tour, 'I love you, or whatever Tour');
+  assert.deepEqual(names(extractLineup({ title: 'MILLINGTON PLUS SUCKERPUNCH!' })), [['MILLINGTON', 'headliner'], ['SUCKERPUNCH!', 'support']]);
+  assert.equal(classifyKind('The Moth: Boston StorySLAM'), 'non_music');
+  assert.equal(classifyKind('Improv Comedy Night'), 'non_music');
+  // Unchanged: a colon tour name with no comma, and "with" bills.
+  assert.deepEqual(names(extractLineup({ title: 'Glass Harbor: The Long Way Tour' })), [['Glass Harbor', 'headliner']]);
+  assert.deepEqual(names(extractLineup({ title: 'Pale Ribbons with Static Oranges' })), [['Pale Ribbons', 'headliner'], ['Static Oranges', 'support']]);
+});

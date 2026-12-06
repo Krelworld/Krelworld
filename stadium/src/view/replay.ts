@@ -14,6 +14,8 @@ export interface ReplayOn {
   hold: number;
   /** Who the picture stays on (a copy's id), or the ball. */
   focus?: string;
+  /** Keep the ball in the picture with the man (a goal: the scorer and his strike); or a fixed place (the blast). */
+  ball?: boolean; spot?: { x: number; y: number };
   /** What it was a replay of: a goal, a killing. */
   of: string;
 }
@@ -48,10 +50,10 @@ export class Replay {
   clear(): void { this.buf = []; this.on = null; }
 
   /** Play back from `from` ticks ago to `to` ticks ago, at `rate` (0.5: half speed). False if there's too little kept. */
-  start(w: World, o: { from: number; to?: number; rate: number; span: number; focus?: string; label?: string; of: string; hold?: number }): boolean {
+  start(w: World, o: { from: number; to?: number; rate: number; span: number; focus?: string; ball?: boolean; spot?: { x: number; y: number }; label?: string; of: string; hold?: number }): boolean {
     const now = w.state.tick, frames = this.buf.filter((f) => f.tick >= now - o.from && f.tick <= now - (o.to ?? 0));
     if (frames.length < 8 || this.on) return false;
-    this.on = { frames, t: frames[0].tick, rate: o.rate, span: o.span, focus: o.focus, label: o.label ?? "REPLAY", of: o.of, hold: o.hold ?? 0 };
+    this.on = { frames, t: frames[0].tick, rate: o.rate, span: o.span, focus: o.focus, ball: o.ball, spot: o.spot, label: o.label ?? "REPLAY", of: o.of, hold: o.hold ?? 0 };
     return true;
   }
   /** Real time passing: the replay's own clock, in ticks. True while it is still playing. */
@@ -66,14 +68,22 @@ export class Replay {
     return true;
   }
   /** Where the picture should be: the man it is on, or the ball, as they were at this moment of the replay. */
-  focusAt(): { x: number; y: number } | null {
+  focusAt(): { x: number; y: number; span?: number } | null {
     const r = this.on;
     if (!r) return null;
+    if (r.spot) return { ...r.spot };
     const [f0, f1, k] = this.pair(r);
     const a0 = r.focus ? f0.men.get(r.focus) : undefined, a1 = r.focus ? f1.men.get(r.focus) : undefined;
-    if (a0) return { x: a0.x + ((a1?.x ?? a0.x) - a0.x) * k, y: a0.y + ((a1?.y ?? a0.y) - a0.y) * k };
     const b0 = f0.ball as { x: number; y: number }, b1 = f1.ball as { x: number; y: number };
-    return { x: b0.x + (b1.x - b0.x) * k, y: b0.y + (b1.y - b0.y) * k };
+    const bx = b0.x + (b1.x - b0.x) * k, by = b0.y + (b1.y - b0.y) * k;
+    if (a0) {
+      const ax = a0.x + ((a1?.x ?? a0.x) - a0.x) * k, ay = a0.y + ((a1?.y ?? a0.y) - a0.y) * k;
+      if (!r.ball) return { x: ax, y: ay };
+      // The man and the ball both, while they're within reach of one picture; the ball once it has gone beyond that.
+      const d = Math.hypot(bx - ax, by - ay);
+      if (d < 26) { const g = Math.max(0, (d - 20) / 6), mx = (ax + bx) / 2, my = (ay + by) / 2, sp = Math.max(r.span, Math.min(28, d * 1.15 + 8)); return { x: mx + (bx - mx) * g, y: my + (by - my) * g, span: sp + (r.span - sp) * g }; }
+    }
+    return { x: bx, y: by };
   }
   private pair(r: ReplayOn): [Frame, Frame, number] {
     let i = 0;

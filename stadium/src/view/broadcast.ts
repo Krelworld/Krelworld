@@ -27,10 +27,11 @@ const minuteMark = (m: Parameters<typeof matchMinute>[0]): string => {
 };
 import { playing } from "../football/util";
 import { HL, HW } from "../football/config";
+import { managerOf } from "../stadium/story";
 
 /** `with`: the other man of the two, kept in the picture while he's near. `run`: the run-up (on the runner, leading
  *  towards his man). `push`: cut in a little wide and close in, over half a second. */
-interface Part { who?: string; with?: string; at?: { x: number; y: number }; span: number; ms: number; run?: boolean; push?: boolean }
+interface Part { who?: string; with?: string; at?: { x: number; y: number }; span: number; ms: number; run?: boolean; push?: boolean; react?: boolean }
 /** `out`: on the way back to the ordinary picture. The place is the ordinary one (the ball); the width is this far
  *  (0 to 1) from `span` to the ordinary width. */
 export interface Shot { x: number; y: number; span: number; out?: number }
@@ -210,6 +211,12 @@ export class Broadcast {
       p0.fits = p0.fits ? new RegExp(`${p0.fits.source}|${blow.fits.source}`) : blow.fits;
       if (first || p0.parts[p0.i].who !== blow.on) this.carry(w, now, blow.on, blow.by, 9, ms, e.type.slice(3));
       else p0.until = Math.max(p0.until, now + ms);
+      // (The man dead: then the face. Research, comic-timing.md rule 7.)
+      if (e.type === "fb_stabbed" || (e.type === "fb_headstamp" && e.final)) {
+        p0.parts = p0.parts.filter((q, i) => i <= p0.i || !q.react);
+        const r = this.reaction(w, e.type.slice(3), blow, e);
+        if (r) p0.parts.push({ ...r, ms: p0.slow > now ? r.ms : fast(r.ms) });
+      }
       if (e.type === "fb_assault") this.blowAt = now;
       return;
     }
@@ -406,6 +413,11 @@ export class Broadcast {
     const slow = goal || !!blow?.slow || STORY_SLOW.test(k) || (k === "ref_down" && who === m.officials.referee) ? this.slowFor(now, speed, goal) : 0;
     // One man on another: the two of them, held; cut in a little wide, and close in.
     if (blow && w.state.actors[blow.on] && w.state.actors[blow.by]) ok.splice(0, ok.length, { who: blow.on, with: blow.by, span: 9, ms: blow.hold, push: true });
+    // The end of it: one face, held, before the way back (research, comic-timing.md rule 7: the loser's, or the least
+    // fitting; the dry line lands on it, rule 9). A killing: the dead man's bench, the referee's killer's own manager; the
+    // big beats: theirs; with no manager left to look at, the stand.
+    const react = !again && (blow?.kill || /^(mutiny_done|brains|couple|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
+    if (react) ok.push(react);
     if (!slow) for (const p of ok) p.ms = fast(p.ms);
     if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;
     const men = blow ? [blow.by, blow.on] : /^var_conduct/.test(k) || k === "ref_charge" || k === "ref_defied" || CARD.test(k) ? [e.by, e.on].filter((x): x is string => typeof x === "string") : [];
@@ -420,6 +432,19 @@ export class Broadcast {
     if (k === "assault") this.blowAt = now;
     // (The card held up to him: over anything, but the blow that follows is the same shot carried on, ai.ts defying.)
     if (k === "ref_defied") this.plan!.rank = 4;
+  }
+
+  private reaction(w: World, k: string, blow: Blow | null, e: GameEvent): Part | null {
+    const s = w.state, m = s.match!, v = blow ? s.actors[blow.on] : undefined, by = blow ? s.actors[blow.by] : undefined;
+    let team: 0 | 1 | -1 = -1;
+    if (k === "mutiny_done") team = 0;
+    else if (k === "brains") team = typeof e.team === "number" ? (e.team === 0 ? 1 : 0) : -1;
+    else if (v?.fb) team = v.fb.team;
+    else if (v && (v.id === m.officials.referee || m.officials.assistants.includes(v.id)) && by?.fb) team = by.fb.team;
+    const mg = team >= 0 && !/^(couple|gibs)$/.test(k) ? managerOf(w, team as 0 | 1) : undefined;
+    if (mg && mg.id !== blow?.by && Math.abs(mg.y) < HW + 12) return { who: mg.id, span: 9, ms: 2300, react: true };
+    const x = Number(e.x ?? v?.x ?? 0) || 0;
+    return { at: { x: Math.max(-30, Math.min(30, x)), y: -(HW + 5) }, span: 19, ms: 2300, react: true };
   }
 
   /** A man sets off after another (ai.ts assault): with a blade, always; at an official, always; with his fists,

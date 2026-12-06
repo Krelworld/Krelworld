@@ -28,7 +28,7 @@ import { redAndRefused } from "../football/authority";
 import { sendAfter } from "../football/ai";
 import { boltPlayer, haltPlay, removePlayer, resumePlay } from "../football/api";
 import { isDown } from "../football/util";
-import { HW } from "../football/config";
+import { HL, HW } from "../football/config";
 import { scriptBeat, scriptOn } from "./script";
 import { hasState } from "./fstates";
 import { goTo, say, spawnStaff } from "./npc";
@@ -56,6 +56,8 @@ export interface StoryState {
   breathAt?: number;
   /** The pace of each half: where this half started (tick), and how many ticks the first half took per clock second. */
   half?: { p: number; t0: number; r1?: number };
+  /** When the last beat ended (tick); since when a beat that is due has been waiting for a lull. */
+  endAt?: number; waitFrom?: number;
   flashBy?: Id; flashAt?: number; brains?: { by: Id; on: Id }; outrage?: { x: number; y: number; on?: Id; at: number };
   /** How many times: the cannibal, the invader. */
   nBrains?: number; nInvaders?: number;
@@ -471,7 +473,12 @@ function breathe(w: World, x: StoryState | undefined): void {
   const slow = !!x?.cur || !!m.halted || m.phase === "goal_pause" || (x?.breathAt !== undefined && s.tick - x.breathAt < 60 * 8);
   // (The second half went by in two thirds of the first's time: fewer beats to slow it. Critics, 6 Dec. It now runs
   // no faster to watch than the first did: the clock at 0.7 while it is ahead of the first half's pace.)
-  let rate = slow ? 0.5 : 1;
+  // (From the goal to the kick-off the clock stands still; ordinary play with nothing on for a while and nothing just
+  // gone, a quarter as fast again: the time goes to the moments, not the football between them. Owner, 6 Dec: "give the
+  // humor and absurdity time to breathe ... I still don't want matches to feel tediously long"; research,
+  // docs/research/comic-timing.md rules 14 and 20.)
+  const routine = !slow && !!x && s.tick - (x.breathAt ?? -1e9) > 60 * 20 && s.tick - (x.endAt ?? -1e9) > 60 * 10 && m.phase === "live";
+  let rate = m.phase === "goal_pause" ? 0 : slow ? 0.5 : routine ? 1.25 : 1;
   if (x && (m.period === 1 || m.period === 2) && m.phase !== "break") {
     const h = x.half;
     if (!h || h.p !== m.period) x.half = { p: m.period, t0: s.tick - Math.round(m.clock * 60), r1: m.period === 2 && h?.p === 1 ? h.r1 : undefined };
@@ -501,7 +508,7 @@ export function stepStory(w: World): void {
       // (And room after each to take it in: eight seconds at least of nothing new, eighteen from the start of one to the
       // start of the next. Owner, 6 Dec: "none of the plays are allowed to breathe".)
       const space = Math.max(18, Math.min(30, left / (todo + 1)));
-      x.did.push(x.cur); x.next = Math.max(tick + 60 * Math.max(8, GAP[x.cur]), x.at + 60 * space); x.cur = null; x.by = undefined;
+      x.did.push(x.cur); x.next = Math.max(tick + 60 * Math.max(8, GAP[x.cur]), x.at + 60 * space); x.cur = null; x.by = undefined; x.endAt = tick; x.waitFrom = undefined;
     }
     return;
   }
@@ -511,7 +518,9 @@ export function stepStory(w: World): void {
   if (m.phase === "break") return;
   // (Nothing new for twelve seconds after a goal, a killing or a blast: it has to be seen and said first. Critic, 6 Dec:
   // a stamping, a goal, a flash, a stabbing, the manager's pleas and the referee's murder inside a minute.)
-  if (tick - (x.breathAt ?? -1e9) < 60 * 12) return;
+  // (Twenty now: a peak, then a relax before the next. Research, comic-timing.md rule 18; critic, 6 Dec, round 3: the
+  // referee's killing and the blast four seconds apart, the mutiny, a goal and the manager's death inside sixteen.)
+  if (tick - (x.breathAt ?? -1e9) < 60 * 20) return;
   // The shorts come down in the celebration, whatever the spacing says.
   if (ready(w, x, "flash") && start(w, x, "flash")) { x.cur = "flash"; x.at = tick; return; }
   if (tick < x.next) return;
@@ -521,5 +530,16 @@ export function stepStory(w: World): void {
   // back on, and the two referees never had their argument. Test, 6 Dec.)
   // (Schemes look every half second: two seconds after the real referee is back, so whatever it sets off goes first.)
   if (Object.values(s.stadium!.schemes ?? {}).some((sc) => sc.variant && !sc.done) || tick - (s.stadium!.flags.refBackTick ?? -1e9) < 120) return;
-  for (const b of ORDER) if (ready(w, x, b) && start(w, x, b)) { x.cur = b; x.at = tick; return; }
+  // (Into a lull: not with the ball near a goal or a man in the middle of doing another in, for up to ten seconds. Three
+  // goals went in off screen while the camera was on a beat, and a stamping came 2.7 s into the dance. Critic, 6 Dec,
+  // round 3; research rules 16 and 17.)
+  if (!lull(w)) { x.waitFrom ??= tick; if (tick - x.waitFrom < 60 * 10) return; }
+  for (const b of ORDER) if (ready(w, x, b) && start(w, x, b)) { x.cur = b; x.at = tick; x.waitFrom = undefined; return; }
+}
+/** Nothing on the pitch that a beat would be shown over: the ball well away from both goals, and nobody at a man. */
+function lull(w: World): boolean {
+  const s = w.state, m = s.match!, b = m.ball;
+  if (m.phase === "live" && Math.abs(b.x) > HL - 22) return false;
+  for (const t of [0, 1] as TeamIdx[]) for (const a of outfield(w, t)) { const f = a.fb!; if (f.assault || f.finish || f.butcher) return false; }
+  return true;
 }

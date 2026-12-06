@@ -2338,7 +2338,8 @@ export class StadiumScene extends Phaser.Scene {
   shotNow: Shot | null = null;
   /** The action replay (replay.ts): a goal, a killing, played back slower while the match waits. */
   replay = new Replay();
-  replayDue: { at: number; tick: number; of: string; focus?: string; pre: number; post: number; rate: number; span: number; hold: number } | null = null;
+  replayDue: { at: number; tick: number; of: string; focus?: string; ball?: boolean; spot?: { x: number; y: number }; pre: number; post: number; rate: number; span: number; hold: number } | null = null;
+  private replayAside: { key: string; at: number } | null = null;
   /** A goal or a killing just seen from the seat: its replay, once the live pictures of it have had their time.
    *  (Owner, 6 Dec: "Goals aren't shown on-screen". Research, rules 7 to 10: no goal unseen; a killing gets one slow
    *  replay; replays only while the clock is stopped.) */
@@ -2352,8 +2353,18 @@ export class StadiumScene extends Phaser.Scene {
     const due = this.replayDue;
     // (The ball in the net, and a moment on it: the replays ended as it reached the line. A killing from before the first
     // blow, closer: the replays started on a man already in his pool. Critic, 6 Dec, round 2.)
-    if (e.type === "fb_goal" && e.legit !== false) { this.replayDue = { at: now + 4300, tick: t, of: "goal", pre: 4.4, post: 1.6, rate: 0.55, span: 13, hold: 1100 }; return; }
-    if (due?.of === "goal" || now - this.replay.endedAt < 12000) return;
+    // (On the scorer and the ball together, the strike seen: a ball dot rolling into an empty net, the scorer never in it.
+    // Critic, 6 Dec, round 3. Not for the fifth into an empty net against a side that has fled: a replay of a tap-in is
+    // the match dragging. Research, comic-timing.md rule 21.)
+    if (e.type === "fb_goal" && e.legit !== false) {
+      const left = m.teams[e.team === 0 ? 1 : 0].squad.filter((id) => this.s.actors[id]?.fb?.status === "playing").length;
+      if (left >= 5 || Math.abs(m.score[0] - m.score[1]) <= 2) this.replayDue = { at: now + 4300, tick: t, of: "goal", focus: typeof e.by === "string" ? e.by : undefined, ball: true, pre: 4.4, post: 1.6, rate: 0.55, span: 13, hold: 1100 };
+      return;
+    }
+    // (The ball going off: the biggest thing in the match, and seen by nobody, the replay of the referee's killing over
+    // it. It has its own, whatever was replayed just before. Critic, 6 Dec, round 3.)
+    if (e.type === "fb_ball_exploded" && typeof e.x === "number" && typeof e.y === "number") { this.replayDue = { at: now + 3800, tick: t, of: "blast", spot: { x: e.x, y: e.y }, pre: 2.4, post: 2.2, rate: 0.4, span: 15, hold: 900 }; return; }
+    if (due?.of === "goal" || due?.of === "blast" || now - this.replay.endedAt < 12000) return;
     if (e.type === "fb_stabbed" && typeof e.on === "string") this.replayDue = { at: now + (e.stays ? 9800 : 5400), tick: t, of: "kill", focus: e.on, pre: 4.2, post: 1.4, rate: 0.42, span: 8, hold: 900 };
     else if (e.type === "fb_headstamp" && e.final && typeof e.on === "string") this.replayDue = { at: now + 4000, tick: t, of: "kill", focus: e.on, pre: 5.2, post: 1, rate: 0.45, span: 8, hold: 900 };
   }
@@ -2363,18 +2374,31 @@ export class StadiumScene extends Phaser.Scene {
     if (!this.replay.on && due && performance.now() >= due.at) {
       // (A story beat on: the replay waits for it rather than going, while what it shows is still kept. The first
       // referee's stabbing was never seen again: the manager's pleas came straight after. Critic, 6 Dec, round 2.)
-      if (this.s.stadium!.story?.cur && this.s.tick - due.tick + due.pre * 60 < REPLAY_KEEP - 60) return false;
+      // (Not a goal's: the goal has taken the picture from the beat already, and its replay was lost behind the beat. Critic,
+      // 6 Dec, round 3: the first goal never shown at all.)
+      const beat = !!this.s.stadium!.story?.cur && due.of === "kill";
+      if (beat && this.s.tick - due.tick + due.pre * 60 < REPLAY_KEEP - 60) return false;
       this.replayDue = null;
       // (Never over a beat of the story: a scorer with his shorts round his ankles was covered by the replay of his goal,
       // and the booth talked about his shorts over it. Film, 6 Dec. The beat is the better picture: the replay goes.)
-      const t = this.s.tick, ok = !!pc?.seated && !this.s.stadium!.story?.cur && !this.sheetKind && !this.callOn && !this.s.stadium!.ending && this.speed > 0 &&
-        this.replay.start(this.w, { from: t - due.tick + due.pre * 60, to: Math.max(0, t - due.tick - due.post * 60), rate: due.rate, span: due.span, focus: due.focus, of: due.of, hold: due.hold });
-      if (ok) { this.roomSnap = true; $("replayBadge").hidden = false; $("replayBadge").classList.remove("out"); document.body.classList.add("replaying"); this.boothView?.aside(due.of === "goal" ? "replay_goal" : "replay_kill", due.of === "goal" ? 4 : 3); }
+      const t = this.s.tick, ok = !!pc?.seated && !beat && !this.sheetKind && !this.callOn && !this.s.stadium!.ending && this.speed > 0 &&
+        this.replay.start(this.w, { from: t - due.tick + due.pre * 60, to: Math.max(0, t - due.tick - due.post * 60), rate: due.rate, span: due.span, focus: due.focus, ball: due.ball, spot: due.spot, of: due.of, hold: due.hold });
+      if (ok) {
+        this.roomSnap = true; $("replayBadge").hidden = false; $("replayBadge").classList.remove("out"); document.body.classList.add("replaying");
+        // (The co's word comes two seconds before the moment itself, never in the first second and a half: lines ahead of
+        // the picture spoiled it. Critic, 6 Dec, round 3; research, comic-timing.md rule 12.)
+        const r = this.replay.on!, f0 = r.frames[0].tick;
+        this.replayAside = { key: due.of === "goal" ? "replay_goal" : "replay_kill", at: Math.max(f0 + 1.5 * 60 * r.rate, due.tick - 2 * 60 * r.rate) };
+        this.boothView?.booth.replay(true, performance.now() / 1000);
+      }
     }
     if (!this.replay.on) return false;
+    const ra = this.replayAside;
+    if (ra && this.replay.on.t >= ra.at) { this.replayAside = null; this.boothView?.aside(ra.key, 2); }
     this.broadcast.shift(dms);
     if (!this.replay.advance(dms) || !pc?.seated) {
-      this.replay.on = null;
+      this.replay.on = null; this.replayAside = null;
+      this.boothView?.booth.replay(false, performance.now() / 1000);
       // (Back on the wide, held, before anything else: research rule 8.)
       this.broadcast.quiet(performance.now(), 3000); this.roomSnap = true;
       const b = $("replayBadge"); b.classList.add("out"); document.body.classList.remove("replaying"); window.setTimeout(() => { if (!this.replay.on) b.hidden = true; }, 350);
@@ -4914,7 +4938,7 @@ export class StadiumScene extends Phaser.Scene {
       // (Scripted sessions can hold the picture on one man: `window.__follow = id`.)
       const qf = (window as any).__follow ? this.s.actors[(window as any).__follow] : undefined;
       const rf = this.replay.on ? this.replay.focusAt() : qf ? { x: qf.x, y: qf.y } : null;
-      const shot = this.shotNow = rf ? { x: rf.x, y: rf.y, span: this.replay.on?.span ?? 12 } : two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
+      const shot = this.shotNow = rf ? { x: rf.x, y: rf.y, span: ("span" in rf && rf.span) || this.replay.on?.span || 12 } : two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
       // (On the way back out to the ordinary picture, `out`, the place is the ball's already and only the width is the shot's.)
       if (shot && shot.out === undefined) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }

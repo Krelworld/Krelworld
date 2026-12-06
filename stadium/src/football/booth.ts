@@ -180,9 +180,41 @@ export class Booth {
     const add = (f: string) => { const v = (this.facts.get(f) ?? 0) + 1; this.facts.set(f, v); return v; };
     if (/^(hugs|dance|comeout|couple|st_(hyper|confused|sick|lethargic)_opp|heave_(first|second|four|more)_opp)$/.test(k) && add("drugs_opp") >= 2) this.pendOnce("drugs_opp", now);
     if (/^st_hyper_eng$/.test(k)) add("coke_eng");
+    if (k === "mutiny_done") add("mgr_dead_opp");
     if (KILLING.test(k) && (this.facts.get("coke_eng") ?? 0) > 0 && add("kills_eng") >= 3) this.pendOnce("drugs_eng", now);
   }
   private pendOnce(key: string, now: number): void { if (!this.once.has(key) && this.bank.lines[key]?.length) { this.once.add(key); this.pend.push({ key, at: now }); } }
+  /** An action replay is on: the match stands still, and the booth with it. The sentence being said finishes and nothing
+   *  more of its exchange is said; nothing new starts but the replay's own word, which comes at the moment of impact.
+   *  (Critic, 6 Dec, round 3: "The skull's gone!" over a replay of the man still walking about; the lines ran ahead of
+   *  the replay and spoiled it. Research, comic-timing.md rule 12.) */
+  private replaying = false;
+  private stillAt = 0;
+  replay(on: boolean, now: number): void {
+    if (on === this.replaying) return;
+    this.replaying = on;
+    if (on) { this.stillAt = now; return; }
+    // What was waiting waits on for as long as the match stood still.
+    const d = now - this.stillAt;
+    for (const q of this.queue) if (!/^replay_/.test(q.key)) { q.at += d; q.until += d; }
+    for (const p of this.pend) p.at += d;
+    this.queue = this.queue.filter((q) => !/^replay_/.test(q.key));
+    this.killAt += d; this.storyAt += d; this.incidentAt += d;
+  }
+  private replayTick(now: number): void {
+    const c = this.cur;
+    if (c) { if (now < c.ends) return; this.cur = null; this.lastEnd = c.ends; this.lastKey = c.cue.key; }
+    if (this.loading) { const l = this.loading; if (!/^replay_/.test(l.cue.key) || (!(this.io.ready?.(l.utts[0].clip) ?? true) && now - l.since < LOAD_WAIT)) return; this.loading = null; this.cur = { cue: l.cue, utts: l.utts, i: 0, ends: now }; this.start(l.cue, l.utts[0], now, true); return; }
+    const top = this.queue.find((q) => /^replay_/.test(q.key) && q.until >= now);
+    if (!top || now < this.lastEnd + 0.6) return;
+    this.queue = this.queue.filter((q) => q !== top);
+    const ex = this.choose(top.key, top.rank);
+    if (!ex) return;
+    this.used.add(ex.id); this.recent = this.recent.filter((r) => r !== ex.id); this.recent.push(ex.id);
+    const utts = ex.tier <= this.tier ? [...ex.utts] : [ex.utts[0]];
+    this.io.prepare?.(utts.map((u) => u.clip));
+    this.loading = { cue: top, utts, since: now };
+  }
   /** A word from the co-commentator over what is on screen (a replay): said if the booth is free within `ttl` s. */
   aside(key: string, now: number, ttl = 2.5): void {
     if (!this.bank.lines[key]?.length) return;
@@ -261,6 +293,7 @@ export class Booth {
   /** Once a frame (or a tick). `live`: the ball is in play, so a long silence may be filled. */
   /** `news`: what has happened around the ground today, as commentary keys (`news_<fact>`), the newest worth saying first. */
   tick(now: number, live = false, news?: () => string[], danger = false): void {
+    if (this.replaying) return this.replayTick(now);
     this.dangerFrom = danger ? this.dangerFrom ?? now : null;
     for (const q of this.queue) if (q.until < now) this.log.push({ key: q.key, rank: q.rank, at: q.at, dropped: "expired", obvious: obvious(q) });
     this.queue = this.queue.filter((q) => q.until >= now);
@@ -286,8 +319,9 @@ export class Booth {
         // (The other voice comes in after a breath, the same voice after a longer one. Research, 6 Dec: a handoff 0.3
         // to 0.6 s; the same man at least 0.8 s.)
         // (After the call of a goal or a killing, the crowd has it for a moment before the second voice: the critic counted
-        // eighty gaps in ninety under 0.7 s, and nothing to take in. Round 2, 6 Dec.)
-        const gap = (c.utts[c.i + 1] && c.utts[c.i + 1].who === c.utts[c.i].who ? 0.8 : 0.4) + (c.i === 0 && AFTER_BIG.test(c.cue.key) ? 1.2 : 0);
+        // eighty gaps in ninety under 0.7 s, and nothing to take in. Round 2, 6 Dec. Two seconds: the silence is part of
+        // the joke, and the dry line lands after it. Research, comic-timing.md rules 6 and 9.)
+        const gap = (c.utts[c.i + 1] && c.utts[c.i + 1].who === c.utts[c.i].who ? 0.8 : 0.4) + (c.i === 0 && AFTER_BIG.test(c.cue.key) ? 1.7 : 0);
         if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + gap) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
         else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; this.lastKey = c.cue.key; }
       }
@@ -390,6 +424,9 @@ export class Booth {
     let free = (this.bank.lines[key] ?? []).filter((x) => !this.used.has(x.id));
     // Nobody refereeing: no line that has him watching, booking or stopping anything.
     if (this.noRef && !ABOUT_REF.test(key)) free = free.filter((x) => !x.utts.some((u) => LIVING_REF.test(u.text)));
+    // Their manager dead: no line that has him shouting, counting or watching. (Critic, 6 Dec: "Listen to their manager"
+    // twenty-seven seconds after his own players had stamped him to death.)
+    if (this.facts.has("mgr_dead_opp")) { const alive = free.filter((x) => !x.utts.some((u) => /\btheir manager\b|\bmanager's (counting|head)/i.test(u.text))); if (alive.length || rank <= 3) free = alive; }
     // Routine talk heard in the last match or two is not worth saying again: let it go by.
     if (rank <= 1) { const lately = new Set(this.recent.slice(-HEARD_LATELY)); free = free.filter((x) => !lately.has(x.id)); }
     // ("Another head stoved in!" was the first killing of the match: the tier goes by how strange the afternoon is,

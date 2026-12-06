@@ -1,0 +1,2781 @@
+{
+ "format": "support-slot-media-directory",
+ "checked_at": "2026-12-06",
+ "note": "Public, organisation-level submission routes researched from each outlet's or label's own website. Only addresses printed on official pages are included; nothing is inferred from naming patterns.",
+ "entries": [
+  {
+   "kind": "press",
+   "outlet": "Vanyaland",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Boston music, film and comedy; local and touring indie/alt/rock news, premieres and features",
+   "website": "https://vanyaland.com",
+   "reach": "regional",
+   "reach_basis": "Boston's best-known independent music/culture site with a named masthead and daily posts; has covered Viruette before",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://vanyaland.com/contact/",
+   "submission_notes": "No written music-submission policy. The general contact form has an 'Editorial' inquiry category. The music editor's email is printed on the About/masthead page.",
+   "contacts": [
+    {
+     "name": "Victoria Wasylak",
+     "role": "Music Editor, Boston",
+     "email": "victoria.wasylak@vanyaland.com",
+     "source_url": "https://vanyaland.com/about/"
+    },
+    {
+     "name": "Michael O'Connor Marotta",
+     "role": "Editor-in-Chief",
+     "email": null,
+     "source_url": "https://vanyaland.com/about/"
+    },
+    {
+     "name": "Daniel Brockman",
+     "role": "Senior Writer",
+     "email": null,
+     "source_url": "https://vanyaland.com/about/"
+    },
+    {
+     "name": "Michael Christopher",
+     "role": "Senior Writer",
+     "email": null,
+     "source_url": "https://vanyaland.com/about/"
+    },
+    {
+     "name": "Terence Cawley",
+     "role": "Writer",
+     "email": null,
+     "source_url": "https://vanyaland.com/about/"
+    }
+   ],
+   "source_urls": [
+    "https://vanyaland.com/about/",
+    "https://vanyaland.com/contact/",
+    "https://vanyaland.com/category/music/"
+   ],
+   "confidence": "verified",
+   "notes": "Music category showed a 2026-12-02 music post. The only other emails on the site are for advertising and sales at thisisredefined.com.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Sound of Boston",
+   "type": "blog",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Local Boston music of all genres: reviews, interviews, concert galleries",
+   "website": "https://soundofboston.com",
+   "reach": "local",
+   "reach_basis": "Volunteer local-music blog with a large staff and frequent posts; has covered Viruette before",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://soundofboston.com/about-us/bands/",
+   "submission_notes": "Submissions page: 'only accepts submissions from local acts'. Massachusetts-based bands should use the contact form on that page. Asks for notice before album releases. No submission email is published.",
+   "contacts": [
+    {
+     "name": "Chelsea Henderson",
+     "role": "Editor-in-Chief",
+     "email": null,
+     "source_url": "https://soundofboston.com/about-us/meet-team/"
+    },
+    {
+     "name": "Jaliana Colon",
+     "role": "Managing Editor",
+     "email": null,
+     "source_url": "https://soundofboston.com/about-us/meet-team/"
+    },
+    {
+     "name": "Sally Pigeon",
+     "role": "Editor",
+     "email": null,
+     "source_url": "https://soundofboston.com/about-us/meet-team/"
+    }
+   ],
+   "source_urls": [
+    "https://soundofboston.com/",
+    "https://soundofboston.com/about-us/bands/",
+    "https://soundofboston.com/about-us/meet-team/"
+   ],
+   "confidence": "verified",
+   "notes": "Latest post seen was 2026-11-19 (concert gallery). /contact/ returns 404, so use the Submissions page form. Direct curl is blocked by mod_security, but WebFetch worked.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Boston Hassle",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "DIY and underground Boston music, film and arts; show calendar; publishes the Boston Compass print paper",
+   "website": "https://bostonhassle.com",
+   "reach": "local",
+   "reach_basis": "Long-running DIY nonprofit collective that is well known in the Boston underground; music posting has slowed",
+   "active": "yes",
+   "last_activity_seen": "2025-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "bostonhassle@gmail.com",
+   "submission_url": null,
+   "submission_notes": "No music submission policy is published. The contact page prints the general address in obfuscated form ('bostonhassle at gmail dot com'). Community writers can join through 'Join the Hassle Collective'.",
+   "contacts": [
+    {
+     "name": "Dan Shea",
+     "role": "Contact listed on contact page (no role stated)",
+     "email": "dan@bostonhassle.com",
+     "source_url": "https://bostonhassle.com/contact/"
+    },
+    {
+     "name": "Oscar Goff",
+     "role": "Film Editor",
+     "email": "oscar@bostonhassle.com",
+     "source_url": "https://bostonhassle.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://bostonhassle.com/contact/",
+    "https://bostonhassle.com/category/new-music/",
+    "https://bostonhassle.com/",
+    "https://bostonhassle.substack.com"
+   ],
+   "confidence": "verified",
+   "notes": "The site is active (film review on 2026-12-04), but the newest 'new-music' post was 2025-12-19. The Hassle Substack newsletter has been dormant since 2022-09. All emails are printed in obfuscated 'at/dot' form on the contact page.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Allston Pudding",
+   "type": "blog",
+   "country": "US",
+   "location": "Boston (Allston), MA",
+   "covers": "Boston indie and local music: show reviews, features, news, mixtapes, ticket giveaways",
+   "website": "https://allstonpudding.com",
+   "reach": "local",
+   "reach_basis": "Long-running Boston indie music blog that is still posting show reviews",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "The About page returned 404 today, so the policy could not be verified. A search-engine snippet of the About page said it had a local-bands contact (for 'Localz Only' mixtapes and shows), asked for links rather than downloads, and said 'We DO NOT do album/EP reviews'. That email is not recorded because no fetched page showed it.",
+   "contacts": [],
+   "source_urls": [
+    "https://allstonpudding.com/",
+    "https://allstonpudding.com/tag/allston-pudding-staff",
+    "https://allstonpudding.com/calling-contributing-writers/"
+   ],
+   "confidence": "likely",
+   "notes": "The homepage shows 2026-12 uploads (Tyla review). There is no contact link in the menus. Direct curl is blocked (406). Check the About page manually before pitching.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Arts Fuse",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Boston arts magazine: reviews and previews across music (mostly jazz, classical and world; some rock/pop), theater, film and books",
+   "website": "https://artsfuse.org",
+   "reach": "regional",
+   "reach_basis": "Established online arts magazine with 70+ critics and daily posts; rarely covers indie singles",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": "info@artsfuse.org",
+   "submission_url": "https://artsfuse.org/contact/",
+   "submission_notes": "No music-submission policy. The contact page has a form. The Editors & Contributors page prints info@artsfuse.org (Cloudflare-obfuscated on the page).",
+   "contacts": [
+    {
+     "name": "Bill Marx",
+     "role": "Editor-in-Chief",
+     "email": null,
+     "source_url": "https://artsfuse.org/arts-infusers-editors-and-contributors/"
+    },
+    {
+     "name": "Steve Elman",
+     "role": "Jazz editor/contributor",
+     "email": null,
+     "source_url": "https://artsfuse.org/arts-infusers-editors-and-contributors/"
+    }
+   ],
+   "source_urls": [
+    "https://artsfuse.org/about/",
+    "https://artsfuse.org/contact/",
+    "https://artsfuse.org/arts-infusers-editors-and-contributors/"
+   ],
+   "confidence": "verified",
+   "notes": "Low fit for post-punk/art-rock singles. Its 'Coming Attractions' previews might list a gig.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Boston Groupie News",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Boston punk and rock: news page, interviews, reviews, gig listings",
+   "website": "https://bostongroupienews.com",
+   "reach": "niche",
+   "reach_basis": "Long-running Boston punk zine site with a small, dedicated readership",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "misslynbgn@yahoo.com",
+   "submission_url": null,
+   "submission_notes": "The site says 'Submit your news here' at the email, and 'Send us your gig listings...'. For CD reviews, 'Contact us for that too'.",
+   "contacts": [
+    {
+     "name": "Miss Lyn",
+     "role": "Writer (author of reports and interviews; not labeled editor)",
+     "email": null,
+     "source_url": "https://bostongroupienews.com/"
+    }
+   ],
+   "source_urls": [
+    "https://bostongroupienews.com/"
+   ],
+   "confidence": "verified",
+   "notes": "The news page was updated 2026-11-30. The footer credits Paul Lovell, (c) 2022.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Tastemakers Music Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA (Northeastern University)",
+   "covers": "Student-run music magazine: features, reviews, concert coverage; Tastemakers Presents shows",
+   "website": "https://www.tastemakersmag.com",
+   "reach": "niche",
+   "reach_basis": "Northeastern student publication (founded 2006) that prints quarterly and posts online",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "tastemakersmag@gmail.com",
+   "submission_url": null,
+   "submission_notes": "No submission policy published. The general contact email is on the homepage.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.tastemakersmag.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Latest post seen 2026-12-05.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Boston Globe (Arts / Music)",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Daily newspaper arts section: music news, previews, reviews (mostly established and touring acts, some local features)",
+   "website": "https://www.bostonglobe.com/arts/music/",
+   "reach": "major",
+   "reach_basis": "New England's paper of record with the region's largest circulation",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "newstip@globe.com",
+   "submission_url": "https://www.bostonglobe.com/contact/",
+   "submission_notes": "No music submission channel. The contact page lists newstip@globe.com for tips and story ideas and suggests finding a Living/Arts reporter in the staff directory. No pop music critic is listed on staff (music coverage appears to be largely freelance).",
+   "contacts": [
+    {
+     "name": "Chris Morris",
+     "role": "Senior Assistant Managing Editor, Living Arts",
+     "email": null,
+     "source_url": "https://www.bostonglobe.com/about/staff-list/"
+    },
+    {
+     "name": "Matt Juul",
+     "role": "Assistant Digital Editor, Living Arts",
+     "email": null,
+     "source_url": "https://www.bostonglobe.com/about/staff-list/"
+    }
+   ],
+   "source_urls": [
+    "https://www.bostonglobe.com/arts/music/",
+    "https://www.bostonglobe.com/contact/",
+    "https://www.bostonglobe.com/about/staff-list/"
+   ],
+   "confidence": "verified",
+   "notes": "Paywalled site; only public pages were read. A local-angle pitch (e.g. a Q Division-style studio story or a gig preview) works better than a single release.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Boston.com (music)",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Free Boston Globe Media site; local music features and concert reviews by freelance music writers",
+   "website": "https://www.boston.com",
+   "reach": "regional",
+   "reach_basis": "High-traffic free regional news site owned by Boston Globe Media",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No music submission policy. The freelance music writer's professional email is printed on his author page (Cloudflare-obfuscated).",
+   "contacts": [
+    {
+     "name": "Terence Cawley",
+     "role": "Freelance music writer",
+     "email": "terence.cawley@globe.com",
+     "source_url": "https://www.boston.com/author/terence/"
+    }
+   ],
+   "source_urls": [
+    "https://www.boston.com/author/terence/"
+   ],
+   "confidence": "verified",
+   "notes": "Cawley's latest article was 2026-11-21. He also writes for Vanyaland.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WBUR Arts & Culture",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "NPR station arts desk: monthly 'Our favorite local music' roundups, New England album lists, local Tiny Desk Contest coverage",
+   "website": "https://www.wbur.org/arts",
+   "reach": "major",
+   "reach_basis": "Boston's largest NPR newsroom; its monthly local-music roundup is a strong target for Massachusetts artists",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "wburnews@wbur.org",
+   "submission_url": "https://www.wbur.org/inside/contact",
+   "submission_notes": "No arts or music submission address is published. The contact page lists wburnews@wbur.org for 'tips and press releases' (general newsroom) and info@wbur.org for general inquiries. Staff pages show no personal emails.",
+   "contacts": [
+    {
+     "name": "Amelia Mason",
+     "role": "Senior Arts & Culture Reporter and critic (covers the Boston music scene)",
+     "email": null,
+     "source_url": "https://www.wbur.org/inside/staff/amelia-mason"
+    },
+    {
+     "name": "Noah Schaffer",
+     "role": "Contributor, arts & culture (local music roundup)",
+     "email": null,
+     "source_url": "https://www.wbur.org/news/2026/11/27/favorite-local-music-november-massachusetts"
+    },
+    {
+     "name": "Maddie Browning",
+     "role": "Arts writer/contributor (local music roundup)",
+     "email": null,
+     "source_url": "https://www.wbur.org/news/2026/11/27/favorite-local-music-november-massachusetts"
+    },
+    {
+     "name": "Noble",
+     "role": "Music writer/contributor (local music roundup)",
+     "email": null,
+     "source_url": "https://www.wbur.org/news/2026/11/27/favorite-local-music-november-massachusetts"
+    },
+    {
+     "name": "Lukas Harnisch",
+     "role": "Contributor, freelance culture reporter",
+     "email": null,
+     "source_url": "https://www.wbur.org/inside/staff/lukas-harnisch"
+    }
+   ],
+   "source_urls": [
+    "https://www.wbur.org/arts",
+    "https://www.wbur.org/inside/contact",
+    "https://www.wbur.org/news/2026/11/27/favorite-local-music-november-massachusetts",
+    "https://www.wbur.org/inside/staff/amelia-mason"
+   ],
+   "confidence": "verified",
+   "notes": "WBUR's 'Our favorite local music we heard in [month]' series ran 2025-11, 2026-10 and 2026-11, so it is ongoing. WBUR also runs a local Tiny Desk Contest roundup each spring. WBUR's Radio Boston show has ended.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "GBH (Culture / Front Row Boston)",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Public media culture coverage (theater, pop culture, some music); Front Row Boston was a local-music mailing list and Fraser Studio sessions",
+   "website": "https://www.wgbh.org/culture",
+   "reach": "major",
+   "reach_basis": "Large Boston public broadcaster, but music coverage is thin and the local-music program appears dormant",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No music submission channel. The Front Row Boston page was last updated 2018-12, so the program appears dormant. Use only the general GBH News contact page.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.wgbh.org/culture",
+    "https://www.wgbh.org/music/front-row-newsletter"
+   ],
+   "confidence": "likely",
+   "notes": "Treat Front Row Boston as defunct or dormant. GBH culture pages are active (2026-12) but rarely cover local rock.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Noise (Boston)",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston (Jamaica Plain), MA",
+   "covers": "Long-running Boston underground rock fanzine (T Max), later online-only",
+   "website": "https://www.thenoise-boston.com",
+   "reach": "niche",
+   "reach_basis": "Historic Boston fanzine; now appears dormant",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "The site returned HTTP 503 today and no submission info could be read.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.thenoise-boston.com/",
+    "https://clubbohemianews.blogspot.com/2020/11/club-bohemia-interviews-t-max-of-noise.html"
+   ],
+   "confidence": "unverified",
+   "notes": "Third-party reports (2020) suggest the editor has wound The Noise down. Treat as likely defunct unless the site comes back.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Boston Herald (arts)",
+   "type": "publication",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Daily tabloid; limited arts/music coverage",
+   "website": "https://www.bostonherald.com",
+   "reach": "regional",
+   "reach_basis": "Second Boston daily; little local-indie music coverage",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "The fetch tool could not reach bostonherald.com, so the contact page was not read.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.bostonherald.com/contact-us/"
+   ],
+   "confidence": "unverified",
+   "notes": "Low priority. Verify manually.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Boston Band Crush",
+   "type": "newsletter",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Boston band profiles and 'Show Crush' gig previews",
+   "website": "https://bostonbandcrush.substack.com",
+   "reach": "niche",
+   "reach_basis": "Long-running Boston local-music blog, now a Substack that posts occasionally",
+   "active": "yes",
+   "last_activity_seen": "2026-10",
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No submission info on the About page.",
+   "contacts": [
+    {
+     "name": "Richard Bouchard",
+     "role": "Publisher (byline / feed author)",
+     "email": null,
+     "source_url": "https://bostonbandcrush.substack.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://bostonbandcrush.substack.com/about",
+    "https://bostonbandcrush.substack.com/api/v1/archive?sort=new&limit=3"
+   ],
+   "confidence": "verified",
+   "notes": "Posted 2026-10-14 (a Show Crush by guest writer Pat Piasecki) after a gap since 2020. Contact via a Substack reply or comment. No email published.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "DIY Dispatch",
+   "type": "newsletter",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "New England DIY and underground scenes, from basement shows to festivals",
+   "website": "https://diydispatch.substack.com",
+   "reach": "niche",
+   "reach_basis": "Small Boston-based DIY music Substack",
+   "active": "yes",
+   "last_activity_seen": "2026-08",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No submission process is described. The About page lists contributor emails.",
+   "contacts": [
+    {
+     "name": "Rowan Piesik",
+     "role": "Contributor / publisher",
+     "email": "me@rowanztar.boston",
+     "source_url": "https://diydispatch.substack.com/about"
+    },
+    {
+     "name": "Devin (Impossible Links)",
+     "role": "Contributor",
+     "email": "impossibleshows.ma@gmail.com",
+     "source_url": "https://diydispatch.substack.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://diydispatch.substack.com/about",
+    "https://diydispatch.substack.com/api/v1/archive?sort=new&limit=3"
+   ],
+   "confidence": "verified",
+   "notes": "Latest post seen 2026-08-13. Posts about every 1-2 months.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Pigeon Mail",
+   "type": "newsletter",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Boston underground bands (emo, indie, punk)",
+   "website": "https://abbyvolta.substack.com",
+   "reach": "niche",
+   "reach_basis": "One-writer Substack",
+   "active": "unclear",
+   "last_activity_seen": "2025-05",
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No contact or submission info published.",
+   "contacts": [
+    {
+     "name": "Abby Volta",
+     "role": "Writer/publisher",
+     "email": null,
+     "source_url": "https://abbyvolta.substack.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://abbyvolta.substack.com/about",
+    "https://abbyvolta.substack.com/api/v1/archive?sort=new&limit=3"
+   ],
+   "confidence": "verified",
+   "notes": "No posts since 2025-05-03, so it is probably dormant.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Freak Scene",
+   "type": "newsletter",
+   "country": "US",
+   "location": "Western Massachusetts (Pioneer Valley) / CT",
+   "covers": "Weekly Western Mass music newsletter: reviews, interviews, show picks",
+   "website": "https://buttondown.com/freakscene",
+   "reach": "niche",
+   "reach_basis": "Active weekly regional newsletter, but it covers Western Mass only",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No submission instructions or contact email published. Coverage is limited to Western Mass (and sometimes CT) artists.",
+   "contacts": [],
+   "source_urls": [
+    "https://buttondown.com/freakscene",
+    "https://buttondown.com/freakscene/rss"
+   ],
+   "confidence": "verified",
+   "notes": "Weekly issues (#147 on 2026-12-04). The operator is not named on the site. Low fit unless Viruette plays the Valley (e.g. The Drake in Amherst), when a show-pick mention is possible.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WERS 88.9 FM (Emerson College) - Wicked Local Wednesday",
+   "type": "radio",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Emerson's adult-alternative/indie station; Wicked Local Wednesday (Wed 9pm) features Boston-area artists with a weekly live Studio 889 session; Pick of the Week blog",
+   "website": "https://wers.org",
+   "reach": "radio",
+   "reach_basis": "Strong-signal Boston FM station with a large audience and a dedicated local show",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://wers.org/wicked-local-wednesday/",
+   "submission_notes": "Form on the Wicked Local Wednesday page. 'At this time we only accept music from LOCAL artists.' The page says 'We do not accept mp3 or wav files. Please provide links to your music', although the form also has an MP3 upload field (max 49 MB). Music must be FCC-clean. 'Please do not call the request line to follow up.' Bands can also ask to play live on the show.",
+   "contacts": [],
+   "source_urls": [
+    "https://wers.org/wicked-local-wednesday/",
+    "https://wers.org/behind-the-mic/submit-music-events/",
+    "https://www.wers.org/contact",
+    "https://wers.org/"
+   ],
+   "confidence": "verified",
+   "notes": "No music director is listed. info@wers.org is for programming questions. Latest blog post 2026-11-30.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WMBR 88.1 FM (MIT) - Pipeline!",
+   "type": "radio",
+   "country": "US",
+   "location": "Cambridge, MA",
+   "covers": "Freeform MIT station; Pipeline! (Tue 8pm, host Erik Morrison) is Boston's long-running local-music show with live bands",
+   "website": "https://wmbr.org",
+   "reach": "radio",
+   "reach_basis": "Influential freeform college station; Pipeline! is a key local-music show",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "music@wmbr.org",
+   "submission_url": null,
+   "submission_notes": "Freeform station where each DJ picks their own music. The Music Department email is for CD/record announcements and band info. The station 'urge[s] artists and labels to send music in a tangible physical form' and will not review MP3s. Post to Attn: Music Director, WMBR Radio, 3 Ames Street, Cambridge MA 02142 (/www/md); the contact page lists 142 Memorial Drive, Room 50-030, Cambridge MA 02139. Don't add the station to mailing lists. For local music, contact the Pipeline! host. Emails are shown as images on the page.",
+   "contacts": [
+    {
+     "name": "Erik Morrison",
+     "role": "Host, Pipeline! (local music)",
+     "email": "pipeline@wmbr.org",
+     "source_url": "https://wmbr.org/www/md"
+    }
+   ],
+   "source_urls": [
+    "https://wmbr.org/www/mail",
+    "https://wmbr.org/www/md",
+    "https://wmbr.org/cgi-bin/xmlsched"
+   ],
+   "confidence": "verified",
+   "notes": "Pipeline! is in the current schedule (Tuesdays 8:00pm, 60 min). The two pages give conflicting mailing addresses, so confirm before mailing vinyl or CDs.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WMFO 91.5 FM (Tufts) - On the Town with Mikey Dee",
+   "type": "radio",
+   "country": "US",
+   "location": "Medford, MA",
+   "covers": "Freeform Tufts student/community station; 'On the Town with Mikey Dee' (Wed 9pm-12am, rotating hosts) has featured local bands with live sets and interviews for 30+ years",
+   "website": "https://www.wmfo.org",
+   "reach": "radio",
+   "reach_basis": "Freeform college/community FM with a dedicated weekly local-music show",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "md@wmfo.org",
+   "submission_url": null,
+   "submission_notes": "The contact page lists the Music Directors at md@wmfo.org (and publicity@wmfo.org). No written rules. For On the Town, approach individual hosts. Host Mellow Max publishes max@wmfo.org (see separate entry).",
+   "contacts": [
+    {
+     "name": "Isabella Tepper",
+     "role": "Music Director",
+     "email": "md@wmfo.org",
+     "source_url": "https://www.wmfo.org/contact"
+    },
+    {
+     "name": "Fin Jones",
+     "role": "Music Director + Publicity Director",
+     "email": "md@wmfo.org",
+     "source_url": "https://www.wmfo.org/contact"
+    },
+    {
+     "name": "Joel Simches",
+     "role": "Host, On the Town with Mikey Dee",
+     "email": null,
+     "source_url": "https://spinitron.com/WMFO/show/154938/On-the-Town-with-Mikey-Dee"
+    }
+   ],
+   "source_urls": [
+    "https://www.wmfo.org/contact",
+    "https://spinitron.com/WMFO/show/154938/On-the-Town-with-Mikey-Dee"
+   ],
+   "confidence": "verified",
+   "notes": "The On the Town Spinitron page shows weekly episodes through 2026-12-02. Rotating hosts: Phil, Joel Simches, JoEllen, Lilz, Andrew Wilson, Mellow Max, and others.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Highly Recommended with Mellow Max (WMFO show + podcast)",
+   "type": "podcast",
+   "country": "US",
+   "location": "Medford, MA",
+   "covers": "WMFO show (Wed 7-9pm) of rock, prog, psych, new wave and local musicians; podcast of local band interviews; Max also hosts the first-Wednesday On the Town",
+   "website": "https://mellowmaxradio.com",
+   "reach": "niche",
+   "reach_basis": "Single-host college-radio show and podcast that regularly interviews Boston bands",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "max@wmfo.org",
+   "submission_url": null,
+   "submission_notes": "No formal submission process. The site lists max@wmfo.org as the contact and says On the Town has 'All local bands plus a live studio performance and interview every month'.",
+   "contacts": [
+    {
+     "name": "Mellow Max",
+     "role": "Host",
+     "email": "max@wmfo.org",
+     "source_url": "https://mellowmaxradio.com/"
+    }
+   ],
+   "source_urls": [
+    "https://mellowmaxradio.com/",
+    "https://anchor.fm/s/f0cfe8d8/podcast/rss"
+   ],
+   "confidence": "verified",
+   "notes": "Latest podcast episode 2026-12-04.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WZBC 90.3 FM (Boston College)",
+   "type": "radio",
+   "country": "US",
+   "location": "Chestnut Hill (Newton), MA",
+   "covers": "Freeform/experimental college radio ('No Commercial Potential' block plus rock and specialty shows)",
+   "website": "https://www.wzbc.org",
+   "reach": "radio",
+   "reach_basis": "College FM with a strong reputation for noise/experimental and indie programming",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "wzbcmusic@gmail.com",
+   "submission_url": null,
+   "submission_notes": "No submission rules published. The contact page lists Rock Music Directors and the Specialty Music Director at wzbcmusic@gmail.com, and the NCP Music Director at wzbcncp@gmail.com. Postal address: WZBC 90.3fm, Boston College, McElroy Commons 107, Chestnut Hill, MA 02467.",
+   "contacts": [
+    {
+     "name": "Michael Sardella",
+     "role": "Rock Music Director",
+     "email": "wzbcmusic@gmail.com",
+     "source_url": "https://www.wzbc.org/contact"
+    },
+    {
+     "name": "Peter Wycoff",
+     "role": "Rock Music Director",
+     "email": "wzbcmusic@gmail.com",
+     "source_url": "https://www.wzbc.org/contact"
+    },
+    {
+     "name": "Tyler Evans",
+     "role": "Specialty Music Director",
+     "email": "wzbcmusic@gmail.com",
+     "source_url": "https://www.wzbc.org/contact"
+    },
+    {
+     "name": "Isabelle Soberon",
+     "role": "NCP Music Director",
+     "email": "wzbcncp@gmail.com",
+     "source_url": "https://www.wzbc.org/contact"
+    }
+   ],
+   "source_urls": [
+    "https://www.wzbc.org/contact",
+    "https://www.wzbc.org/",
+    "https://spinitron.com/WZBC/"
+   ],
+   "confidence": "verified",
+   "notes": "Spinitron shows playlists on 2026-12-06. No dedicated local-music show was identified.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WHRB 95.3 FM (Harvard) - Record Hospital",
+   "type": "radio",
+   "country": "US",
+   "location": "Cambridge, MA",
+   "covers": "Harvard station; Record Hospital is its indie/alternative department (also publishes concert reviews and interviews)",
+   "website": "https://www.whrb.org",
+   "reach": "radio",
+   "reach_basis": "College FM; Record Hospital is the right department for indie rock",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "rh@whrb.org",
+   "submission_url": "https://www.whrb.org/contact",
+   "submission_notes": "Address each submission to a specific department or member, e.g. 'Full Name, Record Hospital'. Unaddressed submissions are assumed not appropriate. Physical CDs/LPs are preferred for promo. Mail to WHRB-FM, 389 Harvard Street, Cambridge, MA 02138.",
+   "contacts": [
+    {
+     "name": "Shahmeer Baqir",
+     "role": "Record Hospital department head",
+     "email": "rh@whrb.org",
+     "source_url": "https://www.whrb.org/contact"
+    },
+    {
+     "name": "Summer Sinsley",
+     "role": "Record Hospital department head",
+     "email": "rh@whrb.org",
+     "source_url": "https://www.whrb.org/contact"
+    },
+    {
+     "name": "Blixa Broussard",
+     "role": "Record Hospital department head",
+     "email": "rh@whrb.org",
+     "source_url": "https://www.whrb.org/contact"
+    }
+   ],
+   "source_urls": [
+    "https://www.whrb.org/contact",
+    "https://www.whrb.org/departments/recordhospital",
+    "https://www.whrb.org/"
+   ],
+   "confidence": "verified",
+   "notes": "Homepage story dated 2026-12-06.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WRBB 104.9 FM (Northeastern)",
+   "type": "radio",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Northeastern student radio; varied student shows and music writing",
+   "website": "https://www.wrbbradio.org",
+   "reach": "radio",
+   "reach_basis": "Student FM/online station with a small signal",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No music-director contact or submission info on the site. /contact returns 404. The only form is a join/interest form for students.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.wrbbradio.org/",
+    "https://spinitron.com/WRBB/"
+   ],
+   "confidence": "verified",
+   "notes": "Spinitron shows playlists on 2026-12-06. Contact individual DJs via their Spinitron show pages.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WTBU (Boston University)",
+   "type": "radio",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "BU student radio; weekly rotation and flagship indie show 'Left of the Dial'",
+   "website": "https://sites.bu.edu/wtbu/",
+   "reach": "radio",
+   "reach_basis": "Student online station with a modest audience",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "wtbu.musicdirectors@gmail.com",
+   "submission_url": "https://sites.bu.edu/wtbu/interact/contact-us/",
+   "submission_notes": "'If you're interested in sending an album, contact the Music Directors.' The music department picks the weekly rotation and Left of the Dial.",
+   "contacts": [
+    {
+     "name": "Trevor Stellmach",
+     "role": "Co-Music Director",
+     "email": "wtbu.musicdirectors@gmail.com",
+     "source_url": "https://sites.bu.edu/wtbu/interact/contact-us/"
+    },
+    {
+     "name": "Violetta Atocha",
+     "role": "Co-Music Director",
+     "email": "wtbu.musicdirectors@gmail.com",
+     "source_url": "https://sites.bu.edu/wtbu/interact/contact-us/"
+    }
+   ],
+   "source_urls": [
+    "https://sites.bu.edu/wtbu/interact/contact-us/",
+    "https://spinitron.com/WTBU/"
+   ],
+   "confidence": "verified",
+   "notes": "Site posts dated 2026-12-03. The director entries are undated, and another page names older directors.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WBRS 100.1 FM (Brandeis)",
+   "type": "radio",
+   "country": "US",
+   "location": "Waltham, MA",
+   "covers": "Brandeis student radio; 'reviews and plays all types of music'",
+   "website": "https://wbrs.org",
+   "reach": "radio",
+   "reach_basis": "Low-power college FM",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://wbrs.org/contact/",
+   "submission_notes": "Physical submissions: 'please include genre of music or specific DJ attention in the address'. 'Only mailed vinyls are guaranteed airplay.' Submitted music is reviewed for integration into automation. Mail: WBRS 100.1 FM, Brandeis University, Shapiro Campus Center MS 203, 415 South Street, Waltham, MA 02453-2728. Music line (781) 736-4785.",
+   "contacts": [],
+   "source_urls": [
+    "https://wbrs.org/contact/",
+    "https://wbrs.org/",
+    "https://spinitron.com/WBRS/"
+   ],
+   "confidence": "verified",
+   "notes": "The only email shown is gm@wbrs.org (social 'Mail' link, not a music address). Spinitron shows playlists on 2026-12-06.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WECB (Emerson College)",
+   "type": "radio",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Emerson student-run online station; concert reviews",
+   "website": "https://www.wecb.fm",
+   "reach": "radio",
+   "reach_basis": "Student online station",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "gm@wecb.fm",
+   "submission_url": "https://www.wecb.fm/contact/",
+   "submission_notes": "No music director or submission policy. The general contact gm@wecb.fm and a contact form are listed.",
+   "contacts": [],
+   "source_urls": [
+    "https://wecb.fm/",
+    "https://www.wecb.fm/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Footer (c) 2026. No dated posts were seen, so 2026-12 is based on the site footer only.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "WUML 91.5 FM (UMass Lowell)",
+   "type": "radio",
+   "country": "US",
+   "location": "Lowell, MA",
+   "covers": "UMass Lowell student/community radio",
+   "website": "https://www.wuml.org",
+   "reach": "radio",
+   "reach_basis": "College FM in the Merrimack Valley",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No music director or submission info on the homepage. /contact returns 404, and the 'Contact Us' button links to a Squarespace demo URL.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.wuml.org/",
+    "https://spinitron.com/WUML/"
+   ],
+   "confidence": "verified",
+   "notes": "Advertised the 'Rock for Tots' event on 2026-11-20. Spinitron shows playlists on 2026-12-06.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "indie617 (Off The Dial Media)",
+   "type": "radio",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Online indie/alternative stream (successor to RadioBDC / WFNX staff)",
+   "website": "https://offthedialmedia.com",
+   "reach": "niche",
+   "reach_basis": "Online-only stream with a small audience",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No submission or contact info. The site shows a placeholder email that is not a real contact.",
+   "contacts": [],
+   "source_urls": [
+    "https://offthedialmedia.com/"
+   ],
+   "confidence": "unverified",
+   "notes": "indie617.com redirects to offthedialmedia.com. RadioBDC (boston.com) was spun off as indie617 in 2018, so RadioBDC itself is defunct. Current streaming activity could not be confirmed.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "BostonShows.org",
+   "type": "listings",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Calendar of Boston-area live music shows",
+   "website": "https://bostonshows.org",
+   "reach": "local",
+   "reach_basis": "Widely used grassroots Boston gig calendar",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "solon@bostonshows.org",
+   "submission_url": "https://forms.gle/Z893hX3u6qw9CFWc7",
+   "submission_notes": "Submit shows by email or the Google Form linked on the homepage.",
+   "contacts": [],
+   "source_urls": [
+    "https://bostonshows.org/"
+   ],
+   "confidence": "verified",
+   "notes": "Use it for gig listings, not coverage.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Boston Calendar",
+   "type": "listings",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "General Boston events calendar, including concerts",
+   "website": "https://www.thebostoncalendar.com",
+   "reach": "local",
+   "reach_basis": "Popular general-events listings site",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.thebostoncalendar.com/events/new",
+   "submission_notes": "Add events via the 'Add new event' form (an account may be needed).",
+   "contacts": [],
+   "source_urls": [
+    "https://www.thebostoncalendar.com/"
+   ],
+   "confidence": "verified",
+   "notes": "For gig listings only.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Do617 (DoStuff Media)",
+   "type": "listings",
+   "country": "US",
+   "location": "Boston, MA",
+   "covers": "Boston concert and nightlife listings, guides, giveaways",
+   "website": "https://do617.com",
+   "reach": "local",
+   "reach_basis": "Commercial listings site in the DoStuff network",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://do617.com/",
+   "submission_notes": "An 'Add an Event' form requires sign-in. No music-coverage submissions.",
+   "contacts": [],
+   "source_urls": [
+    "https://do617.com/"
+   ],
+   "confidence": "verified",
+   "notes": "For gig listings only.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Hippo",
+   "type": "publication",
+   "country": "US",
+   "location": "Manchester, NH",
+   "covers": "Southern New Hampshire weekly: music/nightlife listings and previews, band and CD-release items",
+   "website": "https://hippopress.com",
+   "reach": "regional",
+   "reach_basis": "Free weekly distributed at 1,000+ locations in southern NH",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "music@hippopress.com",
+   "submission_url": "https://hippopress.com/contact/",
+   "submission_notes": "Contact page: 'Music - Send information on upcoming live music performances, bands, new CD releases ... to music@hippopress.com.' Event listings go to listings@hippopress.com at least two weeks before publication (the paper publishes Thursdays). The paper focuses on upcoming events.",
+   "contacts": [
+    {
+     "name": "Michael Witthaus",
+     "role": "Art/Nightlife Reporter",
+     "email": "music@hippopress.com",
+     "source_url": "https://hippopress.com/contact/"
+    },
+    {
+     "name": "Amy Diaz",
+     "role": "Senior Editor",
+     "email": "adiaz@hippopress.com",
+     "source_url": "https://hippopress.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://hippopress.com/contact/",
+    "https://hippopress.com/about/"
+   ],
+   "confidence": "verified",
+   "notes": "Relevant only when Viruette plays a southern NH date.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Seven Days",
+   "type": "publication",
+   "country": "US",
+   "location": "Burlington, VT",
+   "covers": "Vermont alt-weekly: music news, local album reviews, club listings",
+   "website": "https://www.sevendaysvt.com",
+   "reach": "regional",
+   "reach_basis": "Vermont's leading alt-weekly",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "no",
+   "submission_method": "email",
+   "submission_email": "farnsworth@sevendaysvt.com",
+   "submission_url": "https://www.sevendaysvt.com/vermont-submissions-page/",
+   "submission_notes": "Reviews are limited to Vermont artists: 'If you're a Vermont artist or band, send us your album, EP or single for review.' Club Dates listings (free) can go to the music editor or the online form, by Friday noon for the next week's paper.",
+   "contacts": [
+    {
+     "name": "Chris Farnsworth",
+     "role": "Music Editor",
+     "email": "farnsworth@sevendaysvt.com",
+     "source_url": "https://www.sevendaysvt.com/vermont-submissions-page/"
+    },
+    {
+     "name": "Dan Bolles",
+     "role": "Culture coeditor",
+     "email": null,
+     "source_url": "https://www.sevendaysvt.com/vermont/contact-us/Page"
+    }
+   ],
+   "source_urls": [
+    "https://www.sevendaysvt.com/vermont-submissions-page/",
+    "https://www.sevendaysvt.com/vermont/contact-us/Page"
+   ],
+   "confidence": "verified",
+   "notes": "accepts_submissions is 'no' for review coverage because reviews are Vermont-only. Club listings are possible if Viruette plays Vermont.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Valley Advocate",
+   "type": "publication",
+   "country": "US",
+   "location": "Northampton, MA",
+   "covers": "Western Mass alt-weekly (now mostly online): 'Sounds Local' column, music interviews, events calendar",
+   "website": "https://valleyadvocate.com",
+   "reach": "regional",
+   "reach_basis": "Long-running Pioneer Valley alt-weekly",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://valleyadvocate.com/contact-us/",
+   "submission_notes": "No music submission policy. Contact form, plus a free event submission at hub.cityspark.com/event/submission/ValleyAdvocate.",
+   "contacts": [
+    {
+     "name": "Dan Crowley",
+     "role": "Executive Editor",
+     "email": "dcrowley@valleyadvocate.com",
+     "source_url": "https://valleyadvocate.com/meet-our-staff/"
+    },
+    {
+     "name": "Emily Thurlow",
+     "role": "Editor",
+     "email": "ethurlow@gazettenet.com",
+     "source_url": "https://valleyadvocate.com/meet-our-staff/"
+    }
+   ],
+   "source_urls": [
+    "https://valleyadvocate.com/",
+    "https://valleyadvocate.com/meet-our-staff/"
+   ],
+   "confidence": "verified",
+   "notes": "'Sounds Local' ran on 2026-11-13. Coverage is local to Western Mass.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Bollard",
+   "type": "publication",
+   "country": "US",
+   "location": "Portland, ME",
+   "covers": "Portland, Maine alt-monthly: news, culture, album reviews ('The Online Underground')",
+   "website": "https://www.thebollard.com",
+   "reach": "regional",
+   "reach_basis": "Portland, Maine's independent alt-magazine",
+   "active": "unclear",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "editor@thebollard.com",
+   "submission_url": null,
+   "submission_notes": "No music submission instructions. The masthead lists the editor's email and a PO box (P.O. Box 17765, Portland, ME 04112).",
+   "contacts": [
+    {
+     "name": "Chris Busby",
+     "role": "Editor & Publisher",
+     "email": "editor@thebollard.com",
+     "source_url": "https://www.thebollard.com/masthead-contact-info/"
+    }
+   ],
+   "source_urls": [
+    "https://www.thebollard.com/",
+    "https://www.thebollard.com/masthead-contact-info/"
+   ],
+   "confidence": "likely",
+   "notes": "The site has 2026-11 posts, but the newest music-tagged item seen was 2025-05. The /contact/ page is theme placeholder text, so use the masthead page instead.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Motif Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "Providence, RI",
+   "covers": "Rhode Island arts and entertainment: local RI and touring music, Battle of the Bands, listings",
+   "website": "https://motifri.com",
+   "reach": "regional",
+   "reach_basis": "Rhode Island's main arts and entertainment magazine",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "The contact page is behind a bot-verification screen, which was not bypassed. No submission info could be read.",
+   "contacts": [],
+   "source_urls": [
+    "https://motifri.com/contact/"
+   ],
+   "confidence": "unverified",
+   "notes": "A third-party search suggests an editor is named on motifri.com/executive-summary/, but it was not verified on a fetched page. Verify manually.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Worcester Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "Worcester, MA",
+   "covers": "Central Mass weekly arts and entertainment guide (printed in the Telegram & Gazette)",
+   "website": "https://www.worcestermag.com",
+   "reach": "regional",
+   "reach_basis": "Central Mass arts weekly within the Gannett T&G",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "The fetch tool could not reach worcestermag.com, so no contact or submission info was verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.worcestermag.com/"
+   ],
+   "confidence": "unverified",
+   "notes": "Verify manually. Relevant for Worcester gigs.",
+   "region": "boston"
+  },
+  {
+   "kind": "press",
+   "outlet": "Stereogum",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Indie rock, alt, punk, pop, rap news/reviews; 'Band To Watch' column for emerging acts",
+   "website": "https://stereogum.com/",
+   "reach": "major",
+   "reach_basis": "One of the most-read US indie music sites since 2002; independently owned",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://stereogum.com/contact",
+   "submission_notes": "Only a general contact form (department options: Writers / Site Problems / Ad Sales). No published music-submission policy or email. In practice coverage is PR/label driven; treat as aspirational.",
+   "contacts": [
+    {
+     "name": "Scott Lapatine",
+     "role": "Founder / Editor-in-Chief",
+     "email": null,
+     "source_url": "https://stereogum.com/about"
+    },
+    {
+     "name": "Chris DeVille",
+     "role": "Managing Editor",
+     "email": null,
+     "source_url": "https://stereogum.com/about"
+    },
+    {
+     "name": "Tom Breihan",
+     "role": "Senior Editor",
+     "email": null,
+     "source_url": "https://stereogum.com/about"
+    },
+    {
+     "name": "Danielle Chelosky",
+     "role": "Editor",
+     "email": null,
+     "source_url": "https://stereogum.com/about"
+    },
+    {
+     "name": "Margaret Farrell",
+     "role": "Editor",
+     "email": null,
+     "source_url": "https://stereogum.com/about"
+    },
+    {
+     "name": "Abby Jones",
+     "role": "Editor",
+     "email": null,
+     "source_url": "https://stereogum.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://stereogum.com/contact",
+    "https://stereogum.com/about",
+    "https://stereogum.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Masthead lists no staff emails. Fits sound (post-punk/art-rock coverage common) but very selective.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "BrooklynVegan",
+   "type": "blog",
+   "country": "US",
+   "location": "New York, NY",
+   "covers": "Indie, punk, post-punk, hardcore, metal news, tour dates, premieres; NYC-centric",
+   "website": "https://www.brooklynvegan.com/",
+   "reach": "major",
+   "reach_basis": "Large national indie/punk readership; NYC-centric; owned by Veeps/Live Nation per press reports",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact and home pages returned HTTP 403 (bot protection) to both curl and WebFetch; could not read any submission policy. Not bypassed.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.brooklynvegan.com/contact/"
+   ],
+   "confidence": "unverified",
+   "notes": "Treat as PR-only/aspirational until the contact page can be read manually in a browser. Search results mention staff cuts after corporate ownership changes.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Consequence (Consequence of Sound)",
+   "type": "publication",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Rock, indie, alternative, pop news/reviews/features; also film/TV",
+   "website": "https://consequence.net/",
+   "reach": "major",
+   "reach_basis": "Large national music/entertainment publication with Metacritic-listed reviews",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "submissions@consequence.net",
+   "submission_url": "https://consequence.net/contact-us/",
+   "submission_notes": "Contact page lists 'Music submissions: submissions@consequence.net'. About page adds 'For submissions and pitches, you can reach our editors at editors@consequence.net'. News tips: news@consequence.net. No published rules on format/lead time; use streaming links, not attachments.",
+   "contacts": [
+    {
+     "name": "Alex Young",
+     "role": "Publisher & Founder",
+     "email": null,
+     "source_url": "https://consequence.net/about/"
+    },
+    {
+     "name": "Ben Kaye",
+     "role": "Editorial Director",
+     "email": null,
+     "source_url": "https://consequence.net/about/"
+    },
+    {
+     "name": "Wren Graves",
+     "role": "Managing Editor",
+     "email": null,
+     "source_url": "https://consequence.net/about/"
+    },
+    {
+     "name": "Paolo Ragusa",
+     "role": "Live Music Editor",
+     "email": null,
+     "source_url": "https://consequence.net/about/"
+    },
+    {
+     "name": "Eddie Fu",
+     "role": "News Editor",
+     "email": null,
+     "source_url": "https://consequence.net/about/"
+    }
+   ],
+   "source_urls": [
+    "https://consequence.net/contact-us/",
+    "https://consequence.net/about/"
+   ],
+   "confidence": "verified",
+   "notes": "Generic inbox; high volume. Realistic only with a strong hook (news angle, video, tour). editors@consequence.net is a secondary published address for pitches.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Pitchfork",
+   "type": "publication",
+   "country": "US",
+   "location": "New York, NY (Conde Nast)",
+   "covers": "Indie, rock, rap, pop, electronic reviews and news",
+   "website": "https://pitchfork.com/",
+   "reach": "major",
+   "reach_basis": "Most influential US music criticism outlet; Conde Nast",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "pr_only",
+   "submission_method": "email",
+   "submission_email": "news@pitchfork.com",
+   "submission_url": "https://pitchfork.com/info/contact/",
+   "submission_notes": "No music-submission route. Contact page only says press releases go to news@pitchfork.com. Album coverage is effectively PR/label driven.",
+   "contacts": [],
+   "source_urls": [
+    "https://pitchfork.com/info/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Aspirational only. news@ is for press releases/news, not unsolicited demos.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Paste Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "Decatur, GA (mailing address)",
+   "covers": "Music, film, TV, books, games; indie/rock reviews, lists, Daytrotter sessions",
+   "website": "https://www.pastemagazine.com/",
+   "reach": "major",
+   "reach_basis": "National culture magazine with large music section",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "pr_only",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://www.pastemagazine.com/customer-service",
+   "submission_notes": "Artist & Label Information page (originally dated 2008) says physical CDs etc. go to Paste Magazine, PO Box 1606, Decatur, GA 30031; its list of editors is outdated. Only other route is a generic contact form. No current digital submission policy found.",
+   "contacts": [
+    {
+     "name": "Matt Mitchell",
+     "role": "Editor-in-Chief",
+     "email": null,
+     "source_url": "https://www.pastemagazine.com/contributor-information"
+    },
+    {
+     "name": "Casey Epstein-Gross",
+     "role": "Features Editor",
+     "email": null,
+     "source_url": "https://www.pastemagazine.com/contributor-information"
+    }
+   ],
+   "source_urls": [
+    "https://www.pastemagazine.com/artist-label-information",
+    "https://www.pastemagazine.com/contributor-information",
+    "https://www.pastemagazine.com/customer-service"
+   ],
+   "confidence": "likely",
+   "notes": "Realistically PR-driven. Do not use the 2008 editor list.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Under the Radar",
+   "type": "publication",
+   "country": "US",
+   "location": "US",
+   "covers": "Indie rock, dream pop, shoegaze, post-punk; print + web, interviews, reviews, premieres",
+   "website": "https://www.undertheradarmag.com/",
+   "reach": "national",
+   "reach_basis": "Long-running national indie print/web magazine (since 2001)",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Site returned HTTP 403 (bot protection) on contact and home pages; could not verify a submission route. Not bypassed.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.undertheradarmag.com/contact"
+   ],
+   "confidence": "unverified",
+   "notes": "Good genre fit (covers post-punk/indie heavily). Check contact page manually in a browser.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "FLOOD Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "Los Angeles, CA",
+   "covers": "Indie, alternative, rock, art & culture; news, premieres, features",
+   "website": "https://floodmagazine.com/",
+   "reach": "national",
+   "reach_basis": "National print+web indie/culture magazine",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@floodmagazine.com",
+   "submission_url": "https://floodmagazine.com/contact/",
+   "submission_notes": "Only a general address (info@floodmagazine.com, 'Want to work with us?'). No explicit music submission policy.",
+   "contacts": [
+    {
+     "name": "Alan Sartirana",
+     "role": "Publisher / Founder",
+     "email": null,
+     "source_url": "https://floodmagazine.com/about/"
+    },
+    {
+     "name": "Randy Bookasta",
+     "role": "Co-Publisher + Editorial Director",
+     "email": null,
+     "source_url": "https://floodmagazine.com/about/"
+    },
+    {
+     "name": "Mike LeSuer",
+     "role": "Senior Editor",
+     "email": null,
+     "source_url": "https://floodmagazine.com/about/"
+    },
+    {
+     "name": "Will Schube",
+     "role": "News Writer",
+     "email": null,
+     "source_url": "https://floodmagazine.com/about/"
+    }
+   ],
+   "source_urls": [
+    "https://floodmagazine.com/contact/",
+    "https://floodmagazine.com/about/"
+   ],
+   "confidence": "verified",
+   "notes": "Mostly PR-driven; general inbox is the only published route.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "KEXP 90.3 FM (radio + KEXP blog)",
+   "type": "radio",
+   "country": "US",
+   "location": "Seattle, WA",
+   "covers": "Indie, alternative, post-punk, global; rotation + specialty shows; blog/reviews/Song of the Day",
+   "website": "https://www.kexp.org/",
+   "reach": "radio",
+   "reach_basis": "Influential listener-supported station with global streaming/YouTube audience",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "md@kexp.org",
+   "submission_url": "https://www.kexp.org/about/submission-guidelines/",
+   "submission_notes": "Email md@kexp.org (Music Director Chris Sanley + music dept). Streaming AND download (WAV) links - no attachments. Include: artist name and pronouns, title/label, phonetic spellings, focus tracks, release date(s), clean radio edits, lyric sheet, credits, bio/one-sheet, upcoming PNW/Bay Area shows. No physical submissions. Don't expect a reply; check playlists/charts. Specialty DJs can be pitched directly via their DJ pages.",
+   "contacts": [
+    {
+     "name": "Chris Sanley",
+     "role": "Music Director",
+     "email": null,
+     "source_url": "https://www.kexp.org/about/submission-guidelines/"
+    },
+    {
+     "name": "Dashel Schueler",
+     "role": "Director of Marketing and Communications (press inquiries)",
+     "email": "dashel@kexp.org",
+     "source_url": "https://www.kexp.org/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://www.kexp.org/about/submission-guidelines/",
+    "https://www.kexp.org/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Strong fit for angular post-punk/art-rock. Album reviews are published for releases added to rotation.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "WFUV 90.7 FM",
+   "type": "radio",
+   "country": "US",
+   "location": "Bronx, NY (Fordham University)",
+   "covers": "Adult album alternative, indie, singer-songwriter; NYC public radio",
+   "website": "https://wfuv.org/",
+   "reach": "radio",
+   "reach_basis": "Major NYC non-commercial AAA station with national streaming audience",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://wfuv.org/contactus",
+   "submission_notes": "Contact page: 'Send Music: Snail mail to the Music Department' at WFUV, Fordham University, 441 E. Fordham Rd., Bronx, NY 10458-9993; follow-up calls Wednesdays 4-6pm. No digital submission address published.",
+   "contacts": [
+    {
+     "name": "Russ Borris",
+     "role": "Director of Music Programming",
+     "email": null,
+     "source_url": "https://wfuv.org/contactus"
+    }
+   ],
+   "source_urls": [
+    "https://wfuv.org/contactus"
+   ],
+   "confidence": "verified",
+   "notes": "Leans AAA/singer-songwriter; angular post-punk is a weaker fit.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "WXPN 88.5 FM",
+   "type": "radio",
+   "country": "US",
+   "location": "Philadelphia, PA (University of Pennsylvania)",
+   "covers": "Adult album alternative, indie rock; home of World Cafe; The Local Show (Philly only)",
+   "website": "https://xpn.org/",
+   "reach": "radio",
+   "reach_basis": "Major public AAA station; produces nationally syndicated World Cafe",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "wxpndesk@xpn.org",
+   "submission_url": "https://xpn.org/contact/",
+   "submission_notes": "Airplay: send an EPK including a link to digitally download the music, by email to wxpndesk@xpn.org with subject 'ATTN Music Director' (per mailto link). No confirmation of receipt or airplay for unsolicited submissions. homegrown@xpn.org is for The Local Show (Philadelphia-area artists only).",
+   "contacts": [],
+   "source_urls": [
+    "https://xpn.org/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "KCRW 89.9 FM",
+   "type": "radio",
+   "country": "US",
+   "location": "Santa Monica, CA",
+   "covers": "Eclectic: indie, electronic, global; influential DJ-curated shows (e.g. Morning Becomes Eclectic)",
+   "website": "https://www.kcrw.com/",
+   "reach": "radio",
+   "reach_basis": "Highly influential LA public station with national/global streaming",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "KCRW music submission and help-center pages returned HTTP 429/403 to automated fetches; not bypassed. Search-result snippets of KCRW's help center mention a submission email and web form, but these could not be read on an official page here, so no email is recorded.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.kcrw.com/music/submit-music",
+    "https://help.kcrw.com/hc/en-us/articles/52458315602331-How-do-I-submit-my-music-to-KCRW"
+   ],
+   "confidence": "unverified",
+   "notes": "Verify manually at help.kcrw.com ('How do I submit my music to KCRW?').",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "SiriusXMU (SiriusXM ch. 35)",
+   "type": "radio",
+   "country": "US",
+   "location": "US (national satellite/streaming)",
+   "covers": "Indie and emerging alternative music",
+   "website": "https://www.siriusxm.com/channels/siriusxmu",
+   "reach": "radio",
+   "reach_basis": "National satellite radio channel",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "pr_only",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No official submission route found on SiriusXM's channel page; third-party guides say channels are pitched via radio promoters/label relationships.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.siriusxm.com/channels/siriusxmu"
+   ],
+   "confidence": "likely",
+   "notes": "Aspirational; typically reached via a college/non-comm radio promoter.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "NTS Radio",
+   "type": "radio",
+   "country": "GB",
+   "location": "London, UK (international stations)",
+   "covers": "Freeform/underground across all genres; host-curated shows",
+   "website": "https://www.nts.live/",
+   "reach": "radio",
+   "reach_basis": "Globally influential online radio; host-curated",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "About page offers only show-proposal applications, press (press@ntslive.co.uk) and partnerships. No music submission route; individual resident hosts curate their own shows.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.nts.live/about"
+   ],
+   "confidence": "verified",
+   "notes": "Brief mentioned 'NTS-US shows': no central route exists; approach only via individual hosts' own public channels.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Current 89.3 (Minnesota Public Radio)",
+   "type": "radio",
+   "country": "US",
+   "location": "St. Paul, MN",
+   "covers": "Indie, alternative, AAA; specialty shows incl. 'Transmission' (post-punk/new wave)",
+   "website": "https://www.thecurrent.org/",
+   "reach": "radio",
+   "reach_basis": "Major public AAA station with national streaming audience",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.thecurrent.org/local/question",
+   "submission_notes": "Digital form 'Submit Your Music' for airplay consideration (city/state, suggested tracks, album title, release date, download URL). Or mail: The Current, Attn: Music Director, Minnesota Public Radio, 480 Cedar St., St. Paul, MN 55101. No airplay/status promise.",
+   "contacts": [
+    {
+     "name": "Amber Hoback",
+     "role": "Music Director",
+     "email": null,
+     "source_url": "https://www.thecurrent.org/about"
+    },
+    {
+     "name": "Jake Rudh",
+     "role": "Host, Transmission",
+     "email": null,
+     "source_url": "https://www.thecurrent.org/about"
+    }
+   ],
+   "source_urls": [
+    "https://www.thecurrent.org/local/question",
+    "https://www.thecurrent.org/about"
+   ],
+   "confidence": "verified",
+   "notes": "Jake Rudh's Transmission show is a strong genre fit.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "KUTX 98.9 FM",
+   "type": "radio",
+   "country": "US",
+   "location": "Austin, TX",
+   "covers": "Indie, alternative, Texas music; specialty shows (Left of the Dial, What's Next); Song of the Day",
+   "website": "https://kutx.org/",
+   "reach": "radio",
+   "reach_basis": "Major public music station (UT Austin) with national streaming/Song of the Day podcast",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "music@kutx.org",
+   "submission_url": "https://kutx.org/submit-your-music/",
+   "submission_notes": "On-air rotation: email Rick McNulty, Music Director, music@kutx.org, subject 'Music Submission - [Artist Name]'. Include streaming link + WAV download link (Dropbox/Drive; no MP3 attachments), short bio/location/release notes/tour info; highlight one top track. Final masters only, new/upcoming releases, radio edits. Specialty shows/features submitted separately to hosts. No responses/feedback.",
+   "contacts": [
+    {
+     "name": "Rick McNulty",
+     "role": "Music Director; host, Left of the Dial (Fri 7-11p)",
+     "email": null,
+     "source_url": "https://kutx.org/submit-your-music/"
+    },
+    {
+     "name": "Jeff McCord",
+     "role": "Producer/host, What's Next (Thu, new music)",
+     "email": "jmccord@kut.org",
+     "source_url": "https://kutx.org/submit-your-music/"
+    },
+    {
+     "name": "Taylor Wallace",
+     "role": "Producer, Song of the Day",
+     "email": null,
+     "source_url": "https://kutx.org/submit-your-music/"
+    }
+   ],
+   "source_urls": [
+    "https://kutx.org/submit-your-music/"
+   ],
+   "confidence": "verified",
+   "notes": "Left of the Dial and What's Next are the best fits.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "WFMU 91.1 FM",
+   "type": "radio",
+   "country": "US",
+   "location": "Jersey City, NJ",
+   "covers": "Freeform: rock, punk, experimental, everything; DJ-programmed",
+   "website": "https://wfmu.org/",
+   "reach": "radio",
+   "reach_basis": "Legendary freeform station (NYC area + global stream)",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://wfmu.org/sendmusic.html",
+   "submission_notes": "Physical media only (vinyl, CD, CD-R, cassette) to WFMU c/o Jessica Romoff (Music Director), PO Box 2011, Jersey City, NJ 07303-2011; UPS/FedEx: 43 Montgomery Street, 4th Floor, Jersey City, NJ 07302.",
+   "contacts": [
+    {
+     "name": "Jessica Romoff",
+     "role": "Music Director",
+     "email": null,
+     "source_url": "https://wfmu.org/sendmusic.html"
+    }
+   ],
+   "source_urls": [
+    "https://wfmu.org/sendmusic.html",
+    "https://wfmu.org/about/"
+   ],
+   "confidence": "verified",
+   "notes": "DJs program freely; a physical release (CD/cassette/vinyl) is required.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Radio Milwaukee 88Nine",
+   "type": "radio",
+   "country": "US",
+   "location": "Milwaukee, WI",
+   "covers": "Indie, alternative, hip-hop, local",
+   "website": "https://radiomilwaukee.org/",
+   "reach": "radio",
+   "reach_basis": "Regional public music station with national streaming",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://88nineradiomilwaukee.formstack.com/forms/music_submission",
+   "submission_notes": "Formstack form embedded at radiomilwaukee.org/music-submission. Send uncompressed audio (WAV preferred), mixed and mastered, radio edits required; no physical media. Include doc with bio (all musicians' names, pronunciations), comments on song, full lyrics, album/live info, links. No airplay guarantee or feedback.",
+   "contacts": [],
+   "source_urls": [
+    "https://radiomilwaukee.org/music-submission"
+   ],
+   "confidence": "verified",
+   "notes": "",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Obscure Sound",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Indie rock, indie pop, dream pop, shoegaze, folk, electronic, alt-R&B",
+   "website": "https://www.obscuresound.com/",
+   "reach": "national",
+   "reach_basis": "Respected indie discovery blog since 2006; past coverage of the band",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": "mike@obscuresound.com",
+   "submission_url": "https://www.obscuresound.com/about/contact/",
+   "submission_notes": "Reviews SubmitHub (singles, https://www.submithub.com/to/obscure-sound; Marketplace for albums/EPs) and MusoSoup (https://app.musosoup.com/submit/obscuresound) first, then email. Email: subject 'Obscure Sound Submission', streaming link, press photo, brief background; replies only if featuring. No AI-written pitches, no AI-made music.",
+   "contacts": [
+    {
+     "name": "Mike Mineo",
+     "role": "Founder / Editor",
+     "email": "mike@obscuresound.com",
+     "source_url": "https://www.obscuresound.com/about/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://www.obscuresound.com/about/contact/",
+    "https://www.obscuresound.com/about/",
+    "https://www.submithub.com/blog/obscure-sound"
+   ],
+   "confidence": "verified",
+   "notes": "Prior coverage: mention it. Site also sells paid PR campaigns (separate from editorial).",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "EARMILK",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Eclectic: indie, pop, rock, electronic, hip-hop; premieres",
+   "website": "https://earmilk.com/",
+   "reach": "national",
+   "reach_basis": "Large indie discovery site; past coverage of the band",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://www.submithub.com/blog/earmilk",
+   "submission_notes": "'We currently exclusively accept submissions through the SubmitHub or Pillargram platform.' Premieres also via SubmitHub. Pillargram referral link on submit page.",
+   "contacts": [],
+   "source_urls": [
+    "https://earmilk.com/submit-music/",
+    "https://www.submithub.com/blog/earmilk"
+   ],
+   "confidence": "verified",
+   "notes": "Contact-us page timed out; submit page is explicit.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Atwood Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Indie rock, pop, folk, alternative; interviews, premieres, 'Today's Song', album reviews",
+   "website": "https://atwoodmagazine.com/",
+   "reach": "national",
+   "reach_basis": "Prolific independent music journal; large writer roster",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "mitch@atwoodmagazine.com",
+   "submission_url": "https://atwoodmagazine.com/pitching-us/",
+   "submission_notes": "Email printed (obfuscated) as mitch[at]atwoodmagazine[dot]com; also shown as Mitch@AtwoodMagazine.com on About page. Rules: one direct music link (SoundCloud/Bandcamp/YouTube/Spotify), 2-3 sentences of context, bio/social links, one follow-up max, premieres need 21 days notice (reply in 2-3 days), state what you want (interview, Today's Song, review, podcast). No pitches for Weekly Roundup/Editor's Picks; no feedback. Also on SubmitHub ('no demos') and a contact form.",
+   "contacts": [
+    {
+     "name": "Mitch",
+     "role": "Editor (pitch inbox owner; surname not printed on fetched pages)",
+     "email": "mitch@atwoodmagazine.com",
+     "source_url": "https://atwoodmagazine.com/about/"
+    }
+   ],
+   "source_urls": [
+    "https://atwoodmagazine.com/pitching-us/",
+    "https://atwoodmagazine.com/contact-us/",
+    "https://atwoodmagazine.com/about/",
+    "https://www.submithub.com/blog/atwood-magazine"
+   ],
+   "confidence": "verified",
+   "notes": "Only the first name Mitch is printed on fetched pages.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Northern Transmissions",
+   "type": "publication",
+   "country": "CA",
+   "location": "Canada (online)",
+   "covers": "Independent rock, post-punk, indie; reviews, news, interviews, Song/Video of the Day",
+   "website": "https://northerntransmissions.com/",
+   "reach": "national",
+   "reach_basis": "Daily indie site with North American/UK reach",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "charles@northerntransmissions.com",
+   "submission_url": "https://northerntransmissions.com/contact/",
+   "submission_notes": "Contact page only lists 'Editor: charles@northerntransmissions.com'. No explicit submission rules; use streaming links.",
+   "contacts": [
+    {
+     "name": "Charles (surname not shown)",
+     "role": "Editor",
+     "email": "charles@northerntransmissions.com",
+     "source_url": "https://northerntransmissions.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://northerntransmissions.com/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Non-US (Canadian) outlet included because the brief named it. Good post-punk fit (Song of the Day).",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Post-Trash",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "DIY indie rock, punk, post-punk, noise-pop; premieres, reviews, podcast",
+   "website": "https://post-trash.com/",
+   "reach": "niche",
+   "reach_basis": "Respected DIY indie blog with dedicated readership",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "dgoldin2012@gmail.com",
+   "submission_url": "https://post-trash.com/about",
+   "submission_notes": "About page: 'Submissions / corrections can be sent to our editor Dan Goldin via email: dgoldin2012 at gmail dot com.'",
+   "contacts": [
+    {
+     "name": "Dan Goldin",
+     "role": "Editor",
+     "email": "dgoldin2012@gmail.com",
+     "source_url": "https://post-trash.com/about"
+    }
+   ],
+   "source_urls": [
+    "https://post-trash.com/about",
+    "https://post-trash.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Strong genre fit for angular indie/post-punk.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Gold Flake Paint",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK (online)",
+   "covers": "Indie, folk, alt-rock; long-form features",
+   "website": "https://www.goldflakepaint.co.uk/",
+   "reach": "niche",
+   "reach_basis": "Respected UK indie blog",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Site unreachable (connection failures / HTTP 503) during check; nothing verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.goldflakepaint.co.uk/contact"
+   ],
+   "confidence": "unverified",
+   "notes": "Non-US; may be dormant. Re-check manually.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Various Small Flames",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK (online)",
+   "covers": "Indie, alt, folk, experimental; reviews, previews, weekly listening",
+   "website": "https://varioussmallflames.co.uk/",
+   "reach": "niche",
+   "reach_basis": "Small but active UK indie blog",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "varioussmallflames@hotmail.com",
+   "submission_url": "https://varioussmallflames.co.uk/contact/",
+   "submission_notes": "Email with 'VSF SUBMISSION' in subject; also accepts SubmitHub (https://www.submithub.com/blog/various-small-flames). Don't send to writers' personal emails/socials.",
+   "contacts": [],
+   "source_urls": [
+    "https://varioussmallflames.co.uk/contact/",
+    "https://www.submithub.com/blog/various-small-flames"
+   ],
+   "confidence": "verified",
+   "notes": "Non-US outlet included because the brief named it.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Glide Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Rock, Americana, jam, indie; reviews, premieres, interviews",
+   "website": "https://glidemagazine.com/",
+   "reach": "national",
+   "reach_basis": "Established national web music magazine since 2003",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://www.submithub.com/blog/glide-magazine",
+   "submission_notes": "Listed on SubmitHub ('in search of great songs... NO AUTOTUNE / RARELY SHARE COVERS'). Contact page directs questions to the Reviews Department (reviews@glidemagazine.com); info@ for comments.",
+   "contacts": [
+    {
+     "name": "Shane Handler",
+     "role": "Senior Editor",
+     "email": null,
+     "source_url": "https://glidemagazine.com/staff/"
+    },
+    {
+     "name": "Neil Ferguson",
+     "role": "Social Media Director / Associate Editor",
+     "email": null,
+     "source_url": "https://glidemagazine.com/staff/"
+    },
+    {
+     "name": "Ryan Dillon",
+     "role": "Associate Editor",
+     "email": null,
+     "source_url": "https://glidemagazine.com/staff/"
+    }
+   ],
+   "source_urls": [
+    "https://glidemagazine.com/contact-us/",
+    "https://glidemagazine.com/staff/",
+    "https://www.submithub.com/blog/glide-magazine"
+   ],
+   "confidence": "likely",
+   "notes": "Leans roots/jam/classic-rock; moderate fit. reviews@glidemagazine.com is a published alternative.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Spill Magazine",
+   "type": "publication",
+   "country": "CA",
+   "location": "Mississauga, ON, Canada",
+   "covers": "Alternative, indie, rock; reviews, premieres, Track of the Month",
+   "website": "https://spillmagazine.com/",
+   "reach": "niche",
+   "reach_basis": "Volunteer-run Canadian music magazine",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@spillmagazine.com",
+   "submission_url": "https://spillmagazine.com/about-us/",
+   "submission_notes": "No explicit music submission policy found. About page: general inquiries and contests addresses; info@spillmagazine.com is listed for editor Arvin Kashyap; assignments@spillmagazine.com for editor Stephen Lussier.",
+   "contacts": [
+    {
+     "name": "Arvin Kashyap",
+     "role": "Editor",
+     "email": "info@spillmagazine.com",
+     "source_url": "https://spillmagazine.com/about-us/"
+    },
+    {
+     "name": "Stephen Lussier",
+     "role": "Editor / Creative Director",
+     "email": "assignments@spillmagazine.com",
+     "source_url": "https://spillmagazine.com/about-us/"
+    }
+   ],
+   "source_urls": [
+    "https://spillmagazine.com/about-us/"
+   ],
+   "confidence": "verified",
+   "notes": "Non-US outlet included because the brief named it.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Ghettoblaster Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "US",
+   "covers": "Indie, punk, post-punk, alternative; premieres, interviews",
+   "website": "https://ghettoblastermagazine.com/",
+   "reach": "niche",
+   "reach_basis": "Independent print/web magazine",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Site returned HTTP 403 (bot protection) on contact and home pages; not bypassed. No route verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://ghettoblastermagazine.com/contact/"
+   ],
+   "confidence": "unverified",
+   "notes": "Check manually.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Big Takeover",
+   "type": "publication",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "Indie, post-punk, power-pop, Britpop-adjacent; biannual print + daily web",
+   "website": "https://www.bigtakeover.com/",
+   "reach": "national",
+   "reach_basis": "Biannual print magazine since 1980 (Jack Rabid) + web reviews",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://www.bigtakeover.com/site/contact-the-big-takeover",
+   "submission_notes": "Review submissions (CD/vinyl/DVD) by mail to: Big Takeover Magazine / Jack Rabid, 356 4th Street, Second Floor, Brooklyn, NY 11215. Comments/questions by email (jrabid@bigtakeover.com).",
+   "contacts": [
+    {
+     "name": "Jack Rabid",
+     "role": "Founder / Editor",
+     "email": "jrabid@bigtakeover.com",
+     "source_url": "https://www.bigtakeover.com/site/contact-the-big-takeover"
+    }
+   ],
+   "source_urls": [
+    "https://www.bigtakeover.com/site/contact-the-big-takeover",
+    "https://www.bigtakeover.com/site/about-the-big-takeover"
+   ],
+   "confidence": "verified",
+   "notes": "Excellent taste match for Brit-pop/post-punk. Physical release helps.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "If It's Too Loud...",
+   "type": "blog",
+   "country": "US",
+   "location": "US (New England; posts reference Boston venues)",
+   "covers": "Indie rock, punk, pop, alt; daily singles posts",
+   "website": "https://www.ifitstooloud.com/",
+   "reach": "niche",
+   "reach_basis": "Small but daily-active indie blog; past coverage of the band",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@ifitstooloud.com",
+   "submission_url": "https://www.ifitstooloud.com/",
+   "submission_notes": "Sidebar: 'Contact us (info@ifitstooloud.com)'. No published submission rules.",
+   "contacts": [
+    {
+     "name": "Ken Sears",
+     "role": "Co-editor / writer",
+     "email": null,
+     "source_url": "https://www.ifitstooloud.com/"
+    },
+    {
+     "name": "Jeff Raymond",
+     "role": "Co-editor / writer",
+     "email": null,
+     "source_url": "https://www.ifitstooloud.com/"
+    }
+   ],
+   "source_urls": [
+    "https://www.ifitstooloud.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Possibly Boston-area rather than national; listed here because brief named it. Prior coverage relationship.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Beats Per Minute",
+   "type": "publication",
+   "country": "US",
+   "location": "US/international (online)",
+   "covers": "Rock, indie, hip-hop, electronic; reviews, premieres, track reviews",
+   "website": "https://beatsperminute.com/",
+   "reach": "national",
+   "reach_basis": "Metacritic-listed review site with international writers",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://beatsperminute.com/contact/",
+   "submission_notes": "No digital submission policy; contact page lists editors' emails and a physical media address: Chase McMullen, 75 Brookview Place, Oxford, GA 30054 (cassettes: Joshua Pickard, 312 Mack Coulter Road, Chickamauga, GA 30707).",
+   "contacts": [
+    {
+     "name": "Chase McMullen",
+     "role": "Editor-in-Chief",
+     "email": "chase.mcmullen@beatsperminute.com",
+     "source_url": "https://beatsperminute.com/contact/"
+    },
+    {
+     "name": "Rob Hakimian",
+     "role": "Reviews Editor",
+     "email": "rob@beatsperminute.com",
+     "source_url": "https://beatsperminute.com/contact/"
+    },
+    {
+     "name": "Joshua Pickard",
+     "role": "Features Editor",
+     "email": "pitulah@aol.com",
+     "source_url": "https://beatsperminute.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://beatsperminute.com/contact/",
+    "https://beatsperminute.com/about/"
+   ],
+   "confidence": "verified",
+   "notes": "Runs premieres ('[BPM Premiere]'). editor@beatsperminute.com also appears on About page.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Austin Town Hall",
+   "type": "blog",
+   "country": "US",
+   "location": "Austin, TX",
+   "covers": "Indie rock, indie pop, new tracks and videos",
+   "website": "https://austintownhall.com/",
+   "reach": "niche",
+   "reach_basis": "Long-running indie blog",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://www.submithub.com/blog/austin-town-hall",
+   "submission_notes": "SubmitHub listing: 'New(ish) tracks and videos only! Please send SoundCloud/Bandcamp/YouTube/MP3s.' No contact page found on site.",
+   "contacts": [
+    {
+     "name": "Nathan Lankford",
+     "role": "Author (site posts)",
+     "email": null,
+     "source_url": "https://austintownhall.com/"
+    }
+   ],
+   "source_urls": [
+    "https://austintownhall.com/",
+    "https://www.submithub.com/blog/austin-town-hall"
+   ],
+   "confidence": "likely",
+   "notes": "",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Indie Shuffle",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Indie rock, downtempo/house, electronic, hip-hop",
+   "website": "https://www.indieshuffle.com/",
+   "reach": "national",
+   "reach_basis": "Well-known discovery blog (sister to SubmitHub)",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://www.submithub.com/blog/indie-shuffle",
+   "submission_notes": "Site has no submission info; SubmitHub listing: 'We like intricate indie rock and downtempo/house. Please no classic rock/commercial pop/soul/R&B.'",
+   "contacts": [],
+   "source_urls": [
+    "https://www.indieshuffle.com/about",
+    "https://www.submithub.com/blog/indie-shuffle"
+   ],
+   "confidence": "likely",
+   "notes": "Post dates not visible on fetched pages.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Gorilla vs. Bear",
+   "type": "blog",
+   "country": "US",
+   "location": "Dallas, TX",
+   "covers": "Indie, dream pop, electronic, art-pop",
+   "website": "https://www.gorillavsbear.net/",
+   "reach": "national",
+   "reach_basis": "Influential indie blog since 2005",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "chris@gorillavsbear.net",
+   "submission_url": "https://www.gorillavsbear.net/about/",
+   "submission_notes": "About page: 'SUBMISSIONS: chris@gorillavsbear.net'. No further rules.",
+   "contacts": [
+    {
+     "name": "Chris (surname not shown)",
+     "role": "Founder / Editor",
+     "email": "chris@gorillavsbear.net",
+     "source_url": "https://www.gorillavsbear.net/about/"
+    }
+   ],
+   "source_urls": [
+    "https://www.gorillavsbear.net/about/"
+   ],
+   "confidence": "verified",
+   "notes": "Leans dreamy/electronic; moderate fit. A personal gmail is also printed but use the stated submissions address.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Aquarium Drunkard",
+   "type": "blog",
+   "country": "US",
+   "location": "Los Angeles, CA",
+   "covers": "Psych, folk, jazz, dub, post-punk, reissues; Sirius XM 'Transmissions' show",
+   "website": "https://aquariumdrunkard.com/",
+   "reach": "national",
+   "reach_basis": "Respected tastemaker audio journal since 2005",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact page lists only an advertising address and staff (no music-submission route).",
+   "contacts": [
+    {
+     "name": "Justin Gage",
+     "role": "Founder / Editor-in-Chief",
+     "email": null,
+     "source_url": "https://aquariumdrunkard.com/contact/"
+    },
+    {
+     "name": "J. Woodbury",
+     "role": "Editor",
+     "email": null,
+     "source_url": "https://aquariumdrunkard.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://aquariumdrunkard.com/contact/",
+    "https://aquariumdrunkard.com/about/"
+   ],
+   "confidence": "verified",
+   "notes": "Aspirational; curated by editors.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Post-Punk.com",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Post-punk, goth, darkwave, new wave, revival bands; premieres",
+   "website": "https://post-punk.com/",
+   "reach": "niche",
+   "reach_basis": "Genre-specialist site with sizeable social following",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://post-punk.com/about/contact-us/",
+   "submission_notes": "Contact form for premieres/article requests ('submit early'); page strongly solicits donations and offers paid 'PR Services' options.",
+   "contacts": [],
+   "source_urls": [
+    "https://post-punk.com/about/contact-us/"
+   ],
+   "confidence": "verified",
+   "notes": "Exact genre fit but be aware of pay/donation expectations.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "MAGNET",
+   "type": "publication",
+   "country": "US",
+   "location": "US",
+   "covers": "Indie rock, alt, post-punk; long-running print brand now web",
+   "website": "https://magnetmagazine.com/",
+   "reach": "national",
+   "reach_basis": "Long-running national indie magazine",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://magnetmagazine.com/contact/",
+   "submission_notes": "Contact page lists editor contact (printed as eric{at}magnetmagazine.com) and news tips (tips{at}magnetmagazine.com). No music-submission policy.",
+   "contacts": [
+    {
+     "name": "Eric T. Miller",
+     "role": "Editor (and advertising)",
+     "email": "eric@magnetmagazine.com",
+     "source_url": "https://magnetmagazine.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://magnetmagazine.com/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Emails printed in obfuscated {at} form on the official page.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "New Noise Magazine",
+   "type": "publication",
+   "country": "US",
+   "location": "US",
+   "covers": "Punk, hardcore, metal, post-punk, alt; print + web, premieres",
+   "website": "https://newnoisemagazine.com/",
+   "reach": "national",
+   "reach_basis": "National print/web punk-leaning magazine",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "reviews@newnoisemagazine.com",
+   "submission_url": "https://newnoisemagazine.com/contact/",
+   "submission_notes": "Review submissions: reviews@newnoisemagazine.com; news: news@newnoisemagazine.com; premieres handled by Managing Editor/Web Editor Addison Herron-Wheeler.",
+   "contacts": [
+    {
+     "name": "Lisa Root",
+     "role": "Editor-in-Chief / Publisher",
+     "email": "lisa@newnoisemagazine.com",
+     "source_url": "https://newnoisemagazine.com/contact/"
+    },
+    {
+     "name": "Addison Herron-Wheeler",
+     "role": "Managing Editor / Web Editor / Premieres",
+     "email": "addison@newnoisemagazine.com",
+     "source_url": "https://newnoisemagazine.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://newnoisemagazine.com/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Heavier-leaning but covers post-punk.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "PopMatters",
+   "type": "publication",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Music and culture criticism; reviews, essays, interviews",
+   "website": "https://www.popmatters.com/",
+   "reach": "national",
+   "reach_basis": "Long-running (1999) criticism site, ProQuest-indexed",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Submission guidelines are for writers (reviews/essays), not artists. No promo/music submission route published.",
+   "contacts": [
+    {
+     "name": "Sarah Zupko",
+     "role": "Founder, Editor-in-Chief, CEO",
+     "email": null,
+     "source_url": "https://www.popmatters.com/masthead"
+    },
+    {
+     "name": "Karen Zarker",
+     "role": "Managing Editor",
+     "email": null,
+     "source_url": "https://www.popmatters.com/masthead"
+    },
+    {
+     "name": "Evan Sawdey",
+     "role": "Interviews Editor",
+     "email": null,
+     "source_url": "https://www.popmatters.com/masthead"
+    }
+   ],
+   "source_urls": [
+    "https://www.popmatters.com/masthead",
+    "https://www.popmatters.com/submission-guidelines"
+   ],
+   "confidence": "verified",
+   "notes": "Aspirational; reached via PR.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Wild Honey Pie",
+   "type": "blog",
+   "country": "US",
+   "location": "US (online)",
+   "covers": "Indie, alt-pop, emerging artists; playlists, sessions, events",
+   "website": "https://www.thewildhoneypie.com/",
+   "reach": "national",
+   "reach_basis": "Popular emerging-artist discovery brand",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.thewildhoneypie.com/submit",
+   "submission_notes": "'Submit a Song' page (form loaded by script; contents not readable here). hello@thewildhoneypie.com shown on site for general contact.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.thewildhoneypie.com/submit",
+    "https://www.thewildhoneypie.com/about"
+   ],
+   "confidence": "likely",
+   "notes": "",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "mxdwn Music",
+   "type": "publication",
+   "country": "US",
+   "location": "Los Angeles, CA",
+   "covers": "Rock, indie, alt; news, reviews, live reviews",
+   "website": "https://music.mxdwn.com/",
+   "reach": "national",
+   "reach_basis": "Long-running (2001) national web outlet",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://music.mxdwn.com/contact/",
+   "submission_notes": "Send music review submissions/promo by mail ATTN Raymond Flotat, mxdwn.com, 1405 1/2 Scott Ave, Los Angeles, CA 90026. Music editorial inquiries: Skyy Rincon (skyy@mxdwn.com). PR contact: Emily Collins (emily@mxdwn.com).",
+   "contacts": [
+    {
+     "name": "Raymond Flotat",
+     "role": "Editor-in-Chief",
+     "email": "ray@mxdwn.com",
+     "source_url": "https://music.mxdwn.com/contact/"
+    },
+    {
+     "name": "Skyy Rincon",
+     "role": "Music department editorial",
+     "email": "skyy@mxdwn.com",
+     "source_url": "https://music.mxdwn.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://music.mxdwn.com/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Spotify editorial playlists (via Spotify for Artists)",
+   "type": "playlist",
+   "country": "SE",
+   "location": "Global",
+   "covers": "All genres; editorial playlists (e.g. indie/rock new-music lists)",
+   "website": "https://artists.spotify.com/",
+   "reach": "major",
+   "reach_basis": "Largest streaming platform's editorial team",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://support.spotify.com/us/artists/article/pitching-music-and-videos-to-playlist-editors/",
+   "submission_notes": "Pitch one unreleased song per release in Spotify for Artists (Music > Upcoming > pitch form). Pitch at least 7 days before release to reach followers' Release Radar. Videos pitched separately.",
+   "contacts": [],
+   "source_urls": [
+    "https://support.spotify.com/us/artists/article/pitching-music-and-videos-to-playlist-editors/"
+   ],
+   "confidence": "verified",
+   "notes": "Free, official, artist-direct route; do for every single.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "NPR Music Tiny Desk Contest",
+   "type": "radio",
+   "country": "US",
+   "location": "Washington, DC",
+   "covers": "Unsigned artists of all genres; prize Tiny Desk concert + tour",
+   "website": "https://www.npr.org/series/tiny-desk-contest/",
+   "reach": "major",
+   "reach_basis": "National NPR platform",
+   "active": "yes",
+   "last_activity_seen": "2026-01",
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://www.npr.org/series/tiny-desk-contest/",
+   "submission_notes": "Annual contest for unsigned US artists 18+: submit a video performing an original song. 2026 window ran Jan 13 - Feb 9, 2026 (now closed); next edition not yet announced. Judges include NPR producers and member-station hosts.",
+   "contacts": [
+    {
+     "name": "Bobby Carter",
+     "role": "Tiny Desk series producer/host (2026 judge)",
+     "email": null,
+     "source_url": "https://www.npr.org/2026/01/13/g-s1-105801/npr-musics-tiny-desk-contest-returns-for-year-12"
+    },
+    {
+     "name": "Robin Hilton",
+     "role": "Host, All Songs Considered (2026 judge)",
+     "email": null,
+     "source_url": "https://www.npr.org/2026/01/13/g-s1-105801/npr-musics-tiny-desk-contest-returns-for-year-12"
+    }
+   ],
+   "source_urls": [
+    "https://www.npr.org/2026/01/13/g-s1-105801/npr-musics-tiny-desk-contest-returns-for-year-12"
+   ],
+   "confidence": "verified",
+   "notes": "Calendar item for Jan 2027; unsigned/self-released band is eligible if under age/residency rules.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Treble",
+   "type": "publication",
+   "country": "US",
+   "location": "US",
+   "covers": "Indie, post-punk, metal, electronic; lists and reviews",
+   "website": "https://www.treblezine.com/",
+   "reach": "national",
+   "reach_basis": "Established indie criticism site",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Site returned HTTP 403 (bot protection); not bypassed. No route verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.treblezine.com/contact/"
+   ],
+   "confidence": "unverified",
+   "notes": "Strong post-punk taste; check manually.",
+   "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "Audiofemme",
+   "type": "publication",
+   "country": "US",
+   "location": "Brooklyn, NY",
+   "covers": "Women/non-binary-led music coverage; emerging artists",
+   "website": "https://www.audiofemme.com/",
+   "reach": "niche",
+   "reach_basis": "Indie publication now organized as 'Emerging Artists of Audiofemme, Inc.'",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://www.submithub.com/blog/audiofemme",
+   "submission_notes": "SubmitHub listing exists ('Please send Soundcloud links'). Website home now shows a donation/nonprofit format; old /about and /contact URLs 404. Current editorial activity unclear.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.audiofemme.com/",
+    "https://www.submithub.com/blog/audiofemme"
+   ],
+   "confidence": "unverified",
+   "notes": "",
+   "region": "us"
+  }
+ ]
+}

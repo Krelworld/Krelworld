@@ -11,7 +11,7 @@ import { gmailLinks } from './outreach.js';
 
 export const PRESS_ROLES = ['writer', 'editor', 'music_editor', 'producer', 'dj', 'curator', 'publicist', 'a_and_r', 'founder', 'label_manager', 'other'];
 export const CONTACT_KINDS = { press: 'Press', label: 'Record label' };
-export const SUBMISSIONS = { yes: 'Accepts submissions', no: 'Not accepting submissions', unclear: 'Submission policy unclear' };
+export const SUBMISSIONS = { yes: 'Accepts submissions', pr_only: 'Through publicists / PR only', no: 'Not accepting submissions', unclear: 'Submission policy unclear' };
 export const SUBMISSION_METHODS = { email: 'Email', form: 'Web form', submithub: 'SubmitHub', groover: 'Groover', other: 'Other route', none: 'None' };
 export const EMAIL_STATUS = { listed: 'Published on their own site', verified: 'Confirmed by a reply', unverified: 'Not checked', bounced: 'Bounced' };
 export const PRESS_STATUS = { sent: 'Sent', follow_up_sent: 'Follow-up sent', replied: 'Replied', covered: 'Covered', passed: 'Passed', no_reply: 'No reply' };
@@ -96,6 +96,7 @@ export function rateContact(c, ctx = {}) {
   // Whether they can be reached at all. A known relationship (they've replied or featured you) outweighs a closed inbox.
   const blocked = [];
   if (c.accepts_submissions === 'no') blocked.push(`Not accepting submissions${c.verified_at ? ` (checked ${String(c.verified_at).slice(0, 10)})` : ''}`);
+  if (c.accepts_submissions === 'pr_only') blocked.push('Only takes music through publicists or PR firms');
   if (c.email_status === 'bounced' && c.submission_method !== 'form') blocked.push('Their email address bounced — find a current one');
   if (blocked.length && parts.history < 80) { stars = Math.min(stars, 2); reasons.push(...blocked.map(b => `${b} → capped at 2★`)); }
   else if (blocked.length) reasons.push(...blocked);

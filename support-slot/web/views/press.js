@@ -4,7 +4,7 @@
 import { api, esc, attr, chip, toast, fail, sheet, formData, shortDate, copy, confirmSheet, store } from '../lib.js';
 import { openGmail } from '../card.js';
 
-const SUB_CHIP = { yes: ['Open to submissions', 'green'], no: ['Closed', 'red'], unclear: ['Policy unclear', 'amber'] };
+const SUB_CHIP = { yes: ['Open to submissions', 'green'], pr_only: ['PR only', 'red'], no: ['Closed', 'red'], unclear: ['Policy unclear', 'amber'] };
 const EMAIL_CHIP = { listed: ['Address on their site', 'green'], verified: ['Has replied', 'green'], unverified: ['Address unchecked', 'amber'], bounced: ['Bounced', 'red'] };
 const SRC = s => !s || s === 'manual' ? 'Added by you' : s === 'directory' ? 'Public directory' : /^import:/.test(s) ? 'Your email history' : s;
 const starHtml = r => `<span class="stars" title="${attr(r.reasons.join('\n'))}">${'★'.repeat(r.stars)}<span class="off">${'★'.repeat(5 - r.stars)}</span></span>${r.provisional ? '<span class="small faint"> prov.</span>' : ''}`;
@@ -64,7 +64,7 @@ export async function render(el, { view, arg }) {
   const draw = () => {
     const q = f.q.toLowerCase();
     const rows = list.filter(c => (!q || [c.name, c.outlet, c.beat, c.email, c.location, ...(c.roster || []), ...(c.tags || [])].join(' ').toLowerCase().includes(q))
-      && (!f.tier || c.reach === f.tier) && (f.sub !== 'open' || c.accepts_submissions !== 'no') && (f.sub !== 'yes' || c.accepts_submissions === 'yes')
+      && (!f.tier || c.reach === f.tier) && (f.sub !== 'open' || !['no', 'pr_only'].includes(c.accepts_submissions)) && (f.sub !== 'yes' || c.accepts_submissions === 'yes')
       && c.rating.stars >= +f.stars && (!f.hist || (f.hist === 'known' ? (c.rating.featured || c.received > 0) : !c.sent && !c.received)));
     el.querySelector('[data-list]').innerHTML = contactTable(rows, d, kind);
     el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => contactSheet(list.find(c => c.id === +b.dataset.edit), d, kind, () => render(el, { view, arg })));
@@ -107,7 +107,7 @@ async function workspace(el, d, kind, id) {
   // One suggestion per outlet: the best-rated person there, so an outlet isn't pitched several times at once.
   const byOutlet = new Map();
   for (const c of list) { const k = (c.outlet || c.email || c.id).toString().toLowerCase(); if (!byOutlet.has(k)) byOutlet.set(k, c); }
-  const top = [...byOutlet.values()].filter(c => c.accepts_submissions !== 'no' && c.email_status !== 'bounced');
+  const top = [...byOutlet.values()].filter(c => !['no', 'pr_only'].includes(c.accepts_submissions) && c.email_status !== 'bounced');
   const F = r.facts || {};
   const FIELDS = [['title', 'Title'], ['kind', 'Kind'], ['release_date', 'Release / show date'], ['hook', 'One-line hook'], ['quote', 'Quote'], ['stream', 'Private stream'], ['link', 'Public link'],
     ['video', 'Video'], ['assets', 'Press assets'], ['label', 'Label'], ['producer', 'Producer'], ['shows', 'Shows (one per line)'], ['tickets', 'Tickets']];

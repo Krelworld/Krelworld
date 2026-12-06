@@ -2343,6 +2343,7 @@ export class StadiumScene extends Phaser.Scene {
   /** A second replay to follow this one at once (a killing that came with a goal); and whether this one is that. */
   private replayNext: StadiumScene["replayDue"] = null;
   private replayChained = false;
+  private killAsides = 0;
   /** A goal or a killing just seen from the seat: its replay, once the live pictures of it have had their time.
    *  (Owner, 6 Dec: "Goals aren't shown on-screen". Research, rules 7 to 10: no goal unseen; a killing gets one slow
    *  replay; replays only while the clock is stopped.) */
@@ -2354,6 +2355,9 @@ export class StadiumScene extends Phaser.Scene {
     // went off and blew three men apart under a replay of the manager's murder. Critic, 6 Dec.)
     // (A killing in the same few seconds as a goal: the goal had the picture, and the killing was never seen at all. Its
     // replay comes straight after the goal's. Film, 6 Dec, late: a head stamped flat in the second a goal went in.)
+    // (One of theirs standing over Grozz's exploding ball: that is the picture now, and the goal's replay that was coming
+    // would cover the blast. The blast has its own. Critic, 6 Dec, comic-timing round 2, G1.)
+    if (e.type === "fb_ball_ticking") { if (this.replayDue?.of === "goal") this.replayDue = null; return; }
     const kill = (e.type === "fb_stabbed" && typeof e.on === "string") || (e.type === "fb_headstamp" && e.final && typeof e.on === "string");
     const killDue = (): NonNullable<StadiumScene["replayDue"]> => ({ at: 0, tick: t, of: "kill", focus: e.on as string, pre: e.type === "fb_stabbed" ? 4.2 : 5.2, post: e.type === "fb_stabbed" ? 1.4 : 1, rate: 0.42, span: 8, hold: 900 });
     if (kill && this.replayDue?.of === "goal" && t - this.replayDue.tick < 180) { this.replayNext = killDue(); return; }
@@ -2372,6 +2376,9 @@ export class StadiumScene extends Phaser.Scene {
       if (left >= 5 && Math.abs(m.score[0] - m.score[1]) <= 4) this.replayDue = { at: now + 4300, tick: t, of: "goal", focus: typeof e.by === "string" ? e.by : undefined, ball: true, pre: 4.4, post: 1.6, rate: 0.55, span: 13, hold: 1100 };
       // (No replay of the goal: the killing that came with it keeps its own.)
       else if (this.replayNext) { this.replayDue = { ...this.replayNext, at: now + 4300 }; this.replayNext = null; }
+      // (A rout, but men still there to beat: one quick look at the strike, not none. Five goals of seven were never seen
+      // struck, only the ball resting in the net. Critic, 6 Dec, comic-timing round 2, G6.)
+      else if (left >= 3) this.replayDue = { at: now + 3600, tick: t, of: "goal", focus: typeof e.by === "string" ? e.by : undefined, ball: true, pre: 2.6, post: 0.8, rate: 0.8, span: 13, hold: 500 };
       return;
     }
     // (The ball going off: the biggest thing in the match, and seen by nobody, the replay of the referee's killing over
@@ -2401,7 +2408,11 @@ export class StadiumScene extends Phaser.Scene {
         // (The co's word comes two seconds before the moment itself, never in the first second and a half: lines ahead of
         // the picture spoiled it. Critic, 6 Dec, round 3; research, comic-timing.md rule 12.)
         const r = this.replay.on!, f0 = r.frames[0].tick;
-        this.replayAside = this.replayChained ? null : { key: due.of === "goal" ? "replay_goal" : "replay_kill", at: Math.max(f0 + 1.5 * 60 * r.rate, due.tick - 2 * 60 * r.rate) };
+        // (The joke about the replay itself, three times a match at most; after that the replay plays to the crowd. Five
+        // in one half was a running gag with nowhere to go. Critic, 6 Dec, comic-timing round 2, G9.)
+        const ak = due.of === "goal" ? "replay_goal" : "replay_kill", spent = ak === "replay_kill" && this.killAsides >= 3;
+        this.replayAside = this.replayChained || spent ? null : { key: ak, at: Math.max(f0 + 1.5 * 60 * r.rate, due.tick - 2 * 60 * r.rate) };
+        if (this.replayAside && ak === "replay_kill") this.killAsides++;
         this.boothView?.booth.replay(true, performance.now() / 1000);
       } else if (this.replayChained) { this.replayChained = false; this.boothView?.booth.replay(false, performance.now() / 1000); }
     }

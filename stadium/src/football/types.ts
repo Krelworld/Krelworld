@@ -188,6 +188,8 @@ export interface Restart {
   readyAt: number;
   /** Shootout kick: nobody else may play the ball. */
   shootout?: boolean;
+  /** When the taker started standing over an exploding ball (restarts.ts): it is taken six seconds later. */
+  ticking?: number;
 }
 
 /** Something that physically happened and now needs an official to rule on it. */

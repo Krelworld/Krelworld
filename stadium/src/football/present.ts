@@ -225,7 +225,9 @@ export function present(e: GameEvent, w: World): Cue | null {
     case "fb_resumed": return { key: "resumed", rank: 1 };
     case "fb_dead_ball_net": return { key: "dead_net", rank: 3 };
     // ---- Special footballs. ----
-    case "fb_ball_in": return ["exploding", "magnetic", "chocolate"].includes(e.kind) ? { key: `ball_${e.kind}`, rank: 3, weird: 1 } : null;
+    // (An exploding ball one of theirs is about to take: said when he stands over it, below, not twice.)
+    case "fb_ball_in": return e.kind === "exploding" && e.team === 1 && !e.second ? null : ["exploding", "magnetic", "chocolate"].includes(e.kind) ? { key: `ball_${e.kind}`, rank: 3, weird: 1 } : null;
+    case "fb_ball_ticking": return { key: "ball_exploding", rank: 4, weird: 1, who: e.by };
     case "fb_ball_exploded": return { key: "exploded", rank: 4, weird: 2, who: e.by };
     case "fb_ball_pulled": return { key: "pulled", rank: 4, weird: 1 };
     case "fb_choc_bite": return { key: "choc_bite", rank: 3, weird: 1 };

@@ -196,6 +196,10 @@ export class Booth {
     if (on) { this.stillAt = now; return; }
     // What was waiting waits on for as long as the match stood still.
     const d = now - this.stillAt;
+    // (Not a lesser line that was already waiting before the replay began: its picture has gone. "There's an embrace in
+    // the middle of the park" came fifteen seconds late, over open grass, after a goal and its replay. Critic, 6 Dec,
+    // round 2 of the comic-timing audit, G5.)
+    this.queue = this.queue.filter((q) => /^replay_/.test(q.key) || GOALISH.test(q.key) || KILLING.test(q.key) || q.rank >= 5 || this.stillAt - q.at < 2);
     for (const q of this.queue) if (!/^replay_/.test(q.key)) { q.at += d; q.until += d; }
     for (const p of this.pend) p.at += d;
     this.queue = this.queue.filter((q) => !/^replay_/.test(q.key));
@@ -418,6 +422,8 @@ export class Booth {
     const dur = this.lengthOf(u);
     this.cur!.ends = now + dur;
     if (first) this.log.push({ key: cue.key, rank: cue.rank, at: cue.at, said: now, obvious: obvious(cue) });
+    // (A goal called: anything lesser that was waiting from before it is old news. Critic, 6 Dec, G5.)
+    if (first && GOALISH.test(cue.key)) this.queue = this.queue.filter((q) => q.at >= cue.at || GOALISH.test(q.key) || KILLING.test(q.key) || q.rank >= 5 || /^replay_/.test(q.key));
     this.io.say({ ...u, key: cue.key, rank: cue.rank, dur, at: now, first });
   }
 

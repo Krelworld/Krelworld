@@ -319,5 +319,14 @@ export function stepRestart(w: World, m: MatchState): void {
     const nt = pickTaker(w, m, r.type, r.team, r.x, r.y);
     if (nt && nt.id !== r.taker) { r.taker = nt.id; r.readyAt = tick + 60; return; }
   }
+  // Grozz's exploding ball on the spot, and one of theirs to take it: he stands over it first, and it ticks. The blast
+  // went off four seconds after a goal, unannounced, under the goal's replay, and was seen by nobody. (Critic, 6 Dec,
+  // comic-timing audit round 2, G1; comic-timing.md: show the bomb, then let it go off.)
+  const tk = r.taker ? s.actors[r.taker] : null;
+  if (b.kind === "exploding" && b.kicked === undefined && tk?.fb?.team === 1 && r.ticking === undefined) {
+    r.ticking = tick; r.readyAt = tick + 6 * 60;
+    w.bus.emit({ type: "fb_ball_ticking", t: tick, by: tk.id, x: b.x, y: b.y });
+    return;
+  }
   execute(w, m, r);
 }

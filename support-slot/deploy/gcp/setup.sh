@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # Support Slot — one-time setup on a Google Cloud e2-micro VM (Debian 12), reachable only over Tailscale.
 #
-# Run it from the VM's "SSH" window in the Google Cloud console:
+# Either run it from the VM's "SSH" window in the Google Cloud console:
 #   curl -fsSL https://raw.githubusercontent.com/krelworld/krelworld/claude/support-slot-booking-a0ya3v/support-slot/deploy/gcp/setup.sh | sudo bash
+# or, with no typing in a terminal (handy on a phone), paste this as the VM's startup script
+# (VM → Edit → Automation → Startup script) and reset the VM:
+#   #!/bin/bash
+#   export APP_PASSWORD='your-app-password'
+#   export TS_AUTHKEY='tskey-auth-…'   # from login.tailscale.com → Settings → Keys
+#   curl -fsSL https://raw.githubusercontent.com/krelworld/krelworld/claude/support-slot-booking-a0ya3v/support-slot/deploy/gcp/setup.sh | bash
+# Progress appears in the VM's "Serial port 1 (console)" log. Delete the startup script once it has worked.
 #
 # Safe to run again: it updates the code and keeps your password, data and Tailscale login.
 set -euo pipefail
@@ -16,7 +23,9 @@ ENV_FILE=/etc/support-slot.env
 APP_USER=supportslot
 
 say() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
+has_tty() { (exec </dev/tty) 2>/dev/null; }
 ask() { local v; read -r ${2:+-s} -p "$1" v </dev/tty; [ -n "${2:-}" ] && echo >/dev/tty; printf '%s' "$v"; }
+pw_ok() { case "$1" in *[[:space:]\\\"\']*) return 1;; esac; [ ${#1} -ge 10 ]; }
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
 
 say "System updates and basic tools"
@@ -51,11 +60,17 @@ mkdir -p "$DATA/backups" && chown -R "$APP_USER:$APP_USER" "$DATA"
 
 say "Settings"
 if [ ! -f "$ENV_FILE" ]; then
-  while :; do
-    PW=$(ask "Choose a password for the app (10+ characters; no spaces, quotes or backslashes): " secret)
-    case "$PW" in *[[:space:]\\\"\']*) echo "Please avoid spaces, quotes and backslashes." >/dev/tty; continue;; esac
-    [ ${#PW} -ge 10 ] && break; echo "Too short — try again." >/dev/tty
-  done
+  PW="${APP_PASSWORD:-}"
+  if [ -n "$PW" ]; then
+    pw_ok "$PW" || { echo "APP_PASSWORD must be 10+ characters with no spaces, quotes or backslashes."; exit 1; }
+  elif has_tty; then
+    while :; do
+      PW=$(ask "Choose a password for the app (10+ characters; no spaces, quotes or backslashes): " secret)
+      pw_ok "$PW" && break; echo "10+ characters please, avoiding spaces, quotes and backslashes." >/dev/tty
+    done
+  else
+    echo "No APP_PASSWORD given and no terminal to ask in — add 'export APP_PASSWORD=...' to the startup script."; exit 1
+  fi
   umask 077
   cat > "$ENV_FILE" <<EOF
 APP_PASSWORD=$PW
@@ -121,22 +136,24 @@ chmod 755 /usr/local/bin/support-slot-update
 say "Tailscale (private network between this server and your phone)"
 command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
 if ! tailscale status >/dev/null 2>&1; then
-  KEY=$(ask "Paste a Tailscale auth key, or just press Enter to get a sign-in link: " secret)
+  KEY="${TS_AUTHKEY:-}"
+  if [ -z "$KEY" ] && has_tty; then KEY=$(ask "Paste a Tailscale auth key, or just press Enter to get a sign-in link: " secret)
+  elif [ -z "$KEY" ]; then echo "No TS_AUTHKEY given and no terminal — add 'export TS_AUTHKEY=...' to the startup script."; exit 1; fi
   if [ -n "$KEY" ]; then tailscale up --hostname=support-slot --authkey="$KEY"
   else echo "Open the link below on your phone and sign in with the same account as the Tailscale app:"; tailscale up --hostname=support-slot; fi
 fi
-if tailscale serve --bg http://127.0.0.1:8787; then
+if timeout 60 tailscale serve --bg http://127.0.0.1:8787 </dev/null; then
   URL="https://$(tailscale status --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).Self.DNSName.replace(/\.$/,"")))')"
 else
   URL=""
-  echo "HTTPS isn't switched on for your tailnet yet. Open the link above, switch it on, then run:"
-  echo "  sudo tailscale serve --bg http://127.0.0.1:8787"
+  echo "HTTPS isn't switched on for your tailnet yet. In the Tailscale admin console open DNS and turn on HTTPS Certificates,"
+  echo "then reset the VM (startup script) or run:  sudo tailscale serve --bg http://127.0.0.1:8787"
 fi
 
 sleep 3
 if systemctl is-active -q support-slot; then
   say "Done"
-  [ -n "$URL" ] && echo "Open $URL on your phone (with Tailscale switched on), then Share → Add to Home Screen."
+  [ -n "$URL" ] && echo "SUPPORT SLOT READY: open $URL on your phone (with Tailscale switched on), then Share → Add to Home Screen."
   echo "The first data refresh starts in about a minute and takes several minutes."
   echo "Logs: sudo journalctl -u support-slot -f     Update later: sudo support-slot-update"
 else

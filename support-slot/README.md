@@ -95,6 +95,18 @@ This runs on Google Cloud's Always Free tier (one e2-micro VM in us-east1, us-ce
    ```
    The script asks for an app password, then for a Tailscale sign-in. It finishes by printing the address to open on your phone.
 
+   If the SSH window won't let you paste (common on iPhone), don't use it. Instead:
+   1. In the Tailscale admin console, create an auth key (**Settings → Keys**) and turn on **HTTPS Certificates** (**DNS** page).
+   2. Edit the VM. Under **Automation → Startup script**, paste:
+      ```sh
+      #!/bin/bash
+      export APP_PASSWORD='your-app-password'
+      export TS_AUTHKEY='tskey-auth-…'
+      curl -fsSL https://raw.githubusercontent.com/krelworld/krelworld/claude/support-slot-booking-a0ya3v/support-slot/deploy/gcp/setup.sh | bash
+      ```
+   3. Save, then **Reset** the VM. Progress shows in **Serial port 1 (console)** on the VM's page; look for `SUPPORT SLOT READY`.
+   4. Delete the startup script once setup has worked, so the password and key aren't left in the VM's settings.
+
 To update later, run `sudo support-slot-update`. Database backups run daily to `/var/lib/support-slot/backups`, and the last 14 days are kept.
 
 ### Option C: Fly.io (paid, a few dollars a month)

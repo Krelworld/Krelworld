@@ -3445,7 +3445,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Move the blood in the air; what lands becomes a spot on the floor that stays. */
   /** Pieces of men in the air and on the grass (the exploding ball: storyView.ts story_gibs). Each is a PixelLab picture
    *  turned a quarter at a time as it tumbles; on the ground it lies where it landed, for the rest of the match. */
-  limbs: { x: number; y: number; z: number; vx: number; vy: number; vz: number; rots: HTMLCanvasElement[]; r: number; spin: number; bounced: boolean; down: boolean }[] = [];
+  limbs: { x: number; y: number; z: number; vx: number; vy: number; vz: number; rots: HTMLCanvasElement[]; r: number; spin: number; bounced: boolean; down: boolean; m: number }[] = [];
   private limbPics = new Map<string, HTMLCanvasElement[]>();
   limb(x: number, y: number, kind: "arm" | "leg" | "head" | "torso" | "guts", variant: number, speed: number): boolean {
     if (!this.stage || !this.textures.exists(`fx-gib-${kind}`)) return false;
@@ -3462,7 +3462,8 @@ export class StadiumScene extends Phaser.Scene {
       this.limbPics.set(key, rots);
     }
     const an = Math.random() * Math.PI * 2, v0 = speed * (0.6 + Math.random() * 0.8);
-    this.limbs.push({ x, y, z: 0.9, vx: Math.cos(an) * v0, vy: Math.sin(an) * v0, vz: 4 + Math.random() * 4, rots, r: Math.floor(Math.random() * 4), spin: 8 + Math.random() * 10, bounced: false, down: false });
+    this.limbs.push({ x, y, z: 0.9, vx: Math.cos(an) * v0, vy: Math.sin(an) * v0, vz: 4 + Math.random() * 4, rots, r: Math.floor(Math.random() * 4), spin: 8 + Math.random() * 10, bounced: false, down: false, m: kind === "guts" ? 0.45 : 0.9 });
+    // (The guts at half size: as big as a man's leg they were too much. Owner, 6 Dec.)
     if (this.limbs.length > 60) this.limbs.shift();
     return true;
   }
@@ -5045,7 +5046,7 @@ export class StadiumScene extends Phaser.Scene {
         const dy = oy - (st.world?.standLift(c.x, c.wy) ?? 0) * this.P.S; im.y += dy; st.sprite(im, { hintY: c.wy, slide: true, lift: 0, noShadow: true }); im.y -= dy;
       }
     }
-    for (const l of this.limbs) st.bridge.upright(l.rots[((Math.floor(l.r) % 4) + 4) % 4], l.x, l.y, l.z, 0.9, 0.9);
+    for (const l of this.limbs) st.bridge.upright(l.rots[((Math.floor(l.r) % 4) + 4) % 4], l.x, l.y, l.z, l.m, l.m);
     const dog = this.worldSprites.get("dog-sprite"), dg = stad.dog ? s.actors[stad.dog.id] : null;
     if (dog?.visible && dg) st.blob(dg.x, dg.y, 1.05, 0.6);
     const b = s.match!.ball;

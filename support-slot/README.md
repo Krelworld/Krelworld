@@ -207,7 +207,7 @@ This runs on Google Cloud's Always Free tier (one e2-micro VM in us-east1, us-ce
    3. Save, then **Reset** the VM. Progress shows in **Serial port 1 (console)** on the VM's page; look for `SUPPORT SLOT READY`.
    4. Delete the startup script once setup has worked, so the password and key aren't left in the VM's settings.
 
-To update later, run `sudo support-slot-update`. Database backups run daily to `/var/lib/support-slot/backups`, and the last 14 days are kept.
+To update later, run `sudo support-slot-update`, or press **Reset** if the startup script is still in place. **Settings** shows the running version (a short code such as `31783ca`) so you can confirm an update arrived; the serial console prints `Was:` and `Now:` versions during a reset. Database backups run daily to `/var/lib/support-slot/backups`, and the last 14 days are kept.
 
 ### Option C: Fly.io (paid, a few dollars a month)
 

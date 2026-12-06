@@ -38,10 +38,16 @@ fi
 
 say "System updates and basic tools"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -q
-apt-get install -y -q curl git ca-certificates sqlite3 unattended-upgrades
+# Right after a reset, Debian's own automatic updates often hold the package lock: wait for it (up to 10 minutes)
+# rather than fail. On a machine that's already set up, a problem here must not stop the app being updated.
+APT="apt-get -q -o DPkg::Lock::Timeout=600"
+installed() { command -v git >/dev/null && command -v sqlite3 >/dev/null && command -v curl >/dev/null; }
+if ! { $APT update && $APT install -y curl git ca-certificates sqlite3 unattended-upgrades; }; then
+  installed || { echo "Couldn't install the basic tools; reset the VM to try again."; exit 1; }
+  echo "Package update didn't finish (it will be retried next time); carrying on with the tools already installed."
+fi
 echo 'unattended-upgrades unattended-upgrades/enable_auto_updates boolean true' | debconf-set-selections
-dpkg-reconfigure -f noninteractive unattended-upgrades
+dpkg-reconfigure -f noninteractive unattended-upgrades || true
 
 say "1 GB swap file (the e2-micro only has 1 GB of memory)"
 if [ ! -f /swapfile ]; then
@@ -52,14 +58,17 @@ fi
 say "Node.js 22"
 if ! command -v node >/dev/null || ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)'; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y -q nodejs
+  $APT install -y nodejs
 fi
 node --version
 
 say "App code ($BRANCH)"
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$DATA" --shell /usr/sbin/nologin "$APP_USER"
 if [ -d "$SRC/.git" ]; then
-  git -C "$SRC" fetch -q origin "$BRANCH" && git -C "$SRC" checkout -q -B "$BRANCH" FETCH_HEAD
+  echo "Was: $(git -C "$SRC" log -1 --format='%h %s')"
+  for i in 1 2 3 4 5; do git -C "$SRC" fetch -q origin "$BRANCH" && break; echo "GitHub not reachable yet; retrying…"; sleep $((i * 5)); done
+  git -C "$SRC" checkout -q -B "$BRANCH" FETCH_HEAD
+  echo "Now: $(git -C "$SRC" log -1 --format='%h %s')"
 else
   git clone -q --depth 1 --branch "$BRANCH" "$REPO_URL" "$SRC"
 fi
@@ -143,6 +152,8 @@ chmod 755 /usr/local/bin/support-slot-update
 
 say "Tailscale (private network between this server and your phone)"
 command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
+# After a reset Tailscale may still be reconnecting: give it a moment before deciding it needs a new sign-in.
+for i in $(seq 1 15); do tailscale status >/dev/null 2>&1 && break; sleep 2; done
 if ! tailscale status >/dev/null 2>&1; then
   KEY="${TS_AUTHKEY:-}"
   if [ -z "$KEY" ] && has_tty; then KEY=$(ask "Paste a Tailscale auth key, or just press Enter to get a sign-in link: " secret)
@@ -161,6 +172,7 @@ fi
 sleep 3
 if systemctl is-active -q support-slot; then
   say "Done"
+  echo "Version: $(git -C "$SRC" log -1 --format='%h %s')"
   [ -n "$URL" ] && echo "SUPPORT SLOT READY: open $URL on your phone (with Tailscale switched on), then Share → Add to Home Screen."
   echo "The first data refresh starts in about a minute and takes several minutes."
   echo "Logs: sudo journalctl -u support-slot -f     Update later: sudo support-slot-update"

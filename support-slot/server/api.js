@@ -1,5 +1,6 @@
 // JSON API. Every write is followed by re-evaluation of the affected events so the UI never shows
 // stale eligibility or scores. Manual changes are labelled and logged.
+import { VERSION } from './version.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -1064,6 +1065,7 @@ route('GET', '/api/search', ({ q }) => {
   return { events: summaries(evs), artists };
 });
 route('GET', '/api/meta', () => ({
+  version: VERSION,
   venues: all('SELECT slug, name, category FROM venues ORDER BY name'),
   promoters: all('SELECT slug, name FROM promoters ORDER BY name'),
   adapters: ADAPTERS.map(a => ({ id: a.id, name: a.name })),

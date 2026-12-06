@@ -3,6 +3,7 @@
 //   APP_PASSWORD    password for the login screen (strongly recommended when exposed to the internet)
 //   SESSION_SECRET  optional; derived from APP_PASSWORD if unset
 //   DATA_DIR        where the database and uploads live (default ./data)
+import { VERSION } from './version.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -157,5 +158,5 @@ setTimeout(tick, 20e3).unref();
 
 // HOST=127.0.0.1 keeps the app off every network interface except this machine (use with `tailscale serve`).
 server.listen(PORT, process.env.HOST || undefined, () => {
-  console.log(`Support Slot running on http://${process.env.HOST || 'localhost'}:${PORT}${PASSWORD ? '' : '  (no APP_PASSWORD set — anyone who can reach this port can use it)'}`);
+  console.log(`Support Slot ${VERSION.commit || ""} running on http://${process.env.HOST || 'localhost'}:${PORT}${PASSWORD ? '' : '  (no APP_PASSWORD set — anyone who can reach this port can use it)'}`);
 });

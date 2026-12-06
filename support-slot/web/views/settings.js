@@ -8,13 +8,15 @@ const MAIN_W = { music: 'Musical fit', slot: 'Slot openness', promoter: 'Promote
 const MOON_W = { openness: 'Bill openness', scale: 'Artist scale', party: 'Touring party size', notice: 'Notice', local_history: 'Uses local openers', credentials: 'Viruette credentials', connections: 'Connections' };
 
 export async function render(el) {
-  const [s, src, tpls] = await Promise.all([api('/settings'), api('/sources'), api('/templates')]);
+  const [s, src, tpls, meta] = await Promise.all([api('/settings'), api('/sources'), api('/templates'), api('/meta').catch(() => ({}))]);
+  const v = meta.version || {};
   const st = s.status;
   const slider = (group, k, label, v, max = 60) => `<div class="bar" style="grid-template-columns:10rem 1fr 2.4rem"><span>${esc(label)}</span><input type="range" min="0" max="${max}" step="1" value="${v}" data-w="${group}.${k}"><span class="num" data-wv="${group}.${k}">${v}</span></div>`;
   const keyRow = (k, label, help, link) => { const x = s[k]; return `<div class="src"><div class="row" style="justify-content:space-between"><strong>${esc(label)}</strong>${x.from_env ? chip('set in environment', 'green') : x.set ? chip(`saved ${x.hint}`, 'green') : chip('not set', 'amber')}</div>
     <div class="small muted">${help} ${link ? `<a href="${attr(link)}" target="_blank" rel="noopener">Get one →</a>` : ''}</div>
     ${x.from_env ? '' : `<div class="row" style="margin-top:.4rem"><input type="password" class="grow" data-key="${k}" placeholder="Paste key" autocomplete="off"><button data-save-key="${k}">Save</button>${x.set ? `<button class="btn-ghost btn-danger" data-clear-key="${k}">Remove</button>` : ''}</div>`}</div>`; };
-  el.innerHTML = `<div class="page-head"><div class="eyebrow">Control room</div><h1>Settings &amp; Source Health</h1><p>Tune the scoring, connect optional data sources and see what every source returned on its last run.</p></div>
+  el.innerHTML = `<div class="page-head"><div class="eyebrow">Control room</div><h1>Settings &amp; Source Health</h1><p>Tune the scoring, connect optional data sources and see what every source returned on its last run.</p>
+    <p class="small faint" data-version>Version ${v.commit ? `<strong>${esc(v.commit)}</strong> · ${esc(String(v.date || '').slice(0, 10))} · ${esc(v.subject || '')}` : 'unknown'}</p></div>
   <div class="grid2"><div class="stack">
     <section class="panel"><h3>Refresh</h3>
       <p class="small">${src.refreshing ? '<span class="spinner"></span> Refresh running…' : `Last refresh ${src.last_refresh ? esc(ago(src.last_refresh.at)) : 'never'}`}</p>

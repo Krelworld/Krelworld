@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseTitle, extractLineup, splitNames, classifyKind } from '../server/lineup.js';
+
+const names = lu => lu.performers.map(p => [p.name, p.role]);
+
+test('comma list: first act headlines, the rest support', () => {
+  assert.deepEqual(names(extractLineup({ title: 'Himalayas, Slow Fiction, Glass Harbor' })), [['Himalayas', 'headliner'], ['Slow Fiction', 'support'], ['Glass Harbor', 'support']]);
+});
+test('"+" means co-headliners', () => {
+  const r = names(extractLineup({ title: 'Pom Poko + Viruette' }));
+  assert.equal(r.length, 2); assert.ok(r.every(([, role]) => role === 'co_headliner'));
+});
+test('slash inside a band name is not a split', () => {
+  assert.deepEqual(names(extractLineup({ title: 'AC/DC' })), [['AC/DC', 'headliner']]);
+});
+test('"&" and "and" never split a name', () => {
+  assert.deepEqual(splitNames('Florence and the Machine'), ['Florence and the Machine']);
+  assert.deepEqual(splitNames('Simon & Garfunkel'), ['Simon & Garfunkel']);
+});
+test('"with support from" prose is read', () => {
+  const lu = extractLineup({ title: 'Big Special', text: 'Big Special with support from Today Junior' });
+  assert.deepEqual(names(lu), [['Big Special', 'headliner'], ['Today Junior', 'support']]);
+});
+test('support TBA is detected', () => {
+  assert.equal(extractLineup({ title: 'Gurriers w/ support TBA' }).supportTBA, true);
+});
+test('non-music events are recognised', () => {
+  assert.equal(classifyKind('Comedy Bakery: stand-up night'), 'non_music');
+  assert.equal(classifyKind('Himalayas'), 'music');
+});

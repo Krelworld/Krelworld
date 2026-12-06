@@ -1,0 +1,91 @@
+// Settings & Source Health: weights, thresholds, keys, schedule, sources.
+import { api, esc, attr, chip, toast, fail, ago, shortDate } from '../lib.js';
+import { refreshCounts } from '../app.js';
+
+const MAIN_W = { music: 'Musical fit', slot: 'Slot openness', promoter: 'Promoter relationship', venue: 'Venue', uk: 'UK / Irish connection', timing: 'Timing' };
+const MOON_W = { openness: 'Bill openness', scale: 'Artist scale', party: 'Touring party size', notice: 'Notice', local_history: 'Uses local openers', credentials: 'Viruette credentials', connections: 'Connections' };
+
+export async function render(el) {
+  const [s, src] = await Promise.all([api('/settings'), api('/sources')]);
+  const st = s.status;
+  const slider = (group, k, label, v, max = 60) => `<div class="bar" style="grid-template-columns:10rem 1fr 2.4rem"><span>${esc(label)}</span><input type="range" min="0" max="${max}" step="1" value="${v}" data-w="${group}.${k}"><span class="num" data-wv="${group}.${k}">${v}</span></div>`;
+  const keyRow = (k, label, help, link) => { const x = s[k]; return `<div class="src"><div class="row" style="justify-content:space-between"><strong>${esc(label)}</strong>${x.from_env ? chip('set in environment', 'green') : x.set ? chip(`saved ${x.hint}`, 'green') : chip('not set', 'amber')}</div>
+    <div class="small muted">${help} ${link ? `<a href="${attr(link)}" target="_blank" rel="noopener">Get one →</a>` : ''}</div>
+    ${x.from_env ? '' : `<div class="row" style="margin-top:.4rem"><input type="password" class="grow" data-key="${k}" placeholder="Paste key" autocomplete="off"><button data-save-key="${k}">Save</button>${x.set ? `<button class="btn-ghost btn-danger" data-clear-key="${k}">Remove</button>` : ''}</div>`}</div>`; };
+  el.innerHTML = `<div class="page-head"><div class="eyebrow">Control room</div><h1>Settings &amp; Source Health</h1><p>Tune the scoring, connect optional data sources and see what every source returned on its last run.</p></div>
+  <div class="grid2"><div class="stack">
+    <section class="panel"><h3>Refresh</h3>
+      <p class="small">${src.refreshing ? '<span class="spinner"></span> Refresh running…' : `Last refresh ${src.last_refresh ? esc(ago(src.last_refresh.at)) : 'never'}`}</p>
+      <div class="row"><button class="btn-gold" data-refresh ${src.refreshing ? 'disabled' : ''}>Refresh now</button><button data-refresh-quick ${src.refreshing ? 'disabled' : ''}>Quick (no research)</button></div>
+      <label>Automatic refresh hours (Boston time, comma-separated)</label><div class="row"><input data-hours value="${attr((s.refresh_hours || []).join(', '))}" class="grow"><button data-save-hours>Save</button></div>
+      <label>Artists researched per refresh</label><div class="row"><input type="number" data-budget value="${s.research_budget ?? 40}" style="width:6rem"><button data-save-budget>Save</button></div>
+      ${src.last_refresh ? `<details style="margin-top:.6rem"><summary class="small muted" style="cursor:pointer">Last refresh log</summary><ul class="reasons">${src.last_refresh.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}
+    </section>
+    <section class="panel"><h3>Main Opportunities weights</h3>${Object.entries(MAIN_W).map(([k, l]) => slider('weights_main', k, l, s.weights_main?.[k] ?? 0)).join('')}
+      <h4 class="eyebrow" style="margin:1rem 0 .4rem">Nationality advantage (never overrides musical fit)</h4>
+      ${slider('nationality_bonus', 'GB', 'UK acts', s.nationality_bonus?.GB ?? 100, 100)}${slider('nationality_bonus', 'IE', 'Irish acts', s.nationality_bonus?.IE ?? 60, 100)}
+      <div class="row" style="margin-top:.6rem"><button data-save-w="weights_main,nationality_bonus" class="btn-gold">Save &amp; re-score</button></div></section>
+    <section class="panel"><h3>Moonshot booking-potential weights</h3>${Object.entries(MOON_W).map(([k, l]) => slider('weights_moonshot_booking', k, l, s.weights_moonshot_booking?.[k] ?? 0)).join('')}
+      <div class="row" style="margin-top:.6rem"><button data-save-w="weights_moonshot_booking" class="btn-gold">Save &amp; re-score</button></div></section>
+    <section class="panel"><h3>Stars &amp; horizons</h3>
+      <label>Star thresholds (5★, 4★, 3★, 2★)</label><input data-thr value="${attr((s.star_thresholds || []).join(', '))}">
+      <div class="grid2"><div><label>Main horizon (months)</label><input type="number" data-mh value="${s.main_horizon_months ?? 6}"></div><div><label>Moonshot horizon (months)</label><input type="number" data-msh value="${s.moonshot_horizon_months ?? 12}"></div></div>
+      <label>Hide from review queue when musical fit is below</label><input type="number" data-rmin value="${s.review_min_music ?? 45}">
+      <button data-save-thr style="margin-top:.6rem">Save</button></section>
+  </div><div class="stack">
+    <section class="panel"><h3>Data connections</h3>
+      ${keyRow('ticketmaster_api_key', 'Ticketmaster Discovery API', 'Free key. Adds Brighton Music Hall, Paradise and other Ticketmaster/Crossroads/MassConcerts listings, plus touring itineraries for the Radar.', 'https://developer.ticketmaster.com/')}
+      ${keyRow('lastfm_api_key', 'Last.fm API', 'Free key. Adds genre tags and "similar artists" — greatly improves musical-fit scoring.', 'https://www.last.fm/api/account/create')}
+      ${keyRow('ig_access_token', 'Instagram Graph API token', 'Needs an Instagram professional account linked to a Facebook Page. Reads public posts of venue, promoter and artist business accounts (Business Discovery). Personal accounts cannot be read.', 'https://developers.facebook.com/docs/instagram-platform/')}
+      <div class="row" style="margin-top:.4rem"><label style="margin:0">Instagram user ID</label><input data-iguid class="grow" value="${attr(s.ig_user_id || '')}"><button data-save-iguid>Save</button></div>
+      <div class="src"><div class="row" style="justify-content:space-between"><strong>AI assistant (Claude)</strong>${st.ai ? chip('active', 'green') : chip('not configured', 'amber')}</div>
+        <div class="small muted">Reads lineups from pasted captions and posters, and researches agents/management with cited sources. Set ANTHROPIC_API_KEY on the server. Everything else works without it.</div>
+        <label style="margin-top:.4rem"><input type="checkbox" data-ai ${s.ai_enabled !== false ? 'checked' : ''}> Use the AI assistant when available</label></div>
+      <div class="src"><div class="row" style="justify-content:space-between"><strong>App password</strong>${st.password ? chip('on', 'green') : chip('off', 'red')}</div><div class="small muted">Set APP_PASSWORD on the server. Without it anyone who can reach the address can use the app.</div></div>
+    </section>
+    <section class="panel"><h3>Automated sources</h3>
+      ${src.automated.map(a => `<div class="src"><div class="row" style="justify-content:space-between"><strong>${esc(a.name)}</strong>
+        <span class="row" style="gap:.4rem">${!a.last ? chip('never run') : a.last.ok === 1 ? chip(`${a.last.items} listings`, 'green') : a.last.ok === 0 ? chip('failed', 'red') : chip('running', 'amber')}<label class="small" style="margin:0"><input type="checkbox" data-src="${attr(a.id)}" ${a.enabled ? 'checked' : ''} ${a.requires.length && !a.enabled ? 'disabled' : ''}> on</label></span></div>
+        <div class="small muted">${esc(a.kind || '')}${a.homepage ? ` · <a href="${attr(a.homepage)}" target="_blank" rel="noopener">site</a>` : ''}${a.requires.length ? ` · needs ${esc(a.requires.join(', '))}` : ''}</div>
+        ${a.last?.message ? `<div class="small ${a.last.ok ? 'faint' : 'red'}">${esc(a.last.message)}</div>` : ''}
+        <div class="small faint">Last success ${a.last_ok_at ? esc(ago(a.last_ok_at)) : 'never'} · recent: ${a.recent.slice(0, 8).map(r => r.ok === 1 ? '●' : r.ok === 0 ? '<span class="red">●</span>' : '○').join('')}</div></div>`).join('')}
+    </section>
+    <section class="panel"><h3>Sources checked but not automated</h3><p class="small muted">Investigated and deliberately left manual — usually because terms, robots.txt or bot protection rule it out. Use them by hand and paste what you find.</p>
+      ${src.manual.map(m => `<div class="src"><a href="${attr(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><div class="small muted">${esc(m.reason)}</div></div>`).join('')}</section>
+  </div></div>`;
+
+  const patch = (body, msg = 'Saved') => api('/settings', { method: 'PATCH', body }).then(() => { toast(msg); render(el); }).catch(fail);
+  el.querySelectorAll('[data-w]').forEach(r => r.oninput = () => { el.querySelector(`[data-wv="${r.dataset.w}"]`).textContent = r.value; });
+  el.querySelectorAll('[data-save-w]').forEach(b => b.onclick = () => {
+    const body = {};
+    for (const g of b.dataset.saveW.split(',')) { body[g] = { ...(s[g] || {}) }; el.querySelectorAll(`[data-w^="${g}."]`).forEach(r => { body[g][r.dataset.w.split('.')[1]] = +r.value; }); }
+    patch(body, 'Saved — every show re-scored');
+  });
+  el.querySelector('[data-save-thr]').onclick = () => {
+    const thr = el.querySelector('[data-thr]').value.split(',').map(Number).filter(n => !isNaN(n));
+    if (thr.length !== 4) return toast('Enter four thresholds', 'err');
+    patch({ star_thresholds: thr, main_horizon_months: +el.querySelector('[data-mh]').value, moonshot_horizon_months: +el.querySelector('[data-msh]').value, review_min_music: +el.querySelector('[data-rmin]').value });
+  };
+  el.querySelector('[data-save-hours]').onclick = () => patch({ refresh_hours: el.querySelector('[data-hours]').value.split(',').map(x => parseInt(x, 10)).filter(n => n >= 0 && n < 24) });
+  el.querySelector('[data-save-budget]').onclick = () => patch({ research_budget: +el.querySelector('[data-budget]').value });
+  el.querySelectorAll('[data-save-key]').forEach(b => b.onclick = () => { const v = el.querySelector(`[data-key="${b.dataset.saveKey}"]`).value.trim(); if (v) patch({ [b.dataset.saveKey]: v }, 'Key saved'); });
+  el.querySelectorAll('[data-clear-key]').forEach(b => b.onclick = () => patch({ [b.dataset.clearKey]: '' }, 'Key removed'));
+  el.querySelector('[data-save-iguid]').onclick = () => patch({ ig_user_id: el.querySelector('[data-iguid]').value.trim() || null });
+  el.querySelector('[data-ai]').onchange = e => patch({ ai_enabled: e.target.checked });
+  el.querySelectorAll('[data-src]').forEach(c => c.onchange = () => {
+    const off = new Set(s.disabled_sources || []); c.checked ? off.delete(c.dataset.src) : off.add(c.dataset.src);
+    patch({ disabled_sources: [...off] });
+  });
+  const go = async (research) => {
+    try { await api('/refresh', { method: 'POST', body: { research } }); toast('Refresh started — this can take a few minutes'); render(el); poll(); } catch (e) { fail(e); }
+  };
+  const poll = () => setTimeout(async () => {
+    const r = await api('/refresh').catch(() => null);
+    if (r?.running) return poll();
+    if (location.hash.startsWith('#/settings')) render(el);
+    refreshCounts(); toast('Refresh finished');
+  }, 5000);
+  el.querySelector('[data-refresh]').onclick = () => go(true);
+  el.querySelector('[data-refresh-quick]').onclick = () => go(false);
+  if (src.refreshing) poll();
+}

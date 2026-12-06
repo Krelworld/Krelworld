@@ -1,0 +1,678 @@
+// JSON API. Every write is followed by re-evaluation of the affected events so the UI never shows
+// stale eligibility or scores. Manual changes are labelled and logged.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { all, get, run, insert, update, now, getSetting, setSetting, DATA_DIR } from './db.js';
+import { norm, todayBoston, addDays, addMonths, daysBetween } from './util.js';
+import { loadEventContext } from './classify.js';
+import { musicScore, resetScoringCache, stars, connections, familyLabel } from './scoring.js';
+import { routeMain, routeMoonshot, draft, gmailUrl } from './outreach.js';
+import { evaluate, evaluateAll, refresh, isRunning, researchQueue } from './pipeline.js';
+import { findOrCreateArtist, refreshLocality, researchArtist, researchConfidence } from './artists.js';
+import { logChange } from './events.js';
+import { sourceHealth, MANUAL_SOURCES, ADAPTERS } from './sources/index.js';
+import { applySubmission, acceptSubmission } from './instagram.js';
+import { aiEnabled, researchRepresentation } from './ai.js';
+import { instagramConfigured } from './sources/instagram_graph.js';
+
+const routes = [];
+const route = (method, pattern, fn) => {
+  const keys = [];
+  const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => { keys.push(k); return '([^/]+)'; }) + '/?$');
+  routes.push({ method, re, keys, fn });
+};
+export function match(method, pathname) {
+  for (const r of routes) {
+    if (r.method !== method) continue;
+    const m = pathname.match(r.re);
+    if (m) return { fn: r.fn, params: Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])])) };
+  }
+  return null;
+}
+export class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const need = (x, msg = 'Not found') => { if (!x) throw new HttpError(404, msg); return x; };
+
+// ---------------------------------------------------------------------------------------------
+// Event summaries (gig cards)
+
+function artistMap(ids) {
+  const uniq = [...new Set(ids.filter(Boolean))];
+  if (!uniq.length) return new Map();
+  const rows = all(`SELECT id, name, country, locality, links, instagram_status, identity_confidence, research_confidence, scale_tier, base, manual FROM artists WHERE id IN (${uniq.map(() => '?').join(',')})`, ...uniq);
+  return new Map(rows.map(r => [r.id, r]));
+}
+let venueCache = null;
+function venues() { return (venueCache ||= new Map(all('SELECT * FROM venues').map(v => [v.slug, v]))); }
+function resetCaches() { venueCache = null; }
+
+function sourceCounts() {
+  return new Map(all(`SELECT event_id, count(*) n, group_concat(DISTINCT source) s FROM event_sources WHERE missing_since IS NULL GROUP BY event_id`).map(r => [r.event_id, r]));
+}
+
+function summary(e, A, V, S) {
+  const el = e.eligibility || {}; const sc = e.scores || {};
+  const head = el.headliner ? A.get(el.headliner.artist_id) : null;
+  const v = V.get(e.venue_slug);
+  const src = S.get(e.id);
+  const { components, weights, ...scoreLite } = sc;
+  return {
+    id: e.id, date: e.date, time: e.time, title: e.title, venue_slug: e.venue_slug, venue: v?.name || e.venue_raw, room: e.room,
+    status: e.status, kind: e.kind, category: e.category, image: e.image, ticket_urls: e.ticket_urls || [], tour_name: e.tour_name,
+    promoter_slug: e.promoter_slug, promoter_raw: e.promoter_raw, pipeline: e.pipeline, dismissed: !!e.dismissed, notes: e.notes,
+    eligibility: el.status, reasons: el.reasons || [], review: el.review || [], bill_type: el.billType, lineup_status: e.lineup_status,
+    support_tba: !!el.supportTBA, moonshot: el.moonshot, overridden: !!el.override || Object.keys(e.override || {}).length > 0,
+    performers: (el.performers || []).map(p => ({ ...p, instagram: A.get(p.artist_id)?.links?.instagram || null })),
+    headliner: head ? { id: head.id, name: head.name, country: head.country, locality: head.locality, instagram: head.links?.instagram || null, instagram_status: head.instagram_status, spotify: head.links?.spotify || null, bandcamp: head.links?.bandcamp || null, website: head.links?.website || null } : null,
+    scores: scoreLite, needs_review: !!e.needs_manual_review, review_reasons: e.review_reasons || [],
+    sources: src ? { count: src.n, ids: src.s.split(',') } : { count: 0, ids: [] },
+    dates: { discovered: e.first_discovered_at, announced: e.first_announced_at, verified: e.last_verified_at, lineup_changed: e.last_lineup_change_at, research_completed: e.research_completed_at },
+  };
+}
+
+function summaries(rows) {
+  const A = artistMap(rows.flatMap(r => (r.eligibility?.performers || []).map(p => p.artist_id)));
+  const V = venues(); const S = sourceCounts();
+  return rows.map(r => summary(r, A, V, S));
+}
+
+const SORTS = {
+  score: (a, b) => (a.scores.provisional ? 1 : 0) - (b.scores.provisional ? 1 : 0) || (b.scores.overall ?? -1) - (a.scores.overall ?? -1) || a.date.localeCompare(b.date),
+  date: (a, b) => a.date.localeCompare(b.date) || (b.scores.overall ?? -1) - (a.scores.overall ?? -1),
+  music: (a, b) => (b.scores.music ?? -1) - (a.scores.music ?? -1) || a.date.localeCompare(b.date),
+  booking: (a, b) => (b.scores.booking ?? -1) - (a.scores.booking ?? -1) || a.date.localeCompare(b.date),
+  strategic: (a, b) => (b.scores.strategic ?? -1) - (a.scores.strategic ?? -1) || a.date.localeCompare(b.date),
+  confidence: (a, b) => (b.scores.confidence ?? -1) - (a.scores.confidence ?? -1),
+  discovered: (a, b) => (b.dates.discovered || '').localeCompare(a.dates.discovered || ''),
+  review: (a, b) => (b.scores.music ?? 55) - (a.scores.music ?? 55) || a.date.localeCompare(b.date),
+  announced: (a, b) => (newKey(b) || '').localeCompare(newKey(a) || ''),
+};
+const newKey = e => e.dates.announced || e.dates.discovered;
+
+function applyFilters(list, q) {
+  const has = k => q.get(k) != null && q.get(k) !== '';
+  const multi = k => (q.get(k) || '').split(',').filter(Boolean);
+  if (has('venue')) { const vs = multi('venue'); list = list.filter(e => vs.includes(e.venue_slug)); }
+  if (has('status')) { const s = multi('status'); list = list.filter(e => s.includes(e.eligibility)); }
+  if (has('lineup')) { const s = multi('lineup'); list = list.filter(e => s.includes(e.lineup_status)); }
+  if (has('bill')) { const s = multi('bill'); list = list.filter(e => s.includes(e.bill_type)); }
+  if (has('promoter')) { const s = multi('promoter'); list = list.filter(e => s.includes(e.promoter_slug || 'unknown')); }
+  if (has('pipeline')) { const s = multi('pipeline'); list = list.filter(e => s.includes(e.pipeline)); }
+  if (has('min_stars')) { const m = +q.get('min_stars'); list = list.filter(e => (e.scores.stars ?? e.scores.music_stars ?? 0) >= m); }
+  if (q.get('uk') === '1') list = list.filter(e => ['GB', 'IE'].includes(e.headliner?.country));
+  if (q.get('support_tba') === '1') list = list.filter(e => e.support_tba || e.lineup_status === 'support_tba');
+  if (q.get('review') === '1') list = list.filter(e => e.needs_review || e.eligibility === 'investigate');
+  if (q.get('unrated') === '0') list = list.filter(e => !e.scores.provisional);
+  if (has('from')) list = list.filter(e => e.date >= q.get('from'));
+  if (has('to')) list = list.filter(e => e.date <= q.get('to'));
+  if (has('q')) { const t = norm(q.get('q')); list = list.filter(e => norm(`${e.title} ${e.venue} ${e.performers.map(p => p.name).join(' ')} ${e.promoter_slug || ''}`).includes(t)); }
+  if (q.get('dismissed') !== '1') list = list.filter(e => !e.dismissed);
+  const sort = SORTS[q.get('sort')] || null;
+  if (sort) list.sort(sort);
+  return list;
+}
+
+const UPCOMING = "date >= ?";
+
+function listEvents(listName, q) {
+  const today = todayBoston();
+  let rows, defaultSort = 'score';
+  switch (listName) {
+    case 'main':
+      rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category = 'main'`, today);
+      if (!q.get('status')) rows = rows.filter(r => ['eligible', 'investigate', 'override'].includes(r.eligibility?.status) || (r.eligibility?.override && r.eligibility?.status !== 'excluded'));
+      break;
+    case 'moonshot':
+      rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category = 'moonshot'`, today);
+      if (!q.get('status')) rows = rows.filter(r => r.eligibility?.status !== 'excluded');
+      break;
+    case 'new': {
+      const days = Number(q.get('days') || 7);
+      const since = addDays(today, -days); const baseline = getSetting('baseline_at', '');
+      rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category IN ('main','moonshot') AND kind = 'music'`, today)
+        .filter(r => (r.first_announced_at && r.first_announced_at.slice(0, 10) >= since) || (r.first_discovered_at > baseline && r.first_discovered_at.slice(0, 10) >= since));
+      defaultSort = 'announced';
+      break;
+    }
+    case 'shortlist':
+      rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND pipeline = 'shortlisted'`, today); defaultSort = 'date'; break;
+    case 'pipeline':
+      rows = all(`SELECT * FROM events WHERE pipeline NOT IN ('new','dismissed') AND date >= ?`, addDays(today, -60)); defaultSort = 'date'; break;
+    case 'review':
+      rows = all(`SELECT * FROM events WHERE ${UPCOMING} AND category IN ('main','moonshot') AND dismissed = 0 AND kind = 'music' AND (needs_manual_review = 1 OR json_extract(eligibility,'$.status') = 'investigate')`, today);
+      { // Not worth investigating a bill whose (researched) musical fit is clearly poor — unless sources conflict.
+        const min = getSetting('review_min_music', 45);
+        rows = rows.filter(r => r.scores?.music == null || r.scores.music >= min || r.lineup_status === 'conflicting');
+      }
+      defaultSort = 'review'; break;
+    case 'calendar': {
+      const from = q.get('from') || today; const to = q.get('to') || addMonths(today, 12);
+      rows = all(`SELECT * FROM events WHERE date BETWEEN ? AND ? AND category IN ('main','moonshot')`, from, to); defaultSort = 'date'; break;
+    }
+    case 'all':
+      rows = all(`SELECT * FROM events WHERE ${UPCOMING}`, today); defaultSort = 'date'; break;
+    default: throw new HttpError(404, 'Unknown list');
+  }
+  if (!q.get('sort')) q.set('sort', defaultSort);
+  const list = applyFilters(summaries(rows), q);
+  const limit = Math.min(Number(q.get('limit') || 400), 1000);
+  return { list: listName, total: list.length, items: list.slice(0, limit) };
+}
+
+route('GET', '/api/events', ({ q }) => listEvents(q.get('list') || 'main', q));
+
+function artistFull(id) {
+  const a = get('SELECT * FROM artists WHERE id = ?', id);
+  if (!a) return null;
+  const m = musicScore(a);
+  return { ...a, music: m, music_stars: stars(m.score), connections: connections(a), watch: !!get('SELECT id FROM watchlist WHERE artist_id = ?', id) };
+}
+
+route('GET', '/api/events/:id', ({ params }) => {
+  const id = +params.id;
+  const ev = need(get('SELECT * FROM events WHERE id = ?', id));
+  const ctx = loadEventContext(id);
+  resetScoringCache();
+  const [s] = summaries([ev]);
+  const performers = ctx.performers.map(p => ({ performer_id: p.id, role: p.role, manual: !!p.manual, evidence: p.evidence, billing_order: p.billing_order, artist: artistFull(p.artist_id), bill: (ev.eligibility?.performers || []).find(x => x.artist_id === p.artist_id) || null }));
+  const removed = all('SELECT ep.*, a.name FROM event_performers ep JOIN artists a ON a.id = ep.artist_id WHERE ep.event_id = ? AND ep.removed = 1', id);
+  let routeInfo = null, msg = null;
+  const cls = ev.eligibility || {};
+  if (ev.category === 'main') routeInfo = routeMain(ev);
+  else if (ev.category === 'moonshot') routeInfo = routeMoonshot(ev, cls.headliner ? get('SELECT * FROM artists WHERE id = ?', cls.headliner.artist_id) : null, ctx.venue);
+  if (routeInfo) { msg = draft(ev, cls, routeInfo, ev.category === 'moonshot' ? 'moonshot' : 'main'); msg.gmail = gmailUrl(msg); }
+  const promoter = ev.promoter_slug ? get('SELECT * FROM promoters WHERE slug = ?', ev.promoter_slug) : null;
+  return {
+    ...s, event: ev, venue_detail: ctx.venue, promoter, performers, removed_performers: removed,
+    sources: ctx.sources, changes: ctx.changes, scores_full: ev.scores, route: routeInfo, draft: msg,
+    outreach: all('SELECT * FROM outreach WHERE event_id = ? ORDER BY id DESC', id),
+    submissions: all('SELECT * FROM submissions WHERE event_id = ? ORDER BY id DESC', id),
+  };
+});
+
+const EVENT_PATCH = ['pipeline', 'dismissed', 'notes', 'promoter_slug', 'status', 'room', 'time'];
+route('PATCH', '/api/events/:id', ({ params, body }) => {
+  const id = +params.id; const ev = need(get('SELECT * FROM events WHERE id = ?', id));
+  const patch = {};
+  for (const k of EVENT_PATCH) if (k in body) patch[k] = body[k];
+  if ('dismissed' in body) { patch.dismissed = body.dismissed ? 1 : 0; if (body.dismissed) patch.pipeline = 'dismissed'; else if (ev.pipeline === 'dismissed') patch.pipeline = 'new'; }
+  if (body.override) {
+    const ov = { ...(ev.override || {}) };
+    for (const [k, v] of Object.entries(body.override)) { if (v === null || v === '') delete ov[k]; else ov[k] = v; }
+    patch.override = ov;
+    logChange(id, 'manual', `Manual correction: ${Object.entries(body.override).map(([k, v]) => `${k} → ${v ?? 'cleared'}`).join(', ')}`);
+  }
+  if ('status' in body && body.status !== ev.status) logChange(id, 'status', `Manually set to ${body.status}`);
+  if ('promoter_slug' in body && body.promoter_slug !== ev.promoter_slug) logChange(id, 'manual', `Promoter manually set to ${body.promoter_slug || 'unknown'}`);
+  if ('pipeline' in body && body.pipeline !== ev.pipeline) logChange(id, 'pipeline', `${ev.pipeline} → ${body.pipeline}`);
+  patch.updated_at = now();
+  update('events', id, patch);
+  resetScoringCache(); evaluate(id);
+  return { ok: true };
+});
+
+route('POST', '/api/events/:id/performers', ({ params, body }) => {
+  const id = +params.id; need(get('SELECT id FROM events WHERE id = ?', id));
+  const name = String(body.name || '').trim(); if (!name) throw new HttpError(400, 'Name required');
+  const a = findOrCreateArtist(name);
+  const ex = get('SELECT * FROM event_performers WHERE event_id = ? AND artist_id = ?', id, a.id);
+  const ev = { source: 'manual', text: body.evidence || 'Added manually', url: body.url || null, at: now() };
+  if (ex) update('event_performers', ex.id, { removed: 0, role: body.role || ex.role, manual: 1, evidence: [...(ex.evidence || []), ev] });
+  else {
+    const order = get('SELECT IFNULL(MAX(billing_order), 0) + 1 n FROM event_performers WHERE event_id = ?', id).n;
+    insert('event_performers', { event_id: id, artist_id: a.id, role: body.role || 'support', billing_order: order, evidence: [ev], manual: 1 });
+  }
+  if (body.locality && ['local', 'touring'].includes(body.locality)) {
+    update('artists', a.id, { manual: { ...(a.manual || {}), locality: body.locality, locality_note: body.evidence || 'manual' } });
+    refreshLocality(a.id);
+  }
+  update('events', id, { last_lineup_change_at: now() });
+  logChange(id, 'lineup_added', `${name} added manually as ${body.role || 'support'}${body.locality ? ` (${body.locality})` : ''}`);
+  resetScoringCache(); evaluate(id);
+  return { ok: true, artist_id: a.id };
+});
+
+route('PATCH', '/api/events/:id/performers/:pid', ({ params, body }) => {
+  const p = need(get('SELECT * FROM event_performers WHERE id = ? AND event_id = ?', +params.pid, +params.id));
+  const a = get('SELECT name FROM artists WHERE id = ?', p.artist_id);
+  const patch = {};
+  if ('role' in body) patch.role = body.role;
+  if ('removed' in body) patch.removed = body.removed ? 1 : 0;
+  patch.manual = 1;
+  update('event_performers', p.id, patch);
+  logChange(+params.id, 'manual', `${a.name}: ${body.removed ? 'removed from bill (manual)' : body.removed === false ? 'restored to bill' : `role → ${body.role}`}`);
+  update('events', +params.id, { last_lineup_change_at: now() });
+  resetScoringCache(); evaluate(+params.id);
+  return { ok: true };
+});
+
+async function researchEvent(id, { representation = false } = {}) {
+  const ps = all('SELECT artist_id FROM event_performers WHERE event_id = ? AND removed = 0', id);
+  const log = [];
+  for (const p of ps) {
+    const a = get('SELECT name FROM artists WHERE id = ?', p.artist_id);
+    log.push(`${a.name}: ${(await researchArtist(p.artist_id)).join('; ') || 'nothing new'}`);
+    if (representation && aiEnabled()) log.push(await representationFor(p.artist_id));
+  }
+  update('events', id, { research_completed_at: now() });
+  logChange(id, 'research', 'Research run requested from the app');
+  resetScoringCache(); evaluate(id);
+  return log;
+}
+route('POST', '/api/events/:id/research', async ({ params, body }) => ({ ok: true, log: await researchEvent(+params.id, body) }));
+
+route('POST', '/api/events/:id/outreach', ({ params, body }) => {
+  const id = +params.id; const ev = need(get('SELECT * FROM events WHERE id = ?', id));
+  const status = body.status || 'sent';
+  const oid = insert('outreach', {
+    event_id: id, artist_id: ev.eligibility?.headliner?.artist_id || null, contact_id: body.contact_id || null,
+    to_email: body.to_email || null, to_name: body.to_name || null, channel: body.channel || 'email', subject: body.subject || null, body: body.body || null,
+    status, sent_at: status === 'sent' ? now() : null, follow_up_at: body.follow_up_at || (status === 'sent' ? addDays(todayBoston(), 7) : null),
+    notes: body.notes || null, created_at: now(), updated_at: now(),
+  });
+  if (['new', 'shortlisted', 'researching'].includes(ev.pipeline) && status === 'sent') update('events', id, { pipeline: 'contacted' });
+  logChange(id, 'outreach', `Contacted ${body.to_name || body.to_email || 'contact'}${body.channel && body.channel !== 'email' ? ` via ${body.channel}` : ''}`);
+  return { ok: true, id: oid };
+});
+route('PATCH', '/api/outreach/:id', ({ params, body }) => {
+  const o = need(get('SELECT * FROM outreach WHERE id = ?', +params.id));
+  const patch = {};
+  for (const k of ['status', 'notes', 'follow_up_at', 'subject', 'body']) if (k in body) patch[k] = body[k];
+  patch.updated_at = now(); update('outreach', o.id, patch);
+  const map = { replied: 'replied', declined: 'declined', booked: 'booked', follow_up: 'follow_up' };
+  if (o.event_id && map[body.status]) { update('events', o.event_id, { pipeline: map[body.status] }); logChange(o.event_id, 'outreach', `Outreach marked ${body.status}`); }
+  return { ok: true };
+});
+route('GET', '/api/outreach', () => all(`SELECT o.*, e.title, e.date, e.venue_slug FROM outreach o LEFT JOIN events e ON e.id = o.event_id ORDER BY o.id DESC LIMIT 300`));
+
+// ---------------------------------------------------------------------------------------------
+// Dashboard
+
+route('GET', '/api/dashboard', () => {
+  const today = todayBoston(); resetScoringCache();
+  const q = new URLSearchParams();
+  const main = listEvents('main', new URLSearchParams('sort=score')).items;
+  const moon = listEvents('moonshot', new URLSearchParams('sort=score')).items;
+  const fresh = listEvents('new', new URLSearchParams('days=7')).items;
+  const review = listEvents('review', q).items;
+  const followUps = all(`SELECT o.*, e.title, e.date, e.venue_slug FROM outreach o LEFT JOIN events e ON e.id = o.event_id
+    WHERE o.status IN ('sent','follow_up') AND o.follow_up_at IS NOT NULL AND o.follow_up_at <= ? ORDER BY o.follow_up_at`, addDays(today, 1));
+  const eligible = main.filter(e => e.eligibility === 'eligible');
+  const actions = [];
+  for (const f of followUps.slice(0, 4)) actions.push({ kind: 'follow_up', event_id: f.event_id, text: `Follow up with ${f.to_name || f.to_email} about ${f.title} (${f.date})`, why: `Contacted ${f.sent_at?.slice(0, 10)}; no reply recorded.` });
+  for (const e of eligible.filter(e => !e.scores.provisional && (e.scores.stars || 0) >= 4 && ['new', 'shortlisted'].includes(e.pipeline)).slice(0, 5)) {
+    const d = daysBetween(today, e.date);
+    actions.push({ kind: 'pitch', event_id: e.id, text: `Pitch for ${e.headliner?.name || e.title} — ${e.venue}, ${e.date}`, why: `${e.scores.stars}★ (${e.scores.overall}); ${e.scores.summary || ''}${d < 30 ? ` — only ${d} days away` : ''}` });
+  }
+  for (const e of moon.filter(e => e.moonshot?.actionable && (e.scores.music ?? 0) >= 75 && e.pipeline === 'new').slice(0, 3))
+    actions.push({ kind: 'moonshot', event_id: e.id, text: `Moonshot: ${e.headliner?.name || e.title} at ${e.venue} (${e.date})`, why: `Musical fit ${e.scores.music_stars}★, booking potential ${e.scores.booking_stars}★ — research the right contact first.` });
+  for (const e of fresh.filter(e => e.eligibility === 'eligible').slice(0, 3)) if (!actions.some(a => a.event_id === e.id))
+    actions.push({ kind: 'new', event_id: e.id, text: `New: ${e.title} — ${e.venue}, ${e.date}`, why: 'Recently announced — earliest contact gives the best chance.' });
+  const topReview = review.filter(e => (e.scores.music ?? 0) >= 60 || e.lineup_status === 'support_tba').slice(0, 3);
+  for (const e of topReview) actions.push({ kind: 'review', event_id: e.id, text: `Check lineup: ${e.title} (${e.date})`, why: (e.review[0] || e.reasons[0] || 'Unclear support status') });
+  const health = sourceHealth();
+  return {
+    today, last_refresh: getSetting('last_refresh'), refreshing: isRunning(),
+    metrics: {
+      main_eligible: eligible.length, main_investigate: main.filter(e => e.eligibility === 'investigate').length,
+      main_4plus: eligible.filter(e => (e.scores.stars || 0) >= 4).length,
+      moonshots_actionable: moon.filter(e => e.moonshot?.actionable).length, moonshots_total: moon.length,
+      new_7d: fresh.length, review: review.length,
+      shortlisted: get("SELECT count(*) n FROM events WHERE pipeline = 'shortlisted' AND date >= ?", today).n,
+      contacted: get("SELECT count(*) n FROM events WHERE pipeline IN ('contacted','follow_up','replied') AND date >= ?", today).n,
+      booked: get("SELECT count(*) n FROM events WHERE pipeline = 'booked' AND date >= ?", today).n,
+      follow_ups_due: followUps.length,
+      radar: get('SELECT count(*) n FROM radar WHERE dismissed = 0 AND (window_end IS NULL OR window_end >= ?)', today).n,
+      sources_ok: health.filter(h => h.enabled && h.last?.ok === 1).length, sources_enabled: health.filter(h => h.enabled).length,
+    },
+    actions: actions.slice(0, 10),
+    top_main: main.filter(e => e.eligibility === 'eligible' && !e.scores.provisional).slice(0, 5),
+    top_moonshots: moon.filter(e => e.moonshot?.actionable).slice(0, 4),
+    newly: fresh.slice(0, 6),
+    source_problems: health.filter(h => h.enabled && h.last && h.last.ok === 0).map(h => ({ id: h.id, name: h.name, message: h.last.message })),
+  };
+});
+
+// ---------------------------------------------------------------------------------------------
+// Artists
+
+route('GET', '/api/artists', ({ q }) => {
+  const t = q.get('q') ? norm(q.get('q')) : null;
+  let rows = all(`SELECT a.id, a.name, a.country, a.locality, a.base, a.links, a.instagram_status, a.identity_confidence, a.research_confidence, a.last_researched_at, a.scale_tier, a.tags, a.manual, a.similar,
+      (SELECT count(*) FROM event_performers ep JOIN events e ON e.id = ep.event_id WHERE ep.artist_id = a.id AND e.date >= ? AND ep.removed = 0) upcoming,
+      (SELECT 1 FROM watchlist w WHERE w.artist_id = a.id) watch
+    FROM artists a`, todayBoston());
+  if (t) rows = rows.filter(r => r.name && norm(r.name).includes(t));
+  if (q.get('locality')) rows = rows.filter(r => r.locality === q.get('locality'));
+  if (q.get('watch') === '1') rows = rows.filter(r => r.watch);
+  if (q.get('upcoming') !== '0' && !t && q.get('watch') !== '1') rows = rows.filter(r => r.upcoming > 0);
+  if (q.get('identity')) rows = rows.filter(r => r.identity_confidence === q.get('identity'));
+  resetScoringCache();
+  const out = rows.map(r => { const m = musicScore(r); const { tags, similar, ...rest } = r; return { ...rest, music: m.score, music_stars: stars(m.score), music_confidence: m.confidence }; });
+  const sort = q.get('sort') || 'music';
+  out.sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : sort === 'upcoming' ? (a, b) => b.upcoming - a.upcoming : (a, b) => (b.music ?? -1) - (a.music ?? -1) || a.name.localeCompare(b.name));
+  return { total: out.length, items: out.slice(0, Number(q.get('limit') || 300)) };
+});
+
+route('GET', '/api/artists/:id', ({ params }) => {
+  const id = +params.id; resetScoringCache();
+  const a = need(artistFull(id));
+  const events = all(`SELECT e.* FROM events e JOIN event_performers ep ON ep.event_id = e.id WHERE ep.artist_id = ? AND ep.removed = 0 ORDER BY e.date`, id);
+  return {
+    ...a, events: summaries(events),
+    tour_dates: all('SELECT * FROM tour_dates WHERE artist_id = ? AND date >= ? ORDER BY date', id, addDays(todayBoston(), -30)),
+    contacts: all('SELECT * FROM contacts WHERE artist_id = ?', id),
+    radar: all('SELECT * FROM radar WHERE artist_id = ? ORDER BY window_start', id),
+    reference: get('SELECT * FROM reference_artists WHERE norm = ?', a.norm),
+    performances: all('SELECT * FROM performances').filter(p => (p.billed_with || []).some(n => norm(n) === a.norm) || norm(p.headliner || '') === a.norm),
+    relationships: all("SELECT * FROM relationships WHERE (a_type='artist' AND a_ref = ?) OR (b_type='artist' AND b_ref = ?)", String(id), String(id)),
+  };
+});
+
+const ARTIST_FIELDS = ['country', 'base', 'hometown', 'label', 'scale_tier', 'bio', 'notes', 'management', 'agents', 'instagram_status', 'disambiguation', 'name'];
+function reevaluateArtist(id) {
+  refreshLocality(id); resetScoringCache();
+  const a = get('SELECT * FROM artists WHERE id = ?', id);
+  update('artists', id, { research_confidence: researchConfidence(a) });
+  for (const e of all('SELECT DISTINCT event_id FROM event_performers WHERE artist_id = ?', id)) evaluate(e.event_id);
+}
+route('PATCH', '/api/artists/:id', ({ params, body }) => {
+  const id = +params.id; const a = need(get('SELECT * FROM artists WHERE id = ?', id));
+  const patch = { updated_at: now() };
+  for (const k of ARTIST_FIELDS) if (k in body) patch[k] = body[k];
+  if (body.name) patch.norm = norm(body.name);
+  if (body.links) {
+    const links = { ...(a.links || {}) };
+    for (const [k, v] of Object.entries(body.links)) { if (v === null || v === '') delete links[k]; else links[k] = v; }
+    patch.links = links;
+    if ('instagram' in body.links) { patch.instagram_status = body.links.instagram ? (body.instagram_status || 'verified') : null; links._instagram_source = body.links.instagram ? 'confirmed manually in the app' : undefined; }
+  }
+  if (body.manual) {
+    const m = { ...(a.manual || {}) };
+    for (const [k, v] of Object.entries(body.manual)) { if (v === null || v === '') delete m[k]; else m[k] = v; }
+    patch.manual = m;
+  }
+  if (body.identity_confidence) patch.identity_confidence = body.identity_confidence;
+  update('artists', id, patch);
+  reevaluateArtist(id);
+  return { ok: true };
+});
+
+route('POST', '/api/artists/:id/identity', async ({ params, body }) => {
+  const id = +params.id; need(get('SELECT id FROM artists WHERE id = ?', id));
+  if (body.mbid) { update('artists', id, { mbid: body.mbid, identity_confidence: 'likely' }); await researchArtist(id); update('artists', id, { identity_confidence: 'manual' }); }
+  else update('artists', id, { identity_confidence: body.identity_confidence || 'manual', disambiguation: body.disambiguation ?? undefined });
+  reevaluateArtist(id);
+  return { ok: true };
+});
+
+async function representationFor(id) {
+  const a = get('SELECT * FROM artists WHERE id = ?', id);
+  const r = await researchRepresentation(a);
+  const at = now();
+  const patch = { compat: { ...(a.compat || {}), representation_notes: r.research_notes, representation_at: at } };
+  const keep = x => ({ ...x, verified_at: at, origin: 'ai-web-research' });
+  if (r.management?.length) patch.management = [...(a.management || []).filter(m => m.origin !== 'ai-web-research'), ...r.management.map(keep)];
+  if (r.agents?.length) patch.agents = [...(a.agents || []).filter(m => m.origin !== 'ai-web-research'), ...r.agents.map(keep)];
+  if (r.label?.value && !a.label) patch.label = r.label.value;
+  if (r.country && !a.country) patch.country = r.country.toUpperCase();
+  if (r.scale_tier && r.scale_tier !== 'unknown' && !a.manual?.scale_tier) patch.scale_tier = r.scale_tier;
+  if (r.official_instagram?.handle && !a.links?.instagram) {
+    patch.links = { ...(a.links || {}), instagram: `https://www.instagram.com/${r.official_instagram.handle.replace(/^@/, '')}/`, _instagram_source: r.official_instagram.source_url };
+    patch.instagram_status = 'unverified';
+  }
+  if (r.base_city?.value) {
+    const ev = [...(a.locality_evidence || []), { kind: 'web_research_base', value: /boston|cambridge|somerville|massachusetts/i.test(r.base_city.value) ? 'local' : 'touring', strength: 0.7, note: `based in ${r.base_city.value}`, source: r.base_city.source_url, at }];
+    patch.locality_evidence = ev; if (!a.base) patch.base = r.base_city.value;
+  }
+  update('artists', id, patch);
+  reevaluateArtist(id);
+  return `${a.name}: representation research — ${r.management?.length || 0} management, ${r.agents?.length || 0} agent entries (each with a source link)`;
+}
+
+route('POST', '/api/artists/:id/research', async ({ params, body }) => {
+  const id = +params.id; need(get('SELECT id FROM artists WHERE id = ?', id));
+  const log = await researchArtist(id);
+  if (body.representation) {
+    if (!aiEnabled()) log.push('Representation research needs the AI assistant (Settings → AI).');
+    else log.push(await representationFor(id));
+  }
+  reevaluateArtist(id);
+  return { ok: true, log };
+});
+
+route('POST', '/api/artists/:id/watch', ({ params, body }) => {
+  const id = +params.id;
+  if (body.watch === false) run('DELETE FROM watchlist WHERE artist_id = ?', id);
+  else if (!get('SELECT id FROM watchlist WHERE artist_id = ?', id)) insert('watchlist', { artist_id: id, reason: body.reason || null, created_at: now() });
+  return { ok: true };
+});
+route('POST', '/api/artists', ({ body }) => {
+  const name = String(body.name || '').trim(); if (!name) throw new HttpError(400, 'Name required');
+  const a = findOrCreateArtist(name);
+  if (body.watch) { if (!get('SELECT id FROM watchlist WHERE artist_id = ?', a.id)) insert('watchlist', { artist_id: a.id, reason: body.reason || null, created_at: now() }); }
+  return { ok: true, id: a.id };
+});
+
+// ---------------------------------------------------------------------------------------------
+// Radar & watchlist
+
+route('GET', '/api/radar', () => {
+  const today = todayBoston(); resetScoringCache();
+  const rows = all(`SELECT r.*, a.name, a.country, a.links, a.id artist_id FROM radar r JOIN artists a ON a.id = r.artist_id
+    WHERE r.dismissed = 0 AND (r.window_end IS NULL OR r.window_end >= ? OR r.kind = 'boston_announced') ORDER BY r.window_start`, today);
+  const withFit = rows.map(r => { const m = musicScore(get('SELECT * FROM artists WHERE id = ?', r.artist_id)); return { ...r, music: m.score, music_stars: stars(m.score) }; });
+  const watch = all(`SELECT w.*, a.name, a.country, a.links, (SELECT count(*) FROM tour_dates t WHERE t.artist_id = a.id AND t.date >= ?) tour_dates,
+      (SELECT min(e.date) FROM events e JOIN event_performers ep ON ep.event_id = e.id WHERE ep.artist_id = a.id AND e.date >= ?) next_boston
+    FROM watchlist w JOIN artists a ON a.id = w.artist_id ORDER BY a.name`, today, today);
+  return { leads: withFit, watchlist: watch, note: 'Speculative tour intelligence. A gap in an itinerary is not a booking and may never become one.' };
+});
+route('PATCH', '/api/radar/:id', ({ params, body }) => { update('radar', +params.id, { dismissed: body.dismissed ? 1 : 0 }); return { ok: true }; });
+
+// ---------------------------------------------------------------------------------------------
+// Venues, promoters, contacts, routing
+
+route('GET', '/api/venues', () => {
+  const today = todayBoston();
+  const counts = new Map(all('SELECT venue_slug, count(*) n FROM events WHERE date >= ? GROUP BY venue_slug', today).map(r => [r.venue_slug, r.n]));
+  const contacts = all('SELECT id, name, title, role, status, email, phone, url, active, venue_slugs, source_url, verified_at FROM contacts');
+  return all('SELECT * FROM venues ORDER BY CASE category WHEN \'main\' THEN 0 WHEN \'moonshot\' THEN 1 WHEN \'proposed\' THEN 2 ELSE 3 END, priority, name')
+    .map(v => ({ ...v, upcoming: counts.get(v.slug) || 0, contacts: contacts.filter(c => (c.venue_slugs || []).includes(v.slug)) }));
+});
+const VENUE_FIELDS = ['name', 'category', 'priority', 'played_before', 'horizon_months', 'notes', 'capacity', 'instagram', 'website', 'calendar_url', 'booking', 'promoters', 'aliases', 'area', 'address'];
+route('PATCH', '/api/venues/:slug', ({ params, body }) => {
+  const v = need(get('SELECT * FROM venues WHERE slug = ?', params.slug));
+  const patch = { updated_at: now() };
+  for (const k of VENUE_FIELDS) if (k in body) patch[k] = body[k];
+  if (patch.category && patch.category !== v.category) patch.history = [...(v.history || []), { at: now(), change: `category ${v.category} → ${patch.category}` }];
+  update('venues', v.id, patch); resetCaches();
+  if ('category' in body || 'horizon_months' in body || 'priority' in body || 'played_before' in body) for (const e of all('SELECT id FROM events WHERE venue_slug = ? AND date >= ?', v.slug, todayBoston())) evaluate(e.id);
+  return { ok: true };
+});
+route('POST', '/api/venues', ({ body }) => {
+  if (!body.name) throw new HttpError(400, 'Name required');
+  const slug = body.slug || norm(body.name).replace(/\s+/g, '-');
+  if (get('SELECT id FROM venues WHERE slug = ?', slug)) throw new HttpError(409, 'Venue exists');
+  insert('venues', { slug, name: body.name, aliases: body.aliases || [], category: body.category || 'proposed', priority: body.priority || 3, capacity: body.capacity || null, area: body.area || null, notes: body.notes || null, booking: {}, ticketing: [], promoters: [], history: [], horizon_months: body.category === 'moonshot' ? 12 : 6, updated_at: now() });
+  resetCaches(); return { ok: true, slug };
+});
+
+route('GET', '/api/promoters', () => all('SELECT * FROM promoters ORDER BY CASE relationship WHEN \'established\' THEN 0 WHEN \'some\' THEN 1 ELSE 2 END, name')
+  .map(p => ({ ...p, upcoming: get('SELECT count(*) n FROM events WHERE promoter_slug = ? AND date >= ?', p.slug, todayBoston()).n })));
+route('PATCH', '/api/promoters/:slug', ({ params, body }) => {
+  const p = need(get('SELECT * FROM promoters WHERE slug = ?', params.slug));
+  const patch = { updated_at: now() };
+  for (const k of ['name', 'relationship', 'notes', 'instagram', 'website', 'aliases', 'public_contact']) if (k in body) patch[k] = body[k];
+  update('promoters', p.id, patch);
+  if ('relationship' in body) { resetScoringCache(); for (const e of all('SELECT id FROM events WHERE promoter_slug = ? AND date >= ?', p.slug, todayBoston())) evaluate(e.id); }
+  return { ok: true };
+});
+route('POST', '/api/promoters', ({ body }) => {
+  if (!body.name) throw new HttpError(400, 'Name required');
+  const slug = body.slug || norm(body.name).replace(/\s+/g, '-');
+  insert('promoters', { slug, name: body.name, aliases: body.aliases || [], relationship: body.relationship || 'none', website: body.website || null, instagram: body.instagram || null, notes: body.notes || null, public_contact: {}, updated_at: now() });
+  return { ok: true, slug };
+});
+
+route('GET', '/api/contacts', () => all('SELECT c.*, a.name artist_name FROM contacts c LEFT JOIN artists a ON a.id = c.artist_id ORDER BY c.active DESC, c.org, c.name'));
+const CONTACT_FIELDS = ['name', 'title', 'role', 'org', 'promoter_slug', 'venue_slugs', 'artist_id', 'territory', 'email', 'phone', 'url', 'instagram', 'active', 'status', 'source_url', 'verified_at', 'relationship', 'notes'];
+route('POST', '/api/contacts', ({ body }) => {
+  if (!body.name || !body.role) throw new HttpError(400, 'Name and role required');
+  const c = { venue_slugs: [], active: 1, status: 'user_supplied', updated_at: now() };
+  for (const k of CONTACT_FIELDS) if (k in body) c[k] = body[k];
+  if (c.email && !c.source_url && c.status !== 'user_supplied') c.status = 'unconfirmed';
+  if (!c.verified_at) c.verified_at = todayBoston();
+  return { ok: true, id: insert('contacts', c) };
+});
+route('PATCH', '/api/contacts/:id', ({ params, body }) => {
+  need(get('SELECT id FROM contacts WHERE id = ?', +params.id));
+  const patch = { updated_at: now() };
+  for (const k of CONTACT_FIELDS) if (k in body) patch[k] = body[k];
+  if ('active' in body) patch.active = body.active ? 1 : 0;
+  update('contacts', +params.id, patch);
+  return { ok: true };
+});
+
+route('GET', '/api/routing', () => all('SELECT r.*, c.name contact_name, c.email contact_email, c.active contact_active, c.status contact_status FROM routing_rules r LEFT JOIN contacts c ON c.id = r.contact_id ORDER BY r.promoter_slug, r.priority'));
+route('POST', '/api/routing', ({ body }) => {
+  if (!body.promoter_slug || !body.contact_id) throw new HttpError(400, 'Promoter and contact required');
+  return { ok: true, id: insert('routing_rules', { promoter_slug: body.promoter_slug, venue_slug: body.venue_slug || null, contact_id: +body.contact_id, priority: +body.priority || 10, active: 1, note: body.note || null }) };
+});
+route('PATCH', '/api/routing/:id', ({ params, body }) => {
+  const patch = {};
+  for (const k of ['promoter_slug', 'venue_slug', 'contact_id', 'priority', 'note']) if (k in body) patch[k] = body[k] === '' ? null : body[k];
+  if ('active' in body) patch.active = body.active ? 1 : 0;
+  update('routing_rules', +params.id, patch); return { ok: true };
+});
+route('DELETE', '/api/routing/:id', ({ params }) => { run('DELETE FROM routing_rules WHERE id = ?', +params.id); return { ok: true }; });
+
+route('GET', '/api/relationships', () => all('SELECT * FROM relationships ORDER BY date DESC, id DESC'));
+route('POST', '/api/relationships', ({ body }) => {
+  for (const k of ['a_type', 'a_ref', 'b_type', 'b_ref', 'kind']) if (!body[k]) throw new HttpError(400, `${k} required`);
+  insert('relationships', { a_type: body.a_type, a_ref: String(body.a_ref), b_type: body.b_type, b_ref: String(body.b_ref), kind: body.kind, date: body.date || null, evidence: body.evidence || null, source_url: body.source_url || null, personal: body.personal ? 1 : 0 });
+  resetScoringCache(); return { ok: true };
+});
+route('DELETE', '/api/relationships/:id', ({ params }) => { run('DELETE FROM relationships WHERE id = ?', +params.id); return { ok: true }; });
+
+// ---------------------------------------------------------------------------------------------
+// Profile, performances, references, settings
+
+route('GET', '/api/profile', () => ({ profile: getSetting('profile', {}), performances: all('SELECT * FROM performances ORDER BY date DESC'), fingerprint: getSetting('fingerprint', {}), references: all('SELECT * FROM reference_artists ORDER BY family, name').map(r => ({ ...r, family_label: familyLabel(r.family) })) }));
+route('PUT', '/api/profile', ({ body }) => {
+  const cur = getSetting('profile', {});
+  const next = { ...cur, ...body, updated_at: now() };
+  setSetting('profile', next);
+  const changedAvailability = JSON.stringify(cur.availability) !== JSON.stringify(next.availability);
+  if (changedAvailability) evaluateAll();
+  return { ok: true };
+});
+route('PUT', '/api/fingerprint', ({ body }) => { setSetting('fingerprint', body); resetScoringCache(); evaluateAll(); return { ok: true }; });
+
+const PERF_FIELDS = ['date', 'venue_slug', 'venue_name', 'billed_with', 'headliner', 'viruette_role', 'promoter_slug', 'assessment', 'draw', 'notes', 'source_url', 'verified'];
+route('POST', '/api/performances', ({ body }) => { const p = { billed_with: [], assessment: 'unassessed', verified: 1 }; for (const k of PERF_FIELDS) if (k in body) p[k] = body[k]; const id = insert('performances', p); resetScoringCache(); evaluateAll(); return { ok: true, id }; });
+route('PATCH', '/api/performances/:id', ({ params, body }) => { const p = {}; for (const k of PERF_FIELDS) if (k in body) p[k] = body[k]; update('performances', +params.id, p); resetScoringCache(); evaluateAll(); return { ok: true }; });
+route('DELETE', '/api/performances/:id', ({ params }) => { run('DELETE FROM performances WHERE id = ?', +params.id); resetScoringCache(); evaluateAll(); return { ok: true }; });
+
+route('POST', '/api/references', ({ body }) => {
+  if (!body.name) throw new HttpError(400, 'Name required');
+  const ex = get('SELECT id FROM reference_artists WHERE norm = ?', norm(body.name));
+  if (ex) update('reference_artists', ex.id, { family: body.family || 'user', weight: +body.weight || 1, country: body.country || null, kind: body.kind || 'user', note: body.note || null, active: 1 });
+  else insert('reference_artists', { name: body.name, norm: norm(body.name), family: body.family || 'user', weight: +body.weight || 1, country: body.country || null, kind: body.kind || 'user', note: body.note || null, active: 1 });
+  resetScoringCache(); evaluateAll(); return { ok: true };
+});
+route('PATCH', '/api/references/:id', ({ params, body }) => {
+  const p = {}; for (const k of ['family', 'weight', 'country', 'kind', 'note', 'active']) if (k in body) p[k] = k === 'weight' ? +body[k] : k === 'active' ? (body[k] ? 1 : 0) : body[k];
+  update('reference_artists', +params.id, p); resetScoringCache(); evaluateAll(); return { ok: true };
+});
+route('PATCH', '/api/reference-families/:family', ({ params, body }) => {
+  // Scale every artist in a family at once (the "family weight" slider).
+  if (body.weight != null) run('UPDATE reference_artists SET weight = ? WHERE family = ?', +body.weight, params.family);
+  if (body.active != null) run('UPDATE reference_artists SET active = ? WHERE family = ?', body.active ? 1 : 0, params.family);
+  resetScoringCache(); evaluateAll(); return { ok: true };
+});
+
+const SECRET_KEYS = ['ticketmaster_api_key', 'lastfm_api_key', 'ig_access_token'];
+const EDITABLE_SETTINGS = ['weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
+route('GET', '/api/settings', () => {
+  const out = {};
+  for (const k of EDITABLE_SETTINGS) {
+    const v = getSetting(k);
+    out[k] = SECRET_KEYS.includes(k) ? { set: !!v, from_env: !!envFor(k), hint: v ? '••••' + String(v).slice(-4) : null } : v;
+  }
+  out.status = {
+    ai: aiEnabled(), instagram: instagramConfigured(), ticketmaster: !!(process.env.TICKETMASTER_API_KEY || getSetting('ticketmaster_api_key')),
+    lastfm: !!(process.env.LASTFM_API_KEY || getSetting('lastfm_api_key')), password: !!process.env.APP_PASSWORD,
+  };
+  return out;
+});
+const envFor = k => ({ ticketmaster_api_key: process.env.TICKETMASTER_API_KEY, lastfm_api_key: process.env.LASTFM_API_KEY, ig_access_token: process.env.IG_ACCESS_TOKEN })[k];
+route('PATCH', '/api/settings', ({ body }) => {
+  let rescore = false;
+  for (const [k, v] of Object.entries(body)) {
+    if (!EDITABLE_SETTINGS.includes(k)) throw new HttpError(400, `Unknown setting ${k}`);
+    if (SECRET_KEYS.includes(k) && (v === '' || v == null)) { run('DELETE FROM settings WHERE key = ?', k); continue; }
+    setSetting(k, v);
+    if (['weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds'].includes(k)) rescore = true;
+  }
+  if (rescore) { resetScoringCache(); evaluateAll(); }
+  return { ok: true };
+});
+
+route('GET', '/api/sources', () => ({ automated: sourceHealth(), manual: MANUAL_SOURCES, last_refresh: getSetting('last_refresh'), refreshing: isRunning(), baseline_at: getSetting('baseline_at') }));
+
+let lastRefreshPromise = null;
+route('POST', '/api/refresh', ({ body }) => {
+  if (isRunning()) return { ok: true, running: true, message: 'A refresh is already running.' };
+  lastRefreshPromise = refresh({ research: body.research !== false, researchBudget: body.budget || getSetting('research_budget', 40), only: body.only || undefined }).catch(e => console.error('refresh failed', e));
+  return { ok: true, running: true };
+});
+route('GET', '/api/refresh', () => ({ running: isRunning(), last: getSetting('last_refresh') }));
+route('POST', '/api/research-queue', async ({ body }) => { const n = await researchQueue(body.budget || 20); evaluateAll(); return { ok: true, researched: n }; });
+
+// ---------------------------------------------------------------------------------------------
+// Instagram / poster submissions
+
+const UPLOADS = path.join(DATA_DIR, 'uploads');
+route('POST', '/api/submissions', async ({ body }) => {
+  let image = null;
+  if (body.image?.data) {
+    const mt = String(body.image.mediaType || '');
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(mt)) throw new HttpError(400, 'Upload a PNG, JPEG, WebP or GIF image');
+    const buf = Buffer.from(body.image.data, 'base64');
+    if (buf.length > 8 * 1024 * 1024) throw new HttpError(413, 'Image too large (8 MB max)');
+    fs.mkdirSync(UPLOADS, { recursive: true });
+    const name = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${mt.split('/')[1].replace('jpeg', 'jpg')}`;
+    fs.writeFileSync(path.join(UPLOADS, name), buf);
+    image = { path: name, mediaType: mt, data: body.image.data };
+  }
+  const url = body.url ? String(body.url).trim() : null;
+  if (url && !/^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\//i.test(url) && body.kind === 'instagram_post') throw new HttpError(400, 'That does not look like an Instagram post link');
+  if (!url && !body.text && !image) throw new HttpError(400, 'Paste a post link with its caption, some text, or upload a poster');
+  const kind = image ? 'poster' : url ? 'instagram_post' : 'text';
+  const r = await applySubmission({ kind, url, text: body.text || '', image, eventId: body.event_id ? +body.event_id : null, author: body.author || null });
+  return r;
+});
+route('GET', '/api/submissions', ({ q }) => all(`SELECT s.*, e.title event_title, e.date event_date FROM submissions s LEFT JOIN events e ON e.id = s.event_id WHERE (? = '' OR s.status = ?) ORDER BY s.id DESC LIMIT 200`, q.get('status') || '', q.get('status') || ''));
+route('POST', '/api/submissions/:id/accept', ({ params, body }) => {
+  if (!Array.isArray(body.performers) || !body.performers.length) throw new HttpError(400, 'Confirm at least one performer');
+  const eid = acceptSubmission(+params.id, { performers: body.performers, eventId: body.event_id ? +body.event_id : null });
+  resetScoringCache(); evaluate(eid);
+  return { ok: true, event_id: eid };
+});
+route('PATCH', '/api/submissions/:id', ({ params, body }) => { update('submissions', +params.id, { status: body.status || 'rejected' }); return { ok: true }; });
+
+// ---------------------------------------------------------------------------------------------
+// Search (global) + meta
+
+route('GET', '/api/search', ({ q }) => {
+  const t = norm(q.get('q') || ''); if (t.length < 2) return { events: [], artists: [] };
+  const artists = all('SELECT id, name, country, locality FROM artists').filter(a => norm(a.name).includes(t)).slice(0, 12);
+  const evs = all('SELECT * FROM events WHERE date >= ?', todayBoston()).filter(e => norm(e.title + ' ' + (e.venue_raw || '')).includes(t) || (e.eligibility?.performers || []).some(p => norm(p.name).includes(t))).slice(0, 20);
+  return { events: summaries(evs), artists };
+});
+route('GET', '/api/meta', () => ({
+  venues: all('SELECT slug, name, category FROM venues ORDER BY name'),
+  promoters: all('SELECT slug, name FROM promoters ORDER BY name'),
+  adapters: ADAPTERS.map(a => ({ id: a.id, name: a.name })),
+  today: todayBoston(), ai: aiEnabled(),
+}));

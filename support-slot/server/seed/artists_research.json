@@ -1,0 +1,1469 @@
+{
+ "generated": "2026-12-06",
+ "method_notes": [
+  "MusicBrainz ids via ws/2 artist search (score 100, name/area checked); Wand and Crumb required picking the 2nd hit; Thee Oh Sees resolved to MB entity 'Osees'.",
+  "scale_tier values for seeds are estimates of typical US headline room size, not individually sourced unless a source is listed.",
+  "Emerging list emphasises UK/IE acts; some US acts flagged as possibly now >700 cap.",
+  "na_tours confidence: 'high' = dated list from a press outlet; 'low' = aggregator/Songkick only - verify before outreach.",
+  "Not found (searched, no 2027 NA dates): English Teacher, Squid, Yard Act, Wet Leg (EU support only), BCNR, Dry Cleaning, Wunderhorse, The Murder Capital, shame, Fat Dog, Sorry, Heartworms, Courting, Franz Ferdinand, Bloc Party, Cribs, Maximo Park, Futureheads, bdrmm, Deadletter, HMLTD, Opus Kink, Sprints, NewDad, Just Mustard."
+ ],
+ "seeds": [
+  {
+   "name": "English Teacher",
+   "country": "GB",
+   "base_city": "Leeds",
+   "musicbrainz_id": "b60fd6f1-a47a-4021-b8df-83f8e8893e91",
+   "musicbrainz_url": "https://musicbrainz.org/artist/b60fd6f1-a47a-4021-b8df-83f8e8893e91",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/b60fd6f1-a47a-4021-b8df-83f8e8893e91"
+   ]
+  },
+  {
+   "name": "Everything Everything",
+   "country": "GB",
+   "base_city": "Manchester",
+   "musicbrainz_id": "251e10fb-4ed1-4a79-8655-7f22d461a689",
+   "musicbrainz_url": "https://musicbrainz.org/artist/251e10fb-4ed1-4a79-8655-7f22d461a689",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Infrequent US touring; tier is a low-confidence estimate",
+   "sources": [
+    "https://musicbrainz.org/artist/251e10fb-4ed1-4a79-8655-7f22d461a689"
+   ]
+  },
+  {
+   "name": "Yard Act",
+   "country": "GB",
+   "base_city": "Leeds",
+   "musicbrainz_id": "c69af97b-4d3b-4f72-9746-829b6b9d5f88",
+   "musicbrainz_url": "https://musicbrainz.org/artist/c69af97b-4d3b-4f72-9746-829b6b9d5f88",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Played The Sinclair, Cambridge MA (Aug 16 2026, with The Armed)",
+   "sources": [
+    "https://musicbrainz.org/artist/c69af97b-4d3b-4f72-9746-829b6b9d5f88",
+    "https://bigtakeover.com/concerts/yard-act-the-armed-the-sinclair-cambridge-ma-august-16-2026",
+    "https://northerntransmissions.com/?p=151778"
+   ]
+  },
+  {
+   "name": "Squid",
+   "country": "GB",
+   "base_city": "Brighton / London",
+   "musicbrainz_id": "5422ef5d-00d4-4c7a-81ab-03cb8fc3cc45",
+   "musicbrainz_url": "https://musicbrainz.org/artist/5422ef5d-00d4-4c7a-81ab-03cb8fc3cc45",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Last NA tour spring 2025",
+   "sources": [
+    "https://musicbrainz.org/artist/5422ef5d-00d4-4c7a-81ab-03cb8fc3cc45",
+    "https://www.jambase.com/article/squid-tour-dates-north-america-spring-2025"
+   ]
+  },
+  {
+   "name": "shame",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "3294b9ce-0bef-4080-8ae8-95bad1abd71c",
+   "musicbrainz_url": "https://musicbrainz.org/artist/3294b9ce-0bef-4080-8ae8-95bad1abd71c",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/3294b9ce-0bef-4080-8ae8-95bad1abd71c"
+   ]
+  },
+  {
+   "name": "Dry Cleaning",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "8a74e5ea-6f68-49e1-951c-80d2291f7c3f",
+   "musicbrainz_url": "https://musicbrainz.org/artist/8a74e5ea-6f68-49e1-951c-80d2291f7c3f",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2026 NA tour shortened/rescheduled citing economic pressures",
+   "sources": [
+    "https://musicbrainz.org/artist/8a74e5ea-6f68-49e1-951c-80d2291f7c3f",
+    "https://faroutmagazine.co.uk/dry-cleaning-reschedule-tour-hostile-economic-forces/"
+   ]
+  },
+  {
+   "name": "The Last Dinner Party",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "2f0c90b1-84d5-47f1-ad75-ad8d30f53f70",
+   "musicbrainz_url": "https://musicbrainz.org/artist/2f0c90b1-84d5-47f1-ad75-ad8d30f53f70",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2026 NA tour incl. Orpheum LA; reported as Olivia Rodrigo support (arenas) Jan-Feb 2027",
+   "sources": [
+    "https://musicbrainz.org/artist/2f0c90b1-84d5-47f1-ad75-ad8d30f53f70",
+    "https://concerts.consequence.net/articles/the-last-dinner-party-2026-north-american-tour"
+   ]
+  },
+  {
+   "name": "black midi",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "4afbef0a-05ee-4551-b0e0-f1f1870d8f1c",
+   "musicbrainz_url": "https://musicbrainz.org/artist/4afbef0a-05ee-4551-b0e0-f1f1870d8f1c",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Inactive/disbanded; Cameron Picton now fronts My New Band Believe",
+   "sources": [
+    "https://musicbrainz.org/artist/4afbef0a-05ee-4551-b0e0-f1f1870d8f1c",
+    "https://www.pastemagazine.com/music/my-new-band-believe-announce-spring-2027-north-america-tour"
+   ]
+  },
+  {
+   "name": "Black Country New Road",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "e9403d9c-329b-4108-a26f-564159d441d9",
+   "musicbrainz_url": "https://musicbrainz.org/artist/e9403d9c-329b-4108-a26f-564159d441d9",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2026 NA tour w/ horsegirl incl. Boston, Philadelphia, Montreal, Portland ME State Theatre",
+   "sources": [
+    "https://musicbrainz.org/artist/e9403d9c-329b-4108-a26f-564159d441d9",
+    "https://concerts.consequence.net/articles/black-country-new-road-2026-tour-dates",
+    "https://statetheatreportland.com/events/black-country-new-road"
+   ]
+  },
+  {
+   "name": "The Murder Capital",
+   "country": "IE",
+   "base_city": "Dublin",
+   "musicbrainz_id": "41e30723-07ab-40fd-8f6b-983981a76d8b",
+   "musicbrainz_url": "https://musicbrainz.org/artist/41e30723-07ab-40fd-8f6b-983981a76d8b",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/41e30723-07ab-40fd-8f6b-983981a76d8b"
+   ]
+  },
+  {
+   "name": "Gilla Band",
+   "country": "IE",
+   "base_city": "Dublin",
+   "musicbrainz_id": "9018ba16-a391-4a08-af8c-21cdc52672c2",
+   "musicbrainz_url": "https://musicbrainz.org/artist/9018ba16-a391-4a08-af8c-21cdc52672c2",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Formerly Girl Band",
+   "sources": [
+    "https://musicbrainz.org/artist/9018ba16-a391-4a08-af8c-21cdc52672c2"
+   ]
+  },
+  {
+   "name": "Fat White Family",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "0935da47-cf41-4aa1-a91a-850ced520454",
+   "musicbrainz_url": "https://musicbrainz.org/artist/0935da47-cf41-4aa1-a91a-850ced520454",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/0935da47-cf41-4aa1-a91a-850ced520454"
+   ]
+  },
+  {
+   "name": "Arctic Monkeys",
+   "country": "GB",
+   "base_city": "Sheffield",
+   "musicbrainz_id": "ada7a83c-e3e1-40f1-93f9-3e73dbc9298a",
+   "musicbrainz_url": "https://musicbrainz.org/artist/ada7a83c-e3e1-40f1-93f9-3e73dbc9298a",
+   "scale_tier": "arena",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/ada7a83c-e3e1-40f1-93f9-3e73dbc9298a"
+   ]
+  },
+  {
+   "name": "The Cribs",
+   "country": "GB",
+   "base_city": "Wakefield",
+   "musicbrainz_id": "a3a92047-be1c-4f3e-8960-c4f8570984df",
+   "musicbrainz_url": "https://musicbrainz.org/artist/a3a92047-be1c-4f3e-8960-c4f8570984df",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "12-date NA tour spring 2026",
+   "sources": [
+    "https://musicbrainz.org/artist/a3a92047-be1c-4f3e-8960-c4f8570984df",
+    "https://www.thatericalper.com/?p=227029"
+   ]
+  },
+  {
+   "name": "The Futureheads",
+   "country": "GB",
+   "base_city": "Sunderland",
+   "musicbrainz_id": "0cf9d983-aecf-4d57-9e94-fde2beac014f",
+   "musicbrainz_url": "https://musicbrainz.org/artist/0cf9d983-aecf-4d57-9e94-fde2beac014f",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Rare US activity; low-confidence estimate",
+   "sources": [
+    "https://musicbrainz.org/artist/0cf9d983-aecf-4d57-9e94-fde2beac014f"
+   ]
+  },
+  {
+   "name": "Bloc Party",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "8c538f11-c141-4588-8ecb-931083524186",
+   "musicbrainz_url": "https://musicbrainz.org/artist/8c538f11-c141-4588-8ecb-931083524186",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2026 US headline dates incl. Ryman Auditorium",
+   "sources": [
+    "https://musicbrainz.org/artist/8c538f11-c141-4588-8ecb-931083524186",
+    "https://concerts.consequence.net/articles/bloc-party-tour-dates-summer-2026"
+   ]
+  },
+  {
+   "name": "Blur",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+   "musicbrainz_url": "https://musicbrainz.org/artist/ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+   "scale_tier": "arena",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Sporadically active (reunion)",
+   "sources": [
+    "https://musicbrainz.org/artist/ba853904-ae25-4ebb-89d6-c44cfbd71bd2"
+   ]
+  },
+  {
+   "name": "The Maccabees",
+   "country": "GB",
+   "base_city": "London",
+   "musicbrainz_id": "83b86967-6b1a-4ca8-9cf0-c7cfe047ef3f",
+   "musicbrainz_url": "https://musicbrainz.org/artist/83b86967-6b1a-4ca8-9cf0-c7cfe047ef3f",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Split in 2017; current reunion status not verified",
+   "sources": [
+    "https://musicbrainz.org/artist/83b86967-6b1a-4ca8-9cf0-c7cfe047ef3f"
+   ]
+  },
+  {
+   "name": "Maxïmo Park",
+   "country": "GB",
+   "base_city": "Newcastle upon Tyne",
+   "musicbrainz_id": "92e634a7-6023-4be8-be15-ebba822f5b34",
+   "musicbrainz_url": "https://musicbrainz.org/artist/92e634a7-6023-4be8-be15-ebba822f5b34",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Rare US activity; low-confidence estimate",
+   "sources": [
+    "https://musicbrainz.org/artist/92e634a7-6023-4be8-be15-ebba822f5b34"
+   ]
+  },
+  {
+   "name": "Franz Ferdinand",
+   "country": "GB",
+   "base_city": "Glasgow",
+   "musicbrainz_id": "aa7a2827-f74b-473c-bd79-03d065835cf7",
+   "musicbrainz_url": "https://musicbrainz.org/artist/aa7a2827-f74b-473c-bd79-03d065835cf7",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2026 NA headline tour (May-June)",
+   "sources": [
+    "https://musicbrainz.org/artist/aa7a2827-f74b-473c-bd79-03d065835cf7",
+    "https://concerts.consequence.net/articles/franz-ferdinand-2026-north-american-summer-headlining-tour"
+   ]
+  },
+  {
+   "name": "We Are Scientists",
+   "country": "US",
+   "base_city": "New York (formed Berkeley CA)",
+   "musicbrainz_id": "9386b36e-87f3-4716-a219-79a07a4e29cc",
+   "musicbrainz_url": "https://musicbrainz.org/artist/9386b36e-87f3-4716-a219-79a07a4e29cc",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "US band with strong UK following; 2025 East Coast NA tour",
+   "sources": [
+    "https://musicbrainz.org/artist/9386b36e-87f3-4716-a219-79a07a4e29cc",
+    "https://www.broadwayworld.com/bwwmusic/article/We-Are-Scientists-Detail-East-Coast-North-American-Tour-in-Support-of-New-Album-20250626"
+   ]
+  },
+  {
+   "name": "Kaiser Chiefs",
+   "country": "GB",
+   "base_city": "Leeds",
+   "musicbrainz_id": "90218af4-4d58-4821-8d41-2ee295ebbe21",
+   "musicbrainz_url": "https://musicbrainz.org/artist/90218af4-4d58-4821-8d41-2ee295ebbe21",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "US tier is low-confidence estimate (much bigger in UK)",
+   "sources": [
+    "https://musicbrainz.org/artist/90218af4-4d58-4821-8d41-2ee295ebbe21"
+   ]
+  },
+  {
+   "name": "Cymbals Eat Guitars",
+   "country": "US",
+   "base_city": "Staten Island, NY",
+   "musicbrainz_id": "3e0e78e8-cf0c-46e3-84fe-555a3e8ad4d4",
+   "musicbrainz_url": "https://musicbrainz.org/artist/3e0e78e8-cf0c-46e3-84fe-555a3e8ad4d4",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Inactive since c.2017 (last album Pretty Years, 2016); tier reflects active years",
+   "sources": [
+    "https://musicbrainz.org/artist/3e0e78e8-cf0c-46e3-84fe-555a3e8ad4d4"
+   ]
+  },
+  {
+   "name": "Ought",
+   "country": "CA",
+   "base_city": "Montreal",
+   "musicbrainz_id": "a039f1f1-e664-4aee-a917-426514734aa0",
+   "musicbrainz_url": "https://musicbrainz.org/artist/a039f1f1-e664-4aee-a917-426514734aa0",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Defunct; Tim Darcy & Ben Stidworthy formed Cola (2021)",
+   "sources": [
+    "https://musicbrainz.org/artist/a039f1f1-e664-4aee-a917-426514734aa0",
+    "https://firetalkrecs.com/news/cola-conflagrationmindset-tourannounce"
+   ]
+  },
+  {
+   "name": "Deerhoof",
+   "country": "US",
+   "base_city": "San Francisco (origin)",
+   "musicbrainz_id": "11eabe0c-2638-4808-92f9-1dbd9c453429",
+   "musicbrainz_url": "https://musicbrainz.org/artist/11eabe0c-2638-4808-92f9-1dbd9c453429",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/11eabe0c-2638-4808-92f9-1dbd9c453429"
+   ]
+  },
+  {
+   "name": "The Dismemberment Plan",
+   "country": "US",
+   "base_city": "Washington, D.C.",
+   "musicbrainz_id": "1131e5da-dfdf-46c9-b6ff-b7ac552c2a3c",
+   "musicbrainz_url": "https://musicbrainz.org/artist/1131e5da-dfdf-46c9-b6ff-b7ac552c2a3c",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Intermittently active",
+   "sources": [
+    "https://musicbrainz.org/artist/1131e5da-dfdf-46c9-b6ff-b7ac552c2a3c"
+   ]
+  },
+  {
+   "name": "Women",
+   "country": "CA",
+   "base_city": "Calgary",
+   "musicbrainz_id": "ea78d0cf-1c99-443f-a4dc-4db90f3e1c47",
+   "musicbrainz_url": "https://musicbrainz.org/artist/ea78d0cf-1c99-443f-a4dc-4db90f3e1c47",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Defunct (c.2010); members later formed Preoccupations",
+   "sources": [
+    "https://musicbrainz.org/artist/ea78d0cf-1c99-443f-a4dc-4db90f3e1c47"
+   ]
+  },
+  {
+   "name": "Preoccupations",
+   "country": "CA",
+   "base_city": "Calgary",
+   "musicbrainz_id": "9ee1988d-66ec-4c29-98d6-876a45e0fcbd",
+   "musicbrainz_url": "https://musicbrainz.org/artist/9ee1988d-66ec-4c29-98d6-876a45e0fcbd",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/9ee1988d-66ec-4c29-98d6-876a45e0fcbd"
+   ]
+  },
+  {
+   "name": "Mission of Burma",
+   "country": "US",
+   "base_city": "Boston",
+   "musicbrainz_id": "db9d25d7-a85b-4a29-b2ff-8f5b69ed691e",
+   "musicbrainz_url": "https://musicbrainz.org/artist/db9d25d7-a85b-4a29-b2ff-8f5b69ed691e",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Largely inactive; Boston post-punk touchstone",
+   "sources": [
+    "https://musicbrainz.org/artist/db9d25d7-a85b-4a29-b2ff-8f5b69ed691e"
+   ]
+  },
+  {
+   "name": "Sparklehorse",
+   "country": "US",
+   "base_city": "Richmond, VA",
+   "musicbrainz_id": "45be8e20-3c3c-4e78-98f0-b5bdecf2f703",
+   "musicbrainz_url": "https://musicbrainz.org/artist/45be8e20-3c3c-4e78-98f0-b5bdecf2f703",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Mark Linkous died 2010; legacy act only",
+   "sources": [
+    "https://musicbrainz.org/artist/45be8e20-3c3c-4e78-98f0-b5bdecf2f703"
+   ]
+  },
+  {
+   "name": "Modest Mouse",
+   "country": "US",
+   "base_city": "Portland, OR (formed Issaquah, WA)",
+   "musicbrainz_id": "a96ac800-bfcb-412a-8a63-0a98df600700",
+   "musicbrainz_url": "https://musicbrainz.org/artist/a96ac800-bfcb-412a-8a63-0a98df600700",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2026 tour announced",
+   "sources": [
+    "https://musicbrainz.org/artist/a96ac800-bfcb-412a-8a63-0a98df600700",
+    "https://www.vice.com/en/article/modest-mouse-2026-tour-announce/"
+   ]
+  },
+  {
+   "name": "Built to Spill",
+   "country": "US",
+   "base_city": "Boise",
+   "musicbrainz_id": "3ac482b8-1494-4071-a0e9-f192f9d2c2b0",
+   "musicbrainz_url": "https://musicbrainz.org/artist/3ac482b8-1494-4071-a0e9-f192f9d2c2b0",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/3ac482b8-1494-4071-a0e9-f192f9d2c2b0"
+   ]
+  },
+  {
+   "name": "Dr. Dog",
+   "country": "US",
+   "base_city": "Philadelphia area",
+   "musicbrainz_id": "e9aed5e5-ed35-4244-872e-194862290295",
+   "musicbrainz_url": "https://musicbrainz.org/artist/e9aed5e5-ed35-4244-872e-194862290295",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Activity status not verified for 2027 (went on hiatus in early 2020s)",
+   "sources": [
+    "https://musicbrainz.org/artist/e9aed5e5-ed35-4244-872e-194862290295"
+   ]
+  },
+  {
+   "name": "The Walkmen",
+   "country": "US",
+   "base_city": "New York",
+   "musicbrainz_id": "b7834ebd-64ae-46c3-a930-2d3a52ee743a",
+   "musicbrainz_url": "https://musicbrainz.org/artist/b7834ebd-64ae-46c3-a930-2d3a52ee743a",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Reunited 2023",
+   "sources": [
+    "https://musicbrainz.org/artist/b7834ebd-64ae-46c3-a930-2d3a52ee743a"
+   ]
+  },
+  {
+   "name": "The Districts",
+   "country": "US",
+   "base_city": "Philadelphia",
+   "musicbrainz_id": "d4cb6c89-d615-40e4-b78d-ae5ab1565462",
+   "musicbrainz_url": "https://musicbrainz.org/artist/d4cb6c89-d615-40e4-b78d-ae5ab1565462",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/d4cb6c89-d615-40e4-b78d-ae5ab1565462"
+   ]
+  },
+  {
+   "name": "Car Seat Headrest",
+   "country": "US",
+   "base_city": "Seattle",
+   "musicbrainz_id": "0fabbc1d-8d94-4a61-bd1d-1099ad1e4559",
+   "musicbrainz_url": "https://musicbrainz.org/artist/0fabbc1d-8d94-4a61-bd1d-1099ad1e4559",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/0fabbc1d-8d94-4a61-bd1d-1099ad1e4559"
+   ]
+  },
+  {
+   "name": "The Shins",
+   "country": "US",
+   "base_city": "Portland, OR (formed Albuquerque)",
+   "musicbrainz_id": "6c8b9855-ba8b-48f9-ac1d-42167f7f7b18",
+   "musicbrainz_url": "https://musicbrainz.org/artist/6c8b9855-ba8b-48f9-ac1d-42167f7f7b18",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/6c8b9855-ba8b-48f9-ac1d-42167f7f7b18"
+   ]
+  },
+  {
+   "name": "Pavement",
+   "country": "US",
+   "base_city": "Stockton, CA (origin)",
+   "musicbrainz_id": "36bfa85f-737b-41db-a8fc-b8825850ffc3",
+   "musicbrainz_url": "https://musicbrainz.org/artist/36bfa85f-737b-41db-a8fc-b8825850ffc3",
+   "scale_tier": "theatre",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Reunion-era tier",
+   "sources": [
+    "https://musicbrainz.org/artist/36bfa85f-737b-41db-a8fc-b8825850ffc3"
+   ]
+  },
+  {
+   "name": "Guided by Voices",
+   "country": "US",
+   "base_city": "Dayton, OH",
+   "musicbrainz_id": "6c85f4c3-026c-4c16-9a7c-f546f42ed0fb",
+   "musicbrainz_url": "https://musicbrainz.org/artist/6c85f4c3-026c-4c16-9a7c-f546f42ed0fb",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/6c85f4c3-026c-4c16-9a7c-f546f42ed0fb"
+   ]
+  },
+  {
+   "name": "Pom Poko",
+   "country": "NO",
+   "base_city": "Oslo",
+   "musicbrainz_id": "50ad571a-1619-45cf-9a60-2e2cd61df5dd",
+   "musicbrainz_url": "https://musicbrainz.org/artist/50ad571a-1619-45cf-9a60-2e2cd61df5dd",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Viruette previously opened for them",
+   "sources": [
+    "https://musicbrainz.org/artist/50ad571a-1619-45cf-9a60-2e2cd61df5dd"
+   ]
+  },
+  {
+   "name": "Dutch Uncles",
+   "country": "GB",
+   "base_city": "Marple / Manchester",
+   "musicbrainz_id": "fcb6b8af-028a-415c-a4d6-01ddb47dbaff",
+   "musicbrainz_url": "https://musicbrainz.org/artist/fcb6b8af-028a-415c-a4d6-01ddb47dbaff",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Rare US activity",
+   "sources": [
+    "https://musicbrainz.org/artist/fcb6b8af-028a-415c-a4d6-01ddb47dbaff"
+   ]
+  },
+  {
+   "name": "Field Music",
+   "country": "GB",
+   "base_city": "Sunderland",
+   "musicbrainz_id": "a9ae7a19-be18-4737-8eb1-af560eb177de",
+   "musicbrainz_url": "https://musicbrainz.org/artist/a9ae7a19-be18-4737-8eb1-af560eb177de",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Rare US activity",
+   "sources": [
+    "https://musicbrainz.org/artist/a9ae7a19-be18-4737-8eb1-af560eb177de"
+   ]
+  },
+  {
+   "name": "XTC",
+   "country": "GB",
+   "base_city": "Swindon",
+   "musicbrainz_id": "97c86b2c-2765-46a2-aef8-76a7e24c430f",
+   "musicbrainz_url": "https://musicbrainz.org/artist/97c86b2c-2765-46a2-aef8-76a7e24c430f",
+   "scale_tier": "none_inactive",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "No live activity since 1982; disbanded 2006",
+   "sources": [
+    "https://musicbrainz.org/artist/97c86b2c-2765-46a2-aef8-76a7e24c430f"
+   ]
+  },
+  {
+   "name": "The Notwist",
+   "country": "DE",
+   "base_city": "Weilheim in Oberbayern / Munich",
+   "musicbrainz_id": "f180cec2-9421-4417-a841-c7372090d13d",
+   "musicbrainz_url": "https://musicbrainz.org/artist/f180cec2-9421-4417-a841-c7372090d13d",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/f180cec2-9421-4417-a841-c7372090d13d"
+   ]
+  },
+  {
+   "name": "The Divine Comedy",
+   "country": "GB",
+   "base_city": "Enniskillen origin (Neil Hannon)",
+   "musicbrainz_id": "49c4378b-3c36-4c5a-8999-8d936e74f39b",
+   "musicbrainz_url": "https://musicbrainz.org/artist/49c4378b-3c36-4c5a-8999-8d936e74f39b",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/49c4378b-3c36-4c5a-8999-8d936e74f39b"
+   ]
+  },
+  {
+   "name": "The Lemon Twigs",
+   "country": "US",
+   "base_city": "Long Island, NY",
+   "musicbrainz_id": "f32d94e8-8d55-4ee2-9077-53d1c024a03b",
+   "musicbrainz_url": "https://musicbrainz.org/artist/f32d94e8-8d55-4ee2-9077-53d1c024a03b",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/f32d94e8-8d55-4ee2-9077-53d1c024a03b"
+   ]
+  },
+  {
+   "name": "Dent May",
+   "country": "US",
+   "base_city": "Los Angeles (from Jackson, MS)",
+   "musicbrainz_id": "6448f68d-85fd-401d-bfa3-3d85a7b64452",
+   "musicbrainz_url": "https://musicbrainz.org/artist/6448f68d-85fd-401d-bfa3-3d85a7b64452",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/6448f68d-85fd-401d-bfa3-3d85a7b64452"
+   ]
+  },
+  {
+   "name": "L.A. Witch",
+   "country": "US",
+   "base_city": "Los Angeles",
+   "musicbrainz_id": "38e89263-3d3c-4ccb-ae29-9c31dcff0777",
+   "musicbrainz_url": "https://musicbrainz.org/artist/38e89263-3d3c-4ccb-ae29-9c31dcff0777",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Viruette previously opened for them",
+   "sources": [
+    "https://musicbrainz.org/artist/38e89263-3d3c-4ccb-ae29-9c31dcff0777"
+   ]
+  },
+  {
+   "name": "DAIISTAR",
+   "country": "US",
+   "base_city": "Austin",
+   "musicbrainz_id": "0065b2cd-27b9-4c72-8601-57103c214154",
+   "musicbrainz_url": "https://musicbrainz.org/artist/0065b2cd-27b9-4c72-8601-57103c214154",
+   "scale_tier": "small",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/0065b2cd-27b9-4c72-8601-57103c214154"
+   ]
+  },
+  {
+   "name": "Wand",
+   "country": "US",
+   "base_city": "Los Angeles",
+   "musicbrainz_id": "5dc7b78d-7777-4dd7-87e2-fbe9f42f7e42",
+   "musicbrainz_url": "https://musicbrainz.org/artist/5dc7b78d-7777-4dd7-87e2-fbe9f42f7e42",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "MB top hit is Wooden Wand; correct entity is 2nd result",
+   "sources": [
+    "https://musicbrainz.org/artist/5dc7b78d-7777-4dd7-87e2-fbe9f42f7e42"
+   ]
+  },
+  {
+   "name": "Dungen",
+   "country": "SE",
+   "base_city": "Stockholm",
+   "musicbrainz_id": "25c76eb2-a92d-4624-9e30-093fc16ed5eb",
+   "musicbrainz_url": "https://musicbrainz.org/artist/25c76eb2-a92d-4624-9e30-093fc16ed5eb",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/25c76eb2-a92d-4624-9e30-093fc16ed5eb"
+   ]
+  },
+  {
+   "name": "The Black Angels",
+   "country": "US",
+   "base_city": "Austin",
+   "musicbrainz_id": "49814f71-8fef-41ec-9af8-b6995c0bd601",
+   "musicbrainz_url": "https://musicbrainz.org/artist/49814f71-8fef-41ec-9af8-b6995c0bd601",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/49814f71-8fef-41ec-9af8-b6995c0bd601"
+   ]
+  },
+  {
+   "name": "The Brian Jonestown Massacre",
+   "country": "US",
+   "base_city": "San Francisco origin (Anton Newcombe based in Berlin)",
+   "musicbrainz_id": "381e8434-109a-439c-8acc-5d328359f2e0",
+   "musicbrainz_url": "https://musicbrainz.org/artist/381e8434-109a-439c-8acc-5d328359f2e0",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "2027 UK/EU tour announced",
+   "sources": [
+    "https://musicbrainz.org/artist/381e8434-109a-439c-8acc-5d328359f2e0",
+    "https://nme.com/news/music/the-brian-jonestown-massacre-announce-2027-uk-european-tour-buy-tickets-3977630"
+   ]
+  },
+  {
+   "name": "Thee Oh Sees",
+   "country": "US",
+   "base_city": "Los Angeles (formerly San Francisco)",
+   "musicbrainz_id": "194272cc-dcc8-4640-a4a6-66da7d250d5c",
+   "musicbrainz_url": "https://musicbrainz.org/artist/194272cc-dcc8-4640-a4a6-66da7d250d5c",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "Now billed as Osees",
+   "sources": [
+    "https://musicbrainz.org/artist/194272cc-dcc8-4640-a4a6-66da7d250d5c"
+   ]
+  },
+  {
+   "name": "Turnover",
+   "country": "US",
+   "base_city": "Virginia Beach",
+   "musicbrainz_id": "3a4c8052-7c20-473f-8b41-c3a081cbeb13",
+   "musicbrainz_url": "https://musicbrainz.org/artist/3a4c8052-7c20-473f-8b41-c3a081cbeb13",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "On Something In The Way 2027 fest, Roadrunner Boston Feb 4-6 2027",
+   "sources": [
+    "https://musicbrainz.org/artist/3a4c8052-7c20-473f-8b41-c3a081cbeb13",
+    "https://www.songkick.com/metro-areas/18842-us-boston-cambridge/february-2027/genre/indie-alternative"
+   ]
+  },
+  {
+   "name": "Crumb",
+   "country": "US",
+   "base_city": "Brooklyn / Los Angeles (formed at Tufts, Boston area)",
+   "musicbrainz_id": "b747dabe-b66c-48f6-bae6-b5e16d86b9ab",
+   "musicbrainz_url": "https://musicbrainz.org/artist/b747dabe-b66c-48f6-bae6-b5e16d86b9ab",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": "MB top hit is George Crumb; correct entity is 2nd result",
+   "sources": [
+    "https://musicbrainz.org/artist/b747dabe-b66c-48f6-bae6-b5e16d86b9ab"
+   ]
+  },
+  {
+   "name": "Wild Nothing",
+   "country": "US",
+   "base_city": "Blacksburg, VA origin",
+   "musicbrainz_id": "a181595e-5b84-4439-a5f4-f548ddfb64df",
+   "musicbrainz_url": "https://musicbrainz.org/artist/a181595e-5b84-4439-a5f4-f548ddfb64df",
+   "scale_tier": "club",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/a181595e-5b84-4439-a5f4-f548ddfb64df"
+   ]
+  },
+  {
+   "name": "The Beths",
+   "country": "NZ",
+   "base_city": "Auckland",
+   "musicbrainz_id": "4c74fc48-8108-4556-87af-154af74f2ce5",
+   "musicbrainz_url": "https://musicbrainz.org/artist/4c74fc48-8108-4556-87af-154af74f2ce5",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/4c74fc48-8108-4556-87af-154af74f2ce5"
+   ]
+  },
+  {
+   "name": "Andy Shauf",
+   "country": "CA",
+   "base_city": "Toronto (from Regina, SK)",
+   "musicbrainz_id": "7a3809ff-b299-441b-a963-1c7bd635db78",
+   "musicbrainz_url": "https://musicbrainz.org/artist/7a3809ff-b299-441b-a963-1c7bd635db78",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/7a3809ff-b299-441b-a963-1c7bd635db78"
+   ]
+  },
+  {
+   "name": "Unknown Mortal Orchestra",
+   "country": "NZ",
+   "base_city": "Portland, OR (formed by Aucklander Ruban Nielson)",
+   "musicbrainz_id": "e2305342-0bde-4a2c-aed0-4b88694834de",
+   "musicbrainz_url": "https://musicbrainz.org/artist/e2305342-0bde-4a2c-aed0-4b88694834de",
+   "scale_tier": "club_large",
+   "scale_tier_confidence": "estimate (typical US headline rooms; not individually verified)",
+   "status_note": null,
+   "sources": [
+    "https://musicbrainz.org/artist/e2305342-0bde-4a2c-aed0-4b88694834de"
+   ]
+  }
+ ],
+ "emerging": [
+  {
+   "name": "Gurriers",
+   "country": "IE",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "Dublin post-punk/noise; spring 2027 NA tour includes The Sinclair (Cambridge) and Warsaw (Brooklyn) at 500-1000 cap level",
+   "source_url": "https://readdork.com/news/gurriers-lined-spring-2027-north-american-tour",
+   "musicbrainz_id": "b3e28883-d118-4180-b458-568a18bc239d"
+  },
+  {
+   "name": "My New Band Believe",
+   "country": "GB",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "Cameron Picton (ex-black midi) on Rough Trade; angular art rock; 2027 NA tour of 300-700 cap rooms ending Bowery Ballroom",
+   "source_url": "https://www.pastemagazine.com/music/my-new-band-believe-announce-spring-2027-north-america-tour",
+   "musicbrainz_id": "d296518f-e5e3-4ba9-a026-560916dcbc2f"
+  },
+  {
+   "name": "Westside Cowboy",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "Manchester guitar band (shoegaze/americana-tinged indie); first US shows 2026, Fontaines D.C. support spring 2027",
+   "source_url": "https://concerts.consequence.net/articles/westside-cowboy-2026-us-tour-dates",
+   "musicbrainz_id": "243e9a4d-f824-4ec2-8967-09907f954c56"
+  },
+  {
+   "name": "Sprints",
+   "country": "IE",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "Dublin garage-punk/post-punk; MB-tagged post-punk",
+   "source_url": "https://en.wikipedia.org/wiki/Sprints_(band)",
+   "musicbrainz_id": "256e0b36-88cb-453a-9ce4-7b73cb6b882f"
+  },
+  {
+   "name": "Getdown Services",
+   "country": "GB",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "Bristol duo, MB tags post-punk/disco/art pop - eccentric, literary British humour; aggregator lists 2027 NYC date",
+   "source_url": "https://en.wikipedia.org/wiki/Getdown_Services",
+   "musicbrainz_id": "ca57dd61-590f-4605-85ec-72e947a6148b"
+  },
+  {
+   "name": "Heartworms",
+   "country": "GB",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "Jojo Orme's London gothic post-punk project",
+   "source_url": "https://en.wikipedia.org/wiki/Heartworms_(musician)",
+   "musicbrainz_id": "6a102993-6cd6-4d67-b681-c61ab8f14415"
+  },
+  {
+   "name": "Deadletter",
+   "country": "GB",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "London post-punk band (North Yorkshire roots)",
+   "source_url": "https://musicbrainz.org/artist/f62f5f75-f6a2-42ea-a8b2-9732ca1be53c",
+   "musicbrainz_id": "f62f5f75-f6a2-42ea-a8b2-9732ca1be53c"
+  },
+  {
+   "name": "Opus Kink",
+   "country": "GB",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "Brighton post-punk with horns - jazz-tinged, theatrical arrangements",
+   "source_url": "https://musicbrainz.org/artist/6f8c8536-2cb7-4dbc-aab9-38ff9ff5c789",
+   "musicbrainz_id": "6f8c8536-2cb7-4dbc-aab9-38ff9ff5c789"
+  },
+  {
+   "name": "Folly Group",
+   "country": "GB",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "London art-punk/dance-punk band",
+   "source_url": "https://musicbrainz.org/artist/b92500c4-be02-4efc-aa85-83c134a2feff",
+   "musicbrainz_id": "b92500c4-be02-4efc-aa85-83c134a2feff"
+  },
+  {
+   "name": "HMLTD",
+   "country": "GB",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "London art-rock with theatrical, literary concept records",
+   "source_url": "https://musicbrainz.org/artist/507a63d3-2efb-4657-958c-bc9457131f01",
+   "musicbrainz_id": "507a63d3-2efb-4657-958c-bc9457131f01"
+  },
+  {
+   "name": "caroline",
+   "country": "GB",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "London Rough Trade ensemble; experimental post-rock/folk; prior NA tours incl. Big Ears and National Sawdust",
+   "source_url": "https://www.brooklynvegan.com/caroline-announce-spring-us-tour/",
+   "musicbrainz_id": "93a992f0-fc8e-497c-8c4d-583443608fb2"
+  },
+  {
+   "name": "Maruja",
+   "country": "GB",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "Manchester jazz-punk (sax-led, long-form); sold-out first NA tour 2025",
+   "source_url": "https://exclaim.ca/music/article/maruja-map-out-north-american-tour",
+   "musicbrainz_id": "91af52ad-77b0-488e-b648-bf65ac695539"
+  },
+  {
+   "name": "Fat Dog",
+   "country": "GB",
+   "family": "uk_artrock_postpunk",
+   "why_compatible": "London post-punk/rave hybrid (MB tags prog rock/rave)",
+   "source_url": "https://musicbrainz.org/artist/8b16f1e6-d960-432b-92d1-70fc3e61176d",
+   "musicbrainz_id": "8b16f1e6-d960-432b-92d1-70fc3e61176d"
+  },
+  {
+   "name": "Courting",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "Liverpool hyper-pop-meets-guitar indie; toured NA 2025 co-headlining with Slow Fiction",
+   "source_url": "https://exclaim.ca/music/article/courting-plot-co-headlining-north-american-tour-with-slow-fiction",
+   "musicbrainz_id": "2ba62367-f36f-4d49-9439-9a81f22a47ce"
+  },
+  {
+   "name": "Picture Parlour",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "Liverpool-formed glam-tinged guitar indie",
+   "source_url": "https://musicbrainz.org/artist/f049adf5-ceb8-4466-970f-9c4ffac3caca",
+   "musicbrainz_id": "f049adf5-ceb8-4466-970f-9c4ffac3caca"
+  },
+  {
+   "name": "Sorry",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "London Domino band (MB: shoegaze/indie/post-punk); December 2025 US Cosplay dates incl. Lodge Room",
+   "source_url": "https://readdork.com/tours/sorry/cosplay",
+   "musicbrainz_id": "54d334a9-3ce4-4d51-8452-7e51c5c2ad11"
+  },
+  {
+   "name": "bar italia",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "London Matador trio; noise-pop/post-punk; regular NA touring incl. Knockdown Center + Osheaga 2026",
+   "source_url": "https://www.brooklynvegan.com/bar-italia-playing-nyc-before-montreals-osheaga-fest-bv-presale/",
+   "musicbrainz_id": "fc6fe95d-ab24-44fd-a086-f33a505ad518"
+  },
+  {
+   "name": "Keo",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "London alt-rock (Island); 2027 NA run in 300-575 cap rooms incl. Brighton Music Hall Boston",
+   "source_url": "https://www.udiscovermusic.com/news/keo-2027-north-american-headline-tour/",
+   "musicbrainz_id": "6984f569-8f76-4e1f-9e7c-ceeaf367c6fc"
+  },
+  {
+   "name": "Worldpeace DMT",
+   "country": "GB",
+   "family": "melodic_contemporary",
+   "why_compatible": "London duo, indie rock with acoustic/digital textures; 2027 US tour opens at The Rockwell, Boston",
+   "source_url": "https://www.thefader.com/2026/10/29/worldpeace-dmt-announce-20-date-us-tour",
+   "musicbrainz_id": "ccf34cee-ac88-482c-a651-cb5170a8c5f4"
+  },
+  {
+   "name": "Tommy Lefroy",
+   "country": "GB",
+   "family": "melodic_contemporary",
+   "why_compatible": "London-based Canadian/American duo - transatlantic like Viruette; literary indie rock; 2027 NA tour incl. Boston",
+   "source_url": "https://news.pollstar.com/2026/10/20/tommy-lefroy-announces-north-american-leg-of-2027-headline-tour/",
+   "musicbrainz_id": "12b95b7d-b422-4de6-b95a-32388f6073cf"
+  },
+  {
+   "name": "Mary in the Junkyard",
+   "country": "GB",
+   "family": "uk_guitar_indie",
+   "why_compatible": "London trio with viola; compared to Adrianne Lenker / Wolf Alice",
+   "source_url": "https://en.wikipedia.org/wiki/Mary_in_the_Junkyard",
+   "musicbrainz_id": "64367341-4bc2-493c-8e5d-ce17841c8a7a"
+  },
+  {
+   "name": "Florence Road",
+   "country": "IE",
+   "family": "uk_guitar_indie",
+   "why_compatible": "Bray, Co. Wicklow guitar band; TLDP NA support 2026 then debut NA headline run fall 2026",
+   "source_url": "https://www.broadwayworld.com/article/Florence-Road-to-Play-Inaugural-North-American-Headline-Tour-20260623",
+   "musicbrainz_id": "9b189d1b-3d6d-41d1-9053-cf29a487a75e"
+  },
+  {
+   "name": "Just Mustard",
+   "country": "IE",
+   "family": "psych_garage",
+   "why_compatible": "Dundalk experimental/noise-shoegaze band",
+   "source_url": "https://en.wikipedia.org/wiki/Just_Mustard",
+   "musicbrainz_id": "7bab7a05-8b0f-4778-b0b8-02dd6deb463a"
+  },
+  {
+   "name": "NewDad",
+   "country": "IE",
+   "family": "melodic_contemporary",
+   "why_compatible": "Galway dream-pop/shoegaze-tinged indie",
+   "source_url": "https://en.wikipedia.org/wiki/NewDad",
+   "musicbrainz_id": "038bd27c-ebec-44e5-9880-1f5eb933db11"
+  },
+  {
+   "name": "bdrmm",
+   "country": "GB",
+   "family": "melodic_contemporary",
+   "why_compatible": "Hull shoegaze/electronic indie - dream-pop touches",
+   "source_url": "https://musicbrainz.org/artist/0892e729-9af9-4746-8534-73cd0586347a",
+   "musicbrainz_id": "0892e729-9af9-4746-8534-73cd0586347a"
+  },
+  {
+   "name": "Tapir!",
+   "country": "GB",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "London chamber-folk/folktronica collective; eccentric, narrative songwriting",
+   "source_url": "https://musicbrainz.org/artist/d672fa4e-5a17-46bb-9bbd-57e073a90159",
+   "musicbrainz_id": "d672fa4e-5a17-46bb-9bbd-57e073a90159"
+  },
+  {
+   "name": "Cola",
+   "country": "CA",
+   "family": "experimental_na_indie",
+   "why_compatible": "Montreal post-punk trio of ex-Ought members (Fire Talk); direct Ought lineage",
+   "source_url": "https://firetalkrecs.com/news/cola-conflagrationmindset-tourannounce",
+   "musicbrainz_id": "120bd548-1453-4c84-ad93-d89fef873db2"
+  },
+  {
+   "name": "Corridor",
+   "country": "CA",
+   "family": "experimental_na_indie",
+   "why_compatible": "Montreal angular indie rock",
+   "source_url": "https://musicbrainz.org/artist/dd37309c-94bf-42c6-9a35-636ddedbb8f0",
+   "musicbrainz_id": "dd37309c-94bf-42c6-9a35-636ddedbb8f0"
+  },
+  {
+   "name": "Nap Eyes",
+   "country": "CA",
+   "family": "melodic_us_alt",
+   "why_compatible": "Halifax literary, talky guitar indie",
+   "source_url": "https://musicbrainz.org/artist/5d779ade-5ea7-47cf-bed5-974cf223f44c",
+   "musicbrainz_id": "5d779ade-5ea7-47cf-bed5-974cf223f44c"
+  },
+  {
+   "name": "Ducks Ltd.",
+   "country": "CA",
+   "family": "melodic_us_alt",
+   "why_compatible": "Toronto jangle-pop duo (Carpark) with UK-indie sensibility; tours NA and UK",
+   "source_url": "https://exclaim.ca/music/article/ducks_ltd_map_out_2024_tour_dates",
+   "musicbrainz_id": "c8879a45-e3bf-4b16-aae2-50a5918e1e5a"
+  },
+  {
+   "name": "Pottery",
+   "country": "CA",
+   "family": "experimental_na_indie",
+   "why_compatible": "Montreal garage/art-punk with funk-angular rhythms",
+   "source_url": "https://musicbrainz.org/artist/294610ed-17cc-4fd4-8e14-d657e7f46dae",
+   "musicbrainz_id": "294610ed-17cc-4fd4-8e14-d657e7f46dae"
+  },
+  {
+   "name": "Horsegirl",
+   "country": "US",
+   "family": "experimental_na_indie",
+   "why_compatible": "Chicago (Matador) shoegaze/indie; BCNR's 2026 NA tour support",
+   "source_url": "https://theneedledrop.com/news/black-country-new-road-2026-summer-tour-horsegirl-tickets/",
+   "musicbrainz_id": "4424a6e5-5232-4410-b1f0-b8b510d31ffd"
+  },
+  {
+   "name": "Model/Actriz",
+   "country": "US",
+   "family": "experimental_na_indie",
+   "why_compatible": "Formed in Boston, now Brooklyn; post-punk/noise; on Something In The Way 2027 (Roadrunner, Boston)",
+   "source_url": "https://musicbrainz.org/artist/1b6bd9dc-c944-4937-94ec-b2276141fa36",
+   "musicbrainz_id": "1b6bd9dc-c944-4937-94ec-b2276141fa36"
+  },
+  {
+   "name": "Water From Your Eyes",
+   "country": "US",
+   "family": "experimental_na_indie",
+   "why_compatible": "Brooklyn experimental indie-pop duo; odd structures (may now exceed 700 cap)",
+   "source_url": "https://musicbrainz.org/artist/09f91305-e193-48af-92e3-252b3dd5e718",
+   "musicbrainz_id": "09f91305-e193-48af-92e3-252b3dd5e718"
+  },
+  {
+   "name": "Mamalarky",
+   "country": "US",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "Atlanta-formed psych-pop band with keys; playful, rhythmically restless indie (MB tags psychedelic pop)",
+   "source_url": "https://musicbrainz.org/artist/83ad497d-a191-4f68-b5a4-dd9ac046ac28",
+   "musicbrainz_id": "83ad497d-a191-4f68-b5a4-dd9ac046ac28"
+  },
+  {
+   "name": "glass beach",
+   "country": "US",
+   "family": "eccentric_prog_indie",
+   "why_compatible": "LA prog/emo-indie maximalists; odd meters",
+   "source_url": "https://musicbrainz.org/artist/013b0e68-c89c-4d1f-bf48-95800b0ef5c0",
+   "musicbrainz_id": "013b0e68-c89c-4d1f-bf48-95800b0ef5c0"
+  },
+  {
+   "name": "Spirit of the Beehive",
+   "country": "US",
+   "family": "experimental_na_indie",
+   "why_compatible": "Philadelphia collage-psych indie",
+   "source_url": "https://musicbrainz.org/artist/57ccf9a9-69da-47e0-9630-4c9125beeb88",
+   "musicbrainz_id": "57ccf9a9-69da-47e0-9630-4c9125beeb88"
+  },
+  {
+   "name": "Horse Jumper of Love",
+   "country": "US",
+   "family": "melodic_us_alt",
+   "why_compatible": "Boston slowcore/shoegaze; supporting Dinosaur Jr. at House of Blues Boston Mar 13 2027",
+   "source_url": "https://www.songkick.com/metro-areas/18842-us-boston-cambridge/march-2027/genre/indie-alternative",
+   "musicbrainz_id": "53477174-604a-4405-be1d-39a521bed5c1"
+  },
+  {
+   "name": "feeble little horse",
+   "country": "US",
+   "family": "melodic_us_alt",
+   "why_compatible": "Pittsburgh noise-pop/shoegaze indie",
+   "source_url": "https://musicbrainz.org/artist/56252a59-5731-4a3b-96d2-fea7fe88a5d6",
+   "musicbrainz_id": "56252a59-5731-4a3b-96d2-fea7fe88a5d6"
+  },
+  {
+   "name": "Sunflower Bean",
+   "country": "US",
+   "family": "psych_garage",
+   "why_compatible": "NYC psych/glam-tinged indie rock",
+   "source_url": "https://musicbrainz.org/artist/e8160bb0-f4ba-4577-9e82-04d8f7ddcca4",
+   "musicbrainz_id": "e8160bb0-f4ba-4577-9e82-04d8f7ddcca4"
+  },
+  {
+   "name": "Lifeguard",
+   "country": "US",
+   "family": "experimental_na_indie",
+   "why_compatible": "Chicago (Matador) noise/post-punk trio; bar italia tour support",
+   "source_url": "https://www.beatmatch.app/events/t/rZ7HnEZ1AKO7_0/bar-italia-with-Lifeguard",
+   "musicbrainz_id": "48accb6d-eafc-46db-9f59-c4838a63e2e2"
+  },
+  {
+   "name": "Dummy",
+   "country": "US",
+   "family": "experimental_na_indie",
+   "why_compatible": "LA krautrock/shoegaze experimental band; Songkick lists Boston (Deep Cuts) Apr 13 2027",
+   "source_url": "https://musicbrainz.org/artist/20485631-5c2a-4cec-918a-1c7df650c072",
+   "musicbrainz_id": "20485631-5c2a-4cec-918a-1c7df650c072"
+  },
+  {
+   "name": "Hotline TNT",
+   "country": "US",
+   "family": "melodic_us_alt",
+   "why_compatible": "Brooklyn shoegaze/grunge-pop",
+   "source_url": "https://musicbrainz.org/artist/229aac0b-3567-4bcc-b57d-76b865eb572e",
+   "musicbrainz_id": "229aac0b-3567-4bcc-b57d-76b865eb572e"
+  },
+  {
+   "name": "Wishy",
+   "country": "US",
+   "family": "melodic_contemporary",
+   "why_compatible": "Indianapolis melodic guitar pop/shoegaze",
+   "source_url": "https://musicbrainz.org/artist/30f10b3a-cd98-414d-b7e5-336931335f42",
+   "musicbrainz_id": "30f10b3a-cd98-414d-b7e5-336931335f42"
+  },
+  {
+   "name": "Squirrel Flower",
+   "country": "US",
+   "family": "melodic_us_alt",
+   "why_compatible": "Boston-origin singer-songwriter indie rock",
+   "source_url": "https://musicbrainz.org/artist/cf1021a4-ba16-4563-b4c2-e40aaf1802f6",
+   "musicbrainz_id": "cf1021a4-ba16-4563-b4c2-e40aaf1802f6"
+  },
+  {
+   "name": "Ratboys",
+   "country": "US",
+   "family": "melodic_us_alt",
+   "why_compatible": "Chicago melodic indie rock (may now exceed 700 cap)",
+   "source_url": "https://musicbrainz.org/artist/423a85de-66ba-4113-abdc-ba2678ee89ba",
+   "musicbrainz_id": "423a85de-66ba-4113-abdc-ba2678ee89ba"
+  },
+  {
+   "name": "Slow Pulp",
+   "country": "US",
+   "family": "melodic_contemporary",
+   "why_compatible": "Chicago dreamy guitar indie",
+   "source_url": "https://musicbrainz.org/artist/00505f51-68a8-45fc-b6d6-51be64751378",
+   "musicbrainz_id": "00505f51-68a8-45fc-b6d6-51be64751378"
+  },
+  {
+   "name": "Momma",
+   "country": "US",
+   "family": "melodic_us_alt",
+   "why_compatible": "California-formed 90s-alt-indebted guitar rock (may now exceed 700 cap)",
+   "source_url": "https://musicbrainz.org/artist/a17342a6-e661-4874-9687-957caf010377",
+   "musicbrainz_id": "a17342a6-e661-4874-9687-957caf010377"
+  }
+ ],
+ "na_tours": [
+  {
+   "artist": "Fontaines D.C.",
+   "country": "IE",
+   "dates": "Spring leg (w/ Westside Cowboy): Apr 23 2027 Boston MGM Music Hall at Fenway; Apr 24 Philadelphia Skyline Stage at the Mann; Apr 27 Detroit ... May 12 San Francisco. Fall leg (w/ Iceage): Sep 24 Columbus; Sep 26 Toronto Scotiabank Arena; Sep 28 Queens Forest Hills Stadium; ... Oct 15 Inglewood Kia Forum",
+   "boston_venue": "MGM Music Hall at Fenway (Apr 23 2027)",
+   "northeast": [
+    "Boston Apr 23",
+    "Philadelphia Apr 24",
+    "Queens NY Sep 28",
+    "Toronto Sep 26"
+   ],
+   "scale": "arena/amphitheatre",
+   "confidence": "high",
+   "source_url": "https://news.pollstar.com/2026/10/02/fontaines-d-c-announce-2027-north-american-tour/"
+  },
+  {
+   "artist": "Westside Cowboy",
+   "country": "GB",
+   "dates": "Support on Fontaines D.C. spring 2027 leg (Apr 23 Boston - May 12 SF). Separately reported headline dates Toronto Apr 17, New York Apr 19-20, San Diego May 16 2027 - UNVERIFIED (single low-quality source)",
+   "boston_venue": "MGM Music Hall at Fenway (as support, Apr 23 2027)",
+   "northeast": [
+    "Boston Apr 23 (support)",
+    "Philadelphia Apr 24 (support)",
+    "NYC Apr 19-20 (unverified headline)"
+   ],
+   "scale": "club (headline)",
+   "confidence": "high for support slot; low for headline dates",
+   "source_url": "https://news.pollstar.com/2026/10/02/fontaines-d-c-announce-2027-north-american-tour/",
+   "secondary_source": "https://karlobag.eu/en/music/westside-cowboy-north-american-headline-shows-and-fontaines-d-c-support-dates-fo-7k237/"
+  },
+  {
+   "artist": "Lambrini Girls",
+   "country": "GB",
+   "dates": "Mar 25 2027 Washington DC 9:30 Club; Mar 26 Boston Roadrunner; Mar 27 Brooklyn Steel; Mar 30 Toronto Danforth Music Hall; Apr 1 Royal Oak; Apr 2 Chicago Riviera; Apr 3 Minneapolis First Ave; Apr 4 Omaha; Apr 6 Denver; Apr 9 SF Fillmore; Apr 13 Vancouver; Apr 15 Seattle; Apr 16 Portland Crystal Ballroom",
+   "boston_venue": "Roadrunner (Mar 26 2027)",
+   "northeast": [
+    "Boston Mar 26",
+    "Brooklyn Mar 27",
+    "Toronto Mar 30"
+   ],
+   "scale": "club_large/theatre",
+   "confidence": "high",
+   "source_url": "https://consequence.net/2026/10/lambrini-girls-2027-north-american-tour/"
+  },
+  {
+   "artist": "Gurriers",
+   "country": "IE",
+   "dates": "Apr 21 2027 Santa Ana ... May 7 Toronto Mod Club; May 8 Montreal Bar le Ritz PDB; May 9 Cambridge MA The Sinclair; May 11 Brooklyn Warsaw; May 12 Philadelphia Underground Arts; May 13 Washington DC The Atlantis",
+   "boston_venue": "The Sinclair, Cambridge (May 9 2027)",
+   "northeast": [
+    "Montreal May 8",
+    "Cambridge MA May 9",
+    "Brooklyn May 11",
+    "Philadelphia May 12"
+   ],
+   "scale": "club",
+   "confidence": "high",
+   "source_url": "https://readdork.com/news/gurriers-lined-spring-2027-north-american-tour"
+  },
+  {
+   "artist": "My New Band Believe",
+   "country": "GB",
+   "dates": "Apr 1 2027 Baltimore Ottobar; Apr 2 Durham; Apr 3 Asheville; Apr 4 Knoxville Big Ears; Apr 6 Atlanta; ... Apr 17 Chicago Thalia Hall; Apr 20 Toronto Great Hall; Apr 22 Allentown PA; Apr 23 New York Bowery Ballroom",
+   "boston_venue": null,
+   "northeast": [
+    "Allentown PA Apr 22",
+    "New York Apr 23"
+   ],
+   "scale": "club",
+   "confidence": "high",
+   "source_url": "https://www.pastemagazine.com/music/my-new-band-believe-announce-spring-2027-north-america-tour"
+  },
+  {
+   "artist": "Keo",
+   "country": "GB",
+   "dates": "Apr 28 2027 Philadelphia Johnny Brenda's; (Apr 30) Washington DC Songbyrd; May 1 Boston Brighton Music Hall; May 2 New York Bowery Ballroom; May 5 Toronto Drake Underground; Chicago Beat Kitchen; ... May 20 Los Angeles Troubadour",
+   "boston_venue": "Brighton Music Hall (May 1 2027)",
+   "northeast": [
+    "Philadelphia Apr 28",
+    "Boston May 1",
+    "New York May 2"
+   ],
+   "scale": "club",
+   "confidence": "high (exact mid-tour dates from secondary listings)",
+   "source_url": "https://www.udiscovermusic.com/news/keo-2027-north-american-headline-tour/",
+   "secondary_source": "https://concerts50.com/show/keo-in-boston-tickets-may-01-2027"
+  },
+  {
+   "artist": "Worldpeace DMT",
+   "country": "GB",
+   "dates": "Mar 12 2027 Boston The Rockwell; Mar 13 Philadelphia PhilaMOCA; Mar 16 New York Bowery Ballroom; Mar 18 DC Songbyrd; ... Apr 1 Boise Treefort; Apr 7 Chicago Lincoln Hall; Apr 9 Toronto The Drake",
+   "boston_venue": "The Rockwell, Somerville (Mar 12 2027)",
+   "northeast": [
+    "Boston Mar 12",
+    "Philadelphia Mar 13",
+    "New York Mar 16"
+   ],
+   "scale": "small/club",
+   "confidence": "high",
+   "source_url": "https://www.thefader.com/2026/10/29/worldpeace-dmt-announce-20-date-us-tour"
+  },
+  {
+   "artist": "Tommy Lefroy",
+   "country": "GB",
+   "country_note": "London-based duo of a Canadian and an American singer",
+   "dates": "Feb 27 2027 Vancouver ... Mar 16 Toronto Great Hall; Mar 18 Boston (listed as 'Brighton'); Mar 19 New York Elsewhere (Hall); Mar 20 Philadelphia First Unitarian Church; Mar 21 DC Atlantis",
+   "boston_venue": "Listed as 'Brighton' - presumably Brighton Music Hall (Mar 18 2027)",
+   "northeast": [
+    "Toronto Mar 16",
+    "Boston Mar 18",
+    "New York Mar 19",
+    "Philadelphia Mar 20"
+   ],
+   "scale": "club",
+   "confidence": "high",
+   "source_url": "https://news.pollstar.com/2026/10/20/tommy-lefroy-announces-north-american-leg-of-2027-headline-tour/"
+  },
+  {
+   "artist": "bôa",
+   "country": "GB",
+   "dates": "Apr 9 2027 Omaha ... Apr 25 Asbury Park Stone Pony; Apr 27 New Haven Toad's Place; Apr 29 Montreal Beanfield Theatre; Apr 30 Toronto Phoenix; May 1 Detroit El Club",
+   "boston_venue": null,
+   "northeast": [
+    "New Haven Apr 27",
+    "Montreal Apr 29"
+   ],
+   "scale": "club_large",
+   "confidence": "high",
+   "source_url": "https://exclaim.ca/music/article/boa-announce-20267-north-american-tour"
+  },
+  {
+   "artist": "Elbow",
+   "country": "GB",
+   "dates": "Apr 27 2027 DC 9:30 Club; Apr 30 New York Terminal 5; May 1 Philadelphia Fillmore; May 2 Boston Royale; May 4-5 Toronto; ... May 15 LA Wiltern",
+   "boston_venue": "Royale (May 2 2027)",
+   "northeast": [
+    "New York Apr 30",
+    "Philadelphia May 1",
+    "Boston May 2"
+   ],
+   "scale": "club_large/theatre",
+   "confidence": "high",
+   "source_url": "https://music.mxdwn.com/2026/12/01/news/elbow-announce-spring-2027-north-american-asleep-in-the-back-25th-anniversary-tour-dates/"
+  },
+  {
+   "artist": "Sam Fender",
+   "country": "GB",
+   "dates": "Tour opens Apr 20 2027 Boston MGM Music Hall; ends May 9 Vancouver Rogers Arena",
+   "boston_venue": "MGM Music Hall at Fenway (Apr 20 2027)",
+   "northeast": [
+    "Boston Apr 20"
+   ],
+   "scale": "theatre/arena",
+   "confidence": "medium (full routing not retrieved)",
+   "source_url": "https://therockrevival.com/rock-news/sam-fender-announces-2027-north-american-tour/"
+  },
+  {
+   "artist": "CHVRCHES",
+   "country": "GB",
+   "dates": "Feb 13 2027 Philadelphia Franklin Music Hall; Feb 17 Brooklyn Steel; Feb 19 DC Anthem; ... Feb 23 Toronto History; ... Mar 14 LA Hollywood Palladium (no Boston)",
+   "boston_venue": null,
+   "northeast": [
+    "Philadelphia Feb 13",
+    "Brooklyn Feb 17",
+    "Toronto Feb 23"
+   ],
+   "scale": "theatre",
+   "confidence": "high",
+   "source_url": "https://www.ticketnews.com/2026/10/chvrches-announce-2027-north-american-tour-and-new-album/"
+  },
+  {
+   "artist": "Nothing But Thieves",
+   "country": "GB",
+   "dates": "Mar 30 2027 Vancouver Queen Elizabeth Theatre - Apr 21 Toronto Massey Hall; route includes MA, NY, PA, QC (venues not retrieved)",
+   "boston_venue": "Massachusetts date listed, venue not retrieved",
+   "northeast": [
+    "MA, NY, PA, QC dates (unspecified)"
+   ],
+   "scale": "theatre",
+   "confidence": "medium",
+   "source_url": "https://www.jambase.com/article/nothing-but-thieves-tour-dates-spring-2027"
+  },
+  {
+   "artist": "The Last Dinner Party",
+   "country": "GB",
+   "dates": "Reported support for Olivia Rodrigo: 4 dates Intuit Dome LA (Jan 2027) and 4 dates Barclays Center Brooklyn (Feb 2027)",
+   "boston_venue": null,
+   "northeast": [
+    "Brooklyn Barclays Center Feb 2027 (support)"
+   ],
+   "scale": "arena (support)",
+   "confidence": "low-medium (press-release reprint on a blog)",
+   "source_url": "https://portable-infinite.blogspot.com/2026/04/the-last-dinner-party-confirm-dates.html"
+  },
+  {
+   "artist": "The Kooks",
+   "country": "GB",
+   "dates": "Mar 5 2027 Boston TD Garden supporting Greta Van Fleet (Songkick listing)",
+   "boston_venue": "TD Garden (support, Mar 5 2027)",
+   "northeast": [
+    "Boston Mar 5"
+   ],
+   "scale": "arena (support)",
+   "confidence": "medium (Songkick listing only)",
+   "source_url": "https://www.songkick.com/metro-areas/18842-us-boston-cambridge/march-2027/genre/indie-alternative"
+  },
+  {
+   "artist": "Getdown Services",
+   "country": "GB",
+   "dates": "Aggregators list New York Webster Hall May 13 2027 (plus other spring 2027 dates); no official announcement found",
+   "boston_venue": null,
+   "northeast": [
+    "New York May 13 (unverified)"
+   ],
+   "scale": "club",
+   "confidence": "low (ticket aggregators only; conflicting)",
+   "source_url": "https://new-york.events/tickets/getdown-services-new-york-webster-hall-thursday-may-13-2027-8-00-pm/"
+  },
+  {
+   "artist": "Gang of Four",
+   "country": "GB",
+   "dates": "Songkick/aggregators list The Sinclair, Cambridge MA, Mar 10 2027 with The Noun; conflicts with 2025 farewell tour - unverified",
+   "boston_venue": "The Sinclair (Mar 10 2027, unverified)",
+   "northeast": [
+    "Cambridge MA Mar 10 (unverified)"
+   ],
+   "scale": "club",
+   "confidence": "low",
+   "source_url": "https://www.songkick.com/metro-areas/18842-us-boston-cambridge/march-2027/genre/indie-alternative"
+  },
+  {
+   "artist": "This Is The Kit",
+   "country": "GB",
+   "dates": "Songkick lists Somerville MA: Feb 17 2027 Crystal Ballroom/Somerville Theatre (bill with So Percussion & Helado Negro) and Mar 25 2027 Warehouse XI - placement on listing ambiguous",
+   "boston_venue": "Somerville Theatre Crystal Ballroom / Warehouse XI (unverified)",
+   "northeast": [
+    "Somerville MA"
+   ],
+   "scale": "small/club",
+   "confidence": "low",
+   "source_url": "https://www.songkick.com/metro-areas/18842-us-boston-cambridge/february-2027/genre/indie-alternative"
+  },
+  {
+   "artist": "The Mary Wallopers",
+   "country": "IE",
+   "dates": "Spring 2027 NA headline tour opening Mar 4 Philadelphia; two nights Irving Plaza NYC (Irish folk-punk; low genre fit)",
+   "boston_venue": null,
+   "northeast": [
+    "Philadelphia Mar 4",
+    "New York Irving Plaza x2"
+   ],
+   "scale": "club_large",
+   "confidence": "medium",
+   "source_url": "https://www.broadwayworld.com/article/THE-MARY-WALLOPERS-to-Launch-Spring-2027-North-American-Tour-20260914"
+  },
+  {
+   "artist": "Kingfishr",
+   "country": "IE",
+   "dates": "Spring 2027 12-date NA headline tour; Apr 30 Montreal Théâtre Beanfield, May 1 Ottawa Bronson Centre (Irish folk-pop; low genre fit; Boston date not confirmed)",
+   "boston_venue": null,
+   "northeast": [
+    "Montreal Apr 30"
+   ],
+   "scale": "club_large/theatre",
+   "confidence": "medium",
+   "source_url": "https://themusicuniverse.com/?p=164171"
+  }
+ ],
+ "boston_context": [
+  {
+   "event": "Something In The Way 2027 festival, Roadrunner Boston, Feb 4-6 2027 (Turnover, Wednesday, Meat Puppets, Nothing, Model/Actriz, Trauma Ray...)",
+   "source_url": "https://www.songkick.com/metro-areas/18842-us-boston-cambridge/february-2027/genre/indie-alternative"
+  }
+ ]
+}

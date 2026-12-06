@@ -1,0 +1,406 @@
+// SQLite persistence. Uses Node's built-in node:sqlite (no native build step).
+// JSON columns are stored as TEXT and (de)serialised by the helpers below.
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const DATA_DIR = process.env.DATA_DIR || path.join(here, '..', 'data');
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+
+CREATE TABLE IF NOT EXISTS venues (
+  id INTEGER PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  aliases TEXT DEFAULT '[]',
+  parent_slug TEXT,              -- e.g. middle-east-upstairs -> middle-east
+  area TEXT,
+  address TEXT,
+  website TEXT,
+  calendar_url TEXT,
+  capacity INTEGER,
+  capacity_source TEXT,
+  ticketing TEXT DEFAULT '[]',
+  promoters TEXT DEFAULT '[]',
+  instagram TEXT,
+  booking TEXT DEFAULT '{}',     -- {policy, phone, email, url, source_url, verified_at}
+  priority INTEGER DEFAULT 3,    -- 1 = highest
+  played_before INTEGER DEFAULT 0,
+  category TEXT DEFAULT 'main',  -- main | moonshot | excluded | proposed
+  horizon_months INTEGER DEFAULT 6,
+  notes TEXT,
+  history TEXT DEFAULT '[]',
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS promoters (
+  id INTEGER PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  aliases TEXT DEFAULT '[]',
+  website TEXT,
+  instagram TEXT,
+  relationship TEXT DEFAULT 'none',  -- established | some | none | unknown
+  notes TEXT,
+  public_contact TEXT DEFAULT '{}',
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS contacts (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  title TEXT,
+  role TEXT NOT NULL,             -- talent_buyer | promoter | booking_coordinator | venue_manager | management | agent | private_events | box_office | label | artist_contact | org_route | executive | marketing | venue_rental
+  org TEXT,
+  promoter_slug TEXT,
+  venue_slugs TEXT DEFAULT '[]',
+  artist_id INTEGER,
+  territory TEXT,                 -- e.g. North America, UK/EU
+  email TEXT,
+  phone TEXT,
+  url TEXT,
+  instagram TEXT,
+  active INTEGER DEFAULT 1,
+  status TEXT DEFAULT 'verified', -- verified | user_supplied | historic | unconfirmed
+  source_url TEXT,
+  verified_at TEXT,
+  relationship TEXT DEFAULT 'none',
+  notes TEXT,
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS routing_rules (
+  id INTEGER PRIMARY KEY,
+  promoter_slug TEXT NOT NULL,
+  venue_slug TEXT,                -- NULL = any venue
+  contact_id INTEGER NOT NULL,
+  priority INTEGER DEFAULT 10,    -- lower wins
+  active INTEGER DEFAULT 1,
+  note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS artists (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  norm TEXT NOT NULL,
+  aliases TEXT DEFAULT '[]',
+  disambiguation TEXT,
+  mbid TEXT,
+  spotify_id TEXT,
+  tm_attraction_id TEXT,
+  country TEXT,                   -- ISO-2
+  hometown TEXT,
+  base TEXT,                      -- current base city/region
+  locality TEXT DEFAULT 'unknown',-- local | touring | unknown  (relative to Greater Boston)
+  locality_evidence TEXT DEFAULT '[]',
+  tags TEXT DEFAULT '[]',         -- [{tag, weight, source}]
+  descriptors TEXT DEFAULT '[]',  -- free-text press/bio descriptors [{text, source}]
+  similar TEXT DEFAULT '[]',      -- [{name, match, source}]
+  links TEXT DEFAULT '{}',        -- {instagram, spotify, bandcamp, youtube, website, ...}
+  instagram_status TEXT,          -- verified | unverified | none
+  management TEXT DEFAULT '[]',
+  agents TEXT DEFAULT '[]',
+  label TEXT,
+  scale_tier TEXT,                -- small | club | club_large | theatre | arena
+  bio TEXT,
+  notes TEXT,
+  compat TEXT DEFAULT '{}',       -- cached compatibility breakdown
+  manual TEXT DEFAULT '{}',       -- user overrides (take precedence)
+  identity_confidence TEXT DEFAULT 'unresolved', -- verified | likely | ambiguous | unresolved | manual
+  research_confidence REAL DEFAULT 0,
+  sources TEXT DEFAULT '[]',
+  last_researched_at TEXT,
+  last_verified_at TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS artists_norm ON artists(norm);
+
+CREATE TABLE IF NOT EXISTS reference_artists (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  norm TEXT UNIQUE NOT NULL,
+  family TEXT NOT NULL,
+  weight REAL DEFAULT 1.0,        -- 0..1.5 relevance
+  country TEXT,
+  kind TEXT DEFAULT 'seed',       -- seed | calibration | emerging | user
+  note TEXT,
+  active INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY,
+  venue_slug TEXT,
+  venue_raw TEXT,
+  room TEXT,
+  date TEXT NOT NULL,             -- YYYY-MM-DD (America/New_York)
+  time TEXT,
+  title TEXT NOT NULL,
+  promoter_slug TEXT,
+  promoter_raw TEXT,
+  status TEXT DEFAULT 'scheduled',-- scheduled | cancelled | postponed | rescheduled | sold_out
+  image TEXT,
+  ticket_urls TEXT DEFAULT '[]',
+  tour_name TEXT,
+  kind TEXT DEFAULT 'music',      -- music | non_music | tribute | dj | festival | unknown
+  lineup_status TEXT DEFAULT 'unknown',
+  category TEXT,                  -- main | moonshot | none
+  eligibility TEXT DEFAULT '{}',  -- {status, reasons[], bill_type}
+  scores TEXT DEFAULT '{}',
+  first_discovered_at TEXT,
+  first_announced_at TEXT,
+  last_verified_at TEXT,
+  last_lineup_change_at TEXT,
+  research_completed_at TEXT,
+  updated_at TEXT,
+  pipeline TEXT DEFAULT 'new',    -- new | shortlisted | researching | contacted | follow_up | replied | declined | booked | dismissed
+  dismissed INTEGER DEFAULT 0,
+  notes TEXT,
+  override TEXT DEFAULT '{}',     -- manual overrides {eligibility, lineup_status, local_support, ...}
+  needs_manual_review INTEGER DEFAULT 0,
+  review_reasons TEXT DEFAULT '[]'
+);
+CREATE INDEX IF NOT EXISTS events_date ON events(date);
+CREATE INDEX IF NOT EXISTS events_venue_date ON events(venue_slug, date);
+
+CREATE TABLE IF NOT EXISTS event_sources (
+  id INTEGER PRIMARY KEY,
+  event_id INTEGER,
+  source TEXT NOT NULL,
+  source_event_id TEXT NOT NULL,
+  url TEXT,
+  title TEXT,
+  venue_raw TEXT,
+  date TEXT,
+  time TEXT,
+  lineup TEXT DEFAULT '[]',       -- [{name, role, evidence}]
+  lineup_text TEXT,
+  promoter_raw TEXT,
+  status TEXT,
+  image TEXT,
+  ticket_url TEXT,
+  announced_at TEXT,
+  extra TEXT DEFAULT '{}',
+  first_seen_at TEXT,
+  last_seen_at TEXT,
+  missing_since TEXT,
+  UNIQUE(source, source_event_id)
+);
+CREATE INDEX IF NOT EXISTS es_event ON event_sources(event_id);
+
+CREATE TABLE IF NOT EXISTS event_performers (
+  id INTEGER PRIMARY KEY,
+  event_id INTEGER NOT NULL,
+  artist_id INTEGER NOT NULL,
+  role TEXT NOT NULL,             -- headliner | co_headliner | support | special_guest | additional
+  billing_order INTEGER DEFAULT 0,
+  evidence TEXT DEFAULT '[]',     -- [{source, url, text, at}]
+  manual INTEGER DEFAULT 0,
+  removed INTEGER DEFAULT 0,      -- manually removed (kept for history)
+  UNIQUE(event_id, artist_id)
+);
+
+CREATE TABLE IF NOT EXISTS event_changes (
+  id INTEGER PRIMARY KEY,
+  event_id INTEGER NOT NULL,
+  at TEXT NOT NULL,
+  kind TEXT NOT NULL,             -- discovered | lineup_added | lineup_conflict | status | date | local_support | score
+  detail TEXT
+);
+CREATE INDEX IF NOT EXISTS ec_event ON event_changes(event_id);
+
+CREATE TABLE IF NOT EXISTS performances (
+  id INTEGER PRIMARY KEY,
+  date TEXT,
+  venue_slug TEXT,
+  venue_name TEXT,
+  billed_with TEXT DEFAULT '[]',
+  headliner TEXT,
+  viruette_role TEXT,             -- support | headliner | co_bill
+  promoter_slug TEXT,
+  assessment TEXT,                -- excellent | good | neutral | poor | unassessed
+  draw TEXT,                      -- only if supplied by the band
+  notes TEXT,
+  source_url TEXT,
+  verified INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS relationships (
+  id INTEGER PRIMARY KEY,
+  a_type TEXT NOT NULL, a_ref TEXT NOT NULL,
+  b_type TEXT NOT NULL, b_ref TEXT NOT NULL,
+  kind TEXT NOT NULL,             -- shared_bill | supported | represented_by | managed_by | promotes_at | label_mate | toured_with | relationship
+  date TEXT,
+  evidence TEXT,
+  source_url TEXT,
+  personal INTEGER DEFAULT 0,     -- only true when the band confirms a genuine relationship
+  UNIQUE(a_type, a_ref, b_type, b_ref, kind, date)
+);
+
+CREATE TABLE IF NOT EXISTS outreach (
+  id INTEGER PRIMARY KEY,
+  event_id INTEGER,
+  artist_id INTEGER,
+  contact_id INTEGER,
+  to_email TEXT,
+  to_name TEXT,
+  channel TEXT DEFAULT 'email',
+  subject TEXT,
+  body TEXT,
+  status TEXT DEFAULT 'draft',    -- draft | sent | follow_up | replied | declined | booked | no_response
+  sent_at TEXT,
+  follow_up_at TEXT,
+  notes TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS watchlist (
+  id INTEGER PRIMARY KEY,
+  artist_id INTEGER UNIQUE NOT NULL,
+  reason TEXT,
+  created_at TEXT,
+  last_alert_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS radar (
+  id INTEGER PRIMARY KEY,
+  artist_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,             -- northeast_dates | itinerary_gap | tour_announced
+  window_start TEXT,
+  window_end TEXT,
+  detail TEXT DEFAULT '{}',
+  first_seen_at TEXT,
+  last_seen_at TEXT,
+  dismissed INTEGER DEFAULT 0,
+  UNIQUE(artist_id, kind, window_start)
+);
+
+CREATE TABLE IF NOT EXISTS tour_dates (
+  id INTEGER PRIMARY KEY,
+  artist_id INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  city TEXT,
+  region TEXT,
+  country TEXT,
+  venue TEXT,
+  source TEXT,
+  url TEXT,
+  billing TEXT,                   -- headliner | support
+  with_artists TEXT DEFAULT '[]',
+  seen_at TEXT,
+  UNIQUE(artist_id, date, city, source)
+);
+
+CREATE TABLE IF NOT EXISTS submissions (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,             -- instagram_post | poster | text
+  url TEXT,
+  text TEXT,
+  image_path TEXT,
+  event_id INTEGER,
+  parsed TEXT DEFAULT '{}',
+  status TEXT DEFAULT 'pending',  -- pending | applied | rejected
+  created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS source_runs (
+  id INTEGER PRIMARY KEY,
+  source TEXT NOT NULL,
+  started_at TEXT,
+  finished_at TEXT,
+  ok INTEGER,
+  items INTEGER DEFAULT 0,
+  message TEXT
+);
+
+CREATE TABLE IF NOT EXISTS http_cache (
+  key TEXT PRIMARY KEY,
+  fetched_at TEXT,
+  status INTEGER,
+  body TEXT
+);
+CREATE INDEX IF NOT EXISTS ep_artist ON event_performers(artist_id);
+CREATE INDEX IF NOT EXISTS ep_event ON event_performers(event_id);
+CREATE INDEX IF NOT EXISTS td_artist ON tour_dates(artist_id, date);
+`;
+
+let _db;
+export function db() {
+  if (_db) return _db;
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const file = process.env.DB_FILE || path.join(DATA_DIR, 'support-slot.db');
+  _db = new DatabaseSync(file);
+  _db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+  _db.exec(SCHEMA);
+  return _db;
+}
+
+export function useDb(instance) { _db = instance; _db.exec(SCHEMA); return _db; }
+export function memoryDb() { const d = new DatabaseSync(':memory:'); return useDb(d); }
+
+export const now = () => new Date().toISOString();
+
+// --- JSON helpers -------------------------------------------------------
+const JSON_COLS = new Set(['aliases', 'ticketing', 'promoters', 'booking', 'history', 'public_contact', 'venue_slugs',
+  'locality_evidence', 'tags', 'descriptors', 'similar', 'links', 'management', 'agents', 'compat', 'manual', 'sources',
+  'ticket_urls', 'eligibility', 'scores', 'override', 'review_reasons', 'lineup', 'extra', 'evidence', 'billed_with',
+  'detail', 'parsed', 'with_artists', 'value']);
+
+export function decode(row) {
+  if (!row) return row;
+  const out = { ...row };
+  for (const k of Object.keys(out)) {
+    if (JSON_COLS.has(k) && typeof out[k] === 'string') {
+      try { out[k] = JSON.parse(out[k]); } catch { /* leave as string */ }
+    }
+  }
+  return out;
+}
+
+function enc(v) {
+  if (v === undefined) return null;
+  if (v === null) return null;
+  if (typeof v === 'object') return JSON.stringify(v);
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  return v;
+}
+
+export function all(sql, ...params) { return db().prepare(sql).all(...params.map(enc)).map(decode); }
+export function get(sql, ...params) { return decode(db().prepare(sql).get(...params.map(enc))); }
+export function run(sql, ...params) { return db().prepare(sql).run(...params.map(enc)); }
+
+export function insert(table, obj) {
+  const keys = Object.keys(obj).filter(k => obj[k] !== undefined);
+  const sql = `INSERT INTO ${table} (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`;
+  const r = db().prepare(sql).run(...keys.map(k => enc(obj[k])));
+  return Number(r.lastInsertRowid);
+}
+
+export function update(table, id, obj) {
+  const keys = Object.keys(obj).filter(k => obj[k] !== undefined && k !== 'id');
+  if (!keys.length) return;
+  const sql = `UPDATE ${table} SET ${keys.map(k => `${k} = ?`).join(', ')} WHERE id = ?`;
+  db().prepare(sql).run(...keys.map(k => enc(obj[k])), id);
+}
+
+export function tx(fn) {
+  const d = db();
+  d.exec('BEGIN');
+  try { const r = fn(); d.exec('COMMIT'); return r; }
+  catch (e) { d.exec('ROLLBACK'); throw e; }
+}
+
+// --- settings -----------------------------------------------------------
+export function getSetting(key, fallback = null) {
+  const r = db().prepare('SELECT value FROM settings WHERE key = ?').get(key);
+  if (!r) return fallback;
+  try { return JSON.parse(r.value); } catch { return r.value; }
+}
+export function setSetting(key, value) {
+  db().prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .run(key, JSON.stringify(value));
+}

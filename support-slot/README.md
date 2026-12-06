@@ -1,0 +1,170 @@
+# Support Slot
+
+Private booking intelligence for **Viruette**. Support Slot finds support-slot opportunities at Boston venues, explains each verdict, and drafts outreach from facts you have verified.
+
+It is one Node process with a single SQLite file and no build step, so it costs little and needs little care. The interface works on an iPhone (add it to the Home Screen) and on a desktop.
+
+## What it does
+
+- **Main Opportunities** looks six months ahead at Crystal Ballroom, Sonia, the Middle East (Upstairs and Downstairs), The Rockwell, Deep Cuts, Arts at the Armory and the Red Room. Midway Cafe and The Jungle are excluded. Proposed venues wait in *Venues* until you approve them.
+- **Moonshots** looks twelve months ahead at Brighton Music Hall, The Sinclair and Paradise. Each show gets a musical-fit rating, a separate booking-potential rating and a strategic value, plus one recommended contact route.
+- **Newly Announced** (24h / 3d / 7d / 14d / 30d), **On the Radar** (tour gaps and a watchlist), **Calendar**, **Shortlist**, **Booking Pipeline** and a **Review Queue** for ambiguous bills.
+- An **artist database** keeps identity checks, locality evidence (where an act is based now and its role on the tour, not where it comes from), links, representation with sources, and research dates. Research is not repeated until it goes stale.
+- **Promoters & Contacts**:
+  - The routing rules are editable. A G2G show at Crystal Ballroom goes to Jordan Prange; any other G2G show goes to Annabeth Kelly.
+  - Alex Pickert is kept only as historic and is never suggested.
+  - A Crystal Ballroom show is routed to G2G only once G2G is identified as its promoter.
+- **Instagram**:
+  - Every artist has a prominent Instagram button. It is shown as verified, unverified, or as a search link when there is no confirmed handle, so handles are never invented.
+  - You can paste a post (link and caption) or upload a poster. The lineup is read and you confirm it before anything is applied.
+  - Your confirmations are remembered for future shows.
+  - With an Instagram Graph API token, posts from venue, promoter and artist *business* accounts are scanned automatically.
+- **Scoring**:
+  - Each show is scored out of 100 with stars, and every component carries its reasons.
+  - Default weights are music 40, slot 20, promoter 15, venue 10, UK/Irish 10 and timing 5. All weights and the star thresholds (90/75/60/40) are adjustable.
+  - Unknown information counts as neutral and is flagged. A show whose musical fit has not been researched is marked **unrated**, never given stars.
+  - Scores are judgement aids, not probabilities.
+
+## Quick start (local)
+
+Requires Node.js 22.13 or newer.
+
+```sh
+cd support-slot
+npm install
+APP_PASSWORD='choose-a-password' npm start          # http://localhost:8787
+npm run refresh                                     # optional: first data pull from the command line
+npm test
+```
+
+The first start seeds the database at `data/support-slot.db` with:
+
+- the band profile;
+- venues, promoters and contacts, with sources;
+- reference families and calibration acts;
+- past gigs and research leads.
+
+Refreshes then run automatically at 7:00, 13:00 and 19:00 Boston time. You can change the hours in Settings.
+
+The first refresh takes several minutes because it researches artists. MusicBrainz allows about one request per second, so each refresh researches 40 artists by default. The database fills in over the first few days.
+
+## Configuration
+
+Set these as environment variables. You can also paste the optional keys in **Settings** at any time.
+
+| Variable | Purpose |
+|---|---|
+| `APP_PASSWORD` | Password for the sign-in screen. **Required whenever the app is reachable from the internet.** |
+| `PORT` | Default `8787`. |
+| `DATA_DIR` | Where the database and uploaded posters live. Default `./data`. |
+| `TICKETMASTER_API_KEY` | Free key from <https://developer.ticketmaster.com/>. It adds Brighton Music Hall, Paradise and other Ticketmaster, Crossroads and MassConcerts listings, and touring itineraries for On the Radar. |
+| `LASTFM_API_KEY` | Free key from <https://www.last.fm/api/account/create>. It adds genre tags and similar artists, which greatly improves musical-fit scores. |
+| `IG_ACCESS_TOKEN`, `IG_USER_ID` | Instagram Graph API (see below). |
+| `ANTHROPIC_API_KEY` | Optional. Turns on the AI assistant, which reads lineups from pasted captions and posters, and researches agents and management with cited sources. Create a key at <https://console.anthropic.com/>. Usage is billed per request, and everything else works without it. |
+| `RESEARCH_BUDGET` | Artists researched per refresh. Default 40. |
+| `DISABLE_SCHEDULER` | Set to `1` to turn off automatic refreshes. |
+
+### Instagram Graph API (optional)
+
+Instagram does not allow its website to be scraped: robots.txt disallows it and pages require a login. The supported route is Meta's **Business Discovery** API. It can read public posts from *business and creator* accounts only; personal accounts cannot be read.
+
+1. Use an Instagram **professional** account (Business or Creator), such as Viruette's, linked to a Facebook Page.
+2. At <https://developers.facebook.com/> create an app with *Instagram API with Facebook Login*. Grant `instagram_basic` and `pages_read_engagement`, and generate a **long-lived** user token.
+3. Find your Instagram user ID (`GET /me/accounts?fields=instagram_business_account`).
+4. Save the token and the ID in Settings, or set `IG_ACCESS_TOKEN` and `IG_USER_ID`.
+
+Long-lived tokens last about 60 days, so renew them before they expire. Without a token, the manual paste and poster upload still work.
+
+## Deployment
+
+### Option A — Fly.io
+
+This needs one small always-on machine plus a 1 GB volume, which costs a few dollars a month.
+
+```sh
+fly launch --copy-config --no-deploy          # pick a unique app name
+fly volumes create support_slot_data --size 1 --region bos
+fly secrets set APP_PASSWORD='…' TICKETMASTER_API_KEY='…' LASTFM_API_KEY='…'
+fly deploy
+```
+
+Back up the database with `fly ssh sftp get /data/support-slot.db`.
+
+### Option B — a home Mac or a spare computer
+
+```sh
+npm install && APP_PASSWORD='…' npm start
+```
+
+To keep it running, use a `launchd` agent or `pm2`. For phone access away from home, use [Tailscale](https://tailscale.com/), which keeps the app off the public internet. The data is a single file: copy `data/support-slot.db` to back it up.
+
+### Docker
+
+```sh
+docker build -t support-slot .
+docker run -d -p 8787:8787 -v support-slot-data:/data -e APP_PASSWORD='…' support-slot
+```
+
+## Data sources
+
+Every source runs independently, so one failure never stops the others. Each run is logged in **Settings → Source Health**. The HTTP client:
+
+- identifies itself and honours robots.txt, including `Crawl-delay` and `Visit-time`;
+- throttles each host and caches responses;
+- stops when it meets a bot challenge. It never tries to solve or bypass one.
+
+| Source | Method | Notes |
+|---|---|---|
+| Get To The Gig | Public calendar widget feed (Elfsight) | Main G2G listings. |
+| The Rockwell | WordPress *The Events Calendar* REST API | Includes Spotify artist IDs. |
+| The Middle East and Sonia | Official calendar (TicketWeb plugin), paginated | Lineups are enriched from TicketWeb event pages, but only inside the crawl window robots.txt asks for (09:00–13:00 UTC); cached copies are used outside it. |
+| Crystal Ballroom | Official calendar and event pages | The host sometimes serves a captcha. That run is logged as blocked and retried at the next scheduled refresh. G2G and Ticketmaster also cover this venue. |
+| Bowery Presents (The Sinclair, etc.) | Public AEG event feed | Includes real announcement dates. |
+| Ticketmaster Discovery API | Official API (your key) | Covers Brighton Music Hall, Paradise, Crossroads and MassConcerts. |
+| Any page with schema.org events | JSON-LD | Configured with the `generic_jsonld_pages` setting. |
+| MusicBrainz and Last.fm | Official APIs | Artist identity, tags and similar artists. |
+
+Investigated but **not automated** (listed in the app with the reasons):
+
+- Tixr, because of DataDome bot protection;
+- the Instagram website;
+- the Crossroads site and The Sinclair's site, which are blocked, but their listings come through Ticketmaster and the AEG feed;
+- Bandcamp, Songkick, Bandsintown, DICE and Eventbrite.
+
+The deduplication rules:
+
+- Listings from different sources merge into one canonical event, and every source URL and per-performer evidence is kept.
+- A show missing from one source is **not** treated as removed. It is flagged and kept.
+- Lineup changes, reschedules and cancellations are logged in each event's timeline.
+
+## Ground rules built into the app
+
+- It never invents Instagram handles, email addresses, audience figures or relationships.
+- Every contact records where it came from and when it was checked. Historic contacts are kept but never suggested.
+- Drafts use only facts from the Viruette profile. Edit the profile, and the drafts change with it.
+- Missing information never counts as good or bad. Unknowns go to *investigate* and the Review Queue.
+- Moonshot routing recommends **one** contact route at a time.
+- On the Radar labels tour gaps as speculation, never as bookings.
+- Manual overrides are labelled everywhere they appear and logged.
+
+## Project layout
+
+```
+server/
+  index.js        HTTP server, sign-in, static files, scheduler
+  api.js          JSON API
+  pipeline.js     refresh: sources → events → research → classify → score
+  sources/        one adapter per source
+  events.js       canonical events, dedupe, change log
+  lineup.js       lineup parsing
+  artists.js      artist identity, locality evidence, MusicBrainz / Last.fm
+  classify.js     eligibility rules (Main) and bill classes (Moonshots)
+  scoring.js      explainable scores
+  outreach.js     routing and drafts
+  instagram.js    Graph API scan, pasted posts and posters
+  radar.js        tour gaps and the watchlist
+  ai.js           optional Claude helpers
+  seed/           initial research data (venues, contacts, band, references)
+web/              the app (no build step)
+test/             node:test suite
+```

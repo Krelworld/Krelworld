@@ -1,0 +1,23 @@
+{
+  "name": "support-slot",
+  "version": "1.0.0",
+  "description": "Support Slot — private booking intelligence for Viruette",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --no-warnings server/index.js",
+    "refresh": "node --no-warnings server/cli.js refresh",
+    "seed": "node --no-warnings server/cli.js seed",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "cheerio": "^1.2.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}

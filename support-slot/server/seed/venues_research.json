@@ -1,0 +1,1029 @@
+{
+  "generated": "2026-12-06",
+  "venues": [
+    {
+      "name": "Crystal Ballroom at Somerville Theatre",
+      "neighbourhood": "Davis Square, Somerville",
+      "address": "55 Davis Square (Hobbs Building, 2nd floor), Somerville, MA 02144",
+      "official_website": "https://www.crystalballroomboston.com/",
+      "calendar_url": "https://www.crystalballroomboston.com/events/",
+      "capacity": {
+        "value": "500 (standing); ~240 with cabaret tables",
+        "sources": [
+          "https://www.crystalballroomboston.com/",
+          "https://vanyaland.com/2021/08/31/crystal-ballroom-at-somerville-theatre-opens-this-october/"
+        ]
+      },
+      "ticketing": [
+        "Ticketmaster (FAQ: 'Online ticket sales are usually done through Ticketmaster'); no-fee in person at Crystal Ballroom / Somerville Theatre box office"
+      ],
+      "ticketing_source": "https://www.crystalballroomboston.com/faqs/",
+      "promoters": "No single in-house booker for concerts; rotating outside promoters. 2021 launch coverage named Crossroads Presents, Bowery Boston, MassConcerts, Global Arts Live, Covering New England 'and others'. Current (Dec 2026) listings show Global Arts Live, Vivo Performing Arts, THE FEMMES and others presenting. Get To The Gig Boston lists it on its venues page.",
+      "promoters_sources": [
+        "https://vanyaland.com/2021/08/31/crystal-ballroom-at-somerville-theatre-opens-this-october/",
+        "https://www.crystalballroomboston.com/events/",
+        "https://www.get2thegigbos.com/venues"
+      ],
+      "instagram": "@crystalballroomsomerville",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://www.crystalballroomboston.com/",
+      "booking_contact": "No public artist-booking route. Contact page: 'For rental inquiries please contact: Ian Judge – Creative Director: ijudge@csbtheatres.com'. Venue phone 617-245-2900; ADA/ballroom: ballroom@csbtheatres.com, (617) 625-4088. Practical route for a band: pitch the outside promoters who rent/present in the room (e.g. Get To The Gig Boston).",
+      "booking_contact_source": "https://www.crystalballroomboston.com/contact-us/",
+      "rooms": [
+        "Crystal Ballroom (single room; sister to Somerville Theatre cinemas/main hall)"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Sonia",
+      "neighbourhood": "Central Square, Cambridge",
+      "address": "10 Brookline St, Cambridge, MA 02139 (Middle East complex; also the complex box office)",
+      "official_website": "https://mideastclub.com/sonia/",
+      "calendar_url": "https://mideastclub.com/sonia/",
+      "capacity": {
+        "value": "350 (contact page 'Room Capacity – 350'; tech spec 'Room Cap: 350')",
+        "sources": [
+          "https://mideastclub.com/contact/",
+          "https://drive.google.com/file/d/1e52NmuFFgM6EdO2-9R2Z87wDRAMMVotJ/view"
+        ]
+      },
+      "ticketing": [
+        "TicketWeb",
+        "Middle East box office (10 Brookline St)"
+      ],
+      "ticketing_source": "https://mideastclub.com/faq/",
+      "promoters": "Booked in-house by The Middle East (listings say 'The Middle East presents'); outside promoters occasionally (e.g. Grayskull Booking, Somergloom).",
+      "promoters_sources": [
+        "https://mideastclub.com/sonia/",
+        "https://mideastclub.com/upstairs/"
+      ],
+      "instagram": "@mideastclub (shared Middle East account; no Sonia-specific handle linked)",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://mideastclub.com/",
+      "booking_contact": "Same as Middle East: bookers Aaron (aaron@mideastclub.com) and Kerry (kerryq@mideastclub.com) cover Downstairs, Sonia and Upstairs; 'General & First Time Inquiries: CLICK HERE' (Google Form https://docs.google.com/forms/d/e/1FAIpQLScK8mmPDmbi9ctzbvIy3DHnNcW8qQFGoZ0yJEIRej3mwNPW1g/viewform); 'Booking Voicemail: 617-864-3278 Extension 106'. FAQ: 'Please go to the contact section of the site and email the appropriate booking agent.' / 'Please no CD submissions, they will be lost.'",
+      "booking_contact_source": "https://mideastclub.com/contact/",
+      "rooms": [
+        "Sonia (part of Middle East complex)"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Middle East Upstairs",
+      "neighbourhood": "Central Square, Cambridge",
+      "address": "472-480 Massachusetts Ave, Cambridge, MA 02139",
+      "official_website": "https://mideastclub.com/upstairs/",
+      "calendar_url": "https://mideastclub.com/upstairs/ (all rooms: https://mideastclub.com/calendar/)",
+      "capacity": {
+        "value": "194 per contact page; 175 per Upstairs tech spec ('Room Cap: 175')",
+        "sources": [
+          "https://mideastclub.com/contact/",
+          "https://drive.google.com/file/d/12Nh7-cwNQb8X8SOzjJNZYqhnAnHFqYIN/view"
+        ]
+      },
+      "ticketing": [
+        "TicketWeb",
+        "Middle East box office"
+      ],
+      "ticketing_source": "https://mideastclub.com/faq/",
+      "promoters": "In-house 'The Middle East presents'; some third-party promoters (e.g. The Cultural Collective, Somergloom & Grayskull Booking in Dec 2026 listings).",
+      "promoters_sources": [
+        "https://mideastclub.com/upstairs/"
+      ],
+      "instagram": "@mideastclub",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://mideastclub.com/",
+      "booking_contact": "Aaron (aaron@mideastclub.com) / Kerry (kerryq@mideastclub.com); Google Form for first-time inquiries; booking voicemail 617-864-3278 x106.",
+      "booking_contact_source": "https://mideastclub.com/contact/",
+      "rooms": [
+        "Upstairs",
+        "(complex also has Downstairs, Sonia, ZuZu, Corner/Bakery)"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Middle East Downstairs",
+      "neighbourhood": "Central Square, Cambridge",
+      "address": "472-480 Massachusetts Ave, Cambridge, MA 02139 (basement)",
+      "official_website": "https://mideastclub.com/downstairs/",
+      "calendar_url": "https://mideastclub.com/downstairs/",
+      "capacity": {
+        "value": "575 per contact page; 550 per Downstairs tech spec ('Room Cap: 550')",
+        "sources": [
+          "https://mideastclub.com/contact/",
+          "https://drive.google.com/file/d/12eOGu1BgJdovnIvQQ-4j6kq5w0QGP_LQ/view"
+        ]
+      },
+      "ticketing": [
+        "TicketWeb",
+        "Middle East box office"
+      ],
+      "ticketing_source": "https://mideastclub.com/faq/",
+      "promoters": "In-house 'The Middle East presents' plus outside promoters (Dec 2026 listings: Valley Meade Productions, Grayskull Booking, Blisspop).",
+      "promoters_sources": [
+        "https://mideastclub.com/downstairs/"
+      ],
+      "instagram": "@mideastclub",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://mideastclub.com/",
+      "booking_contact": "Aaron (aaron@mideastclub.com) / Kerry (kerryq@mideastclub.com); Google Form; voicemail 617-864-3278 x106.",
+      "booking_contact_source": "https://mideastclub.com/contact/",
+      "rooms": [
+        "Downstairs"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "The Rockwell",
+      "neighbourhood": "Davis Square, Somerville",
+      "address": "255 Elm Street (basement, beside Saloon), Somerville, MA 02144",
+      "official_website": "https://therockwell.org/",
+      "calendar_url": "https://therockwell.org/calendar/ (iCal: https://therockwell.org/calendar/?ical=1)",
+      "capacity": {
+        "value": "200 ('a 200-capacity black-box theater'); 145 fixed seats, centre opened for standing concerts",
+        "sources": [
+          "https://therockwell.org/",
+          "https://therockwell.org/contact-us/"
+        ]
+      },
+      "ticketing": [
+        "OpenDate",
+        "SeeTickets",
+        "Eventbrite (occasionally)"
+      ],
+      "ticketing_source": "https://therockwell.org/contact-us/ ('We use OpenDate, SeeTickets, and occasionally Eventbrite.')",
+      "promoters": "In-house programming (comedy/theatre/music); some music via outside promoters - Get To The Gig Boston lists it as a venue (2023 interview and venues page).",
+      "promoters_sources": [
+        "https://therockwell.org/who-we-are/",
+        "https://www.get2thegigbos.com/venues",
+        "https://everydejavu.com/blog/interview-with-alex-pickert-boston-is-on-top/"
+      ],
+      "instagram": "@rockwellthtr",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://therockwell.org/",
+      "booking_contact": "'FOR ARTISTS: Please submit via our booking form' (Airtable: https://airtable.com/app6Flk2CL8LnxvIC/pagcHIdQZ5DMSO2Pl/form) - fields include show name, genre, preferred dates, Spotify link, one live-performance link, performance history. 'We respond within 2 weeks if we are moving forward. Unfortunately, we cannot respond to everyone...' General: info@therockwell.org.",
+      "booking_contact_source": "https://therockwell.org/artist-booking/",
+      "rooms": [
+        "Single black-box theatre (adjacent bar Saloon hosts open mic)"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Deep Cuts",
+      "neighbourhood": "Medford Square, Medford",
+      "address": "21 Main St, Medford, MA 02155",
+      "official_website": "https://www.deepcuts.rocks/",
+      "calendar_url": "https://www.deepcuts.rocks/events",
+      "capacity": {
+        "value": "240",
+        "sources": [
+          "https://vanyaland.com/2023/04/26/deep-cuts-unveils-new-mid-size-music-venue-in-medford-square/"
+        ]
+      },
+      "ticketing": [
+        "DICE (per third-party listing; not verified on official site, which is JS-rendered)"
+      ],
+      "ticketing_source": "https://dice.fm/venue/deep-cuts-nd6q (venue page exists; Songkick listing for 22 Jul 2026 show cites DICE)",
+      "promoters": "In-house: owner/co-founder Ian McGregor is talent buyer (Vanyaland update 1/3/25) via his promotions outfit Eye Design. At 2023 opening, booking was by Get To The Gig Boston (Alex Pickert, Jordan Prange).",
+      "promoters_sources": [
+        "https://vanyaland.com/2023/04/26/deep-cuts-unveils-new-mid-size-music-venue-in-medford-square/",
+        "https://vanyaland.com/?p=10040272"
+      ],
+      "instagram": "@deepcutsrocks",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://www.deepcuts.rocks/ (site social config: instagram 'deepcutsrocks', email 'showlove@deepcuts.rocks')",
+      "booking_contact": "No booking policy text retrievable (site is JS-rendered). Only published email: showlove@deepcuts.rocks (site's general/social email). Phone (781) 219-3815 per Songkick (unverified). Ignore '555' numbers on consequence.net.",
+      "booking_contact_source": "https://www.deepcuts.rocks/",
+      "rooms": [
+        "Live room (plus brewery/eatery)"
+      ],
+      "notes": "Won Boston Music Awards 2025 'Music Venue of the Year (Under 250 capacity)'.",
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Arts at the Armory",
+      "neighbourhood": "Spring Hill / Highland Ave, Somerville",
+      "address": "191 Highland Avenue, #1C, Somerville, MA 02143",
+      "official_website": "https://artsatthearmory.org/",
+      "calendar_url": "https://artsatthearmory.org/upcoming-events/",
+      "capacity": {
+        "value": "Performance Hall 395; Mezzanine 100; ROOTED Café 52",
+        "sources": [
+          "https://artsatthearmory.org/venue-rental/rental-faqs/"
+        ]
+      },
+      "ticketing": [
+        "Varies by outside promoter (e.g. Eventbrite, others)",
+        "Own Spotlight Series via Eventbrite"
+      ],
+      "ticketing_source": "https://artsatthearmory.org/frequently-asked-questions/",
+      "promoters": "Non-profit rental venue; shows brought in by outside organisations. FAQ: 'Get to the Gig Boston / MassConcerts usually host \"standing room only\" events at our venue.' Dec 2026 listings also include The Bowery Presents and 24 Hour Concerts presentations; own Spotlight Series.",
+      "promoters_sources": [
+        "https://artsatthearmory.org/frequently-asked-questions/",
+        "https://artsatthearmory.org/"
+      ],
+      "instagram": "@artsatthearmory",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://artsatthearmory.org/",
+      "booking_contact": "Rental model: 'Fill out the Booking Inquiry Form to learn more about reserving the Performance Hall or ROOTED Café!' (https://artsatthearmory.org/venue-rental/event-contact-form/). Subsidised rental for public arts events via Performance Opportunity Program (POP). Booking Coordinator: events@artsatthearmory.org; general info@artsatthearmory.org, (617) 718-2191.",
+      "booking_contact_source": "https://artsatthearmory.org/venue-rental/public-events/",
+      "rooms": [
+        "Performance Hall",
+        "Mezzanine",
+        "ROOTED Armory Café"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Red Room at Cafe 939 (Berklee)",
+      "neighbourhood": "Back Bay, Boston",
+      "address": "939 Boylston Street, Boston, MA 02115",
+      "official_website": "https://www.berklee.edu/cafe939",
+      "calendar_url": "https://www.berklee.edu/red-room-cafe-939/calendar",
+      "capacity": {
+        "value": "200 standing; all-ages; alcohol-free",
+        "sources": [
+          "https://www.berklee.edu/red-room-cafe-939/about",
+          "https://www.berklee.edu/red-room-cafe-939/booking-and-rental"
+        ]
+      },
+      "ticketing": [
+        "Etix",
+        "Berklee box office (136 Massachusetts Ave)"
+      ],
+      "ticketing_source": "https://www.etix.com/ticket/v/11889/the-red-room-at-cafe-939 (linked as 'Buy Tickets' from official page)",
+      "promoters": "Berklee in-house talent buying with student staff; Fresh Prospects series curated by students; occasional outside promoters (2019: Crossroads 'occasional shows' at Café 939).",
+      "promoters_sources": [
+        "https://www.berklee.edu/red-room-cafe-939/about",
+        "https://vanyaland.com/2019/02/12/live-nation-expands-booking-restructures-boston-venue-talent-buyer-team/"
+      ],
+      "instagram": null,
+      "instagram_verified_on_official_site": false,
+      "instagram_source": "Official pages only link @berkleecollege; no Red Room-specific handle verified.",
+      "booking_contact": "'Send a brief email to 939booking@berklee.edu with the subject line as follows: name of act/requested dates. Include your social media or website links and anticipated draw.' Books 'a minimum of three months in advance'; 'no more than two booking inquiries per band'; email only, no phone/walk-ins. Radius clause: no show within 40 miles 3 weeks before / 2 weeks after. Fresh Prospects (free local/Berklee showcase) has a separate application. Rentals: bpc@berklee.edu.",
+      "booking_contact_source": "https://www.berklee.edu/red-room-cafe-939/booking-and-rental",
+      "rooms": [
+        "Red Room"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Brighton Music Hall",
+      "neighbourhood": "Allston",
+      "address": "158 Brighton Avenue, Boston (Allston), MA 02134",
+      "official_website": "https://crossroadspresents.com/pages/brighton-music-hall-inner",
+      "calendar_url": "https://crossroadspresents.com/pages/brighton-music-hall",
+      "capacity": {
+        "value": "500 general admission",
+        "sources": [
+          "https://crossroadspresents.com/pages/brighton-music-hall-inner"
+        ]
+      },
+      "ticketing": [
+        "Ticketmaster",
+        "Paradise Rock Club box office (M-F 12-6pm) / show-night box office"
+      ],
+      "ticketing_source": "https://crossroadspresents.com/pages/brighton-music-hall-inner",
+      "promoters": "Crossroads Presents (Live Nation / Don Law joint venture) exclusively.",
+      "promoters_sources": [
+        "https://crossroadspresents.com/pages/brighton-music-hall-inner"
+      ],
+      "instagram": "@brighton_music",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://crossroadspresents.com/pages/brighton-music-hall-inner",
+      "booking_contact": "'Booking is handled by Crossroads Presents at 617-547-0620.' Not open to outside promoters. No booking email published. Private events: BostonEvents@livenation.com.",
+      "booking_contact_source": "https://crossroadspresents.com/pages/brighton-music-hall-inner",
+      "rooms": [
+        "Single room"
+      ],
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "The Sinclair",
+      "neighbourhood": "Harvard Square, Cambridge",
+      "address": "52 Church Street, Cambridge, MA 02138",
+      "official_website": "https://www.sinclaircambridge.com/",
+      "calendar_url": "https://www.sinclaircambridge.com/events (RSS: /events/rss)",
+      "capacity": {
+        "value": "~525 standing (not stated on official site)",
+        "sources": [
+          "https://blog.thephoenix.com/BLOGS/onthedownload/archive/2012/09/04/bowery-announces-the-sinclair-harvard-square-s-525-person-rock-club-104-seat-michael-schlow-restaurant.aspx",
+          "https://www.uniquevenues.com/venue/The-Sinclair-Cambridge/ (search snippet; page 403 to fetch)"
+        ]
+      },
+      "ticketing": [
+        "AXS",
+        "No-fee box office (Fridays 12-6pm and show nights)"
+      ],
+      "ticketing_source": "https://www.sinclaircambridge.com/more-info/frequently-asked-questions",
+      "promoters": "Bowery Boston (The Bowery Presents / AEG Presents).",
+      "promoters_sources": [
+        "https://bowerypresents.com/the-sinclair/",
+        "https://www.sinclaircambridge.com/"
+      ],
+      "instagram": "@thesinclair",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://www.sinclaircambridge.com/",
+      "booking_contact": "FAQ 'CAN I BOOK MY BAND AT THE SINCLAIR?': 'The vast majority of the acts that play here select their own support acts and bring them on tour with them. We rarely have the opportunity to add other bands to the bill. But feel free to email info@boweryboston.com with information about your band (links to music, press clips, where else they've played in Boston, etc) because you never know!' Private events via form at https://www.sinclaircambridge.com/private-events.",
+      "booking_contact_source": "https://www.sinclaircambridge.com/more-info/frequently-asked-questions",
+      "rooms": [
+        "Music hall (with mezzanine)",
+        "Restaurant (separate)"
+      ],
+      "notes": "Won Boston Music Awards 2025 'Music Venue of the Year (250+ capacity)'.",
+      "accessed": "2026-12-06"
+    },
+    {
+      "name": "Paradise Rock Club",
+      "neighbourhood": "Commonwealth Ave / BU, Boston",
+      "address": "967 Commonwealth Avenue, Boston, MA 02215",
+      "official_website": "https://paradiserockclub.net/pages/paradise-rock-club",
+      "calendar_url": "https://paradiserockclub.net/pages/events",
+      "capacity": {
+        "value": "933 general admission (booking section); About section: opened at 850, +100 after 2010 renovation. Above the 100-600 target range.",
+        "sources": [
+          "https://crossroadspresents.com/pages/paradise-rock-club-inner"
+        ]
+      },
+      "ticketing": [
+        "Ticketmaster",
+        "Box office M-F 12-6pm"
+      ],
+      "ticketing_source": "https://crossroadspresents.com/pages/paradise-rock-club-inner",
+      "promoters": "Crossroads Presents exclusively.",
+      "promoters_sources": [
+        "https://crossroadspresents.com/pages/paradise-rock-club-inner"
+      ],
+      "instagram": "@paradiserockclub",
+      "instagram_verified_on_official_site": true,
+      "instagram_source": "https://paradiserockclub.net/pages/paradise-rock-club",
+      "booking_contact": "'Booking is handled by Crossroads Presents at 617-547-0620.' 'The Paradise is not open to outside promoters and all concerts are booked exclusively through Crossroads Presents.' Private events: BostonEvents@livenation.com.",
+      "booking_contact_source": "https://crossroadspresents.com/pages/paradise-rock-club-inner",
+      "rooms": [
+        "Single room"
+      ],
+      "accessed": "2026-12-06"
+    }
+  ],
+  "booking_verifications": [
+    {
+      "claim": "Brighton Music Hall booking = Crossroads Presents, tel 617-547-0620",
+      "status": "CONFIRMED",
+      "source": "https://crossroadspresents.com/pages/brighton-music-hall-inner",
+      "accessed": "2026-12-06",
+      "exact_wording": [
+        "Booking is handled by Crossroads Presents at 617-547-0620.",
+        "Brighton Music Hall is not open to outside promoters and all concerts are booked exclusively through Crossroads Presents.",
+        "a general admission 500 capacity venue that primarily books national touring acts"
+      ],
+      "paraphrased_rest": "Support slots rarely possible (tours arrive as packages; ask the touring band). Headliners should have built a Boston following able to sell out rooms like Middle East Downstairs; 'we will research your band'. Responses may take time. No booking email published."
+    },
+    {
+      "claim": "Paradise Rock Club booking = Crossroads Presents, tel 617-547-0620",
+      "status": "CONFIRMED",
+      "source": "https://crossroadspresents.com/pages/paradise-rock-club-inner",
+      "accessed": "2026-12-06",
+      "exact_wording": [
+        "The Paradise Rock Club is a general admission 933 capacity venue that primarily books national touring acts and large local bands.",
+        "All bands at this level come as packages so if you are looking to support a show please understand that most likely the tour won’t let us add anyone.",
+        "This is the case 99% of the time so contact the band playing and ask if they would like an additional support band and you may have better luck.",
+        "For headlining the Paradise Rock Club, the act should have played the Boston market and developed a following large enough to have sold out venues like the Brighton Music Hall, Middle East Downstairs, etc.",
+        "If you have not played larger venues, you should start at the appropriate level club and work your way up developing your fan base along the way.",
+        "Also, please understand we will research your band so please be honest.",
+        "Booking is handled by Crossroads Presents at 617-547-0620.",
+        "The Paradise is not open to outside promoters and all concerts are booked exclusively through Crossroads Presents."
+      ],
+      "note": "The paradiserockclub.net landing page itself carries no booking text; wording is on the Crossroads 'inner' page."
+    },
+    {
+      "claim": "The Sinclair = Bowery Boston; submissions info@boweryboston.com",
+      "status": "CONFIRMED",
+      "source": "https://www.sinclaircambridge.com/more-info/frequently-asked-questions",
+      "accessed": "2026-12-06",
+      "exact_wording": [
+        "CAN I BOOK MY BAND AT THE SINCLAIR?",
+        "The vast majority of the acts that play here select their own support acts and bring them on tour with them. We rarely have the opportunity to add other bands to the bill. But feel free to email info@boweryboston.com with information about your band (links to music, press clips, where else they've played in Boston, etc) because you never know!"
+      ],
+      "related": "Bowery Presents company-wide FAQ separately says: 'Booking requests are not accepted by phone or at the club.' / 'Please contact bookinginquiries@bowerypresents.com.' / 'Band name AND desired venue in subject line' / 'We usually book about one to four months in advance' / 'Please allow four to six weeks before following up with an email.' (https://www.bowerypresents.com/faqs/). The bowerypresents.com/the-sinclair/ page has no booking text (only rental links and bowerypartnerships@bowerypresents.com)."
+    }
+  ],
+  "talent_buyers": [
+    {
+      "name": "Justine Faucher",
+      "title": "Talent Buyer",
+      "organisation": "Live Nation Entertainment (Boston) - i.e. Live Nation New England / Crossroads Presents",
+      "role_type": "talent_buyer",
+      "venues": "Not publicly specified",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://www.linkedin.com/in/justine-faucher/",
+          "date": "undated (search snippet: 'Talent Buyer at Live Nation Entertainment', Location Boston)"
+        },
+        {
+          "url": "https://bostonmusicawards.com/bma/boston-music-awards-2025/",
+          "date": "2025-12 (Talent Buyer of the Year winner)"
+        }
+      ],
+      "confidence": "medium",
+      "note": "Which Crossroads rooms she buys for is not published."
+    },
+    {
+      "name": "Ryan Vangel",
+      "title": "VP of Talent Booking (2019 title)",
+      "organisation": "Live Nation New England",
+      "role_type": "talent_buyer (senior; arenas/stadiums in 2019)",
+      "venues": "2019: Fenway Park, Rockland Trust Bank Pavilion, DCU Center, TD Garden, Gillette Stadium",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://vanyaland.com/2019/02/12/live-nation-expands-booking-restructures-boston-venue-talent-buyer-team/",
+          "date": "2019-02-12"
+        },
+        {
+          "url": "https://vanyaland.com/2025/10/17/boston-music-awards-2025-here-is-the-full-list-of-nominees/",
+          "date": "2025-10-17 (Talent Buyer of the Year nominee)"
+        }
+      ],
+      "confidence": "low-medium (current title unverified)",
+      "note": "Not a club-level buyer as of 2019."
+    },
+    {
+      "name": "Don Law",
+      "title": "President, Live Nation New England and Crossroads Presents (2019)",
+      "organisation": "Crossroads Presents / Live Nation New England",
+      "role_type": "executive",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://vanyaland.com/2019/02/12/live-nation-expands-booking-restructures-boston-venue-talent-buyer-team/",
+          "date": "2019-02-12"
+        }
+      ],
+      "confidence": "low (2019 source)"
+    },
+    {
+      "name": "Kegan Harrington",
+      "title": "Talent Buyer (2019)",
+      "organisation": "Live Nation New England",
+      "role_type": "talent_buyer",
+      "venues": "2019: Agganis, Tsongas, Boch Center, Boston Opera House, shared HOB/Orpheum. Undated directory lists him as Paradise primary contact.",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://vanyaland.com/2019/02/12/live-nation-expands-booking-restructures-boston-venue-talent-buyer-team/",
+          "date": "2019-02-12"
+        },
+        {
+          "url": "https://artistandfan.com/venues/venues/view/paradise-rock-club",
+          "date": "undated"
+        }
+      ],
+      "confidence": "low (no current confirmation found)"
+    },
+    {
+      "name": "Dustin Labbe",
+      "title": "FORMER Brighton Music Hall talent buyer; now SVP Talent Booking (Northeast), Peachtree Entertainment",
+      "organisation": "formerly Crossroads Presents / Live Nation Boston",
+      "role_type": "former_talent_buyer",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://vanyaland.com/2019/02/12/live-nation-expands-booking-restructures-boston-venue-talent-buyer-team/",
+          "date": "2019-02-12"
+        },
+        {
+          "url": "https://musicrow.com/2025/01/dustin-labbe-joins-peachtree-entertainment/",
+          "date": "2025-01"
+        }
+      ],
+      "confidence": "high that he has LEFT Crossroads",
+      "note": "Do not target as Brighton buyer."
+    },
+    {
+      "name": "Lance Tobin",
+      "title": "FORMER Paradise Rock Club talent buyer (2019); later VP of Booking, Al Dana Amphitheatre (Bahrain) per undated profile",
+      "organisation": "formerly Live Nation New England / Crossroads",
+      "role_type": "former_talent_buyer",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://vanyaland.com/2019/02/12/live-nation-expands-booking-restructures-boston-venue-talent-buyer-team/",
+          "date": "2019-02-12"
+        },
+        {
+          "url": "https://sxswlondon.com/partners/lance-tobin-217cafc6",
+          "date": "undated"
+        }
+      ],
+      "confidence": "medium that he has left"
+    },
+    {
+      "name": "Bill Guerra",
+      "title": "Operations Manager",
+      "organisation": "Crossroads Presents (Paradise / Brighton Music Hall)",
+      "role_type": "venue_manager (not booking)",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://crossroadspresents.com/pages/paradise-rock-club-inner",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "(generic) Crossroads Presents private events",
+      "title": "Private/special events",
+      "organisation": "Live Nation / Crossroads",
+      "role_type": "private_events",
+      "email": "BostonEvents@livenation.com",
+      "sources": [
+        {
+          "url": "https://crossroadspresents.com/pages/brighton-music-hall-inner",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Josh Bhatti",
+      "title": "Senior Vice President; leads The Bowery Presents' New England regional business (run as standalone regional promoter)",
+      "organisation": "Bowery Boston / The Bowery Presents",
+      "role_type": "talent_buyer / regional head",
+      "venues": "The Sinclair, Royale, Roadrunner (Bowery Boston rooms)",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://news.pollstar.com/2026/10/07/jim-glancy-john-moore-step-away-from-the-bowery-presents-as-4-execs-elevated-to-leadership-roles/",
+          "date": "2026-10-07"
+        },
+        {
+          "url": "https://blog.sonicbids.com/how-to-book-gigs-in-boston-according-to-a-bowery-boston-talent-buyer",
+          "date": "2015-04-29 (as 'talent buyer for Bowery Boston')"
+        }
+      ],
+      "confidence": "high (role), no personal email published - use info@boweryboston.com / bookinginquiries@bowerypresents.com"
+    },
+    {
+      "name": "Josh Smith",
+      "title": "Talent Buyer (self-described on X); Boston Music Awards Talent Buyer nominee 2024 & 2025",
+      "organisation": "UNVERIFIED - possibly Bowery Boston",
+      "role_type": "talent_buyer (affiliation unconfirmed)",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://x.com/joshsmithboston",
+          "date": "undated"
+        },
+        {
+          "url": "https://vanyaland.com/2025/10/17/boston-music-awards-2025-here-is-the-full-list-of-nominees/",
+          "date": "2025-10-17"
+        }
+      ],
+      "confidence": "low",
+      "note": "A LinkedIn 'Josh Smith - The Bowery Presents' profile describes venue design/construction work, so may be a different person. Do not treat as confirmed Bowery buyer."
+    },
+    {
+      "name": "Aaron Gray",
+      "title": "Talent buyer / booker - Downstairs, Sonia, Upstairs",
+      "organisation": "The Middle East Restaurant & Nightclub (also runs Grayskull Booking)",
+      "role_type": "talent_buyer",
+      "email": "aaron@mideastclub.com",
+      "email_note": "Current contact page lists 'Aaron –' with aaron@mideastclub.com (Cloudflare-obfuscated on page, rendered to visitors). Older official contact page (mideastoffers.com/contact) lists 'Aaron Gray – aarong@mideastclub.com'. Use the current one.",
+      "sources": [
+        {
+          "url": "https://mideastclub.com/contact/",
+          "date": "accessed 2026-12-06"
+        },
+        {
+          "url": "https://www.mideastoffers.com/contact/",
+          "date": "older version, undated"
+        },
+        {
+          "url": "https://huntnewsnu.com/74811/lifestyle/how-middle-east-became-talked-about-music-venue/",
+          "date": "2024-01-23 ('a talent buyer at The Middle East')"
+        },
+        {
+          "url": "https://bostonhassle.com/an-interview-w-grayskull-bookings-aaron-gray/",
+          "date": "older"
+        }
+      ],
+      "confidence": "high (role); surname inferred from older official page + press"
+    },
+    {
+      "name": "Kerry Quirk",
+      "title": "Booker - Downstairs, Sonia, Upstairs",
+      "organisation": "The Middle East",
+      "role_type": "talent_buyer",
+      "email": "kerryq@mideastclub.com",
+      "sources": [
+        {
+          "url": "https://mideastclub.com/contact/",
+          "date": "accessed 2026-12-06 (first name 'Kerry' only)"
+        },
+        {
+          "url": "https://www.mideastoffers.com/contact/",
+          "date": "older version, gives full name"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Max (surname not published)",
+      "title": "ZUZU! & Corner booking",
+      "organisation": "The Middle East",
+      "role_type": "talent_buyer (small rooms 50-100)",
+      "email": "max@mideastclub.com",
+      "sources": [
+        {
+          "url": "https://mideastclub.com/contact/",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Clay (Fernald per Boston Voyager interview)",
+      "title": "Press Inquiries & Marketing",
+      "organisation": "The Middle East",
+      "role_type": "marketing/press (not booking)",
+      "email": "clay@mideastclub.com (also publicity@mideastclub.com)",
+      "sources": [
+        {
+          "url": "https://mideastclub.com/contact/",
+          "date": "accessed 2026-12-06"
+        },
+        {
+          "url": "https://bostonvoyager.com/interview/meet-clay-fernald-middle-east-restaurant-nightclub-cambridge/",
+          "date": "undated"
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "name": "Nabil Sater",
+      "title": "Restaurant Manager & Operations",
+      "organisation": "The Middle East",
+      "role_type": "venue_manager",
+      "email": "nabil@mideastclub.com",
+      "sources": [
+        {
+          "url": "https://mideastclub.com/contact/",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Ian Judge",
+      "title": "Creative Director (Somerville Theatre / Crystal Ballroom)",
+      "organisation": "Somerville Theatre (csbtheatres.com)",
+      "role_type": "venue programming / rentals",
+      "email": "ijudge@csbtheatres.com (published 'For rental inquiries')",
+      "sources": [
+        {
+          "url": "https://www.crystalballroomboston.com/contact-us/",
+          "date": "accessed 2026-12-06"
+        },
+        {
+          "url": "https://vanyaland.com/2021/08/31/crystal-ballroom-at-somerville-theatre-opens-this-october/",
+          "date": "2021-08-31"
+        }
+      ],
+      "confidence": "high",
+      "note": "Concerts are mostly presented by outside promoters; Judge is the rental/hold contact."
+    },
+    {
+      "name": "Sophie McMinn",
+      "title": "Booking & Media Manager (bio text says 'Booking & Media Assistant')",
+      "organisation": "The Rockwell",
+      "role_type": "talent_buyer/booking",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://therockwell.org/who-we-are/",
+          "date": "page modified 2026-10-05"
+        }
+      ],
+      "confidence": "high",
+      "note": "Submissions via Airtable form only; general info@therockwell.org."
+    },
+    {
+      "name": "Deby Xiadani",
+      "title": "Artistic Director & General Manager",
+      "organisation": "The Rockwell",
+      "role_type": "venue_manager/artistic director",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://therockwell.org/who-we-are/",
+          "date": "page modified 2026-10-05"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Ian McGregor",
+      "title": "Owner/co-founder and talent buyer (Eye Design)",
+      "organisation": "Deep Cuts / Eye Design",
+      "role_type": "talent_buyer",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://vanyaland.com/2023/04/26/deep-cuts-unveils-new-mid-size-music-venue-in-medford-square/",
+          "date": "update dated 2025-01-03: 'Owner and co-founder Ian McGregor now serves as Deep Cuts' talent buyer.'"
+        },
+        {
+          "url": "https://vanyaland.com/?p=10040272",
+          "date": "2024-12-11"
+        }
+      ],
+      "confidence": "high",
+      "note": "No personal email published; venue email showlove@deepcuts.rocks."
+    },
+    {
+      "name": "Chloé Cunha",
+      "title": "Booking Coordinator (venue rental)",
+      "organisation": "Arts at the Armory",
+      "role_type": "venue rental booking (not a talent buyer)",
+      "email": "events@artsatthearmory.org",
+      "sources": [
+        {
+          "url": "https://artsatthearmory.org/about/people/",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Jess White",
+      "title": "Co-Director / COO",
+      "organisation": "Arts at the Armory",
+      "role_type": "venue_manager",
+      "email": "operations@artsatthearmory.org",
+      "sources": [
+        {
+          "url": "https://artsatthearmory.org/about/people/",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "(generic) Red Room booking",
+      "title": "Booking inbox",
+      "organisation": "Berklee - Red Room at Cafe 939",
+      "role_type": "talent_buyer inbox",
+      "email": "939booking@berklee.edu",
+      "sources": [
+        {
+          "url": "https://www.berklee.edu/red-room-cafe-939/booking-and-rental",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high",
+      "note": "Individual Red Room buyers not named on official pages."
+    },
+    {
+      "name": "Susan Scotti",
+      "title": "Associate Director of Marketing and Communications (Red Room promo contact)",
+      "organisation": "Berklee",
+      "role_type": "marketing (post-confirmation only)",
+      "email": "sscotti@berklee.edu",
+      "sources": [
+        {
+          "url": "https://www.berklee.edu/red-room-cafe-939/booking-and-rental/for-bands",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Alex Pickert",
+      "title": "Owner / Founder",
+      "organisation": "Get To The Gig Boston (NICE, an LLC d/b/a; partnered with MassConcerts since 2023)",
+      "role_type": "promoter/talent_buyer",
+      "email": "alex@get2thegigbos.com",
+      "sources": [
+        {
+          "url": "https://www.get2thegigbos.com/contact",
+          "date": "accessed 2026-12-06"
+        },
+        {
+          "url": "https://everydejavu.com/blog/interview-with-alex-pickert-boston-is-on-top/",
+          "date": "2023-07-18"
+        }
+      ],
+      "confidence": "high",
+      "note": "Former Live Nation New England talent buyer (hired Feb 2019). BMA Talent Buyer nominee 2024/2025."
+    },
+    {
+      "name": "Jordan Prange",
+      "title": "Lead Talent Buyer",
+      "organisation": "Get To The Gig Boston",
+      "role_type": "talent_buyer",
+      "email": "jordan@get2thegigbos.com",
+      "sources": [
+        {
+          "url": "https://www.get2thegigbos.com/contact",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Annabeth Kelly",
+      "title": "Jr. Talent Buyer / Production Manager",
+      "organisation": "Get To The Gig Boston",
+      "role_type": "talent_buyer",
+      "email": "annabeth@get2thegigbos.com",
+      "sources": [
+        {
+          "url": "https://www.get2thegigbos.com/contact",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Jake Regulbuto",
+      "title": "Marketing Manager",
+      "organisation": "Get To The Gig Boston / MassConcerts",
+      "role_type": "marketing",
+      "email": "jake@massconcerts.com",
+      "sources": [
+        {
+          "url": "https://www.get2thegigbos.com/contact",
+          "date": "accessed 2026-12-06"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "name": "Tom Bianchi",
+      "title": "Booking contact for Burren Backroom Series, Americana Sessions, Open Mic; runs 24 Hour Concerts (inferred from email domain + '24 Hour Concerts Presents' listings)",
+      "organisation": "The Burren (Somerville) / 24 Hour Concerts",
+      "role_type": "talent_buyer",
+      "email": "tom@24hourtom.com",
+      "sources": [
+        {
+          "url": "https://www.burren.com/more.html",
+          "date": "accessed 2026-12-06"
+        },
+        {
+          "url": "https://vanyaland.com/2025/10/17/boston-music-awards-2025-here-is-the-full-list-of-nominees/",
+          "date": "2025-10-17 (Talent Buyer nominee; 24 Hour Concerts Promoter nominee)"
+        }
+      ],
+      "confidence": "medium-high"
+    },
+    {
+      "name": "Randi Millman",
+      "title": "Club booker",
+      "organisation": "The Cut (Gloucester)",
+      "role_type": "talent_buyer",
+      "email": null,
+      "sources": [
+        {
+          "url": "https://www.wbur.org/news/2024/01/17/gloucester-music-venue-the-cut-opens-willie-alexander",
+          "date": "2024-01-17"
+        }
+      ],
+      "confidence": "medium (2024 source)"
+    }
+  ],
+  "proposed_venues": [
+    {
+      "name": "Warehouse XI",
+      "location": "11 Sanborn Ct, Somerville (Union Sq area)",
+      "capacity": "up to 150",
+      "capacity_source": "https://www.wxi.space/",
+      "calendar_url": "No public calendar on official site; listings via https://www.songkick.com/venues/3118614-warehouse-xi",
+      "ticketing": "Varies by promoter - AXS venue page (https://www.axs.com/venues/131937/warehouse-xi-somerville-tickets) and Eventbrite seen in listings",
+      "why_fits": "Rentable warehouse room used by Get To The Gig Boston (on its venues page) for touring indie acts (2025-26 listings: Courting, Frances Forever, Gully Boys, Heems). BMA 2025 'Under 250' venue nominee.",
+      "booking_route": "Pitch the presenting promoter (e.g. G2TG); venue itself is a rental: events@WXI.space, 617.448.8490",
+      "sources": [
+        "https://www.wxi.space/",
+        "https://www.get2thegigbos.com/venues",
+        "https://songkick.com/concerts/43314850-gully-boys-at-warehouse-xi"
+      ],
+      "caveat": "Primarily an event-rental space; confirm production/backline per show."
+    },
+    {
+      "name": "Taffeta Music Hall",
+      "location": "Western Avenue Studios, 122 (some listings 110) Western Ave, Lowell",
+      "capacity": "~400 GA (Indie on the Move says 360)",
+      "capacity_source": "https://vanyaland.com/?p=10031577; https://creativeground.org/profile/taffeta-music-hall",
+      "calendar_url": "https://www.taffetamusic.com/shows",
+      "ticketing": "Own site checkout (ticket links on taffetamusic.com; underlying provider not identified)",
+      "why_fits": "Mid-size independent room hosting touring heavy/alt acts (e.g. Eyehategod, War on Women) plus local bills; G2TG lists it as a venue; BMA 2025 '250+' venue nominee.",
+      "booking_route": "Artist submission at https://www.taffetamusic.com/booking ('Once you've completed your submission, you are in our system and on our radar.')",
+      "sources": [
+        "https://www.taffetamusic.com/",
+        "https://www.get2thegigbos.com/venues",
+        "https://vanyaland.com/2025/10/17/boston-music-awards-2025-here-is-the-full-list-of-nominees/"
+      ],
+      "caveat": "~25 mi from Boston; also books tributes/karaoke."
+    },
+    {
+      "name": "Regent Theatre",
+      "location": "7 Medford St, Arlington",
+      "capacity": "about 464 seated",
+      "capacity_source": "https://regenttheatre.com/general-information/",
+      "calendar_url": "https://regenttheatre.com/schedule/",
+      "ticketing": "regenttheatre.csstix.com (own box office system)",
+      "why_fits": "Professionally run historic theatre hosting touring singer-songwriters/indie and rock acts plus rentals; workable for a seated art-rock headline or a rented showcase.",
+      "booking_route": "Rental inquiry form https://regenttheatre.com/theatre-rental ; box.office@regenttheatre.com",
+      "sources": [
+        "https://regenttheatre.com/general-information/"
+      ],
+      "caveat": "Seated room; much programming is rentals/tributes/comedy."
+    },
+    {
+      "name": "The Cut",
+      "location": "177 Main Street, Gloucester",
+      "capacity": "~500 standing / ~300 seated",
+      "capacity_source": "https://www.wbur.org/news/2024/01/17/gloucester-music-venue-the-cut-opens-willie-alexander",
+      "calendar_url": "https://thecutlive.com/pages/events",
+      "ticketing": "Own site (thecutlive.com); OpenDate used for gift cards - underlying ticketer not confirmed",
+      "why_fits": "New (2024) professionally produced North Shore room with national acts (Richard Thompson, Albert Lee) and local rock bills.",
+      "booking_route": "info@thecutlive.com, 978-515-0000; club booker Randi Millman (WBUR 2024)",
+      "sources": [
+        "https://thecutlive.com/",
+        "https://www.wbur.org/news/2024/01/17/gloucester-music-venue-the-cut-opens-willie-alexander"
+      ],
+      "caveat": "~35 mi from Boston; heavy on tributes/classic acts - weaker fit for indie/art-rock."
+    },
+    {
+      "name": "The Burren Backroom",
+      "location": "247 Elm St, Davis Square, Somerville",
+      "capacity": "Not officially published (per-event Groupmuse caps of 100-200 seen; treat as ~150, unverified)",
+      "capacity_source": "https://groupmuse.com/events/4350-the-backroom-s-first-burrenmuse (indirect)",
+      "calendar_url": "https://www.burren.com/music.html",
+      "ticketing": "Varies per show (no ticketing links on official site)",
+      "why_fits": "Long-running, professionally booked back room (Burren Backroom Series, 24 Hour Concerts) with touring roots/Americana and some indie bills; Davis Sq neighbour of The Rockwell and Crystal Ballroom.",
+      "booking_route": "'Burren Backroom Series, Americana Sessions, Open Mic inquiries, contact: Tom Bianchi' (tom@24hourtom.com); other band inquiries: Joanne Conroy (burren@burren.com)",
+      "sources": [
+        "https://www.burren.com/more.html"
+      ],
+      "caveat": "Roots/Celtic lean; capacity unverified."
+    },
+    {
+      "name": "Lizard Lounge",
+      "location": "1667 Massachusetts Ave (basement of Cambridge Common), Cambridge",
+      "capacity": "105",
+      "capacity_source": "https://www.bostonglobe.com/2026/10/30/arts/the-lizard-lounge-cambridge-close-may/ (via search snippet; also Bandsintown)",
+      "calendar_url": "https://lizardloungeclub.com/calendar/",
+      "ticketing": "Eventbrite (https://www.eventbrite.com/o/lizard-lounge-51802757613)",
+      "why_fits": "Respected listening room with touring indie/folk/rock and well-curated local bills since 1997.",
+      "booking_route": "https://lizardloungeclub.com/booking (page timed out on fetch); info@lizardloungeclub.com",
+      "sources": [
+        "https://lizardloungeclub.com/",
+        "https://www.wbur.org/news/2026/10/30/lizard-lounge-cambridge-common-will-close"
+      ],
+      "caveat": "WBUR/Globe (30 Oct 2026): owners plan to close at end of May 2027 - short window. At the low end of size range."
+    },
+    {
+      "name": "The Center for Arts in Natick (TCAN)",
+      "location": "14 Summer St, Natick",
+      "capacity": "270 reserved seats / 350 standing (Artist FAQ); 275 seated (venues page)",
+      "capacity_source": "https://tcan.org/?p=286 ; https://tcan.org/about-us/venues/tcan-mainstage/",
+      "calendar_url": "https://tcan.org/events/",
+      "ticketing": "Own Salesforce-based box office (natickarts.my.salesforce-sites.com)",
+      "why_fits": "Non-profit, professionally run MetroWest room hosting national touring indie/folk/rock acts.",
+      "booking_route": "See TCAN Artist FAQs (https://tcan.org/?p=286) - not retrieved verbatim",
+      "sources": [
+        "http://tcan.org/"
+      ],
+      "caveat": "Suburban (~17 mi), seated-leaning, older audience."
+    },
+    {
+      "name": "Upstairs at the Palladium (Worcester)",
+      "location": "261 Main St, Worcester",
+      "capacity": "~500 (Upstairs room)",
+      "capacity_source": "https://en.wikipedia.com/wiki/Worcester_Palladium",
+      "calendar_url": "https://www.thepalladium.net/calendar",
+      "ticketing": "Tixr ('Powered by TIXR')",
+      "why_fits": "MassConcerts' (G2TG partner) room for touring rock/alt/heavy bills; natural step via the G2TG/MassConcerts relationship.",
+      "booking_route": "'Play The Palladium' page https://www.thepalladium.net/bookings ; info@thepalladium.net",
+      "sources": [
+        "https://www.thepalladium.net/"
+      ],
+      "caveat": "Outside Greater Boston (~40 mi); listed as a regional stretch option."
+    }
+  ],
+  "notes": [
+    "All pages accessed 2026-12-06 unless a different date is given. No emails were guessed; every email listed appears verbatim on the cited page.",
+    "Middle East contact page emails are Cloudflare-obfuscated in HTML (shown as '[email protected]' to scrapers, rendered normally in browsers); decoded values were cross-checked against the raw page and against the tech-spec PDF (box_office@mideastclub.com matches).",
+    "Middle East capacities conflict: contact page 575/350/194 (Downstairs/Sonia/Upstairs) vs tech-spec PDFs 550/350/175.",
+    "Crossroads Presents does not publish individual talent-buyer names on its sites. The most recent named buyer data is 2019 (Vanyaland/Pollstar); two of those buyers (Labbe, Tobin) have since left. Justine Faucher is the most likely current Live Nation Boston club-level buyer, but her room assignments are unpublished. For Brighton/Paradise use the published phone line 617-547-0620.",
+    "Bowery Boston: Josh Bhatti was promoted to SVP in Oct 2026 and leads the New England business, which will run as a standalone regional promoter - booking structure may shift in 2027.",
+    "Deep Cuts and Taffeta official sites are JS-rendered; some details (ticketer, booking policy) could not be read directly and rely on third-party listings.",
+    "Red Room at Cafe 939: no venue-specific Instagram is linked from official Berklee pages; only @berkleecollege.",
+    "Sinclair capacity (~525) is not stated on the official site; figure comes from 2012 launch coverage and a venue directory.",
+    "Paradise (933) exceeds the 100-600 target band.",
+    "Lizard Lounge announced closure for end of May 2027 (WBUR, 2026-10-30).",
+    "Fetch blocks: soniacambridge.com does not resolve (Sonia's official page is mideastclub.com/sonia/); uniquevenues.com, dice.fm and businesswire returned 403; cmw.net 503. No paywalls or logins were bypassed; Boston Globe content cited only via search snippets.",
+    "Get To The Gig Boston: legal entity 'NICE, an LLC d/b/a Get To The Gig Boston'; formerly 'Coach & Sons Olde Time Family Booking'; booking since 2011; partnered with MassConcerts in 2023; produces 'NICE, a fest'. Venues page lists Crystal Ballroom, Somerville Theatre, Arts at the Armory, The Rockwell, O'Brien's Pub, The Lilypad, Warehouse XI, Taffeta, NOTCH Taproom. Instagram @get2thegigbos. Contacts are on https://www.get2thegigbos.com/contact; no formal submission policy ('hit us up.'). General: get2thegigbos@gmail.com."
+  ]
+}

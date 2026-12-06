@@ -1,0 +1,5683 @@
+{
+ "generated_from": "research of public careers pages, Dec 2026",
+ "employers": [
+  {
+   "name": "Attleboro Housing Authority",
+   "aliases": [],
+   "sector": "government",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://www.attleborohousing.org/job-openings/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Free-text page; apply by email to jobs@attleborohousing.org. No postings at check time.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.attleborohousing.org/job-openings/"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Attleboro",
+   "aliases": [],
+   "sector": "government",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://www.cityofattleboro.us/jobs.aspx",
+   "platform": "civicplus",
+   "priority": 2,
+   "notes": "HTML showed 8 jobs but the RSS (ModID=66, CID=All-0) only 1, so the RSS is incomplete. Use the HTML list.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.cityofattleboro.us"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Cranston",
+   "aliases": [],
+   "sector": "government",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.cranstonri.gov/cranston-open-positions.aspx",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Custom CMS with no feed. The personnel page links 'Click Here for info on open Positions'. Expect 3 documents: Principal Traffic Safety Technician, Labor Equipment Operator, Case Manager ADS.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.cranstonri.gov/cranston-open-positions.aspx",
+     "link_pattern": "/_resources/common/userfiles/file/Personnel/[^\\\"]+\\.(?:docx?|pdf)"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of East Providence",
+   "aliases": [],
+   "sector": "government",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://eastprovidenceri.gov/jobs",
+   "platform": "html",
+   "priority": 1,
+   "notes": "Page 0 has 10 newest postings. /rss.xml is the site-wide Drupal feed, not jobs-only.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://eastprovidenceri.gov/jobs",
+     "link_pattern": "/jobs/(\\d{2}-\\d{2}-\\d{2})/[a-z0-9%\\-]+"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Fall River",
+   "aliases": [],
+   "sector": "government",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://fallriverma.gov/job_postings/",
+   "platform": "revize",
+   "priority": 2,
+   "notes": "Revize CMS job module: anchors to job_detail_T{table}_R{record}.php with the title as link text (each also has a 'Read More' link; dedupe by URL). Civil-service police/fire exams are on mass.gov/NEOGOV 'massachusetts'. MassHire Bristol Workforce Board is hosted at One Government Center.",
+   "coverage": null,
+   "source": {
+    "adapter": "revize",
+    "config": {
+     "list_url": "https://fallriverma.gov/job_postings/index.php"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Newport",
+   "aliases": [],
+   "sector": "government",
+   "city": "Newport",
+   "state": "RI",
+   "careers_url": "https://www.newportri.gov/en-us/city-hall/departments/human-resources/city-employment-application/employment-opportunities",
+   "platform": "html",
+   "priority": 3,
+   "notes": "About 22 miles away. cityofnewport.com redirects to newportri.gov.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.newportri.gov/en-us/city-hall/departments/human-resources/city-employment-application/employment-opportunities",
+     "link_pattern": "/CityOfNewport/media/City-Hall/Departments/Human%20Resources/[^\\\"]+\\.pdf",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Pawtucket",
+   "aliases": [],
+   "sector": "government",
+   "city": "Pawtucket",
+   "state": "RI",
+   "careers_url": "https://pawtucketri.gov/employment-opportunities/",
+   "platform": "other",
+   "priority": 2,
+   "notes": "The city's page sends external applicants to Indeed ('Click here to apply on' https://www.indeed.com/cmp/City-of-Pawtucket). Indeed is not scraped (ToS / anti-bot). A NEOGOV agency 'pawtucket' ('Pawtucket, City of Careers') exists but its list endpoint says 'No jobs at this time', so it is probably legacy; poll it cheaply anyway. The WordPress site (pawtucketri.gov, mirrored at vps79441.inmotionho",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "City of Providence",
+   "aliases": [
+    "jobs.providenceri.gov",
+    "PVD",
+    "Providence Water Supply Board",
+    "Providence City Council",
+    "Workforce Solutions of Providence/Cranston (city-administered)"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jobs.providenceri.gov/",
+   "platform": "wordpress",
+   "priority": 1,
+   "notes": "WordPress jobs site. The REST API returned 29 posts (X-WP-Total: 29, dated 2026-10-21 to 2026-12-04); the RSS /feed/ returns only 10. Categories: 17=Non-Union, 16=Union, 30=PVDforALL (mayor-elect transition hiring, 19 posts). Titles carry HTML entities (&#8211;); unescape them. Providence Water Supply Board jobs post here too (e.g. 'Project Engineer \u2013 Providence Water Supply Board'); provwater.com",
+   "coverage": null,
+   "source": {
+    "adapter": "wordpress",
+    "config": {
+     "base_url": "https://jobs.providenceri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Taunton",
+   "aliases": [],
+   "sector": "government",
+   "city": "Taunton",
+   "state": "MA",
+   "careers_url": "https://www.taunton-ma.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 2,
+   "notes": "Many state jobs in Taunton (DMH/DDS/Taunton State Hospital) are on MassCareers, not here.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.taunton-ma.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Warwick",
+   "aliases": [],
+   "sector": "government",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://www.warwickri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 1,
+   "notes": "CivicPlus (CivicEngage) Jobs module. The Jobs RSS (ModID=66) returned 0 items while the HTML showed 7 jobs, so use the HTML. Titles include Human Resource Assistant, HR Benefits Specialist, Criminalist.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.warwickri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "City of Woonsocket",
+   "aliases": [],
+   "sector": "government",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.woonsocketri.org/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Blocked: Cloudflare 'Just a moment...' challenge (403). Not bypassed.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "CollegeBound Saver (RI 529 plan)",
+   "aliases": [
+    "CollegeBound",
+    "CollegeBoundSaver"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.collegeboundsaver.com/",
+   "platform": "other",
+   "priority": 3,
+   "notes": "Not a separate employer: RI 529 plan run by the RI Office of the General Treasurer with Ascensus as program manager. Treasurer jobs are on the State of RI board (government group).",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "Commonwealth of Massachusetts - MassCareers (Executive Branch agencies)",
+   "aliases": [
+    "MassCareers",
+    "mass.gov/MassCareers",
+    "massanf.taleo.net"
+   ],
+   "sector": "government",
+   "city": "Boston",
+   "state": "MA",
+   "careers_url": "https://massanf.taleo.net/careersection/ex/jobsearch.ftl?lang=en",
+   "platform": "taleo",
+   "priority": 1,
+   "notes": "MassCareers is still Oracle Taleo Enterprise (no Workday move seen). www.mass.gov pages return 403 to curl (Akamai), but massanf.taleo.net works. POST JSON, headers Content-Type: application/json, tz: GMT-05:00, X-Requested-With: XMLHttpRequest. Body: {\"multilineEnabled\":false,\"sortingSelection\":{\"sortBySelectionParam\":\"3\",\"ascendingSortingOrder\":\"false\"},\"fieldData\":{\"fields\":{\"KEYWORD\":\"\",\"LOCAT",
+   "coverage": null,
+   "source": {
+    "adapter": "taleo",
+    "config": {
+     "host": "massanf.taleo.net",
+     "portal": "101430233",
+     "section": "ex",
+     "state": "MA"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Cranston Housing Authority",
+   "aliases": [],
+   "sector": "government",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.cranstonhousing.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Small static site with no careers link.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Fall River Housing Authority",
+   "aliases": [],
+   "sector": "government",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://fallriverha.org/careers/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "WordPress page: 'will accept applications when a position is available'. No postings at check time.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://fallriverha.org/careers/"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Governor's Workforce Board RI / netWORKri (RI Department of Labor and Training)",
+   "aliases": [
+    "GWB",
+    "Workforce Board RI",
+    "netWORKri",
+    "EmployRI"
+   ],
+   "sector": "government",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://ri.wd5.myworkdayjobs.com/RI",
+   "platform": "workday",
+   "priority": 1,
+   "notes": "GWB and netWORKri career-center staff are DLT employees, posted on the RI Workday tenant. Many DLT 'Employment & Training Interviewer' roles at the Pastore Center are in the sitemap. gwb.ri.gov, dlt.ri.gov and employri.org are behind Cloudflare/403. EmployRI (Geographic Solutions) is a jobseeker board; not scraped.",
+   "coverage": {
+    "covered_by": "emp:state of rhode island executive branch judiciary and other state agencies",
+    "note": "Covered by the State of Rhode Island Workday site (all agencies)"
+   }
+  },
+  {
+   "name": "Kent County Water Authority",
+   "aliases": [],
+   "sector": "government",
+   "city": "West Warwick",
+   "state": "RI",
+   "careers_url": "https://www.kentcountywater.org/jobs.aspx",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Discovered a 'Job Opportunities' link but did not parse it. Low priority.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.kentcountywater.org/jobs.aspx"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "MassHire Bristol Workforce Board",
+   "aliases": [],
+   "sector": "government",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://masshirebristolwb.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Board office in Fall River Government Center. No staff careers page; links to JobQuest (jobquest.detma.org, the state job bank). Staff are likely City of Fall River employees.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "MassHire Greater Brockton Workforce Board / Career Center",
+   "aliases": [],
+   "sector": "government",
+   "city": "Brockton",
+   "state": "MA",
+   "careers_url": "https://masshiregbwb.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "No staff careers page. The Career Center is operated by the UMass Donahue Institute, so its jobs are on UMass Amherst's system (higher-ed group).",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Massachusetts Department of Elementary and Secondary Education (DESE)",
+   "aliases": [
+    "DESE",
+    "Commonwealth of Massachusetts - MassCareers"
+   ],
+   "sector": "government",
+   "city": "Everett",
+   "state": "MA",
+   "careers_url": "https://www.doe.mass.edu/jobs/",
+   "platform": "taleo",
+   "priority": 3,
+   "notes": "Out of radius (Everett/Malden ~45mi) - include only if remote/hybrid matters. Commonwealth-wide Taleo (all MA state agencies); headers Content-Type: application/json, tz: GMT-05:00. Response requisitionList[].column = [title, locations JSON string, posted date,...], contestNo = job id; pagingData.totalCount. mass.gov pages are 403 (Akamai) but Taleo is open.",
+   "coverage": {
+    "covered_by": "emp:commonwealth of massachusetts masscareers executive branch agencies",
+    "note": "Shares a careers board with another registry entry"
+   }
+  },
+  {
+   "name": "Massachusetts HRD Civil Service exams (NEOGOV 'massachusetts')",
+   "aliases": [
+    "MA Human Resources Division civil service"
+   ],
+   "sector": "government",
+   "city": "Statewide",
+   "state": "MA",
+   "careers_url": "https://www.governmentjobs.com/careers/massachusetts",
+   "platform": "neogov",
+   "priority": 3,
+   "notes": "Only page 1 was counted (10 items, more pages exist). It is almost all police/fire promotional exams, including Fall River and Taunton ones. Low relevance; include only as a public-safety feed.",
+   "coverage": null,
+   "source": {
+    "adapter": "neogov",
+    "config": {
+     "agency": "massachusetts"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Massachusetts Trial Court (incl. Bristol County courts and Probation)",
+   "aliases": [
+    "MTC",
+    "Massachusetts Probation Service"
+   ],
+   "sector": "government",
+   "city": "Statewide",
+   "state": "MA",
+   "careers_url": "https://careers.pageuppeople.com/1052/ci/en-us/listing/",
+   "platform": "pageup",
+   "priority": 2,
+   "notes": "PageUp People. The RSS feed (application/rss+xml) had 27 items. HTML listing: tbody#search-results-content tr > a.job-link (href /1052/ci/en-us/job/{id}/{slug}), span.location, time[datetime] close date, and a tr.summary with the snippet. Paging: ?page=N&page-items=20. page-items=100 returned all 27. Court-admin, case-administrator and probation roles are relevant to admin seekers. Filter span.loc",
+   "coverage": null,
+   "source": {
+    "adapter": "pageup",
+    "config": {
+     "base_url": "https://careers.pageuppeople.com/1052/ci",
+     "list_url": "https://careers.pageuppeople.com/1052/ci/en-us/listing/?page=1&page-items=500"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Narragansett Bay Commission",
+   "aliases": [
+    "NBC",
+    "narrabay"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.narrabay.com/jobs/",
+   "platform": "jazzhr",
+   "priority": 2,
+   "notes": "JazzHR. On the HTML list, job links match href=/apply/jobs/details/{id}. /apply/jobs/feed redirects (302) to the HTML.",
+   "coverage": null,
+   "source": {
+    "adapter": "jazzhr",
+    "config": {
+     "subdomain": "narrabay"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Pawtucket / East Providence / Warwick / Woonsocket / Taunton Housing Authorities",
+   "aliases": [],
+   "sector": "government",
+   "city": "various",
+   "state": "RI",
+   "careers_url": "",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Guessed domains did not resolve or were parked, and web search found no careers pages. These small PHAs post ad hoc (local press, HUD/NAHRO job boards).",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Providence Housing Authority",
+   "aliases": [
+    "PHA"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.provhousing.org/careers.aspx",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "ADP WFN JSON: jobRequisitions[] {itemID, requisitionTitle, postDate, requisitionLocations[].address.cityName}; meta.totalNumber=12. Roles include Employment Case Manager, Management Aide, Dispatch Clerk. The domain is provhousing.org; pha-providence.com does not resolve. (providencehousing.org is a different body, the Diocese's Providence Housing Development Corp.)",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "10ac8a03-a206-4cd5-967a-0c3a76ecf7b9",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Providence Water (Providence Water Supply Board)",
+   "aliases": [
+    "provwater"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jobs.providenceri.gov/",
+   "platform": "wordpress",
+   "priority": 3,
+   "notes": "provwater.com returns Akamai 403 to curl. Its jobs are posted on jobs.providenceri.gov (WordPress); count is posts with 'Water' in the title. Do not add a separate adapter.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Quonset Development Corporation",
+   "aliases": [],
+   "sector": "government",
+   "city": "North Kingstown",
+   "state": "RI",
+   "careers_url": "https://quonsetjobs.com/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "quonsetjobs.com is a tenant-employer job board, not QDC staff jobs. Not checked further.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "RIHousing (Rhode Island Housing and Mortgage Finance Corp.)",
+   "aliases": [
+    "RIHousing"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.rihousing.com/about-us/join-our-team/",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "Quasi-public. The ADP WFN endpoint returns meta.links facets (LOCATION, WORKER CATEGORY, JOB CLASS).",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "25b512b3-b725-4bc6-9f6b-56b4f96f792f",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Airport Corporation",
+   "aliases": [
+    "RIAC",
+    "T.F. Green / PVD"
+   ],
+   "sector": "government",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://flyri.com/riac/rhode-island-airport-corporation-careers/",
+   "platform": "ukg_ready",
+   "priority": 2,
+   "notes": "UKG Ready (formerly Kronos Workforce Ready, saashr.com). The human page is https://secure6.saashr.com/ta/6175713.careers?CareersSearch=&lang=en-US. pvdairport.com does not resolve; the site is flyri.com.",
+   "coverage": null,
+   "source": {
+    "adapter": "ukg_ready",
+    "config": {
+     "host": "secure6.saashr.com",
+     "company_id": "6175713"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Commerce Corporation",
+   "aliases": [
+    "RI Commerce"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://commerceri.com/about-us/careers/",
+   "platform": "html",
+   "priority": 1,
+   "notes": "WordPress child pages under /about-us/careers/.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://commerceri.com/about-us/careers/",
+     "link_pattern": "https://commerceri\\.com/about-us/careers/[a-z0-9\\-]+/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Department of Education (RIDE) - SchoolSpring",
+   "aliases": [
+    "RIDE"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.ride.ri.gov",
+   "platform": "schoolspring",
+   "priority": 1,
+   "notes": "RIDE postings on SchoolSpring/educate401 link out to the State of RI Workday (ri.wd5.myworkdayjobs.com/en-US/RI), which returned a Cloudflare challenge/HTTP 429 from this environment (see separate entry). ride.ri.gov is Cloudflare-challenged.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Rhode Island Department of State (Secretary of State)",
+   "aliases": [
+    "RI SOS"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://ri.wd5.myworkdayjobs.com/RI",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "sos.ri.gov has no careers page (/careers is 404). Historically it posted via the state system (APPLY.RI.gov), so expect its postings in the RI Workday tenant. None were seen among the samples checked.",
+   "coverage": {
+    "covered_by": "emp:state of rhode island executive branch judiciary and other state agencies",
+    "note": "Covered by the State of Rhode Island Workday site (all agencies)"
+   }
+  },
+  {
+   "name": "Rhode Island General Assembly / Joint Committee on Legislative Services",
+   "aliases": [
+    "RI Legislature"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.rilegislature.gov/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "The SharePoint homepage has no employment link, and /Pages/Employment.aspx returned 404. Legislative staff jobs are not posted in a machine-readable form; they are unclassified and filled informally.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Rhode Island Housing",
+   "aliases": [
+    "RIHousing",
+    "RIHMFC"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.rihousing.com/about-us/join-our-team/",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "Quasi-public housing finance agency (RIHMFC); program/admin roles",
+   "coverage": {
+    "covered_by": "emp:rihousing rhode island housing and mortgage finance corp",
+    "note": "Shares a careers board with another registry entry"
+   }
+  },
+  {
+   "name": "Rhode Island Infrastructure Bank",
+   "aliases": [
+    "RIIB"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.riib.org/about/careers/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "PDF postings on a WordPress page; this one may be stale (May 2026).",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.riib.org/about/careers/",
+     "link_pattern": "https://www\\.riib\\.org/wp-content/uploads/\\d{4}/\\d{2}/[^\\\"]+\\.pdf",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Judiciary",
+   "aliases": [
+    "RI Courts",
+    "Judiciary Department"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.courts.ri.gov/Public-Resources/Pages/Careers.aspx",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "Covered by the State of RI Workday adapter; filter hiringOrganization '099 Judiciary Department' or facet hiringCompany. Don't double-count. jobs_found is the confirmed sample only. The courts page also has a stale NEOGOV link (governmentjobs.com/careers/rhodeisland), which is now retired.",
+   "coverage": {
+    "covered_by": "emp:state of rhode island executive branch judiciary and other state agencies",
+    "note": "Covered by the State of Rhode Island Workday site (all agencies)"
+   }
+  },
+  {
+   "name": "Rhode Island Office of the General Treasurer",
+   "aliases": [
+    "RI Treasury"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.treasury.ri.gov/",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "treasury.ri.gov is behind a Cloudflare challenge (403). It is a state general office, so its postings should appear in the RI Workday tenant.",
+   "coverage": {
+    "covered_by": "emp:state of rhode island executive branch judiciary and other state agencies",
+    "note": "Covered by the State of Rhode Island Workday site (all agencies)"
+   }
+  },
+  {
+   "name": "Rhode Island Office of the Postsecondary Commissioner",
+   "aliases": [
+    "OPC",
+    "RIOPC",
+    "Rhode Island Higher Education Assistance Authority (RIHEAA, merged into OPC)",
+    "RI Council on Postsecondary Education",
+    "Westerly Education Center",
+    "Northern RI Higher Ed Center (Woonsocket)"
+   ],
+   "sector": "government",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://riopc.edu/about/careers/",
+   "platform": "html",
+   "priority": 1,
+   "notes": "Cloudflare 403 \"Attention Required\" on careers page and /wp-json for curl (homepage loaded once). Separate fetch tool showed no vacancies listed at check time. RIHEAA functions (grants/scholarships) now sit within OPC. State-classified OPC roles may also appear on the State of RI job board (government group).",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://riopc.edu/about/careers/",
+     "link_pattern": "https://riopc\\.edu/wp-content/uploads/[^\"]+\\.pdf",
+     "allow_pdf": true
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Public Transit Authority",
+   "aliases": [
+    "RIPTA"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.ripta.com/careers-page",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Currently only operations roles (Mechanic, Paratransit Operator, Utility Worker, CDL Trainee).",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.ripta.com/careers-page",
+     "link_pattern": "/node/\\d+"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Student Loan Authority",
+   "aliases": [
+    "RISLA"
+   ],
+   "sector": "government",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://www.risla.com/careers",
+   "platform": "html",
+   "priority": 1,
+   "notes": "Reachable (200). Page said \"There are no open positions at this time\" at check time, so 0 jobs (not counted as verified). Quasi-public state authority. (Ascendium has no RI operation; RISLA is the RI student-loan agency.)",
+   "coverage": {
+    "covered_by": "emp:rhode island student loan authority",
+    "note": "Shares a careers board with another registry entry"
+   },
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.risla.com/careers"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Student Loan Authority (RISLA)",
+   "aliases": [
+    "RISLA"
+   ],
+   "sector": "government",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://www.risla.com/home-page",
+   "platform": "unknown",
+   "priority": 1,
+   "notes": "Quasi-public student-loan/financial-aid authority - highly relevant to financial-aid roles. No careers page/ATS link found on risla.com; postings may appear on state boards or LinkedIn. Not verified.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "State of Rhode Island (Executive Branch, Judiciary and other state agencies)",
+   "aliases": [
+    "APPLY.RI.gov",
+    "apply.ri.gov",
+    "RI Division of Human Resources",
+    "Department of Administration",
+    "Department of Human Services",
+    "Department of Labor and Training",
+    "RIDE",
+    "Public Utilities Commission",
+    "EOHHS",
+    "RI Judiciary"
+   ],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://apply.ri.gov (redirects to https://ri.wd5.myworkdayjobs.com/RI)",
+   "platform": "workday",
+   "priority": 1,
+   "notes": "Single statewide Workday tenant. apply.ri.gov 302-redirects to https://ri.wd5.myworkdayjobs.com/RI, so host=ri.wd5.myworkdayjobs.com, tenant=ri, site=RI. The legacy NEOGOV site governmentjobs.com/careers/rhodeisland has been retired (302 to the home page). VERIFICATION: the sandbox egress IP gets HTTP 429 with a Workday 'Security Check - Enable JavaScript and cookies' page on ALL *.myworkdayjobs.c",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "ri.wd5.myworkdayjobs.com",
+     "tenant": "ri",
+     "site": "RI",
+     "employer_from_org": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Barrington",
+   "aliases": [],
+   "sector": "government",
+   "city": "Barrington",
+   "state": "RI",
+   "careers_url": "https://www.barrington.ri.gov/247/Employment-Opportunities",
+   "platform": "appone",
+   "priority": 2,
+   "notes": "The town links an AppOne portal. That page is a JavaScript SPA (HTTP 404 status with an empty shell), and no public JSON endpoint was found in the HTML. CivicPlus Jobs.aspx and its RSS are empty. Fallback: monitor the CivicPlus page /247/Employment-Opportunities for changes.",
+   "coverage": {
+    "unmonitored_reason": "AppOne portal not machine-readable; not monitored"
+   }
+  },
+  {
+   "name": "Town of Blackstone (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Blackstone",
+   "state": "MA",
+   "careers_url": "https://www.townofblackstone.org/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.townofblackstone.org"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Bristol (RI)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Bristol",
+   "state": "RI",
+   "careers_url": "https://www.bristolri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.bristolri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Burrillville",
+   "aliases": [],
+   "sector": "government",
+   "city": "Burrillville",
+   "state": "RI",
+   "careers_url": "https://www.burrillvilleri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.burrillvilleri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Coventry / Scituate / Glocester / Jamestown / Easton / Dighton / Freetown / Bellingham",
+   "aliases": [
+    "small towns checked, no machine-readable postings"
+   ],
+   "sector": "government",
+   "city": "various",
+   "state": "RI",
+   "careers_url": "",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Checked: Coventry (no jobs link); Scituate, Glocester (no jobs link found); Jamestown /employment (custom CMS, nothing parseable); Easton (Revize employment_opportunities.php, no job_detail links); Dighton and Bellingham (CivicPlus Jobs.aspx empty); Freetown (CivicPlus content page). Central Falls, Raynham and New Bedford are behind Cloudflare challenges. Brockton, Dartmouth and Berkley were unrea",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Town of Cumberland",
+   "aliases": [],
+   "sector": "government",
+   "city": "Cumberland",
+   "state": "RI",
+   "careers_url": "https://www.cumberlandri.gov/jobs",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "cumberlandri.org redirects to cumberlandri.gov. The RSS feed had 0 items; use the HTML.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.cumberlandri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of East Greenwich",
+   "aliases": [],
+   "sector": "government",
+   "city": "East Greenwich",
+   "state": "RI",
+   "careers_url": "https://www.eastgreenwichri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "eastgreenwichri.com redirects to eastgreenwichri.gov.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.eastgreenwichri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Foster",
+   "aliases": [],
+   "sector": "government",
+   "city": "Foster",
+   "state": "RI",
+   "careers_url": "https://www.townoffosterri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.townoffosterri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Johnston",
+   "aliases": [],
+   "sector": "government",
+   "city": "Johnston",
+   "state": "RI",
+   "careers_url": "https://www.johnstonri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "The CivicPlus Jobs module responds (200) but listed 0 jobs. johnston-ri.us and townofjohnston.com are parked; the current domain is johnstonri.gov.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.johnstonri.gov"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Lincoln",
+   "aliases": [],
+   "sector": "government",
+   "city": "Lincoln",
+   "state": "RI",
+   "careers_url": "https://www.lincolnri.gov/420/Career-Opportunities",
+   "platform": "html",
+   "priority": 3,
+   "notes": "No current postings in a machine-readable form.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.lincolnri.gov/420/Career-Opportunities"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Little Compton",
+   "aliases": [],
+   "sector": "government",
+   "city": "Little Compton",
+   "state": "RI",
+   "careers_url": "https://www.littlecomptonri.org/departments/human_resources_employment_opportunities.php",
+   "platform": "neogov_jobs_board",
+   "priority": 3,
+   "notes": "Posts to the GovernmentJobs.com paid job board (not an agency career page). The town site is Revize with an Adobe-sign form.",
+   "coverage": {
+    "unmonitored_reason": "Posts only on the GovernmentJobs.com job board, whose robots.txt disallows automated access; covered partly via Google Jobs providers"
+   }
+  },
+  {
+   "name": "Town of Mansfield (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Mansfield",
+   "state": "MA",
+   "careers_url": "https://www.mansfieldma.com/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.mansfieldma.com"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Middletown (RI)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Middletown",
+   "state": "RI",
+   "careers_url": "https://www.middletownri.gov/472/Job-Opportunities",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "Jobs.aspx listed 0; the human page is /472/Job-Opportunities.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.middletownri.gov"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Narragansett",
+   "aliases": [],
+   "sector": "government",
+   "city": "Narragansett",
+   "state": "RI",
+   "careers_url": "https://www.narragansettri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.narragansettri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of North Attleborough (incl. North Attleborough Public Schools postings)",
+   "aliases": [],
+   "sector": "government",
+   "city": "North Attleborough",
+   "state": "MA",
+   "careers_url": "https://www.northattleborough.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 2,
+   "notes": "nattleboro.com redirects to northattleborough.gov. School-district jobs (teachers, ESPs, bus drivers) are mixed in with town jobs.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.northattleborough.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of North Kingstown",
+   "aliases": [],
+   "sector": "government",
+   "city": "North Kingstown",
+   "state": "RI",
+   "careers_url": "https://www.northkingstownri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.northkingstownri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of North Providence",
+   "aliases": [],
+   "sector": "government",
+   "city": "North Providence",
+   "state": "RI",
+   "careers_url": "https://northprovidenceri.gov/employment/",
+   "platform": "wordpress",
+   "priority": 3,
+   "notes": "WordPress 'Employment' category id 18. Sparse; mostly public safety.",
+   "coverage": null,
+   "source": {
+    "adapter": "wordpress",
+    "config": {
+     "base_url": "https://northprovidenceri.gov",
+     "categories": 18
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of North Smithfield",
+   "aliases": [],
+   "sector": "government",
+   "city": "North Smithfield",
+   "state": "RI",
+   "careers_url": "https://www.nsmithfieldri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.nsmithfieldri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Norton (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Norton",
+   "state": "MA",
+   "careers_url": "https://www.nortonma.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 2,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.nortonma.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Plainville (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Plainville",
+   "state": "MA",
+   "careers_url": "https://www.plainvillema.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.plainvillema.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Portsmouth (RI)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Portsmouth",
+   "state": "RI",
+   "careers_url": "https://www.portsmouthri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.portsmouthri.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Rehoboth",
+   "aliases": [],
+   "sector": "government",
+   "city": "Rehoboth",
+   "state": "MA",
+   "careers_url": "https://www.rehobothma.gov/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Blocked: Cloudflare challenge (403). town.rehoboth.ma.us also challenges.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Town of Seekonk",
+   "aliases": [],
+   "sector": "government",
+   "city": "Seekonk",
+   "state": "MA",
+   "careers_url": "https://seekonk.bamboohr.com/careers",
+   "platform": "bamboohr",
+   "priority": 3,
+   "notes": "The town page /622/Employment-Information has 'View Open Positions' linking to BambooHR. The JSON list has meta.totalCount and result[] {id, jobOpeningName, departmentLabel, employmentStatusLabel, location{city,state}}. The CivicPlus Jobs.aspx is empty.",
+   "coverage": null,
+   "source": {
+    "adapter": "bamboohr",
+    "config": {
+     "subdomain": "seekonk"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Smithfield",
+   "aliases": [],
+   "sector": "government",
+   "city": "Smithfield",
+   "state": "RI",
+   "careers_url": "https://www.smithfieldri.gov/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Blocked: Akamai 'Access Denied' 403 to curl. Not pursued.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Town of Somerset (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Somerset",
+   "state": "MA",
+   "careers_url": "https://www.townofsomerset.org/jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.townofsomerset.org"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of South Kingstown",
+   "aliases": [],
+   "sector": "government",
+   "city": "Wakefield",
+   "state": "RI",
+   "careers_url": "https://www.governmentjobs.com/careers/southkingstownri",
+   "platform": "neogov",
+   "priority": 3,
+   "notes": "About 28 miles from Providence (borderline). The only RI municipality found with an active NEOGOV agency page.",
+   "coverage": null,
+   "source": {
+    "adapter": "neogov",
+    "config": {
+     "agency": "southkingstownri"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Swansea",
+   "aliases": [],
+   "sector": "government",
+   "city": "Swansea",
+   "state": "MA",
+   "careers_url": "https://www.swanseama.gov/277/Human-Resources",
+   "platform": "html",
+   "priority": 3,
+   "notes": "1 linked 'position (PDF)' (DocumentCenter/View/270); its title is in the PDF, not the link text. CivicPlus Jobs.aspx is empty.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.swanseama.gov/277/Human-Resources",
+     "link_pattern": "/DocumentCenter/View/\\d+"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Tiverton",
+   "aliases": [],
+   "sector": "government",
+   "city": "Tiverton",
+   "state": "RI",
+   "careers_url": "https://www.tiverton.ri.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "Only a placeholder job ('There are no Part Time positions available at this time.'); filter such titles.",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.tiverton.ri.gov"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Warren (RI)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Warren",
+   "state": "RI",
+   "careers_url": "https://www.townofwarren-ri.gov/government/employment.php",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Only a police entry-level link to policeapp.com at check time.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.townofwarren-ri.gov/government/employment.php"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of West Warwick",
+   "aliases": [],
+   "sector": "government",
+   "city": "West Warwick",
+   "state": "RI",
+   "careers_url": "https://westwarwickri.gov/employment-opportunities",
+   "platform": "html",
+   "priority": 3,
+   "notes": "GovOffice CMS. Only a police lateral-transfer image link at check time.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://westwarwickri.gov/employment-opportunities"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Westport (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Westport",
+   "state": "MA",
+   "careers_url": "https://www.westport-ma.com/departments/human_resources/employment_opportunities.php",
+   "platform": "revize",
+   "priority": 3,
+   "notes": "Revize job module, same shape as Fall River. Exclude 'Employee Application' and 'Snow Plow Contractors' entries (10 raw, about 8 real).",
+   "coverage": null,
+   "source": {
+    "adapter": "revize",
+    "config": {
+     "list_url": "https://www.westport-ma.com/departments/human_resources/employment_opportunities.php"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Town of Wrentham (MA)",
+   "aliases": [],
+   "sector": "government",
+   "city": "Wrentham",
+   "state": "MA",
+   "careers_url": "https://www.wrentham.gov/Jobs.aspx",
+   "platform": "civicplus",
+   "priority": 3,
+   "notes": "CivicPlus Jobs module (discovered).",
+   "coverage": null,
+   "source": {
+    "adapter": "civicplus",
+    "config": {
+     "base_url": "https://www.wrentham.gov"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Workforce Solutions of Providence/Cranston",
+   "aliases": [],
+   "sector": "government",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jobs.providenceri.gov/",
+   "platform": "wordpress",
+   "priority": 2,
+   "notes": "The LWDB is administered by the City of Providence, so staff vacancies appear on jobs.providenceri.gov. Its own guessed domains did not resolve.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Blackstone Valley Community Health Care",
+   "aliases": [
+    "BVCHC"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Pawtucket",
+   "state": "RI",
+   "careers_url": "https://www.bvchc.org/join-our-team/our-current-openings",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "c8cb56cc-487c-43cc-86d0-08c78843e5fd",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Blue Cross & Blue Shield of Rhode Island",
+   "aliases": [
+    "BCBSRI"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.bcbsri.com/careers",
+   "platform": "workday",
+   "priority": 1,
+   "notes": "Health insurer; many admin/ops roles",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "bcbsri.wd1.myworkdayjobs.com",
+     "tenant": "bcbsri",
+     "site": "BCBSRICareers"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Brown University Health (formerly Lifespan)",
+   "aliases": [
+    "Lifespan",
+    "Rhode Island Hospital",
+    "Bradley Hospital",
+    "Miriam Hospital",
+    "Brown Health Medical Group",
+    "Coastal Medical",
+    "Gateway Healthcare",
+    "Morton Hospital"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jobs.brownhealth.org/",
+   "platform": "workday",
+   "priority": 1,
+   "notes": "Covers Rhode Island Hospital, Hasbro Children's, Miriam, Bradley, Newport Hospital, Gateway Healthcare, Brown Health Medical Group (incl. former Coastal Medical), Morton Hospital (Taunton), Saint Anne's (Fall River). Use searchText e.g. 'coordinator','financial','administrative' to narrow. jobs.brownhealth.org is a Radancy TalentBrew front-end.",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "brownhealth.wd12.myworkdayjobs.com",
+     "tenant": "brownhealth",
+     "site": "External_Careers"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "CVS Health",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://jobs.cvshealth.com/",
+   "platform": "phenom",
+   "priority": 3,
+   "notes": "Corporate HQ Woonsocket. Phenom People. state facet 'Rhode Island' still includes multi-location/remote postings; filter by city/state fields. Very large national board - keep low priority (lots of sales/pharmacy).",
+   "coverage": null,
+   "source": {
+    "adapter": "phenom",
+    "config": {
+     "host": "jobs.cvshealth.com",
+     "selected_fields": {
+      "state": [
+       "Rhode Island"
+      ]
+     }
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Care New England",
+   "aliases": [
+    "Women & Infants Hospital",
+    "Butler Hospital",
+    "Kent Hospital",
+    "The Providence Center",
+    "CNE"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://careers.carenewengland.org/careers-home",
+   "platform": "jibe",
+   "priority": 1,
+   "notes": "iCIMS Jibe career site (careers-home). Covers Women & Infants, Butler, Kent, The Providence Center, CNE Medical Group, VNA of Care New England. Legacy HRMDirect links (carenewengland.hrmdirect.com) still on womenandinfants.org.",
+   "coverage": null,
+   "source": {
+    "adapter": "jibe",
+    "config": {
+     "base_url": "https://careers.carenewengland.org"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "CharterCARE Health of Rhode Island (Roger Williams Medical Center, Our Lady of Fatima Hospital)",
+   "aliases": [
+    "Prospect CharterCARE",
+    "Roger Williams Medical Center",
+    "Fatima Hospital",
+    "CharterCARE Health Partners"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.chartercare.org/careers",
+   "platform": "unknown",
+   "priority": 1,
+   "notes": "chartercare.org returns 403 to non-browser clients (bot protection). ATS not identified.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Community Care Alliance",
+   "aliases": [
+    "CCA"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.communitycareri.org/careers/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Domain communitycarealliance.org unreachable (conn reset); communitycareri.org/careers loaded once (no ATS link found) then returned Cloudflare 5xx page. Third-party postings say apply via site 'Current Openings'. Not verified.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Community Counseling of Bristol County",
+   "aliases": [
+    "CCBC"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Taunton",
+   "state": "MA",
+   "careers_url": "https://www.comcounseling.org/about/employment.php",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Static PHP listing; each posting employment/<slug>.php?posting_date=YYYY-M-D (first anchor is title, second 'Read More'). Endpoint responded but 0 jobs at test time.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.comcounseling.org/about/employment.php"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Community Visiting Nurse Association",
+   "aliases": [
+    "Community VNA"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://communityvna.org/who-we-are/employmentopportunities.html",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Static list; titles only",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://communityvna.org/who-we-are/employmentopportunities.html"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Delta Dental of Rhode Island",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.deltadentalri.com/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "No careers page found on deltadentalri.com (/careers -> notfound). Openings appear on aggregators only. Not verified.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Greater New Bedford Community Health Center",
+   "aliases": [
+    "GNBCHC"
+   ],
+   "sector": "healthcare_admin",
+   "city": "New Bedford",
+   "state": "MA",
+   "careers_url": "https://gnbchc.org/Careers",
+   "platform": "paycom",
+   "priority": 3,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "HealthFirst Family Care Center",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://www.healthfirstfamilycare.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: TLS handshake failure. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "HopeHealth (Home & Hospice Care of RI)",
+   "aliases": [
+    "Hope Health",
+    "Home & Hospice Care of Rhode Island"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.hopehealthco.org/careers/",
+   "platform": "adp_wfn",
+   "priority": 2,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "457a0e35-d6c9-4aa0-bfb8-17c71df74b31",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Landmark Medical Center (Prime Healthcare)",
+   "aliases": [
+    "Landmark Medical Center"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://landmarkmedical.org/careers/",
+   "platform": "icims",
+   "priority": 2,
+   "notes": "Prime Healthcare's shared iCIMS; searchCompany=66 filters to Landmark. Estimate = pages x 50. jobs_found is an estimate (results-per-page x page count from 'Page 1 of N').",
+   "coverage": null,
+   "source": {
+    "adapter": "icims",
+    "config": {
+     "base_url": "https://careers-primehealthcare.icims.com",
+     "extra": "&searchRelation=keyword_all&searchCompany=66"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Neighborhood Health Plan of Rhode Island",
+   "aliases": [
+    "NHPRI"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Smithfield",
+   "state": "RI",
+   "careers_url": "https://www.nhpri.org/careers/",
+   "platform": "paycom",
+   "priority": 1,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Newport County Community Mental Health Center",
+   "aliases": [
+    "Newport Mental Health"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Middletown",
+   "state": "RI",
+   "careers_url": "https://www.newportmentalhealth.org/about-us/careers/",
+   "platform": "paylocity",
+   "priority": 3,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "1e223787-452b-489c-903e-46cab229604e"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "PACE Organization of Rhode Island",
+   "aliases": [
+    "PACE RI"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.pace-ri.org/careers",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Site returned HTTP 520 (Cloudflare origin error) at test time.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Planned Parenthood of Southern New England",
+   "aliases": [
+    "PPSNE"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.plannedparenthood.org/planned-parenthood-southern-new-england/about-us/career-opportunities",
+   "platform": "lever",
+   "priority": 2,
+   "notes": "Lever board covers CT + RI; filter categories.location for Rhode Island.",
+   "coverage": null,
+   "source": {
+    "adapter": "lever",
+    "config": {
+     "company": "ppsne"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Point32Health (Tufts Health Plan / Harvard Pilgrim)",
+   "aliases": [
+    "Tufts Health Plan",
+    "Harvard Pilgrim"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.point32health.org/careers",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "Multi-state (MA HQ Canton; RI office Providence). Filter by locationsText/searchText.",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "point32health.wd5.myworkdayjobs.com",
+     "tenant": "point32health",
+     "site": "THP"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Providence Community Health Centers",
+   "aliases": [
+    "PCHC"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.providencechc.org/careers",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "Careers SPA; ADP cid found in site JS bundle (/assets/index-*.js)",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "4d52811f-c9bf-4709-9d39-235499fa407c",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Blood Center",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.ribc.org/careers/",
+   "platform": "icims",
+   "priority": 3,
+   "notes": "Part of New York Blood Center Enterprises; board includes CT/other states. Estimate = pages x 50. jobs_found is an estimate (results-per-page x page count from 'Page 1 of N').",
+   "coverage": null,
+   "source": {
+    "adapter": "icims",
+    "config": {
+     "base_url": "https://careers-ribc.icims.com"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Free Clinic",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.rifreeclinic.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: empty reply via proxy. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Rhode Island Primary Care Physicians Corporation (RIPCPC)",
+   "aliases": [
+    "RIPCPC"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.ripcpc.com/about/careers",
+   "platform": "greenhouse",
+   "priority": 2,
+   "notes": "Physician-owned IPA/ACO; admin & care-management roles",
+   "coverage": null,
+   "source": {
+    "adapter": "greenhouse",
+    "config": {
+     "board_token": "ripcpc"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Quality Institute",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.riqi.org/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Site unreachable from this environment: TLS cert name mismatch. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "SSTAR (Stanley Street Treatment and Resources)",
+   "aliases": [
+    "SSTAR"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://www.sstar.org/work-where-you-love/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "ATS OnDemand (atsondemand.com) server-rendered list; CID=512937. Generic: https://newdev.atsondemand.com/index.cfm?fuseaction={CID}.main ; links index.cfm?fuseaction={CID}.viewjobdetail&CID={CID}&JID={id} with title attribute.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://newdev.atsondemand.com/index.cfm?fuseaction=512937.main"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "South County Health",
+   "aliases": [
+    "South County Hospital"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Wakefield",
+   "state": "RI",
+   "careers_url": "https://careers.southcountyhealth.org/",
+   "platform": "healthcaresource",
+   "priority": 3,
+   "notes": "Symplr/HealthcareSource Position Manager. ~28 mi from Providence.",
+   "coverage": null,
+   "source": {
+    "adapter": "healthcaresource",
+    "config": {
+     "client": "southcounty"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Southcoast Health",
+   "aliases": [
+    "Charlton Memorial Hospital",
+    "St. Luke's Hospital"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://southcoasthealthcareers.org/",
+   "platform": "icims",
+   "priority": 2,
+   "notes": "iCIMS classic portal; 50 results/page, paginate with &pr=N (0-based). jobs_found is pages x 50 estimate. Charlton (Fall River), St. Luke's (New Bedford, borderline), Tobey (Wareham, out of range). jobs_found is an estimate (results-per-page x page count from 'Page 1 of N').",
+   "coverage": null,
+   "source": {
+    "adapter": "icims",
+    "config": {
+     "base_url": "https://careers-southcoast.icims.com"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Sturdy Health (Sturdy Memorial Hospital)",
+   "aliases": [
+    "Sturdy Memorial Hospital"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://www.sturdyhealth.org/careers/",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "sturdymemorial.wd5.myworkdayjobs.com",
+     "tenant": "sturdymemorial",
+     "site": "Sturdy"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Thrive Behavioral Health",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://www.thrivebhri.org/about-us/careers/",
+   "platform": "paycom",
+   "priority": 3,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Thundermist Health Center",
+   "aliases": [
+    "Thundermist"
+   ],
+   "sector": "healthcare_admin",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.thundermisthealth.org/join-our-team/",
+   "platform": "dayforce",
+   "priority": 1,
+   "notes": "Dayforce (Ceridian) Next.js candidate portal. Page JS calls POST https://jobs.dayforcehcm.com/api/geo/{clientNamespace}/jobposting/search with body {clientNamespace,jobBoardCode,cultureCode,distanceUnit,paginationStart}; plain curl gets 403 Forbidden (bot protection). __NEXT_DATA__ holds only site-info, no jobs. Not verified.",
+   "coverage": {
+    "unmonitored_reason": "Dayforce job search API refuses automated clients (HTTP 403); not bypassed"
+   }
+  },
+  {
+   "name": "VNHH (Visiting Nurse Home & Hospice)",
+   "aliases": [],
+   "sector": "healthcare_admin",
+   "city": "Portsmouth",
+   "state": "RI",
+   "careers_url": "https://www.vnhhri.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: proxy CONNECT 502. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Bridgewater State University",
+   "aliases": [
+    "BSU",
+    "Bridgewater State"
+   ],
+   "sector": "higher_ed",
+   "city": "Bridgewater",
+   "state": "MA",
+   "careers_url": "https://jobs.bridgew.edu/postings/search",
+   "platform": "peopleadmin",
+   "priority": 1,
+   "notes": "PeopleAdmin 7 at jobs.bridgew.edu (careers.bridgew.edu is the student career-services site, not HR). Includes many graduate assistantships. Bridgewater ~30 mi from Providence (edge of radius).",
+   "coverage": null,
+   "source": {
+    "adapter": "peopleadmin",
+    "config": {
+     "base_url": "https://jobs.bridgew.edu"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Bristol Community College",
+   "aliases": [
+    "BCC",
+    "Bristol CC Fall River",
+    "Bristol CC Attleboro",
+    "Bristol CC Taunton",
+    "Bristol CC New Bedford"
+   ],
+   "sector": "higher_ed",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://bristolcc.edu/",
+   "platform": "interviewexchange",
+   "priority": 1,
+   "notes": "Interview Exchange (Hirezon) returns HTTP 403 \"Hirezon / Interview Exchange - WAF\" for every request from our egress (tested several URLs/UAs); not bypassed. No Chronicle fallback (0 results).",
+   "coverage": {
+    "unmonitored_reason": "Interview Exchange blocks automated access (HTTP 403 firewall); not bypassed"
+   }
+  },
+  {
+   "name": "Brown University",
+   "aliases": [
+    "Brown"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://brown.wd5.myworkdayjobs.com/staff-careers-brown",
+   "platform": "workday",
+   "priority": 1,
+   "notes": "Workday; careers link on brown.edu/careers points to https://brown.wd5.myworkdayjobs.com/staff-careers-brown/jobs. Faculty searches are separate (Interfolio, not captured). Brown also posts many jobs to jobs.chronicle.com (fallback). Verified OK, but wd5 also returned intermittent HTTP 429 \"Security Check\" pages during this session (see platform_notes.workday).",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "brown.wd5.myworkdayjobs.com",
+     "tenant": "brown",
+     "site": "staff-careers-brown"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Bryant University",
+   "aliases": [
+    "Bryant"
+   ],
+   "sector": "higher_ed",
+   "city": "Smithfield",
+   "state": "RI",
+   "careers_url": "https://employment.bryant.edu/postings/search",
+   "platform": "peopleadmin",
+   "priority": 1,
+   "notes": "PeopleAdmin 7 (employment.bryant.edu). Atom works. Position types: staff=?query_position_type_id[]=2 etc.",
+   "coverage": null,
+   "source": {
+    "adapter": "peopleadmin",
+    "config": {
+     "base_url": "https://employment.bryant.edu"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "CT State Community College - Quinebaug Valley campus",
+   "aliases": [
+    "CT State Quinebaug Valley",
+    "QVCC",
+    "Connecticut State Community College"
+   ],
+   "sector": "higher_ed",
+   "city": "Danielson",
+   "state": "CT",
+   "careers_url": "https://ctstatecommunitycollege.applytojob.com/apply",
+   "platform": "jazzhr",
+   "priority": 3,
+   "notes": "Added: CT State Community College (statewide, 12 campuses) uses JazzHR. Only the Quinebaug Valley campus in Danielson CT (~27 mi from Providence) is in radius; filter location \"Danielson, CT\" or department \"CT State Quinebaug Valley\". State field is CT (not RI/MA) - outside the RI|MA enum.",
+   "coverage": null,
+   "source": {
+    "adapter": "jazzhr",
+    "config": {
+     "subdomain": "ctstatecommunitycollege"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "College Unbound",
+   "aliases": [
+    "CU"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://collegeunbound.edu/connect/careers/",
+   "platform": "html",
+   "priority": 1,
+   "notes": "Cloudflare \"Attention Required\" (403 challenge) to curl from our egress; WP REST API also blocked. Via a separate fetch tool the page listed 2 openings as PDFs (e.g. \"Community Cares Coordinator of PA\", \"CFO and Vice President of Sustainability, RI\") - not verified with curl.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://collegeunbound.edu/connect/careers/",
+     "link_pattern": "https://collegeunbound\\.edu/wp-content/uploads/\\d{4}/\\d{2}/[^\"]+\\.pdf",
+     "allow_pdf": true
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Community College of Rhode Island",
+   "aliases": [
+    "CCRI",
+    "Rhode Island Educational Opportunity Center (RIEOC, hosted by CCRI)",
+    "CCRI TRIO programs"
+   ],
+   "sector": "higher_ed",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://jobs.ccri.edu/jobs",
+   "platform": "teamtailor",
+   "priority": 1,
+   "notes": "Teamtailor career site on custom domain. RSS 2.0 at /jobs.rss with namespaced tt:department, tt:division, tt:locations, remoteStatus, guid; description holds full HTML. Campuses: Warwick (Knight), Lincoln (Flanagan), Providence (Liston), Newport. RI Educational Opportunity Center (TRIO) and Talent Search are CCRI programs, so their jobs appear here.",
+   "coverage": null,
+   "source": {
+    "adapter": "teamtailor",
+    "config": {
+     "feed_url": "https://jobs.ccri.edu/jobs.rss"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Dean College",
+   "aliases": [
+    "Dean"
+   ],
+   "sector": "higher_ed",
+   "city": "Franklin",
+   "state": "MA",
+   "careers_url": "https://www.dean.edu/about-dean/leadership/administration/office-of-human-resources/",
+   "platform": "interviewexchange",
+   "priority": 2,
+   "notes": "Interview Exchange (Hirezon) returns HTTP 403 \"Hirezon / Interview Exchange - WAF\" for every request from our egress (tested several URLs/UAs); not bypassed. Franklin MA ~22 mi. Chronicle keyword search is too fuzzy to use as fallback.",
+   "coverage": {
+    "unmonitored_reason": "Interview Exchange blocks automated access (HTTP 403 firewall); not bypassed"
+   }
+  },
+  {
+   "name": "Johnson & Wales University",
+   "aliases": [
+    "JWU",
+    "JWU Providence"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jobs.jwu.edu/en-us/listing/",
+   "platform": "pageup",
+   "priority": 1,
+   "notes": "PageUp People. HTML listing at /en-us/listing/?page=1&page-items=500 returns all jobs in one table (each job appears twice in markup: desktop+mobile rows; dedupe by href). Includes Charlotte NC campus and remote admissions reps; filter span.location for \"Providence, Rhode Island\". /en-us/rss/ returns HTML, not a feed.",
+   "coverage": null,
+   "source": {
+    "adapter": "pageup",
+    "config": {
+     "base_url": "https://jobs.jwu.edu",
+     "list_url": "https://jobs.jwu.edu/en-us/listing/?page=1&page-items=500"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Lincoln Tech (Lincoln RI campus)",
+   "aliases": [
+    "Lincoln Technical Institute",
+    "Lincoln Educational Services"
+   ],
+   "sector": "higher_ed",
+   "city": "Lincoln",
+   "state": "RI",
+   "careers_url": "https://myjobs.adp.com/lincolntech/cx",
+   "platform": "adp_myjobs",
+   "priority": 2,
+   "notes": "ADP Recruiting Management \"MyJobs\" (CX) Angular SPA - different from ADP WFN. GET /public/staffing/v1/career-site/lincolntech returns 200 JSON config (orgoid, externalId 1346751, myJobsToken) but the job-list endpoint lives in a micro-frontend I could not identify; legacy recruiting.adp.com/srccar/public/rest/1/{id}/search/ returns 400 \"Invalid career site\". Unverified. Admissions roles here are s",
+   "coverage": {
+    "unmonitored_reason": "ADP MyJobs listing endpoint not publicly documented; not monitored"
+   }
+  },
+  {
+   "name": "Massasoit Community College",
+   "aliases": [
+    "Massasoit",
+    "Massasoit Brockton",
+    "Massasoit Canton",
+    "Massasoit Middleborough"
+   ],
+   "sector": "higher_ed",
+   "city": "Brockton",
+   "state": "MA",
+   "careers_url": "https://massasoit.edu/about/offices-priorities/human-resources/index.html",
+   "platform": "interviewexchange",
+   "priority": 2,
+   "notes": "Interview Exchange (Hirezon) returns HTTP 403 \"Hirezon / Interview Exchange - WAF\" for every request from our egress (tested several URLs/UAs); not bypassed. Brockton/Canton campuses ~25-28 mi. No Chronicle fallback (0 results).",
+   "coverage": {
+    "unmonitored_reason": "Interview Exchange blocks automated access (HTTP 403 firewall); not bypassed"
+   }
+  },
+  {
+   "name": "Motoring Technical Training Institute",
+   "aliases": [
+    "MTTI"
+   ],
+   "sector": "higher_ed",
+   "city": "Seekonk",
+   "state": "MA",
+   "careers_url": "https://mtti.edu/careers/",
+   "platform": "other",
+   "priority": 3,
+   "notes": "No ATS; employer jobs only via Indeed company page (not scraped).",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "New England Institute of Technology",
+   "aliases": [
+    "NEIT",
+    "New England Tech"
+   ],
+   "sector": "higher_ed",
+   "city": "East Greenwich",
+   "state": "RI",
+   "careers_url": "https://www.neit.edu/",
+   "platform": "unknown",
+   "priority": 1,
+   "notes": "Could not locate an employee job board: neit.edu \"employment\" URLs are employer forms for posting jobs to students/grads (Gravity Forms). Third-party boards show NEIT postings (e.g. Director of Financial Aid) that ask applicants to email HR. Not on NEOGOV/Chronicle. Needs manual follow-up.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Paul Mitchell The School Rhode Island",
+   "aliases": [
+    "Paul Mitchell Cranston"
+   ],
+   "sector": "higher_ed",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.paulmitchell.edu/rhode-island",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "403 from paulmitchell.edu. Cosmetology schools in area (Paul Mitchell Cranston, Arthur Angelo School - unreachable, Newport School of Hairdressing, Warwick Academy of Beauty Culture) have no discoverable ATS; Empire Beauty School has no RI campus. Low value for target roles.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Porter and Chester Institute",
+   "aliases": [
+    "PCI",
+    "Porter and Chester Institute - Brockton",
+    "Porter and Chester Institute - Canton"
+   ],
+   "sector": "higher_ed",
+   "city": "Brockton",
+   "state": "MA",
+   "careers_url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=a9401484-8017-4771-aac5-f519238232c4&ccId=19000101_000001&type=JS&lang=en_US&selectedMenuKey=CareerCenter",
+   "platform": "adp_wfn",
+   "priority": 3,
+   "notes": "ADP Workforce Now career center (linked from porterchester.edu). JSON API works unauthenticated. Multi-state (CT/MA/PA, incl. Yorktowne/YTI); in-radius campuses are Brockton MA and Canton MA - filter requisitionLocations[].address.cityName. Mostly instructor/admissions roles.",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "a9401484-8017-4771-aac5-f519238232c4",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Providence College",
+   "aliases": [
+    "PC"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schooljobs.com/careers/providencecollege",
+   "platform": "neogov",
+   "priority": 1,
+   "notes": "NEOGOV/SchoolJobs. careers.providence.edu redirects to https://www.schooljobs.com/careers/providencecollege. RSS feed https://www.governmentjobs.com/SearchEngine/JobsFeed?agency=providencecollege returns ALL postings with joblisting:* fields (department, location, salary min/max, jobType, closing date). Links in the feed point at governmentjobs.com host; same path works on schooljobs.com. Alternat",
+   "coverage": null,
+   "source": {
+    "adapter": "neogov",
+    "config": {
+     "agency": "providencecollege",
+     "site": "schooljobs.com"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island College",
+   "aliases": [
+    "RIC"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://employment.ric.edu/postings/search",
+   "platform": "peopleadmin",
+   "priority": 1,
+   "notes": "PeopleAdmin 7. Atom feed returns all active postings (no pagination observed). Atom has no location field; all RIC jobs are Providence (Mount Pleasant campus). /postings/search.json returns 406; HTML search with sort param returned 500.",
+   "coverage": null,
+   "source": {
+    "adapter": "peopleadmin",
+    "config": {
+     "base_url": "https://employment.ric.edu"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island School of Design",
+   "aliases": [
+    "RISD"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://risd.wd5.myworkdayjobs.com/RISD",
+   "platform": "workday",
+   "priority": 1,
+   "notes": "Workday for all staff + RISD CE instructor postings (hr.risd.edu/open-positions-at-risd links to https://risd.wd5.myworkdayjobs.com/RISD). Verified OK, but wd5 also returned intermittent HTTP 429 \"Security Check\" pages during this session (see platform_notes.workday).",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "risd.wd5.myworkdayjobs.com",
+     "tenant": "risd",
+     "site": "RISD"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island School of Design - Faculty Postings",
+   "aliases": [
+    "RISD faculty",
+    "careers.risd.edu"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://careers.risd.edu/postings/search",
+   "platform": "peopleadmin",
+   "priority": 3,
+   "notes": "PeopleAdmin 7 used ONLY for faculty searches; RISD staff jobs are on Workday (separate entry).",
+   "coverage": null,
+   "source": {
+    "adapter": "peopleadmin",
+    "config": {
+     "base_url": "https://careers.risd.edu"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Roger Williams University",
+   "aliases": [
+    "RWU",
+    "RWU Providence campus",
+    "RWU School of Law",
+    "RWU School of Continuing Studies"
+   ],
+   "sector": "higher_ed",
+   "city": "Bristol",
+   "state": "RI",
+   "careers_url": "https://www.rwu.edu/who-we-are/administrative-offices/human-resources/employment",
+   "platform": "chronicle_madgex",
+   "priority": 1,
+   "notes": "Interview Exchange (Hirezon) returns HTTP 403 \"Hirezon / Interview Exchange - WAF\" for every request from our egress (tested several URLs/UAs); not bypassed. Platform set to chronicle_madgex (only verified route), but Chronicle carries only 1-2 RWU postings, so coverage is PARTIAL; native board is Interview Exchange (adapter_config.native).",
+   "coverage": null,
+   "source": {
+    "adapter": "madgex_search",
+    "config": {
+     "board": "jobs.chronicle.com",
+     "keywords": "\"Roger+Williams+University\"",
+     "recruiter": "Roger Williams University"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Salve Regina University",
+   "aliases": [
+    "Salve"
+   ],
+   "sector": "higher_ed",
+   "city": "Newport",
+   "state": "RI",
+   "careers_url": "https://salve.edu/human-resources/employment",
+   "platform": "chronicle_madgex",
+   "priority": 1,
+   "notes": "Interview Exchange (Hirezon) returns HTTP 403 \"Hirezon / Interview Exchange - WAF\" for every request from our egress (tested several URLs/UAs); not bypassed. salve.edu itself is also behind Cloudflare (403). FALLBACK VERIFIED: Salve cross-posts to Chronicle of Higher Ed jobs; GET https://jobs.chronicle.com/jobs/?Keywords=Salve+Regina and keep items whose recruiter == \"Salve Regina University\" (20/",
+   "coverage": null,
+   "source": {
+    "adapter": "madgex_search",
+    "config": {
+     "board": "jobs.chronicle.com",
+     "keywords": "Salve+Regina",
+     "recruiter": "Salve Regina University"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Skills for Rhode Island's Future",
+   "aliases": [
+    "SkillsRI",
+    "Skills for RI"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://skillsforri.com/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Site has a participant \"job-board\" (third-party employer jobs for job seekers), not staff careers; no staff careers page found.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   },
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://skillsforri.com/job-board/"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Stonehill College",
+   "aliases": [
+    "Stonehill"
+   ],
+   "sector": "higher_ed",
+   "city": "Easton",
+   "state": "MA",
+   "careers_url": "https://www.schooljobs.com/careers/stonehill",
+   "platform": "neogov",
+   "priority": 1,
+   "notes": "NEOGOV/SchoolJobs (https://www.schooljobs.com/careers/stonehill, linked from stonehill.edu HR careers page). jobs.stonehill.edu is a PeopleAdmin hiring-manager login only and was unreachable (502) from our proxy.",
+   "coverage": null,
+   "source": {
+    "adapter": "neogov",
+    "config": {
+     "agency": "stonehill",
+     "site": "schooljobs.com"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Universal Technical Institute",
+   "aliases": [
+    "UTI",
+    "UTI Norwood"
+   ],
+   "sector": "higher_ed",
+   "city": "Norwood",
+   "state": "MA",
+   "careers_url": "https://careers.uti.edu/careers-home/jobs",
+   "platform": "icims_jibe",
+   "priority": 3,
+   "notes": "Jibe (iCIMS) front end: GET https://careers.uti.edu/api/jobs?page=N&limit=100 -> {totalCount, jobs:[{data:{title, req_id, city, state, full_location, apply_url, posted_date, ...}}]}. At check time NO Massachusetts/RI postings (Norwood MA campus ~28 mi). Low value; keep only if Norwood postings appear.",
+   "coverage": null,
+   "source": {
+    "adapter": "jibe",
+    "config": {
+     "base_url": "https://careers.uti.edu",
+     "job_path": "jobs"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "University of Massachusetts Dartmouth",
+   "aliases": [
+    "UMass Dartmouth",
+    "UMassD",
+    "UMass Law (Dartmouth)"
+   ],
+   "sector": "higher_ed",
+   "city": "North Dartmouth",
+   "state": "MA",
+   "careers_url": "https://careers.umassd.edu/en-us/listing/",
+   "platform": "pageup",
+   "priority": 2,
+   "notes": "PageUp People (same platform as JWU; instance also reachable as careers.massachusetts.edu/dartmouth). Dartmouth is ~28-30 mi from Providence (borderline).",
+   "coverage": null,
+   "source": {
+    "adapter": "pageup",
+    "config": {
+     "base_url": "https://careers.umassd.edu",
+     "list_url": "https://careers.umassd.edu/en-us/listing/?page=1&page-items=500"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "University of Rhode Island",
+   "aliases": [
+    "URI",
+    "URI Kingston",
+    "URI Feinstein Providence Campus",
+    "URI Narragansett Bay Campus"
+   ],
+   "sector": "higher_ed",
+   "city": "Kingston",
+   "state": "RI",
+   "careers_url": "https://jobs.uri.edu/postings/search",
+   "platform": "peopleadmin",
+   "priority": 1,
+   "notes": "PeopleAdmin 7. Atom feed covers all campuses (Kingston, Providence/Feinstein, Narragansett Bay, W. Alton Jones); campus is in the posting body, not in the feed. Atom <content> holds HTML job summary.",
+   "coverage": null,
+   "source": {
+    "adapter": "peopleadmin",
+    "config": {
+     "base_url": "https://jobs.uri.edu"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Wheaton College (Massachusetts)",
+   "aliases": [
+    "Wheaton College Norton"
+   ],
+   "sector": "higher_ed",
+   "city": "Norton",
+   "state": "MA",
+   "careers_url": "https://jobs.wheatoncollege.edu/postings/search",
+   "platform": "peopleadmin",
+   "priority": 1,
+   "notes": "PeopleAdmin 7. Atom works.",
+   "coverage": null,
+   "source": {
+    "adapter": "peopleadmin",
+    "config": {
+     "base_url": "https://jobs.wheatoncollege.edu"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Year Up United (Providence site)",
+   "aliases": [
+    "Year Up",
+    "Year Up Providence"
+   ],
+   "sector": "higher_ed",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://yearup.wd503.myworkdayjobs.com/YearUp",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "National Workday board (all sites); filter locationsText for Providence/Rhode Island/Remote. Many postings are multi-location (\"19 Locations\"). Few or no Providence-specific postings at check time.",
+   "coverage": null,
+   "source": {
+    "adapter": "workday",
+    "config": {
+     "host": "yearup.wd503.myworkdayjobs.com",
+     "tenant": "yearup",
+     "site": "YearUp"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Achievement First Rhode Island (non-teaching board)",
+   "aliases": [
+    "Achievement First",
+    "AF Providence"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.achievementfirst.org/careers/apply-to-non-teaching-roles/",
+   "platform": "greenhouse",
+   "priority": 1,
+   "notes": "Network-wide board (CT/NY/RI); filter location.name == 'Rhode Island' (5 of 12 at test time: Director of School Operations, Office Coordinator, etc.). Teaching board token is 'achievementfirst' (113 jobs, 17 RI). Also mirrored on SchoolSpring as e-13842.",
+   "coverage": null,
+   "source": {
+    "adapter": "greenhouse",
+    "config": {
+     "board_token": "achievementfirstnonteaching"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Achievement First Rhode Island (teaching board)",
+   "aliases": [
+    "Achievement First"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.achievementfirst.org/careers/career-opportunities-apply-teaching-roles/",
+   "platform": "greenhouse",
+   "priority": 3,
+   "notes": "Mostly teaching; filter location 'Rhode Island' (17).",
+   "coverage": null,
+   "source": {
+    "adapter": "greenhouse",
+    "config": {
+     "board_token": "achievementfirst"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Alma del Mar Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "New Bedford",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11883",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Atlantis Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10951",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Attleboro Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12520",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Barrington Christian Academy",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Barrington",
+   "state": "RI",
+   "careers_url": "https://www.bcaschool.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Homepage loads but no careers link; /employment and /careers 404. SchoolSpring id e-101013 exists but 0 jobs. Small school - low value.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Barrington Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Barrington",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11369",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Beacon Charter Schools (Founders Academy at Beacon)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12318",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Bellingham Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Bellingham",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12247",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Berkley Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Berkley",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=99098",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Bishop Feehan High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://www.bishopfeehan.com/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "403 Forbidden on employment page; not found on SchoolSpring. Unresolved.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Bishop Hendricken High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://hendricken.com/careers/",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Own careers page said no openings at test time; SchoolSpring has postings.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Bishop Stang High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Dartmouth",
+   "state": "MA",
+   "careers_url": "https://www.bishopstang.org/about/employment-opportunities/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Borderline distance (~30mi). Finance Associate role handles tuition/financial-aid questions.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.bishopstang.org/about/employment-opportunities/",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Blackstone Valley Prep (SchoolSpring)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Cumberland",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11857",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Primary ATS is ADP WFN (separate entry); a few jobs mirrored on SchoolSpring/educate401.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Blackstone Valley Prep Mayoral Academy",
+   "aliases": [
+    "BVP"
+   ],
+   "sector": "k12",
+   "city": "Cumberland",
+   "state": "RI",
+   "careers_url": "https://blackstonevalleyprep.org/join/",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "ADP WFN public JSON: jobRequisitions[].requisitionTitle, itemID, postDate, requisitionLocations[].nameCode.shortName. Locations Cumberland/Lincoln/Central Falls.",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "fda141b0-7be5-42f6-9457-e49bde8bff6f",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Blackstone-Millville Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Blackstone",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12164",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Bridgewater-Raynham Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Raynham",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11090",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Bristol Warren Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Bristol",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10613",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Bristol-Plymouth Regional Technical School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Taunton",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=14412",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Burrillville School Department",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Harrisville",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11309",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Central Falls School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Central Falls",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11497",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Charette Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=99334",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Community Preparatory School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.communityprep.org/pages/cp-careers",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Plain HTML page; 'no open positions' at test time. Re-check manually; no ATS.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.communityprep.org/pages/cp-careers"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Coventry Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Coventry",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11139",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Cranston Public Schools",
+   "aliases": [
+    "Cranston City School District (RI)"
+   ],
+   "sector": "k12",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=106283",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Old id e-12320 'Cranston Public Schools' has 0 jobs; use e-106283.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Cumberland School Department",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Cumberland",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11159",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "District HR page links employer.schoolspring.com/jobs/?employer=11159.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Dartmouth Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Dartmouth",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11982",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "Borderline distance.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Dighton-Rehoboth Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Dighton",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12378",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Diman Regional Vocational Technical High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=70922",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Diocese of Fall River Catholic Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=26252",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Diocese of Providence Catholic Schools",
+   "aliases": [
+    "Our Lady of Mercy Regional School",
+    "St. Pius V School",
+    "Saint Philip School",
+    "Immaculate Conception Catholic Regional School"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=16932",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Diocesan umbrella employer for RI Catholic elementary schools.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "East Greenwich Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "East Greenwich",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10815",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "East Providence School Department",
+   "aliases": [],
+   "sector": "k12",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10871",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Easton Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Easton",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=13136",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Excel Academy Rhode Island",
+   "aliases": [
+    "Excel Academy Charter Schools"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jobs.jobvite.com/excel/jobs",
+   "platform": "jobvite",
+   "priority": 2,
+   "notes": "Jobvite public HTML list (all jobs on one page); ~22 of 42 in 'Providence, Rhode Island', rest East Boston/Chelsea MA. Job URL = https://jobs.jobvite.com + href. Excel's SchoolSpring id e-12026 is the MA network only.",
+   "coverage": null,
+   "source": {
+    "adapter": "jobvite",
+    "config": {
+     "company": "excel"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Exeter-West Greenwich Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "West Greenwich",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11201",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Fall River Public Schools",
+   "aliases": [
+    "Fall River School District"
+   ],
+   "sector": "k12",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=106796",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Largest local board (~280 jobs). Older id e-11845 'Fall River Public Schools' also has ~20 - query both. (count via GetJobsCountWithSearch; list endpoint needs paging past 200 - use size<=500 and page=N.)",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Foster-Glocester Regional Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Chepachet",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11538",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Foxborough Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Foxborough",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11119",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Foxborough Regional Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Foxborough",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11121",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Franklin Public Schools (MA)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Franklin",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10910",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Freetown-Lakeville Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Lakeville",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12337",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Highlander Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12326",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Jamestown School Department",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Jamestown",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11084",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Johnston Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Johnston",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12055",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "District site links schoolspring.com/jobs/?employer=12055.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "King Philip Regional School District",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Wrentham",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12065",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Kingston Hill Academy",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Saunderstown",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=98813",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "La Salle Academy",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://lsa.schoolspring.com",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Board lsa.schoolspring.com (legacy lsa.tedk12.com).",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Lincoln Public Schools (RI)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Lincoln",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11140",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Do not confuse with e-107114 'Lincoln Public Schools NE' or e-29342 (MA).",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Lincoln School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.lincolnschool.org/about/careers",
+   "platform": "aisne_ref",
+   "priority": 1,
+   "notes": "Cloudflare challenge (403). Active on AISNE at test time (Front Desk Receptionist, Executive Assistant to Head, HR Manager). Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "Mansfield Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Mansfield",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11684",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Meeting Street (SchoolSpring mirror)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12960",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "SchoolSpring postings link out to Paylocity (primary; separate entry).",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Middletown Public Schools (RI)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Middletown",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10611",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Moses Brown School (SchoolSpring)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=102508",
+   "platform": "schoolspring",
+   "priority": 1,
+   "notes": "School site is Cloudflare-challenged; also posts to AISNE (see AISNE feed entry).",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Moses Brown School (own site)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.mosesbrown.org/",
+   "platform": "aisne_ref",
+   "priority": 1,
+   "notes": "Cloudflare challenge (403). Active on AISNE (All School Registrar at test time) and SchoolSpring e-102508 (separate entry). Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "Mount Saint Charles Academy",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://mountsaintcharles.org/about/employment/",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "Own page says all teaching/coaching roles are posted on SchoolSpring.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "NAIS Career Center",
+   "aliases": [
+    "careers.nais.org",
+    "YM Careers"
+   ],
+   "sector": "k12",
+   "city": "Washington",
+   "state": "MA",
+   "careers_url": "https://careers.nais.org/jobs/country/united-states/state_province/rhode-island",
+   "platform": "other",
+   "priority": 3,
+   "notes": "BLOCKED: curl gets TLS connection reset; WebFetch gets a bot check ('I'm not a robot' / enable cookies). YM Careers platform. Skip - AISNE covers the same New England schools.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "New Bedford Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "New Bedford",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=109242",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "~32mi, borderline; large board with family-engagement roles.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Newport Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Newport",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=109539",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Norfolk County Agricultural High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Walpole",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=19462",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "North Attleborough Public Schools",
+   "aliases": [
+    "North Attleboro Public Schools"
+   ],
+   "sector": "k12",
+   "city": "North Attleborough",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=17552",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "North Kingstown School Department",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Kingstown",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11099",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "North Providence Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11141",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "North Smithfield School Department",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Smithfield",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11144",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Norton Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Norton",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12189",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Nuestro Mundo Public Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=102835",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Ocean State Academy Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=98782",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Paul Cuffee School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.paulcuffee.org/about/jobs/",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Board paulcuffeerh.schoolspring.com.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Pawtucket School Department",
+   "aliases": [
+    "Pawtucket Public Schools"
+   ],
+   "sector": "k12",
+   "city": "Pawtucket",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11417",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "psdri.net HR page also links www.applitrack.com/psdri/onlineapp/ but that returns HTTP 500 (defunct); SchoolSpring is live.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Plainville Public Schools (MA)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Plainville",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11170",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Portsmouth Abbey School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Portsmouth",
+   "state": "RI",
+   "careers_url": "https://www.portsmouthabbey.org/careers",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Boarding school ~20mi SE. SchoolSpring id e-104822 has 0.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.portsmouthabbey.org/careers",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Portsmouth School Department (RI)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Portsmouth",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10614",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "e-100158 is Portsmouth NH - do not use.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Providence Country Day School",
+   "aliases": [
+    "PCD"
+   ],
+   "sector": "k12",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://www.providencecountryday.org/employment",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Also posts to AISNE.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.providencecountryday.org/employment"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Providence Preparatory Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=108639",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Providence Public School District",
+   "aliases": [
+    "PPSD",
+    "Providence School District",
+    "Providence Public Schools",
+    "Times2 Academy (now PPSD)",
+    "A-Venture Academy"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://providenceschools.schoolspring.com",
+   "platform": "schoolspring",
+   "priority": 1,
+   "notes": "Board domain providenceschools.schoolspring.com (also query with domainName=providenceschools.schoolspring.com, organization='' -> same set). Legacy TalentEd URL providenceschools.tedk12.com/hire now serves the SchoolSpring SPA. Times2 Academy postings now appear under PPSD. providenceschools.org is Cloudflare-blocked but not needed.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Rhode Island Nurses Institute Middle College",
+   "aliases": [
+    "RINI MC",
+    "RINIMC"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://rinimc.org/en/join-our-team",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "Charter high school (K-12 group may cover). Uses SchoolSpring.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Rhode Island School for the Deaf",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12117",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Rocky Hill Country Day School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "East Greenwich",
+   "state": "RI",
+   "careers_url": "https://www.rockyhill.org/careers-at-rhcd/",
+   "platform": "aisne_ref",
+   "priority": 2,
+   "notes": "Site timed out from this environment (twice). Posts on AISNE (coaching jobs seen). Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "San Miguel School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.sanmiguelprov.org/join-our-team",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Own page (Squarespace-like HTML) said no openings at test time, yet AISNE listed 'Director of Finance and Operations' - AISNE is the better source. Cover via the AISNE feed entry (filter school-name).",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.sanmiguelprov.org/join-our-team"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Scituate School Department (RI)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "North Scituate",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11650",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Seekonk Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Seekonk",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12208",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Site links to a tedk12 (TalentEd) URL which now resolves to SchoolSpring.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Segue Institute for Learning",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Central Falls",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11846",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Smithfield Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Smithfield",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11142",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Somerset Berkley Regional / Somerset Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Somerset",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12156",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "South Kingstown Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Wakefield",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11200",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "~27mi, edge of radius.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "St. George's School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Middletown",
+   "state": "RI",
+   "careers_url": "https://www.stgeorges.edu/",
+   "platform": "aisne_ref",
+   "priority": 3,
+   "notes": "Cloudflare challenge (403). Boarding school ~25mi. Not on SchoolSpring. Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "St. Mary Academy - Bay View",
+   "aliases": [],
+   "sector": "k12",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://www.bayviewacademy.org/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Cloudflare challenge (403); not found on SchoolSpring dropdown. No programmatic source found; may appear on Diocese of Providence SchoolSpring (e-16932) or AISNE.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Swansea Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Swansea",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12770",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Taunton Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Taunton",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10826",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "The Bradley Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=17892",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "The Gordon School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://www.gordonschool.org/",
+   "platform": "aisne_ref",
+   "priority": 2,
+   "notes": "Cloudflare challenge (403). Posts on AISNE. Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "The Learning Community Charter School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Central Falls",
+   "state": "RI",
+   "careers_url": "https://www.thelearningcommunity.com/join-our-team",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "The Met School (Metropolitan Regional Career & Technical Center)",
+   "aliases": [
+    "The Met",
+    "Big Picture Learning"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.themethighschool.org/apps/jobs/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Big Picture Learning national office (bigpicture.org, Wix) only links Google Docs - not worth an adapter.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.themethighschool.org/apps/jobs/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "The Met School (Metropolitan Regional Career & Technical Center) - SchoolSpring",
+   "aliases": [
+    "The Met",
+    "Big Picture"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12294",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Also has Edlio jobs page (separate entry).",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "The Pennfield School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Portsmouth",
+   "state": "RI",
+   "careers_url": "https://www.pennfield.org/employment-opportunities/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "WordPress page, headings only. Low value; SchoolSpring e-106679 covers some.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.pennfield.org/employment-opportunities/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "The Pennfield School (SchoolSpring)",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Portsmouth",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=106679",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "The Prout School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Wakefield",
+   "state": "RI",
+   "careers_url": "https://www.theproutschool.org/about/careers",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "The Sage School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Foxborough",
+   "state": "MA",
+   "careers_url": "https://www.thesageschool.org/",
+   "platform": "aisne_ref",
+   "priority": 3,
+   "notes": "Cloudflare 403. Several postings on AISNE within 30mi radius. Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "The Wheeler School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.wheelerschool.org/about-wheeler/careers-at-wheeler/",
+   "platform": "aisne_ref",
+   "priority": 1,
+   "notes": "Cloudflare challenge (403) on whole site incl. wp-json. Posts on AISNE; historically hires enrollment associate, payroll/HR, admin assistants. Cover via the AISNE feed entry (filter school-name).",
+   "coverage": {
+    "covered_by": "board:aisne",
+    "note": "Covered by the AISNE independent-school board"
+   }
+  },
+  {
+   "name": "The Wolf School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://thewolfschool.org/work-wolf/",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Own site behind a bot-verification interstitial (blocked); SchoolSpring works.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Times2 Academy",
+   "aliases": [
+    "Times 2 STEM Academy"
+   ],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://times2.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "No careers link on site; Times 2 STEM Academy postings now appear on SchoolSpring under Providence School District (e-107038) - covered by PPSD entry.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Tiverton Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Tiverton",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11875",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Tri-County Regional Vocational Technical High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Franklin",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11208",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Trinity Academy for the Performing Arts",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11977",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Village Green Virtual Charter / RISE Prep / Blackstone Academy",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.vgcharter.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Sites timed out or no careers link; SchoolSpring ids exist (Village Green e-15752, RISE Prep e-108430/e-34602) but 0 jobs at test time. They also post via educate401 consortium board when hiring - covered there.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Warwick Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=12334",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "West Warwick Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "West Warwick",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10762",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Westport Community Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Westport",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=11967",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "William M. Davies Jr. Career and Technical High School",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Lincoln",
+   "state": "RI",
+   "careers_url": "https://www.daviestech.org/careers",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "State-operated CTE school; posts via educate401 consortium board.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Woonsocket Education Department",
+   "aliases": [
+    "Woonsocket Public Schools"
+   ],
+   "sector": "k12",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=10982",
+   "platform": "schoolspring",
+   "priority": 2,
+   "notes": "Second id e-109798 'Woonsocket Public Schools' also has a few jobs - query both.",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "Wrentham Public Schools",
+   "aliases": [],
+   "sector": "k12",
+   "city": "Wrentham",
+   "state": "MA",
+   "careers_url": "https://www.schoolspring.com/jobs?employer=25902",
+   "platform": "schoolspring",
+   "priority": 3,
+   "notes": "",
+   "coverage": {
+    "covered_by": "board:schoolspring",
+    "note": "Covered by the regional SchoolSpring feed"
+   }
+  },
+  {
+   "name": "AS220",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://as220.org/jobs",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Inline postings on a ~9.6 MB page (embedded assets); no structured list. Not verified.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://as220.org/jobs"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "AccessPoint RI",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.accesspointri.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: empty reply via proxy. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Amenity Aid",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Small volunteer-driven nonprofit; no careers page/ATS identified. Not checked further.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Amos House",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://amoshouse.com/who-we-are/employment-opportunities",
+   "platform": "other",
+   "priority": 3,
+   "notes": "Links to Indeed company page only.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "Big Brothers Big Sisters of Rhode Island (Ocean State)",
+   "aliases": [
+    "Big Brothers Big Sisters of the Ocean State",
+    "BBBSRI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://bigsri.org/about-us/careers/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Inline WordPress text + PDF job descriptions; apply by email hr@bigsri.org. Fragile.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://bigsri.org/about-us/careers/",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Big Picture Learning",
+   "aliases": [
+    "Big Picture"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.bigpicture.org/careers",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Wix site (JS-rendered). Careers page only links to a SchoolSpring board for a network school outside RI (northeastacademy.schoolspring.com). No HQ postings found.",
+   "coverage": {
+    "unmonitored_reason": "Careers page blocked by bot protection or has no listings structure; not monitored"
+   }
+  },
+  {
+   "name": "Boys & Girls Clubs of Providence",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.bgcprov.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: HTTP/2 protocol error / empty reply via proxy. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Breakthrough Providence",
+   "aliases": [
+    "Breakthrough Collaborative - Providence"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.wheelerschool.org/about-wheeler/careers-at-wheeler/",
+   "platform": "other",
+   "priority": 3,
+   "notes": "Program of The Wheeler School; breakthroughprovidence.org is now an unrelated/spam domain. Wheeler careers page only gives careers@wheelerschool.org; seasonal teaching-fellow roles recruited via Handshake. Nothing machine-readable.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "Building Futures RI",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.buildingfuturesri.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: proxy CONNECT 502. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Child & Family",
+   "aliases": [
+    "Child and Family Services of Newport County"
+   ],
+   "sector": "nonprofit",
+   "city": "Middletown",
+   "state": "RI",
+   "careers_url": "https://childandfamilyri.org/careers/",
+   "platform": "jazzhr",
+   "priority": 3,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "jazzhr",
+    "config": {
+     "subdomain": "childandfamily"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Children's Friend",
+   "aliases": [
+    "Children's Friend and Service"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://childrensfriendri.org/join-our-team/",
+   "platform": "adp_wfn",
+   "priority": 2,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "8beb3b40-ca6b-4d43-bf80-f2dec8b14bfa",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Citizens for Citizens",
+   "aliases": [
+    "CFC"
+   ],
+   "sector": "nonprofit",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://cfcinc.org/careers/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Community action agency (Fall River/Taunton). WPBakery accordion; titles only, no per-job URL.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://cfcinc.org/careers/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Comprehensive Community Action Program (CCAP)",
+   "aliases": [
+    "CCAP",
+    "Comprehensive Community Action"
+   ],
+   "sector": "nonprofit",
+   "city": "Cranston",
+   "state": "RI",
+   "careers_url": "https://www.comcap.org/employment/",
+   "platform": "paylocity",
+   "priority": 1,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "b7fb224f-d38f-4191-9436-ae38508eb809"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Crossroads Rhode Island",
+   "aliases": [
+    "Crossroads RI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.crossroadsri.org/about/our-work-team/careers",
+   "platform": "paylocity",
+   "priority": 1,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "3ed08abd-2776-40f3-9046-2a69c8231fb0"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Day One",
+   "aliases": [
+    "Day One RI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://dayoneri.org/how-you-can-help/career-opportunities/",
+   "platform": "rss",
+   "priority": 2,
+   "notes": "WordPress 'WP Job Openings' plugin (CPT awsm_job_openings); RSS feed of CPT works; REST /wp-json/wp/v2/awsm_job_openings also exposed",
+   "coverage": null,
+   "source": {
+    "adapter": "rss",
+    "config": {
+     "feed_url": "https://dayoneri.org/jobs/feed/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Dorcas International Institute of Rhode Island",
+   "aliases": [
+    "Dorcas International",
+    "DIIRI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.diiri.org/work-with-us/",
+   "platform": "bamboohr",
+   "priority": 1,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "bamboohr",
+    "config": {
+     "subdomain": "diiri"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "East Bay Community Action Program",
+   "aliases": [
+    "EBCAP"
+   ],
+   "sector": "nonprofit",
+   "city": "East Providence",
+   "state": "RI",
+   "careers_url": "https://ebcap.pinpointhq.com/",
+   "platform": "pinpoint",
+   "priority": 1,
+   "notes": "Pinpoint HQ: GET /postings.json (full JSON) and /jobs.rss both public",
+   "coverage": null,
+   "source": {
+    "adapter": "pinpoint",
+    "config": {
+     "subdomain": "ebcap"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Family Service of Rhode Island",
+   "aliases": [
+    "FSRI",
+    "Lucy's Hearth (shares this Paycom key)"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.familyserviceri.org/careers/",
+   "platform": "paycom",
+   "priority": 2,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Federal Hill House",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.federalhillhouse.org/careers/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Careers page links out to Indeed postings (and email apply). Do not fetch Indeed; just record titles/links from the employer page.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.federalhillhouse.org/careers/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Goodwill of Southern New England",
+   "aliases": [
+    "Goodwill Industries of Southern New England"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.goodwillsne.org/jobs/",
+   "platform": "paylocity",
+   "priority": 2,
+   "notes": "Includes CT locations; filter by state=RI/MA",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "b38f89fc-bab4-4f08-93a3-147bf1f3f0fe"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Hockomock Area YMCA",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "North Attleborough",
+   "state": "MA",
+   "careers_url": "https://hockymca.org/careers/",
+   "platform": "ukg_ready",
+   "priority": 3,
+   "notes": "UKG Ready (Kronos Workforce Ready) careers board",
+   "coverage": null,
+   "source": {
+    "adapter": "ukg_ready",
+    "config": {
+     "host": "secure4.entertimeonline.com",
+     "company_id": "6141358"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Housing Network of Rhode Island",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.housingnetworkri.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: empty reply via proxy. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "J. Arthur Trudeau Memorial Center",
+   "aliases": [
+    "Trudeau Center"
+   ],
+   "sector": "nonprofit",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://trudeaucenter.org/get-involved/careers/",
+   "platform": "paylocity",
+   "priority": 3,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "96f74d8b-ab46-4992-84bc-f82b40514d3a"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Jewish Alliance of Greater Rhode Island",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.jewishallianceri.org/connect/education-resources/careers",
+   "platform": "paycom",
+   "priority": 3,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Jewish Collaborative Services",
+   "aliases": [
+    "JCS"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://jcsri.org/about/careers/",
+   "platform": "paycom",
+   "priority": 3,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Junior Achievement of Rhode Island",
+   "aliases": [
+    "JA of RI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "jari.org is a parked domain (redirects to /lander). Current JA presence in RI not located.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Junior Achievement of Southern New England / Rhode Island",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.jaonline.org/about/careers/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "jaonline.org (JA USA) careers page showed 'Coming Soon / under construction' at test time; no RI-specific board found. Not verified.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Leadership Rhode Island",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://leadershipri.org/about/opportunities/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "PDF postings",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://leadershipri.org/about/opportunities/",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Meeting Street",
+   "aliases": [
+    "Meeting Street School",
+    "The Grace School",
+    "The Carter School",
+    "The Hope Academy"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://recruiting.paylocity.com/recruiting/jobs/All/04871aa9-f66d-4794-a4d8-14d6ee47fc3a/Meeting-Street",
+   "platform": "paylocity",
+   "priority": 1,
+   "notes": "Paylocity page embeds JSON as `window.pageData = {...};` with Jobs[] (JobId, JobTitle, LocationName, PublishedDate, HiringDepartment, JobLocation). Detail URL https://recruiting.paylocity.com/Recruiting/Jobs/Details/{JobId}. meetingstreet.org itself is Cloudflare-challenged. Many program-manager / family-support / early-intervention admin roles.",
+   "coverage": {
+    "covered_by": "emp:meeting street",
+    "note": "Shares a careers board with another registry entry"
+   },
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "04871aa9-f66d-4794-a4d8-14d6ee47fc3a"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Mental Health Association of RI",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.mhari.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: empty reply via proxy. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "NAMI Rhode Island",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://namirhodeisland.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: HTTP 403. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "NeighborWorks Blackstone River Valley",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.nwbrv.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: TLS cert name mismatch. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Nonviolence Institute",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.nonviolenceinstitute.org/careers",
+   "platform": "rss",
+   "priority": 3,
+   "notes": "Wix site: jobs are blog posts titled 'Career Opportunity: ...'; use Wix blog RSS (/blog-feed.xml) and keep items whose title contains 'Career Opportunity' (adapter_config.title_filter). First fetch returned 20 posts incl. 2 'Career Opportunity' posts; a later fetch got a Wix bot-check page ('Checking Your Request') - fetch at most daily.",
+   "coverage": null,
+   "source": {
+    "adapter": "rss",
+    "config": {
+     "feed_url": "https://www.nonviolenceinstitute.org/blog-feed.xml",
+     "title_filter": "Career Opportunity"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Ocean State Media (Rhode Island PBS / The Public's Radio)",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.oceanstatemedia.org/jobs",
+   "platform": "rippling",
+   "priority": 3,
+   "notes": "Rippling ATS embed: <div id=rr-job-board data-job-board-id=...>",
+   "coverage": null,
+   "source": {
+    "adapter": "rippling",
+    "config": {
+     "board_slug": "ocean-state-media"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Onward We Learn (formerly The College Crusade of Rhode Island + College Visions)",
+   "aliases": [
+    "College Crusade of Rhode Island",
+    "The College Crusade",
+    "College Visions",
+    "Onward We Learn"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://onwardwelearn.org/who-we-are/employment/",
+   "platform": "paylocity",
+   "priority": 1,
+   "notes": "College Crusade rebranded as Onward We Learn (merged with College Visions); collegecrusade.org is unreachable from our proxy. Employment page links Paylocity postings. Listing https://recruiting.paylocity.com/recruiting/jobs/All/{guid} embeds `window.pageData = {...};` JSON with Jobs[] (JobId, JobTitle, LocationName, PublishedDate, JobLocation{City,State}, HiringDepartment). The public feed /recru",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "2a6bd966-b77d-494f-9b0d-25663fdcf954"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Onward We Learn (formerly The College Crusade of Rhode Island)",
+   "aliases": [
+    "College Crusade of Rhode Island",
+    "Onward We Learn"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://onwardwelearn.org/who-we-are/employment/",
+   "platform": "paylocity",
+   "priority": 1,
+   "notes": "College-access/advising nonprofit; very relevant. collegecrusade.org connection reset via proxy; org rebranded.",
+   "coverage": {
+    "covered_by": "emp:onward we learn formerly the college crusade of rhode island college visions",
+    "note": "Shares a careers board with another registry entry"
+   }
+  },
+  {
+   "name": "People Incorporated",
+   "aliases": [
+    "People Inc. Fall River"
+   ],
+   "sector": "nonprofit",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://peopleincfr.org/careers/careers-available-positions/",
+   "platform": "clearcompany",
+   "priority": 2,
+   "notes": "Old HRMDirect board peopleinc-fr.hrmdirect.com redirects to apply.clearcompany.com/peopleinc-fr; site_id from data-site-id attribute on that page",
+   "coverage": null,
+   "source": {
+    "adapter": "clearcompany",
+    "config": {
+     "site_id": "71a86d92-f307-8f76-a074-76349685e0ed",
+     "subdomain": "peopleinc-fr"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Perspectives Corporation",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://www.perspectivescorporation.com/careers/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Classic ASP list; titles taken from apply.asp?id=..&title=<urlencoded>; details at job-posting.asp?id=<id>",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.perspectivescorporation.com/careers/"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Progreso Latino",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Central Falls",
+   "state": "RI",
+   "careers_url": "https://www.progresolatino.org/careers",
+   "platform": "other",
+   "priority": 2,
+   "notes": "Careers page links to Indeed company page and jobs@progresolatino.org. No machine-readable source.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "Providence After School Alliance",
+   "aliases": [
+    "PASA",
+    "AfterZone"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.mypasa.org/about/work-pasa/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Verified via curl: 2 part-time postings (Assistant Site Coordinator, Youth Engagement Specialist) as PDFs.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.mypasa.org/about/work-pasa/",
+     "link_pattern": "https://www\\.mypasa\\.org/wp-content/uploads/\\d{4}/\\d{2}/[^\"]+\\.pdf",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Providence Housing Development Corp (Diocese of Providence)",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://providencehousing.org/careers/",
+   "platform": "paylocity",
+   "priority": 3,
+   "notes": "window.pageData.Jobs was [] at check time. Not a public housing authority; listed so it is not confused with PHA.",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "c8f6c6b4-a9de-489f-b787-03480c7b380f"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Providence Public Library",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.provlib.org/",
+   "platform": "unknown",
+   "priority": 2,
+   "notes": "Site unreachable from this environment: HTTP 403 (bot protection). Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Rhode Island Community Food Bank",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://rifoodbank.org/careers/",
+   "platform": "adp_wfn",
+   "priority": 2,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "d36d801a-a92e-4a92-9548-18bea36c3dae",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Foundation",
+   "aliases": [
+    "RI Foundation"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://rifoundation.org/about/your-community-foundation/jobs-at-the-foundation",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Added: largest RI scholarship administrator (education-access grants/scholarship program roles). Page reachable (200) but contained no postings at check time.",
+   "coverage": {
+    "covered_by": "emp:rhode island foundation",
+    "note": "Shares a careers board with another registry entry"
+   },
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://rifoundation.org/about/your-community-foundation/jobs-at-the-foundation"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island KIDS COUNT",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://rikidscount.org/career-opportunities/",
+   "platform": "html",
+   "priority": 2,
+   "notes": "Policy/research nonprofit; announcements as PDFs, apply by email.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://rikidscount.org/career-opportunities/",
+     "allow_pdf": true
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Office of the Postsecondary Commissioner (incl. former RIHEAA)",
+   "aliases": [
+    "OPC",
+    "RIHEAA",
+    "Council on Postsecondary Education"
+   ],
+   "sector": "nonprofit",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://riopc.edu/about/careers/",
+   "platform": "html",
+   "priority": 1,
+   "notes": "Very relevant (financial aid / college-access programs), but no vacancy was listed at check time; the page only links the NUNC pay plan PDF. Monitor for changes (WordPress; /wp-json/wp/v2/pages may help).",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://riopc.edu/about/careers/"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Rhode Island Parent Information Network (RIPIN)",
+   "aliases": [
+    "RIPIN"
+   ],
+   "sector": "nonprofit",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://ripin.org/careers/",
+   "platform": "paycom",
+   "priority": 2,
+   "notes": "Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant-tracking.us-cent.paycomonline.net) with an Authorization header carrying a per-session JWT embedded in the page (ses",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Rhode Island Public Health Institute",
+   "aliases": [
+    "RIPHI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://riphi.org/careers/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Inline postings under 'Current Openings' (first fetch showed 'Chief Financial Officer'); a second request got a Cloudflare 'Sorry, you have been blocked' page, so not verified. Treat as fragile/blocked.",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://riphi.org/careers/"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Roger Williams Park Zoo (RI Zoological Society)",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.rwpzoo.org/careers/",
+   "platform": "html",
+   "priority": 3,
+   "notes": "Page said 'There are no job openings at this time'; apply by email. Not verified (no jobs).",
+   "coverage": null,
+   "source": {
+    "adapter": "html",
+    "config": {
+     "list_url": "https://www.rwpzoo.org/careers/"
+    },
+    "verified": false,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Seven Hills Rhode Island",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Woonsocket",
+   "state": "RI",
+   "careers_url": "https://www.sevenhills.org/careers/career-opportunities/",
+   "platform": "paycom",
+   "priority": 3,
+   "notes": "Seven Hills Foundation (MA HQ) with RI affiliate; several Paycom portals filtered by jobSearchSettingsId per region. Paycom new career portal (SPA). Legacy URL /v4/ats/web.php/jobs?clientkey=KEY 302-redirects to /v4/ats/web.php/portal/KEY/career-page, which renders no jobs server-side; the SPA calls POST {atsPortalMantleServiceUrl}/api/ats/job-posting-previews/search (service host portal-applicant",
+   "coverage": {
+    "unmonitored_reason": "Paycom career pages need a per-visit session token; not used. Check the careers page or set up the employer's own job alerts"
+   }
+  },
+  {
+   "name": "Sojourner House",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.sojournerri.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: empty reply via proxy. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Steppingstone Inc.",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Fall River",
+   "state": "MA",
+   "careers_url": "https://steppingstoneinc.org/employment-opportunities-2/",
+   "platform": "paylocity",
+   "priority": 3,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "1ece040e-e4b6-48cb-acbe-79683614ac55"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "The Arc of Bristol County",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Attleboro",
+   "state": "MA",
+   "careers_url": "https://www.arcofbristolcounty.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: proxy CONNECT 502. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "The Fogarty Center",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "North Providence",
+   "state": "RI",
+   "careers_url": "https://fogartycenter.org/careers-with-us/",
+   "platform": "other",
+   "priority": 3,
+   "notes": "Links to Indeed company page (indeed returns bot-detection login).",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "The Steel Yard",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.thesteelyard.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: HTTP 403 (bot protection). Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Tides Family Services",
+   "aliases": [],
+   "sector": "nonprofit",
+   "city": "Pawtucket",
+   "state": "RI",
+   "careers_url": "https://www.tidesfs.org/",
+   "platform": "unknown",
+   "priority": 3,
+   "notes": "Site unreachable from this environment: unreachable; search results suggest Paylocity. Retry from a normal network.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source found"
+   }
+  },
+  {
+   "name": "Tri-County Community Action Agency",
+   "aliases": [
+    "Tri-County RI"
+   ],
+   "sector": "nonprofit",
+   "city": "Johnston",
+   "state": "RI",
+   "careers_url": "https://www.tricountyri.org/about-us/job-opportunities/",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "ccId is non-default (514992161_1939); type=MP in page URL",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "409a12d8-3af8-483d-93be-bb9a7972ad14",
+     "ccId": "514992161_1939"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Trinity Repertory Company",
+   "aliases": [
+    "Trinity Rep"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.trinityrep.com/about/work-with-us/",
+   "platform": "paylocity",
+   "priority": 3,
+   "notes": "Arts nonprofit; admin roles occasionally",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "324b84e2-11ff-4417-abf9-ad9294e68876"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "United Way of Rhode Island",
+   "aliases": [
+    "UWRI"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.unitedwayri.org/careers/",
+   "platform": "adp_wfn",
+   "priority": 1,
+   "notes": "",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "d1dc3040-29d9-4c2f-804d-1cf6f4ac31b8",
+     "ccId": "19000101_000001"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "West Bay Collaborative",
+   "aliases": [
+    "William Capron",
+    "Elevate Futures",
+    "Elevate Elementary"
+   ],
+   "sector": "nonprofit",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://recruiting.paylocity.com/recruiting/jobs/All/c4afbeed-a277-4d5f-9708-13347f1e8248/West-Bay-Collaborative",
+   "platform": "paylocity",
+   "priority": 1,
+   "notes": "Educational collaborative; hires project managers placed at RIDE (CTE, Rural Health Transformation). Shows on SchoolSpring as employer 'William Capron' (e-12424).",
+   "coverage": null,
+   "source": {
+    "adapter": "paylocity_page",
+    "config": {
+     "guid": "c4afbeed-a277-4d5f-9708-13347f1e8248"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Westbay Community Action",
+   "aliases": [
+    "Westbay CAP"
+   ],
+   "sector": "nonprofit",
+   "city": "Warwick",
+   "state": "RI",
+   "careers_url": "https://westbaycap.org/careers/",
+   "platform": "other",
+   "priority": 2,
+   "notes": "Careers page only links to Indeed (indeed.com/cmp/Westbay-Community-Action,-Inc.-1/). Indeed blocks bots / ToS - no legitimate feed.",
+   "coverage": {
+    "unmonitored_reason": "No machine-readable careers source (e.g. Indeed-only or email-only)"
+   }
+  },
+  {
+   "name": "YMCA of Greater Providence",
+   "aliases": [
+    "Greater Providence YMCA",
+    "GPYMCA"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://ymcagreaterprovidence.org/careers",
+   "platform": "adp_wfn",
+   "priority": 2,
+   "notes": "Careers page embeds ADP <recruitment-current-openings> widget; also links legacy UKG Ready board secure8.yourpayrollhr.com/ta/co8920.careers which returns 0 jobs. Old domain gpymca.org has TLS cert mismatch.",
+   "coverage": null,
+   "source": {
+    "adapter": "adp_wfn",
+    "config": {
+     "cid": "3b64c6c8-6c1d-4e6e-a848-bc0e5f664918",
+     "ccId": "9202051997967_3"
+    },
+    "verified": true,
+    "kind": "ats"
+   }
+  },
+  {
+   "name": "Year Up United",
+   "aliases": [
+    "Year Up"
+   ],
+   "sector": "nonprofit",
+   "city": "Providence",
+   "state": "RI",
+   "careers_url": "https://www.yearup.org/about/careers-at-year-up-united",
+   "platform": "workday",
+   "priority": 2,
+   "notes": "National org; filter by location (Providence site exists). Few RI postings at any time.",
+   "coverage": {
+    "covered_by": "emp:year up united providence site",
+    "note": "Shares a careers board with another registry entry"
+   }
+  }
+ ]
+}

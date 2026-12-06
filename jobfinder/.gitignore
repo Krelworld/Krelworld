@@ -1,0 +1,16 @@
+# --- PRIVATE: never commit (the GitHub repository is public) ---
+private/
+data/
+*.db
+*.db-*
+*.sqlite*
+secrets.env
+*.env
+!example.env
+backups/
+# --- build/runtime ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log

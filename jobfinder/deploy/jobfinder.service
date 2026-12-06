@@ -1,0 +1,29 @@
+[Unit]
+Description=Job Finder web app and scheduler
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jobfinder
+Group=jobfinder
+WorkingDirectory=/opt/jobfinder/app
+Environment=JOBFINDER_DATA_DIR=/var/lib/jobfinder
+Environment=JOBFINDER_PRIVATE_DIR=/var/lib/jobfinder/private
+EnvironmentFile=-/etc/jobfinder.env
+ExecStart=/opt/jobfinder/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8080 --proxy-headers --forwarded-allow-ips 127.0.0.1 --workers 1
+Restart=always
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/jobfinder
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=700M
+
+[Install]
+WantedBy=multi-user.target

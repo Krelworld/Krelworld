@@ -1,0 +1,103 @@
+{
+  "name": "Jordan Example",
+  "headline": "Student Services Coordinator",
+  "contact": {
+    "address_lines": [
+      "123 Example St",
+      "Providence, RI 02903"
+    ],
+    "phone": "(401) 555-0100",
+    "email": "jordan@example.com"
+  },
+  "home": {
+    "label": "Providence, RI",
+    "lat": 41.824,
+    "lon": -71.4128
+  },
+  "education": [
+    {
+      "degree": "BA in Example Studies",
+      "institution": "Example University",
+      "years": "2000–2004"
+    }
+  ],
+  "experience": [
+    {
+      "title": "Student Services Coordinator",
+      "employer": "Example Institute",
+      "start": "2023-01",
+      "end": null,
+      "sector": "education",
+      "highlights": [
+        "Advises students on enrollment and financial aid paperwork",
+        "Maintains confidential student records"
+      ]
+    },
+    {
+      "title": "Account Manager",
+      "employer": "Example Distributor",
+      "start": "2005",
+      "end": "2022",
+      "sector": "sales",
+      "highlights": [
+        "Managed a regional client portfolio",
+        "Coordinated community events"
+      ]
+    }
+  ],
+  "skills": [
+    "Student advising",
+    "Records management",
+    "Relationship building",
+    "Microsoft Office"
+  ],
+  "not_held": [
+    "master's degree",
+    "doctorate",
+    "professional licence",
+    "clinical qualification",
+    "teaching certification",
+    "CPA",
+    "formal supervisory/management title",
+    "fluency in a second language (not stated in CV)"
+  ],
+  "career_goal": "Example: moving from commercial roles into education and public service.",
+  "ai_profile": "Fictional example candidate. Replace with the real profile in private/profile.json.",
+  "cv_text": "Jordan Example – (fictional sample CV). Replace private/profile.json with the real profile.",
+  "reference_letter": {
+    "role": "Example Role",
+    "employer": "Example Org",
+    "text": "Dear Hiring Committee,\n\n(Fictional sample letter.)\n\nSincerely,\n\nJordan Example"
+  },
+  "style_notes": [
+    "Warm, explanatory, concrete; describes real responsibilities.",
+    "Salutation 'Dear Hiring Committee,'."
+  ],
+  "letter_blocks": {
+    "intro_education": "(Example block – {title} at {employer}.)",
+    "intro_public": "(Example block – {title} at {employer}.)",
+    "intro_community": "(Example block – {title} at {employer}.)",
+    "current_role": "(Example block – {title} at {employer}.)",
+    "records": "(Example block – {title} at {employer}.)",
+    "secondary": "(Example block – {title} at {employer}.)",
+    "fit": "(Example block – {title} at {employer}.)",
+    "prior": "(Example block – {title} at {employer}.)",
+    "communication": "(Example block – {title} at {employer}.)",
+    "education": "(Example block – {title} at {employer}.)",
+    "closing_education": "(Example block – {title} at {employer}.)",
+    "closing_public": "(Example block – {title} at {employer}.)",
+    "closing_community": "(Example block – {title} at {employer}.)"
+  },
+  "applications_seed": [
+    {
+      "employer": "Example College",
+      "aliases": [],
+      "title": "Example Coordinator",
+      "requisition_id": "JR000000",
+      "urls": [],
+      "notes": "example"
+    }
+  ],
+  "evidence": {},
+  "evaluation_notes": []
+}

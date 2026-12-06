@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f2a37">
+<title>Job Finder</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Job Finder<small id="brand-sub">Private job search</small></div>
+    <ul class="nav" id="nav"></ul>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <button class="btn menu-btn" id="menu-btn" aria-label="Menu">☰</button>
+      <h1 id="view-title">Best Matches</h1>
+      <span class="muted small hide-mobile" id="last-refresh"></span>
+      <button class="btn primary" id="refresh-btn">Refresh now</button>
+      <button class="btn hide-mobile" id="logout-btn" title="Sign out">Sign out</button>
+    </div>
+    <div id="banners"></div>
+    <div class="stats" id="stats"></div>
+    <div id="content"></div>
+  </main>
+</div>
+<div id="layer"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

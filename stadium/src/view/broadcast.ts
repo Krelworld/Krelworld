@@ -260,7 +260,8 @@ export class Broadcast {
       // (A shot that has only just come up stays up.)
       if (plan && now - plan.from < MIN_ON) return wait();
       // (The ordinary picture between one thing and the next, and for a moment after he sits down.)
-      if (!plan && now < this.quietUntil && k !== "var_conduct_end") return wait();
+      // (Not a big beat of the story: the couple waited six seconds behind the wide picture. Film, 6 Dec.)
+      if (!plan && now < this.quietUntil && k !== "var_conduct_end" && !STORY_BIG.test(k)) return wait();
       if (c.rank < 4 && now - this.cutAt < 2000) return;
       // Fast-forwarding: only what matters.
       if (speed >= 4 && c.rank < 4) return;
@@ -431,7 +432,7 @@ export class Broadcast {
     }
     // (Then the story's, while still fresh: twelve seconds.)
     while (this.storyQ.length && now - this.storyQ[0].at > 12000) this.storyQ.shift();
-    if (!this.late && this.storyQ.length && (this.plan ? (this.plan.rank < 5 && now - this.plan.from >= MIN_ON) || (!STORY_BIG.test(this.plan.key) && !GOAL.test(this.plan.key) && now - this.plan.from >= (STORY.test(this.plan.key) ? 1500 : 2500)) : now >= this.quietUntil)) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
+    if (!this.late && this.storyQ.length && (this.plan ? (this.plan.rank < 5 && now - this.plan.from >= MIN_ON) || (!STORY_BIG.test(this.plan.key) && !GOAL.test(this.plan.key) && now - this.plan.from >= (STORY.test(this.plan.key) ? 1500 : 2500)) : now >= this.quietUntil || STORY_BIG.test(String(this.storyQ[0].e.type).replace(/^story_/, "")))) { const q = this.storyQ.shift()!; this.hear(q.e, w, now, q.speed, true, true); }
     const p = this.plan;
     if (!p) {
       // The way back: pull out from where it was, then the ball at a middle width, widening.

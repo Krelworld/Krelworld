@@ -144,3 +144,67 @@ test('press contact rating: reach, genre fit, stature and history, all explained
   const mine = rateContact({ ...base, outlet: 'X', reach: 'niche', beat: 'indie', stars_override: 5 });
   assert.equal(mine.stars, 5); assert.ok(mine.override && /computed/.test(mine.reasons[0]));
 });
+
+test('labels: own size tiers, label templates, and closed or bounced routes are capped and warned', async () => {
+  const { rateContact, pressDraft, saveRelease, savePressContact } = await import('../server/press.js');
+  const base = { active: 1, sent: 0, received: 0, coverage: [], tags: [], roster: [] };
+  const micro = rateContact({ ...base, kind: 'label', outlet: 'Example Tapes', reach: 'micro', beat: 'post-punk, indie rock' });
+  const major = rateContact({ ...base, kind: 'label', outlet: 'Example Major', reach: 'major', beat: 'pop' });
+  assert.ok(micro.reasons.some(r => /Size: Micro/.test(r)) && micro.parts.stature > major.parts.stature);
+  const closed = rateContact({ ...base, kind: 'label', outlet: 'Example Closed', reach: 'small_indie', beat: 'post-punk', accepts_submissions: 'no', verified_at: '2026-01-02' });
+  assert.ok(closed.stars <= 2 && closed.blocked && closed.reasons.some(r => /Not accepting submissions \(checked 2026-01-02\)/.test(r)));
+  const bounced = rateContact({ ...base, outlet: 'Example Zine', reach: 'local', beat: 'post-punk', email_status: 'bounced' });
+  assert.ok(bounced.stars <= 2 && bounced.reasons.some(r => /bounced/.test(r)));
+  // A real relationship outweighs a closed inbox.
+  assert.ok(!rateContact({ ...base, kind: 'label', outlet: 'X', reach: 'micro', beat: 'post-punk', accepts_submissions: 'no', received: 2, sent: 2 }).reasons.some(r => /capped/.test(r)));
+
+  const lid = savePressContact({ kind: 'label', name: 'Robin Example', email: 'demos@example-tapes.test', outlet: 'Example Tapes', reach: 'micro', submission_method: 'form', submission_url: 'https://example-tapes.test/demos', accepts_submissions: 'yes', submission_notes: 'Private links only.' });
+  const rid = saveRelease({ text: 'Viruette — new album “Example LP”, out Sept 9. Private stream: https://soundcloud.com/viruette/example/s-Zz9' });
+  const d = pressDraft(rid, lid);
+  assert.equal(d.template, 'label_demo'); assert.ok(d.options.every(o => o.key.startsWith('label_')), 'only label templates offered for a label');
+  assert.match(d.body, /Example Tapes/); assert.match(d.body, /s-Zz9/);
+  assert.ok(d.notes.some(n => /web form: https:\/\/example-tapes\.test\/demos/.test(n)) && d.notes.some(n => /Private links only/.test(n)));
+  assert.equal(pressDraft(rid, lid, 'press_new').template, 'label_demo', 'a press template is not used for a label');
+});
+
+test('directory: loads published routes, merges with known contacts, keeps edits, remembers deletions', async () => {
+  const { loadDirectory, savePressContact, deletePressContact } = await import('../server/press.js');
+  const known = savePressContact({ name: 'Casey Example', email: 'casey@example-weekly.test', outlet: 'Example Weekly' });
+  const dir = { checked_at: '2026-12-01', entries: [
+    { kind: 'press', outlet: 'Example Weekly', type: 'blog', covers: 'indie rock, post-punk', reach: 'local', accepts_submissions: 'yes', submission_method: 'email', submission_email: 'tips@example-weekly.test',
+      contacts: [{ name: 'Casey Example', role: 'Music Editor', email: 'casey@example-weekly.test', source_url: 'https://example-weekly.test/staff' }, { name: 'Dana Example', role: 'Writer', email: null }], source_urls: ['https://example-weekly.test/contact'], confidence: 'verified' },
+    { kind: 'label', outlet: 'Example Records', covers: 'art rock', roster_examples: ['Fictional Band'], reach: 'small_indie', accepts_submissions: 'no', submission_method: 'none', source_urls: ['https://example-records.test'], confidence: 'likely' },
+    { kind: 'press', outlet: 'Example Radio', covers: 'indie', reach: 'nonsense', accepts_submissions: 'yes', submission_email: 'not an email', confidence: 'unverified' },
+  ] };
+  const s1 = loadDirectory(dir);
+  assert.equal(s1.merged, 1, 'the known editor is enriched, not duplicated');
+  const casey = get('SELECT * FROM press_contacts WHERE id = ?', known);
+  assert.equal(casey.role, 'music_editor'); assert.equal(casey.accepts_submissions, 'yes'); assert.equal(casey.email_status, 'listed'); assert.equal(casey.source, 'manual');
+  const route = get("SELECT * FROM press_contacts WHERE email = 'tips@example-weekly.test'");
+  assert.equal(route.source, 'directory'); assert.match(route.notes, /Dana Example/, 'named people without a public email are noted, not given a guessed address');
+  const label = get("SELECT * FROM press_contacts WHERE outlet = 'Example Records'");
+  assert.equal(label.kind, 'label'); assert.deepEqual(label.roster, ['Fictional Band']); assert.equal(label.email, null);
+  const radio = get("SELECT * FROM press_contacts WHERE outlet = 'Example Radio'");
+  assert.equal(radio.email, null, 'malformed addresses are dropped'); assert.equal(radio.reach, null);
+  // Edits survive a refresh; deletions are remembered.
+  savePressContact({ beat: 'my own notes on what they cover' }, label.id);
+  deletePressContact(radio.id);
+  const s2 = loadDirectory({ ...dir, entries: dir.entries.map(e => ({ ...e, covers: 'changed upstream' })) });
+  assert.equal(get('SELECT beat FROM press_contacts WHERE id = ?', label.id).beat, 'my own notes on what they cover');
+  assert.equal(get('SELECT beat FROM press_contacts WHERE id = ?', route.id).beat, 'changed upstream');
+  assert.equal(get("SELECT id FROM press_contacts WHERE outlet = 'Example Radio'"), undefined);
+  assert.ok(s2.kept >= 1 && s2.skipped >= 1);
+});
+
+test('import: label correspondents become label contacts; bounces and replies set email status', () => {
+  const r = importData({ format: 'support-slot-import', version: 1, correspondence: [
+    { email: 'a-r@example-label.test', name: 'Jamie Example', org: 'Example Label', kind: 'label', sent: 1, received: 1 },
+    { email: 'gone@example-blog2.test', name: 'Old Example', org: 'Example Blog Two', kind: 'press', sent: 1, received: 0, bounced: true },
+  ] });
+  assert.equal(get("SELECT kind FROM press_contacts WHERE email = 'a-r@example-label.test'").kind, 'label');
+  assert.equal(get("SELECT email_status FROM press_contacts WHERE email = 'a-r@example-label.test'").email_status, 'verified');
+  assert.equal(get("SELECT email_status FROM press_contacts WHERE email = 'gone@example-blog2.test'").email_status, 'bounced');
+  assert.equal(get("SELECT bounced FROM correspondence WHERE email = 'gone@example-blog2.test'").bounced, 1);
+  assert.equal(get("SELECT id FROM contacts WHERE email = 'a-r@example-label.test'"), undefined, 'not a booking contact');
+  undoImport(r.id);
+});

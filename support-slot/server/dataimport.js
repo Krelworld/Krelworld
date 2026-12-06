@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import { all, get, run, insert, update, now, getSetting, setSetting, tx } from './db.js';
 import { DEFAULT_TEMPLATES } from './outreach.js';
-import { DEFAULT_PRESS_TEMPLATES, PRESS_ROLES, REACH } from './press.js';
+import { DEFAULT_PRESS_TEMPLATES, DEFAULT_LABEL_TEMPLATES, PRESS_ROLES, tiersFor } from './press.js';
 
 export const IMPORT_FORMAT = 'support-slot-import';
 const KINDS = ['venue', 'promoter', 'agent', 'management', 'press', 'label', 'other'];
@@ -42,16 +42,20 @@ export function importData(data, { dry = false } = {}) {
     const email = str(p.email, 200)?.toLowerCase();
     if (email && !EMAIL.test(email)) { sum.skipped.push(`press: ${email} (bad address)`); return null; }
     if (!email && !str(p.name)) return null;
-    const row = { name: str(p.name), outlet: str(p.outlet || p.org), role: PRESS_ROLES.includes(p.role) ? p.role : null, beat: str(p.beat, 500), location: str(p.location),
+    const kind = p.kind === 'label' ? 'label' : 'press';
+    const row = { kind, name: str(p.name), outlet: str(p.outlet || p.org), role: PRESS_ROLES.includes(p.role) ? p.role : null, beat: str(p.beat, 500), location: str(p.location),
       url: str(p.url, 500), tags: Array.isArray(p.tags) ? p.tags.map(t => String(t).slice(0, 40)).slice(0, 12) : [],
       coverage: Array.isArray(p.coverage) ? p.coverage.filter(c => c && c.title).map(c => ({ title: str(c.title, 200), url: str(c.url, 500), date: str(c.date, 20) })).slice(0, 20) : [],
       first_contact_at: iso(p.first_contact_at || p.first_at), last_contact_at: iso(p.last_contact_at || p.last_at), sent: int(p.sent), received: int(p.received),
       last_subject: str(p.last_subject, 300), notes: str(p.notes, 4000),
-      reach: REACH[p.reach] ? p.reach : null, reach_note: str(p.reach_note, 200) };
+      reach: tiersFor(kind)[p.reach] ? p.reach : null, reach_note: str(p.reach_note, 200),
+      // A reply proves the address works; a bounce proves it doesn't.
+      email_status: p.bounced ? 'bounced' : int(p.received) > 0 ? 'verified' : null };
     const ex = email ? get('SELECT * FROM press_contacts WHERE lower(email) = ?', email) : get('SELECT * FROM press_contacts WHERE email IS NULL AND name = ? AND coalesce(outlet,\'\') = coalesce(?,\'\')', row.name, row.outlet);
     if (ex) {
       // Fill gaps and take the larger counts; never overwrite what you've typed in.
       const patch = {}; for (const k of ['name', 'outlet', 'role', 'beat', 'location', 'url', 'first_contact_at', 'last_subject', 'notes', 'reach', 'reach_note']) if (!ex[k] && row[k]) patch[k] = row[k];
+      if (row.email_status === 'bounced' ? ex.email_status !== 'bounced' : row.email_status && !['verified', 'bounced'].includes(ex.email_status)) patch.email_status = row.email_status;
       if (row.last_contact_at && (!ex.last_contact_at || row.last_contact_at > ex.last_contact_at)) patch.last_contact_at = row.last_contact_at;
       if (row.sent > (ex.sent || 0)) patch.sent = row.sent; if (row.received > (ex.received || 0)) patch.received = row.received;
       if (row.coverage.length) patch.coverage = [...(ex.coverage || []), ...row.coverage.filter(c => !(ex.coverage || []).some(x => x.title === c.title))];
@@ -74,8 +78,8 @@ export function importData(data, { dry = false } = {}) {
       const promoter_slug = promOk(c.promoter_slug) || (personal ? null : matchDomain(maps.promoters, dom));
       const sent = int(c.sent), received = int(c.received);
       let contact_id = null, press_contact_id = null;
-      if (kind === 'press') press_contact_id = upsertPress({ ...c, outlet: c.outlet || c.org }, true);
-      else if (['venue', 'promoter', 'agent', 'management', 'label'].includes(kind) && (venue_slug || promoter_slug || (!personal && str(c.org)))) {
+      if (kind === 'press' || kind === 'label') press_contact_id = upsertPress({ ...c, kind, outlet: c.outlet || c.org }, true);
+      else if (['venue', 'promoter', 'agent', 'management'].includes(kind) && (venue_slug || promoter_slug || (!personal && str(c.org)))) {
         const ex = get('SELECT * FROM contacts WHERE lower(email) = ?', email);
         if (ex) {
           contact_id = ex.id; sum.contacts_updated++;
@@ -91,7 +95,7 @@ export function importData(data, { dry = false } = {}) {
         }
       }
       const row = { name: str(c.name), org: str(c.org), kind, venue_slug, promoter_slug, contact_id, press_contact_id, first_at: iso(c.first_at), last_at: iso(c.last_at), sent, received,
-        last_direction: ['sent', 'received'].includes(c.last_direction) ? c.last_direction : null, last_subject: str(c.last_subject, 300),
+        bounced: c.bounced ? 1 : 0, last_direction: ['sent', 'received'].includes(c.last_direction) ? c.last_direction : null, last_subject: str(c.last_subject, 300),
         subjects: Array.isArray(c.subjects) ? c.subjects.map(s => str(s, 200)).filter(Boolean).slice(0, 10) : [], source: src, imported_at: now() };
       const ex = get('SELECT id FROM correspondence WHERE email = ?', email);
       if (ex) update('correspondence', ex.id, row); else insert('correspondence', { email, ...row });
@@ -104,7 +108,7 @@ export function importData(data, { dry = false } = {}) {
       if (!t || typeof t.body !== 'string' || !t.body.trim()) continue;
       const v = { subject: str(t.subject, 300) || '', body: String(t.body).slice(0, 6000) };
       if (DEFAULT_TEMPLATES[k]) { out[k] = v; sum.templates.push(k); }
-      else if (DEFAULT_PRESS_TEMPLATES[k] || /^press_[a-z0-9_]{2,40}$/.test(k)) { press[k] = { ...v, ...(DEFAULT_PRESS_TEMPLATES[k] ? {} : { label: str(t.label, 80) || k.replace(/_/g, ' '), when: str(t.when, 200) || '' }) }; sum.templates.push(k); }
+      else if (DEFAULT_PRESS_TEMPLATES[k] || DEFAULT_LABEL_TEMPLATES[k] || /^(press|label)_[a-z0-9_]{2,40}$/.test(k)) { press[k] = { ...v, ...(DEFAULT_PRESS_TEMPLATES[k] || DEFAULT_LABEL_TEMPLATES[k] ? {} : { label: str(t.label, 80) || k.replace(/_/g, ' '), when: str(t.when, 200) || '' }) }; sum.templates.push(k); }
       else sum.skipped.push(`template: ${k} (unknown name)`);
     }
     setSetting('outreach_templates', out); setSetting('press_templates', press);

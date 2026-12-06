@@ -108,6 +108,13 @@ export async function render(el) {
       <a class="btn btn-sm btn-gold" href="/api/backup" download>Download full backup</a>
       <p class="small faint">The server also keeps its own nightly backups (see the README). To restore, stop the app and replace <code>data/support-slot.db</code> with the downloaded file.</p>
     </section>
+    <section class="panel" data-import-panel><h3>Import your own records</h3>
+      <p class="small muted">Load a private import file (for example, the one made from the band's email history): past correspondence with venues, promoters, press and labels, press contacts, and message templates in your own style. You'll see exactly what it would change before anything is saved, and every import can be undone.</p>
+      <p class="small faint">Only two-way correspondence marks someone as known to the band; one-way emails are kept as history, not as a relationship.</p>
+      <input type="file" accept=".json,application/json" data-import-file>
+      <div data-import-preview></div>
+      <div data-import-list></div>
+    </section>
     <section class="panel"><h3>Sources checked but not automated</h3><p class="small muted">Investigated and deliberately left manual — usually because terms, robots.txt or bot protection rule it out. Use them by hand and paste what you find.</p>
       ${src.manual.map(m => `<div class="src"><a href="${attr(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><div class="small muted">${esc(m.reason)}</div></div>`).join('')}</section>
   </div></div>`;
@@ -161,7 +168,39 @@ export async function render(el) {
     if (location.hash.startsWith('#/settings')) render(el);
     refreshCounts(); toast('Refresh finished');
   }, 5000);
+  importPanel(el.querySelector('[data-import-panel]'));
   el.querySelector('[data-refresh]').onclick = () => go(true);
   el.querySelector('[data-refresh-quick]').onclick = () => go(false);
   if (src.refreshing) poll();
+}
+
+// ---- Private data import: preview (dry run), confirm, list, undo.
+const IMPORT_ROWS = [['correspondence', 'Correspondents'], ['contacts_added', 'Booking contacts added'], ['contacts_updated', 'Booking contacts updated'], ['familiar', 'Marked as known (two-way email)'],
+  ['press_added', 'Press & label contacts added'], ['press_updated', 'Press & label contacts updated']];
+const summaryHtml = r => `<ul class="reasons">${IMPORT_ROWS.filter(([k]) => r[k]).map(([k, l]) => `<li>${esc(l)}: <strong>${r[k]}</strong></li>`).join('')}
+  ${r.templates?.length ? `<li>Templates: ${esc(r.templates.join(', '))}</li>` : ''}${r.style ? '<li>House-style notes</li>' : ''}</ul>
+  ${r.skipped?.length ? `<details><summary class="small muted" style="cursor:pointer">${r.skipped.length} skipped</summary><ul class="reasons">${r.skipped.slice(0, 80).map(x => `<li class="small">${esc(x)}</li>`).join('')}</ul></details>` : ''}`;
+
+async function importPanel(p) {
+  const listEl = p.querySelector('[data-import-list]'), prev = p.querySelector('[data-import-preview]');
+  const loadList = async () => {
+    const { imports } = await api('/data-import').catch(() => ({ imports: [] }));
+    listEl.innerHTML = imports.length ? `<h4 class="eyebrow" style="margin:1rem 0 .4rem">Previous imports</h4>${imports.slice().reverse().map(i => `<div class="src"><strong>${esc(i.source)}</strong> · ${esc(shortDate(i.at))}${i.note ? ` <span class="small muted">${esc(i.note)}</span>` : ''}
+      ${i.undone ? chip('undone', '') : `<button class="btn-sm btn-ghost btn-danger" data-undo="${attr(i.id)}">Undo</button>`}
+      <details><summary class="small muted" style="cursor:pointer">What it changed</summary>${summaryHtml(i.summary || {})}</details></div>`).join('')}` : '';
+    listEl.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { if (confirm('Undo this import? Contacts it added are removed (unless you have since logged outreach to them) and templates are restored.')) api(`/data-import/${b.dataset.undo}/undo`, { method: 'POST' }).then(() => { toast('Import undone'); loadList(); }).catch(fail); });
+  };
+  p.querySelector('[data-import-file]').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    let data; try { data = JSON.parse(await file.text()); } catch { return toast("That file isn't valid JSON", 'err'); }
+    prev.innerHTML = '<p class="small"><span class="spinner"></span> Checking…</p>';
+    try {
+      const r = await api('/data-import?dry=1', { method: 'POST', body: data });
+      prev.innerHTML = `<div class="src" style="margin-top:.6rem"><strong>Preview — nothing saved yet</strong>${data.note ? `<div class="small muted">${esc(data.note)}</div>` : ''}${summaryHtml(r)}
+        <div class="row"><button class="btn-gold" data-go>Import</button><button class="btn-ghost" data-cancel>Cancel</button></div></div>`;
+      prev.querySelector('[data-cancel]').onclick = () => { prev.innerHTML = ''; e.target.value = ''; };
+      prev.querySelector('[data-go]').onclick = () => api('/data-import', { method: 'POST', body: data }).then(res => { prev.innerHTML = `<div class="src"><strong>Imported.</strong>${summaryHtml(res)}</div>`; e.target.value = ''; toast('Imported'); loadList(); }).catch(fail);
+    } catch (err) { prev.innerHTML = ''; fail(err); }
+  };
+  loadList();
 }

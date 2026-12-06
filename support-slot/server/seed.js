@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { get, all, insert, run, getSetting, setSetting, now, tx } from './db.js';
 import { norm } from './util.js';
+import { refreshDirectory } from './press.js';
 import { VENUES } from './seed/venues.js';
 import { PROMOTERS, CONTACTS, ROUTING, FINGERPRINT, REFERENCE_FAMILIES, CALIBRATION, PERFORMANCES, DEFAULT_SETTINGS } from './seed/core.js';
 
@@ -86,6 +87,7 @@ export function seed({ force = false } = {}) {
   });
   if (!getSetting('research_imported_v1')) { importResearch(); setSetting('research_imported_v1', now()); }
   if (!getSetting('artist_research_imported_v1')) { importArtistResearch(); setSetting('artist_research_imported_v1', now()); }
+  tx(() => refreshDirectory({ force }));
 }
 
 // Merge sourced venue/contact research without clobbering user edits.

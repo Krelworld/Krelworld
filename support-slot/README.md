@@ -79,6 +79,33 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - A source that answered with a bot check or refusal is not retried any sooner than the normal schedule.
   - Sources, interval (minimum 30 minutes) and hours are set in Settings.
 
+- **Press** and **Record Labels** (under *Promote*):
+  - Contacts and labels are rated 1–5★ from four transparent parts, explained when you tap the stars:
+    - reach (for labels, size);
+    - genre fit (what they cover or release, against Viruette's fingerprint);
+    - stature: how realistic coverage or a deal is at the band's level;
+    - history: featured you, replied to you, or pitched without a reply.
+  - Missing reach or fit makes a rating provisional (at most 3★).
+  - Outlets that say they're closed to submissions, and addresses that bounced, are capped at 2★ unless they already know the band.
+  - You can set your own rating or fit; the computed one stays visible.
+  - **Paste a press release**: title, date, links, quote, label, producer and show dates are picked out for you to check. Each pitch is then drafted in the band's style with those details. Lines whose details are missing are left out, never guessed.
+  - Template choice is honest:
+    - "someone you've spoken with" only for contacts who have actually written back;
+    - "thanks for featuring" only for recorded coverage;
+    - follow-ups once a release has been pitched;
+    - label submissions for labels.
+  - Suggestions show one person per outlet, best first. Drafts open in Gmail; nothing is sent. A pitch is logged only with *Mark as sent*, which sets a follow-up reminder (10 days).
+  - **Public directory** (`server/seed/media_directory.json`): Boston, US and UK/Irish music outlets and independent labels, researched from their own websites. For each it records:
+    - whether they accept submissions, how, and their guidelines;
+    - the date it was checked and the source page.
+  - Only addresses printed on official pages are included. Named people without a public address are noted, and the outlet's published route is used instead.
+  - A refreshed directory never overwrites an entry you've edited, and never re-adds one you deleted.
+- **Import your own records** (Settings): a private JSON file (format `support-slot-import`) adds past correspondence with venues, promoters, press and labels, press contacts, and templates and house-style notes in your own wording.
+  - It shows a preview before saving and can be undone.
+  - Only two-way correspondence marks a contact as known to the band.
+  - Personal email domains are never matched to a venue.
+  - Keep these files out of git: this repository is public.
+
 ## Quick start (local)
 
 Requires Node.js 22.13 or newer.

@@ -481,7 +481,11 @@ const OUTREACH_COLS = { org: 'TEXT', role: 'TEXT', template: 'TEXT', response: '
 
 /** Additive, idempotent migrations for databases created by earlier versions. */
 const RUN_COLS = { created: 'INTEGER', updated: 'INTEGER' };
-const PRESS_COLS = { reach: 'TEXT', reach_note: 'TEXT', fit_override: 'INTEGER', stars_override: 'INTEGER' };
+// kind: 'press' (music media) or 'label' (record labels). Submission fields record whether and how an outlet or label
+// takes unsolicited music, and email_status whether the address was checked (listed on their own site), bounced, or unknown.
+const PRESS_COLS = { reach: 'TEXT', reach_note: 'TEXT', fit_override: 'INTEGER', stars_override: 'INTEGER', kind: "TEXT DEFAULT 'press'",
+  accepts_submissions: 'TEXT', submission_method: 'TEXT', submission_url: 'TEXT', submission_notes: 'TEXT', email_status: 'TEXT',
+  verified_at: 'TEXT', source_url: 'TEXT', country: 'TEXT', outlet_type: 'TEXT', roster: "TEXT DEFAULT '[]'", directory_key: 'TEXT', user_edited: 'INTEGER DEFAULT 0' };
 function addCols(d, table, cols) {
   const have = new Set(d.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name));
   for (const [c, t] of Object.entries(cols)) if (!have.has(c)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${t}`);
@@ -490,6 +494,8 @@ function migrate(d) {
   addCols(d, 'outreach', OUTREACH_COLS);
   addCols(d, 'source_runs', RUN_COLS);
   addCols(d, 'press_contacts', PRESS_COLS);
+  addCols(d, 'correspondence', { bounced: 'INTEGER DEFAULT 0' });
+  d.prepare("UPDATE press_contacts SET kind = 'press' WHERE kind IS NULL").run();
   for (const [o, n] of Object.entries(LEGACY_PIPELINE)) d.prepare('UPDATE events SET pipeline = ? WHERE pipeline = ?').run(n, o);
   d.prepare("UPDATE events SET pipeline = 'discovered' WHERE pipeline IS NULL").run();
   d.prepare("UPDATE outreach SET status = 'follow_up_sent' WHERE status = 'follow_up'").run();
@@ -514,7 +520,7 @@ export const now = () => new Date().toISOString();
 const JSON_COLS = new Set(['aliases', 'ticketing', 'promoters', 'booking', 'history', 'public_contact', 'venue_slugs',
   'locality_evidence', 'tags', 'descriptors', 'similar', 'links', 'management', 'agents', 'compat', 'manual', 'sources',
   'ticket_urls', 'eligibility', 'scores', 'override', 'review_reasons', 'lineup', 'extra', 'evidence', 'billed_with',
-  'detail', 'parsed', 'with_artists', 'value', 'kinds', 'facts', 'subjects', 'coverage']);
+  'detail', 'parsed', 'with_artists', 'value', 'kinds', 'facts', 'subjects', 'coverage', 'roster']);
 
 export function decode(row) {
   if (!row) return row;

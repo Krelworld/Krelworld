@@ -21,7 +21,7 @@ import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk
 import { exportCsv, backupDb, EXPORT_KINDS } from './export.js';
 import { FEEDBACK_TAGS, MIN_AGREEMENT, addFeedback, removeFeedback, preferences, setTagOverride, insights } from './feedback.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
-import { pressOverview, savePressContact, saveRelease, extractFacts, pressDraft, logPressSent, updatePressOutreach, pressTemplates, DEFAULT_PRESS_TEMPLATES, RELEASE_KINDS } from './press.js';
+import { pressOverview, pressFollowUpsDue, deletePressContact, refreshDirectory, DEFAULT_LABEL_TEMPLATES, savePressContact, saveRelease, extractFacts, pressDraft, logPressSent, updatePressOutreach, pressTemplates, DEFAULT_PRESS_TEMPLATES, RELEASE_KINDS } from './press.js';
 import { importData, listImports, undoImport, IMPORT_FORMAT } from './dataimport.js';
 
 const routes = [];
@@ -505,6 +505,7 @@ route('GET', '/api/dashboard', ({ q }) => {
       contacted: get("SELECT count(*) n FROM events WHERE pipeline IN ('contacted','awaiting','follow_up_due','in_discussion','provisional') AND date >= ?", today).n,
       booked: get("SELECT count(*) n FROM events WHERE pipeline = 'booked' AND date >= ?", today).n,
       follow_ups_due: followUps.length,
+      press_follow_ups: pressFollowUpsDue().length,
       radar: get('SELECT count(*) n FROM radar WHERE dismissed = 0 AND (window_end IS NULL OR window_end >= ?)', today).n,
       sources_ok: health.filter(h => h.enabled && h.last?.ok === 1).length, sources_enabled: health.filter(h => h.enabled).length,
     },
@@ -874,7 +875,8 @@ route('GET', '/api/backup', () => backupDb());
 route('GET', '/api/press', () => pressOverview());
 route('POST', '/api/press/contacts', ({ body }) => ({ id: savePressContact(body) }));
 route('PATCH', '/api/press/contacts/:id', ({ params, body }) => { need(get('SELECT id FROM press_contacts WHERE id = ?', +params.id)); savePressContact(body, +params.id); return { ok: true }; });
-route('DELETE', '/api/press/contacts/:id', ({ params }) => { run('DELETE FROM press_contacts WHERE id = ?', +params.id); return { ok: true }; });
+route('DELETE', '/api/press/contacts/:id', ({ params }) => { deletePressContact(+params.id); return { ok: true }; });
+route('POST', '/api/press/directory/reload', () => ({ ok: true, summary: refreshDirectory({ force: true }) || { note: 'No directory file installed' } }));
 route('POST', '/api/press/extract', ({ body }) => ({ facts: extractFacts(body.text) }));
 route('POST', '/api/press/releases', ({ body }) => {
   if (!String(body.text || '').trim() && !body.facts?.title) throw new HttpError(400, 'Paste the press release, or at least give it a title');
@@ -902,7 +904,7 @@ route('PATCH', '/api/press/templates/:key', ({ params, body }) => {
   if (body.reset) { delete saved[params.key]; }
   else {
     if (typeof body.body !== 'string' || !body.body.trim()) throw new HttpError(400, 'The message is empty');
-    if (!DEFAULT_PRESS_TEMPLATES[params.key] && !/^press_[a-z0-9_]{2,40}$/.test(params.key)) throw new HttpError(400, 'Unknown template');
+    if (!DEFAULT_PRESS_TEMPLATES[params.key] && !DEFAULT_LABEL_TEMPLATES[params.key] && !/^(press|label)_[a-z0-9_]{2,40}$/.test(params.key)) throw new HttpError(400, 'Unknown template');
     saved[params.key] = { ...(saved[params.key] || {}), subject: String(body.subject || '').slice(0, 300), body: body.body.slice(0, 6000), ...(body.label ? { label: String(body.label).slice(0, 80) } : {}) };
   }
   setSetting('press_templates', saved); return { ok: true, templates: Object.values(pressTemplates()) };

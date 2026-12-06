@@ -292,3 +292,12 @@ td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align
 
 /* iOS Safari zooms the page into any field under 16px when it is tapped, and stays zoomed (cut-off layout). */
 @supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }
+/* Tables that become stacked cards on phones (Press, Labels). */
+@media (max-width: 700px) {
+  table.stack-sm thead { display: none; }
+  table.stack-sm, table.stack-sm tbody, table.stack-sm tr, table.stack-sm td { display: block; width: 100%; }
+  table.stack-sm tr { padding: .7rem .9rem; border-bottom: 1px solid var(--line-2); }
+  table.stack-sm td { padding: .12rem 0; border: 0; }
+  table.stack-sm td:empty { display: none; }
+  table.stack-sm select { width: 100% !important; }
+}

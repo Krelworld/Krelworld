@@ -15,6 +15,8 @@ export const SECTIONS = [
   { id: 'artists', label: 'Artists', ico: '♪', group: 'Know' },
   { id: 'people', label: 'Promoters & Contacts', ico: '✉', group: 'Know' },
   { id: 'venues', label: 'Venues', ico: '⌂', group: 'Know' },
+  { id: 'press', label: 'Press', ico: '❝', group: 'Promote' },
+  { id: 'labels', label: 'Record Labels', short: 'Labels', ico: '◐', group: 'Promote' },
   { id: 'profile', label: 'Viruette Profile', ico: 'V', group: 'Band' },
   { id: 'settings', label: 'Settings & Source Health', short: 'Settings', ico: '⚙', group: 'Band' },
 ];
@@ -27,6 +29,7 @@ const VIEWS = {
   radar: () => import('./views/radar.js'), calendar: () => import('./views/calendar.js'), pipeline: () => import('./views/pipeline.js'),
   artists: () => import('./views/artists.js'), artist: () => import('./views/artists.js'),
   people: () => import('./views/people.js'), venues: () => import('./views/venues.js'), venue: () => import('./views/venue.js'),
+  press: () => import('./views/press.js'), labels: () => import('./views/press.js'),
   profile: () => import('./views/profile.js'), settings: () => import('./views/settings.js'), event: () => import('./views/event.js'),
 };
 
@@ -115,7 +118,7 @@ export async function refreshCounts() {
 }
 export function applyCounts(d) {
   if (!d) return null;
-  counts = { alerts: d.unread_alerts, review: d.metrics.review, new: d.metrics.new_7d, shortlist: d.metrics.shortlisted, pipeline: d.metrics.follow_ups_due || 0 };
+  counts = { press: d.metrics.press_follow_ups || 0, alerts: d.unread_alerts, review: d.metrics.review, new: d.metrics.new_7d, shortlist: d.metrics.shortlisted, pipeline: d.metrics.follow_ups_due || 0 };
     document.querySelectorAll('[data-count]').forEach(b => { const n = counts[b.dataset.count]; b.textContent = n || ''; b.classList.toggle('hidden', !n); });
     document.querySelectorAll('[data-bell-count]').forEach(b => { const n = d.unread_alerts; b.textContent = n > 99 ? '99+' : n || ''; b.classList.toggle('hidden', !n); });
     return d;

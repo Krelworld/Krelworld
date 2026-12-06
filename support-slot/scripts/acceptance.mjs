@@ -89,7 +89,7 @@ scenario('Conflicting lineups between sources', ev(`lineup_status = 'conflicting
 const posters = all(`SELECT * FROM submissions WHERE kind IN ('poster','instagram_post') ORDER BY id DESC LIMIT 3`);
 p(`\n### Poster or post revealing artists`);
 p(posters.length ? posters.map(s => `- ${s.kind} #${s.id} → event ${s.event_id ?? '—'} (${s.status})`).join('\n') : '_None submitted in this database._ Posters are read only when you paste or upload one (Inbox → Paste a post or poster); the AI reader is off until a key is added, and the manual "who is on this poster" form works without it. Covered by tests: `test/acceptance.test.js`.');
-const added = all(`SELECT c.*, e.title, e.date, e.venue_slug FROM event_changes c JOIN events e ON e.id = c.event_id WHERE c.kind IN ('local_support','lineup_added') AND e.date >= '${today}' ORDER BY c.id DESC LIMIT 3`);
+const added = all(`SELECT c.*, e.title, e.date, e.venue_slug FROM event_changes c JOIN events e ON e.id = c.event_id WHERE (c.kind = 'local_support' OR (c.kind = 'lineup_added' AND c.detail LIKE '%(support)%')) AND e.date >= '${today}' ORDER BY (c.kind = 'local_support') DESC, c.id DESC LIMIT 3`);
 p(`\n### Newly added (local) support`);
 p(added.length ? added.map(c => `- ${c.title} — ${c.date} ${c.venue_slug}: ${c.kind} — ${c.detail}`).join('\n') : '_None in this run._ Needs two scans with a lineup change between them; a fresh database has had only one.');
 const failed = all(`SELECT * FROM source_runs WHERE ok = 0 ORDER BY id DESC LIMIT 3`);

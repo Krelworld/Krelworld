@@ -42,3 +42,11 @@ test('titles seen in live listings: "An Evening With", tour names after a colon,
   assert.deepEqual(names(extractLineup({ title: 'Glass Harbor: The Long Way Tour' })), [['Glass Harbor', 'headliner']]);
   assert.deepEqual(names(extractLineup({ title: 'Pale Ribbons with Static Oranges' })), [['Pale Ribbons', 'headliner'], ['Static Oranges', 'support']]);
 });
+
+test('more live titles: "w/" with no space, quoted show titles, age limits, kids tribute shows', () => {
+  assert.deepEqual(names(extractLineup({ title: 'BLOWW w/Astral Bitch / Pink Slip / Evan Greer' })).map(x => x[0]), ['BLOWW', 'Astral Bitch', 'Pink Slip', 'Evan Greer']);
+  const t = extractLineup({ title: 'Thao "Show Me" (18+)' });
+  assert.deepEqual(names(t), [['Thao', 'headliner']]);
+  assert.deepEqual(t.performers[0].aliases, []);
+  assert.equal(classifyKind('The Rock & Roll Playhouse Plays Music of The Beatles for Kids'), 'tribute');
+});

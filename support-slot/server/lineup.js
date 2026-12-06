@@ -14,9 +14,9 @@ const NON_ACT_LINE = [
   /^(sold out|cancelled|canceled|postponed|rescheduled|new date|moved to)\b/i, /^(with|w\/)$/i, /^\W+$/,
   /\b(standing room only|seated show|general admission)\b/i, /^(and|&)$/i,
 ];
-const PAREN_NOTE = /\b(full band|solo|acoustic|dj set|record release|album release|ep release|single release|release show|live|reunion|farewell|tour|duo|trio|band|set|20\d\d|anniversary|performing|plays|in the round)\b/i;
+const PAREN_NOTE = /^\d{1,2}\+$|\b(all ages|full band|solo|acoustic|dj set|record release|album release|ep release|single release|release show|live|reunion|farewell|tour|duo|trio|band|set|20\d\d|anniversary|performing|plays|in the round)\b/i;
 const NON_MUSIC = /\b(trivia|comedy|comedian|stand[- ]?up|bellydance|belly dance|burlesque|drag (brunch|show|night)|karaoke|open mic|film|screening|movie|market|small mart|flea|ceilidh|book (launch|reading)|lecture|podcast|workshop|class|yoga|brunch|bingo|wrestling|craft|auction|private event|dance party|silent disco|game night|poetry|story ?slam|storytelling|the moth|improv|spelling bee|magic show)\b/i;
-const TRIBUTE = /\b(tribute|tributes|plays the music of|celebrating the music|a night of .* music|cover band|covers night)\b/i;
+const TRIBUTE = /\b(tribute|tributes|plays (?:the )?music of|celebrating the music|a night of .* music|cover band|covers night)\b/i;
 const DJ_NIGHT = /\b(dj night|dance night|\d0s night|emo night|emo nite|pop punk night|club night|rave|disco night|goth night|dance party)\b/i;
 const FESTIVAL = /\b(fest(ival)?|day ?fest|full festival pass|showcase|battle of the bands|marathon)\b/i;
 
@@ -73,6 +73,8 @@ export function cleanName(raw) {
     else aliases.push(inner);
     return '';
   });
+  // 'Thao "Show Me"': a quoted title after the name is the show or record, not part of the act's name.
+  name = name.replace(/\s+["“]([^"”]{2,60})["”]\s*$/, (m, q) => { notes.push(q); return ''; });
   // "Artist: The Something Tour" / "Artist - Tour Name" / "ARTIST: PIECES MINI-TOUR"
   let tour = null;
   const tm = name.match(/^(.+?)\s*(?::|\s[-–—]\s)\s*(.*\b(tour|tours|mini-tour|world tour|headline|anniversary|release|live|in concert|evening with|celebration)\b.*)$/i);
@@ -103,7 +105,7 @@ export function parseTitle(title) {
   // "Artist: I Love You, Or Whatever Tour" — the tour name is not a list of acts.
   const tm = t.match(/^(.+?)\s*(?::|\s[-–—]\s)\s*([^:]*\b(?:tour|tours|mini-tour)\b[^:]*)$/i);
   if (tm) { out.tour = tm[2].trim(); t = tm[1]; }
-  const wm = t.split(/\s+(?:w\/|with special guests?|with guests?|with|featuring|feat\.?|ft\.?|plus)\s+/i);
+  const wm = t.split(/\s+(?:w\/\s*|(?:with special guests?|with guests?|with|featuring|feat\.?|ft\.?|plus)\s+)/i);
   const head = wm[0]; const rest = wm.slice(1).join(', ');
   if (/\s\+\s/.test(head) && !/,|\s\/\s|\//.test(head)) for (const n of splitNames(head)) out.headliners.push(n);
   else {

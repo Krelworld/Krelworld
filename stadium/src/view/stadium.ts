@@ -75,7 +75,7 @@ import { outfitSummary } from "../stadium/roles";
 import STW_JSON from "../../assets/audio/stwlines.json";
 const STW_VOICE = STW_JSON as Record<string, string>;
 import { Drive3D, type DriveView } from "./drive3d";
-import { CELL, cellOf, dirIndex, EXTRA, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
+import { CELL, cellOf, CROWD_COLS, dirIndex, EXTRA, FEET, feetOf, HEAD, HEADS, setDirYaw, SpriteBank, type Base, type Recolour } from "./sprites";
 import { BLD_ART, buildings, placements, WorldArt, type Placement } from "./world";
 import { HoleView } from "./hole";
 import { Fx } from "./fx";
@@ -106,7 +106,7 @@ import { ROOM_WALLS } from "./world";
 import { Stage3D } from "./three/stage";
 import { drawHydro, drinkRacks, hydroEvent, RACK } from "./hydroView";
 import { drawVat, vatEvent, vatPose } from "./vatView";
-import { shortsDown, storyEvent, storyMosaic, storyPose } from "./storyView";
+import { burgerWalk, pleadPose, shortsDown, storyEvent, storyMosaic, storyPose } from "./storyView";
 import { ballsEater, ballsEvent, ballsOwnBall, ballsSeat, ballsThrown, drawBalls, qaBallsView, type BallsHold } from "./ballsView";
 import { drawPrep, prepEvent, prepLift, prepPose, type Pose } from "./prepView";
 import type { Paint3D } from "./three/gfx";
@@ -440,7 +440,7 @@ export class StadiumScene extends Phaser.Scene {
   }
   clearGore(): void {
     try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
-    this.decals = 0; this.pools = []; this.drops = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
+    this.decals = 0; this.pools = []; this.drops = []; this.limbs = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
     for (const h of this.handovers) h.obj?.destroy(); this.handovers = [];
     for (const im of this.blades.values()) im.destroy(); this.blades.clear();
     for (const g of this.guts) g.spr.destroy(); this.guts = [];
@@ -2107,8 +2107,10 @@ export class StadiumScene extends Phaser.Scene {
       const bob = Math.sin(t * c.sp + c.ph);
       // Arms up: everyone for a goal (their side), the near end when it's tight, a few anyway.
       const up = (performance.now() < this.crowdUpUntil && (this.crowdUpSide === "all" || (this.crowdUpSide === "away") === c.away)) || near > 0.55 && bob > 0.2 || bob > 0.985;
-      c.im.setFrame(c.fr + (up ? 4 : 0));
-      c.im.y = c.y - (bob > 0.75 - near * 0.9 ? 1 + Math.round(near * 3) : 0);
+      // Booing: the jeering face, leaning and shaking a fist (row's last four frames), jerking on its own beat.
+      const boo = performance.now() < this.crowdBooUntil && bob > -0.85;
+      c.im.setFrame(c.fr + (boo ? 8 : up ? 4 : 0));
+      c.im.y = c.y - (boo ? (Math.sin(t * c.sp * 3 + c.ph) > 0.3 ? 1 : 0) : bob > 0.75 - near * 0.9 ? 1 + Math.round(near * 3) : 0);
     }
   }
 
@@ -2149,11 +2151,11 @@ export class StadiumScene extends Phaser.Scene {
     for (const st of seats) {
       const sx = P.sx(st.x, st.y), sy = P.sy(st.x, st.y);
       if (blit) {
-        const im = this.add.image(Math.round(sx), Math.round(sy), `crowd3-${opp.short}`, st.row * 8 + st.f).setOrigin(0.5, 46 / 52).setScale(scale);
+        const im = this.add.image(Math.round(sx), Math.round(sy), `crowd3-${opp.short}`, st.row * CROWD_COLS + st.f).setOrigin(0.5, 46 / 52).setScale(scale);
         // The filler crowd is background: darker and cooler, so the fans who are people (and you) stand out.
         if (this.quiet) im.setTint(0x9ea3ad);
         blit.add(im);
-        this.crowdImgs.push({ im, y: Math.round(sy), ph: rnd() * Math.PI * 2, sp: 1.5 + rnd() * 2.5, x: st.x, wy: st.y, fr: st.row * 8 + st.f, away: st.shirt >= 3 });
+        this.crowdImgs.push({ im, y: Math.round(sy), ph: rnd() * Math.PI * 2, sp: 1.5 + rnd() * 2.5, x: st.x, wy: st.y, fr: st.row * CROWD_COLS + st.f, away: st.shirt >= 3 });
         continue;
       }
       const shirt = [0xf4f4f4, 0xc8102e, 0x1b2a6b, opp.colour, opp.colour2][st.shirt];
@@ -2518,7 +2520,7 @@ export class StadiumScene extends Phaser.Scene {
     const opp = s.match!.teams[1], atlas = tex(`crowd3-${opp.short}`);
     if (atlas) for (const c of this.crowdImgs) {
       if (Math.abs(c.x - pc.x) > 26 || Math.abs(c.wy - pc.y) > 26) continue;
-      const fr = Number(c.im.frame.name), col = fr % 8, row = Math.floor(fr / 8);
+      const fr = Number(c.im.frame.name), col = fr % CROWD_COLS, row = Math.floor(fr / CROWD_COLS);
       out.push({ x: c.x, y: c.wy, img: atlas, sx: col * CELL, sy: row * 52, sw: CELL, sh: 52, mh: 52 / 32, footFrac: 46 / 52, cheap: true });
     }
     const here = areaAt(pc.x, pc.y), hand = pc.hand ? tex(`ico-${s.items[pc.hand].def}`) : null;
@@ -2593,6 +2595,11 @@ export class StadiumScene extends Phaser.Scene {
   pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean; seen?: boolean }[] = [];
   /** White flash on a sprite (ms timestamp), and the attacker's lunge. */
   flashAt = new Map<string, number>();
+  /** When each manager went down on his knees (story_pleas), and when each man set off for his burger (story_burgers_go). */
+  pleadAt = new Map<string, number>();
+  burgerMen = new Map<string, number>();
+  /** The whole ground booing (a kiss in the centre circle) until this time: the jeering faces in the crowd's atlas. */
+  crowdBooUntil = 0;
   /** A blow under way: which way, since when, and (his own, with a weapon) that weapon's blow, kept to the end of it
    *  even if the weapon goes to pieces on landing. */
   lunge = new Map<string, { dx: number; dy: number; at: number; wb?: { sheet: string; ms: number; land: number } | null }>();
@@ -3436,8 +3443,43 @@ export class StadiumScene extends Phaser.Scene {
   }
 
   /** Move the blood in the air; what lands becomes a spot on the floor that stays. */
+  /** Pieces of men in the air and on the grass (the exploding ball: storyView.ts story_gibs). Each is a PixelLab picture
+   *  turned a quarter at a time as it tumbles; on the ground it lies where it landed, for the rest of the match. */
+  limbs: { x: number; y: number; z: number; vx: number; vy: number; vz: number; rots: HTMLCanvasElement[]; r: number; spin: number; bounced: boolean; down: boolean }[] = [];
+  private limbPics = new Map<string, HTMLCanvasElement[]>();
+  limb(x: number, y: number, kind: "arm" | "leg" | "head" | "torso" | "guts", variant: number, speed: number): boolean {
+    if (!this.stage || !this.textures.exists(`fx-gib-${kind}`)) return false;
+    const key = `${kind}${variant}`;
+    let rots = this.limbPics.get(key);
+    if (!rots) {
+      const src = this.textures.get(`fx-gib-${kind}`).getSourceImage() as HTMLImageElement, C = 32, n = Math.max(1, Math.round(src.width / C)), v = variant % n;
+      rots = [0, 1, 2, 3].map((q) => {
+        const cv = document.createElement("canvas"); cv.width = cv.height = C;
+        const cx = cv.getContext("2d")!; cx.imageSmoothingEnabled = false;
+        cx.translate(C / 2, C / 2); cx.rotate((q * Math.PI) / 2); cx.drawImage(src, v * C, 0, C, C, -C / 2, -C / 2, C, C);
+        return cv;
+      });
+      this.limbPics.set(key, rots);
+    }
+    const an = Math.random() * Math.PI * 2, v0 = speed * (0.6 + Math.random() * 0.8);
+    this.limbs.push({ x, y, z: 0.9, vx: Math.cos(an) * v0, vy: Math.sin(an) * v0, vz: 4 + Math.random() * 4, rots, r: Math.floor(Math.random() * 4), spin: 8 + Math.random() * 10, bounced: false, down: false });
+    if (this.limbs.length > 60) this.limbs.shift();
+    return true;
+  }
+
   stepGore(dms: number): void {
     const P = this.P, dt = Math.min(0.05, dms / 1000), S = P.S;
+    for (const l of this.limbs) {
+      if (l.down) continue;
+      l.x += l.vx * dt; l.y += l.vy * dt; l.z += l.vz * dt; l.vz -= 14 * dt; l.vx *= 0.985; l.vy *= 0.985;
+      l.r += l.spin * dt;
+      if (l.z > 0) continue;
+      l.z = 0;
+      // One bounce, then it lies (on its side: the pictures are drawn lying), with a little of its blood under it.
+      if (!l.bounced && l.vz < -3) { l.bounced = true; l.vz *= -0.3; l.vx *= 0.45; l.vy *= 0.45; l.spin *= 0.5; continue; }
+      l.down = true; l.r = Math.round(l.r / 2) * 2;
+      this.pools.push({ x: l.x, y: l.y, r: 0.08, max: 0.4, grow: 0.5 });
+    }
     const g = this.decalG;
     if (this.decals > 1500) { g.clear(); this.decals = 0; }
     this.drops = this.drops.filter((d) => {
@@ -5003,6 +5045,7 @@ export class StadiumScene extends Phaser.Scene {
         const dy = oy - (st.world?.standLift(c.x, c.wy) ?? 0) * this.P.S; im.y += dy; st.sprite(im, { hintY: c.wy, slide: true, lift: 0, noShadow: true }); im.y -= dy;
       }
     }
+    for (const l of this.limbs) st.bridge.upright(l.rots[((Math.floor(l.r) % 4) + 4) % 4], l.x, l.y, l.z, 0.9, 0.9);
     const dog = this.worldSprites.get("dog-sprite"), dg = stad.dog ? s.actors[stad.dog.id] : null;
     if (dog?.visible && dg) st.blob(dg.x, dg.y, 1.05, 0.6);
     const b = s.match!.ball;
@@ -5438,6 +5481,8 @@ export class StadiumScene extends Phaser.Scene {
     if (job && ["turnstile", "doorguard", "gateguard", "pitchsteward", "patrol", "corridor", "chief", "warden", "cleanup"].includes(job) && !(stripped && !a.worn.outer)) return { base: "steward", rc: {}, h: 1.8 };
     if (job === "police" && a.npc?.mounted && this.bank.has("horse")) return { base: "horse", rc: {}, h: 2.6 };
     if (job === "police") return { base: "police", rc: {}, h: 1.85 };
+    // The two managers on the touchline: a man in a suit (the body the plead sheet is drawn on). Stage 4.
+    if (job === "manager" && this.bank.has("suit")) return { base: "suit", rc: { skin }, h: 1.75 };
     if (job === "armed") return { base: "steward", rc: { vest: 0x2a2d33, legs: 0x1a1a1a }, h: 1.85 };
     // Lenny the Lion, or whoever's in his costume now.
     if (((job === "mascot" && !stripped) || (a.worn.outer && s.items[a.worn.outer]?.def === "mascot_suit")) && this.bank.has("mascot")) return { base: "mascot", rc: {}, h: 1.95 };
@@ -5605,8 +5650,12 @@ export class StadiumScene extends Phaser.Scene {
     if (re && now - re.at >= re.dur) this.react.delete(a.id);
     // Celebrating, in the air on springs, or in the crowd (prepView.ts).
     // (Or at something that isn't football, stadium/story.ts: a body, a hug, a dance, his shorts down, the couple. storyView.ts.)
+    // (A manager on his knees, begging; two men off up the tunnel eating a burger each. Stage 4.)
+    const plead = this.pleadAt.get(a.id), burger = this.burgerMen.get(a.id);
     const pose: (Pose & { dy?: number }) | null = (a.fb?.pose ? storyPose(this.s, a, key, di, (k) => this.frames(k), has) : null)
-      ?? (a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null);
+      ?? (a.fb && (a.fb.leap || a.fb.partyKind || a.fb.orbitUntil) ? prepPose(this.s, a, key, di, (k) => this.frames(k), has) : null)
+      ?? (plead !== undefined && now - plead < 7500 ? pleadPose(key, di, now - plead, (k) => this.frames(k), has) : null)
+      ?? (burger !== undefined && now - burger < 15000 && a.fb?.status === "playing" ? burgerWalk(key, di, (k) => this.frames(k), has, hash(a.id) % 997) : null);
     if (pose) { sp.setTexture(pose.tex, pose.frame); if (pose.angle) sp.setAngle(pose.angle); }
     else if (re && now - re.at < re.dur && has(re.sheet) && !a.seated && a.downUntil <= tick && !a.heldBy) {
       // A reaction (the double-take, the point, the shrug) plays through once, facing what caused it.

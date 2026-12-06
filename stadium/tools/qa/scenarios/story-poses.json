@@ -208,6 +208,50 @@
    "s": 8
   },
   {
+   "do": "eval",
+   "js": "const mg=Object.values(sc.s.actors).find(a=>a.npc&&a.npc.job==='manager'&&!a.dead&&a.name!=='Scronson Flabbergast'); if(!mg) return 'no manager'; sc.w.bus.emit({type:'story_pleas',t:sc.s.tick,by:mg.id,kind:'exploding'}); return 'pleas '+mg.name+' at '+mg.x.toFixed(1)+','+mg.y.toFixed(1)"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "shot",
+   "name": "plead-a"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "plead-b"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const m=[__men(0)[4],__men(1)[5]].filter(Boolean); sc.w.bus.emit({type:'story_burgers_go',t:sc.s.tick,men:m.map(a=>a.id),teams:m.map(a=>a.fb.team)}); return 'burgers '+m.map(a=>a.name).join(', ')"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "burger-a"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "shot",
+   "name": "burger-b"
+  },
+  {
    "do": "shot",
    "name": "gibs-c"
   }

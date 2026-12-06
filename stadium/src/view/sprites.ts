@@ -13,6 +13,8 @@ export const HEADS: Record<string, number[][]> = HEADS_JSON as Record<string, nu
 export const EXTRA: Record<string, string[]> = EXTRAS as Record<string, string[]>;
 
 export const CELL = 88;
+/** Frames a row in the stands' atlas (SpriteBank.crowdAtlas): sitting, arms up, booing; four facings each. */
+export const CROWD_COLS = 12;
 export const BASES = ["fan", "steward", "england", "portugal", "referee", "fanbare", "fandress", "fannaked", "lad", "woman", "oldboy", "police", "suit", "bigman", "horse", "horsefree", "horsefan", "mascot", "womanbare", "englandbare"] as const;
 export type Base = (typeof BASES)[number];
 /** Pixel rows (within a cell) of the figure's feet and the top of the head. */
@@ -703,8 +705,9 @@ export class SpriteBank {
   crowdAtlas(key: string, rows: (Recolour & { base?: Base })[]): void {
     const SEAT = 52;
     const cv = document.createElement("canvas");
-    // Eight frames a row: sitting facing S, E, N, W, then the same with arms up (from the cheer animation).
-    cv.width = CELL * 8; cv.height = SEAT * rows.length;
+    // Twelve frames a row: sitting facing S, E, N, W; the same with arms up (from the cheer animation); and booing (from
+    // the boo animation, Stage 4: the open mouth and the lean with a fist).
+    cv.width = CELL * CROWD_COLS; cv.height = SEAT * rows.length;
     const cx = cv.getContext("2d")!;
     rows.forEach((rc, r) => {
       const { base = "fan", ...col } = rc;
@@ -714,6 +717,9 @@ export class SpriteBank {
       const up = this.srcOf(b, "cheer") ? this.paint(b, "cheer", col) : src;
       const n = Math.max(1, Math.round(up.width / CELL)), fr = up === src ? 0 : Math.min(3, n - 1);
       [0, 2, 4, 6].forEach((dir, f) => cx.drawImage(up, (up === src ? dir : fr) * CELL, up === src ? 0 : dir * CELL, CELL, SEAT, (4 + f) * CELL, r * SEAT, CELL, SEAT));
+      const boo = this.srcOf(b, "boo") ? this.paint(b, "boo", col) : up;
+      const nb = Math.max(1, Math.round(boo.width / CELL)), fb = boo === src ? 0 : boo === up ? fr : Math.min(5, nb - 1);
+      [0, 2, 4, 6].forEach((dir, f) => cx.drawImage(boo, (boo === src ? dir : fb) * CELL, boo === src ? 0 : dir * CELL, CELL, SEAT, (8 + f) * CELL, r * SEAT, CELL, SEAT));
     });
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
     this.scene.textures.addSpriteSheet(key, cv as unknown as HTMLImageElement, { frameWidth: CELL, frameHeight: SEAT });

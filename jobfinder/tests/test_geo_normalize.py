@@ -49,3 +49,8 @@ def test_similarity():
     assert normalize.jaccard(a, b) == 1.0
     assert normalize.token_set_similarity(normalize.title_norm("Financial Aid Counselor"),
                                            normalize.title_norm("Counselor, Financial Aid")) == 1.0
+
+
+def test_stated_state_is_respected():
+    assert geo.parse_location("Charlestown, MA")["state"] == "MA"
+    assert geo.parse_location("Charlestown, RI")["state"] == "RI"

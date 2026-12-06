@@ -116,7 +116,8 @@ def parse_location(text: str | None) -> dict:
     for seg in segs:
         name = seg.split(",")[0].strip()
         if len(name) >= 4:
-            p = lookup_place(name, "RI") or lookup_place(name, "MA")
+            # Respect a state the listing did give ("Charlestown, MA" must not become Charlestown, RI).
+            p = lookup_place(name, out["state"]) if out["state"] else (lookup_place(name, "RI") or lookup_place(name, "MA"))
             if p:
                 out.update(city=p["name"], state=p["state"], lat=out["lat"] or p["lat"], lon=out["lon"] or p["lon"],
                            confidence="city_guess")

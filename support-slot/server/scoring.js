@@ -3,6 +3,7 @@
 import { all, get, getSetting } from './db.js';
 import { norm, clamp, todayBoston, daysBetween } from './util.js';
 import { REFERENCE_FAMILIES } from './seed/core.js';
+import { preferences, applyMusicPreferences, resetPreferenceCache } from './feedback.js';
 
 const EXTRA_LABELS = { calibration: 'Calibration — past Viruette bills', user: 'Added by you' };
 export function familyLabel(f) { return REFERENCE_FAMILIES[f]?.label || EXTRA_LABELS[f] || String(f).replace(/_/g, ' '); }
@@ -15,7 +16,7 @@ export function stars(score) {
 
 let refCache = null, billCache = null;
 const musicCache = new Map();
-export function resetScoringCache() { refCache = null; billCache = null; musicCache.clear(); }
+export function resetScoringCache() { refCache = null; billCache = null; musicCache.clear(); resetPreferenceCache(); }
 function refs() {
   if (refCache) return refCache;
   const rows = all('SELECT * FROM reference_artists WHERE active = 1');
@@ -97,7 +98,10 @@ function computeMusic(artist) {
   const evidence = (direct != null ? Math.min(3, (artist.tags || []).length) : 0) + sim.length + bills.length + (self ? 2 : 0) + co.length;
   const confidence = score == null ? 0 : +Math.min(1, 0.25 + evidence * 0.12).toFixed(2);
   if (score == null) reasons.push('No genre, similarity or bill-sharing data yet — needs research');
-  return { score: score == null ? null : Math.round(score), direct: direct == null ? null : Math.round(direct), crossover: cross == null ? null : Math.round(cross), confidence, reasons };
+  const before = score;
+  const [adjusted, prefWhy] = applyMusicPreferences(artist, score);
+  score = adjusted; reasons.push(...prefWhy);
+  return { score: score == null ? null : Math.round(score), before_feedback: before == null || before === score ? undefined : Math.round(before), direct: direct == null ? null : Math.round(direct), crossover: cross == null ? null : Math.round(cross), confidence, reasons };
 }
 
 function artistRow(id) { return get('SELECT * FROM artists WHERE id = ?', id); }
@@ -142,10 +146,14 @@ export function scoreMain(ctx, cls) {
   const prom = ev.promoter_slug ? get('SELECT * FROM promoters WHERE slug = ?', ev.promoter_slug) : null;
   const relMap = { established: 100, some: 70, none: 35, unknown: 40 };
   comp.promoter = { value: prom ? relMap[prom.relationship] ?? 40 : 40, reasons: [prom ? `${prom.name}: ${prom.relationship} relationship` : 'Promoter not yet identified'], unknown: !prom };
+  const pf = prom && preferences().promoters.get(prom.slug);
+  if (pf) { comp.promoter.value = clamp(comp.promoter.value + pf.delta); comp.promoter.reasons.push(`Your feedback: ${pf.reasons.join(', ')}`); }
 
   // Venue suitability & history.
   const v = venue ? clamp((venue.priority === 1 ? 80 : venue.priority === 2 ? 60 : 40) + (venue.played_before ? 20 : 0)) : 30;
   comp.venue = { value: v, reasons: [venue ? `${venue.name}: priority ${venue.priority}${venue.played_before ? ', Viruette has played here' : ''}` : 'Venue not in directory'] };
+  const vf = venue && preferences().venues.get(venue.slug);
+  if (vf) { comp.venue.value = clamp(comp.venue.value + vf.delta); comp.venue.reasons.push(`Your feedback: ${vf.reasons.join(', ')}`); }
 
   // UK/Irish touring connection (cannot override musical incompatibility).
   const country = cls.headliner?.country || null;
@@ -165,7 +173,7 @@ export function scoreMain(ctx, cls) {
   const confidence = researchConfidence(ctx, cls, comp);
   // Without a musical assessment the total is provisional: shown, but not given stars.
   const provisional = music == null;
-  return { overall, stars: provisional ? null : stars(overall), provisional, music, music_stars: stars(music), confidence, components: comp, weights: W, summary: summarise(comp, cls) };
+  return withRatingOverride(ev, { overall, stars: provisional ? null : stars(overall), provisional, music, music_stars: stars(music), confidence, components: comp, weights: W, summary: summarise(comp, cls) });
 }
 
 /** Moonshot: two independent ratings + strategic value. */
@@ -197,14 +205,30 @@ export function scoreMoonshot(ctx, cls) {
   const prestige = { 'paradise-rock-club': 95, 'the-sinclair': 90, 'brighton-music-hall': 85 }[venue?.slug] ?? 70;
   const profile = head?.scale_tier ? { small: 40, club: 65, club_large: 85, theatre: 95, arena: 100 }[head.scale_tier] : 60;
   const strategic = Math.round(prestige * 0.4 + profile * 0.25 + (m.score ?? 50) * 0.35);
-  return {
+  return withRatingOverride(ev, {
     music: m.score, music_stars: stars(m.score), music_reasons: m.reasons, music_confidence: m.confidence,
     booking, booking_stars: stars(booking), components: c, weights: W,
     strategic, strategic_stars: stars(strategic),
     overall: Math.round(((m.score ?? 50) * 0.5 + booking * 0.3 + strategic * 0.2)), provisional: m.score == null,
     confidence: researchConfidence(ctx, cls, { music: { value: m.score } }),
     disclaimer: 'Ratings are judgement aids, not probabilities of getting the slot.',
-  };
+  });
+}
+
+/**
+ * Your own star rating for a show. The computed rating is kept alongside it and both are shown, labelled.
+ * Main: override.stars. Moonshot: override.music_stars / override.booking_stars.
+ */
+function withRatingOverride(ev, sc) {
+  const ov = ev.override || {};
+  const set = {};
+  for (const k of ['stars', 'music_stars', 'booking_stars']) {
+    const v = ov[k] == null ? null : Number(ov[k]);
+    if (v >= 1 && v <= 5 && (k !== 'stars' || 'overall' in sc && !('booking' in sc))) { set[k] = v; }
+  }
+  if (!Object.keys(set).length) return sc;
+  const computed = Object.fromEntries(Object.keys(set).map(k => [k, sc[k] ?? null]));
+  return { ...sc, ...set, provisional: 'stars' in set ? false : sc.provisional, rating_override: { ...set, computed, reason: ov.rating_reason || null } };
 }
 
 function localOpenerHistory(artistId, excludeEventId) {

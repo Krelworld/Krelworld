@@ -354,6 +354,17 @@ CREATE TABLE IF NOT EXISTS contact_log (
   created_at TEXT
 );
 CREATE INDEX IF NOT EXISTS cl_venue ON contact_log(venue_slug);
+-- Feedback on shows and acts (brief §28). Effects are computed transparently in feedback.js.
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY,
+  event_id INTEGER,
+  artist_id INTEGER,
+  promoter_slug TEXT,
+  venue_slug TEXT,
+  tag TEXT NOT NULL,
+  note TEXT,
+  created_at TEXT
+);
 -- In-app alerts. key de-duplicates: the same fact never alerts twice.
 CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY,

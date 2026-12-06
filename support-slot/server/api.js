@@ -19,6 +19,7 @@ import { aiEnabled, researchRepresentation } from './ai.js';
 import { ACTIVE_STAGES, scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
 import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk, epkText, epkHtml, LOG_KINDS } from './relations.js';
 import { exportCsv, backupDb, EXPORT_KINDS } from './export.js';
+import { FEEDBACK_TAGS, MIN_AGREEMENT, addFeedback, removeFeedback, preferences, setTagOverride, insights } from './feedback.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
 
 const routes = [];
@@ -246,6 +247,34 @@ route('PATCH', '/api/events/:id', ({ params, body }) => {
   resetScoringCache(); evaluate(id);
   return { ok: true };
 });
+
+// Feedback & learning (§28)
+const FEEDBACK_SCOPE_LABEL = { artist: 'about an act', promoter: 'about the promoter', venue: 'about the venue' };
+route('GET', '/api/feedback/tags', () => Object.entries(FEEDBACK_TAGS).map(([key, t]) => ({ key, label: t.label, scope: t.scope, scope_label: FEEDBACK_SCOPE_LABEL[t.scope] })));
+route('GET', '/api/events/:id/feedback', ({ params }) => all(`SELECT f.*, a.name artist_name FROM feedback f LEFT JOIN artists a ON a.id = f.artist_id
+  WHERE f.event_id = ? OR f.artist_id IN (SELECT artist_id FROM event_performers WHERE event_id = ?) OR f.promoter_slug = (SELECT promoter_slug FROM events WHERE id = ?)
+  OR f.venue_slug = (SELECT venue_slug FROM events WHERE id = ?) ORDER BY f.id DESC`, +params.id, +params.id, +params.id, +params.id).map(f => ({ ...f, label: FEEDBACK_TAGS[f.tag]?.label || f.tag })));
+route('POST', '/api/events/:id/feedback', ({ params, body }) => {
+  const ev = need(get('SELECT id, promoter_slug, venue_slug, eligibility FROM events WHERE id = ?', +params.id));
+  const r = addFeedback({ event_id: ev.id, artist_id: body.artist_id ? +body.artist_id : ev.eligibility?.headliner?.artist_id || null, promoter_slug: ev.promoter_slug, venue_slug: ev.venue_slug, tag: body.tag, note: body.note });
+  // Learned preferences can touch any show sharing a genre, so everything upcoming is re-scored.
+  resetScoringCache(); evaluateAll();
+  return r;
+});
+route('DELETE', '/api/feedback/:id', ({ params }) => { removeFeedback(+params.id); resetScoringCache(); evaluateAll(); return { ok: true }; });
+route('GET', '/api/preferences', () => {
+  const p = preferences();
+  const names = new Map(all('SELECT id, name FROM artists WHERE id IN (SELECT artist_id FROM feedback)').map(a => [a.id, a.name]));
+  return {
+    min_agreement: MIN_AGREEMENT, count: p.count, tags: p.tags,
+    artists: [...p.artists].map(([id, x]) => ({ id, name: names.get(id), ...x })),
+    promoters: [...p.promoters].map(([slug, x]) => ({ slug, name: get('SELECT name FROM promoters WHERE slug = ?', slug)?.name || slug, ...x })),
+    venues: [...p.venues].map(([slug, x]) => ({ slug, name: get('SELECT name FROM venues WHERE slug = ?', slug)?.name || slug, ...x })),
+    recent: all('SELECT f.*, a.name artist_name, e.title event_title FROM feedback f LEFT JOIN artists a ON a.id = f.artist_id LEFT JOIN events e ON e.id = f.event_id ORDER BY f.id DESC LIMIT 30').map(f => ({ ...f, label: FEEDBACK_TAGS[f.tag]?.label || f.tag })),
+  };
+});
+route('PATCH', '/api/preferences/tags/:tag', ({ params, body }) => { setTagOverride(params.tag, body.mode); resetScoringCache(); evaluateAll(); return { ok: true }; });
+route('GET', '/api/insights', () => insights());
 
 route('POST', '/api/events/:id/performers', ({ params, body }) => {
   const id = +params.id; need(get('SELECT id FROM events WHERE id = ?', id));

@@ -80,6 +80,9 @@ export function cleanName(raw) {
   const tm = name.match(/^(.+?)\s*(?::|\s[-–—]\s)\s*(.*\b(tour|tours|mini-tour|world tour|headline|anniversary|release|live|in concert|evening with|celebration)\b.*)$/i);
   if (tm) { name = tm[1]; tour = tm[2].trim(); }
   name = name.replace(/^(an evening with|a night with|evening with)\s+/i, '');
+  // A connector left at the front by an upstream split ("ft. X", "and X", "w/ X") is not part of the name.
+  name = name.replace(/^(?:ft\.?|feat\.?|featuring|and|with|w\/)\s+/i, '');
+  if (/^or\s/.test(name)) name = '';
   name = name.replace(/\s*[-–—:]\s*$/, '').replace(/^[-–—:\s]+/, '').trim();
   return { name, notes, aliases, tour };
 }
@@ -141,7 +144,10 @@ export function extractLineup({ title = '', lines = [], headliners = null, suppo
   };
 
   if (headliners || supports) {
-    const heads = (headliners || []).flatMap(h => splitNames(h));
+    // A headliner field can itself hold a bill: "X Pre Party w/ Y".
+    const fieldSupports = [];
+    const heads = (headliners || []).flatMap(h => { const [a, ...b] = String(h).split(/\s+(?:w\/\s*|with\s+)/i); fieldSupports.push(...b); return splitNames(a); });
+    supports = [...(supports || []), ...fieldSupports];
     for (const h of heads) push(h, (heads.length > 1 ? 'co_headliner' : 'headliner'), `headliner field "${h}"`);
     for (const s of supports || []) push(s.replace(/^(feat\.?|featuring|with|w\/)\s+/i, ''), 'support', `supporting field "${s}"`);
   } else if (lines.length) {
@@ -170,7 +176,9 @@ export function extractLineup({ title = '', lines = [], headliners = null, suppo
   const sm = text && text.match(/(?:with support from|support from|supported by|special guests?:?)\s+([^\n]{2,120})/i);
   if (sm && !hasSupportTBA(sm[0])) {
     const list = sm[1].replace(/(?<![A-Z])\.\s.*$/, '').replace(/[!.]$/, m => /[A-Z]\.$/.test(sm[1].trim()) ? m : '');
-    for (const n of splitNames(list.replace(/\s+and\s+/g, ', '))) push(n, 'support', `"${sm[0].trim()}"`);
+    // Prose follows these phrases too ("and special guests Proceeds from…, which aims to…"): keep only name-like pieces.
+    const nameLike = n => /^[\p{Lu}\p{N}'"“@]/u.test(n) && n.split(/\s+/).length <= 6 && !/^(proceeds|tickets|doors|this|all|the event|join|come|more|plus)\b/i.test(n);
+    for (const n of splitNames(list.replace(/\s+and\s+/g, ', ')).filter(nameLike)) push(n, 'support', `"${sm[0].trim()}"`);
   }
   presenter = presenter || detectPresenter(text) || null;
   return { performers, supportTBA, tour, presenter };

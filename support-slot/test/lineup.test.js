@@ -50,3 +50,15 @@ test('more live titles: "w/" with no space, quoted show titles, age limits, kids
   assert.deepEqual(t.performers[0].aliases, []);
   assert.equal(classifyKind('The Rock & Roll Playhouse Plays Music of The Beatles for Kids'), 'tribute');
 });
+
+test('prose after "special guests" is not read as act names', () => {
+  const r = extractLineup({ title: "Let's Rock Cancer!", text: 'Muck & the Mires and special guests Proceeds from this all ages event benefit the Cancer Care Access Program, which aims to reduce disparities in cancer outcomes.' });
+  assert.ok(!r.performers.some(p => /which aims|proceeds/i.test(p.name)), JSON.stringify(r.performers.map(p => p.name)));
+  const ok = extractLineup({ title: 'Pale Ribbons', text: 'Doors 7pm. With support from Static Oranges and Hollow Orchard.' });
+  assert.deepEqual(ok.performers.map(p => p.name), ['Pale Ribbons', 'Static Oranges', 'Hollow Orchard']);
+});
+
+test('connectors left on names are dropped, and a headliner field can hold a "w/" bill', () => {
+  assert.deepEqual(names(extractLineup({ title: 'x', headliners: ['Glass Harbor w/ Static Oranges'], supports: ['and Hollow Orchard', 'ft. Pale Ribbons'] })),
+    [['Glass Harbor', 'headliner'], ['Hollow Orchard', 'support'], ['Pale Ribbons', 'support'], ['Static Oranges', 'support']]);
+});

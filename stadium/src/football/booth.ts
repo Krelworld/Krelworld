@@ -88,7 +88,7 @@ const FALLBACK: Record<string, string> = {
  *  booth has gone quiet, now and then, the two of them try to carry on. */
 const KILLING = /^(stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed|script_stoned)/, HOLD_AFTER_KILL = 12, CARRY_ON_GAP = 40;
 /** The story's lines (stadium/story.ts beats), and the big ones that stop lesser talk; how long a beat holds the floor (s). */
-const STORY_LINE = /^(pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs|anarchy)(@|$)/, STORY_BIG_LINE = /^(mutiny|mutiny_done|burgers|flash|brains|comeout|couple|gibs|invader_shot|anarchy)(@|$)/, STORY_HOLD = 9;
+const STORY_LINE = /^(pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs|anarchy)(@|$)/, STORY_BIG_LINE = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|dance|comeout|couple|gibs|invader_shot|anarchy)(@|$)/, STORY_HOLD = 9;
 /** Lines with a living referee in them, and the keys that are about him whatever state he is in. */
 const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(script_rage|script_walkout|script_whistle|ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
 const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;

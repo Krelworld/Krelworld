@@ -499,6 +499,10 @@ function assault(w: World, m: MatchState, a: Actor, opps: Actor[], tm: TeamMods,
     const ref = s.actors[m.officials.referee], refOn = !!ref && !ref.dead && ref.downUntil <= tick && !ref.off?.incapacitated;
     for (const o of opps) {
       if ((o.fb!.role === "GK" && lvl < 2) || isDown(o, tick)) continue;
+      // (Not two men in each other's arms, kissing, or dancing: they are what the camera is on, and a knifeman in front of
+      // the kiss, then one of them dead under the line about the stand booing it, was all anyone saw. Critic, Stage 4.)
+      const ps = o.fb!.pose;
+      if (ps && ps.until > tick && (ps.kind === "kiss" || ps.kind === "hug" || ps.kind === "sex" || ps.kind === "dance")) continue;
       if (lvl === 1 && refOn && Math.hypot(ref.x - o.x, ref.y - o.y) < 9) continue;
       const d = Math.hypot(o.x - a.x, o.y - a.y);
       if (d < bd) { bd = d; best = o; }

@@ -3340,6 +3340,7 @@ export class StadiumScene extends Phaser.Scene {
     // (owner, 3 Dec: the cut-scenes break immersion).
     document.body.classList.toggle("cinenear", !opts.focus || this.distTo(opts.focus.x, opts.focus.y) < 9);
     $("cineCap").textContent = opts.caption ?? "";
+    if (opts.caption) this.capSaid = { text: opts.caption, at: performance.now() };
   }
   stepCine(): void {
     const s = this.s, pc = this.pc;
@@ -3449,12 +3450,13 @@ export class StadiumScene extends Phaser.Scene {
    *  turned a quarter at a time as it tumbles; on the ground it lies where it landed, for the rest of the match. */
   limbs: { x: number; y: number; z: number; vx: number; vy: number; vz: number; rots: HTMLCanvasElement[]; r: number; spin: number; bounced: boolean; down: boolean; m: number }[] = [];
   private limbPics = new Map<string, HTMLCanvasElement[]>();
-  limb(x: number, y: number, kind: "arm" | "leg" | "head" | "torso" | "guts", variant: number, speed: number): boolean {
-    if (!this.stage || !this.textures.exists(`fx-gib-${kind}`)) return false;
-    const key = `${kind}${variant}`;
+  /** A picture (one square cell of a strip) turned a quarter at a time, for things that tumble. */
+  private rotsOf(tex: string, variant: number): HTMLCanvasElement[] | null {
+    if (!this.textures.exists(tex)) return null;
+    const key = `${tex}#${variant}`;
     let rots = this.limbPics.get(key);
     if (!rots) {
-      const src = this.textures.get(`fx-gib-${kind}`).getSourceImage() as HTMLImageElement, C = 32, n = Math.max(1, Math.round(src.width / C)), v = variant % n;
+      const src = this.textures.get(tex).getSourceImage() as HTMLImageElement, C = src.height, n = Math.max(1, Math.round(src.width / C)), v = variant % n;
       rots = [0, 1, 2, 3].map((q) => {
         const cv = document.createElement("canvas"); cv.width = cv.height = C;
         const cx = cv.getContext("2d")!; cx.imageSmoothingEnabled = false;
@@ -3463,10 +3465,25 @@ export class StadiumScene extends Phaser.Scene {
       });
       this.limbPics.set(key, rots);
     }
+    return rots;
+  }
+  /** Something thrown from the stand onto the pitch (a booing crowd: plastic pints and bottles), landing at tx, ty. */
+  litter(fx: number, fy: number, tx: number, ty: number): void {
+    if (!this.stage) return;
+    const rots = this.rotsOf(Math.random() < 0.65 ? "ico-pint" : "ico-bottle", 0);
+    if (!rots) return;
+    const T = 1.2 + Math.random() * 0.5, z0 = 3;
+    this.limbs.push({ x: fx, y: fy, z: z0, vx: (tx - fx) / T * 1.65, vy: (ty - fy) / T * 1.65, /* (the air takes about 40% of it on the way) */ vz: (7 * T * T - z0) / T, rots, r: Math.floor(Math.random() * 4), spin: 6 + Math.random() * 6, bounced: true, down: false, m: 0.5 });
+    if (this.limbs.length > 90) this.limbs.shift();
+  }
+  limb(x: number, y: number, kind: "arm" | "leg" | "head" | "torso" | "guts", variant: number, speed: number): boolean {
+    if (!this.stage) return false;
+    const rots = this.rotsOf(`fx-gib-${kind}`, variant);
+    if (!rots) return false;
     const an = Math.random() * Math.PI * 2, v0 = speed * (0.6 + Math.random() * 0.8);
     this.limbs.push({ x, y, z: 0.9, vx: Math.cos(an) * v0, vy: Math.sin(an) * v0, vz: 4 + Math.random() * 4, rots, r: Math.floor(Math.random() * 4), spin: 8 + Math.random() * 10, bounced: false, down: false, m: kind === "guts" ? 0.45 : 0.9 });
     // (The guts at half size: as big as a man's leg they were too much. Owner, 6 Dec.)
-    if (this.limbs.length > 60) this.limbs.shift();
+    if (this.limbs.length > 90) this.limbs.shift();
     return true;
   }
 
@@ -5049,6 +5066,15 @@ export class StadiumScene extends Phaser.Scene {
       }
     }
     for (const l of this.limbs) st.bridge.upright(l.rots[((Math.floor(l.r) % 4) + 4) % 4], l.x, l.y, l.z, l.m, l.m);
+    // A man eating the dead: a pink lump of him raised to his mouth and back down, over and over (story.ts "brains"). From
+    // a seat he was a man face down in a puddle. (Critic, Stage 4.)
+    { const lump = this.rotsOf("fx-gib-guts", 0), t = performance.now();
+      if (lump) for (const id of s.match!.teams[0].squad.concat(s.match!.teams[1].squad)) {
+        const a = s.actors[id], p = a?.fb?.pose;
+        if (!a || !p || p.kind !== "eat" || p.until <= s.tick || Math.hypot(p.x - a.x, p.y - a.y) > 0.35) continue;
+        const k = 0.5 + 0.5 * Math.sin(t / 260 + a.x), f = a.facing;
+        st.bridge.upright(lump[0], a.x + Math.cos(f) * 0.35, a.y + Math.sin(f) * 0.35, 0.15 + k * 0.5, 0.42, 0.42);
+      } }
     const dog = this.worldSprites.get("dog-sprite"), dg = stad.dog ? s.actors[stad.dog.id] : null;
     if (dog?.visible && dg) st.blob(dg.x, dg.y, 1.05, 0.6);
     const b = s.match!.ball;
@@ -6713,9 +6739,19 @@ export class StadiumScene extends Phaser.Scene {
   lineTimer = 0;
   /** Take a source's line off the screen now (the commentator has been cut off). */
   clearLine(src: string): void { if (this.lines[0]?.src === src) { clearTimeout(this.lineTimer); this.lines = []; this.renderTicker(); } }
+  private capSaid: { text: string; at: number } | null = null;
+  private shownText = new Map<string, number>();
   say(text: string, src: string, big: boolean, show = true, ms?: number, key?: string, who?: string) {
     this.log.push({ text, src });
     if (this.log.length > 30) this.log.shift();
+    // The picture goes to (or stays on) the beat of the story this line is about, for as long as it is said (broadcast.ts
+    // lineFor; critic, Stage 4: lines naming what the camera wasn't showing).
+    if (key && ms && src === "Commentary" && this.pc?.seated) guard("lineFor", () => this.broadcast.lineFor(key, ms, this.w, performance.now(), !this.s.stadium!.ending));
+    // (Not written again when the cut-away's caption has just said it word for word: critic, Stage 4, the stamp.)
+    // (Nor a line of the booth's that is already up or was up a moment ago: the stamp's line under its caption, then the
+    // same words again as the next line. Critic, Stage 4.)
+    if (src === "Commentary" && this.capSaid && this.capSaid.text.trim() === text.trim() && performance.now() - this.capSaid.at < 20000) show = false;
+    if (src === "Commentary" && show) { const t0 = this.shownText.get(text.trim()); if (t0 !== undefined && performance.now() - t0 < 20000) show = false; else this.shownText.set(text.trim(), performance.now()); if (this.shownText.size > 40) this.shownText.delete(this.shownText.keys().next().value!); }
     if (!show) return;
     // (The booth's line is not written over a cut-away's caption, which is the one piece of writing and says it
     // sooner; nor under the skip strap. Critic, 5 Dec: "A kick at an opponent" under "STAMPS ON PEPINO'S HEAD".)

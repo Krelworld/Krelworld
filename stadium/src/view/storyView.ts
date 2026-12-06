@@ -4,6 +4,7 @@
 import type { Actor, WorldState } from "../core/types";
 import type { Pose } from "./prepView";
 import { dirIndex } from "./sprites";
+import { HW as HWp } from "../football/config";
 
 /** What it needs of the scene. */
 export interface StoryHost {
@@ -20,6 +21,7 @@ export interface StoryHost {
   pleadAt: Map<string, number>; pleadDown: Map<string, number>; burgerMen: Map<string, number>; crowdBooUntil: number;
   /** Throw a piece of a man (an arm, a leg, the head...) from x, y: the PixelLab gibs, flying and landing. */
   limb(x: number, y: number, kind: "arm" | "leg" | "head" | "torso" | "guts", variant: number, speed: number): boolean;
+  litter(fx: number, fy: number, tx: number, ty: number): void;
 }
 
 const hashOf = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
@@ -71,6 +73,10 @@ export function storyPose(s: WorldState, a: Actor, key: string, di: number, fram
     }
     case "sex": {
       // The first of the two on his back; the other on him, going at it. The mosaic does the rest.
+      // (Not down till the other is there too: one man lying alone on the grass while the other walked over read as an
+      // injury. Critic, Stage 4.)
+      const op = o?.fb?.pose;
+      if (o && op && Math.hypot(op.x - o.x, op.y - o.y) > 0.35) return { tex: `${key}-rot`, frame: toO };
       const under = !!o && a.id < o.id;
       if (under) return has("fall") ? { tex: `${key}-fall`, frame: dirIndex(a.facing) * frames(`${key}-fall`) + frames(`${key}-fall`) - 1 } : { tex: `${key}-rot`, frame: 2, angle: 90 };
       return { tex: `${key}-rot`, frame: toO, angle: (Math.cos(a.facing) >= 0 ? 1 : -1) * (38 + Math.sin(now / 120) * 8), dy: Math.round(Math.sin(now / 120) * 3) + 6 };
@@ -135,7 +141,16 @@ export function storyEvent(h: StoryHost, e: { [k: string]: any }): void {
     }
     case "story_hugs": case "story_dance": break;
     // Two men kiss in the centre circle, and forty thousand people boo it. (The boos are the joke. Owner, 5 Dec.)
-    case "story_comeout": setTimeout(() => { a.play("boo", 1, { minGap: 0.5 }); a.play("crowd_jeer", 0.8, { minGap: 0.5 }); h.crowdBooUntil = Math.max(h.crowdBooUntil, performance.now() + 6500); }, 2600); setTimeout(() => a.play("boo", 0.9, { minGap: 0.5 }), 4200); break;
+    case "story_comeout": setTimeout(() => {
+      a.play("boo", 1, { minGap: 0.5 }); a.play("crowd_jeer", 0.8, { minGap: 0.5 }); h.crowdBooUntil = Math.max(h.crowdBooUntil, performance.now() + 6500);
+      // And the stands throw their pints and bottles at them: what tells a boo from a cheer at this size. (The booing faces
+      // looked like the goal crowd's. Critic, Stage 4.)
+      for (let i = 0; i < 18; i++) setTimeout(() => {
+        const side = Math.random() < 0.6 ? -1 : 1, fx = (Math.random() - 0.5) * 50, d = Math.random();
+        const tx = d < 0.45 ? (Math.random() - 0.5) * 5 : fx * 0.6, ty = d < 0.45 ? (Math.random() - 0.5) * 4 : side * (HWp - 2 - Math.random() * 7);
+        h.litter(fx, side * (HWp + 6), tx, ty);
+      }, i * 180 + Math.random() * 150);
+    }, 2600); setTimeout(() => a.play("boo", 0.9, { minGap: 0.5 }), 4200); break;
     case "story_couple": a.play("crowd_ooh", 0.9, { minGap: 2 }); setTimeout(() => a.play("gasp", 0.7, { minGap: 1 }), 1500); up(6000, "all"); break;
     case "story_mutiny_done": a.play("crowd_ooh", 0.8, { minGap: 2 }); up(4200, "all", 200); break;
     case "story_invader": a.play("crowd_jeer", 0.7, { minGap: 2 }); up(4000, "all"); break;

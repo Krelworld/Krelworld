@@ -38,7 +38,7 @@ interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: num
 /** The story's beats (stadium/story.ts), and those the speed comes down for. */
 const STORY = /^(anarchy|pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_card|brains|hugs|dance|comeout|couple|invader|invader_brawl|invader_shot|gibs)$/;
 const STORY_BIG = /^(pleas|mutiny|mutiny_done|burgers|flash|brains|dance|comeout|couple|gibs|invader_shot)$/;
-const STORY_SLOW = /^(mutiny|burgers|flash|brains|comeout|couple|invader_shot|gibs)$/;
+const STORY_SLOW = /^(mutiny|burgers|flash|brains|dance|comeout|couple|invader_shot|gibs)$/;
 const RUN_MS = 6200;
 /** Pulling back from a shot; then the ball's picture widening out from the middle width. */
 const OUT_MS = 700, SETTLE_MS = 1300, MID = 22;
@@ -102,6 +102,29 @@ export class Broadcast {
   private late: { e: GameEvent; at: number; ttl: number; speed: number } | null = null;
   /** The story's beats that couldn't be shown when they happened (stadium/story.ts), oldest first. */
   private storyQ: { e: GameEvent; at: number; speed: number }[] = [];
+  /** The last event of each of the story's beats, and when: so its line, when it is said, can bring the picture to it. */
+  private storyLast = new Map<string, { e: GameEvent; at: number }>();
+  private forceKey = "";
+  /** A line about a beat of the story is being said (`ms` long): the picture is on that beat for as long as it lasts.
+   *  On it already: held to the end of the line. Elsewhere: cut to it (not over a goal). (Critic, Stage 4: "their
+   *  manager is begging" over a referee and a corpse; "a boot with a foot still in it" over a wide shot.) */
+  lineFor(key: string, ms: number, w: World, now: number, watching: boolean): void {
+    const k = key.replace(/@.*$/, "");
+    if (!watching || !STORY.test(k) || k === "anarchy") return;
+    const p = this.plan;
+    if (p && p.key === k) { this.hold(p, now, ms); return; }
+    if (p && GOAL.test(p.key)) return;
+    const last = this.storyLast.get(k);
+    if (!last || now - last.at > 25000) return;
+    this.forceKey = k;
+    try { this.hear(last.e, w, now, this.speed, true, true); } finally { this.forceKey = ""; }
+    if (this.plan?.key === k) this.hold(this.plan, now, ms);
+  }
+  private hold(p: Plan, now: number, ms: number): void {
+    if (p.i >= p.parts.length - 1) { p.until = Math.max(p.until, now + ms); return; }
+    const left = p.parts.slice(p.i + 1).reduce((n, q) => n + q.ms, 0) + Math.max(0, p.until - now);
+    if (left < ms) p.parts[p.parts.length - 1].ms += ms - left;
+  }
   private cutFlag = false;
   private smallAt = -1e9;
   /** The last blow by a man Grozz got at that was shown close (owner, 3 Dec: "events that you have triggered need
@@ -220,7 +243,8 @@ export class Broadcast {
     // and stabbings came one on another and the manager, the kiss, the mutiny were never on screen. Film, 5 Dec.)
     // (And over a small one of its own, the wide "no rules" or a hug: the couple waited behind the wide shot of the whole
     // pitch and were six seconds as dots. Film, 5 Dec.)
-    const storyOver = STORY_BIG.test(k) && !!plan && (!STORY.test(plan.key) || !STORY_BIG.test(plan.key)) && !GOAL.test(plan.key) && now - plan.from >= (STORY.test(plan.key) ? 1500 : 2500);
+    if (STORY.test(k) && !again) this.storyLast.set(k, { e, at: now });
+    const storyOver = this.forceKey === k || STORY_BIG.test(k) && !!plan && (!STORY.test(plan.key) || !STORY_BIG.test(plan.key)) && !GOAL.test(plan.key) && now - plan.from >= (STORY.test(plan.key) ? 1500 : 2500);
     const over = storyOver || k === "bent_corpse" || k === "var_raid_run" || k === "ref_defied" || (k === "var_conduct" && !!plan && now - plan.from >= 1500 && !mine(e.by) && !mine(e.on) && !mine(who));
     if (plan && !goal && !over && (mine(e.by) || mine(e.on) || mine(who))) {
       // VAR on it: the body, the man who did it (if he has gone off somewhere), the body again, for the whole look;
@@ -352,13 +376,13 @@ export class Broadcast {
       else if (k === "flash_card") parts.push({ who, span: 9, ms: 3000 });
       else if (k === "brains") parts.push({ who, span: 7, ms: 6000 });
       else if (k === "hugs") parts.push({ who, span: 8, ms: 3600 });
-      else if (k === "dance") parts.push({ who, span: 8, ms: 4500 }); // (Close: from the wide shot it was a red smudge. Critic, Stage 4.)
+      else if (k === "dance") parts.push(Number.isFinite(e.x) && Number.isFinite(e.y) ? { at: { x: Number(e.x), y: Number(e.y) }, span: 9, ms: 5000 } : { who, span: 9, ms: 5000 }); // (On the middle of the ring of them, close: from the wide shot it was a red smudge, and on the first dancer the rest were cut off. Critic, Stage 4.)
       // The kiss, then the stand booing it: the boos are the joke (owner, 5 Dec), and the critic never saw them.
-      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 8, ms: 5200 }, { at: { x: 0, y: -(HW + 5) }, span: 21, ms: 2800 });
+      else if (k === "comeout") parts.push({ at: { x: 0, y: 0 }, span: 6, ms: 6000 }, { at: { x: 0, y: -(HW + 5) }, span: 21, ms: 3200 }); // (Closer and longer on the kiss itself, before the stand. Critic, Stage 4.)
       else if (k === "couple") parts.push({ who, span: 7, ms: 7000 });
       else if (k === "invader_shot") parts.push({ who: id(e.on), span: 10, ms: 3400 });
       else if (/^invader/.test(k)) parts.push({ who: id(e.by), span: 13, ms: 3200 });
-      else if (k === "gibs") parts.push({ at: { x: Number(e.x) || 0, y: Number(e.y) || 0 }, span: 12, ms: 3800 });
+      else if (k === "gibs") parts.push({ at: { x: Number(e.x) || 0, y: Number(e.y) || 0 }, span: 10, ms: 5000 }); // (Held while the pieces come down: it went wide with them in the air. Critic, Stage 4.)
     }
     const ok = parts.filter((p) => p.at || (p.who && w.state.actors[p.who]));
     // (Something that matters more than what's on, with no shot of its own, a penalty given: back to the ball, not
@@ -480,5 +504,5 @@ export class Broadcast {
   get caption(): string { const p = this.plan; return p && !p.parts[p.i]?.run ? p.cap : ""; }
   /** The commentary that belongs under the caption (by its key). */
   get captionFits(): RegExp | undefined { return this.plan?.fits; }
-  reset(): void { this.plan = null; this.back = null; this.late = null; this.storyQ = []; this.at = null; this.cutFlag = false; }
+  reset(): void { this.plan = null; this.back = null; this.late = null; this.storyQ = []; this.storyLast.clear(); this.at = null; this.cutFlag = false; }
 }

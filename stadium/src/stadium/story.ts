@@ -99,7 +99,10 @@ function hook(w: World): void {
     const x = st(w), m = w.state.match, s = w.state;
     if (!x || !m) return;
     if (e.type === "ball_fired") { x.balls++; x.lastBall = e.kind; }
-    if (e.type === "fb_goal" || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final)) x.breathAt = s.tick;
+    // (Not a goal into a side that has gone: ten goals against nobody each kept the story off the pitch for twenty
+    // seconds, and the manager's pleas waited a hundred. Film, 6 Dec. A tap-in is a small beat.)
+    const romp = e.type === "fb_goal" && m.teams[e.team === 0 ? 1 : 0].squad.filter((id) => s.actors[id]?.fb?.status === "playing").length < 5;
+    if ((e.type === "fb_goal" && !romp) || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final)) x.breathAt = s.tick;
     if (e.type === "fb_ref_killed") { if (!x.killer1) x.killer1 = e.by; outrage(x, s.tick, e.x, e.y, e.by); }
     if (e.type === "ref_replaced" && e.assistant) x.upAt = s.tick;
     // The manager's head, stamped till it went (football/ai.ts finishOff, `prey`): he's dead.
@@ -450,7 +453,10 @@ export function storyNeedsThem(w: World): boolean {
   // (The second referee is the second half's; with them gone it was goal after goal into an empty net, and a goal ends the
   // stand-off over the card, so he was sent off instead of killing the man. Test, 5 Dec.)
   if ((f.fsRefKills ?? 0) === 1 && !f.fsAnarchy && (!d.includes("whistle2") || x.cur === "whistle2")) return true;
-  return (lovedSide(w) === 1 && d.includes("hugs") && !d.includes("comeout")) || (d.includes("pleas") && !d.includes("mutiny") && !!managerOf(w, 1));
+  // (And the pleas due but waiting their turn: the beats wait longer now for a lull, and Portugal ran off before their
+  // manager had begged, so the mutiny never came. Film, 6 Dec.)
+  return (lovedSide(w) === 1 && d.includes("hugs") && !d.includes("comeout")) || (d.includes("pleas") && !d.includes("mutiny") && !!managerOf(w, 1)) ||
+    (!d.includes("pleas") && x.balls >= 2 && !!managerOf(w, 1) && m.period <= 2);
 }
 
 /** Is the story still going (a beat on, or one ready to start)? The written match's early whistle waits for it. */
@@ -477,7 +483,10 @@ function breathe(w: World, x: StoryState | undefined): void {
   // gone, a quarter as fast again: the time goes to the moments, not the football between them. Owner, 6 Dec: "give the
   // humor and absurdity time to breathe ... I still don't want matches to feel tediously long"; research,
   // docs/research/comic-timing.md rules 14 and 20.)
-  const routine = !slow && !!x && s.tick - (x.breathAt ?? -1e9) > 60 * 20 && s.tick - (x.endAt ?? -1e9) > 60 * 10 && m.phase === "live";
+  // (Not while something Grozz set up is on its way, a copper he tipped off walking on: that is the build-up to a
+  // payoff, not routine. Test, 6 Dec: half-time came first and the copper never got his man.)
+  const st0 = s.stadium!, his = st0.tipoffs.some((t) => t.stage !== "done") || Object.values(st0.schemes ?? {}).some((sc) => sc.variant && !sc.done);
+  const routine = !slow && !his && !scriptOn(w) && !!x && s.tick - (x.breathAt ?? -1e9) > 60 * 20 && s.tick - (x.endAt ?? -1e9) > 60 * 10 && m.phase === "live";
   let rate = m.phase === "goal_pause" ? 0 : slow ? 0.5 : routine ? 1.25 : 1;
   if (x && (m.period === 1 || m.period === 2) && m.phase !== "break") {
     const h = x.half;

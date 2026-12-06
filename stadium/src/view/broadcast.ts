@@ -212,7 +212,7 @@ export class Broadcast {
       if (first || p0.parts[p0.i].who !== blow.on) this.carry(w, now, blow.on, blow.by, 9, ms, e.type.slice(3));
       else p0.until = Math.max(p0.until, now + ms);
       // (The man dead: then the face. Research, comic-timing.md rule 7.)
-      if (e.type === "fb_stabbed" || (e.type === "fb_headstamp" && e.final)) {
+      if (speed < 4 && (e.type === "fb_stabbed" || (e.type === "fb_headstamp" && e.final))) {
         p0.parts = p0.parts.filter((q, i) => i <= p0.i || !q.react);
         const r = this.reaction(w, e.type.slice(3), blow, e);
         if (r) p0.parts.push({ ...r, ms: p0.slow > now ? r.ms : fast(r.ms) });
@@ -416,7 +416,7 @@ export class Broadcast {
     // The end of it: one face, held, before the way back (research, comic-timing.md rule 7: the loser's, or the least
     // fitting; the dry line lands on it, rule 9). A killing: the dead man's bench, the referee's killer's own manager; the
     // big beats: theirs; with no manager left to look at, the stand.
-    const react = !again && (blow?.kill || /^(mutiny_done|brains|couple|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
+    const react = !again && speed < 4 && (blow?.kill || /^(mutiny_done|brains|couple|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
     if (react) ok.push(react);
     if (!slow) for (const p of ok) p.ms = fast(p.ms);
     if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;

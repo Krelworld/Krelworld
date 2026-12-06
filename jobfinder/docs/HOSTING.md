@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Monthly cost | $0–4 (free tier; see [COSTS](COSTS.md)) | $0–15. Cloud SQL alone is about $10 or more. | $0 |
 | Public exposure | **None.** No open web ports; HTTPS only inside your tailnet. | A public URL, so it relies on IAP or app login | None |
-| Fits this app | Yes. Long scans (1–2 h on first run), in-process scheduler, SQLite | Needs a rewrite: 60-minute request limit, no local disk, a separate job runner | Only while the computer is on at 05:30 |
+| Fits this app | Yes. Long scans (about 1 h on the first run), in-process scheduler, SQLite | Needs a rewrite: 60-minute request limit, no local disk, a separate job runner | Only while the computer is on at 05:30 |
 | Maintenance | OS auto-updates; `update.sh` for the app | Lowest | Lowest |
 
 Why not serverless? The daily scan is one long, polite, rate-limited crawl. The app also keeps its state in SQLite on local disk. Cloud Run would need Cloud Run Jobs, a managed database and IAP to stay private. That is more moving parts and more cost for one user.

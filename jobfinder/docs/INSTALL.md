@@ -60,7 +60,7 @@ Run `create-user` again with the same name to change a password. You can create 
 .venv/bin/python -m app.cli backup       # backup now
 ```
 
-The first full scan takes 1–2 hours, because it opens every relevant listing once to read the full description. Later scans only fetch what is new or changed, and finish much faster.
+The first full scan takes about an hour, because it opens every relevant listing once to read the full description (about 9,500 listings from 125 sources were checked in testing). Later scans only fetch what is new or changed, and finish much faster.
 
 ## 5. API keys (all optional)
 

@@ -82,7 +82,7 @@ async function loadStats() {
   $("#last-refresh").textContent = last ? `Last refresh ${fmtTime(last.finished_at || last.started_at)}` : "Not refreshed yet";
   const tiles = [
     ["Active suitable vacancies", s.active, "all"], ["New (unseen)", s.new, "new"], ["Exceptional matches (90+)", s.exceptional, "best"],
-    ["Closing within 7 days", s.closing_soon, "closing"], ["Applications submitted", s.applied, "applied"],
+    ["Closing within 7 days", s.closing_soon, "closing"], ["Applications tracked", s.applied_total, "applied"],
     ["Last refresh", last ? fmtTime(last.finished_at || last.started_at) : "—", "health"],
   ];
   $("#stats").innerHTML = tiles.map(([l, v, t]) => `<div class="stat clickable" data-t="${t}"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");

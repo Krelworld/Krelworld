@@ -394,9 +394,14 @@ const LEGACY_PIPELINE = { new: 'discovered', researching: 'investigating', follo
 const OUTREACH_COLS = { org: 'TEXT', role: 'TEXT', template: 'TEXT', response: 'TEXT', outcome: 'TEXT', responded_at: 'TEXT', follow_up_count: 'INTEGER DEFAULT 0', last_follow_up_at: 'TEXT' };
 
 /** Additive, idempotent migrations for databases created by earlier versions. */
+const RUN_COLS = { created: 'INTEGER', updated: 'INTEGER' };
+function addCols(d, table, cols) {
+  const have = new Set(d.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name));
+  for (const [c, t] of Object.entries(cols)) if (!have.has(c)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${t}`);
+}
 function migrate(d) {
-  const have = new Set(d.prepare('PRAGMA table_info(outreach)').all().map(c => c.name));
-  for (const [c, t] of Object.entries(OUTREACH_COLS)) if (!have.has(c)) d.exec(`ALTER TABLE outreach ADD COLUMN ${c} ${t}`);
+  addCols(d, 'outreach', OUTREACH_COLS);
+  addCols(d, 'source_runs', RUN_COLS);
   for (const [o, n] of Object.entries(LEGACY_PIPELINE)) d.prepare('UPDATE events SET pipeline = ? WHERE pipeline = ?').run(n, o);
   d.prepare("UPDATE events SET pipeline = 'discovered' WHERE pipeline IS NULL").run();
   d.prepare("UPDATE outreach SET status = 'follow_up_sent' WHERE status = 'follow_up'").run();

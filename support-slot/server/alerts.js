@@ -4,6 +4,7 @@
 // qualifies is recorded silently: the first digest is not a flood of old news.
 import { all, get, run, now, getSetting, setSetting } from './db.js';
 import { todayBoston, addDays, norm } from './util.js';
+import { sourceHealth } from './sources/index.js';
 
 export const ALERT_KINDS = {
   tracked_change: 'Changes to shows you are working on',
@@ -116,12 +117,10 @@ export function scanAlerts() {
     WHERE l.follow_up_at IS NOT NULL AND l.follow_up_at <= ?`, today))
     add({ key: `rel_follow_up:${l.venue_slug}:${l.id}:${l.follow_up_at}`, kind: 'follow_up', title: `Relationship follow-up: ${l.person || l.org} (${l.venue_name})`, detail: `Last contact ${l.date}. Open the venue page to draft a short check-in.` });
 
-  // 5. Sources: one failure can be a blip; two in a row is worth knowing about. Events are never removed because of it.
-  for (const s of all('SELECT DISTINCT source FROM source_runs')) {
-    const last = all('SELECT ok, message, started_at FROM source_runs WHERE source = ? ORDER BY id DESC LIMIT 2', s.source);
-    if (last.length === 2 && last.every(r => r.ok === 0) && last[0].started_at >= addDays(today, -2))
-      add({ key: `source:${s.source}:${last[0].started_at.slice(0, 10)}`, kind: 'source', title: `Source failing: ${s.source}`, detail: `${last[0].message || 'Failed twice in a row'}. Shows found earlier are kept.` });
-  }
+  // 5. Sources that need you: repeated refusals, repeated failures, or a probable layout change.
+  //    One failure can be a blip, and shows found earlier are always kept.
+  for (const h of sourceHealth().filter(x => x.enabled && x.attention && x.last))
+    add({ key: `source:${h.id}:${h.state}:${(h.last.started_at || '').slice(0, 10)}`, kind: 'source', title: `${h.name}: ${h.state === 'layout' ? 'probable layout change' : h.state === 'blocked' ? 'access refused' : 'failing'}`, detail: h.state_text });
 
   if (silent) setSetting('alerts_seeded_at', now());
   return added;

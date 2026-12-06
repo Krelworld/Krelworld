@@ -18,6 +18,7 @@ import { previewFromUrl, previewFromText, saveManualGig } from './importer.js';
 import { aiEnabled, researchRepresentation } from './ai.js';
 import { ACTIVE_STAGES, scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
 import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk, epkText, epkHtml, LOG_KINDS } from './relations.js';
+import { exportCsv, backupDb, EXPORT_KINDS } from './export.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
 
 const routes = [];
@@ -834,7 +835,32 @@ route('PATCH', '/api/settings', ({ body }) => {
   return { ok: true };
 });
 
-route('GET', '/api/sources', () => ({ automated: sourceHealth(), manual: MANUAL_SOURCES, last_refresh: getSetting('last_refresh'), refreshing: isRunning(), baseline_at: getSetting('baseline_at') }));
+route('GET', '/api/export/:kind', ({ params }) => exportCsv(params.kind.replace(/\.csv$/, '')));
+route('GET', '/api/backup', () => backupDb());
+
+/** How much of what matters has actually been researched (upcoming Main and Moonshot shows that still qualify). */
+function researchCoverage() {
+  const today = todayBoston();
+  const arts = all(`SELECT DISTINCT a.id, a.research_confidence, a.last_researched_at, a.identity_confidence, a.instagram_status, a.tags, a.locality, a.agents, a.management,
+      MAX(CASE WHEN e.category = 'moonshot' AND ep.role IN ('headliner','co_headliner') THEN 1 ELSE 0 END) moon_head
+    FROM artists a JOIN event_performers ep ON ep.artist_id = a.id JOIN events e ON e.id = ep.event_id
+    WHERE e.date >= ? AND e.category IN ('main','moonshot') AND ep.removed = 0 AND e.dismissed = 0 AND IFNULL(json_extract(e.eligibility, '$.status'), '') != 'excluded' GROUP BY a.id`, today);
+  const pct = (n, d) => d ? Math.round(100 * n / d) : null;
+  const n = arts.length; const heads = arts.filter(a => a.moon_head);
+  const evs = all(`SELECT research_completed_at FROM events WHERE date >= ? AND category IN ('main','moonshot') AND dismissed = 0 AND IFNULL(json_extract(eligibility, '$.status'), '') != 'excluded'`, today);
+  return {
+    artists: n,
+    researched: pct(arts.filter(a => a.last_researched_at).length, n),
+    genre_known: pct(arts.filter(a => (a.tags || []).length).length, n),
+    locality_known: pct(arts.filter(a => a.locality && a.locality !== 'unknown').length, n),
+    identity_ambiguous: arts.filter(a => a.identity_confidence === 'ambiguous').length,
+    instagram_verified: pct(arts.filter(a => a.instagram_status === 'verified').length, n),
+    shows: evs.length, shows_fully_researched: pct(evs.filter(e => e.research_completed_at).length, evs.length),
+    moonshot_headliners: heads.length, moonshot_reps_found: pct(heads.filter(a => [...(a.agents || []), ...(a.management || [])].some(c => c.status !== 'historic')).length, heads.length),
+  };
+}
+
+route('GET', '/api/sources', () => ({ coverage: researchCoverage(), exports: EXPORT_KINDS, automated: sourceHealth(), manual: MANUAL_SOURCES, last_refresh: getSetting('last_refresh'), refreshing: isRunning(), baseline_at: getSetting('baseline_at') }));
 
 let lastRefreshPromise = null;
 route('POST', '/api/refresh', ({ body }) => {

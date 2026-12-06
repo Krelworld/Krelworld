@@ -2,6 +2,8 @@
 import { api, esc, attr, chip, toast, fail, ago, shortDate, copy } from '../lib.js';
 import { refreshCounts } from '../app.js';
 
+const STATE = { ok: ['ok', 'green'], empty: ['no listings', ''], layout: ['layout changed?', 'amber'], blocked: ['blocked', 'red'], failed: ['failed', 'red'], running: ['running', 'amber'], never: ['never run', ''] };
+const EXPORT_LABEL = { events: 'Shows', artists: 'Artists', contacts: 'Contacts', outreach: 'Outreach', band_dates: 'Band dates', contact_log: 'Venue contact log' };
 const MAIN_W = { music: 'Musical fit', slot: 'Slot openness', promoter: 'Promoter relationship', venue: 'Venue', uk: 'UK / Irish connection', timing: 'Timing' };
 const MOON_W = { openness: 'Bill openness', scale: 'Artist scale', party: 'Touring party size', notice: 'Notice', local_history: 'Uses local openers', credentials: 'Viruette credentials', connections: 'Connections' };
 
@@ -82,11 +84,29 @@ export async function render(el) {
       <div class="src"><div class="row" style="justify-content:space-between"><strong>App password</strong>${st.password ? chip('on', 'green') : chip('off', 'red')}</div><div class="small muted">Set APP_PASSWORD on the server. Without it anyone who can reach the address can use the app.</div></div>
     </section>
     <section class="panel"><h3>Automated sources</h3>
-      ${src.automated.map(a => `<div class="src"><div class="row" style="justify-content:space-between"><strong>${esc(a.name)}</strong>
-        <span class="row" style="gap:.4rem">${!a.last ? chip('never run') : a.last.ok === 1 ? chip(`${a.last.items} listings`, 'green') : a.last.ok === 0 ? chip('failed', 'red') : chip('running', 'amber')}<label class="small" style="margin:0"><input type="checkbox" data-src="${attr(a.id)}" ${a.enabled ? 'checked' : ''} ${a.requires.length && !a.enabled ? 'disabled' : ''}> on</label></span></div>
-        <div class="small muted">${esc(a.kind || '')}${a.homepage ? ` · <a href="${attr(a.homepage)}" target="_blank" rel="noopener">site</a>` : ''}${a.requires.length ? ` · needs ${esc(a.requires.join(', '))}` : ''}</div>
-        ${a.last?.message ? `<div class="small ${a.last.ok ? 'faint' : 'red'}">${esc(a.last.message)}</div>` : ''}
-        <div class="small faint">Last success ${a.last_ok_at ? esc(ago(a.last_ok_at)) : 'never'} · recent: ${a.recent.slice(0, 8).map(r => r.ok === 1 ? '●' : r.ok === 0 ? '<span class="red">●</span>' : '○').join('')}</div></div>`).join('')}
+      <p class="small muted">${src.automated.filter(a => a.enabled && a.state === 'ok').length} healthy · ${src.automated.filter(a => a.enabled && a.attention).length} need attention. A failed or blocked scan never removes shows found earlier — only a complete, successful scan can mark a listing as gone.</p>
+      ${src.automated.map(a => { const [lab, cls] = STATE[a.state] || [a.state, '']; const l = a.last || {};
+        return `<div class="src ${a.attention && a.enabled ? 'attention' : ''}"><div class="row" style="justify-content:space-between"><strong>${esc(a.name)}</strong>
+        <span class="row" style="gap:.4rem">${chip(a.state === 'ok' ? `${l.items} listings` : lab, cls)}<label class="small" style="margin:0"><input type="checkbox" data-src="${attr(a.id)}" ${a.enabled ? 'checked' : ''} ${a.requires.length && !a.enabled ? 'disabled' : ''}> on</label></span></div>
+        <div class="small muted">${esc(a.kind || '')}${a.secondary ? ' · aggregator (directory venues only)' : ''}${a.homepage ? ` · <a href="${attr(a.homepage)}" target="_blank" rel="noopener">site</a>` : ''}${a.requires.length ? ` · needs ${esc(a.requires.join(', '))}` : ''}</div>
+        ${a.state !== 'ok' && a.state !== 'never' ? `<div class="small ${a.attention ? 'red' : 'faint'}">${esc(a.state_text)}</div>` : ''}
+        ${l.message && a.state !== 'ok' ? `<div class="small faint">${esc(l.message)}</div>` : ''}
+        ${a.attention && a.enabled ? `<div class="small gold">Needs you: ${a.state === 'layout' ? 'the adapter probably needs updating for a new page layout.' : a.state === 'blocked' ? 'the site is refusing automated reads. Check it by hand, or turn this source off.' : 'check the site is up; if it keeps failing, the adapter may need fixing.'}</div>` : ''}
+        <div class="small faint">Last attempted ${l.started_at ? esc(ago(l.started_at)) : 'never'} · last success ${a.last_ok_at ? esc(ago(a.last_ok_at)) : 'never'}${a.typical != null ? ` · usually ~${a.typical}` : ''}${l.ok === 1 && l.created != null ? ` · last scan: ${l.created} new, ${l.updated ?? 0} updated` : ''}</div>
+        <div class="small faint">Recent: ${a.recent.map(r => `<span title="${attr(`${(r.at || '').slice(0, 16).replace('T', ' ')} — ${r.ok === 1 ? `${r.items} listings${r.created != null ? `, ${r.created} new, ${r.updated ?? 0} updated` : ''}` : r.ok === 0 ? r.message || 'failed' : 'running'}`)}" class="${r.ok === 0 ? 'red' : r.ok === 1 && !r.items ? 'amber' : ''}">${r.ok === 1 ? '●' : r.ok === 0 ? '●' : '○'}</span>`).join('')}</div></div>`; }).join('')}
+    </section>
+    <section class="panel"><h3>Research coverage</h3>
+      <p class="small muted">Across ${src.coverage.artists} acts on ${src.coverage.shows} upcoming Main and Moonshot shows that still qualify.</p>
+      ${[['Researched at least once', src.coverage.researched], ['Genre / style known', src.coverage.genre_known], ['Local or touring established', src.coverage.locality_known], ['Instagram verified', src.coverage.instagram_verified], ['Shows with every act researched', src.coverage.shows_fully_researched], [`Moonshot headliners with an agent or manager found (${src.coverage.moonshot_headliners})`, src.coverage.moonshot_reps_found]]
+        .map(([l, v]) => `<div class="bar" style="grid-template-columns:1fr 6rem 2.6rem"><span class="small">${esc(l)}</span><span class="track"><span class="fill" style="width:${v ?? 0}%"></span></span><span class="num small">${v == null ? '—' : v + '%'}</span></div>`).join('')}
+      ${src.coverage.identity_ambiguous ? `<p class="small amber">${src.coverage.identity_ambiguous} act${src.coverage.identity_ambiguous === 1 ? '' : 's'} with an ambiguous identity (another act shares the name) — check them on the Artists page.</p>` : ''}
+    </section>
+    <section class="panel"><h3>Export &amp; backup</h3>
+      <p class="small muted">Spreadsheet-ready CSV files (open in Excel, Numbers or Google Sheets).</p>
+      <div class="row" style="gap:.35rem;flex-wrap:wrap">${src.exports.map(k => `<a class="btn btn-sm" href="/api/export/${k}.csv" download>${esc(EXPORT_LABEL[k] || k)}</a>`).join('')}</div>
+      <p class="small muted" style="margin-top:.8rem">A complete copy of the database — everything, including your notes, outreach and settings. Keep it somewhere private: it contains contact details and any API keys you saved.</p>
+      <a class="btn btn-sm btn-gold" href="/api/backup" download>Download full backup</a>
+      <p class="small faint">The server also keeps its own nightly backups (see the README). To restore, stop the app and replace <code>data/support-slot.db</code> with the downloaded file.</p>
     </section>
     <section class="panel"><h3>Sources checked but not automated</h3><p class="small muted">Investigated and deliberately left manual — usually because terms, robots.txt or bot protection rule it out. Use them by hand and paste what you find.</p>
       ${src.manual.map(m => `<div class="src"><a href="${attr(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><div class="small muted">${esc(m.reason)}</div></div>`).join('')}</section>

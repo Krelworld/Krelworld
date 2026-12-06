@@ -22,7 +22,7 @@ h2 { font-size: 1.35rem; }
 h3 { font-size: 1.1rem; }
 p { margin: .4em 0; }
 small, .small { font-size: .82rem; }
-.muted { color: var(--muted); } .faint { color: var(--faint); } .gold { color: var(--gold); } .red { color: var(--red); } .green { color: var(--green); }
+.muted { color: var(--muted); } .faint { color: var(--faint); } .gold { color: var(--gold); } .red { color: var(--red); } .green { color: var(--green); } .amber { color: var(--amber); }
 .serif { font-family: var(--serif); } .num { font-variant-numeric: tabular-nums; }
 .eyebrow { font: 600 .7rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 hr { border: 0; border-top: 1px solid var(--line); margin: 1.2rem 0; }
@@ -288,3 +288,4 @@ td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align
 .mini .n { min-width: 0; font-size: .88rem; }
 .mini .s { display: block; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini .r { white-space: nowrap; }
+.src.attention { border-left: 2px solid var(--gold); padding-left: .6rem; }

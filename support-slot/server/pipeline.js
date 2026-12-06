@@ -25,7 +25,8 @@ export async function refresh(opts = {}) {
     let created = 0, seen = 0; const outOfTown = [];
     for (const [a, r] of results) {
       if (!r.ok) { log.push(`${a.name}: FAILED — ${r.error}`); continue; }
-      const ids = new Set(); let offDirectory = 0;
+      const ids = new Set(); let offDirectory = 0; let made = 0;
+      const changeMark = get('SELECT IFNULL(max(id), 0) m FROM event_changes').m;
       for (const l of r.items) {
         if (l.date > maxH) continue;
         if (a.secondary) {
@@ -36,11 +37,14 @@ export async function refresh(opts = {}) {
         if (!local || (a.id === 'aeg_bowery' && !resolveVenue(l.venue_raw) && !/MA/.test(l.extra?.state || ''))) { outOfTown.push([l, a.id]); continue; }
         try {
           const x = ingestListing(a.id, l, { sourceName: a.name });
-          ids.add(String(l.source_event_id)); seen++; if (x.created) created++;
+          ids.add(String(l.source_event_id)); seen++; if (x.created) { created++; made++; }
         } catch (e) { log.push(`${a.name}: could not ingest "${l.title}" — ${e.message}`); }
       }
       // Only a complete, successful run may mark listings missing.
       if (r.items.length) markMissing(a.id, ids, today);
+      // Events this source changed (lineup, date, status, promoter…), not counting the ones it created.
+      const changed = get(`SELECT count(DISTINCT event_id) n FROM event_changes WHERE id > ? AND kind NOT IN ('discovered','source_added')`, changeMark).n;
+      if (r.runId) update('source_runs', r.runId, { created: made, updated: changed });
       log.push(`${a.name}: ${r.items.length} listings${offDirectory ? ` (${offDirectory} at venues outside the directory skipped)` : ''}`);
     }
     const merged = mergeDuplicates({ from: today });

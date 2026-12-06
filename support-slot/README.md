@@ -61,6 +61,18 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - Anything unverified is listed under *Left out*. A ticket draw appears only if you enter one.
   - *Copy as text*, or *Download EPK* for a self-contained web page to attach or upload.
   - Support Slot is private (Tailscale), so it can't host a public EPK link. Upload the page somewhere you already use and paste its address into the EPK field, and drafts will fill [EPK] with it.
+- **Source Health** (Settings) shows each source's state:
+  - healthy;
+  - ran but found nothing;
+  - a probable layout change (a sharp drop against that source's own history);
+  - access refused or a bot check;
+  - an ordinary failure.
+  - Each source also shows when it was last attempted and last succeeded, its usual count, and how many shows the last scan created and updated.
+  - Sources that need you are highlighted and alert under the bell. A failed scan never removes shows.
+  - **Research coverage** shows how much of the current shortlist has actually been researched (genre, locality, Instagram, agents for Moonshot headliners).
+- **Export & backup** (Settings):
+  - CSV files for shows, artists, contacts, outreach, band dates and the venue contact log. Cells that a spreadsheet would run as formulas are neutralised.
+  - *Download full backup* gives a consistent copy of the whole database, taken safely while the app runs.
 - **Priority scans**:
   - Get To The Gig and Crystal Ballroom are re-checked every 2 hours between 8:00 and 22:00 (Boston time), between the three full refreshes.
   - Priority scans skip Instagram and tour radar and research at most 8 new artists.

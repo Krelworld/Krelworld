@@ -46,6 +46,7 @@ Run the tests with `.venv/bin/python -m pytest -q tests`.
 
 | | |
 |---|---|
+| [docs/GO-LIVE.md](docs/GO-LIVE.md) | **Start here:** step-by-step guide to putting it online, written for non-technical users |
 | [docs/INSTALL.md](docs/INSTALL.md) | Local install, profile format, accounts, API keys |
 | [docs/HOSTING.md](docs/HOSTING.md) | Recommended private hosting (Google Compute Engine + Tailscale), alternatives, step-by-step |
 | [docs/COSTS.md](docs/COSTS.md) | Hosting, search API and AI costs, with the built-in spending limits |

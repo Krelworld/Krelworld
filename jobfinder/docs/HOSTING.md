@@ -1,5 +1,7 @@
 # Private hosting
 
+> New to this? Follow the plain-language walkthrough in [GO-LIVE.md](GO-LIVE.md) instead; this page is the technical background.
+
 > **Nothing here has been created for you.** The scripts in `deploy/gcp/` create billable cloud resources only when **you** run them, and they ask you to type `yes` first.
 
 ## Recommendation: one small Compute Engine VM, reachable only through Tailscale

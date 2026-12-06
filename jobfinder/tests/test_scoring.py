@@ -33,3 +33,16 @@ def test_classification_thresholds():
     assert scoring.classify_score(80) == "Strong match"
     assert scoring.classify_score(70).startswith("Good")
     assert scoring.classify_score(60) == "Worth considering"
+
+
+def test_hard_exclusions_beat_keep_phrases():
+    assert not scoring.screen_title("Graduate Assistant - Student Success and Equity")[0]
+    assert not scoring.screen_title("Financial Aid Intern")[0]
+    assert scoring.screen_title("Internship Coordinator")[0]
+
+
+def test_out_of_area_location_without_state():
+    from app import geo
+    assert geo.parse_location("New York")["state"] == "NY"
+    assert geo.parse_location("Brooklyn")["state"] == "NY"
+    assert geo.parse_location("Pawtucket")["state"] == "RI"

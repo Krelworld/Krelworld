@@ -210,8 +210,17 @@ class Assessment:
     evidence: list[str] = field(default_factory=list)
 
 
+# Never suitable, even when the title also contains a "keep" phrase (e.g. "Graduate Assistant – Student Success").
+SCREEN_HARD = re.compile(
+    r"\b(graduate assistant|graduate assistantship|student worker|work[- ]study|internship|intern\b|fellowship|"
+    r"post[- ]?doc|teacher|faculty|professor|per diem|substitute)", re.I)
+
+
 def screen_title(title: str) -> tuple[bool, str | None]:
     t = ascii_fold(title or "")
+    m = SCREEN_HARD.search(t)
+    if m and not re.search(r"(internship|intern|fellowship) (coordinator|program|manager|director|specialist)", t, re.I):
+        return False, f"title: {m.group(0).strip()}"
     if SCREEN_KEEP.search(t):
         return True, None
     m = SCREEN_OUT.search(t)

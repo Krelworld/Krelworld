@@ -155,8 +155,11 @@ def template_letter(job: dict) -> dict:
     blocks = p.get("letter_blocks", {})
     text = f"{job.get('title', '')}\n{job.get('description', '')}"
     matched = [lbl for lbl, rx, _w, _e in _EVID_RX if rx.search(text)]
-    focus = [FOCUS_PHRASES[m] for m in matched if m in FOCUS_PHRASES][:3] or ["supporting people through complex administrative processes"]
     rel = [FOCUS_PHRASES.get(m, m) for m in matched if m in REL_LABELS][:2]
+    with_prior = bool(rel) or job.get("role_family") in ("partnerships", "admissions", "edu_program", "public_program")
+    # When the "prior experience" paragraph covers relationships, keep them out of the "fit" sentence (no repetition).
+    focus = [FOCUS_PHRASES[m] for m in matched if m in FOCUS_PHRASES and not (with_prior and m in REL_LABELS)][:3] \
+        or ["supporting people through complex administrative processes"]
     group = _job_sector_group(job)
     fmt = {"title": job.get("title", "the position"), "employer": job.get("employer_name", "your organization"),
            "focus": _join(focus), "relationship_focus": _join(rel) or "establishing and maintaining professional relationships"}
@@ -165,7 +168,7 @@ def template_letter(job: dict) -> dict:
         return (blocks.get(key) or "").format(**fmt)
 
     paras = [b(f"intro_{group}"), b("current_role"), b("records"), b("secondary"), b("fit")]
-    if rel or job.get("role_family") in ("partnerships", "admissions", "edu_program", "public_program"):
+    if with_prior:
         paras.append(b("prior"))
     paras += [b("communication"), b("education"), b(f"closing_{group}")]
     return {"salutation": "Dear Hiring Committee,", "paragraphs": [x for x in paras if x.strip()], "closing": "Sincerely,",
@@ -211,9 +214,10 @@ RISKY = [
 ]
 
 
-def fact_check(text: str) -> list[str]:
+def fact_check(text: str, job: dict | None = None) -> list[str]:
     p = profile.load()
-    corpus = (p.get("cv_text", "") + "\n" + p.get("reference_letter", {}).get("text", "") + "\n" +
+    job_words = f"{(job or {}).get('title', '')} {(job or {}).get('employer_name', '')}".lower()
+    corpus = job_words + "\n" + (p.get("cv_text", "") + "\n" + p.get("reference_letter", {}).get("text", "") + "\n" +
               " ".join(e.get("title", "") + " " + " ".join(e.get("highlights", [])) for e in p.get("experience", []))).lower()
     warnings = []
     for m in re.finditer(r"\b\d[\d,.%]*\+?\b", text):
@@ -246,7 +250,7 @@ def generate(job: dict, mode: str = "generate", instructions: str = "", current:
             raise
         body = template_letter(job)
     text = compose_text(job, body)
-    warnings = fact_check("\n".join(body["paragraphs"]))
+    warnings = fact_check("\n".join(body["paragraphs"]), job)
     ver = (db.q1("SELECT MAX(version) v FROM cover_letters WHERE job_id=?", (job["id"],))["v"] or 0) + 1
     meta = {"requirements_addressed": body.get("requirements_addressed", []), "notes": body.get("notes_for_candidate", []),
             "mode": mode, "fallback_reason": note}
@@ -266,7 +270,8 @@ def get(letter_id: int) -> dict | None:
 
 
 def save_draft(letter_id: int, body: str) -> dict:
-    warnings = fact_check(body)
+    cur = db.q1("SELECT j.title, j.employer_name FROM cover_letters l LEFT JOIN jobs j ON j.id=l.job_id WHERE l.id=?", (letter_id,))
+    warnings = fact_check(body, dict(cur) if cur else None)
     db.ex("UPDATE cover_letters SET body=?, saved=1, warnings=? WHERE id=?", (body, db.j(warnings), letter_id))
     return get(letter_id)
 

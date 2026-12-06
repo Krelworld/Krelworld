@@ -121,9 +121,28 @@ def parse_location(text: str | None) -> dict:
                 out.update(city=p["name"], state=p["state"], lat=out["lat"] or p["lat"], lon=out["lon"] or p["lon"],
                            confidence="city_guess")
                 return out
+    # Bare state ("New York", "NY") or a well-known city outside the area ("Brooklyn", "Chicago").
+    if not out["state"]:
+        for seg in segs:
+            name = re.sub(r"\s+", " ", seg.split(",")[0]).strip(" .").lower()
+            st = OUTSIDE_CITIES.get(name) or STATE_NAMES.get(name) or (name.upper() if name.upper() in ALL_STATES and len(name) == 2 else None)
+            if st:
+                out["state"] = st
+                break
     if out["state"] and out["lat"] is None and out["state"] not in ("RI", "MA", "CT"):
         out["confidence"] = "state_only"
     return out
+
+
+# Large cities outside the commuting area that listings often give without a state.
+OUTSIDE_CITIES = {
+    "new york city": "NY", "nyc": "NY", "brooklyn": "NY", "bronx": "NY", "the bronx": "NY", "queens": "NY",
+    "manhattan": "NY", "staten island": "NY", "albany": "NY", "buffalo": "NY", "newark": "NJ", "jersey city": "NJ",
+    "philadelphia": "PA", "pittsburgh": "PA", "washington dc": "DC", "washington, dc": "DC", "chicago": "IL",
+    "los angeles": "CA", "san francisco": "CA", "atlanta": "GA", "miami": "FL", "denver": "CO", "nashville": "TN",
+    "seattle": "WA", "austin": "TX", "dallas": "TX", "houston": "TX", "baltimore": "MD", "burlington": "VT",
+    "portland": "OR",
+}
 
 
 def distance_from_centre(lat: float | None, lon: float | None) -> float | None:

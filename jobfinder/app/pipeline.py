@@ -230,7 +230,8 @@ def _location(raw: RawJob) -> dict:
             p.update(lat=float(raw.extra["lat"]), lon=float(raw.extra["lon"]), confidence="coordinates")
         except (TypeError, ValueError):
             pass
-    if p["lat"] is None and raw.default_city:
+    # Fall back to the employer's address only when the listing does not name a place elsewhere.
+    if p["lat"] is None and raw.default_city and not (p["state"] and p["state"] not in ("RI", "MA")):
         d = geo.parse_location(raw.default_city)
         if d["lat"] is not None:
             p.update(city=d["city"], state=d["state"], lat=d["lat"], lon=d["lon"], confidence="employer_default")
@@ -463,6 +464,16 @@ def rescore(job_id: int, ctx: Context | None = None, pref_model: dict | None = N
     if not row or row["relevance"] != "candidate":
         return
     job = dict(row)
+    if job["location_confidence"] == "employer_default" and job["location_raw"]:
+        # The listing's own location may name a place outside the area (parsed better by newer code).
+        g = geo.parse_location(job["location_raw"])
+        if g["state"] and g["state"] not in ("RI", "MA"):
+            upd = {"state": g["state"], "city": g["city"], "lat": g["lat"], "lon": g["lon"],
+                   "location_confidence": g["confidence"],
+                   "distance_miles": geo.distance_from_centre(g["lat"], g["lon"]) if g["lat"] is not None else
+                   (None if g["state"] == "CT" else 999.0), "drive_miles": None, "drive_minutes": None}
+            _update(job_id, upd)
+            job.update(upd)
     s = ctx.settings if ctx else db.all_settings()
     edu_years = ctx.edu_years if ctx else profile.years_in("education")
     total_years = ctx.total_years if ctx else profile.total_years()

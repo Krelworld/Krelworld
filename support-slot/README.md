@@ -79,6 +79,12 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - A source that answered with a bot check or refusal is not retried any sooner than the normal schedule.
   - Sources, interval (minimum 30 minutes) and hours are set in Settings.
 
+- **Feedback and learning**:
+  - On any show page, tell the app what you think: "Excellent musical fit", "Too heavy", "Promoter unlikely to consider us", "Venue inappropriate" and so on.
+  - Each item nudges scores by a small, capped amount and appears as a reason on the score it changes.
+  - A lesson about a genre applies only once two different acts agree.
+  - *Viruette Profile → Learned from your feedback* lists everything that is currently applied. Switch any lesson off or set it yourself, and remove feedback there.
+  - *Booking Pipeline → What your outreach shows* breaks replies down by promoter, venue, template, bill type and notice. Small groups are labelled as too few to draw conclusions; none of it is a probability.
 - **Press** and **Record Labels** (under *Promote*):
   - Contacts and labels are rated 1–5★ from four transparent parts, explained when you tap the stars:
     - reach (for labels, size);

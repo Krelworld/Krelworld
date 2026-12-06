@@ -3,6 +3,7 @@ import { api, esc, attr, chip, toast, fail, sheet, formData, shortDate, copy } f
 
 const ASSESS = { excellent: 'Excellent fit', good: 'Good fit', neutral: 'Neutral', poor: 'Poor fit', unassessed: 'Not rated' };
 
+import { learnedPanel } from '../feedback.js';
 export async function render(el) {
   const { profile: p, performances, fingerprint, references } = await api('/profile');
   const save = (patch, msg = 'Saved') => api('/profile', { method: 'PUT', body: patch }).then(() => { toast(msg); render(el); }).catch(fail);
@@ -73,6 +74,7 @@ export async function render(el) {
           <form data-fp class="stack" style="margin-top:.5rem"><textarea name="fp" style="min-height:14rem;font-family:var(--mono);font-size:.8rem">${esc(Object.entries(fingerprint).map(([k, v]) => `${k}: ${v}`).join('\n'))}</textarea><p class="small faint">One per line, tag: weight (−1 = clashes, 1 = core sound).</p><button>Save fingerprint</button></form></details>
       </section>
 
+      <section class="panel" data-learned></section>
       <section class="panel"><h3>Discography</h3>${(p.discography || []).map(d => `<div class="src"><strong class="serif">${esc(d.title)}</strong> <span class="muted small">${esc(d.type || '')} · ${esc(d.release_date || '')}</span></div>`).join('')}</section>
 
       <section class="panel"><h3>Press</h3>${(p.press_quotes || []).map(q => `<div class="src"><span class="serif">“${esc(q.quote)}”</span><div class="small muted">— ${esc(q.publication || '')}${q.author ? `, ${esc(q.author)}` : ''}${q.date ? ` (${esc(q.date)})` : ''} ${q.source_url ? `<a href="${attr(q.source_url)}" target="_blank" rel="noopener">source</a>` : ''}</div></div>`).join('')}</section>
@@ -83,6 +85,7 @@ export async function render(el) {
     </div>
   </div>`;
 
+  learnedPanel(el.querySelector('[data-learned]')).catch(() => {});
   const form = n => el.querySelector(`[data-f="${n}"]`);
   form('bio').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ ...f, reference_points: f.reference_points.split(',').map(s => s.trim()).filter(Boolean) }); };
   form('links').onsubmit = e => { e.preventDefault(); const f = formData(e.target); const { epk_url, photos, outreach_link, ...links } = f; save({ links: { ...p.links, ...links }, epk_url: epk_url || null, outreach_link: outreach_link || null, photos: photos.split('\n').map(s => s.trim()).filter(Boolean) }); };

@@ -2,6 +2,7 @@
 import { api, esc, attr, stars, nat, chip, fmtDate, fmtTime, relDays, LINEUP, ELIG, MOON, PIPE_ALL, PIPE_LABEL, OUTREACH_STATUS, toast, fail, copy, sheet, formData, locLabel, ago, shortDate, prepareImage, igSearch } from '../lib.js';
 import { loadDetail, detailCache, actionsHtml, barsHtml, MAIN_LABELS, MOON_LABELS, runAction, contactedSheet, openGmail, conflictHtml } from '../card.js';
 import { refreshCounts } from '../app.js';
+import { feedbackPanel } from '../feedback.js';
 
 export async function render(el, { arg, query }) {
   const id = +arg;
@@ -51,6 +52,8 @@ export async function render(el, { arg, query }) {
             <div><label>Evidence</label><input name="evidence" placeholder="e.g. venue Instagram post 3 Dec"></div></div>
             <button class="btn-gold">Add to bill</button></form></details>
       </section>
+
+      <section class="panel" data-feedback></section>
 
       <section class="panel"><h3>Instagram &amp; poster evidence</h3>
         <p class="small muted">Paste a venue, promoter or artist post (link + caption) or upload a poster. The lineup is read for you, and nothing is applied until you confirm it.</p>
@@ -124,6 +127,7 @@ export async function render(el, { arg, query }) {
   });
   if (query?.get('correct')) setTimeout(() => el.querySelector('#correct').scrollIntoView({ behavior: 'smooth' }), 60);
 
+  feedbackPanel(el.querySelector('[data-feedback]'), id, d.performers, () => { detailCache.delete(id); reload(); refreshCounts(); }).catch(() => {});
   const act = async (fn, msg) => { try { await fn(); if (msg) toast(msg); detailCache.delete(id); await reload(); refreshCounts(); } catch (e) { fail(e); } };
 
   el.querySelector('[data-card-actions]').addEventListener('click', e => {

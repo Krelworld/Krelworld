@@ -520,6 +520,13 @@ export function stepStory(w: World): void {
   const x = (stadium.story ??= { did: [], cur: null, at: tick, next: 0, balls: 0 });
   if (m.phase === "pre") return;
   managers(w, x);
+  // Anyone who ran for it and is over the line is gone, whether or not the beat that sent him is still on. (A man who
+  // fled stopped a hand's breadth past the line after the flight's own sweep had finished, and stood there on the team
+  // sheet to the end. Test, 6 Dec, late.)
+  for (const t of [0, 1] as TeamIdx[]) for (const id of m.teams[t].squad) {
+    const a = s.actors[id];
+    if (a?.fb?.status === "playing" && a.fb.boltAt && tick - a.fb.boltAt > 60 && a.y < -HW - 1.5) removePlayer(w, id, (x.men ?? []).includes(id) && x.did.includes("burgers") ? "burgers" : "fled");
+  }
   if (x.cur) {
     const age = (tick - x.at) / 60;
     if (step(w, x, x.cur, age) || age > LIMIT[x.cur]) {

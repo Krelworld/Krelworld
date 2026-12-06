@@ -69,7 +69,7 @@ const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 6, 3: 10, 4: 10, 5: 16 };
 const FALLBACK: Record<string, string> = {
   shoot_in_eng: "shoot_in", shoot_in_opp: "shoot_in", shoot_miss_eng: "shoot_miss", shoot_miss_opp: "shoot_miss", shoot_run: "shoot_miss",
   match_eng_pens: "match_eng", match_opp_pens: "match_opp", goal_eng_lead: "goal_eng", goal_eng_level: "goal_eng", goal_opp_lead: "goal_opp", goal_opp_level: "goal_opp",
-  pen_in_eng: "goal_eng", pen_in_opp: "goal_opp", pen_out_eng: "miss", pen_out_opp: "miss",
+  pen_in_eng: "goal_eng", pen_in_opp: "goal_opp", goal_empty_eng: "goal_eng", goal_empty_opp: "goal_opp", pen_out_eng: "miss", pen_out_opp: "miss",
   held: "save", bar: "post", og_eng: "goal_opp", og_opp: "goal_eng", second_yellow: "red", dissent_second: "second_yellow", dissent_yellow: "yellow",
   clatter_light: "clatter_mid", clatter_mid: "clatter_light", clatter_heavy: "clatter_mid", offside_wrong: "offside", injury_off: "injury_down",
   heave_first_opp: "heave_more_opp", heave_second_opp: "heave_more_opp", heave_four_opp: "heave_more_opp", heave_first_eng: "heave_more_eng", heave_second_eng: "heave_more_eng", heave_four_eng: "heave_more_eng",
@@ -347,6 +347,9 @@ export class Booth {
     // (A count goes stale; a suspicion doesn't. Film, 6 Dec: in a match of one beat after another, "on drugs" was
     // waited out of its half-minute and never said; it now waits for its gap however long, and the gap is shorter.)
     this.pend = this.pend.filter((p) => !p.key.startsWith("down_") || now - p.at < 45);
+    // (A count is said as it stands when it is said, or not at all: "down to one man" thirteen seconds after "there's
+    // nobody left on the pitch". Critic, 6 Dec, late.)
+    this.pend = this.pend.filter((p) => { const c = /^down_(eng|opp)_(\d+)$/.exec(p.key); return !c || !this.counts || this.counts[c[1] === "opp" ? 1 : 0] === Number(c[2]); });
     // (A fresh count goes in ahead of the story's talk, once the killing's own call is done: "down to nine" came forty
     // seconds after the man, and the blast that took three got none. Critic, 6 Dec, round 2.)
     const fresh = this.pend.findIndex((p) => p.key.startsWith("down_") && now - p.at < 15);

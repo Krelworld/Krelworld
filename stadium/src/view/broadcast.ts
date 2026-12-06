@@ -131,9 +131,12 @@ export class Broadcast {
     if (this.plan?.key === k) this.hold(this.plan, now, ms);
   }
   private hold(p: Plan, now: number, ms: number): void {
-    if (p.i >= p.parts.length - 1) { p.until = Math.max(p.until, now + ms); return; }
-    const left = p.parts.slice(p.i + 1).reduce((n, q) => n + q.ms, 0) + Math.max(0, p.until - now);
-    if (left < ms) p.parts[p.parts.length - 1].ms += ms - left;
+    // (The act held for the line, not the face after it: the brains line over the stand. Critic, 6 Dec, late.)
+    let last = p.parts.length - 1;
+    while (last > p.i && p.parts[last].react) last--;
+    if (p.i >= last) { if (p.i === last) p.until = Math.max(p.until, now + ms); return; }
+    const left = p.parts.slice(p.i + 1, last + 1).reduce((n, q) => n + q.ms, 0) + Math.max(0, p.until - now);
+    if (left < ms) p.parts[last].ms += ms - left;
   }
   private cutFlag = false;
   private smallAt = -1e9;
@@ -321,8 +324,8 @@ export class Broadcast {
     // A goal (owner, 4 Dec: "momentum: ball into net, cheering, celebrations"): the ball in the net; the scorer away to
     // celebrate it and the rest of them after him (prep.ts celebrateGoal); the stand behind them, up and jumping.
     // (It was three and a half seconds of the scorer jogging back through midfield. Audit, 4 Dec.)
-    else if (/^(goal_(eng|opp)(_lead|_level)?|pen_in_(eng|opp)|og_(eng|opp)|goal_pc)$/.test(k)) {
-      const ours = /^(goal_eng|pen_in_eng|og_opp|goal_pc)/.test(k), b = m.ball, pt = m.party;
+    else if (/^(goal_(eng|opp)(_lead|_level)?|goal_empty_(eng|opp)|goal_late|goal_odd|og_spite|pen_in_(eng|opp)|og_(eng|opp)|goal_pc)$/.test(k)) {
+      const ours = /^(goal_eng|goal_empty_eng|pen_in_eng|og_opp|goal_pc)/.test(k) || (/^(goal_late|goal_odd)$/.test(k) && e.team === 0), b = m.ball, pt = m.party;
       // (The stand shot: its back rows at the top of the picture, the pile of them at the bottom, clear of the buttons.
       // Film, 4 Dec: aimed at the stand alone, the celebration was a pair of boots under "Stand up".)
       const sd = pt && pt.y > 0 ? 1 : -1, deep = pt ? Math.abs(pt.y - sd * (HW + 14)) : 0, wide = Math.max(1, Math.min(1.35, deep / 29.6));
@@ -331,7 +334,11 @@ export class Broadcast {
       // edge. Film, 4 Dec.)
       parts.push({ at: { x: Math.sign(b.x || 1) * (HL + 0.6), y: b.y }, span: 5.5, ms: 1700 });
       // (The slide and the pile-on close: at 13 m they were 25-pixel men. Critic, 5 Dec.)
-      if (ours) parts.push({ who, span: 9.5, ms: 3800 }, { at: stand, span: 21 * wide, ms: 1500 });
+      // (A goal in a rout: the net and the scorer, no more. Seven near-identical sequences wasted three minutes of a 12-2.
+      // Critic, 6 Dec, late; comic-timing.md rule 21.)
+      const t1 = e.team === 0 ? 1 : 0, rout = Math.abs(m.score[0] - m.score[1]) > 4 || playing(w.state, m, t1 as 0 | 1).length < 5;
+      if (ours && rout) parts.push({ who, span: 9.5, ms: 2600 });
+      else if (ours) parts.push({ who, span: 9.5, ms: 3800 }, { at: stand, span: 21 * wide, ms: 1500 });
       // (Theirs: the scorer, and England's keeper picking it out; no stand of ours is jumping.)
       // (On a point by him held inside the pitch: following him as he went for the ball behind the goal, the picture was
       // the concourse behind the stand. Critic, 5 Dec.)
@@ -416,7 +423,9 @@ export class Broadcast {
     // The end of it: one face, held, before the way back (research, comic-timing.md rule 7: the loser's, or the least
     // fitting; the dry line lands on it, rule 9). A killing: the dead man's bench, the referee's killer's own manager; the
     // big beats: theirs; with no manager left to look at, the stand.
-    const react = !again && speed < 4 && (blow?.kill || /^(mutiny_done|brains|couple|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
+    // (Not the couple or the man eating brains: they walk to it first, and the face came while the act itself was on, the
+    // lines about it over the stand. Critic, 6 Dec, late. Those are held on the act: comic-timing.md rule 11.)
+    const react = !again && speed < 4 && (blow?.kill || /^(mutiny_done|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
     if (react) ok.push(react);
     if (!slow) for (const p of ok) p.ms = fast(p.ms);
     if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;

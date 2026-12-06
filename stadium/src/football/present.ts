@@ -71,7 +71,7 @@ export function present(e: GameEvent, w: World): Cue | null {
       if (!e.legit) return { key: "goal_odd", rank: 5, weird: 2, tag };
       // Scored against a side with nobody left on the pitch (the owner: England "just decimate it"): called as that,
       // some of the time, for as long as there are ways left of saying it.
-      if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, p: 0.6, weird: 1, who: e.by };
+      if ((e.team === 0 || e.team === 1) && !m.teams[e.team === 0 ? 1 : 0].squad.some((id) => w.state.actors[id]?.fb?.status === "playing")) return { key: `goal_empty_${side(e.team)}`, rank: 5, weird: 1, who: e.by }; // (Every one called: two in a row went unsaid. Critic, 6 Dec, late.)
       // (England's own goal for spite, in the written match: stadium/script.ts. Owner, 5 Dec: "for the hell of it", "to
       // rub it in".)
       if (e.og && e.team === 1 && w.state.stadium?.script?.cur === "spite") return { key: "og_spite", rank: 5, weird: 2, who: e.by, tag };

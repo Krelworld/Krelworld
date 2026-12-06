@@ -58,6 +58,8 @@ export interface StoryState {
   half?: { p: number; t0: number; r1?: number };
   /** When the last beat ended (tick); since when a beat that is due has been waiting for a lull. */
   endAt?: number; waitFrom?: number;
+  /** Whether the last thing to sink in was a goal. */
+  breathGoal?: boolean;
   flashBy?: Id; flashAt?: number; brains?: { by: Id; on: Id }; outrage?: { x: number; y: number; on?: Id; at: number };
   /** How many times: the cannibal, the invader. */
   nBrains?: number; nInvaders?: number;
@@ -101,8 +103,8 @@ function hook(w: World): void {
     if (e.type === "ball_fired") { x.balls++; x.lastBall = e.kind; }
     // (Not a goal into a side that has gone: ten goals against nobody each kept the story off the pitch for twenty
     // seconds, and the manager's pleas waited a hundred. Film, 6 Dec. A tap-in is a small beat.)
-    const romp = e.type === "fb_goal" && m.teams[e.team === 0 ? 1 : 0].squad.filter((id) => s.actors[id]?.fb?.status === "playing").length < 5;
-    if ((e.type === "fb_goal" && !romp) || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final)) x.breathAt = s.tick;
+    const romp = e.type === "fb_goal" && (m.teams[e.team === 0 ? 1 : 0].squad.filter((id) => s.actors[id]?.fb?.status === "playing").length < 5 || Math.abs(m.score[0] - m.score[1]) > 4);
+    if ((e.type === "fb_goal" && !romp) || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final)) { x.breathAt = s.tick; x.breathGoal = e.type === "fb_goal"; }
     if (e.type === "fb_ref_killed") { if (!x.killer1) x.killer1 = e.by; outrage(x, s.tick, e.x, e.y, e.by); }
     if (e.type === "ref_replaced" && e.assistant) x.upAt = s.tick;
     // The manager's head, stamped till it went (football/ai.ts finishOff, `prey`): he's dead.
@@ -459,6 +461,13 @@ export function storyNeedsThem(w: World): boolean {
     (!d.includes("pleas") && x.balls >= 2 && !!managerOf(w, 1) && m.period <= 2);
 }
 
+/** Is something big still sinking in (a beat of the story on, or a goal, a killing or a blast in the last twenty
+ *  seconds)? The written match's next beat waits for it. */
+export function storyBusy(w: World): boolean {
+  const s = w.state, x = s.stadium?.story;
+  return !!x && (!!x.cur || s.tick - (x.breathAt ?? -1e9) < 60 * 20);
+}
+
 /** Is the story still going (a beat on, or one ready to start)? The written match's early whistle waits for it. */
 export function storyGoing(w: World): boolean {
   const s = w.state, x = s.stadium?.story, m = s.match;
@@ -487,7 +496,12 @@ function breathe(w: World, x: StoryState | undefined): void {
   // payoff, not routine. Test, 6 Dec: half-time came first and the copper never got his man.)
   const st0 = s.stadium!, his = st0.tipoffs.some((t) => t.stage !== "done") || Object.values(st0.schemes ?? {}).some((sc) => sc.variant && !sc.done);
   const routine = !slow && !his && !scriptOn(w) && !!x && s.tick - (x.breathAt ?? -1e9) > 60 * 20 && s.tick - (x.endAt ?? -1e9) > 60 * 10 && m.phase === "live";
-  let rate = m.phase === "goal_pause" ? 0 : slow ? 0.5 : routine ? 1.25 : 1;
+  // (Not for a goal in a rout: the clock runs on through those. Critic, 6 Dec, late: 12-2, three minutes of goals.)
+  const men = (t: 0 | 1) => m.teams[t].squad.filter((id) => s.actors[id]?.fb?.status === "playing").length;
+  const rout = Math.abs(m.score[0] - m.score[1]) > 4 || men(0) < 5 || men(1) < 5;
+  // (Nor the slower clock after it: the slowing is for what has to sink in, and the sixth goal doesn't.)
+  const afterRoutGoal = rout && !!x?.breathGoal && !x.cur && !m.halted && m.phase !== "goal_pause";
+  let rate = m.phase === "goal_pause" ? (rout ? 1 : 0) : slow && !afterRoutGoal ? 0.5 : routine ? 1.25 : 1;
   if (x && (m.period === 1 || m.period === 2) && m.phase !== "break") {
     const h = x.half;
     if (!h || h.p !== m.period) x.half = { p: m.period, t0: s.tick - Math.round(m.clock * 60), r1: m.period === 2 && h?.p === 1 ? h.r1 : undefined };

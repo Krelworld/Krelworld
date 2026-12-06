@@ -92,7 +92,8 @@ function stepRefKilled(w: World, m: MatchState): boolean {
     if (Math.hypot(ref.x - k.x, ref.y - k.y) > 1.4) moveTo(ref, k.x, k.y, 5);
     else { ref.vx = ref.vy = 0; k.arrived = tick; }
   }
-  if ((k.arrived && tick >= k.arrived + 120) || tick >= k.at + 60 * 26 || (!fresh && tick >= k.at + 60 * 14)) {
+  // (Fourteen seconds at most, whoever is or isn't on his way: twenty-six of a still picture of statues. Critic, 6 Dec, late.)
+  if ((k.arrived && tick >= k.arrived + 120) || tick >= k.at + 60 * 14) {
     m.halted = null; delete m.refKilled;
     w.bus.emit({ type: "fb_resumed", t: tick });
     return false;

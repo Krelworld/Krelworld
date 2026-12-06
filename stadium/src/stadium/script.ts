@@ -51,7 +51,7 @@ import { dirOf, isDown } from "../football/util";
 import { schemeState } from "./schemes";
 import { grozzWhistle, hasState } from "./fstates";
 import { kill } from "./knife";
-import { storyGoing, storyNeedsThem } from "./story";
+import { storyBusy, storyGoing, storyNeedsThem } from "./story";
 
 export type Ingredient = "pills" | "bent" | "grozz";
 export type Beat = "punch" | "stamp" | "blade" | "red" | "foreign" | "gay" | "paedo" | "reds" | "rage" | "walkout" | "keeper" | "flee" | "empty" | "spite" | "whistle";
@@ -60,6 +60,8 @@ export interface ScriptState {
   has: Ingredient[];
   /** Beats done or passed. */
   did: Beat[];
+  /** Since when the next beat has been waiting for something big to sink in. */
+  waitFrom?: number;
   /** The beat under way, and when it began; null between beats. */
   cur: Beat | null; at: number;
   /** Not before this tick does the next beat start (the gap between them). */
@@ -220,6 +222,10 @@ export function stepScript(w: World): void {
   const n = planOf(x.has).find((b) => !x!.did.includes(b));
   if (!n) { x.done = true; return; }
   if (tick < x.next) return;
+  // (Not on top of something still sinking in, for up to fifteen seconds: a stamping, a goal, a hammer killing, the
+  // referee, the blast and another goal came inside seventy seconds. Critic, 6 Dec, late; comic-timing.md rule 18.)
+  if (storyBusy(w) && n !== "red" && n !== "whistle") { x.waitFrom ??= tick; if (tick - x.waitFrom < 60 * 15) { x.next = tick + 30; return; } }
+  x.waitFrom = undefined;
   const late = (tick - x.next) / 60;
   const pass = () => { x!.did.push(n); x!.next = tick; };
   const go = (by?: Id, on?: Id) => {

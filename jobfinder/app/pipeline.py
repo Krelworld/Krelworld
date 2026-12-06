@@ -118,6 +118,7 @@ class Context:
         self.employers = {r["id"]: dict(r) for r in db.q("SELECT * FROM employers")}
         self.pref_model = feedback.model()
         self.started = db.now()
+        self.throttled: dict[str, int] = {}   # source key -> "slow down" (HTTP 429) answers seen this run
 
 
 def run_source(ctx: Context, src: dict, stats: dict) -> bool:
@@ -215,11 +216,23 @@ def process(ctx: Context, raw: RawJob, src: dict, adapter) -> str:
     return "new_candidate"
 
 
+THROTTLE_LIMIT = 3
+
+
 def _detail(ctx: Context, raw: RawJob, adapter) -> None:
+    """Fetch the full posting. After repeated HTTP 429 answers from a source, stop asking it for the rest of the run;
+    those listings are stored without a description and completed on a later run."""
+    key = raw.source_key or ""
+    if ctx.throttled.get(key, 0) >= THROTTLE_LIMIT:
+        return
     try:
         adapter.detail(raw, ctx.http)
     except Exception as e:  # noqa: BLE001
         log.info("detail failed for %s: %s", raw.url, e)
+        if "429" in str(e):
+            ctx.throttled[key] = ctx.throttled.get(key, 0) + 1
+            if ctx.throttled[key] == THROTTLE_LIMIT:
+                log.warning("source %s is rate-limiting us; skipping further detail pages this run", key)
 
 
 def _location(raw: RawJob) -> dict:
@@ -464,10 +477,18 @@ def rescore(job_id: int, ctx: Context | None = None, pref_model: dict | None = N
     if not row or row["relevance"] != "candidate":
         return
     job = dict(row)
-    if job["location_confidence"] == "employer_default" and job["location_raw"]:
-        # The listing's own location may name a place outside the area (parsed better by newer code).
+    if job["location_raw"] and (job["distance_miles"] is None or job["location_confidence"] in ("employer_default", "none")):
+        # Re-read the listing's own location with the current parser (gazetteer and rules improve over time).
         g = geo.parse_location(job["location_raw"])
-        if g["state"] and g["state"] not in ("RI", "MA"):
+        if g["lat"] is not None:
+            d = geo.distance_from_centre(g["lat"], g["lon"])
+            upd = {"state": g["state"], "city": g["city"], "lat": g["lat"], "lon": g["lon"],
+                   "location_confidence": g["confidence"], "distance_miles": d}
+            dr = geo.drive_info(g["lat"], g["lon"])
+            upd |= {"drive_miles": dr.get("miles"), "drive_minutes": dr.get("minutes"), "drive_source": dr.get("source")}
+            _update(job_id, upd)
+            job.update(upd)
+        elif g["state"] and g["state"] not in ("RI", "MA"):
             upd = {"state": g["state"], "city": g["city"], "lat": g["lat"], "lon": g["lon"],
                    "location_confidence": g["confidence"],
                    "distance_miles": geo.distance_from_centre(g["lat"], g["lon"]) if g["lat"] is not None else

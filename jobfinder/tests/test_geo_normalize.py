@@ -54,3 +54,11 @@ def test_similarity():
 def test_stated_state_is_respected():
     assert geo.parse_location("Charlestown, MA")["state"] == "MA"
     assert geo.parse_location("Charlestown, RI")["state"] == "RI"
+
+
+def test_directional_town_names():
+    # "east " must not be rewritten as if it contained "St " (regression)
+    for name, st in [("East Providence, Rhode Island", "RI"), ("East Greenwich, RI", "RI"), ("West Warwick, RI", "RI"),
+                     ("E. Providence, RI", "RI"), ("North Easton, MA", "MA")]:
+        g = geo.parse_location(name)
+        assert g["lat"] is not None and g["state"] == st, name

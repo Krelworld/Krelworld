@@ -60,16 +60,40 @@ def centre() -> tuple[float, float]:
 
 def lookup_place(city: str, state: str | None) -> dict | None:
     by_state, _ = _gazetteer()
-    c = ascii_fold(city).lower().strip().replace("st.", "saint").replace("st ", "saint ")
+    c = re.sub(r"\s+", " ", ascii_fold(city).lower()).strip()
+    c = re.sub(r"^st\.?\s", "saint ", c)          # "St. Albans" -> "saint albans" (only a leading "St")
     c = re.sub(r"\s+(city|town|village)$", "", c)
+    c = re.sub(r"^e\.?\s", "east ", c)
+    c = re.sub(r"^n\.?\s", "north ", c)
+    c = re.sub(r"^w\.?\s", "west ", c)
+    c = re.sub(r"^s\.?\s", "south ", c)
     states = [state] if state else ["RI", "MA", "CT"]
     for st in states:
         tbl = by_state.get(st or "", {})
-        for cand in (c, c.replace("saint", "st."), c.replace("north attleboro", "north attleborough"),
-                     c.replace("e providence", "east providence"), c.replace("n providence", "north providence")):
-            if cand in tbl:
+        for cand in (c, c.replace("saint ", "st. "), c.replace("saint ", "st "), re.sub(r"boro$", "borough", c),
+                     VILLAGES.get((st, c), "")):
+            if cand and cand in tbl:
                 return tbl[cand]
     return None
+
+
+# Villages and neighbourhoods that listings use instead of the town name.
+VILLAGES = {
+    ("RI", "kingston"): "south kingstown", ("RI", "wakefield"): "south kingstown", ("RI", "peace dale"): "south kingstown",
+    ("RI", "riverside"): "east providence", ("RI", "rumford"): "east providence", ("RI", "chepachet"): "glocester",
+    ("RI", "harrisville"): "burrillville", ("RI", "pascoag"): "burrillville", ("RI", "greenville"): "smithfield",
+    ("RI", "esmond"): "smithfield", ("RI", "north scituate"): "scituate", ("RI", "hope valley"): "hopkinton",
+    ("RI", "ashaway"): "hopkinton", ("RI", "slatersville"): "north smithfield", ("RI", "manville"): "lincoln",
+    ("RI", "albion"): "lincoln", ("RI", "saunderstown"): "north kingstown", ("RI", "wickford"): "north kingstown",
+    ("RI", "carolina"): "charlestown", ("RI", "kenyon"): "richmond", ("RI", "wyoming"): "richmond",
+    ("RI", "fiskeville"): "cranston", ("RI", "harmony"): "glocester", ("RI", "forestdale"): "north smithfield",
+    ("MA", "north easton"): "easton", ("MA", "south easton"): "easton", ("MA", "north dighton"): "dighton",
+    ("MA", "south attleboro"): "attleboro", ("MA", "east taunton"): "taunton", ("MA", "chestnut hill"): "newton",
+    ("MA", "north dartmouth"): "dartmouth", ("MA", "south dartmouth"): "dartmouth", ("MA", "east freetown"): "freetown",
+    ("MA", "assonet"): "freetown", ("MA", "whitinsville"): "northbridge", ("MA", "charlestown"): "boston",
+    ("MA", "dorchester"): "boston", ("MA", "roxbury"): "boston", ("MA", "jamaica plain"): "boston",
+    ("MA", "brighton"): "boston", ("MA", "east walpole"): "walpole", ("RI", "wood river junction"): "richmond", ("MA", "hyde park"): "boston", ("MA", "south boston"): "boston",
+}
 
 
 def parse_location(text: str | None) -> dict:

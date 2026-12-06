@@ -73,6 +73,7 @@ SCREEN_OUT = re.compile(
     r"speech|language patholog|\bslpa?\b|bcba|behavior(al)? (analyst|technician|tech\b|interventionist|support (assistant|specialist))|"
     r"registered behavior|\brbt\b|\baba\b|instructional (assistant|aide|support)|classroom (aide|assistant)|one[- ]to[- ]one aide|"
     r"education support professional|extracurricular|club advis|stipend|varsity|\bjv\b|interpreter|transcriber|"
+    r"mammograph|technologist|\btech\b(?! (support|coordinator))|(observation|patient|personal care|home health|nurse|nursing|resident|direct care|health|care|dietary|rehab) aide|direct support professional|caregiver|medical scribe|"
     r"environmental services|\bevs\b|dietary|patient (transporter|transport|care tech)|transporter|sterile processing|mental health (worker|tech)|"
     r"custodian|custodial|janitor|housekeep|maintenance|mechanic|electrician|plumber|hvac|carpenter|painter|groundskeep|"
     r"laborer|mover\b|warehouse|driver|courier|chauffeur|delivery (driver|associate|person)|cook\b|chef|dishwasher|food service|"

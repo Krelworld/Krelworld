@@ -61,7 +61,9 @@ export class BoothView {
       return;
     }
     // What is said is also written, once, where the one passing line goes (a phone is often on silent).
-    this.sc.say(u.text, at === "pub" ? "Pub telly" : at === "radio" ? "Cabin radio" : "Commentary", u.rank >= 4, true, u.dur * 1000 + 700, u.key);
+    // (Who is speaking, by name, in the ground: on a phone on silent it read as one voice. Critic, 6 Dec.)
+    const who = at === "in" ? (u.who === "A" ? "Gavin" : u.who === "B" ? "Ken" : undefined) : undefined;
+    this.sc.say(u.text, at === "pub" ? "Pub telly" : at === "radio" ? "Cabin radio" : "Commentary", u.rank >= 4, true, u.dur * 1000 + 700, u.key, who);
     this.sc.audio.commentary(u.clip as Clip, at === "pub" ? 0.75 : at === "radio" ? 0.6 : 1, at === "pub" ? 0.3 : at === "radio" ? 0.5 : 0);
   }
 }

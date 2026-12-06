@@ -163,7 +163,7 @@ const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) |
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-interface TickerLine { text: string; src: string; big: boolean; key?: string }
+interface TickerLine { text: string; src: string; big: boolean; key?: string; who?: string }
 
 /** A PixelLab picture of an item, if there is one. */
 const ICONS = new Set(["mdma", "rocket_tonic", "sleepy_syrup", "dodgy_electrolytes", "ronson_filth", "pint_filth", "keg", "flask", "match_ball", "boot_bag", "brick", "fart_can", "rifle", "burner", "warrant_card", "pint", "pie", "knife", "whistle", "ticket", "wallet", "laxative", "powder", "shirt_eng", "shirt_por", "shirt_bra", "shirt_arg", "police_uniform", "kit_eng", "kit_opp",
@@ -6651,7 +6651,7 @@ export class StadiumScene extends Phaser.Scene {
   lineTimer = 0;
   /** Take a source's line off the screen now (the commentator has been cut off). */
   clearLine(src: string): void { if (this.lines[0]?.src === src) { clearTimeout(this.lineTimer); this.lines = []; this.renderTicker(); } }
-  say(text: string, src: string, big: boolean, show = true, ms?: number, key?: string) {
+  say(text: string, src: string, big: boolean, show = true, ms?: number, key?: string, who?: string) {
     this.log.push({ text, src });
     if (this.log.length > 30) this.log.shift();
     if (!show) return;
@@ -6660,12 +6660,12 @@ export class StadiumScene extends Phaser.Scene {
     if (src === "Commentary" && (this.skipping || (!!this.cine && !!$("cineCap").textContent))) return;
     // (A small line is not shown over a fight: it is in the log. The fight film, 4 Dec, had the tannoy card, a bubble,
     // a toast and a popup on one frame.)
-    if (this.hands?.fighting) { const n = (this.hintWaits.get("say:" + text) ?? 0) + 1; this.hintWaits.set("say:" + text, n); if (big && n <= 6) setTimeout(() => this.say(text, src, big, show, ms, key), 1500); else this.hintWaits.delete("say:" + text); if (big && n <= 6) this.log.pop(); return; }
+    if (this.hands?.fighting) { const n = (this.hintWaits.get("say:" + text) ?? 0) + 1; this.hintWaits.set("say:" + text, n); if (big && n <= 6) setTimeout(() => this.say(text, src, big, show, ms, key, who), 1500); else this.hintWaits.delete("say:" + text); if (big && n <= 6) this.log.pop(); return; }
     this.hintWaits.delete("say:" + text);
     // A minor line never pushes a big one off the screen early.
     const cur = this.lines[0];
     if (cur?.big && !big && cur.src !== src && performance.now() < (this as any).lineShownAt + 2500) return;
-    this.lines = [{ text, src, big, key }];
+    this.lines = [{ text, src, big, key, who }];
     (this as any).lineShownAt = performance.now();
     this.renderTicker();
     clearTimeout(this.lineTimer);
@@ -6694,7 +6694,7 @@ export class StadiumScene extends Phaser.Scene {
       if (cap && l.src === "Commentary" && l.key && this.tvCapFits && !this.tvCapFits.test(l.key)) return;
       const d = document.createElement("div");
       d.className = "line" + (l.big ? " big" : "");
-      const sp = document.createElement("span"); sp.className = "src"; sp.textContent = l.src;
+      const sp = document.createElement("span"); sp.className = "src"; sp.textContent = l.who ?? l.src;
       const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = l.text;
       if (!cap || l.src !== "Commentary") d.appendChild(sp);
       // (A line already up does not slide in again when the caption over it changes.)

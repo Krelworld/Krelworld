@@ -113,6 +113,7 @@ export class Booth {
   log: { key: string; rank: Rank; at: number; said?: number; dropped?: "expired" | "exhausted" | "busy" | "cut" | "held"; obvious: boolean }[] = [];
   private killAt = -99;
   private storyAt = -99;
+  private fleeAt = -99;
   private carryDue = false;
   private carryAt = -99;
   private noRef = false;
@@ -162,6 +163,10 @@ export class Booth {
         if (this.cur && !STORY_LINE.test(this.cur.cue.key)) { this.io.cut(); this.cur = null; this.lastEnd = now - BREATH + 0.12; }
       }
     } else if (c.rank <= 4 && now - this.storyAt < STORY_HOLD) { this.log.push({ ...entry, dropped: "held" }); return; }
+    // (While the lot of them are leaving, each man going is not news: "He's just walked off. Nobody sent him." straight
+    // after "They're all leaving the field!". Critic, 6 Dec.)
+    if (c.key === "script_flee") this.fleeAt = now;
+    if (c.key === "removed" && now - this.fleeAt < 40) { this.log.push({ ...entry, dropped: "held" }); return; }
     if (KILLING.test(c.key)) { this.killAt = now; this.carryDue = now - this.carryAt > CARRY_ON_GAP; }
     // Straight after a killing: nothing lesser is said over it.
     else if (c.rank <= 3 && c.key !== "after_kill" && now - this.killAt < HOLD_AFTER_KILL) { this.log.push({ ...entry, dropped: "held" }); return; }
@@ -199,7 +204,7 @@ export class Booth {
       } else if (now >= c.ends) {
         // The next voice of the exchange, unless something more important is waiting to be said.
         // (A goal or a ruling waiting is always more important than a reply: the deciding kick's is never heard.)
-        const bigger = !!top && (top.rank > c.cue.rank || top.rank === 5), tagNext = c.utts[c.i + 1] && c.utts[c.i + 1].clip === this.tagClip;
+        const bigger = !!top && top.rank === 5 && top.rank > c.cue.rank, tagNext = c.utts[c.i + 1] && c.utts[c.i + 1].clip === this.tagClip;
         if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + 0.12) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
         else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; }
       }
@@ -237,12 +242,18 @@ export class Booth {
     if (this.recent.length > 400) this.recent.splice(0, this.recent.length - 400);
     // The co-commentator's state is in his replies. A reply written for a man further gone than he is, or for
     // the composed man he no longer is, is left out: the lead's call stands alone.
-    const t = this.tier, whole = ex.tier === t || (ex.tier === 0 && t === 1 && top.rank >= 3);
+    // (A reply for a man less far gone is kept: dropping it left Gavin talking to himself for the whole second half.
+    // Critic, 6 Dec.)
+    const t = this.tier, whole = ex.tier <= t;
     const utts = whole ? [...ex.utts] : ex.utts.filter((u, i) => u.who === "A" && !ex.utts.slice(0, i).some((v) => v.who === "B"));
     if (!utts.length) utts.push(ex.utts[0]);
     // The score, unless it is the score he last said.
-    const tag = top.tag && top.tag !== this.lastTag ? this.bank.tags[top.tag] : undefined;
-    if (tag) { utts.splice(1, 0, tag); this.lastTag = top.tag!; }
+    // (After Ken's reply, not between the call and it: a goal or a ruling waiting cut him off at the score, and the
+    // score came after every goal like a ticker. Critic, 6 Dec. Now the first two, then one in three: it's on the HUD.)
+    const tagOn = !!top.tag && top.tag !== this.lastTag && (this.tagsSaid < 2 || this.tagsSaid % 3 === 2 || utts.length === 1);
+    const tag = tagOn ? this.bank.tags[top.tag!] : undefined;
+    if (top.tag && top.tag !== this.lastTag && !tag) this.tagsSaid++;
+    if (tag) { utts.push(tag); this.lastTag = top.tag!; this.tagsSaid++; }
     this.tagClip = tag?.clip ?? "";
     this.io.prepare?.(utts.map((u) => u.clip));
     this.loading = { cue: top, utts, since: now };
@@ -251,6 +262,7 @@ export class Booth {
   private fillAt = -99;
   private incidentAt = -99;
   private lastTag = "";
+  private tagsSaid = 0;
   /** The score or tally in the exchange being said: it is always finished, whatever is waiting. */
   private tagClip = "";
 
@@ -271,7 +283,7 @@ export class Booth {
     if (rank <= 1) { const lately = new Set(this.recent.slice(-HEARD_LATELY)); free = free.filter((x) => !lately.has(x.id)); }
     // ("Another head stoved in!" was the first killing of the match: the tier goes by how strange the afternoon is,
     // not by how many of these there have been. Critic, 5 Dec.) Nothing that says "another" before the first.
-    if (!this.log.some((l) => l.key === key && l.said !== undefined)) { const fresh = free.filter((x) => !/^(another|again)\b/i.test(x.utts[0]?.text ?? "")); if (fresh.length) free = fresh; }
+    if (!this.log.some((l) => l.key === key && l.said !== undefined)) { const fresh = free.filter((x) => !/\b(another|again)\b/i.test(x.utts[0]?.text ?? "")); if (fresh.length) free = fresh; }
     if (!free.length) { const f = FALLBACK[key]; return f && hops < 2 && rank >= 2 ? this.choose(f, rank, hops + 1) : null; }
     const t = this.tier, fit = free.filter((x) => x.tier <= t);
     let pool = fit.length ? fit : free.filter((x) => x.tier === Math.min(...free.map((y) => y.tier)));

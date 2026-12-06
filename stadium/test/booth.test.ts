@@ -74,9 +74,11 @@ test("priorities, interruption, expiry", () => {
   assert.equal(cuts, 1);
   booth.tick(0.9);
   assert.equal(said[1].key, "goal_eng");
-  // The score is said straight after the first voice.
-  let t = 0.9; while (said.length < 3 && t < 30) { t += 0.05; booth.tick(t); }
-  assert.equal(said[2].text, BANK.tags.sc_1_0.text);
+  // The score is said at the end of the exchange, after the reply (critic, 6 Dec: between the call and the reply, it
+  // was where the reply was cut off).
+  let t = 0.9; while (booth.talking && t < 30) { t += 0.05; booth.tick(t); }
+  const goalSaid = said.filter((u) => u.key === "goal_eng");
+  assert.equal(goalSaid[goalSaid.length - 1].text, BANK.tags.sc_1_0.text);
   // Routine talk is not started into a busy booth, and a waiting line that goes stale is dropped.
   booth.cue({ key: "save", rank: 1 }, t);
   assert.equal(booth.log[booth.log.length - 1].dropped, "busy");

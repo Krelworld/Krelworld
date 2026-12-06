@@ -394,7 +394,8 @@ export function defying(w: World, m: MatchState, a: Actor): boolean {
     a.vx = a.vy = 0;
     strike(w, m, a, ref, true);
     // (No blade: he's down, and the boot follows. With one, strike has already ended it.)
-    if (m.defy) { m.defy.struck = true; fb.finish = { on: ref.id, at: tick + 55, n: 0, next: tick + 55, until: tick + 60 * 8 }; }
+    // (And the stand-off lasts while he finishes it: it ran out under him, and he was sent off with the man still alive. Test, 6 Dec.)
+    if (m.defy) { m.defy.struck = true; m.defy.until = Math.max(m.defy.until, tick + 60 * 9); fb.finish = { on: ref.id, at: tick + 55, n: 0, next: tick + 55, until: tick + 60 * 8 }; }
     return true;
   }
   steer(a, tick, 1.12, 0.35);

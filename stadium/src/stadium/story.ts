@@ -419,7 +419,11 @@ export function storyNeedsThem(w: World): boolean {
   if (!x || !m || m.phase === "finished") return false;
   if (x.cur && ["hugs", "dance", "comeout", "pleas", "mutiny", "burgers", "couple"].includes(x.cur)) return true;
   const d = x.did;
-  if (s.stadium!.flags.fsAnarchy && !d.includes("couple") && couple(w)) return true;
+  const f = s.stadium!.flags;
+  if (f.fsAnarchy && !d.includes("couple") && couple(w)) return true;
+  // (The second referee is the second half's; with them gone it was goal after goal into an empty net, and a goal ends the
+  // stand-off over the card, so he was sent off instead of killing the man. Test, 5 Dec.)
+  if ((f.fsRefKills ?? 0) === 1 && !f.fsAnarchy && (!d.includes("whistle2") || x.cur === "whistle2")) return true;
   return (lovedSide(w) === 1 && d.includes("hugs") && !d.includes("comeout")) || (d.includes("pleas") && !d.includes("mutiny") && !!managerOf(w, 1));
 }
 

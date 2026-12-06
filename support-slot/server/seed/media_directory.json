@@ -2776,6 +2776,1452 @@
    "confidence": "unverified",
    "notes": "",
    "region": "us"
+  },
+  {
+   "kind": "press",
+   "outlet": "NME",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Mainstream indie, rock, pop, alt; new-music features (Radar / NME 100)",
+   "website": "https://www.nme.com",
+   "reach": "major",
+   "reach_basis": "Best-known UK music brand; large global web audience",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "pr_only",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "No official submission route found. nme.com/contact-us and homepage returned HTTP 403 to the fetcher, so nothing verified. Third-party (Groover) page claims NME takes no open submissions; past schemes (BandLab 'Get Featured', Amex Gold Unsigned) were time-limited.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.nme.com/contact-us",
+    "https://groover.co/en/lp/get-heard-by-nme/"
+   ],
+   "confidence": "unverified",
+   "notes": "Realistically reached via a UK PR/plugger. Site blocked automated fetch (403); re-check manually.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Line of Best Fit",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Indie, alt-rock, alt-pop, singer-songwriter; strong new-music strand (New Music Discovery playlist, 'Songs of the Week')",
+   "website": "https://www.thelineofbestfit.com",
+   "reach": "national",
+   "reach_basis": "Long-running UK web title with large indie readership and high industry profile",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://docs.google.com/forms/d/e/1FAIpQLSdnvDWw7n5iLoVqzjS_DlnOCgkyETJ7Es1a7YL0bgmkdbuawQ/viewform",
+   "submission_notes": "Contact page: 'We welcome music from new and unsigned artists' with a link to a Google Form. News/press releases go to news@thelineofbestfit.com (printed as 'news [at] thelineofbestfit.com'). No other rules stated.",
+   "contacts": [
+    {
+     "name": "Paul Bridgewater",
+     "role": "Editor in Chief",
+     "email": null,
+     "source_url": "https://www.thelineofbestfit.com/contact"
+    },
+    {
+     "name": "Jess Arcand",
+     "role": "New Music",
+     "email": null,
+     "source_url": "https://www.thelineofbestfit.com/contact"
+    },
+    {
+     "name": "Douglas Jardim",
+     "role": "New Music",
+     "email": null,
+     "source_url": "https://www.thelineofbestfit.com/contact"
+    },
+    {
+     "name": "Kayla Sandiford",
+     "role": "News",
+     "email": "news@thelineofbestfit.com",
+     "source_url": "https://www.thelineofbestfit.com/contact"
+    },
+    {
+     "name": "Steven Loftin",
+     "role": "Reviews",
+     "email": null,
+     "source_url": "https://www.thelineofbestfit.com/contact"
+    }
+   ],
+   "source_urls": [
+    "https://www.thelineofbestfit.com/contact",
+    "https://www.thelineofbestfit.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Top-priority target: explicit open door for new/unsigned artists. news@ is a desk address, not personal to Sandiford.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "DIY",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Indie, alt-rock, post-punk, alt-pop; 'Neu' new-music strand (The Neu Bulletin, Get To Know...)",
+   "website": "https://diymag.com",
+   "reach": "national",
+   "reach_basis": "Free UK print monthly + website; key UK new-band tastemaker",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "http://diymag.com/contacts",
+   "submission_notes": "Contacts page says Neu/new-band coverage requests go to the whole editorial team by email; pitches discussed in weekly editorial meetings, so no instant reply. Record reviews handled ~8 weeks ahead of release. Email addresses are Cloudflare-obfuscated on the page so not recorded here; open the contacts page in a browser to get the team address.",
+   "contacts": [
+    {
+     "name": "Sarah Jamieson",
+     "role": "Managing Editor",
+     "email": null,
+     "source_url": "http://diymag.com/contacts"
+    },
+    {
+     "name": "Emma Swann",
+     "role": "Founding Editor (festivals, album and live reviews)",
+     "email": null,
+     "source_url": "http://diymag.com/contacts"
+    },
+    {
+     "name": "Daisy Carter",
+     "role": "Digital Editor",
+     "email": null,
+     "source_url": "http://diymag.com/contacts"
+    }
+   ],
+   "source_urls": [
+    "http://diymag.com/contacts",
+    "https://diymag.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Strong fit (post-punk / indie). Give long lead time.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Dork",
+   "type": "publication",
+   "country": "GB",
+   "location": "UK",
+   "covers": "Indie, alt-pop, alt-rock; 'Hype' new-music strand and Hype List",
+   "website": "https://readdork.com",
+   "reach": "national",
+   "reach_basis": "UK print + web monthly focused on indie and new music",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://readdork.com/submit",
+   "submission_notes": "'Submit your music to Hype' page: send music, profile and photos to the editorial team; requires signing in / creating an account; says every submission is heard by editors. No format/territory rules stated. editor@readdork.com appears in page structured data as general editorial contact (not stated as for music).",
+   "contacts": [
+    {
+     "name": "Stephen Ackroyd",
+     "role": "Editor",
+     "email": "stephen@readdork.com",
+     "source_url": "https://readdork.com/contact"
+    },
+    {
+     "name": "Viki Sinden",
+     "role": "Deputy Editor",
+     "email": "viki@readdork.com",
+     "source_url": "https://readdork.com/contact"
+    },
+    {
+     "name": "Ali Shutler",
+     "role": "Associate Editor",
+     "email": "ali@readdork.com",
+     "source_url": "https://readdork.com/contact"
+    },
+    {
+     "name": "Jamie Muir",
+     "role": "Live & Events",
+     "email": "jamie@readdork.com",
+     "source_url": "https://readdork.com/contact"
+    },
+    {
+     "name": "Martyn Young",
+     "role": "Contributing Editor",
+     "email": "martyn@readdork.com",
+     "source_url": "https://readdork.com/contact"
+    },
+    {
+     "name": "Jake Hawkes",
+     "role": "Contributing Editor",
+     "email": "jake@readdork.com",
+     "source_url": "https://readdork.com/contact"
+    }
+   ],
+   "source_urls": [
+    "https://readdork.com/contact",
+    "https://readdork.com/submit",
+    "https://readdork.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Personal emails are printed on the contact page in 'name at readdork dot com' form. Use the Hype submission route first rather than cold-emailing editors.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Clash",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Indie, alt, rock, pop, hip-hop, electronic; new-music features and premieres",
+   "website": "https://www.clashmusic.com",
+   "reach": "national",
+   "reach_basis": "Major UK music/culture title (former print, now web-led)",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "pr_only",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact page lists Studios, Press, Advertising, Careers contacts (addresses Cloudflare-obfuscated); no music submission route stated.",
+   "contacts": [
+    {
+     "name": "Robin Murray",
+     "role": "Editor-in-Chief",
+     "email": null,
+     "source_url": "https://www.clashmusic.com/contact-clash/"
+    },
+    {
+     "name": "Shahzaib Hussain",
+     "role": "Deputy Editor",
+     "email": null,
+     "source_url": "https://www.clashmusic.com/contact-clash/"
+    },
+    {
+     "name": "Ana Lamond",
+     "role": "Editorial Assistant",
+     "email": null,
+     "source_url": "https://www.clashmusic.com/contact-clash/"
+    }
+   ],
+   "source_urls": [
+    "https://www.clashmusic.com/contact-clash/",
+    "https://www.clashmusic.com/",
+    "https://www.clashmusic.com/about-clashmusiccom/"
+   ],
+   "confidence": "verified",
+   "notes": "Band has prior Clash coverage, so warm follow-up to the previous writer/editor (via existing relationship or PR) is the best route. Pages carried unrelated casino/gambling promo blocks.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Loud And Quiet",
+   "type": "newsletter",
+   "country": "GB",
+   "location": "London",
+   "covers": "Alternative, indie, post-punk, experimental; now mainly L&Q Weekly Substack",
+   "website": "https://www.loudandquiet.com",
+   "reach": "national",
+   "reach_basis": "Respected UK indie title; print paused since 2024, now online/Substack with membership",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact/about pages give contributor address only (contribute@loudandquiet.com, for writers/photographers) and info@loudandquiet.com (general). No music submission process stated.",
+   "contacts": [
+    {
+     "name": "Stuart Stubbs",
+     "role": "Founder",
+     "email": null,
+     "source_url": "https://www.loudandquiet.com/about/"
+    }
+   ],
+   "source_urls": [
+    "https://www.loudandquiet.com/contact/",
+    "https://www.loudandquiet.com/about/",
+    "https://loudandquiet.substack.com/archive"
+   ],
+   "confidence": "verified",
+   "notes": "Website reviews section last dated Nov 2024; Substack 'L&Q Weekly' active (post dated 4 Dec seen). Pitch via general info@ only if well-targeted.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Quietus",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Experimental, post-punk, art-rock, noise, electronic; reviews and features",
+   "website": "https://thequietus.com",
+   "reach": "national",
+   "reach_basis": "Influential UK web title for leftfield/alt music",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact page lists editors (emails Cloudflare-obfuscated). Notes very high email volume, many asking to listen to new records, and 'can't reply to everything'. No formal submission process.",
+   "contacts": [
+    {
+     "name": "John Doran",
+     "role": "Editor (Features)",
+     "email": null,
+     "source_url": "https://thequietus.com/contact/"
+    },
+    {
+     "name": "Patrick Clarke",
+     "role": "Deputy Editor",
+     "email": null,
+     "source_url": "https://thequietus.com/contact/"
+    },
+    {
+     "name": "Christian Eede",
+     "role": "News Editor",
+     "email": null,
+     "source_url": "https://thequietus.com/contact/"
+    },
+    {
+     "name": "Bobby Barry",
+     "role": "Reviews",
+     "email": null,
+     "source_url": "https://thequietus.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://thequietus.com/contact/",
+    "https://thequietus.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Art-rock/post-punk angle fits; realistically needs a PR or a strong angle.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Uncut",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Classic/alt rock, Americana; new-music reviews section",
+   "website": "https://www.uncut.co.uk",
+   "reach": "national",
+   "reach_basis": "Monthly UK print music magazine",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "pr_only",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "uncut.co.uk returned HTTP 403 to the fetcher; no submission info verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.uncut.co.uk/contact-us/"
+   ],
+   "confidence": "unverified",
+   "notes": "Older-skewing readership; generally reached via PR. Re-check manually.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "MOJO",
+   "type": "publication",
+   "country": "GB",
+   "location": "London (Bauer Media)",
+   "covers": "Classic and contemporary rock/alt; new-album reviews",
+   "website": "https://www.mojo4music.com",
+   "reach": "national",
+   "reach_basis": "Major UK monthly print music magazine (Bauer)",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "pr_only",
+   "submission_method": "email",
+   "submission_email": "MOJO@bauermedia.co.uk",
+   "submission_url": "https://www.mojo4music.com/contact-us",
+   "submission_notes": "Contact page: MOJO@bauermedia.co.uk for magazine queries including 'feature, news, or review ideas'. No specific guidance on sending music.",
+   "contacts": [
+    {
+     "name": "Danny Eccleston",
+     "role": "Editorial questions and pitches for mojo4music.com",
+     "email": null,
+     "source_url": "https://www.mojo4music.com/contact-us"
+    }
+   ],
+   "source_urls": [
+    "https://www.mojo4music.com/contact-us",
+    "https://www.mojo4music.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Low likelihood for a self-released act; long-shot.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Gigwise",
+   "type": "publication",
+   "country": "GB",
+   "location": "UK",
+   "covers": "Now mostly celebrity/lifestyle/SEO content with some music news",
+   "website": "https://www.gigwise.com",
+   "reach": "niche",
+   "reach_basis": "Formerly a national UK music site; current homepage dominated by non-music/affiliate content",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "info@gigwise.com",
+   "submission_url": "https://www.gigwise.com/contacts/",
+   "submission_notes": "Contacts page prints info@gigwise.com for editorial/press/general enquiries; no music submission route stated.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.gigwise.com/contacts/",
+    "https://www.gigwise.com/",
+    "https://www.gigwise.com/contact"
+   ],
+   "confidence": "verified",
+   "notes": "Appears to have changed character (staff listed include 'Jewelry and Gemstone Expert'; casino/gift guides). Low value; deprioritise.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Louder Than War",
+   "type": "publication",
+   "country": "GB",
+   "location": "Manchester",
+   "covers": "Punk, post-punk, alternative, underground; reviews, new music columns (e.g. 'The New Smu')",
+   "website": "https://louderthanwar.com",
+   "reach": "national",
+   "reach_basis": "Prominent UK web title for punk/alt, editor John Robb",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://louderthanwar.com/contact/",
+   "submission_notes": "Site returned empty content to the fetcher (likely bot/JS protection) so not verified. Secondary source (Neon Music, 2026) says contact page splits inbox by editor role and asks for stream/download link plus one-line description at least a month before release.",
+   "contacts": [
+    {
+     "name": "John Robb",
+     "role": "Editor / founder",
+     "email": null,
+     "source_url": "https://en.wikipedia.org/wiki/Louder_Than_War"
+    }
+   ],
+   "source_urls": [
+    "https://louderthanwar.com/contact/",
+    "https://neonmusic.co.uk/uk-music-publications-accepting-submissions"
+   ],
+   "confidence": "unverified",
+   "notes": "Strong genre fit (post-punk). Open contact page in a browser to get role-specific addresses.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "So Young",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "New UK indie/post-punk bands; illustrated print magazine, So Young List playlist, So Young Records, live shows",
+   "website": "https://soyoungmagazine.com",
+   "reach": "niche",
+   "reach_basis": "Influential print tastemaker for UK guitar new bands; limited-edition bi-monthly",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://shop.soyoungmagazine.com/contact",
+   "submission_notes": "Main site returned empty content to fetcher. Shop 'about' page describes magazine/label/playlist but gives no submission guidance; contact is a generic form. Search snippets indicate a general info@ address on soyoungmagazine.com pages; not verified on a fetched page so not recorded. Restrictions: Editorial focus on UK scene",
+   "contacts": [],
+   "source_urls": [
+    "https://shop.soyoungmagazine.com/about",
+    "https://soyoungmagazine.com/"
+   ],
+   "confidence": "unverified",
+   "notes": "Very good stylistic fit (post-punk/indie). British members may help.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "God Is In The TV",
+   "type": "publication",
+   "country": "GB",
+   "location": "Cardiff",
+   "covers": "Indie, alternative, post-punk, unsigned to major; reviews and new music",
+   "website": "https://www.godisinthetvzine.co.uk",
+   "reach": "national",
+   "reach_basis": "Long-running independent UK webzine (est. 2003), frequently covers unsigned acts",
+   "active": "yes",
+   "last_activity_seen": "2026-01",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://www.godisinthetvzine.co.uk/contact-us/",
+   "submission_notes": "Site served a bot-verification page; not bypassed. Search results show contact page lists editor, deputy, features, news, albums and new-music contacts (addresses not visible).",
+   "contacts": [
+    {
+     "name": "Bill Cummings",
+     "role": "Founder / editor",
+     "email": null,
+     "source_url": "https://en.wikipedia.org/wiki/God_Is_in_the_TV"
+    }
+   ],
+   "source_urls": [
+    "https://www.godisinthetvzine.co.uk/contact-us/"
+   ],
+   "confidence": "unverified",
+   "notes": "Last activity from a search-result article URL dated 2026-01-22. Good fit; open contact page manually for the new-music address.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Far Out Magazine",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "Music/film culture, heritage rock, some new music",
+   "website": "https://faroutmagazine.co.uk",
+   "reach": "national",
+   "reach_basis": "Large UK web culture title",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Contact page: news suggestions to newsdesk@faroutmagazine.co.uk (printed as 'newsdesk (@)'); its 'Submissions' page is for concert footage (with full rights assignment), not music.",
+   "contacts": [],
+   "source_urls": [
+    "https://faroutmagazine.co.uk/contact/",
+    "https://faroutmagazine.co.uk/submissions/"
+   ],
+   "confidence": "verified",
+   "notes": "No music submission route; news desk only for genuine news.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Fresh On The Net",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK",
+   "covers": "All genres of new independent music; weekly Listening Post and reader-voted Fresh Faves",
+   "website": "https://freshonthenet.co.uk",
+   "reach": "niche",
+   "reach_basis": "Volunteer-run new-music blog founded by Tom Robinson (BBC 6 Music); well-known pathway for indie artists",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://freshonthenet.co.uk/submit/",
+   "submission_notes": "Inbox opens Mondays; closes after 200 submissions or Wednesday evening. One track per week as a public, embeddable SoundCloud link (form: artist, track, SoundCloud URL). No CDs/email. Fresh Faves acts wait 3 months before resubmitting. Homepage said inbox closed until early-to-mid December 2026 (dates conflicted: 'Dec 7' / 'Dec 11'). Restrictions: None stated for non-UK artists",
+   "contacts": [
+    {
+     "name": "Del Osei-Owusu",
+     "role": "Lead / runs the site",
+     "email": null,
+     "source_url": "https://freshonthenet.co.uk/about-us/"
+    }
+   ],
+   "source_urls": [
+    "https://freshonthenet.co.uk/submithelp/",
+    "https://freshonthenet.co.uk/about-us/",
+    "https://freshonthenet.co.uk/contact/",
+    "https://www.freshonthenet.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Free; good for exposure and a route toward Tom Robinson's BBC Introducing mixtape. Webmaster email fotnhelp@gmail.com is for operational issues only.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Overblown",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK",
+   "covers": "Indie, punk, experimental rock, alt hip-hop, electronic; reviews, features, live",
+   "website": "https://overblown.co.uk",
+   "reach": "niche",
+   "reach_basis": "Independent UK music site",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "matt@overblown.co.uk",
+   "submission_url": "https://overblown.co.uk/contact/",
+   "submission_notes": "Contact and about pages print only matt@overblown.co.uk ('We'd love to hear from you'); no explicit submission guidance.",
+   "contacts": [
+    {
+     "name": "Matt",
+     "role": "Contact (role not stated)",
+     "email": "matt@overblown.co.uk",
+     "source_url": "https://overblown.co.uk/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://overblown.co.uk/contact/",
+    "https://overblown.co.uk/about/",
+    "https://overblown.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Covers UK 'and elsewhere'. Reasonable fit.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "XS Noize",
+   "type": "blog",
+   "country": "GB",
+   "location": "Belfast / Derry, Northern Ireland",
+   "covers": "Independent rock, indie, alternative; premieres, reviews, interviews, podcast",
+   "website": "https://www.xsnoize.com",
+   "reach": "niche",
+   "reach_basis": "Established NI-based web magazine with UK/Irish readership",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.xsnoize.com/attention-unsigned-bands-artists/",
+   "submission_notes": "'Unsigned' form: ~200-word bio, links (not files) to 2-5 tracks (SoundCloud preferred), link to landscape 2000px photo, optional video link. Page dated 2018 but still live. Restrictions: None; says artists 'from around the globe'",
+   "contacts": [
+    {
+     "name": "Mark Millar",
+     "role": "XS Noize Podcast host",
+     "email": null,
+     "source_url": "https://www.xsnoize.com/"
+    }
+   ],
+   "source_urls": [
+    "https://www.xsnoize.com/attention-unsigned-bands-artists/",
+    "https://www.xsnoize.com/contact/",
+    "https://www.xsnoize.com/"
+   ],
+   "confidence": "verified",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Skinny",
+   "type": "publication",
+   "country": "GB",
+   "location": "Edinburgh / Glasgow",
+   "covers": "Scottish-focused culture magazine; music reviews, Scottish new music round-ups",
+   "website": "https://www.theskinny.co.uk",
+   "reach": "regional",
+   "reach_basis": "Free monthly print + web across Scotland (North office closed)",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://www.theskinny.co.uk/about/contact",
+   "submission_notes": "No dedicated music-submission guidance; pitches to the relevant section editor. Editors freelance and may not reply. Mainly monthly so can't cover everything. Restrictions: Scottish focus",
+   "contacts": [
+    {
+     "name": "Tallah Brash",
+     "role": "Music Editor",
+     "email": "tallah@theskinny.co.uk",
+     "source_url": "https://www.theskinny.co.uk/about/contact"
+    }
+   ],
+   "source_urls": [
+    "https://www.theskinny.co.uk/about/contact",
+    "https://www.theskinny.co.uk/music"
+   ],
+   "confidence": "verified",
+   "notes": "Relevant mainly if touring Scotland.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Backseat Mafia",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK / Australia",
+   "covers": "Indie, alt, electronic, film; premieres, reviews, live (heavy Sydney/Melbourne coverage alongside UK)",
+   "website": "https://www.backseatmafia.com",
+   "reach": "niche",
+   "reach_basis": "Independent web magazine with UK and Australian writers",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.backseatmafia.com/about-contact/",
+   "submission_notes": "Contact form (no email printed). Guidance: succinct pitches; premieres/exclusives preferred; upcoming releases only; include link plus press kit (bio, socials, quote, photos). No AI-generated music. No paid posts.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.backseatmafia.com/about-contact/",
+    "https://www.backseatmafia.com/"
+   ],
+   "confidence": "verified",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Gigslutz",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK",
+   "covers": "Indie/guitar new music, live reviews; runs 'This Feeling Track of the Day'",
+   "website": "https://www.gigslutz.co.uk",
+   "reach": "niche",
+   "reach_basis": "Independent UK web zine, indie/Brit-guitar leaning",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "beckygigslutz@gmail.com",
+   "submission_url": "https://www.gigslutz.co.uk/contact/",
+   "submission_notes": "Contact page: 'Talk to Becky for everything new-music orientated' (singles, premieres, songs of the week, band features). Album/EP reviews to editor Steven Aston. Reads everything, may not reply quickly.",
+   "contacts": [
+    {
+     "name": "Becky Rogers",
+     "role": "Deputy Editor (new music)",
+     "email": "beckygigslutz@gmail.com",
+     "source_url": "https://www.gigslutz.co.uk/contact/"
+    },
+    {
+     "name": "Steven Aston",
+     "role": "Editor (EP/album reviews, live)",
+     "email": "stevegigslutz@gmail.com",
+     "source_url": "https://www.gigslutz.co.uk/contact/"
+    },
+    {
+     "name": "Laviea Thomas",
+     "role": "Features Editor",
+     "email": "lavgigslutz@gmail.com",
+     "source_url": "https://www.gigslutz.co.uk/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://www.gigslutz.co.uk/contact/",
+    "https://www.gigslutz.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Good Brit-pop/indie fit. Note: page's mailto for Steve points to a different address than printed; use printed one.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Live4ever",
+   "type": "blog",
+   "country": "GB",
+   "location": "Leeds / New York",
+   "covers": "Brit-pop/indie-rock leaning music news, reviews, interviews",
+   "website": "https://www.live4ever.uk.com",
+   "reach": "niche",
+   "reach_basis": "Long-running indie/Britpop-oriented web site",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "davesmith@live4ever.uk.com",
+   "submission_url": "https://www.live4ever.uk.com/about-us/",
+   "submission_notes": "About page: artist submissions to editor David Smith.",
+   "contacts": [
+    {
+     "name": "David Smith",
+     "role": "Editor",
+     "email": "davesmith@live4ever.uk.com",
+     "source_url": "https://www.live4ever.uk.com/about-us/"
+    }
+   ],
+   "source_urls": [
+    "https://www.live4ever.uk.com/about-us/",
+    "https://www.live4ever.uk.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Company registered in Delaware, US with offices in NYC and Leeds; UK-focused coverage. Brit-pop angle fits.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Indie Is Not A Genre",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK (not stated on site)",
+   "covers": "Indie/alt new bands from UK, Ireland, Australia, Canada, Scandinavia",
+   "website": "https://www.indieisnotagenre.com",
+   "reach": "niche",
+   "reach_basis": "New-indie blog since 2010; ~30% UK / 30% US visitors per its submit page",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://www.indieisnotagenre.com/submit/",
+   "submission_notes": "SubmitHub only. Unreleased songs only; submit at least a week before release; include press release/bio; SoundCloud links preferred (Hype Machine).",
+   "contacts": [],
+   "source_urls": [
+    "https://www.indieisnotagenre.com/submit/",
+    "https://www.indieisnotagenre.com/"
+   ],
+   "confidence": "likely",
+   "notes": "Country inferred (UK-centric coverage); site does not state base. info@ address on page is for mailing list/other enquiries.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Mystic Sons",
+   "type": "blog",
+   "country": "GB",
+   "location": "London (Hackney)",
+   "covers": "Indie, electronic, psychedelic new music",
+   "website": "https://www.mysticsons.com",
+   "reach": "niche",
+   "reach_basis": "London new-music blog",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://www.mysticsons.com/contact",
+   "submission_notes": "Site served bot-verification page; not bypassed. Secondary source (Neon Music) says free email to editor, or SubmitHub/Groover; links only.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.mysticsons.com/contact",
+    "https://neonmusic.co.uk/uk-music-publications-accepting-submissions"
+   ],
+   "confidence": "unverified",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Neon Music",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK",
+   "covers": "Genre-open: indie, alternative, pop, hip-hop, electronic; reviews, song meanings, news",
+   "website": "https://neonmusic.co.uk",
+   "reach": "niche",
+   "reach_basis": "UK web music site",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "submithub",
+   "submission_email": null,
+   "submission_url": "https://neonmusic.co.uk/submit-music",
+   "submission_notes": "Paid 'Neon Direct' via SubmitHub: $4 yes/no, $10 written feedback, $20 EP pitch; payment buys a listen, not coverage. Also on MusoSoup/SubmitHub. Restrictions: Accepts artists from outside UK",
+   "contacts": [],
+   "source_urls": [
+    "https://neonmusic.co.uk/submit-music",
+    "https://neonmusic.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Paid route; lower editorial value.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "A&R Factory",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK (not stated)",
+   "covers": "Independent/unsigned artists across genres",
+   "website": "https://www.anrfactory.com",
+   "reach": "niche",
+   "reach_basis": "High-volume unsigned-artist review blog",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.anrfactory.com/submit-demo/",
+   "submission_notes": "Form: free editorial consideration (no guarantee), or paid £20 review/feature in 7-14 days, £30 'premium donation' with social promotion.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.anrfactory.com/submit-music/",
+    "https://www.anrfactory.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Largely pay-for-coverage; low credibility value. Use free tier only if at all.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Silent Radio",
+   "type": "blog",
+   "country": "GB",
+   "location": "UK (not stated)",
+   "covers": "Album/EP reviews, live reviews, gig guide, interviews",
+   "website": "https://www.silentradio.co.uk",
+   "reach": "niche",
+   "reach_basis": "Small independent UK music site",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": "https://www.silentradio.co.uk/about/contact-music-submissions/",
+   "submission_notes": "'No longer accepting demos'; no single reviews, news, playlists or paid content.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.silentradio.co.uk/about/contact-music-submissions/",
+    "https://www.silentradio.co.uk/"
+   ],
+   "confidence": "verified",
+   "notes": "Only relevant for album reviews / live reviews if touring UK.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "York Calling",
+   "type": "blog",
+   "country": "GB",
+   "location": "York",
+   "covers": "Music and arts in York and beyond",
+   "website": "https://www.yorkcalling.co.uk",
+   "reach": "local",
+   "reach_basis": "York-focused music blog",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "no",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": "https://www.yorkcalling.co.uk/contact/",
+   "submission_notes": "States it no longer accepts unsolicited new music submissions. Restrictions: Local focus",
+   "contacts": [],
+   "source_urls": [
+    "https://www.yorkcalling.co.uk/contact/"
+   ],
+   "confidence": "verified",
+   "notes": "Exclude from outreach.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Getintothis",
+   "type": "blog",
+   "country": "GB",
+   "location": "Liverpool",
+   "covers": "Liverpool/Merseyside music plus UK/international",
+   "website": "https://www.getintothis.co.uk",
+   "reach": "regional",
+   "reach_basis": "Liverpool music site",
+   "active": "unclear",
+   "last_activity_seen": "2020-06",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://www.getintothis.co.uk/contact-details/",
+   "submission_notes": "Contact page has a 'New music and news' address (Cloudflare-obfuscated, not recorded). Homepage as fetched showed newest posts dated June 2020 plus injected spam link. Restrictions: Liverpool focus",
+   "contacts": [],
+   "source_urls": [
+    "https://www.getintothis.co.uk/contact-details/",
+    "https://www.getintothis.co.uk/"
+   ],
+   "confidence": "likely",
+   "notes": "Possibly dormant or stale cache; low priority.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "NARC.",
+   "type": "publication",
+   "country": "GB",
+   "location": "Newcastle upon Tyne",
+   "covers": "North East England music and arts; print magazine and website",
+   "website": "https://narcmagazine.com",
+   "reach": "regional",
+   "reach_basis": "Free monthly North East print magazine",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://narcmagazine.com/contact/",
+   "submission_notes": "Contact page returned empty to fetcher. Search snippet says contact page references submission guidelines and an email (redacted). Older print issues list other addresses; not recorded. Restrictions: North East focus",
+   "contacts": [],
+   "source_urls": [
+    "https://narcmagazine.com/contact/"
+   ],
+   "confidence": "unverified",
+   "notes": "Regional; only relevant with a Newcastle date. Issuu shows issues to at least July 2025.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Circuit Sweet",
+   "type": "blog",
+   "country": "GB",
+   "location": "Midlands",
+   "covers": "Alternative, rock, indie; Midlands live and new music",
+   "website": "https://circuitsweet.co.uk",
+   "reach": "regional",
+   "reach_basis": "Midlands-based music blog",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://circuitsweet.co.uk/contact/",
+   "submission_notes": "Site returned empty content to fetcher. Secondary source says press releases to contact-page address or form.",
+   "contacts": [],
+   "source_urls": [
+    "https://circuitsweet.co.uk/contact/",
+    "https://neonmusic.co.uk/uk-music-publications-accepting-submissions"
+   ],
+   "confidence": "unverified",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "London In Stereo",
+   "type": "publication",
+   "country": "GB",
+   "location": "London",
+   "covers": "London new-band gigs and releases; free monthly print paper",
+   "website": "https://www.londoninstereo.com",
+   "reach": "local",
+   "reach_basis": "London-focused free paper/web for new bands",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "Domain failed DNS resolution during check (EAI_AGAIN) on repeated tries; nothing verified. Restrictions: London gig focus",
+   "contacts": [],
+   "source_urls": [
+    "https://www.londoninstereo.com/"
+   ],
+   "confidence": "unverified",
+   "notes": "May be defunct or temporarily down. Relevant only with London shows.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "This Feeling",
+   "type": "other",
+   "country": "GB",
+   "location": "UK (London and touring)",
+   "covers": "Indie/guitar new bands: club nights, gigs, TF Records, Track of the Day (via Gigslutz)",
+   "website": "https://www.thisfeeling.co.uk",
+   "reach": "niche",
+   "reach_basis": "Long-running UK new-guitar-band promoter (20 years)",
+   "active": "yes",
+   "last_activity_seen": "2026-10",
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.thisfeeling.co.uk/applytoplay/",
+   "submission_notes": "'Apply to Play' via Google Form; eligibility and fees not stated. Separate Bridlington-only scheme. Restrictions: Practical only for acts able to play UK shows",
+   "contacts": [],
+   "source_urls": [
+    "https://www.thisfeeling.co.uk/",
+    "https://www.thisfeeling.co.uk/applytoplay/"
+   ],
+   "confidence": "verified",
+   "notes": "Promoter not press, but its Track of the Day runs on Gigslutz. Brit-pop/indie fit.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "BBC Radio 6 Music",
+   "type": "radio",
+   "country": "GB",
+   "location": "Salford / London",
+   "covers": "Alternative, indie, post-punk, art-rock; New Music Fix and specialist shows",
+   "website": "https://www.bbc.co.uk/6music",
+   "reach": "radio",
+   "reach_basis": "National BBC digital station; top UK alt-music radio",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "pr_only",
+   "submission_method": "none",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "bbc.co.uk could not be fetched in this session. Secondary sources: no general submission route; presenters/producers reached via pluggers; independent artists via BBC Introducing. Tom Ravenscroft reported to have left New Music Fix Daily in 2025 (unverified). A new 6 Music extension stream was planned for 2026.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.musicweek.com/public_html/index.php/media/read/6-music-to-uncover-more-emerging-talent-as-new-schedule-is-revealed/087699"
+   ],
+   "confidence": "unverified",
+   "notes": "Use a radio plugger or an Introducing route; verify current presenters manually.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "BBC Music Introducing (UK uploader)",
+   "type": "radio",
+   "country": "GB",
+   "location": "UK-wide (local BBC stations)",
+   "covers": "Unsigned/self-released UK artists, all genres; feeds local Introducing shows, 6 Music/Radio 1 Introducing",
+   "website": "https://www.bbc.co.uk/introducing/uploader",
+   "reach": "radio",
+   "reach_basis": "BBC national new-artist scheme",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "form",
+   "submission_email": null,
+   "submission_url": "https://www.bbc.co.uk/introducing/uploader",
+   "submission_notes": "bbc.co.uk could not be fetched. Secondary source: free uploader routed by UK postcode, 2 tracks every 30 days. Restrictions: Requires UK residence/postcode. Boston-based band likely ineligible unless a member is genuinely UK-resident. BBC Introducing in America (via College Radio Foundation, collegeradio.org/introducing) is US-only and its FAQ said only Tennessee submissions accepted, so not usable from Massachusetts currently.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.collegeradio.org/introducing/introducing-faq/",
+    "https://neonmusic.co.uk/uk-music-publications-accepting-submissions"
+   ],
+   "confidence": "unverified",
+   "notes": "Fresh On The Net is the indirect route to Tom Robinson's Introducing Mixtape.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Radio X - X-Posure with John Kennedy",
+   "type": "radio",
+   "country": "GB",
+   "location": "London (Global)",
+   "covers": "New indie/alt/guitar music; sessions, interviews; X-Posure Daily podcast",
+   "website": "https://www.radiox.co.uk/radio/shows-presenters/xposure/",
+   "reach": "radio",
+   "reach_basis": "National UK commercial station; long-running new-music show",
+   "active": "yes",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://www.radiox.co.uk/radio/shows-presenters/xposure/",
+   "submission_notes": "Show page offers text (83936), Instagram @RadioX and a 'Contact John' form; no stated music-submission route or email. Airs Fri & Sat 11pm-2am.",
+   "contacts": [
+    {
+     "name": "John Kennedy",
+     "role": "Presenter",
+     "email": null,
+     "source_url": "https://www.radiox.co.uk/radio/shows-presenters/xposure/"
+    }
+   ],
+   "source_urls": [
+    "https://www.radiox.co.uk/radio/shows-presenters/xposure/"
+   ],
+   "confidence": "verified",
+   "notes": "Typically reached via pluggers; contact form is a possible low-odds route.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Amazing Radio",
+   "type": "radio",
+   "country": "GB",
+   "location": "UK (Newcastle/London)",
+   "covers": "Exclusively new/emerging artists, indie and alt focus",
+   "website": "https://amazingradio.com",
+   "reach": "radio",
+   "reach_basis": "UK digital station dedicated to new music",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://amazingradio.com/connect/signup",
+   "submission_notes": "Site is a JS app; fetcher got only the title, so nothing verified. Search snippets/secondary sources: artists create an account and upload tracks (first track free per US FAQ; paid upgrade for more); contact page reportedly refuses MP3/WAV attachments from PRs.",
+   "contacts": [],
+   "source_urls": [
+    "https://amazingradio.com/connect/signup",
+    "https://amazingradio.com/contact",
+    "https://neonmusic.co.uk/uk-music-publications-accepting-submissions"
+   ],
+   "confidence": "unverified",
+   "notes": "Worth checking manually; an Amazing Radio US arm exists (amazingradio.us) which may suit a Boston band too.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Soho Radio",
+   "type": "radio",
+   "country": "GB",
+   "location": "London (Soho)",
+   "covers": "Independent community/online station; eclectic specialist shows incl. indie and alt",
+   "website": "https://sohoradio.com",
+   "reach": "radio",
+   "reach_basis": "London independent online station",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "music@sohoradiolondon.com",
+   "submission_url": "https://sohoradio.com/contact",
+   "submission_notes": "Contact page lists music@sohoradiolondon.com for music submissions; hello@sohoradiolondon.com for general.",
+   "contacts": [],
+   "source_urls": [
+    "https://sohoradio.com/contact"
+   ],
+   "confidence": "verified",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Totally Wired Radio",
+   "type": "radio",
+   "country": "GB",
+   "location": "London (Acid Jazz label)",
+   "covers": "Progressive/left-field specialist shows incl. punk, jazz, soul, reggae, indie",
+   "website": "https://www.totallywiredradio.com",
+   "reach": "radio",
+   "reach_basis": "Independent internet station launched 2019 by Acid Jazz with Fred Perry",
+   "active": "yes",
+   "last_activity_seen": "2026",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://www.totallywiredradio.com/about",
+   "submission_notes": "About page has a 'Music Submissions' email contact but address is obfuscated (not recorded). 2026 fundraiser running.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.totallywiredradio.com/about",
+    "https://www.totallywiredradio.com/"
+   ],
+   "confidence": "likely",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Radio Wigwam",
+   "type": "radio",
+   "country": "GB",
+   "location": "UK",
+   "covers": "Unsigned/independent artists, all genres; artist-profile platform with radio plays",
+   "website": "https://radiowigwam.co.uk",
+   "reach": "radio",
+   "reach_basis": "UK online station/platform for independent artists",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "yes",
+   "submission_method": "other",
+   "submission_email": null,
+   "submission_url": "https://radiowigwam.co.uk/",
+   "submission_notes": "Site served bot-verification page; not bypassed. Secondary source: free artist profile (one submission a month) or paid tiers.",
+   "contacts": [],
+   "source_urls": [
+    "https://neonmusic.co.uk/uk-music-publications-accepting-submissions"
+   ],
+   "confidence": "unverified",
+   "notes": "",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Hot Press",
+   "type": "publication",
+   "country": "IE",
+   "location": "Dublin",
+   "covers": "Irish and international music, rock/indie; 'New Irish Songs to Hear This Week'",
+   "website": "https://www.hotpress.com",
+   "reach": "national",
+   "reach_basis": "Ireland's long-running national music magazine (print + web)",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://www.hotpress.com/contact-us",
+   "submission_notes": "Contact page gives Dublin address, phone and an obfuscated general email (decodes to info@hotpress.ie; not shown as plain text). No music submission process or named editors.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.hotpress.com/contact-us",
+    "https://www.hotpress.com/"
+   ],
+   "confidence": "likely",
+   "notes": "New-music features are mostly Irish acts; international indie covered via news/reviews, usually PR-led.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "Nialler9",
+   "type": "blog",
+   "country": "IE",
+   "location": "Dublin",
+   "covers": "Irish and international indie, electronic, alt; new music features, gig guide",
+   "website": "https://nialler9.com",
+   "reach": "national",
+   "reach_basis": "Self-described 'Ireland's longest-running independent music publication'",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": "https://nialler9.com/contact/",
+   "submission_notes": "Contact page has a 'promos' address (track streams, premieres, releases) and a separate Irish-artists address; addresses Cloudflare-obfuscated (not recorded). Tips: send 1 month to 6 weeks before release; streaming links (download optional), no attachments, no designed PDF press kits; don't follow up. Restrictions: General promo inbox not limited to Irish artists",
+   "contacts": [
+    {
+     "name": "Niall Byrne",
+     "role": "Founder / editor",
+     "email": null,
+     "source_url": "https://nialler9.com/contact/"
+    }
+   ],
+   "source_urls": [
+    "https://nialler9.com/contact/",
+    "https://nialler9.com/"
+   ],
+   "confidence": "verified",
+   "notes": "Good fit. Open contact page in browser to copy the promos address.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "The Thin Air",
+   "type": "publication",
+   "country": "IE",
+   "location": "Belfast / Dublin",
+   "covers": "Irish (all-island) and international alt/indie music and culture; print magazine",
+   "website": "https://thethinair.net",
+   "reach": "national",
+   "reach_basis": "All-Ireland music/culture site and free print magazine since 2013",
+   "active": "yes",
+   "last_activity_seen": "2026-11",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "thethinair.net returned HTTP 403 to the fetcher. Search snippets indicate a general info@ address and editor emails (Brian Coney, Loreana Rushe, Stevie Lennox) on the site's contact pages; not verified on a fetched page so emails not recorded.",
+   "contacts": [
+    {
+     "name": "Brian Coney",
+     "role": "Editor (per search snippet)",
+     "email": null,
+     "source_url": "https://thethinair.net/?p=1825"
+    },
+    {
+     "name": "Loreana Rushe",
+     "role": "Editor (per search snippet)",
+     "email": null,
+     "source_url": "https://thethinair.net/?p=1825"
+    },
+    {
+     "name": "Stevie Lennox",
+     "role": "Editor (per search snippet)",
+     "email": null,
+     "source_url": "https://thethinair.net/?p=1825"
+    }
+   ],
+   "source_urls": [
+    "https://linktr.ee/thethinair",
+    "https://thethinair.net/?p=1825"
+   ],
+   "confidence": "unverified",
+   "notes": "Activity confirmed via official Linktree links to Nov 2026 articles.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "District Magazine",
+   "type": "publication",
+   "country": "IE",
+   "location": "Dublin",
+   "covers": "Irish music, art, film, food, counter-culture",
+   "website": "https://districtmagazine.ie",
+   "reach": "niche",
+   "reach_basis": "Irish youth culture web magazine",
+   "active": "yes",
+   "last_activity_seen": "2026-12",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "editor@districtmagazine.ie",
+   "submission_url": "https://districtmagazine.ie/",
+   "submission_notes": "Homepage: editor@districtmagazine.ie for music, food and film/TV content submissions; submissions@ for stories/artwork/photography. Restrictions: Irish-scene focus",
+   "contacts": [],
+   "source_urls": [
+    "https://districtmagazine.ie/"
+   ],
+   "confidence": "verified",
+   "notes": "Better fit if playing Ireland; heavy fashion/culture mix.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "GoldenPlec",
+   "type": "publication",
+   "country": "IE",
+   "location": "Dublin",
+   "covers": "Irish and international music; reviews, live, new music",
+   "website": "https://www.goldenplec.com",
+   "reach": "national",
+   "reach_basis": "Major Irish independent music web site",
+   "active": "unclear",
+   "last_activity_seen": null,
+   "accepts_submissions": "unclear",
+   "submission_method": null,
+   "submission_email": null,
+   "submission_url": null,
+   "submission_notes": "goldenplec.com returned HTTP 403 to the fetcher; nothing verified.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.goldenplec.com/contact-us/"
+   ],
+   "confidence": "unverified",
+   "notes": "Re-check manually.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "RTÉ 2FM - The Alternative with Dan Hegarty",
+   "type": "radio",
+   "country": "IE",
+   "location": "Dublin (RTÉ)",
+   "covers": "Alternative/indie new music, Irish and international",
+   "website": "https://www.rte.ie/radio/2fm/dan-hegarty-the-alternative/",
+   "reach": "radio",
+   "reach_basis": "Irish national public broadcaster; key Irish alt-music show",
+   "active": "yes",
+   "last_activity_seen": "2026-05",
+   "accepts_submissions": "unclear",
+   "submission_method": "email",
+   "submission_email": "dan@rte.ie",
+   "submission_url": "https://www.rte.ie/radio/2fm/dan-hegarty-the-alternative/",
+   "submission_notes": "Archive page prints contact email dan@rte.ie (plus text 51552, WhatsApp). Not explicitly stated as a music-submission address. Page points to a newer '2FM Alternative with Dan Hegarty' page. RTÉ press-pack listings show episodes into May 2026 (Mon-Thu 11pm).",
+   "contacts": [
+    {
+     "name": "Dan Hegarty",
+     "role": "Presenter",
+     "email": "dan@rte.ie",
+     "source_url": "https://www.rte.ie/radio/2fm/dan-hegarty-the-alternative/"
+    }
+   ],
+   "source_urls": [
+    "https://www.rte.ie/radio/2fm/dan-hegarty-the-alternative/",
+    "https://presspack.rte.ie/2026/05/19/dan-hegarty-the-alternative-548/"
+   ],
+   "confidence": "likely",
+   "notes": "Best Irish radio fit for post-punk/art-rock.",
+   "region": "uk_ie"
+  },
+  {
+   "kind": "press",
+   "outlet": "RTÉ 2FM Grass Roots (The New Music Show)",
+   "type": "radio",
+   "country": "IE",
+   "location": "Dublin (RTÉ)",
+   "covers": "Brand-new emerging artists",
+   "website": "https://www.rte.ie/radio/2fm/news/1435868-2fm-grass-roots-with-beta-de-silva",
+   "reach": "radio",
+   "reach_basis": "Irish national public broadcaster new-artist strand",
+   "active": "unclear",
+   "last_activity_seen": "2024-03",
+   "accepts_submissions": "yes",
+   "submission_method": "email",
+   "submission_email": "2fmgrassroots@rte.ie",
+   "submission_url": "https://www.rte.ie/radio/2fm/news/1435868-2fm-grass-roots-with-beta-de-silva",
+   "submission_notes": "Email MP3 (not WAV) with short bio (name, where from, description, influences); WAV requested if selected. Restrictions: Project under 2 years old, unsigned, <1,000 monthly Spotify plays, no major support slots, no extensive media profile. Viruette (active since 2022, Clash coverage) almost certainly ineligible.",
+   "contacts": [],
+   "source_urls": [
+    "https://www.rte.ie/radio/2fm/news/1435868-2fm-grass-roots-with-beta-de-silva"
+   ],
+   "confidence": "verified",
+   "notes": "Page dated 25 Mar 2024; current status unknown. Listed for completeness; not recommended.",
+   "region": "uk_ie"
   }
  ]
 }

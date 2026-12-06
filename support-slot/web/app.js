@@ -42,7 +42,8 @@ function shell() {
       <a class="brand mobile-only" href="#/dashboard"><img src="/icons/icon-192.png" alt=""><span>Support Slot<span class="sub">Viruette</span></span></a>
       <span class="spacer"></span>
       <button class="btn-ghost" data-global="search" aria-label="Search">⌕ <span class="small">Search</span></button>
-      <button class="btn-ghost" data-global="submit" title="Paste an Instagram post or upload a poster">＋ <span class="small">Post / poster</span></button>
+      <button class="btn-ghost" data-global="addgig" title="Import a gig from a link, a pasted description, or type one in">＋ <span class="small">Add gig</span></button>
+      <button class="btn-ghost" data-global="submit" title="Paste an Instagram post or upload a poster">◫ <span class="small">Post / poster</span></button>
     </header>
     <main class="main" id="view"></main>
     <nav class="tabbar" aria-label="Primary">
@@ -55,6 +56,7 @@ function shell() {
     if (g.dataset.global === 'more') moreSheet();
     if (g.dataset.global === 'search') searchSheet();
     if (g.dataset.global === 'submit') import('./views/event.js').then(m => m.submissionSheet());
+    if (g.dataset.global === 'addgig') import('./views/addgig.js').then(m => m.addGigSheet());
   });
 }
 

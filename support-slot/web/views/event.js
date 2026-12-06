@@ -54,7 +54,7 @@ export async function render(el, { arg, query }) {
 
       <section class="panel"><h3>Instagram &amp; poster evidence</h3>
         <p class="small muted">Paste a venue, promoter or artist post (link + caption) or upload a poster. The lineup is read for you, and nothing is applied until you confirm it.</p>
-        <button data-submit>＋ Add post or poster</button>
+        <div class="row"><button data-submit>＋ Add post or poster</button><label class="btn btn-ghost" style="margin:0;cursor:pointer">🖼 ${d.image ? 'Replace' : 'Upload'} gig artwork<input type="file" accept="image/*" data-artwork hidden></label></div>
         ${d.submissions.length ? `<ul class="clean" style="margin-top:.6rem">${d.submissions.map(x => `<li class="src">${x.url ? `<a href="${attr(x.url)}" target="_blank" rel="noopener">${esc(x.kind.replace('_', ' '))}</a>` : esc(x.kind)} · ${esc(x.status)} · ${esc(ago(x.created_at))}${x.parsed?.extra_mentions?.length ? `<br><span class="loc-unknown small">Tags not on listing: @${x.parsed.extra_mentions.map(esc).join(', @')}</span>` : ''}${x.status === 'pending' ? ` · <a href="#" data-review-sub="${x.id}">review</a>` : ''}</li>`).join('')}</ul>` : ''}
       </section>
 
@@ -146,6 +146,7 @@ export async function render(el, { arg, query }) {
   };
   el.querySelector('[data-clear-override]').onclick = () => act(() => api(`/events/${id}`, { method: 'PATCH', body: { override: { eligibility: null, lineup_status: null, bill_type: null, support_tba: null, reason: null, category: null } } }), 'Overrides cleared');
   el.querySelector('[data-submit]').onclick = () => submissionSheet({ eventId: id, onDone: reload });
+  el.querySelector('[data-artwork]')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await api(`/events/${id}/artwork`, { method: 'PATCH', body: { artwork: await prepareImage(f) } }); toast('Artwork saved'); reload(); } catch (err) { fail(err); } });
   el.querySelectorAll('[data-review-sub]').forEach(a => a.onclick = async e => { e.preventDefault(); const subs = await api('/submissions'); const sub = subs.find(x => x.id === +a.dataset.reviewSub); confirmSubmission(sub, id, reload); });
   el.querySelector('[data-pipeline]').onchange = e => act(() => api(`/events/${id}`, { method: 'PATCH', body: e.target.value === 'dismissed' ? { dismissed: true } : { pipeline: e.target.value, dismissed: false } }), 'Stage updated');
   el.querySelectorAll('[data-outreach]').forEach(row => {

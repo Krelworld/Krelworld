@@ -13,6 +13,7 @@ import { findOrCreateArtist, refreshLocality, researchArtist, researchConfidence
 import { logChange } from './events.js';
 import { sourceHealth, MANUAL_SOURCES, ADAPTERS } from './sources/index.js';
 import { applySubmission, acceptSubmission } from './instagram.js';
+import { previewFromUrl, previewFromText, saveManualGig } from './importer.js';
 import { aiEnabled, researchRepresentation } from './ai.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
 
@@ -687,21 +688,42 @@ route('GET', '/api/refresh', () => ({ running: isRunning(), last: getSetting('la
 route('POST', '/api/research-queue', async ({ body }) => { const n = await researchQueue(body.budget || 20); evaluateAll(); return { ok: true, researched: n }; });
 
 // ---------------------------------------------------------------------------------------------
+// Manual gigs: import from a link, paste a description, or type one in. Previews save nothing.
+
+const wrapImport = async fn => { try { return await fn(); } catch (e) { if (e.status) throw new HttpError(e.status, e.message); if (e.name === 'BlockedError') throw new HttpError(422, `That site can't be read automatically (${e.message}). Paste the description instead.`); throw new HttpError(422, `Couldn't read that page: ${e.message}`); } };
+route('POST', '/api/import/url', ({ body }) => wrapImport(() => previewFromUrl(body.url)));
+route('POST', '/api/import/text', ({ body }) => { if (!body.text?.trim()) throw new HttpError(400, 'Paste the event description'); return { method: 'pasted text', candidates: [previewFromText(body.text)] }; });
+route('POST', '/api/gigs', ({ body }) => {
+  const g = { ...body };
+  if (body.artwork?.data) g.image = saveUpload(body.artwork).url;
+  const r = wrapSync(() => saveManualGig(g));
+  resetScoringCache(); evaluate(r.event_id);
+  return { ok: true, ...r };
+});
+route('PATCH', '/api/events/:id/artwork', ({ params, body }) => {
+  const id = +params.id; need(get('SELECT id FROM events WHERE id = ?', id));
+  if (!body.artwork?.data) throw new HttpError(400, 'Choose an image');
+  const img = saveUpload(body.artwork); update('events', id, { image: img.url, updated_at: now() }); logChange(id, 'manual', 'Artwork uploaded by you');
+  return { ok: true, image: img.url };
+});
+function wrapSync(fn) { try { return fn(); } catch (e) { if (e.status) throw new HttpError(e.status, e.message); throw e; } }
+
+// ---------------------------------------------------------------------------------------------
 // Instagram / poster submissions
 
 const UPLOADS = path.join(DATA_DIR, 'uploads');
+function saveUpload(img) {
+  const mt = String(img.mediaType || '');
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(mt)) throw new HttpError(400, 'Upload a PNG, JPEG, WebP or GIF image');
+  const buf = Buffer.from(img.data, 'base64');
+  if (buf.length > 8 * 1024 * 1024) throw new HttpError(413, 'Image too large (8 MB max)');
+  fs.mkdirSync(UPLOADS, { recursive: true });
+  const name = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${mt.split('/')[1].replace('jpeg', 'jpg')}`;
+  fs.writeFileSync(path.join(UPLOADS, name), buf);
+  return { path: name, mediaType: mt, data: img.data, url: `/uploads/${name}` };
+}
 route('POST', '/api/submissions', async ({ body }) => {
-  let image = null;
-  if (body.image?.data) {
-    const mt = String(body.image.mediaType || '');
-    if (!/^image\/(png|jpeg|webp|gif)$/.test(mt)) throw new HttpError(400, 'Upload a PNG, JPEG, WebP or GIF image');
-    const buf = Buffer.from(body.image.data, 'base64');
-    if (buf.length > 8 * 1024 * 1024) throw new HttpError(413, 'Image too large (8 MB max)');
-    fs.mkdirSync(UPLOADS, { recursive: true });
-    const name = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${mt.split('/')[1].replace('jpeg', 'jpg')}`;
-    fs.writeFileSync(path.join(UPLOADS, name), buf);
-    image = { path: name, mediaType: mt, data: body.image.data };
-  }
+  const image = body.image?.data ? saveUpload(body.image) : null;
   const url = body.url ? String(body.url).trim() : null;
   if (url && !/^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\//i.test(url) && body.kind === 'instagram_post') throw new HttpError(400, 'That does not look like an Instagram post link');
   if (!url && !body.text && !image) throw new HttpError(400, 'Paste a post link with its caption, some text, or upload a poster');

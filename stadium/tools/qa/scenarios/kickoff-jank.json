@@ -46,9 +46,19 @@
    "js": "window.__gaps=[]; let last=performance.now(); const f=(t)=>{ const g=t-last; last=t; if(g>34) window.__gaps.push([Math.round(sc.s.tick/60*10)/10, Math.round(g), sc.s.match?sc.s.match.phase:'-']); requestAnimationFrame(f); }; requestAnimationFrame(f); return 'rec on, tick '+(sc.s.tick/60).toFixed(1)+' phase '+(sc.s.match&&sc.s.match.phase)"
   },
   {
+   "do": "profile",
+   "s": 8,
+   "name": "pre"
+  },
+  {
    "do": "until",
    "event": "fb_period_start",
    "max": 200
+  },
+  {
+   "do": "profile",
+   "s": 8,
+   "name": "live"
   },
   {
    "do": "shot"

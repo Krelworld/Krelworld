@@ -181,6 +181,20 @@ function serve(dir) {
     prevSeen = curSeen; curSeen = seen;
     if (st.do === "wait") await run(st.s * 1000);
     else if (st.do === "speed") await setSpeed(st.n);
+    else if (st.do === "profile") {
+      // CPU profile for st.s seconds: the functions with the most time of their own, and the longest frames (Stage 4: the
+      // kick-off stutter). Written to profile.json and summarised in the log.
+      const cdp = await ctx.newCDPSession(p);
+      await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 200 }); await cdp.send("Profiler.start");
+      await run(st.s * 1000);
+      const { profile } = await cdp.send("Profiler.stop");
+      fs.writeFileSync(path.join(OUT, `profile${st.name ? "-" + st.name : ""}.json`), JSON.stringify(profile));
+      const self = new Map(), byId = new Map(profile.nodes.map((n) => [n.id, n]));
+      const dt = profile.timeDeltas; let i = 0;
+      for (const id of profile.samples) { const n = byId.get(id), f = n.callFrame, k = `${f.functionName || "(anon)"} ${(f.url || "").split("/").pop()}:${f.lineNumber + 1}`; self.set(k, (self.get(k) ?? 0) + (dt[i++] ?? 0) / 1000); }
+      const total = [...self.values()].reduce((a, b) => a + b, 0);
+      fs.appendFileSync(path.join(OUT, "steps.log"), `profile ${st.s}s: ` + [...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, ms]) => `${(ms / total * 100).toFixed(1)}% ${k}`).join(" | ") + "\n");
+    }
     else if (st.do === "shot") await shot(st.name ?? "shot");
     else if (st.do === "hold") { for (const k of st.keys) await p.keyboard.down(keys[k]); await run(st.s * 1000); for (const k of st.keys) await p.keyboard.up(keys[k]); }
     else if (st.do === "walk") {

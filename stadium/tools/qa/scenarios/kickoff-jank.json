@@ -1,0 +1,79 @@
+{
+ "name": "kickoff-jank",
+ "seed": "story-a",
+ "about": "Stage 4: frame gaps (>34 ms) from sitting down through the first ten seconds after kick-off, at 1x.",
+ "everyMs": 0,
+ "maxShots": 20,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "js": "sc.planAsked=true; sc.closeSheet(); window.__ev=[]; const t0=()=>sc.s.match?Math.round(sc.s.match.clock+(sc.s.match.period-1)*150):-1; sc.w.bus.on(e=>{ if(/^(story_|anarchy|fb_ref_killed|ref_replaced|fb_goal$|fb_match_end|ball_fired|fb_ball_exploded|fb_headstamp|killed)/.test(e.type)) window.__ev.push(t0()+'s '+e.type+(e.by&&sc.s.actors[e.by]?' by '+sc.s.actors[e.by].name:'')+(e.on&&sc.s.actors[e.on]?' on '+sc.s.actors[e.on].name:'')+(e.kind?' '+e.kind:'')); }); return 'hooked'"
+  },
+  {
+   "do": "eval",
+   "js": "sc.s.stadium.flags.koGo = sc.s.tick; window.__fast(Math.max(0, 470 - sc.s.tick / 60)); return 'to kick-off'",
+   "ms": 1500
+  },
+  {
+   "do": "tp",
+   "x": -3,
+   "y": 30.6,
+   "admit": true,
+   "settle": 6
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "option",
+   "match": "Sit down"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "return 'seated '+!!sc.pc.seated"
+  },
+  {
+   "do": "eval",
+   "js": "window.__gaps=[]; let last=performance.now(); const f=(t)=>{ const g=t-last; last=t; if(g>34) window.__gaps.push([Math.round(sc.s.tick/60*10)/10, Math.round(g), sc.s.match?sc.s.match.phase:'-']); requestAnimationFrame(f); }; requestAnimationFrame(f); return 'rec on, tick '+(sc.s.tick/60).toFixed(1)+' phase '+(sc.s.match&&sc.s.match.phase)"
+  },
+  {
+   "do": "until",
+   "event": "fb_period_start",
+   "max": 200
+  },
+  {
+   "do": "shot"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "shot"
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "return JSON.stringify(window.__gaps)"
+  }
+ ]
+}

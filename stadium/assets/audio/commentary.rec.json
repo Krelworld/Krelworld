@@ -855,6 +855,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_13gj7g2": {
+"heard": "Another head. He stamped another man's head flat.",
+"match": 0.99,
+"said": "Another head! He's stamped another man's head flat!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_13ieeud": {
 "heard": "They're walking off. The whole side's walking off in protest at the referee.",
 "match": 1.0,
@@ -1431,6 +1439,14 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
+"cm_167eeem": {
+"heard": "The referee's been butchered over a decision, a decision.",
+"match": 1.0,
+"said": "The referee's been butchered! Over a decision! A decision!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_167tir7": {
 "heard": "Um, the visitor's Katie's not what was registered.",
 "match": 0.93,
@@ -1886,14 +1902,6 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
-},
-"cm_17xgtqc": {
-"heard": "Another head stemmed flat.",
-"match": 0.91,
-"said": "Another head stamped flat.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
 },
 "cm_17xvqaz": {
 "heard": "There's a family in the front row. They've stayed.",
@@ -3407,14 +3415,6 @@
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
 },
-"cm_1cy8cyv": {
-"heard": "Stamping again on a head.",
-"match": 1.0,
-"said": "Stamping again. On a head.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
-},
 "cm_1cz0ejd": {
 "heard": "Face down in it, of all the places.",
 "match": 1.0,
@@ -4411,6 +4411,14 @@
 "heard": "He's knifed him in the back, Ken. In the back.",
 "match": 1.0,
 "said": "He's knifed him in the back, Ken! In the back!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
+"cm_1h3sv3b": {
+"heard": "He's jumping up and down on him, on his head. Oh, God.",
+"match": 1.0,
+"said": "He's jumping up and down on him! On his head! Oh, God!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"
@@ -10527,6 +10535,14 @@
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
 },
+"cm_6dkhkg": {
+"heard": "He's stamping on another head. There's nothing left of it, Ken, nothing.",
+"match": 1.0,
+"said": "He's stamping on another head! There's nothing left of it, Ken! Nothing!",
+"takes": 1,
+"voice": "AKvWoJqSJof60xDVs07I",
+"who": "A"
+},
 "cm_6e5hcd": {
 "heard": "They've killed the lion again, another lion.",
 "match": 1.0,
@@ -14094,14 +14110,6 @@
 "takes": 1,
 "voice": "fGIZlgPQ75MMlvQ6WxgY",
 "who": "B"
-},
-"cm_j8nwqc": {
-"heard": "He's jumping up and down on him.",
-"match": 1.0,
-"said": "He's jumping up and down on him.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
 },
 "cm_j9xlvd": {
 "heard": "Free burger, two for one if you're a center-half mid-match.",
@@ -18563,14 +18571,6 @@
 "heard": "Right, moving on.",
 "match": 1.0,
 "said": "Right. Moving on.",
-"takes": 1,
-"voice": "AKvWoJqSJof60xDVs07I",
-"who": "A"
-},
-"cm_zk79r5": {
-"heard": "The referee's been done in over a decision.",
-"match": 1.0,
-"said": "The referee's been done in! Over a decision!",
 "takes": 1,
 "voice": "AKvWoJqSJof60xDVs07I",
 "who": "A"

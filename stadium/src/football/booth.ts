@@ -64,7 +64,7 @@ const SUPERSEDES: Record<string, string[]> = {
   start_2: ["end_ht"], // (the second half under way stands for the half-time call still waiting behind a goal's)
   var_raid_dead: ["var_raid_run"], var_raid_end: ["var_raid_run"], ref_killed: ["ref_defied", "ref_defied_blade"], mascot_killed: ["mascot_attack"], riot_burst: ["riot_stamp"],
 };
-const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 5, 3: 8, 4: 10, 5: 16 };
+const TTL: Record<Rank, number> = { 0: 3, 1: 2.5, 2: 6, 3: 10, 4: 10, 5: 16 };
 /** If a key has nothing left unsaid, the nearest thing that will do. */
 const FALLBACK: Record<string, string> = {
   shoot_in_eng: "shoot_in", shoot_in_opp: "shoot_in", shoot_miss_eng: "shoot_miss", shoot_miss_opp: "shoot_miss", shoot_run: "shoot_miss",
@@ -95,7 +95,17 @@ const STORY_LINE = /^(pleas|mutiny|mutiny_done|burgers|burgers_go|flash|flash_ca
 const LIVING_REF = /\breferee\b|\bthe officials\b|\bmatch official\b|\bwhistle\b|\bnotebook\b|\bbooked\b|\bcard\b/i, ABOUT_REF = /^(script_rage|script_walkout|script_whistle|ref_|noref|stabbed_ref|bent_|two_refs|impostor|halt_impostor|goal_pending|foul_unjudged|nogoal|st_biased|var_raid|after_kill|ball_hit_grozz)/;
 const SUDDEN = /^(gibs|invader_shot|mutiny_done)(@|$)/;
 const AFTER_BIG = /^(goal_|pen_in_|og_|stabbed|stamp$|ref_stamp|ref_killed|ref_kills_player|kill_pitch|mascot_killed|gibs|mutiny_done|brains)/;
-const HEARD_LATELY = 90, BREATH = 0.35, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;
+/** At the same rank, a goal's call beats a killing's, a killing's beats a count, and a count beats the story's talk: the
+ *  goal was called seven seconds late over the couple, and the first referee's stabbing never at all, under the
+ *  manager's pleas. Critic, 6 Dec, round 2. A goal or a killing waiting also ends a story's exchange after the sentence
+ *  being said. */
+const GOALISH = /^(match_|goal_|og_|pen_in_)/;
+// (A killing is called before anything but a goal, whatever its rank: a man gutted under "VAR's having a look", and
+// never said himself. Film, 6 Dec, after round 2.)
+// (And something sudden, a blast or a shot man, before the story's other talk: the blast that took three men went
+// unsaid behind the mutiny's exchange and its replay. Film, after round 2.)
+const pri = (q: { key: string; rank: Rank }): number => (KILLING.test(q.key) ? 52 : SUDDEN.test(q.key) ? Math.max(q.rank * 10, 51) : q.rank * 10 + (GOALISH.test(q.key) ? 3 : /^down_/.test(q.key) ? 1 : 0));
+const HEARD_LATELY = 90, BREATH = 0.9, QUIET_BEFORE_ROUTINE = 2, LOAD_WAIT = 0.8, FILLER_AFTER = 16, FILLERS = 18, NEWS_AFTER = 13;
 
 interface Waiting extends Cue { at: number; until: number; again?: boolean }
 
@@ -204,7 +214,7 @@ export class Booth {
         // (And a lesser beat's reply still waiting goes too: "Listen to their manager" over the blast. Stage 4.)
         const base = (k: string) => k.replace(/@.*$/, ""), stale = (k: string) => STORY_LINE.test(k) && !STORY_BIG_LINE.test(k) && base(k) !== base(c.key);
         // (Never a goal's own call: the flash came with the first goal and the goal went unsaid. Critic, 6 Dec.)
-        this.queue = this.queue.filter((q) => (STORY_LINE.test(q.key) && !stale(q.key)) || /^(match_|goal_|og_|pen_in_)/.test(q.key));
+        this.queue = this.queue.filter((q) => (STORY_LINE.test(q.key) && !stale(q.key)) || GOALISH.test(q.key) || KILLING.test(q.key));
         if (this.loading && (!STORY_LINE.test(this.loading.cue.key) || stale(this.loading.cue.key))) { this.log.push({ key: this.loading.cue.key, rank: this.loading.cue.rank, at: this.loading.cue.at, dropped: "cut", obvious: obvious(this.loading.cue) }); this.loading = null; }
         // (Never mid-sentence: the line being said finishes, and its reply is not said. Owner, 6 Dec: "The commentators
         // don't get to finish their sentences half of the time.")
@@ -217,7 +227,7 @@ export class Booth {
           this.queue = this.queue.filter((q) => !STORY_LINE.test(q.key) || base(q.key) === base(c.key) || SUDDEN.test(q.key));
         }
       }
-    } else if (c.rank <= 4 && now - this.storyAt < STORY_HOLD) { this.log.push({ ...entry, dropped: "held" }); return; }
+    } else if (c.rank <= 4 && !KILLING.test(c.key) && now - this.storyAt < STORY_HOLD) { this.log.push({ ...entry, dropped: "held" }); return; }
     // (While the lot of them are leaving, each man going is not news: "He's just walked off. Nobody sent him." straight
     // after "They're all leaving the field!". Critic, 6 Dec.)
     if (c.key === "script_flee") this.fleeAt = now;
@@ -251,23 +261,30 @@ export class Booth {
   tick(now: number, live = false, news?: () => string[]): void {
     for (const q of this.queue) if (q.until < now) this.log.push({ key: q.key, rank: q.rank, at: q.at, dropped: "expired", obvious: obvious(q) });
     this.queue = this.queue.filter((q) => q.until >= now);
-    const top = this.queue.reduce<Waiting | null>((b, q) => (!b || q.rank > b.rank || (q.rank === b.rank && q.at < b.at) ? q : b), null);
+    const top = this.queue.reduce<Waiting | null>((b, q) => (!b || pri(q) > pri(b) || (pri(q) === pri(b) && q.at < b.at) ? q : b), null);
     const c = this.cur;
     if (c) {
       // (No sentence is cut any more, not even routine talk under a goal: it finishes, and its reply is dropped. The fade
       // still cut "lunge" and the news with two seconds of them left. Owner, 6 Dec: "The commentators don't get to finish
       // their sentences".)
-      if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3) {
+      // (And any incident waiting ends routine talk: a filler's reply held a booking and an injury past their time.)
+      if (top && ((top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3) || (top.rank >= 2 && c.cue.rank <= 1))) {
         // Something that matters, over something that does not: the sentence finishes, and nothing more of it is said.
         this.finishOnly(c);
         if (now >= c.ends) { this.cur = null; this.lastEnd = c.ends; }
       } else if (now >= c.ends) {
         // The next voice of the exchange, unless something more important is waiting to be said.
         // (A goal or a ruling waiting is always more important than a reply: the deciding kick's is never heard.)
-        const bigger = !!top && top.rank === 5 && top.rank > c.cue.rank, tagNext = c.utts[c.i + 1] && c.utts[c.i + 1].clip === this.tagClip;
+        const bigger = !!top && ((top.rank === 5 && top.rank > c.cue.rank) || ((GOALISH.test(top.key) || KILLING.test(top.key)) && STORY_LINE.test(c.cue.key) && pri(top) >= pri(c.cue)) ||
+          // (A fresh incident as big as this one: the reply waits no longer than the picture does. Pauses are longer
+          // now, and an injury expired behind a booking's reply.)
+          (top.rank >= 3 && c.cue.rank <= 3 && top.rank >= c.cue.rank && !STORY_LINE.test(c.cue.key)) ||
+          (SUDDEN.test(top.key) && STORY_LINE.test(c.cue.key) && top.at > c.cue.at && top.key.replace(/@.*$/, "") !== c.cue.key.replace(/@.*$/, ""))), tagNext = c.utts[c.i + 1] && c.utts[c.i + 1].clip === this.tagClip;
         // (The other voice comes in after a breath, the same voice after a longer one. Research, 6 Dec: a handoff 0.3
         // to 0.6 s; the same man at least 0.8 s.)
-        const gap = c.utts[c.i + 1] && c.utts[c.i + 1].who === c.utts[c.i].who ? 0.8 : 0.4;
+        // (After the call of a goal or a killing, the crowd has it for a moment before the second voice: the critic counted
+        // eighty gaps in ninety under 0.7 s, and nothing to take in. Round 2, 6 Dec.)
+        const gap = (c.utts[c.i + 1] && c.utts[c.i + 1].who === c.utts[c.i].who ? 0.8 : 0.4) + (c.i === 0 && AFTER_BIG.test(c.cue.key) ? 1.2 : 0);
         if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + gap) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
         else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; this.lastKey = c.cue.key; }
       }
@@ -284,12 +301,21 @@ export class Booth {
     }
     // (After a killing or a goal, two seconds of nothing but the crowd before anyone speaks again. Research, 6 Dec:
     // Tyler's silence after Agüero; Davies, "the key is knowing when not to speak".)
-    if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) ? 2.2 : BREATH)) return;
+    if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) ? 2.6 : BREATH)) return;
     // The running story, when nothing else is waiting: after the horror and its silence, never over a beat still on.
     // (Within half a minute, or it is old news; the newest count stands for any before it.)
     // (A count goes stale; a suspicion doesn't. Film, 6 Dec: in a match of one beat after another, "on drugs" was
     // waited out of its half-minute and never said; it now waits for its gap however long, and the gap is shorter.)
     this.pend = this.pend.filter((p) => !p.key.startsWith("down_") || now - p.at < 45);
+    // (A fresh count goes in ahead of the story's talk, once the killing's own call is done: "down to nine" came forty
+    // seconds after the man, and the blast that took three got none. Critic, 6 Dec, round 2.)
+    const fresh = this.pend.findIndex((p) => p.key.startsWith("down_") && now - p.at < 15);
+    if (fresh >= 0 && now - this.killAt > 2.5 && (!top || pri(top) < 41)) {
+      const [p] = this.pend.splice(fresh, 1);
+      this.queue.push({ key: p.key, rank: 4, at: now, until: now + 6 });
+      this.tick(now, live, news);
+      return;
+    }
     if (!top && this.pend.length && now - this.killAt > 3 && now - this.storyAt > 5 && now - this.lastEnd > 1.2) {
       const p = this.pend.shift()!;
       this.queue.push({ key: p.key, rank: 3, at: now, until: now + 3 });
@@ -299,7 +325,7 @@ export class Booth {
     if (!top) {
       // The killing has been called and the booth has gone quiet: they try to carry on. (Whether or not the ball is in
       // play: after a killing it seldom is. Film, 4 Dec: never heard, the restart and the VAR check took the window.)
-      if (this.carryDue && now - this.killAt > 5 && now - this.killAt < HOLD_AFTER_KILL + 8 && now - this.lastEnd > 1.4) { this.carryDue = false; this.carryAt = now; this.cue({ key: "after_kill", rank: 3, p: 1 }, now); return; }
+      if (this.carryDue && now - this.killAt > 5 && now - this.killAt < HOLD_AFTER_KILL + 14 && now - this.lastEnd > 1.4) { this.carryDue = false; this.carryAt = now; this.cue({ key: "after_kill", rank: 3, p: 1 }, now); return; }
       // A lull: the day's news first, what he has done around the ground coming back as reports (fun audit, 5 Dec: the
       // booth was silent 79% of a clean match); then the ordinary filler, sooner and more of it than before.
       const quiet = now - Math.max(this.lastEnd, this.fillAt);

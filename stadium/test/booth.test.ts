@@ -219,7 +219,7 @@ test("after a killing: nothing routine over it, then the two of them try to carr
   // And once it has gone quiet they try to carry on: once.
   const carry = said.filter((u) => u.key === "after_kill" && u.first);
   assert.equal(carry.length, 1, "one follow-up");
-  assert.ok(carry[0].at - kAt > 5 && carry[0].at - kAt < 21) // (the window is longer since the goal is no longer cut short, 6 Dec);
+  assert.ok(carry[0].at - kAt > 5 && carry[0].at - kAt < 27) // (the window is longer since the goal is no longer cut short, 6 Dec);
   // After the hold, the ordinary run of things is said again.
   run(4);
   booth.cue({ key: "yellow", rank: 3 }, t); run(6);

@@ -94,7 +94,7 @@ import { findPath } from "../stadium/nav";
 import { LEADS } from "../stadium/entries";
 import { playOpening } from "./opening";
 import { Highlights } from "./highlights";
-import { Replay } from "./replay";
+import { Replay, REPLAY_KEEP } from "./replay";
 import { BOOT, savedGame, saveLabel, writeSave, type BootChoice, type Save } from "./saves";
 import { assetURL, loadPacks } from "./packs";
 import { Watch, Panel, crumb, report, guard, guarded, protectLoop, restartLoop, watchErrors, setSink, setTickSource, earlier, allReports, startBlackBox, type Finding } from "./health";
@@ -2337,7 +2337,7 @@ export class StadiumScene extends Phaser.Scene {
   shotNow: Shot | null = null;
   /** The action replay (replay.ts): a goal, a killing, played back slower while the match waits. */
   replay = new Replay();
-  replayDue: { at: number; tick: number; of: string; focus?: string; pre: number; post: number; rate: number; span: number } | null = null;
+  replayDue: { at: number; tick: number; of: string; focus?: string; pre: number; post: number; rate: number; span: number; hold: number } | null = null;
   /** A goal or a killing just seen from the seat: its replay, once the live pictures of it have had their time.
    *  (Owner, 6 Dec: "Goals aren't shown on-screen". Research, rules 7 to 10: no goal unseen; a killing gets one slow
    *  replay; replays only while the clock is stopped.) */
@@ -2349,20 +2349,25 @@ export class StadiumScene extends Phaser.Scene {
     // went off and blew three men apart under a replay of the manager's murder. Critic, 6 Dec.)
     if (this.replayDue && this.replayDue.tick < t && (e.type === "fb_goal" || e.type === "fb_stabbed" || e.type === "fb_ref_killed" || e.type === "fb_ball_exploded" || e.type === "story_mutiny_done" || (e.type === "fb_headstamp" && e.final))) this.replayDue = null;
     const due = this.replayDue;
-    if (e.type === "fb_goal" && e.legit !== false) { this.replayDue = { at: now + 4300, tick: t, of: "goal", pre: 4.4, post: 0.7, rate: 0.55, span: 15 }; return; }
-    if (due?.of === "goal" || now - this.replay.endedAt < 20000) return;
-    if (e.type === "fb_stabbed" && typeof e.on === "string") this.replayDue = { at: now + (e.stays ? 9800 : 5400), tick: t, of: "kill", focus: e.on, pre: 2.6, post: 1.2, rate: 0.42, span: 9 };
-    else if (e.type === "fb_headstamp" && e.final && typeof e.on === "string") this.replayDue = { at: now + 4000, tick: t, of: "kill", focus: e.on, pre: 2.4, post: 0.8, rate: 0.42, span: 9 };
+    // (The ball in the net, and a moment on it: the replays ended as it reached the line. A killing from before the first
+    // blow, closer: the replays started on a man already in his pool. Critic, 6 Dec, round 2.)
+    if (e.type === "fb_goal" && e.legit !== false) { this.replayDue = { at: now + 4300, tick: t, of: "goal", pre: 4.4, post: 1.6, rate: 0.55, span: 13, hold: 1100 }; return; }
+    if (due?.of === "goal" || now - this.replay.endedAt < 12000) return;
+    if (e.type === "fb_stabbed" && typeof e.on === "string") this.replayDue = { at: now + (e.stays ? 9800 : 5400), tick: t, of: "kill", focus: e.on, pre: 4.2, post: 1.4, rate: 0.42, span: 8, hold: 900 };
+    else if (e.type === "fb_headstamp" && e.final && typeof e.on === "string") this.replayDue = { at: now + 4000, tick: t, of: "kill", focus: e.on, pre: 5.2, post: 1, rate: 0.45, span: 8, hold: 900 };
   }
   /** The replay's part of a frame: one due starts, one on runs on. True while one is on (and the match waits). */
   replayStep(dms: number): boolean {
     const due = this.replayDue, pc = this.pc;
     if (!this.replay.on && due && performance.now() >= due.at) {
+      // (A story beat on: the replay waits for it rather than going, while what it shows is still kept. The first
+      // referee's stabbing was never seen again: the manager's pleas came straight after. Critic, 6 Dec, round 2.)
+      if (this.s.stadium!.story?.cur && this.s.tick - due.tick + due.pre * 60 < REPLAY_KEEP - 60) return false;
       this.replayDue = null;
       // (Never over a beat of the story: a scorer with his shorts round his ankles was covered by the replay of his goal,
       // and the booth talked about his shorts over it. Film, 6 Dec. The beat is the better picture: the replay goes.)
       const t = this.s.tick, ok = !!pc?.seated && !this.s.stadium!.story?.cur && !this.sheetKind && !this.callOn && !this.s.stadium!.ending && this.speed > 0 &&
-        this.replay.start(this.w, { from: t - due.tick + due.pre * 60, to: Math.max(0, t - due.tick - due.post * 60), rate: due.rate, span: due.span, focus: due.focus, of: due.of });
+        this.replay.start(this.w, { from: t - due.tick + due.pre * 60, to: Math.max(0, t - due.tick - due.post * 60), rate: due.rate, span: due.span, focus: due.focus, of: due.of, hold: due.hold });
       if (ok) { this.roomSnap = true; $("replayBadge").hidden = false; $("replayBadge").classList.remove("out"); document.body.classList.add("replaying"); this.boothView?.aside(due.of === "goal" ? "replay_goal" : "replay_kill", due.of === "goal" ? 4 : 3); }
     }
     if (!this.replay.on) return false;

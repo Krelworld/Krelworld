@@ -10,15 +10,19 @@ import { HL, HW } from "../football/config";
 interface Frame { tick: number; ball: Record<string, unknown>; men: Map<string, Actor> }
 export interface ReplayOn {
   frames: Frame[]; t: number; rate: number; span: number; label: string;
+  /** Real ms still to hold on the last picture once it gets there (the ball in the net, the man on the ground). */
+  hold: number;
   /** Who the picture stays on (a copy's id), or the ball. */
   focus?: string;
   /** What it was a replay of: a goal, a killing. */
   of: string;
 }
 
-// (Fifteen times a second, the moves in between filled in; twelve seconds of it: a goal's replay starts after the
-// live pictures of it, about five seconds on.)
-const EVERY = 4, KEEP = 12 * 60;
+// (Fifteen times a second, the moves in between filled in; twenty seconds of it: a goal's replay starts after the
+// live pictures of it, about five seconds on, and a killing's may wait for a story beat to finish.)
+const EVERY = 4, KEEP = 20 * 60;
+/** How far back a replay can reach, in ticks. */
+export const REPLAY_KEEP = KEEP;
 
 export class Replay {
   private buf: Frame[] = [];
@@ -44,18 +48,21 @@ export class Replay {
   clear(): void { this.buf = []; this.on = null; }
 
   /** Play back from `from` ticks ago to `to` ticks ago, at `rate` (0.5: half speed). False if there's too little kept. */
-  start(w: World, o: { from: number; to?: number; rate: number; span: number; focus?: string; label?: string; of: string }): boolean {
+  start(w: World, o: { from: number; to?: number; rate: number; span: number; focus?: string; label?: string; of: string; hold?: number }): boolean {
     const now = w.state.tick, frames = this.buf.filter((f) => f.tick >= now - o.from && f.tick <= now - (o.to ?? 0));
     if (frames.length < 8 || this.on) return false;
-    this.on = { frames, t: frames[0].tick, rate: o.rate, span: o.span, focus: o.focus, label: o.label ?? "REPLAY", of: o.of };
+    this.on = { frames, t: frames[0].tick, rate: o.rate, span: o.span, focus: o.focus, label: o.label ?? "REPLAY", of: o.of, hold: o.hold ?? 0 };
     return true;
   }
   /** Real time passing: the replay's own clock, in ticks. True while it is still playing. */
   advance(dms: number): boolean {
     const r = this.on;
     if (!r) return false;
+    const end = r.frames[r.frames.length - 1].tick;
+    // (It ended as the ball reached the line: the critic saw the attack and never the ball in the net. Round 2, 6 Dec.
+    // Now it runs on past it, and stays on the last picture a moment.)
+    if (r.t >= end) { r.t = end; r.hold -= dms; if (r.hold > 0) return true; this.on = null; this.endedAt = performance.now(); return false; }
     r.t += (dms / 1000) * 60 * r.rate;
-    if (r.t >= r.frames[r.frames.length - 1].tick) { this.on = null; this.endedAt = performance.now(); return false; }
     return true;
   }
   /** Where the picture should be: the man it is on, or the ball, as they were at this moment of the replay. */

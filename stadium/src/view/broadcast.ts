@@ -19,6 +19,12 @@ import type { World } from "../core/world";
 import { hasProp } from "../core/items";
 import { present, type Rank } from "../football/present";
 import { matchMinute } from "../football/match";
+/** The minute as a caption has it: in added time, "45+6", not "51" (a first-half goal and a second-half one both read
+ *  51'. Critic, 6 Dec, round 2). */
+const minuteMark = (m: Parameters<typeof matchMinute>[0]): string => {
+  const mm = matchMinute(m), end = m.period === 1 ? 45 : m.period === 2 ? 90 : m.period === 3 ? 105 : m.period === 4 ? 120 : Infinity;
+  return mm >= end ? `${end}+${mm - end + 1}` : `${mm}`;
+};
 import { playing } from "../football/util";
 import { HL, HW } from "../football/config";
 
@@ -87,7 +93,7 @@ const fitsOf = (key: string) => CAP_FITS.find(([k]) => k.test(key))?.[1];
 function capOf(e: GameEvent, w: World, key: string): string {
   const m = w.state.match, n = nm(w, e.by);
   if (!m || !n) return "";
-  if (e.type === "fb_goal" && GOAL.test(key)) return `${e.og ? "OWN GOAL" : /^pen_in_/.test(key) ? "PENALTY" : "GOAL"} · ${n} ${matchMinute(m)}'`;
+  if (e.type === "fb_goal" && GOAL.test(key)) return `${e.og ? "OWN GOAL" : /^pen_in_/.test(key) ? "PENALTY" : "GOAL"} · ${n} ${minuteMark(m)}'`;
   if (CARD.test(key)) return `${/second/.test(key) ? "SECOND YELLOW, OFF" : /yellow$/.test(key) || key === "bent_corpse" ? "YELLOW CARD" : "RED CARD"} · ${n}`;
   return "";
 }

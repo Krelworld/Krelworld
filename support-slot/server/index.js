@@ -11,7 +11,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { db, getSetting, DATA_DIR } from './db.js';
 import { seed } from './seed.js';
-import { match, HttpError } from './api.js';
+import { match, HttpError, calendarIcs } from './api.js';
 import { refresh, isRunning } from './pipeline.js';
 import { pipelineMaintenance } from './outreach.js';
 
@@ -82,6 +82,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/logout') return send(req, res, 200, { ok: true }, { 'Set-Cookie': 'ss_session=; Path=/; Max-Age=0' });
     if (p === '/api/health') return send(req, res, 200, { ok: true, refreshing: isRunning() });
+    // Calendar subscription: a secret link (no login) so a phone calendar can subscribe. Regenerate or disable in Settings.
+    if (p.startsWith('/cal/') && p.endsWith('.ics')) {
+      const t = getSetting('ics_token'); const given = p.slice(5, -4);
+      if (!t || given.length !== t.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(t))) return send(req, res, 404, { error: 'Not found' });
+      return send(req, res, 200, calendarIcs(), { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' });
+    }
 
     if (p.startsWith('/api/')) {
       if (!authed(req)) return send(req, res, 401, { error: 'login required', login: true });
@@ -89,6 +95,8 @@ const server = http.createServer(async (req, res) => {
       if (!m) return send(req, res, 404, { error: 'Not found' });
       const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req) : {};
       const out = await m.fn({ params: m.params, q: url.searchParams, body, req });
+      // Raw downloads (calendar, CSV, backups).
+      if (out && out.__raw !== undefined) return send(req, res, 200, out.__raw, { 'Content-Type': out.type, 'Cache-Control': 'no-store', ...(out.filename ? { 'Content-Disposition': `attachment; filename="${out.filename}"` } : {}) });
       return send(req, res, 200, out ?? { ok: true }, { 'Cache-Control': 'no-store' });
     }
     if (p.startsWith('/uploads/')) {

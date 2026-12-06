@@ -258,3 +258,15 @@ td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align
   .card-actions { gap: .35rem; }
   h1 { font-size: 1.7rem; }
 }
+
+/* Band calendar */
+.cal .ev.band-booking { background: var(--gold); color: #17140f; font-weight: 600; }
+.cal .ev.band-rehearsal { background: #22303d; color: #b9cbe0; }
+.cal .ev.band-unavailable { background: #3a1f1f; color: #e6b3ab; }
+.agenda .src { gap: .5rem; align-items: center; }
+.nowrap { white-space: nowrap; }
+.more-filters { margin: -.3rem 0 .6rem; }
+.more-filters .filters { flex-wrap: wrap; overflow: visible; }
+.more-filters > summary { list-style: none; display: inline-flex; }
+.more-filters > summary::-webkit-details-marker { display: none; }
+.conflicts { margin: .4rem 0; }

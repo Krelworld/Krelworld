@@ -40,9 +40,7 @@ export async function render(el) {
         <button>Save</button></form></section>
 
       <section class="panel"><h3>Availability</h3>
-        <p class="small muted">Shows on blackout dates are excluded automatically (and hatched on the calendar).</p>
-        ${(p.availability?.blackout || []).map((b, i) => `<div class="src row"><span class="grow">${esc(b.from)}${b.to && b.to !== b.from ? ' → ' + esc(b.to) : ''} ${b.note ? `<span class="muted">— ${esc(b.note)}</span>` : ''}</span><button class="btn-sm btn-ghost btn-danger" data-unblack="${i}">Remove</button></div>`).join('') || '<p class="small faint">No blackout dates.</p>'}
-        <form data-f="blackout" class="row" style="margin-top:.5rem"><input type="date" name="from" required style="width:auto"><input type="date" name="to" style="width:auto"><input name="note" class="grow" placeholder="Reason"><button>Add</button></form>
+        <p class="small muted">Bookings, rehearsals and dates when the band (or a member) is unavailable now live in the <a href="#/calendar">Calendar</a>, which warns about clashes and gigs that are too close together.</p>
       </section>
     </div>
 
@@ -82,8 +80,6 @@ export async function render(el) {
   form('links').onsubmit = e => { e.preventDefault(); const f = formData(e.target); const { epk_url, photos, outreach_link, ...links } = f; save({ links: { ...p.links, ...links }, epk_url: epk_url || null, outreach_link: outreach_link || null, photos: photos.split('\n').map(s => s.trim()).filter(Boolean) }); };
   form('members').onsubmit = e => { e.preventDefault(); const lines = e.target.members.value.split('\n').map(s => s.trim()).filter(Boolean); save({ members: lines.map(l => { const [name, roles = ''] = l.split('|'); const prev = (p.members || []).find(m => m.name === name.trim()); return { ...(prev || {}), name: name.trim(), roles: roles.split(',').map(s => s.trim()).filter(Boolean) }; }) }); };
   form('live').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ set_length_minutes: { typical: f.typical, min: f.min, max: f.max }, draw: { ...(p.draw || {}), verified: f.draw || null }, preferred: f.preferred.split('\n').map(s => s.trim()).filter(Boolean) }); };
-  form('blackout').onsubmit = e => { e.preventDefault(); const f = formData(e.target); save({ availability: { ...(p.availability || {}), blackout: [...(p.availability?.blackout || []), { from: f.from, to: f.to || f.from, note: f.note || null }].sort((a, b) => a.from.localeCompare(b.from)) } }, 'Blackout added — shows re-evaluated'); };
-  el.querySelectorAll('[data-unblack]').forEach(b => b.onclick = () => { const bl = [...(p.availability?.blackout || [])]; bl.splice(+b.dataset.unblack, 1); save({ availability: { ...(p.availability || {}), blackout: bl } }); });
   el.querySelectorAll('[data-assess]').forEach(s => s.onchange = () => api(`/performances/${s.dataset.assess}`, { method: 'PATCH', body: { assessment: s.value } }).then(() => toast('Saved — musical fit recalculated')).catch(fail));
   el.querySelectorAll('[data-verify]').forEach(b => b.onclick = () => api(`/performances/${b.dataset.verify}`, { method: 'PATCH', body: { verified: 1 } }).then(() => render(el)).catch(fail));
   el.querySelectorAll('[data-del-perf]').forEach(b => b.onclick = () => api(`/performances/${b.dataset.delPerf}`, { method: 'DELETE' }).then(() => render(el)).catch(fail));

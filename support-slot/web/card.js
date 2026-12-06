@@ -40,7 +40,9 @@ export function cardHtml(e, { open = false } = {}) {
     e.pipeline && !['discovered', 'dismissed'].includes(e.pipeline) ? chip(PIPE_LABEL[e.pipeline], 'gold') : '',
     e.overridden ? chip('Manual override', 'gold') : '',
     e.needs_review ? chip('Needs review', 'amber') : '',
+    ...(e.band_warnings || []).filter(w => w.level !== 'info').slice(0, 2).map(w => `<span class="chip ${w.level === 'warn' ? 'amber' : 'red'}" title="${attr(w.text)}">${w.kind === 'spacing' ? '⇆ Close to another gig' : w.kind === 'booking' ? '⚠ Date clash' : '⚠ Unavailable'}</span>`),
   ].join('');
+  const conf = e.scores?.confidence != null ? Math.round(e.scores.confidence * 100) : null;
   const supports = (e.performers || []).filter(p => p.role !== 'headliner' && p.role !== 'co_headliner');
   return `<article class="card${open ? ' open' : ''}${e.dismissed ? ' dismissed' : ''}" data-id="${e.id}">
     <div class="card-main" data-act="toggle">
@@ -51,6 +53,7 @@ export function cardHtml(e, { open = false } = {}) {
         <div class="venue">${esc(e.venue)}${e.room && e.room !== e.venue ? ` · ${esc(e.room)}` : ''}${e.promoter_slug ? ` · ${esc(e.promoter_raw || e.promoter_slug)}` : ''}</div>
         ${supports.length ? `<div class="venue">with ${supports.slice(0, 4).map(p => `${esc(p.name)} <span class="loc-${p.locality}" title="${attr(p.basis)}">(${p.locality === 'unknown' ? '?' : p.locality})</span>`).join(', ')}${supports.length > 4 ? ` +${supports.length - 4}` : ''}</div>` : ''}
         ${e.scores?.summary ? `<div class="summary">${esc(e.scores.summary)}</div>` : ''}
+        <div class="small faint">${e.dates?.discovered ? `Found ${esc(ago(e.dates.discovered))}` : ''}${conf != null ? ` · research confidence ${conf}%` : ''}${e.headliner?.locality && e.headliner.locality !== 'unknown' ? ` · headliner ${locLabel(e.headliner.locality)}` : ''}</div>
         <div class="chips">${chips}</div>
       </div>
       <div class="right">${ratingsHtml(e)}</div>

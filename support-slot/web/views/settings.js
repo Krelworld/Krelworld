@@ -1,5 +1,5 @@
 // Settings & Source Health: weights, thresholds, keys, schedule, sources.
-import { api, esc, attr, chip, toast, fail, ago, shortDate } from '../lib.js';
+import { api, esc, attr, chip, toast, fail, ago, shortDate, copy } from '../lib.js';
 import { refreshCounts } from '../app.js';
 
 const MAIN_W = { music: 'Musical fit', slot: 'Slot openness', promoter: 'Promoter relationship', venue: 'Venue', uk: 'UK / Irish connection', timing: 'Timing' };
@@ -33,6 +33,15 @@ export async function render(el) {
       <label>Hide from review queue when musical fit is below</label><input type="number" data-rmin value="${s.review_min_music ?? 45}">
       <button data-save-thr style="margin-top:.6rem">Save</button></section>
   </div><div class="stack">
+    <section class="panel"><h3>Calendar</h3>
+      <label>Warn when two Boston-area gigs are fewer than this many days apart</label><div class="row"><input type="number" min="0" data-spacing value="${s.spacing_days ?? 10}" style="width:6rem"><button data-save-spacing>Save</button></div>
+      <div class="small faint">0 turns the warning off. Shows are never excluded for this — only flagged.</div>
+      <label style="margin-top:.8rem">Subscribe from your phone's calendar</label>
+      ${s.ics_token ? `<div class="row"><input readonly class="grow" data-ics value="${attr(location.origin + '/cal/' + s.ics_token + '.ics')}"><button data-copy-ics>Copy</button></div>
+        <div class="small faint">Anyone with this link can read your calendar (band dates and shows you're pursuing), so keep it private. It only works where the app is reachable — over Tailscale if you host it that way.</div>
+        <div class="row" style="margin-top:.4rem"><button class="btn-sm" data-ics-new>New link</button><button class="btn-sm btn-ghost btn-danger" data-ics-off>Turn off</button></div>`
+      : `<button data-ics-new>Create a subscription link</button> <span class="small faint">or download a one-off file from the Calendar page.</span>`}
+    </section>
     <section class="panel"><h3>Outreach</h3>
       <div class="grid2"><div><label>Follow up after (days)</label><input type="number" min="1" data-fud value="${s.follow_up_days ?? 7}"></div>
         <div><label>Follow-ups before suggesting "no response"</label><input type="number" min="0" data-mfu value="${s.max_follow_ups ?? 1}"></div></div>
@@ -68,6 +77,10 @@ export async function render(el) {
   </div></div>`;
 
   const patch = (body, msg = 'Saved') => api('/settings', { method: 'PATCH', body }).then(() => { toast(msg); render(el); }).catch(fail);
+  el.querySelector('[data-save-spacing]').onclick = () => patch({ spacing_days: Math.max(0, +el.querySelector('[data-spacing]').value || 0) }, 'Saved — shows re-checked');
+  el.querySelector('[data-copy-ics]')?.addEventListener('click', () => copy(el.querySelector('[data-ics]').value));
+  el.querySelectorAll('[data-ics-new]').forEach(b => b.onclick = () => api('/calendar/token', { method: 'POST', body: {} }).then(() => { toast('New link created — the old one no longer works'); render(el); }).catch(fail));
+  el.querySelector('[data-ics-off]')?.addEventListener('click', () => api('/calendar/token', { method: 'POST', body: { disable: true } }).then(() => { toast('Subscription link turned off'); render(el); }).catch(fail));
   el.querySelector('[data-save-outreach]').onclick = () => patch({ follow_up_days: Math.max(1, +el.querySelector('[data-fud]').value || 7), max_follow_ups: Math.max(0, +el.querySelector('[data-mfu]').value || 0), gmail_authuser: el.querySelector('[data-authuser]').value.trim() || null });
   el.querySelectorAll('[data-tpl-edit]').forEach(d => {
     const k = d.dataset.tplEdit;

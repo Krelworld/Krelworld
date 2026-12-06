@@ -323,6 +323,22 @@ CREATE TABLE IF NOT EXISTS http_cache (
   status INTEGER,
   body TEXT
 );
+-- Viruette's own calendar: bookings, rehearsals and unavailability.
+CREATE TABLE IF NOT EXISTS band_dates (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,             -- booking | rehearsal | unavailable
+  date TEXT NOT NULL,
+  end_date TEXT,                  -- inclusive; null = single day
+  time TEXT,
+  title TEXT,
+  venue TEXT,
+  who TEXT,                       -- unavailable: which members (blank = whole band)
+  blocks INTEGER DEFAULT 0,       -- unavailable: 1 = exclude shows on these dates; 0 = warn only
+  local INTEGER DEFAULT 1,        -- booking: counts towards local-gig spacing warnings
+  event_id INTEGER,               -- booking created from a tracked show
+  notes TEXT,
+  created_at TEXT
+);
 CREATE INDEX IF NOT EXISTS ep_artist ON event_performers(artist_id);
 CREATE INDEX IF NOT EXISTS ep_event ON event_performers(event_id);
 CREATE INDEX IF NOT EXISTS td_artist ON tour_dates(artist_id, date);
@@ -354,6 +370,18 @@ function migrate(d) {
   for (const [o, n] of Object.entries(LEGACY_PIPELINE)) d.prepare('UPDATE events SET pipeline = ? WHERE pipeline = ?').run(n, o);
   d.prepare("UPDATE events SET pipeline = 'discovered' WHERE pipeline IS NULL").run();
   d.prepare("UPDATE outreach SET status = 'follow_up_sent' WHERE status = 'follow_up'").run();
+  // Profile blackout dates move into the band calendar as "whole band unavailable — exclude shows".
+  const prof = d.prepare("SELECT value FROM settings WHERE key = 'profile'").get();
+  if (prof) {
+    let p; try { p = JSON.parse(prof.value); } catch { p = null; }
+    const bl = p?.availability?.blackout || [];
+    if (bl.length) {
+      const ins = d.prepare("INSERT INTO band_dates (kind, date, end_date, title, blocks, created_at) VALUES ('unavailable', ?, ?, ?, 1, ?)");
+      for (const b of bl) if (b.from) ins.run(b.from, b.to || b.from, b.note || 'Blackout', new Date().toISOString());
+      p.availability.blackout = [];
+      d.prepare("UPDATE settings SET value = ? WHERE key = 'profile'").run(JSON.stringify(p));
+    }
+  }
 }
 export function memoryDb() { const d = new DatabaseSync(':memory:'); return useDb(d); }
 

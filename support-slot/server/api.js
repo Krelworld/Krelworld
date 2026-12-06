@@ -9,6 +9,7 @@ import { loadEventContext } from './classify.js';
 import { musicScore, resetScoringCache, stars, connections, familyLabel } from './scoring.js';
 import { routeMain, routeMoonshot, draft, gmailLinks, outreachConflicts, templates, DEFAULT_TEMPLATES, pipelineMaintenance, followUpDate } from './outreach.js';
 import { evaluate, evaluateAll, refresh, isRunning, researchQueue } from './pipeline.js';
+import { bandIndex, warningsFor, toIcs } from './bandcal.js';
 import { findOrCreateArtist, refreshLocality, researchArtist, researchConfidence } from './artists.js';
 import { logChange } from './events.js';
 import { sourceHealth, MANUAL_SOURCES, ADAPTERS } from './sources/index.js';
@@ -40,7 +41,7 @@ const need = (x, msg = 'Not found') => { if (!x) throw new HttpError(404, msg); 
 function artistMap(ids) {
   const uniq = [...new Set(ids.filter(Boolean))];
   if (!uniq.length) return new Map();
-  const rows = all(`SELECT id, name, country, locality, links, instagram_status, identity_confidence, research_confidence, scale_tier, base, manual FROM artists WHERE id IN (${uniq.map(() => '?').join(',')})`, ...uniq);
+  const rows = all(`SELECT id, name, country, locality, links, instagram_status, identity_confidence, research_confidence, scale_tier, base, manual, tags, descriptors, management, agents FROM artists WHERE id IN (${uniq.map(() => '?').join(',')})`, ...uniq);
   return new Map(rows.map(r => [r.id, r]));
 }
 let venueCache = null;
@@ -51,7 +52,8 @@ function sourceCounts() {
   return new Map(all(`SELECT event_id, count(*) n, group_concat(DISTINCT source) s FROM event_sources WHERE missing_since IS NULL GROUP BY event_id`).map(r => [r.event_id, r]));
 }
 
-function summary(e, A, V, S) {
+const live = x => (x || []).filter(c => c && c.status !== 'historic' && (c.email || c.url || c.name || c.agency || c.company));
+function summary(e, A, V, S, X = {}) {
   const el = e.eligibility || {}; const sc = e.scores || {};
   const head = el.headliner ? A.get(el.headliner.artist_id) : null;
   const v = V.get(e.venue_slug);
@@ -61,10 +63,14 @@ function summary(e, A, V, S) {
     id: e.id, date: e.date, time: e.time, title: e.title, venue_slug: e.venue_slug, venue: v?.name || e.venue_raw, room: e.room,
     status: e.status, kind: e.kind, category: e.category, image: e.image, ticket_urls: e.ticket_urls || [], tour_name: e.tour_name,
     promoter_slug: e.promoter_slug, promoter_raw: e.promoter_raw, pipeline: e.pipeline, dismissed: !!e.dismissed, notes: e.notes,
-    eligibility: el.status, reasons: el.reasons || [], review: el.review || [], bill_type: el.billType, lineup_status: e.lineup_status,
+    eligibility: el.status, reasons: el.reasons || [], review: el.review || [], hints: el.hints || [], bill_type: el.billType, lineup_status: e.lineup_status,
     support_tba: !!el.supportTBA, moonshot: el.moonshot, overridden: !!el.override || Object.keys(e.override || {}).length > 0,
     performers: (el.performers || []).map(p => ({ ...p, instagram: A.get(p.artist_id)?.links?.instagram || null })),
-    headliner: head ? { id: head.id, name: head.name, country: head.country, locality: head.locality, instagram: head.links?.instagram || null, instagram_status: head.instagram_status, spotify: head.links?.spotify || null, bandcamp: head.links?.bandcamp || null, website: head.links?.website || null } : null,
+    headliner: head ? { id: head.id, name: head.name, country: head.country, locality: head.locality, instagram: head.links?.instagram || null, instagram_status: head.instagram_status, spotify: head.links?.spotify || null, bandcamp: head.links?.bandcamp || null, website: head.links?.website || null,
+      research_confidence: head.research_confidence, tags: (head.tags || []).slice(0, 6).map(t => t.tag || t).filter(Boolean), has_agent: live(head.agents).length > 0, has_management: live(head.management).length > 0 } : null,
+    venue_priority: v?.priority ?? 9, updated_at: e.updated_at, contacted: X.contacted?.has(e.id) || false,
+    band_warnings: X.band && e.date ? warningsFor(e.date, e.id, X.band) : [],
+    instagram_missing: (el.performers || []).filter(p => { const a = A.get(p.artist_id); return a && !(a.links?.instagram && a.instagram_status === 'verified'); }).length,
     scores: scoreLite, needs_review: !!e.needs_manual_review, review_reasons: e.review_reasons || [],
     sources: src ? { count: src.n, ids: src.s.split(',') } : { count: 0, ids: [] },
     dates: { discovered: e.first_discovered_at, announced: e.first_announced_at, verified: e.last_verified_at, lineup_changed: e.last_lineup_change_at, research_completed: e.research_completed_at },
@@ -74,7 +80,8 @@ function summary(e, A, V, S) {
 function summaries(rows) {
   const A = artistMap(rows.flatMap(r => (r.eligibility?.performers || []).map(p => p.artist_id)));
   const V = venues(); const S = sourceCounts();
-  return rows.map(r => summary(r, A, V, S));
+  const X = { contacted: new Set(all("SELECT DISTINCT event_id FROM outreach WHERE status != 'draft'").map(r => r.event_id)), band: bandIndex() };
+  return rows.map(r => summary(r, A, V, S, X));
 }
 
 const SORTS = {
@@ -87,7 +94,11 @@ const SORTS = {
   discovered: (a, b) => (b.dates.discovered || '').localeCompare(a.dates.discovered || ''),
   review: (a, b) => (b.scores.music ?? 55) - (a.scores.music ?? 55) || a.date.localeCompare(b.date),
   announced: (a, b) => (newKey(b) || '').localeCompare(newKey(a) || ''),
+  updated: (a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''),
+  venue: (a, b) => a.venue_priority - b.venue_priority || SORTS.score(a, b),
+  uk: (a, b) => ukRank(a) - ukRank(b) || SORTS.score(a, b),
 };
+const ukRank = e => ({ GB: 0, IE: 1 }[e.headliner?.country] ?? (e.performers.some(p => ['GB', 'IE'].includes(p.country)) ? 2 : 3));
 const newKey = e => e.dates.announced || e.dates.discovered;
 
 function applyFilters(list, q) {
@@ -101,6 +112,18 @@ function applyFilters(list, q) {
   if (has('pipeline')) { const s = multi('pipeline'); list = list.filter(e => s.includes(e.pipeline)); }
   if (has('min_stars')) { const m = +q.get('min_stars'); list = list.filter(e => (e.scores.stars ?? e.scores.music_stars ?? 0) >= m); }
   if (q.get('uk') === '1') list = list.filter(e => ['GB', 'IE'].includes(e.headliner?.country));
+  if (has('country')) { const s = multi('country').map(c => c.toUpperCase()); list = list.filter(e => s.includes(e.headliner?.country || 'UNKNOWN')); }
+  if (has('category')) { const s = multi('category'); list = list.filter(e => s.includes(e.category)); }
+  if (has('min_confidence')) { const m = +q.get('min_confidence') / 100; list = list.filter(e => (e.scores.confidence ?? 0) >= m); }
+  if (has('genre')) { const g = norm(q.get('genre')); list = list.filter(e => norm([...(e.headliner?.tags || []), ...(e.scores.music_reasons || [])].join(' ')).includes(g)); }
+  if (has('new_days')) { const since = addDays(todayBoston(), -+q.get('new_days')); const base = getSetting('baseline_at', ''); list = list.filter(e => (e.dates.announced && e.dates.announced.slice(0, 10) >= since) || (e.dates.discovered > base && e.dates.discovered.slice(0, 10) >= since)); }
+  if (q.get('contact') === 'contacted') list = list.filter(e => e.contacted);
+  if (q.get('contact') === 'uncontacted') list = list.filter(e => !e.contacted);
+  if (q.get('has_mgmt') === '1') list = list.filter(e => e.headliner?.has_management);
+  if (q.get('has_agent') === '1') list = list.filter(e => e.headliner?.has_agent);
+  if (q.get('ig_review') === '1') list = list.filter(e => e.instagram_missing > 0 || (e.hints || []).length);
+  if (q.get('blackout') === 'hide') list = list.filter(e => !e.band_warnings.some(w => ['block', 'conflict'].includes(w.level)));
+  if (q.get('blackout') === 'only') list = list.filter(e => e.band_warnings.some(w => ['block', 'conflict'].includes(w.level)));
   if (q.get('support_tba') === '1') list = list.filter(e => e.support_tba || e.lineup_status === 'support_tba');
   if (q.get('review') === '1') list = list.filter(e => e.needs_review || e.eligibility === 'investigate');
   if (q.get('unrated') === '0') list = list.filter(e => !e.scores.provisional);
@@ -322,6 +345,39 @@ route('PATCH', '/api/outreach/:id', ({ params, body }) => {
   return { ok: true };
 });
 route('GET', '/api/outreach', () => all(`SELECT o.*, e.title, e.date, e.venue_slug FROM outreach o LEFT JOIN events e ON e.id = o.event_id ORDER BY o.id DESC LIMIT 300`));
+
+// ---------------------------------------------------------------------------------------------
+// Viruette's own calendar
+
+const BAND_FIELDS = ['kind', 'date', 'end_date', 'time', 'title', 'venue', 'who', 'blocks', 'local', 'event_id', 'notes'];
+function bandRow(body) {
+  const r = {}; for (const k of BAND_FIELDS) if (k in body) r[k] = body[k] === '' ? null : body[k];
+  if (r.kind && !['booking', 'rehearsal', 'unavailable'].includes(r.kind)) throw new HttpError(400, 'Kind must be booking, rehearsal or unavailable');
+  for (const k of ['date', 'end_date']) if (r[k] && !/^\d{4}-\d{2}-\d{2}$/.test(r[k])) throw new HttpError(400, `Bad ${k}`);
+  if (r.end_date && r.date && r.end_date < r.date) throw new HttpError(400, 'End date is before start date');
+  for (const k of ['blocks', 'local']) if (k in r) r[k] = r[k] ? 1 : 0;
+  return r;
+}
+const bandChanged = () => { resetScoringCache(); evaluateAll(); };
+route('GET', '/api/band-dates', ({ q }) => all('SELECT * FROM band_dates WHERE coalesce(end_date, date) >= ? ORDER BY date', q.get('from') || addDays(todayBoston(), -30)));
+route('POST', '/api/band-dates', ({ body }) => {
+  const r = bandRow(body); if (!r.kind || !r.date) throw new HttpError(400, 'Kind and date are required');
+  const id = insert('band_dates', { ...r, created_at: now() }); bandChanged();
+  return { ok: true, id, warnings: r.kind === 'booking' ? warningsFor(r.date, null).filter(w => w.kind !== 'booking') : [] };
+});
+route('PATCH', '/api/band-dates/:id', ({ params, body }) => { need(get('SELECT id FROM band_dates WHERE id = ?', +params.id)); update('band_dates', +params.id, bandRow(body)); bandChanged(); return { ok: true }; });
+route('DELETE', '/api/band-dates/:id', ({ params }) => { run('DELETE FROM band_dates WHERE id = ?', +params.id); bandChanged(); return { ok: true }; });
+
+// Calendar export. The app-wide link is authenticated; the subscribe link uses a secret token (regenerable in Settings).
+export function calendarIcs() {
+  const band = all('SELECT * FROM band_dates WHERE coalesce(end_date, date) >= ? ORDER BY date', addDays(todayBoston(), -60));
+  const evs = all(`SELECT * FROM events WHERE date >= ? AND pipeline NOT IN ('discovered','dismissed','rejected')`, addDays(todayBoston(), -30));
+  const V = venues();
+  const LABEL = { investigating: 'Investigating', shortlisted: 'Shortlisted', ready: 'Ready', contacted: 'Contacted', awaiting: 'Awaiting reply', follow_up_due: 'Follow up', in_discussion: 'In discussion', provisional: 'Provisional', booked: 'BOOKED', no_response: 'No response', unavailable: 'Unavailable' };
+  return toIcs({ bandDates: band, events: evs.map(e => ({ id: e.id, date: e.date, title: e.title, venue: V.get(e.venue_slug)?.name || e.venue_raw, pipeline_label: LABEL[e.pipeline], url: (e.ticket_urls || [])[0], description: `Support Slot: ${LABEL[e.pipeline] || e.pipeline}${e.time ? ' · show ' + e.time : ''}` })) });
+}
+route('GET', '/api/calendar.ics', () => ({ __raw: calendarIcs(), type: 'text/calendar; charset=utf-8', filename: 'support-slot.ics' }));
+route('POST', '/api/calendar/token', ({ body }) => { const t = body.disable ? null : crypto.randomBytes(18).toString('base64url'); setSetting('ics_token', t); return { ok: true, token: t }; });
 
 // ---------------------------------------------------------------------------------------------
 // Dashboard
@@ -650,13 +706,14 @@ route('PUT', '/api/templates/:key', ({ params, body }) => {
   return templates()[k];
 });
 
-const EDITABLE_SETTINGS = ['follow_up_days', 'max_follow_ups', 'gmail_authuser', 'weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
+const EDITABLE_SETTINGS = ['spacing_days', 'follow_up_days', 'max_follow_ups', 'gmail_authuser', 'weights_main', 'weights_moonshot_booking', 'nationality_bonus', 'star_thresholds', 'main_horizon_months', 'moonshot_horizon_months', 'exclude_kinds', 'refresh_hours', 'ai_enabled', 'disabled_sources', 'generic_jsonld_pages', 'ig_user_id', 'ig_max_accounts_per_run', 'radar_max_lookups', 'research_budget', 'review_min_music', 'boston_area_towns', ...SECRET_KEYS];
 route('GET', '/api/settings', () => {
   const out = {};
   for (const k of EDITABLE_SETTINGS) {
     const v = getSetting(k);
     out[k] = SECRET_KEYS.includes(k) ? { set: !!v, from_env: !!envFor(k), hint: v ? '••••' + String(v).slice(-4) : null } : v;
   }
+  out.ics_token = getSetting('ics_token', null);
   out.status = {
     ai: aiEnabled(), instagram: instagramConfigured(), ticketmaster: !!(process.env.TICKETMASTER_API_KEY || getSetting('ticketmaster_api_key')),
     lastfm: !!(process.env.LASTFM_API_KEY || getSetting('lastfm_api_key')), password: !!process.env.APP_PASSWORD,

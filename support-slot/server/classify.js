@@ -3,6 +3,7 @@
 import { get, all, getSetting } from './db.js';
 import { norm, todayBoston, addMonths } from './util.js';
 import { tourCrossRef } from './artists.js';
+import { blockFor } from './bandcal.js';
 
 export function loadEventContext(eventId) {
   const ev = get('SELECT * FROM events WHERE id = ?', eventId);
@@ -77,8 +78,8 @@ export function classify(ctx) {
   if (viruetteOnBill) { status = 'excluded'; reasons.push('Viruette already on this bill'); }
   if (settings.exclude.includes(ev.kind)) { status = 'excluded'; reasons.push(`Not a suitable event type (${ev.kind.replace('_', ' ')})`); }
   if (/open mic/i.test(ev.title)) { status = 'excluded'; reasons.push('Open mic'); }
-  const blackout = (getSetting('profile', {})?.availability?.blackout || []).find(b => b.from && ev.date >= b.from && ev.date <= (b.to || b.from));
-  if (blackout) { status = 'excluded'; reasons.push(`Viruette unavailable (${blackout.from}${blackout.to && blackout.to !== blackout.from ? ' → ' + blackout.to : ''}${blackout.note ? ': ' + blackout.note : ''})`); }
+  const blackout = blockFor(ev.date, ctx.band || undefined);
+  if (blackout) { status = 'excluded'; reasons.push(`Viruette unavailable (${blackout.date}${blackout.end_date && blackout.end_date !== blackout.date ? ' → ' + blackout.end_date : ''}${blackout.title ? ': ' + blackout.title : ''})`); }
   if (venue?.category === 'excluded') { status = 'excluded'; reasons.push(`${venue.name} is on the excluded list`); }
   if (!venue) { reasons.push(`Venue "${ev.venue_raw}" is not in the directory`); }
 

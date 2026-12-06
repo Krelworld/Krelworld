@@ -79,6 +79,14 @@ It is one Node process with a single SQLite file and no build step, so it costs 
   - A source that answered with a bot check or refusal is not retried any sooner than the normal schedule.
   - Sources, interval (minimum 30 minutes) and hours are set in Settings.
 
+- **AI controls** (*Settings → AI*). The AI assistant is off until an Anthropic API key is added. Once on:
+  - Every call is recorded with its token counts and an estimated cost at list prices. As of December 2026: Opus 5.5 $4/$20 per million input/output tokens, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50, and $10 per 1,000 web searches.
+  - **Spending caps**: monthly ($5 by default) and per 24 hours ($1.50). These are checked before each call against what that task usually costs, so a call that would cross a cap isn't made.
+  - **Rate limit**: 20 calls an hour, with a 2-second gap between calls. Identical requests that arrive together share one call.
+  - **Caching and freshness**: a pasted post or poster is read once and the result reused. Deep Research results stay fresh for 60 days; until then, research run from a show reuses them. The artist page's *Deep Research* button always runs a new search and shows its typical cost.
+  - **Batch research**: agents and managers for upcoming Moonshot headliners that have none on record, researched one at a time in the background. It skips fresh results and stops at the caps.
+  - Anthropic's Message Batches API (half price) is not used, because research needs several back-and-forth turns with web search.
+  - Choose the model per task. Haiku 5.5 is far cheaper for reading lineups.
 - **Tour news** (On the Radar) reads public RSS feeds from Stereogum, NME, DIY, Dork, Clash, Gorilla vs. Bear, Loud And Quiet and Vanyaland. It keeps the stories that name Boston on a tour line, or whose headline announces North American dates.
   - Boston venues are recognised only on lines that also name Boston or a nearby city, because Crystal Ballroom, Sonia and Paradise exist elsewhere too.
   - Stories naming Boston raise an alert ("Tour news"). *Watch* puts the act on the watchlist, so its Boston date alerts when it appears.
@@ -153,7 +161,7 @@ Set these as environment variables. You can also paste the optional keys in **Se
 | `TICKETMASTER_API_KEY` | Free key from <https://developer.ticketmaster.com/>. It adds Brighton Music Hall, Paradise and other Ticketmaster, Crossroads and MassConcerts listings, and touring itineraries for On the Radar. |
 | `LASTFM_API_KEY` | Free key from <https://www.last.fm/api/account/create>. It adds genre tags and similar artists, which greatly improves musical-fit scores. |
 | `IG_ACCESS_TOKEN`, `IG_USER_ID` | Instagram Graph API (see below). |
-| `ANTHROPIC_API_KEY` | Optional. Turns on the AI assistant, which reads lineups from pasted captions and posters, and researches agents and management with cited sources. Create a key at <https://console.anthropic.com/>. Usage is billed per request, and everything else works without it. |
+| `ANTHROPIC_API_KEY` | Optional. Turns on the AI assistant, which reads lineups from pasted captions and posters, and researches agents and management with cited sources. You can also paste the key in *Settings → AI*. Create one at <https://console.anthropic.com/>. Usage is billed per request by Anthropic, separately from any Claude.ai subscription. Everything else works without it. |
 | `RESEARCH_BUDGET` | Artists researched per refresh. Default 40. |
 | `DISABLE_SCHEDULER` | Set to `1` to turn off automatic refreshes. |
 

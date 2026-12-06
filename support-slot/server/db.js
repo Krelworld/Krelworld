@@ -455,6 +455,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   silent INTEGER DEFAULT 0        -- recorded when alerts were first switched on; never shown
 );
 CREATE INDEX IF NOT EXISTS notif_created ON notifications(created_at);
+-- Claude API metering and result cache (ai.js). Costs are estimates at list prices.
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id INTEGER PRIMARY KEY, at TEXT NOT NULL, task TEXT, model TEXT, subject TEXT,
+  input_tokens INTEGER, output_tokens INTEGER, cache_read INTEGER, cache_write INTEGER, web_searches INTEGER,
+  cost_usd REAL, ok INTEGER, error TEXT
+);
+CREATE INDEX IF NOT EXISTS ai_usage_at ON ai_usage(at);
+CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, task TEXT, created_at TEXT, value TEXT);
 -- Tour stories from music-news RSS feeds (news.js). Leads only.
 CREATE TABLE IF NOT EXISTS news_items (
   id INTEGER PRIMARY KEY,

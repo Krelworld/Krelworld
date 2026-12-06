@@ -15,7 +15,7 @@ import { logChange } from './events.js';
 import { sourceHealth, MANUAL_SOURCES, ADAPTERS } from './sources/index.js';
 import { applySubmission, acceptSubmission } from './instagram.js';
 import { previewFromUrl, previewFromText, saveManualGig } from './importer.js';
-import { aiEnabled, researchRepresentation } from './ai.js';
+import { aiEnabled, researchRepresentation, aiUsage, aiLimits, AI_DEFAULTS, PRICES, clearAiCache, queueResearch, batchStatus, researchAge } from './ai.js';
 import { ACTIVE_STAGES, scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
 import { venueIntel, addLog, setFamiliar, introDraft, relationshipFollowUps, epk, epkText, epkHtml, LOG_KINDS } from './relations.js';
 import { exportCsv, backupDb, EXPORT_KINDS } from './export.js';
@@ -278,6 +278,32 @@ route('GET', '/api/preferences', () => {
 });
 route('PATCH', '/api/preferences/tags/:tag', ({ params, body }) => { setTagOverride(params.tag, body.mode); resetScoringCache(); evaluateAll(); return { ok: true }; });
 route('GET', '/api/insights', () => insights());
+
+// AI usage, limits, cache and batch research (ai.js). Nothing here runs unless an Anthropic API key is configured.
+route('GET', '/api/ai', () => ({ ...aiUsage(), batch: batchStatus() }));
+route('PATCH', '/api/ai/limits', ({ body }) => {
+  const cur = aiLimits(); const next = { ...cur };
+  const num = (k, lo, hi) => { if (body[k] !== undefined && Number.isFinite(+body[k])) next[k] = Math.max(lo, Math.min(hi, +body[k])); };
+  num('monthly_usd', 0, 500); num('daily_usd', 0, 100); num('per_hour', 1, 200); num('min_gap_sec', 0, 120); num('freshness_days', 1, 730);
+  for (const k of ['model_lineup', 'model_research']) if (PRICES[body[k]]) next[k] = body[k];
+  setSetting('ai_limits', Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== AI_DEFAULTS[k])));
+  return { ok: true, limits: aiLimits() };
+});
+route('POST', '/api/ai/cache/clear', ({ body }) => { clearAiCache(body.task || null); return { ok: true }; });
+route('GET', '/api/ai/batch', () => batchStatus());
+route('POST', '/api/ai/batch', ({ body }) => {
+  if (!aiEnabled()) throw new HttpError(400, 'AI research needs an Anthropic API key (Settings → AI).');
+  let ids = Array.isArray(body.artist_ids) ? body.artist_ids.map(Number).filter(Boolean) : [];
+  if (body.scope === 'moonshot_missing') {
+    // Upcoming Moonshot headliners with no current agent or manager on record, stalest research first.
+    ids = all(`SELECT DISTINCT a.id, a.agents, a.management FROM artists a JOIN event_performers ep ON ep.artist_id = a.id AND ep.removed = 0 AND ep.role IN ('headliner','co_headliner')
+      JOIN events e ON e.id = ep.event_id WHERE e.category = 'moonshot' AND e.date >= ? AND e.dismissed = 0`, todayBoston())
+      .filter(a => ![...(a.agents || []), ...(a.management || [])].some(x => x && x.status !== 'historic')).map(a => a.id);
+  }
+  ids = ids.filter(id => { const a = get('SELECT * FROM artists WHERE id = ?', id); const age = a && researchAge(a); return a && (!age || age.days > age.fresh_days); });
+  const max = Math.max(1, Math.min(50, +body.max || 15));
+  return { queued: Math.min(ids.length, max), ...queueResearch(ids.slice(0, max), id => representationFor(id)) };
+});
 
 // Tour news from music-news feeds (news.js). Stories are leads, shown with their source.
 route('GET', '/api/news', ({ q }) => ({ items: newsItems({ boston: q.get('boston') === '1' }), feeds: newsHealth(), settings: newsSettings(), last_scan: getSetting('news_last_scan') }));
@@ -593,6 +619,7 @@ route('GET', '/api/artists/:id', ({ params }) => {
     reference: get('SELECT * FROM reference_artists WHERE norm = ?', a.norm),
     performances: all('SELECT * FROM performances').filter(p => (p.billed_with || []).some(n => norm(n) === a.norm) || norm(p.headliner || '') === a.norm),
     relationships: all("SELECT * FROM relationships WHERE (a_type='artist' AND a_ref = ?) OR (b_type='artist' AND b_ref = ?)", String(id), String(id)),
+    ai: { enabled: aiEnabled(), research: researchAge(a), typical_usd: aiEnabled() ? aiUsage().typical.representation : null },
   };
 });
 
@@ -633,9 +660,10 @@ route('POST', '/api/artists/:id/identity', async ({ params, body }) => {
   return { ok: true };
 });
 
-async function representationFor(id) {
+async function representationFor(id, { force = false } = {}) {
   const a = get('SELECT * FROM artists WHERE id = ?', id);
-  const r = await researchRepresentation(a);
+  const r = await researchRepresentation(a, { force });
+  if (r.from_cache) return `${a.name}: representation research from ${String(r.cached_at).slice(0, 10)} is still fresh, so it wasn't repeated (use Deep Research to force a new search)`;
   const at = now();
   const patch = { compat: { ...(a.compat || {}), representation_notes: r.research_notes, representation_at: at } };
   const keep = x => ({ ...x, verified_at: at, origin: 'ai-web-research' });
@@ -662,7 +690,7 @@ route('POST', '/api/artists/:id/research', async ({ params, body }) => {
   const log = await researchArtist(id);
   if (body.representation) {
     if (!aiEnabled()) log.push('Representation research needs the AI assistant (Settings → AI).');
-    else log.push(await representationFor(id));
+    else log.push(await representationFor(id, { force: !!body.force }));
   }
   reevaluateArtist(id);
   return { ok: true, log };
@@ -834,7 +862,7 @@ route('PATCH', '/api/reference-families/:family', ({ params, body }) => {
   resetScoringCache(); evaluateAll(); return { ok: true };
 });
 
-const SECRET_KEYS = ['ticketmaster_api_key', 'lastfm_api_key', 'ig_access_token'];
+const SECRET_KEYS = ['ticketmaster_api_key', 'lastfm_api_key', 'ig_access_token', 'anthropic_api_key'];
 // Outreach templates: the band's five messages, editable; a reset restores the original wording.
 route('GET', '/api/templates', () => Object.values(templates()));
 route('PUT', '/api/templates/:key', ({ params, body }) => {
@@ -866,7 +894,7 @@ route('GET', '/api/settings', () => {
   };
   return out;
 });
-const envFor = k => ({ ticketmaster_api_key: process.env.TICKETMASTER_API_KEY, lastfm_api_key: process.env.LASTFM_API_KEY, ig_access_token: process.env.IG_ACCESS_TOKEN })[k];
+const envFor = k => ({ ticketmaster_api_key: process.env.TICKETMASTER_API_KEY, lastfm_api_key: process.env.LASTFM_API_KEY, ig_access_token: process.env.IG_ACCESS_TOKEN, anthropic_api_key: process.env.ANTHROPIC_API_KEY })[k];
 route('PATCH', '/api/settings', ({ body }) => {
   let rescore = false;
   for (const [k, v] of Object.entries(body)) {

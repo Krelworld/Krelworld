@@ -78,9 +78,6 @@ export async function render(el) {
       ${keyRow('lastfm_api_key', 'Last.fm API', 'Free key. Adds genre tags and "similar artists" — greatly improves musical-fit scoring.', 'https://www.last.fm/api/account/create')}
       ${keyRow('ig_access_token', 'Instagram Graph API token', 'Needs an Instagram professional account linked to a Facebook Page. Reads public posts of venue, promoter and artist business accounts (Business Discovery). Personal accounts cannot be read.', 'https://developers.facebook.com/docs/instagram-platform/')}
       <div class="row" style="margin-top:.4rem"><label style="margin:0">Instagram user ID</label><input data-iguid class="grow" value="${attr(s.ig_user_id || '')}"><button data-save-iguid>Save</button></div>
-      <div class="src"><div class="row" style="justify-content:space-between"><strong>AI assistant (Claude)</strong>${st.ai ? chip('active', 'green') : chip('not configured', 'amber')}</div>
-        <div class="small muted">Reads lineups from pasted captions and posters, and researches agents/management with cited sources. Set ANTHROPIC_API_KEY on the server. Everything else works without it.</div>
-        <label style="margin-top:.4rem"><input type="checkbox" data-ai ${s.ai_enabled !== false ? 'checked' : ''}> Use the AI assistant when available</label></div>
       <div class="src"><div class="row" style="justify-content:space-between"><strong>App password</strong>${st.password ? chip('on', 'green') : chip('off', 'red')}</div><div class="small muted">Set APP_PASSWORD on the server. Without it anyone who can reach the address can use the app.</div></div>
     </section>
     <section class="panel"><h3>Automated sources</h3>
@@ -108,6 +105,7 @@ export async function render(el) {
       <a class="btn btn-sm btn-gold" href="/api/backup" download>Download full backup</a>
       <p class="small faint">The server also keeps its own nightly backups (see the README). To restore, stop the app and replace <code>data/support-slot.db</code> with the downloaded file.</p>
     </section>
+    <section class="panel" data-ai-panel><h3>AI assistant (Claude API)</h3><p class="small muted">Loading…</p></section>
     <section class="panel" data-import-panel><h3>Import your own records</h3>
       <p class="small muted">Load a private import file (for example, the one made from the band's email history): past correspondence with venues, promoters, press and labels, press contacts, and message templates in your own style. You'll see exactly what it would change before anything is saved, and every import can be undone.</p>
       <p class="small faint">Only two-way correspondence marks someone as known to the band; one-way emails are kept as history, not as a relationship.</p>
@@ -154,7 +152,6 @@ export async function render(el) {
   el.querySelectorAll('[data-save-key]').forEach(b => b.onclick = () => { const v = el.querySelector(`[data-key="${b.dataset.saveKey}"]`).value.trim(); if (v) patch({ [b.dataset.saveKey]: v }, 'Key saved'); });
   el.querySelectorAll('[data-clear-key]').forEach(b => b.onclick = () => patch({ [b.dataset.clearKey]: '' }, 'Key removed'));
   el.querySelector('[data-save-iguid]').onclick = () => patch({ ig_user_id: el.querySelector('[data-iguid]').value.trim() || null });
-  el.querySelector('[data-ai]').onchange = e => patch({ ai_enabled: e.target.checked });
   el.querySelectorAll('[data-src]').forEach(c => c.onchange = () => {
     const off = new Set(s.disabled_sources || []); c.checked ? off.delete(c.dataset.src) : off.add(c.dataset.src);
     patch({ disabled_sources: [...off] });
@@ -169,6 +166,7 @@ export async function render(el) {
     refreshCounts(); toast('Refresh finished');
   }, 5000);
   importPanel(el.querySelector('[data-import-panel]'));
+  aiPanel(el.querySelector('[data-ai-panel]'), s, keyRow);
   el.querySelector('[data-refresh]').onclick = () => go(true);
   el.querySelector('[data-refresh-quick]').onclick = () => go(false);
   if (src.refreshing) poll();
@@ -203,4 +201,46 @@ async function importPanel(p) {
     } catch (err) { prev.innerHTML = ''; fail(err); }
   };
   loadList();
+}
+
+// ---- AI: key, switch, spending caps, models, freshness, usage, batch research.
+async function aiPanel(p, s, keyRow) {
+  const u = await api('/ai').catch(() => null);
+  if (!u) { p.innerHTML = '<h3>AI assistant (Claude API)</h3><p class="small red">Could not load AI status.</p>'; return; }
+  const L = u.limits; const money = n => `$${(+n || 0).toFixed(2)}`;
+  const bar = (label, used, cap) => `<div class="bar" style="grid-template-columns:9rem 1fr 6rem"><span class="small">${label}</span><span class="track"><span class="fill" style="width:${Math.min(100, used / Math.max(cap, 0.01) * 100)}%"></span></span><span class="num small">${money(used)} / ${money(cap)}</span></div>`;
+  const models = sel => Object.entries(u.models).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  const b = u.batch;
+  p.innerHTML = `<h3>AI assistant (Claude API)</h3>
+    <p class="small muted">Optional. Reads lineups from pasted posts and posters, and runs Deep Research for agents and management (every item keeps its source link). Everything else works without it. API usage is billed by Anthropic separately from any Claude.ai subscription; it stays off until you add a key.</p>
+    ${keyRow('anthropic_api_key', 'Anthropic API key', 'From the Claude Console (API keys). Stored on your server only.', 'https://console.anthropic.com/settings/keys')}
+    <label style="margin-top:.5rem"><input type="checkbox" data-ai ${s.ai_enabled !== false ? 'checked' : ''}> Use the AI assistant ${u.configured ? '' : '(once a key is added)'}</label>
+    ${u.configured ? `${bar('This month', u.month_usd, L.monthly_usd)}${bar('Last 24 hours', u.day_usd, L.daily_usd)}
+      <p class="small faint">${esc(u.note)} Typical cost: reading a lineup ${money(u.typical.lineup)}, Deep Research ${money(u.typical.representation)}.</p>` : ''}
+    <details style="margin-top:.4rem"><summary class="small gold" style="cursor:pointer">Limits, models &amp; freshness</summary><form data-ai-limits class="stack" style="margin-top:.5rem">
+      <div class="grid2"><div><label>Monthly cap (USD)</label><input type="number" step="0.5" min="0" name="monthly_usd" value="${L.monthly_usd}"></div><div><label>Daily cap (USD)</label><input type="number" step="0.25" min="0" name="daily_usd" value="${L.daily_usd}"></div></div>
+      <div class="grid2"><div><label>Calls per hour, at most</label><input type="number" min="1" name="per_hour" value="${L.per_hour}"></div><div><label>Seconds between calls</label><input type="number" min="0" name="min_gap_sec" value="${L.min_gap_sec}"></div></div>
+      <label>Research stays fresh for (days); older results are re-researched only when asked</label><input type="number" min="1" name="freshness_days" value="${L.freshness_days}">
+      <div class="grid2"><div><label>Model for reading lineups</label><select name="model_lineup">${models(L.model_lineup)}</select></div>
+        <div><label>Model for Deep Research</label><select name="model_research">${models(L.model_research)}</select></div></div>
+      <div class="row"><button class="btn-gold">Save limits</button><button type="button" class="btn-ghost" data-ai-clear>Clear cached results (${u.cached})</button></div></form></details>
+    ${u.configured ? `<details style="margin-top:.4rem"><summary class="small gold" style="cursor:pointer">Batch research</summary><div style="margin-top:.5rem">
+      <p class="small muted">Researches agents and managers for upcoming Moonshot headliners that have none on record, one at a time in the background. Skips anything still fresh and stops at your caps.</p>
+      <button data-ai-batch>Research up to 10 Moonshot headliners</button>
+      <p class="small">${b.running ? `Running · ${b.pending} waiting` : b.stopped_reason ? `<span class="red">Stopped: ${esc(b.stopped_reason)}</span>` : b.done.length ? `${b.done.length} done${b.failed.length ? `, ${b.failed.length} failed` : ''}` : ''}</p></div></details>
+    <details style="margin-top:.4rem"><summary class="small muted" style="cursor:pointer">Recent AI calls</summary><ul class="reasons">${u.recent.map(r => `<li class="small">${esc(shortDate(r.at))} · ${esc(r.task)}${r.subject ? ` · ${esc(r.subject)}` : ''} · ${money(r.cost_usd)}${r.ok ? '' : ` · <span class="red">${esc(r.error || 'failed')}</span>`}</li>`).join('') || '<li class="small faint">None yet.</li>'}</ul></details>` : ''}`;
+  const reload = () => aiPanel(p, s, keyRow);
+  const saveSetting = (body, msg, after) => api('/settings', { method: 'PATCH', body }).then(() => { toast(msg); after?.(); }).catch(fail);
+  p.querySelector('[data-ai]').onchange = e => saveSetting({ ai_enabled: e.target.checked }, 'Saved');
+  p.querySelectorAll('[data-save-key]').forEach(btn => btn.onclick = () => {
+    const v = p.querySelector(`[data-key="${btn.dataset.saveKey}"]`).value.trim();
+    if (v) saveSetting({ [btn.dataset.saveKey]: v }, 'Key saved', () => { s.anthropic_api_key = { set: true, hint: '••••' + v.slice(-4) }; reload(); });
+  });
+  p.querySelectorAll('[data-clear-key]').forEach(btn => btn.onclick = () => saveSetting({ [btn.dataset.clearKey]: '' }, 'Key removed', () => { s.anthropic_api_key = { set: false }; reload(); }));
+  p.querySelector('[data-ai-limits]').onsubmit = e => { e.preventDefault(); api('/ai/limits', { method: 'PATCH', body: Object.fromEntries(new FormData(e.target)) }).then(() => { toast('Saved'); reload(); }).catch(fail); };
+  p.querySelector('[data-ai-clear]').onclick = () => {
+    if (window.confirm('Clear cached AI results? Research already saved to artists is kept.')) api('/ai/cache/clear', { method: 'POST', body: {} }).then(() => { toast('Cleared'); reload(); }).catch(fail);
+  };
+  p.querySelector('[data-ai-batch]')?.addEventListener('click', () => api('/ai/batch', { method: 'POST', body: { scope: 'moonshot_missing', max: 10 } })
+    .then(r => { toast(r.queued ? `${r.queued} queued` : 'Nothing needs research right now'); setTimeout(reload, 1500); }).catch(fail));
 }

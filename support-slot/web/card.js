@@ -1,5 +1,5 @@
 // Gig cards: compact summary → expandable details → action buttons.
-import { api, esc, attr, stars, nat, chip, fmtDate, fmtTime, relDays, LINEUP, ELIG, MOON, PIPE_LABEL, igSearch, spotifySearch, toast, fail, copy, sheet, formData, locLabel, ago } from './lib.js';
+import { api, esc, attr, stars, nat, chip, fmtDate, fmtTime, relDays, LINEUP, ELIG, MOON, PIPE_LABEL, OUTREACH_STATUS, igSearch, spotifySearch, toast, fail, copy, sheet, formData, locLabel, ago } from './lib.js';
 
 export const detailCache = new Map();
 export async function loadDetail(id, force = false) {
@@ -23,9 +23,10 @@ function ratingsHtml(e) {
       <span>Strategic</span>${stars(s.strategic_stars)}</div>`;
   }
   if (s.overall == null) return '';
-  return s.provisional
+  return (s.provisional
     ? `<span class="provisional" title="Musical fit not researched yet — total shown for sorting only">unrated · ${s.overall}</span>`
-    : `<div>${stars(s.stars)}</div><div class="score num" title="Judgement aid, not a probability">${s.overall}<span class="faint" style="font-size:.7rem">/100</span></div>`;
+    : `<div>${stars(s.stars)}</div><div class="score num" title="Judgement aid, not a probability">${s.overall}<span class="faint" style="font-size:.7rem">/100</span></div>`)
+    + (s.music != null ? `<div class="small faint" title="Musical fit ${s.music}/100">fit ${stars(s.music_stars)}</div>` : '<div class="small faint">fit not researched</div>');
 }
 
 export function cardHtml(e, { open = false } = {}) {
@@ -34,7 +35,8 @@ export function cardHtml(e, { open = false } = {}) {
   const el = ELIG[e.eligibility] || [e.eligibility || '—', ''];
   const chips = [
     e.eligibility ? chip(el[0], el[1]) : '',
-    e.category === 'moonshot' && e.moonshot ? chip(MOON[e.moonshot.class] || e.moonshot.class, e.moonshot.actionable ? 'gold' : 'blue') : chip(lu[0], lu[1]),
+    e.category === 'moonshot' && e.moonshot ? chip(MOON[e.moonshot.class] || e.moonshot.class, e.moonshot.actionable ? 'gold' : 'blue') : '',
+    chip(lu[0], lu[1]),
     e.bill_type && e.bill_type !== 'unknown' ? chip(e.bill_type === 'touring' ? 'Touring bill' : 'Local bill') : '',
     e.status && e.status !== 'scheduled' ? chip(e.status.replace('_', ' '), e.status === 'cancelled' ? 'red' : 'amber') : '',
     e.pipeline && !['discovered', 'dismissed'].includes(e.pipeline) ? chip(PIPE_LABEL[e.pipeline], 'gold') : '',
@@ -49,8 +51,8 @@ export function cardHtml(e, { open = false } = {}) {
       ${artHtml(e)}
       <div style="min-width:0">
         <div class="when">${esc(fmtDate(e.date))}${e.time ? ` · ${esc(fmtTime(e.time))}` : ''} <span class="dim">· ${esc(relDays(e.date))}</span></div>
-        <h3>${esc(head?.name || e.title)} ${nat(head?.country)}</h3>
-        <div class="venue">${esc(e.venue)}${e.room && e.room !== e.venue ? ` · ${esc(e.room)}` : ''}${e.promoter_slug ? ` · ${esc(e.promoter_raw || e.promoter_slug)}` : ''}</div>
+        <h3>${esc(head?.name || e.title)} ${nat(head?.country)}${head?.base ? ` <span class="faint small" style="font-family:var(--sans)">${esc(head.base)}</span>` : ''}</h3>
+        <div class="venue">${esc(e.venue)}${e.room && e.room !== e.venue ? ` · ${esc(e.room)}` : ''} · ${e.promoter_slug ? esc(e.promoter_name || e.promoter_raw || e.promoter_slug) : '<span class="faint">promoter unknown</span>'}</div>
         ${supports.length ? `<div class="venue">with ${supports.slice(0, 4).map(p => `${esc(p.name)} <span class="loc-${p.locality}" title="${attr(p.basis)}">(${p.locality === 'unknown' ? '?' : p.locality})</span>`).join(', ')}${supports.length > 4 ? ` +${supports.length - 4}` : ''}</div>` : ''}
         ${e.scores?.summary ? `<div class="summary">${esc(e.scores.summary)}</div>` : ''}
         <div class="small faint">${e.dates?.discovered ? `Found ${esc(ago(e.dates.discovered))}` : ''}${conf != null ? ` · research confidence ${conf}%` : ''}${e.headliner?.locality && e.headliner.locality !== 'unknown' ? ` · headliner ${locLabel(e.headliner.locality)}` : ''}</div>
@@ -120,9 +122,40 @@ function bodyHtml(d) {
     <h4>Why</h4><ul class="reasons">${(d.reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}${(d.review || []).map(r => `<li class="loc-unknown">Review: ${esc(r)}</li>`).join('')}${(d.event.eligibility?.hints || []).map(r => `<li class="muted">${esc(r)}</li>`).join('')}</ul>
     <h4>Lineup</h4>${perf}
     <h4>${d.category === 'moonshot' ? 'Ratings' : 'Score breakdown'}</h4>${score}
+    ${researchHtml(d)}
+    <h4>Promoter</h4>${promoterHtml(d)}
+    ${repsHtml(d)}
     <h4>Contact route</h4>${route}<ul class="reasons">${(d.route?.why || []).map(r => `<li>${esc(r)}</li>`).join('')}${(d.route?.warnings || []).map(r => `<li class="loc-unknown">${esc(r)}</li>`).join('')}</ul>
     <h4>Sources (${d.sources.length})</h4>${d.sources.map(x => `<div class="small">${x.url ? `<a href="${attr(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a>` : esc(x.source)} · seen ${esc(ago(x.last_seen_at))}${x.missing_since ? ` · <span class="loc-unknown">no longer listed since ${esc(x.missing_since)}</span>` : ''}</div>`).join('')}
+    ${d.notes ? `<h4>Notes</h4><p class="small" style="white-space:pre-line">${esc(d.notes)}</p>` : ''}
+    <h4>Outreach history</h4>${d.outreach?.length ? d.outreach.map(o => `<div class="small">${esc((o.sent_at || '').slice(0, 10))} · ${esc(o.to_name || o.to_email || 'Contact')}${o.org ? `, ${esc(o.org)}` : ''} · <strong>${esc(OUTREACH_STATUS[o.status] || o.status)}</strong>${o.response ? ` — ${esc(o.response)}` : ''}</div>`).join('') : '<p class="small muted">No outreach recorded for this show.</p>'}
     <p style="margin-top:1rem"><a class="btn btn-sm" href="#/event/${d.id}">Full details, Instagram evidence &amp; corrections →</a></p>`;
+}
+
+const REL = { established: 'Established relationship', some: 'Some contact before', none: 'No relationship recorded', unknown: 'Relationship unknown' };
+function promoterHtml(d) {
+  const p = d.promoter;
+  if (!p) return `<p class="small muted">Not identified${d.promoter_raw ? ` — the listing says “${esc(d.promoter_raw)}”` : ''}. Routing falls back to the venue's booking contact.</p>`;
+  return `<p class="small"><strong>${esc(p.name)}</strong> · ${esc(REL[p.relationship] || p.relationship || '')}${p.website ? ` · <a href="${attr(p.website)}" target="_blank" rel="noopener">website</a>` : ''}${d.event?.override?.promoter_slug ? ' · <span class="gold">set by you</span>' : ''}</p>`;
+}
+function researchHtml(d) {
+  const rows = d.performers.filter(p => p.artist && (p.role === 'headliner' || p.role === 'co_headliner' || p.artist.music?.score != null)).slice(0, 4);
+  if (!rows.length) return '';
+  return `<h4>Musical research</h4>${rows.map(({ artist: a, role }) => {
+    const tags = [...new Set((a.tags || []).map(t => t.tag || t))].slice(0, 6);
+    return `<div class="small" style="margin-bottom:.5rem"><a href="#/artist/${a.id}"><strong>${esc(a.name)}</strong></a> <span class="faint">${esc(role.replace('_', ' '))}</span> · fit ${a.music?.score ?? '?'}${a.music?.confidence != null ? ` (confidence ${Math.round(a.music.confidence * 100)}%)` : ''}
+      ${(a.music?.reasons || []).slice(0, 2).map(r => `<div class="muted">${esc(r)}</div>`).join('')}
+      ${tags.length ? `<div class="faint">${tags.map(esc).join(' · ')}</div>` : ''}
+      <div class="faint">${a.last_researched_at ? `Researched ${esc(ago(a.last_researched_at))}` : 'No external research run yet — assessment uses listing data'}${a.research_confidence ? ` · research confidence ${Math.round(a.research_confidence * 100)}%` : ''}</div></div>`;
+  }).join('')}`;
+}
+function repsHtml(d) {
+  const head = d.performers.find(p => p.role === 'headliner')?.artist;
+  if (!head) return '';
+  const fmt = (c, kind) => `<div class="small">${esc(kind)}: <strong>${esc([c.name, c.agency || c.company].filter(Boolean).join(', '))}</strong>${c.territory ? ` (${esc(c.territory)})` : ''}${c.status && c.status !== 'current' ? ` <span class="loc-unknown">${esc(c.status)}</span>` : ''}${c.source_url ? ` · <a href="${attr(c.source_url)}" target="_blank" rel="noopener">source</a>` : ''}</div>`;
+  const list = [...(head.agents || []).filter(c => c.status !== 'historic').map(c => fmt(c, 'Agent')), ...(head.management || []).filter(c => c.status !== 'historic').map(c => fmt(c, 'Management'))];
+  if (!list.length && d.category !== 'moonshot') return '';
+  return `<h4>Management &amp; agents (${esc(head.name)})</h4>${list.join('') || `<p class="small muted">None found yet. Add them from <a href="#/artist/${head.id}">the artist page</a> when you find a public source.</p>`}`;
 }
 
 // ---- actions (event delegation; works for any container of cards)

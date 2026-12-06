@@ -111,13 +111,14 @@ async function render() {
 export const rerender = render;
 
 export async function refreshCounts() {
-  try {
-    const d = await api('/dashboard');
-    counts = { alerts: d.unread_alerts, review: d.metrics.review, new: d.metrics.new_7d, shortlist: d.metrics.shortlisted, pipeline: d.metrics.follow_ups_due || 0 };
+  try { return applyCounts(await api('/dashboard')); } catch { return null; }
+}
+export function applyCounts(d) {
+  if (!d) return null;
+  counts = { alerts: d.unread_alerts, review: d.metrics.review, new: d.metrics.new_7d, shortlist: d.metrics.shortlisted, pipeline: d.metrics.follow_ups_due || 0 };
     document.querySelectorAll('[data-count]').forEach(b => { const n = counts[b.dataset.count]; b.textContent = n || ''; b.classList.toggle('hidden', !n); });
     document.querySelectorAll('[data-bell-count]').forEach(b => { const n = d.unread_alerts; b.textContent = n > 99 ? '99+' : n || ''; b.classList.toggle('hidden', !n); });
     return d;
-  } catch { return null; }
 }
 
 function login() {

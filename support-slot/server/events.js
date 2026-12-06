@@ -189,7 +189,7 @@ export function consolidate(eventId) {
     status, promoter_slug: promoter, promoter_raw: promoterRaw, ticket_urls: tickets, first_announced_at: announced, image, kind, tour_name: tour, title,
     last_verified_at: now(), updated_at: now(), review_reasons: [...reviewReasons],
   });
-  if (ev.promoter_slug !== promoter && promoter) logChange(eventId, 'promoter', `Promoter identified: ${promoter}`);
+  if (ev.promoter_slug !== promoter && promoter) logChange(eventId, 'promoter', ev.promoter_slug ? `Promoter changed: ${ev.promoter_slug} → ${promoter}` : `Promoter identified: ${promoter}`);
 }
 
 function pickTitle(srcs) {

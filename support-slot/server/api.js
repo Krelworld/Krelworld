@@ -16,7 +16,7 @@ import { sourceHealth, MANUAL_SOURCES, ADAPTERS } from './sources/index.js';
 import { applySubmission, acceptSubmission } from './instagram.js';
 import { previewFromUrl, previewFromText, saveManualGig } from './importer.js';
 import { aiEnabled, researchRepresentation } from './ai.js';
-import { scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
+import { ACTIVE_STAGES, scanAlerts, listNotifications, unreadCount, digest, markRead, alertSettings, prioritySettings, ALERT_KINDS } from './alerts.js';
 import { instagramConfigured } from './sources/instagram_graph.js';
 
 const routes = [];
@@ -47,7 +47,9 @@ function artistMap(ids) {
 }
 let venueCache = null;
 function venues() { return (venueCache ||= new Map(all('SELECT * FROM venues').map(v => [v.slug, v]))); }
-function resetCaches() { venueCache = null; }
+let promoterCache = null;
+function promoterNames() { return (promoterCache ||= new Map(all('SELECT slug, name FROM promoters').map(p => [p.slug, p.name]))); }
+function resetCaches() { venueCache = null; promoterCache = null; }
 
 function sourceCounts() {
   return new Map(all(`SELECT event_id, count(*) n, group_concat(DISTINCT source) s FROM event_sources WHERE missing_since IS NULL GROUP BY event_id`).map(r => [r.event_id, r]));
@@ -63,11 +65,11 @@ function summary(e, A, V, S, X = {}) {
   return {
     id: e.id, date: e.date, time: e.time, title: e.title, venue_slug: e.venue_slug, venue: v?.name || e.venue_raw, room: e.room,
     status: e.status, kind: e.kind, category: e.category, image: e.image, ticket_urls: e.ticket_urls || [], tour_name: e.tour_name,
-    promoter_slug: e.promoter_slug, promoter_raw: e.promoter_raw, pipeline: e.pipeline, dismissed: !!e.dismissed, notes: e.notes,
+    promoter_slug: e.promoter_slug, promoter_name: e.promoter_slug ? promoterNames().get(e.promoter_slug) || null : null, promoter_raw: e.promoter_raw, pipeline: e.pipeline, dismissed: !!e.dismissed, notes: e.notes,
     eligibility: el.status, reasons: el.reasons || [], review: el.review || [], hints: el.hints || [], bill_type: el.billType, lineup_status: e.lineup_status,
     support_tba: !!el.supportTBA, moonshot: el.moonshot, overridden: !!el.override || Object.keys(e.override || {}).length > 0,
     performers: (el.performers || []).map(p => ({ ...p, instagram: A.get(p.artist_id)?.links?.instagram || null })),
-    headliner: head ? { id: head.id, name: head.name, country: head.country, locality: head.locality, instagram: head.links?.instagram || null, instagram_status: head.instagram_status, spotify: head.links?.spotify || null, bandcamp: head.links?.bandcamp || null, website: head.links?.website || null,
+    headliner: head ? { id: head.id, name: head.name, country: head.country, base: head.base || null, locality: head.locality, instagram: head.links?.instagram || null, instagram_status: head.instagram_status, spotify: head.links?.spotify || null, bandcamp: head.links?.bandcamp || null, website: head.links?.website || null,
       research_confidence: head.research_confidence, tags: (head.tags || []).slice(0, 6).map(t => t.tag || t).filter(Boolean), has_agent: live(head.agents).length > 0, has_management: live(head.management).length > 0 } : null,
     venue_priority: v?.priority ?? 9, updated_at: e.updated_at, contacted: X.contacted?.has(e.id) || false,
     band_warnings: X.band && e.date ? warningsFor(e.date, e.id, X.band) : [],
@@ -383,42 +385,87 @@ route('POST', '/api/calendar/token', ({ body }) => { const t = body.disable ? nu
 // ---------------------------------------------------------------------------------------------
 // Dashboard
 
-route('GET', '/api/dashboard', () => {
+// "Since you last checked": a visit only moves the marker after 30 minutes away, so reloading the dashboard
+// (or the counts refresh other pages trigger) never hides what's new.
+function lastVisit(mark) {
+  const v = getSetting('dashboard_visits', {}) || {};
+  if (mark && (!v.last || Date.now() - Date.parse(v.last) > 30 * 60e3)) { v.prev = v.last || null; v.last = now(); setSetting('dashboard_visits', v); }
+  else if (mark) { v.last = now(); setSetting('dashboard_visits', v); }
+  return v.prev || null;
+}
+const CHANGE_LABEL = { lineup_added: 'Act added', lineup_dropped_by_source: 'Act removed', local_support: 'Local support announced', date: 'Date/venue changed', status: 'Status changed', promoter: 'Promoter', source_missing: 'Listing disappeared', eligibility: 'Eligibility changed', score: 'Rating revised' };
+const UK = e => ['GB', 'IE'].includes(e.headliner?.country) && e.headliner?.locality === 'touring';
+
+route('GET', '/api/dashboard', ({ q }) => {
   const today = todayBoston(); resetScoringCache();
-  const q = new URLSearchParams();
-  const main = listEvents('main', new URLSearchParams('sort=score')).items;
+  const main = listEvents('main', new URLSearchParams('sort=score&status=eligible,investigate')).items;
   const moon = listEvents('moonshot', new URLSearchParams('sort=score')).items;
   const fresh = listEvents('new', new URLSearchParams('days=7')).items;
-  const review = listEvents('review', q).items;
+  const review = listEvents('review', new URLSearchParams()).items;
   const followUps = all(`SELECT o.*, e.title, e.date, e.venue_slug FROM outreach o LEFT JOIN events e ON e.id = o.event_id
     WHERE o.status IN ('sent','follow_up_sent') AND o.follow_up_at IS NOT NULL AND o.follow_up_at <= ? AND e.pipeline IN ('contacted','awaiting','follow_up_due') ORDER BY o.follow_up_at`, addDays(today, 1));
   const maxFollowUps = getSetting('max_follow_ups', 1);
   const eligible = main.filter(e => e.eligibility === 'eligible');
+  const investigate = main.filter(e => e.eligibility === 'investigate');
+  const unread = listNotifications({ unread: true, limit: 200 });
   const actions = [];
+  const seen = new Set(); const push = a => { if (a.event_id && seen.has(`${a.kind}:${a.event_id}`)) return; seen.add(`${a.kind}:${a.event_id}`); actions.push(a); };
   for (const f of followUps.slice(0, 4)) {
     const done = (f.follow_up_count || 0) >= maxFollowUps;
-    actions.push(done
+    push(done
       ? { kind: 'no_response', event_id: f.event_id, text: `No reply from ${f.to_name || f.to_email} about ${f.title} — mark as no response?`, why: `Contacted ${f.sent_at?.slice(0, 10)} and followed up ${f.follow_up_count}×. Your limit is ${maxFollowUps}.` }
-      : { kind: 'follow_up', event_id: f.event_id, text: `Follow up with ${f.to_name || f.to_email} about ${f.title} (${f.date})`, why: `Contacted ${f.sent_at?.slice(0, 10)}; no reply recorded.` });
+      : { kind: 'follow_up', event_id: f.event_id, text: `Promoter response follow-up due: ${f.to_name || f.to_email} about ${f.title} (${f.date})`, why: `Contacted ${f.sent_at?.slice(0, 10)}; no reply recorded.` });
   }
+  for (const n of unread.filter(n => n.kind === 'tracked_change').slice(0, 3))
+    push({ kind: 'change', event_id: n.event_id, text: n.title, why: (n.detail || '').split('\n')[0] });
   for (const e of eligible.filter(e => !e.scores.provisional && (e.scores.stars || 0) >= 4 && ['discovered', 'investigating', 'shortlisted', 'ready'].includes(e.pipeline)).slice(0, 5)) {
     const d = daysBetween(today, e.date);
-    actions.push({ kind: 'pitch', event_id: e.id, text: `Pitch for ${e.headliner?.name || e.title} — ${e.venue}, ${e.date}`, why: `${e.scores.stars}★ (${e.scores.overall}); ${e.scores.summary || ''}${d < 30 ? ` — only ${d} days away` : ''}` });
+    push({ kind: 'pitch', event_id: e.id, text: `${e.scores.stars}★ ${e.venue} opportunity: ${e.headliner?.name || e.title}${UK(e) ? ' (UK touring)' : ''}${e.support_tba ? ' — support TBA' : ''}`, why: `${e.date}${d < 30 ? ` — only ${d} days away` : ''}. ${e.scores.summary || ''}` });
   }
   for (const e of moon.filter(e => e.moonshot?.actionable && (e.scores.music ?? 0) >= 75 && ['discovered', 'investigating', 'shortlisted'].includes(e.pipeline)).slice(0, 3))
-    actions.push({ kind: 'moonshot', event_id: e.id, text: `Moonshot: ${e.headliner?.name || e.title} at ${e.venue} (${e.date})`, why: `Musical fit ${e.scores.music_stars}★, booking potential ${e.scores.booking_stars}★ — research the right contact first.` });
+    push({ kind: 'moonshot', event_id: e.id, text: `${(e.scores.music ?? 0) >= 85 ? 'Exceptional Moonshot' : 'Moonshot'} at ${e.venue}: ${e.headliner?.name || e.title} (${e.date})`, why: `Musical fit ${e.scores.music_stars}★, booking potential ${e.scores.booking_stars}★ — research the right contact first.` });
+  for (const n of unread.filter(n => n.kind === 'rep').slice(0, 2))
+    push({ kind: 'rep', event_id: null, artist_id: n.artist_id, text: n.title, why: n.detail || '' });
   for (const e of fresh.filter(e => e.eligibility === 'eligible').slice(0, 3)) if (!actions.some(a => a.event_id === e.id))
-    actions.push({ kind: 'new', event_id: e.id, text: `New: ${e.title} — ${e.venue}, ${e.date}`, why: 'Recently announced — earliest contact gives the best chance.' });
-  const topReview = review.filter(e => (e.scores.music ?? 0) >= 60 || e.lineup_status === 'support_tba').slice(0, 3);
-  for (const e of topReview) actions.push({ kind: 'review', event_id: e.id, text: `Check lineup: ${e.title} (${e.date})`, why: (e.review[0] || e.reasons[0] || 'Unclear support status') });
+    push({ kind: 'new', event_id: e.id, text: `New${UK(e) ? ' UK touring act' : ''}: ${e.title} — ${e.venue}, ${e.date}`, why: 'Recently announced — earliest contact gives the best chance.' });
+  for (const e of review.filter(e => (e.scores.music ?? 0) >= 60 || e.lineup_status === 'support_tba').slice(0, 3))
+    push({ kind: 'review', event_id: e.id, text: `Check lineup: ${e.title} (${e.date})`, why: (e.review[0] || e.reasons[0] || 'Unclear support status') });
+
+  // Which British touring bands are coming to Boston?
+  const uk = [...main, ...moon].filter(e => e.eligibility !== 'excluded' && UK(e)).sort((a, b) => a.date.localeCompare(b.date));
+  // Which opportunities have changed? (last 7 days, on shows you could still pursue)
+  // Settling-in within a day of discovery (promoter identified, a second source, corrections) is not news.
+  const changedRows = all(`SELECT c.event_id, c.kind, c.detail, c.at FROM event_changes c JOIN events e ON e.id = c.event_id
+    WHERE c.at >= ? AND e.date >= ? AND julianday(c.at) - julianday(e.first_discovered_at) > 1 AND e.dismissed = 0 AND (e.category IN ('main','moonshot') OR e.pipeline NOT IN ('discovered','dismissed'))
+    AND c.kind IN (${Object.keys(CHANGE_LABEL).map(() => '?').join(',')}) ORDER BY c.id DESC`, addDays(today, -7), today, ...Object.keys(CHANGE_LABEL));
+  const byEv = new Map();
+  for (const c of changedRows) { if (!byEv.has(c.event_id)) byEv.set(c.event_id, { event_id: c.event_id, at: c.at, kinds: new Set(), detail: typeof c.detail === 'string' ? c.detail : JSON.stringify(c.detail) }); byEv.get(c.event_id).kinds.add(CHANGE_LABEL[c.kind]); }
+  const changedEvents = new Map(summaries(all(`SELECT * FROM events WHERE id IN (${[...byEv.keys()].slice(0, 40).map(() => '?').join(',') || 'NULL'})`, ...[...byEv.keys()].slice(0, 40))).map(e => [e.id, e]));
+  const changed = [...byEv.values()].filter(c => changedEvents.has(c.event_id) && changedEvents.get(c.event_id).eligibility !== 'excluded')
+    .map(c => { const e = changedEvents.get(c.event_id); return { event_id: e.id, title: e.headliner?.name || e.title, date: e.date, venue: e.venue, pipeline: e.pipeline, at: c.at, kinds: [...c.kinds], detail: c.detail }; })
+    // Shows you're working on first, then the most recent.
+    .sort((a, b) => (ACTIVE_STAGES.includes(b.pipeline) ? 1 : 0) - (ACTIVE_STAGES.includes(a.pipeline) ? 1 : 0) || b.at.localeCompare(a.at));
+  // Which promoters have I already contacted?
+  const contacted = all(`SELECT o.org, o.to_name, o.to_email, o.status, o.sent_at, o.event_id, e.promoter_slug, p.name promoter_name, e.title
+    FROM outreach o LEFT JOIN events e ON e.id = o.event_id LEFT JOIN promoters p ON p.slug = e.promoter_slug WHERE o.status != 'draft' ORDER BY o.sent_at DESC`);
+  const byOrg = new Map();
+  for (const o of contacted) {
+    const key = o.promoter_name || o.org || o.to_name || o.to_email || 'Unknown';
+    const g = byOrg.get(key) || { who: key, people: new Set(), count: 0, last_at: o.sent_at, last_status: o.status, last_event_id: o.event_id, last_title: o.title };
+    g.count++; if (o.to_name) g.people.add(o.to_name); byOrg.set(key, g);
+  }
+  const promotersContacted = [...byOrg.values()].map(g => ({ ...g, people: [...g.people] }));
+  const prev = lastVisit(q?.get('visit') === '1');
+  const sinceLast = prev ? listEvents('new', new URLSearchParams('days=60')).items.filter(e => (e.dates.discovered || '') > prev || (e.dates.announced || '') > prev) : null;
+
   const health = sourceHealth();
   return {
     today, last_refresh: getSetting('last_refresh'), refreshing: isRunning(),
     metrics: {
-      main_eligible: eligible.length, main_investigate: main.filter(e => e.eligibility === 'investigate').length,
+      main_eligible: eligible.length, main_investigate: investigate.length,
       main_4plus: eligible.filter(e => (e.scores.stars || 0) >= 4).length,
       moonshots_actionable: moon.filter(e => e.moonshot?.actionable).length, moonshots_total: moon.length,
-      new_7d: fresh.length, review: review.length,
+      new_7d: fresh.length, review: review.length, uk_touring: uk.length,
       shortlisted: get("SELECT count(*) n FROM events WHERE pipeline = 'shortlisted' AND date >= ?", today).n,
       contacted: get("SELECT count(*) n FROM events WHERE pipeline IN ('contacted','awaiting','follow_up_due','in_discussion','provisional') AND date >= ?", today).n,
       booked: get("SELECT count(*) n FROM events WHERE pipeline = 'booked' AND date >= ?", today).n,
@@ -426,12 +473,17 @@ route('GET', '/api/dashboard', () => {
       radar: get('SELECT count(*) n FROM radar WHERE dismissed = 0 AND (window_end IS NULL OR window_end >= ?)', today).n,
       sources_ok: health.filter(h => h.enabled && h.last?.ok === 1).length, sources_enabled: health.filter(h => h.enabled).length,
     },
-    actions: actions.slice(0, 10),
-    top_main: main.filter(e => e.eligibility === 'eligible' && !e.scores.provisional).slice(0, 5),
+    actions: actions.slice(0, 12),
+    top_main: eligible.filter(e => !e.scores.provisional).slice(0, 5),
     top_moonshots: moon.filter(e => e.moonshot?.actionable).slice(0, 4),
     newly: fresh.slice(0, 6),
+    since_last: prev ? { at: prev, count: sinceLast.length, items: sinceLast.slice(0, 6) } : null,
+    uk_touring: uk.slice(0, 8).map(e => ({ id: e.id, date: e.date, name: e.headliner.name, country: e.headliner.country, venue: e.venue, category: e.category, stars: e.scores.stars, provisional: !!e.scores.provisional, music: e.scores.music, lineup_status: e.lineup_status, pipeline: e.pipeline })),
+    changed: changed.slice(0, 8),
+    promoters_contacted: promotersContacted.slice(0, 8),
+    investigate: investigate.sort((a, b) => (b.scores.music ?? -1) - (a.scores.music ?? -1)).slice(0, 5).map(e => ({ id: e.id, date: e.date, name: e.headliner?.name || e.title, venue: e.venue, why: e.review[0] || e.hints[0] || e.reasons[0] || '' })),
     unread_alerts: unreadCount(),
-    alerts: listNotifications({ unread: true, limit: 40 }).sort((a, b) => (a.level === 'high' ? 0 : 1) - (b.level === 'high' ? 0 : 1)).slice(0, 5),
+    alerts: unread.sort((a, b) => (a.level === 'high' ? 0 : 1) - (b.level === 'high' ? 0 : 1)).slice(0, 5),
     source_problems: health.filter(h => h.enabled && h.last && h.last.ok === 0).map(h => ({ id: h.id, name: h.name, message: h.last.message })),
   };
 });
@@ -622,7 +674,7 @@ route('PATCH', '/api/promoters/:slug', ({ params, body }) => {
   const p = need(get('SELECT * FROM promoters WHERE slug = ?', params.slug));
   const patch = { updated_at: now() };
   for (const k of ['name', 'relationship', 'notes', 'instagram', 'website', 'aliases', 'public_contact']) if (k in body) patch[k] = body[k];
-  update('promoters', p.id, patch);
+  update('promoters', p.id, patch); resetCaches();
   if ('relationship' in body) { resetScoringCache(); for (const e of all('SELECT id FROM events WHERE promoter_slug = ? AND date >= ?', p.slug, todayBoston())) evaluate(e.id); }
   return { ok: true };
 });
@@ -630,7 +682,7 @@ route('POST', '/api/promoters', ({ body }) => {
   if (!body.name) throw new HttpError(400, 'Name required');
   const slug = body.slug || norm(body.name).replace(/\s+/g, '-');
   insert('promoters', { slug, name: body.name, aliases: body.aliases || [], relationship: body.relationship || 'none', website: body.website || null, instagram: body.instagram || null, notes: body.notes || null, public_contact: {}, updated_at: now() });
-  return { ok: true, slug };
+  resetCaches(); return { ok: true, slug };
 });
 
 route('GET', '/api/contacts', () => all('SELECT c.*, a.name artist_name FROM contacts c LEFT JOIN artists a ON a.id = c.artist_id ORDER BY c.active DESC, c.org, c.name'));

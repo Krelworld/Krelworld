@@ -18,11 +18,14 @@ const MORE_BOOL = ['support_tba', 'has_agent', 'has_mgmt', 'ig_review'];
 const moreActive = f => [...MORE_TEXT, ...MORE_BOOL].filter(k => f[k]).length;
 const COUNTRIES = [['GB', 'United Kingdom'], ['IE', 'Ireland'], ['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['FR', 'France'], ['DE', 'Germany'], ['NL', 'Netherlands'], ['BE', 'Belgium'], ['SE', 'Sweden'], ['NO', 'Norway'], ['DK', 'Denmark'], ['IS', 'Iceland'], ['JP', 'Japan'], ['unknown', 'Unknown']];
 let meta = null;
-export async function render(el, { view }) {
+export async function render(el, { view, query }) {
   const c = CONF[view];
   meta ||= await api('/meta');
   const key = `filters:${view}`;
-  const f = store.get(key, { sort: c.sorts[0], days: 7 });
+  let f = store.get(key, { sort: c.sorts[0], days: 7 });
+  // Links from the dashboard (e.g. #/main?sort=uk&uk=1) set the filters they name and clear the rest.
+  const linked = [...(query || [])].filter(([k]) => k !== 'keep');
+  if (linked.length) { f = { sort: c.sorts[0], days: f.days || 7 }; for (const [k, v] of linked) f[k] = v === '1' && ['uk', 'rated', 'support_tba', 'has_agent', 'has_mgmt', 'ig_review', 'dismissed'].includes(k) ? true : v; store.set(key, f); history.replaceState(null, '', `#/${view}`); }
   const venues = meta.venues.filter(v => view === 'moonshots' ? v.category === 'moonshot' : view === 'main' ? v.category === 'main' : ['main', 'moonshot'].includes(v.category));
   el.innerHTML = `
     <div class="page-head"><div class="eyebrow">${esc(c.eyebrow)}</div><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p></div>

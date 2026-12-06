@@ -277,3 +277,14 @@ td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); vertical-align
 .alert.unread .t { font-weight: 600; }
 .alert.unread .k::after { content: ''; display: block; width: .4rem; height: .4rem; border-radius: 50%; background: var(--gold); margin: .2rem auto 0; }
 .alert.high .k { color: var(--gold-2); }
+
+/* Dashboard panels */
+.dash-grid { margin-top: 1rem; gap: 1rem; align-items: start; }
+.dash-panel h3 { font-size: 1rem; }
+.mini { display: grid; grid-template-columns: 3.6rem 1fr auto; gap: .55rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.mini:last-child { border-bottom: 0; }
+.mini:hover { text-decoration: none; background: var(--surface-2); }
+.mini .d { font: 600 .74rem var(--sans); color: var(--gold); }
+.mini .n { min-width: 0; font-size: .88rem; }
+.mini .s { display: block; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini .r { white-space: nowrap; }

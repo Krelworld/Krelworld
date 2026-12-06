@@ -458,14 +458,16 @@ export function storyGoing(w: World): boolean {
 
 /** The match clock while something's being let play out (owner, 6 Dec: "too much weight placed on the match timer, not
  *  enough on letting things play out"; research rule 20, docs/research/broadcast-direction.md). A beat of the story on,
- *  play stopped, a goal being celebrated, or a killing or a goal in the last twelve seconds: the clock goes at under
- *  half speed, so the minutes aren't spent while everyone's watching something else. The football itself is not
+ *  play stopped, a goal being celebrated, or a killing or a goal in the last eight seconds: the clock goes at half
+ *  speed, so the minutes aren't spent while everyone's watching something else. The football itself is not
  *  touched: only how much of the half it uses up. */
 function breathe(w: World, x: StoryState | undefined): void {
   const s = w.state, m = s.match!;
   if (!m.cfg.venue) return;
-  const slow = !!x?.cur || !!m.halted || m.phase === "goal_pause" || (x?.breathAt !== undefined && s.tick - x.breathAt < 60 * 12);
-  m.clockRate = slow ? 0.4 : 1;
+  // (At 0.4 for twelve seconds after each, a film of a coked match ran at under half speed nearly throughout: thirteen
+  // minutes for a five-minute match. Half speed, eight seconds.)
+  const slow = !!x?.cur || !!m.halted || m.phase === "goal_pause" || (x?.breathAt !== undefined && s.tick - x.breathAt < 60 * 8);
+  m.clockRate = slow ? 0.5 : 1;
 }
 
 /** Every quarter of a second: a beat under way goes on, or the next one starts if it's time and nothing else is on. */

@@ -144,6 +144,7 @@ export class Booth {
   // were down to, no 'if I didn't know any better I'd say Portugal were on drugs!'". ----
   private counts: number[] | null = null;
   private countAt = -99;
+  private low = [99, 99];
   /** Said once the horror has been said and a breath has passed: the numbers, the callbacks. Newest first. */
   private pend: { key: string; at: number }[] = [];
   private facts = new Map<string, number>();
@@ -156,7 +157,8 @@ export class Booth {
     const n = [0, 1].map((t) => playing(w.state, m, t as 0 | 1).length);
     if (this.counts) for (const t of [0, 1]) {
       const k = `down_${t ? "opp" : "eng"}_${n[t]}`;
-      if (n[t] < this.counts[t] && this.bank.lines[k]?.length) { this.pend = [{ key: k, at: now }, ...this.pend.filter((p) => !p.key.startsWith(`down_${t ? "opp" : "eng"}_`))]; }
+      // (Only ever fewer than last said: a substitute coming on put them back to eleven, and "down to ten" was said twice.)
+      if (n[t] < this.counts[t] && n[t] < this.low[t] && this.bank.lines[k]?.length) { this.low[t] = n[t]; this.pend = [{ key: k, at: now }, ...this.pend.filter((p) => !p.key.startsWith(`down_${t ? "opp" : "eng"}_`))]; }
     }
     this.counts = n;
   }
@@ -250,11 +252,12 @@ export class Booth {
     const top = this.queue.reduce<Waiting | null>((b, q) => (!b || q.rank > b.rank || (q.rank === b.rank && q.at < b.at) ? q : b), null);
     const c = this.cur;
     if (c) {
-      if (top && top.rank === 5 && c.cue.rank <= 1 && now < c.ends - 0.25) {
+      // (Not with the end of the sentence in sight: under a second left of "lunge" and the kiss was cut in on. Film, 6 Dec.)
+      if (top && top.rank === 5 && c.cue.rank <= 1 && now < c.ends - 2) {
         // A goal or a killing over routine talk: the one time a line is stopped (the view fades it).
         this.io.cut();
         this.cur = null; this.lastEnd = now - BREATH + 0.12;
-      } else if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3) {
+      } else if (top && top.rank >= 4 && top.rank > c.cue.rank && c.cue.rank <= 3 || (top && top.rank === 5 && c.cue.rank <= 1)) {
         // Something that matters, over something that does not: the sentence finishes, and nothing more of it is said.
         this.finishOnly(c);
         if (now >= c.ends) { this.cur = null; this.lastEnd = c.ends; }
@@ -284,8 +287,10 @@ export class Booth {
     if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) ? 2.2 : BREATH)) return;
     // The running story, when nothing else is waiting: after the horror and its silence, never over a beat still on.
     // (Within half a minute, or it is old news; the newest count stands for any before it.)
-    this.pend = this.pend.filter((p) => now - p.at < 30);
-    if (!top && this.pend.length && now - this.killAt > 4 && now - this.storyAt > STORY_HOLD && now - this.lastEnd > 1.2) {
+    // (A count goes stale; a suspicion doesn't. Film, 6 Dec: in a match of one beat after another, "on drugs" was
+    // waited out of its half-minute and never said; it now waits for its gap however long, and the gap is shorter.)
+    this.pend = this.pend.filter((p) => !p.key.startsWith("down_") || now - p.at < 45);
+    if (!top && this.pend.length && now - this.killAt > 3 && now - this.storyAt > 5 && now - this.lastEnd > 1.2) {
       const p = this.pend.shift()!;
       this.queue.push({ key: p.key, rank: 3, at: now, until: now + 3 });
       this.tick(now, live, news);

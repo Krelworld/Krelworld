@@ -2345,7 +2345,9 @@ export class StadiumScene extends Phaser.Scene {
     const due = this.replayDue, pc = this.pc;
     if (!this.replay.on && due && performance.now() >= due.at) {
       this.replayDue = null;
-      const t = this.s.tick, ok = !!pc?.seated && !this.sheetKind && !this.callOn && !this.s.stadium!.ending && this.speed > 0 &&
+      // (Never over a beat of the story: a scorer with his shorts round his ankles was covered by the replay of his goal,
+      // and the booth talked about his shorts over it. Film, 6 Dec. The beat is the better picture: the replay goes.)
+      const t = this.s.tick, ok = !!pc?.seated && !this.s.stadium!.story?.cur && !this.sheetKind && !this.callOn && !this.s.stadium!.ending && this.speed > 0 &&
         this.replay.start(this.w, { from: t - due.tick + due.pre * 60, to: Math.max(0, t - due.tick - due.post * 60), rate: due.rate, span: due.span, focus: due.focus, of: due.of });
       if (ok) { this.roomSnap = true; $("replayBadge").hidden = false; $("replayBadge").classList.remove("out"); document.body.classList.add("replaying"); this.boothView?.aside(due.of === "goal" ? "replay_goal" : "replay_kill", due.of === "goal" ? 4 : 3); }
     }
@@ -4385,14 +4387,16 @@ export class StadiumScene extends Phaser.Scene {
       const over = !!this.s.stadium!.ending;
       // (Not at the hydration plant: it sat on the HOME sign, "HO▼E", in the visitors' red. Critic, 4 Dec.)
       if (!this.finale.on && !this.afterparty.quiet && !over && !nearPlant(this.w, pc)) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
-      // The way to the next thing to do (guide.ts): a yellow arrow over his head, turning to point at it, nudging that
-      // way; gone once he's nearly there (the red ring and the button take over), and switched off in Settings.
+      // The way to the next thing to do (guide.ts): a yellow arrow on the ground at his feet, just outside his ring, on
+      // the side of it facing the way to go, nudging that way; gone once he's nearly there (the red ring and the button
+      // take over), and switched off in Settings. (Over his head it was under every speech bubble he was given, and grew
+      // with the zoom: film, 6 Dec. It is a fixed size on the screen.)
       { const gs = this.headStep?.at, tgt = gs && this.arrowOn && !over && !this.sceneOn && !this.sheetKind && !pc.seated && !pc.hiddenIn ? gs : null;
         if (tgt && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 3) {
-          const a = Math.atan2(P.sy(tgt.x, tgt.y) - P.sy(pc.x, pc.y), P.sx(tgt.x, tgt.y) - P.sx(pc.x, pc.y));
-          const dx = Math.cos(a), dy = Math.sin(a), nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 3 * u;
-          const cx = hx + dx * nud, cy = hy - 20 * u + dy * nud;
-          const pt = (f: number, s2: number) => [cx + dx * f * u - dy * s2 * u, cy + dy * f * u + dx * s2 * u] as const;
+          const fx = P.sx(pc.x, pc.y), fy = P.sy(pc.x, pc.y), a = Math.atan2(P.sy(tgt.x, tgt.y) - fy, P.sx(tgt.x, tgt.y) - fx);
+          const v = (1.45 * DPR) / this.cameras.main.zoom, dx = Math.cos(a), dy = Math.sin(a), nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 3 * v;
+          const out = Math.max(P.S * 1.15, 22 * v), cx = fx + dx * (out + nud), cy = fy + dy * (out * 0.7 + nud);
+          const pt = (f: number, s2: number) => [cx + dx * f * v - dy * s2 * v, cy + dy * f * v + dx * s2 * v] as const;
           const arrow = (g: number, col: number) => {
             const t = pt(9 + g, 0), l = pt(1 - g, -7 - g), r = pt(1 - g, 7 + g), s0 = pt(-7 - g, -2.5 - g), s1 = pt(-7 - g, 2.5 + g), s2 = pt(2, -2.5 - g), s3 = pt(2, 2.5 + g);
             ui.fillStyle(col, 1).fillTriangle(t[0], t[1], l[0], l[1], r[0], r[1]);
@@ -7093,7 +7097,7 @@ export class StadiumScene extends Phaser.Scene {
     const st = this.s?.stadium;
     return {
       visible: !document.hidden, playing: this.started && !!st && !st.ending,
-      frameAt: this.frameAt, browserFrames: now - this.beatAt < 1000, tick: this.s?.tick ?? 0, speed: this.ring ? 0 : this.speed, pausers: this.pausers(),
+      frameAt: this.frameAt, browserFrames: now - this.beatAt < 1000, tick: this.s?.tick ?? 0, speed: this.ring || this.replay.on ? 0 : this.speed, pausers: this.replay.on ? ["replay"] : this.pausers(),
       callAge: this.callOn && this.callAt ? now - this.callAt : 0, callIdle: this.callOn && this.callAt ? now - this.callMoved : 0,
       scene: this.sceneOn, cine: !!this.cine,
     };

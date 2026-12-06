@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import { all, get, run, insert, update, now, getSetting, setSetting, tx } from './db.js';
 import { DEFAULT_TEMPLATES } from './outreach.js';
-import { DEFAULT_PRESS_TEMPLATES, DEFAULT_LABEL_TEMPLATES, PRESS_ROLES, tiersFor } from './press.js';
+import { DEFAULT_PRESS_TEMPLATES, DEFAULT_LABEL_TEMPLATES, PRESS_ROLES, tiersFor, normOutlet } from './press.js';
 
 export const IMPORT_FORMAT = 'support-slot-import';
 const KINDS = ['venue', 'promoter', 'agent', 'management', 'press', 'label', 'other'];
@@ -38,6 +38,7 @@ export function importData(data, { dry = false } = {}) {
   const venueOk = s => s && get('SELECT slug FROM venues WHERE slug = ?', s) ? s : null;
   const promOk = s => s && get('SELECT slug FROM promoters WHERE slug = ?', s) ? s : null;
 
+  const addedIds = new Set();
   const upsertPress = (p, fromCorr = false) => {
     const email = str(p.email, 200)?.toLowerCase();
     if (email && !EMAIL.test(email)) { sum.skipped.push(`press: ${email} (bad address)`); return null; }
@@ -59,12 +60,23 @@ export function importData(data, { dry = false } = {}) {
       if (row.last_contact_at && (!ex.last_contact_at || row.last_contact_at > ex.last_contact_at)) patch.last_contact_at = row.last_contact_at;
       if (row.sent > (ex.sent || 0)) patch.sent = row.sent; if (row.received > (ex.received || 0)) patch.received = row.received;
       if (row.coverage.length) patch.coverage = [...(ex.coverage || []), ...row.coverage.filter(c => !(ex.coverage || []).some(x => x.title === c.title))];
+      for (const k of ['country', 'outlet_type']) if (!ex[k] && row[k]) patch[k] = row[k];
       if (row.tags.length) patch.tags = [...new Set([...(ex.tags || []), ...row.tags])];
-      if (Object.keys(patch).length) { record.press_changes.push({ id: ex.id, prev: Object.fromEntries(Object.keys(patch).map(k => [k, ex[k] ?? null])) }); update('press_contacts', ex.id, { ...patch, updated_at: now() }); if (!fromCorr) sum.press_updated++; }
+      if (Object.keys(patch).length) { record.press_changes.push({ id: ex.id, prev: Object.fromEntries(Object.keys(patch).map(k => [k, ex[k] ?? null])) }); update('press_contacts', ex.id, { ...patch, updated_at: now() }); if (!fromCorr && !addedIds.has(ex.id)) sum.press_updated++; }
       return ex.id;
     }
+    // A person at an outlet the directory already knows inherits the outlet's facts (reach, beat, how it takes music),
+    // so their rating isn't left provisional. Facts about the address itself are never copied.
+    const key = normOutlet(row.outlet);
+    const outlet = key && all('SELECT * FROM press_contacts WHERE kind = ? AND directory_key IS NOT NULL', kind).find(o => normOutlet(o.outlet) === key);
+    if (outlet) {
+      for (const k of ['reach', 'reach_note', 'beat', 'location', 'url', 'country', 'outlet_type', 'accepts_submissions', 'submission_method', 'submission_url', 'submission_notes']) if (!row[k] && outlet[k]) row[k] = outlet[k];
+      row.tags = [...new Set([...(outlet.tags || []), ...row.tags])];
+    }
     sum.press_added++;
-    return insert('press_contacts', { ...row, email, source: src, active: 1, created_at: now(), updated_at: now() });
+    const nid = insert('press_contacts', { ...row, email, source: src, active: 1, created_at: now(), updated_at: now() });
+    addedIds.add(nid);
+    return nid;
   };
 
   const work = () => {

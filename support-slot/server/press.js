@@ -43,7 +43,7 @@ export const tiersFor = kind => kind === 'label' ? LABEL_TIERS : REACH;
 const RATING_W = { reach: 0.25, fit: 0.3, stature: 0.2, history: 0.25 };
 const starsOf = s => s >= 82 ? 5 : s >= 68 ? 4 : s >= 54 ? 3 : s >= 40 ? 2 : 1;
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return null; } };
-const normOutlet = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+export const normOutlet = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
 
 /** Outlets that have verifiably covered Viruette (profile press quotes), by name and web domain. */
 export function knownCoverage() {

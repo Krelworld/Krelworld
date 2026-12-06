@@ -67,7 +67,7 @@ function findCanonical(listing, venueSlug) {
  * Ingest one normalised listing from a source adapter.
  * @returns {{eventId:number|null, created:boolean}}
  */
-export function ingestListing(sourceId, listing, { sourceName } = {}) {
+export function ingestListing(sourceId, listing, { sourceName, eventId = null } = {}) {
   const ts = now();
   const venueSlug = resolveVenue(listing.venue_raw);
   const existingSrc = get('SELECT * FROM event_sources WHERE source = ? AND source_event_id = ?', sourceId, String(listing.source_event_id));
@@ -79,9 +79,10 @@ export function ingestListing(sourceId, listing, { sourceName } = {}) {
     last_seen_at: ts, missing_since: null,
   };
 
-  let ev = existingSrc?.event_id ? get('SELECT * FROM events WHERE id = ?', existingSrc.event_id) : null;
+  // eventId: evidence the user attached to a specific show (a confirmed post or poster) — never re-matched.
+  let ev = eventId ? get('SELECT * FROM events WHERE id = ?', eventId) : existingSrc?.event_id ? get('SELECT * FROM events WHERE id = ?', existingSrc.event_id) : null;
   // Date/venue moved at the source → treat as reschedule of the same event.
-  if (ev && (ev.date !== listing.date || (venueSlug && ev.venue_slug !== venueSlug))) {
+  if (ev && !eventId && (ev.date !== listing.date || (venueSlug && ev.venue_slug !== venueSlug))) {
     logChange(ev.id, 'date', `${sourceName || sourceId}: ${ev.date}${ev.venue_slug ? ' @' + ev.venue_slug : ''} → ${listing.date}${venueSlug ? ' @' + venueSlug : ''}`);
     update('events', ev.id, { date: listing.date, venue_slug: venueSlug || ev.venue_slug, status: 'rescheduled' });
     ev = get('SELECT * FROM events WHERE id = ?', ev.id);

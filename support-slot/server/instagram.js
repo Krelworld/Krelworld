@@ -39,7 +39,10 @@ const LOCAL_RE = /\b(?:boston'?s own|local (?:heroes|faves|favou?rites|legends)|
 export function captionLineup(text) {
   const mentions = mentionedHandles(text);
   const lines = text.split(/\n+/).map(l => l.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim()).filter(Boolean);
-  const first = lines.find(l => /\b(with|w\/|feat|support|guests?|\+)\b/i.test(l)) || lines[0] || '';
+  let first = lines.find(l => /\b(with|w\/|feat|support|guests?|\+)\b/i.test(l)) || lines[0] || '';
+  // "Headliner\nwith Support": a line that opens with the connector continues the line above it.
+  const at = lines.indexOf(first);
+  if (at > 0 && /^(?:with|w\/|\+|feat\.?|featuring|support from|special guests?)\b/i.test(first)) { first = `${lines[at - 1]} ${first}`; lines.splice(at - 1, 2, first); }
   const title = first.replace(LEAD, '').replace(VENUE_LEAD, '').replace(/\s*[-–—|]\s*(tickets?|doors|link in bio).*$/i, '').trim();
   const LOGISTICS = /\b(tickets?|link in bio|doors|presale|on sale|\d{1,2}[/.]\d{1,2}|\d{1,2}\s*(?:am|pm)|mon|tue|wed|thu|fri|sat|sun)(?:day|s|sday|nesday|rsday|urday)?\b|\bat (?:the )?[A-Z]|^#|all ages|\d+\+|\$\d/i;
   const actLines = lines.filter(l => l !== first && !LOGISTICS.test(l) && l.length < 60);
@@ -66,7 +69,7 @@ export function acceptSubmission(subId, { performers, eventId }) {
     lineup: { performers: performers.map((p, i) => ({ name: p.name, role: p.role === 'unknown' ? (i === 0 ? 'headliner' : 'support') : p.role, aliases: [], notes: [], evidence: p.evidence || 'manual verification' })), supportTBA: !!sub.parsed?.support_tba },
     lineup_text: sub.text, status: ev.status, kind: ev.kind, extra: {},
   };
-  ingestListing(sub.kind === 'poster' ? 'poster' : sub.kind === 'instagram_post' ? 'instagram' : 'manual', listing, { sourceName: sub.kind === 'poster' ? 'Gig poster (manual)' : sub.url ? `Instagram post ${sub.url}` : 'Manual verification' });
+  ingestListing(sub.kind === 'poster' ? 'poster' : sub.kind === 'instagram_post' ? 'instagram' : 'manual', listing, { sourceName: sub.kind === 'poster' ? 'Gig poster (manual)' : sub.url ? `Instagram post ${sub.url}` : 'Manual verification', eventId: ev.id });
   // Explicit locality hints from the post become artist evidence.
   for (const p of performers) {
     if (p.locality_hint && p.locality_hint !== 'unknown') {

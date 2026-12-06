@@ -208,3 +208,15 @@ test('import: label correspondents become label contacts; bounces and replies se
   assert.equal(get("SELECT id FROM contacts WHERE email = 'a-r@example-label.test'"), undefined, 'not a booking contact');
   undoImport(r.id);
 });
+
+test('import: a journalist at a directory outlet inherits the outlet facts, not its address status', () => {
+  const dir = get("SELECT * FROM press_contacts WHERE directory_key IS NOT NULL AND kind = 'press' AND reach IS NOT NULL AND outlet IS NOT NULL LIMIT 1");
+  assert.ok(dir, 'directory loaded');
+  const r = importData({ format: 'support-slot-import', version: 1, source: 'test-inherit', press_contacts: [{ name: 'Fictional Writer', outlet: `The ${dir.outlet}`, email: 'writer@fictional-outlet.test', sent: 1 }] });
+  assert.equal(r.press_added, 1); assert.equal(r.press_updated, 0);
+  const w = get("SELECT * FROM press_contacts WHERE email = 'writer@fictional-outlet.test'");
+  assert.equal(w.reach, dir.reach);
+  assert.equal(w.accepts_submissions, dir.accepts_submissions);
+  assert.equal(w.email_status, null);
+  undoImport(r.id);
+});

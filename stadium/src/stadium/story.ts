@@ -54,6 +54,8 @@ export interface StoryState {
   /** Waiting to be told: the scorer with his shorts to come down; the man with a body; an outrage for an invader. */
   /** The last thing on the pitch worth letting sink in (a goal, a killing, a ball going off): the clock slows after it. */
   breathAt?: number;
+  /** The pace of each half: where this half started (tick), and how many ticks the first half took per clock second. */
+  half?: { p: number; t0: number; r1?: number };
   flashBy?: Id; flashAt?: number; brains?: { by: Id; on: Id }; outrage?: { x: number; y: number; on?: Id; at: number };
   /** How many times: the cannibal, the invader. */
   nBrains?: number; nInvaders?: number;
@@ -467,7 +469,16 @@ function breathe(w: World, x: StoryState | undefined): void {
   // (At 0.4 for twelve seconds after each, a film of a coked match ran at under half speed nearly throughout: thirteen
   // minutes for a five-minute match. Half speed, eight seconds.)
   const slow = !!x?.cur || !!m.halted || m.phase === "goal_pause" || (x?.breathAt !== undefined && s.tick - x.breathAt < 60 * 8);
-  m.clockRate = slow ? 0.5 : 1;
+  // (The second half went by in two thirds of the first's time: fewer beats to slow it. Critics, 6 Dec. It now runs
+  // no faster to watch than the first did: the clock at 0.7 while it is ahead of the first half's pace.)
+  let rate = slow ? 0.5 : 1;
+  if (x && (m.period === 1 || m.period === 2) && m.phase !== "break") {
+    const h = x.half;
+    if (!h || h.p !== m.period) x.half = { p: m.period, t0: s.tick - Math.round(m.clock * 60), r1: m.period === 2 && h?.p === 1 ? h.r1 : undefined };
+    else if (m.period === 1 && m.clock > 10) h.r1 = (s.tick - h.t0) / m.clock;
+    else if (m.period === 2 && h.r1 && !slow && m.clock > 5 && (s.tick - h.t0) / m.clock < h.r1 * 0.92) rate = 0.7;
+  }
+  m.clockRate = rate;
 }
 
 /** Every quarter of a second: a beat under way goes on, or the next one starts if it's time and nothing else is on. */

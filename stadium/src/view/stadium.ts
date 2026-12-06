@@ -443,9 +443,10 @@ export class StadiumScene extends Phaser.Scene {
   }
   clearGore(): void {
     try { this.decalG?.clear(); } catch { /* the layer is rebuilt with the world */ }
-    this.decals = 0; this.pools = []; this.drops = []; this.limbs = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
+    this.decals = 0; this.pools = []; this.spat = []; this.drops = []; this.limbs = []; this.splatShow.clear(); this.faceless.clear(); this.varOn = false; this.varUntil = 0; this.flash = null;
     for (const h of this.handovers) h.obj?.destroy(); this.handovers = [];
     for (const im of this.blades.values()) im.destroy(); this.blades.clear();
+    for (const im of this.bladeBacks.values()) im.destroy(); this.bladeBacks.clear();
     for (const g of this.guts) g.spr.destroy(); this.guts = [];
     for (const h of this.heads) h.destroy(); this.heads = []; this.impaled.clear(); this.cardUp = null;
   }
@@ -2615,6 +2616,8 @@ export class StadiumScene extends Phaser.Scene {
   // ---------- A thing passed from hand to hand, and a blade carried ----------
   handovers: { from: string; to: string; def: string; at: number; obj: Phaser.GameObjects.Image | null }[] = [];
   blades = new Map<string, Phaser.GameObjects.Image>();
+  /** A dark copy just behind each, a little bigger: its outline against the grass and the shirt. */
+  bladeBacks = new Map<string, Phaser.GameObjects.Image>();
   stepHandovers(): void {
     const now = performance.now(), P = this.P, z = this.cameras.main.zoom, s = this.s;
     const key = (d: string) => (this.textures.exists(`icoW-${d}`) ? `icoW-${d}` : this.textures.exists(`ico-${d}`) ? `ico-${d}` : null);
@@ -2641,18 +2644,29 @@ export class StadiumScene extends Phaser.Scene {
       let im = this.blades.get(id);
       if (!im) { im = this.add.image(0, 0, k).setDepth(1e7); this.blades.set(id, im); }
       else if (im.texture.key !== k) im.setTexture(k);
+      let bk = this.bladeBacks.get(id);
+      if (!bk) { bk = this.add.image(0, 0, k).setDepth(1e7 - 1).setTint(0x101010); this.bladeBacks.set(id, bk); }
+      else if (bk.texture.key !== k) bk.setTexture(k);
       // (Steel glints; a chair or a pole doesn't. The long things are drawn bigger.)
       const metal = ["knife", "hammer", "wrench"].includes(it.def), size = HELD_SIZE[it.def] ?? 34;
       // (In his hand at his size, not a fixed size on the screen: from the seat a 34-pixel hammer was bigger than the man
       // carrying it. Running, it hangs at his side, pointing down. Owner, 6 Dec: "the England players have large weapon
       // sprites overlaid when they're running, it looks awkward".)
       const run = Math.hypot(a.vx ?? 0, a.vy ?? 0) > 2.4, right = Math.cos(a.facing) >= 0;
-      const side = a.facing + Math.PI / 2, hx = a.x + Math.cos(side) * 0.3, hy = a.y + Math.sin(side) * 0.3, glint = metal ? 0.75 + 0.25 * Math.sin(now / 160) : 1;
-      const px = Math.min((size * DPR) / z, P.S * 0.62 * (size / 34) * (run ? 0.8 : 1));
-      im.setPosition(P.sx(hx, hy), P.sy(hx, hy, run ? 0.78 : 0.95)).setScale(px / Math.max(1, im.width)).setAngle(run ? (right ? 150 : -150) : right ? 55 : -55).setAlpha(glint).setVisible(true);
+      const glint = metal ? 0.75 + 0.25 * Math.sin(now / 160) : 1;
+      // (In the hand on the side of him the picture can see, out from his body at the hip: drawn over his back it was a
+      // grey smudge on a white shirt. Critic, 6 Dec, round 2.)
+      const sx = P.sx(a.x, a.y) + (right ? 1 : -1) * P.S * (run ? 0.42 : 0.36), sy = P.sy(a.x, a.y, run ? 0.62 : 0.85);
+      // (And never smaller than a fingernail on the phone: at the man's size, from the seat, it was a few grey pixels and
+      // nobody could tell he was armed. Critic, 6 Dec, round 2.)
+      const px = Math.min((size * DPR) / z, Math.max((13 * DPR * (size / 34)) / z, P.S * 0.62 * (size / 34) * (run ? 0.8 : 1)));
+      const ang = run ? (right ? 150 : -150) : right ? 55 : -55, sc = px / Math.max(1, im.width);
+      im.setPosition(sx, sy).setScale(sc).setAngle(ang).setAlpha(glint).setVisible(true);
+      bk.setPosition(sx, sy).setScale(sc * 1.22).setAngle(ang).setAlpha(0.85).setVisible(true);
       seen.add(id);
     }
     for (const [id, im] of this.blades) if (!seen.has(id)) { im.destroy(); this.blades.delete(id); }
+    for (const [id, im] of this.bladeBacks) if (!seen.has(id)) { im.destroy(); this.bladeBacks.delete(id); }
   }
 
   // ---------- Violence: hit-stop, shake, flash, spray ----------
@@ -2661,7 +2675,12 @@ export class StadiumScene extends Phaser.Scene {
   /** Blood in the air, metres; it lands as spots that stay. */
   drops: { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; c?: number }[] = [];
   /** Pools spreading under the badly hurt. */
-  pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean; seen?: boolean }[] = [];
+  pools: { x: number; y: number; r: number; max: number; grow: number; milk?: boolean; seen?: boolean; t?: number; baked?: boolean }[] = [];
+  /** Blood that has landed, kept off the ground for as long as a replay can reach back (then painted in for good), so
+   *  that a killing's replay does not show the blood before the blow. Owner, 6 Dec: "Fix it all". */
+  spat: { x: number; y: number; w: number; h: number; c: number; t: number }[] = [];
+  /** Shown in this picture: anything from no later than the replay's moment, or everything when no replay is on. */
+  private goreShown(t: number | undefined): boolean { const r = this.replay.on; return !r || (t !== undefined && t <= r.t); }
   /** White flash on a sprite (ms timestamp), and the attacker's lunge. */
   flashAt = new Map<string, number>();
   /** When each manager went down on his knees (story_pleas), and when each man set off for his burger (story_burgers_go). */
@@ -3517,7 +3536,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Move the blood in the air; what lands becomes a spot on the floor that stays. */
   /** Pieces of men in the air and on the grass (the exploding ball: storyView.ts story_gibs). Each is a PixelLab picture
    *  turned a quarter at a time as it tumbles; on the ground it lies where it landed, for the rest of the match. */
-  limbs: { x: number; y: number; z: number; vx: number; vy: number; vz: number; rots: HTMLCanvasElement[]; r: number; spin: number; bounced: boolean; down: boolean; m: number }[] = [];
+  limbs: { x: number; y: number; z: number; vx: number; vy: number; vz: number; rots: HTMLCanvasElement[]; r: number; spin: number; bounced: boolean; down: boolean; m: number; t?: number }[] = [];
   private limbPics = new Map<string, HTMLCanvasElement[]>();
   /** A picture (one square cell of a strip) turned a quarter at a time, for things that tumble. */
   private rotsOf(tex: string, variant: number): HTMLCanvasElement[] | null {
@@ -3559,6 +3578,7 @@ export class StadiumScene extends Phaser.Scene {
   stepGore(dms: number): void {
     const P = this.P, dt = Math.min(0.05, dms / 1000), S = P.S;
     for (const l of this.limbs) {
+      if (!this.replay.on) l.t ??= this.s.tick;
       if (l.down) continue;
       l.x += l.vx * dt; l.y += l.vy * dt; l.z += l.vz * dt; l.vz -= 14 * dt; l.vx *= 0.985; l.vy *= 0.985;
       l.r += l.spin * dt;
@@ -3569,28 +3589,40 @@ export class StadiumScene extends Phaser.Scene {
       l.down = true; l.r = Math.round(l.r / 2) * 2;
       this.pools.push({ x: l.x, y: l.y, r: 0.06, max: 0.22, grow: 0.4 }); // (Smaller than the piece: a pool bigger than it made every limb a red mound. Critic, Stage 4.)
     }
-    const g = this.decalG;
+    const g = this.decalG, live = !this.replay.on;
     if (this.decals > 1500) { g.clear(); this.decals = 0; }
     this.drops = this.drops.filter((d) => {
       d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; d.vz -= 14 * dt; d.vx *= 0.97; d.vy *= 0.97;
       if (d.z > 0) return true;
       const r = Math.max(1, Math.round(d.r * S * (0.8 + Math.random() * 0.6)));
-      g.fillStyle(d.c ?? (Math.random() < 0.5 ? 0x6e0b0b : 0x8a1010), 0.9).fillRect(Math.round(P.sx(d.x, d.y)), Math.round(P.sy(d.x, d.y)), r, Math.max(1, Math.round(r * 0.7)));
-      this.decals++;
+      this.spat.push({ x: d.x, y: d.y, w: r, h: Math.max(1, Math.round(r * 0.7)), c: d.c ?? (Math.random() < 0.5 ? 0x6e0b0b : 0x8a1010), t: live ? this.s.tick : (this.replay.on?.frames.at(-1)?.tick ?? this.s.tick) });
       return false;
     });
+    // (Painted in for good once no replay can reach back to it; or the oldest, past six hundred.)
+    if (live) {
+      const old = this.s.tick - REPLAY_KEEP;
+      let n = 0;
+      while (n < this.spat.length && (this.spat[n].t < old || this.spat.length - n > 600)) {
+        const q = this.spat[n++];
+        g.fillStyle(q.c, 0.9).fillRect(Math.round(P.sx(q.x, q.y)), Math.round(P.sy(q.x, q.y)), q.w, q.h);
+        this.decals++;
+      }
+      if (n) this.spat.splice(0, n);
+    }
     for (const p of this.pools) {
+      if (live) p.t ??= this.s.tick;
+      if (!this.goreShown(p.t)) continue;
       // (Under a dead footballer the pool stops short of his length, so from a seat he is a man in his blood, kit and
       // legs out on the grass, not a red puddle with a smudge in it. Critic, 3 Dec.)
-      if (!p.seen) { p.seen = true; if (Object.values(this.s.actors).some((a) => a.fb && (a.dead || a.downUntil > this.s.tick) && Math.hypot(a.x - p.x, a.y - p.y) < 1.4)) p.max = Math.min(p.max, 0.75); }
-      if (p.r >= p.max) continue;
-      p.r = Math.min(p.max, p.r + p.grow * dt);
-      if (p.r >= p.max) {
-        // Fully spread: paint it in for good (a dark centre, a ragged edge).
+      if (!p.seen && live) { p.seen = true; if (Object.values(this.s.actors).some((a) => a.fb && (a.dead || a.downUntil > this.s.tick) && Math.hypot(a.x - p.x, a.y - p.y) < 1.4)) p.max = Math.min(p.max, 0.75); }
+      if (p.r < p.max) p.r = Math.min(p.max, p.r + p.grow * dt);
+      if (p.r >= p.max && live && this.s.tick - p.t! > REPLAY_KEEP) {
+        // Fully spread, and older than any replay: paint it in for good (a dark centre, a ragged edge).
         this.decals += drawPool(g as any, Math.round(P.sx(p.x, p.y)), Math.round(P.sy(p.x, p.y)), p.r * S, 0.75, p.x * 13.7 + p.y * 7.3, p.milk);
+        p.baked = true;
       }
     }
-    this.pools = this.pools.filter((p) => p.r < p.max);
+    this.pools = this.pools.filter((p) => !p.baked);
     this.trauma = Math.max(0, this.trauma - dt * 1.7);
   }
 
@@ -4291,7 +4323,8 @@ export class StadiumScene extends Phaser.Scene {
       const r = Math.max(2, Math.round(d.r * P.S));
       airG.fillStyle(0x9a1010, 1).fillRect(Math.round(P.sx(d.x, d.y)), Math.round(P.sy(d.x, d.y, d.z)), r, r);
     }
-    for (const p of this.pools) drawPool(this.shadowG as any, P.sx(p.x, p.y), P.sy(p.x, p.y), p.r * P.S, 0.75, p.x * 13.7 + p.y * 7.3, p.milk);
+    for (const p of this.pools) if (this.goreShown(p.t)) drawPool(this.shadowG as any, P.sx(p.x, p.y), P.sy(p.x, p.y), p.r * P.S, 0.75, p.x * 13.7 + p.y * 7.3, p.milk);
+    for (const q of this.spat) if (this.goreShown(q.t)) this.shadowG.fillStyle(q.c, 0.9).fillRect(Math.round(P.sx(q.x, q.y)), Math.round(P.sy(q.x, q.y)), q.w, q.h);
     if (this.burst) {
       const age = (performance.now() - this.burst.at) / 110;
       if (age >= 1) this.burst = null;
@@ -5154,7 +5187,7 @@ export class StadiumScene extends Phaser.Scene {
         const dy = oy - (st.world?.standLift(c.x, c.wy) ?? 0) * this.P.S; im.y += dy; st.sprite(im, { hintY: c.wy, slide: true, lift: 0, noShadow: true }); im.y -= dy;
       }
     }
-    for (const l of this.limbs) st.bridge.upright(l.rots[((Math.floor(l.r) % 4) + 4) % 4], l.x, l.y, l.z, l.m, l.m);
+    for (const l of this.limbs) if (this.goreShown(l.t)) st.bridge.upright(l.rots[((Math.floor(l.r) % 4) + 4) % 4], l.x, l.y, l.z, l.m, l.m);
     // A man eating the dead: a pink lump of him raised to his mouth and back down, over and over (story.ts "brains"). From
     // a seat he was a man face down in a puddle. (Critic, Stage 4.)
     { const lump = this.rotsOf("fx-gib-guts", 0), t = performance.now();

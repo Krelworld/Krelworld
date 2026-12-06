@@ -4,6 +4,7 @@
 import type { World } from "../core/world";
 import { Booth, parseBank, type Said } from "../football/booth";
 import { areaAt } from "../stadium/layout";
+import { HL } from "../football/config";
 import { digest } from "../stadium/aftermath";
 import type { Clip } from "./audio";
 import { guarded } from "./health";
@@ -36,7 +37,8 @@ export class BoothView {
   /** Once a frame. */
   frame(): void {
     const m = this.w.state.match;
-    this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending, this.news);
+    const b = m?.ball, danger = !!m && !!b && m.phase === "live" && Math.abs(b.x) > HL - 18 && Math.abs(b.y) < 20;
+    this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending, this.news, danger);
   }
   /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */
   /** A word from the co-commentator over what's on screen (an action replay), if the booth is free soon enough. */

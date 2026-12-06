@@ -116,6 +116,8 @@ export class Booth {
   /** Chosen and being fetched: starts when its first recording is ready, or after a short wait regardless. */
   private loading: { cue: Waiting; utts: Utter[]; since: number } | null = null;
   private lastEnd = -99;
+  /** Since when the ball has been near a goal in play (null: not). */
+  private dangerFrom: number | null = null;
   private used = new Set<string>();
   private weird = 0;
   private fillers = 0;
@@ -258,7 +260,8 @@ export class Booth {
 
   /** Once a frame (or a tick). `live`: the ball is in play, so a long silence may be filled. */
   /** `news`: what has happened around the ground today, as commentary keys (`news_<fact>`), the newest worth saying first. */
-  tick(now: number, live = false, news?: () => string[]): void {
+  tick(now: number, live = false, news?: () => string[], danger = false): void {
+    this.dangerFrom = danger ? this.dangerFrom ?? now : null;
     for (const q of this.queue) if (q.until < now) this.log.push({ key: q.key, rank: q.rank, at: q.at, dropped: "expired", obvious: obvious(q) });
     this.queue = this.queue.filter((q) => q.until >= now);
     const top = this.queue.reduce<Waiting | null>((b, q) => (!b || pri(q) > pri(b) || (pri(q) === pri(b) && q.at < b.at) ? q : b), null);
@@ -302,6 +305,9 @@ export class Booth {
     // (After a killing or a goal, two seconds of nothing but the crowd before anyone speaks again. Research, 6 Dec:
     // Tyler's silence after Agüero; Davies, "the key is knowing when not to speak".)
     if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) ? 2.6 : BREATH)) return;
+    // (The ball near a goal: nothing new is started but a goal's own call, for up to four seconds. A goal went in a second
+    // into "if I didn't know better..." and was called four seconds late, the sentence not being cut. Owner, 6 Dec.)
+    if (this.dangerFrom !== null && now - this.dangerFrom < 4 && !(top && GOALISH.test(top.key))) return;
     // The running story, when nothing else is waiting: after the horror and its silence, never over a beat still on.
     // (Within half a minute, or it is old news; the newest count stands for any before it.)
     // (A count goes stale; a suspicion doesn't. Film, 6 Dec: in a match of one beat after another, "on drugs" was
@@ -313,13 +319,13 @@ export class Booth {
     if (fresh >= 0 && now - this.killAt > 2.5 && (!top || pri(top) < 41)) {
       const [p] = this.pend.splice(fresh, 1);
       this.queue.push({ key: p.key, rank: 4, at: now, until: now + 6 });
-      this.tick(now, live, news);
+      this.tick(now, live, news, this.dangerFrom !== null);
       return;
     }
     if (!top && this.pend.length && now - this.killAt > 3 && now - this.storyAt > 5 && now - this.lastEnd > 1.2) {
       const p = this.pend.shift()!;
       this.queue.push({ key: p.key, rank: 3, at: now, until: now + 3 });
-      this.tick(now, live, news);
+      this.tick(now, live, news, this.dangerFrom !== null);
       return;
     }
     if (!top) {
@@ -359,7 +365,7 @@ export class Booth {
     this.tagClip = tag?.clip ?? "";
     this.io.prepare?.(utts.map((u) => u.clip));
     this.loading = { cue: top, utts, since: now };
-    this.tick(now, live);
+    this.tick(now, live, undefined, this.dangerFrom !== null);
   }
   private fillAt = -99;
   private lastKey = "";

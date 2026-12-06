@@ -8,7 +8,7 @@ import { pick, rndRange, seedRng } from "../core/rng";
 import type { Actor, WorldState } from "../core/types";
 import { createWorld, spawnActor, stepWorld, type World } from "../core/world";
 import { createMatch, TEAMS } from "../football/setup";
-import { arrivalSpot, BOUNDS, KICKOFF_AT, KO_HOLD, KO_HOLD_MAX, PACE, rushAt, setBreaches, setKickoff, setVenue, SOLID, SPOTS, VENUE, type Venue } from "./layout";
+import { arrivalSpot, BOUNDS, KICKOFF_AT, KO_HOLD, KO_HOLD_MAX, PACE, rushAt, setBreaches, setKickoff, setVenue, SOLID, SPOTS, VENUE, type Venue, type Wall } from "./layout";
 import { watchDay } from "./aftermath";
 import { stepVitals, watchLetGo, watchVitals } from "./vitals";
 import { installMaim } from "./maim";
@@ -337,10 +337,33 @@ function giveFanThings(w: World, a: Actor): void {
   spawnItem(s, shirt, { k: "worn", a: a.id, slot: a.npc!.team === 1 ? "outer" : "inner" });
 }
 
+/** The walls by 8 m square, so a man checks the few near him and not all 237 of them (Stage 4, the stutter: this was an
+ *  eighth of a step before kick-off). Rebuilt when SOLID is replaced; walls are still taken in SOLID's order, so the
+ *  pushes come out exactly as before. */
+const GRID = 8;
+let grid: { of: Wall[]; cells: Map<number, number[]> } | null = null;
+const cellKey = (cx: number, cy: number) => (cx + 512) * 1024 + (cy + 512);
+function wallsNear(x0: number, y0: number, x1: number, y1: number): Wall[] {
+  if (!grid || grid.of !== SOLID) {
+    const cells = new Map<number, number[]>();
+    SOLID.forEach((wl, i) => {
+      for (let cx = Math.floor(wl.x / GRID); cx <= Math.floor((wl.x + wl.w) / GRID); cx++)
+        for (let cy = Math.floor(wl.y / GRID); cy <= Math.floor((wl.y + wl.h) / GRID); cy++) { const k = cellKey(cx, cy); let c = cells.get(k); if (!c) cells.set(k, (c = [])); c.push(i); }
+    });
+    grid = { of: SOLID, cells };
+  }
+  const out: number[] = [];
+  for (let cx = Math.floor(x0 / GRID); cx <= Math.floor(x1 / GRID); cx++)
+    for (let cy = Math.floor(y0 / GRID); cy <= Math.floor(y1 / GRID); cy++) { const c = grid.cells.get(cellKey(cx, cy)); if (c) for (const i of c) if (!out.includes(i)) out.push(i); }
+  out.sort((p, q) => p - q);
+  return out.map((i) => SOLID[i]);
+}
+
 /** Push an actor out of any wall it is not allowed through. */
 function collide(w: World, a: Actor): void {
   const r = a.radius;
-  for (const wl of SOLID) {
+  // Three radii round him: a push from one wall moves him at most a radius, so any wall he could be pushed into is in the list.
+  for (const wl of wallsNear(a.x - 3 * r - 0.01, a.y - 3 * r - 0.01, a.x + 3 * r + 0.01, a.y + 3 * r + 0.01)) {
     if (a.x + r < wl.x || a.x - r > wl.x + wl.w || a.y + r < wl.y || a.y - r > wl.y + wl.h) continue;
     if (wl.gate && mayPass(w, a, wl.gate)) continue;
     const cx = Math.max(wl.x, Math.min(a.x, wl.x + wl.w)), cy = Math.max(wl.y, Math.min(a.y, wl.y + wl.h));

@@ -2284,7 +2284,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.skipping && !choosing) { this.prevPos.clear(); const t0 = performance.now(), cap = 3000, ms = 60 /* (a skip is a cut: at 24 ms a frame it took two minutes. Critic, 5 Dec.) */; let k = 0; while (k++ < cap && performance.now() - t0 < ms && this.skipping && !st.ending && this.s.match?.phase === this.skipPhase) { stepGame(this.game2); ann.tick(); this.applyInput(); } if (this.skipping && (this.s.match?.phase !== this.skipPhase || st.ending)) this.stopSkip(); }
       // (A written match between its moments: sat watching, the clock runs on at three times whatever he chose, and comes
       // back down a few seconds before the next thing. Owner's brother, 5 Dec: "the match was way too long". script.ts.)
-      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow * (this.pc?.seated && scriptQuiet(this.w) ? 3 : 1)) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24);
+      else if (performance.now() >= this.hitStopUntil && !choosing) this.stepper.advance((dms * slow * (this.pc?.seated && scriptQuiet(this.w) ? 3 : 1)) / 1000, () => { this.snapPrev(); stepGame(this.game2); ann.tick(); this.applyInput(); }, 24, 10);
     }
     });
     this.stepFaults = stepped ? 0 : this.stepFaults + 1;

@@ -179,18 +179,23 @@ function ready(w: World, x: StoryState, b: StoryBeat): boolean {
     }
     case "pleas": return x.balls >= 2 && !!managerOf(w, 1);
     case "mutiny": return x.balls >= 3 && x.did.includes("pleas") && !!managerOf(w, 1) && mutineers(w).length > 0;
-    // (The first half, a while in, with the first referee still there to do it: it's his sponsorship.)
-    case "burgers": return live && m.period === 1 && secs > half * 0.2 && !f.fsAnarchy && !f.fsRefKills && refFit(w) && !scriptBeat(w) && (!wired(w, 0) || !wired(w, 1));
+    // (A while in, with a referee there to do it, whichever: it's his sponsorship. Only the first referee's, it never
+    // happened, since he's killed inside the first minute and a half when England are wired. Critic, 6 Dec.)
+    case "burgers": return live && (m.period > 1 || secs > half * 0.2) && !f.fsAnarchy && refFit(w) && !scriptBeat(w) && (!wired(w, 0) || !wired(w, 1));
     // (In the celebration or not at all: a man dropping his shorts a minute after his goal, or at half-time, is nothing.)
     case "flash": { const a = x.flashBy ? s.actors[x.flashBy] : undefined; if (!a?.fb || a.fb.status !== "playing" || tick - (x.flashAt ?? 0) > 60 * 20) { x.flashBy = undefined; return false; } return true; }
     case "brains": { const b2 = x.brains; if (!b2) return false; const a = s.actors[b2.by], v = s.actors[b2.on]; if (!a?.fb || a.fb.status !== "playing" || !v) { x.brains = undefined; return false; } return !a.fb.finish && !a.fb.butcher && !a.fb.strike; }
     case "hugs": return live && lovedSide(w) >= 0 && secs > 15 && outfield(w, lovedSide(w) as TeamIdx).length >= 4;
     case "dance": return live && lovedSide(w) >= 0 && x.did.includes("hugs") && outfield(w, lovedSide(w) as TeamIdx).length >= 4;
     case "comeout": return live && lovedSide(w) >= 0 && x.did.includes("dance") && outfield(w, lovedSide(w) as TeamIdx).length >= 3;
-    case "couple": return !!f.fsAnarchy && tick - f.fsAnarchy > 60 * 8 && m.phase === "live" && !!couple(w);
+    // (After the kiss, if there's a kiss to come: the kiss after two men having sex on the pitch fell flat. Critic,
+    // 6 Dec. Not waiting for ever on it.)
+    case "couple": return !!f.fsAnarchy && tick - f.fsAnarchy > 60 * 8 && m.phase === "live" && !!couple(w) && (!kissDue(w, x) || tick - f.fsAnarchy > 60 * 40);
     case "invader": { const o = x.outrage; if (!o) return false; if (tick - o.at > 60 * 40 || (x.nInvaders ?? 0) >= 2) { x.outrage = undefined; return false; } return m.phase !== "finished"; }
   }
 }
+/** Is the kiss still to come (the MDMA side started on it, and enough of them left to do it)? */
+const kissDue = (w: World, x: StoryState) => lovedSide(w) >= 0 && x.did.includes("hugs") && !x.did.includes("comeout") && x.cur !== "comeout" && outfield(w, lovedSide(w) as TeamIdx).length >= 3;
 const refFit = (w: World) => { const s = w.state, r = s.actors[s.match!.officials.referee]; return !!r?.off && !r.dead && !r.off.incapacitated && r.downUntil <= s.tick; };
 /** The man for the second referee: whoever did the first, if he's still out there; any wired England lad if not. */
 function culprit(w: World, x: StoryState): Actor | undefined {
@@ -462,5 +467,7 @@ export function stepStory(w: World): void {
   // The shorts come down in the celebration, whatever the spacing says.
   if (ready(w, x, "flash") && start(w, x, "flash")) { x.cur = "flash"; x.at = tick; return; }
   if (tick < x.next) return;
+  // (Not in a goal's celebration: the camera and the booth are on the goal, and the beat went by unseen. Critic, 6 Dec.)
+  if (m.phase === "goal_pause") return;
   for (const b of ORDER) if (ready(w, x, b) && start(w, x, b)) { x.cur = b; x.at = tick; return; }
 }

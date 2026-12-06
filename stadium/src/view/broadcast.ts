@@ -29,7 +29,7 @@ interface Part { who?: string; with?: string; at?: { x: number; y: number }; spa
  *  (0 to 1) from `span` to the ordinary width. */
 export interface Shot { x: number; y: number; span: number; out?: number }
 /** `slow`: the speed is down for this shot until then (0: it is not). */
-interface Plan { rank: Rank; parts: Part[]; i: number; until: number; key: string; from: number; men: string[]; cap: string; slow: number; fits?: RegExp }
+interface Plan { rank: Rank; parts: Part[]; i: number; until: number; key: string; from: number; men: string[]; cap: string; slow: number; fits?: RegExp; story?: { e: GameEvent; speed: number; left: number } }
 /** What one man does to another, for the camera: who, whether it's a killing, whether the speed comes down for it,
  *  how long it's held, and its caption. */
 interface Blow { by: string; on: string; kill: boolean; slow: boolean; hold: number; cap: string; fits: RegExp }
@@ -371,8 +371,14 @@ export class Broadcast {
     if (!slow) for (const p of ok) p.ms = fast(p.ms);
     if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;
     const men = blow ? [blow.by, blow.on] : /^var_conduct/.test(k) || k === "ref_charge" || k === "ref_defied" || CARD.test(k) ? [e.by, e.on].filter((x): x is string => typeof x === "string") : [];
+    // (A beat of the story cut short by a goal, or by another beat: back in the queue, to be shown when the goal has
+    // been, while there's still something to see. Critic, 6 Dec: the mutiny's kill, the brains and the boos for the kiss
+    // were each lost under a goal at the same moment.)
+    const cut = this.plan?.story;
+    if (cut && cut.e !== e && now - this.plan!.from < cut.left - 1500) { this.storyQ = [{ e: cut.e, at: now, speed: cut.speed }, ...this.storyQ.filter((q) => q.e !== cut.e)].slice(0, 3); }
     this.begin(now, c, ok, men, blow?.cap ?? capOf(e, w, k), slow);
     this.plan!.fits = blow?.fits ?? fitsOf(k);
+    if (STORY_BIG.test(k) && !again) this.plan!.story = { e, speed, left: ok.reduce((n, p) => n + p.ms, 0) };
     if (k === "assault") this.blowAt = now;
     // (The card held up to him: over anything, but the blow that follows is the same shot carried on, ai.ts defying.)
     if (k === "ref_defied") this.plan!.rank = 4;

@@ -4540,7 +4540,9 @@ export class StadiumScene extends Phaser.Scene {
     }
     // Sat watching (or Instinct): who matters on the pitch, labelled, so you can read the game. Their
     // star, both keepers, anyone off their game. Tap a player for his card.
-    if (pc && (pc.seated || this.instinct) && s.match) {
+    // (Not in a close shot: the man is there to see, and the keeper's label came up as a big blocky square that read as
+    // the broadcaster's pixelation. Critic, 6 Dec.)
+    if (pc && (pc.seated || this.instinct) && s.match && !(this.shotNow && this.shotNow.span < 16)) {
       const u3 = DPR / cam.zoom;
       for (const id in s.actors) {
         const a = s.actors[id], fb = a.fb;

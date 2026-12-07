@@ -184,14 +184,15 @@ def ai_letter(job: dict, mode: str = "generate", instructions: str = "", current
     effort = db.get_setting("ai_letter_effort") or "medium"
     ev = db.unj(job.get("ai_eval")) or {}
     reqs = "\n".join(f"- [{r['type']}] {r['requirement']} -> {r['assessment']}: {r['evidence']}" for r in ev.get("key_requirements", []))
+    listing = re.sub(r"</?\s*job_listing\s*>", "", (job.get("description") or "")[:16000], flags=re.I)
     user = (
         f"<candidate_cv>\n{p.get('cv_text', '')}\n</candidate_cv>\n\n"
-        f"<her_own_letter role=\"{p.get('reference_letter', {}).get('role', '')}\">\n{p.get('reference_letter', {}).get('text', '')}\n</her_own_letter>\n\n"
+        f"<candidate_own_letter role=\"{p.get('reference_letter', {}).get('role', '')}\">\n{p.get('reference_letter', {}).get('text', '')}\n</candidate_own_letter>\n\n"
         f"Style notes:\n" + "\n".join("- " + s for s in p.get("style_notes", [])) + "\n\n"
         f"Job: {job.get('title')} at {job.get('employer_name')} ({job.get('location_raw') or job.get('city') or ''}).\n"
         f"Sector: {job.get('sector')}. Role family: {job.get('role_family')}.\n"
         + (f"Earlier analysis of the key requirements (may be imperfect):\n{reqs}\n" if reqs else "")
-        + f"\n<job_listing>\n{re.sub(r'</?\s*job_listing\s*>', '', (job.get('description') or '')[:16000], flags=re.I)}\n</job_listing>\n\n"
+        + f"\n<job_listing>\n{listing}\n</job_listing>\n\n"
         + (f"<current_draft>\n{current}\n</current_draft>\n\n" if current and mode not in ("generate",) else "")
         + (f"<candidate_instructions>\n{instructions[:2000]}\n</candidate_instructions>\n\n" if instructions else "")
         + f"Task: {MODES.get(mode, MODES['generate'])}"

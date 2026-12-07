@@ -6,6 +6,7 @@
 # or, with no typing in a terminal (handy on a phone), paste this as the VM's startup script
 # (VM → Edit → Automation → Startup script) and reset the VM:
 #   #!/bin/bash
+#   tailscale set --accept-dns=false 2>/dev/null; getent hosts github.com || echo 'nameserver 169.254.169.254' > /etc/resolv.conf
 #   export APP_PASSWORD='your-app-password'
 #   export TS_AUTHKEY='tskey-auth-…'   # from login.tailscale.com → Settings → Keys
 #   curl -fsSL https://raw.githubusercontent.com/krelworld/krelworld/claude/support-slot-booking-a0ya3v/support-slot/deploy/gcp/setup.sh | bash
@@ -27,6 +28,19 @@ has_tty() { (exec </dev/tty) 2>/dev/null; }
 ask() { local v; read -r ${2:+-s} -p "$1" v </dev/tty; [ -n "${2:-}" ] && echo >/dev/tty; printf '%s' "$v"; }
 pw_ok() { case "$1" in *[[:space:]\\\"\']*) return 1;; esac; [ ${#1} -ge 10 ]; }
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
+
+# Tailscale's default is to take over the VM's DNS. On Google Cloud's Debian image it then has no upstream
+# resolver ("no upstream resolvers set, returning SERVFAIL"), so after the first reboot the VM can't look up
+# github.com and nothing updates or scans. Keep Tailscale out of DNS and, if lookups still fail, fall back to
+# Google Cloud's own resolver (169.254.169.254, the metadata server every VM can reach).
+fix_dns() {
+  command -v tailscale >/dev/null && tailscale set --accept-dns=false >/dev/null 2>&1 || true
+  for i in 1 2 3 4 5; do getent hosts github.com >/dev/null 2>&1 && return 0; sleep 2; done
+  echo "DNS isn't working; pointing /etc/resolv.conf at Google Cloud's resolver"
+  rm -f /etc/resolv.conf && printf 'nameserver 169.254.169.254\nsearch google.internal\n' > /etc/resolv.conf
+  getent hosts github.com >/dev/null 2>&1 || echo "Still can't look up github.com; the update below may fail."
+}
+fix_dns
 
 # Google's optional monitoring agent: on a VM whose service account may not write logs it floods the serial
 # console with "Permission denied" errors (hiding this script's progress) and uses memory the 1 GB e2-micro needs.
@@ -158,8 +172,8 @@ if ! tailscale status >/dev/null 2>&1; then
   KEY="${TS_AUTHKEY:-}"
   if [ -z "$KEY" ] && has_tty; then KEY=$(ask "Paste a Tailscale auth key, or just press Enter to get a sign-in link: " secret)
   elif [ -z "$KEY" ]; then echo "No TS_AUTHKEY given and no terminal — add 'export TS_AUTHKEY=...' to the startup script."; exit 1; fi
-  if [ -n "$KEY" ]; then tailscale up --hostname=support-slot --authkey="$KEY"
-  else echo "Open the link below on your phone and sign in with the same account as the Tailscale app:"; tailscale up --hostname=support-slot; fi
+  if [ -n "$KEY" ]; then tailscale up --hostname=support-slot --accept-dns=false --authkey="$KEY"
+  else echo "Open the link below on your phone and sign in with the same account as the Tailscale app:"; tailscale up --hostname=support-slot --accept-dns=false; fi
 fi
 if timeout 60 tailscale serve --bg http://127.0.0.1:8787 </dev/null; then
   URL="https://$(tailscale status --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).Self.DNSName.replace(/\.$/,"")))')"

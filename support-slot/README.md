@@ -200,6 +200,7 @@ This runs on Google Cloud's Always Free tier (one e2-micro VM in us-east1, us-ce
    2. Edit the VM. Under **Automation → Startup script**, paste:
       ```sh
       #!/bin/bash
+      tailscale set --accept-dns=false 2>/dev/null; getent hosts github.com || echo 'nameserver 169.254.169.254' > /etc/resolv.conf
       export APP_PASSWORD='your-app-password'
       export TS_AUTHKEY='tskey-auth-…'
       curl -fsSL https://raw.githubusercontent.com/krelworld/krelworld/claude/support-slot-booking-a0ya3v/support-slot/deploy/gcp/setup.sh | bash
@@ -207,7 +208,7 @@ This runs on Google Cloud's Always Free tier (one e2-micro VM in us-east1, us-ce
    3. Save, then **Reset** the VM. Progress shows in **Serial port 1 (console)** on the VM's page; look for `SUPPORT SLOT READY`.
    4. Delete the startup script once setup has worked, so the password and key aren't left in the VM's settings.
 
-To update later, run `sudo support-slot-update`, or press **Reset** if the startup script is still in place. **Settings** shows the running version (a short code such as `31783ca`) so you can confirm an update arrived; the serial console prints `Was:` and `Now:` versions during a reset. Database backups run daily to `/var/lib/support-slot/backups`, and the last 14 days are kept.
+To update later, run `sudo support-slot-update`, or press **Reset** if the startup script is still in place. **Settings** shows the running version (a short code such as `31783ca`) so you can confirm an update arrived; the serial console prints `Was:` and `Now:` versions during a reset. The first line of the startup script repairs the VM's internet lookups if Tailscale has taken them over (an older setup did this, which stopped updates and scans after the first reboot). Database backups run daily to `/var/lib/support-slot/backups`, and the last 14 days are kept.
 
 ### Option C: Fly.io (paid, a few dollars a month)
 

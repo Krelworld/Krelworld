@@ -44,7 +44,7 @@ A black panel opens at the bottom of the page. It's a command window running on 
 Paste this and press Enter:
 
 ```
-git clone -b claude/andrea-job-finder-0y245l https://github.com/Krelworld/Krelworld.git && cd Krelworld/jobfinder
+rm -rf ~/Krelworld; git clone --depth 1 --single-branch -b claude/andrea-job-finder-0y245l https://github.com/Krelworld/Krelworld.git ~/Krelworld && cd ~/Krelworld/jobfinder
 ```
 
 ## Step 4: Upload the private profile (2 minutes)

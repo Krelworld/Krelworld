@@ -8,7 +8,7 @@
 ## 1. Install
 
 ```bash
-git clone https://github.com/Krelworld/Krelworld.git && cd Krelworld/jobfinder
+git clone --depth 1 --single-branch -b claude/andrea-job-finder-0y245l https://github.com/Krelworld/Krelworld.git && cd Krelworld/jobfinder
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```

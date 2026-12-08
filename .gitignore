@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# never commit decrypted tracker data
+private*.json
+*.private.json

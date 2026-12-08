@@ -10,6 +10,9 @@ A personal job finder: marketing and operations roles within about an hour of Ja
   (Greenhouse, Lever, Ashby, Workday) for about 140 Boston-area and remote-friendly companies, plus remote job boards
   (Himalayas, Remotive, RemoteOK, Jobicy) and, if a key is added, Adzuna. Each listing gets a commute estimate,
   a parsed salary and a fit score with "why it matches" tags.
+- **Work style**: each listing is labelled in person, hybrid (with office days when stated, e.g. "Tue–Thu in office"),
+  remote, or not stated, and can be filtered by it. The label comes from the job board's own field, the recruiter's
+  #LI-Hybrid/#LI-Remote tag, or the listing text. Hybrid gets a small scoring boost, matching George's stated preference.
 - **Hide**: hide a job or every job from a company. Hidden items stay hidden after each refresh (stored in the browser).
 - **Saved**: a shortlist.
 - **Applications**: the 31 applications from the 7 Dec snapshot, plus anything marked applied in the app.

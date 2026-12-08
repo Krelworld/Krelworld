@@ -166,7 +166,7 @@ TITLE_EXCLUDE = (
     r"restaurant|culinary|chef|hospitality associate|field service|installer|"
     r"finance|financial|fp&a|procurement|sourcing|purchasing|\bit\b|technical account|customer success|compensation|"
     r"design operations|representative|data analyst|people operations|hr operations|clinical operations|"
-    r"part[- ]time|temporary|\btemp\b|seasonal|contract(or)?\b|freelance|"
+    r"relocation|part[- ]time|temporary|\btemp\b|seasonal|contract(or)?\b|freelance|"
     r"bilingual|german|french|spanish|japanese|mandarin|emea|apac|latam|\buk\b|europe|canada"
 )
 # Seniority tweaks (applied to the title).

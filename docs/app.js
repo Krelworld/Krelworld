@@ -23,7 +23,8 @@ const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCod
 let JOBS = {jobs: [], sources: {}}, VAULT = null, PROFILE = null, TRACKER = null;
 let state = load();
 let prevVisit = localStorage.getItem(LS_SEEN);
-const ui = {q: "", track: "all", pay: state.settings.pay || "strict", unlisted: !!state.settings.unlisted, remote: state.settings.remote !== false,
+const ui = {q: "", track: "all", pay: state.settings.pay || "strict", unlisted: !!state.settings.unlisted,
+            ws: Object.assign({onsite: true, hybrid: true, remote: state.settings.remote !== false, unknown: true}, state.settings.ws || {}),
             maxMin: state.settings.maxMin || 60, sort: state.settings.sort || "fit", newOnly: false, showDesc: {}, appFilter: "active", filtersOpen: false};
 
 function load() {
@@ -31,6 +32,14 @@ function load() {
   return Object.assign({hidden: {}, hiddenCompanies: {}, saved: {}, apps: null, appsSeed: 0, passed: {}, settings: {}, deleted: {}}, s);
 }
 function save() { localStorage.setItem(LS, JSON.stringify(state)); }
+
+/* ---------------- work style ---------------- */
+const WS = {onsite: ["🏢", "In person"], hybrid: ["🔀", "Hybrid"], remote: ["🏠", "Remote"], unknown: ["❔", "Work style not stated"]};
+const wsOf = j => (j.work && j.work.type) || (j.commute && j.commute.remote && !j.commute.minutes ? "remote" : "unknown");
+function wsChip(w, title) {
+  const t = (w && w.type) || "unknown", [ic, label] = WS[t] || WS.unknown;
+  return `<span class="chip ws ws-${t}" title="${esc(title || "Work arrangement")}">${ic} ${label}${w && w.note ? ` · ${esc(w.note)}` : ""}</span>`;
+}
 
 /* ---------------- crypto ---------------- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -77,6 +86,9 @@ function unlocked(data) {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 function seedApps() {
+  // fill in fields added to the tracker later (e.g. workStyle) without touching George's edits
+  const byId = Object.fromEntries((TRACKER.applications || []).map(a => [a.id, a]));
+  (state.apps || []).forEach(a => { const t = byId[a.id]; if (t && t.workStyle && !a.workStyle) a.workStyle = structuredClone(t.workStyle); });
   // Applications from the tracker are copied into local state once; later edits stay local.
   // If the tracker file gets a newer version, new records are merged in without touching edits.
   if (!state.apps) state.apps = [];
@@ -118,9 +130,9 @@ function filteredJobs() {
   list = list.filter(j => {
     if (ui.track !== "all" && j.track !== ui.track) return false;
     if (!payPass(j)) return false;
-    const c = j.commute || {};
-    if (c.remote && !c.minutes) { if (!ui.remote) return false; }
-    else if (c.minutes != null && c.minutes > ui.maxMin) return false;
+    const c = j.commute || {}, ws = wsOf(j);
+    if (!ui.ws[ws]) return false;
+    if (ws !== "remote" && c.minutes && c.minutes > ui.maxMin) return false;
     if (ui.newOnly && !isNew(j)) return false;
     if (q && !(j.title + " " + j.company + " " + j.location + " " + (j.reasons || []).join(" ")).toLowerCase().includes(q)) return false;
     return true;
@@ -129,7 +141,7 @@ function filteredJobs() {
     fit: (a, b) => b.score - a.score,
     new: (a, b) => new Date(b.first_seen) - new Date(a.first_seen) || b.score - a.score,
     pay: (a, b) => ((b.salary?.max || 0) + (b.salary?.min || 0)) - ((a.salary?.max || 0) + (a.salary?.min || 0)),
-    commute: (a, b) => (a.commute?.remote ? 0 : a.commute?.minutes ?? 99) - (b.commute?.remote ? 0 : b.commute?.minutes ?? 99) || b.score - a.score,
+    commute: (a, b) => (wsOf(a) === "remote" ? 0 : a.commute?.minutes ?? 99) - (wsOf(b) === "remote" ? 0 : b.commute?.minutes ?? 99) || b.score - a.score,
   };
   list.sort(sorters[ui.sort] || sorters.fit);
   counts.unlistedHidden = !ui.unlisted ? JOBS.jobs.filter(j => !isHidden(j) && !appForJob(j) && j.salary?.min == null).length : 0;
@@ -178,7 +190,7 @@ function viewMatches() {
   const su = $("#showUnlisted"); if (su) su.onclick = () => { ui.unlisted = state.settings.unlisted = true; save(); render(); };
 }
 function emptyMatches() {
-  return JOBS.jobs.length ? `<div class="empty"><h3>Nothing matches these filters</h3>Try widening pay or commute, or include remote roles.</div>`
+  return JOBS.jobs.length ? `<div class="empty"><h3>Nothing matches these filters</h3>Try widening pay, commute or work style.</div>`
     : `<div class="empty"><h3>No listings yet</h3>The first scheduled refresh hasn't produced a listings file.</div>`;
 }
 function installHint() {
@@ -197,7 +209,8 @@ function filtersHTML() {
       <p class="small muted" style="margin:6px 0 0">${ui.pay === "strict" ? "Bottom of the range is $100k or more." : ui.pay === "mid" ? "Midpoint of the range is $100k or more." : "Range reaches $100k."}</p></div>
     <label class="toggle">Include unlisted salary<input type="checkbox" id="unlisted" ${ui.unlisted ? "checked" : ""}></label>
     <div class="fgroup"><label class="lbl">Max commute · ${ui.maxMin} min</label><input type="range" class="range" id="maxMin" min="15" max="60" step="5" value="${ui.maxMin}"></div>
-    <label class="toggle">Include remote roles<input type="checkbox" id="remote" ${ui.remote ? "checked" : ""}></label>
+    <div class="fgroup"><label class="lbl">Work style</label><div class="wsf">${Object.entries(WS).map(([k, [ic, l]]) =>
+      `<button class="chip ws ws-${k} ${ui.ws[k] ? "on" : "off"}" data-ws="${k}" aria-pressed="${ui.ws[k]}">${ic} ${k === "unknown" ? "Not stated" : l}</button>`).join("")}</div></div>
     <label class="toggle">New since last visit<input type="checkbox" id="newOnly" ${ui.newOnly ? "checked" : ""}></label>
     </div></aside>`;
 }
@@ -209,7 +222,7 @@ function bindFilters() {
     render();
   });
   $("#unlisted").onchange = e => { ui.unlisted = state.settings.unlisted = e.target.checked; save(); render(); };
-  $("#remote").onchange = e => { ui.remote = state.settings.remote = e.target.checked; save(); render(); };
+  document.querySelectorAll("[data-ws]").forEach(b => b.onclick = () => { const k = b.dataset.ws; ui.ws[k] = !ui.ws[k]; state.settings.ws = ui.ws; save(); render(); });
   $("#newOnly").onchange = e => { ui.newOnly = e.target.checked; render(); };
   $("#maxMin").oninput = e => { ui.maxMin = state.settings.maxMin = +e.target.value; e.target.previousElementSibling.textContent = `Max commute · ${ui.maxMin} min`; };
   $("#maxMin").onchange = () => { save(); render(); };
@@ -237,7 +250,8 @@ function jobChips(j) {
   const s = j.salary || {}, c = j.commute || {};
   return `${isNew(j) ? `<span class="chip new">New</span>` : ""}
     ${s.min != null ? `<span class="chip pay ${s.from === "estimated" ? "est" : ""}" title="${s.from === "estimated" ? "Estimated by the job board" : "Listed by employer"}">${payText(s)}${s.from === "estimated" ? " est." : ""}</span>` : `<span class="chip nopay">Salary not listed</span>`}
-    <span class="chip commute">${c.remote && !c.minutes ? "🏠 Remote" : "🚇 " + esc(c.label || "")}</span>
+    ${wsChip(j.work || {type: wsOf(j)})}
+    ${c.minutes ? `<span class="chip commute" title="Typical weekday door-to-door from Jamaica Plain">🚇 ~${c.minutes} min · ${esc(c.place || "")}</span>` : ""}
     <span class="chip ${j.track}">${trackName[j.track] || j.track}</span>
     ${(j.reasons || []).filter(r => !/^Pay/.test(r)).slice(0, 4).map(r => `<span class="chip why">${esc(r)}</span>`).join("")}
     ${(j.flags || []).map(f => `<span class="chip flag">${esc(f)}</span>`).join("")}`;
@@ -292,7 +306,7 @@ function markApplied(j) {
   const a = {id: "local-" + j.id + "-" + Date.now().toString(36), jobId: j.id, company: j.company, title: j.title, req: "", url: j.url,
     track: j.track === "digital" ? "digital" : j.track, applied: today(), status: "awaiting", statusNote: "Applied via Job Radar.",
     role: "", pay: {min: j.salary?.min, max: j.salary?.max, note: j.salary?.from === "estimated" ? "estimate" : "listed"},
-    location: j.location, commute: j.commute?.label || "", outreach: [], posting: {state: "listed", date: today(), note: "Listed when applied."},
+    location: j.location, commute: j.commute?.minutes ? `~${j.commute.minutes} min · ${j.commute.place}` : "", workStyle: j.work || {type: wsOf(j), note: null}, outreach: [], posting: {state: "listed", date: today(), note: "Listed when applied."},
     nextStep: "Find a business-side contact on the team and send a short note.", followUp: addDays(today(), 7), notes: ""};
   state.apps.unshift(a); delete state.saved[j.id]; save(); render();
   toast(`Moved to Applications · follow-up set for ${fmtDate(a.followUp)}`, () => { state.apps = state.apps.filter(x => x.id !== a.id); save(); render(); });
@@ -362,7 +376,7 @@ function appCard(a) {
       <h3>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>` : esc(a.title)}</h3>
       <div class="sub">${esc(a.company)}${a.req ? ` · ${esc(a.req)}` : ""} · applied ${fmtDate(a.applied)}</div>
       <div class="chips"><span class="chip status-${a.status}">${esc((STATUSES.find(s => s[0] === a.status) || [, a.status])[1])}</span>
-        <span class="chip ${a.track}">${trackName[a.track] || a.track}</span>${postingChip}</div></div></div>
+        ${wsChip(a.workStyle)}<span class="chip ${a.track}">${trackName[a.track] || a.track}</span>${postingChip}</div></div></div>
     <dl class="kv">
       ${a.role ? `<dt>Role</dt><dd>${esc(a.role)}</dd>` : ""}
       <dt>Pay</dt><dd>${pay}</dd>
@@ -404,6 +418,8 @@ function editApp(a) {
     <div class="row"><div class="field"><label>Applied</label><input type="date" id="f-applied" value="${esc(a.applied)}"></div>
       <div class="field"><label>Status</label><select class="sel" id="f-status">${STATUSES.map(([v, l]) => `<option value="${v}" ${v === a.status ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div class="field"><label>Track</label><select class="sel" id="f-track">${Object.entries(trackName).map(([v, l]) => `<option value="${v}" ${v === a.track ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+    <div class="row"><div class="field"><label>Work style</label><select class="sel" id="f-ws">${Object.entries(WS).map(([v, [, l]]) => `<option value="${v}" ${v === (a.workStyle?.type || "unknown") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label>Work style detail</label><input id="f-wsnote" placeholder="e.g. Tue–Thu in office" value="${esc(a.workStyle?.note || "")}"></div></div>
     <div class="row"><div class="field"><label>Pay min</label><input type="number" id="f-pmin" value="${a.pay?.min ?? ""}"></div><div class="field"><label>Pay max</label><input type="number" id="f-pmax" value="${a.pay?.max ?? ""}"></div><div class="field"><label>Location</label><input id="f-loc" value="${esc(a.location || "")}"></div></div>
     <div class="row"><div class="field"><label>Next step</label><input id="f-next" value="${esc(a.nextStep || "")}"></div><div class="field" style="max-width:180px"><label>Follow up on</label><input type="date" id="f-fu" value="${esc(a.followUp || "")}"></div></div>
     <div class="field"><label>Contacts — one per line: name | role | LinkedIn URL | note</label><textarea id="f-contacts" rows="4">${esc(contacts)}</textarea></div>
@@ -413,7 +429,7 @@ function editApp(a) {
   $("#f-save").onclick = () => {
     const v = id => $("#" + id).value.trim();
     Object.assign(a, {company: v("f-company"), title: v("f-title"), url: v("f-url"), req: v("f-req"), applied: v("f-applied"), status: v("f-status"), track: v("f-track"),
-      pay: {...(a.pay || {}), min: +v("f-pmin") || null, max: +v("f-pmax") || +v("f-pmin") || null}, location: v("f-loc"), nextStep: v("f-next"), followUp: v("f-fu") || null, notes: v("f-notes"),
+      pay: {...(a.pay || {}), min: +v("f-pmin") || null, max: +v("f-pmax") || +v("f-pmin") || null}, location: v("f-loc"), workStyle: {type: v("f-ws"), note: v("f-wsnote") || null}, nextStep: v("f-next"), followUp: v("f-fu") || null, notes: v("f-notes"),
       outreach: v("f-contacts").split("\n").map(l => l.split("|").map(x => x.trim())).filter(p => p[0]).map(([name, role, url, note]) => ({name, role: role || "", url: url || null, note: note || ""}))});
     if (!a.company || !a.title) return toast("Company and title are required");
     if (isNewApp) state.apps.unshift(a);
@@ -447,7 +463,7 @@ function viewSettings() {
     <div class="panel"><h3>Your data</h3><p class="ink2" style="margin-top:0">Hidden jobs, saved roles and application edits live in this browser. Export a backup to move them to another device.</p>
       <div class="actions"><button class="btn" id="exp">⬇︎ Export backup</button><label class="btn">⬆︎ Import backup<input type="file" id="imp" accept="application/json" hidden></label>
       <span class="spacer"></span><button class="btn ghost" id="lockBtn">Lock</button><button class="btn ghost danger" id="reset">Reset local data</button></div></div>
-    <div class="panel"><h3>How matching works</h3><p class="ink2" style="margin-top:0">Twice a day a scheduled job pulls listings from ${src.length} sources, keeps marketing &amp; operations roles that are within ~60 minutes of Jamaica Plain (or remote in the US) and pay $100k+ (or don't list pay), then scores each against the CV: title fit, overlap with experience (automotive, consumer brands, forecasting, competitive analysis, vendor management…), pay and commute. Commute times are typical-weekday estimates, best of driving or the T.</p></div>
+    <div class="panel"><h3>How matching works</h3><p class="ink2" style="margin-top:0">Twice a day a scheduled job pulls listings from ${src.length} sources, keeps marketing &amp; operations roles that are within ~60 minutes of Jamaica Plain (or remote in the US) and pay $100k+ (or don't list pay), then scores each against the CV: title fit, overlap with experience (automotive, consumer brands, forecasting, competitive analysis, vendor management…), pay, commute and work style (hybrid gets a small boost, five-day in-person a small penalty). Work style comes from the job board's own field where there is one, otherwise from the listing text (e.g. “3 days a week in our Boston office”); “Not stated” means the listing doesn't say. Commute times are typical-weekday estimates, best of driving or the T.</p></div>
     <div class="panel"><h3>Sources · ${okN}/${src.length} responded on the last run</h3><div style="max-height:420px;overflow:auto"><table class="src"><tr><th>Source</th><th>Matches</th><th>Status</th></tr>
       ${src.map(([n, s]) => `<tr><td>${esc(n)}</td><td>${s.count}</td><td class="${s.ok ? "ok" : "bad"}">${s.ok ? "ok" : esc(s.error || "error")}</td></tr>`).join("")}</table></div></div>`;
   $("#copyUrl2").onclick = () => { navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); };

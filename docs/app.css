@@ -102,6 +102,15 @@ select.sel{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(-
 .chip.marketing{background:var(--mkt-soft);color:var(--mkt);border-color:transparent}
 .chip.ops{background:var(--ops-soft);color:var(--ops);border-color:transparent}
 .chip.digital{background:var(--dig-soft);color:var(--dig);border-color:transparent}
+.chip.ws{font-weight:600;border-color:transparent}
+.chip.ws-onsite{background:#fff1e6;color:#b45309}
+.chip.ws-hybrid{background:#e8f0ff;color:#1d4ed8}
+.chip.ws-remote{background:#e7f8f1;color:#047857}
+.chip.ws-unknown{background:var(--bg);color:var(--muted);border:1px dashed var(--line2);font-weight:500}
+@media (prefers-color-scheme:dark){.chip.ws-onsite{background:#3a2410;color:#fdba74}.chip.ws-hybrid{background:#16244a;color:#93c5fd}.chip.ws-remote{background:#0d2e24;color:#6ee7b7}}
+.wsf{display:flex;flex-wrap:wrap;gap:6px}
+.wsf button{cursor:pointer;font:inherit;font-size:12.5px}
+.wsf button.off{background:transparent;color:var(--muted);border:1px solid var(--line2);text-decoration:line-through;opacity:.7}
 .chip.why{background:transparent;border-style:dashed}
 .chip.flag{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .chip.status-awaiting{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}

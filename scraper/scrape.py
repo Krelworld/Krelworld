@@ -8,7 +8,7 @@ import argparse, datetime as dt, hashlib, json, os, re, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import config, geo, sources
+import config, geo, sources, workstyle
 import salary as sal
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,8 +86,13 @@ def score(j):
         s += 4
     elif c.get("minutes") is not None:
         s += 7 if c["minutes"] <= 30 else 4 if c["minutes"] <= 45 else 1
-    if c.get("hybrid"):
-        s += 2; reasons.append("Hybrid")
+    ws = j["_work"]["type"]
+    if ws == "hybrid":
+        s += 3; reasons.append("Hybrid")      # stated preference: hybrid
+    elif ws == "remote":
+        s += 2
+    elif ws == "onsite":
+        s -= 2                                # five-day office roles: selectively
     s = max(0, min(99, round(s)))
     grade = "Excellent" if s >= 75 else "Strong" if s >= 62 else "Good" if s >= 50 else "Stretch"
     return s, grade, track, reasons[:6], flags
@@ -184,6 +189,9 @@ def main():
         # pay is sometimes only known after detail enrichment -> re-check the floor
         if j.get("salary_max") and j["salary_max"] < config.KEEP_BELOW_FLOOR_IF_MAX_AT_LEAST:
             continue
+        c0 = j["_commute"]
+        j["_work"] = workstyle.classify(j.get("workplace"), j["location"], j["title"], j.get("desc"),
+                                        c0.get("remote"), c0.get("minutes"))
         s, grade, track, reasons, flags = score(j)
         if s < config.MIN_SCORE:
             continue
@@ -196,7 +204,8 @@ def main():
             "salary": {"min": j.get("salary_min"), "max": j.get("salary_max"), "from": j.get("salary_from"),
                        "text": sal.fmt(j.get("salary_min"), j.get("salary_max"))},
             "commute": {"minutes": c.get("minutes"), "place": c.get("place"), "remote": c.get("remote"),
-                        "hybrid": c.get("hybrid"), "label": c.get("label")},
+                        "label": c.get("label")},
+            "work": j["_work"],
             "track": track, "score": s, "grade": grade, "reasons": reasons, "flags": flags,
             "desc": re.sub(r"\s+\n", "\n", (j.get("desc") or ""))[:config.DESC_CHARS],
         }

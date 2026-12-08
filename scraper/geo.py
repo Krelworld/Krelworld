@@ -208,7 +208,7 @@ def classify(location_text, remote_flag=False, workplace=None):
     if within and remote_ok:
         label = f"Remote or ~{minutes} min ({place})"
     elif within:
-        label = f"~{minutes} min · {place}" + (" · hybrid" if hybrid else "")
+        label = f"~{minutes} min · {place}"
     elif remote_ok:
         label = "Remote (US)"
     elif minutes is not None:

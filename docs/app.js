@@ -183,7 +183,7 @@ function emptyMatches() {
 }
 function installHint() {
   if (state.settings.installDismissed || matchMedia("(display-mode: standalone)").matches) return "";
-  return `<div class="install no-print"><span>📌</span><span class="spacer">Make this your homepage: on a phone, <b>Share → Add to Home Screen</b>; on a computer, set your browser's home page to this address.</span>
+  return `<div class="install no-print"><span>📌</span><span class="spacer"><b>Pin this as your homepage.</b> Phone: Share → Add to Home Screen. Computer: set it as the browser home page.</span>
     <button class="btn sm" id="copyUrl">Copy link</button><button class="btn ghost sm" id="dismissInstall">✕</button></div>`;
 }
 function filtersHTML() {

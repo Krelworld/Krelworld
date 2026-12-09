@@ -149,7 +149,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     // (The story of jobs, jobs.ts: one press, no sheet and no question. Not while the man minding it is in the way.
     // The machines' own sheets stay in "..." for anyone who goes looking.)
     const job = jobsOf(w);
-    if (job?.id === "tea" && pl && !minded(w) && plantChoices(w, pc)![0].items.some((c) => c.def === "powder")) out.push({ label: "Pour it in England's tea", priority: 130, sheet: { kind: "plant", who: "pour" } });
+    if (job?.id === "tea" && pl && !minded(w) && plantChoices(w, pc)![0].items.some((c) => c.def === "powder")) out.push({ label: "Pour into England's tea", priority: 130, sheet: { kind: "plant", who: "pour" } });
     if (pl) out.push({ label: "Use the drinks machine", priority: job ? 8 : plUse ? (!bwUse || plantNearer ? 76 : 75.5) : 8, sheet: { kind: "plant", who: pc.id } });
     if (bw) out.push({ label: "Use the ball machine", priority: job ? 7.5 : bwUse ? (!plUse || !plantNearer ? 76 : 75.5) : 7.5, sheet: { kind: "balls", who: pc.id } });
   }

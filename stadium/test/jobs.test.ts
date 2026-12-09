@@ -63,7 +63,7 @@ test("job 1: the minder starts it, then the bag goes in with one press; job 2: a
   assert.equal(nextStep(w)!.id, "pipe", "the marker moves to the hatch");
   pc.x = sp.atHome.x; pc.y = sp.atHome.y; pc.downUntil = 0;
   const big = primary(options(w, pc))!;
-  assert.equal(big.label, "Pour it in England's tea"); assert.ok(nextStep(w)!.act!.test(big.label));
+  assert.equal(big.label, "Pour into England's tea"); assert.ok(nextStep(w)!.act!.test(big.label));
   assert.ok(whatItDoes(w, pc, big).length > 0, "says what it does");
   const r = dispatch(w, { verb: "scheme", actor: pc.id, arg: "special:put_home", amount: 4 });
   assert.ok(r.ok, r.reason ?? "");

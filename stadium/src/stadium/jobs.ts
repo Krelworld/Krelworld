@@ -145,7 +145,7 @@ export function jobStep(w: World): Step | null {
   if (j.id === "tea") {
     const m = minded(w), sp = plantSpots();
     if (m) return { id: "minder", text: JOB_LINE.tea, at: { x: m.x, y: m.y } };
-    return { id: "pipe", text: JOB_LINE.tea, at: { x: sp.atHome.x, y: sp.atHome.y + 0.3 }, act: /^Pour it in England's tea/ };
+    return { id: "pipe", text: JOB_LINE.tea, at: { x: sp.atHome.x, y: sp.atHome.y + 0.3 }, act: /^Pour into England's tea/ };
   }
   if (j.id === "in") {
     const text = JOB_LINE.in;

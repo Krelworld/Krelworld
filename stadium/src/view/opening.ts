@@ -874,6 +874,12 @@ export function playOpening(done: (choice?: BootChoice) => void): void {
   quick.className = "px-btn";
   quick.addEventListener("click", () => leave({ kind: "new" }));
   card.appendChild(quick);
+  // (Owner, 9 Dec: the game is a story of jobs now. The open day it was until then is kept, as it was, under this.)
+  const free = document.createElement("button");
+  free.textContent = "Free Roam: the open day ▸";
+  free.className = "px-btn";
+  free.addEventListener("click", () => leave({ kind: "free" }));
+  card.appendChild(free);
   // (Owner, 4 Dec: "there shouldn't be a quick start option for watching the game, only starting the tournament."
   // Straight to a seat at kick-off is gone from here; ?quickstart still does it for testing.)
   void savedGame().then((sv) => {

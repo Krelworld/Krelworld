@@ -16,6 +16,8 @@ export type Mode = "routine" | "watch" | "approach" | "chase" | "escort" | "sear
 
 export interface Npc {
   job: Job;
+  /** A hard man whatever his luck (combat.ts scrapper): he squares up when hit. The story's men (jobs.ts). */
+  hard?: boolean;
   /** How many times you've talked to them (which of their lines comes next). */
   said?: number;
   role: Role;
@@ -202,6 +204,8 @@ export interface StadiumState {
   fstates?: import("./fstates").FState[];
   /** The written match, once a plan has taken (script.ts). */
   script?: import("./script").ScriptState;
+  /** The story of jobs (owner, 9 Dec, Model B): jobs.ts. Absent in Free Roam, the sandbox. */
+  jobs?: import("./jobs").JobsState;
   /** The match as a story (owner, 5 Dec): story.ts. */
   story?: import("./story").StoryState;
   /** What has been done to men by name (preparations.ts), and whose goals VAR is reviewing. */

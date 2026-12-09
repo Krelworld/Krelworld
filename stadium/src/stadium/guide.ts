@@ -26,6 +26,7 @@ import { ballSpots, BALLS } from "./balls";
 import { areaAt, areaById, hasVat, SPOTS, VAT, VENUE } from "./layout";
 import { balledUp, englandArmed, spiked, TICKET } from "./missions";
 import { emptyGlass } from "./vat";
+import { jobsOn, jobStep } from "./jobs";
 
 /** A step: what the Next line says, where the arrow points, and (act) the words of the button that does it, which
  *  goes to the top of the big button whenever it is on offer (critic, 5 Dec: the line said hide, the button said
@@ -69,6 +70,8 @@ const SHORT: Record<string, string> = {
   del: "Buy a ticket off Del", ride: "Head down", lorry: "Hide in the beer lorry", bay: "Wait for the beer lorry", seat: "Find a seat",
 };
 export function nextStep(w: World): Step | null {
+  // (The story of jobs has its own one marker: jobs.ts.)
+  if (jobsOn(w)) return jobStep(w);
   const st = stepOf(w);
   return st ? { ...st, short: SHORT[st.id] ?? st.text } : null;
 }

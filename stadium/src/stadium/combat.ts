@@ -29,7 +29,7 @@ const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) |
  *   - a haymaker, anything in the hand, a blow from behind or Grozz on the gear goes straight through the guard;
  *   - after his swing he is open, and then he comes again, up to four times, walking Grozz down if he backs off.
  *  So a fight with one is a rhythm (wait, counter; or wind up a big one), and everybody else still goes down in two. */
-export const scrapper = (t: Actor): boolean => !!t.npc && !t.female && (t.name === "Bare-Knuckle Brendan" || ((t.npc.job === "fan" || t.npc.job === "local") && hash(t.id) % 5 === 0));
+export const scrapper = (t: Actor): boolean => !!t.npc && !t.female && (t.name === "Bare-Knuckle Brendan" || !!t.npc.hard || ((t.npc.job === "fan" || t.npc.job === "local") && hash(t.id) % 5 === 0));
 export const GUARD_TICKS = 26, SWING_TICKS = 18, OFF_BALANCE_TICKS = 24;
 const FIGHT_SWINGS = 4, OPEN_TICKS = 50;
 /** What he is doing about `on` right now: guard up, or the swing coming (the counter's moment). */
@@ -47,6 +47,8 @@ function squareUp(w: World, a: Actor, on: Actor, after = 0): void {
   n.retaliateOn = on.id; n.retaliateAt = tick + after + GUARD_TICKS + SWING_TICKS;
   n.plan = []; n.goal = null; n.path = [];
 }
+/** He starts it (jobs.ts: the man minding the machine): guard up, then the swing, walking his man down. */
+export function pickFight(w: World, a: Actor, on: Actor, after = 0): void { if (a.npc && !incapacitated(w, a)) squareUp(w, a, on, after); }
 /** A plain punch into a raised guard: nothing, and the puncher is open for it. True if it was blocked. */
 export function blocked(w: World, by: Actor, t: Actor, weapon: boolean, heavy: boolean): boolean {
   const tick = w.state.tick;
@@ -375,5 +377,7 @@ export function hitPlayerBack(w: World, a: Actor, t: Actor): void {
   // (What it costs Grozz is his health now: vitals.ts hears the blow. Enough of them and he is dead, not asleep.)
   void stretcher;
   t.downUntil = Math.max(t.downUntil, s.tick + (numb ? 8 : 24));
-  if (t.id === s.stadium!.pc) crime(w, a, "brawling", 1, t);
+  // (A man who is fair game, the story's men in jobs.ts: the fight is between the two of them. Reported, a steward
+  // had him out of the yard after his first swing, and that was the fight.)
+  if (t.id === s.stadium!.pc && !s.stadium!.flags[`fair_${a.id}`]) crime(w, a, "brawling", 1, t);
 }

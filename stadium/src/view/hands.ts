@@ -100,7 +100,9 @@ export class Hands {
       if (a.dead || d > (sc.ultraWas ? 12 : REACH)) continue;
       // (Not a man through a wall: the bound is across open ground, and "Nobody in reach" came up over and over.)
       if (sc.ultraWas && d > LUNGE && !lineOfSight(pc.x, pc.y, a.x, a.y)) continue;
-      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0);
+      // (The man squared up to him is the man the fist finds, not whoever is stood nearer: jobs.ts, the first film.)
+      const onHim = a.npc.fight?.on === pc.id || (a.npc.retaliateOn === pc.id && (a.npc.retaliateAt ?? 0) > s.tick);
+      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0);
       if (score < bs) { bs = score; best = a; }
     }
     if (best) this.lock = { id: best.id, until: now + 450 };

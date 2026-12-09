@@ -42,6 +42,7 @@ import { installMachine, installMachineVerbs, stepMachine } from "./machine";
 import { installBeer, installBeerWatch, stepBeer } from "./beer";
 import { initSchemes, installSchemes, stepSchemes } from "./schemes";
 import { initMissions, installMissions, stepMissions } from "./missions";
+import { stepJobs, watchJobs } from "./jobs";
 import { installMissionDefs } from "./mission_defs";
 import { stepStates } from "./fstates";
 import { scriptEmptied, stepScript } from "./script";
@@ -322,6 +323,7 @@ export function createGame(seed: string, venueId: Venue["id"] = "qf", campaign: 
   watchVitals(w);
   watchLetGo(w);
   watchBlades(w);
+  watchJobs(w);
   const g: Game = { w, checkpoints: [], opp: oppKey, venue: venueId, campaign };
   saveCheckpoint(g, "arrival", "Arrival outside the ground");
   if (typeof window !== "undefined") startRecording(g, seed);
@@ -548,6 +550,7 @@ function stepInner(g: Game): void {
   stepBeer(w);
   stepSchemes(w);
   stepMissions(w);
+  stepJobs(w);
   stepStates(w);
   stepScript(w);
   stepStory(w);

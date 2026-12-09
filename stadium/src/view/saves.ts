@@ -69,5 +69,5 @@ export function saveLabel(sv: Save): string {
 }
 
 /** What the title screen chose: the film and a new tournament, the save, or straight to a seat at kick-off. */
-export type BootChoice = { kind: "new" } | { kind: "load"; save: Save } | { kind: "quick" };
+export type BootChoice = { kind: "new" } | { kind: "load"; save: Save } | { kind: "quick" } | { kind: "free" };
 export const BOOT: { choice: BootChoice } = { choice: { kind: "new" } };

@@ -11,6 +11,8 @@ import { dispatch, LUNGE, possibleVerbs } from "../core/verbs";
 import { clamp } from "../core/vec";
 import { bribePlayer, biasReferee, distractReferee, floorReferee, removePlayer } from "../football/api";
 import { Afterparty } from "./afterparty";
+import { JobsView } from "./jobsView";
+import { JOB_LINE, startJobs, type JobsState } from "../stadium/jobs";
 import { BoothView } from "./boothView";
 import { Broadcast, type Shot } from "./broadcast";
 import { HL, HW, PITCH } from "../football/config";
@@ -390,6 +392,10 @@ export class StadiumScene extends Phaser.Scene {
       // (The quick start's day is a short one: a minute to kick-off, not nine. Run on at sixteen times, nine minutes of
       // the world took forty seconds on a fast computer; the world's own pace is the limit, not the drawing.)
       const quick = ch.kind === "quick" || location.search.includes("quickstart");
+      // (The story is the game since 9 Dec; the sandbox is Free Roam. The scripted sessions (?noopening) play Free Roam
+      // as they always have unless they ask for the story with ?story.)
+      const q = location.search;
+      this.storyMode = ch.kind === "new" && !quick && !/[?&]freeroam\b/.test(q) && (!q.includes("noopening") || /[?&]story\b/.test(q));
       if (ch.kind === "load") { this.newGame(structuredClone(ch.save.campaign), ch.save.kickoffAt ?? 540); this.restoreSave(ch.save); }
       else { this.newGame(undefined, quick ? 60 : 540); if (quick) this.quickIntro(); } }
     this.keys = this.input.keyboard!.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT") as Record<string, Phaser.Input.Keyboard.Key>;
@@ -567,6 +573,8 @@ export class StadiumScene extends Phaser.Scene {
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     setPace({ kickoffAt, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
+    this.jobsView.reset(); this.jobSetPiece = false;
+    if (this.storyMode && campaign.fixture === 0) startJobs(this.game2);
     this.clearGore();
     this.introFor(campaign);
     { const pc0 = this.pc; if (pc0) $("money").textContent = `£${pc0.money}`; }
@@ -595,6 +603,7 @@ export class StadiumScene extends Phaser.Scene {
     (this as any).announcer = ann;
     // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
     w.bus.on(guarded("sounds", (e) => this.sounds(e)));
+    w.bus.on(guarded("jobs", (e) => { if (e.type === "script_beat" && this.jobs?.id === "watch") this.jobSetPiece = true; }));
     this.broadcast.reset(); this.shotNow = null;
     w.bus.on(guarded("replay", (e) => this.replayHear(e)));
     w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speedBack?.to ?? (this.pc?.seated && this.speed === 1 ? this.chosenSpeed : this.speed), !!this.pc?.seated && !this.s.stadium!.ending)));
@@ -760,7 +769,7 @@ export class StadiumScene extends Phaser.Scene {
     // (Later rounds: what the card used to say about this ground, as the first hint once the name has gone.)
     { const more = this.introMore; this.introMore = ""; if (more) window.setTimeout(() => this.hint(more, 6500), 3400); }
     // (Owner, 4 Dec: dropped in the yard with no idea what any of it is. Once a session: things can be asked about.)
-    if (!this.tapTold) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
+    if (!this.tapTold && !this.jobs) { this.tapTold = true; this.quietHint("Tap anything to see what it is.", 2, 5000, true, () => this.lookedOnce || this.tipInPlan); }
     // Kev's plan (guide.ts, owner's plan 5 Dec): the first play on this phone is walked down the pipe route; from the
     // second, Kev asks how he's doing it, after the HUD is in. Not on a Quick start (straight to the match).
     (window as unknown as { __qaNext?: () => unknown }).__qaNext = () => nextStep(this.w); // (QA films follow the line)
@@ -875,6 +884,20 @@ export class StadiumScene extends Phaser.Scene {
     this.skipToKickoff();
     this.quickSkip = this.skipping;
   }
+  /** The story, job 2 done: in a seat by the halfway line, and on to the whistle (no ticket conjured: he is in). */
+  jobSeat(): void {
+    const s = this.s, pc = this.pc;
+    if (!pc || pc.heldBy || s.stadium!.custody) return;
+    let spot = { x: -3, y: 30.6 };
+    if (!areaAt(spot.x, spot.y).seats) for (let r = 0.5; r < 12; r += 0.5) { const t = [[r, 0], [-r, 0], [0, r], [0, -r]].map(([dx, dy]) => ({ x: spot.x + dx, y: spot.y + dy })).find((p) => areaAt(p.x, p.y).seats); if (t) { spot = t; break; } }
+    pc.x = spot.x; pc.y = spot.y; pc.moveX = pc.moveY = 0; pc.facing = -Math.PI / 2; pc.hiddenIn = undefined; pc.dragging = undefined;
+    this.walkTo = null; this.pursue = null; this.closeSheet();
+    dispatch(this.w, { verb: "sit", actor: pc.id });
+    this.camX = this.P.sx(pc.x, pc.y); this.camY = this.P.sy(pc.x, pc.y); this.roomSnap = true;
+    if (s.match?.phase === "pre") { this.koSkipped = true; this.skipToKickoff(); }
+  }
+  /** The story's end card: the two jobs again, from the coach. */
+  jobAgain(): void { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; }
   bootTimers: ReturnType<typeof setTimeout>[] = [];
   bootFrames = 0;
   /** The ground has drawn itself: lift the curtain (once; between matches the intro card is enough). */
@@ -1799,6 +1822,18 @@ export class StadiumScene extends Phaser.Scene {
     this.guideArrow(pc);
     if (now - this.planAt < 250) return;
     this.planAt = now;
+    // (The story of jobs: one line, the job's, and nothing else. No list, no Next, no state tags.)
+    { const j = this.jobs;
+      if (j) {
+        this.headStep = nextStep(this.w);
+        const line = JOB_LINE[j.id], html = line ? `<b><u class="now">${esc(line)}</u></b>` : "";
+        if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
+        el.classList.remove("big", "folded"); el.classList.add("job");
+        el.hidden = !line || this.jobsView.busy || this.sceneOn || !!st.custody || !!st.recover;
+        $("fst").hidden = true;
+        return;
+      }
+      el.classList.remove("job"); }
     if (!this.planBigUntil) this.planBigUntil = now + 10000;
     const [gin, gwin] = objectives(this.w); let cur = gin.done || this.s.match!.phase !== "pre" ? gwin : gin;
     // (Compared without the clock: "Kick-off in 3:58" changing every second kept the line up for four minutes over the
@@ -1872,6 +1907,7 @@ export class StadiumScene extends Phaser.Scene {
   /** The HUD bits that guide without nagging: the tracked line and the notepad of nearby jobs. */
   updateGuides() {
     const pc = this.pc, now = performance.now();
+    this.jobsView.step(now);
     this.updatePlan(now);
     const tEl = $("track");
     this.trackT = this.tracked ? trackTarget(this.w, this.tracked) : null;
@@ -1926,7 +1962,7 @@ export class StadiumScene extends Phaser.Scene {
       }
     } else this.dragSince = 0;
     // Ricky rings, a couple of minutes in, if you haven't got his number.
-    if (!this.incoming.ricky && !knows(this.w, "dealer") && this.s.tick > 60 * 140 && !pc.heldBy && !this.inTrouble()) void this.incomingCall("ricky", "Spliff Ricky", "ricky", [["r", "Alright, it's Ricky. Gaz gave me your number. Laxatives, burners, a bit of gear. Ring me. Don't say my name.", "v_in_ricky"], ["g", "What?", "v_ph_gwhat"]], "number");
+    if (!this.jobs && !this.incoming.ricky && !knows(this.w, "dealer") && this.s.tick > 60 * 140 && !pc.heldBy && !this.inTrouble()) void this.incomingCall("ricky", "Spliff Ricky", "ricky", [["r", "Alright, it's Ricky. Gaz gave me your number. Laxatives, burners, a bit of gear. Ring me. Don't say my name.", "v_in_ricky"], ["g", "What?", "v_ph_gwhat"]], "number");
     // Only what has to be done: get in, and sort out whatever could stop England (the fixes you've
     // heard about; before that, a nudge to listen). The optional paid stuff is in Side jobs.
     const st0 = this.s.stadium!, f0 = st0.flags, must: string[] = [];
@@ -2334,6 +2370,13 @@ export class StadiumScene extends Phaser.Scene {
   }
   boothView: BoothView | null = null;
   afterparty = new Afterparty(this);
+  /** The story of jobs (stadium/jobs.ts; owner, 9 Dec, Model B): on for this day, or undefined in Free Roam. */
+  jobsView = new JobsView(this);
+  get jobs(): JobsState | undefined { return this.game2?.w.state.stadium?.jobs; }
+  /** A new day is a story day (the title's Play), not Free Roam (the title's Free Roam, a save, the scripted sessions). */
+  storyMode = false;
+  /** The set piece is on: from the first written blow of the match he is watching. */
+  jobSetPiece = false;
   broadcast = new Broadcast();
   shotNow: Shot | null = null;
   /** The action replay (replay.ts): a goal, a killing, played back slower while the match waits. */
@@ -3086,6 +3129,7 @@ export class StadiumScene extends Phaser.Scene {
   varOn = false;
   varUntil = 0;
   stripLine(mark: string, text: string, ms = 3600, tries = 0): void {
+    if (this.jobs) return; // (the story: no banners)
     if (this.boothHolds() && tries < 8) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
     if ((this.varOn || performance.now() < this.varUntil) && !/^VAR/.test(mark) && tries < 14) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
     if (this.sceneOn) { setTimeout(() => this.stripLine(mark, text, ms), 2500); return; }
@@ -3127,7 +3171,9 @@ export class StadiumScene extends Phaser.Scene {
           const bs = (e.beats as { at: number; ms: number; cut: boolean; caption: string; x: number; y: number }[]).filter((b) => b.cut);
           if (!bs.length) break;
           if (this.speed > 1) this.setSpeed(1);
-          const t0 = bs[0].at ?? 0, go = () => this.playScene(bs.map((b, i) => ({ ms: Math.min(b.ms, 4000), focus: { x: b.x, y: b.y }, caption: b.caption, zoomAdd: (b as { zoom?: number }).zoom ?? (i ? 1 : 0) })), true);
+          // (The story says whose doing it was: jobs.ts.)
+          const mine = (c: string) => (this.jobs && /^MEANWHILE: /.test(c) ? "YOUR POWDER. ENGLAND'S TEA." : c);
+          const t0 = bs[0].at ?? 0, go = () => this.playScene(bs.map((b, i) => ({ ms: Math.min(b.ms, 4000), focus: { x: b.x, y: b.y }, caption: mine(b.caption), zoomAdd: (b as { zoom?: number }).zoom ?? (i ? 1 : 0) })), true);
           if (t0 > 0.05) setTimeout(go, t0 * 1000); else go();
           break;
         }
@@ -3229,7 +3275,7 @@ export class StadiumScene extends Phaser.Scene {
   chainTimer = 0;
   chainSeq = 0;
   chainStrap(links: string[], label?: string, tries = 0, seq = 0) {
-    if (links.length < 2) return;
+    if (links.length < 2 || this.jobs) return;
     // (Only the newest waits its turn: one held back behind the commentators came up ten seconds late, saying a second
     // ball was in play over England's goal at the other end. Film, 5 Dec.)
     if (tries === 0) seq = ++this.chainSeq; else if (seq !== this.chainSeq) return;
@@ -3252,6 +3298,7 @@ export class StadiumScene extends Phaser.Scene {
   pt: PlayTest | null = location.search.includes("playtest") ? new PlayTest() : null;
   rules: Set<string> = (() => { if (location.search.includes("playtest")) return new Set<string>(); try { return new Set<string>(JSON.parse(localStorage.getItem("kd-rules") ?? "[]")); } catch { return new Set<string>(); } })();
   ruleCard(id: string, rule: string, more: string) {
+    if (this.jobs) return;
     if (this.rules.has(id)) { this.flags[`rule_${id}`] = 1; return; }
     // Not over a scene: it can wait.
     if (this.sceneOn) { setTimeout(() => this.ruleCard(id, rule, more), 2500); return; }
@@ -3315,7 +3362,7 @@ export class StadiumScene extends Phaser.Scene {
    *  with its picture and its name. Pressed, the bag opens at Ideas with this one on top: what it is for, in a line.
    *  Left alone it goes after ten seconds, and is in Ideas all the same. Once per thing per match day. */
   idea(key: string, name: string, kind: "Idea" | "Heard", def?: string, quiet = false): void {
-    if (this.ideasHad.has(key)) return;
+    if (this.ideasHad.has(key) || this.jobs) return;
     // (Not in the middle of a fight: it waits for him to stop swinging.)
     if (this.hands?.fighting && !quiet) { setTimeout(() => this.idea(key, name, kind, def, quiet), 1200); return; }
     this.ideasHad.add(key);
@@ -4494,7 +4541,7 @@ export class StadiumScene extends Phaser.Scene {
       // the side of it facing the way to go, nudging that way; gone once he's nearly there (the red ring and the button
       // take over), and switched off in Settings. (Over his head it was under every speech bubble he was given, and grew
       // with the zoom: film, 6 Dec. It is a fixed size on the screen.)
-      { const gs = this.headStep?.at, tgt = gs && this.arrowOn && !over && !this.sceneOn && !this.sheetKind && !pc.seated && !pc.hiddenIn ? gs : null;
+      { const gs = this.headStep?.at, tgt = gs && (this.arrowOn || !!this.jobs) && !over && !this.sceneOn && !this.sheetKind && !pc.seated && !pc.hiddenIn ? gs : null;
         if (tgt && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 3) {
           const fx = P.sx(pc.x, pc.y), fy = P.sy(pc.x, pc.y), a = Math.atan2(P.sy(tgt.x, tgt.y) - fy, P.sx(tgt.x, tgt.y) - fx);
           const v = (1.45 * DPR) / this.cameras.main.zoom, dx = Math.cos(a), dy = Math.sin(a), nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 3 * v;
@@ -4506,6 +4553,12 @@ export class StadiumScene extends Phaser.Scene {
             ui.fillTriangle(s0[0], s0[1], s2[0], s2[1], s3[0], s3[1]).fillTriangle(s0[0], s0[1], s3[0], s3[1], s1[0], s1[1]);
           };
           arrow(2, 0x0b0d10); arrow(0, 0xf2c94c);
+        }
+        // (The story's one marker, on the thing itself: a yellow chevron over it, bobbing. jobs.ts.)
+        if (tgt && this.jobs && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 2.4) {
+          const v = (1.45 * DPR) / this.cameras.main.zoom, mx0 = P.sx(tgt.x, tgt.y), my0 = P.sy(tgt.x, tgt.y) - P.S * 2.5 - (0.5 + 0.5 * Math.sin(tick * 0.12)) * 5 * v;
+          const chev = (g: number, col: number) => ui.fillStyle(col, 1).fillTriangle(mx0 - (9 + g) * v, my0 - (11 + g) * v, mx0 + (9 + g) * v, my0 - (11 + g) * v, mx0, my0 + (3 + g * 1.6) * v);
+          chev(2.5, 0x0b0d10); chev(0, 0xf2c94c);
         } }
       // What the red button would act on.
       // (While his boot is up and coming down the ring is on the man under it: it stayed on the last man he hit. Critic, 4 Dec.)
@@ -4971,7 +5024,8 @@ export class StadiumScene extends Phaser.Scene {
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
       if (this.broadcast.slow && this.speed > 1 && this.speed <= 4) this.dropSpeed(0);
       // The names under the shot: who did it to whom, who was carded, who scored (the ticker's own top row).
-      { const cap = this.replay.on ? "" : this.broadcast.caption; if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapFits = this.broadcast.captionFits; this.tvCapAt = performance.now(); this.renderTicker(); } }
+      { const cap0 = this.replay.on ? "" : this.broadcast.caption, fits0 = this.broadcast.captionFits, cap = cap0 && this.jobSetPiece && this.jobs?.id === "watch" && !!fits0 && (fits0.test("assault") || fits0.test("stamp")) ? "YOUR POWDER" : cap0; // (the story says whose doing it was)
+        if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapFits = this.broadcast.captionFits; this.tvCapAt = performance.now(); this.renderTicker(); } }
     } else if (pc) {
       if (this.shotNow) { this.shotNow = null; this.broadcast.reset(); }
       if (this.tvCap) { this.tvCap = ""; this.renderTicker(); }
@@ -6978,6 +7032,7 @@ export class StadiumScene extends Phaser.Scene {
   /** A tip that waits its turn: not before `minSecs` into the day, and not while anything else is on screen. */
   lookedOnce = false; tipInPlan = false;
   quietHint(text: string, minSecs: number, ms = 2600, overButton = false, moot?: () => boolean): void {
+    if (this.jobs) return;
     const tryIt = () => {
       if (moot?.()) return;
       // (overButton: this tip goes before the button's line, which steps aside while it shows: the tap tip came 18 s in,
@@ -7112,6 +7167,8 @@ export class StadiumScene extends Phaser.Scene {
     if (opt.action?.verb === "scheme" && /^special:put_(home|away)$/.test(opt.action.arg ?? "") && opt.action.amount === undefined && !(opt as { chosen?: boolean }).chosen && (pipeChoices(this.w, this.pc)?.items.length ?? 0) > 1) { this.openPipe(); return; }
     if (opt.action?.verb === "scheme" && opt.action.amount === undefined) { const dz = doseAsk(this.w, this.pc); if (dz && opt.action.arg === dz.arg) { this.openDose(dz); return; } }
     if (opt.sheet?.kind === "pipe") { this.goPipe(); return; }
+    // (The story's one press: the whole bag down England's pipe, walked to the hatch if he isn't at it. jobs.ts.)
+    if (opt.sheet?.kind === "plant" && opt.sheet.who === "pour") { const c = plantChoices(this.w, this.pc)?.[0].items.find((x) => x.def === "powder"); if (c) this.plantPut(c.arg, "powder", "home", c.lines ?? 4, Math.min(4, c.lines ?? 4)); return; }
     if (opt.sheet?.kind === "plant" || opt.sheet?.kind === "balls") { this.goStation(opt.sheet.kind); return; }
     if (opt.sheet?.kind === "scope") { this.enterScope(); return; }
     if (opt.sheet?.kind === "phone") { this.openPhone(); return; }
@@ -8555,7 +8612,7 @@ export class StadiumScene extends Phaser.Scene {
   incoming: Record<string, number> = {};
   callWaiting: Record<string, boolean> = {};
   async incomingCall(key: string, name: string, face: string, lines: [string, string, string][], tip = "", tries = 0) {
-    if (this.incoming[key] || this.quickSkip || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
+    if (this.jobs || this.incoming[key] || this.quickSkip || !this.started || this.s.stadium!.ending || this.s.stadium!.detainedUntil) return;
     // Nobody rings in the middle of a chase, a hiding place or another call: the phone stopping the world
     // while they are after him is the last thing wanted. It waits for a quiet moment (up to three minutes,
     // then it is not worth ringing about).
@@ -8608,6 +8665,7 @@ export class StadiumScene extends Phaser.Scene {
    *  his number. Never Shezleigh: her unsolicited calls are gone (owner, Option F s23); she's only rung by
    *  him, and in her authored scenes. Nobody rings while he's in trouble (incomingCall waits). */
   callTriggers(e: any) {
+    if (this.jobs) return; // (the story: nobody rings)
     const s = this.s, st = s.stadium!;
     const later = (ms: number, f: () => void) => setTimeout(f, ms);
     if (e.type === "fb_period_end" && e.period === 1) {
@@ -8783,6 +8841,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Naked on the pitch with the match stopped (naked.ts): notes and tips wait, so the commentary is what is read. */
   streakOn(): boolean { return (this.s.stadium?.flags.streaking ?? 0) > 0; }
   toastTick(text: string, tries = 0) {
+    if (this.jobs) return;
     // (Not over a fight: it is paid when he stops swinging.)
     if (this.hands?.fighting && tries < 12) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     // (Nor over a streak or the tackle that ends it: paid when he has been brought down.)
@@ -9055,6 +9114,8 @@ export class StadiumScene extends Phaser.Scene {
     $("refBar").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; const o = b ? this.refOpts[Number(b.dataset.ref)] : null; if (o) { this.run(o); this.buzz(30); } });
     $("koSkip").addEventListener("click", (ev) => { ev.stopPropagation(); this.skipToKickoff(); });
     // (Tapping the objectives turns the arrow to the next one on or off; the menu is the ☰ button.)
+    $("jobEnd").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (b?.dataset.job) this.jobsView.choose(b.dataset.job as "free" | "again"); });
+    window.addEventListener("pointerdown", () => { if (document.body.classList.contains("setpiece")) this.jobsView.tap(); });
     $("plan").addEventListener("click", () => {
       if (this.sheetKind === "menu") { this.closeSheet(); this.setSpeed(1); return; }
       // (Since 6 Dec a tap says the step again in full; the arrow is switched in Settings.)

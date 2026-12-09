@@ -257,6 +257,8 @@ function routine(w: World, a: Actor): void {
     }
     case "local": {
       // Drinks in the pub; wanders the approach; watches the match on the pub telly.
+      // (Unless he is stood somewhere for a reason: the story's men, jobs.ts.)
+      if (n.stay && n.post) { later({ k: "go", ...n.post }, { k: "wait", s: 8 }); return; }
       if (m.phase !== "pre" && !finished) hangOut(w, a, "pub", rndRange(r, 40, 120));
       else if (chance(r, 0.6)) hangOut(w, a, "pub", rndRange(r, 20, 80));
       else hangOut(w, a, "plaza", rndRange(r, 10, 40));

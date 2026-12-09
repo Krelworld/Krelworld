@@ -8,6 +8,7 @@ import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { bladeOn, sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
+import { jobsOf, minded } from "./jobs";
 import { nextStep } from "./guide";
 import { fromBehind, stance, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
 import { hasRadio, reportable } from "./coverup";
@@ -145,8 +146,12 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     // drinks machine" sat under a Next line about Ricky's number. Critic, 5 Dec. Still in "..." to look.)
     const plUse = pl && (plantChoices(w, pc)!.some((c) => c.items.length > 0) || sendable(w, pc).length > 0);
     const b0 = s.stadium?.balls, bwUse = bw && (!!b0 && (b0.hopper.length > 0 || pc.money >= Math.min(...BALLS.map((x) => x.price)) || [pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def.startsWith("ball_"))));
-    if (pl) out.push({ label: "Use the drinks machine", priority: plUse ? (!bwUse || plantNearer ? 76 : 75.5) : 8, sheet: { kind: "plant", who: pc.id } });
-    if (bw) out.push({ label: "Use the ball machine", priority: bwUse ? (!plUse || !plantNearer ? 76 : 75.5) : 7.5, sheet: { kind: "balls", who: pc.id } });
+    // (The story of jobs, jobs.ts: one press, no sheet and no question. Not while the man minding it is in the way.
+    // The machines' own sheets stay in "..." for anyone who goes looking.)
+    const job = jobsOf(w);
+    if (job?.id === "tea" && pl && !minded(w) && plantChoices(w, pc)![0].items.some((c) => c.def === "powder")) out.push({ label: "Pour it in England's tea", priority: 130, sheet: { kind: "plant", who: "pour" } });
+    if (pl) out.push({ label: "Use the drinks machine", priority: job ? 8 : plUse ? (!bwUse || plantNearer ? 76 : 75.5) : 8, sheet: { kind: "plant", who: pc.id } });
+    if (bw) out.push({ label: "Use the ball machine", priority: job ? 7.5 : bwUse ? (!plUse || !plantNearer ? 76 : 75.5) : 7.5, sheet: { kind: "balls", who: pc.id } });
   }
   // The drayman's filling hose, and the drain beside it.
   if (hasBeerLine() && !pc.seated && (s.stadium!.beer?.hose ?? "lorry") === "lorry" && Math.hypot(hoseAt().x - pc.x, hoseAt().y - pc.y) < 2.2) push("Hose into the drain", 77, { verb: "hose", ...base });

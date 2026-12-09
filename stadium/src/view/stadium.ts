@@ -571,6 +571,9 @@ export class StadiumScene extends Phaser.Scene {
     this.htSkipped = false; this.koSkipped = false; this.powderSaid = false; // (a new match has its own half-time to skip: it was skipped once in a sitting, and never again)
     // Everything you've unlocked is in the stash to choose from.
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
+    // (The story's day is five minutes to kick-off, not nine: it waits for him either way, and what is left over
+    // when he gets in is watched at speed. A quick player sat through 400 seconds of it on the third film.)
+    if (this.storyMode && campaign.fixture === 0) kickoffAt = Math.min(kickoffAt, 300);
     setPace({ kickoffAt, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
     this.jobsView.reset(); this.jobSetPiece = false;
@@ -1925,7 +1928,7 @@ export class StadiumScene extends Phaser.Scene {
     // Something new in your hands or pockets: what it's for, once ever per kind of thing.
     if (this.itemsPrimedFor !== this.game2) { this.itemsPrimedFor = this.game2; for (const id of [pc.hand, ...pc.pockets]) if (id && this.s.items[id]) this.seenItems.add(this.s.items[id].def); }
     // (Not over a fight, nor in the slow seconds after a line: it keeps, and says it when his hands are still. Filmed 4 Dec.)
-    if (!this.callOn && !this.sheetKind && !this.sceneOn && !this.cine && !pc.heldBy && !this.hands?.fighting && !this.ultraWas && now - this.itemCardAt > 8000) {
+    if (!this.jobs && !this.callOn && !this.sheetKind && !this.sceneOn && !this.cine && !pc.heldBy && !this.hands?.fighting && !this.ultraWas && now - this.itemCardAt > 8000) {
       const mine = [pc.hand, ...pc.pockets].filter((x): x is string => !!x).map((id) => this.s.items[id]).filter((it) => it && ITEM_TIPS[it.def] && !this.seenItems.has(it.def));
       if (mine[0]) this.itemCard(mine[0]);
     }
@@ -4536,7 +4539,8 @@ export class StadiumScene extends Phaser.Scene {
       // (Not over the end of him: the day is over, and the marker stood where the sim had him, not where he lay.)
       const over = !!this.s.stadium!.ending;
       // (Not at the hydration plant: it sat on the HOME sign, "HO▼E", in the visitors' red. Critic, 4 Dec.)
-      if (!this.finale.on && !this.afterparty.quiet && !over && !nearPlant(this.w, pc)) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
+      // (Nor in the story: its one marker is the yellow one over where to go, and the man it wants hit has the red one.)
+      if (!this.finale.on && !this.afterparty.quiet && !over && !this.jobs && !nearPlant(this.w, pc)) ui.fillStyle(0xd7263d, 1).fillTriangle(hx - 5 * u, hy - 8 * u, hx + 5 * u, hy - 8 * u, hx, hy);
       // The way to the next thing to do (guide.ts): a yellow arrow on the ground at his feet, just outside his ring, on
       // the side of it facing the way to go, nudging that way; gone once he's nearly there (the red ring and the button
       // take over), and switched off in Settings. (Over his head it was under every speech bubble he was given, and grew

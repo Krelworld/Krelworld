@@ -57,6 +57,8 @@
   /* Watching what he did: nothing to press; and for the set piece black bars, one caption, one subtitle. */
   body.jobwatch #plan, body.jobwatch #controls, body.jobwatch #money, body.jobwatch #menuBtn, body.jobwatch #hint, body.jobwatch #radarBox, body.jobwatch #hp { display: none !important; }
   body.setpiece .lb { height: 9vh; }
+  /* In a fight the fight is the one thing: the job's line is back when it is over. */
+  body.jobs.combat #plan { display: none !important; }
   #jobEnd .card { max-width: 420px; text-align: left; }
   #jobEnd .eyebrow { white-space: nowrap; } #jobEnd button { white-space: nowrap; }
   #jobEnd[hidden] { display: none; }

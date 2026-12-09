@@ -1,8 +1,16 @@
 # Quest of Glory (in `stadium/`; called Knockout Day until 3 Dec)
 
-A darkly comic, adult British football-hooligan sandbox for phones (portrait iPhone first, mobile browser).
+A darkly comic, adult British football-hooligan game for phones (portrait iPhone first, mobile browser).
 You are Grozz: fat, bald, late forties, exceptionally stupid, morally bankrupt. Two objectives, always:
-**1. Get into the stadium. 2. Make England win.** Everything else is an opportunity, never an obligation.
+**1. Get into the stadium. 2. Make England win.**
+
+**Redesign (owner, 9 Dec: "Model b. You can overrule my current rules").** The game is now a **story of jobs**
+("Ninety Minutes", `stadium/docs/redesign/OPTIONS.md`): one job at a time, given by a person, in one line of
+eight words or fewer with one marker; a fight on every job; each job paid off at once by one full-screen set
+piece that says whose doing it was; the match gives the jobs and its clock moves at job boundaries. The line
+says what to achieve, never how: never fail the player for improvising. The open sandbox that was the whole
+game until 9 Dec is kept untouched as **Free Roam**. Where an older document disagrees with OPTIONS.md
+sections 3 and 5, OPTIONS.md wins.
 
 **Principle: simple actions, elaborate consequences, spectacular payoffs.** Complexity lives in what happens,
 not in buttons, menus or steps. Satire of hooliganism, violent games and media, and institutions that take
@@ -10,6 +18,7 @@ the absurd seriously (Brass Eye, The Day Today, GTA, Hitman, Wallace and Gromit)
 swearing, grotesque cartoon violence and gore stay. Never whimsical, never cute.
 
 ## Read first, in this order
+0. `stadium/docs/redesign/OPTIONS.md` : the redesign the owner chose on 9 Dec (Model B), and its rules.
 1. `stadium/docs/PROJECT_HANDOVER.md` : where work stopped and what to do next.
 2. `stadium/docs/DEVELOPMENT_ROADMAP.md` : work packages, status, which model does what.
 3. Only what your package needs from: `GAME_DESIGN_BIBLE.md`, `TECHNICAL_ARCHITECTURE.md`,
@@ -28,8 +37,12 @@ The owner's original briefs are in `stadium/docs/briefs/` as text. Do not reread
   rubric in `docs/critics/`, not the code or your opinion. At most two revision rounds. Record the result in
   `docs/CRITIC_LOG.md`, then tell the owner the package is ready for his phone.
 - No visual or audio noise: one piece of writing in the world at a time; no jingles; no repeated lines.
+  In the story: no banners, clue cards, phone calls or state tags; a set piece is black bars, one caption,
+  one subtitle, 15 to 25 seconds, and a tap skips its tail.
 - Every action says what it does before you press it (`outcomes.ts`).
-- Football is autonomous. Plans write states (`fstates.ts`); nothing scripts a result. England can still lose.
+- In the story the result follows the jobs (a failed job is retried). In Free Roam football is autonomous:
+  plans write states (`fstates.ts`) and England can still lose, except that a plan which has taken writes the
+  match (owner, 5 Dec, `script.ts`).
 - The four shared world rules (custody, obligation, attraction, attention) are frozen. No new global rules.
 - No paid generation beyond what TOOL_INTEGRATIONS.md records as approved. No secrets in the repository.
 - ElevenLabs: stock or library voices only. No model names in code, commits (beyond the attribution line) or assets.

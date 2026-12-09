@@ -5,6 +5,11 @@ development plan built on it. **[EXPERIMENT]** is to be tried and may be cut. **
 bring it back. Sources are the briefs in `docs/briefs/` (B1 to B6; B4 is the owner's own Option F directive
 and wins any conflict) and the owner's messages (dated).
 
+> **9 Dec: superseded in part.** The owner chose a redesign ("Model b. You can overrule my current rules"):
+> `docs/redesign/OPTIONS.md`. Its sections 3 and 5 win over anything below that disagrees (notably "they are
+> not chapters" in section 1, "kick-off is the culmination" and autonomous results in section 10). Identity,
+> tone, cast, combat, the set pieces and the evening stand. What is below still describes Free Roam.
+
 ## 1. Identity [AGREED]
 
 - An interactive British dark comedy that happens to revolve around a football match.

@@ -227,6 +227,9 @@ function discoverBodies(w: World): void {
     const b = s.actors[id];
     const ko = !b.dead && (b.effects.ko ?? 0) > tick && b.npc?.job !== "dog";
     if ((!b.dead && !ko) || b.hiddenIn || st.flags[`found_${id}`]) continue;
+    // (A man who started it, the story's men in jobs.ts: nobody runs for a steward over him. Found, Grozz was in the
+    // cabin with the bag confiscated fifteen seconds into the first job.)
+    if (!b.fb && st.flags[`fair_${id}`]) continue;
     for (const oid in s.actors) {
       const o = s.actors[oid];
       if (!o.npc || o.dead || o === b || o.npc.job === "dog" || o.npc.job === "player" || o.npc.job === "armed" || o.downUntil > tick) continue;

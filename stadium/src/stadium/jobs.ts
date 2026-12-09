@@ -100,6 +100,9 @@ export function stepJobs(w: World): void {
   if (j.id === "tea") {
     // Done when England's pipe has it, by whatever hand.
     if (spiked(w)[0]) { next(w, j, "in"); return; }
+    // (The job can always be done: a bag taken off him, sold, dropped down a drain or gone up his own nose is
+    // another bag in his pocket once he is his own man again. Kev has plenty.)
+    if (!st.custody && !pc.heldBy && tick % 60 === 3 && !Object.values(s.items).some((it) => it.def === "powder" && ((it.loc.k === "pocket" || it.loc.k === "hand") ? it.loc.a === pc.id : it.loc.k === "ground" || it.loc.k === "air"))) spawnItem(s, "powder", { k: "pocket", a: pc.id });
     // The minder: says his piece as Grozz comes to the machine, then swings first; and comes again while he's stood there.
     const m = minded(w);
     // (Not before the job has been read: he is three strides from where the coach drops Grozz.)

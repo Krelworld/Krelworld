@@ -46,7 +46,7 @@ test("job 1: the minder starts it, then the bag goes in with one press; job 2: a
   assert.ok(!m.npc!.fight, "not before the job has been read");
   for (let i = 0; i < 60 * 4; i++) stepGame(g);
   assert.ok(!options(w, pc).some((o) => /^Pour/.test(o.label)), "not while he's in the way");
-  assert.ok(m.npc!.fight?.on === pc.id, "he squares up to Grozz");
+  assert.equal((m.npc!.fight as { on: string } | undefined)?.on, pc.id, "he squares up to Grozz");
   // He swings first.
   let hit = false; for (let i = 0; i < 60 * 4 && !hit; i++) { stepGame(g); hit = seen.some((e) => e.type === "struck" && e.by === m.id && e.who === pc.id); }
   assert.ok(hit, "the minder lands the first blow");

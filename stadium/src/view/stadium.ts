@@ -1940,7 +1940,7 @@ export class StadiumScene extends Phaser.Scene {
     // Ideas: the first time you're near something with possibilities, a thought for the notes.
     if (this.curiosFor !== this.game2) { this.curiosFor = this.game2; this.curios = new Set(); }
     if (!this.callOn && !this.sheetKind && !pc.heldBy && !pc.hiddenIn && now - this.itemCardAt > 6000 && this.s.tick > 60 * 8 && !(this.pcLine && this.pcLine.until > now) && !this.streakOn()) {
-      const c = curioHere(this.w, pc, this.curios);
+      const c = this.jobs ? null : curioHere(this.w, pc, this.curios); // (the story: nothing explains itself unasked)
       if (c) {
         this.curios.add(c.id); this.itemCardAt = now;
         this.say(c.text, "Idea", false, false);
@@ -4555,7 +4555,7 @@ export class StadiumScene extends Phaser.Scene {
           arrow(2, 0x0b0d10); arrow(0, 0xf2c94c);
         }
         // (The story's one marker, on the thing itself: a yellow chevron over it, bobbing. jobs.ts.)
-        if (tgt && this.jobs && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 2.4) {
+        if (tgt && this.jobs && !this.hands?.combat && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 2.4) {
           const v = (1.45 * DPR) / this.cameras.main.zoom, mx0 = P.sx(tgt.x, tgt.y), my0 = P.sy(tgt.x, tgt.y) - P.S * 2.5 - (0.5 + 0.5 * Math.sin(tick * 0.12)) * 5 * v;
           const chev = (g: number, col: number) => ui.fillStyle(col, 1).fillTriangle(mx0 - (9 + g) * v, my0 - (11 + g) * v, mx0 + (9 + g) * v, my0 - (11 + g) * v, mx0, my0 + (3 + g * 1.6) * v);
           chev(2.5, 0x0b0d10); chev(0, 0xf2c94c);

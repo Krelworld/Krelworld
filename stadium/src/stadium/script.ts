@@ -335,6 +335,8 @@ function stepBeat(w: World, x: ScriptState, beat: Beat, age: number): void {
   const s = w.state, m = s.match!, tick = s.tick;
   const by = x.by ? s.actors[x.by] : undefined;
   const end = (gap = GAP[beat], keepBy = false) => {
+    // (The story's set piece: the stamp comes on the punch, not after nine seconds of ordinary play under the bars. Critic, 9 Dec.)
+    if (beat === "punch" && s.stadium!.jobs?.id === "watch") gap = Math.min(gap, 5);
     x.did.push(beat); x.cur = null; x.at = tick; x.next = tick + 60 * gap; x.on = undefined;
     if (!keepBy) x.by = undefined;
   };

@@ -27,6 +27,7 @@ wait(2.2); state(); shot("13-job-two-given");
 settle(); wait(1); state(); shot("14-on-job-two");
 // Job 2: the marker is the man with the money.
 S.push({ do: "follow", max: 30, r: 1.5 }); wait(0.8); state(); shot("15-the-man-with-the-money");
+S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("15b-he-swings-first");
 for (let i = 0; i < 8; i++) { fight("job_mark", 2); shot(`16-fight-${i + 1}`); }
 wait(1.5); state(); shot("17-mark-down");
 S.push({ do: "follow", max: 10, r: 0.8 }); wait(0.5); state(); shot("18-over-him");

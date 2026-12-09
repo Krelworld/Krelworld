@@ -4623,6 +4623,7 @@ export class StadiumScene extends Phaser.Scene {
           ui.fillStyle(0x000000, 1).fillCircle(tx, ey, 1.2 * u);
           continue;
         }
+        if (this.jobs && (n.shop || n.job === "barman" || (n.target === pc.id && n.mode === "watch"))) continue; // (one marker)
         if (n.shop || n.job === "barman") {
           ui.fillStyle(0xf2c94c, 1).fillCircle(tx, ty - 4 * u, 5 * u);
           ui.fillStyle(0x7a5a10, 1).fillRect(tx - u, ty - 7 * u, 2 * u, 6 * u);
@@ -4840,7 +4841,7 @@ export class StadiumScene extends Phaser.Scene {
         // (Tired legs alone don't earn a label: by the second half that was every man on the pitch.)
         const done = fb.bribed || (a.effects.frozen ?? 0) > tick;
         const label = fb.star && fb.team === 1 ? `★ ${a.name.split(" ").pop()}` : fb.role === "GK" ? `GK${off ? " ?" : ""}` : done ? "off his game" : "";
-        if (!label) continue;
+        if (!label || document.body.classList.contains("setpiece")) continue;
         const x = P.sx(a.x, a.y), y = P.sy(a.x, a.y) - P.S * 2.1;
         let t = this.instLabels[instI];
         if (!t) { t = this.add.text(0, 0, "", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "11px", color: "#ffffff", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9.5e6); this.instLabels.push(t); }
@@ -4868,7 +4869,10 @@ export class StadiumScene extends Phaser.Scene {
     const nearC = (a: Actor) => (cut ? Math.hypot(a.x - cut.x, a.y - cut.y) : near0(a));
     // (Nor over the pipes' sheets: a passer-by's line lay across the dose sheet. Critic, 4 Dec.)
     const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose" || this.sheetKind === "plant" || this.sheetKind === "balls";
-    const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
+    // (The story of jobs: the job's two men, whoever is squared up to him or after him, and whoever he spoke to. The
+    // rest of the yard's talk is other schemes' clues, and it sat under Kev's card as if it were Kev: critic, 9 Dec.)
+    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id;
+    const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && jobVoice(a) && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman
     // and his keg; and never more than two other people's lines on screen at once (one while Grozz talks).

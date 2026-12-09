@@ -262,6 +262,21 @@
    "name": "15-the-man-with-the-money"
   },
   {
+   "do": "until",
+   "event": "struck",
+   "max": 12,
+   "every": 1
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
+  },
+  {
+   "do": "shot",
+   "name": "15b-he-swings-first"
+  },
+  {
    "do": "eval",
    "ms": 300,
    "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_mark'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=2){clearInterval(t);r('job_mark out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"

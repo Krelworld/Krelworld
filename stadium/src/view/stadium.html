@@ -45,12 +45,16 @@
   body.scene #controls, body.scene #lookBtn, body.scene #hint, body.scene #ideaChip, body.scene #itemCard, body.cine #itemCard { visibility: hidden; }
   /* The story of jobs (stadium/jobs.ts; owner, 9 Dec, Model B). On a job: the score, one line, the marker, the stick
      and the buttons (and his money, which the second job is about). No tags, calls, clue chips or speed buttons. */
-  body.jobs #fst, body.jobs #speed, body.jobs #phoneBtn, body.jobs #zoomBtn, body.jobs #instBtn, body.jobs #eye, body.jobs #ideaChip, body.jobs #chainStrap, body.jobs #todo, body.jobs #where, body.jobs #toast, body.jobs .ticked, body.jobs #koSkip, body.jobs #skipStrap small { display: none !important; }
+  body.jobs:not(.jobrest) #speed { display: none !important; }
+  body.jobs #fst, body.jobs #actHint, body.jobs #scanCard, body.jobs #phoneBtn, body.jobs #zoomBtn, body.jobs #instBtn, body.jobs #eye, body.jobs #ideaChip, body.jobs #chainStrap, body.jobs #todo, body.jobs #where, body.jobs #toast, body.jobs .ticked, body.jobs #koSkip, body.jobs #skipStrap small { display: none !important; }
   body.jobs #menuBtn::after, body.jobs #menuBtn::before { display: none !important; }
   #plan.job { width: auto; max-width: 100%; padding: 7px 12px 8px; }
   #plan.job b { font-size: 17px; letter-spacing: .03em; }
   #jobCard { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); z-index: 5; width: min(86vw, 400px); padding: 12px 16px 14px; background: rgba(10, 12, 16, .95); border-left: 6px solid #f2c94c; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
   #jobCard[hidden] { display: none; }
+  /* Job two's payoff: one caption over the bottom bar's edge, the television's yellow. */
+  #jobCap { position: absolute; left: 12px; bottom: calc(9vh + 14px); z-index: 6; padding: 6px 10px 5px; background: #f2c94c; color: #12141a; font: 800 17px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 2px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
+  #jobCap[hidden] { display: none; }
   #jobCard small { display: block; margin-bottom: 6px; font: 800 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #9aa6b6; }
   #jobCard b { display: block; font: 800 27px/1.06 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #f2c94c; text-wrap: balance; }
   #jobCard.done { border-left-color: #7fc98f; } #jobCard.done b { color: #7fc98f; }
@@ -1160,7 +1164,7 @@
   <div id="dogBar" hidden></div>
   <div id="sheet" class="float panel sheet" hidden></div>
   <div id="fade"></div>
-  <div id="jobCard" hidden><small></small><b></b></div>
+  <div id="jobCard" hidden><small></small><b></b></div><div id="jobCap" hidden></div>
   <div id="roomCard" hidden></div>
   <div id="itemCard" hidden></div>
   <button id="ideaChip" hidden aria-label="An idea"></button>

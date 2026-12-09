@@ -21,7 +21,7 @@ import { plantSpots } from "./scheme_special";
 import { saveCheckpoint, type Game } from "./game";
 import type { Step } from "./guide";
 
-export type JobId = "tea" | "in" | "watch" | "end";
+export type JobId = "tea" | "in" | "watch" | "end" | "rest";
 export interface JobsState {
   id: JobId;
   /** When this job began. */
@@ -37,10 +37,12 @@ export interface JobsState {
   liveAt?: number;
   /** The VAR room is looking at it (the set piece's tail: the slice doesn't end across it), and when it stopped. */
   varOn?: boolean; varEndAt?: number;
+  /** When the man with the money last had a go; and whether it was his money that got Grozz in (the payoff says so). */
+  markAt?: number; robbed?: boolean;
   barked?: Record<string, number>;
 }
 /** The line on the screen: what to achieve, in eight words or fewer. */
-export const JOB_LINE: Record<JobId, string> = { tea: "Get the bag in England's tea", in: "Get into the ground", watch: "", end: "" };
+export const JOB_LINE: Record<JobId, string> = { tea: "Get the bag in England's tea", in: "Get into the ground", watch: "", end: "", rest: "" };
 /** What he starts the story with: a fiver (Kev: "Ticket's forty-five. You've got a fiver.") and the bag. */
 export const JOB_MONEY = 5;
 
@@ -99,7 +101,7 @@ function next(w: World, j: JobsState, id: JobId): void {
 /** Each step: is the job's end true; and the two men doing what they're there for. */
 export function stepJobs(w: World): void {
   const s = w.state, st = s.stadium, j = st?.jobs, tick = s.tick;
-  if (!st || !j || j.id === "end" || tick % 6 !== 3) return;
+  if (!st || !j || j.id === "end" || j.id === "rest" || tick % 6 !== 3) return;
   const pc = s.actors[st.pc]; if (!pc) return;
   const bark = (a: Actor, k: string, text: string) => { j.barked ??= {}; if (j.barked[k]) return; j.barked[k] = tick; say(w, a, text, 3); };
   if (j.id === "tea") {
@@ -121,9 +123,19 @@ export function stepJobs(w: World): void {
   }
   if (j.id === "in") {
     const mk = s.actors[j.mark];
-    if (up(w, mk) && !st.custody && Math.hypot(pc.x - mk.x, pc.y - mk.y) < 4) bark(mk, "mark", "Sixty on Portugal. Easy money.");
+    // The man with the money: says what he's got as Grozz comes up, then starts on the England shirt, as the minder
+    // did. (Critic, round 1: two presses on a man who never hit back was not a fight, and the button said "Talk".)
+    if (up(w, mk) && mk.money > 0 && !st.custody && !pc.heldBy) {
+      const near = Math.hypot(pc.x - mk.x, pc.y - mk.y);
+      if (near < 5) bark(mk, "mark", "Sixty on Portugal. Easy money.");
+      if (!mk.npc!.fight && near < 2.6 && j.barked?.mark && tick > Math.max(j.markAt ?? 0, j.barked.mark + 75)) {
+        j.markAt = tick + 60 * 9;
+        if (!j.barked.mark2) { j.barked.mark2 = tick; say(w, mk, "Fuck you looking at, fat lad?", 2.2); }
+        pickFight(w, mk, pc, 40);
+      }
+    }
     // Any way in counts: a ticket, the lorry, a door, a uniform.
-    if (inside(w, pc) && !pc.hiddenIn) next(w, j, "watch");
+    if (inside(w, pc) && !pc.hiddenIn) { j.robbed = !!mk && mk.money === 0; next(w, j, "watch"); }
     return;
   }
   if (j.id === "watch") {
@@ -132,7 +144,7 @@ export function stepJobs(w: World): void {
     const m = s.match; if (m && m.phase !== "pre") j.liveAt ??= tick;
     const long = !!m && (m.phase === "finished" || (!!j.liveAt && tick > j.liveAt + 60 * 150));
     // (Not across the VAR room: what comes of the stamp is the end of the same set piece. Film 3 cut it off.)
-    const tail = !!j.stampAt && tick > j.stampAt + 60 * 7 && ((!j.varOn && tick > (j.varEndAt ?? 0) + 60 * 2) || tick > j.stampAt + 60 * 45);
+    const tail = !!j.stampAt && tick > j.stampAt + 60 * 10 && ((!j.varOn && tick > (j.varEndAt ?? 0) + 60 * 2) || tick > j.stampAt + 60 * 45);
     if (tail || long) { j.done.push("watch"); j.id = "end"; j.since = tick; w.bus.emit({ type: "jobs_end", t: tick }); }
   }
 }
@@ -173,10 +185,11 @@ export function jobStep(w: World): Step | null {
     const pile = (st.cash ?? []).filter((c) => c.amount > 0).sort((a, b) => b.amount - a.amount)[0];
     if (pile && pile.amount >= Math.min(need, 20)) return { id: "cash", text, at: { x: pile.x, y: pile.y } };
     const mk = s.actors[j.mark];
-    if (mk && !mk.hiddenIn && mk.money >= need) return { id: "mark", text, at: { x: mk.x, y: mk.y }, act: /^Take .*(stuff|money)/ };
+    const takes = (a: Actor) => new RegExp("^Take " + a.name.replace(/[^A-Za-z0-9 ']/g, ".") + "'s (stuff|money)");
+    if (mk && !mk.hiddenIn && mk.money >= need) return { id: "mark", text, at: { x: mk.x, y: mk.y }, act: takes(mk) };
     const rich = Object.values(s.actors).filter((a) => !!a.npc && a.id !== pc.id && !a.hiddenIn && !a.fb && !a.off && a.money >= need && !VENUE.inside(a.x, a.y) && Math.hypot(a.x - pc.x, a.y - pc.y) < 60)
       .sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))[0];
-    if (rich) return { id: "mark", text, at: { x: rich.x, y: rich.y }, act: /^Take .*(stuff|money)/ };
+    if (rich) return { id: "mark", text, at: { x: rich.x, y: rich.y }, act: takes(rich) };
     const t = SPOTS.turnstiles[1];
     return { id: "turnstile", text, at: { x: t.x, y: t.y + 1.5 } };
   }

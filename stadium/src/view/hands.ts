@@ -339,6 +339,9 @@ export class Hands {
         }
         // Came on by itself and it's gone quiet: off again.
         if (this.auto && !this.hold && now - this.lastBlow > CALM_SECS * 1000 && !sc.fightOn()) this.setCombat(false);
+        // (On a job, with nobody left standing to hit: the fight is over, and the job's line and marker are back. It sat
+        // red-edged over "Stamp on Tiago" for nine seconds with the line gone: critic, 9 Dec. The fist still stamps.)
+        else if (this.auto && !this.hold && sc.jobs && now - this.lastBlow > 1400) { const t = this.target(); if (!t || incapacitated(sc.w, t) || t.effects.legBroken) this.setCombat(false); }
       }
     }
     // Somebody's coming for him and the switch is off: it beats, so he knows it's there.

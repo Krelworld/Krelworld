@@ -73,6 +73,17 @@ test("job 1: the minder starts it, then the bag goes in with one press; job 2: a
   // Job 2: short of the ticket, the marker is the man with the money; with it, Del; with a ticket, the turnstile.
   assert.equal(nextStep(w)!.id, "mark"); assert.equal(nextStep(w)!.text, JOB_LINE.in);
   const mk = s.actors[j.mark]; assert.ok(mk.money >= 45 - JOB_MONEY);
+  // The big button is not the last job's body, nor a chat: the job's button, or nothing.
+  assert.ok(!primary(options(w, pc)), `nothing on the big button at the machine: ${primary(options(w, pc))?.label}`);
+  // He starts it, as the minder did: says what he's holding, then squares up to the England shirt.
+  pc.x = mk.x - 1.6; pc.y = mk.y; pc.downUntil = 0;
+  for (let i = 0; i < 60 * 4 && !mk.npc!.fight; i++) stepGame(g);
+  assert.equal((mk.npc!.fight as { on: string } | undefined)?.on, pc.id, "the man with the money squares up to him");
+  assert.ok(seen.every((e) => e.type !== "incident"), "still nothing reported");
+  // Laid out, the robbery is the big button, by his name.
+  mk.effects.ko = Number.MAX_SAFE_INTEGER; mk.npc!.fight = undefined; pc.x = mk.x - 0.7; pc.downUntil = 0; pc.hurt = 0;
+  for (let i = 0; i < 6; i++) stepGame(g);
+  assert.match(primary(options(w, pc))?.label ?? "", /^Take Flash Nuno's (stuff|money)/);
   pc.money = 45; assert.equal(nextStep(w)!.id, "del");
   spawnItem(s, "ticket", { k: "pocket", a: pc.id }); assert.equal(nextStep(w)!.id, "turnstile");
   // Any way in: put inside by other means, and it is done.

@@ -1,0 +1,434 @@
+{
+ "name": "wander",
+ "seed": "cold-run",
+ "about": "A stranger ignores the Next line and walks toward the stadium, pressing the big button wherever it offers something.",
+ "everyMs": 8000,
+ "maxShots": 120,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w00-start"
+  },
+  {
+   "do": "wait",
+   "s": 20
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w01-idle20"
+  },
+  {
+   "do": "walk",
+   "x": -8,
+   "y": 77.5,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w02-street"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w02-street-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 60,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w03-north1"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w03-north1-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 50,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w04-north2"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w04-north2-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 42,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w05-north3"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w05-north3-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -3,
+   "y": 36,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w06-north4"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w06-north4-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": 25,
+   "y": 60,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w07-east"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w07-east-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": 40,
+   "y": 45,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w08-east2"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w08-east2-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -45,
+   "y": 50,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w09-west"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w09-west-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "walk",
+   "x": -30,
+   "y": 40,
+   "r": 1.5,
+   "max": 35
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w10-west2"
+  },
+  {
+   "do": "act"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "js": "const vis=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>4&&r.height>4&&!e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.1&&r.bottom>0&&r.top<innerHeight};\nconst btns=[...document.querySelectorAll('button,[role=button],[data-buy],[onclick]')].filter(vis);\nconst texts=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.children.length===0&&(e.textContent||'').trim().length>1).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,60));\nconst pc=sc.pc;return 'AT '+pc.x.toFixed(0)+','+pc.y.toFixed(0)+' admitted='+sc.s.stadium.admitted+' | BUTTONS '+btns.length+': '+btns.map(b=>(b.id||b.textContent.trim().slice(0,14))).join(' ; ')+' | TEXTS '+texts.length+': '+texts.join(' / ')+' | OPTS '+sc.opts.length+': '+sc.opts.map(o=>o.label).join(' ; ')",
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "w10-west2-pressed"
+  },
+  {
+   "do": "close"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "click",
+   "sel": "#menuBtn"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "shot",
+   "name": "w90-menu"
+  }
+ ]
+}

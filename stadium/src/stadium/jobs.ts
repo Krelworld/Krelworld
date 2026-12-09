@@ -58,8 +58,9 @@ export function startJobs(g: Game): void {
   // The man minding the machine: one of theirs, stood at England's hatch. He starts it, so finishing it is no offence.
   const minder = spawnStaff(w, "local", "fan", "Big Tiago", sp.atHome.x, sp.atHome.y + 0.5, { team: 1, hard: true, stay: true, lines: ["Sai daqui, gordo."] }, { id: "job_minder", money: 12 });
   minder.facing = Math.PI / 2;
-  // The man with the ticket money, on the way to Del: counting it where anyone can see.
-  const mark = spawnStaff(w, "local", "fan", "Flash Nuno", SPOTS.tout.x - 6.5, SPOTS.tout.y + 6.5, { team: 1, hard: true, stay: true, lines: ["Sixty on Portugal. Easy money."] }, { id: "job_mark", money: 60 });
+  // The man with the ticket money, on the way to Del: counting it where anyone can see. (Open ground: the first
+  // spot was under the charity shop's glass roof, and the fight was two grey shapes behind it.)
+  const mark = spawnStaff(w, "local", "fan", "Flash Nuno", SPOTS.tout.x - 10, SPOTS.tout.y - 0.5, { team: 1, hard: true, stay: true, lines: ["Sixty on Portugal. Easy money."] }, { id: "job_mark", money: 60 });
   mark.facing = Math.PI;
   for (const a of [minder, mark]) st.flags[`fair_${a.id}`] = 1;
   // (Room to fight in: the lads stood talking at the machine are stood talking up the yard instead. A fist that

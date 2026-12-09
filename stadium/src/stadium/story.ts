@@ -181,6 +181,8 @@ const REPEAT = new Set<StoryBeat>(["brains", "invader"]);
 function ready(w: World, x: StoryState, b: StoryBeat): boolean {
   const s = w.state, m = s.match!, f = s.stadium!.flags, tick = s.tick, live = m.phase === "live" && !m.halted;
   if (x.did.includes(b) && !REPEAT.has(b)) return false;
+  // (The story of jobs: a job's set piece is the one thing on. A burger advert cut in between his powder's punch and its stamp.)
+  if (s.stadium!.jobs) return false;
   const secs = m.clock, half = m.cfg.halfSeconds;
   switch (b) {
     case "whistle2": {

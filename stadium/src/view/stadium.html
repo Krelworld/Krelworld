@@ -45,7 +45,7 @@
   body.scene #controls, body.scene #lookBtn, body.scene #hint, body.scene #ideaChip, body.scene #itemCard, body.cine #itemCard { visibility: hidden; }
   /* The story of jobs (stadium/jobs.ts; owner, 9 Dec, Model B). On a job: the score, one line, the marker, the stick
      and the buttons (and his money, which the second job is about). No tags, calls, clue chips or speed buttons. */
-  body.jobs #fst, body.jobs #speed, body.jobs #phoneBtn, body.jobs #zoomBtn, body.jobs #instBtn, body.jobs #eye, body.jobs #ideaChip, body.jobs #chainStrap, body.jobs #todo, body.jobs #where, body.jobs #toast, body.jobs .ticked { display: none !important; }
+  body.jobs #fst, body.jobs #speed, body.jobs #phoneBtn, body.jobs #zoomBtn, body.jobs #instBtn, body.jobs #eye, body.jobs #ideaChip, body.jobs #chainStrap, body.jobs #todo, body.jobs #where, body.jobs #toast, body.jobs .ticked, body.jobs #koSkip, body.jobs #skipStrap small { display: none !important; }
   body.jobs #menuBtn::after, body.jobs #menuBtn::before { display: none !important; }
   #plan.job { width: auto; max-width: 100%; padding: 7px 12px 8px; }
   #plan.job b { font-size: 17px; letter-spacing: .03em; }
@@ -55,9 +55,10 @@
   #jobCard b { display: block; font: 800 27px/1.06 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #f2c94c; text-wrap: balance; }
   #jobCard.done { border-left-color: #7fc98f; } #jobCard.done b { color: #7fc98f; }
   /* Watching what he did: nothing to press; and for the set piece black bars, one caption, one subtitle. */
-  body.jobwatch #plan, body.jobwatch #controls, body.jobwatch #money, body.jobwatch #menuBtn, body.jobwatch #hint, body.jobwatch #radarBox { display: none !important; }
+  body.jobwatch #plan, body.jobwatch #controls, body.jobwatch #money, body.jobwatch #menuBtn, body.jobwatch #hint, body.jobwatch #radarBox, body.jobwatch #hp { display: none !important; }
   body.setpiece .lb { height: 9vh; }
   #jobEnd .card { max-width: 420px; text-align: left; }
+  #jobEnd .eyebrow { white-space: nowrap; } #jobEnd button { white-space: nowrap; }
   #jobEnd[hidden] { display: none; }
   /* The film after the whistle (afterparty.ts): the only writing is what the commentators say, and it stays
      readable over the dark as they hand back to the studio. */
@@ -1192,11 +1193,11 @@
   <div id="dead" hidden><div class="word" id="deadWord"></div><p id="deadText"></p><div class="ways" id="deadWays"></div></div>
   <div id="jobEnd" class="overlay" hidden>
     <div class="card panel">
-      <p class="eyebrow"><span>The story so far</span><span>2 of 5 jobs</span></p>
+      <p class="eyebrow"><span>The story</span><span>2 of 5 jobs</span></p>
       <h1>That was your powder</h1>
       <p>The story stops here for now. The next three jobs aren't built yet: a bomb on the pitch, the referee, and something for England to hit with.</p>
-      <button class="primary" data-job="free">Watch the rest (Free Roam) ▸</button>
-      <button data-job="again">Play the two jobs again ▸</button>
+      <button class="primary" data-job="free">Watch the rest ▸</button>
+      <button data-job="again">Play both jobs again ▸</button>
     </div>
   </div>
   <div id="ending" class="overlay" hidden>

@@ -35,6 +35,8 @@ export interface JobsState {
   stampAt?: number;
   /** When the match was first under way with him watching (no stamp in two and a half minutes: the slice ends anyway). */
   liveAt?: number;
+  /** The VAR room is looking at it (the set piece's tail: the slice doesn't end across it), and when it stopped. */
+  varOn?: boolean; varEndAt?: number;
   barked?: Record<string, number>;
 }
 /** The line on the screen: what to achieve, in eight words or fewer. */
@@ -88,6 +90,8 @@ export function minded(w: World): Actor | null {
 function next(w: World, j: JobsState, id: JobId): void {
   const tick = w.state.tick, was = j.id;
   j.done.push(was); j.id = id; j.since = tick;
+  // (A job starts on a whole man: two fights in, the second job was begun "nearly dead", sent off after a pie.)
+  delete w.state.stadium!.health;
   w.bus.emit({ type: "job_done", t: tick, job: was, line: JOB_LINE[was], next: id });
   if (JOB_LINE[id]) w.bus.emit({ type: "job_start", t: tick, job: id, line: JOB_LINE[id] });
 }
@@ -127,7 +131,9 @@ export function stepJobs(w: World): void {
     // (Or the match has gone on without one, or is over: he came in late, or their man kept out of the way.)
     const m = s.match; if (m && m.phase !== "pre") j.liveAt ??= tick;
     const long = !!m && (m.phase === "finished" || (!!j.liveAt && tick > j.liveAt + 60 * 150));
-    if ((j.stampAt && tick > j.stampAt + 60 * 7) || long) { j.done.push("watch"); j.id = "end"; j.since = tick; w.bus.emit({ type: "jobs_end", t: tick }); }
+    // (Not across the VAR room: what comes of the stamp is the end of the same set piece. Film 3 cut it off.)
+    const tail = !!j.stampAt && tick > j.stampAt + 60 * 7 && ((!j.varOn && tick > (j.varEndAt ?? 0) + 60 * 2) || tick > j.stampAt + 60 * 45);
+    if (tail || long) { j.done.push("watch"); j.id = "end"; j.since = tick; w.bus.emit({ type: "jobs_end", t: tick }); }
   }
 }
 
@@ -135,7 +141,10 @@ export function stepJobs(w: World): void {
 export function watchJobs(w: World): void {
   w.bus.on((e) => {
     const j = jobsOf(w);
-    if (j && j.id === "watch" && !j.stampAt && e.type === "fb_headstamp") j.stampAt = w.state.tick;
+    if (!j || j.id !== "watch") return;
+    if (!j.stampAt && e.type === "fb_headstamp") j.stampAt = w.state.tick;
+    if (e.type === "fb_var_start") j.varOn = true;
+    if (e.type === "fb_var_end") { j.varOn = false; j.varEndAt = w.state.tick; }
   });
 }
 

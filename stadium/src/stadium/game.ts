@@ -443,7 +443,9 @@ function softClock(w: World): void {
   if (!PACE.soft || f.koGo || !m || m.phase !== "pre") return;
   const pc = s.actors[st.pc];
   if (pc && VENUE.inside(pc.x, pc.y) && !pc.heldBy && !st.custody) { f.koGo = s.tick; w.bus.emit({ type: "ko_go", t: s.tick, why: "in" }); return; }
-  if (secs(w) < KICKOFF_AT - KO_HOLD) return;
+  // (The story: with the tea done the build-up runs on while he gets in, and waits a minute and a quarter out, so
+  // the wait from the turnstile to kick-off is the teams coming out and not four minutes of an empty pitch.)
+  if (secs(w) < KICKOFF_AT - (st.jobs && st.jobs.id !== "tea" ? 75 : KO_HOLD)) return;
   if ((f.koSlide ?? 0) >= KO_HOLD_MAX * 60) { f.koGo = s.tick; w.bus.emit({ type: "ko_go", t: s.tick, why: "late" }); return; }
   if (!f.koHeld) { f.koHeld = s.tick; w.bus.emit({ type: "ko_wait", t: s.tick }); }
   f.koSlide = (f.koSlide ?? 0) + 1;

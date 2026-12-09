@@ -7086,6 +7086,7 @@ export class StadiumScene extends Phaser.Scene {
     const el = $("skipStrap"); el.hidden = false;
     // (A tap stops it for good; a tap on a call or a sheet that has come up over it is not that tap.)
     const stop = () => { const paused = ht && this.pausers().length > 0; this.stopSkip(); if (paused) this.htSkipped = false; };
+    if (this.jobs && !ht) { this.skipStop = null; return; } // (the story's cut to kick-off: nothing to stop)
     window.addEventListener("pointerdown", stop, { once: true, capture: true });
     this.skipStop = () => window.removeEventListener("pointerdown", stop, true);
   }

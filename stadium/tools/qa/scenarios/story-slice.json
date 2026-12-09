@@ -349,7 +349,7 @@
   {
    "do": "follow",
    "max": 10,
-   "r": 1.1
+   "r": 0.8
   },
   {
    "do": "wait",
@@ -365,7 +365,8 @@
    "name": "18-over-him"
   },
   {
-   "do": "act"
+   "do": "option",
+   "match": "Take"
   },
   {
    "do": "wait",

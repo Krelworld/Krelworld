@@ -169,6 +169,9 @@ export function jobStep(w: World): Step | null {
     }
     // Short of the ticket money: the man who has it, stood up or laid out.
     const need = TICKET - pc.money;
+    // (Money on the floor where a dead man dropped it is the nearest money there is.)
+    const pile = (st.cash ?? []).filter((c) => c.amount > 0).sort((a, b) => b.amount - a.amount)[0];
+    if (pile && pile.amount >= Math.min(need, 20)) return { id: "cash", text, at: { x: pile.x, y: pile.y } };
     const mk = s.actors[j.mark];
     if (mk && !mk.hiddenIn && mk.money >= need) return { id: "mark", text, at: { x: mk.x, y: mk.y }, act: /^Take .*(stuff|money)/ };
     const rich = Object.values(s.actors).filter((a) => !!a.npc && a.id !== pc.id && !a.hiddenIn && !a.fb && !a.off && a.money >= need && !VENUE.inside(a.x, a.y) && Math.hypot(a.x - pc.x, a.y - pc.y) < 60)

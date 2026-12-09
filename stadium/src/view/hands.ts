@@ -15,6 +15,7 @@ import { lineOfSight } from "../stadium/nav";
 import { can } from "../stadium/affordances";
 import { doseAsk } from "../stadium/scheme_special";
 import { incapacitated } from "../stadium/combat";
+import { isSecurity } from "../stadium/security";
 import { itemName, itemOptions, personName, type Option } from "../stadium/context";
 import { icon, type StadiumScene } from "./stadium";
 import { LEADS } from "../stadium/entries";
@@ -78,7 +79,7 @@ export class Hands {
   /** Who the main button would hit: somebody standing within a few strides (the one he's facing, or the one
    *  he last tapped or hit, before the one who's merely nearest); failing that, a man on the floor at his feet. */
   target(): Actor | null {
-    const sc = this.sc, pc = sc.pc, s = sc.s, now = performance.now();
+    const sc = this.sc, pc = sc.pc, s = sc.s, st = s.stadium!, now = performance.now();
     if (!this.able()) return null;
     // Whoever he is laying into stays the target while he is still up and still about (owner, 3 Dec: the ring
     // "flickers wildly in big brawls, jumping between targets"). A blow locks him for a second and a half; the
@@ -102,6 +103,10 @@ export class Hands {
       if (sc.ultraWas && d > LUNGE && !lineOfSight(pc.x, pc.y, a.x, a.y)) continue;
       // (The man squared up to him is the man the fist finds, not whoever is stood nearer: jobs.ts, the first film.)
       const onHim = a.npc.fight?.on === pc.id || (a.npc.retaliateOn === pc.id && (a.npc.retaliateAt ?? 0) > s.tick);
+      // (On a job the fist is for the men in the fight: whoever is fair game, squared up to him, picked out by a tap,
+      // or sent to fetch him. A press too many after the man went down put it into a bystander in front of thirteen
+      // witnesses, and the job ended in the cabin: the fourth film. Anyone else is still his to hit, by tapping them.)
+      if (sc.jobs && !(onHim || st.flags[`fair_${a.id}`] || sc.picked === a.id || fightId === a.id || (isSecurity(a) && st.wanted.length > 0))) continue;
       const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0);
       if (score < bs) { bs = score; best = a; }
     }

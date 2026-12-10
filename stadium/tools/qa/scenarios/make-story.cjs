@@ -10,7 +10,7 @@ const fight = (id, n) => S.push({ do: "eval", ms: 300, js: `return new Promise(r
 // Press the fist while any of these men is up (whoever he is squared up to), up to n presses.
 // (He walks up to the nearest of them still standing and swings; once they are all down it does nothing at all, so
 // rounds left over cannot walk him off to the next job's marker and stand him there with his hands down. Film 6.)
-const fightAny = (ids, n) => S.push({ do: "eval", ms: 300, js: `return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=${JSON.stringify(ids)};const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||k>=${n}||w>24||sc.s.stadium.ending){clearInterval(t);r('${ids.join("+")} out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},700)})` });
+const fightAny = (ids, n) => S.push({ do: "eval", ms: 300, js: `return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=${JSON.stringify(ids)};const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=${n}||w>24||sc.s.stadium.ending){clearInterval(t);r('${ids.join("+")} out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},700)})` });
 const brawl = (ids, rounds, tag) => { for (let i = 0; i < rounds; i++) { fightAny(ids, 3); if (i % 3 === 0) shot(`${tag}-${i}`); } };
 const settle = () => S.push({ do: "eval", ms: 300, js: "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.cine&&!sc.jobsView.busy)?c+1:0;if(c>=6||n>160){clearInterval(t);r('settled after '+n*250+'ms')}},250)})" });
 
@@ -69,7 +69,7 @@ untilJob("ref", 20); cards(); shot("49-on-job-four");
 // Job 4: half-time. The officials are at the concourse bar.
 S.push({ do: "follow", max: 20, r: 1.8 }); wait(0.6); state(); shot("50-officials-at-the-bar");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("51-the-linesman-starts-it");
-brawl(["off_assistantA"], 6, "52-linesman");
+brawl(["off_referee"], 6, "52-officials");
 wait(0.8); state(); shot("53-linesman-down");
 brawl(["off_referee"], 9, "54-referee");
 wait(1.2); state(); shot("55-referee-down");

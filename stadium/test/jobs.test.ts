@@ -202,3 +202,17 @@ test("the story never sticks: a tap skips each act's tail, and a job done anothe
   a.hand = spawnItem(s, "pint_glass", { k: "hand", a: a.id }).id;
   assert.ok(run(120, () => j.id === "over")); assert.deepEqual(m.score, [4, 1]); assert.equal(m.winner, 0);
 });
+
+test("taken away by a steward in the story: the job has failed and the card comes; walked back out before he is in costs nothing", () => {
+  setPace({ kickoffAt: KICKOFF_AT, calm: true, soft: true });
+  const g = createGame("jobs-nick"), w = g.w, s = w.state, st = s.stadium!;
+  startJobs(g);
+  const j = jobsOf(w)!;
+  w.bus.emit({ type: "ejected", t: s.tick, who: st.pc, taken: [] });
+  assert.ok(!st.ending, "outside the ground, on the first job, an ejection is a walk");
+  j.id = "bomb";
+  w.bus.emit({ type: "ejected", t: s.tick, who: st.pc, taken: [], soft: true });
+  assert.ok(!st.ending, "a soft one is a word in his ear");
+  w.bus.emit({ type: "custody", t: s.tick, who: st.pc, until: s.tick + 60, taken: [] });
+  assert.equal(st.ending?.kind, "arrested"); assert.match(st.ending!.text, /cabin/);
+});

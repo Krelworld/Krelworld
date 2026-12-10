@@ -526,6 +526,14 @@ export function watchJobs(w: World): void {
     if (e.type === "story_gibs") j.tally.blown += (e.who as string[]).length;
     if (e.type === "killed" && j.id === "watch" && j.act === 4 && theirs(e.who)) j.tally.killed++;
     if (e.type === "script_flee") j.tally.fled = e.n as number;
+    // Taken away by a steward: in the story that is the job failed, and the card offers the job again. (Left to the
+    // sandbox it was a cabin outside the ground, his ticket gone, "walking out of custody" and the same steward
+    // again, six times in one film. 10 Dec.) Before he is in, being walked back out costs him nothing.
+    { const st = s.stadium!, inside = j.id !== "tea" && j.id !== "in";
+      if (j.id !== "over" && !st.ending && e.who === st.pc && (e.type === "custody" || (e.type === "ejected" && inside && !e.soft)))
+        st.ending = { kind: "arrested", title: "Collared", text: e.type === "custody"
+          ? "A steward took you to a cabin and gave you a form to fill in. The match went on without you."
+          : "A steward walked you out of the ground and kept your ticket. The match went on without you." }; }
     // Full time (the day stops stepping on it): the story is over, and the bill comes.
     if (e.type === "fb_match_end" && j.id !== "over") { if (j.id !== "watch") j.done.push(j.id); j.id = "over"; j.since = s.tick; j.bars = false; j.cap = ""; j.allow = []; w.bus.emit({ type: "jobs_end", t: s.tick }); }
   });

@@ -1,0 +1,76 @@
+{
+ "name": "story-retry",
+ "seed": "story-1",
+ "query": "story",
+ "about": "The story: battered on the first job, and back to it from the card.",
+ "everyMs": 20000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "01-on-the-job"
+  },
+  {
+   "do": "follow",
+   "max": 14,
+   "r": 1.5
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const e=sc.s.stadium.ending,pc=sc.pc,m=sc.s.actors.job_minder;if(e||n>480){clearInterval(t);r('ending='+(e&&e.kind)+' after '+n*250+'ms')}else if(Math.hypot(pc.x-m.x,pc.y-m.y)>1.6&&!sc.walkTo)sc.walkTo={x:m.x-1,y:m.y,path:[],pathAt:0}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "02-battered-card"
+  },
+  {
+   "do": "click",
+   "sel": "#deadWays button.primary"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "03-back-on-the-job"
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "04-the-job-card-again"
+  }
+ ]
+}

@@ -57,6 +57,8 @@ export class BoothView {
     return ar.id === "pub" ? "pub" : !ar.outside ? "in" : "out";
   }
   private say(u: Said): void {
+    // (The story of jobs: on a job the match is waiting for him, and nobody talks over the job. Watching, they do.)
+    { const jb = this.sc.jobs; if (jb && jb.id !== "watch" && jb.id !== "over") return; }
     const at = this.where();
     (globalThis as any).__qa?.events?.push({ type: "commentary", t: this.w.state.tick, who: u.who, key: u.key, rank: u.rank, text: u.text, heard: at, ms: Math.round(performance.now()), dur: u.dur });
     if (u.first) try { localStorage.setItem(KEEP, JSON.stringify(this.booth.recent)); } catch { /* storage may be blocked */ }

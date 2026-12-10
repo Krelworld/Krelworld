@@ -179,6 +179,7 @@ function shortLabel(o: Option): string {
   const v = o.action?.verb, L = o.label;
   if (o.sheet?.kind === "shop") return "Buy";
   if (v === "buy") return "Buy a ticket";
+  if (v === "job") return "Drop the bomb";
   if (o.sheet?.kind === "bet") return "Bet";
   if (o.sheet?.kind === "bribe") return "Offer money";
   if (o.sheet?.kind === "report") return "Tip off";
@@ -4885,7 +4886,7 @@ export class StadiumScene extends Phaser.Scene {
     const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose" || this.sheetKind === "plant" || this.sheetKind === "balls";
     // (The story of jobs: the job's two men, whoever is squared up to him or after him, and whoever he spoke to. The
     // rest of the yard's talk is other schemes' clues, and it sat under Kev's card as if it were Kev: critic, 9 Dec.)
-    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.id.startsWith("job_") || (jb.refs ?? []).includes(a.id) || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id;
+    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.id.startsWith("job_") || (jb.refs ?? []).includes(a.id) || (jb.said ?? []).includes(a.id) || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id;
     const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && jobVoice(a) && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman

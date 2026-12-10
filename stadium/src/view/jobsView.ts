@@ -43,6 +43,8 @@ export class JobsView {
         this.queue.length = 0; this.up = null; $("jobCard").hidden = true;
         this.seat();
       } else if (JOBS.includes(j.id)) {
+        // (The job is the one piece of writing now: whatever the commentators were saying, they stop.)
+        sc.boothView?.booth.hush(); sc.clearLine("Commentary");
         const last = j.done.filter((d) => JOBS.includes(d)).pop();
         if (was && last && JOB_LINE[last]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[last], ms: was.startsWith("watch") ? 1700 : 2400 });
         this.queue.push({ cls: "kev", who: "Kev", text: JOB_LINE[j.id], ms: was ? 3200 : 3800, say: `v_job_${j.id}`, then: () => sc.jobStand() });

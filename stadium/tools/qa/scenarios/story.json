@@ -700,190 +700,208 @@
    "name": "37-they-start-it"
   },
   {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm0'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "38-firm-0-0"
+   "name": "38-firm-0"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm0'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm0'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "38-firm-0-2"
+   "name": "38-firm-3"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm0'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm0'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "38-firm-0-4"
+   "name": "38-firm-6"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm1'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm1 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "38-firm-1-0"
+   "name": "38-firm-9"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm1'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm1 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm1'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm1 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "38-firm-1-2"
+   "name": "38-firm-12"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm1'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm1 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm1'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm1 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "38-firm-1-4"
+   "name": "38-firm-15"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm2'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm2 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "shot",
-   "name": "38-firm-2-0"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm2'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm2 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
-  },
-  {
-   "do": "eval",
-   "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm2'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm2 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "shot",
-   "name": "38-firm-2-2"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
-  },
-  {
-   "do": "eval",
-   "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm2'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm2 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
-  },
-  {
-   "do": "eval",
-   "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_firm2'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm2 out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "shot",
-   "name": "38-firm-2-4"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "wait",
@@ -1033,7 +1051,7 @@
   },
   {
    "do": "shot",
-   "name": "c228-job-done-card"
+   "name": "c231-job-done-card"
   },
   {
    "do": "wait",
@@ -1046,7 +1064,7 @@
   },
   {
    "do": "shot",
-   "name": "c231-kev-card"
+   "name": "c234-kev-card"
   },
   {
    "do": "eval",
@@ -1100,9 +1118,14 @@
    "name": "51-the-linesman-starts-it"
   },
   {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_assistantA'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_assistantA\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
@@ -1110,66 +1133,57 @@
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_assistantA'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_assistantA\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_assistantA'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_assistantA\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_assistantA\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "52-linesman-2"
+   "name": "52-linesman-3"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_assistantA'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_assistantA\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_assistantA'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "shot",
-   "name": "52-linesman-4"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
-  },
-  {
-   "do": "eval",
-   "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_assistantA'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_assistantA\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_assistantA out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "wait",
@@ -1187,12 +1201,12 @@
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
@@ -1201,70 +1215,66 @@
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "54-referee-2"
+   "name": "54-referee-3"
   },
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "shot",
-   "name": "54-referee-4"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "follow",
-   "max": 3,
-   "r": 1.1
-  },
-  {
-   "do": "eval",
-   "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
@@ -1273,12 +1283,22 @@
   {
    "do": "follow",
    "max": 3,
-   "r": 1.1
+   "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['off_referee'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('off_referee out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "wait",
@@ -1346,7 +1366,7 @@
   },
   {
    "do": "shot",
-   "name": "c295-job-done-card"
+   "name": "c298-job-done-card"
   },
   {
    "do": "wait",
@@ -1359,7 +1379,7 @@
   },
   {
    "do": "shot",
-   "name": "c298-kev-card"
+   "name": "c301-kev-card"
   },
   {
    "do": "eval",
@@ -1413,9 +1433,14 @@
    "name": "60-he-starts-it"
   },
   {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
@@ -1423,71 +1448,67 @@
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+  },
+  {
+   "do": "follow",
+   "max": 3,
+   "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
-   "name": "61-hammer-man-2"
+   "name": "61-hammer-man-3"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "shot",
-   "name": "61-hammer-man-4"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
-  },
-  {
-   "do": "follow",
-   "max": 2,
-   "r": 1.2
-  },
-  {
-   "do": "eval",
-   "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_hammer'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "shot",
@@ -1495,8 +1516,13 @@
   },
   {
    "do": "follow",
-   "max": 2,
+   "max": 3,
    "r": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=3){clearInterval(t);r('job_hammer out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})"
   },
   {
    "do": "wait",

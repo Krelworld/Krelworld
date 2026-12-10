@@ -28,6 +28,7 @@ import type { MatchState, TeamIdx } from "../football/types";
 import { dirOf } from "../football/util";
 import { incapacitated, pickFight } from "./combat";
 import { promoteAssistant } from "./fstates";
+import { isSecurity } from "./security";
 import { say, spawnStaff } from "./npc";
 import { BALLWORKS, SPOTS, VENUE } from "./layout";
 import { englandArmed, spiked, TICKET } from "./missions";
@@ -70,6 +71,8 @@ export interface JobsState {
   firm?: Id[]; refs?: Id[]; hammer?: Id;
   /** When one of the job's men last had a go at him. */
   fightAt?: number;
+  /** Bystanders the story has given a line (the screen shows what they say: stadium.ts). */
+  said?: Id[];
   /** What he had in his hand when the referee went down ("YOUR HAMMER", or his fists). */
   refWith?: string;
   /** What England were given. */
@@ -140,7 +143,7 @@ export function minded(w: World): Actor | null {
 /** Portugal's firm at the hatch: whoever of them is still on his feet and near it. */
 export function firmUp(w: World): Actor[] {
   const j = jobsOf(w); if (!j || j.id !== "bomb") return [];
-  return (j.firm ?? []).map((id) => w.state.actors[id]).filter((a) => up(w, a) && gap(a, HATCH) < 7);
+  return (j.firm ?? []).map((id) => w.state.actors[id]).filter((a) => up(w, a) && gap(a, HATCH) < 14);
 }
 /** What he could hand an England player: the first weapon he is carrying. */
 export function weaponOn(w: World, pc: Actor) {
@@ -242,11 +245,25 @@ function next(w: World, j: JobsState, id: JobId): void {
   if (JOB_LINE[id]) w.bus.emit({ type: "job_start", t: tick, job: id, line: JOB_LINE[id] });
 }
 
+/** A copper or a steward who stood and watched it: he says why he did, once a job (critic, 10 Dec: police stood idle
+ *  beside each fight, and nothing said they had chosen to). */
+const BLIND: Partial<Record<JobId, string>> = { tea: "Didn't see a thing.", in: "He had that coming.", bomb: "Not my end of the ground.", ref: "Never liked him.", arm: "I'm on my break." };
+function lookAway(w: World, j: JobsState, pc: Actor): void {
+  const s = w.state, k = `blind_${j.id}`, line = BLIND[j.id];
+  if (!line || j.barked?.[k]) return;
+  const a = Object.values(s.actors).filter((x) => !!x.npc && isSecurity(x) && up(w, x) && x.npc.mode === "routine" && gap(x, pc) < 11).sort((p, q) => gap(p, pc) - gap(q, pc))[0];
+  if (!a) return;
+  j.barked ??= {}; j.barked[k] = s.tick; (j.said ??= []).push(a.id);
+  say(w, a, line, 2.8);
+}
+
 /** The job's men: whoever of them is nearest says his piece as Grozz comes up, then starts it; and when he is down,
  *  the next one does. One at a time: it is a fight, not a kicking. */
 function brawl(w: World, j: JobsState, men: Actor[], key: string, lines: string[], pc: Actor): void {
   const s = w.state, st = s.stadium!, tick = s.tick;
   const bark = (a: Actor, k: string, text: string) => { j.barked ??= {}; if (j.barked[k]) return; j.barked[k] = tick; say(w, a, text, 2.6); };
+  // (One down: a breath, and he is a whole man for the next. Three fights on one bar of health killed him on film.)
+  { const k = `${key.slice(0, 3)}Up`, was = j.barked?.[k]; j.barked ??= {}; if (was !== undefined && men.length < was) { delete st.health; lookAway(w, j, pc); } j.barked[k] = men.length; }
   if (!men.length || st.custody || pc.heldBy) return;
   const a = men.slice().sort((p, q) => gap(p, pc) - gap(q, pc))[0], near = gap(a, pc);
   if (near < 5.5 && tick > j.since + 60 * 4) bark(a, key, lines[0]);
@@ -269,6 +286,7 @@ export function stepJobs(w: World, g?: Game): void {
   if (j.id === "tea") {
     // Done when England's pipe has it, by whatever hand.
     if (spiked(w)[0]) { next(w, j, "in"); return; }
+    if (!up(w, s.actors[j.minder])) lookAway(w, j, pc);
     // (The job can always be done: a bag taken off him, sold, dropped down a drain or gone up his own nose is
     // another bag in his pocket once he is his own man again. Kev has plenty.)
     if (!st.custody && !pc.heldBy && tick % 60 === 3 && !Object.values(s.items).some((it) => it.def === "powder" && ((it.loc.k === "pocket" || it.loc.k === "hand") ? it.loc.a === pc.id : it.loc.k === "ground" || it.loc.k === "air"))) spawnItem(s, "powder", { k: "pocket", a: pc.id });
@@ -297,6 +315,7 @@ export function stepJobs(w: World, g?: Game): void {
       }
     }
     // Any way in counts: a ticket, the lorry, a door, a uniform.
+    if (mk && !up(w, mk)) lookAway(w, j, pc);
     if (inside(w, pc) && !pc.hiddenIn) { j.robbed = !!mk && mk.money === 0; watch(w, j, 1); }
     return;
   }
@@ -485,7 +504,7 @@ export function dropBomb(w: World, pc: Actor): void {
 /** May he: at the hatch, with none of their firm on his feet beside it. */
 export function canDropBomb(w: World, pc: Actor): boolean {
   const j = jobsOf(w);
-  return !!j && j.id === "bomb" && !j.bombAt && gap(pc, HATCH) < 1.7 && !pc.seated && !firmUp(w).some((a) => gap(a, HATCH) < 4);
+  return !!j && j.id === "bomb" && !j.bombAt && gap(pc, HATCH) < 1.7 && !pc.seated && !firmUp(w).length;
 }
 
 /** The story hears the match: what each job of his did to them, for the caption and for the bill. */

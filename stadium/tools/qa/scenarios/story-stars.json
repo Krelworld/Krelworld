@@ -1,0 +1,76 @@
+{
+ "name": "story-stars",
+ "seed": "story-1",
+ "query": "story",
+ "about": "The story: wanted stars on the job line when they are looking for him.",
+ "everyMs": 20000,
+ "maxShots": 40,
+ "steps": [
+  {
+   "do": "wait",
+   "s": 9
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "01-on-the-job"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const s=sc.s,pc=sc.pc;const cop=Object.values(s.actors).filter(a=>a.npc&&/police|steward/.test(a.npc.job)&&!a.dead&&!a.hiddenIn).sort((a,b)=>Math.hypot(a.x-pc.x,a.y-pc.y)-Math.hypot(b.x-pc.x,b.y-pc.y))[0];pc.x=cop.x-0.9;pc.y=cop.y;window.__cop=cop.id;return 'beside '+cop.name+' ('+cop.npc.job+')'"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let k=0;const t=setInterval(()=>{k++;const c=sc.s.actors[window.__cop];sc.pc.x=c.x-0.9;sc.pc.y=c.y;window.__dispatch?window.__dispatch({verb:'strike',actor:sc.pc.id,target:{k:'actor',id:c.id}}):sc.hit&&sc.hit(c);if(k>=3){clearInterval(t);r('struck '+k+' heat='+(sc.s.stadium.flags.heatMode||0))}},500)})"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "02-wanted"
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "03-wanted-2"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+  },
+  {
+   "do": "shot",
+   "name": "04-wanted-3"
+  }
+ ]
+}

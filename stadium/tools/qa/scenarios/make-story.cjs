@@ -7,6 +7,9 @@ const wait = (s) => S.push({ do: "wait", s });
 const state = () => S.push({ do: "eval", ms: 200, js: "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)" });
 // Press the fist (the real button, pointer down and up) up to n times, stopping when the man is out.
 const fight = (id, n) => S.push({ do: "eval", ms: 300, js: `return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['${id}'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=${n}){clearInterval(t);r('${id} out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})` });
+// Press the fist while any of these men is up (whoever he is squared up to), up to n presses.
+const fightAny = (ids, n) => S.push({ do: "eval", ms: 300, js: `return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const ids=${JSON.stringify(ids)};const out=()=>ids.every(id=>{const m=sc.s.actors[id];return !m||m.dead||!!m.effects.ko});const t=setInterval(()=>{if(out()||k>=${n}){clearInterval(t);r('${ids.join("+")} out='+out()+' after '+k+' presses hp='+(sc.s.stadium.health??'full'))}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})` });
+const brawl = (ids, rounds, tag) => { for (let i = 0; i < rounds; i++) { S.push({ do: "follow", max: 3, r: 1.2 }); fightAny(ids, 3); if (i % 3 === 0) shot(`${tag}-${i}`); } };
 const settle = () => S.push({ do: "eval", ms: 300, js: "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.cine&&!sc.jobsView.busy)?c+1:0;if(c>=6||n>160){clearInterval(t);r('settled after '+n*250+'ms')}},250)})" });
 
 wait(2.5); shot("01-match-name");
@@ -53,7 +56,7 @@ untilJob("bomb", 20); cards(); shot("35-on-job-three");
 // Job 3: the hatch on the concourse, and Portugal's firm at it.
 S.push({ do: "follow", max: 20, r: 1.6 }); wait(0.6); state(); shot("36-the-firm");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("37-they-start-it");
-for (const id of ["job_firm0", "job_firm1", "job_firm2"]) for (let i = 0; i < 5; i++) { fight(id, 3); if (i % 2 === 0) shot(`38-firm-${id.slice(-1)}-${i}`); S.push({ do: "follow", max: 2, r: 1.2 }); }
+brawl(["job_firm0", "job_firm1", "job_firm2"], 18, "38-firm");
 wait(1); state(); shot("39-firm-down");
 S.push({ do: "follow", max: 12, r: 0.9 }); wait(0.6); state(); shot("40-at-the-hatch");
 S.push({ do: "act" }); wait(0.4); shot("41-down-the-hatch"); wait(1.4); state(); shot("42-cut-to-seat");
@@ -64,9 +67,9 @@ untilJob("ref", 20); cards(); shot("49-on-job-four");
 // Job 4: half-time. The officials are at the concourse bar.
 S.push({ do: "follow", max: 20, r: 1.8 }); wait(0.6); state(); shot("50-officials-at-the-bar");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("51-the-linesman-starts-it");
-for (let i = 0; i < 6; i++) { fight("off_assistantA", 3); if (i % 2 === 0) shot(`52-linesman-${i}`); S.push({ do: "follow", max: 2, r: 1.2 }); }
+brawl(["off_assistantA"], 6, "52-linesman");
 wait(0.8); state(); shot("53-linesman-down");
-for (let i = 0; i < 8; i++) { S.push({ do: "follow", max: 3, r: 1.1 }); fight("off_referee", 3); if (i % 2 === 0) shot(`54-referee-${i}`); }
+brawl(["off_referee"], 9, "54-referee");
 wait(1.2); state(); shot("55-referee-down");
 untilStep("second", 12); wait(1.2); state(); shot("56-new-referee");
 S.push({ do: "until", event: "fb_kickoff", max: 30, every: 2 }); wait(1.2); state(); shot("57-second-half");
@@ -74,7 +77,7 @@ untilJob("arm", 30); cards(); shot("58-on-job-five");
 // Job 5: the man with the hammer; then the hammer over the hoarding to England's man at the throw.
 S.push({ do: "follow", max: 20, r: 1.6 }); wait(0.6); state(); shot("59-the-man-with-the-hammer");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("60-he-starts-it");
-for (let i = 0; i < 7; i++) { fight("job_hammer", 3); if (i % 2 === 0) shot(`61-hammer-man-${i}`); S.push({ do: "follow", max: 2, r: 1.2 }); }
+brawl(["job_hammer"], 8, "61-hammer-man");
 wait(1); state(); shot("62-hammer-man-down");
 S.push({ do: "follow", max: 8, r: 0.8 }); wait(0.5); state(); shot("63-over-him");
 S.push({ do: "act" }); wait(1.2); state(); shot("64-got-the-hammer");

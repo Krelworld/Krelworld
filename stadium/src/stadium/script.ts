@@ -64,6 +64,8 @@ export interface ScriptState {
   waitFrom?: number;
   /** The beat under way, and when it began; null between beats. */
   cur: Beat | null; at: number;
+  /** How many times the story's stamp has been gone for again (it has to land: jobs.ts). */
+  retry?: number;
   /** Not before this tick does the next beat start (the gap between them). */
   next: number;
   /** The beat's men: who was sent, and after whom. (The blade's man is kept for his red.) */
@@ -344,7 +346,13 @@ function stepBeat(w: World, x: ScriptState, beat: Beat, age: number): void {
   switch (beat) {
     case "punch": case "stamp": case "blade": {
       // (The blade: over once he has finished at the body as well; the card comes after that, for all of it.)
-      if ((!busy && age > (beat === "blade" ? 3 : 2)) || age > LIMIT[beat]) end(GAP[beat], beat === "blade");
+      if ((!busy && age > (beat === "blade" ? 3 : 2)) || age > LIMIT[beat]) {
+        // (The story's set piece ends on the stamp: one that never landed, because somebody else clattered the man
+        // first, is gone for again at once and not written off. One seed in five, with the stamp close on the punch.)
+        const on = x.on ? s.actors[x.on] : undefined, landed = !on || on.dead || on.fb?.status !== "playing";
+        if (beat === "stamp" && s.stadium!.jobs?.id === "watch" && !landed && (x.retry ?? 0) < 3) { x.retry = (x.retry ?? 0) + 1; x.cur = null; x.at = tick; x.next = tick + 60; x.on = undefined; x.by = undefined; return; }
+        end(GAP[beat], beat === "blade");
+      }
       return;
     }
     case "rage": {

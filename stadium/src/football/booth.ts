@@ -245,7 +245,8 @@ export class Booth {
   /** `secs`: and for that long afterwards nothing lesser is begun: no small talk, no "the match goes on". (A killing's
    *  carry-on line began in the gap makeWay had made, and was being said when the goal went in: "You know where you are
    *  with a throw-in" was the first goal's only line. Critic, 10 Dec.) */
-  makeWay(secs = 0): void { this.queue = []; this.loading = null; if (this.cur) this.finishOnly(this.cur); this.wayFor = Math.max(this.wayFor, secs); }
+  /** `keep`: what is waiting and being said stays (a goal's own call, just cued); only the quiet after it is asked for. */
+  makeWay(secs = 0, keep = false): void { if (!keep) { this.queue = []; this.loading = null; if (this.cur) this.finishOnly(this.cur); } this.wayFor = Math.max(this.wayFor, secs); }
   private wayFor = 0;
   private wayUntil = 0;
   private way(now: number): boolean { if (this.wayFor) { this.wayUntil = Math.max(this.wayUntil, now + this.wayFor); this.wayFor = 0; } return now < this.wayUntil; }

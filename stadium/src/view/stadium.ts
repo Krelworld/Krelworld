@@ -614,7 +614,7 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "job_bomb") { this.audio.play("keg_roll" as Clip, 0.8); this.buzz(30); this.pcLine = { text: "Down you go.", until: performance.now() + 1800 }; }
       // (What is about to happen is the next thing said: whatever they were on about stops. The goal lines of the first
       // film came four seconds late, under a line about a boot by the dugout. Cold read, 10 Dec.)
-      if (e.type === "job_cue") this.boothView?.booth.makeWay(e.hold ?? 5);
+      if (e.type === "job_cue") this.boothView?.booth.makeWay(e.hold ?? 5, !!e.keep);
     }));
     this.broadcast.reset(); this.shotNow = null;
     w.bus.on(guarded("replay", (e) => this.replayHear(e)));
@@ -6973,8 +6973,9 @@ export class StadiumScene extends Phaser.Scene {
       const brawl = this.hands.combat && !(this.jobs && (this.pc?.heldBy || this.s.stadium!.custody)), foe = brawl ? this.hands.target() : null;
       act.disabled = !p && !brawl;
       act.hidden = !p && !brawl;
-      act.style.visibility = this.ring ? "hidden" : "";
-      $("fightRow").style.visibility = this.ring ? "hidden" : "";
+      // (Nor on the phone to Kev: "Leave your seat" sat half under the call's Skip. Critic, 10 Dec.)
+      act.style.visibility = this.ring || this.callOn ? "hidden" : "";
+      $("fightRow").style.visibility = this.ring || this.callOn ? "hidden" : "";
       $("moreBtn").style.visibility = this.ring ? "hidden" : "";
       { const lab = brawl ? this.hands.label(foe) : performance.now() < this.standArmed && this.pc?.seated ? "Tap again to get up" : p ? shortLabel(p) : ""; if (act.textContent !== lab) act.textContent = lab; }
       // What it'll do, in a line, right over it. (Nothing when the button's own words say it all.)

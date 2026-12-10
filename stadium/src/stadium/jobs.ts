@@ -614,28 +614,33 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
       // Their man over the ticking ball, close; the blast; England score past what is left; half-time.
       j.cap = j.step === "out" ? `YOUR BALL. ${scoreOf(m)}` : "YOUR BALL";
       if (j.step === "cut") {
-        hold(m); m.goalFor = -1;
+        m.goalFor = -1;
         look(j, "bomb", tick, 1, { x: 0, y: 0, span: 9 }, true);
-        // (All of this is under the "job passed" card: when the picture comes up their man is over it already.)
-        if (age < 1.2) return;
-        minute(m, 36);
+        // (All of this is under the "job passed" card: when the picture comes up their man is over it already, and it
+        // has started ticking. A restart that is held does not start: film 25, it began 3.6 s in.)
+        if (age < 0.3) { hold(m); return; }
+        minute(m, 36); release(m);
         // (It goes on at their restart. If play isn't waiting at one, it is now: theirs, in the middle.)
-        if (m.phase !== "restart" || m.restart?.team !== 1) { if (m.phase !== "goal_pause") beginRestart(w, m, "kickoff", 1, 0, 0, 1.2); if (age < 2) return; }
+        if (m.phase !== "restart" || m.restart?.team !== 1) { if (m.phase !== "goal_pause") beginRestart(w, m, "kickoff", 1, 0, 0, 0.6); if (age < 1) return; }
         if (m.ball.kind !== "exploding") specialBall(w, "exploding");
-        release(m); to("tick");
+        if (m.restart) { m.restart.readyAt = Math.min(m.restart.readyAt, tick + 40); const t = m.restart.taker ? s.actors[m.restart.taker] : undefined; if (t?.fb) { t.x = t.fb.tx; t.y = t.fb.ty; t.vx = t.vy = 0; } }
+        to("tick");
         return;
       }
       if (j.step === "tick") {
         // Close on the ball and the man stood over it. (It was the whole centre circle, thirty-three metres of it, not
         // moving, for seven and a half seconds: the ball's own wide picture had the screen. Critic, 10 Dec.)
         if (!j.blastAt) look(j, "bomb", tick, 0.6, { x: m.ball.x, y: m.ball.y, span: 9 }, true);
-        // (Three seconds of it ticking is the joke; if he has not kicked it by then, he does.)
-        if (!j.blastAt && age > 3 && m.ball.kind === "exploding" && m.ball.kicked === undefined) {
+        // (Three seconds of it ticking, said by the booth as it starts, is the joke; then he kicks it. The restart's
+        // own wait is six. It went off 0.7 s after the line began, and the blast's own line was never said. Film 25.)
+        const tk0 = m.restart?.ticking, due = tk0 !== undefined ? tick > tk0 + 60 * 3.3 : age > 8;
+        if (!j.blastAt && tk0 !== undefined && !j.barked?.bombWay && tick > tk0 + 60 * 3) { (j.barked ??= {}).bombWay = tick; w.bus.emit({ type: "job_cue", t: tick, cue: "blast", hold: 4 }); }
+        if (!j.blastAt && due && m.ball.kind === "exploding" && m.ball.kicked === undefined) {
           const t = (m.restart?.taker ? s.actors[m.restart.taker] : undefined) ?? m.teams[1].squad.map((id) => s.actors[id]).filter((a) => !!a?.fb && a.fb.status === "playing" && !a.dead).sort((p, q) => gap(p, m.ball as unknown as Actor) - gap(q, m.ball as unknown as Actor))[0];
           if (t) { m.ball.lastTouch = t.id; m.ball.lastTouchTeam = 1; }
           m.ball.kicked = tick;
         }
-        if (j.blastAt || age > 12) { w.bus.emit({ type: "job_cue", t: tick, cue: "blast", hold: 4 }); j.tail = true; minute(m, 39); to("blast"); }
+        if (j.blastAt || age > 12) { j.tail = true; minute(m, 39); to("blast"); }
         return;
       }
       if (j.step === "blast") { if (age > 2.4 || j.skip) to("ours"); return; }
@@ -748,7 +753,7 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         if (!j.fleeAt && (x?.did.includes("flee") || !x || age > 10)) j.fleeAt = tick;
         if (!j.fleeAt) return;
         // Their side, running: the picture goes with them for three seconds.
-        if (tick < j.fleeAt + 60 * 3 && m.score[0] < 3) {
+        if (tick < j.fleeAt + 60 * 4.2 && m.score[0] < 3) {
           const run = m.teams[1].squad.map((id) => s.actors[id]).filter((a) => !!a?.fb?.boltAt && !a.dead && !a.hiddenIn && a.fb.status === "playing");
           if (run.length) { const cx = run.reduce((t, a) => t + a.x, 0) / run.length, cy = run.reduce((t, a) => t + a.y, 0) / run.length, lead = run.slice().sort((p, q) => Math.hypot(p.x - cx, p.y - cy) - Math.hypot(q.x - cx, q.y - cy))[0]; look(j, "flee", tick, 0.6, { who: lead.id, span: 15 }, true); }
           return;
@@ -760,9 +765,9 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         j.allow = ["whistle"];
         j.barked ??= {};
         // (Nothing is said after it but the goal and the whistle: "The ball's in play again" came after full time.)
-        if (j.barked.lastGoal === undefined) { j.barked.lastGoal = tick; w.bus.emit({ type: "job_cue", t: tick, cue: "last", hold: 45 }); }
+        if (j.barked.lastGoal === undefined) { j.barked.lastGoal = tick; w.bus.emit({ type: "job_cue", t: tick, cue: "last", hold: 45, keep: true }); }
         // (The man who scored, close; not three and a half seconds of the centre circle.)
-        { const by = j.scorer ? s.actors[j.scorer] : undefined; if (by?.fb && !by.dead && tick > j.barked.lastGoal + 66 && tick < j.barked.lastGoal + 60 * 4.2) { if (by.fb.partyKind === "shirt") by.fb.partyKind = "plane"; look(j, "cheer4", tick, 0.5, { who: by.id, span: 9 }, true); } }
+        { const by = j.scorer ? s.actors[j.scorer] : undefined; if (by?.fb && !by.dead && tick > j.barked.lastGoal + 66 && tick < j.barked.lastGoal + 60 * 7.2) { if (by.fb.partyKind === "shirt") by.fb.partyKind = "plane"; look(j, "cheer4", tick, 0.5, { who: by.id, span: 9 }, true); } }
         if (x && !x.cur) x.next = Math.min(x.next, j.barked.lastGoal + 60 * 3.4);
         if (tick > j.barked.lastGoal + 60 * 7) end();
       }

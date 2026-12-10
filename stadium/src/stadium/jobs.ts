@@ -117,7 +117,8 @@ export function startJobs(g: Game): void {
   // spot was under the charity shop's glass roof, and the fight was two grey shapes behind it.)
   const mark = spawnStaff(w, "local", "fan", "Flash Nuno", SPOTS.tout.x - 10, SPOTS.tout.y - 0.5, { team: 1, hard: true, stay: true, lines: ["Sixty on Portugal. Easy money."] }, { id: "job_mark", money: 60 });
   mark.facing = Math.PI;
-  for (const a of [minder, mark]) st.flags[`fair_${a.id}`] = 1;
+  // (Each job's man is fair game on his own job: "HIT NUNO" was on the button through the first one. Critic, 10 Dec.)
+  st.flags[`fair_${minder.id}`] = 1;
   // Del sells in the open, on the way to the gate: where he stands in Free Roam the charity shop's roof is between
   // him and the camera, and Grozz bought his ticket as a grey shape behind it (critic, 10 Dec).
   const del = Object.values(s.actors).find((a) => a.npc?.shop === "tout");
@@ -246,6 +247,7 @@ function give(w: World, g: Game | undefined, j: JobsState, id: JobId): void {
 function next(w: World, j: JobsState, id: JobId): void {
   const tick = w.state.tick, was = j.id;
   j.done.push(was); j.id = id; j.since = tick;
+  if (id === "in" && j.mark) w.state.stadium!.flags[`fair_${j.mark}`] = 1;
   // (A job starts on a whole man: two fights in, the second job was begun "nearly dead", sent off after a pie.)
   delete w.state.stadium!.health;
   w.bus.emit({ type: "job_done", t: tick, job: was, line: JOB_LINE[was], next: id });
@@ -278,9 +280,14 @@ function giveRoom(w: World, j: JobsState, pc: Actor): void {
   if (!c || gap(c, pc) > 10) return;
   j.barked ??= {};
   for (const a of Object.values(s.actors)) {
-    if (!a.npc || !isSecurity(a) || !up(w, a) || a.npc.mode !== "routine" || a.heldBy || a.hiddenIn) continue;
+    if (!a.npc || !isSecurity(a) || !up(w, a) || (a.npc.mode !== "routine" && a.npc.mode !== "watch") || a.heldBy || a.hiddenIn) continue;
     const d = gap(a, c), k = `room_${a.id}`;
-    if (d > 7 || (j.barked[k] && tick < j.barked[k] + 60 * 6)) continue;
+    if (d > 7) continue;
+    // (One who has stopped to stare at Grozz, blood to the elbows, has seen enough: he goes back to his rounds, and
+    // from there is walked off. Film 14: a riot policeman stood at his shoulder through the going through of pockets.
+    // A blow on the law itself, or anything that makes him come over, is not a stare and is left alone.)
+    if (a.npc.mode === "watch") { if (a.npc.target === pc.id) a.npc.sus[pc.id] = Math.min(a.npc.sus[pc.id] ?? 0, 0.2); continue; }
+    if (j.barked[k] && tick < j.barked[k] + 60 * 6) continue;
     // Straight away from it if that is still the same sort of ground (not through the bar or a wall), else round a bit.
     const away = d > 0.3 ? Math.atan2(a.y - c.y, a.x - c.x) : Math.atan2(c.y - pc.y, c.x - pc.x), here = areaAt(a.x, a.y).id;
     let to: { x: number; y: number } | null = null;

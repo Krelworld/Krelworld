@@ -6871,7 +6871,8 @@ export class StadiumScene extends Phaser.Scene {
       this.mainOpt = p;
       const act = $<HTMLButtonElement>("act");
       // Fight mode: the main button is the blow, at whoever he's squared up to (what it would have done is under "…").
-      const brawl = this.hands.combat, foe = brawl ? this.hands.target() : null;
+      // (Not in a steward's grip or his cabin: "HIT NUNO" was still on the button under the NICKED card. Critic, 10 Dec.)
+      const brawl = this.hands.combat && !(this.jobs && (this.pc?.heldBy || this.s.stadium!.custody)), foe = brawl ? this.hands.target() : null;
       act.disabled = !p && !brawl;
       act.hidden = !p && !brawl;
       act.style.visibility = this.ring ? "hidden" : "";

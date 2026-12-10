@@ -165,6 +165,10 @@ test("the whole story: five jobs, the match waits for each, the score follows th
   assert.ok(!st.flags.armedAt, "nobody sends for the armed police over the bomb's dead: forty thousand saw it");
   stand(ref.x + 0.6, ref.y - 1.4); run(9);
   assert.equal((lino.npc!.fight as { on: string } | undefined)?.on, pc.id, "the linesman gets in the way first");
+  // A blow sends the referee at the wall behind the bar, and the wall stops him: on film he went through it, and the
+  // job could not be finished.
+  for (let n = 0; n < 3; n++) { ref.knock = { vx: -9, vy: -11, from: s.tick, until: s.tick + 26 }; run(0.6); }
+  assert.ok(ref.y > 38.5, `the referee is still on the concourse (y ${ref.y.toFixed(1)})`);
   ko(lino.id); ko(ref.id);
   assert.ok(run(2, () => j.id === "watch")); assert.equal(j.act, 3); sit();
   assert.equal(st.incidents.filter((x: any) => x.by === pc.id).length, 0, "nothing reported: they started it");

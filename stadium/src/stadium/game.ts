@@ -525,7 +525,9 @@ function stepInner(g: Game): void {
       if (s.tick >= a.knock.until || a.hiddenIn || a.heldBy) delete a.knock;
       else { const k = (a.knock.until - s.tick) / (a.knock.until - a.knock.from); a.x += (a.knock.vx * k * k) / 60; a.y += (a.knock.vy * k * k) / 60; }
     }
-    if ((a.fb && !a.fb.controlled && !a.knock) || a.off || a.hiddenIn || a.heldBy) continue;
+    // (An official is the match's to move, but a blow moves him like anyone: one punched at the concourse bar went
+    // through the wall behind it and could not be reached again. Film, 10 Dec.)
+    if ((a.fb && !a.fb.controlled && !a.knock) || (a.off && !a.knock) || a.hiddenIn || a.heldBy) continue;
     if (a.roof && clampToRoof(a)) continue; // up on a roof: no walls, just the edges
     collide(w, a);
     if (a.id === st.pc) collideVehicles(w, a);

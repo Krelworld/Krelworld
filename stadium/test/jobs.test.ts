@@ -143,6 +143,7 @@ test("the whole story: five jobs, the match waits for each, the score follows th
   const ref = s.actors[j.refs![0]], lino = s.actors[j.refs![1]];
   assert.equal(nextStep(w)!.who, ref.id, "the marker is the referee");
   run(60); assert.equal(m.phase, "break", "half-time waits for him");
+  assert.ok(!st.flags.armedAt, "nobody sends for the armed police over the bomb's dead: forty thousand saw it");
   stand(ref.x + 0.6, ref.y - 1.4); run(9);
   assert.equal((lino.npc!.fight as { on: string } | undefined)?.on, pc.id, "the linesman gets in the way first");
   ko(lino.id); ko(ref.id);
@@ -172,6 +173,7 @@ test("the whole story: five jobs, the match waits for each, the score follows th
   // Act 4: the hammer, their side running, the empty net, the whistle.
   assert.ok(run(200, () => j.id === "over"), `act 4 stuck at ${j.step}`);
   assert.deepEqual(m.score, [4, 1]); assert.equal(m.phase, "finished"); assert.equal(m.winner, 0);
+  assert.ok(!st.flags.armedAt, "and nobody has sent for them by full time");
   assert.ok(j.tally.killed >= 1, "what he handed over killed one of theirs");
   assert.deepEqual(j.done.filter((d) => JOBS.includes(d)), JOBS, "all five, in order");
   run(1); assert.equal(st.ending?.kind, "through");

@@ -45,6 +45,8 @@ export function installBallWatch(w: World): void {
     if (e.type !== "fb_restart" || !["throw_in", "corner", "goal_kick"].includes(e.restart)) return;
     const s = w.state, st = s.stadium!, m = s.match, pc = s.actors[st.pc];
     if (!m || !pc || pc.dead || pc.fb || pc.heldBy || pc.hiddenIn || pc.roof || pc.off || !st.admitted || st.detainedUntil > s.tick) return;
+    // (Not in the story: the throw-in the last job waits on is in front of his seat, and the ball came to him. jobs.ts.)
+    if (st.jobs) return;
     if (st.ballOut || s.tick < (st.ballOutCool ?? 0) || !st.lastBall || !offPitch(pc) || edgeDist(pc) > 22) return;
     const from = st.lastBall, d = Math.hypot(from.x - pc.x, from.y - pc.y);
     // Right by you: it's yours. A bit further: a big hoof out of play still finds you, sometimes.

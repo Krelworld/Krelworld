@@ -230,6 +230,9 @@ function discoverBodies(w: World): void {
     // (A man who started it, the story's men in jobs.ts: nobody runs for a steward over him. Found, Grozz was in the
     // cabin with the bag confiscated fifteen seconds into the first job.)
     if (!b.fb && st.flags[`fair_${id}`]) continue;
+    // (In the story a footballer dead on the pitch died in front of forty thousand: nobody "finds" him and sends for
+    // the armed police. The referee found the bomb's two, and Grozz was nicked in his seat a job later. Film, 10 Dec.)
+    if (b.fb && st.jobs) { st.flags[`found_${id}`] = 1; continue; }
     for (const oid in s.actors) {
       const o = s.actors[oid];
       if (!o.npc || o.dead || o === b || o.npc.job === "dog" || o.npc.job === "player" || o.npc.job === "armed" || o.downUntil > tick) continue;

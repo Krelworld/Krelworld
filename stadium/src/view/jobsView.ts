@@ -51,7 +51,7 @@ export class JobsView {
       }
     }
     // The set piece: bars, and the one caption, from the engine (whose doing it is).
-    const piece = j.id === "watch" && !this.cutting && !!sc.pc?.seated;
+    const piece = j.id === "watch" && !this.cutting && !!sc.pc?.seated && !sc.s.stadium!.ending;
     b.toggle("setpiece", piece && !!j.bars);
     const cap = $("jobCap"), text = piece ? j.cap ?? "" : "";
     if (cap.textContent !== text) cap.textContent = text;

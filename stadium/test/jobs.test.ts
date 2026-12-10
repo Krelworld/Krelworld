@@ -10,6 +10,7 @@ import { options, primary } from "../src/stadium/context";
 import { createGame, stepGame } from "../src/stadium/game";
 import { nextStep } from "../src/stadium/guide";
 import { HATCH, JOB_LINE, JOB_MONEY, JOBS, jobsOf, minded, startJobs } from "../src/stadium/jobs";
+import { kill } from "../src/stadium/knife";
 import { KICKOFF_AT, setPace, SPOTS } from "../src/stadium/layout";
 import { plantSpots } from "../src/stadium/scheme_special";
 import { whatItDoes } from "../src/stadium/outcomes";
@@ -208,6 +209,14 @@ test("the story never sticks: a tap skips each act's tail, and a job done anothe
   // The referee dead, by whatever hand.
   s.actors[j.refs![0]].dead = true;
   assert.ok(run(120, () => j.id === "arm")); assert.deepEqual(m.score, [2, 1]);
+  // The man with the hammer stamped to death, not laid out: what he drops is still one press away.
+  { const hm = s.actors[j.hammer!]; kill(w, hm, pc); pc.x = hm.x - 0.7; pc.y = hm.y; run(1);
+    const step = nextStep(w)!, big = primary(options(w, pc));
+    assert.equal(step.id, "hammer"); assert.ok(big && step.act!.test(big.label), `the big button takes it off a dead man: ${big?.label}`);
+    assert.ok(dispatch(w, big!.action!).ok); run(0.5);
+    assert.ok([pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def === "hammer"), "he has the hammer");
+    // (And he need not use it: put down again, anything will do.)
+    for (const id of [pc.hand, ...pc.pockets]) if (id && s.items[id]?.def === "hammer") { delete s.items[id]; if (pc.hand === id) pc.hand = null; pc.pockets = pc.pockets.filter((q) => q !== id); } }
   // England armed with anything: a pint glass will do.
   const a = m.teams[0].squad.map((id) => s.actors[id]).find((x) => x.fb!.status === "playing" && x.fb!.role !== "GK")!;
   a.hand = spawnItem(s, "pint_glass", { k: "hand", a: a.id }).id;

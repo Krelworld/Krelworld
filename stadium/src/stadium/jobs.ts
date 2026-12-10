@@ -634,7 +634,8 @@ export function jobStep(w: World): Step | null {
     // With them down: the ball off the one who had it (or off the floor beside him), then the hatch.
     const it = bombOf(w);
     if (it && !bombOn(w, pc)) {
-      if (it.loc.k === "ground") return { id: "ball", text, at: { x: it.loc.x, y: it.loc.y }, act: /^Pick up .*exploding ball/i };
+      // (On the floor beside a man who is down it is in his pile, and the pile's one button is the taking of it.)
+      if (it.loc.k === "ground") return { id: "ball", text, at: { x: it.loc.x, y: it.loc.y }, act: /^Take .+'s stuff|^Pick up .*exploding ball/i };
       const h = it.loc.k === "hand" || it.loc.k === "pocket" ? s.actors[it.loc.a] : undefined;
       if (h && h.id !== pc.id) return { id: "ball", text, at: { x: h.x, y: h.y }, act: /^Take .+'s (stuff|exploding ball)|^Pick up .*exploding ball/i, who: h.id };
     }
@@ -655,7 +656,9 @@ export function jobStep(w: World): Step | null {
     if (hm && standing(w, hm)) return { id: "hammer", text, at: { x: hm.x, y: hm.y }, who: hm.id };
     // Laid out: it is in his hand, or on the floor beside him.
     const it = Object.values(s.items).find((i) => i.def === "hammer" && (i.loc.k === "ground" || ((i.loc.k === "hand" || i.loc.k === "pocket") && i.loc.a === j.hammer)));
-    if (it && it.loc.k === "ground") return { id: "hammer", text, at: { x: it.loc.x, y: it.loc.y }, act: /^Pick up .*hammer/i };
+    // (Stamped to death, he drops it beside him: it is in his pile, with no button of its own. Film 12: the big button
+    // was empty over him and the job could not be finished.)
+    if (it && it.loc.k === "ground") return { id: "hammer", text, at: { x: it.loc.x, y: it.loc.y }, act: /^Take .+'s stuff|^Pick up .*hammer/i };
     if (hm) return { id: "hammer", text, at: { x: hm.x, y: hm.y }, act: /^Take Martelo's (stuff|hammer)|^Pick up .*hammer/i, who: hm.id };
     return null;
   }

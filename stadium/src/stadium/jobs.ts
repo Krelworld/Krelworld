@@ -643,7 +643,13 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         if (j.blastAt || age > 12) { j.tail = true; minute(m, 39); to("blast"); }
         return;
       }
-      if (j.step === "blast") { if (age > 2.4 || j.skip) to("ours"); return; }
+      if (j.step === "blast") {
+        // (The blast's call is said alone: England's goal is five seconds off and has to be called as it goes in. Ken's
+        // reply ran from just before it and the goal had no line. Film 29.)
+        if (age > 1.4 && !j.barked?.bombSolo) { (j.barked ??= {}).bombSolo = tick; w.bus.emit({ type: "job_cue", t: tick, cue: "aftermath", solo: true }); }
+        if (age > 2.4 || j.skip) to("ours");
+        return;
+      }
       if (j.step === "ours") {
         if (j.skip) m.score[0] = Math.max(m.score[0], 2);
         if (m.score[0] >= 2) { minute(m, 44); m.goalFor = -1; if (j.shot?.hard) j.shot.until = Math.min(j.shot.until, tick + 80); to("out"); return; }
@@ -917,6 +923,9 @@ export function jobStep(w: World): Step | null {
     // (Where to stand is the rail in front of him, not the pitch: the arrow walked him over the hoarding and a steward
     // took him to the cabin. The chevron is still on the man. Film, 10 Dec.)
     const give = (): Step | null => { const t = taker(w), it = weaponOn(w, pc); return t && it ? { id: "give", text, now: `Hand the ${armName(it.def)} to England's man at the rail`, at: { x: t.x, y: t.y > 0 ? Math.max(t.y, HW + 5.6) : t.y }, act: /^Give him the /, who: t.id } : null; };
+    // (Handed over: the line stays as it was for the second before the cut. It went to "Hand the knife" for that second,
+    // the knife being the next thing in his pocket. Film 29.)
+    if (j.armed) return { id: "give", text, now: `Hand the ${j.armed} to England's man at the rail`, at: { x: pc.x, y: pc.y } };
     if (hammerHeld) { const g0 = give(); if (g0) return g0; }
     // (Whatever else is in his pocket will do, and handing it over is the job done; but the hammer is what Kev said,
     // and its three are in the way: the marker is theirs while they stand.)

@@ -247,6 +247,10 @@ export class Booth {
    *  with a throw-in" was the first goal's only line. Critic, 10 Dec.) */
   /** `keep`: what is waiting and being said stays (a goal's own call, just cued); only the quiet after it is asked for. */
   makeWay(secs = 0, keep = false): void { if (!keep) { this.queue = []; this.loading = null; if (this.cur) this.finishOnly(this.cur); } this.wayFor = Math.max(this.wayFor, secs); }
+  /** The line being said, or about to be, is said without its reply: a goal is seconds away and must be called as it
+   *  goes in. (The blast's reply, the boot by the dugout, ran for five seconds from just before the story's second goal,
+   *  and the goal had no line. Film 29, 10 Dec.) */
+  solo(): void { if (this.cur) this.finishOnly(this.cur); if (this.loading && this.loading.utts.length > 1) this.loading.utts.length = 1; }
   private wayFor = 0;
   private wayUntil = 0;
   private way(now: number): boolean { if (this.wayFor) { this.wayUntil = Math.max(this.wayUntil, now + this.wayFor); this.wayFor = 0; } return now < this.wayUntil; }

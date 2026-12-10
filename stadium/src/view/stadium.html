@@ -56,7 +56,8 @@
   #plan.job b.tick, #plan.job b.tick u { color: #7fc98f; }
   #plan.job.pulse { animation: jobpulse .45s ease-out; }
   /* (On the phone to Kev nothing else is pressed: "Leave your seat" sat half under SKIP. Critic, 10 Dec.) */
-  #app:has(> .call) #controls { visibility: hidden; }
+  /* (The controls are not inside #app: the first rule, written against it, hid nothing. Film 29.) */
+  body:has(#app > .call) #controls { visibility: hidden; }
   @keyframes jobpulse { 0% { transform: scale(1.06); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
   #jobCard { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); z-index: 5; box-sizing: border-box; width: min(92vw, 400px); padding: 12px 16px 14px; background: rgba(10, 12, 16, .95); border-left: 6px solid #f2c94c; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
   #jobCard[hidden] { display: none; }

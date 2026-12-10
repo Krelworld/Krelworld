@@ -614,7 +614,7 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "job_bomb") { this.audio.play("keg_roll" as Clip, 0.8); this.buzz(30); this.pcLine = { text: "Down you go.", until: performance.now() + 1800 }; }
       // (What is about to happen is the next thing said: whatever they were on about stops. The goal lines of the first
       // film came four seconds late, under a line about a boot by the dugout. Cold read, 10 Dec.)
-      if (e.type === "job_cue") this.boothView?.booth.makeWay(e.hold ?? 5, !!e.keep);
+      if (e.type === "job_cue") { if (e.solo) this.boothView?.booth.solo(); else this.boothView?.booth.makeWay(e.hold ?? 5, !!e.keep); }
     }));
     this.broadcast.reset(); this.shotNow = null;
     w.bus.on(guarded("replay", (e) => this.replayHear(e)));

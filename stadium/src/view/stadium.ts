@@ -5932,6 +5932,8 @@ export class StadiumScene extends Phaser.Scene {
       else if (n % 5 === 2) { rc.shirt = 0x1b2a6b; rc.trim = 0xf4f4f4; }
     }
     if (job === "local") { const n = Math.abs(hash(a.id + "l")) % 4; rc.shirt = [0x3d4a5c, 0x7a2a2a, 0x2a5a3a, 0xf4f4f4][n]; }
+    // (A job's Portuguese are in Portugal's colours, not a local's: one of them was in white, like him.)
+    if (this.jobs && job === "local" && a.npc?.team === 1 && a.id.startsWith("job_")) { const opp = m.teams[1], n = Math.abs(hash(a.id + "s")); rc.shirt = n % 3 ? opp.colour : opp.colour2; rc.trim = n % 3 ? opp.colour2 : opp.colour; }
     if (!isPc) rc.skin = skin;
     // (A borrowed face is painted onto his own head, in its own colour: sprites.ts, Recolour.mask.)
     const big = isPc ? 1.75 : job === "fan" || job === "local" ? 1.62 + (Math.abs(hash(a.id)) % 4) * 0.05 : 1.7;
@@ -5948,7 +5950,14 @@ export class StadiumScene extends Phaser.Scene {
     if (!isPc && (job === "fan" || job === "local") && !outer) {
       const n = Math.abs(hash(a.id + "b")) % 17;
       // (The big man is the one who fights back: combat.ts scrapper. What he is drawn as is what he is.)
-      const body: Base = scrapper(a) ? "bigman" : n < 8 ? "fan" : n < 12 ? "lad" : n < 14 ? "oldboy" : n < 16 ? "lad" : "suit";
+      let body: Base = scrapper(a) ? "bigman" : n < 8 ? "fan" : n < 12 ? "lad" : n < 14 ? "oldboy" : n < 16 ? "lad" : "suit";
+      // (The story: nobody stood by him is him. One of the bomb's five was a fat bald man in a white shirt, and three
+      // more of them stood shoulder to shoulder with him at the hatch: "you cannot tell Grozz from the men around
+      // him". Critic, 10 Dec, round two. The fat bald body is his; a job's man or a man in white gets another.)
+      if (this.jobs && body === "fan") {
+        const c = rc.shirt, white = c === undefined || ((c >> 16) > 0xd0 && ((c >> 8) & 255) > 0xd0 && (c & 255) > 0xd0);
+        if (white || a.id.startsWith("job_")) body = n % 2 ? "lad" : "oldboy";
+      }
       if (body !== "fan" && this.bank.has(body)) return { base: body, rc: body === "lad" ? rc : { skin: rc.skin }, h: big };
     }
     return { base: "fan", rc, h: big };

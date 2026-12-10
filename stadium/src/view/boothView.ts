@@ -29,7 +29,10 @@ export class BoothView {
       prepare: (clips) => { if (this.where() !== "out") sc.audio.prepare(clips); },
       ready: (clip) => this.where() === "out" || sc.audio.has(clip),
     }, { seed: `booth:${Date.now()}`, recent: Array.isArray(recent) ? recent : [] });
-    this.off = w.bus.on(guarded("booth", (e) => this.booth.hear(e, w, now())));
+    // (The story's scenes show what Grozz caused, not the stretcher: "He's carried off past the dugout. His manager
+    // doesn't look up." was said over a man still lying in the centre circle, and its reply over empty grass.
+    // Critic, 10 Dec, round two.)
+    this.off = w.bus.on(guarded("booth", (e) => { if (e.type === "fb_injury" && w.state.stadium?.jobs?.id === "watch") return; this.booth.hear(e, w, now()); }));
   }
   stop(): void { this.off(); this.booth.hush(); }
   /** What has happened around the ground, as the booth's report keys (the same facts as the evening news). */

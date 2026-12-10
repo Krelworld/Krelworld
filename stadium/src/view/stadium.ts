@@ -4522,8 +4522,9 @@ export class StadiumScene extends Phaser.Scene {
     const gr = (this.ringG as unknown as Phaser.GameObjects.Graphics | null) ?? ui;
     if (pc && !pc.hiddenIn) {
       // (In fight mode the fist decides: the crosshair is on whoever the next press throws at, or nowhere.)
-      // (Nothing to aim at while he is only watching: a crosshair sat on a steward through the story's moment at the gate.)
-      const watching = document.body.classList.contains("jobwatch");
+      // (Nothing to aim at while he is only watching, and on a job only in a fight: a crosshair sat on a steward through the
+      // story's moment at the gate, and on Grozz himself at the turnstile with the ticket in his hand.)
+      const watching = document.body.classList.contains("jobwatch") || (!!this.jobs && (this.jobsView.paying || !this.hands.combat));
       const tgt = watching ? null : this.hands.combat ? this.hands.throwMark() : (pc.hand && hasProp(s.items[pc.hand], "throwable") || (pc.hand && defOf(s.items[pc.hand]).size === "small")) && (this.picked || this.fightOn()) ? throwTarget(this.w, pc, this.picked) : null;
       (this as any).throwAt = tgt;
       if (tgt) {

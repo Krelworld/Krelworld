@@ -78,7 +78,7 @@ import { installLure, stepLure } from "./lure";
 import { installGuide } from "./guide";
 import { stepStretchers } from "./stretchers";
 
-export interface Checkpoint { id: "arrival" | "admission" | "kickoff" | "halftime" | "job3" | "job4" | "job5"; label: string; tick: number; state: WorldState }
+export interface Checkpoint { id: "arrival" | "admission" | "kickoff" | "halftime" | "job2" | "job3" | "job4" | "job5"; label: string; tick: number; state: WorldState }
 
 export interface Game {
   w: World;

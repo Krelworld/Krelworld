@@ -125,7 +125,7 @@ export function startJobs(g: Game): void {
   }
   st.jobs = { id: "tea", since: s.tick, done: [], minder: minder.id, mark: mark.id, tally: { stamped: 0, blown: 0, killed: 0, fled: 0 } };
   // (The day's first checkpoint is the story's: a retry starts the job again, not the sandbox.)
-  saveCheckpoint(g, "arrival", "Arrival outside the ground");
+  saveCheckpoint(g, "arrival", `Job: ${JOB_LINE.tea}`);
   w.bus.emit({ type: "job_start", t: s.tick, job: "tea", line: JOB_LINE.tea });
 }
 
@@ -293,7 +293,8 @@ export function stepJobs(w: World, g?: Game): void {
   const bark = (a: Actor, k: string, text: string) => { j.barked ??= {}; if (j.barked[k]) return; j.barked[k] = tick; say(w, a, text, 3); };
   if (j.id === "tea") {
     // Done when England's pipe has it, by whatever hand.
-    if (spiked(w)[0]) { next(w, j, "in"); return; }
+    // (The second job has its own place to come back to: battered by the man with the money, he was sent to pour the tea again.)
+    if (spiked(w)[0]) { next(w, j, "in"); if (g) saveCheckpoint(g, "job2", `Job: ${JOB_LINE.in}`); return; }
     if (!up(w, s.actors[j.minder])) lookAway(w, j, pc);
     // (The job can always be done: a bag taken off him, sold, dropped down a drain or gone up his own nose is
     // another bag in his pocket once he is his own man again. Kev has plenty.)

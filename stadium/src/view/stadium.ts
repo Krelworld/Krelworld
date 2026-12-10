@@ -700,7 +700,8 @@ export class StadiumScene extends Phaser.Scene {
         const el = $("custody");
         el.className = "strip";
         el.innerHTML = `<b>HELD · CABIN</b><span class="cd"></span><button data-wait="1">Sit it out</button>`;
-        el.hidden = false; this.closeRing(); this.closeSheet(); $("roomCard").hidden = true;
+        // (The story: taken away is the job failed, and its card says so. No strip under it.)
+        el.hidden = !!this.jobs; this.closeRing(); this.closeSheet(); $("roomCard").hidden = true;
         el.querySelector("button")!.addEventListener("click", () => { this.setSpeed(6); this.audio.play("tap", 0.5); });
         // (While the grab is shown, its own dip at the end covers the move: one dip, not two.)
         if (!this.finale.playing) { const f = $("fade"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500); this.roomSnap = true; }
@@ -1318,7 +1319,7 @@ export class StadiumScene extends Phaser.Scene {
         this.fight = { id: g.id, until: now + 4000 };
         a.play("alert_sting", 0.7, { minGap: 15 });
         this.popup(g.x, g.y, "!", "#ff3b3b");
-        if (this.reflexUses <= 2) this.hint(`${personName(g)} saw that. Flatten him before he gets on the radio, or leg it.`);
+        if (this.reflexUses <= 2 && !this.jobs) this.hint(`${personName(g)} saw that. Flatten him before he gets on the radio, or leg it.`);
         break;
       }
       case "radio_stopped": if (s.actors[e.by]) this.popup(s.actors[e.by].x, s.actors[e.by].y, "NO BACKUP", "#7dffa8"); break;
@@ -1836,8 +1837,10 @@ export class StadiumScene extends Phaser.Scene {
       if (j) {
         this.headStep = nextStep(this.w);
         // (Wanted: stars, GTA's, for how hard they are looking. security.ts heatMode: caution, evasion, alert.)
-        const heat = Math.max(0, Math.min(3, (st.flags.heatMode ?? 0) - 1)), stars = heat ? `<i class="stars">${"★".repeat(heat)}${"☆".repeat(3 - heat)}</i>` : "";
-        const line = JOB_LINE[j.id], html = line ? `<b><u class="now">${esc(line)}</u>${stars}</b>` : "";
+        // (They sit by his money, not on the job's line: the line goes away in a fight, which is when he is wanted. Film, 10 Dec.)
+        const heat = st.custody || st.ending ? 0 : Math.max(0, Math.min(3, (st.flags.heatMode ?? 0) - 1)), stars = heat ? "★".repeat(heat) + "☆".repeat(3 - heat) : "";
+        const se = $("jobStars"); if (se.textContent !== stars) se.textContent = stars; if (se.hidden !== !heat) se.hidden = !heat;
+        const line = JOB_LINE[j.id], html = line ? `<b><u class="now">${esc(line)}</u></b>` : "";
         if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
         el.classList.remove("big", "folded"); el.classList.add("job");
         el.hidden = !line || this.jobsView.busy || this.sceneOn || !!st.custody || !!st.recover;
@@ -7509,11 +7512,12 @@ export class StadiumScene extends Phaser.Scene {
     // clocked you; they're after you; they've lost sight of you and you need to stay hidden. The words
     // for how bad it is only come up when it's serious.
     void caution;
-    const text = mode === 4 ? "Wanted" : mode === 3 ? `Hide ${Math.ceil(evade)}` : mode >= 1 ? "Seen" : "";
+    // (The story: the stars by his money say it. No word under the radar.)
+    const text = this.jobs ? "" : mode === 4 ? "Wanted" : mode === 3 ? `Hide ${Math.ceil(evade)}` : mode >= 1 ? "Seen" : "";
     if (lbl.textContent !== text) lbl.textContent = text;
     const cls = mode === 4 ? "alert" : mode === 3 ? "evasion" : mode >= 1 ? "caution" : "";
     if (lbl.className !== cls) lbl.className = cls;
-    const stars = heat >= 4 ? `<b class="lv4">${heat >= 5 ? "Armed police" : "Major incident"}</b>` : "";
+    const stars = heat >= 4 && !this.jobs ? `<b class="lv4">${heat >= 5 ? "Armed police" : "Major incident"}</b>` : "";
     if (this.starsHtml !== stars) { this.starsHtml = stars; $("stars").innerHTML = stars; }
     // Like GTA's: no stars on screen until you're wanted.
     const hb = $("heat"); if (hb.hidden !== (!heat && !text)) hb.hidden = !heat && !text;
@@ -9303,7 +9307,7 @@ export class StadiumScene extends Phaser.Scene {
         if (d.ph === "ref") { this.openRefBribe(); return; }
         void this.placeCall(d.ph); return;
       }
-      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); if (this.jobs) this.jobsView.again(); this.hl.dropAfter(this.s.tick); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.hideDead(); this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
+      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); if (this.jobs) this.jobsView.again(); this.hl.dropAfter(this.s.tick); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.hideDead(); this.setSpeed(1); if (!this.jobs) this.hint("Back to the checkpoint."); this.setZoom(); return; }
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }

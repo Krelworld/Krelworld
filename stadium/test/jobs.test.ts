@@ -70,6 +70,8 @@ test("job 1: the minder starts it, then the bag goes in with one press; job 2: a
   assert.ok(r.ok, r.reason ?? "");
   for (let i = 0; i < 12; i++) stepGame(g);
   assert.equal(j.id, "in"); assert.deepEqual(j.done, ["tea"]);
+  assert.equal(g.checkpoints.at(-1)!.id, "job2", "battered on the second job, it is the second job again");
+  assert.equal(g.checkpoints.at(-1)!.state.stadium!.jobs!.id, "in"); assert.equal(g.checkpoints.at(-1)!.label, `Job: ${JOB_LINE.in}`);
   assert.ok(seen.some((e) => e.type === "job_done" && e.job === "tea") && seen.some((e) => e.type === "job_start" && e.job === "in"));
   // Job 2: short of the ticket, the marker is the man with the money; with it, Del; with a ticket, the turnstile.
   assert.equal(nextStep(w)!.id, "mark"); assert.equal(nextStep(w)!.text, JOB_LINE.in);

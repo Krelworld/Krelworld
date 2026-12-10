@@ -13,7 +13,7 @@
   {
    "do": "eval",
    "ms": 200,
-   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' stars=['+(vis('jobStars')?document.getElementById('jobStars').textContent:'')+'] strip='+vis('custody')+' hint=['+(vis('hint')?document.getElementById('hint').textContent:'')+']'+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
   },
   {
    "do": "shot",
@@ -36,7 +36,7 @@
   {
    "do": "eval",
    "ms": 200,
-   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' stars=['+(vis('jobStars')?document.getElementById('jobStars').textContent:'')+'] strip='+vis('custody')+' hint=['+(vis('hint')?document.getElementById('hint').textContent:'')+']'+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
   },
   {
    "do": "shot",
@@ -53,7 +53,7 @@
   {
    "do": "eval",
    "ms": 200,
-   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' stars=['+(vis('jobStars')?document.getElementById('jobStars').textContent:'')+'] strip='+vis('custody')+' hint=['+(vis('hint')?document.getElementById('hint').textContent:'')+']'+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
   },
   {
    "do": "shot",
@@ -66,7 +66,7 @@
   {
    "do": "eval",
    "ms": 200,
-   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
+   "js": "const j=sc.jobs;const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};return 'job='+(j?j.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] dead=['+(vis('dead')?document.getElementById('deadWord').textContent+': '+[...document.querySelectorAll('#deadWays button')].map(b=>b.textContent).join(' / '):'')+'] heat='+(sc.s.stadium.flags.heatMode||0)+' stars=['+(vis('jobStars')?document.getElementById('jobStars').textContent:'')+'] strip='+vis('custody')+' hint=['+(vis('hint')?document.getElementById('hint').textContent:'')+']'+' retries='+sc.jobsView.retries+' ending='+(sc.s.stadium.ending?sc.s.stadium.ending.kind:'none')"
   },
   {
    "do": "shot",

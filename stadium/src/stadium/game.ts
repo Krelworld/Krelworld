@@ -685,7 +685,9 @@ export function loadCheckpoint(g: Game, id: Checkpoint["id"]): void {
   g.w.state.rng.match = seedRng(`${Date.now()}:${Math.random()}`);
   // (A save from an older build: whatever the game no longer has goes.)
   forgetRetiredBalls(g.w); forgetUnknownItems(g.w.state);
-  const order: Checkpoint["id"][] = ["arrival", "admission", "kickoff", "job3", "halftime", "job4", "job5"];
+  // (The story's second job was missing from this list: battered on it twice, the second card had no way back to
+  // the job, only "Restart the tournament". Found reading the code, 10 Dec.)
+  const order: Checkpoint["id"][] = ["arrival", "job2", "admission", "kickoff", "job3", "halftime", "job4", "job5"];
   const keep = new Set(order.slice(0, order.indexOf(id) + 1));
   g.checkpoints = g.checkpoints.filter((c) => keep.has(c.id));
 }

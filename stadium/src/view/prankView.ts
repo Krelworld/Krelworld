@@ -151,7 +151,8 @@ export function drawPranks(h: PrankHost): void {
 
   // One ring at a time (the noise complaint stands): the nearest ready one of a kind he's not tried, till he's tried two kinds.
   let ringed = "", rd = 9;
-  if (!known && pc && !pc.hiddenIn) for (const id of PRANK_IDS) {
+  // (Not in the story: nothing yellow there but the job's marker. The police horse still had its ring. Film 16, 10 Dec.)
+  if (!known && pc && !pc.hiddenIn && !st.jobs) for (const id of PRANK_IDS) {
     if (h.rules.has(`rig_${kindOf(id)}`) || !RIGS[id]) continue;
     const at = RIGS[id].at(), d = Math.hypot(at.x - pc.x, at.y - pc.y);
     if (d < rd && rigReady(h.w, id)) { rd = d; ringed = id; }
@@ -347,7 +348,7 @@ export function drawPranks(h: PrankHost): void {
       }
     }
     // "This does something": a glint on it, and, the first couple of times, a gold ring on the ground round the nearest one.
-    if (ready && near) {
+    if (ready && near && !st.jobs) {
       const k = 5 + pulse * 4;
       fxp.at(at.x, at.y, 0.16).line(gx - k, gup, gx + k, gup, 2.6, INK, 0.5).line(gx, gup - k, gx, gup + k, 2.6, INK, 0.5)
         .line(gx - k, gup, gx + k, gup, 1.4, GOLD, 0.9).line(gx, gup - k, gx, gup + k, 1.4, GOLD, 0.9).dot(gx, gup, 2, 0xfff6d0, 0.95);

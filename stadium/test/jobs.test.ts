@@ -7,7 +7,7 @@ import { dispatch } from "../src/core/verbs";
 import { ITEM_DEFS, spawnItem } from "../src/core/items";
 import { incapacitated } from "../src/stadium/combat";
 import { options, primary } from "../src/stadium/context";
-import { createGame, stepGame } from "../src/stadium/game";
+import { createGame, loadCheckpoint, saveCheckpoint, stepGame } from "../src/stadium/game";
 import { nextStep } from "../src/stadium/guide";
 import { HATCH, JOB_LINE, JOB_MONEY, JOBS, jobsOf, minded, startJobs } from "../src/stadium/jobs";
 import { kill } from "../src/stadium/knife";
@@ -127,6 +127,12 @@ test("the whole story: five jobs, the match waits for each, the score follows th
   assert.deepEqual(beats(), ["punch", "stamp"]);
   // Job 3: Portugal's firm at the hatch start it; with them down, one press.
   assert.equal(nextStep(w)!.id, "firm"); assert.equal(nextStep(w)!.text, JOB_LINE.bomb);
+  // Tried again, it starts beside them: the walk from his seat is not the job.
+  { const cp = () => g.checkpoints.find((c) => c.id === "job3")!.state, at = (st0: typeof s) => st0.actors[st0.stadium!.pc];
+    assert.ok(at(cp()).seated, "given in his seat");
+    const f0 = s.actors[j.firm![0]]; stand(f0.x - 5, f0.y); run(0.3);
+    assert.ok(!at(cp()).seated && Math.hypot(at(cp()).x - f0.x, at(cp()).y - f0.y) < 7, "the retry point has moved up to the hatch");
+    assert.ok(!j.firm!.some((id) => !!cp().actors[id].npc!.fight), "and nobody has swung yet"); }
   stand(HATCH.x - 2.2, HATCH.y + 0.4); run(8);
   assert.ok(j.firm!.some((id) => (s.actors[id].npc!.fight as { on: string } | undefined)?.on === pc.id), "one of the firm squares up to him");
   assert.equal(j.firm!.filter((id) => !!s.actors[id].npc!.fight).length, 1, "one at a time");
@@ -253,4 +259,15 @@ test("the law gives a job's fight room: a copper stood by the job's man walks of
   const d = Math.hypot(cop.x - md.x, cop.y - md.y);
   assert.ok(d > 5, `he has gone off out of it (${d.toFixed(1)} m, a ${cop.npc!.job})`);
   assert.equal(cop.npc!.mode, "routine", "and he is still only on his rounds");
+});
+
+test("battered twice on the same job, the job is still there to try again", () => {
+  setPace({ kickoffAt: KICKOFF_AT, calm: true, soft: true });
+  const g = createGame("jobs-twice");
+  startJobs(g);
+  for (const id of ["job2", "job3", "job4", "job5"] as const) saveCheckpoint(g, id, `Job: ${id}`);
+  for (const id of ["job5", "job4", "job3", "job2", "arrival"] as const) {
+    loadCheckpoint(g, id); loadCheckpoint(g, id);
+    assert.equal(g.checkpoints.at(-1)?.id, id, `${id} is still the one to go back to`);
+  }
 });

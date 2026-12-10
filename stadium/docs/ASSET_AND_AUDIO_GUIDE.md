@@ -78,6 +78,7 @@ tackling and celebrating; a horse; one building with interior; one animated mach
 - **The coach's later lines (3 Dec, unheard):** `op_c_k14` to `op_c_k17`, `op_c_g9`, `op_c_g10` (44.1 kHz mono, 96 kbps, levelled to the
   scene's first set), made by `tools/coach_lines.py`: Kev "Eastend Steve", Grozz "KD GROZZ", the newer model with a short direction in
   brackets (a long one gets read out), each take read back by speech-to-text. To add a line: the script's table, `LINES` and `coach()` in `opening.ts`.
+- **Kev giving the story's jobs (10 Dec, unheard):** `v_job_tea`, `v_job_in`, `v_job_bomb`, `v_job_ref`, `v_job_arm` (44.1 kHz mono), one per line of `jobs.ts JOB_LINE`, made by `tools/job_lines.py`: Kev "Eastend Steve" with a short direction in brackets, each take read back by speech-to-text. Played with his card (`jobsView.ts`, `say: v_job_<id>`); his face on the card is `scenes/codec_kev.png`. A new job needs a line in the script's table and in `JOB_LINE`.
 - **The idea chimes (3 Dec, unheard):** `idea_1` to `idea_6` (44.1 kHz mono, 96 kbps, 1.0 to 1.4 s, mean level about -20 dB), ElevenLabs sound
   effects (`POST /v1/sound-generation`, 1.6 s, prompt influence 0.55: "Very short retro video game notification stinger, 8-bit chiptune, Famicom
   sound chip, microtonal Japanese scale, dry, no drums, no voice, no reverb" and a figure each: a koto-like pluck, an in-sen arpeggio, a

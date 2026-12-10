@@ -74,6 +74,8 @@ export interface JobsState {
   firm?: Id[]; refs?: Id[]; hammer?: Id;
   /** When one of the job's men last had a go at him. */
   fightAt?: number;
+  /** This job's retry point has been moved up to its men (nearSave): once a job. */
+  nearSaved?: boolean;
   /** Bystanders the story has given a line (the screen shows what they say: stadium.ts). */
   said?: Id[];
   /** What he had in his hand when the referee went down ("YOUR HAMMER", or his fists). */
@@ -215,7 +217,7 @@ function watch(w: World, j: JobsState, act: number): void {
 function give(w: World, g: Game | undefined, j: JobsState, id: JobId): void {
   const s = w.state, st = s.stadium!, tick = s.tick, m = s.match, pc = s.actors[st.pc];
   const act = j.act;
-  j.id = id; j.since = tick; j.act = undefined; j.step = undefined; j.bars = false; j.cap = ""; j.tail = false; j.skip = false; j.allow = []; j.force = undefined; j.fightAt = undefined;
+  j.id = id; j.since = tick; j.act = undefined; j.step = undefined; j.bars = false; j.cap = ""; j.tail = false; j.skip = false; j.allow = []; j.force = undefined; j.fightAt = undefined; j.nearSaved = false;
   if (m && act && SCORE[act] && id !== "over") { m.score[0] = SCORE[act][0]; m.score[1] = SCORE[act][1]; m.goalFor = -1; }
   if (id === "bomb") {
     // Portugal's firm have the bit of concourse the hatch is on. They start it.
@@ -246,7 +248,7 @@ function give(w: World, g: Game | undefined, j: JobsState, id: JobId): void {
 
 function next(w: World, j: JobsState, id: JobId): void {
   const tick = w.state.tick, was = j.id;
-  j.done.push(was); j.id = id; j.since = tick;
+  j.done.push(was); j.id = id; j.since = tick; j.nearSaved = false;
   if (id === "in" && j.mark) w.state.stadium!.flags[`fair_${j.mark}`] = 1;
   // (A job starts on a whole man: two fights in, the second job was begun "nearly dead", sent off after a pie.)
   delete w.state.stadium!.health;
@@ -298,6 +300,23 @@ function giveRoom(w: World, j: JobsState, pc: Actor): void {
   }
 }
 
+/** A job tried again starts beside its men, not where Kev gave it: the walk is not the job (OPTIONS section 5,
+ *  "retried at a checkpoint with the walk skipped"). The first time he comes up to them whole, unhurt, unwanted and
+ *  with nobody swinging yet, the job's checkpoint is saved again from there. (Battered by the three at the hatch on
+ *  film 15, he was back in his seat with the stairs to do again.) */
+const CP: Partial<Record<JobId, "arrival" | "job2" | "job3" | "job4" | "job5">> = { tea: "arrival", in: "job2", bomb: "job3", ref: "job4", arm: "job5" };
+function nearSave(w: World, g: Game | undefined, j: JobsState, pc: Actor): void {
+  const s = w.state, st = s.stadium!, cp = CP[j.id];
+  if (!g || !cp || j.nearSaved || s.tick < j.since + 60 * 4) return;
+  const ids = j.id === "tea" ? [j.minder] : j.id === "in" ? [j.mark] : j.id === "bomb" ? j.firm ?? [] : j.id === "ref" ? j.refs ?? [] : [j.hammer];
+  const men = ids.map((id) => (id ? s.actors[id] : undefined)).filter((a): a is Actor => !!a && up(w, a));
+  if (!men.length || men.some((a) => a.npc?.fight)) return;
+  const near = Math.min(...men.map((a) => gap(a, pc)));
+  if (near > 6.5 || near < 3.2 || pc.seated || pc.heldBy || pc.hiddenIn || st.custody || st.wanted.length || st.health !== undefined || st.ending) return;
+  j.nearSaved = true;
+  saveCheckpoint(g, cp, `Job: ${JOB_LINE[j.id]}`);
+}
+
 /** The job's men: whoever of them is nearest says his piece as Grozz comes up, then starts it; and when he is down,
  *  the next one does. One at a time: it is a fight, not a kicking. */
 function brawl(w: World, j: JobsState, men: Actor[], key: string, lines: string[], pc: Actor): void {
@@ -333,6 +352,7 @@ export function stepJobs(w: World, g?: Game): void {
   }
   const bark = (a: Actor, k: string, text: string) => { j.barked ??= {}; if (j.barked[k]) return; j.barked[k] = tick; say(w, a, text, 3); };
   giveRoom(w, j, pc);
+  nearSave(w, g, j, pc);
   if (j.id === "tea") {
     // Done when England's pipe has it, by whatever hand.
     // (The second job has its own place to come back to: battered by the man with the money, he was sent to pour the tea again.)
@@ -448,7 +468,8 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
       if (j.step === "ours") {
         if (j.skip) { m.score[0] = Math.max(m.score[0], 1); }
         if (m.score[0] >= 1) { minute(m, 21); m.goalFor = -1; j.cap = `YOUR POWDER. ${scoreOf(m)}`; to("out"); return; }
-        walkIn(w, j, 0);
+        // (England's goals come in seconds in every act: this pay-off ran 39 s on film 17, the last one 34.)
+        walkIn(w, j, 0, true);
         return;
       }
       if (j.step === "out") { hold(m); if (age > 3 || j.skip) { settle(w, m, 1); give(w, g, j, "bomb"); } }
@@ -472,7 +493,9 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
       if (j.step === "ours") {
         if (j.skip) m.score[0] = Math.max(m.score[0], 2);
         if (m.score[0] >= 2) { minute(m, 44); m.goalFor = -1; to("out"); return; }
-        walkIn(w, j, 0);
+        // (In seconds, as theirs was: twenty-one of them between the blast and the goal made this the longest pay-off
+        // of the five, 36 s on film 16.)
+        walkIn(w, j, 0, true);
         return;
       }
       if (j.step === "out") {
@@ -552,7 +575,7 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         if (x && !x.cur) x.next = Math.min(x.next, tick + 60);
         // Into the empty net, to four. (Their keeper has gone by the time the first is walked in.)
         if (x?.did.includes("flee") || x?.cur === "flee" || age > 12) {
-          if (m.score[0] < 4) { minute(m, 66 + m.score[0] * 3); walkIn(w, j, 0); } else { m.goalFor = -1; minute(m, 78); }
+          if (m.score[0] < 4) { minute(m, 66 + m.score[0] * 3); walkIn(w, j, 0, true); } else { m.goalFor = -1; minute(m, 78); }
         }
       }
       return;

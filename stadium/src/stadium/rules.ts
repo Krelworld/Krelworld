@@ -687,6 +687,8 @@ export function installReactions(w: World): void {
         const killed = e.type === "killed", who = (v.name ?? "him").split(" ").pop()!;
         const LINES_KILL = v.fb ? [`He's killed ${who}! Gaffer! He's killed ${who}!`, `That's ${who}. That's ${who}'s insides.`, `Lads. Lads. ${who}'s dead. He's actually dead.`] : v.off ? ["He's done the referee. He's done the fucking referee.", "That's an official, that. That's a ban."] : ["There's a fat bloke killing people. In here.", "Get security. Get anyone."];
         const LINES_HIT = ["Oi! Who let him in?", "Security! There's a fan in here!", "Get off him, you fat prick!", "Not the legs! He's worth sixty million!"];
+        // (An official does not price a player: "Not the legs! He's worth sixty million!" came from the referee. Critic, 10 Dec.)
+        const LINES_OFF = ["Oi! Who let him in?", "Security! There's a fan in here!", "That's assault, that. I'm writing that down."];
         near.forEach((a, i) => {
           // Away from it, to somewhere he can actually get to (in a dressing room "thirteen metres that way" is
           // through a wall): the furthest of a few places that has a way to it; failing all, the corner he is in.
@@ -704,7 +706,7 @@ export function installReactions(w: World): void {
           const was = a.npc!.scared, from = was && was.until > s.tick ? was.from : s.tick + 28 + i * 6;
           a.npc!.scared = { until: s.tick + 60 * (killed ? 22 : 7), x: to.x, y: to.y, kill: killed, from, home: a.npc!.scared?.home ?? (a.fb && a.fb.status !== "playing" ? { x: a.x, y: a.y } : undefined) };
           a.facing = Math.atan2(v.y - a.y, v.x - a.x);
-          if (!said && !a.npc!.bubble) { said = true; const pool = killed ? LINES_KILL : LINES_HIT; say(w, a, pool[(s.tick + i) % pool.length], 4); a.npc!.told = s.tick + 60 * 4; }
+          if (!said && !a.npc!.bubble) { said = true; const pool = killed ? LINES_KILL : a.npc!.job === "official" ? LINES_OFF : LINES_HIT; say(w, a, pool[(s.tick + i) % pool.length], 4); a.npc!.told = s.tick + 60 * 4; }
         });
       }
     }

@@ -31,7 +31,7 @@ import { incapacitated, pickFight } from "./combat";
 import { promoteAssistant } from "./fstates";
 import { isSecurity } from "./security";
 import { say, spawnStaff } from "./npc";
-import { BALLWORKS, SPOTS, VENUE } from "./layout";
+import { areaAt, BALLWORKS, SPOTS, VENUE } from "./layout";
 import { englandArmed, spiked, TICKET } from "./missions";
 import { blowEarly, type Beat } from "./script";
 import { plantSpots } from "./scheme_special";
@@ -266,6 +266,31 @@ function lookAway(w: World, j: JobsState, pc: Actor): void {
   a.facing = Math.atan2(a.y - pc.y, a.x - pc.x); a.vx = a.vy = 0; if (a.npc) { a.npc.staged = Math.max(a.npc.staged ?? 0, s.tick + 60 * 6); a.npc.goal = null; a.npc.path = []; }
 }
 
+/** The law gives a job's fight room: a copper or a steward on his rounds who is stood within a few paces of the
+ *  job's men walks off out of it, and stays off while Grozz is there (through the fight, and the going through of
+ *  pockets after). Critic, 10 Dec, twice: "police and stewards stand inside the fights and do nothing"; a riot
+ *  policeman touched his shoulder while he stamped a man to death, and one punch on that policeman was the cabin. */
+function giveRoom(w: World, j: JobsState, pc: Actor): void {
+  const s = w.state, tick = s.tick;
+  if (tick % 20 !== 7 || j.id === "watch" || j.id === "over") return;
+  const men = [j.minder, j.mark, ...(j.firm ?? []), ...(j.refs ?? []), j.hammer].map((id) => (id ? s.actors[id] : undefined)).filter((a): a is Actor => !!a && !a.hiddenIn);
+  const c = men.sort((p, q) => gap(p, pc) - gap(q, pc))[0];
+  if (!c || gap(c, pc) > 10) return;
+  j.barked ??= {};
+  for (const a of Object.values(s.actors)) {
+    if (!a.npc || !isSecurity(a) || !up(w, a) || a.npc.mode !== "routine" || a.heldBy || a.hiddenIn) continue;
+    const d = gap(a, c), k = `room_${a.id}`;
+    if (d > 7 || (j.barked[k] && tick < j.barked[k] + 60 * 6)) continue;
+    // Straight away from it if that is still the same sort of ground (not through the bar or a wall), else round a bit.
+    const away = d > 0.3 ? Math.atan2(a.y - c.y, a.x - c.x) : Math.atan2(c.y - pc.y, c.x - pc.x), here = areaAt(a.x, a.y).id;
+    let to: { x: number; y: number } | null = null;
+    for (const r of [11, 9]) { for (const o of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) { const x = c.x + Math.cos(away + o) * r, y = c.y + Math.sin(away + o) * r; if (areaAt(x, y).id === here && gap({ x, y } as Actor, pc) > 7) { to = { x, y }; break; } } if (to) break; }
+    j.barked[k] = tick;
+    if (!to) { a.facing = away; continue; }
+    a.npc.plan = [{ k: "go", x: to.x, y: to.y }, { k: "wait", s: 14 }]; a.npc.goal = null; a.npc.path = [];
+  }
+}
+
 /** The job's men: whoever of them is nearest says his piece as Grozz comes up, then starts it; and when he is down,
  *  the next one does. One at a time: it is a fight, not a kicking. */
 function brawl(w: World, j: JobsState, men: Actor[], key: string, lines: string[], pc: Actor): void {
@@ -300,6 +325,7 @@ export function stepJobs(w: World, g?: Game): void {
     if (a.npc) { a.npc.plan = []; a.npc.goal = null; a.npc.fight = undefined; a.npc.retaliateAt = 0; a.npc.bubble = null; }
   }
   const bark = (a: Actor, k: string, text: string) => { j.barked ??= {}; if (j.barked[k]) return; j.barked[k] = tick; say(w, a, text, 3); };
+  giveRoom(w, j, pc);
   if (j.id === "tea") {
     // Done when England's pipe has it, by whatever hand.
     // (The second job has its own place to come back to: battered by the man with the money, he was sent to pour the tea again.)
@@ -456,12 +482,12 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
       j.cap = j.refWith ? `YOUR ${j.refWith.toUpperCase()}` : "YOUR FISTS";
       if (j.step === "cut") {
         if (m.phase === "break") m.phaseUntil = Math.max(m.phaseUntil, tick + 60 * 8);
-        if (age < 2.5) return;
+        if (age < 1.5) return;
         // The officials go back to work (whoever of them can): out with the two sides, and one of them is the referee now.
         for (const id of j.refs ?? []) { const a = s.actors[id]; if (a?.npc) { a.npc.staged = 0; if (up(w, a) && a.id !== j.refs![0]) { a.x = (a.off?.line ?? 0) * 3; a.y = -18; a.vx = a.vy = 0; } } }
         if (m.officials.referee === j.refs?.[0]) promoteAssistant(w);
         const r = s.actors[m.officials.referee]; if (r && up(w, r)) { r.x = 0; r.y = -17; }
-        if (m.phase === "break") m.phaseUntil = tick + 60 * 2;
+        if (m.phase === "break") m.phaseUntil = tick + 60;
         to("second");
         return;
       }

@@ -133,7 +133,9 @@ export class Hands {
     if (w && LOBBED.has(held!.def) && this.lobs(t)) return `${held!.def === "brick" ? "Brick" : "Glass"} ${short(personName(t))}`;
     const fl = this.floorMove(t);
     if (fl) return fl === "snaparm" ? `Snap ${short(personName(t))}'s arm` : fl === "snapleg" ? `Snap ${short(personName(t))}'s leg` : `Stamp on ${short(personName(t))}`;
-    return `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Hit"} ${short(personName(t))}`;
+    // ("Hit referee": every other man on the button has a name. Critic, 10 Dec.)
+    const nm = short(personName(t));
+    return `${w ? (hasProp(held!, "sharp") ? "Stab" : "Hit") : "Hit"} ${/^[a-z]/.test(nm) ? "the " : ""}${nm}`;
   }
 
   /** A man on the floor within a stride who still has something to break or pull off. */

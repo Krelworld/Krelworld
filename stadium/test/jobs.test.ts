@@ -13,6 +13,7 @@ import { HATCH, JOB_LINE, JOB_MONEY, JOBS, jobsOf, minded, startJobs } from "../
 import { kill } from "../src/stadium/knife";
 import { KICKOFF_AT, setPace, SPOTS } from "../src/stadium/layout";
 import { plantSpots } from "../src/stadium/scheme_special";
+import { isSecurity } from "../src/stadium/security";
 import { whatItDoes } from "../src/stadium/outcomes";
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
@@ -236,4 +237,20 @@ test("taken away by a steward in the story: the job has failed and the card come
   w.bus.emit({ type: "custody", t: s.tick, who: st.pc, until: s.tick + 60, taken: [] });
   const end = (st as { ending?: { kind: string; text: string } }).ending;
   assert.equal(end?.kind, "arrested"); assert.match(end!.text, /cabin/);
+});
+
+test("the law gives a job's fight room: a copper stood by the job's man walks off out of it", () => {
+  setPace({ kickoffAt: KICKOFF_AT, calm: true, soft: true });
+  const g = createGame("jobs-room"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
+  startJobs(g);
+  const j = jobsOf(w)!, md = s.actors[j.minder];
+  const cop = Object.values(s.actors).filter((a) => !!a.npc && isSecurity(a) && a.npc.mode === "routine" && !a.dead)
+    .sort((p, q) => Math.hypot(p.x - md.x, p.y - md.y) - Math.hypot(q.x - md.x, q.y - md.y))[0];
+  assert.ok(cop, "there is a copper or a steward about");
+  cop.x = md.x + 1.6; cop.y = md.y + 0.4; cop.npc!.plan = []; cop.npc!.goal = null; cop.npc!.path = [];
+  pc.x = md.x - 4; pc.y = md.y;
+  for (let i = 0; i < 60 * 12; i++) { stepGame(g); pc.x = md.x - 4; pc.y = md.y; }
+  const d = Math.hypot(cop.x - md.x, cop.y - md.y);
+  assert.ok(d > 5, `he has gone off out of it (${d.toFixed(1)} m, a ${cop.npc!.job})`);
+  assert.equal(cop.npc!.mode, "routine", "and he is still only on his rounds");
 });

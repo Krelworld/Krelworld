@@ -378,7 +378,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   // lying about stay under "...". Critic, 9 Dec: "Pick up" was the biggest button on the first screen, "Talk" on the man to hit.)
   if (pc.id === s.stadium!.pc && s.stadium!.jobs) for (const o of out) if (o.priority > 0 && o.priority < 120 && /^(Talk to|Pick up|Pickpocket|Leer at|Offer|Pay |Buy .+'s ticket|Hand |Lean on|Chat up|Sup your|Pull |Put |Slip the|Tip off|Use the|Give|Ask|Tell|Sit down|Wear .+ face|Become |Cut off |Take (?!down))/.test(o.label)) o.priority = 0;
   // (Nor the forecourt's toys, nor his ticket once he is in: "Kebab for the horse" on the first job, "Show ticket" all through the third. Critic, 10 Dec.)
-  if (pc.id === s.stadium!.pc && s.stadium!.jobs) for (const o of out) if (o.priority > 0 && o.priority < 120 && (o.action?.verb === "rig" || (o.action?.verb === "show" && s.stadium!.jobs.id !== "in") || o.action?.verb === "kick")) o.priority = 0;
+  if (pc.id === s.stadium!.pc && s.stadium!.jobs) for (const o of out) if (o.priority > 0 && o.priority < 120 && (o.action?.verb === "rig" || (o.action?.verb === "show" && s.stadium!.jobs.id !== "in") || o.action?.verb === "kick" || (o.sheet?.kind === "shop" && s.stadium!.jobs.id !== "in"))) o.priority = 0;
   out.sort((p, q) => q.priority - p.priority);
   return out;
 }

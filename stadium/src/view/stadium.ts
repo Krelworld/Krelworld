@@ -1414,7 +1414,7 @@ export class StadiumScene extends Phaser.Scene {
           // The sheet says what he did get: a note over the top of it was two pieces of writing.)
           const took = bits.length ? `Took ${bits.join(", ")}.` : "";
           if ((e.left as string[] | undefined)?.length) setTimeout(() => { if (!this.sheetKind && !this.s.stadium!.ending) this.openLoot(e.who, took); }, 500);
-          else this.hint(took || "Nothing on him.");
+          else if (!this.jobs) this.hint(took || "Nothing on him.");
         }
         break;
       }
@@ -4578,6 +4578,12 @@ export class StadiumScene extends Phaser.Scene {
           };
           arrow(2, 0x0b0d10); arrow(0, 0xf2c94c);
         }
+        // (Up in the seats his ring on the ground is behind three rows of heads: one round the man himself, so a job
+        // given there starts with "that one is me". Critic, 10 Dec, round two.)
+        if (this.jobs && this.stage && this.liftOf(pc) > 0.05 && !over && !this.sceneOn && !this.hands?.combat && !document.body.classList.contains("jobwatch")) {
+          const rv = (1.45 * DPR) / this.cameras.main.zoom, rx = P.sx(pc.x, pc.y), ry = P.sy(pc.x, pc.y) - this.liftOf(pc) * P.S - 0.85 * P.KZ * P.S;
+          ui.lineStyle(4.5 * rv, 0x0b0d10, 0.8).strokeEllipse(rx, ry, P.S * 1.5, P.S * 2.3); ui.lineStyle(2.5 * rv, 0xffffff, 0.95).strokeEllipse(rx, ry, P.S * 1.5, P.S * 2.3);
+        }
         // (The story's one marker, on the thing itself: a yellow chevron over it, bobbing. jobs.ts.)
         if (tgt && this.jobs && !this.hands?.combat && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 2.4) {
           // (On a person it sits on his head, where he is this frame: it floated between two men. Critic, 10 Dec.)
@@ -4586,11 +4592,13 @@ export class StadiumScene extends Phaser.Scene {
           const chev = (g: number, col: number) => ui.fillStyle(col, 1).fillTriangle(mx0 - (9 + g) * v, my0 - (11 + g) * v, mx0 + (9 + g) * v, my0 - (11 + g) * v, mx0, my0 + (3 + g * 1.6) * v);
           // (Off the screen, the same yellow marker at the edge of it, pointing the way: out of his seat for the third job
           // the only pointer was a twenty-pixel arrow at his feet, lost among heads. Critic, 10 Dec.)
-          const wv = this.cameras.main.worldView, pd = 34 * v, pdT = 96 * v, pdB = 112 * v;
-          if (mx0 > wv.x + pd * 0.5 && mx0 < wv.right - pd * 0.5 && my0 > wv.y + pdT * 0.6 && my0 < wv.bottom - pdB * 0.6) { chev(2.5, 0x0b0d10); chev(0, 0xf2c94c); }
+          // (And clear of what is drawn over the picture: at the bottom corners it sat under the pocket's icon and the
+          // fist, "a sliver hidden behind the item icon". Critic, 10 Dec, round two.)
+          const wv = this.cameras.main.worldView, pd = 34 * v, pdT = 96 * v, pdB = 172 * v;
+          if (mx0 > wv.x + pd * 0.5 && mx0 < wv.right - pd * 0.5 && my0 > wv.y + pdT * 0.6 && my0 < wv.bottom - 112 * v * 0.6) { chev(2.5, 0x0b0d10); chev(0, 0xf2c94c); }
           else {
             const ex = Phaser.Math.Clamp(mx0, wv.x + pd, wv.right - pd), ey = Phaser.Math.Clamp(my0, wv.y + pdT, wv.bottom - pdB), ang = Math.atan2(my0 - ey, mx0 - ex);
-            const r = 15 * v, nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 4 * v, cx = ex + Math.cos(ang) * nud, cy = ey + Math.sin(ang) * nud;
+            const r = 19 * v, nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 5 * v, cx = ex + Math.cos(ang) * nud, cy = ey + Math.sin(ang) * nud;
             const tri = (g: number, col: number) => { const q = [0, 2.35, -2.35].map((o, i) => ({ x: cx + Math.cos(ang + o) * (i ? r + g : (r + g) * 1.45), y: cy + Math.sin(ang + o) * (i ? r + g : (r + g) * 1.45) })); ui.fillStyle(col, 1).fillTriangle(q[0].x, q[0].y, q[1].x, q[1].y, q[2].x, q[2].y); };
             tri(4 * v, 0x0b0d10); tri(0, 0xf2c94c);
           }
@@ -4603,7 +4611,8 @@ export class StadiumScene extends Phaser.Scene {
         const pulse = 0.6 + 0.4 * Math.sin(tick * 0.18);
         // (A dark line under the red one, so it reads on a red carpet as well as on tarmac.)
         gr.lineStyle(4.5 * u, 0x0b0d10, 0.85).strokeEllipse(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * 1.6, P.S * (P.standing ? 0.75 : 1.6));
-        gr.lineStyle(2.5 * u, this.hands.combat ? 0xff4d5e : 0xd7263d, pulse).strokeEllipse(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * 1.6, P.S * (P.standing ? 0.75 : 1.6));
+        // (In the story red is a man to hit: under Del, with "Buy a ticket" on the button, it said hit him. Critic, 10 Dec.)
+        gr.lineStyle(2.5 * u, this.hands.combat ? 0xff4d5e : this.jobs ? 0xffffff : 0xd7263d, pulse).strokeEllipse(P.sx(at.x, at.y), P.sy(at.x, at.y), P.S * 1.6, P.S * (P.standing ? 0.75 : 1.6));
       }
       // The man the button names, marked on the man: a red arrowhead over whoever "Hit ..." means, an amber one over whoever "Get ..." means.
       { const foe = this.hands.combat ? this.hands.target() : null, dogFoe = this.hands.dogMark();
@@ -4959,7 +4968,8 @@ export class StadiumScene extends Phaser.Scene {
     if (pc && !pc.hiddenIn) { const gx = P.sx(pc.x, pc.y), gy = P.sy(pc.x, pc.y) - this.liftOf(pc) * P.S, ht = headTop(P, pc.x, pc.y) - this.liftOf(pc) * P.S; pcBox.push({ x0: gx - 0.42 * P.S, y0: ht - 2 * px, x1: gx + 0.42 * P.S, y1: gy }); }
     this.bubbles.forEach((bt, i) => {
       const a = talkers[i];
-      if (!a) { bt.setVisible(false); return; }
+      // (Under the bars it is one caption and one subtitle: a bystander's bubble was a third. Critic, 10 Dec.)
+      if (!a || (this.jobs?.bars && document.body.classList.contains("setpiece"))) { bt.setVisible(false); return; }
       // A comic bubble: same size on screen whatever the zoom, a black pixel outline and a tail.
       const tx = Math.round(P.sx(a.x, a.y)), ty0 = Math.round(headTop(P, a.x, a.y) - 10 * px);
       const lift = this.liftOf(a) * P.S;
@@ -6545,6 +6555,8 @@ export class StadiumScene extends Phaser.Scene {
     }
   }
   rim(id: string, src: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, dep: number): void {
+    // (Nothing yellow in the story but the marker: the police horse and the dog had a rim beside it. Critic, 10 Dec.)
+    if (this.jobs) return;
     let r = this.rimPool.get(id);
     if (!r) { r = this.add.image(0, 0, src.texture.key, src.frame.name); this.rimPool.set(id, r); }
     const k = 0.5 + 0.5 * Math.sin(performance.now() / 280);
@@ -6738,7 +6750,8 @@ export class StadiumScene extends Phaser.Scene {
     const t = secs(this.w);
     // Outside, no clock at all (owner, 5 Dec): kick-off waits till he's in. Inside it runs, with a skip.
     const waiting = m.phase === "pre" && PACE.soft && !st.flags.koGo;
-    const label = waiting ? "" : m.phase === "pre" ? `KO ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}${st.flags.kickoffDelays ? " (late)" : ""}` : m.phase === "finished" ? "FT" : m.phase === "break" ? (m.period === 1 ? `HT ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}` : "…") : clockLabel(m);
+    // (On a job the clock waits for him: "HT 0:24" ticking read as a countdown on him. Critic, 10 Dec.)
+    const label = waiting || (this.jobs && this.jobs.id !== "watch" && this.jobs.id !== "over") ? "" : m.phase === "pre" ? `KO ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}${st.flags.kickoffDelays ? " (late)" : ""}` : m.phase === "finished" ? "FT" : m.phase === "break" ? (m.period === 1 ? `HT ${fmtTime(Math.max(0, (m.phaseUntil - s.tick) / 60))}` : "…") : clockLabel(m);
     const pens = m.shootout ? ` (${m.shootout.scored[0]}–${m.shootout.scored[1]})` : "";
     // A goal nobody with a whistle has given yet (no referee on the pitch) shows as a question mark.
     const pend = pending(this.w), q = (i: 0 | 1) => (pend[i] ? "?" : "");
@@ -7030,6 +7043,9 @@ export class StadiumScene extends Phaser.Scene {
     if (src === "Commentary" && this.capSaid && this.capSaid.text.trim() === text.trim() && performance.now() - this.capSaid.at < 20000) show = false;
     if (src === "Commentary" && show) { const t0 = this.shownText.get(text.trim()); if (t0 !== undefined && performance.now() - t0 < 20000) show = false; else this.shownText.set(text.trim(), performance.now()); if (this.shownText.size > 40) this.shownText.delete(this.shownText.keys().next().value!); }
     if (!show) return;
+    // (On a job the one piece of writing is the job: the booth and the tannoy are heard, not read, till he is watching.
+    // Critic, 10 Dec: "The Portugal team have arrived" on job two, "has been carried off" over a fight.)
+    if (this.jobs && (src === "Commentary" || src === "Tannoy") && this.jobs.id !== "watch" && this.jobs.id !== "over") return;
     // (The booth's line is not written over a cut-away's caption, which is the one piece of writing and says it
     // sooner; nor under the skip strap. Critic, 5 Dec: "A kick at an opponent" under "STAMPS ON PEPINO'S HEAD".)
     if (src === "Commentary" && (this.skipping || (!!this.cine && !!$("cineCap").textContent))) return;

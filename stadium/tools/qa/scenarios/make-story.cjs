@@ -83,7 +83,7 @@ brawl(["job_hammer"], 8, "61-hammer-man");
 wait(1); state(); shot("62-hammer-man-down");
 S.push({ do: "follow", max: 8, r: 0.8 }); wait(0.5); state(); shot("63-over-him");
 S.push({ do: "act" }); wait(1.2); state(); shot("64-got-the-hammer");
-S.push({ do: "follow", max: 25, r: 6.5 }); wait(0.8); state(); shot("65-at-the-hoarding");
+S.push({ do: "follow", max: 25, r: 1.2 }); wait(0.8); state(); shot("65-at-the-hoarding");
 S.push({ do: "act" }); wait(0.5); shot("66-hammer-given"); wait(1.5); state(); shot("67-cut-to-seat");
 S.push({ do: "until", event: "fb_stabbed", max: 40, every: 1 }); shot("68-the-hammer"); wait(1.5); state(); shot("69-after-the-hammer");
 S.push({ do: "until", event: "script_flee", max: 40, every: 1 }); wait(1.2); shot("70-they-run"); wait(2); state(); shot("71-they-run-2");

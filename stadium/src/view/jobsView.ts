@@ -88,7 +88,9 @@ export class JobsView {
     const g = Math.min(3, (mins <= 8 ? 0 : mins <= 12 ? 1 : mins <= 17 ? 2 : 3) + this.retries);
     $("jobScore").textContent = `England ${m.score[0]}, ${m.teams[1].name} ${m.score[1]}`;
     $("jobBill").innerHTML = rows.map(([a, c]) => `<li><b>${a}</b><span>${c}</span></li>`).join("");
-    $("jobGrade").textContent = `Grade ${"ABCD"[g]} · ${mins} minute${mins === 1 ? "" : "s"}${this.retries ? ` · ${this.retries} ${this.retries === 1 ? "retry" : "retries"}` : ""}`;
+// (The grade by itself in the corner: with the time and the retries beside it the line ran off the card. Film, 10 Dec.)
+    $("jobGrade").textContent = `Grade ${"ABCD"[g]}`;
+    $("jobTime").textContent = `${mins} minute${mins === 1 ? "" : "s"}. ${this.retries ? `${this.retries} ${this.retries === 1 ? "job" : "jobs"} tried again.` : "Nothing tried twice."}`;
     document.body.classList.remove("setpiece"); $("jobCap").hidden = true;
     this.billThen = then;
     $("jobEnd").hidden = false;

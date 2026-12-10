@@ -2,6 +2,7 @@
  "name": "story",
  "seed": "story-1",
  "query": "story",
+ "evening": true,
  "about": "The story of jobs, all five (owner, 9 and 10 Dec, Model B): the bag in England's tea; into the ground; a bomb on the pitch; the referee; something for England to hit with; the bill.",
  "everyMs": 15000,
  "maxShots": 220,
@@ -1536,7 +1537,7 @@
   },
   {
    "do": "wait",
-   "s": 4
+   "s": 5
   },
   {
    "do": "eval",
@@ -1549,11 +1550,27 @@
   },
   {
    "do": "wait",
-   "s": 6
+   "s": 8
   },
   {
    "do": "shot",
    "name": "76-the-evening-2"
+  },
+  {
+   "do": "wait",
+   "s": 10
+  },
+  {
+   "do": "shot",
+   "name": "77-the-evening-3"
+  },
+  {
+   "do": "wait",
+   "s": 12
+  },
+  {
+   "do": "shot",
+   "name": "78-the-evening-4"
   }
  ]
 }

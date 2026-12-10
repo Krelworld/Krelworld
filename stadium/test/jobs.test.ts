@@ -214,5 +214,6 @@ test("taken away by a steward in the story: the job has failed and the card come
   w.bus.emit({ type: "ejected", t: s.tick, who: st.pc, taken: [], soft: true });
   assert.ok(!st.ending, "a soft one is a word in his ear");
   w.bus.emit({ type: "custody", t: s.tick, who: st.pc, until: s.tick + 60, taken: [] });
-  assert.equal(st.ending?.kind, "arrested"); assert.match(st.ending!.text, /cabin/);
+  const end = (st as { ending?: { kind: string; text: string } }).ending;
+  assert.equal(end?.kind, "arrested"); assert.match(end!.text, /cabin/);
 });

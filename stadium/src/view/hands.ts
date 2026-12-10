@@ -111,8 +111,11 @@ export class Hands {
       if (sc.ultraWas && d > LUNGE && !lineOfSight(pc.x, pc.y, a.x, a.y)) continue;
       // (The man squared up to him is the man the fist finds, not whoever is stood nearer: jobs.ts, the first film.)
       const onHim = a.npc.fight?.on === pc.id || (a.npc.retaliateOn === pc.id && (a.npc.retaliateAt ?? 0) > s.tick);
-      if (gang && !mine!.has(a.id) && !onHim && sc.picked !== a.id) continue;
-      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0) - (mine?.has(a.id) ? 3 : 0);
+      // (While one of a job's men is in reach, the law is never what the fist finds unless he taps it, and the job's men
+      // come before anybody else who has turned on him: on film 26 the last fight went up into the seats, a steward
+      // came over, the fist found him, and it was three stars and the cabin with all three of the job's men up.)
+      if (gang && !mine!.has(a.id) && sc.picked !== a.id && (!onHim || isSecurity(a))) continue;
+      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0) - (mine?.has(a.id) ? (gang ? 7 : 3) : 0);
       if (score < bs) { bs = score; best = a; }
     }
     if (best) this.lock = { id: best.id, until: now + 450 };

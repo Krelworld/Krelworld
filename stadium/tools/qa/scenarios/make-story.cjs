@@ -43,7 +43,7 @@ S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("15b-
 gangFight(5, "16-fight");
 wait(1.5); state(); shot("17-mark-down");
 S.push({ do: "follow", max: 10, r: 0.8 }); wait(0.5); state(); shot("18-over-him");
-S.push({ do: "option", match: "Take" }); wait(1.5); state(); shot("19-robbed");
+S.push({ do: "option", match: "Take", ifNotStep: "del" }); wait(1.5); state(); shot("19-robbed");
 S.push({ do: "follow", max: 30, r: 1.6 }); wait(0.6); state(); shot("20-at-del");
 S.push({ do: "act" }); wait(1.2); shot("21-del-shop");
 S.push({ do: "click", sel: "[data-buy=ticket]" }); wait(1); S.push({ do: "close" }); wait(0.6); state(); shot("22-ticket");

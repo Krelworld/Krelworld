@@ -405,7 +405,8 @@
   },
   {
    "do": "option",
-   "match": "Take"
+   "match": "Take",
+   "ifNotStep": "del"
   },
   {
    "do": "wait",

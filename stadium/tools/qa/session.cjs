@@ -181,6 +181,8 @@ function serve(dir) {
     prevSeen = curSeen; curSeen = seen;
     // (`ifStep`: only while the story's step is that one. A press that took the wrong man's pockets is pressed again.)
     if (st.ifStep) { const id = await p.evaluate(() => { const n = window.__qaNext && window.__qaNext(); return n ? n.id : ""; }); if (id !== st.ifStep) continue; }
+    // (`ifNotStep`: not once the story's step is that one. "Take" found "Take down Trev" when the money was already his.)
+    if (st.ifNotStep) { const id = await p.evaluate(() => { const n = window.__qaNext && window.__qaNext(); return n ? n.id : ""; }); if (id === st.ifNotStep) continue; }
     if (st.do === "wait") await run(st.s * 1000);
     else if (st.do === "speed") await setSpeed(st.n);
     else if (st.do === "profile") {

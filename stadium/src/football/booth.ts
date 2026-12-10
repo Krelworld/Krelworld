@@ -364,7 +364,9 @@ export class Booth {
     }
     // (After a killing or a goal, two seconds of nothing but the crowd before anyone speaks again. Research, 6 Dec:
     // Tyler's silence after Agüero; Davies, "the key is knowing when not to speak".)
-    if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) ? 2.6 : BREATH)) return;
+    // (Not a goal's own call in the story's scenes, where the goal is seconds behind the thing that made it: England's
+    // second went in as the blast's line ended, and was called three seconds late. Film 32, 10 Dec.)
+    if (now < this.lastEnd + (AFTER_BIG.test(this.lastKey) && !(this.brisk && top && GOALISH.test(top.key)) ? 2.6 : BREATH)) return;
     // (The ball near a goal: nothing new is started but a goal's own call, for up to four seconds. A goal went in a second
     // into "if I didn't know better..." and was called four seconds late, the sentence not being cut. Owner, 6 Dec.)
     if (this.dangerFrom !== null && now - this.dangerFrom < 4 && !(top && GOALISH.test(top.key))) return;

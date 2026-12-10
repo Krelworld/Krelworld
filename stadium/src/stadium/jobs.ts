@@ -653,7 +653,8 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         // (The blast's call is said alone: England's goal is five seconds off and has to be called as it goes in. Ken's
         // reply ran from just before it and the goal had no line. Film 29.)
         if (age > 1.4 && !j.barked?.bombSolo) { (j.barked ??= {}).bombSolo = tick; w.bus.emit({ type: "job_cue", t: tick, cue: "aftermath", solo: true }); }
-        if (age > 2.4 || j.skip) to("ours");
+        // (A second longer, with the restart no longer waited for: the goal lands as the blast's line ends. Film 32.)
+        if (age > 3.4 || j.skip) to("ours");
         return;
       }
       if (j.step === "ours") {

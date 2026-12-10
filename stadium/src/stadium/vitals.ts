@@ -93,6 +93,9 @@ export function stepVitals(w: World): void {
     for (const id of st.spilt) {
       const it = s.items[id];
       if (!it || it.loc.k !== "ground") continue;
+      // (Not a weapon in the story: a knife he never chose to pick up put a face-cutting button on the screen and had him
+      // detained for carrying it. He can still pick one up on purpose. Film, 10 Dec.)
+      if (st.jobs && hasProp(it, "weapon")) { keep.push(id); continue; }
       if (Math.hypot(it.loc.x - pc.x, it.loc.y - pc.y) < 1.0 && canPocket(pc, it)) { moveItem(s, id, { k: "pocket", a: pc.id }); w.bus.emit({ type: "scooped", t: tick, item: id }); continue; }
       keep.push(id);
     }

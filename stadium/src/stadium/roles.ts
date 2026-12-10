@@ -291,6 +291,9 @@ export function outOfPlace(w: World, t: Actor, area: { id: string; access: Acces
   if (area.access === "ticket" || area.access === "public") return 0;
   // (On the referee's arm, in his part of the ground: his guest. lure.ts.)
   if (escorted(w, t)) return 0;
+  // (The story's last job is a hand-over across the hoarding: a step onto the grass beside it is the job, not a
+  // trespass. On the pitch itself he is still a man on the pitch. jobs.ts.)
+  if (area.id === "verge" && t.id === w.state.stadium?.pc && w.state.stadium.jobs?.id === "arm") return 0;
   const ap = appearance(w.state, t);
   if (!belongsIn(ap.role, area.id) || coverBlown(w, t, ap) || (viewer && seesThrough(w, viewer, t, ap))) return offLimits(area);
   return 0;

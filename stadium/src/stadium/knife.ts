@@ -342,7 +342,7 @@ const WANTS_FACE = {
 };
 export function stepFaceThought(w: World): void {
   const s = w.state, st = s.stadium!, tick = s.tick;
-  if (!PACE.calm || tick % 30 !== 0 || st.ending || tick < (st.flags.faceThoughtAt ?? 0)) return;
+  if (!PACE.calm || tick % 30 !== 0 || st.ending || st.jobs || tick < (st.flags.faceThoughtAt ?? 0)) return;
   const pc = s.actors[st.pc];
   if (!pc || pc.dead || pc.heldBy || pc.hiddenIn || pc.downUntil > tick || sharpInHand(w, pc) || st.flags.trophies) return;
   for (const id in s.actors) {

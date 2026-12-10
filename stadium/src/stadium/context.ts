@@ -376,7 +376,7 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   if (pc.id === s.stadium!.pc) { const act = nextStep(w)?.act; if (act) for (const o of out) if (o.priority > -50 && act.test(o.label)) o.priority = Math.max(o.priority, 120); }
   // (The story of jobs: the big button is the job's, a way in or a thing to buy. Talking, pockets, leering and what is
   // lying about stay under "...". Critic, 9 Dec: "Pick up" was the biggest button on the first screen, "Talk" on the man to hit.)
-  if (pc.id === s.stadium!.pc && s.stadium!.jobs) for (const o of out) if (o.priority > 0 && o.priority < 120 && /^(Talk to|Pick up|Pickpocket|Leer at|Offer|Pay |Buy .+'s ticket|Hand |Lean on|Chat up|Sup your|Pull |Put |Slip the|Tip off|Use the|Give|Ask|Tell|Sit down|Take (?!down))/.test(o.label)) o.priority = 0;
+  if (pc.id === s.stadium!.pc && s.stadium!.jobs) for (const o of out) if (o.priority > 0 && o.priority < 120 && /^(Talk to|Pick up|Pickpocket|Leer at|Offer|Pay |Buy .+'s ticket|Hand |Lean on|Chat up|Sup your|Pull |Put |Slip the|Tip off|Use the|Give|Ask|Tell|Sit down|Wear .+ face|Become |Cut off |Take (?!down))/.test(o.label)) o.priority = 0;
   out.sort((p, q) => q.priority - p.priority);
   return out;
 }

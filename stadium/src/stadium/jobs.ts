@@ -578,7 +578,9 @@ export function jobStep(w: World): Step | null {
   }
   if (j.id === "arm") {
     const text = JOB_LINE.arm, hm = j.hammer ? s.actors[j.hammer] : undefined;
-    if (weaponOn(w, pc)) { const t = taker(w); if (t) return { id: "give", text, at: { x: t.x, y: t.y }, act: /^Give him the /, who: t.id }; }
+    // (Where to stand is the rail in front of him, not the pitch: the arrow walked him over the hoarding and a steward
+    // took him to the cabin. The chevron is still on the man. Film, 10 Dec.)
+    if (weaponOn(w, pc)) { const t = taker(w); if (t) return { id: "give", text, at: { x: t.x, y: t.y > 0 ? Math.max(t.y, HW + 5.6) : t.y }, act: /^Give him the /, who: t.id }; }
     if (hm && standing(w, hm)) return { id: "hammer", text, at: { x: hm.x, y: hm.y }, who: hm.id };
     // Laid out: it is in his hand, or on the floor beside him.
     const it = Object.values(s.items).find((i) => i.def === "hammer" && (i.loc.k === "ground" || ((i.loc.k === "hand" || i.loc.k === "pocket") && i.loc.a === j.hammer)));

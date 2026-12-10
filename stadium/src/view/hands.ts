@@ -77,6 +77,17 @@ export class Hands {
     return this.allowed() && !sc.pc.heldBy && !sc.cine && !sc.sceneOn;
   }
 
+  /** Is this man on his level, so a fist can reach him? Free Roam: the very same height (a man on a roof is not hit
+   *  from the street). The story: the terracing does not count, only roofs and parachutes do. Each row of seats is its
+   *  own height, so up in the stand the fist found only men on his own row: on films 26 and 28 the last fight went up
+   *  the steps, the job's men a row above could not be hit, and the blows went into a fan sat beside him (four stars,
+   *  the cabin, all three of the job's men still up). 10 Dec. */
+  private level(a: Actor, lift: number): boolean {
+    const pc = this.sc.pc;
+    if (!this.sc.jobs || a.roof || pc.roof || a.chute || pc.chute) return this.sc.liftOf(a) === lift;
+    return true;
+  }
+
   /** Who the main button would hit: somebody standing within a few strides (the one he's facing, or the one
    *  he last tapped or hit, before the one who's merely nearest); failing that, a man on the floor at his feet. */
   target(): Actor | null {
@@ -87,7 +98,7 @@ export class Hands {
     // ring itself holds whoever it last showed for a beat, so people shuffling past do not snatch it.
     if (this.lock && now < this.lock.until) {
       const a = s.actors[this.lock.id];
-      if (a && !a.dead && !a.hiddenIn && !a.heldBy && !incapacitated(sc.w, a) && !a.effects.legBroken && sc.liftOf(a) === sc.liftOf(pc) && Math.hypot(a.x - pc.x, a.y - pc.y) < REACH + 1.2) return a;
+      if (a && !a.dead && !a.hiddenIn && !a.heldBy && !incapacitated(sc.w, a) && !a.effects.legBroken && this.level(a, sc.liftOf(pc)) && Math.hypot(a.x - pc.x, a.y - pc.y) < REACH + 1.2) return a;
       this.lock = null;
     }
     const fx = Math.cos(pc.facing), fy = Math.sin(pc.facing), lift = sc.liftOf(pc), fightId = sc.fight && performance.now() < sc.fight.until ? sc.fight.id : null;
@@ -98,10 +109,10 @@ export class Hands {
     // (And while one of them is within the fist's reach it is one of them, or a man going for him, or the man he
     // tapped: the steward stood at his elbow took the first three blows of the last fight, and that was three stars
     // and the cabin with all three of the job's men still up. Film, 10 Dec.)
-    const gang = !!mine && [...mine].some((id) => { const a = s.actors[id]; return !!a && !a.dead && !a.hiddenIn && sc.liftOf(a) === sc.liftOf(pc) && Math.hypot(a.x - pc.x, a.y - pc.y) <= REACH; });
+    const gang = !!mine && [...mine].some((id) => { const a = s.actors[id]; return !!a && !a.dead && !a.hiddenIn && this.level(a, lift) && Math.hypot(a.x - pc.x, a.y - pc.y) <= REACH; });
     for (const id in s.actors) {
       const a = s.actors[id];
-      if (a.id === pc.id || a.hiddenIn || !a.npc || a.npc.job === "dog" || a.fb || sc.liftOf(a) !== lift) continue;
+      if (a.id === pc.id || a.hiddenIn || !a.npc || a.npc.job === "dog" || a.fb || !this.level(a, lift)) continue;
       const dx = a.x - pc.x, dy = a.y - pc.y, d = Math.hypot(dx, dy);
       // (On the floor: knocked out, dead, or awake with a broken leg.)
       if (incapacitated(sc.w, a) || a.effects.legBroken) { if (!a.splat && d < fd) { fd = d; floor = a; } continue; }

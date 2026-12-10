@@ -210,6 +210,10 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
   for (const { a, d } of people) {
     const name = personName(a), n = a.npc;
     if (n?.shop === "bookies") out.push({ label: "Place a bet", priority: 80 - d, sheet: { kind: "bet", who: a.id } });
+    else if (n?.shop === "tout" && s.stadium!.jobs?.id === "in" && pc.id === s.stadium!.pc && ([pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def === "ticket") || pc.money >= SHOPS.tout.stock.ticket)) {
+      // (The story: the man with the tickets is one press, not a shop to read; and nothing to buy once he has one. Critic, 10 Dec.)
+      if (![pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def === "ticket")) out.push({ label: `Buy a ticket (£${SHOPS.tout.stock.ticket})`, priority: 80 - d, action: { verb: "buy", ...base, target: { k: "actor", id: a.id }, arg: "ticket" } });
+    }
     else if (n?.shop) out.push({ label: `Buy from ${n.shop === "ticket" ? "the ticket office" : SHOPS[n.shop].name.toLowerCase().replace(/^the /, "the ")}`, priority: 80 - d, sheet: { kind: "shop", who: a.id } });
     if (n?.job === "turnstile") {
       const ticket = [pc.hand, ...pc.pockets].find((id) => id && s.items[id].def === "ticket");

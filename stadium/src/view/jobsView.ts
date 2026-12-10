@@ -38,7 +38,7 @@ export class JobsView {
     }
     if (j.id !== this.seen) {
       const was = this.seen; this.seen = j.id;
-      if (was && j.done.includes(was) && JOB_LINE[was]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[was], ms: 1900 });
+      if (was && j.done.includes(was) && JOB_LINE[was]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[was], ms: 2400 });
       if (JOB_LINE[j.id]) this.queue.push({ cls: "", who: "Kev", text: JOB_LINE[j.id], ms: was ? 3200 : 3800 });
       // In: the walk to a seat is not a job. A cut, and he is sat down with the whistle coming.
       // In: the moment at the gate first (whose money it was), then "done", then a cut and he is sat with the whistle coming.

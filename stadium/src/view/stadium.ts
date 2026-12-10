@@ -178,6 +178,7 @@ export const icon = (def: string) => (ICONS.has(def) ? `<img class="ico" src="${
 function shortLabel(o: Option): string {
   const v = o.action?.verb, L = o.label;
   if (o.sheet?.kind === "shop") return "Buy";
+  if (v === "buy") return "Buy a ticket";
   if (o.sheet?.kind === "bet") return "Bet";
   if (o.sheet?.kind === "bribe") return "Offer money";
   if (o.sheet?.kind === "report") return "Tip off";
@@ -573,7 +574,7 @@ export class StadiumScene extends Phaser.Scene {
     for (const d of StadiumScene.unlocked()) if (ITEM_DEFS[d] && !campaign.stash.includes(d)) campaign.stash.push(d);
     // (The story's day is five minutes to kick-off, not nine: it waits for him either way, and what is left over
     // when he gets in is watched at speed. A quick player sat through 400 seconds of it on the third film.)
-    if (this.storyMode && campaign.fixture === 0) kickoffAt = Math.min(kickoffAt, 300);
+    if (this.storyMode && campaign.fixture === 0) kickoffAt = Math.min(kickoffAt, 210); // (and the clock waits for him: game.ts softClock)
     setPace({ kickoffAt, calm: true, soft: true });
     this.game2 = createGame(new URLSearchParams(location.search).get("seed") ?? `day${Date.now() % 100000}`, FIXTURES[campaign.fixture] ?? "qf", campaign);
     this.jobsView.reset(); this.jobSetPiece = false;
@@ -1416,7 +1417,7 @@ export class StadiumScene extends Phaser.Scene {
       case "blocked":
         if (e.who !== s.stadium!.pc) break;
         this.popup(e.x, e.y, "BLOCKED", "#f2c94c"); a.play("punch", 0.5, { rate: 0.7 }); a.play("whoosh", 0.4, { rate: 1.3 }); this.cameras.main.shake(90, 0.003);
-        if (!this.toldGuard) { this.toldGuard = true; this.hint("Guard up. Wait for his swing, then hit him. Or hold for a haymaker.", 3400, true); }
+        if (!this.toldGuard) { this.toldGuard = true; this.hint(this.jobs ? "Wait for his swing. Then hit." : "Guard up. Wait for his swing, then hit him. Or hold for a haymaker.", this.jobs ? 2600 : 3400, true); }
         break;
       case "detector_wait": if (e.by === pcId) this.startCine(1400, { zoomAdd: 1, caption: "The penis detector" }); break;
       case "detector": {
@@ -2312,7 +2313,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.s.tick % 30 === 0) this.directJob();
     });
     // In the gate-rush crush for the first time: Grozz clocks it.
-    if (!this.flags.crushSaid && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick && !this.streakOn() && !this.finale.on && !this.s.stadium!.custody) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
+    if (!this.flags.crushSaid && !this.jobs && (this.s.stadium!.flags.crowdCover ?? 0) > this.s.tick && !this.streakOn() && !this.finale.on && !this.s.stadium!.custody) { this.flags.crushSaid = 1; this.pcLine = { text: "Packed in like this, they can't see a thing. Heh.", until: performance.now() + 3200 }; }
     const st = this.s.stadium!;
     // The step is guarded like the rest: if it faults, the picture and the buttons still get their turn. A step
     // that faults frame after frame cannot be put right from here, but it is recorded as what it is (the tick
@@ -3155,7 +3156,7 @@ export class StadiumScene extends Phaser.Scene {
       case "scheme_clue":
         this.schemeNew++;
         // (Not on top of whoever he's just learnt it from.)
-        if (e.mutter && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) {
+        if (e.mutter && !this.jobs && !this.sceneOn && this.talkN === 0 && performance.now() > this.planBigUntil) {
           // Somebody beside him is saying something about what he has just done: he lets them finish. (Critic, 3 Dec:
           // a man is stabbed in the dressing room and the only words on the screen were Grozz's own.)
           const text = e.mutter;
@@ -4563,7 +4564,9 @@ export class StadiumScene extends Phaser.Scene {
         }
         // (The story's one marker, on the thing itself: a yellow chevron over it, bobbing. jobs.ts.)
         if (tgt && this.jobs && !this.hands?.combat && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 2.4) {
-          const v = (1.45 * DPR) / this.cameras.main.zoom, mx0 = P.sx(tgt.x, tgt.y), my0 = P.sy(tgt.x, tgt.y) - P.S * 2.5 - (0.5 + 0.5 * Math.sin(tick * 0.12)) * 5 * v;
+          // (On a person it sits on his head, where he is this frame: it floated between two men. Critic, 10 Dec.)
+          const man = this.headStep?.who ? this.s.actors[this.headStep.who] : undefined, mk = man && !man.hiddenIn ? man : null;
+          const v = (1.45 * DPR) / this.cameras.main.zoom, mx0 = mk ? P.sx(mk.x, mk.y) : P.sx(tgt.x, tgt.y), my0 = (mk ? headTop(P, mk.x, mk.y, incapacitated(this.w, mk) || mk.dead ? 0.5 : 1.7) - 6 * v - (this.stage ? this.liftOf(mk) * P.S : 0) : P.sy(tgt.x, tgt.y) - P.S * 2.5) - (0.5 + 0.5 * Math.sin(tick * 0.12)) * 5 * v;
           const chev = (g: number, col: number) => ui.fillStyle(col, 1).fillTriangle(mx0 - (9 + g) * v, my0 - (11 + g) * v, mx0 + (9 + g) * v, my0 - (11 + g) * v, mx0, my0 + (3 + g * 1.6) * v);
           chev(2.5, 0x0b0d10); chev(0, 0xf2c94c);
         } }
@@ -4658,7 +4661,7 @@ export class StadiumScene extends Phaser.Scene {
       const v = cam.worldView, u2 = DPR / cam.zoom, pad = 30 * u2, padT = 84 * u2, padB = 96 * u2;
       const dogA = st.dog ? s.actors[st.dog.id] : null;
       const marks: [Actor, number][] = this.pursuers.map((a) => [a, 0xd7263d]);
-      if (dogA && st.dog && st.dog.state !== "tied" && st.dog.state !== "led") marks.push([dogA, 0xf2c94c]);
+      if (dogA && st.dog && st.dog.state !== "tied" && st.dog.state !== "led" && !this.jobs) marks.push([dogA, 0xf2c94c]); // (the story: one pointer)
       for (const [a, col] of marks) {
         const ax = P.sx(a.x, a.y), ay = P.sy(a.x, a.y) - P.S;
         if (ax > v.x && ax < v.right && ay > v.y && ay < v.bottom) continue;
@@ -4844,7 +4847,7 @@ export class StadiumScene extends Phaser.Scene {
         // (Tired legs alone don't earn a label: by the second half that was every man on the pitch.)
         const done = fb.bribed || (a.effects.frozen ?? 0) > tick;
         const label = fb.star && fb.team === 1 ? `★ ${a.name.split(" ").pop()}` : fb.role === "GK" ? `GK${off ? " ?" : ""}` : done ? "off his game" : "";
-        if (!label || document.body.classList.contains("setpiece")) continue;
+        if (!label || this.jobs || document.body.classList.contains("setpiece")) continue; // (the story: one caption, one subtitle)
         const x = P.sx(a.x, a.y), y = P.sy(a.x, a.y) - P.S * 2.1;
         let t = this.instLabels[instI];
         if (!t) { t = this.add.text(0, 0, "", { fontFamily: '"Barlow Condensed", "Arial Narrow", sans-serif', fontSize: "11px", color: "#ffffff", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(9.5e6); this.instLabels.push(t); }
@@ -5801,6 +5804,9 @@ export class StadiumScene extends Phaser.Scene {
     if (!outer && !a.worn.inner && !a.fb && (isPc || job === "fan" || (stripped && job === "mascot"))) { delete rc.shirt; delete rc.trim; return { base: "fanbare", rc, h: big }; }
     // (Staff out of their vest: the plain shirt that was under it.)
     if (stripped && !outer && job !== "fan") { rc.shirt = 0x8a8f96; rc.trim = 0x5a5f66; rc.legs = 0x23262b; }
+    // (The story's man with the money: a fat lad in their shirt, not the minder's leather jacket over again. Critic, 10 Dec:
+    // "he reads as the same man got up again".)
+    if (a.id === "job_mark" && !outer) { const opp = m.teams[1]; return { base: "fan", rc: { ...rc, shirt: opp.colour, trim: opp.colour2 }, h: big }; }
     // Not everyone is the same fat bloke: lads, old boys and big lads too.
     if (!isPc && (job === "fan" || job === "local") && !outer) {
       const n = Math.abs(hash(a.id + "b")) % 17;
@@ -7060,6 +7066,7 @@ export class StadiumScene extends Phaser.Scene {
   qaRemove(id: string): string { const a = this.s.actors[id]; if (!a?.fb) return "no such player"; removePlayer(this.w, id, "injured"); return `${a.name}: ${a.fb.status}`; }
   private hintWaits = new Map<string, number>();
   hint(text: string, ms = 2600, urgent = false) {
+    if (text === "out of action") return; // (he is on the floor and can see it; as a yellow chip it read as a tag on a bystander. Critic, 10 Dec.)
     // (Not over a hand on his collar: it waits for the moment to finish.)
     // (Nor over a streak: the commentators have the floor, and their line is the one piece of writing. naked.ts.)
     if (this.finale.on || this.streakOn()) { setTimeout(() => this.hint(text, ms), 900); return; }
@@ -8834,7 +8841,8 @@ export class StadiumScene extends Phaser.Scene {
     else if (e.type === "headsplat" && e.by === pcId) this.tick("splat");
   }
   tick(id: string) {
-    if (this.mayhemDone.has(id)) return;
+    // (The story pays in set pieces: £20 turning up at the gate with no word was one more thing nobody could explain. Critic, 10 Dec.)
+    if (this.mayhemDone.has(id) || this.jobs) return;
     const m = StadiumScene.MAYHEM.find((x) => x.id === id);
     if (!m) return;
     this.mayhemDone.add(id);

@@ -67,6 +67,10 @@ export function startJobs(g: Game): void {
   const mark = spawnStaff(w, "local", "fan", "Flash Nuno", SPOTS.tout.x - 10, SPOTS.tout.y - 0.5, { team: 1, hard: true, stay: true, lines: ["Sixty on Portugal. Easy money."] }, { id: "job_mark", money: 60 });
   mark.facing = Math.PI;
   for (const a of [minder, mark]) st.flags[`fair_${a.id}`] = 1;
+  // Del sells in the open, on the way to the gate: where he stands in Free Roam the charity shop's roof is between
+  // him and the camera, and Grozz bought his ticket as a grey shape behind it (critic, 10 Dec).
+  const del = Object.values(s.actors).find((a) => a.npc?.shop === "tout");
+  if (del) { del.x = -13; del.y = 52; del.npc!.post = { x: del.x, y: del.y }; del.facing = Math.PI / 2; }
   // (Room to fight in: the lads stood talking at the machine are stood talking up the yard instead. A fist that
   // misses its man into a stag party had him nicked twenty seconds into the first film.)
   for (const a of Object.values(s.actors)) {
@@ -166,7 +170,7 @@ export function jobStep(w: World): Step | null {
   if (!j || !pc) return null;
   if (j.id === "tea") {
     const m = minded(w), sp = plantSpots();
-    if (m) return { id: "minder", text: JOB_LINE.tea, at: { x: m.x, y: m.y } };
+    if (m) return { id: "minder", text: JOB_LINE.tea, at: { x: m.x, y: m.y }, who: m.id };
     return { id: "pipe", text: JOB_LINE.tea, at: { x: sp.atHome.x, y: sp.atHome.y + 0.3 }, act: /^Pour into England's tea/ };
   }
   if (j.id === "in") {
@@ -177,7 +181,7 @@ export function jobStep(w: World): Step | null {
     }
     if (pc.money >= TICKET) {
       const del = Object.values(s.actors).find((a) => a.npc?.shop === "tout" && up(w, a));
-      if (del) return { id: "del", text, at: { x: del.x, y: del.y }, act: /^Buy from (dodgy )?del/i };
+      if (del) return { id: "del", text, at: { x: del.x, y: del.y }, act: /^Buy a ticket|^Buy from (dodgy )?del/i, who: del.id };
     }
     // Short of the ticket money: the man who has it, stood up or laid out.
     const need = TICKET - pc.money;
@@ -186,10 +190,10 @@ export function jobStep(w: World): Step | null {
     if (pile && pile.amount >= Math.min(need, 20)) return { id: "cash", text, at: { x: pile.x, y: pile.y } };
     const mk = s.actors[j.mark];
     const takes = (a: Actor) => new RegExp("^Take " + a.name.replace(/[^A-Za-z0-9 ']/g, ".") + "'s (stuff|money)");
-    if (mk && !mk.hiddenIn && mk.money >= need) return { id: "mark", text, at: { x: mk.x, y: mk.y }, act: takes(mk) };
+    if (mk && !mk.hiddenIn && mk.money >= need) return { id: "mark", text, at: { x: mk.x, y: mk.y }, act: takes(mk), who: mk.id };
     const rich = Object.values(s.actors).filter((a) => !!a.npc && a.id !== pc.id && !a.hiddenIn && !a.fb && !a.off && a.money >= need && !VENUE.inside(a.x, a.y) && Math.hypot(a.x - pc.x, a.y - pc.y) < 60)
       .sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))[0];
-    if (rich) return { id: "mark", text, at: { x: rich.x, y: rich.y }, act: takes(rich) };
+    if (rich) return { id: "mark", text, at: { x: rich.x, y: rich.y }, act: takes(rich), who: rich.id };
     const t = SPOTS.turnstiles[1];
     return { id: "turnstile", text, at: { x: t.x, y: t.y + 1.5 } };
   }

@@ -31,7 +31,7 @@ import { jobsOn, jobStep } from "./jobs";
 /** A step: what the Next line says, where the arrow points, and (act) the words of the button that does it, which
  *  goes to the top of the big button whenever it is on offer (critic, 5 Dec: the line said hide, the button said
  *  Talk). */
-export interface Step { id: string; text: string; at: { x: number; y: number } | null; act?: RegExp; short?: string }
+export interface Step { id: string; text: string; at: { x: number; y: number } | null; act?: RegExp; short?: string; /** The marker is on a person: it sits on his head, and follows him. */ who?: string }
 
 const POWDER = 30, FROCK = 15;
 

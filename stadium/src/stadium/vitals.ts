@@ -113,6 +113,7 @@ export function stepVitals(w: World): void {
       const d = Math.hypot(l.x - pc.x, l.y - pc.y);
       if (it.leftByPc) { if (d > 2.5) it.leftByPc = undefined; continue; }
       if (d > 0.9 || has.has(it.def) || !canPocket(pc, it) || it.void) continue;
+      if (st.jobs && hasProp(it, "weapon")) continue; // (as above: not a weapon, in the story)
       moveItem(s, id, { k: "pocket", a: pc.id }); has.add(it.def);
       w.bus.emit({ type: "scooped", t: tick, item: id });
     }

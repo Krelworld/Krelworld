@@ -87,7 +87,10 @@ S.push({ do: "until", event: "fb_stabbed", max: 40, every: 1 }); shot("68-the-ha
 S.push({ do: "until", event: "script_flee", max: 40, every: 1 }); wait(1.2); shot("70-they-run"); wait(2); state(); shot("71-they-run-2");
 S.push({ do: "until", event: "fb_goal", max: 40, every: 2 }); wait(0.8); state(); shot("72-three-one");
 S.push({ do: "until", event: "fb_match_end", max: 60, every: 2 }); wait(1.5); state(); shot("73-full-time");
-S.push({ do: "eval", ms: 200, js: "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const e=document.getElementById('jobEnd');if((e&&!e.hidden)||n>120){clearInterval(t);r('bill up='+(e&&!e.hidden)+' after '+n*250+'ms: '+(e?e.innerText.replace(/\\n+/g,' | '):''))}},250)})" });
+// The win's own scene (the pitch fills, and it turns): seen for a while, then a tap ends it, as a player's would.
+wait(7); shot("73b-the-pitch-fills"); wait(7); shot("73c-and-it-turns");
+S.push({ do: "eval", ms: 200, js: "document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));return 'tapped'" });
+S.push({ do: "eval", ms: 200, js: "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const e=document.getElementById('jobEnd');if((e&&!e.hidden)||n>240){clearInterval(t);r('bill up='+(e&&!e.hidden)+' after '+n*250+'ms: '+(e?e.innerText.replace(/\\n+/g,' | '):''))}},250)})" });
 wait(0.8); shot("74-the-bill");
 S.push({ do: "click", sel: "[data-job=on]" }); wait(4); state(); shot("75-the-evening"); wait(6); shot("76-the-evening-2");
 const out = { name: "story", seed: "story-1", query: "story", about: "The story of jobs, all five (owner, 9 and 10 Dec, Model B): the bag in England's tea; into the ground; a bomb on the pitch; the referee; something for England to hit with; the bill.", everyMs: 15000, maxShots: 220, steps: S };

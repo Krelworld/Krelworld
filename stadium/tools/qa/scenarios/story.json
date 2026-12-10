@@ -1702,9 +1702,30 @@
    "name": "73-full-time"
   },
   {
+   "do": "wait",
+   "s": 7
+  },
+  {
+   "do": "shot",
+   "name": "73b-the-pitch-fills"
+  },
+  {
+   "do": "wait",
+   "s": 7
+  },
+  {
+   "do": "shot",
+   "name": "73c-and-it-turns"
+  },
+  {
    "do": "eval",
    "ms": 200,
-   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const e=document.getElementById('jobEnd');if((e&&!e.hidden)||n>120){clearInterval(t);r('bill up='+(e&&!e.hidden)+' after '+n*250+'ms: '+(e?e.innerText.replace(/\\n+/g,' | '):''))}},250)})"
+   "js": "document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));return 'tapped'"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const e=document.getElementById('jobEnd');if((e&&!e.hidden)||n>240){clearInterval(t);r('bill up='+(e&&!e.hidden)+' after '+n*250+'ms: '+(e?e.innerText.replace(/\\n+/g,' | '):''))}},250)})"
   },
   {
    "do": "wait",

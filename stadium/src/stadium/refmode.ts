@@ -124,6 +124,9 @@ export function stepRefMode(w: World): void {
 export function fairKill(w: World, victim: Actor): void {
   const st = w.state.stadium!;
   if (!fair(w, victim.id) || st.flags[`fairdead_${victim.id}`]) return;
+  // (The story's men are fair game too, and he is not the referee: the commentators said the referee had beaten a
+  // footballer to death when he stamped on one of Portugal's firm. Film, 10 Dec.)
+  if (st.jobs) return;
   st.flags[`fairdead_${victim.id}`] = 1;
   st.flags.refKilledPlayer = (st.flags.refKilledPlayer ?? 0) + 1;
   w.bus.emit({ type: "ref_kills_player", t: w.state.tick, on: victim.id, by: st.pc });

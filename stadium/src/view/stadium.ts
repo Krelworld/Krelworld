@@ -189,6 +189,8 @@ function shortLabel(o: Option): string {
   const map: Record<string, string> = { talk: "Talk", show: "Show ticket", drive: "Drive the bus", getout: "Get out", hide: "Hide inside", unhide: "Climb out", sit: "Sit down", stand: "Leave your seat",
     untie: "Untie Ronson", release: "Let Ronson go", leash: "Grab Ronson", sic: "Set Ronson on him", servicedog: "\"Service dog\"", alarm: "Pull the fire alarm", vault: "Climb over",
     struggle: "Struggle", wear: "Put it on", take: "Pick up", takeout: "Take it", horn: "Beep", arrest: "Arrest", pickpocket: "Pickpocket", tamper: "Tamper with it", plant: "Plant it on him", loot: "Take his stuff" };
+  // (The story's third job: "PICK UP" over a bomb did not say what. Film 11, 10 Dec.)
+  if (v === "take" && /exploding ball/i.test(L)) return "Take their ball";
   if (v && map[v]) return map[v];
   return L.split(" ").slice(0, 4).join(" ");
 }

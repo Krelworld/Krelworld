@@ -20,7 +20,8 @@ wait(4); state(); shot("03-on-the-job");
 // Job 1: to the marker (the man at the machine). He starts it.
 S.push({ do: "follow", max: 14, r: 1.5 });
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("04-he-swings-first");
-for (let i = 0; i < 7; i++) { fight("job_minder", 2); shot(`05-fight-${i + 1}`); }
+for (let i = 0; i < 2; i++) { fight("job_minder", 2); shot(`05-fight-${i + 1}`); }
+fight("job_minder", 30);
 wait(1.2); state(); shot("06-minder-down");
 S.push({ do: "follow", max: 12, r: 1.2 }); wait(0.6); state(); shot("07-at-the-hatch");
 S.push({ do: "act" });
@@ -33,7 +34,8 @@ settle(); wait(1); state(); shot("14-on-job-two");
 // Job 2: the marker is the man with the money.
 S.push({ do: "follow", max: 30, r: 1.5 }); wait(0.8); state(); shot("15-the-man-with-the-money");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("15b-he-swings-first");
-for (let i = 0; i < 8; i++) { fight("job_mark", 2); shot(`16-fight-${i + 1}`); }
+for (let i = 0; i < 2; i++) { fight("job_mark", 2); shot(`16-fight-${i + 1}`); }
+fight("job_mark", 30);
 wait(1.5); state(); shot("17-mark-down");
 S.push({ do: "follow", max: 10, r: 0.8 }); wait(0.5); state(); shot("18-over-him");
 S.push({ do: "option", match: "Take" }); wait(1.5); state(); shot("19-robbed");
@@ -58,8 +60,11 @@ untilJob("bomb", 20); cards(); shot("35-on-job-three");
 // Job 3: the hatch on the concourse, and Portugal's firm at it.
 S.push({ do: "follow", max: 20, r: 1.6 }); wait(0.6); state(); shot("36-the-firm");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("37-they-start-it");
-brawl(["job_firm0", "job_firm1", "job_firm2"], 18, "38-firm");
+brawl(["job_firm0", "job_firm1", "job_firm2"], 5, "38-firm"); fightAny(["job_firm0", "job_firm1", "job_firm2"], 60);
 wait(1); state(); shot("39-firm-down");
+// (Their ball is on the man who brought it: the marker is on him, and the big button takes it. 10 Dec.)
+S.push({ do: "follow", max: 12, r: 0.8 }); wait(0.5); state(); shot("39b-over-the-man-with-the-ball");
+S.push({ do: "act" }); wait(1.2); state(); shot("39c-their-ball");
 S.push({ do: "follow", max: 12, r: 0.9 }); wait(0.6); state(); shot("40-at-the-hatch");
 S.push({ do: "act" }); wait(0.4); shot("41-down-the-hatch"); wait(1.4); state(); shot("42-cut-to-seat");
 S.push({ do: "until", event: "fb_ball_ticking", max: 30, every: 1 }); wait(1.5); state(); shot("43-ticking"); wait(2.5); shot("44-ticking-2");
@@ -69,17 +74,17 @@ untilJob("ref", 20); cards(); shot("49-on-job-four");
 // Job 4: half-time. The officials are at the concourse bar.
 S.push({ do: "follow", max: 20, r: 1.8 }); wait(0.6); state(); shot("50-officials-at-the-bar");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("51-the-linesman-starts-it");
-brawl(["off_referee"], 6, "52-officials");
-wait(0.8); state(); shot("53-linesman-down");
-brawl(["off_referee"], 9, "54-referee");
-wait(1.2); state(); shot("55-referee-down");
+brawl(["off_referee"], 4, "52-officials"); fightAny(["off_referee"], 40);
+wait(0.6); state(); shot("55-referee-down");
 untilStep("second", 12); wait(1.2); state(); shot("56-new-referee");
 S.push({ do: "until", event: "fb_kickoff", max: 30, every: 2 }); wait(1.2); state(); shot("57-second-half");
+// (The pay-off: England's man butts one of theirs in front of the new referee, who gives nothing. 10 Dec.)
+S.push({ do: "until", event: "fb_assault", max: 25, every: 1 }); shot("57b-the-headbutt"); wait(1.6); state(); shot("57c-nothing-given"); wait(2.2); shot("57d-play-on"); wait(2); state(); shot("57e-your-referee");
 untilJob("arm", 30); cards(); shot("58-on-job-five");
 // Job 5: the man with the hammer; then the hammer over the hoarding to England's man at the throw.
 S.push({ do: "follow", max: 20, r: 1.6 }); wait(0.6); state(); shot("59-the-man-with-the-hammer");
 S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("60-he-starts-it");
-brawl(["job_hammer"], 8, "61-hammer-man");
+brawl(["job_hammer"], 2, "61-hammer-man"); fightAny(["job_hammer"], 40);
 wait(1); state(); shot("62-hammer-man-down");
 S.push({ do: "follow", max: 8, r: 0.8 }); wait(0.5); state(); shot("63-over-him");
 S.push({ do: "act" }); wait(1.2); state(); shot("64-got-the-hammer");

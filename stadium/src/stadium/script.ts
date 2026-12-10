@@ -203,7 +203,8 @@ export function stepScript(w: World): void {
   if (!x) {
     const has = m.phase === "live" && m.period <= 2 ? ingredients(w) : [];
     if (!has.length) return;
-    x = st.script = { has, did: [], cur: null, at: tick, next: tick + 60 * 10, ref0: m.officials.referee };
+    // (The story of jobs: the referee is a job of his own, and nobody scores into their own net. jobs.ts.)
+    x = st.script = { has, did: st.jobs ? ["red", "spite"] : [], cur: null, at: tick, next: tick + 60 * 10, ref0: m.officials.referee };
     w.bus.emit({ type: "script_start", t: tick, kind: has.join("+") });
   }
   if (x.done) return;
@@ -221,12 +222,14 @@ export function stepScript(w: World): void {
   const age = (tick - x.at) / 60;
   if (x.cur) { stepBeat(w, x, x.cur, age); return; }
 
-  const n = planOf(x.has).find((b) => !x!.did.includes(b));
+  const n = (st.jobs ? PLANS.pills : planOf(x.has)).find((b) => !x!.did.includes(b));
   if (!n) { x.done = true; return; }
+  // (The story of jobs: a beat is a job's payoff, and waits for the job. jobs.ts says which may start.)
+  if (st.jobs && !(st.jobs.allow ?? []).includes(n)) return;
   if (tick < x.next) return;
   // (Not on top of something still sinking in, for up to fifteen seconds: a stamping, a goal, a hammer killing, the
   // referee, the blast and another goal came inside seventy seconds. Critic, 6 Dec, late; comic-timing.md rule 18.)
-  if (storyBusy(w) && n !== "red" && n !== "whistle") { x.waitFrom ??= tick; if (tick - x.waitFrom < 60 * 15) { x.next = tick + 30; return; } }
+  if (!st.jobs && storyBusy(w) && n !== "red" && n !== "whistle") { x.waitFrom ??= tick; if (tick - x.waitFrom < 60 * 15) { x.next = tick + 30; return; } }
   x.waitFrom = undefined;
   const late = (tick - x.next) / 60;
   const pass = () => { x!.did.push(n); x!.next = tick; };
@@ -346,7 +349,9 @@ function stepBeat(w: World, x: ScriptState, beat: Beat, age: number): void {
   switch (beat) {
     case "punch": case "stamp": case "blade": {
       // (The blade: over once he has finished at the body as well; the card comes after that, for all of it.)
-      if ((!busy && age > (beat === "blade" ? 3 : 2)) || age > LIMIT[beat]) {
+      // (The story of jobs: the hammer's payoff is the man dead of it, and then their side running. Not twenty seconds at the body.)
+      const jobDead = beat === "blade" && !!s.stadium!.jobs && !!x.on && !!s.actors[x.on]?.dead && age > 3.5;
+      if (jobDead || (!busy && age > (beat === "blade" ? 3 : 2)) || age > LIMIT[beat]) {
         // (The story's set piece ends on the stamp: one that never landed, because somebody else clattered the man
         // first, is gone for again at once and not written off. One seed in five, with the stamp close on the punch.)
         const on = x.on ? s.actors[x.on] : undefined, landed = !on || on.dead || on.fb?.status !== "playing";
@@ -400,7 +405,8 @@ function stepBeat(w: World, x: ScriptState, beat: Beat, age: number): void {
     }
     case "walkout": case "flee":
       // They're off. Once they're all over the line, there is nobody.
-      if ((!playingOf(w, 1).length && !anyBolting(w)) || age > LIMIT[beat]) { if (beat === "walkout") x.goals0 = m.score[0]; end(); }
+      // (The story of jobs: nine seconds of them running is the picture; the net is already empty.)
+      if ((!playingOf(w, 1).length && !anyBolting(w)) || age > LIMIT[beat] || (!!s.stadium!.jobs && age > 9)) { if (beat === "walkout") x.goals0 = m.score[0]; end(); }
       return;
     case "keeper":
       // England put one into the empty net, or it has gone on long enough.
@@ -409,6 +415,8 @@ function stepBeat(w: World, x: ScriptState, beat: Beat, age: number): void {
       return;
     case "empty":
       // Four up and the net's still empty: the spite. Or the time's up.
+      // (The story of jobs: four, and the whistle. jobs.ts walks them in.)
+      if (s.stadium!.jobs) { if (m.score[0] >= 4 && m.phase !== "goal_pause") end(1); return; }
       if ((m.score[0] - m.score[1] >= 4 && m.phase === "live") || age > LIMIT.empty) end(m.score[0] - m.score[1] >= 3 ? 4 : 2);
       return;
     case "spite": {
@@ -479,6 +487,8 @@ function anyBolting(w: World): boolean {
   return any;
 }
 
+/** The story of jobs: full time now, whatever is left of the script (a tap skipped the tail of the last set piece). */
+export function blowEarly(w: World): void { const x = w.state.stadium!.script; if (x) { x.cur = null; whistle(w); } }
 /** The referee has seen enough: full time, early. */
 function whistle(w: World): void {
   const s = w.state, m = s.match!, x = s.stadium!.script!;

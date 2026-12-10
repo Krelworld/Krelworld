@@ -8,7 +8,7 @@ import { autoWeapon, can } from "./affordances";
 import { alarmPointNear } from "./kickoff";
 import { bladeOn, sharpInHand } from "./knife";
 import { HARD_SPEED } from "../core/verbs";
-import { jobsOf, minded } from "./jobs";
+import { canDropBomb, jobsOf, minded } from "./jobs";
 import { nextStep } from "./guide";
 import { fromBehind, stance, hasPile, hidingPlaceNear, incapacitated, knockedOut, PILE, uniformName } from "./combat";
 import { hasRadio, reportable } from "./coverup";
@@ -362,6 +362,8 @@ export function options(w: World, pc: Actor, picked?: string | null): Option[] {
     if (h === 2) { if (knifeOn(w, pc)) push("Chop it off", 80, hole("chop")); push("Back away from it", 0, hole("leave")); }
   }
 
+  // (The story of jobs: the third job's one press. He has had it up his shirt since the coach.)
+  if (pc.id === s.stadium!.pc && canDropBomb(w, pc)) out.push({ label: "Drop the bomb down the hatch", priority: 130, action: { verb: "job", ...base, arg: "bomb" } });
   // Places.
   // A gate that would let him through: one press and he goes (owner, 4 Dec: "a button to enter... all doors").
   { const gw = gateNear(pc); if (gw && canGoThrough(w, pc, gw)) { const gl = gateLabel(gw, pc); push(gl.label, gl.priority, { verb: "through", ...base }); } }

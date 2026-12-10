@@ -36,6 +36,8 @@ function handleDead(w: World, m: MatchState, dead: DeadBall): void {
   const s = w.state, tick = s.tick, b = m.ball;
   if (dead.k === "goal") {
     const team = ([0, 1] as TeamIdx[]).find((t) => dirOf(m, t) === dead.sign)!;
+    // (The story of jobs: the score follows the jobs. One that isn't written is ruled out on the spot: a goal kick.)
+    if (m.goalFor !== undefined && m.goalFor !== team) { b.shot = null; beginRestart(w, m, "goal_kick", other(team), dead.sign * HL, 0, 3); return; }
     // A shot that goes in off a defender still belongs to the shooter.
     const ls = b.lastShot && b.lastShot.team === team && tick - b.lastShot.at < 100 ? b.lastShot : null;
     const by = ls ? ls.by : b.lastTouch;

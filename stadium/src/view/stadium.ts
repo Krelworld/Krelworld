@@ -607,7 +607,7 @@ export class StadiumScene extends Phaser.Scene {
     (this as any).announcer = ann;
     // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
     w.bus.on(guarded("sounds", (e) => this.sounds(e)));
-    w.bus.on(guarded("jobs", (e) => { if (e.type === "script_beat" && this.jobs?.id === "watch") this.jobSetPiece = true; }));
+    w.bus.on(guarded("jobs", (e) => { if (e.type === "job_bomb") { this.audio.play("keg_roll" as Clip, 0.8); this.buzz(30); } }));
     this.broadcast.reset(); this.shotNow = null;
     w.bus.on(guarded("replay", (e) => this.replayHear(e)));
     w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speedBack?.to ?? (this.pc?.seated && this.speed === 1 ? this.chosenSpeed : this.speed), !!this.pc?.seated && !this.s.stadium!.ending)));
@@ -902,6 +902,10 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** The story's end card: the two jobs again, from the coach. */
   jobAgain(): void { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; }
+  /** The story, a job given: he is on his feet at his seat, and the job is his to walk to. */
+  jobStand(): void { const pc = this.pc; if (pc?.seated && this.jobs && this.jobs.id !== "watch" && this.jobs.id !== "over") { dispatch(this.w, { verb: "stand", actor: pc.id }); this.planAt = 0; this.roomSnap = true; } }
+  /** Kev says the job (a recorded line, if there is one for it). */
+  jobSay(clip: string): void { try { this.audio.play(clip as Clip, 1); } catch { /* no line for it */ } }
   bootTimers: ReturnType<typeof setTimeout>[] = [];
   bootFrames = 0;
   /** The ground has drawn itself: lift the curtain (once; between matches the intro card is enough). */
@@ -1830,7 +1834,9 @@ export class StadiumScene extends Phaser.Scene {
     { const j = this.jobs;
       if (j) {
         this.headStep = nextStep(this.w);
-        const line = JOB_LINE[j.id], html = line ? `<b><u class="now">${esc(line)}</u></b>` : "";
+        // (Wanted: stars, GTA's, for how hard they are looking. security.ts heatMode: caution, evasion, alert.)
+        const heat = Math.max(0, Math.min(3, (st.flags.heatMode ?? 0) - 1)), stars = heat ? `<i class="stars">${"★".repeat(heat)}${"☆".repeat(3 - heat)}</i>` : "";
+        const line = JOB_LINE[j.id], html = line ? `<b><u class="now">${esc(line)}</u>${stars}</b>` : "";
         if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
         el.classList.remove("big", "folded"); el.classList.add("job");
         el.hidden = !line || this.jobsView.busy || this.sceneOn || !!st.custody || !!st.recover;
@@ -2364,7 +2370,7 @@ export class StadiumScene extends Phaser.Scene {
     // (A result: the evening's pictures start coming now, under the full-time scenes, so the news opens on its studio.)
     if (st.ending && !st.ending.kind.match(/^(arrested|shot|beaten|fell|hospital)$/) && !this.evePre) { this.evePre = true; guard("evening", () => preloadEvening()); }
     if (!st.ending) this.evePre = false;
-    if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => this.eveningThen(() => this.showEnding())); }
+    if (st.ending && $("ending").hidden && !this.endingShown && this.finale.endReady(st.ending.kind)) { this.endingShown = true; guard("ending", () => { const on = () => this.eveningThen(() => this.showEnding()); if (this.jobs?.id === "over" && st.ending!.kind === "through") this.jobsView.bill(on); else on(); }); }
     if (!st.ending) { this.endingShown = false; this.homeResult = null; this.finale.reset(); }
     guard("finale", () => this.finale.step());
     guard("after", () => this.afterparty.step());
@@ -2397,6 +2403,8 @@ export class StadiumScene extends Phaser.Scene {
   replayHear(e: { type: string; [k: string]: unknown }): void {
     const pc = this.pc, m = this.s.match;
     if (!pc?.seated || !m || this.s.stadium!.ending || this.skipping) return;
+    // (The story: a set piece is seen once, at its own speed. The replay made the first one half a minute. Critic, 10 Dec.)
+    if (this.jobs) return;
     const now = performance.now(), t = this.s.tick;
     // (Something newer and bigger, before the replay of the last thing has started: the replay would cover it. The ball
     // went off and blew three men apart under a replay of the manager's murder. Critic, 6 Dec.)
@@ -4877,7 +4885,7 @@ export class StadiumScene extends Phaser.Scene {
     const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose" || this.sheetKind === "plant" || this.sheetKind === "balls";
     // (The story of jobs: the job's two men, whoever is squared up to him or after him, and whoever he spoke to. The
     // rest of the yard's talk is other schemes' clues, and it sat under Kev's card as if it were Kev: critic, 9 Dec.)
-    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id;
+    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.id.startsWith("job_") || (jb.refs ?? []).includes(a.id) || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id;
     const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && jobVoice(a) && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman
@@ -5038,7 +5046,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
       if (this.broadcast.slow && this.speed > 1 && this.speed <= 4) this.dropSpeed(0);
       // The names under the shot: who did it to whom, who was carded, who scored (the ticker's own top row).
-      { const cap0 = this.replay.on ? "" : this.broadcast.caption, fits0 = this.broadcast.captionFits, cap = cap0 && this.jobSetPiece && this.jobs?.id === "watch" && !!fits0 && (fits0.test("assault") || fits0.test("stamp")) ? "YOUR POWDER" : cap0; // (the story says whose doing it was)
+      { const cap0 = this.replay.on ? "" : this.broadcast.caption, fits0 = this.broadcast.captionFits, cap = this.jobs ? "" : cap0; void fits0; // (the story: one caption, the job's, and jobsView.ts shows it)
         if (cap !== this.tvCap) { this.tvCap = cap; this.tvCapFits = this.broadcast.captionFits; this.tvCapAt = performance.now(); this.renderTicker(); } }
     } else if (pc) {
       if (this.shotNow) { this.shotNow = null; this.broadcast.reset(); }
@@ -9134,7 +9142,7 @@ export class StadiumScene extends Phaser.Scene {
     $("refBar").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; const o = b ? this.refOpts[Number(b.dataset.ref)] : null; if (o) { this.run(o); this.buzz(30); } });
     $("koSkip").addEventListener("click", (ev) => { ev.stopPropagation(); this.skipToKickoff(); });
     // (Tapping the objectives turns the arrow to the next one on or off; the menu is the ☰ button.)
-    $("jobEnd").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (b?.dataset.job) this.jobsView.choose(b.dataset.job as "free" | "again"); });
+    $("jobEnd").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button") as HTMLElement | null; if (b?.dataset.job) this.jobsView.choose(b.dataset.job as "on" | "again"); });
     window.addEventListener("pointerdown", () => { if (document.body.classList.contains("setpiece")) this.jobsView.tap(); });
     $("plan").addEventListener("click", () => {
       if (this.sheetKind === "menu") { this.closeSheet(); this.setSpeed(1); return; }
@@ -9283,7 +9291,7 @@ export class StadiumScene extends Phaser.Scene {
         if (d.ph === "ref") { this.openRefBribe(); return; }
         void this.placeCall(d.ph); return;
       }
-      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); this.hl.dropAfter(this.s.tick); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.hideDead(); this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
+      if (d.cp) { loadCheckpoint(this.game2, d.cp as any); if (this.jobs) this.jobsView.again(); this.hl.dropAfter(this.s.tick); this.clearGore(); this.closeSheet(); $("ending").hidden = true; this.hideDead(); this.setSpeed(1); this.hint("Back to the checkpoint."); this.setZoom(); return; }
       if (d.useit) { this.closeSheet(); this.startUse(d.useit); return; }
       if (d.pt) { this.closeSheet(); this.ptReport(); return; }
       if (d.diag) { this.panel?.show(); return; }

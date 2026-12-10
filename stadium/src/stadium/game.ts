@@ -78,7 +78,7 @@ import { installLure, stepLure } from "./lure";
 import { installGuide } from "./guide";
 import { stepStretchers } from "./stretchers";
 
-export interface Checkpoint { id: "arrival" | "admission" | "kickoff" | "halftime"; label: string; tick: number; state: WorldState }
+export interface Checkpoint { id: "arrival" | "admission" | "kickoff" | "halftime" | "job3" | "job4" | "job5"; label: string; tick: number; state: WorldState }
 
 export interface Game {
   w: World;
@@ -552,7 +552,7 @@ function stepInner(g: Game): void {
   stepBeer(w);
   stepSchemes(w);
   stepMissions(w);
-  stepJobs(w);
+  stepJobs(w, g);
   stepStates(w);
   stepScript(w);
   stepStory(w);
@@ -685,7 +685,7 @@ export function loadCheckpoint(g: Game, id: Checkpoint["id"]): void {
   g.w.state.rng.match = seedRng(`${Date.now()}:${Math.random()}`);
   // (A save from an older build: whatever the game no longer has goes.)
   forgetRetiredBalls(g.w); forgetUnknownItems(g.w.state);
-  const order: Checkpoint["id"][] = ["arrival", "admission", "kickoff", "halftime"];
+  const order: Checkpoint["id"][] = ["arrival", "admission", "kickoff", "job3", "halftime", "job4", "job5"];
   const keep = new Set(order.slice(0, order.indexOf(id) + 1));
   g.checkpoints = g.checkpoints.filter((c) => keep.has(c.id));
 }

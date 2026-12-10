@@ -421,6 +421,8 @@ const armOf = (w: World, pc: Actor, def: string): Item | undefined => carried(w,
 /** A footballer on the coke (his side wired, or on the KILL talk: three lines), hands empty, within reach. */
 function armable(w: World, pc: Actor): Actor | undefined {
   const s = w.state, l = s.stadium?.mstates ?? [];
+  // (The story of jobs, "Give England something to hit with": the man waiting to take the throw, over the hoarding.)
+  if (s.stadium?.jobs?.id === "arm") return Object.values(s.actors).filter((a) => a.fb && a.fb.team === 0 && a.fb.status === "playing" && a.fb.role !== "GK" && !a.dead && !a.hand && dist(a, pc) < 7.5).sort((p, q) => dist(p, pc) - dist(q, pc))[0];
   const killers = new Set(l.filter((x) => x.id === "talk" && x.kind === "kill").flatMap((x) => x.who));
   const wired = ([0, 1] as TeamIdx[]).filter((t) => hasState(w, "hyper", t));
   return Object.values(s.actors).filter((a) => a.fb && a.fb.status === "playing" && a.fb.role !== "GK" && !a.dead && !a.hand && !a.hiddenIn && (killers.has(a.id) || wired.includes(a.fb.team)) && dist(a, pc) < 1.8).sort((p, q) => dist(p, pc) - dist(q, pc))[0];

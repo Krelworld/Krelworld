@@ -55,6 +55,7 @@ export function whatItDoes(w: World, pc: Actor, o: Option): string {
         : "Everything off. Any steward who sees it comes for you: the cabin. On the pitch in a match, it stops play, and everyone sees it."; }
     case "dress": return "Covered up. Nobody's looking for a naked man any more.";
     case "show": return it?.def === "ticket" ? "Scanned once, and you're in." : "Waved through, no ticket.";
+    case "job": return "Down to the pitch. It goes off under one of theirs.";
     case "vault": return /panel/i.test(L) ? "In, without a ticket." : "In, without a ticket. They'll come for you if it's seen.";
     case "colleague": return "He takes you for staff and lets you by.";
     case "ladder": return /down/i.test(L) ? "" : "Up on the roof. Nobody looks up.";

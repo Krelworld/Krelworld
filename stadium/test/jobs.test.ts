@@ -1,5 +1,6 @@
 // The story of jobs (owner, 9 Dec, Model B): one job at a time, a fight on the way, done however it comes about.
-// The first slice: the bag in England's tea, into the ground, kick-off and the first stamp on his powder.
+// All five: the bag in England's tea; into the ground; a bomb on the pitch; the referee; something for England to hit
+// with. The match waits for him between them, and the score follows them: 0-1, 1-1, 2-1, 4-1.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dispatch } from "../src/core/verbs";
@@ -8,7 +9,7 @@ import { incapacitated } from "../src/stadium/combat";
 import { options, primary } from "../src/stadium/context";
 import { createGame, stepGame } from "../src/stadium/game";
 import { nextStep } from "../src/stadium/guide";
-import { JOB_LINE, JOB_MONEY, jobsOf, minded, startJobs } from "../src/stadium/jobs";
+import { HATCH, JOB_LINE, JOB_MONEY, JOBS, jobsOf, minded, startJobs } from "../src/stadium/jobs";
 import { KICKOFF_AT, setPace, SPOTS } from "../src/stadium/layout";
 import { plantSpots } from "../src/stadium/scheme_special";
 import { whatItDoes } from "../src/stadium/outcomes";
@@ -90,4 +91,112 @@ test("job 1: the minder starts it, then the bag goes in with one press; job 2: a
   pc.x = SPOTS.turnstiles[1].x; pc.y = SPOTS.turnstiles[1].y - 6;
   for (let i = 0; i < 12; i++) stepGame(g);
   assert.equal(j.id, "watch", "inside: job done, whatever the way");
+});
+
+test("the whole story: five jobs, the match waits for each, the score follows them, England 4 Portugal 1", () => {
+  setPace({ kickoffAt: KICKOFF_AT, calm: true, soft: true });
+  const g = createGame("jobs-all"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
+  const seen: any[] = []; w.bus.on((e) => { if (/^(job_|jobs_end|fb_goal$|fb_ball_exploded|fb_period_end|ref_replaced|special_armed|script_beat|script_whistle|incident|killed)/.test(e.type)) seen.push({ ...e, score: [...(s.match?.score ?? [])] }); });
+  startJobs(g);
+  const j = jobsOf(w)!, m = s.match!;
+  const run = (secs: number, until?: () => boolean) => { for (let i = 0; i < secs * 60; i++) { stepGame(g); if (until?.()) return true; } return !until; };
+  const ko = (id: string) => { const a = s.actors[id]; a.effects.ko = Number.MAX_SAFE_INTEGER; a.downUntil = Number.MAX_SAFE_INTEGER; if (a.npc) a.npc.fight = undefined; };
+  const sit = () => { pc.x = -3; pc.y = 30.6; pc.downUntil = 0; dispatch(w, { verb: "sit", actor: pc.id }); };
+  const stand = (x: number, y: number) => { if (pc.seated) dispatch(w, { verb: "stand", actor: pc.id }); pc.x = x; pc.y = y; pc.downUntil = 0; pc.hurt = 0; };
+  // Jobs 1 and 2, the short way.
+  ko(j.minder); const sp = plantSpots(); pc.x = sp.atHome.x; pc.y = sp.atHome.y; run(1);
+  assert.ok(dispatch(w, { verb: "scheme", actor: pc.id, arg: "special:put_home", amount: 4 }).ok);
+  assert.ok(run(3, () => j.id === "in"));
+  sit(); assert.ok(run(2, () => j.id === "watch")); assert.equal(j.act, 1);
+  // Act 1: Portugal score first; the punch and the stamp; England level; and the match waits.
+  assert.ok(run(700, () => j.id === "bomb"), `act 1 stuck at ${j.step}`);
+  const goals = () => seen.filter((e) => e.type === "fb_goal").map((e) => e.team);
+  assert.deepEqual(goals(), [1, 0], "Portugal, then England");
+  assert.deepEqual(m.score, [1, 1]);
+  const beats = () => seen.filter((e) => e.type === "script_beat").map((e) => e.beat);
+  assert.deepEqual(beats(), ["punch", "stamp"], "his powder's two beats, and no more till he has done the next job");
+  assert.equal(j.tally.stamped, 1);
+  assert.equal(g.checkpoints.at(-1)!.id, "job3", "a retry is this job again");
+  // It waits: a minute of him doing nothing, and nothing has moved.
+  const clock = m.clock; run(60);
+  assert.equal(m.clock, clock, "the clock stands still between jobs"); assert.deepEqual(m.score, [1, 1]); assert.equal(m.halted, "job");
+  assert.deepEqual(beats(), ["punch", "stamp"]);
+  // Job 3: Portugal's firm at the hatch start it; with them down, one press.
+  assert.equal(nextStep(w)!.id, "firm"); assert.equal(nextStep(w)!.text, JOB_LINE.bomb);
+  stand(HATCH.x - 2.2, HATCH.y + 0.4); run(8);
+  assert.ok(j.firm!.some((id) => (s.actors[id].npc!.fight as { on: string } | undefined)?.on === pc.id), "one of the firm squares up to him");
+  assert.equal(j.firm!.filter((id) => !!s.actors[id].npc!.fight).length, 1, "one at a time");
+  stand(HATCH.x, HATCH.y); run(0.2);
+  assert.ok(!options(w, pc).some((o) => /^Drop the bomb/.test(o.label)), "not while they are stood over it");
+  for (const id of j.firm!) ko(id);
+  run(0.5); assert.equal(nextStep(w)!.id, "hatch");
+  const drop = primary(options(w, pc))!;
+  assert.equal(drop.label, "Drop the bomb down the hatch"); assert.ok(nextStep(w)!.act!.test(drop.label));
+  assert.ok(whatItDoes(w, pc, drop).length > 0, "says what it does");
+  assert.ok(dispatch(w, drop.action!).ok);
+  assert.ok(run(2, () => j.id === "watch")); assert.equal(j.act, 2); sit();
+  // Act 2: the blast under one of theirs; England score; half-time.
+  assert.ok(run(200, () => j.id === "ref"), `act 2 stuck at ${j.step}`);
+  assert.ok(seen.some((e) => e.type === "fb_ball_exploded"), "it went off");
+  assert.deepEqual(m.score, [2, 1]); assert.equal(m.phase, "break");
+  // Job 4: the officials are at the concourse bar, and half-time lasts as long as he takes.
+  const ref = s.actors[j.refs![0]], lino = s.actors[j.refs![1]];
+  assert.equal(nextStep(w)!.who, ref.id, "the marker is the referee");
+  run(60); assert.equal(m.phase, "break", "half-time waits for him");
+  stand(ref.x + 0.6, ref.y - 1.4); run(9);
+  assert.equal((lino.npc!.fight as { on: string } | undefined)?.on, pc.id, "the linesman gets in the way first");
+  ko(lino.id); ko(ref.id);
+  assert.ok(run(2, () => j.id === "watch")); assert.equal(j.act, 3); sit();
+  assert.equal(st.incidents.filter((x: any) => x.by === pc.id).length, 0, "nothing reported: they started it");
+  // Act 3: the linesman has the whistle; the second half; a throw to England in front of his seat, and it waits.
+  assert.ok(run(200, () => j.id === "arm"), `act 3 stuck at ${j.step}`);
+  assert.ok(seen.some((e) => e.type === "ref_replaced"), "somebody else has the whistle");
+  assert.notEqual(m.officials.referee, ref.id); assert.equal(m.period, 2);
+  assert.equal(m.restart?.type, "throw_in"); assert.equal(m.restart?.team, 0); assert.deepEqual(m.score, [2, 1]);
+  // Job 5: the man with the hammer; then it goes over the hoarding to England's man at the throw.
+  const hm = s.actors[j.hammer!];
+  assert.equal(nextStep(w)!.who, hm.id);
+  stand(hm.x - 1.5, hm.y); run(6);
+  assert.equal((hm.npc!.fight as { on: string } | undefined)?.on, pc.id, "he starts it");
+  ko(hm.id); stand(hm.x - 0.7, hm.y); run(0.5);
+  const take = primary(options(w, pc))!;
+  assert.match(take.label, /^Take Martelo's stuff/); assert.ok(nextStep(w)!.act!.test(take.label));
+  assert.ok(dispatch(w, take.action!).ok); run(0.5);
+  assert.ok([pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def === "hammer"), "he has the hammer");
+  const to = nextStep(w)!; assert.equal(to.id, "give"); assert.equal(s.actors[to.who!].fb!.team, 0, "the marker is England's man at the throw");
+  stand(to.at!.x, 28.6); run(0.5);
+  const give = primary(options(w, pc))!;
+  assert.match(give.label, /^Give him the hammer/); assert.ok(whatItDoes(w, pc, give).length > 0);
+  assert.ok(dispatch(w, give.action!).ok);
+  assert.ok(run(2, () => j.id === "watch")); assert.equal(j.act, 4); sit();
+  // Act 4: the hammer, their side running, the empty net, the whistle.
+  assert.ok(run(200, () => j.id === "over"), `act 4 stuck at ${j.step}`);
+  assert.deepEqual(m.score, [4, 1]); assert.equal(m.phase, "finished"); assert.equal(m.winner, 0);
+  assert.ok(j.tally.killed >= 1, "what he handed over killed one of theirs");
+  assert.deepEqual(j.done.filter((d) => JOBS.includes(d)), JOBS, "all five, in order");
+  run(1); assert.equal(st.ending?.kind, "through");
+  assert.deepEqual(beats(), ["punch", "stamp", "blade", "flee", "empty"], "each beat was a job's payoff");
+});
+
+test("the story never sticks: a tap skips each act's tail, and a job done another way still counts", () => {
+  setPace({ kickoffAt: KICKOFF_AT, calm: true, soft: true });
+  const g = createGame("jobs-skip"), w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
+  startJobs(g);
+  const j = jobsOf(w)!, m = s.match!;
+  const run = (secs: number, until?: () => boolean) => { for (let i = 0; i < secs * 60; i++) { stepGame(g); if (j.id === "watch" && j.tail) j.skip = true; if (until?.()) return true; } return !until; };
+  const ko = (id: string) => { const a = s.actors[id]; a.effects.ko = Number.MAX_SAFE_INTEGER; a.downUntil = Number.MAX_SAFE_INTEGER; if (a.npc) a.npc.fight = undefined; };
+  ko(j.minder); const sp = plantSpots(); pc.x = sp.atHome.x; pc.y = sp.atHome.y; run(1);
+  dispatch(w, { verb: "scheme", actor: pc.id, arg: "special:put_home", amount: 4 }); run(3, () => j.id === "in");
+  pc.x = -3; pc.y = 30.6; run(2, () => j.id === "watch");
+  assert.ok(run(700, () => j.id === "bomb")); assert.deepEqual(m.score, [1, 1]);
+  // A bomb on the pitch any other way: it is on the pitch.
+  j.bombAt = s.tick;
+  assert.ok(run(120, () => j.id === "ref")); assert.deepEqual(m.score, [2, 1]);
+  // The referee dead, by whatever hand.
+  s.actors[j.refs![0]].dead = true;
+  assert.ok(run(120, () => j.id === "arm")); assert.deepEqual(m.score, [2, 1]);
+  // England armed with anything: a pint glass will do.
+  const a = m.teams[0].squad.map((id) => s.actors[id]).find((x) => x.fb!.status === "playing" && x.fb!.role !== "GK")!;
+  a.hand = spawnItem(s, "pint_glass", { k: "hand", a: a.id }).id;
+  assert.ok(run(120, () => j.id === "over")); assert.deepEqual(m.score, [4, 1]); assert.equal(m.winner, 0);
 });

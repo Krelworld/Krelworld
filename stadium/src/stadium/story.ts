@@ -449,7 +449,7 @@ function step(w: World, x: StoryState, b: StoryBeat, age: number): boolean {
  *  written match's walk-off waits for it. */
 export function storyNeedsThem(w: World): boolean {
   const s = w.state, x = s.stadium?.story, m = s.match;
-  if (!x || !m || m.phase === "finished") return false;
+  if (!x || !m || m.phase === "finished" || s.stadium!.jobs) return false;
   if (x.cur && ["hugs", "dance", "comeout", "pleas", "mutiny", "burgers", "couple"].includes(x.cur)) return true;
   const d = x.did;
   const f = s.stadium!.flags;
@@ -485,6 +485,8 @@ export function storyGoing(w: World): boolean {
 function breathe(w: World, x: StoryState | undefined): void {
   const s = w.state, m = s.match!;
   if (!m.cfg.venue) return;
+  // (The story of jobs: the clock moves at job boundaries, and jobs.ts moves it.)
+  if (s.stadium!.jobs) return;
   // (At 0.4 for twelve seconds after each, a film of a coked match ran at under half speed nearly throughout: thirteen
   // minutes for a five-minute match. Half speed, eight seconds.)
   const slow = !!x?.cur || !!m.halted || m.phase === "goal_pause" || (x?.breathAt !== undefined && s.tick - x.breathAt < 60 * 8);

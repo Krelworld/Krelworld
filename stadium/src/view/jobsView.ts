@@ -1,93 +1,104 @@
 // The story of jobs on the screen (stadium/jobs.ts; owner, 9 Dec, Model B). One line and one marker while he is on a
-// job; a card when a job is given and when it is done, one at a time and never over a cut-away; then, in the ground,
-// the cut to a seat and the match with black bars, one caption and one subtitle. Nothing here runs in Free Roam.
+// job; Kev's card when a job is given; and when it is done, a cut to his seat and the job's payoff on the pitch under
+// black bars, with one caption that says whose doing it is. Then "done", the next job, and he is on his feet. At full
+// time, the bill. Nothing here runs in Free Roam.
 import type { StadiumScene } from "./stadium";
-import { JOB_LINE, type JobId } from "../stadium/jobs";
+import { JOB_LINE, JOBS, type JobId } from "../stadium/jobs";
 
 const $ = (id: string) => document.getElementById(id)!;
-interface Card { cls: string; who: string; text: string; ms: number; then?: () => void }
+interface Card { cls: string; who: string; text: string; ms: number; then?: () => void; say?: string }
 
 export class JobsView {
   constructor(private sc: StadiumScene) {}
-  /** The job the screen last knew about (a new one, or a day gone back to a checkpoint, shows its card again). */
-  private seen: JobId | "" = "";
+  /** The job (and act) the screen last knew about: a new one, or a day gone back to a checkpoint, shows its card again. */
+  private seen = "";
   private queue: Card[] = [];
   private up: { until: number; then?: () => void } | null = null;
-  private ended = false;
-  /** Job two's payoff: bars and one caption at the gate he has just got through, before the card and the cut to his seat. */
-  private payoff = 0;
-  /** That moment is on (the bars are down for it). */
-  get paying(): boolean { return this.payoff > 0; }
+  /** The cut to his seat is on its way (the fade is down). */
+  private cutting = false;
+  /** When this story began on this screen, and how many times a job was gone back to (the grade). */
+  startedAt = 0; retries = 0;
   /** A card is up or waiting: the strip keeps quiet (one piece of writing). */
   get busy(): boolean { return !!this.up || this.queue.length > 0; }
+  /** The set piece is on (bars down): nothing else writes on the screen. */
+  get paying(): boolean { const j = this.sc.jobs; return !!j && j.id === "watch"; }
   reset(): void {
-    this.seen = ""; this.queue = []; this.up = null; this.ended = false; this.payoff = 0;
+    this.seen = ""; this.queue = []; this.up = null; this.cutting = false;
     $("jobCard").hidden = true; $("jobEnd").hidden = true; $("jobCap").hidden = true;
-    document.body.classList.remove("jobs", "jobwatch", "jobrest", "setpiece");
+    document.body.classList.remove("jobs", "jobwatch", "setpiece");
   }
   /** Every frame, from the HUD. */
   step(now: number): void {
     const sc = this.sc, j = sc.jobs, b = document.body.classList;
-    b.toggle("jobs", !!j); b.toggle("jobwatch", !!j && (j.id === "watch" || j.id === "end")); b.toggle("jobrest", j?.id === "rest");
+    b.toggle("jobs", !!j);
     if (!j) { if (this.seen) this.reset(); return; }
-    // Watching the rest of it from his seat, quietly; up out of the seat, or the whistle gone, and the day is Free Roam's.
-    if (j.id === "rest") {
-      const pc = sc.pc, m = sc.s.match;
-      if (!pc || !pc.seated || !m || m.phase === "finished" || sc.s.stadium!.ending) { delete sc.s.stadium!.jobs; this.reset(); sc.planAt = 0; }
-      return;
-    }
-    if (j.id !== this.seen) {
-      const was = this.seen; this.seen = j.id;
-      if (was && j.done.includes(was) && JOB_LINE[was]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[was], ms: 2400 });
-      if (JOB_LINE[j.id]) this.queue.push({ cls: "", who: "Kev", text: JOB_LINE[j.id], ms: was ? 3200 : 3800 });
-      // In: the walk to a seat is not a job. A cut, and he is sat down with the whistle coming.
-      // In: the moment at the gate first (whose money it was), then "done", then a cut and he is sat with the whistle coming.
+    if (!this.startedAt) this.startedAt = now;
+    const watching = j.id === "watch" || j.id === "over";
+    b.toggle("jobwatch", watching);
+    const key = `${j.id}${j.act ?? ""}`;
+    if (key !== this.seen) {
+      const was = this.seen; this.seen = key;
       if (j.id === "watch") {
-        this.queue.length = 0;
-        this.payoff = now + 4600;
-        const cap = $("jobCap"); cap.textContent = j.robbed ? "His sixty quid. Your seat." : "You're in."; cap.hidden = false;
-        this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE.in, ms: 1900, then: () => this.seat() });
+        // Done: a cut, and he is sat down with what he did about to happen in front of him.
+        this.queue.length = 0; this.up = null; $("jobCard").hidden = true;
+        this.seat();
+      } else if (JOBS.includes(j.id)) {
+        const last = j.done.filter((d) => JOBS.includes(d)).pop();
+        if (was && last && JOB_LINE[last]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[last], ms: was.startsWith("watch") ? 1700 : 2400 });
+        this.queue.push({ cls: "kev", who: "Kev", text: JOB_LINE[j.id], ms: was ? 3200 : 3800, say: `v_job_${j.id}`, then: () => sc.jobStand() });
       }
-      if (j.id === "end") this.end();
     }
-    // The set piece: bars from the first blow of it to the end card.
-    if (this.payoff && now >= this.payoff) { this.payoff = 0; $("jobCap").hidden = true; }
-    b.toggle("setpiece", j.id === "watch" && (sc.jobSetPiece || this.payoff > 0));
+    // The set piece: bars, and the one caption, from the engine (whose doing it is).
+    const piece = j.id === "watch" && !this.cutting && !!sc.pc?.seated;
+    b.toggle("setpiece", piece && !!j.bars);
+    const cap = $("jobCap"), text = piece ? j.cap ?? "" : "";
+    if (cap.textContent !== text) cap.textContent = text;
+    cap.hidden = !text;
     const el = $("jobCard");
     if (this.up && now >= this.up.until) { const t = this.up.then; this.up = null; el.hidden = true; t?.(); }
     // (Not over a cut-away, a sheet, the cabin, or before the top of the screen is in.)
-    if (!this.up && !this.payoff && this.queue.length && sc.started && now > sc.hudUpAt + 300 && !sc.sceneOn && !sc.cine && !sc.sheetKind && !sc.s.stadium!.custody && !sc.skipping) {
+    if (!this.up && !watching && !this.cutting && this.queue.length && sc.started && now > sc.hudUpAt + 300 && !sc.sceneOn && !sc.cine && !sc.sheetKind && !sc.s.stadium!.custody && !sc.skipping) {
       const c = this.queue.shift()!;
       el.className = c.cls; el.querySelector("small")!.textContent = c.who; el.querySelector("b")!.textContent = c.text; el.hidden = false;
+      if (c.say) sc.jobSay(c.say);
       this.up = { until: now + c.ms, then: c.then };
     }
   }
   private seat(): void {
     const sc = this.sc, f = $("fade");
+    this.cutting = true;
     f.classList.add("on", "mine");
-    window.setTimeout(() => { try { sc.jobSeat(); } finally { window.setTimeout(() => f.classList.remove("on", "mine"), 250); } }, 420);
+    window.setTimeout(() => { try { sc.jobSeat(); } finally { this.cutting = false; window.setTimeout(() => f.classList.remove("on", "mine"), 250); } }, 420);
   }
-  /** A tap during the set piece, once the stamp has landed: its tail is skipped. */
-  tap(): void { const j = this.sc.jobs; if (j?.id === "watch" && j.stampAt && this.sc.s.tick > j.stampAt + 90) this.end(); }
-  /** As far as the story is written: say so, and offer the rest of the match as it was. */
-  end(): void {
-    if (this.ended) return;
-    this.ended = true;
-    const sc = this.sc;
-    document.body.classList.remove("setpiece");
-    sc.setSpeed(0);
+  /** A tap during the set piece, once the thing itself has landed: its tail is skipped. */
+  tap(): void { const j = this.sc.jobs; if (j?.id === "watch" && j.tail && !j.skip) j.skip = true; }
+  /** Full time: the bill (what each job of his cost them), a grade, and then the evening as it is. */
+  bill(then: () => void): void {
+    const sc = this.sc, j = sc.jobs, m = sc.s.match;
+    if (!j || !m) { then(); return; }
+    const n = (k: number, one: string, many: string) => `${["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"][Math.min(k, 11)]} ${k === 1 ? one : many}`;
+    const t = j.tally, rows: [string, string][] = [];
+    if (j.done.includes("tea")) rows.push(["Your powder", `${t.stamped ? "a punch, a skull" : "a punch"}, a goal`]);
+    if (j.done.includes("bomb")) rows.push(["Your ball", t.blown ? n(t.blown, "Portuguese", "Portuguese") : "a hole in the centre circle"]);
+    if (j.done.includes("ref")) rows.push([j.refWith ? `Your ${j.refWith}` : "Your fists", "one referee"]);
+    if (j.done.includes("arm")) rows.push([`Your ${j.armed ?? "hammer"}`, `${t.killed ? n(t.killed, "dead", "dead") + ", " : ""}${t.fled ? n(t.fled, "running", "running") : "the rest running"}`]);
+    const mins = Math.max(1, Math.round((performance.now() - this.startedAt) / 60000));
+    const g = Math.min(3, (mins <= 8 ? 0 : mins <= 12 ? 1 : mins <= 17 ? 2 : 3) + this.retries);
+    $("jobScore").textContent = `England ${m.score[0]}, ${m.teams[1].name} ${m.score[1]}`;
+    $("jobBill").innerHTML = rows.map(([a, c]) => `<li><b>${a}</b><span>${c}</span></li>`).join("");
+    $("jobGrade").textContent = `Grade ${"ABCD"[g]} · ${mins} minute${mins === 1 ? "" : "s"}${this.retries ? ` · ${this.retries} ${this.retries === 1 ? "retry" : "retries"}` : ""}`;
+    document.body.classList.remove("setpiece"); $("jobCap").hidden = true;
+    this.billThen = then;
     $("jobEnd").hidden = false;
   }
-  /** The end card's two buttons. */
-  choose(what: "free" | "again"): void {
-    const sc = this.sc;
-    $("jobEnd").hidden = true;
-    if (what === "again") { sc.jobAgain(); return; }
-    // The match he set up plays on, and he watches it as he has been: score, clock, the speed, and a way out of his seat.
-    // (Not the whole of Free Roam's screen at once, with a phone call on top of it: critic, 9 Dec. That is his when he gets up.)
-    sc.s.stadium!.jobs!.id = "rest";
-    this.seen = "rest"; this.queue = []; this.up = null; this.ended = false;
-    $("jobCard").hidden = true; document.body.classList.remove("setpiece");
-    sc.planAt = 0; sc.setSpeed(1);
+  /** Back to a checkpoint: the job's card again, and it counts against the grade. */
+  again(): void { const s0 = this.startedAt, r = this.retries + 1; this.reset(); this.startedAt = s0; this.retries = r; }
+  private billThen: (() => void) | null = null;
+  /** The bill's two buttons. */
+  choose(what: "on" | "again"): void {
+    const sc = this.sc, t = this.billThen;
+    $("jobEnd").hidden = true; this.billThen = null;
+    if (what === "again") { this.startedAt = 0; this.retries = 0; sc.jobAgain(); return; }
+    t?.();
   }
 }

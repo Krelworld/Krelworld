@@ -704,3 +704,7 @@ export function stepStates(w: World): void {
   if (c.plays !== -1 && (st.flags.pcOwnGoals ?? 0) >= 2 && !st.flags.fsSuspect) { st.flags.fsSuspect = s.tick; w.bus.emit({ type: "sabotage_suspected", t: s.tick, team: c.plays, tolerated: cs.some((x) => x.id === "tolerated") }); }
   setMods(w, storyMods(w, scriptMods(w, modsOf(w, c, cs))));
 }
+
+/** The story of jobs (jobs.ts): the referee was seen to at half-time. The nearest linesman still fit takes the whistle
+ *  (or, with neither, the fourth official), as when one is killed in front of everybody. */
+export function promoteAssistant(w: World): Actor { return replaceReferee(w, true); }

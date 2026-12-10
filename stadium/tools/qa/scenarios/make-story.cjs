@@ -1,0 +1,92 @@
+// Writes story.json: the whole story, five jobs, played the way a player would (owner, 9 Dec, Model B).
+// The marker is followed, the fist is the real button, the pour and the robbery are the big button.
+const fs = require("fs"), path = require("path");
+const S = [];
+const shot = (name) => S.push({ do: "shot", name });
+const wait = (s) => S.push({ do: "wait", s });
+const state = () => S.push({ do: "eval", ms: 200, js: "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)" });
+// Press the fist (the real button, pointer down and up) up to n times, stopping when the man is out.
+const fight = (id, n) => S.push({ do: "eval", ms: 300, js: `return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['${id}'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=${n}){clearInterval(t);r('${id} out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},700)})` });
+const settle = () => S.push({ do: "eval", ms: 300, js: "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.cine&&!sc.jobsView.busy)?c+1:0;if(c>=6||n>160){clearInterval(t);r('settled after '+n*250+'ms')}},250)})" });
+
+wait(2.5); shot("01-match-name");
+wait(2.5); state(); shot("02-job-given");
+wait(4); state(); shot("03-on-the-job");
+// Job 1: to the marker (the man at the machine). He starts it.
+S.push({ do: "follow", max: 14, r: 1.5 });
+S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("04-he-swings-first");
+for (let i = 0; i < 7; i++) { fight("job_minder", 2); shot(`05-fight-${i + 1}`); }
+wait(1.2); state(); shot("06-minder-down");
+S.push({ do: "follow", max: 12, r: 1.2 }); wait(0.6); state(); shot("07-at-the-hatch");
+S.push({ do: "act" });
+S.push({ do: "until", event: "scheme_play", max: 10 }); wait(1.2); shot("08-payoff-1");
+wait(2.6); shot("09-payoff-2"); wait(2.8); shot("10-payoff-3"); wait(2.6); shot("11-payoff-4");
+S.push({ do: "eval", ms: 200, js: "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;if(!sc.sceneOn||n>80){clearInterval(t);r('scene over after '+n*250+'ms')}},250)})" });
+wait(0.9); state(); shot("12-job-done");
+wait(2.2); state(); shot("13-job-two-given");
+settle(); wait(1); state(); shot("14-on-job-two");
+// Job 2: the marker is the man with the money.
+S.push({ do: "follow", max: 30, r: 1.5 }); wait(0.8); state(); shot("15-the-man-with-the-money");
+S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("15b-he-swings-first");
+for (let i = 0; i < 8; i++) { fight("job_mark", 2); shot(`16-fight-${i + 1}`); }
+wait(1.5); state(); shot("17-mark-down");
+S.push({ do: "follow", max: 10, r: 0.8 }); wait(0.5); state(); shot("18-over-him");
+S.push({ do: "option", match: "Take" }); wait(1.5); state(); shot("19-robbed");
+S.push({ do: "follow", max: 30, r: 1.6 }); wait(0.6); state(); shot("20-at-del");
+S.push({ do: "act" }); wait(1.2); shot("21-del-shop");
+S.push({ do: "click", sel: "[data-buy=ticket]" }); wait(1); S.push({ do: "close" }); wait(0.6); state(); shot("22-ticket");
+S.push({ do: "follow", max: 40, r: 1.6 }); wait(0.8); state(); shot("23-at-the-turnstile");
+S.push({ do: "act" }); wait(1.5); state();
+S.push({ do: "eval", ms: 200, js: "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&j.id==='watch')||n>160){clearInterval(t);r('job='+(j&&j.id)+' after '+n*250+'ms admitted='+sc.s.stadium.admitted+' at '+sc.pc.x.toFixed(1)+','+sc.pc.y.toFixed(1))}else{const q=window.__qaNext&&window.__qaNext();if(q&&q.at&&!sc.walkTo)sc.walkTo={x:q.at.x,y:q.at.y-3,path:[],pathAt:0,until:performance.now()+20000}}},250)})" });
+shot("24-in"); wait(1.6); state(); shot("25-seated");
+const untilJob = (id, max) => S.push({ do: "eval", ms: 200, js: `return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&j.id==='${id}')||n>${max * 4}){clearInterval(t);const m=sc.s.match;r('job='+(j&&j.id)+' after '+n*250+'ms score='+m.score+' phase='+m.phase+' bars='+document.body.classList.contains('setpiece'))}},250)})` });
+const untilStep = (step, max) => S.push({ do: "eval", ms: 200, js: `return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&(j.step==='${step}'||j.id!=='watch'))||n>${max * 4}){clearInterval(t);r('step='+(j&&j.step)+' after '+n*250+'ms')}},250)})` });
+const cards = () => { wait(1.0); state(); shot(`c${S.length}-job-done-card`); wait(2.0); state(); shot(`c${S.length}-kev-card`); settle(); wait(0.8); state(); };
+// Act 1: kick-off, Portugal score, the punch and the stamp, England level.
+S.push({ do: "until", event: "fb_kickoff", max: 400, every: 3 }); wait(1); state(); shot("27-kick-off");
+S.push({ do: "until", event: "fb_goal", max: 60, every: 2 }); wait(0.8); state(); shot("28-portugal-score");
+untilStep("powder", 30); wait(0.6); state(); shot("29-bars-your-powder");
+S.push({ do: "until", event: "fb_assault", max: 40, every: 1 }); shot("30-the-punch"); wait(1.5); shot("31-after-the-punch");
+S.push({ do: "until", event: "fb_headstamp", max: 60, every: 1 }); shot("32-the-stamp"); wait(1.5); state(); shot("33-after-the-stamp");
+S.push({ do: "until", event: "fb_goal", max: 40, every: 2 }); wait(0.8); state(); shot("34-england-level");
+untilJob("bomb", 20); cards(); shot("35-on-job-three");
+// Job 3: the hatch on the concourse, and Portugal's firm at it.
+S.push({ do: "follow", max: 20, r: 1.6 }); wait(0.6); state(); shot("36-the-firm");
+S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("37-they-start-it");
+for (const id of ["job_firm0", "job_firm1", "job_firm2"]) for (let i = 0; i < 5; i++) { fight(id, 3); if (i % 2 === 0) shot(`38-firm-${id.slice(-1)}-${i}`); S.push({ do: "follow", max: 2, r: 1.2 }); }
+wait(1); state(); shot("39-firm-down");
+S.push({ do: "follow", max: 12, r: 0.9 }); wait(0.6); state(); shot("40-at-the-hatch");
+S.push({ do: "act" }); wait(0.4); shot("41-down-the-hatch"); wait(1.4); state(); shot("42-cut-to-seat");
+S.push({ do: "until", event: "fb_ball_ticking", max: 30, every: 1 }); wait(1.5); state(); shot("43-ticking"); wait(2.5); shot("44-ticking-2");
+S.push({ do: "until", event: "fb_ball_exploded", max: 20, every: 1 }); shot("45-blast"); wait(0.8); shot("46-blast-2"); wait(1.5); state(); shot("47-after-blast");
+S.push({ do: "until", event: "fb_goal", max: 40, every: 2 }); wait(0.8); state(); shot("48-two-one");
+untilJob("ref", 20); cards(); shot("49-on-job-four");
+// Job 4: half-time. The officials are at the concourse bar.
+S.push({ do: "follow", max: 20, r: 1.8 }); wait(0.6); state(); shot("50-officials-at-the-bar");
+S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("51-the-linesman-starts-it");
+for (let i = 0; i < 6; i++) { fight("off_assistantA", 3); if (i % 2 === 0) shot(`52-linesman-${i}`); S.push({ do: "follow", max: 2, r: 1.2 }); }
+wait(0.8); state(); shot("53-linesman-down");
+for (let i = 0; i < 8; i++) { S.push({ do: "follow", max: 3, r: 1.1 }); fight("off_referee", 3); if (i % 2 === 0) shot(`54-referee-${i}`); }
+wait(1.2); state(); shot("55-referee-down");
+untilStep("second", 12); wait(1.2); state(); shot("56-new-referee");
+S.push({ do: "until", event: "fb_kickoff", max: 30, every: 2 }); wait(1.2); state(); shot("57-second-half");
+untilJob("arm", 30); cards(); shot("58-on-job-five");
+// Job 5: the man with the hammer; then the hammer over the hoarding to England's man at the throw.
+S.push({ do: "follow", max: 20, r: 1.6 }); wait(0.6); state(); shot("59-the-man-with-the-hammer");
+S.push({ do: "until", event: "struck", max: 12, every: 1 }); state(); shot("60-he-starts-it");
+for (let i = 0; i < 7; i++) { fight("job_hammer", 3); if (i % 2 === 0) shot(`61-hammer-man-${i}`); S.push({ do: "follow", max: 2, r: 1.2 }); }
+wait(1); state(); shot("62-hammer-man-down");
+S.push({ do: "follow", max: 8, r: 0.8 }); wait(0.5); state(); shot("63-over-him");
+S.push({ do: "act" }); wait(1.2); state(); shot("64-got-the-hammer");
+S.push({ do: "follow", max: 25, r: 6.5 }); wait(0.8); state(); shot("65-at-the-hoarding");
+S.push({ do: "act" }); wait(0.5); shot("66-hammer-given"); wait(1.5); state(); shot("67-cut-to-seat");
+S.push({ do: "until", event: "fb_stabbed", max: 40, every: 1 }); shot("68-the-hammer"); wait(1.5); state(); shot("69-after-the-hammer");
+S.push({ do: "until", event: "script_flee", max: 40, every: 1 }); wait(1.2); shot("70-they-run"); wait(2); state(); shot("71-they-run-2");
+S.push({ do: "until", event: "fb_goal", max: 40, every: 2 }); wait(0.8); state(); shot("72-three-one");
+S.push({ do: "until", event: "fb_match_end", max: 60, every: 2 }); wait(1.5); state(); shot("73-full-time");
+S.push({ do: "eval", ms: 200, js: "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const e=document.getElementById('jobEnd');if((e&&!e.hidden)||n>120){clearInterval(t);r('bill up='+(e&&!e.hidden)+' after '+n*250+'ms: '+(e?e.innerText.replace(/\\n+/g,' | '):''))}},250)})" });
+wait(0.8); shot("74-the-bill");
+S.push({ do: "click", sel: "[data-job=on]" }); wait(4); state(); shot("75-the-evening"); wait(6); shot("76-the-evening-2");
+const out = { name: "story", seed: "story-1", query: "story", about: "The story of jobs, all five (owner, 9 and 10 Dec, Model B): the bag in England's tea; into the ground; a bomb on the pitch; the referee; something for England to hit with; the bill.", everyMs: 15000, maxShots: 220, steps: S };
+fs.writeFileSync(path.join(__dirname, "story.json"), JSON.stringify(out, null, 1));
+console.log(S.length, "steps");

@@ -547,7 +547,8 @@ function strike(w: World, m: MatchState, a: Actor, v: Actor, card = false): void
   const want = fb.assault?.on === v.id ? fb.assault : undefined;
   const arm = armOf(w, a), r = rnd(rng), kind = arm ? arm.kind : want?.kind ?? (r < 0.5 ? "punch" : r < 0.8 ? "kick" : "headbutt");
   // Anything but a blade: it may or may not kill him (a blade always does). How it kills: the head stoved in, or run through.
-  const lethal = !!arm && (arm.kind === "stab" || chance(rng, FATAL[arm.def] ?? 0.4));
+  // (The story of jobs, where the score is written, `goalFor`: what Grozz handed him is his job's payoff, and it lands.)
+  const lethal = !!arm && (arm.kind === "stab" || m.goalFor !== undefined || chance(rng, FATAL[arm.def] ?? 0.4));
   const how = !arm || arm.kind === "stab" ? undefined : arm.def === "corner_flag" ? "impale" : "skull";
   const blade = lethal;
   fb.strike = { kind, until: tick + 66, on: v.id, hold: !!v.fb };  // (Held there while the blow plays: the sheet runs about a second, and walking off mid-swing hid it. 4 Dec.)

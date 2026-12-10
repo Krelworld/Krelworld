@@ -31,6 +31,7 @@ import { startDetector } from "./detector";
 import { schemeState } from "./schemes";
 import { mobReferee, sentOffRage } from "./refmode";
 import { pending, setState } from "./fstates";
+import { canDropBomb, dropBomb } from "./jobs";
 
 /** How far off the referee (Grozz) can send a man off from. */
 export const SENDOFF_REACH = 12;
@@ -382,6 +383,12 @@ export function installRules(): void {
     },
   });
 
+  // The story of jobs (jobs.ts): the third job's one press, at the hatch to the pitch-side magazine.
+  registerVerb("job", {
+    check: (w, act, actor) => (act.arg === "bomb" && canDropBomb(w, actor) ? null : "not here"),
+    perform: (w, act, actor) => { dropBomb(w, actor); },
+  });
+
   registerVerb("vault", {
     check: (w, act, actor) => (turnstileNear(actor) || climbPointNear(actor) ? null : "nothing to climb"),
     perform: (w, act, actor) => {
@@ -649,6 +656,8 @@ export function installReactions(w: World): void {
         const a = s.actors[id], np = a.npc;
         if (!np || id === e.who || id === e.by || a.seated || a.heldBy || a.downUntil > s.tick || np.mode !== "routine") continue;
         if (np.job !== "fan" && np.job !== "local") continue;
+        // (Not the story's own men, jobs.ts: the next of the firm waits his turn where he stands; he doesn't film it.)
+        if (st.flags[`fair_${id}`]) continue;
         const d = Math.hypot(a.x - v.x, a.y - v.y);
         if (d > 10 || n >= 8) continue;
         n++;

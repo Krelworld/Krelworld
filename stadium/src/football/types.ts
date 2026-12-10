@@ -373,6 +373,8 @@ export interface MatchState {
   /** An England man gone to the VAR room (varraid.ts), and VAR dead after it: no more reviews. */
   varRaid?: { by: string; stage: "run" | "in" | "back"; at: number; next: number };
   varDead?: boolean;
+  /** The story of jobs (stadium/jobs.ts): whose goals count for now (-1: nobody's). A ball in the wrong net is a goal kick. */
+  goalFor?: -1 | 0 | 1;
   /** A goal just given: where the scorer has taken it to celebrate, and until when (prep.ts celebrateGoal). */
   party?: { team: TeamIdx; x: number; y: number; until: number };
   /** A card shown to a man with a blade, or on the KILL talk, who isn't going (authority.ts defies): he goes for the

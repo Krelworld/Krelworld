@@ -16,6 +16,7 @@ import { can } from "../stadium/affordances";
 import { doseAsk } from "../stadium/scheme_special";
 import { incapacitated } from "../stadium/combat";
 import { isSecurity } from "../stadium/security";
+import { menOf } from "../stadium/jobs";
 import { itemName, itemOptions, personName, type Option } from "../stadium/context";
 import { icon, type StadiumScene } from "./stadium";
 import { LEADS } from "../stadium/entries";
@@ -91,6 +92,13 @@ export class Hands {
     }
     const fx = Math.cos(pc.facing), fy = Math.sin(pc.facing), lift = sc.liftOf(pc), fightId = sc.fight && performance.now() < sc.fight.until ? sc.fight.id : null;
     let best: Actor | null = null, bs = 1e9, floor: Actor | null = null, fd = 2.6;
+    // (The story: while one of the job's men is up, the fist finds him before a man stood watching. Anyone can still be
+    // hit: he is tapped, or he is the only one there. "Hit Dennis" came up with three of the job's men on him. Film, 10 Dec.)
+    const mine = sc.jobs ? new Set(menOf(sc.w, sc.jobs).filter((a) => !incapacitated(sc.w, a)).map((a) => a.id)) : null;
+    // (And while one of them is within the fist's reach it is one of them, or a man going for him, or the man he
+    // tapped: the steward stood at his elbow took the first three blows of the last fight, and that was three stars
+    // and the cabin with all three of the job's men still up. Film, 10 Dec.)
+    const gang = !!mine && [...mine].some((id) => { const a = s.actors[id]; return !!a && !a.dead && !a.hiddenIn && sc.liftOf(a) === sc.liftOf(pc) && Math.hypot(a.x - pc.x, a.y - pc.y) <= REACH; });
     for (const id in s.actors) {
       const a = s.actors[id];
       if (a.id === pc.id || a.hiddenIn || !a.npc || a.npc.job === "dog" || a.fb || sc.liftOf(a) !== lift) continue;
@@ -103,7 +111,8 @@ export class Hands {
       if (sc.ultraWas && d > LUNGE && !lineOfSight(pc.x, pc.y, a.x, a.y)) continue;
       // (The man squared up to him is the man the fist finds, not whoever is stood nearer: jobs.ts, the first film.)
       const onHim = a.npc.fight?.on === pc.id || (a.npc.retaliateOn === pc.id && (a.npc.retaliateAt ?? 0) > s.tick);
-      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0);
+      if (gang && !mine!.has(a.id) && !onHim && sc.picked !== a.id) continue;
+      const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0) - (mine?.has(a.id) ? 3 : 0);
       if (score < bs) { bs = score; best = a; }
     }
     if (best) this.lock = { id: best.id, until: now + 450 };

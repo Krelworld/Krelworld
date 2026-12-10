@@ -119,7 +119,12 @@ export function drawPrep(h: PrepHost): void {
       if (fb.partyKind === "shirt" && (fb.partyUntil ?? 0) > tick) {
         // The shirt over his head: a tube of kit where the face was, the hem flapping.
         const z = prepLift(h.s, a) * 32;
-        pen.at(a.x, a.y, 0.2).box(0, 44 + z, 13, 15, 0x15171a).box(0, 45 + z, 11, 13, col).box(0, 45 + z + Math.sin(now / 90) * 1.5, 12, 2, col);
+        // (England's is white: a blank white box on his head, "a rendering glitch". Cold read, 10 Dec. Folds down it,
+        // the neck hole on top and the trim round the hem make it a shirt.)
+        const fold = (c: number) => (((c >> 16 & 255) * 0.74) << 16) | (((c >> 8 & 255) * 0.74) << 8) | Math.round((c & 255) * 0.78), dk = fold(col), trim = m.teams[t].colour2 ?? dk;
+        pen.at(a.x, a.y, 0.2).box(0, 44 + z, 13, 15, 0x15171a).box(0, 45 + z, 11, 13, col)
+          .box(-3, 46 + z, 1.4, 10, dk).box(2.5, 47 + z, 1.4, 9, dk).box(0, 56.5 + z, 5, 1.5, 0x15171a)
+          .box(0, 45 + z + Math.sin(now / 90) * 1.5, 12, 2, trim);
       }
       // A shadow stays on the grass under a man in the air (so the height reads).
       const l = fb.leap;

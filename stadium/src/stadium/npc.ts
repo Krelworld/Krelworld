@@ -494,7 +494,8 @@ export function stepNpc(w: World, a: Actor): void {
 }
 
 // ---------- Spawning ----------
-const FAN_NAMES = ["Gaz", "Dean", "Lee", "Wayne", "Kev", "Darren", "Steve", "Clive", "Nige", "Trev", "Baz", "Carl", "Del", "Ricky"];
+// (No fan is called Kev: Kev is the man who gives the jobs, and "Hit Kev" was on the button. Film, 10 Dec.)
+const FAN_NAMES = ["Gaz", "Dean", "Lee", "Wayne", "Keith", "Darren", "Steve", "Clive", "Nige", "Trev", "Baz", "Carl", "Del", "Ricky"];
 const FAN_NAMES_F = ["Shaz", "Tracey", "Bev", "Kerry", "Stacey", "Leanne", "Donna", "Jade", "Chantelle", "Debbie"];
 const AWAY_NAMES = ["Rui", "João", "Tiago", "Bruno", "Paulo", "Nuno", "Miguel", "Diogo"];
 const AWAY_NAMES_F = ["Ana", "Inês", "Sofia", "Beatriz", "Marta", "Rita"];

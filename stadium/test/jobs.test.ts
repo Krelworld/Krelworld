@@ -193,8 +193,11 @@ test("the whole story: five jobs, the match waits for each, the score follows th
   const drop = primary(options(w, pc))!;
   assert.equal(drop.label, "Drop the bomb down the hatch"); assert.ok(nextStep(w)!.act!.test(drop.label));
   assert.ok(whatItDoes(w, pc, drop).length > 0, "says what it does");
+  // (Wanted for how he did it, say: the job passed wipes it, and nobody comes for him in his seat.)
+  st.wanted.push({ face: "x", team: null, role: null, outer: null, look: "x", severity: 0.9, until: s.tick + 60 * 300, what: "assault" } as any);
   assert.ok(dispatch(w, drop.action!).ok);
   assert.ok(run(2, () => j.id === "watch")); assert.equal(j.act, 2); sit();
+  assert.equal(st.wanted.length, 0, "a job passed wipes the slate"); assert.ok((st.flags.graceUntil ?? 0) > s.tick, "and the law leaves him be while he watches");
   // Act 2: the blast under one of theirs; England score; half-time.
   assert.ok(run(200, () => j.id === "ref"), `act 2 stuck at ${j.step}`);
   assert.ok(seen.some((e) => e.type === "fb_ball_exploded"), "it went off");

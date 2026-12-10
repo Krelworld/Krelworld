@@ -12,6 +12,15 @@ says what to achieve, never how: never fail the player for improvising. The open
 game until 9 Dec is kept untouched as **Free Roam**. Where an older document disagrees with OPTIONS.md
 sections 3 and 5, OPTIONS.md wins.
 
+**After he played it (owner, 10 Dec: "you've completely ruined the combat ... you can no longer smash anyone up, the
+objectives aren't clear enough, don't have enough feedback, cutscenes or dialog and the match cutscenes still feel
+weird").** The story must never be thinner than Free Roam (OPTIONS.md section 9, which wins over sections 3 and 5
+where they differ): the fist hits anyone and weapons are picked up and used; every job's fight is a gang that rushes
+him, not one man who blocks; Kev rings before each job and says who, where and why, voiced, with Grozz answering;
+under the job's line there is always a line saying what to do right now, ticked off as it is done; a passed job says
+"Job passed" and what it paid, and wipes whatever he is wanted for; goals in the match scenes are struck in front
+of the camera.
+
 **Principle: simple actions, elaborate consequences, spectacular payoffs.** Complexity lives in what happens,
 not in buttons, menus or steps. Satire of hooliganism, violent games and media, and institutions that take
 the absurd seriously (Brass Eye, The Day Today, GTA, Hitman, Wallace and Gromit). Do not sanitise it: the
@@ -37,8 +46,9 @@ The owner's original briefs are in `stadium/docs/briefs/` as text. Do not reread
   rubric in `docs/critics/`, not the code or your opinion. At most two revision rounds. Record the result in
   `docs/CRITIC_LOG.md`, then tell the owner the package is ready for his phone.
 - No visual or audio noise: one piece of writing in the world at a time; no jingles; no repeated lines.
-  In the story: no banners, clue cards, phone calls or state tags; a set piece is black bars, one caption,
-  one subtitle, 15 to 25 seconds, and a tap skips its tail.
+  In the story: no banners, clue cards or state tags (Kev's call before a job, the step line and the "Job passed"
+  card are the exceptions: owner, 10 Dec); a set piece is black bars, one caption, one subtitle, 15 to 25 seconds,
+  and a tap skips its tail.
 - Every action says what it does before you press it (`outcomes.ts`).
 - In the story the result follows the jobs (a failed job is retried). In Free Roam football is autonomous:
   plans write states (`fstates.ts`) and England can still lose, except that a plan which has taken writes the

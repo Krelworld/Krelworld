@@ -79,6 +79,12 @@ tackling and celebrating; a horse; one building with interior; one animated mach
   scene's first set), made by `tools/coach_lines.py`: Kev "Eastend Steve", Grozz "KD GROZZ", the newer model with a short direction in
   brackets (a long one gets read out), each take read back by speech-to-text. To add a line: the script's table, `LINES` and `coach()` in `opening.ts`.
 - **Kev giving the story's jobs (10 Dec, unheard):** `v_job_tea`, `v_job_in`, `v_job_bomb`, `v_job_ref`, `v_job_arm` (44.1 kHz mono), one per line of `jobs.ts JOB_LINE`, made by `tools/job_lines.py`: Kev "Eastend Steve" with a short direction in brackets, each take read back by speech-to-text. Played with his card (`jobsView.ts`, `say: v_job_<id>`); his face on the card is `scenes/codec_kev.png`. A new job needs a line in the script's table and in `JOB_LINE`.
+- **Kev ringing Grozz before each of the story's jobs (10 Dec, unheard):** `v_jb_<job>_<n>` for the jobs `tea`, `in`,
+  `bomb`, `ref`, `arm` and lines 1 to 4 (twenty clips, 44.1 kHz mono), one per line of `jobs.ts JOB_BRIEF`, made by
+  `tools/job_calls.py`: lines 1 and 3 are Kev ("Eastend Steve") through a telephone band (260 Hz to 3.4 kHz), lines 2 and
+  4 are Grozz ("KD GROZZ") in the open, each with a short direction in brackets. Every take was read back by
+  speech-to-text and matched what was asked for after three retakes ("Sorted, then." comes back "So it then": kept, it is
+  how he would say it). They play from the phone-call screen (`stadium.ts jobCall`). Nobody has heard them in the game.
 - **The idea chimes (3 Dec, unheard):** `idea_1` to `idea_6` (44.1 kHz mono, 96 kbps, 1.0 to 1.4 s, mean level about -20 dB), ElevenLabs sound
   effects (`POST /v1/sound-generation`, 1.6 s, prompt influence 0.55: "Very short retro video game notification stinger, 8-bit chiptune, Famicom
   sound chip, microtonal Japanese scale, dry, no drums, no voice, no reverb" and a figure each: a koto-like pluck, an in-sen arpeggio, a

@@ -324,3 +324,30 @@ the clutter metric count everything on the screen.
 2. Whether the rules in section 6 may be overruled as set out.
 3. Whether the sandbox is kept as Free Roam, or cut.
 4. Whether to build the first slice (section 7) next.
+
+## 9. After the owner played it (10 Dec)
+
+The story of five jobs went live on 10 Dec. The owner played it on his phone and said: "you've completely ruined
+the combat, it no longer feels kinetic, you can no longer smash anyone up, the objectives aren't clear enough,
+don't have enough feedback, cutscenes or dialog and the match cutscenes still feel weird".
+
+The first build had read sections 3 and 5 as "strip everything": fights were one man who blocked, bystanders
+could not be hit, weapons could not be picked up, hints, toasts and bystanders' voices were hidden, a job was
+eight words on a card, and a passed job said nothing. This section records what replaced that. Where it
+differs from sections 3 and 5, this section wins.
+
+| His words | What the story does now |
+|---|---|
+| "ruined the combat", "no longer feels kinetic" | Every job's fight is a gang (three to five, a named big lad among them) who come at him two at a time; the big lad comes when one or none of the others is left. An ordinary lad's blow costs 6 health, not 12, and each man down gives some back. |
+| "you can no longer smash anyone up" | The fist hits anyone, as in Free Roam. Weapons lie about and are picked up and used. Hitting people who are not the job's men earns wanted stars and the stewards come. |
+| "objectives aren't clear enough" | Kev rings before each job: who, where and why, in four voiced lines with Grozz answering (a tap moves it on; Skip ends it). The chip at the top carries the job's line and, under it, what to do right now ("Batter Portugal's firm (3 left)", "Take the ball off Fat Zé. It's a bomb", "Drop the bomb down the ball hatch"). |
+| "don't have enough feedback" | Each step ticks off with a sound. A passed job puts "JOB PASSED" and what Kev paid (£10, £20, £40, £60, £100) across the screen, with a till sound and a buzz. A passed job wipes whatever he is wanted for (the GTA rule), and nobody comes for him while he watches what he did. |
+| "cutscenes or dialog" | The calls above; bystanders' and fighters' barks and the commentary are back; Grozz says a line as the bomb goes down the hatch. |
+| "the match cutscenes still feel weird" | An independent reader of the deployed film listed why (`CRITIC_LOG.md`, the cold read). Since then: every goal is struck inside the box at a cut to the goal-mouth, across a keeper who goes the wrong way, and the picture then goes to the scorer; the scenes are shorter and each shows one thing he caused; the camera sits closer; the commentators say nothing but the event; the referee scene has a second beat in which a foul is ignored ("NO WHISTLE"); in the last scene the picture follows Portugal as they run. The caption is in the top bar. |
+
+The score now follows the jobs as 1-0, 2-0, 2-0, 3-0. Portugal no longer score first, and the fourth goal is cut:
+each was a thing he had not caused.
+
+Still true from sections 3 and 5: one job at a time; a fight on every job; each job paid off at once by a set piece
+that says whose doing it was; never fail him for improvising; a failed job is retried beside its men; Free Roam is
+untouched.

@@ -29,7 +29,7 @@ import type { MatchState, TeamIdx } from "../football/types";
 import { dirOf } from "../football/util";
 import { incapacitated, pickFight } from "./combat";
 import { promoteAssistant } from "./fstates";
-import { isSecurity } from "./security";
+import { calmDown, isSecurity } from "./security";
 import { say, spawnStaff } from "./npc";
 import { areaAt, BALLWORKS, SPOTS, VENUE } from "./layout";
 import { englandArmed, spiked, TICKET } from "./missions";
@@ -72,6 +72,8 @@ export interface JobsState {
   shot?: { key: string; who?: Id; with?: Id; x?: number; y?: number; span: number; until: number; hard?: boolean };
   /** A goal staged in front of the camera: who has it, which side of the goal he is, when he shoots, when he shot. */
   goal?: { by: Id; side: number; team: TeamIdx; at: number; shotAt?: number };
+  /** Who scored the job's goal: the picture goes to him once the net has been seen. */
+  scorer?: Id;
   /** When their side ran; when the weapon went over the rail. */
   fleeAt?: number; armedAt?: number;
   /** When the bomb went down the hatch; when it went off. */
@@ -265,20 +267,23 @@ function stageGoal(w: World, j: JobsState, team: TeamIdx, open = false): void {
     const side = (tick >> 4) % 2 ? 1 : -1;
     const put = (a: Actor, x: number, y: number, face: number) => { a.x = x; a.y = y; a.vx = a.vy = 0; a.facing = face; a.fb!.tx = x; a.fb!.ty = y; a.knock = undefined; };
     const on = dir > 0 ? 0 : Math.PI, back = dir > 0 ? Math.PI : 0;
-    put(by, gx - dir * (open ? 11 : 13.5), side * 3.4, on);
-    if (us[1]) put(us[1], gx - dir * 15.5, -side * 6.5, on);
+    // (Closer in, and the picture tighter: at nineteen metres across the men were twenty pixels tall. Film, 10 Dec.)
+    put(by, gx - dir * (open ? 9.5 : 11.5), side * 3.2, on);
+    if (us[1]) put(us[1], gx - dir * 13.2, -side * 5.4, on);
     if (gk) { put(gk, gx - dir * 1.3, 0, back); gk.fb!.diveAt = 0; gk.fb!.diveUntil = 0; }
-    them.filter((a) => a !== gk).sort((p, q) => gap(p, by) - gap(q, by)).slice(0, 2).forEach((a, i) => put(a, gx - dir * (18.6 + i * 1.6), side * 3.4 + (i ? -2.6 : 2.2), on));
+    them.filter((a) => a !== gk).sort((p, q) => gap(p, by) - gap(q, by)).slice(0, 2).forEach((a, i) => { put(a, gx - dir * (17 + i * 1.4), side * 3.2 + (i ? -2.4 : 2), on); a.fb!.tackleLock = tick + 150; });
     b.x = by.x + dir * 0.7; b.y = by.y; b.z = 0; b.vx = b.vy = b.vz = 0; b.owner = by.id; b.held = false; b.shot = null; b.lastTouch = by.id; b.lastTouchTeam = team;
-    m.possession = team; m.offside = null; m.passTo = null; by.fb!.gotBallAt = tick; by.fb!.kickLock = tick + 90;
-    j.goal = { by: by.id, side, team, at: tick + (open ? 66 : 42) };
-    look(j, `goal${m.score[0]}${m.score[1]}`, tick, 9, { x: gx - dir * 6.5, y: side * 0.9, span: 19 }, true);
+    // (He does not think for himself till it is struck: nearer in, he hit it nine ticks after the cut, wide, and the
+    // goal was a second go from twenty-one metres. Test, 10 Dec.)
+    m.possession = team; m.offside = null; m.passTo = null; by.fb!.gotBallAt = tick; by.fb!.kickLock = tick + 90; by.fb!.thinkAt = tick + 120;
+    j.goal = { by: by.id, side, team, at: tick + (open ? 66 : 42) }; j.scorer = by.id;
+    look(j, `goal${m.score[0]}${m.score[1]}`, tick, 9, { x: gx - dir * 5.6, y: side * 0.8, span: 14.5 }, true);
     w.bus.emit({ type: "job_cue", t: tick, cue: "goal", team, by: by.id });
     return;
   }
   const by = s.actors[g.by];
   if (!g.shotAt) {
-    if (tick < g.at) { if (by?.fb) by.fb.kickLock = tick + 30; return; }
+    if (tick < g.at) { if (by?.fb) { by.fb.kickLock = tick + 30; by.fb.thinkAt = tick + 60; } return; }
     g.shotAt = tick;
     if (!by || !fit(by)) return;
     // (Wherever the last half second took it: it is at his feet when he hits it.)
@@ -306,6 +311,10 @@ function watch(w: World, j: JobsState, act: number): void {
   pay(w, was);
   stage(j, "cut", tick);
   delete w.state.stadium!.health;
+  // A job passed wipes the slate: nobody is after him for how he did it, and nobody comes for him in his seat.
+  // (He went into the fifth job with two stars for the fourth, was dragged out of his seat during the referee's
+  // scene, and was arrested in the fifth with its men still up. Film, 10 Dec.)
+  { const st = w.state.stadium!, pc = w.state.actors[st.pc]; st.wanted = []; if (pc) calmDown(w, pc, 8); }
   w.bus.emit({ type: "job_done", t: tick, job: was, line: JOB_LINE[was], act });
 }
 /** The act is over: the next job is given (and the match waits for it), or it is full time. */
@@ -528,12 +537,18 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
   const age = (tick - (j.stepAt ?? tick)) / 60, to = (step: string) => stage(j, step, tick);
   const soon = () => { if (x && !x.cur) x.next = Math.min(x.next, tick + 45); };
   m.clockRate = 0; m.varDead = true;
+  // (Nobody comes for him while he watches what he did.)
+  st.flags.graceUntil = Math.max(st.flags.graceUntil ?? 0, tick + 60 * 5);
   if (m.phase === "finished") { give(w, g, j, "over"); return; }
   // (A goal's celebration is three and a half seconds here, not seven: the next thing is waiting.)
   if (m.phase === "goal_pause" && j.step !== "theirs" ) m.phaseUntil = Math.min(m.phaseUntil, tick + 60 * 3.5);
   // (His seat; then where the thing is. The first two seconds of every act are under the "job passed" card.)
   const armedMan = () => m.teams[0].squad.map((id) => s.actors[id]).find((a) => !!a?.hand && !a.dead && (ITEM_DEFS[s.items[a.hand]?.def ?? ""]?.props ?? []).includes("weapon"));
   // (The beat that is on: close on the two of them from the moment he sets off, unless the broadcast has it closer.)
+  // (The net, a second of it; then the man who scored, close, for the rest. It stayed on an empty goal-mouth for three
+  // seconds while he ran off the top of the picture. Film, 10 Dec.)
+  // (Not with his shirt over his head: close up, England's is a white box where his face was.)
+  const cheer = () => { const by = j.scorer ? s.actors[j.scorer] : undefined; if (!by?.fb || by.dead) return; if (by.fb.partyKind === "shirt") by.fb.partyKind = "plane"; if (age > 1.1) look(j, `cheer${j.act}`, tick, 0.5, { who: by.id, span: 9 }, true); };
   const onBeat = () => { if (x?.cur && x.by && s.actors[x.by]) look(j, `beat_${x.cur}`, tick, 0.6, { who: x.on && s.actors[x.on] ? x.on : x.by, with: x.by, span: 11 }); };
   switch (j.act) {
     case 1: {
@@ -562,7 +577,7 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         stageGoal(w, j, 0);
         return;
       }
-      if (j.step === "out") { if (age > 1.4) hold(m); if (age > 3.2 || j.skip) { settle(w, m, 1); give(w, g, j, "bomb"); } }
+      if (j.step === "out") { cheer(); if (age > 1.4) hold(m); if (age > 3.6 || j.skip) { settle(w, m, 1); give(w, g, j, "bomb"); } }
       return;
     }
     case 2: {
@@ -589,7 +604,8 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
         return;
       }
       if (j.step === "out") {
-        if (age > 3.2 || j.skip) {
+        cheer();
+        if (age > 3.6 || j.skip) {
           settle(w, m, 2);
           if (m.phase !== "break") endPeriod(w, m);
           give(w, g, j, "ref");

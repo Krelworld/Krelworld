@@ -105,7 +105,7 @@ function stepRefKilled(w: World, m: MatchState): boolean {
 function lateRed(w: World, m: MatchState, c: Candidate): void {
   const s = w.state, tick = s.tick, ref = s.actors[m.officials.referee], offender = c.actor ? s.actors[c.actor] : undefined;
   if (!offender?.fb || offender.fb.status !== "playing" || !available(ref, tick)) return;
-  if (!chance(s.rng.match, clamp(1.12 - Math.hypot(ref.x - c.x, ref.y - c.y) / 50, 0.45, 0.95))) { w.bus.emit({ type: "fb_foul_missed", t: tick, by: c.actor, on: c.victim, severity: c.severity, team: c.team }); return; }
+  if ((m.cowed && c.team === 0) || !chance(s.rng.match, clamp(1.12 - Math.hypot(ref.x - c.x, ref.y - c.y) / 50, 0.45, 0.95))) { w.bus.emit({ type: "fb_foul_missed", t: tick, by: c.actor, on: c.victim, severity: c.severity, team: c.team }); return; }
   m.stats[c.team].fouls++; m.stoppage += 3;
   // (He may not be having it: authority.ts defies.)
   const defied = defies(w, m, offender, "red");
@@ -127,6 +127,7 @@ function ruleFoul(w: World, m: MatchState, c: Candidate): void {
   pSee *= 1 - 0.8 * Math.max(0, fav);
   if (m.mods) pSee = Math.min(0.99, pSee * m.mods.see[c.team]);
   if (c.phantom) pSee = 1;
+  if (m.cowed && c.team === 0) pSee = 0;
   if (!chance(rng, pSee)) {
     w.bus.emit({ type: "fb_foul_missed", t: tick, by: c.actor, on: c.victim, severity: c.severity, team: c.team });
     return;

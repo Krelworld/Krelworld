@@ -326,6 +326,8 @@ export class Booth {
         // eighty gaps in ninety under 0.7 s, and nothing to take in. Round 2, 6 Dec. Two seconds: the silence is part of
         // the joke, and the dry line lands after it. Research, comic-timing.md rules 6 and 9.)
         const gap = (c.utts[c.i + 1] && c.utts[c.i + 1].who === c.utts[c.i].who ? 0.8 : 0.4) + (c.i === 0 && AFTER_BIG.test(c.cue.key) ? 1.7 : 0);
+        // (A score that is no longer the score is not said: "Three-one, England." came three seconds after the fourth had gone in. Critic, 10 Dec.)
+        if (tagNext && this.scoreTag && this.bank.tags[this.scoreTag]?.clip !== this.tagClip) { c.utts.length = c.i + 1; this.lastTag = ""; }
         if (c.i + 1 < c.utts.length && (!bigger || tagNext) && now >= c.ends + gap) { c.i++; this.start(c.cue, c.utts[c.i], now, false); }
         else if (c.i + 1 >= c.utts.length || (bigger && !tagNext)) { this.cur = null; this.lastEnd = c.ends; this.lastKey = c.cue.key; }
       }
@@ -417,6 +419,8 @@ export class Booth {
   private tagsSaid = 0;
   /** The score or tally in the exchange being said: it is always finished, whatever is waiting. */
   private tagClip = "";
+  /** The score as it stands (`sc_3_1`), from whoever runs the booth: a score tag that has gone stale is dropped. */
+  scoreTag = "";
 
   private start(cue: Waiting, u: Utter, now: number, first: boolean): void {
     const dur = this.lengthOf(u);

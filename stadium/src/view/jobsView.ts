@@ -41,12 +41,17 @@ export class JobsView {
       if (j.id === "watch") {
         // Done: a cut, and he is sat down with what he did about to happen in front of him.
         this.queue.length = 0; this.up = null; $("jobCard").hidden = true;
+        // (Whatever the commentators were on about stops at the cut: the hammer's act opened under "The police have
+        // confirmed a number of deaths". Critic, 10 Dec.)
+        sc.boothView?.booth.hush(); sc.clearLine("Commentary");
         this.seat();
       } else if (JOBS.includes(j.id)) {
         // (The job is the one piece of writing now: whatever the commentators were saying, they stop.)
         sc.boothView?.booth.hush(); sc.clearLine("Commentary");
         const last = j.done.filter((d) => JOBS.includes(d)).pop();
-        if (was && last && JOB_LINE[last]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[last], ms: was.startsWith("watch") ? 1700 : 2400 });
+        // (Only when nothing came between: after an act of the match the caption was the "done", and "Job done: Get into
+        // the ground" came up a minute late, under England's equaliser. Critic, 10 Dec.)
+        if (was && !was.startsWith("watch") && last && JOB_LINE[last]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[last], ms: 2400 });
         this.queue.push({ cls: "kev", who: "Kev", text: JOB_LINE[j.id], ms: was ? 3200 : 3800, say: `v_job_${j.id}`, then: () => sc.jobStand() });
       }
     }
@@ -89,7 +94,8 @@ export class JobsView {
     $("jobScore").textContent = `England ${m.score[0]}, ${m.teams[1].name} ${m.score[1]}`;
     $("jobBill").innerHTML = rows.map(([a, c]) => `<li><b>${a}</b><span>${c}</span></li>`).join("");
 // (The grade by itself in the corner: with the time and the retries beside it the line ran off the card. Film, 10 Dec.)
-    $("jobGrade").textContent = `Grade ${"ABCD"[g]}`;
+    // (A word, not a letter: "a plain grade, not a joke". Critic, 10 Dec.)
+    $("jobGrade").textContent = ["Menace", "Nuisance", "Passenger", "Liability"][g];
     $("jobTime").textContent = `${mins} minute${mins === 1 ? "" : "s"}. ${this.retries ? `${this.retries} ${this.retries === 1 ? "job" : "jobs"} tried again.` : "Nothing tried twice."}`;
     document.body.classList.remove("setpiece"); $("jobCap").hidden = true;
     this.billThen = then;

@@ -15,7 +15,7 @@ import { registerVerb } from "../core/verbs";
 import type { World } from "../core/world";
 import { incapacitated, knockOut } from "./combat";
 import { kill } from "./knife";
-import { say } from "./npc";
+import { say, unsaid } from "./npc";
 import { crime } from "./security";
 import { removePlayer } from "../football/api";
 
@@ -46,7 +46,7 @@ export function installMaim(): void {
       else { t.downUntil = FOREVER; t.seated = false; t.moveX = t.moveY = 0; if (t.npc) { t.npc.mode = "routine"; t.npc.target = null; } }
       // A footballer with a broken leg is out of the match (the game, 4 Dec: the leg had no job the boot had not).
       if (!arm && t.fb && t.fb.status === "playing") removePlayer(w, t.id, "injured");
-      if (!t.dead && !incapacitated(w, t)) say(w, t, pick(s.rng.world, arm ? ARM : LEG), 2.6);
+      if (!t.dead && !incapacitated(w, t)) say(w, t, unsaid(w, arm ? ARM : LEG), 2.6);
       w.bus.emit({ type: "snapped", t: s.tick, who: t.id, by: actor.id, part: arm ? "arm" : "leg", x: t.x, y: t.y });
       crime(w, actor, arm ? "breaking a man's arm" : "breaking a man's leg", 3, t);
     },

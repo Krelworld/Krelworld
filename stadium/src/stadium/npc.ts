@@ -55,6 +55,14 @@ export function say(w: World, a: Actor, text: string, seconds = 3.5): void {
 }
 
 /** A line said once a day at most, by anyone (the delivery men said theirs every run: nine times a match). */
+const SAID = new WeakMap<object, Set<string>>();
+/** One of these lines that has not been said today, while any is left: a fight's shouts came round three times in six
+ *  minutes ("My nose! My fucking nose!" from a Portuguese, then another, then the referee. Critic, 10 Dec). */
+export function unsaid(w: World, pool: string[]): string {
+  let set = SAID.get(w.state); if (!set) SAID.set(w.state, (set = new Set()));
+  const left = pool.filter((l) => !set!.has(l)), line = pick(w.state.rng.world, left.length ? left : pool);
+  set.add(line); return line;
+}
 export function sayOnce(w: World, a: Actor, text: string, seconds = 3.5): void {
   const st = w.state.stadium!, k = `said:${text}`;
   if (st.flags[k]) return;

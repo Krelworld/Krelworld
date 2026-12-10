@@ -81,6 +81,7 @@ function blind(w: World): string {
 }
 
 function aside(w: World, sc: SchemeState, key: string, a: Actor | undefined, text: string, clue: string): void {
+  if (w.state.stadium!.jobs) return; // (the story: one job, said by one man; nobody mutters a way of doing another. Critic, 10 Dec.)
   const s = w.state, pc = pcOf(w);
   if (!a?.npc || sc.vars[`n_${key}`] || dist(a, pc) > 7 || pc.hiddenIn || s.tick < (sc.vars.quiet ?? 0) || (a.npc.bubble && a.npc.bubble.until > s.tick) || a.npc.mode !== "routine" || a.downUntil > s.tick) return;
   say(w, a, text, 4.2);

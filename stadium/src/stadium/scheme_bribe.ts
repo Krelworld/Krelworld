@@ -68,6 +68,7 @@ const B = (secs: number, where: Beat["at"], go?: Beat["go"], o: Partial<Beat> = 
 function know(w: World, sc: SchemeState, id: string, quiet = false): void { learn(w, DEF, sc, id, quiet); if (CLUE.includes(id)) learn(w, DEF, sc, "bent", true); }
 /** A line a man says to nobody while Grozz is in earshot: how the scheme's parts are found out. */
 function aside(w: World, sc: SchemeState, key: string, a: Actor | undefined, lines: [string, string][]): void {
+  if (w.state.stadium!.jobs) return; // (the story: one job, said by one man; nobody mutters a way of doing another. Critic, 10 Dec.)
   const s = w.state, pc = pcOf(w), n = sc.vars[`n_${key}`] ?? 0;
   if (!a?.npc || !pc || n >= lines.length || dist(a, pc) > 7 || pc.hiddenIn || s.tick < (sc.vars.hush ?? 0) || (a.npc.bubble && a.npc.bubble.until > s.tick) || a.npc.mode !== "routine") return;
   say(w, a, lines[n][0], 4.2);

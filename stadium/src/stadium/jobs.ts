@@ -20,8 +20,9 @@ import type { World } from "../core/world";
 import type { Actor, Id } from "../core/types";
 import { ITEM_DEFS, moveItem, spawnItem } from "../core/items";
 import { specialBall } from "../football/api";
+import { sendAfter } from "../football/ai";
 import { shootAt } from "../football/ball";
-import { HL, HW } from "../football/config";
+import { FORMATIONS, HL, HW } from "../football/config";
 import { endPeriod, GOAL_PAUSE } from "../football/match";
 import { beginRestart } from "../football/restarts";
 import type { MatchState, TeamIdx } from "../football/types";
@@ -67,6 +68,8 @@ export interface JobsState {
   force?: TeamIdx; forceAt?: number;
   /** When the bomb went down the hatch; when it went off. */
   bombAt?: number; blastAt?: number;
+  /** The referee's act: who of England's went for one of theirs in front of the new man, and when it landed. */
+  fouled?: Id; blowAt?: number;
   /** Portugal's firm at the hatch; the officials at the bar (the referee first); the man with the hammer. */
   firm?: Id[]; refs?: Id[]; hammer?: Id;
   /** When one of the job's men last had a go at him. */
@@ -100,6 +103,8 @@ export function startJobs(g: Game): void {
   const w = g.w, s = w.state, st = s.stadium!, pc = s.actors[st.pc];
   if (st.jobs || !pc || VENUE.id !== "qf") return;
   pc.money = JOB_MONEY;
+  // (Portugal kick off: they score first, and from their own kick-off it takes seconds.)
+  if (s.match) s.match.firstKick = 1;
   // The bag is in his pocket: no shopping on the way to the first job.
   if (![pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def === "powder")) spawnItem(s, "powder", { k: "pocket", a: pc.id });
   // He knows which pipe is England's: it says HOME on it.
@@ -172,7 +177,7 @@ function hold(m: MatchState): void {
 function release(m: MatchState): void { if (m.halted === "job") m.halted = null; }
 /** One for `team`, now: whoever of theirs has it within range shoots past a keeper who doesn't move; the range grows
  *  while it's waited for, and after twenty seconds it is given anyway. */
-function walkIn(w: World, j: JobsState, team: TeamIdx): void {
+function walkIn(w: World, j: JobsState, team: TeamIdx, quick = false): void {
   const s = w.state, m = s.match!, tick = s.tick;
   if (j.force !== team) { j.force = team; j.forceAt = tick; }
   m.goalFor = team;
@@ -180,12 +185,12 @@ function walkIn(w: World, j: JobsState, team: TeamIdx): void {
   const waited = (tick - (j.forceAt ?? tick)) / 60, dir = dirOf(m, team), gx = dir * HL;
   const b = m.ball, a = b.owner ? s.actors[b.owner] : undefined;
   const their = m.teams[team === 0 ? 1 : 0].squad.map((id) => s.actors[id]).find((k) => k?.fb?.role === "GK" && k.fb.status === "playing");
-  if (a?.fb && a.fb.team === team && a.fb.role !== "GK" && a.fb.status === "playing" && Math.hypot(gx - a.x, a.y) < 24 + waited * 4 && !b.shot) {
+  if (a?.fb && a.fb.team === team && a.fb.role !== "GK" && a.fb.status === "playing" && Math.hypot(gx - a.x, a.y) < 24 + waited * (quick ? 9 : 4) && !b.shot) {
     if (their?.fb) { their.fb.kickLock = tick + 300; their.fb.diveAt = 0; their.fb.diveUntil = 0; }
     shootAt(w, m, a, dir, 0, 0.6, 27, "shot", 0.2);
     return;
   }
-  if (waited > 20) {
+  if (waited > (quick ? 9 : 20)) {
     // (It has to be given: the next job is waiting on it.)
     const by = m.teams[team].squad.map((id) => s.actors[id]).filter((k) => !!k?.fb && k.fb.status === "playing" && k.fb.role !== "GK").sort((p, q) => Math.abs(gx - p.x) - Math.abs(gx - q.x))[0];
     b.vx = b.vy = b.vz = 0; b.z = 0; b.x = dir * (HL + 0.9); b.y = 0; b.owner = null; b.held = false; b.shot = null;
@@ -200,7 +205,7 @@ const stage = (j: JobsState, step: string, tick: number) => { j.step = step; j.s
 /** The job is done: its act of the match begins (the screen cuts to his seat: jobsView.ts). */
 function watch(w: World, j: JobsState, act: number): void {
   const tick = w.state.tick, was = j.id;
-  j.done.push(was); j.id = "watch"; j.since = tick; j.act = act; j.tail = false; j.skip = false; j.bars = act > 1; j.allow = [];
+  j.done.push(was); j.id = "watch"; j.since = tick; j.act = act; j.tail = false; j.skip = false; j.bars = true; j.allow = [];
   stage(j, "cut", tick);
   delete w.state.stadium!.health;
   w.bus.emit({ type: "job_done", t: tick, job: was, line: JOB_LINE[was], act });
@@ -215,6 +220,8 @@ function give(w: World, g: Game | undefined, j: JobsState, id: JobId): void {
     // Portugal's firm have the bit of concourse the hatch is on. They start it.
     const names = ["Ruben", "Fat Zé", "Paulinho"], at = [[-1.5, 1.2], [0, 1.6], [1.5, 1.2]];
     j.firm = names.map((nm, i) => { const a = spawnStaff(w, "local", "fan", nm, HATCH.x + at[i][0], HATCH.y + at[i][1], { team: 1, hard: true, stay: true, lines: ["Portugal!"] }, { id: `job_firm${i}`, money: 5 }); a.facing = -Math.PI / 2; st.flags[`fair_${a.id}`] = 1; return a.id; });
+    // (The bomb is theirs, and one of them is holding it: it came from nowhere, "up his shirt since the coach". Critic, 10 Dec.)
+    spawnItem(s, "ball_exploding", { k: "hand", a: j.firm[1] });
   }
   if (id === "ref" && m) {
     // Half-time, and the officials are at the concourse bar. The referee, and a linesman either side of him.
@@ -254,7 +261,9 @@ function lookAway(w: World, j: JobsState, pc: Actor): void {
   const a = Object.values(s.actors).filter((x) => !!x.npc && isSecurity(x) && up(w, x) && x.npc.mode === "routine" && gap(x, pc) < 11).sort((p, q) => gap(p, pc) - gap(q, pc))[0];
   if (!a) return;
   j.barked ??= {}; j.barked[k] = s.tick; (j.said ??= []).push(a.id);
-  say(w, a, line, 2.8);
+  say(w, a, line, 3.6);
+  // (And he turns his back on it for as long as it takes to say: stood facing three men in their own blood, he read as the next one to hit.)
+  a.facing = Math.atan2(a.y - pc.y, a.x - pc.x); a.vx = a.vy = 0; if (a.npc) { a.npc.staged = Math.max(a.npc.staged ?? 0, s.tick + 60 * 6); a.npc.goal = null; a.npc.path = []; }
 }
 
 /** The job's men: whoever of them is nearest says his piece as Grozz comes up, then starts it; and when he is down,
@@ -380,16 +389,24 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
   switch (j.act) {
     case 1: {
       // Kick-off; Portugal score; then the punch and the stamp on his powder; then England walk one in.
-      if (j.step === "cut") { m.goalFor = -1; j.cap = j.robbed ? "HIS SIXTY QUID. YOUR SEAT." : "YOU'RE IN."; if (m.phase === "live") { minute(m, 3); to("theirs"); } return; }
-      if (j.step === "theirs") {
-        if (age > 4) j.cap = "";
-        if (m.score[1] >= 1) { minute(m, 9); m.goalFor = -1; to("back"); return; }
-        if (age > 2) walkIn(w, j, 1);
+      if (j.step === "cut") {
+        m.goalFor = -1; j.cap = j.robbed ? "HIS SIXTY QUID. YOUR SEAT." : "YOU'RE IN.";
+        if (m.phase === "pre") cutToKickoff(w, m);
+        if (m.phase === "live") { minute(m, 3); to("theirs"); }
         return;
       }
-      if (j.step === "back") { j.cap = ""; if (m.phase === "live" && !m.halted) { j.bars = true; j.cap = "YOUR POWDER"; j.allow = ["punch", "stamp"]; minute(m, 14); soon(); to("powder"); } return; }
+      if (j.step === "theirs") {
+        // (Their goal comes in seconds, not after a quarter of a minute of football nobody did anything to. Critic, 10 Dec.)
+        if (age > 4) j.cap = "";
+        if (m.score[1] >= 1) { minute(m, 9); m.goalFor = -1; to("back"); return; }
+        walkIn(w, j, 1, true);
+        return;
+      }
+      if (j.step === "back") { j.cap = ""; if (m.phase === "live" && !m.halted) { j.allow = ["punch", "stamp"]; minute(m, 14); soon(); to("powder"); } return; }
       if (j.step === "powder") {
         soon();
+        // (The caption comes with the punch: over "the visitors lead" it read as his powder putting England behind.)
+        if (x?.cur === "punch" || x?.did.includes("punch")) j.cap = "YOUR POWDER";
         // (The stamp has landed and he has stopped; or it never came: forty seconds is long enough to wait for it.)
         const did = !!x?.did.includes("stamp") && !x.cur;
         if ((did && (!j.stampAt || tick > j.stampAt + 60 * 2.5)) || age > 40) { j.allow = []; j.tail = true; minute(m, 17); to("ours"); }
@@ -397,7 +414,7 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
       }
       if (j.step === "ours") {
         if (j.skip) { m.score[0] = Math.max(m.score[0], 1); }
-        if (m.score[0] >= 1) { minute(m, 21); m.goalFor = -1; to("out"); return; }
+        if (m.score[0] >= 1) { minute(m, 21); m.goalFor = -1; j.cap = `YOUR POWDER. ${scoreOf(m)}`; to("out"); return; }
         walkIn(w, j, 0);
         return;
       }
@@ -406,7 +423,7 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
     }
     case 2: {
       // Their man over the ticking ball; the blast; England walk one in past what is left; half-time.
-      j.cap = "YOUR BALL";
+      j.cap = j.step === "out" ? `YOUR BALL. ${scoreOf(m)}` : "YOUR BALL";
       if (j.step === "cut") {
         hold(m); m.goalFor = -1;
         if (age < 2.5) return;
@@ -451,11 +468,22 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
       if (j.step === "second") {
         m.goalFor = -1;
         if (m.phase === "break" && age > 6) m.phaseUntil = tick; // (it has to start)
-        if (m.phase === "live" && m.period === 2) { j.tail = true; minute(m, 47); to("play"); }
+        if (m.phase === "live" && m.period === 2) { minute(m, 47); to("play"); }
         return;
       }
       if (j.step === "play") {
-        if (age > 6 || j.skip) {
+        // The new man's first decision: one of England's lays out one of theirs beside him, and he gives nothing.
+        // (Critic, 10 Dec: nineteen seconds of two sides lining up. It was the one payoff with nothing of his on the pitch.)
+        m.cowed = true;
+        const ref = s.actors[m.officials.referee];
+        if (!j.fouled && ref && m.phase === "live") {
+          const fit = (a: Actor | undefined): a is Actor => !!a?.fb && a.fb.status === "playing" && a.fb.role !== "GK" && !a.dead && a.downUntil <= tick && a.fb.stunUntil <= tick;
+          const v = m.teams[1].squad.map((id) => s.actors[id]).filter(fit).sort((p, q) => gap(p, ref) - gap(q, ref))[0];
+          const by = v && m.teams[0].squad.map((id) => s.actors[id]).filter(fit).sort((p, q) => gap(p, v) - gap(q, v))[0];
+          if (v && by && sendAfter(w, by, v, "headbutt")) j.fouled = by.id;
+        }
+        if (j.blowAt) j.tail = true;
+        if ((j.blowAt && tick > j.blowAt + 60 * 5.5) || age > 16 || j.skip) {
           minute(m, 52);
           // A throw to England on the near side, level with his seat: the man who goes to take it is who the next job is for.
           beginRestart(w, m, "throw_in", 0, -3, HW, 1.5);
@@ -468,9 +496,10 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
     }
     case 4: {
       // England's man has it in his hand: one of theirs gets it; their keeper goes, then the rest; the empty net; the whistle.
-      j.cap = `YOUR ${(j.armed ?? "hammer").toUpperCase()}`;
+      // (The score is under the bars: the caption carries it once his hammer has moved it.)
+      j.cap = `YOUR ${(j.armed ?? "hammer").toUpperCase()}${m.score[0] >= 3 ? `. ${scoreOf(m)}` : ""}`;
       if (j.step === "cut") {
-        hold(m); m.goalFor = -1; if (age < 2.5) return;
+        hold(m); m.goalFor = -1; if (age < 1.2) return;
         // (Nobody comes on for anybody: when they go, they are gone.)
         m.teams[1].subsLeft = 0; m.teams[1].pendingSubs = [];
         minute(m, 58); release(m); j.allow = ["blade"]; soon(); to("blade"); return;
@@ -497,6 +526,27 @@ function stepAct(w: World, g: Game | undefined, j: JobsState, m: MatchState): vo
     }
   }
 }
+/** He is in: the next thing is the whistle. The teams and the officials are stood where a kick-off has them, and the
+ *  day's clock is moved up to it, four seconds out (critic, 10 Dec: fifteen seconds of a card that said SKIPPING TO
+ *  KICK-OFF over a countdown). The day slides the other way while it waits for him (game.ts softClock); this is that. */
+function cutToKickoff(w: World, m: MatchState): void {
+  const s = w.state, st = s.stadium!, tick = s.tick, left = m.phaseUntil - tick, cut = left - 60 * 4;
+  if (cut <= 0) return;
+  m.phaseUntil -= cut; st.flags.koSlide = (st.flags.koSlide ?? 0) - cut; st.flags.koGo ??= tick;
+  for (const id in st.dosed) st.dosed[id].at -= cut;
+  for (const t of [0, 1] as TeamIdx[]) {
+    const dir = dirOf(m, t), team = m.teams[t];
+    for (const id of team.squad) {
+      const a = s.actors[id], fb = a?.fb; if (!a || !fb || fb.status !== "playing" || a.dead) continue;
+      const slot = FORMATIONS[team.formation][fb.slot] ?? FORMATIONS[team.formation][6];
+      const px = fb.role === "GK" ? -(HL - 1.2) : Math.min(-0.9, slot.x * HL * 0.5 - 7), py = fb.role === "GK" ? 0 : slot.y * HW * 0.8;
+      a.x = px * dir; a.y = py * dir; a.vx = a.vy = 0; a.hiddenIn = undefined; a.facing = dir > 0 ? 0 : Math.PI; fb.tx = a.x; fb.ty = a.y;
+    }
+  }
+  const ref = s.actors[m.officials.referee]; if (ref && up(w, ref)) { ref.x = -2; ref.y = -6; ref.vx = ref.vy = 0; ref.hiddenIn = undefined; }
+  for (const id of m.officials.assistants) { const ar = s.actors[id]; if (ar?.off && up(w, ar)) { ar.x = ar.off.half * HL / 2; ar.y = ar.off.line * (HW + 1); ar.vx = ar.vy = 0; ar.hiddenIn = undefined; } }
+}
+const scoreOf = (m: MatchState) => `${m.score[0]}–${m.score[1]}.`;
 /** The act is over with the score it was written to have (a goal still being argued over is given). */
 function settle(w: World, m: MatchState, act: number): void {
   const sc = SCORE[act];
@@ -508,12 +558,16 @@ function settle(w: World, m: MatchState, act: number): void {
 export function dropBomb(w: World, pc: Actor): void {
   const j = jobsOf(w); if (!j || j.id !== "bomb" || j.bombAt) return;
   j.bombAt = w.state.tick;
+  for (const id of [pc.hand, ...pc.pockets]) if (id && w.state.items[id]?.def === "ball_exploding") moveItem(w.state, id, { k: "gone" });
   w.bus.emit({ type: "job_bomb", t: w.state.tick, by: pc.id, x: BALLWORKS.hatch.x, y: BALLWORKS.hatch.y });
 }
-/** May he: at the hatch, with none of their firm on his feet beside it. */
+/** Their ball that ticks: in his hands, or wherever it is (none left anywhere, and he has one up his shirt after all). */
+const bombOf = (w: World) => Object.values(w.state.items).find((i) => i.def === "ball_exploding" && i.loc.k !== "gone");
+const bombOn = (w: World, pc: Actor) => [pc.hand, ...pc.pockets].some((id) => !!id && w.state.items[id]?.def === "ball_exploding");
+/** May he: at the hatch with the thing in his hands, and none of their firm on his feet beside it. */
 export function canDropBomb(w: World, pc: Actor): boolean {
   const j = jobsOf(w);
-  return !!j && j.id === "bomb" && !j.bombAt && gap(pc, HATCH) < 1.7 && !pc.seated && !firmUp(w).length;
+  return !!j && j.id === "bomb" && !j.bombAt && gap(pc, HATCH) < 1.7 && !pc.seated && !firmUp(w).length && (bombOn(w, pc) || !bombOf(w));
 }
 
 /** The story hears the match: what each job of his did to them, for the caption and for the bill. */
@@ -524,6 +578,7 @@ export function watchJobs(w: World): void {
     const theirs = (id: string | undefined) => !!id && s.actors[id]?.fb?.team === 1;
     if (e.type === "fb_headstamp" && j.id === "watch") { if (!j.stampAt) { j.stampAt = s.tick; j.tally.stamped++; } }
     if (e.type === "fb_ball_exploded") j.blastAt = s.tick;
+    if (e.type === "fb_assault" && j.id === "watch" && j.act === 3 && e.by === j.fouled && !j.blowAt) j.blowAt = s.tick;
     if (e.type === "story_gibs") j.tally.blown += (e.who as string[]).length;
     if (e.type === "killed" && j.id === "watch" && j.act === 4 && theirs(e.who)) j.tally.killed++;
     if (e.type === "script_flee") j.tally.fled = e.n as number;
@@ -576,6 +631,13 @@ export function jobStep(w: World): Step | null {
   if (j.id === "bomb") {
     const text = JOB_LINE.bomb, f = firmUp(w).sort((p, q) => gap(p, pc) - gap(q, pc))[0];
     if (f) return { id: "firm", text, at: { x: f.x, y: f.y }, who: f.id };
+    // With them down: the ball off the one who had it (or off the floor beside him), then the hatch.
+    const it = bombOf(w);
+    if (it && !bombOn(w, pc)) {
+      if (it.loc.k === "ground") return { id: "ball", text, at: { x: it.loc.x, y: it.loc.y }, act: /^Pick up .*exploding ball/i };
+      const h = it.loc.k === "hand" || it.loc.k === "pocket" ? s.actors[it.loc.a] : undefined;
+      if (h && h.id !== pc.id) return { id: "ball", text, at: { x: h.x, y: h.y }, act: /^Take .+'s (stuff|exploding ball)|^Pick up .*exploding ball/i, who: h.id };
+    }
     return { id: "hatch", text, at: { x: HATCH.x, y: HATCH.y }, act: /^Drop the bomb down the hatch/ };
   }
   if (j.id === "ref") {

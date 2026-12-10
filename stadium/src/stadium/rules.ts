@@ -19,7 +19,7 @@ import { endPeriod, periodSeconds } from "../football/match";
 import { beginRestart } from "../football/restarts";
 import { grieve } from "./social";
 import { areaAt, SPOTS, TURNSTILES, VENUE, WALLS, PACE } from "./layout";
-import { FAN_POOL, say, STAFF_LINES } from "./npc";
+import { FAN_POOL, say, STAFF_LINES, unsaid } from "./npc";
 import { alert, crime, isSecurity, letOut, offDuty, struggle, wantedMatch, witnessesOf } from "./security";
 import { inDrag, isCreep, selfDefence } from "./drag";
 import { cargoOpen } from "./vehicles";
@@ -546,8 +546,9 @@ export function installRules(): void {
       else crime(w, actor, weapon ? "an attack with a weapon" : official ? "assaulting the referee" : player ? "assaulting a player" : "assault", sev, t);
       if (t.npc && result === "hurt") {
         const OUCH = weapon ? ["Aaargh!", "My head! My fucking head!", "Help! Somebody help!"]
-          : ["My nose! My fucking nose!", "Ow! You mad bastard!", "What the fuck was that for?", "Jesus Christ!", "Ugh... my teeth...", "You're dead, mate. Dead!"];
-        say(w, t, pick(w.state.rng.world, OUCH));
+          : ["My nose! My fucking nose!", "Ow! You mad bastard!", "What the fuck was that for?", "Jesus Christ!", "Ugh... my teeth...", "You're dead, mate. Dead!", "My eye! I can't see out of it!", "That's my good ear!", "I've swallowed a tooth!", "Not the face! I'm getting married!"];
+        // (An official says an official's thing.)
+        say(w, t, t.off ? unsaid(w, ["I'm putting this in my report!", "That's a booking! That is a booking!", "You can't hit me, I've got the whistle!", "Fourteen years I've done this!"]) : unsaid(w, OUCH));
       }
     },
   };

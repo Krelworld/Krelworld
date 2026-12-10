@@ -38,6 +38,7 @@ export class BoothView {
   frame(): void {
     const m = this.w.state.match;
     const b = m?.ball, danger = !!m && !!b && m.phase === "live" && Math.abs(b.x) > HL - 18 && Math.abs(b.y) < 20;
+    this.booth.scoreTag = m ? `sc_${m.score[0]}_${m.score[1]}` : "";
     this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending, this.news, danger);
   }
   /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */

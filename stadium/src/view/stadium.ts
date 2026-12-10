@@ -736,7 +736,7 @@ export class StadiumScene extends Phaser.Scene {
         if (e.cause === "shot" && this.pc) { this.spray(this.pc.x, this.pc.y, 1.2, Math.random() - 0.5, Math.random() - 0.5, 14, 1.3); this.audio.play("hit2", 0.9); this.cameras.main.shake(180, 0.008); }
         if (e.left > 0 && e.left <= 30 && !this.flags.lowSaid && !this.jobs) { this.flags.lowSaid = 1; this.hint("Nearly dead. A pie or a pint puts some back; so does keeping out of it for a bit."); }
       }
-      if (e.type === "cash") { this.audio.play("kaching", 0.8); this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
+      if (e.type === "cash") { this.audio.play("kaching", 0.8); if (!this.jobs) this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
       if (e.type === "scooped") { const it = this.s.items[e.item]; if (it) { this.audio.play("pickup", 0.9); this.toast(it.def, itemName(it), "Picked up"); } }
       if (e.type === "spilled" && e.money) this.audio.play("kaching", 0.35, { rate: 1.4 });
       if (e.type === "flayed" && !e.become) this.hint(e.part === "face" ? "In your pocket. Wear it and you're him." : "In your pocket. Some doors have palm readers.");
@@ -900,7 +900,8 @@ export class StadiumScene extends Phaser.Scene {
     this.walkTo = null; this.pursue = null; this.closeSheet();
     dispatch(this.w, { verb: "sit", actor: pc.id });
     this.camX = this.P.sx(pc.x, pc.y); this.camY = this.P.sy(pc.x, pc.y); this.roomSnap = true;
-    if (s.match?.phase === "pre") { this.koSkipped = true; this.skipToKickoff(); }
+    // (Kick-off is the engine's cut now, jobs.ts cutToKickoff: no skipping card over a countdown.)
+    this.koSkipped = true;
   }
   /** The story's end card: the two jobs again, from the coach. */
   jobAgain(): void { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; }
@@ -4562,7 +4563,8 @@ export class StadiumScene extends Phaser.Scene {
       // take over), and switched off in Settings. (Over his head it was under every speech bubble he was given, and grew
       // with the zoom: film, 6 Dec. It is a fixed size on the screen.)
       { const gs = this.headStep?.at, tgt = gs && (this.arrowOn || !!this.jobs) && !over && !this.sceneOn && !this.sheetKind && !pc.seated && !pc.hiddenIn ? gs : null;
-        if (tgt && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 3) {
+        // (The story has one marker, the chevron below: no arrow at his feet as well.)
+        if (tgt && !this.jobs && Math.hypot(tgt.x - pc.x, tgt.y - pc.y) > 3) {
           const fx = P.sx(pc.x, pc.y), fy = P.sy(pc.x, pc.y), a = Math.atan2(P.sy(tgt.x, tgt.y) - fy, P.sx(tgt.x, tgt.y) - fx);
           const v = (1.45 * DPR) / this.cameras.main.zoom, dx = Math.cos(a), dy = Math.sin(a), nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 3 * v;
           const out = Math.max(P.S * 1.15, 22 * v), cx = fx + dx * (out + nud), cy = fy + dy * (out * 0.7 + nud);
@@ -4580,7 +4582,16 @@ export class StadiumScene extends Phaser.Scene {
           const man = this.headStep?.who ? this.s.actors[this.headStep.who] : undefined, mk = man && !man.hiddenIn ? man : null;
           const v = (1.45 * DPR) / this.cameras.main.zoom, mx0 = mk ? P.sx(mk.x, mk.y) : P.sx(tgt.x, tgt.y), my0 = (mk ? headTop(P, mk.x, mk.y, incapacitated(this.w, mk) || mk.dead ? 0.5 : 1.7) - 6 * v - (this.stage ? this.liftOf(mk) * P.S : 0) : P.sy(tgt.x, tgt.y) - P.S * 2.5) - (0.5 + 0.5 * Math.sin(tick * 0.12)) * 5 * v;
           const chev = (g: number, col: number) => ui.fillStyle(col, 1).fillTriangle(mx0 - (9 + g) * v, my0 - (11 + g) * v, mx0 + (9 + g) * v, my0 - (11 + g) * v, mx0, my0 + (3 + g * 1.6) * v);
-          chev(2.5, 0x0b0d10); chev(0, 0xf2c94c);
+          // (Off the screen, the same yellow marker at the edge of it, pointing the way: out of his seat for the third job
+          // the only pointer was a twenty-pixel arrow at his feet, lost among heads. Critic, 10 Dec.)
+          const wv = this.cameras.main.worldView, pd = 34 * v, pdT = 96 * v, pdB = 112 * v;
+          if (mx0 > wv.x + pd * 0.5 && mx0 < wv.right - pd * 0.5 && my0 > wv.y + pdT * 0.6 && my0 < wv.bottom - pdB * 0.6) { chev(2.5, 0x0b0d10); chev(0, 0xf2c94c); }
+          else {
+            const ex = Phaser.Math.Clamp(mx0, wv.x + pd, wv.right - pd), ey = Phaser.Math.Clamp(my0, wv.y + pdT, wv.bottom - pdB), ang = Math.atan2(my0 - ey, mx0 - ex);
+            const r = 15 * v, nud = (0.5 + 0.5 * Math.sin(tick * 0.15)) * 4 * v, cx = ex + Math.cos(ang) * nud, cy = ey + Math.sin(ang) * nud;
+            const tri = (g: number, col: number) => { const q = [0, 2.35, -2.35].map((o, i) => ({ x: cx + Math.cos(ang + o) * (i ? r + g : (r + g) * 1.45), y: cy + Math.sin(ang + o) * (i ? r + g : (r + g) * 1.45) })); ui.fillStyle(col, 1).fillTriangle(q[0].x, q[0].y, q[1].x, q[1].y, q[2].x, q[2].y); };
+            tri(4 * v, 0x0b0d10); tri(0, 0xf2c94c);
+          }
         } }
       // What the red button would act on.
       // (While his boot is up and coming down the ring is on the man under it: it stayed on the last man he hit. Critic, 4 Dec.)
@@ -6408,7 +6419,7 @@ export class StadiumScene extends Phaser.Scene {
       if (ready && pc && !pc.hiddenIn && !this.s.stadium!.ending && Math.hypot(p.x - pc.x, p.y - pc.y) < 13) {
         this.rim(`rig-${id}`, im, dep);
         // The gold ring is for the first time only (a teaching example); once you know the sort of thing, the rim's enough.
-        if (this.rules.has(`rig_${id.replace(/_[we]$/, "")}`) || [...this.rules].filter((q) => q.startsWith("rig_")).length >= 2) continue;
+        if (this.jobs || this.rules.has(`rig_${id.replace(/_[we]$/, "")}`) || [...this.rules].filter((q) => q.startsWith("rig_")).length >= 2) continue;
         const at = RIGS[id].at(), P = this.P, k = 0.5 + 0.5 * Math.sin(performance.now() / 300), sh = this.shadowG;
         const w0 = Math.max(1.4, Math.min(3.2, (im.displayWidth / P.S) * 0.7));
         sh.lineStyle(3, 0x000000, 0.35).strokeEllipse(P.sx(at.x, p.y), P.sy(at.x, p.y) + 2, w0 * P.S * 1.05, w0 * P.S * 0.42);

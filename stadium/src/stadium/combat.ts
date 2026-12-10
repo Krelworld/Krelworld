@@ -9,7 +9,7 @@ import { registerVerb } from "../core/verbs";
 import type { World } from "../core/world";
 import { areaAt, SOLID } from "./layout";
 import { ROLES } from "./roles";
-import { say } from "./npc";
+import { say, unsaid } from "./npc";
 import { alert, canSee, crime, isSecurity } from "./security";
 import { stretcher } from "./routes";
 
@@ -233,7 +233,13 @@ export function installCombat(): void {
         const st = s.stadium;
         if (st?.cash) { for (const c of st.cash) if (Math.hypot(c.x - t.x, c.y - t.y) < PILE) { money += c.amount; actor.money += c.amount; c.amount = 0; } st.cash = st.cash.filter((c) => c.amount > 0); }
       }
-      if (act.arg === "all") { for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it); for (const it of by) take(it); }
+      if (act.arg === "all") { for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it);
+        // (The story: nothing to hit with comes along by accident before the job that is about one. A pint glass off the
+        // floor beside the man with the ball put the last job's marker straight on England's man, and its fight was gone.)
+        const early = !!s.stadium?.jobs && s.stadium.jobs.id !== "arm";
+        for (const it of by) if (!(early && (defOf(it).props ?? []).includes("weapon"))) take(it); }
+      // (The story's third job: their ball is what he came for, big as it is.)
+      if (act.arg === "all" && s.stadium?.jobs && !actor.hand) { const b = items.find((it) => it.def === "ball_exploding"); if (b) take(b); }
       if (act.arg && act.arg !== "money" && act.arg !== "all") { const it = s.items[act.arg]; if (it && (items.includes(it) || by.includes(it))) take(it); }
       t.searched = true;
       w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money, what: act.arg, got: [...items, ...by].filter((it) => it.stolenFrom === t.id && it.loc.k !== "worn" && it.loc.k !== "ground").map((it) => it.def), left });
@@ -351,7 +357,7 @@ export function stepCombat(w: World): void {
       // (A man with a broken arm does not hit back.)
       if (t && a.downUntil <= tick && !a.effects.armBroken && !incapacitated(w, a) && Math.hypot(t.x - a.x, t.y - a.y) < 2.2) {
         // (Not over what he is still saying: "It was HIM" was cut off by his own swing. 4 Dec.)
-        { const line = pick(s.rng.world, ["Have some of that!", "You what?!", "Come on then!", "Fuckin' 'ave that!", "You cunt!", "Come on then, you fat cunt!"]); if ((a.npc?.bubble?.until ?? 0) <= tick) say(w, a, line, 2); }
+        { const line = unsaid(w, ["Have some of that!", "You what?!", "Come on then!", "Fuckin' 'ave that!", "You cunt!", "Come on then, you fat cunt!", "Is that it?", "My nan hits harder!", "Stand still, you fat bastard!", "That all you got?"]); if ((a.npc?.bubble?.until ?? 0) <= tick) say(w, a, line, 2); }
         a.facing = Math.atan2(t.y - a.y, t.x - a.x);
         hitPlayerBack(w, a, t);
         // And again, after a breath with his guard down (that is when to hit him), till he has had enough.

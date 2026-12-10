@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dispatch } from "../src/core/verbs";
-import { spawnItem } from "../src/core/items";
+import { ITEM_DEFS, spawnItem } from "../src/core/items";
 import { incapacitated } from "../src/stadium/combat";
 import { options, primary } from "../src/stadium/context";
 import { createGame, stepGame } from "../src/stadium/game";
@@ -131,7 +131,16 @@ test("the whole story: five jobs, the match waits for each, the score follows th
   stand(HATCH.x, HATCH.y); run(0.2);
   assert.ok(!options(w, pc).some((o) => /^Drop the bomb/.test(o.label)), "not while they are stood over it");
   for (const id of j.firm!) ko(id);
-  run(0.5); assert.equal(nextStep(w)!.id, "hatch");
+  // The bomb is theirs: off the one who was holding it, then the hatch.
+  run(0.5); assert.equal(nextStep(w)!.id, "ball");
+  assert.ok(!options(w, pc).some((o) => /^Drop the bomb/.test(o.label)), "not without the bomb");
+  { const at = nextStep(w)!.at!; stand(at.x - 0.7, at.y); run(0.5);
+    const lift = primary(options(w, pc))!;
+    assert.ok(nextStep(w)!.act!.test(lift.label), `the big button takes it: ${lift.label}`);
+    assert.ok(dispatch(w, lift.action!).ok); run(0.5);
+    assert.ok([pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def === "ball_exploding"), "he has their ball"); }
+  assert.ok(![pc.hand, ...pc.pockets].some((id) => !!id && s.items[id]?.def !== "ball_exploding" && (ITEM_DEFS[s.items[id]!.def]?.props ?? []).includes("weapon")), "and nothing to hit with yet");
+  assert.equal(nextStep(w)!.id, "hatch"); stand(HATCH.x, HATCH.y); run(0.3);
   const drop = primary(options(w, pc))!;
   assert.equal(drop.label, "Drop the bomb down the hatch"); assert.ok(nextStep(w)!.act!.test(drop.label));
   assert.ok(whatItDoes(w, pc, drop).length > 0, "says what it does");

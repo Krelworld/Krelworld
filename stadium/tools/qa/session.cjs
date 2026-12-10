@@ -179,6 +179,8 @@ function serve(dir) {
   for (const st of scen.steps) {
     const t0 = Date.now();
     prevSeen = curSeen; curSeen = seen;
+    // (`ifStep`: only while the story's step is that one. A press that took the wrong man's pockets is pressed again.)
+    if (st.ifStep) { const id = await p.evaluate(() => { const n = window.__qaNext && window.__qaNext(); return n ? n.id : ""; }); if (id !== st.ifStep) continue; }
     if (st.do === "wait") await run(st.s * 1000);
     else if (st.do === "speed") await setSpeed(st.n);
     else if (st.do === "profile") {

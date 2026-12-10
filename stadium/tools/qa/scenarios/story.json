@@ -854,6 +854,36 @@
    "s": 1.2
   },
   {
+   "do": "follow",
+   "ifStep": "ball",
+   "max": 6,
+   "r": 0.8
+  },
+  {
+   "do": "act",
+   "ifStep": "ball"
+  },
+  {
+   "do": "wait",
+   "ifStep": "ball",
+   "s": 1.2
+  },
+  {
+   "do": "follow",
+   "ifStep": "ball",
+   "max": 6,
+   "r": 0.8
+  },
+  {
+   "do": "act",
+   "ifStep": "ball"
+  },
+  {
+   "do": "wait",
+   "ifStep": "ball",
+   "s": 1.2
+  },
+  {
    "do": "eval",
    "ms": 200,
    "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
@@ -1011,7 +1041,7 @@
   },
   {
    "do": "shot",
-   "name": "c224-call-1"
+   "name": "c230-call-1"
   },
   {
    "do": "wait",
@@ -1019,7 +1049,7 @@
   },
   {
    "do": "shot",
-   "name": "c224-call-2"
+   "name": "c230-call-2"
   },
   {
    "do": "eval",
@@ -1037,7 +1067,7 @@
   },
   {
    "do": "shot",
-   "name": "c224-the-job"
+   "name": "c230-the-job"
   },
   {
    "do": "eval",
@@ -1256,7 +1286,7 @@
   },
   {
    "do": "shot",
-   "name": "c278-call-1"
+   "name": "c284-call-1"
   },
   {
    "do": "wait",
@@ -1264,7 +1294,7 @@
   },
   {
    "do": "shot",
-   "name": "c278-call-2"
+   "name": "c284-call-2"
   },
   {
    "do": "eval",
@@ -1282,7 +1312,7 @@
   },
   {
    "do": "shot",
-   "name": "c278-the-job"
+   "name": "c284-the-job"
   },
   {
    "do": "eval",

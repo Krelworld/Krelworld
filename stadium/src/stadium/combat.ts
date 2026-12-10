@@ -241,7 +241,16 @@ export function installCombat(): void {
       // (Whatever is in his hand goes in a pocket for it, or on the floor: with a ticket in his hand the press took the
       // man's change and left the bomb, and the job could not be done. Film, 10 Dec.)
       if (act.arg === "all" && s.stadium?.jobs) {
-        const b = items.find((it) => it.def === "ball_exploding");
+        // (Or on the next man down, a step away: the button is the nearest pile's, and with one of his lads lying on
+        // top of the man with the ball the press took the lad's change, at the marker, under "Take the ball". Film 27.)
+        const near = (x: number, y: number) => Math.hypot(x - actor.x, y - actor.y) < 3.5;
+        const b = items.find((it) => it.def === "ball_exploding") ?? Object.values(s.items).find((it) => {
+          if (it.def !== "ball_exploding") return false;
+          if (it.loc.k === "ground") return near(it.loc.x, it.loc.y);
+          if (it.loc.k !== "hand" && it.loc.k !== "pocket") return false;
+          const o = s.actors[it.loc.a];
+          return !!o && o.id !== actor.id && near(o.x, o.y) && (o.dead || incapacitated(w, o));
+        });
         if (b) {
           const held = actor.hand ? s.items[actor.hand] : undefined;
           if (held && held.id !== b.id) { if (canPocket(actor, held)) moveItem(s, held.id, { k: "pocket", a: actor.id }); else moveItem(s, held.id, { k: "ground", x: actor.x + 0.4, y: actor.y + 0.3 }); actor.hand = actor.hand === held.id ? null : actor.hand; }

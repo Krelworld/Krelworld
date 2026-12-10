@@ -68,7 +68,11 @@ gangFight(7, "38-firm");
 wait(1); state(); shot("39-firm-down");
 // (Their ball is on the man who brought it: the marker is on him, and the big button takes it. 10 Dec.)
 S.push({ do: "follow", max: 12, r: 0.8 }); wait(0.5); state(); shot("39b-over-the-man-with-the-ball");
-S.push({ do: "act" }); wait(1.2); state(); shot("39c-their-ball");
+S.push({ do: "act" }); wait(1.2);
+// (The button is the nearest pile's: with one of his lads down on top of him, the first press took the lad's pockets,
+// the second took the ball, and nothing dropped it. Film 27.)
+for (let i = 0; i < 2; i++) { S.push({ do: "follow", ifStep: "ball", max: 6, r: 0.8 }); S.push({ do: "act", ifStep: "ball" }); S.push({ do: "wait", ifStep: "ball", s: 1.2 }); }
+state(); shot("39c-their-ball");
 S.push({ do: "follow", max: 12, r: 0.9 }); wait(0.6); state(); shot("40-at-the-hatch");
 S.push({ do: "act" }); wait(0.4); shot("41-down-the-hatch"); wait(1.4); state(); shot("42-cut-to-seat");
 S.push({ do: "until", event: "fb_ball_ticking", max: 30, every: 1 }); wait(1.5); state(); shot("43-ticking"); wait(2.5); shot("44-ticking-2");

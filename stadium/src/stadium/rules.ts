@@ -829,9 +829,14 @@ function turnstileCheck(w: World, act: Action): void {
   if (ap.alarming) {
     // Something in his hand that is a weapon: named for what it is.
     const what = defOf(s.items[by.hand!]).name.toLowerCase(), art = /^[aeiou]/.test(what) ? "an" : "a";
-    say(w, t, `Not with ${art} ${what} in your hand, you're not.`, 4);
-    crime(w, by, `turning up at the gate holding ${art} ${what}`, 2);
-    return;
+    // (The story: he takes it off him and waves him in. Getting in is the job, and a bottle picked up in the fight on
+    // the way is not what fails it.)
+    if (!st.jobs) {
+      say(w, t, `Not with ${art} ${what} in your hand, you're not.`, 4);
+      crime(w, by, `turning up at the gate holding ${art} ${what}`, 2);
+      return;
+    }
+    moveItem(s, by.hand!, { k: "in", c: st.locker }); say(w, t, `I'll have that ${what}. Go on, in you go.`, 3.5);
   }
   // Blood on him is nobody's business (owner, 2 Dec: not an offence): the man on the gate has seen worse.
   if (ap.bloody) say(w, t, pick(r, ["Nosebleed, is it? Go on.", "Rough morning? Mind the seats.", "Is that yours? ...Don't tell me. Go on."]), 3);
@@ -841,12 +846,16 @@ function turnstileCheck(w: World, act: Action): void {
   if (VENUE.features.metalDetectors && by.pockets.some((id) => hasProp(s.items[id], "metal") && !hasProp(s.items[id], "weapon"))) say(w, t, "Beep. Empty your pockets. ...Fine, go on.");
   if (hidden && detected) {
     moveItem(s, hidden.id, { k: "in", c: st.locker });
-    n.sus[by.id] = 1;
     // (Said and recorded as what it was: a flare is not "a weapon", and he should know what they took off him.)
     const what = defOf(hidden).name.toLowerCase();
-    say(w, t, `What's this, then? ${what.charAt(0).toUpperCase()}${what.slice(1)}? You're not coming in with that.`, 4);
-    crime(w, by, `trying to take ${/^[aeiou]/.test(what) ? "an" : "a"} ${what} through the gate`, 1);
-    return;
+    // (The story: it is taken, and he is in.)
+    if (st.jobs) say(w, t, `What's this, then? ${what.charAt(0).toUpperCase()}${what.slice(1)}? I'll have that. Go on.`, 4);
+    else {
+      n.sus[by.id] = 1;
+      say(w, t, `What's this, then? ${what.charAt(0).toUpperCase()}${what.slice(1)}? You're not coming in with that.`, 4);
+      crime(w, by, `trying to take ${/^[aeiou]/.test(what) ? "an" : "a"} ${what} through the gate`, 1);
+      return;
+    }
   }
   it.used = true; it.usedBy = by.id;
   if (startDetector(w, by, g.gate, t)) return;

@@ -46,23 +46,37 @@
   /* The story of jobs (stadium/jobs.ts; owner, 9 Dec, Model B). On a job: the score, one line, the marker, the stick
      and the buttons (and his money, which the second job is about). No tags, calls, clue chips or speed buttons. */
   body.jobs:not(.jobrest) #speed { display: none !important; }
-  body.jobs #fst, body.jobs #actHint, body.jobs #scanCard, body.jobs #phoneBtn, body.jobs #zoomBtn, body.jobs #instBtn, body.jobs #eye, body.jobs #ideaChip, body.jobs #chainStrap, body.jobs #todo, body.jobs #where, body.jobs #toast, body.jobs .ticked, body.jobs #koSkip, body.jobs #skipStrap small { display: none !important; }
+  body.jobs #fst, body.jobs #scanCard, body.jobs #phoneBtn, body.jobs #zoomBtn, body.jobs #instBtn, body.jobs #eye, body.jobs #ideaChip, body.jobs #chainStrap, body.jobs #todo, body.jobs #where, body.jobs #koSkip, body.jobs #skipStrap small { display: none !important; }
+  body.jobwatch #actHint, body.jobwatch #toast { display: none !important; }
   body.jobs #menuBtn::after, body.jobs #menuBtn::before { display: none !important; }
-  #plan.job { width: auto; max-width: 100%; padding: 7px 12px 8px; }
-  #plan.job b { font-size: 17px; letter-spacing: .03em; }
-  #jobCard { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); z-index: 5; width: min(86vw, 400px); padding: 12px 16px 14px; background: rgba(10, 12, 16, .95); border-left: 6px solid #f2c94c; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
+  #plan.job { width: auto; max-width: 100%; padding: 6px 12px 8px; text-align: left; }
+  #plan.job small { display: block; margin-bottom: 4px; font: 800 10px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: #9aa6b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #plan.job b { display: block; font-size: 17px; line-height: 1.08; letter-spacing: .03em; text-wrap: balance; }
+  #plan.job u { white-space: normal; }
+  #plan.job b.tick, #plan.job b.tick u { color: #7fc98f; }
+  #plan.job.pulse { animation: jobpulse .45s ease-out; }
+  @keyframes jobpulse { 0% { transform: scale(1.06); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
+  #jobCard { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); z-index: 5; box-sizing: border-box; width: min(92vw, 400px); padding: 12px 16px 14px; background: rgba(10, 12, 16, .95); border-left: 6px solid #f2c94c; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
   #jobCard[hidden] { display: none; }
   /* Job two's payoff: one caption over the bottom bar's edge, the television's yellow. */
-  #jobCap { position: absolute; left: 12px; bottom: calc(9vh + 14px); z-index: 6; padding: 6px 10px 5px; background: #f2c94c; color: #12141a; font: 800 17px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 2px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
+  /* (In the top bar, in the middle, big: whose doing it is. It sat on the picture above the commentary with the bars empty. Cold read, 10 Dec.) */
+  #jobCap { position: absolute; left: 50%; top: 11vh; transform: translate(-50%, -62%); max-width: 92vw; white-space: nowrap; z-index: 6; padding: 7px 12px 6px; background: #f2c94c; color: #12141a; font: 800 21px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 2px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: capIn .22s ease-out; }
+  @keyframes capIn { from { opacity: 0; transform: translate(-50%, -62%) scale(1.3); } }
   #jobCap[hidden] { display: none; }
   #jobCard small { display: block; margin-bottom: 6px; font: 800 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #9aa6b6; }
   #jobCard b { display: block; font: 800 27px/1.06 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #f2c94c; text-wrap: balance; }
   #jobCard.done { border-left-color: #7fc98f; } #jobCard.done b { color: #7fc98f; }
+  /* Job passed: the job, done, and what Kev paid, big, on its own (over the fade to his seat). */
+  #jobCard.passed { z-index: 7; top: 40%; border-left: 0; background: none; box-shadow: none; text-align: center; animation: passed .32s cubic-bezier(.2, 1.5, .4, 1); }
+  #jobCard.passed small { font-size: 15px; color: #f4efe0; }
+  #jobCard.passed b { font-size: 46px; color: #f2c94c; text-shadow: 0 3px 0 #000, 0 0 18px rgba(0, 0, 0, .9); }
+  #jobCard.passed i { font-size: 30px; color: #7fc98f; text-shadow: 0 3px 0 #000; }
+  @keyframes passed { from { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  #jobCard i { display: block; margin-top: 7px; font: 800 20px/1 var(--display); font-style: normal; letter-spacing: .04em; color: #f4efe0; } #jobCard i:empty { display: none; }
   /* Watching what he did: nothing to press; and for the set piece black bars, one caption, one subtitle. */
   body.jobwatch #plan, body.jobwatch #controls, body.jobwatch #money, body.jobwatch #menuBtn, body.jobwatch #hint, body.jobwatch #radarBox, body.jobwatch #hp { display: none !important; }
-  body.setpiece .lb { height: 9vh; }
-  /* In a fight the fight is the one thing: the job's line is back when it is over. */
-  body.jobs.combat #plan { display: none !important; }
+  body.setpiece .lb { height: 11vh; }
+  /* In a fight the line stays: how many are left is what he is looking for. (It went away, and with it what the fight was for: owner, 10 Dec.) */
   #jobEnd .card { max-width: 420px; text-align: left; }
   #jobEnd .eyebrow { white-space: nowrap; } #jobEnd button { white-space: nowrap; }
   #jobEnd .row { display: flex; gap: 8px; align-items: stretch; } #jobEnd .row button { flex: 1 1 0; min-width: 0; margin: 0; } #jobEnd .row button.primary { flex: 2 1 0; }
@@ -564,6 +578,7 @@
   .sheet .phone .ct.red b { color: #ff7070; }
   .sheet .phone .dim { font-size: 12px; margin: 4px 0; }
   .call { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 85; width: min(320px, calc(100vw - 32px)); padding: 14px 16px 16px; background: #0d1117; border: 3px solid #000; box-shadow: 0 0 0 2px #2a3340, 0 8px 30px rgba(0,0,0,.6); color: #eef; text-align: center; animation: callIn .18s ease-out; }
+  .call .skipcall { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 3; padding: 10px 16px; background: rgba(10, 12, 16, .9); border: 2px solid #f4efe0; color: #f4efe0; font: 800 14px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
   .call .nm { font: 800 24px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
   .call .st { margin-top: 4px; font: 700 12px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: #7dffa8; }
   .call .st small { color: var(--dim); margin-left: 6px; }
@@ -1176,7 +1191,7 @@
   <div id="dogBar" hidden></div>
   <div id="sheet" class="float panel sheet" hidden></div>
   <div id="fade"></div>
-  <div id="jobCard" hidden><small></small><b></b></div><div id="jobCap" hidden></div>
+  <div id="jobCard" hidden><small></small><b></b><i></i></div><div id="jobCap" hidden></div>
   <div id="roomCard" hidden></div>
   <div id="itemCard" hidden></div>
   <button id="ideaChip" hidden aria-label="An idea"></button>

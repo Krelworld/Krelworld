@@ -3,10 +3,10 @@
 // black bars, with one caption that says whose doing it is. Then "done", the next job, and he is on his feet. At full
 // time, the bill. Nothing here runs in Free Roam.
 import type { StadiumScene } from "./stadium";
-import { JOB_LINE, JOBS, type JobId } from "../stadium/jobs";
+import { JOB_BRIEF, JOB_LINE, JOB_PAY, JOBS, type JobId } from "../stadium/jobs";
 
 const $ = (id: string) => document.getElementById(id)!;
-interface Card { cls: string; who: string; text: string; ms: number; then?: () => void; say?: string }
+interface Card { cls: string; who: string; text: string; ms: number; then?: () => void; say?: string; pay?: string; call?: JobId }
 
 export class JobsView {
   constructor(private sc: StadiumScene) {}
@@ -18,12 +18,27 @@ export class JobsView {
   private cutting = false;
   /** When this story began on this screen, and how many times a job was gone back to (the grade). */
   startedAt = 0; retries = 0;
+  /** The jobs Kev has already rung about this play: a job gone back to is not explained twice. */
+  private briefed = new Set<JobId>();
+  /** The queue is waiting for a cut-away to have come and gone. */
+  private holdFor: { saw: boolean; until: number } | null = null;
+  private passedCard(job: JobId): Card {
+    const n = JOBS.indexOf(job) + 1, p = JOB_PAY[job];
+    return { cls: "passed", who: `Job ${n} of ${JOBS.length}: ${JOB_LINE[job]}`, text: "Job passed", pay: p ? `+£${p}` : "", ms: 2100 };
+  }
+  private show(c: Card, now: number): void {
+    const sc = this.sc, el = $("jobCard");
+    el.className = c.cls; el.querySelector("small")!.textContent = c.who; el.querySelector("b")!.textContent = c.text; el.querySelector("i")!.textContent = c.pay ?? ""; el.hidden = false;
+    if (c.cls === "passed") { sc.jobSay("kaching"); sc.buzz([30, 40, 90]); }
+    if (c.say) sc.jobSay(c.say);
+    this.up = { until: now + c.ms, then: c.then };
+  }
   /** A card is up or waiting: the strip keeps quiet (one piece of writing). */
   get busy(): boolean { return !!this.up || this.queue.length > 0; }
   /** The set piece is on (bars down): nothing else writes on the screen. */
   get paying(): boolean { const j = this.sc.jobs; return !!j && j.id === "watch"; }
   reset(): void {
-    this.seen = ""; this.queue = []; this.up = null; this.cutting = false;
+    this.seen = ""; this.queue = []; this.up = null; this.cutting = false; this.holdFor = null;
     $("jobCard").hidden = true; $("jobEnd").hidden = true; $("jobCap").hidden = true;
     document.body.classList.remove("jobs", "jobwatch", "setpiece");
   }
@@ -31,7 +46,7 @@ export class JobsView {
   step(now: number): void {
     const sc = this.sc, j = sc.jobs, b = document.body.classList;
     b.toggle("jobs", !!j);
-    if (!j) { if (this.seen) this.reset(); return; }
+    if (!j) { if (this.seen) { this.reset(); this.briefed.clear(); } return; }
     if (!this.startedAt) this.startedAt = now;
     const watching = j.id === "watch" || j.id === "over";
     b.toggle("jobwatch", watching);
@@ -51,8 +66,16 @@ export class JobsView {
         const last = j.done.filter((d) => JOBS.includes(d)).pop();
         // (Only when nothing came between: after an act of the match the caption was the "done", and "Job done: Get into
         // the ground" came up a minute late, under England's equaliser. Critic, 10 Dec.)
-        if (was && !was.startsWith("watch") && last && JOB_LINE[last]) this.queue.push({ cls: "done", who: "Job done", text: JOB_LINE[last], ms: 2400 });
-        this.queue.push({ cls: "kev", who: "Kev", text: JOB_LINE[j.id], ms: was ? 3200 : 3800, say: `v_job_${j.id}`, then: () => sc.jobStand() });
+        // (Its payoff first, where the payoff is a cut-away and not his seat: the bag's is the dressing room. The card
+        // waits for that to have come and gone, or eight seconds.)
+        if (was && !was.startsWith("watch") && last && JOB_LINE[last]) { this.queue.push(this.passedCard(last)); this.holdFor = { saw: sc.sceneOn, until: now + 8000 }; }
+        // Kev rings with it (once: a job gone back to is only the card), then the job on its card, then he is on his feet.
+        const n = JOBS.indexOf(j.id) + 1;
+        if (JOB_BRIEF[j.id] && !this.briefed.has(j.id)) {
+          this.briefed.add(j.id);
+          this.queue.push({ cls: "call", who: "", text: "", ms: 0, call: j.id });
+          this.queue.push({ cls: "kev", who: `Job ${n} of ${JOBS.length}`, text: JOB_LINE[j.id], ms: 2600, then: () => sc.jobStand() });
+        } else this.queue.push({ cls: "kev", who: `Job ${n} of ${JOBS.length}`, text: JOB_LINE[j.id], ms: was ? 3200 : 3800, say: `v_job_${j.id}`, then: () => sc.jobStand() });
       }
     }
     // The set piece: bars, and the one caption, from the engine (whose doing it is).
@@ -64,18 +87,23 @@ export class JobsView {
     const el = $("jobCard");
     if (this.up && now >= this.up.until) { const t = this.up.then; this.up = null; el.hidden = true; t?.(); }
     // (Not over a cut-away, a sheet, the cabin, or before the top of the screen is in.)
-    if (!this.up && !watching && !this.cutting && this.queue.length && sc.started && now > sc.hudUpAt + 300 && !sc.sceneOn && !sc.cine && !sc.sheetKind && !sc.s.stadium!.custody && !sc.skipping) {
+    if (this.holdFor) { if (sc.sceneOn) this.holdFor.saw = true; else if (this.holdFor.saw || now > this.holdFor.until) this.holdFor = null; }
+    if (!this.up && !this.holdFor && !watching && !this.cutting && this.queue.length && sc.started && now > sc.hudUpAt + 300 && !sc.sceneOn && !sc.cine && !sc.sheetKind && !sc.s.stadium!.custody && !sc.skipping) {
       const c = this.queue.shift()!;
-      el.className = c.cls; el.querySelector("small")!.textContent = c.who; el.querySelector("b")!.textContent = c.text; el.hidden = false;
-      if (c.say) sc.jobSay(c.say);
-      this.up = { until: now + c.ms, then: c.then };
+      if (c.call) {
+        // (The call holds the queue until it is hung up, however that happens: the card after it is the job.)
+        const up = this.up = { until: Number.POSITIVE_INFINITY };
+        void sc.jobCall(c.call).catch(() => {}).finally(() => { up.until = 0; });
+      } else this.show(c, now);
     }
   }
+  /** Done: black, "JOB PASSED" and what Kev paid on it, and then his seat and what he did about to happen. */
   private seat(): void {
-    const sc = this.sc, f = $("fade");
+    const sc = this.sc, f = $("fade"), j = sc.jobs, job = j?.done.filter((d) => JOBS.includes(d)).pop();
     this.cutting = true;
     f.classList.add("on", "mine");
-    window.setTimeout(() => { try { sc.jobSeat(); } finally { this.cutting = false; window.setTimeout(() => f.classList.remove("on", "mine"), 250); } }, 420);
+    window.setTimeout(() => { if (job && this.cutting) this.show(this.passedCard(job), performance.now()); }, 380);
+    window.setTimeout(() => { try { sc.jobSeat(); } finally { this.cutting = false; this.up = null; $("jobCard").hidden = true; window.setTimeout(() => f.classList.remove("on", "mine"), 250); } }, 1900);
   }
   /** A tap during the set piece, once the thing itself has landed: its tail is skipped. */
   tap(): void { const j = this.sc.jobs; if (j?.id === "watch" && j.tail && !j.skip) j.skip = true; }
@@ -108,7 +136,7 @@ export class JobsView {
   choose(what: "on" | "again"): void {
     const sc = this.sc, t = this.billThen;
     $("jobEnd").hidden = true; this.billThen = null;
-    if (what === "again") { this.startedAt = 0; this.retries = 0; sc.jobAgain(); return; }
+    if (what === "again") { this.startedAt = 0; this.retries = 0; this.briefed.clear(); sc.jobAgain(); return; }
     t?.();
   }
 }

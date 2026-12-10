@@ -42,6 +42,7 @@ export class BoothView {
     // Critic, 10 Dec, round two. A tag that matches nothing is dropped by the booth.)
     const jb = this.w.state.stadium?.jobs;
     this.booth.scoreTag = m ? (jb && jb.id === "watch" && jb.cap ? "-" : `sc_${m.score[0]}_${m.score[1]}`) : "";
+    this.booth.brisk = this.w.state.stadium?.jobs?.id === "watch";
     this.booth.tick(now(), !!m && m.phase === "live" && !this.w.state.stadium?.ending, this.news, danger);
   }
   /** A line of the booth's own asking (after the whistle: the pitch full of supporters, and what follows). */

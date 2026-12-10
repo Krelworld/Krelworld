@@ -3,9 +3,10 @@
  "seed": "story-1",
  "query": "story",
  "evening": true,
+ "film": true,
  "about": "The story of jobs, all five (owner, 9 and 10 Dec, Model B): the bag in England's tea; into the ground; a bomb on the pitch; the referee; something for England to hit with; the bill.",
  "everyMs": 15000,
- "maxShots": 220,
+ "maxShots": 260,
  "steps": [
   {
    "do": "wait",
@@ -16,8 +17,34 @@
    "name": "01-match-name"
   },
   {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(c||n>40){clearInterval(t);r('call up='+!!c+' after '+n*250+'ms')}},250)})"
+  },
+  {
    "do": "wait",
-   "s": 2.5
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "02-call-1"
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "shot",
+   "name": "02-call-2"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(!c||n>200){clearInterval(t);r('call over after '+n*250+'ms')}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 0.7
   },
   {
    "do": "eval",
@@ -26,11 +53,16 @@
   },
   {
    "do": "shot",
-   "name": "02-job-given"
+   "name": "02-the-job"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let n=0,c=0;const t=setInterval(()=>{n++;c=(!sc.sceneOn&&!sc.cine&&!sc.jobsView.busy)?c+1:0;if(c>=6||n>160){clearInterval(t);r('settled after '+n*250+'ms')}},250)})"
   },
   {
    "do": "wait",
-   "s": 4
+   "s": 1.5
   },
   {
    "do": "eval",
@@ -44,7 +76,7 @@
   {
    "do": "follow",
    "max": 14,
-   "r": 1.5
+   "r": 2.6
   },
   {
    "do": "until",
@@ -59,12 +91,21 @@
   },
   {
    "do": "shot",
-   "name": "04-he-swings-first"
+   "name": "04-they-swing-first"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_minder'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=2){clearInterval(t);r('job_minder out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "05-fight-0"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -73,7 +114,7 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_minder'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=2){clearInterval(t);r('job_minder out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -82,7 +123,25 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_minder'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=30){clearInterval(t);r('job_minder out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "05-fight-3"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "05-fight-4"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=70||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "wait",
@@ -95,7 +154,7 @@
   },
   {
    "do": "shot",
-   "name": "06-minder-down"
+   "name": "06-gang-down"
   },
   {
    "do": "follow",
@@ -171,11 +230,37 @@
   },
   {
    "do": "shot",
-   "name": "12-job-done"
+   "name": "12-job-passed"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(c||n>40){clearInterval(t);r('call up='+!!c+' after '+n*250+'ms')}},250)})"
   },
   {
    "do": "wait",
-   "s": 2.2
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "13-call-1"
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "shot",
+   "name": "13-call-2"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(!c||n>200){clearInterval(t);r('call over after '+n*250+'ms')}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 0.7
   },
   {
    "do": "eval",
@@ -184,7 +269,7 @@
   },
   {
    "do": "shot",
-   "name": "13-job-two-given"
+   "name": "13-the-job"
   },
   {
    "do": "eval",
@@ -207,7 +292,7 @@
   {
    "do": "follow",
    "max": 30,
-   "r": 1.5
+   "r": 2.6
   },
   {
    "do": "wait",
@@ -235,12 +320,21 @@
   },
   {
    "do": "shot",
-   "name": "15b-he-swings-first"
+   "name": "15b-they-swing-first"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_mark'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=2){clearInterval(t);r('job_mark out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "16-fight-0"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -249,7 +343,7 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_mark'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=2){clearInterval(t);r('job_mark out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -258,7 +352,25 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0;const b=document.getElementById('combatBtn');const out=()=>{const m=sc.s.actors['job_mark'];return !m||m.dead||!!m.effects.ko};const t=setInterval(()=>{if(out()||k>=30){clearInterval(t);r('job_mark out='+out()+' after '+k+' presses')}else{k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)}},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "16-fight-3"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "16-fight-4"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=70||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "wait",
@@ -402,6 +514,14 @@
   },
   {
    "do": "wait",
+   "s": 0.9
+  },
+  {
+   "do": "shot",
+   "name": "24b-job-passed"
+  },
+  {
+   "do": "wait",
    "s": 1.6
   },
   {
@@ -431,25 +551,6 @@
   {
    "do": "shot",
    "name": "27-kick-off"
-  },
-  {
-   "do": "until",
-   "event": "fb_goal",
-   "max": 60,
-   "every": 2
-  },
-  {
-   "do": "wait",
-   "s": 0.8
-  },
-  {
-   "do": "eval",
-   "ms": 200,
-   "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
-  },
-  {
-   "do": "shot",
-   "name": "28-portugal-score"
   },
   {
    "do": "eval",
@@ -512,9 +613,31 @@
   },
   {
    "do": "until",
+   "event": "job_cue",
+   "max": 30,
+   "every": 1
+  },
+  {
+   "do": "shot",
+   "name": "34a-goal-mouth"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "34b-he-hits-it"
+  },
+  {
+   "do": "until",
    "event": "fb_goal",
-   "max": 40,
-   "every": 2
+   "max": 20,
+   "every": 1
+  },
+  {
+   "do": "shot",
+   "name": "34c-in"
   },
   {
    "do": "wait",
@@ -527,7 +650,7 @@
   },
   {
    "do": "shot",
-   "name": "34-england-level"
+   "name": "34-england-score"
   },
   {
    "do": "eval",
@@ -535,8 +658,34 @@
    "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&j.id==='bomb')||n>80){clearInterval(t);const m=sc.s.match;r('job='+(j&&j.id)+' after '+n*250+'ms score='+m.score+' phase='+m.phase+' bars='+document.body.classList.contains('setpiece'))}},250)})"
   },
   {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(c||n>40){clearInterval(t);r('call up='+!!c+' after '+n*250+'ms')}},250)})"
+  },
+  {
    "do": "wait",
-   "s": 1
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "c147-call-1"
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "shot",
+   "name": "c147-call-2"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(!c||n>200){clearInterval(t);r('call over after '+n*250+'ms')}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 0.7
   },
   {
    "do": "eval",
@@ -545,20 +694,7 @@
   },
   {
    "do": "shot",
-   "name": "c121-job-done-card"
-  },
-  {
-   "do": "wait",
-   "s": 2
-  },
-  {
-   "do": "eval",
-   "ms": 200,
-   "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
-  },
-  {
-   "do": "shot",
-   "name": "c124-kev-card"
+   "name": "c147-the-job"
   },
   {
    "do": "eval",
@@ -581,7 +717,7 @@
   {
    "do": "follow",
    "max": 20,
-   "r": 1.6
+   "r": 2.6
   },
   {
    "do": "wait",
@@ -614,7 +750,7 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -623,17 +759,25 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "38-firm-1"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "38-firm-2"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -642,12 +786,34 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "38-firm-4"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_firm0\",\"job_firm1\",\"job_firm2\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=60||w>24||sc.s.stadium.ending){clearInterval(t);r('job_firm0+job_firm1+job_firm2 out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "38-firm-5"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "38-firm-6"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=70||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "wait",
@@ -798,9 +964,23 @@
   },
   {
    "do": "until",
+   "event": "job_cue",
+   "max": 30,
+   "every": 1
+  },
+  {
+   "do": "shot",
+   "name": "48a-goal-mouth"
+  },
+  {
+   "do": "until",
    "event": "fb_goal",
-   "max": 40,
-   "every": 2
+   "max": 20,
+   "every": 1
+  },
+  {
+   "do": "shot",
+   "name": "48c-in"
   },
   {
    "do": "wait",
@@ -813,7 +993,7 @@
   },
   {
    "do": "shot",
-   "name": "48-two-one"
+   "name": "48-two-nil"
   },
   {
    "do": "eval",
@@ -821,8 +1001,34 @@
    "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&j.id==='ref')||n>80){clearInterval(t);const m=sc.s.match;r('job='+(j&&j.id)+' after '+n*250+'ms score='+m.score+' phase='+m.phase+' bars='+document.body.classList.contains('setpiece'))}},250)})"
   },
   {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(c||n>40){clearInterval(t);r('call up='+!!c+' after '+n*250+'ms')}},250)})"
+  },
+  {
    "do": "wait",
-   "s": 1
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "c224-call-1"
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "shot",
+   "name": "c224-call-2"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(!c||n>200){clearInterval(t);r('call over after '+n*250+'ms')}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 0.7
   },
   {
    "do": "eval",
@@ -831,20 +1037,7 @@
   },
   {
    "do": "shot",
-   "name": "c185-job-done-card"
-  },
-  {
-   "do": "wait",
-   "s": 2
-  },
-  {
-   "do": "eval",
-   "ms": 200,
-   "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
-  },
-  {
-   "do": "shot",
-   "name": "c188-kev-card"
+   "name": "c224-the-job"
   },
   {
    "do": "eval",
@@ -867,7 +1060,7 @@
   {
    "do": "follow",
    "max": 20,
-   "r": 1.8
+   "r": 2.6
   },
   {
    "do": "wait",
@@ -895,12 +1088,12 @@
   },
   {
    "do": "shot",
-   "name": "51-the-linesman-starts-it"
+   "name": "51-the-linesmen-start-it"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('off_referee out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -909,17 +1102,25 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('off_referee out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "52-officials-1"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('off_referee out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "52-officials-2"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('off_referee out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -928,7 +1129,7 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"off_referee\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=40||w>24||sc.s.stadium.ending){clearInterval(t);r('off_referee out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=70||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "wait",
@@ -1004,16 +1205,13 @@
    "name": "57c-nothing-given"
   },
   {
-   "do": "wait",
-   "s": 2.2
-  },
-  {
-   "do": "shot",
-   "name": "57d-play-on"
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&(j.step==='blind'||j.id!=='watch'))||n>48){clearInterval(t);r('step='+(j&&j.step)+' after '+n*250+'ms')}},250)})"
   },
   {
    "do": "wait",
-   "s": 2
+   "s": 1.2
   },
   {
    "do": "eval",
@@ -1022,7 +1220,25 @@
   },
   {
    "do": "shot",
-   "name": "57e-your-referee"
+   "name": "57d-no-whistle"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&(j.step==='throw'||j.id!=='watch'))||n>32){clearInterval(t);r('step='+(j&&j.step)+' after '+n*250+'ms')}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
+  },
+  {
+   "do": "shot",
+   "name": "57e-the-throw"
   },
   {
    "do": "eval",
@@ -1030,8 +1246,34 @@
    "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const j=sc.jobs;if((j&&j.id==='arm')||n>120){clearInterval(t);const m=sc.s.match;r('job='+(j&&j.id)+' after '+n*250+'ms score='+m.score+' phase='+m.phase+' bars='+document.body.classList.contains('setpiece'))}},250)})"
   },
   {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(c||n>40){clearInterval(t);r('call up='+!!c+' after '+n*250+'ms')}},250)})"
+  },
+  {
    "do": "wait",
-   "s": 1
+   "s": 1.6
+  },
+  {
+   "do": "shot",
+   "name": "c278-call-1"
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "shot",
+   "name": "c278-call-2"
+  },
+  {
+   "do": "eval",
+   "ms": 200,
+   "js": "return new Promise(r=>{let n=0;const t=setInterval(()=>{n++;const c=document.querySelector('#app > .call');if(!c||n>200){clearInterval(t);r('call over after '+n*250+'ms')}},250)})"
+  },
+  {
+   "do": "wait",
+   "s": 0.7
   },
   {
    "do": "eval",
@@ -1040,20 +1282,7 @@
   },
   {
    "do": "shot",
-   "name": "c231-job-done-card"
-  },
-  {
-   "do": "wait",
-   "s": 2
-  },
-  {
-   "do": "eval",
-   "ms": 200,
-   "js": "const j=sc.jobs,n=window.__qaNext&&window.__qaNext();const vis=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};return 'job='+(j?j.id:'none')+' marker='+(n?n.id:'none')+' plan=['+(vis('plan')?document.getElementById('plan').textContent:'')+'] card=['+(vis('jobCard')?document.getElementById('jobCard').textContent:'')+'] big=['+(vis('act')?document.getElementById('act').textContent:'')+'] hint=['+(vis('actHint')?document.getElementById('actHint').textContent:'')+'] £'+sc.pc.money+' hp='+Math.round(sc.pc.hp??-1)+' wanted='+sc.s.stadium.wanted.length+' phase='+sc.s.match.phase+' t='+Math.round(sc.s.tick/60)"
-  },
-  {
-   "do": "shot",
-   "name": "c234-kev-card"
+   "name": "c278-the-job"
   },
   {
    "do": "eval",
@@ -1076,7 +1305,7 @@
   {
    "do": "follow",
    "max": 20,
-   "r": 1.6
+   "r": 2.6
   },
   {
    "do": "wait",
@@ -1104,12 +1333,12 @@
   },
   {
    "do": "shot",
-   "name": "60-he-starts-it"
+   "name": "60-they-start-it"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_hammer out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "shot",
@@ -1118,12 +1347,34 @@
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r('job_hammer out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "61-hammer-man-1"
   },
   {
    "do": "eval",
    "ms": 300,
-   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const ids=[\"job_hammer\"];const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||(sc.jobs&&sc.jobs.id==='watch')||k>=40||w>24||sc.s.stadium.ending){clearInterval(t);r('job_hammer out='+!men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "61-hammer-man-2"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=3||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
+  },
+  {
+   "do": "shot",
+   "name": "61-hammer-man-3"
+  },
+  {
+   "do": "eval",
+   "ms": 300,
+   "js": "return new Promise(r=>{let k=0,w=0;const b=document.getElementById('combatBtn');const job=sc.jobs&&sc.jobs.id;const ids=(()=>{const j=sc.jobs;if(!j)return [];const own=j.id==='tea'?[j.minder]:j.id==='in'?[j.mark]:j.id==='bomb'?(j.firm||[]):j.id==='ref'?(j.refs||[]):j.id==='arm'?[j.hammer]:[];return own.concat((j.lads&&j.lads[j.id])||[])})();const up=()=>ids.map(id=>sc.s.actors[id]).filter(m=>m&&!m.dead&&!m.effects.ko);const t=setInterval(()=>{const men=up(),pc=sc.pc;if(!men.length||!sc.jobs||sc.jobs.id!==job||k>=70||w>24||sc.s.stadium.ending){clearInterval(t);r(job+' gang '+ids.length+' left='+men.length+' after '+k+' presses hp='+(sc.s.stadium.health??'full')+' hand='+(pc.hand?sc.s.items[pc.hand].def:'-'));return}const m=men.sort((p,q)=>Math.hypot(p.x-pc.x,p.y-pc.y)-Math.hypot(q.x-pc.x,q.y-pc.y))[0],d=Math.hypot(m.x-pc.x,m.y-pc.y);if(d>1.7){w++;if(!sc.walkTo)sc.walkTo={x:m.x-0.9,y:m.y,path:[],pathAt:0};return}w=0;k++;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))},90)},500)})"
   },
   {
    "do": "wait",
@@ -1245,7 +1496,7 @@
   },
   {
    "do": "wait",
-   "s": 1.2
+   "s": 0.8
   },
   {
    "do": "shot",
@@ -1253,7 +1504,7 @@
   },
   {
    "do": "wait",
-   "s": 2
+   "s": 1.2
   },
   {
    "do": "eval",
@@ -1266,9 +1517,23 @@
   },
   {
    "do": "until",
+   "event": "job_cue",
+   "max": 30,
+   "every": 1
+  },
+  {
+   "do": "shot",
+   "name": "72a-goal-mouth"
+  },
+  {
+   "do": "until",
    "event": "fb_goal",
-   "max": 40,
-   "every": 2
+   "max": 20,
+   "every": 1
+  },
+  {
+   "do": "shot",
+   "name": "72c-in"
   },
   {
    "do": "wait",
@@ -1281,7 +1546,7 @@
   },
   {
    "do": "shot",
-   "name": "72-three-one"
+   "name": "72-three-nil"
   },
   {
    "do": "until",

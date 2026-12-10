@@ -236,9 +236,17 @@ export class Booth {
     return c;
   }
 
+  /** A set piece is on (the story's payoffs): only what is happening is said. No routine talk, no news, no filler:
+   *  a line about three pens or a boot by the dugout was being said when each goal went in, and the goal's own line
+   *  came four seconds late or not at all (cold read of the film, 10 Dec). */
+  brisk = false;
+  /** Something is about to happen that must be said as it happens: whatever is waiting goes, and the line being said
+   *  ends at its sentence. */
+  makeWay(): void { this.queue = []; this.loading = null; if (this.cur) this.finishOnly(this.cur); }
   cue(c0: Cue, now: number): void {
     // (Said from the finer line bank where the director's key has one: present.ts `say`.)
     const c = c0.say ? { ...c0, key: c0.say } : c0;
+    if (this.brisk && c.rank <= 1) return;
     if (c.weird) this.weird += c.weird;
     if (c.p !== undefined && rnd(this.rng) >= c.p) return;
     const entry = { key: c.key, rank: c.rank, at: now, obvious: obvious(c) };
@@ -378,6 +386,7 @@ export class Booth {
       // A lull: the day's news first, what he has done around the ground coming back as reports (fun audit, 5 Dec: the
       // booth was silent 79% of a clean match); then the ordinary filler, sooner and more of it than before.
       const quiet = now - Math.max(this.lastEnd, this.fillAt);
+      if (this.brisk) return;
       if (live && news && quiet > NEWS_AFTER && now - this.incidentAt > 12) {
         const k = news().find((x) => !this.newsSaid.has(x) && !!this.bank.lines[x]?.length);
         if (k) { this.newsSaid.add(k); this.fillAt = now; this.cue({ key: k, rank: 0 }, now); return; }

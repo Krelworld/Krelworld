@@ -62,7 +62,7 @@ export class Hands {
     document.body.classList.toggle("combat", on);
     const b = $("combatBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
     if (on) { this.sc.closeRing(); if (this.sc.sheetKind === "more" || this.sc.sheetKind === "item") this.sc.closeSheet(); }
-    if (on && !this.told) { this.told = true; if (!this.sc.s.stadium!.jobs) this.sc.hint("The fist always hits. Hold it to keep going; in a fight a tap on anyone is a blow."); }
+    if (on && !this.told) { this.told = true; this.sc.hint("The fist always hits. Hold it to keep going; in a fight a tap on anyone is a blow."); }
   }
 
   /** Is fight mode on offer at all (not sat down, shut in somewhere, held in the cabin, driving, or out there in a kit)? */
@@ -103,10 +103,6 @@ export class Hands {
       if (sc.ultraWas && d > LUNGE && !lineOfSight(pc.x, pc.y, a.x, a.y)) continue;
       // (The man squared up to him is the man the fist finds, not whoever is stood nearer: jobs.ts, the first film.)
       const onHim = a.npc.fight?.on === pc.id || (a.npc.retaliateOn === pc.id && (a.npc.retaliateAt ?? 0) > s.tick);
-      // (On a job the fist is for the men in the fight: whoever is fair game, squared up to him, picked out by a tap,
-      // or sent to fetch him. A press too many after the man went down put it into a bystander in front of thirteen
-      // witnesses, and the job ended in the cabin: the fourth film. Anyone else is still his to hit, by tapping them.)
-      if (sc.jobs && !(onHim || st.flags[`fair_${a.id}`] || sc.picked === a.id || fightId === a.id || (isSecurity(a) && st.wanted.length > 0))) continue;
       const score = d - 1.4 * ((dx * fx + dy * fy) / (d || 1)) - (sc.picked === a.id ? 3 : 0) - (fightId === a.id ? 2 : 0) - (onHim ? 4 : 0);
       if (score < bs) { bs = score; best = a; }
     }
@@ -343,7 +339,7 @@ export class Hands {
         if (this.auto && !this.hold && now - this.lastBlow > CALM_SECS * 1000 && !sc.fightOn()) this.setCombat(false);
         // (On a job, with nobody left standing to hit: the fight is over, and the job's line and marker are back. It sat
         // red-edged over "Stamp on Tiago" for nine seconds with the line gone: critic, 9 Dec. The fist still stamps.)
-        else if (this.auto && !this.hold && sc.jobs && now - this.lastBlow > 1400) { const t = this.target(); if (!t || incapacitated(sc.w, t) || t.effects.legBroken) this.setCombat(false); }
+        else if (this.auto && !this.hold && sc.jobs && now - this.lastBlow > 3200) { const t = this.target(); if (!t || incapacitated(sc.w, t) || t.effects.legBroken) this.setCombat(false); }
       }
     }
     // Somebody's coming for him and the switch is off: it beats, so he knows it's there.

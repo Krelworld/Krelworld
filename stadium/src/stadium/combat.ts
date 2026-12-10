@@ -38,17 +38,18 @@ export function stance(w: World, a: Actor, on: Id): "guard" | "swing" | null {
   if (!n?.retaliateAt || n.retaliateOn !== on || n.retaliateAt <= tick || a.downUntil > tick) return null;
   const left = n.retaliateAt - tick, sq = !!n.fight && n.fight.on === on;
   if (left <= (sq ? SWING_TICKS : 30)) return "swing";
-  return sq && left <= SWING_TICKS + GUARD_TICKS ? "guard" : null;
+  return sq && !n.fight!.open && left <= SWING_TICKS + GUARD_TICKS ? "guard" : null;
 }
 /** He squares up to whoever hit him (or carries on): guard, then the swing. */
-function squareUp(w: World, a: Actor, on: Actor, after = 0): void {
+function squareUp(w: World, a: Actor, on: Actor, after = 0, open = false): void {
   const n = a.npc!, tick = w.state.tick;
-  n.fight = { on: on.id, until: tick + 60 * 14, swings: n.fight?.on === on.id ? n.fight.swings : 0 };
+  n.fight = { on: on.id, until: tick + 60 * 14, swings: n.fight?.on === on.id ? n.fight.swings : 0, ...(open || (n.fight?.on === on.id && n.fight.open) ? { open: true } : {}) };
   n.retaliateOn = on.id; n.retaliateAt = tick + after + GUARD_TICKS + SWING_TICKS;
   n.plan = []; n.goal = null; n.path = [];
 }
-/** He starts it (jobs.ts: the man minding the machine): guard up, then the swing, walking his man down. */
-export function pickFight(w: World, a: Actor, on: Actor, after = 0): void { if (a.npc && !incapacitated(w, a)) squareUp(w, a, on, after); }
+/** He starts it (jobs.ts: the man minding the machine): guard up, then the swing, walking his man down. With `open`
+ *  he has no guard: one of a gang, running in swinging, and down in two like anyone. */
+export function pickFight(w: World, a: Actor, on: Actor, after = 0, open = false): void { if (a.npc && !incapacitated(w, a)) squareUp(w, a, on, after, open); }
 /** A plain punch into a raised guard: nothing, and the puncher is open for it. True if it was blocked. */
 export function blocked(w: World, by: Actor, t: Actor, weapon: boolean, heavy: boolean): boolean {
   const tick = w.state.tick;
@@ -104,6 +105,8 @@ export function land(w: World, by: Actor, t: Actor, weapon: boolean, heavy = fal
   const hard = scrapper(t) && !t.effects.armBroken;
   t.downUntil = Math.max(t.downUntil, s.tick + (hard && !weapon && !heavy ? 14 : STAGGER_TICKS));
   if (hard) { if (stance(w, t, by.id) === null) squareUp(w, t, by, t.downUntil - s.tick); return "hurt"; }
+  // (One of a gang, jobs.ts: he comes again when he has his feet.)
+  if (t.npc?.fight?.open && t.npc.fight.on === by.id) { t.npc.retaliateOn = by.id; t.npc.retaliateAt = t.downUntil + SWING_TICKS + 14; return "hurt"; }
   // An ordinary fan sometimes swings back, once. Security grab you instead.
   if (t.npc && (t.npc.job === "fan" || t.npc.job === "local") && chance(s.rng.world, 0.35)) {
     t.npc.retaliateAt = s.tick + STAGGER_TICKS + 12;
@@ -233,13 +236,18 @@ export function installCombat(): void {
         const st = s.stadium;
         if (st?.cash) { for (const c of st.cash) if (Math.hypot(c.x - t.x, c.y - t.y) < PILE) { money += c.amount; actor.money += c.amount; c.amount = 0; } st.cash = st.cash.filter((c) => c.amount > 0); }
       }
-      if (act.arg === "all") { for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it);
-        // (The story: nothing to hit with comes along by accident before the job that is about one. A pint glass off the
-        // floor beside the man with the ball put the last job's marker straight on England's man, and its fight was gone.)
-        const early = !!s.stadium?.jobs && s.stadium.jobs.id !== "arm";
-        for (const it of by) if (!(early && (defOf(it).props ?? []).includes("weapon"))) take(it); }
+      if (act.arg === "all") { for (const it of items) if (defOf(it).size === "small" || it.loc.k === "worn") take(it); for (const it of by) take(it); }
       // (The story's third job: their ball is what he came for, big as it is.)
-      if (act.arg === "all" && s.stadium?.jobs && !actor.hand) { const b = items.find((it) => it.def === "ball_exploding"); if (b) take(b); }
+      // (Whatever is in his hand goes in a pocket for it, or on the floor: with a ticket in his hand the press took the
+      // man's change and left the bomb, and the job could not be done. Film, 10 Dec.)
+      if (act.arg === "all" && s.stadium?.jobs) {
+        const b = items.find((it) => it.def === "ball_exploding");
+        if (b) {
+          const held = actor.hand ? s.items[actor.hand] : undefined;
+          if (held && held.id !== b.id) { if (canPocket(actor, held)) moveItem(s, held.id, { k: "pocket", a: actor.id }); else moveItem(s, held.id, { k: "ground", x: actor.x + 0.4, y: actor.y + 0.3 }); actor.hand = actor.hand === held.id ? null : actor.hand; }
+          if (!actor.hand) take(b);
+        }
+      }
       if (act.arg && act.arg !== "money" && act.arg !== "all") { const it = s.items[act.arg]; if (it && (items.includes(it) || by.includes(it))) take(it); }
       t.searched = true;
       w.bus.emit({ type: "looted", t: s.tick, by: actor.id, who: t.id, money, what: act.arg, got: [...items, ...by].filter((it) => it.stolenFrom === t.id && it.loc.k !== "worn" && it.loc.k !== "ground").map((it) => it.def), left });

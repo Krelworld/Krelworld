@@ -12,7 +12,7 @@ import { clamp } from "../core/vec";
 import { bribePlayer, biasReferee, distractReferee, floorReferee, removePlayer } from "../football/api";
 import { Afterparty } from "./afterparty";
 import { JobsView } from "./jobsView";
-import { JOB_LINE, startJobs, type JobsState } from "../stadium/jobs";
+import { JOB_BRIEF, JOB_LINE, JOBS, startJobs, type JobId, type JobsState } from "../stadium/jobs";
 import { BoothView } from "./boothView";
 import { Broadcast, type Shot } from "./broadcast";
 import { HL, HW, PITCH } from "../football/config";
@@ -610,7 +610,12 @@ export class StadiumScene extends Phaser.Scene {
     (this as any).announcer = ann;
     // (Guarded: these run inside the sim's step, and a fault in the view must not cut a step short.)
     w.bus.on(guarded("sounds", (e) => this.sounds(e)));
-    w.bus.on(guarded("jobs", (e) => { if (e.type === "job_bomb") { this.audio.play("keg_roll" as Clip, 0.8); this.buzz(30); } }));
+    w.bus.on(guarded("jobs", (e) => {
+      if (e.type === "job_bomb") { this.audio.play("keg_roll" as Clip, 0.8); this.buzz(30); this.pcLine = { text: "Down you go.", until: performance.now() + 1800 }; }
+      // (What is about to happen is the next thing said: whatever they were on about stops. The goal lines of the first
+      // film came four seconds late, under a line about a boot by the dugout. Cold read, 10 Dec.)
+      if (e.type === "job_cue") this.boothView?.booth.makeWay();
+    }));
     this.broadcast.reset(); this.shotNow = null;
     w.bus.on(guarded("replay", (e) => this.replayHear(e)));
     w.bus.on(guarded("broadcast", (e) => this.broadcast.hear(e, w, performance.now(), this.speedBack?.to ?? (this.pc?.seated && this.speed === 1 ? this.chosenSpeed : this.speed), !!this.pc?.seated && !this.s.stadium!.ending)));
@@ -736,9 +741,9 @@ export class StadiumScene extends Phaser.Scene {
         const h = document.getElementById("hurt"); if (h) { h.classList.remove("on"); void h.offsetWidth; h.classList.add("on"); }
         const hp = $("hp"); hp.classList.remove("hit"); void hp.offsetWidth; hp.classList.add("hit");
         if (e.cause === "shot" && this.pc) { this.spray(this.pc.x, this.pc.y, 1.2, Math.random() - 0.5, Math.random() - 0.5, 14, 1.3); this.audio.play("hit2", 0.9); this.cameras.main.shake(180, 0.008); }
-        if (e.left > 0 && e.left <= 30 && !this.flags.lowSaid && !this.jobs) { this.flags.lowSaid = 1; this.hint("Nearly dead. A pie or a pint puts some back; so does keeping out of it for a bit."); }
+        if (e.left > 0 && e.left <= 30 && !this.flags.lowSaid) { this.flags.lowSaid = 1; this.hint("Nearly dead. A pie or a pint puts some back; so does keeping out of it for a bit."); }
       }
-      if (e.type === "cash") { this.audio.play("kaching", 0.8); if (!this.jobs) this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
+      if (e.type === "cash") { this.audio.play("kaching", 0.8); this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
       if (e.type === "scooped") { const it = this.s.items[e.item]; if (it) { this.audio.play("pickup", 0.9); this.toast(it.def, itemName(it), "Picked up"); } }
       if (e.type === "spilled" && e.money) this.audio.play("kaching", 0.35, { rate: 1.4 });
       if (e.type === "flayed" && !e.become) this.hint(e.part === "face" ? "In your pocket. Wear it and you're him." : "In your pocket. Some doors have palm readers.");
@@ -907,8 +912,60 @@ export class StadiumScene extends Phaser.Scene {
   }
   /** The story's end card: the two jobs again, from the coach. */
   jobAgain(): void { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; }
+  /** The story's own direction of the picture (jobs.ts `shot`), while it lasts: where, and how wide. */
+  jobShotKey = "";
+  jobShot(): { x: number; y: number; span: number; out?: number; key: string; hard: boolean } | null {
+    const j = this.jobs, sh = j?.id === "watch" ? j.shot : undefined;
+    if (!sh || this.s.tick >= sh.until) return null;
+    const a = sh.who ? this.s.actors[sh.who] : undefined, o = sh.with ? this.s.actors[sh.with] : undefined;
+    if (sh.who && !a) return null;
+    let x = a ? a.x : sh.x ?? 0, y = a ? a.y : sh.y ?? 0;
+    if (a && o && Math.hypot(o.x - a.x, o.y - a.y) < sh.span * 0.8) { x = (a.x + o.x) / 2; y = (a.y + o.y) / 2; }
+    return { x, y, span: sh.span, key: sh.key, hard: !!sh.hard };
+  }
   /** The story, a job given: he is on his feet at his seat, and the job is his to walk to. */
   jobStand(): void { const pc = this.pc; if (pc?.seated && this.jobs && this.jobs.id !== "watch" && this.jobs.id !== "over") { dispatch(this.w, { verb: "stand", actor: pc.id }); this.planAt = 0; this.roomSnap = true; } }
+  /** The story: Kev rings with the job (jobs.ts JOB_BRIEF): who, where and why, the two of them talking. It is
+   *  answered for him and the world holds still behind it; a tap moves it on a line, and Skip ends it. (Owner, 10 Dec:
+   *  not enough "cutscenes or dialog", and "the objectives aren't clear enough".) */
+  async jobCall(job: JobId): Promise<void> {
+    const lines = JOB_BRIEF[job];
+    if (!lines || !this.started || this.callOn) return;
+    const el = this.codec("Kev", "kev", "incoming");
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    let all = false, go: (() => void) | null = null, since = performance.now();
+    // (A tap counts once the line has been up a moment: he was mashing the fist a second ago.)
+    const hold = (ms: number) => new Promise<void>((res) => { since = performance.now(); go = res; setTimeout(res, ms); });
+    const skip = document.createElement("button"); skip.className = "skipcall"; skip.textContent = "Skip"; skip.setAttribute("aria-label", "Skip call");
+    el.appendChild(skip);
+    skip.addEventListener("click", (e) => { e.stopPropagation(); all = true; go?.(); });
+    el.addEventListener("click", () => { if (performance.now() - since > 380) go?.(); });
+    el.querySelector(".st")!.textContent = "is calling…"; el.classList.add("ringing"); this.buzz([60, 80, 60]);
+    const ring = this.audio.playCut("v_ph_ring", 0.45).catch(() => null);
+    await hold(950);
+    void ring.then((r) => r?.stop()); el.classList.remove("ringing");
+    if (!this.callLine(el)) return;
+    this.connected(el);
+    let n = 0;
+    for (const [who, text] of lines) {
+      n++;
+      if (all || !this.callLine(el)) break;
+      el.querySelector(".ln")!.innerHTML = `<b>${who === "g" ? "Grozz" : "Kev"}</b> ${esc(text)}`;
+      this.codecTalk(el, who === "g" ? "l" : "r");
+      // (playCut gives up on a line that is not ready in a second and a half: with no sound, the line stays up for as
+      // long as it takes to read.)
+      let stop = () => {};
+      const dur = await this.audio.playCut(`v_jb_${job}_${n}` as Clip, 1).then((p) => { stop = p.stop; return p.dur; }).catch(() => 0);
+      if (all || !this.callLine(el)) { stop(); break; }
+      await hold(Math.max(1300 + text.length * 30, dur * 1000 + 300));
+      try { stop(); } catch { /* already over */ }
+    }
+    go = null;
+    if (el.dataset.ended) return;
+    this.codecTalk(el, null); this.audio.play("v_ph_hangup" as Clip, 0.5);
+    el.querySelector(".st")!.textContent = "Call ended"; el.classList.add("off"); skip.remove();
+    await wait(all ? 150 : 450); this.endCall(el);
+  }
   /** Kev says the job (a recorded line, if there is one for it). */
   jobSay(clip: string): void { try { this.audio.play(clip as Clip, 1); } catch { /* no line for it */ } }
   bootTimers: ReturnType<typeof setTimeout>[] = [];
@@ -1322,7 +1379,7 @@ export class StadiumScene extends Phaser.Scene {
         this.fight = { id: g.id, until: now + 4000 };
         a.play("alert_sting", 0.7, { minGap: 15 });
         this.popup(g.x, g.y, "!", "#ff3b3b");
-        if (this.reflexUses <= 2 && !this.jobs) this.hint(`${personName(g)} saw that. Flatten him before he gets on the radio, or leg it.`);
+        if (this.reflexUses <= 2) this.hint(`${personName(g)} saw that. Flatten him before he gets on the radio, or leg it.`);
         break;
       }
       case "radio_stopped": if (s.actors[e.by]) this.popup(s.actors[e.by].x, s.actors[e.by].y, "NO BACKUP", "#7dffa8"); break;
@@ -1414,7 +1471,7 @@ export class StadiumScene extends Phaser.Scene {
           // The sheet says what he did get: a note over the top of it was two pieces of writing.)
           const took = bits.length ? `Took ${bits.join(", ")}.` : "";
           if ((e.left as string[] | undefined)?.length) setTimeout(() => { if (!this.sheetKind && !this.s.stadium!.ending) this.openLoot(e.who, took); }, 500);
-          else if (!this.jobs) this.hint(took || "Nothing on him.");
+          else this.hint(took || "Nothing on him.");
         }
         break;
       }
@@ -1426,7 +1483,7 @@ export class StadiumScene extends Phaser.Scene {
       case "blocked":
         if (e.who !== s.stadium!.pc) break;
         this.popup(e.x, e.y, "BLOCKED", "#f2c94c"); a.play("punch", 0.5, { rate: 0.7 }); a.play("whoosh", 0.4, { rate: 1.3 }); this.cameras.main.shake(90, 0.003);
-        if (!this.toldGuard) { this.toldGuard = true; this.hint(this.jobs ? "Wait for his swing. Then hit." : "Guard up. Wait for his swing, then hit him. Or hold for a haymaker.", this.jobs ? 2600 : 3400, true); }
+        if (!this.toldGuard) { this.toldGuard = true; this.hint("Guard up. Wait for his swing, then hit him. Or hold for a haymaker.", 3400, true); }
         break;
       case "detector_wait": if (e.by === pcId) this.startCine(1400, { zoomAdd: 1, caption: "The penis detector" }); break;
       case "detector": {
@@ -1829,6 +1886,8 @@ export class StadiumScene extends Phaser.Scene {
   /** The nudges after a Portugal goal already given (each once a match). */
   nagSaid = new Set<string>();
   planAt = 0; planHtml = ""; planBigUntil = 0; planLine = ""; planLineUntil = 0; fstHtml = "";
+  /** The story: which step of which job the line last showed, what it said, and the tick for the one just done. */
+  jobStepKey = ""; jobStepNow = ""; jobTick: { text: string; until: number } | null = null;
   updatePlan(now: number): void {
     const el = $("plan"), st = this.s.stadium!, pc = this.pc;
     if (!st.missions || !PACE.calm || !pc || !this.started) { el.hidden = true; $("guideArrow").hidden = true; this.headStep = null; return; }
@@ -1843,8 +1902,18 @@ export class StadiumScene extends Phaser.Scene {
         // (They sit by his money, not on the job's line: the line goes away in a fight, which is when he is wanted. Film, 10 Dec.)
         const heat = st.custody || st.ending ? 0 : Math.max(0, Math.min(3, (st.flags.heatMode ?? 0) - 1)), stars = heat ? "★".repeat(heat) + "☆".repeat(3 - heat) : "";
         const se = $("jobStars"); if (se.textContent !== stars) se.textContent = stars; if (se.hidden !== !heat) se.hidden = !heat;
-        const line = JOB_LINE[j.id], html = line ? `<b><u class="now">${esc(line)}</u></b>` : "";
-        if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; }
+        // (Owner, 10 Dec: "the objectives aren't clear enough, don't have enough feedback". What to do this minute is
+        // the big line, the job it is part of is over it, and a step done is ticked off before the next is shown.)
+        const line = JOB_LINE[j.id], step = this.headStep, todo = step?.now ?? "", key = `${j.id}:${step?.id ?? ""}`;
+        if (key !== this.jobStepKey) {
+          if (this.jobStepKey.split(":")[0] === j.id && this.jobStepNow && !st.ending) { this.jobTick = { text: this.jobStepNow.replace(/ \(\d+ left\)$/, ""), until: now + 1500 }; this.audio.play("detector_ok" as Clip, 0.7); this.buzz(20); }
+          this.jobStepKey = key;
+        }
+        this.jobStepNow = todo;
+        if (this.jobTick && now > this.jobTick.until) this.jobTick = null;
+        const n = JOBS.indexOf(j.id) + 1, head = line ? `<small>Job ${n} of ${JOBS.length}: ${esc(line)}</small>` : "";
+        const html = !line ? "" : this.jobTick ? `${head}<b class="tick"><u class="now">\u2713 ${esc(this.jobTick.text)}</u></b>` : `${head}<b><u class="now">${esc(todo || line)}</u></b>`;
+        if (html !== this.planHtml) { this.planHtml = html; el.innerHTML = html; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
         el.classList.remove("big", "folded"); el.classList.add("job");
         el.hidden = !line || this.jobsView.busy || this.sceneOn || !!st.custody || !!st.recover;
         $("fst").hidden = true;
@@ -3148,7 +3217,7 @@ export class StadiumScene extends Phaser.Scene {
   varOn = false;
   varUntil = 0;
   stripLine(mark: string, text: string, ms = 3600, tries = 0): void {
-    if (this.jobs) return; // (the story: no banners)
+    if (this.jobs && (this.jobs.id === "watch" || this.jobs.id === "over")) return; // (the story: no banners over a set piece)
     if (this.boothHolds() && tries < 8) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
     if ((this.varOn || performance.now() < this.varUntil) && !/^VAR/.test(mark) && tries < 14) { setTimeout(() => this.stripLine(mark, text, ms, tries + 1), 1500); return; }
     if (this.sceneOn) { setTimeout(() => this.stripLine(mark, text, ms), 2500); return; }
@@ -4301,7 +4370,7 @@ export class StadiumScene extends Phaser.Scene {
       const sh = this.shadowG, Wd = 0.5 * (st2.girth ?? 1) * P.S, gx = P.sx(a.x, a.y), gy = P.sy(a.x, a.y);
       if (!a.seated) sh.fillStyle(0x000000, 0.28).fillEllipse(gx, gy, Wd * 2.2, Wd * 0.9 * (P.standing ? 1 : 2));
       // (The ring goes with the game's other rings on the ground, which the news' footage leaves out.)
-      if (st2.ring) ((this.ringG as unknown as Phaser.GameObjects.Graphics | null) ?? sh).lineStyle(3, st2.ring, 1).strokeEllipse(gx, gy, Wd * 2.9, Wd * (P.standing ? 1.25 : 2.9));
+      if (st2.ring && !document.body.classList.contains("setpiece")) ((this.ringG as unknown as Phaser.GameObjects.Graphics | null) ?? sh).lineStyle(3, st2.ring, 1).strokeEllipse(gx, gy, Wd * 2.9, Wd * (P.standing ? 1.25 : 2.9));
       seenSprites.add(a.id);
       // Up on the stand roof, or floating down under a canopy: drawn above everything.
       things.push({ d: a.roof || this.liftOf(a) > 0 ? 1e5 + a.y : a.y, draw: () => {}, spr: (depth) => { this.placeSprite(a, st2, shiver, moving, depth); const bt = a.fb ? ballsThrown(this, a.id) : null; if (bt && bt.soot > 0) { const k = bt.soot, ch = (c: number) => Math.round(255 - (255 - c) * k); this.spritePool.get(a.id)?.setTint((ch(0x74) << 16) | (ch(0x62) << 8) | ch(0x56)).setTintMode(Phaser.TintModes.MULTIPLY); } } });
@@ -4919,7 +4988,10 @@ export class StadiumScene extends Phaser.Scene {
     const pipeSheet = this.sheetKind === "pipe" || this.sheetKind === "dose" || this.sheetKind === "plant" || this.sheetKind === "balls";
     // (The story of jobs: the job's two men, whoever is squared up to him or after him, and whoever he spoke to. The
     // rest of the yard's talk is other schemes' clues, and it sat under Kev's card as if it were Kev: critic, 9 Dec.)
-    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.id.startsWith("job_") || (jb.refs ?? []).includes(a.id) || (jb.said ?? []).includes(a.id) || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id;
+    const jb = this.jobs, jobVoice = (a: Actor) => !jb || a.id === jb.minder || a.id === jb.mark || a.id.startsWith("job_") || (jb.refs ?? []).includes(a.id) || (jb.said ?? []).includes(a.id) || a.npc!.fight?.on === pc.id || a.npc!.retaliateOn === pc.id || a.npc!.target === pc.id || a.id === this.talkedTo?.id
+      // (And anyone he has hit, anyone who is not just going about his day, and everybody while the fists are out: a
+      // man punched in the story went down without a word. Owner, 10 Dec: "no longer feels kinetic".)
+      || (a.hurt ?? 0) > 0 || a.npc!.mode !== "routine" || !!this.hands?.combat;
     const speaking = Object.values(s.actors).filter((a) => a.npc?.bubble && jobVoice(a) && !pipeSheet && !a.hiddenIn && !this.afterparty.quiet && onScreen(a.x, a.y) && (!cut || a.npc.bubble.until > s.tick)).sort((p, q) => nearC(p) - nearC(q));
     const talkingTo = this.talkedTo && performance.now() - this.talkedTo.at < 12000 ? this.talkedTo.id : null;
     // A text budget: tips only count when said near you; the first ten seconds belong to the drayman
@@ -5066,7 +5138,9 @@ export class StadiumScene extends Phaser.Scene {
     if (pc?.seated) {
       // (The ordinary width breathes: in towards 23 m as the ball goes into a final third, back out in midfield, slowly.
       // A whole half at 34 m was the main reason a clean match felt thin. Fun audit, 5 Dec.)
-      if (this.zoomLevel === 0) { const near = Math.abs(b.x) > HL * 0.42 ? 23 : 34, dt = Math.min(0.1, this.game.loop.delta / 1000); this.seatW += (near - this.seatW) * Math.min(1, dt * 0.55); }
+      // (The story's set pieces: 20 m, the distance at which a man reads as a man on a phone held upright. Half of every
+      // scene of the first film was "dots": players ten pixels tall and a two-pixel ball. Cold read, 10 Dec.)
+      if (this.zoomLevel === 0) { const near = this.jobs ? 20 : Math.abs(b.x) > HL * 0.42 ? 23 : 34, dt = Math.min(0.1, this.game.loop.delta / 1000); this.seatW += (near - this.seatW) * Math.min(1, dt * (this.jobs ? 2 : 0.55)); }
       const two = ballsSeat(this), span = two?.span ?? this.seatWide(), edge = two?.edge ?? Math.max(0, HL + 4 - span / 2);
       const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
@@ -5075,7 +5149,14 @@ export class StadiumScene extends Phaser.Scene {
       // (Scripted sessions can hold the picture on one man: `window.__follow = id`.)
       const qf = (window as any).__follow ? this.s.actors[(window as any).__follow] : undefined;
       const rf = this.replay.on ? this.replay.focusAt() : qf ? { x: qf.x, y: qf.y } : null;
-      const shot = this.shotNow = rf ? { x: rf.x, y: rf.y, span: ("span" in rf && rf.span) || this.replay.on?.span || 12 } : two ? (this.broadcast.reset(), null) : this.broadcast.frame(this.w, performance.now(), true);
+      // (The story points the picture itself while he watches a job's payoff: jobs.ts `shot`. A hard one has the picture
+      // over anything; a soft one while the broadcast has nothing of its own up.)
+      const js = this.jobShot();
+      this.broadcast.brisk = this.jobs?.id === "watch";
+      if (js?.hard) this.broadcast.reset();
+      const bc = rf || js?.hard || two ? null : this.broadcast.frame(this.w, performance.now(), true);
+      const shot = this.shotNow = rf ? { x: rf.x, y: rf.y, span: ("span" in rf && rf.span) || this.replay.on?.span || 12 } : js?.hard ? js : two ? (this.broadcast.reset(), null) : bc && bc.out === undefined ? bc : js ?? bc;
+      { const k = shot === js && js ? js.key : ""; if (k !== this.jobShotKey) { if (k) { this.roomSnap = true; cam.setZoom(this.targetZoom()); } this.jobShotKey = k; } }
       // (On the way back out to the ordinary picture, `out`, the place is the ball's already and only the width is the shot's.)
       if (shot && shot.out === undefined) { tx = P.sx(shot.x, shot.y); ty = P.sy(shot.x, shot.y) - P.S * 0.9; }
       if (this.broadcast.takeCut()) { this.roomSnap = true; cam.setZoom(this.targetZoom()); }
@@ -6872,6 +6953,10 @@ export class StadiumScene extends Phaser.Scene {
       const act = $<HTMLButtonElement>("act");
       // Fight mode: the main button is the blow, at whoever he's squared up to (what it would have done is under "…").
       // (Not in a steward's grip or his cabin: "HIT NUNO" was still on the button under the NICKED card. Critic, 10 Dec.)
+      // (The story: stood at the job's thing with nobody at him, the big button is the job's press, and the fist is the
+      // fist. After the first fight the button under "Pour the bag into England's pipe" said HIT LISA: a woman filming
+      // it on her phone. Film, 10 Dec.)
+      if (this.jobs && this.hands.combat && p && this.headStep?.act?.test(p.label) && !this.pursuers.length && !Object.values(this.s.actors).some((a) => a.npc?.fight?.on === pc.id && !a.dead && !(a.effects.ko && a.effects.ko > this.s.tick) && Math.hypot(a.x - pc.x, a.y - pc.y) < 6)) this.hands.setCombat(false);
       const brawl = this.hands.combat && !(this.jobs && (this.pc?.heldBy || this.s.stadium!.custody)), foe = brawl ? this.hands.target() : null;
       act.disabled = !p && !brawl;
       act.hidden = !p && !brawl;
@@ -8914,7 +8999,7 @@ export class StadiumScene extends Phaser.Scene {
   /** Naked on the pitch with the match stopped (naked.ts): notes and tips wait, so the commentary is what is read. */
   streakOn(): boolean { return (this.s.stadium?.flags.streaking ?? 0) > 0; }
   toastTick(text: string, tries = 0) {
-    if (this.jobs) return;
+    if (this.jobs && (this.jobs.id === "watch" || this.jobs.id === "over")) return;
     // (Not over a fight: it is paid when he stops swinging.)
     if (this.hands?.fighting && tries < 12) { setTimeout(() => this.toastTick(text, tries + 1), 900); return; }
     // (Nor over a streak or the tackle that ends it: paid when he has been brought down.)

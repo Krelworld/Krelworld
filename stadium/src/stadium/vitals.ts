@@ -65,7 +65,9 @@ export function watchVitals(w: World): void {
     const s = w.state, st = s.stadium;
     if (!st) return;
     const pcId = st.pc;
-    if (e.type === "struck" && e.who === pcId && e.by !== pcId) damage(w, "blow", s.actors[e.by], e.weapon || e.horse ? 20 : COST.blow);
+    // (One of a job's lads, swinging with no guard: he is there to be flattened, and his fist is half a big lad's. Two
+    // of them at once on a man stood still was death in nine seconds. 10 Dec.)
+    if (e.type === "struck" && e.who === pcId && e.by !== pcId) damage(w, "blow", s.actors[e.by], e.weapon || e.horse ? 20 : s.actors[e.by]?.npc?.fight?.open ? 6 : COST.blow);
     else if ((e.type === "dog_bite" || e.type === "mauled") && e.who === pcId) damage(w, "bite", undefined, e.type === "mauled" ? 30 : COST.bite);
     else if (e.type === "killed" && e.who !== pcId) { const t = s.actors[e.who]; if (t) spill(w, t); }
     else if (e.type === "action" && e.action?.actor === pcId && e.action.verb === "consume" && e.action.item) {
@@ -93,9 +95,6 @@ export function stepVitals(w: World): void {
     for (const id of st.spilt) {
       const it = s.items[id];
       if (!it || it.loc.k !== "ground") continue;
-      // (Not a weapon in the story: a knife he never chose to pick up put a face-cutting button on the screen and had him
-      // detained for carrying it. He can still pick one up on purpose. Film, 10 Dec.)
-      if (st.jobs && hasProp(it, "weapon")) { keep.push(id); continue; }
       if (Math.hypot(it.loc.x - pc.x, it.loc.y - pc.y) < 1.0 && canPocket(pc, it)) { moveItem(s, id, { k: "pocket", a: pc.id }); w.bus.emit({ type: "scooped", t: tick, item: id }); continue; }
       keep.push(id);
     }
@@ -113,7 +112,6 @@ export function stepVitals(w: World): void {
       const d = Math.hypot(l.x - pc.x, l.y - pc.y);
       if (it.leftByPc) { if (d > 2.5) it.leftByPc = undefined; continue; }
       if (d > 0.9 || has.has(it.def) || !canPocket(pc, it) || it.void) continue;
-      if (st.jobs && hasProp(it, "weapon")) continue; // (as above: not a weapon, in the story)
       moveItem(s, id, { k: "pocket", a: pc.id }); has.add(it.def);
       w.bus.emit({ type: "scooped", t: tick, item: id });
     }

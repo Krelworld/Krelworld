@@ -100,6 +100,8 @@ function capOf(e: GameEvent, w: World, key: string): string {
 }
 
 export class Broadcast {
+  /** The story's set pieces: shorter holds, and no cut to a face on the bench afterwards. */
+  brisk = false;
   private plan: Plan | null = null;
   /** The way back: pulling out from where the shot was, then the ball's picture widening. */
   private back: { x: number; y: number; span: number; from: number } | null = null;
@@ -200,7 +202,9 @@ export class Broadcast {
     if (!m) return;
     // Fast-forwarding, a shot is shorter (but never a flash); not the ones the speed comes down for.
     const fast = (ms: number) => Math.max(Math.min(ms, 1800), ms / Math.max(1, Math.min(speed, 3)));
-    const blow = blowOf(e, w), p0 = this.plan;
+    // (A set piece: the body is held for under two seconds, not four or five. "Dead air": three- and four-second holds on
+    // puddles and bodies. Cold read, 10 Dec.)
+    const blow0 = blowOf(e, w), blow = blow0 && this.brisk ? { ...blow0, hold: Math.min(blow0.hold, 1900) } : blow0, p0 = this.plan;
     const mine = (id: unknown) => typeof id === "string" && !!this.plan && this.plan.men.includes(id);
     // ---- The same men again: the shot carries on (the run-up and then the blow; the punch and then the boot). ----
     if (p0 && blow && (mine(blow.by) || mine(blow.on))) {
@@ -217,7 +221,7 @@ export class Broadcast {
       // (The man dead: then the face. Research, comic-timing.md rule 7.)
       if (speed < 4 && (e.type === "fb_stabbed" || (e.type === "fb_headstamp" && e.final))) {
         p0.parts = p0.parts.filter((q, i) => i <= p0.i || !q.react);
-        const r = this.reaction(w, e.type.slice(3), blow, e);
+        const r = this.brisk ? null : this.reaction(w, e.type.slice(3), blow, e);
         if (r) p0.parts.push({ ...r, ms: p0.slow > now ? r.ms : fast(r.ms) });
       }
       if (e.type === "fb_assault") this.blowAt = now;
@@ -425,7 +429,7 @@ export class Broadcast {
     // big beats: theirs; with no manager left to look at, the stand.
     // (Not the couple or the man eating brains: they walk to it first, and the face came while the act itself was on, the
     // lines about it over the stand. Critic, 6 Dec, late. Those are held on the act: comic-timing.md rule 11.)
-    const react = !again && speed < 4 && (blow?.kill || /^(mutiny_done|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
+    const react = !this.brisk && !again && speed < 4 && (blow?.kill || /^(mutiny_done|gibs)$/.test(k)) ? this.reaction(w, k, blow, e) : null;
     if (react) ok.push(react);
     if (!slow) for (const p of ok) p.ms = fast(p.ms);
     if (k === "var_conduct") ok[ok.length - 1].ms = VAR_MS;

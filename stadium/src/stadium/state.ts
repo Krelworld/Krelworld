@@ -41,7 +41,8 @@ export interface Npc {
   retaliateAt?: number;
   retaliateOn?: Id;
   /** A scrapper squared up to someone (combat.ts): who, till when at the latest, and the swings he has had. */
-  fight?: { on: Id; until: number; swings: number };
+  /** (`open`: no guard, he just comes at his man swinging: the story's gangs, jobs.ts. An ordinary lad, two blows.) */
+  fight?: { on: Id; until: number; swings: number; open?: boolean };
   /** A mounted officer (drawn on the horse). */
   mounted?: boolean;
   /** The cause (cause.ts) he's acting under, and until when: what he sets off meanwhile is its child. */

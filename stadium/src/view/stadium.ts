@@ -12,7 +12,7 @@ import { clamp } from "../core/vec";
 import { bribePlayer, biasReferee, distractReferee, floorReferee, removePlayer } from "../football/api";
 import { Afterparty } from "./afterparty";
 import { JobsView } from "./jobsView";
-import { JOB_BRIEF, JOB_LINE, JOBS, startJobs, type JobId, type JobsState } from "../stadium/jobs";
+import { JOB_BRIEF, JOB_LINE, JOBS, menOf, startJobs, type JobId, type JobsState } from "../stadium/jobs";
 import { BoothView } from "./boothView";
 import { Broadcast, type Shot } from "./broadcast";
 import { HL, HW, PITCH } from "../football/config";
@@ -614,7 +614,7 @@ export class StadiumScene extends Phaser.Scene {
       if (e.type === "job_bomb") { this.audio.play("keg_roll" as Clip, 0.8); this.buzz(30); this.pcLine = { text: "Down you go.", until: performance.now() + 1800 }; }
       // (What is about to happen is the next thing said: whatever they were on about stops. The goal lines of the first
       // film came four seconds late, under a line about a boot by the dugout. Cold read, 10 Dec.)
-      if (e.type === "job_cue") this.boothView?.booth.makeWay();
+      if (e.type === "job_cue") this.boothView?.booth.makeWay(e.hold ?? 5);
     }));
     this.broadcast.reset(); this.shotNow = null;
     w.bus.on(guarded("replay", (e) => this.replayHear(e)));
@@ -913,6 +913,12 @@ export class StadiumScene extends Phaser.Scene {
   /** The story's end card: the two jobs again, from the coach. */
   jobAgain(): void { this.hideDead(); this.newGame(); this.closeSheet(); this.setSpeed(1); $("ending").hidden = true; }
   /** The story's own direction of the picture (jobs.ts `shot`), while it lasts: where, and how wide. */
+  private jobMenAt = -1; private jobMenSet = new Set<string>();
+  /** The job's men still to be dealt with (jobs.ts menOf), looked up once a tick. */
+  jobMen(): Set<string> {
+    if (this.jobMenAt !== this.s.tick) { this.jobMenAt = this.s.tick; const j = this.jobs; this.jobMenSet = new Set(j && j.id !== "watch" && j.id !== "over" ? menOf(this.w, j).map((a) => a.id) : []); }
+    return this.jobMenSet;
+  }
   jobShotKey = "";
   jobShot(): { x: number; y: number; span: number; out?: number; key: string; hard: boolean } | null {
     const j = this.jobs, sh = j?.id === "watch" ? j.shot : undefined;
@@ -942,7 +948,7 @@ export class StadiumScene extends Phaser.Scene {
     el.addEventListener("click", () => { if (performance.now() - since > 380) go?.(); });
     el.querySelector(".st")!.textContent = "is calling…"; el.classList.add("ringing"); this.buzz([60, 80, 60]);
     const ring = this.audio.playCut("v_ph_ring", 0.45).catch(() => null);
-    await hold(950);
+    await hold(700);
     void ring.then((r) => r?.stop()); el.classList.remove("ringing");
     if (!this.callLine(el)) return;
     this.connected(el);
@@ -957,14 +963,14 @@ export class StadiumScene extends Phaser.Scene {
       let stop = () => {};
       const dur = await this.audio.playCut(`v_jb_${job}_${n}` as Clip, 1).then((p) => { stop = p.stop; return p.dur; }).catch(() => 0);
       if (all || !this.callLine(el)) { stop(); break; }
-      await hold(Math.max(1300 + text.length * 30, dur * 1000 + 300));
+      await hold(dur > 0 ? dur * 1000 + 120 : 1300 + text.length * 30);
       try { stop(); } catch { /* already over */ }
     }
     go = null;
     if (el.dataset.ended) return;
     this.codecTalk(el, null); this.audio.play("v_ph_hangup" as Clip, 0.5);
     el.querySelector(".st")!.textContent = "Call ended"; el.classList.add("off"); skip.remove();
-    await wait(all ? 150 : 450); this.endCall(el);
+    await wait(all ? 150 : 250); this.endCall(el);
   }
   /** Kev says the job (a recorded line, if there is one for it). */
   jobSay(clip: string): void { try { this.audio.play(clip as Clip, 1); } catch { /* no line for it */ } }
@@ -2316,7 +2322,7 @@ export class StadiumScene extends Phaser.Scene {
     const w = this.scale.width, h = this.scale.height;
     // Sat watching: a TV camera on the ball, close enough to read the players (34 m across); the zoom
     // button steps in closer (26 m) or out to the whole pitch (60 m).
-    if (this.pc?.seated) { const wide = this.seatWide(), sh = this.shotNow, span = ballsSeat(this)?.span ?? (sh ? sh.span + (wide - sh.span) * (sh.out ?? 0) : wide); return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
+    if (this.pc?.seated) { const wide = this.seatWide(), sh = this.shotNow, span = (this.jobs?.id === "watch" && this.jobShot() ? undefined : ballsSeat(this)?.span) ?? (sh ? sh.span + (wide - sh.span) * (sh.out ?? 0) : wide); return Math.min(w / (span * this.P.S), h / (span * 0.72 * this.P.S * this.P.K)); }
     // Whole screen pixels per art pixel, so every pixel of the art is the same size; a bigger screen shows more.
     const steps = zoomSteps();
     if (this.cine && !this.pc?.seated) return Math.max(1, steps[Math.min(this.zoomLevel, steps.length - 1)] + this.cine.zoomAdd);
@@ -2891,7 +2897,7 @@ export class StadiumScene extends Phaser.Scene {
   wasInDoor = false;
   keyHeldAt = 0;
   pcLine: { text: string; until: number } | null = null;
-  lastBark = 0; barked: string[] = [];
+  lastBark = 0; barked: string[] = []; barkedEver = new Set<string>();
   dragFor: unknown = null; dragSaid = new Set<string>(); dragSince = 0; dragAt = -1e9;
   /** The player mouths off: a voiced line from one pool, with a bubble over his head. */
   bark(kind: string, chance = 1, force = false, first = false): void {
@@ -2901,6 +2907,9 @@ export class StadiumScene extends Phaser.Scene {
     if (force && now - this.lastBark < 1200) return;
     let pickI = first ? 0 : Math.floor(Math.random() * pool.length);
     for (let k = 0; k < pool.length && this.barked.includes(pool[pickI][0]); k++) pickI = (pickI + 1) % pool.length;
+    // (In the story he says a thing once: "Stay down, you mug!" and three others came round twice in six minutes.
+    // Critic, 10 Dec. When a pool is used up he says nothing, and the blow says it.)
+    if (this.jobs) { for (let k = 0; k < pool.length && this.barkedEver.has(pool[pickI][0]); k++) pickI = (pickI + 1) % pool.length; if (this.barkedEver.has(pool[pickI][0])) return; this.barkedEver.add(pool[pickI][0]); }
     const [text, clip] = pool[pickI];
     this.barked.push(text); if (this.barked.length > Math.min(3, pool.length - 1)) this.barked.shift();
     this.lastBark = now;
@@ -3934,7 +3943,9 @@ export class StadiumScene extends Phaser.Scene {
       shirt, trim, shorts: 0x2b3b55, skin: skin2, down: down || !!a.dead, vest: job === "armed" ? 0x2a2d33 : vest, hat: job === "armed" ? 0x15171a : hat, face: borrowed ? null : face,
       girth: isPc ? 1.75 : a.npc?.job === "fan" || a.npc?.job === "local" ? 1.1 + (Math.abs(hash(a.id)) % 5) * 0.08 : 1,
       height: a.seated ? 1.2 : isPc ? 1.75 : 1.8,
-      ring: isPc && !this.s.stadium!.ending ? 0xffffff : null,
+      // (Not while he watches a payoff: it was a grey disc at the edge of every goal. Under a job's men, red: in a ring of
+      // black jackets nothing but the one chevron said which three were his. Critic, 10 Dec.)
+      ring: isPc ? (this.s.stadium!.ending || this.jobs?.id === "watch" ? null : 0xffffff) : this.jobMen().has(a.id) && !down && !a.dead ? 0xff3b4e : null,
     };
   }
 
@@ -5141,7 +5152,9 @@ export class StadiumScene extends Phaser.Scene {
       // (The story's set pieces: 20 m, the distance at which a man reads as a man on a phone held upright. Half of every
       // scene of the first film was "dots": players ten pixels tall and a two-pixel ball. Cold read, 10 Dec.)
       if (this.zoomLevel === 0) { const near = this.jobs ? 20 : Math.abs(b.x) > HL * 0.42 ? 23 : 34, dt = Math.min(0.1, this.game.loop.delta / 1000); this.seatW += (near - this.seatW) * Math.min(1, dt * (this.jobs ? 2 : 0.55)); }
-      const two = ballsSeat(this), span = two?.span ?? this.seatWide(), edge = two?.edge ?? Math.max(0, HL + 4 - span / 2);
+      // (The story's own picture comes before a special ball's wide one: their man over the bomb was thirty-three metres
+      // of centre circle for seven seconds, whatever jobs.ts asked for. Critic, 10 Dec.)
+      const two = this.jobs?.id === "watch" && this.jobShot() ? null : ballsSeat(this), span = two?.span ?? this.seatWide(), edge = two?.edge ?? Math.max(0, HL + 4 - span / 2);
       const wx = clamp(two?.x ?? b.x, -edge, edge), wy = clamp(two?.y ?? b.y, -HW + 6, HW - 6) * (span > 50 ? 0.6 : 0.85);
       tx = P.sx(wx, wy); ty = P.sy(wx, wy);
       // The broadcast: a cut to whoever the moment belongs to (broadcast.ts), then back to the ball.

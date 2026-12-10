@@ -242,8 +242,15 @@ export class Booth {
   brisk = false;
   /** Something is about to happen that must be said as it happens: whatever is waiting goes, and the line being said
    *  ends at its sentence. */
-  makeWay(): void { this.queue = []; this.loading = null; if (this.cur) this.finishOnly(this.cur); }
+  /** `secs`: and for that long afterwards nothing lesser is begun: no small talk, no "the match goes on". (A killing's
+   *  carry-on line began in the gap makeWay had made, and was being said when the goal went in: "You know where you are
+   *  with a throw-in" was the first goal's only line. Critic, 10 Dec.) */
+  makeWay(secs = 0): void { this.queue = []; this.loading = null; if (this.cur) this.finishOnly(this.cur); this.wayFor = Math.max(this.wayFor, secs); }
+  private wayFor = 0;
+  private wayUntil = 0;
+  private way(now: number): boolean { if (this.wayFor) { this.wayUntil = Math.max(this.wayUntil, now + this.wayFor); this.wayFor = 0; } return now < this.wayUntil; }
   cue(c0: Cue, now: number): void {
+    if (this.way(now) && (c0.rank <= 2 || c0.key === "after_kill")) return;
     // (Said from the finer line bank where the director's key has one: present.ts `say`.)
     const c = c0.say ? { ...c0, key: c0.say } : c0;
     if (this.brisk && c.rank <= 1) return;
@@ -367,6 +374,7 @@ export class Booth {
     // (A fresh count goes in ahead of the story's talk, once the killing's own call is done: "down to nine" came forty
     // seconds after the man, and the blast that took three got none. Critic, 6 Dec, round 2.)
     const fresh = this.pend.findIndex((p) => p.key.startsWith("down_") && now - p.at < 15);
+    if (this.way(now) && !top) return;
     if (fresh >= 0 && now - this.killAt > 2.5 && (!top || pri(top) < 41)) {
       const [p] = this.pend.splice(fresh, 1);
       this.queue.push({ key: p.key, rank: 4, at: now, until: now + 6 });

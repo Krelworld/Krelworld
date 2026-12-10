@@ -372,7 +372,8 @@ function actions(): SchemeAction[] {
   // He asked for one (afterLine): a man out for blood, a weapon in Grozz's pocket, and a yard between them. Any weapon:
   // each one is used its own way (football/ai.ts armOf), and the button says how before it's pressed.
   ARMS.forEach(([def, name, what], k) => out.push({ id: def === "knife" ? "arm" : `arm_${def}`, label: `Give him the ${name}`, hint: `He's coked up: he goes looking for one of theirs with it. ${what}`, priority: 74 - k * 0.01,
-    can: (w, pc) => (pc.id === w.state.stadium!.pc && armOf(w, pc, def) && armable(w, pc) ? null : "no"),
+    // (In the story there is one thing to hand over, and one button for it: the hammer if he has it. armsOn.)
+    can: (w, pc) => (pc.id === w.state.stadium!.pc && armOf(w, pc, def) && armable(w, pc) && (!w.state.stadium!.jobs || armsOn(w, pc)[0]?.def === def) ? null : "no"),
     run: (w, pc) => {
       const it = armOf(w, pc, def)!, f = armable(w, pc)!;
       moveItem(w.state, it.id, { k: "hand", a: f.id });
@@ -418,6 +419,13 @@ const ARMS: [string, string, string][] = [
 ];
 const ARM_THANKS = ["Oh, you beauty.", "Right. Who's first?", "Cheers, big man. Watch this.", "This is going in my autobiography."];
 const armOf = (w: World, pc: Actor, def: string): Item | undefined => carried(w, pc).find((i) => i.def === def);
+/** What he is carrying that an England player would take, the hammer first (it is what the story sends him for). */
+export function armsOn(w: World, pc: Actor): Item[] {
+  const all = carried(w, pc).filter((i) => ARMS.some(([d]) => d === i.def));
+  return all.sort((a, b) => Number(b.def === "hammer") - Number(a.def === "hammer"));
+}
+/** What such a thing is called, everywhere it is named: the button, the story's step, its caption and its bill. */
+export const armName = (def: string): string => ARMS.find(([d]) => d === def)?.[1] ?? def;
 /** A footballer on the coke (his side wired, or on the KILL talk: three lines), hands empty, within reach. */
 function armable(w: World, pc: Actor): Actor | undefined {
   const s = w.state, l = s.stadium?.mstates ?? [];

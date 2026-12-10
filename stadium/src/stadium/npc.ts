@@ -47,6 +47,8 @@ export function say(w: World, a: Actor, text: string, seconds = 3.5): void {
     // Now: to nobody, once a match; to his face, a shout again after 12 s, anything else after five minutes.)
     // (A shout from further off, "Oi!", is a chase going on: it can come again after four minutes, as before.)
     const shout = text.endsWith("!");
+    // (In the story a shout is said once, by anyone, to anyone: a fight's shouts came round four times. Critic, 10 Dec.)
+    if (last !== undefined && st.jobs && text.endsWith("!")) return;
     if (last !== undefined && (toHim ? tick - last < (shout ? 720 : 18000) : !shout || tick - last < 14400)) return;
     at[text] = tick;
   }

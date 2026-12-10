@@ -50,11 +50,13 @@
   body.jobwatch #actHint, body.jobwatch #toast { display: none !important; }
   body.jobs #menuBtn::after, body.jobs #menuBtn::before { display: none !important; }
   #plan.job { width: auto; max-width: 100%; padding: 6px 12px 8px; text-align: left; }
-  #plan.job small { display: block; margin-bottom: 4px; font: 800 10px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: #9aa6b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #plan.job small { display: block; margin-bottom: 4px; font: 800 12px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: #9aa6b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #plan.job b { display: block; font-size: 17px; line-height: 1.08; letter-spacing: .03em; text-wrap: balance; }
   #plan.job u { white-space: normal; }
   #plan.job b.tick, #plan.job b.tick u { color: #7fc98f; }
   #plan.job.pulse { animation: jobpulse .45s ease-out; }
+  /* (On the phone to Kev nothing else is pressed: "Leave your seat" sat half under SKIP. Critic, 10 Dec.) */
+  #app:has(> .call) #controls { visibility: hidden; }
   @keyframes jobpulse { 0% { transform: scale(1.06); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
   #jobCard { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); z-index: 5; box-sizing: border-box; width: min(92vw, 400px); padding: 12px 16px 14px; background: rgba(10, 12, 16, .95); border-left: 6px solid #f2c94c; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); pointer-events: none; animation: strap .22s ease-out; }
   #jobCard[hidden] { display: none; }

@@ -1,0 +1,4 @@
+{ "name": "story-bill", "seed": "story-1", "query": "story", "about": "The story's full-time bill by itself, to check the card and both buttons fit a phone.",
+  "steps": [ { "do": "wait", "s": 4 },
+    { "do": "eval", "ms": 300, "js": "const j=sc.jobs;j.done=['tea','in','bomb','ref','arm'];j.armed='claw hammer';Object.assign(j.tally,{stamped:1,blown:2,killed:1,fled:10});sc.s.match.score=[4,1];sc.jobsView.bill(()=>{});const e=document.getElementById('jobEnd'),c=e.querySelector('.card'),r=(x)=>{const q=x.getBoundingClientRect();return Math.round(q.top)+'-'+Math.round(q.bottom)};return 'vh='+innerHeight+' card='+r(c)+' scroll='+c.scrollHeight+'/'+c.clientHeight+' '+[...e.querySelectorAll('button')].map(x=>x.textContent+' '+r(x)).join(' | ')+' :: '+e.innerText.replace(/\\n+/g,' | ')" },
+    { "do": "shot", "name": "bill" } ] }

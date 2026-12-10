@@ -62,7 +62,7 @@ export class Hands {
     document.body.classList.toggle("combat", on);
     const b = $("combatBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
     if (on) { this.sc.closeRing(); if (this.sc.sheetKind === "more" || this.sc.sheetKind === "item") this.sc.closeSheet(); }
-    if (on && !this.told) { this.told = true; this.sc.hint("The fist always hits. Hold it to keep going; in a fight a tap on anyone is a blow."); }
+    if (on && !this.told) { this.told = true; if (!this.sc.s.stadium!.jobs) this.sc.hint("The fist always hits. Hold it to keep going; in a fight a tap on anyone is a blow."); }
   }
 
   /** Is fight mode on offer at all (not sat down, shut in somewhere, held in the cabin, driving, or out there in a kit)? */

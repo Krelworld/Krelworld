@@ -733,7 +733,7 @@ export class StadiumScene extends Phaser.Scene {
         const h = document.getElementById("hurt"); if (h) { h.classList.remove("on"); void h.offsetWidth; h.classList.add("on"); }
         const hp = $("hp"); hp.classList.remove("hit"); void hp.offsetWidth; hp.classList.add("hit");
         if (e.cause === "shot" && this.pc) { this.spray(this.pc.x, this.pc.y, 1.2, Math.random() - 0.5, Math.random() - 0.5, 14, 1.3); this.audio.play("hit2", 0.9); this.cameras.main.shake(180, 0.008); }
-        if (e.left > 0 && e.left <= 30 && !this.flags.lowSaid) { this.flags.lowSaid = 1; this.hint("Nearly dead. A pie or a pint puts some back; so does keeping out of it for a bit."); }
+        if (e.left > 0 && e.left <= 30 && !this.flags.lowSaid && !this.jobs) { this.flags.lowSaid = 1; this.hint("Nearly dead. A pie or a pint puts some back; so does keeping out of it for a bit."); }
       }
       if (e.type === "cash") { this.audio.play("kaching", 0.8); this.hint(`+£${e.amount}, off the floor.`); const m = $("money"); m.classList.remove("earned"); void m.offsetWidth; m.classList.add("earned"); }
       if (e.type === "scooped") { const it = this.s.items[e.item]; if (it) { this.audio.play("pickup", 0.9); this.toast(it.def, itemName(it), "Picked up"); } }
@@ -4616,6 +4616,14 @@ export class StadiumScene extends Phaser.Scene {
         // Winding up to hit you back: a big flashing "!" — hit him now and it's a counter.
         const stn = n.retaliateAt ? stance(this.w, a, pc.id) : null;
         // (A big lad with his guard up: a steady yellow bar over him. Nothing gets through that but a big one.)
+        if (stn === "guard" && this.jobs) {
+          // (In the story it is a shield, not a bar: a stranger could not say what an empty yellow box was. Critic, 10 Dec.)
+          const sy = ty - 9 * u;
+          ui.fillStyle(0x000000, 1).fillRect(tx - 8 * u, sy - 13 * u, 16 * u, 8 * u).fillTriangle(tx - 8 * u, sy - 5 * u, tx + 8 * u, sy - 5 * u, tx, sy + 5 * u);
+          ui.fillStyle(0xf2c94c, 1).fillRect(tx - 6 * u, sy - 11 * u, 12 * u, 6 * u).fillTriangle(tx - 6 * u, sy - 5 * u, tx + 6 * u, sy - 5 * u, tx, sy + 2.5 * u);
+          ui.fillStyle(0x000000, 1).fillRect(tx - 0.8 * u, sy - 11 * u, 1.6 * u, 12 * u);
+          continue;
+        }
         if (stn === "guard") {
           ui.fillStyle(0x000000, 1).fillRect(tx - 9 * u, ty - 14 * u, 18 * u, 8 * u);
           ui.fillStyle(0xf2c94c, 1).fillRect(tx - 7.5 * u, ty - 12.5 * u, 15 * u, 5 * u);
@@ -6902,7 +6910,7 @@ export class StadiumScene extends Phaser.Scene {
       if (this.speed === 16 && !this.skipping) this.setSpeed(1);
       // Half-time, sat watching: two and a half minutes of an empty pitch (the match audit, 4 Dec). It goes by at the
       // skip's speed by itself, once; a tap stops it, for anyone who stayed sat to plan the second half.
-      { const m0 = this.s.match; if (m0 && m0.phase === "break" && m0.period === 1 && pc.seated && !this.htSkipped && !this.sceneOn && !this.broadcast.on && !this.pausers().length) { this.htSkipped = true; this.skipToKickoff(); } }
+      { const m0 = this.s.match; if (m0 && m0.phase === "break" && m0.period === 1 && pc.seated && !this.jobs && !this.htSkipped && !this.sceneOn && !this.broadcast.on && !this.pausers().length) { this.htSkipped = true; this.skipToKickoff(); } }
       // Guided, in and sat down before kick-off: nothing left on the plan, so on to the whistle (critic, 5 Dec: four
       // minutes stood waiting). Once; a tap stops it.
       { const m0 = this.s.match; if (m0 && m0.phase === "pre" && pc.seated && st.flags.guided && !this.koSkipped && !this.sceneOn && !this.broadcast.on && !this.pausers().length) { this.koSkipped = true; this.skipToKickoff(); } }
@@ -7104,6 +7112,8 @@ export class StadiumScene extends Phaser.Scene {
   skipToKickoff(): void {
     const m = this.s.match, ht = m?.phase === "break" && m.period === 1;
     if ((m?.phase !== "pre" && !ht) || this.skipping) return;
+    // (In the story half-time lasts as long as the job does: skipping it ran the referee's fight at sixteen times speed. Film, 10 Dec.)
+    if (ht && this.jobs) return;
     if (!ht) dispatch(this.w, { verb: "headin", actor: this.pc.id });
     this.skipPhase = ht ? "break" : "pre";
     $("skipStrap").firstChild!.textContent = ht ? "SKIPPING HALF-TIME" : "SKIPPING TO KICK-OFF";
@@ -9036,9 +9046,10 @@ export class StadiumScene extends Phaser.Scene {
     };
     // The latest checkpoint first and loudest: that is the one anybody wants.
     // (The Cup won: one way on, a new tournament; no rewinding the best day of his life.)
-    const cps = e.kind === "through" ? [] : this.game2.checkpoints.slice().reverse();
-    cps.forEach((c, i) => add(`Back to: ${c.label}`, { cp: c.id }, i === 0));
-    void savedGame().then((sv) => { if (!sv || el.hidden) return; const b = document.createElement("button"); b.textContent = `Load your save: ${saveLabel(sv)}`; b.dataset.loadsave = "1"; ways.insertBefore(b, ways.lastChild); });
+    // (In the story: the job he was on, and nothing else to choose between. A failed job is tried again. Film, 10 Dec.)
+    const cps = e.kind === "through" ? [] : this.game2.checkpoints.slice().reverse().slice(0, this.jobs ? 1 : undefined);
+    cps.forEach((c, i) => add(this.jobs ? `Try again: ${c.label.replace(/^Job: /, "")}` : `Back to: ${c.label}`, { cp: c.id }, i === 0));
+    void savedGame().then((sv) => { if (!sv || el.hidden || this.jobs) return; const b = document.createElement("button"); b.textContent = `Load your save: ${saveLabel(sv)}`; b.dataset.loadsave = "1"; ways.insertBefore(b, ways.lastChild); });
     add(e.kind === "through" ? "Win it again: a new tournament" : "Restart the tournament", { new: "1" }, !cps.length);
     el.hidden = false; document.body.classList.add("deadcard");
     // (A thump as the word lands; the music after it. The Cup won gets its music and no thump.)

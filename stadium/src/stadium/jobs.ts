@@ -282,6 +282,14 @@ export function stepJobs(w: World, g?: Game): void {
   if (!st || !j || j.id === "over" || tick % 6 !== 3) return;
   const pc = s.actors[st.pc]; if (!pc) return;
   const m = s.match;
+  // (A job's man who is laid out stays laid out for the day: one of the firm got up during the next job and
+  // battered him on the way to the referee. Film, 10 Dec.)
+  for (const id of [j.minder, j.mark, ...(j.firm ?? []), ...(j.refs ?? []), "job_hammer"]) {
+    const a = id ? s.actors[id] : undefined, ko = a?.effects.ko ?? 0;
+    if (!a || a.dead || ko <= tick || ko === Number.MAX_SAFE_INTEGER) continue;
+    a.effects.ko = Number.MAX_SAFE_INTEGER; a.downUntil = Number.MAX_SAFE_INTEGER;
+    if (a.npc) { a.npc.plan = []; a.npc.goal = null; a.npc.fight = undefined; a.npc.retaliateAt = 0; a.npc.bubble = null; }
+  }
   const bark = (a: Actor, k: string, text: string) => { j.barked ??= {}; if (j.barked[k]) return; j.barked[k] = tick; say(w, a, text, 3); };
   if (j.id === "tea") {
     // Done when England's pipe has it, by whatever hand.

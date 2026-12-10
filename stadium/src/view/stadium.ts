@@ -6886,7 +6886,7 @@ export class StadiumScene extends Phaser.Scene {
         (this as any).hitOpt = hitOpt;
       }
       // A man on the floor in a uniform: his uniform, one press, bottom left (away from the fist).
-      { const d = $("dressBtn"), o = !busy && !this.ring && !st.custody ? this.opts.find((x) => x.action?.verb === "loot" && x.action.arg === "wear") ?? null : null;
+      { const d = $("dressBtn"), o = !busy && !this.ring && !st.custody && !this.jobs ? this.opts.find((x) => x.action?.verb === "loot" && x.action.arg === "wear") ?? null : null;
         this.dressOpt = o; d.hidden = !o; const who = o?.action?.target?.k === "actor" ? this.s.actors[o.action.target.id] : undefined, lab = o ? o.label.replace(/^Put on .+?'s /, `Put on ${who?.female ? "her" : "his"} `) : ""; if (d.textContent !== lab) d.textContent = lab; }
       // Betting by phone is the phone's betting app now (one fewer button).
       $("betBtn").hidden = true;

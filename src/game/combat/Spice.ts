@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { vfx } from "../gfx/Vfx";
 import { G } from "../G";
 import { synth } from "../audio/Synth";
 import { CHARACTERS } from "../../data/characters";
@@ -337,7 +338,8 @@ export class Spice {
       synth.play("explode");
       sc.shake(220, 0.012);
       sc.hitStop(50);
-      const drawn = sc.boomFx(b.x, b.y, 1.2, 1400);
+      // the barrel's own explosion where it's drawn (fireball, ground ring, debris, smoke); else the general one
+      const drawn = !!vfx(sc, "vfx_barrelboom", b.x, b.y - 8, { scale: 1.35, depth: 1400 }) || sc.boomFx(b.x, b.y, 1.2, 1400);
       if (!drawn) {
         const boom = sc.add.circle(b.x, b.y, 10, 0xffd23f, 0.9).setDepth(1400);
         sc.tweens.add({ targets: boom, radius: 100, alpha: 0, duration: 320, onComplete: () => boom.destroy() });

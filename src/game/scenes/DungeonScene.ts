@@ -2,6 +2,7 @@ import { restockGuns } from "../systems/armoury";
 import { shinyPickup, trailPropScale } from "../gfx/shiny";
 import { isTouchDevice } from "../ui/TouchControls";
 import { keysFor, prettyKey } from "../systems/keybinds";
+import { attachSheen, SHEEN_DUNGEONS, SHEEN_THEMES } from "../gfx/sheen";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
 import Phaser from "phaser";
@@ -468,6 +469,9 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.cameras.main.setBounds(0, 0, r.w, r.h);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     this.cameras.main.setDeadzone(80, 60);
+    // lighting and glow (gfx/sheen.ts): top-down rooms of the dungeons that have it
+    const sheenTheme = !this.side && SHEEN_DUNGEONS[this.dungeon.id] ? SHEEN_THEMES[r.theme] : undefined;
+    if (sheenTheme) attachSheen(this, sheenTheme);
     this.prompt = this.add.text(0, 0, "", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(900).setVisible(false);
 
     if (!this.scene.isActive("UI")) this.scene.launch("UI", { mode: "dungeon" });
@@ -1492,7 +1496,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private spawnPortal(x: number, y: number, then: () => void) {
     if (hasVfx(this, "vfx_smoke")) {
       this.pendingSpawns++;
-      vfx(this, "vfx_smoke", x, y + 10, { scale: 0.9, depth: 3, tint: 0xd8b4fe });
+      // a rift tears open on the floor where there's one drawn; else a puff of purple smoke
+      if (!vfx(this, "vfx_rift", x, y + 12, { scale: 1.15, depth: 3 })) vfx(this, "vfx_smoke", x, y + 10, { scale: 0.9, depth: 3, tint: 0xd8b4fe });
       this.time.delayedCall(320, () => {
         this.pendingSpawns = Math.max(0, this.pendingSpawns - 1);
         then();
@@ -3769,6 +3774,11 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     return spr as unknown as Phaser.Physics.Arcade.Sprite;
   }
 
+  /** A spark where a shot lands, in the shot's own colour. */
+  private shotSpark(sh: Shot) {
+    vfx(this, "vfx_impact", sh.spr.x, sh.spr.y, { scale: 0.85 * Math.min(1.6, sh.o.scale ?? 1), depth: 601, tint: sh.o.color, add: true, angle: Math.random() * 360 });
+  }
+
   private killShot(sh: Shot) {
     sh.spr.destroy();
     this.shots = this.shots.filter((x) => x !== sh);
@@ -4462,6 +4472,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       sh.life -= dt * k;
       if (sh.life <= 0 || !Phaser.Geom.Rectangle.Contains(this.bounds, sh.spr.x, sh.spr.y)) {
         sh.o.onEnd?.(sh.spr.x, sh.spr.y);
+        if (sh.life > 0) this.shotSpark(sh);
         this.killShot(sh);
         continue;
       }
@@ -4494,6 +4505,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
             sh.hit.add(e.uid);
             this.damageEnemy(e, sh.o.damage, { crit: sh.o.crit, knock: sh.o.knock ?? 60, angle: Math.atan2(sh.vy, sh.vx), slow: sh.o.slow });
             sh.o.onHit?.(sh.spr.x, sh.spr.y);
+            this.shotSpark(sh);
             if ((sh.o.ricochet ?? 0) > 0) {
               sh.o.ricochet!--;
               const n = this.nearestEnemy(sh.spr.x, sh.spr.y, 300, e);
@@ -4521,6 +4533,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
           }
           this.damagePlayer(sh.o.damage, { x: sh.spr.x, y: sh.spr.y });
           sh.o.onHit?.(sh.spr.x, sh.spr.y);
+          this.shotSpark(sh);
           this.killShot(sh);
         }
       }

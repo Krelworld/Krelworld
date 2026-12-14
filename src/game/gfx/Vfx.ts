@@ -36,6 +36,12 @@ export function makeVfxAnims(scene: Phaser.Scene) {
   }
 }
 
+/** Something that wants to know when an effect plays (gfx/sheen.ts lights the room from them). One at a time. */
+let listener: ((scene: Phaser.Scene, key: string, x: number, y: number, scale: number) => void) | null = null;
+export function setVfxListener(fn: typeof listener) {
+  listener = fn;
+}
+
 export function hasVfx(scene: Phaser.Scene, key: string) {
   return !!DEFS[key] && scene.textures.exists(key) && scene.anims.exists(key);
 }
@@ -80,6 +86,7 @@ export function vfx(scene: Phaser.Scene, key: string, x: number, y: number, o: V
   if (o.add) s.setBlendMode(Phaser.BlendModes.ADD);
   const start = () => {
     if (!s.active) return;
+    listener?.(scene, key, s.x, s.y, o.scale ?? 1);
     s.setVisible(true);
     s.play({ key, timeScale: o.speed ?? 1 });
     if (!d.loop)

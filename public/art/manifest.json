@@ -15342,6 +15342,36 @@
    "loop": true,
    "ox": 0.492,
    "oy": 0.742
+  },
+  "vfx_barrelboom": {
+   "file": "vfx/vfx_barrelboom.png",
+   "w": 160,
+   "h": 160,
+   "frames": 18,
+   "fps": 16,
+   "loop": false,
+   "ox": 0.5,
+   "oy": 0.5
+  },
+  "vfx_rift": {
+   "file": "vfx/vfx_rift.png",
+   "w": 96,
+   "h": 96,
+   "frames": 13,
+   "fps": 16,
+   "loop": false,
+   "ox": 0.5,
+   "oy": 0.5
+  },
+  "vfx_impact": {
+   "file": "vfx/vfx_impact.png",
+   "w": 64,
+   "h": 64,
+   "frames": 7,
+   "fps": 20,
+   "loop": false,
+   "ox": 0.5,
+   "oy": 0.5
   }
  }
 }

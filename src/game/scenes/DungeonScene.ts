@@ -14,7 +14,7 @@ import { ENEMIES } from "../../data/enemies";
 import type { Line } from "../../data/types";
 import { G } from "../G";
 import { Player } from "../combat/Player";
-import { Enemy } from "../combat/Enemy";
+import { DRAWN_BIG, Enemy } from "../combat/Enemy";
 import { Controls } from "../combat/Controls";
 import type { CombatWorld, HitOpts, ShotOpts } from "../combat/types";
 import { Boss, BOSSDIE_SPLIT, createBoss, DrongusBoss, OverWonkedMachine } from "../combat/Bosses";
@@ -236,6 +236,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.room = this.dungeon.rooms[this.roomIdx];
     this.waves = (this.room.waves ?? []).map((w) => w.map((x) => [x[0], x[1]] as [string, number]));
     this.enemies = [];
+    this.bits = [];
     this.shots = [];
     this.pickups = [];
     this.interactables = [];
@@ -1773,21 +1774,135 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     }
   }
 
-  /** Kreddle EXTRA VIOLENCE: the enemy comes apart in four pieces. */
+  /** Bits of enemies still lying about (oldest first), so a swarm can't bury the room in them. */
+  private bits: Phaser.GameObjects.Image[] = [];
+  private bodyBox = new Map<string, { x: number; y: number; w: number; h: number }>();
+
+  /** Where the drawing actually is inside a frame (they have empty margins), in frame pixels. */
+  private drawnBox(fr: Phaser.Textures.Frame) {
+    const id = `${fr.texture.key}:${fr.name}`;
+    const had = this.bodyBox.get(id);
+    if (had) return had;
+    const w = fr.cutWidth;
+    const h = fr.cutHeight;
+    let box = { x: 0, y: 0, w, h };
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = h;
+      const cx = cv.getContext("2d", { willReadFrequently: true })!;
+      cx.drawImage(fr.source.image as CanvasImageSource, fr.cutX, fr.cutY, w, h, 0, 0, w, h);
+      const px = cx.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          if (px[(y * w + x) * 4 + 3] > 40) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+      if (x1 >= x0 && y1 >= y0) box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    } catch {
+      // (can't read it: cut the whole frame instead)
+    }
+    this.bodyBox.set(id, box);
+    return box;
+  }
+
+  /** Kreddle EXTRA VIOLENCE: the enemy comes apart (people lose their heads; everything else goes in quarters) and the bits lie where they land. */
   private dismember(e: Enemy) {
     const key = e.texture.key;
     const fr = e.frame;
     const w = fr.width;
     const h = fr.height;
-    const floor = this.side ? this.groundY - 8 : null;
-    for (let cx = 0; cx < 2; cx++)
-      for (let cy = 0; cy < 2; cy++) {
-        const piece = this.add.image(e.x, e.y, key, fr.name).setScale(e.scaleX, e.scaleY).setFlipX(e.flipX).setDepth(e.depth + 1).setCrop((w / 2) * cx, (h / 2) * cy, w / 2, h / 2).setTint(0xffb4b4);
-        const a = Math.atan2(cy - 0.5, cx - 0.5) + (Math.random() - 0.5) * 0.8;
-        const d = 40 + Math.random() * 60;
-        this.tweens.add({ targets: piece, x: e.x + Math.cos(a) * d, y: floor ?? e.y + Math.sin(a) * d * 0.7, angle: (Math.random() - 0.5) * 540, duration: 420, ease: "Quad.out" });
-        this.tweens.add({ targets: piece, alpha: 0, delay: 2500, duration: 900, onComplete: () => piece.destroy() });
-      }
+    const b = this.drawnBox(fr);
+    const person = e.def.shape === "humanoid" || e.def.shape === "brute";
+    // [x, y, w, h] in frame pixels, and which way each goes (dx: -1 left, 1 right; up: how high it's thrown)
+    const mx = b.x + b.w / 2;
+    const cuts: { x: number; y: number; w: number; h: number; dx: number; dy: number; up: number }[] = [];
+    if (person) {
+      const neck = b.y + Math.round(b.h * 0.4);
+      const hips = b.y + Math.round(b.h * 0.72);
+      cuts.push({ x: b.x, y: b.y, w: b.w, h: neck - b.y, dx: (Math.random() - 0.5) * 1.2, dy: -0.9, up: 46 });
+      cuts.push({ x: b.x, y: neck, w: mx - b.x, h: hips - neck, dx: -1, dy: -0.1, up: 22 });
+      cuts.push({ x: mx, y: neck, w: b.x + b.w - mx, h: hips - neck, dx: 1, dy: -0.1, up: 22 });
+      cuts.push({ x: b.x, y: hips, w: mx - b.x, h: b.y + b.h - hips, dx: -0.6, dy: 0.8, up: 12 });
+      cuts.push({ x: mx, y: hips, w: b.x + b.w - mx, h: b.y + b.h - hips, dx: 0.6, dy: 0.8, up: 12 });
+    } else {
+      const my = b.y + b.h / 2;
+      for (let cx = 0; cx < 2; cx++)
+        for (let cy = 0; cy < 2; cy++) cuts.push({ x: cx ? mx : b.x, y: cy ? my : b.y, w: b.w / 2, h: b.h / 2, dx: cx ? 1 : -1, dy: cy ? 0.7 : -0.7, up: 24 });
+    }
+    // (the sprite itself is gone at once: it's the bits you watch)
+    e.setVisible(false);
+    const floor = this.side ? this.groundY - 4 : null;
+    const flip = e.flipX ? -1 : 1;
+    const dw = e.displayWidth;
+    const dh = e.displayHeight;
+    const stay = isMobile() ? 3200 : 5200;
+    // (blood trails and pools only while there aren't many bits about: a swarm dying at once stays cheap)
+    const trail = this.bits.length < (isMobile() ? 12 : 30);
+    for (const c of cuts) {
+      if (c.w < 1 || c.h < 1) continue;
+      // each bit turns about its own middle, starting exactly where it was on the body
+      const ox = (c.x + c.w / 2) / w;
+      const oy = (c.y + c.h / 2) / h;
+      const sx = e.x + (ox - 0.5) * dw * flip;
+      const sy = e.y + (oy - 0.5) * dh;
+      const piece = this.add.image(sx, sy, key, fr.name).setFlipX(e.flipX).setDepth(e.depth + 1).setCrop(c.x, c.y, c.w, c.h).setOrigin(e.flipX ? 1 - ox : ox, oy).setTint(0xffc4c4);
+      // (scale reads are real but writes go through the art factor.) A touch larger than life, so you can tell what it was
+      const k = (hdFactor(piece) || 1) / 1.2;
+      piece.setScale(e.scaleX / k, e.scaleY / k);
+      const a = Math.atan2(c.dy, c.dx * flip) + (Math.random() - 0.5) * 0.7;
+      const d = 34 + Math.random() * 50;
+      const tx = Phaser.Math.Clamp(sx + Math.cos(a) * d, this.bounds.left + 10, this.bounds.right - 10);
+      const ty = floor ?? Phaser.Math.Clamp(sy + Math.sin(a) * d * 0.7 + (1 - oy) * dh * 0.5, this.bounds.top + 10, this.bounds.bottom - 6);
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 400);
+      const up = c.up * (0.8 + Math.random() * 0.5);
+      let dripAt = 0;
+      this.bits.push(piece);
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: 430 + up * 4,
+        onUpdate: (tw) => {
+          if (!piece.active) return;
+          const t = tw.getValue() ?? 1;
+          piece.x = sx + (tx - sx) * t;
+          piece.y = sy + (ty - sy) * t - 4 * up * t * (1 - t);
+          piece.angle = spin * t;
+          // it drips on the way
+          if (trail && t > dripAt && t < 0.95) {
+            dripAt = t + 0.24;
+            const gy = floor ?? sy + (ty - sy) * t;
+            const dot = this.add.ellipse(piece.x, gy, 4 + Math.random() * 5, 2 + Math.random() * 3, 0x991b1b, 0.85).setDepth(6);
+            this.tweens.add({ targets: dot, alpha: 0, delay: stay, duration: 900, onComplete: () => dot.destroy() });
+          }
+        },
+        onComplete: () => {
+          if (!piece.active) return;
+          // landed: it lies there, in a little blood of its own, and you can walk over it
+          piece.setTint(0xe8b0b0);
+          if (!this.side) piece.setDepth(7);
+          const pool = trail ? vfx(this, "vfx_bloodpool", tx, ty + 3, { scale: 0.34 + Math.random() * 0.16, depth: 6, hold: true }) : null;
+          if (pool) this.tweens.add({ targets: pool, alpha: 0, delay: stay, duration: 900, onComplete: () => pool.destroy() });
+          this.tweens.add({ targets: piece, y: ty - 5, duration: 70, yoyo: true, ease: "Quad.out" });
+          this.tweens.add({
+            targets: piece,
+            alpha: 0,
+            delay: stay,
+            duration: 900,
+            onComplete: () => {
+              this.bits = this.bits.filter((x) => x !== piece);
+              piece.destroy();
+            },
+          });
+        },
+      });
+    }
+    // a big brawl: the oldest bits go early
+    while (this.bits.length > 60) this.bits.shift()?.destroy();
     vfx(this, "vfx_gore", e.x, e.y, { scale: 1.1, depth: e.depth + 2 });
     this.splatter(e.x, e.y, 22, 1.4);
   }
@@ -3500,7 +3615,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       e.setScale(2);
       // run'n'gun: grunts pop quickly
       e.hp = e.maxHp = Math.max(1, Math.round(e.maxHp * 0.75));
-    }
+    } else if (DRAWN_BIG[type]) e.drawBig(DRAWN_BIG[type]);
     e.setDepth(y);
     this.enemies.push(e);
     this.enemyGroup.add(e);

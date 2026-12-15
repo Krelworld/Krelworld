@@ -44,6 +44,12 @@ const WALK_FPS = 11;
 const ATK_FPS = 15;
 /** How long a flinch lasts. */
 const HURT_MS = 190;
+
+/**
+ * Enemies drawn larger than their sheets in top-down rooms: grown adults who were coming up to the lads' chests.
+ * (There's also more of them to come apart.) Their hitboxes don't change.
+ */
+export const DRAWN_BIG: Record<string, number> = { supply_teacher: 1.3, dinner_lady: 1.3, pe_teacher: 1.3, head_of_year: 1.3, gravy_lobber: 1.3 };
 /** Close enough to bite: chasers and swarms play their attack as they reach you. */
 const BITE_RANGE = 70;
 
@@ -109,6 +115,20 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     body.setCollideWorldBounds(true);
     this.orbitDir = Math.random() < 0.5 ? 1 : -1;
     this.nextAttack = world.now() + 800 + Math.random() * 900;
+  }
+
+  /**
+   * Drawn larger than its sheet (top-down rooms). Only the drawing grows: the body that bumps into things keeps
+   * its size and sits where the feet are, so it stands on the same spot of floor as before.
+   */
+  drawBig(k: number) {
+    (this as unknown as { big: number }).big = k;
+    this.setScale(2);
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    const fw = this.frame.width;
+    const fh = this.frame.height;
+    const r = (this.def.size * 0.4 * (fw / this.def.size)) / k;
+    body.setCircle(r, fw / 2 - r, fh / 2 - r + (fh * (k - 1)) / (2 * k));
   }
 
   /** Stop moving (walkers keep falling). */

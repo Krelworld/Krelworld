@@ -355,6 +355,17 @@ const STEPS = {
   async finisher(pad) {
     await pad.ev(() => { const k = window.__krel; k.newRun("FLENKY"); k.setChapter(1); k.go("Dungeon", { dungeon: "wildern", room: 1 }); });
     await pad.scene("Dungeon", 40000);
+    // (he stands still in a real fight for ten seconds here, which is more than he can take: keep him alive, or
+    // the check turns on whether he happens to die before the finisher's over)
+    await pad.ev(() => {
+      clearInterval(window.__padHp);
+      window.__padHp = setInterval(() => {
+        try {
+          const s = window.__krel.G.s;
+          if (s.hp < 60) s.hp = 60;
+        } catch {}
+      }, 50);
+    });
     await sleep(1500);
     await settle(pad);
     await pad.ev(() => window.__krel.krel());
@@ -369,6 +380,7 @@ const STEPS = {
     }
     const after = await pad.ev(() => ({ active: window.__krel.active(), busy: window.__krel.game.scene.getScene("Dungeon").busy }));
     check("a KRELTALITY: A chooses it and the fight comes back", after.active.includes("Dungeon"), { before, after });
+    await pad.ev(() => clearInterval(window.__padHp));
   },
 
   async minigame(pad) {

@@ -61,7 +61,7 @@
     {"t":"Text","x":730,"y":30,"w":82,"h":36,"d":2.06,"text":"WILDERN\nASPIRE · ACHIEVE\n· KRELFORD ·","font":"Krel Regular 10px","asked":"ui 7px","color":"#fde68a","align":"center"},
     {"t":"Rectangle","x":720,"y":22,"w":1,"h":9,"o":[0.5,1],"rot":0.105,"d":2.07,"fill":"#dc2626 1"},
     {"t":"Graphics","x":0,"y":0,"d":2.5,"gfx":{"n":407,"h":"7ffeba0d"}},
-    {"t":"Graphics","x":0,"y":0,"d":2.6,"gfx":{"n":609,"h":"10345483"}},
+    {"t":"Graphics","x":0,"y":0,"d":2.6,"gfx":{"n":609,"h":"18a3bee8"}},
     {"t":"Sprite","x":150,"y":132,"w":141,"h":96,"o":[0.5,1],"s":[1.5,1.5],"d":6.13,"tex":"dd_lockers_anim:0"},
     {"t":"Sprite","x":330,"y":132,"w":141,"h":96,"o":[0.5,1],"s":[1.5,1.5],"d":6.13,"flip":"x","tex":"dd_lockers_anim:0"},
     {"t":"Sprite","x":870,"y":132,"w":141,"h":96,"o":[0.5,1],"s":[1.5,1.5],"d":6.13,"tex":"dd_lockers_anim:0"},
@@ -86,14 +86,14 @@
      {"t":"Text","x":0,"y":24,"w":48,"h":14,"text":"KREZZ","font":"Krel Bold 12px","asked":"impact 9px","color":"#facc15"}
     ]},
     {"t":"Sprite","cls":"Enemy","x":655.38,"y":316.35,"w":32,"h":32,"d":314.87,"flip":"x","tex":"en_smolt_walk:6","body":{"w":25.6,"h":25.6,"ox":3.2,"oy":3.2,"circle":true}},
-    {"t":"Sprite","cls":"Enemy","x":385.03,"y":319.11,"w":40,"h":40,"d":317.9,"tex":"en_supply_teacher_walk:2","body":{"w":32,"h":32,"ox":4,"oy":4,"circle":true}},
-    {"t":"Sprite","cls":"Enemy","x":245.31,"y":373.16,"w":40,"h":40,"d":372.29,"tex":"en_supply_teacher_walk:5","body":{"w":32,"h":32,"ox":4,"oy":4,"circle":true}},
+    {"t":"Sprite","cls":"Enemy","x":385.03,"y":319.11,"w":52,"h":52,"s":[1.3,1.3],"d":317.9,"tex":"en_supply_teacher_walk:2","body":{"w":32,"h":32,"ox":7.69,"oy":12.31,"circle":true}},
+    {"t":"Sprite","cls":"Enemy","x":245.31,"y":373.16,"w":52,"h":52,"s":[1.3,1.3],"d":372.29,"tex":"en_supply_teacher_walk:5","body":{"w":32,"h":32,"ox":7.69,"oy":12.31,"circle":true}},
     {"t":"Sprite","cls":"Enemy","x":877.49,"y":386.78,"w":32,"h":32,"d":385.61,"flip":"x","tex":"en_smolt_walk:2","body":{"w":25.6,"h":25.6,"ox":3.2,"oy":3.2,"circle":true}},
     {"t":"Container","x":94,"y":388,"w":0,"h":0,"d":388,"n":2,"kids":[
      {"t":"Image","x":0,"y":0,"w":36,"h":44,"tex":"sp_barrel:__BASE"},
      {"t":"Text","x":0,"y":24,"w":48,"h":14,"text":"KREZZ","font":"Krel Bold 12px","asked":"impact 9px","color":"#facc15"}
     ]},
-    {"t":"Sprite","cls":"Enemy","x":562.49,"y":406.48,"w":40,"h":40,"d":405.03,"tex":"en_supply_teacher_walk:1","body":{"w":32,"h":32,"ox":4,"oy":4,"circle":true}},
+    {"t":"Sprite","cls":"Enemy","x":562.49,"y":406.48,"w":52,"h":52,"s":[1.3,1.3],"d":405.03,"tex":"en_supply_teacher_walk:1","body":{"w":32,"h":32,"ox":7.69,"oy":12.31,"circle":true}},
     {"t":"Container","x":1102,"y":561,"w":0,"h":0,"d":561,"n":4,"kids":[
      {"t":"Arc","x":0,"y":4,"w":52,"h":52,"a":0.342,"fill":"#22d3ee 0.15","r":26},
      {"t":"Image","x":0,"y":0,"w":40,"h":34,"tex":"sp_crate:__BASE"},

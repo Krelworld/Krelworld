@@ -23,7 +23,7 @@
   {
    "key": "Dungeon",
    "status": "PAUSED",
-   "count": {"top":67,"all":80,"hidden":2,"interactive":0},
+   "count": {"top":71,"all":84,"hidden":2,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -68,6 +68,8 @@
     {"t":"Text","x":926.67,"y":774,"w":49,"h":12,"o":[0,0],"d":2,"a":0.45,"text":"Shoes OFF","font":"Krel Regular 10px","asked":"ui 10px","color":"#3b2a1a"},
     {"t":"Image","x":650,"y":60,"w":66,"h":68.2,"o":[0.5,1],"s":[1.1,1.1],"d":2,"tex":"p_door_locked:__BASE"},
     {"t":"Text","x":650,"y":40,"w":0,"h":12,"d":2,"text":"","font":"Krel Regular 10px","asked":"ui 10px","color":"#ffffff"},
+    {"t":"Graphics","x":0,"y":0,"d":2.5,"gfx":{"n":508,"h":"19a42787"}},
+    {"t":"Graphics","x":0,"y":0,"d":2.6,"gfx":{"n":104,"h":"38b7413b"}},
     {"t":"Image","x":1118,"y":150,"w":112.2,"h":129.8,"o":[0.5,1],"s":[2.2,2.2],"d":150,"tex":"dec_lounge_1:__BASE"},
     {"t":"Container","x":814,"y":204,"w":0,"h":0,"d":204,"n":2,"kids":[
      {"t":"Image","x":0,"y":0,"w":36,"h":44,"tex":"sp_barrel:__BASE"},
@@ -127,6 +129,8 @@
     {"t":"Rectangle","x":89.15,"y":467.69,"w":2,"h":2,"d":862,"fill":"#ffe7c2 0.277"},
     {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":880,"sf":[0,0],"n":1,"kids":[{"t":"Image","x":480,"y":270,"w":960,"h":540,"s":[2,2],"a":0.305,"tint":"#000000 fill","tex":"juice_vignette:__BASE"}]},
     {"t":"Text","x":650,"y":350,"w":246,"h":26,"d":950,"text":"THE LIVING ROOM","font":"Krel Bold 23px","asked":"ui 28px bold","color":"#ffffff","shadow":"3,3 #000 0"},
+    {"t":"RenderTexture","x":74,"y":184,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1900,"blend":2,"tex":":__BASE"},
+    {"t":"RenderTexture","x":74,"y":184,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"},
     {"t":"Image","x":650,"y":150,"w":61.6,"h":68.2,"o":[0.5,1],"s":[2.2,2.2],"d":5000,"tex":"lounge_lamp:__BASE"}
    ]
   },
@@ -261,8 +265,8 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2571,
-  "anims": 50
+  "textures": 2577,
+  "anims": 53
  },
  "dom": {
   "window": [1280,720],

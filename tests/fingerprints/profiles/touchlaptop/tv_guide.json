@@ -117,7 +117,7 @@
      {"t":"Text","x":0,"y":14,"w":71,"h":15,"text":"SWITCH OFF","font":"Krel Regular 13px","asked":"ui 14px bold","color":"#ffffff"},
      {"t":"Text","x":0,"y":33,"w":17,"h":12,"text":"Esc","font":"Krel Regular 10px","asked":"ui 10px","color":"#a8a29e"}
     ]},
-    {"t":"Graphics","x":0,"y":0,"d":101,"gfx":{"n":203,"h":"fb650f45"}}
+    {"t":"Graphics","x":0,"y":0,"d":101,"gfx":{"n":203,"h":"8204ac3d"}}
    ]
   }
  ],
@@ -186,8 +186,8 @@
    "input": {"gameout":1,"gameover":1,"process":1},
    "textures": {}
   },
-  "textures": 2557,
-  "anims": 42
+  "textures": 2560,
+  "anims": 45
  },
  "dom": {
   "window": [1280,720],

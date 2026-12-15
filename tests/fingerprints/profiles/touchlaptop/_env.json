@@ -1,5 +1,5 @@
 {
- "browser": "chromium 153.0.8010.12",
+ "browser": "chromium 158.0.8127.36",
  "platform": "linux x64",
  "window": "1280x720 @1x",
  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",

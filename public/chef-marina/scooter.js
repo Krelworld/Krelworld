@@ -11,6 +11,8 @@
 // Leaf piles (snow drifts in winter) burst and may hide a treasure; puddles splash. At the end of the street Daddy is waiting; then her treasure is counted.
 // The street: her own house (the front-yard picture) at the cul-de-sac end, the street sign, the neighbours' houses among the trees, stone walls and
 // mailboxes, and the stop sign at the corner. The season follows the front yard (🍂 / ❄️). Best ride kept in localStorage 'cm_scooter' (optional).
+// The pictures are PixelLab sprites in assets/scooter/scooter.png (+ .json). The little pictures drawn in code below are only the
+// stand-ins used until that sheet has loaded (or if it cannot be loaded): everything works the same with either.
 (function () {
   'use strict';
   const LEN = 5400, BASEV = 58, MAXV = 235, GRAV = 480;
@@ -62,6 +64,21 @@
     big: pat(BIG, { L: '#ffffff', B: '#d9f6ff', D: '#9fdcff', R: '#ff4d6d', O: '#ff9a2a', Y: '#ffd32a', G: '#4cd964', C: '#3d9bff', V: '#a877f5' })
   };
   const SMALL = ['gem0', 'gem1', 'gem2', 'gem3', 'star', 'shell', 'heart'];
+  // ------------------------------------------------------------------ the sprite sheet (PixelLab art)
+  const ART = { img: null, map: null, ok: false, cache: {}, req: false };
+  function loadArt() {
+    if (ART.req) return; ART.req = true;
+    try { fetch('assets/scooter/scooter.json').then(r => r.json()).then(j => { const i = new Image(); i.onload = () => { ART.img = i; ART.map = j; ART.ok = true; if (S) { try { S.pic = pics(snow()); } catch (e) { } } }; i.src = 'assets/scooter/scooter.png'; }).catch(() => { }); } catch (e) { }
+  }
+  function spr(name, opt) {                           // one sprite as a small canvas (cached); opt = Marina's hair / glasses / dye, as in the rest of the game
+    if (!ART.ok) return null; const key = opt ? name + JSON.stringify(opt) : name; if (ART.cache[key] !== undefined) return ART.cache[key];
+    const r = ART.map[name]; if (!r) return (ART.cache[key] = null);
+    const c = cvs(r[2], r[3]); c.getContext('2d').drawImage(ART.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    if (opt) { try { recolor(c, opt); } catch (e) { } }
+    return (ART.cache[key] = c);
+  }
+  const frames = base => { let n = 0; if (ART.ok) while (ART.map[base + '_' + n]) n++; return n; };
+  const tre = k => spr(k) || TRE[k] || TRE.star;      // a treasure's picture
   const FONT = { A: '010101111101101', B: '110101110101110', R: '110101110101101', I: '111010010010111', N: '101111111111101', G: '011100101101011', T: '111010010010010', O: '010101101101010', W: '101101111111101', Y: '101101010010010', S: '011100010001110', P: '110101110100100', ' ': '000000000000000' };
   function word(g, s, x, y, col) { g.fillStyle = col; for (const ch of s) { const f = FONT[ch] || FONT[' ']; for (let i = 0; i < 15; i++) if (f[i] === '1') g.fillRect(x + i % 3, y + ((i / 3) | 0), 1, 1); x += 4; } }
   const blob = (g, x, y, r, c) => { g.fillStyle = c; for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); g.fillRect(x - w, y + j, w * 2, 1); } };
@@ -107,14 +124,14 @@
   function buildCourse() {
     const win = snow(), T = S.treasure = [], RA = S.ramps = [], OB = S.things = [], SC = S.scene = [];
     const coin = (x, up, k) => T.push({ x, up, k: k || PICK(SMALL), ph: Math.random() * 6 });
-    const line = (x, n) => { for (let i = 0; i < n; i++) coin(x + i * 17, 13); };
-    const arc = (x, n, top) => { for (let i = 0; i < n; i++) { const t = i / (n - 1); coin(x + i * 16, 12 + (top - 12) * 4 * t * (1 - t)); } };
+    const line = (x, n) => { for (let i = 0; i < n; i++) coin(x + i * 19, 13); };
+    const arc = (x, n, top) => { for (let i = 0; i < n; i++) { const t = i / (n - 1); coin(x + i * 19, 12 + (top - 12) * 4 * t * (1 - t)); } };
     let x = 250, last = '', n = 0;
     while (x < LEN - 420) {
       let k = PICK(['line', 'arc', 'arc', 'ramp', 'pile', 'puddle', 'wave']); if (k === last || (n < 2 && k !== 'line' && k !== 'arc')) k = n === 0 ? 'line' : 'arc'; last = k; n++;
       if (k === 'line') { line(x, 6); x += 190; }
       else if (k === 'arc') { arc(x, 5, 40); x += 170; }
-      else if (k === 'wave') { for (let i = 0; i < 9; i++) coin(x + i * 16, 22 + Math.sin(i * 0.8) * 12); x += 230; }
+      else if (k === 'wave') { for (let i = 0; i < 9; i++) coin(x + i * 19, 22 + Math.sin(i * 0.8) * 12); x += 250; }
       else if (k === 'ramp') { const w = 40, h = 17; RA.push({ x, w, h }); for (let i = 0; i < 7; i++) { const t = i / 6; coin(x + w + 12 + i * 24, 30 + 190 * t * (1 - t) * 1.2); } T.push({ x: x + w + 12 + 3 * 24, up: 104, k: 'big', ph: 0 }); x += 330; }
       else if (k === 'pile') { OB.push({ k: 'pile', x: x + 30, hid: Math.random() < 0.6 }); arc(x, 5, 36); x += 180; }
       else { OB.push({ k: 'puddle', x: x + 20, w: 30 }); arc(x - 6, 5, 34); x += 170; }
@@ -126,8 +143,16 @@
     [980, 1960, 2960, 3980].forEach((hx, i) => { SC.push({ k: 'house', x: hx, v: i, z: 1 }); SC.push({ k: 'mail', x: hx - 96, v: i, z: 2 }); SC.push({ k: 'wall', x: hx + 150, v: i, z: 2 }); if (!win) SC.push({ k: 'pumpkin', x: hx + 6, z: 2 }); });
     SC.push({ k: 'sign', x: 470, z: 2 }, { k: 'hoop', x: 610, z: 2 }, { k: 'wall', x: 700, v: 7, z: 2 }, { k: 'niko', x: 722, z: 2 }, { k: 'wall', x: 2380, v: 9, z: 2 }, { k: 'wall', x: 3420, v: 11, z: 2 }, { k: 'sign', x: LEN + 70, z: 2 }, { k: 'stop', x: LEN + 120, z: 2 });
     SC.sort((a, b) => a.z - b.z || a.x - b.x);
-    S.pic = { tree: [0, 1, 2, 3].map(i => treePic(i * 17 + 3, win)), house: [0, 1, 2, 3].map(i => housePic(i, win)), mail: [0, 1, 2, 3].map(mailbox), wall: [0, 1, 2].map(i => wallPic(i * 31 + 5, win)), sign: signPic(), stop: stopPic(), hoop: hoopPic(), ramp: rampPic(40, 17), pile: pilePic(win) };
+    S.pic = pics(win);
     S.total = T.reduce((n, t) => n + (t.k === 'big' ? 5 : 1), 0);
+  }
+
+  function pics(win) {                                // the street's pictures for this season: the sprites, or the stand-ins drawn above
+    if (ART.ok) { const w = win ? '_snow' : '', all = (b, n) => { const a = []; for (let i = 0; i < n; i++) { const c = spr(b.replace('#', i)); if (c) a.push(c); } return a; };
+      const P = { art: true, tree: all(win ? 'tree_bare#' : 'tree_fall#', 3), house: all('house#' + w, 4), mail: all('mail#', 4), wall: [spr('wall' + w)], sign: spr('sign'), stop: spr('stop'), hoop: spr('hoop'), ramp: spr('ramp'), pile: spr(win ? 'drift' : 'pile'),
+        pumpkin: spr('pumpkin'), puddle: spr(win ? 'puddle_ice' : 'puddle'), road: spr('road' + (win ? '_snow' : '_fall')), woods: spr('treeline' + (win ? '_snow' : '_fall')), burst: win ? 'snowburst' : 'leafburst' };
+      if (P.tree.length && P.house.length && P.mail.length && P.wall[0] && P.sign && P.stop && P.hoop && P.ramp && P.pile) return P; }
+    return { tree: [0, 1, 2, 3].map(i => treePic(i * 17 + 3, win)), house: [0, 1, 2, 3].map(i => housePic(i, win)), mail: [0, 1, 2, 3].map(mailbox), wall: [0, 1, 2].map(i => wallPic(i * 31 + 5, win)), sign: signPic(), stop: stopPic(), hoop: hoopPic(), ramp: rampPic(40, 17), pile: pilePic(win) };
   }
 
   // ------------------------------------------------------------------ the scooter and its rider
@@ -148,13 +173,34 @@
     try { return spriteCanvas(key, opt) || spriteCanvas('marina'); } catch (e) { return null; }
   }
   const TRICKS = ['whip', 'flip', 'super', 'spin'], TRICK_ICO = { whip: '🌀', flip: '🙃', super: '🦸', spin: '💫' };
+  function riderFrame(opt) {                          // which picture of Marina-on-her-scooter fits this moment: [canvas, it has its own trick movement]
+    const P = S.p, tr = P.trick, f = (b, i) => spr(b + '_' + i, opt), pickF = (b, k) => { const n = frames(b); return n ? f(b, Math.min(n - 1, Math.max(0, (k * n) | 0))) : null; };
+    if (tr) { if (tr.k === 'flip' && opt) return [f('m_jump', 1), false];      // (the upside-down pictures cannot be re-coloured, so that look keeps the turning by hand)
+      const c = pickF({ whip: 'm_whip', flip: 'm_flip', super: 'm_super', spin: 'm_spin' }[tr.k], CL(tr.t / tr.len, 0, 0.999)); return c ? [c, true] : [f('m_jump', 1), false]; }
+    if (P.air) return [f('m_jump', Math.abs(P.vy) < 70 ? 2 : 1), false];
+    if (P.wob > 0) return [pickF('m_wobble', CL(1 - P.wob, 0, 0.999)), false];
+    if (S.done) return [f('m_cheer', ((S.t * 10) | 0) % Math.max(1, frames('m_cheer'))), false];
+    if (S.kick > 0) return [pickF('m_push', CL(1 - S.kick / 0.26, 0, 0.999)), false];
+    if (S.landT != null && S.t - S.landT < 0.11) return [f('m_jump', 0), false];
+    return [f('m_ride', 1 + ((S.t * 9) | 0) % Math.max(1, frames('m_ride') - 1)), false];
+  }
   function drawRider(g, sx, sy) {
-    const P = S.p, spr = riderSprite(), tr = P.trick, k = tr ? CL(tr.t / tr.len, 0, 1) : 0, e = k * k * (3 - 2 * k);
+    if (ART.ok) { let base = 'marina', opt = null; try { base = mBase(); opt = mOpt(); } catch (e) { }
+      if (base === 'marina') { const fr = riderFrame(opt), c = fr && fr[0];      // her everyday clothes: the drawn animations
+        if (c) { const P = S.p, tr = P.trick, k = tr ? CL(tr.t / tr.len, 0, 1) : 0, e = k * k * (3 - 2 * k);
+          let rot = P.ang + (P.wob > 0 ? Math.sin(P.wob * 30) * 0.12 * P.wob : 0); if (Math.abs(rot) < 0.2) rot = 0;      // on the gentle hills she stays upright: a slightly turned pixel picture loses its outline
+          if (tr && !fr[1] && tr.k === 'flip') rot -= e * Math.PI * 2;
+          g.save(); g.translate(Math.round(sx), Math.round(sy)); g.translate(0, -14); g.rotate(rot); g.translate(0, 14);
+          if (c.width > 64) g.drawImage(c, -50, -95); else g.drawImage(c, -34, -63);      // wheels on the ground line; the tall pictures have room above for the tricks
+          g.restore(); return; } } }
+    const P = S.p, ms = riderSprite(), tr = P.trick, k = tr ? CL(tr.t / tr.len, 0, 1) : 0, e = k * k * (3 - 2 * k);
     let rot = P.ang + (P.wob > 0 ? Math.sin(P.wob * 30) * 0.35 * P.wob : 0), flipX = 1, spin = 0, bodyRot = 0, lift = 0;
     if (tr) { if (tr.k === 'flip') rot -= e * Math.PI * 2; else if (tr.k === 'whip') { spin = e * Math.PI * 2; lift = Math.sin(k * Math.PI) * 5; } else if (tr.k === 'super') bodyRot = -Math.sin(k * Math.PI) * 1.25; else flipX = Math.cos(e * Math.PI * 2); }
     g.save(); g.translate(Math.round(sx), Math.round(sy)); g.translate(0, -14); g.rotate(rot); g.translate(0, 14); g.scale(flipX, 1);
-    if (spr) { g.save(); g.translate(8, -27); g.rotate(bodyRot); g.translate(-8, 27); g.drawImage(spr, Math.round(-spr.width / 2 - 2), Math.round(-spr.height - 4 - lift + (S.kick > 0 ? 1 : 0))); g.restore(); }
-    drawScooter(g, -8, 0, { spin, t: P.x });
+    if (ms) { g.save(); g.translate(8, -27); g.rotate(bodyRot); g.translate(-8, 27); g.drawImage(ms, Math.round(-ms.width / 2 - 2), Math.round(-ms.height - 4 - lift + (S.kick > 0 ? 1 : 0))); g.restore(); }
+    const sc = spr('scooter');      // another outfit: she stands on the same sprite scooter
+    if (sc) { g.save(); g.translate(13, -lift); g.scale(Math.abs(Math.cos(spin)) < 0.08 ? 0.08 : Math.cos(spin), 1); g.translate(-13, 0); g.drawImage(sc, -34, -63); g.restore(); }
+    else drawScooter(g, -8, 0, { spin, t: P.x });
     g.restore();
   }
 
@@ -202,12 +248,12 @@
     const panel = document.getElementById('panel'); if (!panel) return false; if (S) teardown();
     try { UI.closeActions(); } catch (e) { }
     try { const a = A2(); muted = !a.toggleMute(); a.toggleMute(); } catch (e) { muted = false; }      // read the mute switch (flipped twice, so it is left as it was)
-    css(); panel.innerHTML = ''; panel.classList.remove('hidden');
+    loadArt(); css(); panel.innerHTML = ''; panel.classList.remove('hidden');
     S = { panel, LW: 240, LH: 160, px: 1, t: 0, last: 0, raf: 0, fx: [], pops: [], held: false, jumpBuf: 0, deg: 0, dir: 1, run: 0, lastNote: 0, got: 0, loot: [], tricks: 0, done: false, pushed: false, jumped: false, kick: 0, shake: 0,
       p: { x: 0, y: 0, v: 46, vy: 0, air: false, ang: 0, hold: 0, trick: null, landed: 0, nTrick: 0, wob: 0, combo: 0 }, cam: { x: -60, y: 0 } };
     const top = S.top = mk('div', 'ptop sc-top'), x = mk('button', 'pbtn', '❌'); x.type = 'button'; x.setAttribute('aria-label', 'close'); x.addEventListener('pointerup', e => { e.stopPropagation(); close(); });
     const bar = mk('div', 'sc-bar'); S.fill = mk('div', 'sc-fill'); S.me = mk('i', '', '🛴'); const home = mk('i', '', '🏠'), flag = mk('i', '', '🏁'); home.style.left = '0%'; flag.style.left = '100%'; bar.append(S.fill, home, flag, S.me);
-    const cnt = S.cnt = mk('div', 'sc-count'), ic = cvs(9, 8); ic.getContext('2d').drawImage(TRE.gem0, 0, 0); S.num = mk('span', '', '0'); cnt.append(ic, S.num);
+    const cnt = S.cnt = mk('div', 'sc-count'), g0 = tre('gem0'), ic = cvs(g0.width, g0.height); ic.getContext('2d').drawImage(g0, 0, 0); S.num = mk('span', '', '0'); cnt.append(ic, S.num);
     top.append(x, bar, cnt);
     const body = S.body = mk('div', 'sc-body'), stage = S.stage = mk('div', 'sc-stage'), cv = S.cv = mk('canvas', 'sc-cv'), pad = S.pad = mk('div', 'sc-pad');
     S.g = cv.getContext('2d');
@@ -263,7 +309,7 @@
   function jumpUp() { if (S) S.held = false; }
   function takeOff(vy) { const P = S.p; P.air = true; P.vy = vy; P.hold = 0; P.landed = 0; S.jumpBuf = 0; if (!S.jumped) { S.jumped = true; S.upB.classList.remove('sc-hint'); } try { chip('jump'); } catch (e) { } puff(P.x - 6, P.y, 3); }
   function land() {
-    const P = S.p; P.air = false; P.vy = 0; try { chip('land'); } catch (e) { } puff(P.x - 4, P.y, 4);
+    const P = S.p; P.air = false; P.vy = 0; S.landT = S.t; try { chip('land'); } catch (e) { } puff(P.x - 4, P.y, 4);
     if (P.trick && P.trick.t >= P.trick.len * 0.62) { P.trick = null; P.landed++; }      // near enough round: it counts
     if (P.trick) { P.trick = null; P.wob = 1; P.v = Math.max(BASEV, P.v * 0.72); P.landed = 0; sfx('boing', { vol: 0.5 }); pop('😵‍💫', P.x, P.y - 52); S.shake = 0.2; }      // landed half way through a trick: a wobble
     else if (P.landed) { const n = P.landed; P.landed = 0; S.tricks += n; P.v = Math.min(MAXV, P.v + 26 * n); twinkle(P.x, P.y - 20, 8 + n * 4); burst(P.x, P.y - 10, 10, ['#ffd32a', '#ff6fb7', '#7be0c3', '#ffffff']);
@@ -296,8 +342,8 @@
       if (Math.abs(t.x - cx) < rr && ty > P.y - 50 - (t.k === 'big' ? 6 : 0) && ty < P.y + 4) { t.got = true; gain(t.k, t.k === 'big' ? 5 : 1); twinkle(t.x, ty, t.k === 'big' ? 14 : 5); if (t.k === 'big') { burst(t.x, ty, 16, ['#ff4d6d', '#ff9a2a', '#ffd32a', '#4cd964', '#3d9bff', '#a877f5'], 110); pop('🌈', t.x, ty - 12); } } }
     // leaf piles and puddles
     for (const o of S.things) { if (o.hit || o.x < x0 - 40 || o.x > P.x + 40) continue;
-      if (o.k === 'pile' && !P.air && P.x > o.x - 14 && P.x < o.x + 14) { o.hit = true; const w = snow(); burst(o.x, -terr(o.x) - 6, 26, w ? ['#ffffff', '#eef4fa', '#dfe9f2'] : ['#c8642a', '#e09030', '#b5482f', '#d8a040', '#8a4a20'], 120); sfx(w ? 'crunch_snow' : 'leaves', { vol: 0.7 }); if (o.hid) { gain(PICK(SMALL), 1); gain(PICK(SMALL), 1, true); gain(PICK(SMALL), 1, true); pop('🎁', o.x, -terr(o.x) - 30); } }
-      if (o.k === 'puddle' && !P.air && P.x > o.x && P.x < o.x + o.w) { o.hit = true; burst(P.x, P.y, 16, ['#8fd3ff', '#5bb8f5', '#cdeeff'], 90); noise(0.22, 0.16, 1400); P.v = Math.max(BASEV, P.v * 0.86); } }
+      if (o.k === 'pile' && !P.air && P.x > o.x - 14 && P.x < o.x + 14) { o.hit = true; o.t0 = S.t; const w = snow(); burst(o.x, -terr(o.x) - 6, 26, w ? ['#ffffff', '#eef4fa', '#dfe9f2'] : ['#c8642a', '#e09030', '#b5482f', '#d8a040', '#8a4a20'], 120); sfx(w ? 'crunch_snow' : 'leaves', { vol: 0.7 }); if (o.hid) { gain(PICK(SMALL), 1); gain(PICK(SMALL), 1, true); gain(PICK(SMALL), 1, true); pop('🎁', o.x, -terr(o.x) - 30); } }
+      if (o.k === 'puddle' && !P.air && P.x > o.x && P.x < o.x + o.w) { o.hit = true; o.t0 = S.t; burst(P.x, P.y, 16, ['#8fd3ff', '#5bb8f5', '#cdeeff'], 90); noise(0.22, 0.16, 1400); P.v = Math.max(BASEV, P.v * 0.86); } }
     if (!S.jumped && !S.upB.classList.contains('sc-hint') && S.pushed && P.x > 170) S.upB.classList.add('sc-hint');
     if (!S.meow && P.x > 690 && P.x < 760) { S.meow = true; sfx(PICK(['trill1', 'trill2', 'trill3']), { vol: 0.6 }); pop('💕', 722, -terr(722) - 44); }      // Niko on the wall says hello
     if (!S.done && P.x >= LEN) finish();
@@ -318,14 +364,14 @@
   }
   function results(rec) {
     const st = S, end = mk('div', 'sc-end'), stars = mk('div', 'sc-stars'), loot = mk('div', 'sc-loot'), sum = mk('div', 'sc-sum'), row = mk('div', 'sc-row');
-    const n = S.got >= S.total * 0.7 ? 3 : S.got >= S.total * 0.4 ? 2 : 1, big = cvs(13, 12); big.getContext('2d').drawImage(TRE.big, 0, 0);
+    const n = S.got >= S.total * 0.7 ? 3 : S.got >= S.total * 0.4 ? 2 : 1, bg0 = tre('big'), big = cvs(bg0.width, bg0.height); big.getContext('2d').drawImage(bg0, 0, 0);
     const numEl = mk('span', '', '0'); sum.append(big, numEl); if (rec) sum.append(mk('span', '', '👑'));
     const again = mk('button', '', '🔁'), ok = mk('button', 'go', '✅'); again.type = ok.type = 'button'; again.setAttribute('aria-label', 'again'); ok.setAttribute('aria-label', 'done');
     again.addEventListener('pointerup', e => { e.stopPropagation(); open(); }); ok.addEventListener('pointerup', e => { e.stopPropagation(); close(); try { marina.state = 'cheer'; setTimeout(() => marina.state === 'cheer' && (marina.state = 'idle'), 1500); emit('confetti', marina.x, marina.y - 60, 20); } catch (err) { } });
     row.append(again, ok); end.append(stars, loot, sum, row); S.stage.append(end);
     // the treasure is counted out, each piece with its note
     const items = S.loot.slice(0, 60), gap = Math.max(22, Math.min(70, 1500 / Math.max(1, items.length))); let shown = 0; S.deg = 0; S.dir = 1; S.run = 0;
-    items.forEach((k, i) => S.timers.push(setTimeout(() => { if (S !== st) return; const src = TRE[k] || TRE.star, c = cvs(src.width, src.height); c.getContext('2d').drawImage(src, 0, 0); loot.append(c); shown += k === 'big' ? 5 : 1; numEl.textContent = Math.min(S.got, shown); S.lastNote = performance.now(); sing(false); }, 300 + i * gap)));
+    items.forEach((k, i) => S.timers.push(setTimeout(() => { if (S !== st) return; const src = tre(k), c = cvs(src.width, src.height); c.getContext('2d').drawImage(src, 0, 0); loot.append(c); shown += k === 'big' ? 5 : 1; numEl.textContent = Math.min(S.got, shown); S.lastNote = performance.now(); sing(false); }, 300 + i * gap)));
     const after = 400 + items.length * gap;
     S.timers.push(setTimeout(() => { if (S === st) numEl.textContent = S.got; }, after));
     for (let i = 0; i < n; i++) S.timers.push(setTimeout(() => { if (S !== st) return; stars.append(mk('span', '', '⭐')); note(CENTS[5 + i * 2], { len: 0.4, vol: 0.13 }); }, after + 200 + i * 320));
@@ -342,44 +388,58 @@
     for (let i = 0; i < 5; i++) { const cxx = ((i * 131 - camX * 0.06) % (W + 80) + W + 80) % (W + 80) - 40, cyy = 14 + (i * 37) % 30; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(cxx, cyy, 26, 5); g.fillRect(cxx + 5, cyy - 3, 14, 3); }
     // the woods far behind (they drift slowly)
     const far = win ? ['#93a3b0', '#a8b6c0', '#7f8f9c'] : ['#c7773a', '#dc9a3e', '#a8562f', '#8e8f3f', '#e0b04a'];
-    for (let l = 0; l < 2; l++) { const pxf = l ? 0.36 : 0.2, by = GY - (l ? 12 : 24) - camY * 0 + (l ? 0 : -6), step = l ? 15 : 12, off = Math.floor(camX * pxf / step);
-      for (let i = -1; i < W / step + 2; i++) { const n = i + off, h = 16 + hash(n * 3.3 + l * 50) * (l ? 26 : 18); blob(g, Math.round(i * step - (camX * pxf) % step), Math.round(by - h * 0.5), Math.round(h * 0.55), far[(n * 7 + l) % far.length | 0] || far[0]); }
+    for (let l = 0; l < 2; l++) { const pxf = l ? 0.36 : 0.2, by = GY - (l ? 12 : 24) - camY * 0 + (l ? 0 : -6), step = l ? 15 : 12, off = Math.floor(camX * pxf / step), wd = S.pic.woods;
+      if (wd) { const o = ((Math.round(camX * pxf) + l * 263) % wd.width + wd.width) % wd.width; g.globalAlpha = l ? 1 : 0.55; for (let x = -o; x < W; x += wd.width) g.drawImage(wd, x, by - wd.height + 3); g.globalAlpha = 1; }
+      else for (let i = -1; i < W / step + 2; i++) { const n = i + off, h = 16 + hash(n * 3.3 + l * 50) * (l ? 26 : 18); blob(g, Math.round(i * step - (camX * pxf) % step), Math.round(by - h * 0.5), Math.round(h * 0.55), far[(n * 7 + l) % far.length | 0] || far[0]); }
       g.fillStyle = l ? (win ? '#dfe7ee' : '#b98a4a') : (win ? '#cfd9e2' : '#c9964e'); g.fillRect(0, by, W, H - by); }
     // home: the front-yard picture, standing behind the road where the ride starts
     let yard = null; try { yard = bgFor('yard'); } catch (e) { }
     // lawn behind the road (follows the ground)
-    for (let i = 0; i < W; i++) { const y = gY(i + camX); g.fillStyle = win ? '#f4f8fb' : (((i + camX) >> 3) & 1 ? '#7fae4a' : '#86b550'); g.fillRect(i, y - 9, 1, H - y + 9); }
+    const RD = S.pic.road, runs = [];                 // stretches of the picture where the ground is level: [from, to, y]
+    if (RD) { let i = 0; while (i < W) { const y = gY(i + camX); let j = i + 1; while (j < W && gY(j + camX) === y && (j + camX) !== 410) j++; runs.push([i, j, y]); i = j; } }
+    const tile = (sy0, h, dx, dy, w) => { let wx = ((dx + camX) % RD.width + RD.width) % RD.width; while (w > 0) { const n = Math.min(w, RD.width - wx); g.drawImage(RD, wx, sy0, n, h, dx, dy, n, h); dx += n; w -= n; wx = 0; } };
+    if (RD) for (const r of runs) { g.fillStyle = win ? '#f4f8fb' : '#80a247'; g.fillRect(r[0], r[2] - 8, r[1] - r[0], H - r[2] + 8); tile(0, 11, r[0], r[2] - 18, r[1] - r[0]); }
+    else for (let i = 0; i < W; i++) { const y = gY(i + camX); g.fillStyle = win ? '#f4f8fb' : (((i + camX) >> 3) & 1 ? '#7fae4a' : '#86b550'); g.fillRect(i, y - 9, 1, H - y + 9); }
     if (yard) { const x0 = Math.round(sx(-150)), y0 = Math.round(sy(-terr(40)) - 150); if (x0 < W && x0 + yard.width > 0) { if (y0 > 0) g.drawImage(yard, 0, 0, yard.width, 1, x0, 0, yard.width, y0); g.drawImage(yard, 0, 0, yard.width, 152, x0, y0, yard.width, 152); } }      // (its top row is pulled up to the edge when she jumps high)
     // scenery
     for (const s of S.scene) { const x = Math.round(sx(s.x)); if (x < -160 || x > W + 80) continue; const by = gY(s.x) - 7;
-      if (s.k === 'tree') { const c = S.pic.tree[s.v % 4]; g.drawImage(c, x - 45, by - 118 + ((s.v * 7) % 9)); }
-      else if (s.k === 'house') { const c = S.pic.house[s.v % 4]; g.drawImage(c, x - 75, by - 111); }
-      else if (s.k === 'mail') g.drawImage(S.pic.mail[s.v % 4], x - 6, by - 19);
-      else if (s.k === 'wall') g.drawImage(S.pic.wall[s.v % 3], x - 48, by - 11);
-      else if (s.k === 'sign') g.drawImage(S.pic.sign, x - 32, by - 43);
-      else if (s.k === 'stop') g.drawImage(S.pic.stop, x - 12, by - 50);
-      else if (s.k === 'hoop') g.drawImage(S.pic.hoop, x - 15, by - 62);
-      else if (s.k === 'pumpkin') { blob(g, x, by - 3, 4, '#e8762a'); g.fillStyle = '#3d7a3a'; g.fillRect(x - 1, by - 9, 2, 2); }
+      const PC = S.pic, put = (c, sink) => g.drawImage(c, x - (c.width >> 1), by - c.height + sink);      // on its bottom centre, sunk a little into the verge
+      if (s.k === 'tree') put(PC.tree[s.v % PC.tree.length], 2 + ((s.v * 7) % 9));
+      else if (s.k === 'house') put(PC.house[s.v % PC.house.length], PC.art ? 3 : 1);
+      else if (s.k === 'mail') put(PC.mail[s.v % PC.mail.length], 3);
+      else if (s.k === 'wall') put(PC.wall[s.v % PC.wall.length], 3);
+      else if (s.k === 'sign') put(PC.sign, 3);
+      else if (s.k === 'stop') put(PC.stop, 2);
+      else if (s.k === 'hoop') put(PC.hoop, 2);
+      else if (s.k === 'pumpkin') { if (PC.pumpkin) { if (s.x !== 1966) put(PC.pumpkin, 4); } else { blob(g, x, by - 3, 4, '#e8762a'); g.fillStyle = '#3d7a3a'; g.fillRect(x - 1, by - 9, 2, 2); } }
       else if (s.k === 'niko') { try { const c = spriteCanvas(has('niko_sit') ? 'niko_sit' : 'niko'); if (c) { const k = 0.42; g.drawImage(c, x - c.width * k / 2, by - 10 - c.height * k, c.width * k, c.height * k); } } catch (e) { } } }
     // Daddy waiting at the corner, and the ribbon across the road
     { const fx = Math.round(sx(LEN + 46)), by = gY(LEN + 46); if (fx < W + 60) { try { const c = spriteCanvas('daddy'); if (c) { const hop = S.done ? -Math.abs(Math.sin(S.t * 9)) * 5 : 0; g.drawImage(c, fx - c.width / 2, Math.round(by - 4 - c.height + hop)); } } catch (e) { }
-      const rx = Math.round(sx(LEN)); g.fillStyle = '#fff'; g.fillRect(rx, by - 58, 2, 58); for (let j = 0; j < 6; j++) for (let i = 0; i < 2; i++) { g.fillStyle = (i + j) & 1 ? '#22252b' : '#fff'; g.fillRect(rx + 2 + i * 5, by - 58 + j * 5, 5, 5); } } }
+      const rx = Math.round(sx(LEN)), fl = spr('flag_' + (((S.t * 8) | 0) % Math.max(1, frames('flag'))));
+      if (fl) g.drawImage(fl, rx - 1, by - fl.height + 1);
+      else { g.fillStyle = '#fff'; g.fillRect(rx, by - 58, 2, 58); for (let j = 0; j < 6; j++) for (let i = 0; i < 2; i++) { g.fillStyle = (i + j) & 1 ? '#22252b' : '#fff'; g.fillRect(rx + 2 + i * 5, by - 58 + j * 5, 5, 5); } } } }
     // the road
     const rc = win ? ['#e9eff4', '#d5dfe8', '#c4d0db'] : ['#6d6d76', '#4b4b54', '#3f3f47'];
-    for (let i = 0; i < W; i++) { const wx = i + camX, y = Math.round(sy(-terr(wx))); g.fillStyle = rc[1]; g.fillRect(i, y, 1, H - y); g.fillStyle = rc[0]; g.fillRect(i, y, 1, 2);
-      const h1 = hash(wx * 1.7); if (h1 > 0.72) { g.fillStyle = rc[2]; g.fillRect(i, y + 4 + ((h1 * 97) % 20 | 0), 1, 1); }
+    if (RD) for (const r of runs) { const w = r[1] - r[0], y = r[2]; g.fillStyle = win ? '#d3dde6' : '#4f5660'; g.fillRect(r[0], y + 19, w, H - y - 19); tile(18, 19, r[0], y, w); if (r[0] + camX >= 410) tile(11, 7, r[0], y - 7, w); }      // asphalt, and the kerb (not across her own driveway)
+    for (let i = 0; i < W; i++) { const wx = i + camX, y = Math.round(sy(-terr(wx))); if (!RD) { g.fillStyle = rc[1]; g.fillRect(i, y, 1, H - y); g.fillStyle = rc[0]; g.fillRect(i, y, 1, 2);
+      const h1 = hash(wx * 1.7); if (h1 > 0.72) { g.fillStyle = rc[2]; g.fillRect(i, y + 4 + ((h1 * 97) % 20 | 0), 1, 1); } }
       if (!win) { const h2 = hash(wx * 0.37 + 9); if (h2 > 0.9) { g.fillStyle = ['#c8642a', '#e09030', '#b5482f', '#d8a040'][(h2 * 400 | 0) % 4]; g.fillRect(i, y + 1 + ((h2 * 53) % 9 | 0), 2, 1); } } }
     // ramps, leaf piles, puddles
-    for (const r of S.ramps) { const x = Math.round(sx(r.x)); if (x < -60 || x > W + 10) continue; g.save(); const y0 = sy(-terr(r.x)), y1 = sy(-terr(r.x + r.w)); g.translate(x, Math.round(y0)); g.transform(1, (y1 - y0) / r.w, 0, 1, 0, 0); g.drawImage(S.pic.ramp, 0, -r.h); g.restore(); }
+    for (const r of S.ramps) { const x = Math.round(sx(r.x)); if (x < -60 || x > W + 10) continue; g.save(); const y0 = sy(-terr(r.x)), y1 = sy(-terr(r.x + r.w)); g.translate(x, Math.round(y0)); g.transform(1, (y1 - y0) / r.w, 0, 1, 0, 0); g.drawImage(S.pic.ramp, 0, 1 - S.pic.ramp.height); g.restore(); }
     for (const o of S.things) { const x = Math.round(sx(o.x)); if (x < -60 || x > W + 40) continue; const y = gY(o.x);
-      if (o.k === 'pile') { if (!o.hit) g.drawImage(S.pic.pile, x - 17, y - 12); else { g.globalAlpha = 0.6; g.drawImage(S.pic.pile, 0, 9, 34, 5, x - 17, y - 3, 34, 5); g.globalAlpha = 1; } }
+      if (o.k === 'pile' && S.pic.art) { const pc = S.pic.pile, nb = frames(S.pic.burst), k = o.hit ? ((S.t - o.t0) * 14) | 0 : -1;      // whole; bursting (the drawn frames); then what is left lying there
+        if (!o.hit) g.drawImage(pc, x - (pc.width >> 1), y - pc.height + 2);
+        else { const c = spr(S.pic.burst + '_' + Math.min(nb - 1, k)); if (c) { if (k < nb) g.drawImage(c, x - 32, y - 60); else { g.globalAlpha = 0.85; g.drawImage(c, 0, 52, 64, 12, x - 32, y - 8, 64, 12); g.globalAlpha = 1; } } } }
+      else if (o.k === 'pile') { if (!o.hit) g.drawImage(S.pic.pile, x - 17, y - 12); else { g.globalAlpha = 0.6; g.drawImage(S.pic.pile, 0, 9, 34, 5, x - 17, y - 3, 34, 5); g.globalAlpha = 1; } }
+      else if (S.pic.puddle) { const pd = S.pic.puddle, cx = x + (o.w >> 1), k = o.hit ? ((S.t - o.t0) * 13) | 0 : -1, c = k >= 0 && k < frames('splash') ? spr('splash_' + k) : null;
+        if (c) g.drawImage(c, cx - 32, y - 50); else g.drawImage(pd, cx - (pd.width >> 1), y - 2); }
       else { g.fillStyle = win ? '#bfe4f7' : '#6fb6e6'; g.fillRect(x, y, o.w, 2); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x + 4 + ((S.t * 6 | 0) % 6), y, 6, 1); } }
     // treasures: bobbing, each with a soft halo and a twinkle
-    for (const t of S.treasure) { if (t.got) continue; const x = sx(t.x); if (x < -12 || x > W + 12) continue; const c = TRE[t.k], bob = Math.sin(S.t * 4 + t.ph) * 2, y = sy(-terr(t.x) - t.up) + bob, big = t.k === 'big';
-      g.fillStyle = `rgba(255,255,255,${(big ? 0.3 : 0.2) + 0.1 * Math.sin(S.t * 6 + t.ph)})`; blob(g, Math.round(x), Math.round(y), big ? 11 : 7, g.fillStyle);
-      if (big) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(S.t * 0.8); g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 4); g.fillRect(-15, 0, 30, 1); } g.restore(); }
+    for (const t of S.treasure) { if (t.got) continue; const x = sx(t.x); if (x < -12 || x > W + 12) continue; const c = tre(t.k), bob = Math.sin(S.t * 4 + t.ph) * 2, y = sy(-terr(t.x) - t.up) + bob, big = t.k === 'big', A = ART.ok ? 1.35 : 1;
+      g.fillStyle = `rgba(255,255,255,${(big ? 0.3 : 0.2) + 0.1 * Math.sin(S.t * 6 + t.ph)})`; blob(g, Math.round(x), Math.round(y), Math.round((big ? 11 : 7) * A), g.fillStyle);
+      if (big) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(S.t * 0.8); g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 4); g.fillRect(-Math.round(15 * A), 0, Math.round(30 * A), 1); } g.restore(); }
       g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2));
-      const tw = (S.t * 3 + t.ph) % 2; if (tw < 0.5) { const r = Math.round(Math.sin(tw * 2 * Math.PI) * 2), tx2 = Math.round(x + (big ? 6 : 4)), ty2 = Math.round(y - (big ? 6 : 4)); g.fillStyle = '#fff'; g.fillRect(tx2 - r, ty2, r * 2 + 1, 1); g.fillRect(tx2, ty2 - r, 1, r * 2 + 1); } }
+      const tw = (S.t * 3 + t.ph) % 2; if (tw < 0.5) { const r = Math.round(Math.sin(tw * 2 * Math.PI) * 2), tx2 = Math.round(x + (big ? 6 : 4) * A), ty2 = Math.round(y - (big ? 6 : 4) * A); g.fillStyle = '#fff'; g.fillRect(tx2 - r, ty2, r * 2 + 1, 1); g.fillRect(tx2, ty2 - r, 1, r * 2 + 1); } }
     // her shadow, then Marina on the scooter
     { const gyy = gY(P.x), h = Math.max(0, gyy - sy(P.y)), w = Math.max(5, 13 - h * 0.12); g.fillStyle = `rgba(0,0,0,${Math.max(0.08, 0.26 - h * 0.003)})`; g.fillRect(Math.round(sx(P.x) - w), gyy, Math.round(w * 2), 2); }
     drawRider(g, sx(P.x), sy(P.y));
@@ -408,14 +468,15 @@
   function install() {
     if (typeof PROPS === 'undefined' || !PROPS.yard || typeof drawProp !== 'function' || typeof propActions !== 'function') return false;
     if (!PROPS.yard.some(p => p.id === PROP.id)) PROPS.yard.push(PROP);
+    loadArt();
     const _dp = drawProp;
     drawProp = function (p) { if (p !== PROP) return _dp(p);
-      try { const g = E.ctx, x = Math.round(p.x - E.camX), y = Math.round(p.y); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x - 12, y - 1, 24, 2); drawScooter(g, x - 9, y, { t: 0 });
-        const k = (E.t * 1.4) % 2; if (k < 0.6) { const r = Math.round(Math.sin(k / 0.6 * Math.PI) * 3); g.fillStyle = '#fff'; g.fillRect(x + 7 - r, y - 31, r * 2 + 1, 1); g.fillRect(x + 7, y - 31 - r, 1, r * 2 + 1); } } catch (e) { } };
+      try { const g = E.ctx, x = Math.round(p.x - E.camX), y = Math.round(p.y); g.fillStyle = 'rgba(0,0,0,.2)'; const sc = spr('scooter'), tx = sc ? x + 14 : x + 7, ty = sc ? y - 29 : y - 31; if (sc) { g.fillRect(x - 19, y - 1, 38, 2); g.drawImage(sc, x - 32, y - 63); } else { g.fillRect(x - 12, y - 1, 24, 2); drawScooter(g, x - 9, y, { t: 0 }); }
+        const k = (E.t * 1.4) % 2; if (k < 0.6) { const r = Math.round(Math.sin(k / 0.6 * Math.PI) * 3); g.fillStyle = '#fff'; g.fillRect(tx - r, ty, r * 2 + 1, 1); g.fillRect(tx, ty - r, 1, r * 2 + 1); } } catch (e) { } };
     const _pa = propActions;
     propActions = function (p) { if (p !== PROP) return _pa(p); return [A('🛴', () => { try { approach(p.x - 6, () => { UI.closeActions(); open(); }, 14); } catch (e) { open(); } })]; };
     return true;
   }
-  window.Scooter = { open, close, get active() { return !!S; }, state: () => S ? { x: S.p.x, v: S.p.v, air: S.p.air, got: S.got, total: S.total, done: S.done, tricks: S.tricks, len: LEN } : null };
+  window.Scooter = { open, close, get art() { return ART.ok; }, get active() { return !!S; }, state: () => S ? { x: S.p.x, v: S.p.v, air: S.p.air, got: S.got, total: S.total, done: S.done, tricks: S.tricks, len: LEN } : null };
   if (!install()) addEventListener('load', install);
 })();

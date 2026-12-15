@@ -10,6 +10,9 @@
 //   Bricks.pieces(kind) / blueprint(kind) / load(kind, pieces, bp)   what is on the plate now / put something else on it
 //   Bricks.tidy(kind, pieces)             pieces that really fit on the plate;  Bricks.stash()  lend the panel to another screen -> { resume(), drop() }
 // With legoshelf.js loaded a "keep" button (a picture of the shelf) appears once there is something worth keeping: a copy flies up to the shelf.
+// How a finger works on the plate (the same for a tap and for a slide): an empty stud gets the chosen piece (a brick shrinks to the gap it was put in);
+// a piece of another colour is painted the chosen colour; another shape swaps in; the very same piece just wiggles: nothing is ever taken away by
+// tapping twice. Taking away is the sponge (🧽), like the eraser in the drawing studio. 🎲 lives with the pictures to copy (💡), next to 🚫 = no picture.
 // The plate is one small pixel canvas scaled up (a canvas, not buttons: calm.js cancels taps on buttons when the
 // finger moves, and here a moving finger paints). Everything else is picture buttons, because she cannot read.
 (function () {
@@ -303,13 +306,19 @@
 @keyframes bk-ask{to{transform:rotate(-9deg) scale(1.08)}}
 .bk-roll{animation:bk-roll .5s linear infinite}
 @keyframes bk-roll{50%{transform:rotate(14deg) scale(1.08)}}
-.bk-draw{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-radius:12px;background:rgba(30,22,50,.93);animation:bk-in .16s both}
+.bk-draw{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-radius:12px;background:rgba(30,22,50,.93);animation:bk-in .16s both}
 @keyframes bk-in{from{opacity:0;transform:scale(.94)}}
 .bk-bp{min-width:0;min-height:0;background:#cfeaf9;overflow:hidden}
 .bk-tiles .bk-bp{background:#1d2448}
 .bk-bp canvas{width:82%;height:calc(100% - 52px);max-width:none;object-fit:contain;margin-top:30px}
 .bk-bp i{position:absolute;left:5px;top:4px;font-style:normal;font-size:26px}
 .bk-bp.on{box-shadow:0 0 0 5px #ffcf4a}
+.bk-bp.bk-xtra{background:#fff;font-size:40px}
+.bk-tiles .bk-bp.bk-xtra{background:#3d4ca0}
+.bk-erase.on{background:#ff9ec4;box-shadow:0 0 0 4px #fff}
+.bk-cv.bk-erasing{box-shadow:0 0 0 3px #ff9ec4,0 0 0 6px #fff,0 4px 0 6px rgba(0,0,0,.3)}
+.bk-erasing-on .bk-pc.on{background:#e4ecf8;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.bk-tiles.bk-erasing-on .bk-pc.on{background:#1d2448;box-shadow:0 0 0 2px #3b4686,0 4px 0 rgba(0,0,0,.3)}
 #app:has(.bk-body) #wishBtn,#app:has(.bk-body) #reqBtn{display:none}
 #panel>.bk-top.bk-land{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:60px;flex-direction:column;gap:6px}
 #panel>.bk-top.bk-land .ttl{flex:0 0 auto;font-size:26px}
@@ -342,7 +351,7 @@
     try { clearWish(); } catch (e) { }
     css(); panel.innerHTML = ''; panel.classList.remove('hidden');
     const sv = read(true)[kind] || {};
-    S = { K, kind, opts, panel, pieces: clean(K, sv.p), undo: [], color: 0, piece: K.first, bp: K.bps.find(b => b.id === sv.bp) || null, fly: [], fx: [], edges: [], wob: null, wig: 0, auto: null, ptr: null, iconCol: -1 };
+    S = { K, kind, opts, panel, pieces: clean(K, sv.p), undo: [], color: 0, piece: K.first, bp: K.bps.find(b => b.id === sv.bp) || null, fly: [], fx: [], edges: [], wob: null, wig: 0, auto: null, ptr: null, iconCol: -1, erase: false, stroke: 0 };
     S.hers = S.pieces.length > 0;
     // top row: ❌ first (the sideways ❌ and the rest of the game look for it there), picture title, undo, clear
     const top = S.top = mk('div', 'ptop bk-top');
@@ -354,16 +363,17 @@
     // pictures to copy
     const dr = S.drawer = mk('div', 'bk-draw bk-off'); dr.addEventListener('pointerup', e => { if (e.target === dr) toggleDrawer(false); });
     for (const b of K.bps) { const n = tap('bk-b bk-bp', '', 'idea ' + b.id, () => pickBp(b.id)); n.dataset.id = b.id; const bb = bbox(K, b.pieces); n.append(mini(K, b.pieces, kind === 'lego' ? 6 : 8, bb.x0, bb.y0, bb.bw, bb.bh), mk('i', '', b.ico)); dr.append(n); }
+    S.diceB = tap('bk-b bk-bp bk-xtra', '🎲', 'surprise', dice); S.noneB = tap('bk-b bk-bp bk-xtra', '🚫', 'no picture', () => { if (S.bp) pickBp(S.bp.id); else toggleDrawer(false); }); dr.append(S.diceB, S.noneB);
     stage.append(cv, dr);
     // colours, pieces, tools
     const side = S.side = mk('div', 'bk-side');
     const grp = (cls, n, items) => { const d = mk('div', 'bk-grp ' + cls); d.style.setProperty('--n', n); d.style.setProperty('--r', Math.ceil(items / n)); side.append(d); return d; };
     const gc = S.gc = grp('bk-cols', K.cpr, K.col.length + 2);
-    K.col.forEach((c, i) => { const b = tap('bk-b bk-col', '', 'colour ' + (i + 1), () => { S.color = i; blip(i * 2, 'triangle', 0.06, 0.12); sync(); }); b.style.background = c; gc.append(b); });
+    K.col.forEach((c, i) => { const b = tap('bk-b bk-col', '', 'colour ' + (i + 1), () => { S.color = i; S.erase = false; blip(i * 2, 'triangle', 0.06, 0.12); sync(); }); b.style.background = c; gc.append(b); });
     const gp = grp('bk-pcs', K.ppr, K.pcs.length);
-    K.pcs.forEach(d => { const b = tap('bk-b bk-pc', '', 'piece ' + d.id, () => { S.piece = d.id; blip(7, 'square', 0.05, 0.1); sync(); }); b.dataset.id = d.id; b.append(mk('canvas')); gp.append(b); });
+    K.pcs.forEach(d => { const b = tap('bk-b bk-pc', '', 'piece ' + d.id, () => { S.piece = d.id; S.erase = false; blip(7, 'square', 0.05, 0.1); sync(); }); b.dataset.id = d.id; b.append(mk('canvas')); gp.append(b); });
     S.gt = grp('bk-tools', 1, 1);
-    S.bpB = tap('bk-b', '💡', 'ideas', () => toggleDrawer()); S.diceB = tap('bk-b', '🎲', 'surprise', dice); S.doneB = tap('', '✅', 'done', () => finish(true));
+    S.bpB = tap('bk-b', '💡', 'ideas', () => toggleDrawer()); S.eraseB = tap('bk-b bk-erase', '🧽', 'eraser', () => { S.erase = !S.erase; toggleDrawer(false); blip(S.erase ? -3 : 7, 'triangle', 0.07, 0.12); sync(); }); S.doneB = tap('', '✅', 'done', () => finish(true));
     if (opts && opts.partner) {                        // someone building with her: their round face on the corner of the plate takes a turn when tapped
       const pt = opts.partner, b = S.partB = tap('bk-partner', pt.ico || '🙋', 'partner turn', () => { const r = help(pt.n || 2); try { pt.onTurn && pt.onTurn(r); } catch (e) { } });
       try { pt.paint && pt.paint(b); } catch (e) { } stage.append(b); }
@@ -397,10 +407,10 @@
       pw = Math.max(w, 80); ph = pw / asp; S.stage.style.height = ''; S.stage.style.width = Math.round(pw + M * 2) + 'px';
     }
     S.cv.style.width = Math.floor(pw) + 'px'; S.cv.style.height = Math.floor(ph) + 'px'; S.cellCss = pw / K.LW * K.cell;
-    // ✅ sits top right when upright (where the drawing studio keeps its save) and under the pieces when sideways; 💡 🎲 follow the colours
+    // ✅ sits top right when upright (where the drawing studio keeps its save) and under the pieces when sideways; 🧽 💡 follow the colours
     const d = S.doneB, home = land ? S.gt : S.top; if (d.parentNode !== home) home.append(d);
     d.classList.toggle('pbtn', !land); d.classList.toggle('go', !land); d.classList.toggle('bk-b', land); d.classList.toggle('bk-go', land);
-    const ideas = strip ? S.gt : S.gc; if (S.bpB.parentNode !== ideas) ideas.append(S.bpB, S.diceB);
+    const ideas = strip ? S.gt : S.gc; if (S.bpB.parentNode !== ideas) ideas.append(S.eraseB, S.bpB);
     S.gt.classList.toggle('bk-off', !land && !strip);
     // the shelf button: in the middle of the top row when upright (the toy's picture makes way for it), beside ✅ when sideways;
     // on a small sideways screen ✅ is down where the side scrolls, so it goes under ❌ instead (that spot is kept 60 px tall: nothing jumps when it comes and goes)
@@ -414,7 +424,8 @@
       const s = sprite(K, b.dataset.id, S.color), c = b.firstChild; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
       c.style.width = Math.round(s.width * (K.name === 'lego' ? [0, 2.6, 2.2, 1.6, 1.25][K.byId[b.dataset.id].w] : 2.1)) + 'px'; });
     S.iconCol = S.color; S.undoB.disabled = !S.undo.length;
-    S.bpB.textContent = S.bp ? S.bp.ico : '💡'; S.bpB.classList.toggle('on', !!S.bp); S.diceB.classList.toggle('bk-roll', !!S.auto);
+    S.bpB.textContent = S.bp ? S.bp.ico : '💡'; S.bpB.classList.toggle('on', !!S.bp); S.bpB.classList.toggle('bk-roll', !!S.auto);
+    S.eraseB.classList.toggle('on', S.erase); S.cv.classList.toggle('bk-erasing', S.erase); S.body.classList.toggle('bk-erasing-on', S.erase);
     keepVis();
   }
 
@@ -438,7 +449,7 @@
   function after() { const c = complete(); if (c && !S.was) celebrate(); S.was = c; touch(); keepVis(); }
   const cellX = (K, q) => K.mx + q * K.cell, cellY = (K, r) => K.top + r * K.cell;
   function put(t, c, x, y) {
-    const K = S.K, now = performance.now(); S.pieces.push({ t, c, x, y, t0: now }); rebuild(); placeSound(K, y);
+    const K = S.K, now = performance.now(); S.pieces.push({ t, c, x, y, t0: now, s: S.stroke }); rebuild(); placeSound(K, y);
     S.fx.push({ spark: 1, x: cellX(K, x) + (K.byId[t].w * K.cell >> 1), y: cellY(K, y) + 1, c: '#ffffff', t0: now + 60, life: 0.28 }); after();
   }
   function fling(p, far) { const K = S.K; S.fly.push({ s: sprite(K, p.t, p.c), x: cellX(K, p.x) - K.pad, y: cellY(K, p.y) - K.pad, vx: (Math.random() - 0.5) * (far ? 160 : 70), vy: -80 - Math.random() * (far ? 90 : 30), t0: performance.now() }); }
@@ -447,20 +458,57 @@
     S.wob = { t, c: S.color, x, y, t0: performance.now() }; blip(-17, 'sawtooth', 0.14, 0.13);
     S.cv.classList.remove('bk-shake'); void S.cv.offsetWidth; S.cv.classList.add('bk-shake');
   }
-  // finger down on a stud: lift what is there, or put the chosen piece (slid sideways if that is what makes it fit)
-  function press(c) {
+  const isPlain = (K, id) => K.brick.indexOf(id) > 0;
+  function same(p) {                                  // the very same piece is there already: it wiggles, nothing changes
+    S.wob = { t: p.t, c: p.c, x: p.x, y: p.y, t0: performance.now() }; blip(12, 'sine', 0.04, 0.07);
+  }
+  function recolor(p) {                               // painted the chosen colour (it keeps its shape and its place)
+    const K = S.K, now = performance.now(); p.c = S.color; p.t0 = now; p.s = S.stroke; placeSound(K, p.y);
+    S.fx.push({ spark: 1, x: cellX(K, p.x) + (K.byId[p.t].w * K.cell >> 1), y: cellY(K, p.y) + 1, c: '#ffffff', t0: now + 60, life: 0.28 }); after();
+  }
+  function drop(p) { const i = S.pieces.indexOf(p); if (i >= 0) S.pieces.splice(i, 1); }
+  // the chosen piece on an empty stud. A brick takes the widest size (up to the chosen one) that fits around the finger, so a small gap is simply filled;
+  // with a picture to copy it stays inside the picture, and a plain brick on a stud that wants a roof / window / wheel becomes that shape
+  function placeEmpty(c, drag) {
+    const K = S.K, idx = c.row * K.cols + c.col, ghost = S.bp && S.bp.cells.get(idx); let id = S.piece;
+    if (ghost && isPlain(K, id) && !isPlain(K, ghost.t)) id = ghost.t;
+    if (isPlain(K, id)) {
+      const inPic = a => { if (!ghost) return true; const q = S.bp.cells.get(c.row * K.cols + a); return !!q && isPlain(K, q.t); };
+      for (let w = K.byId[id].w; w >= 1; w--) {
+        const t = K.brick[w], lo = Math.max(0, c.col - w + 1), hi = Math.min(c.col, K.cols - w), want = clampI(c.col - ((w - 1) >> 1), lo, hi); let best = -1;
+        for (let a = lo; a <= hi; a++) { if (!fits(K, S.occ, t, a, c.row)) continue; let ok = true; for (let i = 0; i < w; i++) if (!inPic(a + i)) ok = false;
+          if (ok && (best < 0 || Math.abs(a - want) < Math.abs(best - want))) best = a; }
+        if (best >= 0) { put(t, S.color, best, c.row); return true; }
+      }
+      return false;
+    }
+    if (fits(K, S.occ, id, c.col, c.row)) { put(id, S.color, c.col, c.row); return true; }
+    if (!drag) nope(id, c.col, c.row); return false;
+  }
+  // what a finger does to one stud (a tap, and every stud a sliding finger passes): true = something changed
+  function act(c, drag) {
     const K = S.K, list = S.occ[c.row * K.cols + c.col], sel = K.byId[S.piece]; let hit = null;
     for (const p of list) { const tri = K.byId[p.t].tri; if (!tri || inHalf(tri, c.u, c.v)) hit = p; }
-    if (!hit && list.length === 1) {                  // the empty half next to a triangle: a triangle fills it, anything else lifts the one that is there
+    if (S.erase) { hit = hit || list[0]; if (!hit) return false; lift(hit); return true; }      // the sponge: whatever is under the finger comes off
+    if (!hit && list.length === 1) {                  // the empty half next to a triangle: a triangle fills it; anything else is meant for the piece that is there
       const twin = sel.tri && K.pcs.find(d => d.tri === OPP[K.byId[list[0].t].tri]);
-      if (twin) { pushUndo(); put(twin.id, S.color, c.col, c.row); return 'none'; }
+      if (twin) { put(twin.id, S.color, c.col, c.row); return true; }
       hit = list[0];
     }
-    if (hit) { pushUndo(); lift(hit); return 'none'; }
-    const w = sel.w, lo = Math.max(0, c.col - w + 1), hi = Math.min(c.col, K.cols - w), want = clampI(c.col - ((w - 1) >> 1), lo, hi); let best = -1;
-    for (let a = lo; a <= hi; a++) if (fits(K, S.occ, sel.id, a, c.row) && (best < 0 || Math.abs(a - want) < Math.abs(best - want))) best = a;
-    if (best < 0) { nope(sel.id, want, c.row); return 'none'; }
-    pushUndo(); put(sel.id, S.color, best, c.row); return 'paint';
+    if (!hit) return placeEmpty(c, drag);
+    if (drag && hit.s === S.stroke) return false;     // put down by this very slide
+    if (hit.t === sel.id || (isPlain(K, hit.t) && isPlain(K, sel.id))) {      // same shape (or brick on brick): only the colour changes
+      if (hit.c === S.color) { if (!drag) same(hit); return false; }
+      recolor(hit); return true;
+    }
+    if (drag) return false;                           // a sliding finger never swaps shapes
+    // another shape: it swaps in. A long brick gives up just that one stud (the rest of it stays, as shorter bricks)
+    const d = K.byId[hit.t]; drop(hit); fling(hit);
+    if (d.w > 1) { const l = c.col - hit.x, r = hit.x + d.w - 1 - c.col; if (l > 0) S.pieces.push({ t: K.brick[l], c: hit.c, x: hit.x, y: hit.y }); if (r > 0) S.pieces.push({ t: K.brick[r], c: hit.c, x: c.col + 1, y: hit.y }); }
+    rebuild();
+    if (!fits(K, S.occ, isPlain(K, sel.id) ? K.brick[1] : sel.id, c.col, c.row)) { for (const q of S.occ[c.row * K.cols + c.col].slice()) { drop(q); fling(q); } rebuild(); }
+    if (!placeEmpty(c, true)) after();
+    return true;
   }
   function bind() {
     const cv = S.cv;
@@ -470,18 +518,20 @@
     cv.addEventListener('pointerdown', e => {
       e.preventDefault(); if (!S || S.auto || e.isPrimary === false || e.button > 0) return;
       const c = at(e.clientX, e.clientY); if (!c) return; try { cv.setPointerCapture(e.pointerId); } catch (err) { }
-      S.hers = true; S.ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, last: c.row * S.K.cols + c.col, on: false, mode: press(c) };
+      toggleDrawer(false); S.hers = true; S.stroke++; pushUndo();      // one undo step for the whole touch, however far the finger slides
+      S.ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, last: c.row * S.K.cols + c.col, on: false, changed: false };
+      S.ptr.changed = act(c, false);
     });
-    // a finger sliding over empty studs leaves a trail of single bricks
+    // a sliding finger does the same to every stud it passes: a trail of pieces, a stripe of new colour, or (with the sponge) a path wiped clean
     cv.addEventListener('pointermove', e => {
-      const P = S && S.ptr; if (!P || P.id !== e.pointerId || P.mode !== 'paint' || S.auto) return;
+      const P = S && S.ptr; if (!P || P.id !== e.pointerId || S.auto) return;
       if (!P.on) { if (Math.hypot(e.clientX - P.x0, e.clientY - P.y0) < Math.max(9, S.cellCss * 0.4)) return; P.on = true; }
       const K = S.K, dx = e.clientX - P.lx, dy = e.clientY - P.ly, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (S.cellCss * 0.4)));
       for (let i = 1; i <= n; i++) { const c = at(P.lx + dx * i / n, P.ly + dy * i / n); if (!c) continue; const k = c.row * K.cols + c.col; if (k === P.last) continue; P.last = k;
-        if (!S.occ[k].length) put(K.byId[S.piece].w === 1 ? S.piece : K.brick[1], S.color, c.col, c.row); }
+        if (act(c, true)) P.changed = true; }
       P.lx = e.clientX; P.ly = e.clientY;
     });
-    const up = e => { if (S && S.ptr && S.ptr.id === e.pointerId) S.ptr = null; };
+    const up = e => { const P = S && S.ptr; if (!P || P.id !== e.pointerId) return; S.ptr = null; if (!P.changed) { S.undo.pop(); S.undoB.disabled = !S.undo.length; } };      // nothing happened: no undo step
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
   }
 
@@ -496,7 +546,7 @@
   function clearTap(b) { sure(b, '🗑️', true, () => { stopAuto(); if (!S.pieces.length) return; pushUndo(); S.pieces.forEach(p => fling(p, true)); S.pieces = []; rebuild(); S.was = S.hers = false; whoosh(false); touch(); sync(); }); }
   function toggleDrawer(show) {
     const d = S.drawer; if (show == null) show = d.classList.contains('bk-off'); if (show === !d.classList.contains('bk-off')) return;
-    d.classList.toggle('bk-off', !show); if (show) { whoosh(true); for (const b of d.children) b.classList.toggle('on', !!S.bp && b.dataset.id === S.bp.id); }
+    d.classList.toggle('bk-off', !show); if (show) { whoosh(true); for (const b of d.children) b.classList.toggle('on', !!S.bp && b.dataset.id === S.bp.id); S.noneB.classList.toggle('bk-off', !S.bp); }
   }
   function pickBp(id) {                               // a faint picture to fill in; tapping the chosen one again puts it away
     stopAuto(); S.bp = S.bp && S.bp.id === id ? null : S.K.bps.find(b => b.id === id) || null; S.was = complete(); toggleDrawer(false);

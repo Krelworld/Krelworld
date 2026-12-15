@@ -170,7 +170,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2606,
+  "textures": 2622,
   "anims": 51
  },
  "dom": {

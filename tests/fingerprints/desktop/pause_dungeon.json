@@ -100,7 +100,7 @@
     ]},
     {"t":"Sprite","cls":"Enemy","x":687.4,"y":511.27,"w":32,"h":32,"d":509.91,"tex":"en_smolt_atk:6","body":{"w":25.6,"h":25.6,"ox":3.2,"oy":3.2,"circle":true}},
     {"t":"Sprite","cls":"Enemy","x":536.01,"y":510.42,"w":40,"h":40,"d":510.29,"tex":"en_supply_teacher_walk:1","body":{"w":32,"h":32,"ox":4,"oy":4,"circle":true}},
-    {"t":"Sprite","cls":"ArcadeSprite","x":705.97,"y":525.75,"w":60,"h":60,"s":[0.938,0.938],"d":526.75,"tex":"spr_FLENKY:5","body":{"w":20,"h":20,"ox":21.33,"oy":34.13}},
+    {"t":"Sprite","cls":"ArcadeSprite","x":705.97,"y":525.75,"w":60,"h":60,"s":[0.938,0.938],"d":526.75,"tex":"spr_FLENKY:112","body":{"w":20,"h":20,"ox":21.33,"oy":34.13}},
     {"t":"Sprite","cls":"Enemy","x":705.08,"y":527.49,"w":32,"h":32,"d":529.41,"flip":"x","tex":"en_smolt_atk:8","body":{"w":25.6,"h":25.6,"ox":3.2,"oy":3.2,"circle":true}},
     {"t":"Sprite","cls":"Enemy","x":608.38,"y":535.51,"w":40,"h":40,"d":535.65,"tex":"en_supply_teacher_walk:5","body":{"w":32,"h":32,"ox":4,"oy":4,"circle":true}},
     {"t":"Container","x":1102,"y":561,"w":0,"h":0,"d":561,"n":4,"kids":[
@@ -305,7 +305,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2556,
+  "textures": 2572,
   "anims": 46
  },
  "dom": {

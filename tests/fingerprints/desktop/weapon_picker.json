@@ -112,7 +112,7 @@
      {"t":"Rectangle","x":0,"y":0,"w":30,"h":12,"fill":"#0e7490 1","line":"#ffffff 0.6 1"},
      {"t":"Text","x":0,"y":0,"w":42,"h":14,"text":"AMMO","font":"Krel Bold 12px","asked":"impact 9px","color":"#ffffff"}
     ]},
-    {"t":"Sprite","cls":"ArcadeSprite","x":650,"y":730,"w":60,"h":60,"s":[0.938,0.938],"d":731,"tex":"spr_FLENKY:5","body":{"w":20,"h":20,"ox":21.33,"oy":34.13}},
+    {"t":"Sprite","cls":"ArcadeSprite","x":650,"y":730,"w":60,"h":60,"s":[0.938,0.938],"d":731,"tex":"spr_FLENKY:112","body":{"w":20,"h":20,"ox":21.33,"oy":34.13}},
     {"t":"Image","x":170,"y":790,"w":127.6,"h":110,"o":[0.5,1],"s":[2.2,2.2],"d":790,"tex":"dec_lounge_0:__BASE"},
     {"t":"Image","x":320,"y":790,"w":55,"h":66,"o":[0.5,1],"s":[2.2,2.2],"d":790,"tex":"lounge_table:__BASE"},
     {"t":"Rectangle","x":583.24,"y":337.71,"w":2,"h":2,"d":862,"fill":"#111111 0.9"},
@@ -337,7 +337,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2606,
+  "textures": 2622,
   "anims": 53
  },
  "dom": {

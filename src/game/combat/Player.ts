@@ -295,7 +295,11 @@ export class Player {
       } else if (moving && (!side || Math.abs(mv.x) > 0.1)) {
         const cyc = meta.walk[f] ?? meta.walk.south;
         this.spr.setFlipX(false).setFrame(cyc[Math.floor(now / 90) % cyc.length]);
-      } else this.spr.setFlipX(false).setFrame(meta.idle[f] ?? 0);
+      } else {
+        // standing still: he breathes, if it's drawn (about a breath a second)
+        const br = meta.breathe?.[f];
+        this.spr.setFlipX(false).setFrame(br?.length ? br[Math.floor(now / 250) % br.length] : (meta.idle[f] ?? 0));
+      }
     } else this.spr.setFlipX(moving && !(now < this.attackAnimUntil + 450 || c.attackHeld()) ? mv.x < -0.1 || (Math.abs(mv.x) <= 0.1 && this.spr.flipX) : Math.cos(this.aim) < 0);
     if (meta) {
       // handled above

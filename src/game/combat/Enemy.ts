@@ -19,6 +19,15 @@ const DEATHS: Record<string, { to: number; end: "hold" | "pop" | "boom"; fps: nu
   idf: { to: 8, end: "hold", fps: 16 },
   hamas: { to: 8, end: "hold", fps: 16 },
   mini_drongus: { to: 5, end: "pop", fps: 16 },
+  // Wildern Academy (PixelLab, from each one's own idle frame): knocked flat, squashed, melted, blown apart
+  supply_teacher: { to: 6, end: "hold", fps: 12 },
+  smolt: { to: 7, end: "hold", fps: 14 },
+  dinner_lady: { to: 5, end: "hold", fps: 11 },
+  pe_teacher: { to: 5, end: "hold", fps: 11 },
+  head_of_year: { to: 5, end: "hold", fps: 11 },
+  tray_turret: { to: 8, end: "hold", fps: 14 },
+  gravy_lobber: { to: 5, end: "hold", fps: 11 },
+  wisp: { to: 6, end: "hold", fps: 12 },
 };
 /** These get a coded death of their own (no drawn one). */
 const CODED_DEATHS = new Set(["deepfake_anchor"]);
@@ -28,9 +37,13 @@ const CODED_DEATHS = new Set(["deepfake_anchor"]);
  * en_<type>_walk loops while it moves, en_<type>_atk plays once (and holds its last frame) while it winds up,
  * fires, lunges, lobs or fizzes. Same frame size and hd as en_<type>, so swapping never changes its size or
  * hitbox. Missing sheets fall back to the old behaviour (the idle sheet's frames cycling).
+ * en_<type>_hurt is a flinch: it plays through once each time the enemy is hit (and starts again on the next hit),
+ * unless it's winding up or striking, when the attack stays readable.
  */
 const WALK_FPS = 11;
 const ATK_FPS = 15;
+/** How long a flinch lasts. */
+const HURT_MS = 190;
 /** Close enough to bite: chasers and swarms play their attack as they reach you. */
 const BITE_RANGE = 70;
 
@@ -63,6 +76,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   wanderAngle = Math.random() * Math.PI * 2;
   spawnCount = 0;
   flashUntil = 0;
+  /** When it was last hit (the scene sets it with flashUntil): starts its flinch, if it has one drawn. */
+  flinchAt = -1e9;
   hpBar?: Phaser.GameObjects.Graphics;
   /** Side-on, up a tower: hold this ledge (centre x, half-width the feet may wander), and never walk or hop off it. */
   ledge?: { x: number; half: number };
@@ -70,8 +85,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   walker = false;
   private animT = 0;
   /** Its walk / attack sheets (undefined: not looked up yet; null: none, or something else owns its texture). */
-  private sheetArt?: { base: string; walk: string | null; atk: string | null } | null;
-  private artMode: "idle" | "walk" | "atk" = "idle";
+  private sheetArt?: { base: string; walk: string | null; atk: string | null; hurt: string | null } | null;
+  private artMode: "idle" | "walk" | "atk" | "hurt" = "idle";
   private artFrame = 0;
   /** Hold the attack pose until then (a lob, a spawn: attacks with no windup state). */
   attackUntil = 0;
@@ -414,16 +429,17 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       const tx = this.scene.textures;
       const walk = tx.exists(`${base}_walk`) ? `${base}_walk` : null;
       const atk = tx.exists(`${base}_atk`) ? `${base}_atk` : null;
-      this.sheetArt = !this.isBoss && this.texture.key === base && (walk || atk) ? { base, walk, atk } : null;
+      const hurt = tx.exists(`${base}_hurt`) ? `${base}_hurt` : null;
+      this.sheetArt = !this.isBoss && this.texture.key === base && (walk || atk || hurt) ? { base, walk, atk, hurt } : null;
     }
     const a = this.sheetArt;
     if (!a) return false;
     const k = this.texture.key;
-    return k === a.base || k === a.walk || k === a.atk;
+    return k === a.base || k === a.walk || k === a.atk || k === a.hurt;
   }
 
   /** Which drawn animation fits what it's doing right now. */
-  private wantArt(now: number): "idle" | "walk" | "atk" {
+  private wantArt(now: number): "idle" | "walk" | "atk" | "hurt" {
     const a = this.sheetArt!;
     const b = this.def.behavior;
     const st = this.state;
@@ -437,6 +453,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         if (Math.hypot(p.x - this.x, p.y - this.y) < BITE_RANGE + this.def.size) return "atk";
       }
     }
+    if (a.hurt && now - this.flinchAt < HURT_MS) return "hurt";
     const v = (this.body as Phaser.Physics.Arcade.Body | null)?.velocity;
     const moving = !!v && (this.walker ? Math.abs(v.x) : Math.hypot(v.x, v.y)) > 14;
     return moving && a.walk ? "walk" : "idle";
@@ -447,8 +464,19 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (!this.ownArt()) return false;
     const a = this.sheetArt!;
     const want = this.wantArt(now);
-    const key = want === "walk" ? a.walk! : want === "atk" ? a.atk! : a.base;
+    const key = want === "walk" ? a.walk! : want === "atk" ? a.atk! : want === "hurt" ? a.hurt! : a.base;
     const n = Math.max(1, this.scene.textures.get(key).frameTotal - 1);
+    if (want === "hurt") {
+      // (by the clock since the hit, so another hit starts it again)
+      const f = Math.min(n - 1, Math.floor(((now - this.flinchAt) / HURT_MS) * n));
+      if (this.artMode !== "hurt" || this.texture.key !== key) {
+        this.artMode = "hurt";
+        this.animT = 0;
+        this.setTexture(key, f);
+      } else if (f !== this.artFrame) this.setFrame(f);
+      this.artFrame = f;
+      return true;
+    }
     if (want !== this.artMode || this.texture.key !== key) {
       this.artMode = want;
       this.artFrame = want === "walk" ? Math.floor(Math.random() * n) : 0;
@@ -508,7 +536,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     const id = this.def.id;
     if (CODED_DEATHS.has(id)) return true;
     const key = `fe_die_${id}`;
-    return !!DEATHS[id] && this.scene.textures.exists(key) && this.texture.key.replace(/_(walk|atk)$/, "") === `en_${id}`;
+    return !!DEATHS[id] && this.scene.textures.exists(key) && this.texture.key.replace(/_(walk|atk|hurt)$/, "") === `en_${id}`;
   }
 
   /** Dies with its drawn animation (flop, melt, explode...), then goes. */

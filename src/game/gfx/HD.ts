@@ -17,6 +17,8 @@ export interface CharMeta {
   idle: Record<string, number>;
   walk: Record<string, number[]>;
   attack?: Record<string, number[]>;
+  /** standing still: a breathing loop per facing (the lads; without it, the one idle frame) */
+  breathe?: Record<string, number[]>;
   /** taking a hit, cheering, collapsing (south + east; west is east flipped) */
   hurt?: Record<string, number[]>;
   victory?: Record<string, number[]>;

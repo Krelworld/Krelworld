@@ -136,6 +136,32 @@
      110,
      111
     ]
+   },
+   "breathe": {
+    "south": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "east": [
+     116,
+     117,
+     118,
+     119
+    ],
+    "north": [
+     120,
+     121,
+     122,
+     123
+    ],
+    "west": [
+     124,
+     125,
+     126,
+     127
+    ]
    }
   },
   "spr_BOGGOR": {
@@ -373,6 +399,32 @@
      101,
      102,
      103
+    ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
     ]
    }
   },
@@ -723,6 +775,32 @@
      101,
      102,
      103
+    ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
     ]
    }
   },
@@ -1129,6 +1207,32 @@
      101,
      102,
      103
+    ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
     ]
    }
   },
@@ -1592,6 +1696,32 @@
      102,
      103
     ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
+    ]
    }
   },
   "spr_KREZMAR": {
@@ -1717,6 +1847,32 @@
      101,
      102,
      103
+    ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
     ]
    }
   },
@@ -1844,6 +2000,32 @@
      102,
      103
     ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
+    ]
    }
   },
   "spr_MIKEY": {
@@ -1969,6 +2151,32 @@
      101,
      102,
      103
+    ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
     ]
    }
   },
@@ -2481,6 +2689,32 @@
      101,
      102,
      103
+    ]
+   },
+   "breathe": {
+    "south": [
+     104,
+     105,
+     106,
+     107
+    ],
+    "east": [
+     108,
+     109,
+     110,
+     111
+    ],
+    "north": [
+     112,
+     113,
+     114,
+     115
+    ],
+    "west": [
+     116,
+     117,
+     118,
+     119
     ]
    }
   },
@@ -14920,6 +15154,102 @@
    "file": "props/bike.png",
    "frameWidth": 64,
    "frameHeight": 64
+  },
+  "fe_die_supply_teacher": {
+   "file": "combat/fe_die_supply_teacher.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_smolt": {
+   "file": "combat/fe_die_smolt.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_dinner_lady": {
+   "file": "combat/fe_die_dinner_lady.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_pe_teacher": {
+   "file": "combat/fe_die_pe_teacher.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_head_of_year": {
+   "file": "combat/fe_die_head_of_year.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_tray_turret": {
+   "file": "combat/fe_die_tray_turret.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_gravy_lobber": {
+   "file": "combat/fe_die_gravy_lobber.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "fe_die_wisp": {
+   "file": "combat/fe_die_wisp.png",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "hd": 0.5
+  },
+  "en_supply_teacher_hurt": {
+   "file": "combat/en_supply_teacher_hurt.png",
+   "frameWidth": 40,
+   "frameHeight": 40,
+   "hd": 0.5
+  },
+  "en_smolt_hurt": {
+   "file": "combat/en_smolt_hurt.png",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "hd": 0.5
+  },
+  "en_dinner_lady_hurt": {
+   "file": "combat/en_dinner_lady_hurt.png",
+   "frameWidth": 40,
+   "frameHeight": 40,
+   "hd": 0.5
+  },
+  "en_pe_teacher_hurt": {
+   "file": "combat/en_pe_teacher_hurt.png",
+   "frameWidth": 40,
+   "frameHeight": 40,
+   "hd": 0.5
+  },
+  "en_head_of_year_hurt": {
+   "file": "combat/en_head_of_year_hurt.png",
+   "frameWidth": 40,
+   "frameHeight": 40,
+   "hd": 0.5
+  },
+  "en_tray_turret_hurt": {
+   "file": "combat/en_tray_turret_hurt.png",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "hd": 0.5
+  },
+  "en_gravy_lobber_hurt": {
+   "file": "combat/en_gravy_lobber_hurt.png",
+   "frameWidth": 40,
+   "frameHeight": 40,
+   "hd": 0.5
+  },
+  "en_wisp_hurt": {
+   "file": "combat/en_wisp_hurt.png",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "hd": 0.5
   }
  },
  "vfx": {

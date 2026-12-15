@@ -3580,6 +3580,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     const hpBefore = e.hp;
     e.hp -= a;
     e.flashUntil = now + 70;
+    e.flinchAt = now;
     if (e instanceof Boss && EPIC_BOSSES[e.bossId] && !OWN_PHASE_BREAKS.has(e.bossId) && e.hp > 0 && hpBefore > e.maxHp * 0.5 && e.hp <= e.maxHp * 0.5) this.epicPhasePulse(e);
     if (extraViolence(G.s) && a > 0 && now - this.lastSplat > 45) {
       this.lastSplat = now;

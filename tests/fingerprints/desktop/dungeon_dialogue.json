@@ -16,7 +16,7 @@
   {
    "key": "Dungeon",
    "status": "PAUSED",
-   "count": {"top":74,"all":83,"hidden":4,"interactive":0},
+   "count": {"top":73,"all":82,"hidden":4,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -59,8 +59,8 @@
     {"t":"Text","x":470,"y":30,"w":42,"h":36,"d":2.06,"text":"SPELL IT\nSPELL IT\nSPELL IT","font":"Krel Regular 10px","asked":"ui 8px","color":"#e7f0e0","align":"center"},
     {"t":"Text","x":730,"y":30,"w":82,"h":36,"d":2.06,"text":"WILDERN\nASPIRE · ACHIEVE\n· KRELFORD ·","font":"Krel Regular 10px","asked":"ui 7px","color":"#fde68a","align":"center"},
     {"t":"Rectangle","x":720,"y":22,"w":1,"h":9,"o":[0.5,1],"d":2.07,"fill":"#dc2626 1"},
-    {"t":"Graphics","x":0,"y":0,"d":2.5,"gfx":{"n":407,"h":"7ffeba0d"}},
-    {"t":"Graphics","x":0,"y":0,"d":2.6,"gfx":{"n":104,"h":"aa5e1a4c"}},
+    {"t":"Graphics","x":0,"y":0,"d":2.5,"gfx":{"n":407,"h":"cbc46d69"}},
+    {"t":"Graphics","x":0,"y":0,"d":2.6,"gfx":{"n":104,"h":"773b984e"}},
     {"t":"Sprite","x":150,"y":132,"w":141,"h":96,"o":[0.5,1],"s":[1.5,1.5],"d":6.13,"tex":"dd_lockers_anim:0"},
     {"t":"Sprite","x":330,"y":132,"w":141,"h":96,"o":[0.5,1],"s":[1.5,1.5],"d":6.13,"flip":"x","tex":"dd_lockers_anim:0"},
     {"t":"Sprite","x":870,"y":132,"w":141,"h":96,"o":[0.5,1],"s":[1.5,1.5],"d":6.13,"tex":"dd_lockers_anim:0"},
@@ -119,7 +119,6 @@
     {"t":"Rectangle","x":860.95,"y":559.28,"w":2,"h":2,"d":862,"fill":"#ffffff 0.225"},
     {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":880,"sf":[0,0],"n":1,"kids":[{"t":"Image","x":480,"y":270,"w":960,"h":540,"s":[2,2],"a":0.214,"tint":"#000000 fill","tex":"juice_vignette:__BASE"}]},
     {"t":"Text","x":600,"y":300,"w":275,"h":26,"d":950,"text":"WILDERN CORRIDOR","font":"Krel Bold 23px","asked":"ui 28px bold","color":"#ffffff","shadow":"3,3 #000 0"},
-    {"t":"RenderTexture","x":24,"y":84,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1900,"blend":2,"tex":":__BASE"},
     {"t":"RenderTexture","x":24,"y":84,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"}
    ]
   },
@@ -240,7 +239,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2562,
+  "textures": 2560,
   "anims": 46
  },
  "dom": {

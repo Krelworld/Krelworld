@@ -181,7 +181,7 @@
       {"t":"NineSlice","x":0,"y":0,"w":40,"h":30,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":40,"h":30,"cursor":"pointer"}},
       {"t":"Text","x":0,"y":0,"w":9,"h":18,"text":"+","font":"Krel Regular 15px","asked":"ui 17px bold","color":"#ffffff","align":"center","wrap":28}
      ]},
-     {"t":"Text","x":200,"y":356,"w":112,"h":16,"o":[0,0.5],"text":"Dungeon lighting","font":"Krel Regular 14px","asked":"ui 16px","color":"#ffffff"},
+     {"t":"Text","x":200,"y":356,"w":107,"h":16,"o":[0,0.5],"text":"Shadows & glow","font":"Krel Regular 14px","asked":"ui 16px","color":"#ffffff"},
      {"t":"Text","x":620,"y":356,"w":16,"h":16,"text":"ON","font":"Krel Regular 14px","asked":"ui 16px","color":"#ffd23f"},
      {"t":"Container","x":545,"y":356,"w":40,"h":30,"n":2,"kids":[
       {"t":"NineSlice","x":0,"y":0,"w":40,"h":30,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":40,"h":30,"cursor":"pointer"}},

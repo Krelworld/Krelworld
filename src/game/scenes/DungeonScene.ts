@@ -2,7 +2,7 @@ import { restockGuns } from "../systems/armoury";
 import { shinyPickup, trailPropScale } from "../gfx/shiny";
 import { isTouchDevice } from "../ui/TouchControls";
 import { keysFor, prettyKey } from "../systems/keybinds";
-import { attachSheen, SHEEN_DUNGEONS, SHEEN_THEMES } from "../gfx/sheen";
+import { attachSheen, noteFloor, sheenFor } from "../gfx/sheen";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
 import Phaser from "phaser";
@@ -469,8 +469,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.cameras.main.setBounds(0, 0, r.w, r.h);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     this.cameras.main.setDeadzone(80, 60);
-    // lighting and glow (gfx/sheen.ts): top-down rooms of the dungeons that have it
-    const sheenTheme = !this.side && SHEEN_DUNGEONS[this.dungeon.id] ? SHEEN_THEMES[r.theme] : undefined;
+    // lighting and glow (gfx/sheen.ts): every top-down room, unless it's switched off in SETTINGS
+    const sheenTheme = this.side ? undefined : sheenFor(r.theme);
     if (sheenTheme) attachSheen(this, sheenTheme);
     this.prompt = this.add.text(0, 0, "", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(900).setVisible(false);
 
@@ -775,6 +775,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     if (dressing?.floorTint !== undefined) floor.setTint(dressing.floorTint);
     else if (fallbackTint !== undefined) floor.setTint(fallbackTint);
     if (dressing?.floorScale) floor.setTileScale(dressing.floorScale);
+    noteFloor(this, floor);
     const wallCol = { school: 0x6b5b4b, mansion: 0x3b2a1a, lounge: 0xd9ccae, network: 0x0b1530, industrial: 0x1f2937, temple: 0x4a3a2a, prison: 0x111827, wiki: 0xa2a9b1, colon: 0x7a1f3a, mind: 0xb0246b, citadel: 0x140c1c }[r.theme];
     const g = this.add.graphics().setDepth(1);
     g.fillStyle(wallCol, 1);

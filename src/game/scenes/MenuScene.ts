@@ -419,13 +419,15 @@ export class MenuScene extends Phaser.Scene {
         const tabs = ["SOUND & VOICES", "PLAY & DISPLAY"];
         tabs.forEach((t, i) => add(button(this, 380 + i * 200, 104, t, () => { this.settingsTab = i as 0 | 1; this.render("settings"); }, { w: 190, h: 32, size: 14, color: this.settingsTab === i ? 0x7c3aed : undefined })));
         let y = 152;
+        // (the second tab has nine rows on a computer: a little closer together, so the last clears the buttons)
+        const step = this.settingsTab === 1 && !isMobile() ? 34 : 38;
         const row = (label: string, get: () => string, dec: () => void, inc: () => void) => {
           add(this.add.text(200, y, label, { fontFamily: FONT, fontSize: "16px", color: "#ffffff" }).setOrigin(0, 0.5));
           const val = this.add.text(620, y, get(), { fontFamily: FONT, fontSize: "16px", color: "#ffd23f" }).setOrigin(0.5);
           add(val);
           add(button(this, 545, y, "−", () => { dec(); val.setText(get()); G.saveMeta(); }, { w: 40, h: 30 }));
           add(button(this, 695, y, "+", () => { inc(); val.setText(get()); G.saveMeta(); synth.play("ding"); }, { w: 40, h: 30 }));
-          y += 38;
+          y += step;
         };
         const toggle = (label: string, get: () => boolean, flip: () => void) => row(label, () => (get() ? "ON" : "OFF"), flip, flip);
         const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -445,6 +447,11 @@ export class MenuScene extends Phaser.Scene {
           toggle("Reduce flashing", () => !!set.calmFlash, () => (set.calmFlash = !set.calmFlash));
           toggle("CRT effect (KrelTV)", () => set.crt, () => (set.crt = !set.crt));
           toggle("Gore (blood & dismemberment)", () => set.gore !== false, () => (set.gore = set.gore === false));
+          // (off takes effect at once in the room you're in; on, from the next room)
+          toggle("Dungeon lighting", () => set.lighting !== false, () => {
+            set.lighting = set.lighting === false;
+            (this.scene.get("Dungeon") as unknown as { sheenShow?: (on: boolean) => void } | null)?.sheenShow?.(set.lighting !== false);
+          });
           const fs = () => {
             try {
               this.scale.toggleFullscreen();

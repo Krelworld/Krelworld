@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import { setVfxListener } from "./Vfx";
+import { G } from "../G";
+import { isMobile } from "../mobile/flag";
 
 /**
  * SHEEN: lighting and glow for a top-down dungeon room, with no change to the art underneath.
@@ -17,7 +19,7 @@ export interface SheenTheme {
   /** What the room is multiplied by where no light falls (a tinted grey; darker = moodier). */
   ambient: number;
   /** Ceiling lamps: colour, how far apart they hang, how wide each pool is, and how strong. */
-  pool: { color: number; dx: number; dy: number; r: number; power: number };
+  pool: { color: number; dx: number; dy: number; r: number; power: number; flicker?: number };
   /** The light the player carries. */
   self: { color: number; r: number; power: number };
   /** Dust drifting in the light (0 for none). */
@@ -30,13 +32,35 @@ export interface SheenTheme {
   bloom: number;
 }
 
+const T = (ambient: number, pool: SheenTheme["pool"], self: SheenTheme["self"], motes: SheenTheme["motes"], vignette: number, shadow: number): SheenTheme => ({ ambient, pool, self, motes, vignette, shadow, bloom: 0 });
+
 export const SHEEN_THEMES: Record<string, SheenTheme> = {
   // a school at dusk: the strip lights are on, the corners have gone blue
-  school: { ambient: 0x77739c, pool: { color: 0xffedc4, dx: 300, dy: 250, r: 200, power: 0.85 }, self: { color: 0xfff6e0, r: 150, power: 0.5 }, motes: { color: 0xfff1c9, n: 26 }, vignette: 0.5, shadow: 0.36, bloom: 0 },
+  school: T(0x77739c, { color: 0xffedc4, dx: 300, dy: 250, r: 200, power: 0.85 }, { color: 0xfff6e0, r: 150, power: 0.5 }, { color: 0xfff1c9, n: 26 }, 0.5, 0.36),
+  // a big house by candlelight: amber pools a long way apart, deep brown-purple between them
+  mansion: T(0x665a7c, { color: 0xffc98a, dx: 340, dy: 280, r: 210, power: 0.85, flicker: 0.14 }, { color: 0xffe2b8, r: 170, power: 0.55 }, { color: 0xffd9a0, n: 22 }, 0.6, 0.4),
+  // a lounge with the lamps on: soft, close, a little pink
+  lounge: T(0x86799a, { color: 0xffe3c2, dx: 280, dy: 240, r: 200, power: 0.8 }, { color: 0xfff1dc, r: 150, power: 0.45 }, { color: 0xffe9d0, n: 18 }, 0.45, 0.32),
+  // a works at night: cold steel, sodium lamps, embers in the air
+  industrial: T(0x5f6c8c, { color: 0xffbf7a, dx: 360, dy: 300, r: 220, power: 0.85, flicker: 0.08 }, { color: 0xfff0d8, r: 170, power: 0.55 }, { color: 0xff9a4a, n: 30 }, 0.6, 0.42),
+  // a temple by torchlight: gold on violet, and the torches gutter
+  temple: T(0x6a6088, { color: 0xffb968, dx: 320, dy: 260, r: 200, power: 0.9, flicker: 0.2 }, { color: 0xffe6b8, r: 165, power: 0.55 }, { color: 0xffd76a, n: 26 }, 0.58, 0.4),
+  // inside somebody: wet, red and close
+  colon: T(0x8c6470, { color: 0xffc9b8, dx: 300, dy: 260, r: 190, power: 0.7, flicker: 0.1 }, { color: 0xffe0d0, r: 165, power: 0.55 }, { color: 0xd4ff8a, n: 16 }, 0.62, 0.36),
+  // inside somebody's head: pink and electric
+  mind: T(0x8468ac, { color: 0xffc4f2, dx: 300, dy: 250, r: 210, power: 0.8, flicker: 0.12 }, { color: 0xf4e4ff, r: 170, power: 0.55 }, { color: 0x9ff3ff, n: 30 }, 0.55, 0.34),
+  // the citadel: black stone, cold violet light
+  citadel: T(0x5c5682, { color: 0xd9ccff, dx: 340, dy: 280, r: 210, power: 0.8, flicker: 0.06 }, { color: 0xeee6ff, r: 175, power: 0.6 }, { color: 0xc4a8ff, n: 24 }, 0.62, 0.42),
 };
 
-/** Which dungeons have it (a sample for now). */
-export const SHEEN_DUNGEONS: Record<string, true> = { wildern: true };
+/**
+ * The lighting for a room of this theme, or undefined for none: the player can switch it off in SETTINGS, and a theme
+ * nobody has lit yet gets the school's.
+ */
+export function sheenFor(theme: string): SheenTheme | undefined {
+  if (G.meta?.settings?.lighting === false) return undefined;
+  return SHEEN_THEMES[theme] ?? SHEEN_THEMES.school;
+}
 
 /** Light thrown by the drawn effects (gfx/Vfx.ts) as they play: colour, radius, how long it lasts, strength. */
 const VFX_LIGHT: Record<string, { color: number; r: number; ms: number; power: number }> = {
@@ -69,7 +93,68 @@ const PROP_LIGHT: Record<string, { color: number; r: number; power: number; puls
 
 const PICKUP_GLOW: Record<string, number> = { coin: 0xffd23f, krezz: 0xc084fc, heal: 0x86efac, crobley: 0xffd23f, quest: 0xffd23f, bottle: 0xff9ecf, bongo: 0xfbbf24, ammo: 0x93c5fd };
 
-const S = 0.5; // the maps' resolution against the screen's
+// --- dark rooms ---------------------------------------------------------------------------------------------------
+// The light map can only darken, so a room whose floor is already dark (the Citadel, the gym, the range) would go to
+// mud under the same ambient as a bright one. The darker the floor, the nearer white the ambient and the lighter the
+// corners; the pools, glows and shadows still do their work.
+
+const lumaCache = new Map<string, number>();
+
+/** How bright the room's floor is (0..1): the average of its tile, times its tint. 0.5 if it can't be read. */
+function floorLuma(sc: Phaser.Scene): number {
+  return floorOf.get(sc) ?? 0.5;
+}
+
+const floorOf = new WeakMap<Phaser.Scene, number>();
+
+/** The room's floor, as it's laid (the dressing bakes it into one picture afterwards, so it's measured here). */
+export function noteFloor(sc: Phaser.Scene, floor: Phaser.GameObjects.TileSprite) {
+  floorOf.set(sc, tileLuma(floor));
+}
+
+function tileLuma(floor: Phaser.GameObjects.TileSprite): number {
+  // (the tile it was made from: its own texture is a canvas Phaser fills in on the first draw)
+  const f = (floor as unknown as { displayFrame?: Phaser.Textures.Frame }).displayFrame ?? floor.frame;
+  const id = `${f.texture.key}/${f.name}`;
+  let base = lumaCache.get(id);
+  if (base === undefined) {
+    base = 0.5;
+    try {
+      const c = document.createElement("canvas");
+      c.width = c.height = 16;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      if (g) {
+        g.drawImage(f.source.image as CanvasImageSource, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, 16, 16);
+        const px = g.getImageData(0, 0, 16, 16).data;
+        let sum = 0;
+        for (let i = 0; i < px.length; i += 4) sum += (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255;
+        base = sum / 256;
+      }
+    } catch {
+      // (a floor that can't be read is lit as a middling one)
+    }
+    lumaCache.set(id, base);
+  }
+  const t = floor.tintTopLeft;
+  const tint = (((t >> 16) & 255) * 0.3 + ((t >> 8) & 255) * 0.59 + (t & 255) * 0.11) / 255;
+  return base * tint;
+}
+
+const mix = (a: number, b: number, k: number) => {
+  const ch = (sh: number) => Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
+
+/** The theme, eased off for a floor this dark. */
+function easedFor(theme: SheenTheme, luma: number): SheenTheme {
+  const k = Math.min(1, Math.max(0, (0.48 - luma) / 0.3));
+  if (k <= 0) return theme;
+  return { ...theme, ambient: mix(theme.ambient, 0xd6d2e4, k * 0.8), vignette: theme.vignette * (1 - 0.55 * k), shadow: theme.shadow * (1 - 0.3 * k), self: { ...theme.self, power: theme.self.power * (1 - 0.3 * k) } };
+}
+
+// the maps' resolution against the screen's (phones: smaller maps and half the dust; the look is the same)
+const PHONE = isMobile();
+const S = PHONE ? 0.34 : 0.5;
 const MARGIN = 96; // world px beyond the view on every side (the camera moves after the scene's update)
 
 interface Flash { x: number; y: number; color: number; r: number; power: number; at: number; ms: number }
@@ -132,8 +217,10 @@ function rnd(i: number) {
  * Light a dungeon room. `sc` is the DungeonScene (read through a loose type: its lists are private).
  * Everything made here goes when the scene shuts down.
  */
-export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
+export function attachSheen(sc: Phaser.Scene, base: SheenTheme) {
   ensureTextures(sc);
+  const luma = floorLuma(sc);
+  const theme = easedFor(base, luma);
   const d = sc as unknown as {
     room: { w: number; h: number };
     player?: { spr: Phaser.GameObjects.Sprite };
@@ -141,6 +228,7 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
     shots?: { spr: Phaser.GameObjects.Image; o: { color?: number; owner: string; scale?: number } }[];
     pickups?: { spr: Phaser.GameObjects.Image; kind: string }[];
     companion?: { spr: Phaser.GameObjects.Sprite } | null;
+    boss?: Phaser.GameObjects.Sprite | { spr?: Phaser.GameObjects.Sprite } | null;
     bros?: { spr?: Phaser.GameObjects.Sprite }[];
     obstacles?: Phaser.Physics.Arcade.StaticGroup;
     door?: Phaser.GameObjects.Image;
@@ -163,7 +251,7 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
   const stamp = sc.make.image({ key: "sheen_light", add: false }).setBlendMode(Phaser.BlendModes.SCREEN);
   // (the maps are wiped with a drawn rectangle, not fill(): that one draws with whatever blend mode was last in use)
   const wipe = sc.make.image({ key: "sheen_px", add: false }).setOrigin(0).setDisplaySize(tw, th);
-  const vig = sc.make.image({ key: "sheen_vig", add: false }).setOrigin(0).setDisplaySize(sc.scale.width * S, sc.scale.height * S);
+  const vig = sc.make.image({ key: "sheen_vig", add: false }).setOrigin(0);
   // (the camera's effects are cleared when a room starts, so this one goes with the room)
   const fx = (cam as unknown as { postFX?: { addBloom?: (c: number, ox: number, oy: number, blur: number, strength: number, steps: number) => unknown } }).postFX;
   if (theme.bloom > 0) fx?.addBloom?.(0xffffff, 1, 1, 1, theme.bloom, 4);
@@ -236,6 +324,10 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
     };
     blob(d.player?.spr);
     blob(d.companion?.spr);
+    // (a boss that is its own sprite is in the enemies' list or not, by boss: one shadow either way)
+    const boss = d.boss as (Phaser.GameObjects.Sprite & { spr?: Phaser.GameObjects.Sprite }) | null | undefined;
+    const bossSpr = boss?.spr ?? (boss && typeof boss.displayWidth === "number" ? boss : undefined);
+    if (bossSpr && !(d.enemies ?? []).includes(bossSpr)) blob(bossSpr);
     for (const b of d.bros ?? []) blob(b.spr);
     for (const e of d.enemies ?? []) blob(e, d.isFlyer?.((e as unknown as { type: string }).type as string) ? 14 : 0);
     const n = d.obstacles?.getLength() ?? 0;
@@ -248,7 +340,9 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
     light.beginDraw();
     light.batchDraw(wipe.setTint(theme.ambient), 0, 0);
     const p = theme.pool;
-    const flick = (i: number) => 0.94 + 0.06 * Math.sin(now / 900 + i * 1.7);
+    // (lamps hum; candles and torches gutter: two sines that never quite line up)
+    const fl = p.flicker ?? 0.06;
+    const flick = (i: number) => 1 - fl + fl * (0.6 * Math.sin(now / (900 - fl * 2500) + i * 1.7) + 0.4 * Math.sin(now / 130 + i * 4.1) * (fl > 0.1 ? 1 : 0));
     for (let gx = Math.floor(ox / p.dx); gx * p.dx < ox + W + p.r; gx++)
       for (let gy = Math.floor(oy / p.dy); gy * p.dy < oy + H + p.r; gy++) {
         const x = gx * p.dx + p.dx / 2;
@@ -293,7 +387,7 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
     }
     // the corners fall away (drawn in the view's own frame, wherever the maps sit)
     if (theme.vignette > 0) {
-      vig.setAlpha(theme.vignette);
+      vig.setAlpha(theme.vignette).setDisplaySize(v.width * S, v.height * S);
       light.batchDraw(vig, (v.x - ox) * S, (v.y - oy) * S);
     }
     light.endDraw();
@@ -329,7 +423,7 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
     }
     // dust in the lamplight: each mote drifts on its own slow path, wrapping round the view
     const m = theme.motes;
-    for (let i = 0; i < m.n; i++) {
+    for (let i = 0; i < (PHONE ? m.n >> 1 : m.n); i++) {
       const sp = 4 + rnd(i) * 9;
       const wx = rnd(i + 50) * W + (now / 1000) * sp + Math.sin(now / 2300 + i) * 14;
       const wy = rnd(i + 90) * H - (now / 1000) * sp * 0.45 + Math.cos(now / 1900 + i * 2) * 10;
@@ -342,6 +436,7 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
   };
 
   // (for comparing by eye: the debug console can switch the whole thing off and on)
+  (sc as unknown as { sheenInfo?: () => unknown }).sheenInfo = () => ({ luma: +luma.toFixed(3), ambient: theme.ambient.toString(16) });
   (sc as unknown as { sheenShow?: (on: boolean) => void }).sheenShow = (on) => {
     for (const o of [light, glow, shadows, propShadows]) o.setVisible(on);
   };
@@ -349,6 +444,9 @@ export function attachSheen(sc: Phaser.Scene, theme: SheenTheme) {
   sc.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     sc.events.off(Phaser.Scenes.Events.POST_UPDATE, tick);
     setVfxListener(null);
+    // (the scene object is used again for the next room, which may not be lit)
+    delete (sc as unknown as { sheenShow?: unknown }).sheenShow;
+    delete (sc as unknown as { sheenInfo?: unknown }).sheenInfo;
     stamp.destroy();
     wipe.destroy();
     vig.destroy();

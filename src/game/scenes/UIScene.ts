@@ -3,7 +3,7 @@ import { keysFor, prettyKey } from "../systems/keybinds";
 import { padFor, padLabel } from "../systems/padbinds";
 import { padOn } from "../systems/padNav";
 import { actionGlyph } from "../ui/padGlyphs";
-import { specialCost, specialCooling, specialFill, specialWanted, specialWord } from "../mobile/combatLogic";
+import { specialCost, specialCooling, specialFill, specialWanted, specialWord } from "../combat/specialRules";
 import { currentGun, ownedGuns, gunMax } from "../combat/Guns";
 import { superMs } from "../combat/Super";
 import { fartLevel, fartMeter } from "../combat/Farts";

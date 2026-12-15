@@ -1,6 +1,10 @@
 // PHONE MODE: the rules of the combat controls, as pure functions (unit-tested). The DOM and the game live in
 // combat.ts; this file only decides.
 import { verbFromPrompt, type SceneRule } from "./modes";
+import { SPECIAL_WORD, specialCooling, specialCost, specialFill, specialWanted, specialWord } from "../combat/specialRules";
+
+// (the special's own rules are shared with the controller HUD on a laptop: combat/specialRules.ts)
+export { SPECIAL_WORD, specialCooling, specialCost, specialFill, specialWanted, specialWord };
 
 /** A meter-gated ability the READY slot can offer (research S1: it pops in when one is ready). */
 export type ReadyId = "cume" | "wonk" | "golden" | "ibs";
@@ -160,30 +164,6 @@ export class StillGate {
   }
 }
 
-/** The short name of each character's special on SPECIAL (one word: research "a single verb or an icon"). */
-export const SPECIAL_WORD: Readonly<Record<string, string>> = Object.freeze({
-  banishment_dash: "DASH",
-  krez_loan: "LOAN",
-  breaking_news: "NEWS",
-  terrible_prophecy: "OMEN",
-  experimental_wonker: "TURRET",
-  vengeful_krunch: "KRUNCH",
-  lulon_lurk: "LURK",
-  runescape_slam: "SLAM",
-  nuclear_option: "NUKE",
-});
-
-export function specialWord(sigId: string | undefined, headbutt = false): string {
-  if (headbutt) return "HEADBUTT";
-  return (sigId && SPECIAL_WORD[sigId]) || "SPECIAL";
-}
-
-/** How full SPECIAL's cost fill is (0..1): Krezz over the special's cost (a free special is always full). */
-export function specialFill(krezz: number, cost: number): number {
-  if (cost <= 0) return 1;
-  return Math.max(0, Math.min(1, krezz / cost));
-}
-
 /** First fights: the one-word names inside the combat icons go after this many rooms fought on a phone (S10). */
 export const TEACH_ROOMS = 3;
 
@@ -194,20 +174,6 @@ export const TEACH_ROOMS = 3;
 // pause) and anything else only while it can be used right now. Nothing is drawn dim "for later": an ability that
 // can't go takes no space, and pops in (pulsing the first times) the moment it can.
 
-/** What the special really costs this lad (the game takes the same discounts off: Player.trySpecial). */
-export function specialCost(base: number, who: string, flags: Record<string, unknown>, headbutt = false): number {
-  if (headbutt) return 0;
-  let c = base;
-  if (who === "KREBLIS" && flags.pq_done_pq_kreblis) c -= 10;
-  if (who === "MIKEY" && flags.pq_done_pq_mikey) c -= 15;
-  return Math.max(0, c);
-}
-
-/** SPECIAL is on screen only while it would go: enough Krezz, and no decree against it right now. */
-export function specialWanted(krezz: number, cost: number, banned: boolean): boolean {
-  return !banned && specialFill(krezz, cost) >= 1;
-}
-
 // ------------------------------------------------------------------ SPECIAL's feedback (s4b)
 //
 // The user tapped NUKE (Mikey's Nuclear Option, 40 Krezz, 7 s cooldown) and "nothing happened"; they also didn't know
@@ -215,12 +181,6 @@ export function specialWanted(krezz: number, cost: number, banned: boolean): boo
 // shows what is going on: a sweep filling round SPECIAL while it recharges (the button stays up for it), a short
 // floating word when it is tapped and can't go, and the first time a lad's special appears on this phone, a toast
 // saying what it does.
-
-/** How much of the special's recharge is still to go (0..1; 0 when it's ready). `cdUntil` is the Player's specialCd. */
-export function specialCooling(now: number, cdUntil: number, cooldown: number): number {
-  if (!(cooldown > 0) || !(cdUntil > now)) return 0;
-  return Math.min(1, (cdUntil - now) / cooldown);
-}
 
 /**
  * SPECIAL is on screen while it would go (specialWanted), and also while it recharges after being used, so the sweep

@@ -448,7 +448,7 @@ export class MenuScene extends Phaser.Scene {
           toggle("CRT effect (KrelTV)", () => set.crt, () => (set.crt = !set.crt));
           toggle("Gore (blood & dismemberment)", () => set.gore !== false, () => (set.gore = set.gore === false));
           // (off takes effect at once in the room you're in; on, from the next room)
-          toggle("Dungeon lighting", () => set.lighting !== false, () => {
+          toggle("Shadows & glow", () => set.lighting !== false, () => {
             set.lighting = set.lighting === false;
             (this.scene.get("Dungeon") as unknown as { sheenShow?: (on: boolean) => void } | null)?.sheenShow?.(set.lighting !== false);
           });

@@ -261,7 +261,7 @@ export interface Settings {
   voiceSpeedV?: number;
   /** Gore mode: blood and dismemberment (default on). */
   gore?: boolean;
-  /** Dungeon lighting and glow (gfx/sheen.ts). On unless switched off. */
+  /** Shadows and glow in dungeon rooms (gfx/sheen.ts). On unless switched off. (Named for the lighting it used to be.) */
   lighting?: boolean;
   /** Custom key bindings (action id -> Phaser key names). Missing actions use the defaults. */
   keys?: Record<string, string[]>;

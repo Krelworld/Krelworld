@@ -2,7 +2,7 @@ import { restockGuns } from "../systems/armoury";
 import { shinyPickup, trailPropScale } from "../gfx/shiny";
 import { isTouchDevice } from "../ui/TouchControls";
 import { keysFor, prettyKey } from "../systems/keybinds";
-import { attachSheen, noteFloor, sheenFor } from "../gfx/sheen";
+import { attachSheen, noteFloor, sheenOn } from "../gfx/sheen";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
 import Phaser from "phaser";
@@ -470,9 +470,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.cameras.main.setBounds(0, 0, r.w, r.h);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     this.cameras.main.setDeadzone(80, 60);
-    // lighting and glow (gfx/sheen.ts): every top-down room, unless it's switched off in SETTINGS
-    const sheenTheme = this.side ? undefined : sheenFor(r.theme);
-    if (sheenTheme) attachSheen(this, sheenTheme);
+    // shadows and glow (gfx/sheen.ts): every top-down room, unless they're switched off in SETTINGS
+    if (!this.side && sheenOn()) attachSheen(this);
     this.prompt = this.add.text(0, 0, "", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(900).setVisible(false);
 
     if (!this.scene.isActive("UI")) this.scene.launch("UI", { mode: "dungeon" });

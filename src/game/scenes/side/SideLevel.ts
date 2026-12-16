@@ -5,6 +5,7 @@ import { synth } from "../../audio/Synth";
 import { isMobile } from "../../mobile/flag";
 import { phoneHooks } from "../../mobile/boot";
 import { sideFloor, sideFloorKey, sidePlatform } from "../../gfx/sideFloor";
+import { crusherRig, fleshStalk, pitFill, slamFx, SteamJet } from "../../gfx/sideMachines";
 
 /**
  * Platforming extras for side-scrolling rooms: pits in the floor, moving platforms, crushers, steam vents,
@@ -24,8 +25,8 @@ export interface SideHost extends Phaser.Scene {
 }
 
 type Mover = { rect: Phaser.GameObjects.Rectangle; deco: Phaser.GameObjects.GameObject[]; bx: number; by: number; dx: number; dy: number; period: number; lastX: number; lastY: number };
-type Crusher = { x: number; w: number; period: number; offset: number; block: Phaser.GameObjects.Container; shadow: Phaser.GameObjects.Ellipse; state: string; hitAt: number };
-type Vent = { x: number; period: number; offset: number; puff: Phaser.GameObjects.Rectangle; nextTick: number };
+type Crusher = { x: number; w: number; period: number; offset: number; block: Phaser.GameObjects.Container; shadow: Phaser.GameObjects.Ellipse; state: string; hitAt: number; fxAt: number; dust: boolean };
+type Vent = { x: number; period: number; offset: number; jet: SteamJet; nextTick: number };
 type Belt = { x0: number; x1: number; dir: number; strip: Phaser.GameObjects.TileSprite };
 
 export class SideLevel {
@@ -90,9 +91,8 @@ export class SideLevel {
       // what's in the holes
       const col = r.pitColor ?? 0x5b3416;
       for (const [a, b] of this.gaps) {
-        const pit = sc.add.rectangle(a, gy + 18, b - a, r.h - gy, col).setOrigin(0).setDepth(1);
-        const sheen = sc.add.rectangle(a, gy + 18, b - a, 6, 0xffffff, 0.25).setOrigin(0).setDepth(1);
-        sc.tweens.add({ targets: [pit, sheen], y: "+=6", yoyo: true, repeat: -1, duration: 700, ease: "Sine.inOut" });
+        // a body that darkens with depth, a rolling surface, bubbles (gfx/sideMachines.ts)
+        sc.tweens.add({ targets: pitFill(sc, a, b, gy + 18, r.h - gy, col), y: "+=6", yoyo: true, repeat: -1, duration: 700, ease: "Sine.inOut" });
         if (r.pitName) sc.add.text((a + b) / 2, gy + 40, r.pitName, { fontFamily: "sans-serif", fontSize: "11px", color: "#ffffff", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5).setDepth(2).setAlpha(0.85);
       }
     }
@@ -125,11 +125,15 @@ export class SideLevel {
       if (hz.kind === "crusher") {
         const w = hz.w ?? 120;
         const block = sc.add.container(x, 70).setDepth(8);
-        block.add(sc.add.rectangle(0, -200, 16, 400, 0x52525b).setStrokeStyle(2, 0x111827));
         const art = r.crusherArt && sc.textures.exists(r.crusherArt) ? r.crusherArt : "side_crusher";
+        // the press: a steel rod sliding in a housing bolted to the ceiling; a squeeze of its own (the colon's) hangs
+        // from a rope of muscle (gfx/sideMachines.ts). With no press art at all, the plain stalk.
+        const press = art === "side_crusher" && sc.textures.exists("side_crusher");
+        if (press) crusherRig(sc, block, x, 470);
+        else if (art !== "side_crusher") block.add(fleshStalk(sc, 470));
+        else block.add(sc.add.rectangle(0, -200, 16, 400, 0x52525b).setStrokeStyle(2, 0x111827));
         if (art !== "side_crusher") {
           // a squeeze of its own (the colon: a throbbing fist of muscle on a fleshy stalk)
-          (block.list[0] as Phaser.GameObjects.Rectangle).setFillStyle(0x9f1239).setStrokeStyle(4, 0x4c0519);
           const head = sc.add.sprite(0, 34, art, 0).setOrigin(0.5, 1);
           head.setScale(w / head.width);
           const n = sc.textures.get(art).frameTotal - 1;
@@ -154,14 +158,15 @@ export class SideLevel {
           block.add(sc.add.text(0, -6, r.crusherLabel ?? "PRESS", { fontFamily: "Impact, sans-serif", fontSize: "14px", color: "#fff" }).setOrigin(0.5));
         }
         const shadow = sc.add.ellipse(x, gy - 2, w, 12, 0x000000, 0).setDepth(3);
-        this.crushers.push({ x, w, period: hz.period ?? 2600, offset: hz.offset ?? Math.random() * 2000, block, shadow, state: "up", hitAt: 0 });
+        this.crushers.push({ x, w, period: hz.period ?? 2600, offset: hz.offset ?? Math.random() * 2000, block, shadow, state: "up", hitAt: 0, fxAt: 0, dust: press });
       } else if (hz.kind === "steam") {
-        const puff = sc.add.rectangle(x, gy, 54, 280, 0xe5e7eb, 0).setOrigin(0.5, 1).setDepth(7);
+        // the steam itself: wisps while it warns, a column of puffs while it blasts (gfx/sideMachines.ts)
+        const jet = new SteamJet(sc, x, gy, 280, 7);
         // a PixelLab vent box sunk into the floor (only its grille shows above the ground strip), or a drawn grate
         if (r.ventArt && sc.textures.exists(r.ventArt)) sc.add.image(x, gy + 10, r.ventArt).setOrigin(0.5, 1).setScale(1.4).setDepth(3);
         else if (sc.textures.exists("side_vent")) sc.add.image(x, gy + 22, "side_vent").setOrigin(0.5, 1).setScale(1.3).setDepth(1.5);
         else sc.add.rectangle(x, gy - 4, 70, 10, 0x374151).setDepth(6).setStrokeStyle(2, 0x111827);
-        this.vents.push({ x, period: hz.period ?? 3000, offset: hz.offset ?? Math.random() * 2000, puff, nextTick: 0 });
+        this.vents.push({ x, period: hz.period ?? 3000, offset: hz.offset ?? Math.random() * 2000, jet, nextTick: 0 });
       } else if (hz.kind === "conveyor") {
         const w = hz.w ?? 300;
         const strip = sc.add.tileSprite(x, gy - 6, w, 12, "tile_industrial").setOrigin(0, 0.5).setDepth(4).setTint(0x9ca3af);
@@ -296,6 +301,10 @@ export class SideLevel {
         sc.cameras.main.shake(150, 0.012);
       }
       if (t < 30) synth.play("hit");
+      if (c.dust && t < 120 && now > c.fxAt) {
+        c.fxAt = now + c.period * 0.5;
+        slamFx(sc, c.x, gy, c.w);
+      }
     }
     // steam vents: puff, then BLAST
     for (const v of this.vents) {
@@ -303,13 +312,13 @@ export class SideLevel {
       const blastAt = v.period - 1100;
       const warnAt = blastAt - 700;
       if (t >= blastAt) {
-        v.puff.setFillStyle(this.room.ventColor ?? 0xf1f5f9, 0.75).setScale(1, 1);
+        v.jet.set("blast", now, this.room.ventColor ?? 0xf1f5f9);
         if (Math.abs(p.x - v.x) < 30 * (isMobile() ? (phoneHooks()?.hazardScale?.() ?? 1) : 1) && p.y > gy - 280 && now > v.nextTick) {
           v.nextTick = now + 380;
           sc.damagePlayer(9, { x: v.x, y: gy }, { unblockable: true, label: `-9 (${this.room.ventLabel ?? "STEAM"})` });
         }
-      } else if (t >= warnAt) v.puff.setFillStyle(this.room.ventColor ?? 0xf1f5f9, 0.25).setScale(0.6, 0.2);
-      else v.puff.setFillStyle(0xffffff, 0);
+      } else if (t >= warnAt) v.jet.set("warn", now, this.room.ventColor ?? 0xf1f5f9);
+      else v.jet.set("off", now, 0xffffff);
     }
     // hazards don't care who they hit
     for (const c of this.crushers) {

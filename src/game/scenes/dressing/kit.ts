@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { G } from "../../G";
 import { synth } from "../../audio/Synth";
 import * as Juice from "../../gfx/Juice";
+import { tubeTex } from "../../gfx/roomFloor";
 import { FONT } from "../../ui/theme";
 import type { RoomDef } from "../../../data/dungeons";
 import { puff, softLight } from "./floors";
@@ -177,13 +178,19 @@ export class Kit {
     // the floor: the tile and everything flat on it that doesn't move (decals, rugs, mats, contact shadows, steady
     // light pools) become one picture, so the floor costs one layer however much is drawn on it
     const list = this.sc.children.list as Drawable[];
-    const floor = list.find((o) => o instanceof Phaser.GameObjects.TileSprite && o.depth === 0) as Phaser.GameObjects.TileSprite | undefined;
+    // (the floor is the room's tile, or the painting laid in its place: gfx/roomFloor.ts)
+    const floor = list.find((o) => o.depth === 0 && (o instanceof Phaser.GameObjects.TileSprite || (o instanceof Phaser.GameObjects.Image && o.getData("paintedFloor")))) as
+      | Phaser.GameObjects.TileSprite
+      | Phaser.GameObjects.Image
+      | undefined;
     const flat = list.filter((o) => !this.preexisting.has(o) && o.depth > 0 && o.depth <= DEPTH.light + 0.01 && still(o)).sort((a, b) => a.depth - b.depth);
     if (floor && flat.length) {
+      // a tile still waiting for its painting stays out of the picture, so the painting can take its place under it
+      const waiting = !!floor.getData("floorPending");
       const rt = this.sc.add.renderTexture(0, 0, this.r.w, this.r.h).setOrigin(0).setDepth(0);
-      rt.draw(floor);
+      if (!waiting) rt.draw(floor);
       for (const o of flat) rt.draw(o);
-      for (const o of [floor, ...flat]) o.destroy();
+      for (const o of waiting ? flat : [floor, ...flat]) o.destroy();
     }
     // the back wall's posters and boards: one strip
     const wall = this.bakeWall.filter((g) => still(g as unknown as Drawable) && g.blendMode === Phaser.BlendModes.NORMAL);
@@ -251,7 +258,8 @@ export class Kit {
     for (const y of ys)
       for (const x of xs) {
         const pool = this.light(x, y, 150, color, alpha);
-        const tube = this.sc.add.rectangle(x, y - 40, 70, 5, 0xffffff, 0.55).setDepth(DEPTH.overhead).setBlendMode(Phaser.BlendModes.ADD);
+        // the tube in its fitting (gfx/roomFloor.ts), where it used to be a plain white bar
+        const tube = this.sc.add.image(x, y - 40, tubeTex(this.sc)).setDepth(DEPTH.overhead).setAlpha(0.92);
         if (i++ % 4 === dodgy) this.buzz([pool, tube], alpha);
       }
   }
@@ -263,7 +271,8 @@ export class Kit {
       // the colour cast goes on the floor and walls (a tint is free; a full-screen multiply isn't, on a software renderer)
       const mix = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(0xffffff), Phaser.Display.Color.ValueToColor(cast.color), 1, Math.min(1, cast.alpha * 2));
       const tint = Phaser.Display.Color.GetColor(mix.r, mix.g, mix.b);
-      for (const o of this.sc.children.list) if (o instanceof Phaser.GameObjects.TileSprite && o.depth <= 1 && !o.isTinted) o.setTint(tint);
+      for (const o of this.sc.children.list)
+        if (((o instanceof Phaser.GameObjects.TileSprite && o.depth <= 1) || (o instanceof Phaser.GameObjects.Image && o.getData("paintedFloor"))) && !o.isTinted) o.setTint(tint);
     }
     return v;
   }

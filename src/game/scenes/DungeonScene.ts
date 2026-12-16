@@ -3,6 +3,7 @@ import { shinyPickup, trailPropScale } from "../gfx/shiny";
 import { isTouchDevice } from "../ui/TouchControls";
 import { keysFor, prettyKey } from "../systems/keybinds";
 import { attachSheen, noteFloor, sheenOn } from "../gfx/sheen";
+import { paintFloor, roomShade } from "../gfx/roomFloor";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
 import Phaser from "phaser";
@@ -796,6 +797,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     else if (fallbackTint !== undefined) floor.setTint(fallbackTint);
     if (dressing?.floorScale) floor.setTileScale(dressing.floorScale);
     noteFloor(this, floor);
+    const tileTinted = floor.isTinted;
     const wallCol = { school: 0x6b5b4b, mansion: 0x3b2a1a, lounge: 0xd9ccae, network: 0x0b1530, industrial: 0x1f2937, temple: 0x4a3a2a, prison: 0x111827, wiki: 0xa2a9b1, colon: 0x7a1f3a, mind: 0xb0246b, citadel: 0x140c1c }[r.theme];
     const g = this.add.graphics().setDepth(1);
     g.fillStyle(wallCol, 1);
@@ -820,6 +822,20 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         this.add.tileSprite(x, y, w, h, wallKey).setOrigin(0).setDepth(1).setTint(dressing?.wallTint ?? 0x8a7f9a).setTileScale(0.5);
       this.add.rectangle(0, 56, r.w, 6, 0x000000, 0.35).setOrigin(0).setDepth(1);
     }
+    // shade where the floor meets the walls
+    roomShade(this, r.w, r.h);
+    // a floor painted for this room, where there is one, takes the tiled floor's place (gfx/roomFloor.ts)
+    const waiting = paintFloor(this, this.dungeon.id, this.roomIdx, r.w, r.h, (img, late) => {
+      if (!floor.active) return img.destroy();
+      // (a colour cast the room's dressing put on the tiles carries over; a tint meant for the tile itself doesn't)
+      if (!tileTinted && floor.isTinted) img.setTint(floor.tintTopLeft);
+      // (arriving late, it goes under the picture the dressing made of everything lying on the floor)
+      if (late) img.setDepth(-0.01);
+      floor.destroy();
+      noteFloor(this, img as unknown as Phaser.GameObjects.TileSprite);
+    });
+    // (the dressing leaves a tile that's waiting for its painting out of its floor picture: dressing/kit.ts finish)
+    if (waiting) floor.setData("floorPending", true);
     this.obstacles = this.physics.add.staticGroup();
     this.decorate(r);
     if (r.theme === "mind") this.mindscape(r);

@@ -3,8 +3,9 @@ import Phaser from "phaser";
 /**
  * TOWN DEPTH: makes Krelford read as a place with height, without redrawing any of it.
  *
- *  - roads sit below the grass: a kerb along every edge (its top, its face on the far side, the shadow it throws on
- *    the tarmac), a dashed line down the middle of the long ones; the plaza is a raised slab
+ *  - roads sit below the grass, and aren't ruled lines: each has a wandering edge with a kerb of separate stones (their
+ *    tops, their faces on the far side, the shadow they throw on the tarmac), repairs, cracks and a worn white line;
+ *    the plaza is a raised slab
  *  - everything standing throws a shadow the same way (the sun's low in the west): buildings as blocks, street
  *    furniture and trees as sheared silhouettes
  *  - whatever is drawn in front of the lad (he's walked behind a building or a tree) goes see-through while he's there
@@ -22,6 +23,8 @@ export interface TownDepthOpts {
   roads: Rect[];
   /** The paved square (higher than the ground around it). */
   plaza: Rect;
+  /** How big the town is. */
+  world: [w: number, h: number];
   /** The buildings' pictures, by id. */
   buildings: Record<string, Phaser.GameObjects.Image>;
   /** The lad (or whoever is being walked about). */
@@ -60,48 +63,289 @@ function runs(from: number, to: number, keep: (t: number) => boolean, step = 4):
   return out;
 }
 
-function drawGround(sc: Phaser.Scene, o: TownDepthOpts) {
-  const g = sc.add.graphics().setDepth(0.5);
-  const paved = (x: number, y: number) => inRect(o.plaza, x, y) || o.roads.some((r) => inRect(r, x, y));
-  const TOP = 0xcdc3e2; // the kerbstone's top
-  const FACE = 0x7d7396; // its face (seen on the far side of a road, where it looks at us)
-  const DARK = 0x150b2b;
-  for (const r of o.roads) {
-    const [x, y, w, h] = r;
-    // far side (north): top, then face, then its shadow on the tarmac
-    for (const [a, b] of runs(x, x + w, (t) => !paved(t, y - 4))) {
-      g.fillStyle(TOP, 0.9).fillRect(a, y - 3, b - a, 3);
-      g.fillStyle(FACE, 0.95).fillRect(a, y, b - a, 3);
-      g.fillStyle(DARK, 0.28).fillRect(a, y + 3, b - a, 3);
-    }
-    // near side (south): just its top, with a dark line where it meets the grass
-    for (const [a, b] of runs(x, x + w, (t) => !paved(t, y + h + 4))) {
-      g.fillStyle(TOP, 0.9).fillRect(a, y + h, b - a, 3);
-      g.fillStyle(DARK, 0.3).fillRect(a, y + h + 3, b - a, 1);
-    }
-    // west side: top, and the shadow it throws east across the tarmac
-    for (const [a, b] of runs(y, y + h, (t) => !paved(x - 4, t))) {
-      g.fillStyle(TOP, 0.9).fillRect(x - 3, a, 3, b - a);
-      g.fillStyle(DARK, 0.28).fillRect(x, a, 3, b - a);
-    }
-    // east side: top, lit
-    for (const [a, b] of runs(y, y + h, (t) => !paved(x + w + 4, t))) {
-      g.fillStyle(TOP, 0.9).fillRect(x + w, a, 3, b - a);
-      g.fillStyle(DARK, 0.3).fillRect(x + w + 3, a, 1, b - a);
-    }
-    // a dashed line down the middle of a long road (not through a junction or the square)
-    const long = Math.max(w, h);
-    const wide = Math.min(w, h);
-    if (long < 420 || wide < 60) continue;
-    const others = o.roads.filter((q) => q !== r);
-    const clear = (px: number, py: number) => !inRect(o.plaza, px, py) && !others.some((q) => inRect([q[0] - 12, q[1] - 12, q[2] + 24, q[3] + 24], px, py));
-    g.fillStyle(0xe9e0f7, 0.3);
-    if (w > h) {
-      for (let px = x + 20; px < x + w - 20; px += 38) if (clear(px, y + h / 2) && clear(px + 16, y + h / 2)) g.fillRect(px, Math.round(y + h / 2) - 1, 16, 3);
-    } else {
-      for (let py = y + 20; py < y + h - 20; py += 38) if (clear(x + w / 2, py) && clear(x + w / 2, py + 16)) g.fillRect(Math.round(x + w / 2) - 1, py, 3, 16);
+// Everything below is worked out from where a pixel is, never from Math.random: the town must come out the same
+// every time, and nothing here may use up the game's dice.
+const hash2 = (x: number, y: number) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+/** Smooth noise, -1..1. */
+const vnoise = (x: number, y: number) => {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const fx = x - xi;
+  const fy = y - yi;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const a = hash2(xi, yi);
+  const b = hash2(xi + 1, yi);
+  const c = hash2(xi, yi + 1);
+  const d = hash2(xi + 1, yi + 1);
+  return (a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy) * 2 - 1;
+};
+const mulberry = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+interface Pixels { w: number; h: number; d: Uint8ClampedArray }
+function pixelsOf(sc: Phaser.Scene, key: string): Pixels | null {
+  if (!sc.textures.exists(key)) return null;
+  const src = sc.textures.get(key).getSourceImage() as HTMLImageElement;
+  const c = document.createElement("canvas");
+  c.width = src.width;
+  c.height = src.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(src, 0, 0);
+  try {
+    return { w: c.width, h: c.height, d: ctx.getImageData(0, 0, c.width, c.height).data };
+  } catch {
+    return null;
+  }
+}
+
+/** A box blur, across then down, `src` into `dst` (and back into `src` as scratch). */
+function boxBlur(src: Float32Array, dst: Float32Array, w: number, h: number, r: number) {
+  const n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = 0;
+    for (let x = -r; x <= r; x++) sum += src[row + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) {
+      dst[row + x] = sum / n;
+      sum += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
     }
   }
+  for (let x = 0; x < w; x++) {
+    let sum = 0;
+    for (let y = -r; y <= r; y++) sum += dst[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = 0; y < h; y++) {
+      src[y * w + x] = sum / n;
+      sum += dst[Math.min(h - 1, y + r + 1) * w + x] - dst[Math.max(0, y - r) * w + x];
+    }
+  }
+}
+
+const ROUND = 14; // how round a road's corners are
+const BAND = 18; // how far outside a road its picture reaches
+const KERB = 3; // a kerbstone's width
+const STONE = 14; // and its length
+
+/**
+ * One picture per road, laid over the flat tarmac: its edge wanders a pixel or two either way and rounds its corners
+ * (grass painted back over the tarmac where it's eaten in, tarmac over the grass where it's spread), with a kerb of
+ * separate stones along it - some sunk, some mossy - grime in the gutter, a few repairs and cracks, and what's left
+ * of the white line. Made once and kept: the roads never move.
+ */
+function roadPictures(sc: Phaser.Scene, o: TownDepthOpts): boolean {
+  const grass = pixelsOf(sc, "tile_grass");
+  const tar = pixelsOf(sc, "tile_road");
+  if (!grass || !tar) return false;
+  const [WW, WH] = o.world;
+  const keyOf = (n: number) => `town:road${n}`;
+  const place = (n: number, x: number, y: number) => sc.add.image(x, y, keyOf(n)).setOrigin(0).setDepth(0.5);
+  const boxOf = (r: Rect) => {
+    const x0 = Math.max(0, r[0] - BAND);
+    const y0 = Math.max(0, r[1] - BAND);
+    return { x0, y0, w: Math.min(WW, r[0] + r[2] + BAND) - x0, h: Math.min(WH, r[1] + r[3] + BAND) - y0 };
+  };
+  if (o.roads.every((_, n) => sc.textures.exists(keyOf(n)))) {
+    o.roads.forEach((r, n) => place(n, boxOf(r).x0, boxOf(r).y0));
+    return true;
+  }
+  // (off the edge of the world the road just carries on)
+  const paved = (x: number, y: number) => {
+    x = Math.min(WW - 1, Math.max(0, x));
+    y = Math.min(WH - 1, Math.max(0, y));
+    return inRect(o.plaza, x, y) || o.roads.some((r) => inRect(r, x, y));
+  };
+  const gap = (r: Rect, x: number, y: number) => Math.hypot(Math.max(r[0] - x, 0, x - (r[0] + r[2] - 1)), Math.max(r[1] - y, 0, y - (r[1] + r[3] - 1)));
+  // who has already drawn on a pixel (roads cross)
+  const owner = new Uint8Array(WW * WH);
+  const M = 2 * ROUND;
+  const SPAN = 2 * ROUND + 1;
+
+  o.roads.forEach((r, n) => {
+    const { x0, y0, w, h } = boxOf(r);
+    const key = keyOf(n);
+    if (sc.textures.exists(key)) sc.textures.remove(key);
+    const tex = sc.textures.createCanvas(key, w, h);
+    if (!tex) return;
+    const img = tex.context.createImageData(w, h);
+    const px = img.data;
+    const me = n + 1;
+    /** Paint a colour over what's there. */
+    const over = (x: number, y: number, c: number, a: number) => {
+      if (x < x0 || y < y0 || x >= x0 + w || y >= y0 + h || a <= 0) return;
+      const at = x + y * WW;
+      if (owner[at] && owner[at] !== me) return;
+      owner[at] = me;
+      const k = ((y - y0) * w + (x - x0)) * 4;
+      const a0 = px[k + 3] / 255;
+      const out = a + a0 * (1 - a);
+      px[k] = (((c >> 16) & 255) * a + px[k] * a0 * (1 - a)) / out;
+      px[k + 1] = (((c >> 8) & 255) * a + px[k + 1] * a0 * (1 - a)) / out;
+      px[k + 2] = ((c & 255) * a + px[k + 2] * a0 * (1 - a)) / out;
+      px[k + 3] = out * 255;
+    };
+    const tile = (t: Pixels, x: number, y: number) => {
+      const k = ((((y % t.h) + t.h) % t.h) * t.w + (((x % t.w) + t.w) % t.w)) * 4;
+      return (t.d[k] << 16) | (t.d[k + 1] << 8) | t.d[k + 2];
+    };
+    const shade = (c: number, f: number) => (Math.min(255, ((c >> 16) & 255) * f) << 16) | (Math.min(255, ((c >> 8) & 255) * f) << 8) | Math.min(255, (c & 255) * f);
+    const mix = (c: number, d: number, t: number) =>
+      ((((c >> 16) & 255) * (1 - t) + ((d >> 16) & 255) * t) << 16) | ((((c >> 8) & 255) * (1 - t) + ((d >> 8) & 255) * t) << 8) | ((c & 255) * (1 - t) + (d & 255) * t);
+
+    // how much paving is round each pixel: 1 well inside a road, 0 well out on the grass, and the half-way line is
+    // the road's edge with its corners rounded
+    const mw = w + 2 * M;
+    const mh = h + 2 * M;
+    const F = new Float32Array(mw * mh);
+    const tmp = new Float32Array(mw * mh);
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) F[j * mw + i] = paved(x0 + i - M, y0 + j - M) ? 1 : 0;
+    boxBlur(F, tmp, mw, mh, ROUND);
+    boxBlur(F, tmp, mw, mh, ROUND);
+
+    const TOP = 0xb4aac8;
+    const TOP_LIT = 0xcbc2de;
+    const FACE = 0x74698f;
+    const DARK = 0x150b2b;
+    const DIRT = 0x1d2a1c;
+    const MOSS = 0x6c9858;
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const at = (j + M) * mw + i + M;
+        const f = F[at];
+        if (f < 0.002 || f > 0.998) continue;
+        const x = x0 + i;
+        const y = y0 + j;
+        if (inRect(o.plaza, x, y)) continue;
+        // the square has its own edge: leave whatever is nearer to it than to a road
+        let near = 1e9;
+        for (const q of o.roads) near = Math.min(near, gap(q, x, y));
+        if (gap(o.plaza, x, y) < near) continue;
+        let gx = F[at + 1] - F[at - 1];
+        let gy = F[at + mw] - F[at - mw];
+        const gl = Math.hypot(gx, gy) || 1;
+        gx /= gl;
+        gy /= gl;
+        // how far inside the road's edge, in pixels (the blur's ramp, undone), then pushed about
+        const t = 1 - Math.sqrt(Math.max(0, 1 - 2 * Math.abs(f - 0.5)));
+        const d = (f < 0.5 ? -t : t) * SPAN + 1.8 * vnoise(x / 130, y / 130) + 1.1 * vnoise(x / 41 + 20, y / 41 + 20) + 0.7 * vnoise(x / 11 + 50, y / 11 + 50);
+        const wasRoad = paved(x, y);
+        // which kerbstone this is, counting along the edge
+        const along = Math.abs(gx) > Math.abs(gy) ? y : x;
+        const side = Math.abs(gx) > Math.abs(gy) ? (gx > 0 ? 1 : 2) : gy > 0 ? 3 : 4;
+        const stone = Math.floor(along / STONE);
+        const seed = n * 8 + side;
+        const joint = ((along % STONE) + STONE) % STONE === Math.floor(hash2(stone, seed) * 3);
+        const sunk = hash2(stone, seed + 97) < 0.07;
+        const mossy = hash2(stone, seed + 211) < 0.1;
+        const grain = 0.94 + 0.12 * hash2(stone * 7 + 3, seed) + 0.05 * (hash2(x, y) - 0.5);
+        if (d >= 0) {
+          // tarmac
+          if (!wasRoad) over(x, y, tile(tar, x - r[0], y - r[1]), 1);
+          const face = gy > 0.45 ? 2.6 * gy : 0;
+          if (d < face) over(x, y, shade(joint ? 0x5d5378 : FACE, sunk ? grain * 0.8 : grain), 1);
+          else if (gy > 0.45 && d < face + 3.5) over(x, y, DARK, 0.32 * (1 - (d - face) / 3.5));
+          else if (gx > 0.45 && d < 4) over(x, y, DARK, 0.28 * (1 - d / 4));
+          // grime in the gutter
+          if (d >= face && d < 11) over(x, y, DARK, 0.15 * (1 - d / 11) * (0.5 + 0.5 * vnoise(x / 9, y / 9 + 9)));
+        } else if (d >= -KERB && !(sunk && d < -1.6)) {
+          // the kerbstone's top
+          let c = d < -KERB + 1 && (gy > 0.45 || gx > 0.45) ? TOP_LIT : TOP;
+          if (joint) c = 0x8d83a6;
+          if (mossy && hash2(x + 31, y) < 0.55) c = mix(c, MOSS, 0.55);
+          over(x, y, shade(c, sunk ? grain * 0.78 : grain), 1);
+        } else {
+          // grass, worn to dirt against the kerb
+          if (wasRoad) over(x, y, tile(grass, x, y), 1);
+          const e = -KERB - d;
+          if (e < 1 && (gy < -0.45 || gx < -0.45)) over(x, y, DARK, 0.3);
+          else if (e < 4.5) over(x, y, DIRT, 0.26 * (1 - e / 4.5) * (0.45 + 0.55 * hash2(x, y + 77)));
+        }
+      }
+    }
+
+    // ---- the surface: only ever well inside this road, and never on the square
+    const inside = (x: number, y: number) => inRect(r, x, y) && !inRect(o.plaza, x, y) && F[(y - y0 + M) * mw + x - x0 + M] > 0.998;
+    const flat = r[2] >= r[3];
+    const long = flat ? r[2] : r[3];
+    const wide = flat ? r[3] : r[2];
+    const rnd = mulberry(7001 + n * 131);
+    // patched tarmac
+    for (let k = 0, count = Math.floor(long / 210); k < count; k++) {
+      const pl = Math.round(26 + rnd() * 46);
+      const pw = Math.round(13 + rnd() * Math.min(22, wide * 0.3));
+      const al = Math.round((k + 0.15 + rnd() * 0.7) * (long / count) - pl / 2);
+      const ac = Math.round(8 + rnd() * Math.max(1, wide - pw - 16));
+      const pale = rnd() < 0.3;
+      const a = pale ? 0.07 : 0.1 + rnd() * 0.08;
+      for (let v = 0; v < pw; v++) {
+        for (let u = 0; u < pl; u++) {
+          const x = r[0] + (flat ? al + u : ac + v);
+          const y = r[1] + (flat ? ac + v : al + u);
+          if (!inside(x, y)) continue;
+          const e = Math.min(u, pl - 1 - u, v, pw - 1 - v) + 1.7 * vnoise(x / 6, y / 6 + n);
+          if (e < 0.4) continue;
+          if (e < 1.5) over(x, y, DARK, pale ? 0.12 : a + 0.13);
+          else over(x, y, pale ? 0xc4b9ea : DARK, a * (0.85 + 0.3 * hash2(x, y + 5)));
+        }
+      }
+    }
+    // cracks
+    for (let k = 0, count = Math.floor(long / 260); k < count; k++) {
+      let cx = (k + rnd()) * (long / count);
+      let cy = 6 + rnd() * (wide - 12);
+      let dir = rnd() * Math.PI * 2;
+      for (let step = 0, len = 16 + rnd() * 40; step < len; step++) {
+        const x = Math.round(r[0] + (flat ? cx : cy));
+        const y = Math.round(r[1] + (flat ? cy : cx));
+        if (inside(x, y)) over(x, y, DARK, 0.3 + 0.2 * rnd());
+        dir += (rnd() - 0.5) * 1.1;
+        cx += Math.cos(dir);
+        cy += Math.sin(dir) * 0.8;
+      }
+    }
+    // what's left of the white line (long roads only; not through a junction or the square)
+    if (long >= 420 && wide >= 60) {
+      const others = o.roads.filter((q) => q !== r);
+      const clear = (x: number, y: number) => !inRect(o.plaza, x, y) && !others.some((q) => inRect([q[0] - 12, q[1] - 12, q[2] + 24, q[3] + 24], x, y));
+      const PAINT = 0xe6ddf5;
+      for (let s = 20, k = 0; s < long - 36; s += 38, k++) {
+        const len = 13 + Math.floor(hash2(k, n + 400) * 7);
+        const wear = hash2(k, n + 500);
+        const gone = hash2(k, n + 600) < 0.14;
+        const ends = (u: number) => (flat ? clear(r[0] + s + u, r[1] + wide / 2) : clear(r[0] + wide / 2, r[1] + s + u));
+        if (!ends(0) || !ends(len)) continue;
+        for (let u = 0; u < len; u++) {
+          const mid = Math.round(wide / 2 + 1.3 * vnoise((s + u) / 80, n + 0.5));
+          for (let v = -1; v <= 1; v++) {
+            const x = r[0] + (flat ? s + u : mid + v);
+            const y = r[1] + (flat ? mid + v : s + u);
+            let keep = gone ? 0.3 : 0.93 - 0.3 * (1 - wear);
+            if (u < 2 || u >= len - 2) keep -= 0.35;
+            if (v !== 0) keep -= 0.14;
+            if (hash2(x, y + 900) < keep && inside(x, y)) over(x, y, PAINT, (0.3 + 0.22 * wear) * (0.8 + 0.4 * hash2(x + 3, y)));
+          }
+        }
+      }
+    }
+    tex.context.putImageData(img, 0, 0);
+    tex.refresh();
+    place(n, x0, y0);
+  });
+  return true;
+}
+
+function drawGround(sc: Phaser.Scene, o: TownDepthOpts) {
+  roadPictures(sc, o);
+  const g = sc.add.graphics().setDepth(0.5);
+  const DARK = 0x150b2b;
   // the square: a slab a step up from everything round it
   const [px, py, pw, ph] = o.plaza;
   const road = (x: number, y: number) => o.roads.some((r) => inRect(r, x, y));

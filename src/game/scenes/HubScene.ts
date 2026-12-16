@@ -992,7 +992,7 @@ export class HubScene extends Phaser.Scene {
     // chimney smoke, birds, flags, and a town that changes with the story (graffiti, the Krunchers' mess, the memorial, the party)
     if (this.hd) townLife(this, BUILDINGS, { ruined: this.ruined, night: this.storyNight(), mourning: this.mourning() });
     // kerbs, shadows that all fall the same way, and buildings you can see through when you're behind them
-    if (this.hd && !this.ruined) townDepth(this, { roads: ROADS, plaza: PLAZA, buildings: this.bImg, avatar: () => this.av });
+    if (this.hd && !this.ruined) townDepth(this, { roads: ROADS, plaza: PLAZA, world: [WORLD_W, WORLD_H], buildings: this.bImg, avatar: () => this.av });
     // world edge text
     this.add.text(1280, WORLD_H - 30, "KRELFORD · Krelworld · its own fucking universe/dimension", { fontFamily: FONT, fontSize: "12px", color: "#ffffff" }).setOrigin(0.5).setAlpha(0.4);
   }

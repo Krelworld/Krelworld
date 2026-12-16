@@ -34,7 +34,11 @@
     "enabled": true,
     "topOnly": true,
     "listeners": {"pointermove":1},
-    "keyboard": {"enabled":true,"keys":[9,16,27,32,37,38,39,40,65,66,67,68,69,70,71,74,75,76,81,82,83,84,87,88],"listeners":{}}
+    "keyboard": {
+     "enabled": true,
+     "keys": [9,16,27,32,37,38,39,40,65,66,67,68,69,70,71,74,75,76,81,82,83,84,87,88],
+     "listeners": {"keydown-P":1}
+    }
    },
    "timers": 12,
    "tweens": 20,

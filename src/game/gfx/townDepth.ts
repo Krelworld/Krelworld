@@ -570,6 +570,9 @@ function turnBuildings(sc: Phaser.Scene, o: TownDepthOpts) {
 
 /** Call once the town has been drawn. */
 export function townDepth(sc: Phaser.Scene, o: TownDepthOpts) {
+  // (the town keeps its list of building pictures between visits, so a building that isn't standing this time is
+  // still in it as a dead picture from last time: only the ones standing now count)
+  o = { ...o, buildings: Object.fromEntries(Object.entries(o.buildings).filter(([, img]) => img.active && img.scene === sc)) };
   drawGround(sc, o);
   turnBuildings(sc, o);
   const buildings = new Set<Pic>(Object.values(o.buildings));

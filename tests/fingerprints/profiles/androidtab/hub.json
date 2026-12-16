@@ -833,7 +833,7 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2658,
+  "textures": 2666,
   "anims": 48
  },
  "dom": {

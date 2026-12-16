@@ -204,7 +204,7 @@
    "input": {"gameout":1,"gameover":1,"process":1},
    "textures": {}
   },
-  "textures": 2551,
+  "textures": 2559,
   "anims": 45
  },
  "dom": {

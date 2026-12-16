@@ -4,6 +4,7 @@ import { ENEMIES } from "../../../data/enemies";
 import { synth } from "../../audio/Synth";
 import { isMobile } from "../../mobile/flag";
 import { phoneHooks } from "../../mobile/boot";
+import { sideFloor, sideFloorKey, sidePlatform } from "../../gfx/sideFloor";
 
 /**
  * Platforming extras for side-scrolling rooms: pits in the floor, moving platforms, crushers, steam vents,
@@ -62,6 +63,8 @@ export class SideLevel {
     const sc = this.sc;
     const gy = sc.groundY;
     const tile = r.floorTile ?? `tile_${r.theme}`;
+    // a floor drawn for this room's backdrop, where there is one (gfx/sideFloor.ts)
+    const floorArt = sideFloorKey(sc, r);
     // the floor, with holes in it
     if (this.hasGaps) {
       this.gaps = (r.floorGaps ?? []).map(([fx, w]) => [r.w * fx, r.w * fx + w]);
@@ -74,10 +77,13 @@ export class SideLevel {
       }
       if (x < r.w) segs.push([x, r.w]);
       for (const [a, b] of segs) {
-        const fl = sc.add.tileSprite(a, gy, b - a, r.h - gy, tile).setOrigin(0).setDepth(2);
-        if (r.floorTile) fl.setTileScale(2);
-        else fl.setTint(0x8a8a9a);
-        sc.add.rectangle(a, gy, b - a, 4, 0x000000, 0.6).setOrigin(0).setDepth(3);
+        if (floorArt) sideFloor(sc, floorArt, a, b, gy, r.h - gy);
+        else {
+          const fl = sc.add.tileSprite(a, gy, b - a, r.h - gy, tile).setOrigin(0).setDepth(2);
+          if (r.floorTile) fl.setTileScale(2);
+          else fl.setTint(0x8a8a9a);
+          sc.add.rectangle(a, gy, b - a, 4, 0x000000, 0.6).setOrigin(0).setDepth(3);
+        }
         const f = sc.add.rectangle((a + b) / 2, gy + (r.h - gy) / 2, b - a, r.h - gy, 0, 0);
         this.floor.add(f);
       }
@@ -101,6 +107,10 @@ export class SideLevel {
         const art = sc.add.image(x, y, r.moverArt).setDepth(4);
         art.setScale((w + 16) / art.width);
         this.movers.push({ rect, deco: [art], bx: x, by: y, dx, dy, period, lastX: x, lastY: y });
+        continue;
+      }
+      if (floorArt) {
+        this.movers.push({ rect, deco: [sidePlatform(sc, floorArt, x, y, w)], bx: x, by: y, dx, dy, period, lastX: x, lastY: y });
         continue;
       }
       const cit = r.theme === "citadel";

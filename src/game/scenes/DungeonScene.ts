@@ -63,6 +63,8 @@ import { forcedKreltality, kreltality, pick, prompt as krelPrompt, type KrelTarg
 import { KREX_KREL_OUTRO, krexKreltality } from "../combat/KrexFinisher";
 import { HeroPassenger, HeroSquad, createHero, krelAllPrompt, chainCard, multiBanner, type HeroId } from "../combat/HeroPassengers";
 import { hasVfx, vfx } from "../gfx/Vfx";
+import { SideLife, hasSideLife } from "../gfx/sideLife";
+import { restyleDeck, sideFloor, sideFloorKey, sidePlatform } from "../gfx/sideFloor";
 import { Kit } from "./dressing/kit";
 import { dressingFor } from "./dressing/rooms";
 import { floorFallbackTint, floorTile } from "./dressing/floors";
@@ -171,6 +173,10 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private platforms: Phaser.Physics.Arcade.StaticGroup | null = null;
   private sideBg: Phaser.GameObjects.TileSprite | null = null;
   private sideBgScale = 1;
+  /** What moves in the painted backdrop (gfx/sideLife.ts): fires, vats, smoke. */
+  private sideLife: SideLife | null = null;
+  /** The drawn floor and platforms of a side-view room (gfx/sideFloor.ts), to redress when a boss rush changes the set. */
+  private deck: Phaser.GameObjects.GameObject[] = [];
   /** Chapter 7 (Da Drongus Dungeon): the gothic-cyber dressing, the tannoy, the anthem. */
   private citadel: Citadel | null = null;
   /** The finale: the roof of Da Drongus Dungeon (see citadel/RoofArena.ts). */
@@ -331,6 +337,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.groundY = r.h - 56;
     this.platforms = null;
     this.sideBg = null;
+    this.sideLife = null;
+    this.deck = [];
     this.towerBg = null;
     this.sideLevel = this.side ? new SideLevel(this as any, r) : null;
     this.plane = this.side && r.event === "plane" ? new PlaneCabin(this as never, r, { door: () => this.door, cleared: () => this.roomCleared, fight: () => !!this.heroSquad && !this.heroSquad.done }) : null;
@@ -602,11 +610,21 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       this.sideBgScale = 540 / src.height;
       this.sideBg = this.add.tileSprite(0, 0, 960, 540, r.backdrop).setOrigin(0).setScrollFactor(0).setDepth(-10);
       this.sideBg.setTileScale(this.sideBgScale);
+      // the painting comes alive: its fires burn, its vats bubble (a boss rush swaps sets, so this follows the backdrop)
+      if (hasSideLife(r.backdrop) || (r.bossRush ?? []).some((b) => hasSideLife(b.backdrop))) {
+        this.sideLife = new SideLife(this, { scale: this.sideBgScale, factor: r.ledges ? 1 : 0.35, roomW: r.w });
+        this.sideLife.set(r.backdrop);
+      }
     }
     const tile = `tile_${r.theme}`;
+    // a floor drawn for this backdrop (sf_<backdrop>), where there is one: the platforms are cut from it too
+    const floorArt = sideFloorKey(this, r);
     if (!this.sideLevel?.hasGaps) {
-      this.add.tileSprite(0, gy, r.w, r.h - gy, tile).setOrigin(0).setDepth(2).setTint(r.theme === "citadel" ? 0xa898b8 : 0x8a8a9a);
-      this.add.rectangle(0, gy, r.w, 4, 0x000000, 0.6).setOrigin(0).setDepth(3);
+      if (floorArt) this.deck.push(sideFloor(this, floorArt, 0, r.w, gy, r.h - gy));
+      else {
+        this.add.tileSprite(0, gy, r.w, r.h - gy, tile).setOrigin(0).setDepth(2).setTint(r.theme === "citadel" ? 0xa898b8 : 0x8a8a9a);
+        this.add.rectangle(0, gy, r.w, 4, 0x000000, 0.6).setOrigin(0).setDepth(3);
+      }
     }
     this.platforms = this.physics.add.staticGroup();
     for (const [fx, h, w] of r.platforms ?? []) {
@@ -647,6 +665,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         const eyes = this.add.text(0, -2, "◕‿◕", { fontFamily: FONT, fontSize: "11px", color: "#111827" }).setOrigin(0.5);
         c.add(eyes);
         this.tweens.add({ targets: c, scaleY: { from: 1, to: 1.3 }, scaleX: { from: 1, to: 0.96 }, yoyo: true, repeat: -1, duration: 234, delay: Math.floor(fx * 1000) % 234, ease: "Sine.inOut" });
+      } else if (floorArt) {
+        this.deck.push(sidePlatform(this, floorArt, x, y, w));
       } else {
         this.add.tileSprite(x, y, w, 14, tile).setDepth(4).setTint(0xb0a0c0);
         this.add.rectangle(x, y - 7, w, 3, 0xffd23f, 0.8).setDepth(5);
@@ -1442,6 +1462,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
           const src = this.textures.get(cur.backdrop).getSourceImage();
           this.sideBgScale = 540 / src.height;
           this.sideBg.setTexture(cur.backdrop).setTileScale(this.sideBgScale);
+          this.sideLife?.set(cur.backdrop, this.sideBgScale);
+          restyleDeck(this, this.deck, cur.backdrop);
         }
         this.toast(`CROBLEY ${this.rushIdx + 1} OF ${rush.length + 1}`, "Checkpoint: straight back in where you died.");
         await this.startBoss(cur.boss, cur.hp ?? 1);
@@ -3106,6 +3128,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         const src = this.textures.get(next.backdrop).getSourceImage();
         this.sideBgScale = 540 / src.height;
         this.sideBg.setTexture(next.backdrop).setTileScale(this.sideBgScale);
+        this.sideLife?.set(next.backdrop, this.sideBgScale);
+        restyleDeck(this, this.deck, next.backdrop);
       }
       this.busy = false;
       this.time.delayedCall(900, () => void this.startBoss(next.boss, next.hp ?? 1));

@@ -9,6 +9,7 @@ import { voice } from "../audio/Voice";
 import { G } from "../G";
 import { BAN_RULES } from "../systems/ban";
 import { BossShield } from "./BossShield";
+import { vfx } from "../gfx/Vfx";
 
 const bossDef = (id: string, hp: number, size: number, color: number, speed = 60, damage = 18): EnemyDef => ({
   id,
@@ -451,6 +452,33 @@ export abstract class Boss extends Enemy {
     this.taunt();
     synth.play("roar");
     this.world.shake(300, 0.015);
+    this.enrage();
+  }
+
+  /** A new phase, seen: a pillar of rage goes up behind it and a ring bursts out from its feet. */
+  private enrage() {
+    const sc = this.world.sc;
+    const k = Phaser.Math.Clamp(this.displayHeight / 110, 0.8, 2.4);
+    const feet = this.y + this.displayHeight * (1 - this.originY);
+    const pillar = vfx(sc, "fe_vfx_rage", this.x, feet + 4, { scale: k * 1.25, depth: this.depth - 0.5, alpha: 0.9 });
+    if (pillar) {
+      // (it follows the boss for the second it burns, then goes out)
+      const follow = () => pillar.active && pillar.setPosition(this.x, this.y + this.displayHeight * (1 - this.originY) + 4).setDepth(this.depth - 0.5);
+      sc.events.on(Phaser.Scenes.Events.POST_UPDATE, follow);
+      sc.tweens.add({
+        targets: pillar,
+        alpha: 0,
+        delay: 750,
+        duration: 350,
+        onComplete: () => {
+          sc.events.off(Phaser.Scenes.Events.POST_UPDATE, follow);
+          pillar.destroy();
+        },
+      });
+      pillar.once(Phaser.GameObjects.Events.DESTROY, () => sc.events.off(Phaser.Scenes.Events.POST_UPDATE, follow));
+    }
+    vfx(sc, "vfx_shock", this.x, feet - 2, { scale: 2.2 * k, depth: this.depth + 1, alpha: 0.85 });
+    vfx(sc, "vfx_shock", this.x, feet - 2, { scale: 1.4 * k, depth: this.depth + 1, alpha: 0.7, delay: 140 });
   }
 
   abstract pattern(dt: number, now: number): void;

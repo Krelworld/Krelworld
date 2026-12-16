@@ -9880,6 +9880,30 @@
   },
   "poster_yfront_MIKEY": {
    "file": "props/home/poster_yfront_mikey.png"
+  },
+  "sf_cf_core": {
+   "file": "backdrops/sf_cf_core.png"
+  },
+  "sf_cf_floor": {
+   "file": "backdrops/sf_cf_floor.png"
+  },
+  "sf_cf_packing": {
+   "file": "backdrops/sf_cf_packing.png"
+  },
+  "sf_cf_sausage": {
+   "file": "backdrops/sf_cf_sausage.png"
+  },
+  "sf_cf_flirt": {
+   "file": "backdrops/sf_cf_flirt.png"
+  },
+  "sf_cf_chinese": {
+   "file": "backdrops/sf_cf_chinese.png"
+  },
+  "sf_cf_men": {
+   "file": "backdrops/sf_cf_men.png"
+  },
+  "sf_cf_destruction": {
+   "file": "backdrops/sf_cf_destruction.png"
   }
  },
  "sheets": {

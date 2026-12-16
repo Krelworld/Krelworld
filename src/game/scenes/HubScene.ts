@@ -64,6 +64,7 @@ import { dawnShot, riseShot, ruinRevealShot } from "./hub/hub3d";
 import { pitOpen, pitRecord } from "../systems/pit";
 import { PIT_LOCKED } from "../../content/pit";
 import { bombingShot } from "./hub/bombing3d";
+import { townDepth } from "../gfx/townDepth";
 import { padLayer, padPrompt, padSkip } from "../systems/padNav";
 
 /** The first line over the whiteness. */
@@ -73,6 +74,20 @@ const WORLD_W = 2560;
 const WORLD_H = 1792;
 /** The stormy sky above the top of town (Da Drongus Dungeon sticks up into it). */
 const SKY_H = 380;
+
+/** Tarmac: [x, y, w, h]. */
+const ROADS: [number, number, number, number][] = [
+  [80, 780, WORLD_W - 80, 90],
+  [1235, 200, 90, 1500],
+  [300, 1500, 2000, 70],
+  [500, 560, 1700, 60],
+  [200, 1000, 70, 700],
+  // the street in front of Polson Towers
+  [2340, 1045, 220, 105],
+  [2340, 860, 60, 200],
+];
+/** The paved square round the Great Tap. */
+const PLAZA: [number, number, number, number] = [1060, 650, 440, 340];
 
 interface Building {
   id: string;
@@ -863,18 +878,9 @@ export class HubScene extends Phaser.Scene {
     scorched(this.add.tileSprite(0, 0, WORLD_W, WORLD_H, "tile_grass").setOrigin(0).setDepth(0), 0x3b2f27);
     this.drawSky();
     // roads
-    for (const [x, y, w, h] of [
-      [80, 780, WORLD_W - 80, 90],
-      [1235, 200, 90, 1500],
-      [300, 1500, 2000, 70],
-      [500, 560, 1700, 60],
-      [200, 1000, 70, 700],
-      // the street in front of Polson Towers
-      [2340, 1045, 220, 105],
-      [2340, 860, 60, 200],
-    ]) scorched(this.add.tileSprite(x, y, w, h, "tile_road").setOrigin(0).setDepth(0), 0x5a4c48);
+    for (const [x, y, w, h] of ROADS) scorched(this.add.tileSprite(x, y, w, h, "tile_road").setOrigin(0).setDepth(0), 0x5a4c48);
     // plaza
-    scorched(this.add.tileSprite(1060, 650, 440, 340, "tile_cobble").setOrigin(0).setDepth(0), 0x5a4c48);
+    scorched(this.add.tileSprite(...PLAZA, "tile_cobble").setOrigin(0).setDepth(0), 0x5a4c48);
     if (this.ruined) this.scorchGround();
     // sea (docks)
     if (this.hd && this.textures.exists("tile_sea")) {
@@ -985,6 +991,8 @@ export class HubScene extends Phaser.Scene {
     else if (this.hd) this.dressStreets();
     // chimney smoke, birds, flags, and a town that changes with the story (graffiti, the Krunchers' mess, the memorial, the party)
     if (this.hd) townLife(this, BUILDINGS, { ruined: this.ruined, night: this.storyNight(), mourning: this.mourning() });
+    // kerbs, shadows that all fall the same way, and buildings you can see through when you're behind them
+    if (this.hd && !this.ruined) townDepth(this, { roads: ROADS, plaza: PLAZA, buildings: this.bImg, avatar: () => this.av });
     // world edge text
     this.add.text(1280, WORLD_H - 30, "KRELFORD · Krelworld · its own fucking universe/dimension", { fontFamily: FONT, fontSize: "12px", color: "#ffffff" }).setOrigin(0.5).setAlpha(0.4);
   }

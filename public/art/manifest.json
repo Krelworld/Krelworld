@@ -15250,6 +15250,11 @@
    "frameWidth": 32,
    "frameHeight": 32,
    "hd": 0.5
+  },
+  "bld3d_TOWN_HALL": {
+   "file": "buildings/TOWN_HALL_3d.png",
+   "frameWidth": 204,
+   "frameHeight": 185
   }
  },
  "vfx": {

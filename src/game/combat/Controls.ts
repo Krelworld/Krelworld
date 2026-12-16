@@ -19,6 +19,8 @@ export class Controls {
   autoAim: number | null = null;
   autoAimPoint: { x: number; y: number } | null = null;
   private lastMoveAngle = 0;
+  /** First-person rooms (gfx/firstPerson.ts): while set you face `yaw`, move relative to it, and the arrow keys turn. */
+  fp: { yaw: number; point(): { x: number; y: number } } | null = null;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -39,10 +41,11 @@ export class Controls {
   }
 
   /** Is any key bound to this action held? (Bindings are read live, so rebinding in the menu applies at once.) */
-  private down(action: string): boolean {
+  private down(action: string, not?: string): boolean {
     const kb = this.scene.input.keyboard;
     if (!kb) return false;
     for (const name of keysFor(action)) {
+      if (name === not) continue;
       if (!this.keys[name]) {
         try {
           this.keys[name] = kb.addKey(name, ["SPACE", "TAB", "UP", "DOWN", "LEFT", "RIGHT"].includes(name));
@@ -63,7 +66,9 @@ export class Controls {
 
   move(): { x: number; y: number } {
     const k = this.keys;
-    let x = (this.down("right") ? 1 : 0) - (this.down("left") ? 1 : 0);
+    const fp = this.fp;
+    // (first person: the left and right arrows turn you, so they don't also step sideways)
+    let x = (this.down("right", fp ? "RIGHT" : undefined) ? 1 : 0) - (this.down("left", fp ? "LEFT" : undefined) ? 1 : 0);
     let y = (this.down("down") ? 1 : 0) - (this.down("up") ? 1 : 0);
     const p = this.pad();
     if (p && Math.hypot(p.leftStick.x, p.leftStick.y) > 0.2) {
@@ -74,8 +79,18 @@ export class Controls {
       x = TOUCH.mx;
       y = TOUCH.my;
     }
+    if (fp) {
+      // forward is where you're looking, sideways is across it
+      if (this.invertX) x = -x;
+      const c = Math.cos(fp.yaw);
+      const s = Math.sin(fp.yaw);
+      const ahead = -y;
+      const across = x;
+      x = c * ahead - s * across;
+      y = s * ahead + c * across;
+    }
     if (x || y) this.lastMoveAngle = Math.atan2(y, x);
-    if (this.invertX) x = -x;
+    if (this.invertX && !fp) x = -x;
     const len = Math.hypot(x, y);
     if (len > 1) {
       x /= len;
@@ -86,6 +101,7 @@ export class Controls {
 
   /** Aim angle from the player position (world coords). */
   aim(px: number, py: number): number {
+    if (this.fp) return (this.pointerAngle = this.fp.yaw);
     if (isMobile()) {
       // phones: the phone combat controls aim (auto-aim, FIRE's slide-to-aim); null leaves it to the code below
       const a = phoneHooks()?.aim?.(this.scene, px, py);
@@ -115,6 +131,7 @@ export class Controls {
   }
 
   aimPoint(): { x: number; y: number } {
+    if (this.fp) return this.fp.point();
     if (isMobile()) {
       const p = phoneHooks()?.aimPoint?.(this.scene);
       if (p) return p;

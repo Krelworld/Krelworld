@@ -4,6 +4,7 @@ import { isTouchDevice } from "../ui/TouchControls";
 import { keysFor, prettyKey } from "../systems/keybinds";
 import { attachSheen, noteFloor, sheenOn } from "../gfx/sheen";
 import { paintFloor, roomShade } from "../gfx/roomFloor";
+import { FirstPerson, FP_KEY, fpAllowed, fpWanted } from "../gfx/firstPerson";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
 import Phaser from "phaser";
@@ -136,6 +137,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private controls!: Controls;
   private dungeon!: DungeonDef;
   private roomIdx = 0;
+  /** First-person view of this room, while it's switched on (gfx/firstPerson.ts). */
+  private fpView: FirstPerson | null = null;
   private room!: RoomDef;
   private waveIdx = -1;
   private waveActive = false;
@@ -527,6 +530,39 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.events.once("shutdown", () => this.removeListeners());
     this.startRoom();
     G.save();
+    this.fpSetup();
+  }
+
+  /** First person, in the rooms that have it: on if it was left on, and its key flips it (nothing at all elsewhere). */
+  private fpSetup() {
+    this.fpView = null;
+    if (!fpAllowed(this.dungeon.id, this.roomIdx, this.side)) return;
+    const open = () => {
+      this.fpView = new FirstPerson(this, {
+        player: () => this.player,
+        enemies: () => this.enemies,
+        shots: () => this.shots,
+        pickups: () => this.pickups,
+        controls: () => this.controls,
+        id: `${this.dungeon.id}:${this.roomIdx}`,
+        w: this.room.w,
+        h: this.room.h,
+      });
+    };
+    if (fpWanted()) open();
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+      if (this.fpView) {
+        this.fpView.destroy();
+        this.fpView = null;
+      } else open();
+    });
+    this.events.once("shutdown", () => {
+      this.fpView?.destroy();
+      this.fpView = null;
+    });
   }
 
   // ------------------------------------------------------------------ room building
@@ -4554,6 +4590,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     const ne = this.nearestEnemy(this.player.x, this.player.y, 520);
     this.controls.autoAim = ne ? Math.atan2(ne.y - this.player.y, ne.x - this.player.x) : null;
     this.controls.autoAimPoint = ne ? { x: ne.x, y: ne.y } : { x: this.player.x + Math.cos(this.player.aim) * 180, y: this.player.y + Math.sin(this.player.aim) * 180 };
+    if (this.fpView) this.fpView.assist(this.controls, ne);
     // phones: the phone combat controls aim, fire and help (src/game/mobile/combat.ts); nothing on a laptop
     if (isMobile()) phoneHooks()?.combatStep?.(this, this.controls, dt);
     if (!this.busy && !this.picking) this.player.update(dt, now, this.controls);

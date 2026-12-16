@@ -36,6 +36,9 @@ const CSS_CROSS = `url("data:image/svg+xml;utf8,${encodeURIComponent(CROSS)}") 1
 
 const enabled = () => G.meta?.settings?.mouseLock !== false;
 
+/** The first-person view draws its own crosshair in the middle of the screen: it sets this to hide the drawn cursor. */
+export const lockCursor = { hide: false };
+
 export function installMouseLock(game: Phaser.Game) {
   const touchy = typeof window !== "undefined" && (("ontouchstart" in window && navigator.maxTouchPoints > 0) || matchMedia?.("(pointer: coarse)").matches);
   if (touchy || !document.body.requestPointerLock) return;
@@ -59,7 +62,7 @@ export function installMouseLock(game: Phaser.Game) {
   const hot = () => (aimMode ? 16 : 1);
   const locked = () => !!im.mouse?.locked || document.pointerLockElement === game.canvas;
   const draw = () => {
-    if (!locked()) {
+    if (!locked() || lockCursor.hide) {
       cur.style.display = "none";
       return;
     }

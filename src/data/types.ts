@@ -275,6 +275,8 @@ export interface Settings {
   calmFlash?: boolean;
   /** Keep the mouse inside the game window (pointer lock; desktop). Default on; only false turns it off. */
   mouseLock?: boolean;
+  /** First-person view in the rooms that have it (gfx/firstPerson.ts; laptops). Off unless switched on with its key. */
+  firstPerson?: boolean;
 }
 
 /**

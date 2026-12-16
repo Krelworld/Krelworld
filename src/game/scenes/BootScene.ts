@@ -6,6 +6,7 @@ import { installHdScale, type ArtManifest } from "../gfx/HD";
 import { WONK_ART } from "../gfx/Censor";
 import { loadVfx, makeVfxAnims, type VfxDef } from "../gfx/Vfx";
 import { attachPadNav } from "../systems/padNav";
+import { isMobile } from "../mobile/flag";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -29,7 +30,9 @@ export class BootScene extends Phaser.Scene {
       const src = (f: string) => (f.startsWith("data:") ? f : `art/${f}`);
       for (const [key, c] of Object.entries(m.chars ?? {})) this.load.spritesheet(key, src(c.file), { frameWidth: c.frame, frameHeight: c.frame });
       for (const [key, im] of Object.entries(m.images ?? {})) this.load.image(key, src(im.file));
-      for (const [key, sh] of Object.entries(m.sheets ?? {})) this.load.spritesheet(key, src(sh.file), { frameWidth: sh.frameWidth, frameHeight: sh.frameHeight });
+      // (the buildings' turning sheets come in two weights: the full one, and a lighter one for phones. Only one is fetched.)
+      const skip = isMobile() ? "bld3d_" : "bld3dp_";
+      for (const [key, sh] of Object.entries(m.sheets ?? {})) if (!key.startsWith(skip)) this.load.spritesheet(key, src(sh.file), { frameWidth: sh.frameWidth, frameHeight: sh.frameHeight });
       loadVfx(this.load, (m as unknown as { vfx?: Record<string, VfxDef> }).vfx, src);
     });
     const t = this.add.text(480, 270, "LOADING LORE…", { fontFamily: "Impact", fontSize: "26px", color: "#ffd23f" }).setOrigin(0.5);

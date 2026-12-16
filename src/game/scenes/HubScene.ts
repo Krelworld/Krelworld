@@ -1410,7 +1410,7 @@ export class HubScene extends Phaser.Scene {
     if (img && this.textures.exists("bld_WILDERN_RUIN")) {
       const bottom = b.y + b.h / 2;
       const src = this.textures.get("bld_WILDERN_RUIN").getSourceImage();
-      img.setTexture("bld_WILDERN_RUIN").setPosition(b.x, bottom - src.height / 2);
+      img.setTexture("bld_WILDERN_RUIN").setOrigin(0.5).setPosition(b.x, bottom - src.height / 2);
       this.smoulder({ ...b, y: bottom - src.height / 2, w: src.width, h: src.height });
     } else img?.setTint(0x3f3f46);
     await playCine(this, "ch1_wildern");

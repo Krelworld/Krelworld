@@ -15253,8 +15253,163 @@
   },
   "bld3d_TOWN_HALL": {
    "file": "buildings/TOWN_HALL_3d.png",
-   "frameWidth": 204,
-   "frameHeight": 185
+   "frameWidth": 194,
+   "frameHeight": 179
+  },
+  "bld3d_ABANDONED": {
+   "file": "buildings/ABANDONED_3d.png",
+   "frameWidth": 134,
+   "frameHeight": 134
+  },
+  "bld3dp_ABANDONED": {
+   "file": "buildings/ABANDONED_3dp.png",
+   "frameWidth": 134,
+   "frameHeight": 134
+  },
+  "bld3d_ARCHIVE": {
+   "file": "buildings/ARCHIVE_3d.png",
+   "frameWidth": 172,
+   "frameHeight": 168
+  },
+  "bld3dp_ARCHIVE": {
+   "file": "buildings/ARCHIVE_3dp.png",
+   "frameWidth": 172,
+   "frameHeight": 168
+  },
+  "bld3d_BANK": {
+   "file": "buildings/BANK_3d.png",
+   "frameWidth": 208,
+   "frameHeight": 194
+  },
+  "bld3dp_BANK": {
+   "file": "buildings/BANK_3dp.png",
+   "frameWidth": 208,
+   "frameHeight": 194
+  },
+  "bld3d_BAN_TRIBUNAL": {
+   "file": "buildings/BAN_TRIBUNAL_3d.png",
+   "frameWidth": 219,
+   "frameHeight": 196
+  },
+  "bld3dp_BAN_TRIBUNAL": {
+   "file": "buildings/BAN_TRIBUNAL_3dp.png",
+   "frameWidth": 219,
+   "frameHeight": 196
+  },
+  "bld3d_BONKY_TEMPLE": {
+   "file": "buildings/BONKY_TEMPLE_3d.png",
+   "frameWidth": 176,
+   "frameHeight": 181
+  },
+  "bld3dp_BONKY_TEMPLE": {
+   "file": "buildings/BONKY_TEMPLE_3dp.png",
+   "frameWidth": 176,
+   "frameHeight": 181
+  },
+  "bld3d_BOOTH": {
+   "file": "buildings/BOOTH_3d.png",
+   "frameWidth": 116,
+   "frameHeight": 111
+  },
+  "bld3dp_BOOTH": {
+   "file": "buildings/BOOTH_3dp.png",
+   "frameWidth": 116,
+   "frameHeight": 111
+  },
+  "bld3d_CITADEL": {
+   "file": "buildings/CITADEL_3d.png",
+   "frameWidth": 281,
+   "frameHeight": 547
+  },
+  "bld3dp_CITADEL": {
+   "file": "buildings/CITADEL_3dp.png",
+   "frameWidth": 281,
+   "frameHeight": 547
+  },
+  "bld3d_FIXER_UPPER": {
+   "file": "buildings/FIXER_UPPER_3d.png",
+   "frameWidth": 180,
+   "frameHeight": 163
+  },
+  "bld3dp_FIXER_UPPER": {
+   "file": "buildings/FIXER_UPPER_3dp.png",
+   "frameWidth": 180,
+   "frameHeight": 163
+  },
+  "bld3d_GYM": {
+   "file": "buildings/GYM_3d.png",
+   "frameWidth": 165,
+   "frameHeight": 160
+  },
+  "bld3dp_GYM": {
+   "file": "buildings/GYM_3dp.png",
+   "frameWidth": 165,
+   "frameHeight": 160
+  },
+  "bld3d_MINISTRY": {
+   "file": "buildings/MINISTRY_3d.png",
+   "frameWidth": 259,
+   "frameHeight": 210
+  },
+  "bld3dp_MINISTRY": {
+   "file": "buildings/MINISTRY_3dp.png",
+   "frameWidth": 259,
+   "frameHeight": 210
+  },
+  "bld3d_OLD_FLAT": {
+   "file": "buildings/OLD_FLAT_3d.png",
+   "frameWidth": 121,
+   "frameHeight": 132
+  },
+  "bld3dp_OLD_FLAT": {
+   "file": "buildings/OLD_FLAT_3dp.png",
+   "frameWidth": 121,
+   "frameHeight": 132
+  },
+  "bld3d_POLICE": {
+   "file": "buildings/POLICE_3d.png",
+   "frameWidth": 133,
+   "frameHeight": 136
+  },
+  "bld3dp_POLICE": {
+   "file": "buildings/POLICE_3dp.png",
+   "frameWidth": 133,
+   "frameHeight": 136
+  },
+  "bld3d_POLSON_ROAD": {
+   "file": "buildings/POLSON_ROAD_3d.png",
+   "frameWidth": 153,
+   "frameHeight": 146
+  },
+  "bld3dp_POLSON_ROAD": {
+   "file": "buildings/POLSON_ROAD_3dp.png",
+   "frameWidth": 153,
+   "frameHeight": 146
+  },
+  "bld3d_PUB": {
+   "file": "buildings/PUB_3d.png",
+   "frameWidth": 156,
+   "frameHeight": 178
+  },
+  "bld3dp_PUB": {
+   "file": "buildings/PUB_3dp.png",
+   "frameWidth": 156,
+   "frameHeight": 178
+  },
+  "bld3dp_TOWN_HALL": {
+   "file": "buildings/TOWN_HALL_3dp.png",
+   "frameWidth": 194,
+   "frameHeight": 179
+  },
+  "bld3d_WILDERN": {
+   "file": "buildings/WILDERN_3d.png",
+   "frameWidth": 218,
+   "frameHeight": 178
+  },
+  "bld3dp_WILDERN": {
+   "file": "buildings/WILDERN_3dp.png",
+   "frameWidth": 218,
+   "frameHeight": 178
   }
  },
  "vfx": {

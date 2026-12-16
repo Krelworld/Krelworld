@@ -513,32 +513,45 @@ function seeThrough(sc: Phaser.Scene, o: TownDepthOpts, tall: Pic[]) {
 // -------------------------------------------------------------------------------------------------------- turning
 
 /**
- * Buildings that turn as you walk past: each has a sheet `bld3d_<ID>` of the same building seen from a row of angles
- * (rendered from a 3D model of it, then put back into the sprite's own colours), the middle frame square on.
- * `foot`: the row of the frame its front doorstep is on.
+ * Buildings that turn as you walk past. Each has a sheet of the same building seen from a row of angles, the middle
+ * frame square on - and that middle frame IS the building's ordinary sprite, pixel for pixel: the others are the same
+ * sprite with every pixel put at its depth (taken from a 3D model made of the sprite) and the camera swung up to 8
+ * degrees either way. `bld3d_<art>` is the full sheet (17 angles), `bld3dp_<art>` the phones' (9); only one is loaded.
+ * The number is the row of a frame that the sprite's bottom edge sits on.
+ *
+ * Not here, and so never turning: HOME, UNIVERSITY, CROBLEY_FACTORY and BOGGOR, whose models didn't match their
+ * sprites well enough (parts tore when turned).
  */
-const TURNING: Record<string, { foot: number }> = { TOWN_HALL: { foot: 181 } };
+const TURNING: Record<string, number> = {
+  ABANDONED: 131, ARCHIVE: 165, BANK: 192, BAN_TRIBUNAL: 192, BONKY_TEMPLE: 178, BOOTH: 109, CITADEL: 545, FIXER_UPPER: 161,
+  GYM: 152, MINISTRY: 204, OLD_FLAT: 130, POLICE: 134, POLSON_ROAD: 144, PUB: 175, TOWN_HALL: 176, WILDERN: 175,
+};
 
 function turnBuildings(sc: Phaser.Scene, o: TownDepthOpts) {
-  const turning: { img: Phaser.GameObjects.Image; n: number; at: number }[] = [];
-  for (const [id, img] of Object.entries(o.buildings)) {
-    const t = TURNING[id];
-    const key = `bld3d_${id}`;
-    if (!t || !sc.textures.exists(key) || img.texture.key !== `bld_${id}`) continue;
-    const n = sc.textures.get(key).frameTotal - 1; // (the last one is the whole sheet)
+  const turning: { img: Phaser.GameObjects.Image; key: string; n: number; at: number }[] = [];
+  for (const img of Object.values(o.buildings)) {
+    // (by the picture it's wearing, not its id: the Krunch Pit wears the Bonky temple, and a ruin doesn't turn)
+    const art = img.texture.key.startsWith("bld_") ? img.texture.key.slice(4) : "";
+    const foot = TURNING[art];
+    const full = sc.textures.exists(`bld3d_${art}`);
+    const key = full ? `bld3d_${art}` : `bld3dp_${art}`;
+    if (foot === undefined || !sc.textures.exists(key)) continue;
+    // (counted here, not asked of the sheet: a sheet is a grid, and its last row has empty cells)
+    const n = full ? 17 : 9;
     const mid = n >> 1;
-    // its doorstep stays on the spot the flat picture's bottom edge was
+    // the sprite's bottom edge stays where it was
     const bottom = img.y + img.displayHeight * (1 - img.originY);
     img.setTexture(key, mid);
-    img.setOrigin(0.5, (t.foot + 1) / img.frame.height).setY(bottom);
-    turning.push({ img, n, at: mid });
+    img.setOrigin(0.5, (foot + 1) / img.frame.height).setY(bottom);
+    turning.push({ img, key, n, at: mid });
   }
   if (!turning.length) return;
   const cam = sc.cameras.main;
   const tick = () => {
     const v = cam.worldView;
     for (const t of turning) {
-      if (!t.img.active || t.img.texture.key.indexOf("bld3d_") !== 0) continue;
+      // (something else has redressed it since - a building blown up, say: leave it be)
+      if (!t.img.active || t.img.texture.key !== t.key) continue;
       // to the right of the middle of the screen we see more of its left side, and the other way about
       const off = Phaser.Math.Clamp((t.img.x - v.centerX) / (v.width * 0.55), -1, 1);
       const mid = t.n >> 1;

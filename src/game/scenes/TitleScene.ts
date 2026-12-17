@@ -55,6 +55,8 @@ export class TitleScene extends Phaser.Scene {
 
   create() {
     const { width: W, height: H } = this.scale;
+    // (the game never starts in first person: it's switched on in play, each time, by whoever wants it)
+    if (G.meta?.settings?.firstPerson) G.meta.settings.firstPerson = false;
     this.cameras.main.fadeIn(400);
     // sky
     const g = this.add.graphics();

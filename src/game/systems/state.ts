@@ -236,6 +236,8 @@ export class SaveManager {
     if (!raw) return m;
     try {
       const p = JSON.parse(raw);
+      // (first person is a choice for the sitting, never something the game comes back up in)
+      if (p.settings) delete p.settings.firstPerson;
       return {
         ...m,
         ...p,

@@ -40,6 +40,10 @@ export const FP_KEY = "P";
  */
 const ROOMS: Record<string, { plain?: [number, number]; sky?: boolean; off?: boolean }> = {
   "wildern:0": { plain: [28, 196] },
+  // out in the open: the Citadel's roof, and what's left of Krelford
+  "citadel:7": { sky: true },
+  "krelford_finale:0": { sky: true },
+  "krelford_finale:1": { sky: true },
 };
 
 export const fpAllowed = (dungeon: string, room: number, side: boolean) => !isMobile() && !side && !ROOMS[`${dungeon}:${room}`]?.off;

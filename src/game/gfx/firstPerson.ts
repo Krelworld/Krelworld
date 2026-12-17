@@ -5,6 +5,7 @@ import { lockCursor, overlayOpen } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
 import { FpGore } from "./fpGore";
 import { FpBodies, type BodyPose, type Victim } from "./fpBodies";
+import { FpFx } from "./fpFx";
 import { FpHand } from "./fpHand";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 
@@ -118,7 +119,7 @@ interface Item {
   o: Obj | null;
   t: number;
   s: number;
-  kind: 0 | 1 | 2 | 4 | 5; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk, 5 something shot off
+  kind: 0 | 1 | 2 | 4 | 5 | 6; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk, 5 something shot off, 6 a gore animation
   shadow: boolean;
   foe: Foe | null;
   bit: number;
@@ -263,6 +264,7 @@ export class FirstPerson {
   private gone = false;
   private gore: FpGore;
   private bodies: FpBodies;
+  private fx = new FpFx();
   /** How steeply each of your shots was fired (up positive), by its picture. */
   private slopes = new WeakMap<object, number>();
   private hand: FpHand;
@@ -358,7 +360,8 @@ export class FirstPerson {
     this.buildTile();
     this.buildCeiling();
     this.gore = new FpGore(this.w, this.h, this.cw, this.ch, this.wallH);
-    this.bodies = new FpBodies(this.gore);
+    this.bodies = new FpBodies(this.gore, this.fx);
+    if (G.meta?.settings?.gore !== false) FpFx.warm();
     this.pitch = REST;
     this.doorOpen = world.exitOpen?.() ? 1 : 0;
     if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
@@ -390,7 +393,7 @@ export class FirstPerson {
     const ry = Math.cos(this.yaw);
     const half = Math.max(6, Math.abs(e.displayWidth) * 0.3);
     const off = ((sh.spr.x - e.x) * rx + (sh.spr.y - e.y) * ry) / half;
-    return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false);
+    return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false, sh.spr.x, sh.spr.y);
   }
 
   destroy() {
@@ -867,6 +870,7 @@ export class FirstPerson {
     const goreOn = G.meta?.settings?.gore !== false;
     this.gore.step(dt, this.world.enemies(), this.px, this.py, this.yaw, goreOn, G.s?.hp ?? 0);
     this.bodies.step(dt, this.world.enemies() as unknown as Victim[], this.px, this.py, now, goreOn, this.w, this.h);
+    this.fx.step(dt);
     this.hide();
     this.draw(now);
     this.tex.refresh();
@@ -1376,7 +1380,7 @@ export class FirstPerson {
       const dx = wx - cx;
       const dy = wy - cy;
       const t = dx * fx + dy * fy;
-      if (t < (kind === 4 ? 10 : kind === 5 ? 22 : NEAR)) return;
+      if (t < (kind === 4 ? 10 : kind === 5 ? 22 : kind === 6 ? 16 : NEAR)) return;
       items.push({ o, t, s: dx * rx + dy * ry, kind, shadow, foe, bit });
     };
     const promptObj = (this.world.prompt?.() ?? null) as unknown as Obj | null;
@@ -1420,7 +1424,10 @@ export class FirstPerson {
     for (let i = 0; i < bits.length; i++) add(null, bits[i].x, bits[i].y, 4, false, null, i);
     const limbs = this.bodies.limbs;
     for (let i = 0; i < limbs.length; i++) add(null, limbs[i].x, limbs[i].y, 5, false, null, i);
-    items.sort((a, b) => b.t - a.t);
+    const fxs = this.fx.list;
+    for (let i = 0; i < fxs.length; i++) add(null, fxs[i].x, fxs[i].y, 6, false, null, i);
+    // (far to near; a gore animation goes over whatever it's coming out of)
+    items.sort((a, b) => b.t - (b.kind === 6 ? 9 : 0) - (a.t - (a.kind === 6 ? 9 : 0)));
     const zbuf = this.zbuf;
     for (const it of items) {
       const sx = SW / 2 + (it.s * F2) / it.t;
@@ -1453,6 +1460,13 @@ export class FirstPerson {
         g.globalAlpha = 1;
         continue;
       }
+      if (it.kind === 6) {
+        const f = fxs[it.bit];
+        const col = (sx / 2) | 0;
+        if (col < 0 || col >= VW || zbuf[col] < it.t - 10) continue;
+        this.fx.draw(g, f, sx, hy + (EYE - f.z) * k, k, f.dx * rx + f.dy * ry, it.t / 60);
+        continue;
+      }
       if (it.kind === 5) {
         const l = limbs[it.bit];
         const col = (sx / 2) | 0;
@@ -1464,11 +1478,12 @@ export class FirstPerson {
         g.translate(sx, hy + (EYE - l.z) * k);
         // (lying on the floor it's seen at a slant)
         if (l.landed) g.scale(1, 0.62);
-        g.rotate(l.rot);
+        g.rotate(l.rot + (l.twitch > 0 ? Math.sin(now / 38 + it.bit * 2.1) * 0.16 * Math.min(1, l.twitch / 700) * (Math.sin(now / 310 + it.bit) > -0.2 ? 1 : 0) : 0));
+        if (l.flip) g.scale(-1, 1);
         g.globalAlpha = l.whole ? Math.min(1, l.life / 9000) : Math.min(1, l.life / 1500);
         g.imageSmoothingEnabled = l.u * k < 1;
         try {
-          g.drawImage(l.sheet.img, l.sx, l.sy, l.sw, l.sh, -lw / 2, -lh / 2, lw, lh);
+          g.drawImage(l.img, 0, 0, l.sw, l.sh, -lw / 2, -lh / 2, lw, lh);
         } catch {
           /* not drawable: leave it out */
         }
@@ -1478,7 +1493,7 @@ export class FirstPerson {
           const ex = l.cut === 2 ? -lw / 2 : l.cut === 3 ? lw / 2 : 0;
           const ey = l.cut === 0 ? -lh / 2 : l.cut === 1 ? lh / 2 : 0;
           const across = l.cut < 2;
-          const ew = across ? lw * 0.26 : Math.max(2, lw * 0.1);
+          const ew = across ? lw * 0.17 : Math.max(2, lw * 0.1);
           const eh = across ? Math.max(2, lh * 0.1) : lh * 0.2;
           g.fillStyle = l.blood[0];
           g.beginPath();
@@ -1688,15 +1703,17 @@ export class FirstPerson {
     const scale = ((def.h * p.big) / Math.max(1, b0[3] - b0[1])) * k;
     const S = sh.s;
     const W = S * scale;
+    const fat = p.wide / p.big;
     const floats = (def.lift ?? 0) > 0;
     const lift = floats ? (def.lift! + Math.sin(now / 320 + e.x * 0.05) * 3) * k : 0;
     const ground = hy + EYE * k;
     const H0 = b[3] - b[1];
     const sunk = p.st.sunk * (b[3] - (b[1] + def.legs * H0)) * scale;
     const top = ground - lift - b[3] * scale + sunk;
-    const left = sx - ((b[0] + b[2]) / 2) * scale;
-    const bl = left + b[0] * scale;
-    const br = left + b[2] * scale;
+    // (drawn about its own middle: broader or slighter, and the other way round for some)
+    const left = -((b[0] + b[2]) / 2) * scale;
+    const bl = sx - ((b[2] - b[0]) / 2) * scale * fat;
+    const br = sx + ((b[2] - b[0]) / 2) * scale * fat;
     if (br < 0 || bl > SW) return;
     const zbuf = this.zbuf;
     const lowZ = this.lowZ;
@@ -1749,6 +1766,15 @@ export class FirstPerson {
       g.scale(lean, lean);
       g.translate(-sx, -ground);
     }
+    // knocked by a shot: it rocks away from where it landed
+    const jolt = this.bodies.jolt(p, now);
+    if (jolt > 0) {
+      g.translate(sx, ground);
+      g.rotate(-p.joltSide * 0.075 * jolt);
+      g.translate(-sx, -ground - 2.5 * jolt * Math.min(3, k));
+    }
+    g.translate(sx, 0);
+    g.scale(p.flip ? -fat : fat, 1);
     g.globalAlpha = Math.min(1, o.alpha);
     g.imageSmoothingEnabled = scale < 0.9;
     try {

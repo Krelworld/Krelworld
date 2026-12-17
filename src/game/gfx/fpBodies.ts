@@ -1,10 +1,14 @@
 import type { FpGore } from "./fpGore";
+import type { FpFx } from "./fpFx";
 
 /**
  * First person: enemies with a body of their own (art/fp/bodies). Each has a sheet drawn for this view, at eye level:
  * eight rows (facing you, then round clockwise seen from above) of walk frames. Where a shot lands on one matters
  * here: enough in the head and it comes off, and so do arms and legs, each leaving a stump that pumps for a while.
  * What comes off flies, bounces and stays on the floor.
+ *
+ * No two of a kind are quite the same: each is a little taller or shorter, broader or slighter, a shade off in its
+ * colours, faces the other way round as often as not, and some kinds have more than one person drawn for them.
  *
  * Nothing in here uses Math.random.
  */
@@ -30,7 +34,24 @@ export interface BodyDef {
   /** What it bleeds, darkest first, and whether there's bone in it. */
   blood?: [string, string, string];
   bone?: boolean;
+  /** How many other people are drawn for it (art/fp/bodies/<name>__b, __c). */
+  alts?: number;
+  /** How far round its colours can drift from one to the next, in degrees. */
+  hue?: number;
 }
+
+/**
+ * The sheets that come with a picture of where the clothes are (<name>.m.png beside them), so each one wearing
+ * them can have them in a colour of its own.
+ */
+const CLOTHED = new Set<string>([
+  "en_supply_teacher",
+  "en_supply_teacher__c",
+  "en_pe_teacher",
+  "en_pe_teacher__b",
+  "en_head_of_year",
+  "en_gravy_lobber__b",
+]);
 
 const RED: [string, string, string] = ["#6f0308", "#b00710", "#d8343a"];
 const CUSTARD: [string, string, string] = ["#a8780a", "#e0b21c", "#ffe26a"];
@@ -47,35 +68,37 @@ const person = (h: number): BodyDef => ({ h, head: 0.3, legs: 0.64, arm: 0.26, c
 
 /** Every enemy with a body, by its 2D picture name. */
 export const BODIES: Record<string, BodyDef> = {
-  en_supply_teacher: person(72),
-  en_pe_teacher: person(76),
-  en_head_of_year: person(76),
-  en_dinner_lady: person(70),
-  en_gravy_lobber: person(68),
-  en_trinket: { ...person(58), blood: GEMS, bone: false },
+  en_supply_teacher: { ...person(72), alts: 2 },
+  en_pe_teacher: { ...person(76), alts: 2 },
+  en_head_of_year: { ...person(76), alts: 2 },
+  en_dinner_lady: { ...person(70), alts: 2, hue: 20 },
+  en_gravy_lobber: { ...person(68), alts: 1 },
+  en_trinket: { ...person(58), blood: GEMS, bone: false, hue: 70 },
   // the Crobley Factory's
-  en_gobstopper: person(78),
-  en_crobley_guard: person(72),
-  en_crobley_minion: { h: 34, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: SWEET },
-  en_candy_drone: { h: 30, lift: 40, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: OIL },
-  en_crobage: { h: 64, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT },
-  en_leaping_crobage: { h: 56, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT },
-  en_jingle_turret: { h: 50, head: 0.55, legs: 1, arm: 0.2, cuts: "h", blood: OIL },
-  en_ai_pitbull: { h: 52, head: 0.44, legs: 0.66, arm: 0.24, cuts: "hl", bone: true },
-  en_ai_pitbull_spider: { h: 60, head: 0.42, legs: 0.62, arm: 0.26, cuts: "hal", bone: true },
-  en_ai_pitbull_twin: { h: 50, head: 0.44, legs: 0.64, arm: 0.24, cuts: "hl", bone: true },
-  en_cheese_mite: { h: 36, head: 0.4, legs: 0.76, arm: 0.22, cuts: "al", blood: CUSTARD },
-  en_custard_demon: { h: 74, head: 0.36, legs: 1, arm: 0.22, cuts: "ha", blood: CUSTARD },
-  en_leaping_plushie: { h: 50, head: 0.46, legs: 1, arm: 0.2, cuts: "h", blood: STUFFING },
-  en_mind_imp: { h: 50, head: 0.5, legs: 0.8, arm: 0.22, cuts: "hal", bone: true },
-  en_mould: { h: 34, head: 0.4, legs: 1, arm: 0.2, cuts: "h", blood: MOULD },
-  en_mould_pizza: { h: 60, head: 0.3, legs: 0.86, arm: 0.2, cuts: "hal", blood: MOULD },
-  en_plushie: { h: 46, head: 0.4, legs: 0.7, arm: 0.26, cuts: "hal", blood: STUFFING },
-  en_pudding_fiend: { h: 54, head: 0.3, legs: 0.82, arm: 0.2, cuts: "hal", blood: CUSTARD },
-  en_smolt: { h: 36, head: 0.4, legs: 0.8, arm: 0.2, cuts: "al", bone: true },
-  en_tray_turret: { h: 44, head: 0.5, legs: 1, arm: 0.2, cuts: "h", blood: OIL },
-  en_wisp: { h: 30, lift: 26, head: 0.4, legs: 1, arm: 0.28, cuts: "", blood: GLOW },
+  en_gobstopper: { ...person(78), alts: 1 },
+  en_crobley_guard: { ...person(72), alts: 1 },
+  en_crobley_minion: { h: 34, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: SWEET, hue: 30 },
+  en_candy_drone: { h: 30, lift: 40, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: OIL, hue: 30 },
+  en_crobage: { h: 64, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT, hue: 16 },
+  en_leaping_crobage: { h: 56, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT, hue: 16 },
+  en_jingle_turret: { h: 50, head: 0.55, legs: 1, arm: 0.2, cuts: "h", blood: OIL, hue: 40 },
+  en_ai_pitbull: { h: 52, head: 0.44, legs: 0.66, arm: 0.24, cuts: "hl", bone: true, alts: 1, hue: 14 },
+  en_ai_pitbull_spider: { h: 60, head: 0.42, legs: 0.62, arm: 0.26, cuts: "hal", bone: true, hue: 14 },
+  en_ai_pitbull_twin: { h: 50, head: 0.44, legs: 0.64, arm: 0.24, cuts: "hl", bone: true, hue: 14 },
+  en_cheese_mite: { h: 36, head: 0.4, legs: 0.76, arm: 0.22, cuts: "al", blood: CUSTARD, hue: 16 },
+  en_custard_demon: { h: 74, head: 0.36, legs: 1, arm: 0.22, cuts: "ha", blood: CUSTARD, hue: 14 },
+  en_leaping_plushie: { h: 50, head: 0.46, legs: 1, arm: 0.2, cuts: "h", blood: STUFFING, hue: 70 },
+  en_mind_imp: { h: 50, head: 0.5, legs: 0.8, arm: 0.22, cuts: "hal", bone: true, hue: 40 },
+  en_mould: { h: 34, head: 0.4, legs: 1, arm: 0.2, cuts: "h", blood: MOULD, hue: 30 },
+  en_mould_pizza: { h: 60, head: 0.3, legs: 0.86, arm: 0.2, cuts: "hal", blood: MOULD, hue: 22 },
+  en_plushie: { h: 46, head: 0.4, legs: 0.7, arm: 0.26, cuts: "hal", blood: STUFFING, hue: 70 },
+  en_pudding_fiend: { h: 54, head: 0.3, legs: 0.82, arm: 0.2, cuts: "hal", blood: CUSTARD, hue: 16 },
+  en_smolt: { h: 36, head: 0.4, legs: 0.8, arm: 0.2, cuts: "al", bone: true, hue: 30 },
+  en_tray_turret: { h: 44, head: 0.5, legs: 1, arm: 0.2, cuts: "h", blood: OIL, hue: 30 },
+  en_wisp: { h: 30, lift: 26, head: 0.4, legs: 1, arm: 0.28, cuts: "", blood: GLOW, hue: 70 },
 };
+
+const CAN_FILTER = typeof CanvasRenderingContext2D !== "undefined" && "filter" in CanvasRenderingContext2D.prototype;
 
 const base = (key: string) => key.replace(/_(walk|atk|hurt|hit|die|idle)$/, "");
 
@@ -87,6 +110,8 @@ interface Sheet {
   n: number;
   /** What's drawn in each row's first picture: left, top, right, bottom. */
   box: Int16Array[];
+  /** Where its clothes are, if it has that drawn (and it's arrived). */
+  cloth: HTMLImageElement | null;
 }
 
 const sheets = new Map<string, Sheet | null>();
@@ -106,10 +131,20 @@ export function bodyCell(key: string, row: number, step: number): { img: HTMLIma
 function sheetFor(key: string): Sheet | null {
   const b = base(key);
   if (!BODIES[b]) return null;
+  return load(b);
+}
+
+/** The sheet in art/fp/bodies of this name: null until it's arrived (and for good if it never does). */
+function load(b: string): Sheet | null {
   let sh = sheets.get(b);
   if (sh === undefined) {
     const img = new Image();
-    const made: Sheet = { img, ok: false, s: 1, n: 1, box: [] };
+    const made: Sheet = { img, ok: false, s: 1, n: 1, box: [], cloth: null };
+    if (CLOTHED.has(b) && CAN_FILTER) {
+      const m = new Image();
+      m.onload = () => (made.cloth = m);
+      m.src = `art/fp/bodies/${b}.m.png`;
+    }
     sh = made;
     img.onload = () => {
       made.s = Math.round(img.height / 8);
@@ -195,6 +230,23 @@ interface State {
   heading: number;
   hx: number;
   hy: number;
+  /** What sets it apart from the rest of its kind. */
+  look: Look;
+  /** When it was last jolted by a shot, which way (as you see it) and how hard. */
+  joltAt: number;
+  joltSide: number;
+  joltBy: number;
+}
+
+/** One enemy's own look: which person, how tall and broad next to the usual, mirrored or not, and its colours. */
+interface Look {
+  sheet: string;
+  tall: number;
+  fat: number;
+  flip: boolean;
+  tone: string;
+  /** Its clothes' own colour (a filter), or "" for as drawn. */
+  cloth: string;
 }
 
 export interface Limb {
@@ -206,10 +258,8 @@ export interface Limb {
   vz: number;
   rot: number;
   vr: number;
-  sheet: Sheet;
-  /** Where in the sheet it's cut from. */
-  sx: number;
-  sy: number;
+  /** Its picture (cut from its owner as it looked), and how big that is. */
+  img: HTMLCanvasElement;
   sw: number;
   sh: number;
   /** Room units per picture pixel. */
@@ -225,6 +275,12 @@ export interface Limb {
   trail: number;
   /** A whole body going over (gore off): it fades instead of staying. */
   whole: boolean;
+  /** Drawn the other way round. */
+  flip: boolean;
+  /** Still twitching on the floor for this long. */
+  twitch: number;
+  /** An arm or a leg (they twitch). */
+  limb: boolean;
 }
 
 /** What the view needs to draw one enemy's body. */
@@ -236,21 +292,55 @@ export interface BodyPose {
   frame: number;
   big: number;
   wide: number;
+  flip: boolean;
+  /** How far through being knocked by a shot (1 just hit .. 0), and which way it rocks. */
+  jolt: number;
+  joltSide: number;
 }
 
 export class FpBodies {
   limbs: Limb[] = [];
   private gore: FpGore;
+  private fx: FpFx;
   private states = new Map<Victim, State>();
+  private looks = new WeakMap<object, Look>();
   private small = new Map<string, number>();
   private seed = 0x51ed270b;
   private can = document.createElement("canvas");
   private cx = this.can.getContext("2d")!;
+  private can2 = document.createElement("canvas");
+  private cx2 = this.can2.getContext("2d")!;
   /** Every enemy that's ever had a body here (their 2D remains aren't drawn in this view). */
   known = new WeakSet<object>();
 
-  constructor(gore: FpGore) {
+  constructor(gore: FpGore, fx: FpFx) {
     this.gore = gore;
+    this.fx = fx;
+  }
+
+  /** What sets this one apart: decided once, the first time it's seen. */
+  private lookFor(e: Victim, key: string, def: BodyDef): Look {
+    let lk = this.looks.get(e);
+    if (lk) return lk;
+    const pick = (this.rnd() * ((def.alts ?? 0) + 1)) | 0;
+    const hue = (this.rnd() * 2 - 1) * (def.hue ?? 9);
+    const sat = 0.84 + this.rnd() * 0.32;
+    const lum = 0.9 + this.rnd() * 0.2;
+    lk = {
+      sheet: pick ? `${key}__${"abcdef"[pick]}` : key,
+      tall: 0.91 + this.rnd() * 0.19,
+      fat: 0.93 + this.rnd() * 0.16,
+      flip: this.rnd() < 0.5,
+      tone: `hue-rotate(${hue.toFixed(1)}deg) saturate(${sat.toFixed(2)}) brightness(${lum.toFixed(2)})`,
+      cloth: "",
+    };
+    // (three in ten wear it as drawn; the rest have it in some other colour, or washed out, or dark)
+    const turn = [0, 0, 0, 40, 75, 110, 160, 205, 250, 300][(this.rnd() * 10) | 0];
+    const wash = this.rnd();
+    if (turn || wash < 0.25)
+      lk.cloth = `hue-rotate(${(turn + (this.rnd() - 0.5) * 24).toFixed(0)}deg) saturate(${(wash < 0.12 ? 0.12 : 0.8 + this.rnd() * 0.4).toFixed(2)}) brightness(${(wash > 0.88 ? 0.62 : 0.86 + this.rnd() * 0.28).toFixed(2)})`;
+    this.looks.set(e, lk);
+    return lk;
   }
 
   private rnd(): number {
@@ -277,7 +367,10 @@ export class FpBodies {
     const key = base(e.texture.key);
     const def = BODIES[key];
     if (!def) return null;
-    const sheet = sheetFor(key);
+    const look = this.lookFor(e, key, def);
+    // (the other person drawn for it never turned up: it's the usual one)
+    if (look.sheet !== key && sheets.get(look.sheet) === null) look.sheet = key;
+    const sheet = load(look.sheet);
     if (!sheet) return null;
     st = {
       def,
@@ -301,6 +394,10 @@ export class FpBodies {
       heading: 0,
       hx: e.x,
       hy: e.y,
+      look,
+      joltAt: -1e9,
+      joltSide: 1,
+      joltBy: 0,
     };
     this.states.set(e, st);
     this.known.add(e);
@@ -317,8 +414,8 @@ export class FpBodies {
     const dh = Math.abs(e.displayHeight);
     if (low === undefined || dh < low) this.small.set(k, dh);
     const ref = this.small.get(k) || dh || 1;
-    st.big = Math.min(2.4, Math.max(0.6, dh / ref));
-    st.wide = st.big;
+    st.big = Math.min(2.4, Math.max(0.6, dh / ref)) * st.look.tall;
+    st.wide = st.big * st.look.fat;
     // which way it's facing: where it says, or the way it last moved
     let a = e.facing;
     const mx = e.x - st.hx;
@@ -337,19 +434,33 @@ export class FpBodies {
     const fwd = (hx * tx + hy * ty) / tl;
     const right = (hx * ty - hy * tx) / tl;
     st.dir = ((Math.round(Math.atan2(right, fwd) / (Math.PI / 4)) % 8) + 8) % 8;
+    // (one drawn the other way round shows the opposite side's picture, mirrored)
+    if (st.look.flip) st.dir = (8 - st.dir) % 8;
     st.frame = ((st.walk | 0) % st.sheet.n + st.sheet.n) % st.sheet.n;
-    return { sheet: st.sheet, def: st.def, st, dir: st.dir, frame: st.frame, big: st.big, wide: st.wide };
+    return { sheet: st.sheet, def: st.def, st, dir: st.dir, frame: st.frame, big: st.big, wide: st.wide, flip: st.look.flip, jolt: 0, joltSide: st.joltSide };
+  }
+
+  /** How far through being knocked by its last shot it is (1 just hit .. 0 steady). */
+  jolt(p: BodyPose, now: number): number {
+    const t = now - p.st.joltAt;
+    return t >= 0 && t < 170 ? (1 - t / 170) * p.st.joltBy : 0;
   }
 
   /**
    * A shot of yours has landed on this enemy at height z, `off` to the side of its middle as you see it (in units
    * of its half-width, right positive). Says how much harder (or not) the shot hits for where it landed.
    */
-  struck(e: Victim, z: number, off: number, dmg: number, now: number, gore: boolean): number {
+  struck(e: Victim, z: number, off: number, dmg: number, now: number, gore: boolean, sx = e.x, sy = e.y): number {
     if (e.isBoss || e.dead) return 1;
     const st = this.state(e);
     if (!st) return 1;
     const d = st.def;
+    st.joltAt = now;
+    st.joltSide = off < 0 ? -1 : 1;
+    st.joltBy = Math.min(1, 0.45 + (dmg / Math.max(1, e.maxHp)) * 2.2);
+    if (gore) this.fx.play("bloodhit", sx, sy, z, 15 + this.rnd() * 9, { pal: d.blood ?? null, rot: (this.rnd() - 0.5) * 1.2 });
+    // (from here on it's where the shot landed in its picture)
+    if (st.look.flip) off = -off;
     const tall = d.h * st.big * (1 - st.sunk * (1 - d.legs));
     const v = Math.min(1, Math.max(0, (z - (d.lift ?? 0)) / tall));
     let part = 0;
@@ -387,13 +498,34 @@ export class FpBodies {
     if (src) this.fling(e.x, e.y, st, src, part, 1);
     if (part === LEGS && typeof e.speedMult === "number") e.speedMult *= 0.5;
     if (part !== LEGS && part !== HEAD && typeof e.dmgMult === "number") e.dmgMult *= 0.75;
-    st.pumps.push({ part, until: now + 5200, next: now });
+    st.pumps.push({ part, until: now + 5200, next: now + 520 });
+    st.joltBy = 1.6;
     const [zx, zy, zz] = this.stump(e, st, part);
+    // the joint goes with a burst, and the stump lets fly
+    this.fx.play("bloodhit", zx, zy, zz, 34, { pal: st.def.blood ?? null });
+    this.spurt(e, st, part, 46);
     for (let i = 0; i < 26; i++) {
       const a = this.rnd() * Math.PI * 2;
       const sp = 30 + this.rnd() * 200;
       this.gore.drop(zx, zy, zz, Math.cos(a) * sp, Math.sin(a) * sp, 60 + this.rnd() * 260, 1.2 + this.rnd() * 2, 0, st.def.blood?.[1]);
     }
+  }
+
+  /** Which way an arm's stump points across the room. */
+  private outOf(st: State, part: number): number {
+    return st.heading + ((part === ARM_R) !== st.look.flip ? Math.PI / 2 : -Math.PI / 2);
+  }
+
+  /** A jet from a stump, staying on it as its owner moves. */
+  private spurt(e: Victim, st: State, part: number, size: number) {
+    const a = part === LEGS ? this.rnd() * Math.PI * 2 : this.outOf(st, part) + (this.rnd() - 0.5) * 0.5;
+    this.fx.play("limbspray", e.x, e.y, 0, part === LEGS ? size * 0.7 : size, {
+      pal: st.def.blood ?? null,
+      dx: Math.cos(a),
+      dy: Math.sin(a),
+      rot: part === LEGS ? 0.2 : -0.25 + this.rnd() * 0.3,
+      follow: () => (this.states.get(e) === st && e.active && !e.dead ? this.stump(e, st, part) : null),
+    });
   }
 
   /** Where a stump is in the room. */
@@ -404,7 +536,7 @@ export class FpBodies {
     if (part === HEAD) return [e.x, e.y, lift + tall * (1 - d.head)];
     if (part === LEGS) return [e.x, e.y, lift + 3];
     // (out to the side it faces across)
-    const a = st.heading + (part === ARM_R ? Math.PI / 2 : -Math.PI / 2);
+    const a = this.outOf(st, part);
     const r = Math.abs(e.displayWidth) * 0.22;
     return [e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, lift + tall * (1 - d.head - 0.08) * (1 - st.sunk * (1 - d.legs))];
   }
@@ -432,6 +564,52 @@ export class FpBodies {
     return 0;
   }
 
+  /** A piece of its picture as it looks right now (its own colours), on a canvas of its own. */
+  private snip(st: State, src: [number, number, number, number, number]): HTMLCanvasElement {
+    this.cell(st, st.dir, st.frame);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, src[2]);
+    c.height = Math.max(1, src[3]);
+    c.getContext("2d")?.drawImage(this.can, src[0], src[1], c.width, c.height, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  /** One of its pictures in its own colours, onto the scratch canvas (the whole of it: nothing cut away). */
+  private cell(st: State, dir: number, frame: number) {
+    const sheet = st.sheet;
+    const S = sheet.s;
+    const c = this.can;
+    const x = this.cx;
+    if (c.width !== S || c.height !== S) {
+      c.width = S;
+      c.height = S;
+    }
+    const ox = frame * S;
+    const oy = dir * S;
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = "copy";
+    if (CAN_FILTER) x.filter = st.look.tone;
+    x.drawImage(sheet.img, ox, oy, S, S, 0, 0, S, S);
+    if (CAN_FILTER) x.filter = "none";
+    if (sheet.cloth && st.look.cloth) {
+      // its clothes in its own colour: the same picture turned to that colour, kept only where the clothes are
+      const c2 = this.can2;
+      const y = this.cx2;
+      if (c2.width !== S || c2.height !== S) {
+        c2.width = S;
+        c2.height = S;
+      }
+      y.globalCompositeOperation = "copy";
+      y.filter = st.look.cloth;
+      y.drawImage(sheet.img, ox, oy, S, S, 0, 0, S, S);
+      y.filter = "none";
+      y.globalCompositeOperation = "destination-in";
+      y.drawImage(sheet.cloth, ox, oy, S, S, 0, 0, S, S);
+      x.globalCompositeOperation = "source-over";
+      x.drawImage(c2, 0, 0);
+    }
+  }
+
   private fling(x: number, y: number, st: State, src: [number, number, number, number, number], part: number, force: number, stand = 0) {
     if (this.limbs.length >= 44) this.limbs.shift();
     const sh = st.sheet;
@@ -451,11 +629,9 @@ export class FpBodies {
       vz: stand ? 0 : (part === HEAD ? 230 : 130) * force + this.rnd() * 120,
       rot: 0,
       vr: stand ? 0 : (this.rnd() - 0.5) * 16,
-      sheet: sh,
-      sx: st.frame * sh.s + src[0],
-      sy: st.dir * sh.s + src[1],
-      sw: src[2],
-      sh: src[3],
+      img: this.snip(st, src),
+      sw: Math.max(1, src[2]),
+      sh: Math.max(1, src[3]),
       u,
       life: 34000,
       landed: false,
@@ -465,6 +641,9 @@ export class FpBodies {
       bone: !!d.bone,
       trail: 0,
       whole: false,
+      flip: st.look.flip,
+      twitch: 0,
+      limb: part === ARM_R || part === ARM_L || part === LEGS,
     });
   }
 
@@ -494,9 +673,10 @@ export class FpBodies {
         // (a heartbeat: two quick jets, a gap)
         p.next = now + (this.rnd() < 0.5 ? 110 : 420);
         const [zx, zy, zz] = this.stump(e, st, p.part);
-        const out = p.part === LEGS ? this.rnd() * Math.PI * 2 : st.heading + (p.part === ARM_R ? Math.PI / 2 : -Math.PI / 2) + (this.rnd() - 0.5);
+        const out = p.part === LEGS ? this.rnd() * Math.PI * 2 : this.outOf(st, p.part) + (this.rnd() - 0.5);
         const left = (p.until - now) / 5200;
-        for (let n = 0; n < 5; n++) {
+        if (gore && this.rnd() < 0.55) this.spurt(e, st, p.part, 18 + 22 * left);
+        for (let n = 0; n < 3; n++) {
           const sp = (40 + this.rnd() * 110) * (0.4 + left);
           this.gore.drop(zx, zy, zz, Math.cos(out) * sp, Math.sin(out) * sp, (p.part === LEGS ? 30 : 90) + this.rnd() * 120 * left, 1 + this.rnd() * 1.4, 0, st.def.blood?.[1]);
         }
@@ -521,7 +701,7 @@ export class FpBodies {
       if (l.stand > 0) {
         // a body with no head: on its feet a moment, pumping, then over it goes
         l.stand -= dt;
-        if (gore && this.rnd() < dt / 28) {
+        if (gore && this.rnd() < dt / 60) {
           const a = this.rnd() * Math.PI * 2;
           const sp = 20 + this.rnd() * 70;
           this.gore.drop(l.x, l.y, l.z + (l.sh * l.u) / 2, Math.cos(a) * sp, Math.sin(a) * sp, 190 + this.rnd() * 170, 1.2 + this.rnd() * 1.6, 0, l.blood[1]);
@@ -532,7 +712,10 @@ export class FpBodies {
         }
         continue;
       }
-      if (l.landed) continue;
+      if (l.landed) {
+        if (l.twitch > 0) l.twitch -= dt;
+        continue;
+      }
       l.x += l.vx * s;
       l.y += l.vy * s;
       l.z += l.vz * s;
@@ -549,7 +732,7 @@ export class FpBodies {
       if (gore && !l.whole) {
         l.trail -= dt;
         if (l.trail <= 0) {
-          l.trail = 40;
+          l.trail = 26;
           this.gore.drop(l.x, l.y, l.z, l.vx * 0.3, l.vy * 0.3, 20, 1 + this.rnd() * 1.2, 0, l.blood[1]);
         }
       }
@@ -565,6 +748,7 @@ export class FpBodies {
           // down: it lies on its side
           l.z = rest;
           l.landed = true;
+          if (l.limb && gore) l.twitch = 1500 + this.rnd() * 900;
           l.rot = l.sh > l.sw * 1.15 ? (l.vr < 0 ? -1 : 1) * (Math.PI / 2) : Math.round(l.rot / Math.PI) * Math.PI;
         }
       }
@@ -587,18 +771,56 @@ export class FpBodies {
       return;
     }
     const headshot = st.lastZone === HEAD && now - st.lastAt < 260 && !(st.lost & HEAD) && d.cuts.includes("h");
+    const pal = d.blood ?? null;
+    const tall = d.h * st.big;
+    const lift = d.lift ?? 0;
     if (headshot) {
-      // the head goes one way; the rest stands there a moment
-      this.fling(st.x, st.y, st, [b[0], b[1], W, hy - b[1], 1], HEAD, 1.25);
       const away = Math.atan2(st.y - py, st.x - px);
-      const head = this.limbs[this.limbs.length - 1];
-      head.vx = Math.cos(away) * 90 + (this.rnd() - 0.5) * 120;
-      head.vy = Math.sin(away) * 90 + (this.rnd() - 0.5) * 120;
-      this.fling(st.x, st.y, st, [b[0], hy, W, ly - hy, 0], 0, 0, 620);
+      const headZ = lift + tall * (1 - d.head / 2);
+      if (this.rnd() < 0.68) {
+        // the head bursts: what's left of it goes everywhere
+        this.fx.play("headburst", st.x, st.y, headZ, tall * d.head * 3.4, { pal });
+        const hw = W >> 1;
+        const hh = (hy - b[1]) >> 1;
+        for (let q = 0; q < 4; q++) {
+          this.fling(st.x, st.y, st, [b[0] + (q & 1) * hw, b[1] + (q >> 1) * hh, hw, hh, -1], HEAD, 1.5);
+          const bit = this.limbs[this.limbs.length - 1];
+          const a = away + (this.rnd() - 0.5) * 3.4;
+          const sp = 120 + this.rnd() * 220;
+          bit.vx = Math.cos(a) * sp;
+          bit.vy = Math.sin(a) * sp;
+          bit.vz = 120 + this.rnd() * 260;
+          bit.vr = (this.rnd() - 0.5) * 30;
+          bit.life = 5200;
+        }
+        for (let i = 0; i < 16; i++) {
+          const a = this.rnd() * Math.PI * 2;
+          const sp = 60 + this.rnd() * 260;
+          this.gore.drop(st.x, st.y, headZ, Math.cos(a) * sp, Math.sin(a) * sp, 90 + this.rnd() * 300, 1.6 + this.rnd() * 2.2, d.bone && i % 3 === 0 ? 2 : 1, d.bone && i % 3 === 0 ? undefined : (d.blood?.[0] ?? undefined));
+        }
+      } else {
+        // or it comes off whole, and goes one way
+        this.fx.play("bloodhit", st.x, st.y, lift + tall * (1 - d.head), 40, { pal });
+        this.fling(st.x, st.y, st, [b[0], b[1], W, hy - b[1], 1], HEAD, 1.25);
+        const head = this.limbs[this.limbs.length - 1];
+        head.vx = Math.cos(away) * 90 + (this.rnd() - 0.5) * 120;
+        head.vy = Math.sin(away) * 90 + (this.rnd() - 0.5) * 120;
+        head.vr = (this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);
+      }
+      // the rest stands there a moment, the neck going like a fountain, then over it goes
+      this.fling(st.x, st.y, st, [b[0], hy, W, ly - hy, 0], 0, 0, 980);
+      const trunk = this.limbs[this.limbs.length - 1];
+      const neckZ = trunk.z + (trunk.sh * trunk.u) / 2 - 1;
+      this.fx.play("neckfountain", st.x, st.y, neckZ, tall * 0.62, {
+        pal,
+        life: 1500,
+        follow: () => (trunk.stand > 0 ? [trunk.x, trunk.y, neckZ] : null),
+      });
       return;
     }
     // otherwise it comes apart: head, what's left of the arms, the trunk, the legs
     const big = now - st.lastAt > 260 ? 1.5 : 1;
+    this.fx.play("gibburst", st.x, st.y, lift + tall * 0.5, tall * (big > 1 ? 1.8 : 1.4), { pal });
     if (!(st.lost & HEAD) && d.cuts.includes("h")) this.fling(st.x, st.y, st, [b[0], b[1], W, hy - b[1], 1], HEAD, big);
     const top = d.cuts.includes("h") ? hy : b[1];
     const legY = d.cuts.includes("l") ? Math.round(b[1] + d.legs * H) : b[3];
@@ -627,15 +849,9 @@ export class FpBodies {
     const S = sheet.s;
     const c = this.can;
     const x = this.cx;
-    if (c.width !== S || c.height !== S) {
-      c.width = S;
-      c.height = S;
-    }
     const ox = p.frame * S;
     const oy = p.dir * S;
-    x.globalAlpha = 1;
-    x.globalCompositeOperation = "copy";
-    x.drawImage(sheet.img, ox, oy, S, S, 0, 0, S, S);
+    this.cell(st, p.dir, p.frame);
     if (tint !== null) {
       x.globalCompositeOperation = fill ? "source-atop" : "multiply";
       x.fillStyle = `rgb(${(tint >> 16) & 255},${(tint >> 8) & 255},${tint & 255})`;

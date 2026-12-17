@@ -3,8 +3,9 @@ import { G } from "../G";
 import type { Controls } from "../combat/Controls";
 
 /**
- * First person: the lad's hand and whatever he's holding, at the bottom of the screen. It sways as you walk; when
- * you fire it kicks back and up on a spring, flashes at the muzzle (and lights the room for a moment), throws a
+ * First person: the lad's hand and whatever he's holding, at the bottom of the screen, seen from behind the gun: it
+ * points straight away from you, its muzzle under the crosshair. It sways as you walk; when
+ * you fire it kicks back toward you on a spring, flashes at the muzzle (and lights the room for a moment), throws a
  * shell casing and leaves a curl of smoke. It knows you fired by seeing your shot appear in the 2D room.
  *
  * Nothing in here uses Math.random.
@@ -26,6 +27,8 @@ interface Vm {
   fire: Fire;
   /** how hard it kicks (1 = a pistol) */
   kick: number;
+  /** this much of the bottom of the picture (its own pixels) stays below the screen: where the sleeve is cut off */
+  sink: number;
   /** nudge its resting place (pixels) */
   dx?: number;
   dy?: number;
@@ -37,17 +40,17 @@ interface Vm {
 
 /** Gun id (the Fart Blaster is "blaster") -> its picture. A gun without one borrows `like`. */
 const VMS: Record<string, Vm> = {
-  blaster: { file: "art/fp/vm_blaster.png", z: 2.4, mx: 0.13, my: 0.1, fire: "gas", kick: 0.8 },
-  pistol: { file: "art/fp/vm_pistol.png", z: 2.4, mx: 0.15, my: 0.09, fire: "bang", kick: 1 },
-  smg: { file: "art/fp/vm_smg.png", z: 2.4, mx: 0.06, my: 0.2, fire: "bang", kick: 0.5 },
-  shotgun: { file: "art/fp/vm_shotgun.png", z: 2.4, mx: 0.09, my: 0.09, fire: "bang", kick: 1.9 },
-  rail: { file: "art/fp/vm_rail.png", z: 2.4, mx: 0.08, my: 0.1, fire: "beam", kick: 1.3, glow: [90, 200, 255], caseless: true },
-  rocket: { file: "art/fp/vm_rocket.png", z: 2.4, mx: 0.08, my: 0.18, fire: "bang", kick: 2.3, caseless: true },
-  gatling: { file: "art/fp/vm_gatling.png", z: 2.4, mx: 0.07, my: 0.17, fire: "bang", kick: 0.45 },
-  sniper: { file: "art/fp/vm_sniper.png", z: 2.4, mx: 0.15, my: 0.14, fire: "bang", kick: 1.7, glow: [235, 245, 255], caseless: true },
-  flamer: { file: "art/fp/vm_flamer.png", z: 2.4, mx: 0.14, my: 0.15, fire: "flame", kick: 0.25 },
-  bfk: { file: "art/fp/vm_bfk.png", z: 2.4, mx: 0.11, my: 0.14, fire: "beam", kick: 2.4, glow: [110, 255, 90], caseless: true },
-  chainsaw: { file: "art/fp/vm_chainsaw.png", z: 2.4, mx: 0.09, my: 0.17, fire: "saw", kick: 0.2 },
+  blaster: { file: "art/fp/vm_blaster.png", z: 2.3, mx: 0.368, my: 0.025, sink: 22, fire: "gas", kick: 0.8 },
+  pistol: { file: "art/fp/vm_pistol.png", z: 2.3, mx: 0.243, my: 0.025, sink: 25, fire: "bang", kick: 1 },
+  smg: { file: "art/fp/vm_smg.png", z: 2.3, mx: 0.718, my: 0.027, sink: 19, fire: "bang", kick: 0.5 },
+  shotgun: { file: "art/fp/vm_shotgun.png", z: 2.3, mx: 0.738, my: 0.026, sink: 19, fire: "bang", kick: 1.9 },
+  rail: { file: "art/fp/vm_rail.png", z: 2.3, mx: 0.302, my: 0.026, sink: 19, fire: "beam", kick: 1.3, glow: [90, 200, 255], caseless: true },
+  rocket: { file: "art/fp/vm_rocket.png", z: 2.3, mx: 0.547, my: 0.024, sink: 25, fire: "bang", kick: 2.3, caseless: true },
+  gatling: { file: "art/fp/vm_gatling.png", z: 2.3, mx: 0.328, my: 0.025, sink: 20, fire: "bang", kick: 0.45 },
+  sniper: { file: "art/fp/vm_sniper.png", z: 2.3, mx: 0.606, my: 0.025, sink: 20, fire: "bang", kick: 1.7, glow: [235, 245, 255], caseless: true },
+  flamer: { file: "art/fp/vm_flamer.png", z: 2.3, mx: 0.475, my: 0.025, sink: 22, fire: "flame", kick: 0.25 },
+  bfk: { file: "art/fp/vm_bfk.png", z: 2.3, mx: 0.327, my: 0.025, sink: 19, fire: "beam", kick: 2.4, glow: [110, 255, 90], caseless: true },
+  chainsaw: { file: "art/fp/vm_chainsaw.png", z: 2.3, mx: 0.31, my: 0.023, sink: 28, fire: "saw", kick: 0.2 },
 };
 /** The other guns borrow the nearest of those. */
 const LIKE: Record<string, string> = {
@@ -164,14 +167,14 @@ export class FpHand {
       // (no flash: it shakes, and spits a spark or two)
       this.flash = 0;
       this.backV -= 380 * vm.kick;
-      this.puff(m.x + this.rnd() * 30, m.y + this.rnd() * 30, -90 - this.rnd() * 120, -120 - this.rnd() * 80, 2 + this.rnd() * 2, 200, "255,220,120");
+      this.puff(m.x + (this.rnd() - 0.5) * 30, m.y + this.rnd() * 30, (this.rnd() - 0.5) * 220, -120 - this.rnd() * 80, 2 + this.rnd() * 2, 200, "255,220,120");
     } else if (vm.fire === "bang") {
-      if (!vm.caseless && this.shells.length < 24) this.shells.push({ x: m.x + 120, y: m.y + 70, vx: 150 + this.rnd() * 160, vy: -260 - this.rnd() * 140, rot: this.rnd() * 6, vr: 9 + this.rnd() * 12, life: 900 });
+      if (!vm.caseless && this.shells.length < 24) this.shells.push({ x: m.x + 34, y: m.y + 60, vx: 190 + this.rnd() * 160, vy: -260 - this.rnd() * 140, rot: this.rnd() * 6, vr: 9 + this.rnd() * 12, life: 900 });
       for (let i = 0; i < 3; i++) this.puff(m.x, m.y, (this.rnd() - 0.5) * 40, -30 - this.rnd() * 50, 8 + this.rnd() * 8, 520, "190,190,190");
     } else if (vm.fire === "gas") {
-      for (let i = 0; i < 6; i++) this.puff(m.x + (this.rnd() - 0.5) * 20, m.y + (this.rnd() - 0.5) * 20, -60 - this.rnd() * 110, -50 - this.rnd() * 90, 9 + this.rnd() * 13, 420, i % 2 ? "120,210,60" : "70,160,40");
+      for (let i = 0; i < 6; i++) this.puff(m.x + (this.rnd() - 0.5) * 20, m.y + (this.rnd() - 0.5) * 20, (this.rnd() - 0.5) * 120, -70 - this.rnd() * 100, 9 + this.rnd() * 13, 420, i % 2 ? "120,210,60" : "70,160,40");
     } else if (vm.fire === "flame") {
-      for (let i = 0; i < 3; i++) this.puff(m.x, m.y, -80 - this.rnd() * 80, -40 - this.rnd() * 60, 10 + this.rnd() * 12, 260, i % 2 ? "255,170,40" : "255,90,20");
+      for (let i = 0; i < 3; i++) this.puff(m.x, m.y, (this.rnd() - 0.5) * 90, -70 - this.rnd() * 70, 10 + this.rnd() * 12, 260, i % 2 ? "255,170,40" : "255,90,20");
     }
   }
 
@@ -234,8 +237,9 @@ export class FpHand {
     const src = this.tex(id, vm);
     const W = (src ? src.width : 115) * vm.z;
     const H = (src ? src.height : 121) * vm.z;
-    const x = SW - W - 96 + (vm.dx ?? 0) + Math.cos(this.sway * 0.5) * 9;
-    const y = SH - H + 46 + (vm.dy ?? 0) + Math.abs(Math.sin(this.sway * 0.5)) * 9 + this.swap * this.swap * 240;
+    // (the muzzle sits under the crosshair; the cut end of the sleeve stays off the bottom of the screen)
+    const x = SW / 2 - W * vm.mx + (vm.dx ?? 0) + Math.cos(this.sway * 0.5) * 9;
+    const y = SH - H + vm.sink * vm.z + (vm.dy ?? 0) + Math.abs(Math.sin(this.sway * 0.5)) * 7 + this.swap * this.swap * 260;
     return { x, y, W, H, vm, src };
   }
 
@@ -248,17 +252,16 @@ export class FpHand {
     const r = this.rest();
     const { vm, src, W, H } = r;
     const back = this.back;
-    // thrown back along the barrel (down and to the right) and tipped up about the grip
-    const x = r.x + back * 0.9;
-    const y = r.y + back * 0.6;
-    const tip = -back * 0.0042;
-    const gx = x + W * 0.72;
-    const gy = y + H * 0.86;
-    // where the muzzle is now (the picture turned about the grip)
-    const mx0 = x + W * vm.mx - gx;
-    const my0 = y + H * vm.my - gy;
-    const mx = gx + mx0 * Math.cos(tip) - my0 * Math.sin(tip);
-    const my = gy + mx0 * Math.sin(tip) + my0 * Math.cos(tip);
+    // thrown straight back at you along the barrel: it comes down the screen and looms a little, the muzzle jumping up
+    const grow = 1 + back * 0.0019;
+    const x = r.x;
+    const y = r.y + back * 0.55;
+    const tip = Math.sin(this.spin * 2) * back * 0.0007;
+    const gx = x + W * vm.mx;
+    const gy = y + H;
+    // where the muzzle is now
+    const mx = gx;
+    const my = gy - H * (1 - vm.my) * grow - back * 0.5;
     g.imageSmoothingEnabled = false;
     // smoke and gas behind the gun
     for (const q of this.puffs) {
@@ -305,6 +308,7 @@ export class FpHand {
       g.save();
       g.translate(gx, gy);
       g.rotate(tip);
+      g.scale(grow, grow);
       g.drawImage(src, Math.round(x - gx), Math.round(y - gy), Math.round(W), Math.round(H));
       if (this.flash > 0.25 && vm.fire !== "gas") {
         // the flash lights the gun and the hand too

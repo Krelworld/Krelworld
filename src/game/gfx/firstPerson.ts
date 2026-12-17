@@ -1624,9 +1624,12 @@ export class FirstPerson {
           const from = hyI < 0 ? 0 : hyI;
           let solid3 = 0;
           for (let y = 0; y < foot; y++) {
-            const c = t3pix![(VH - 1 - y) * VW + x];
+            const i3 = (VH - 1 - y) * VW + x;
+            const c = t3pix![i3];
             if (c >>> 24 !== code) continue;
-            buf[y * VW + x] = lit(c, m3);
+            // (a dark line round its outline, like every other drawing in the game: where the pixel next door isn't this building's)
+            const edge = (x > 0 && t3pix![i3 - 1] >>> 24 !== code) || (x < VW - 1 && t3pix![i3 + 1] >>> 24 !== code) || (y > 0 && t3pix![i3 + VW] >>> 24 !== code) || (y < VH - 1 && t3pix![i3 - VW] >>> 24 !== code);
+            buf[y * VW + x] = lit(c, edge ? (m3 * 0.34) | 0 : m3);
             if (y >= from) solid3++;
           }
           // (it hides whoever is behind it where it stands across the column from eye level down)

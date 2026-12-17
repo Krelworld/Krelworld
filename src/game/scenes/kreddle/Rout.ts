@@ -1,3 +1,4 @@
+import { fpStrip } from "../../gfx/fpStrip";
 import Phaser from "phaser";
 import { playerKey } from "../../gfx/sanmikForm";
 import { G } from "../../G";
@@ -100,6 +101,7 @@ export class KreddleRout {
   private bubbles: Bubble[] = [];
   private krunchers: Phaser.GameObjects.Sprite[] = [];
   private heli: Phaser.GameObjects.Image | null = null;
+  private fpShots: Array<{ spr: Phaser.GameObjects.Image; o: { owner?: string } }> = [];
   private beam: Phaser.GameObjects.Triangle | null = null;
   private front = 900;
   private startAt = 0;
@@ -149,6 +151,26 @@ export class KreddleRout {
     sc.cameras.main.startFollow(this.me, true, 0.1, 0.1, 0, 130);
     this.drawHud();
     this.controls = new Controls(sc);
+    // first person (laptops, off unless switched on): the assault from the lad's eyes; the story either side of it plays as ever
+    fpStrip(sc, {
+      me: () => this.me,
+      controls: () => this.controls,
+      prompt: () => null,
+      can: () => this.phase === "assault",
+      busy: () => false,
+      solid: (key) => (key.startsWith("kd_bld_") ? 150 : key === "kd_exchange" ? 46 : key.startsWith("kd_m_") ? 22 : 0),
+      skyline: "bg_kreddle_sky",
+      groundTop: 402,
+      shots: () => {
+        const out = this.fpShots;
+        out.length = 0;
+        for (const s of this.shots) if (s.img.type === "Image") out.push({ spr: s.img as unknown as Phaser.GameObjects.Image, o: { owner: s.mine ? "player" : "enemy" } });
+        return out;
+      },
+      id: "kreddle_rout",
+      w: W,
+      h: H,
+    });
     this.box = new DialogueBox(sc, 6000, 0.2);
     Juice.pinDialogue(sc, this.box);
     if (!sc.scene.isActive("UI")) sc.scene.launch("UI", { mode: "hub" });
@@ -175,6 +197,7 @@ export class KreddleRout {
     // KREDDLE ARMY banners over the Strip
     const sign = sc.add.text(1250, 150, "★ KREDDLE ARMED FORCES ★\nUNDEFEATED SINCE FOREVER", { fontFamily: "Impact, sans-serif", fontSize: "26px", color: "#facc15", align: "center", stroke: "#12001f", strokeThickness: 6 }).setOrigin(0.5).setDepth(460);
     sign.setShadow(0, 0, "#facc15", 14, true, true);
+    sign.setData("fpBase", 404);
     // the barrier line across the street
     for (let y = 456; y <= 696; y += 40) {
       if (sc.textures.exists("rd_barrier")) sc.add.image(1040 + ((y / 40) % 2 ? -6 : 6), y, "rd_barrier").setOrigin(0.5, 1).setScale(0.9).setDepth(y - 1);

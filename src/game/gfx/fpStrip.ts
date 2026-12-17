@@ -25,6 +25,9 @@ export function fpStrip(
     skyline?: string;
     /** Where the street starts, down the 2D picture. */
     groundTop: number;
+    /** A fight on the street: your gun's in your hand, and these are the shots in the air. */
+    shots?: () => Array<{ spr: Phaser.GameObjects.Image; o: { owner?: string } }>;
+    skip?: (o: object) => boolean;
     id: string;
     w: number;
     h: number;
@@ -56,14 +59,15 @@ export function fpStrip(
     view = new FirstPerson(sc, {
       player: () => ({ spr: o.me()! }),
       enemies: () => [],
-      shots: () => [],
+      shots: o.shots ?? (() => []),
       pickups: () => [],
       obstacles: () => blocks,
       controls: o.controls,
       open: true,
       // (the bridge and the puddles lie flat; what stands starts above them)
       standing: 4,
-      unarmed: true,
+      unarmed: !o.shots,
+      skip: o.skip,
       prompt: o.prompt,
       busy: o.busy,
       skyline: o.skyline,

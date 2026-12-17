@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { G } from "../G";
-import { lockCursor, overlayOpen } from "../systems/mouseLock";
+import { lockCursor, overlayOpen, regrabLock } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
 import { bodyAlts, bodyBlood, bodyCell } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
@@ -11,6 +11,7 @@ import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpSound } from "./fpSounds";
 import { FpDoor } from "./fpDoor";
+import { FpDeath } from "./fpDeath";
 
 /**
  * First person in a side-on room (laptops only, off unless you switch it on with its key; a trial in one room).
@@ -137,6 +138,8 @@ export class FpSide {
   private grabbedAt = 0;
   private onMouse: (e: MouseEvent) => void;
   private onLock: () => void;
+  private onKey: (e: KeyboardEvent) => void;
+  private death = new FpDeath();
   private keys: Record<string, Phaser.Input.Keyboard.Key> = {};
   private was: Record<string, boolean> = {};
   private lanes = new WeakMap<object, number>();
@@ -189,7 +192,9 @@ export class FpSide {
       }
     }
     this.onMouse = (e) => {
-      if (document.pointerLockElement !== sc.game.canvas || performance.now() < this.grabbedAt + 150) return;
+      const locked = document.pointerLockElement === sc.game.canvas;
+      // (not grabbed, say after Esc: the mouse still works while it's over the game)
+      if (locked ? performance.now() < this.grabbedAt + 150 : e.target !== sc.game.canvas) return;
       this.mouseTurn += Phaser.Math.Clamp(e.movementX || 0, -160, 160);
       this.mouseLook += Phaser.Math.Clamp(e.movementY || 0, -160, 160);
     };
@@ -198,6 +203,11 @@ export class FpSide {
       this.mouseTurn = 0;
       this.mouseLook = 0;
     };
+    // (the mouse let go by Esc or a pause comes back with the next key you press, not only the next click)
+    this.onKey = (e) => {
+      if (e.key !== "Escape" && !e.repeat && !this.gone && sc.scene.isActive() && !sc.scene.isPaused()) regrabLock(sc.game);
+    };
+    window.addEventListener("keydown", this.onKey);
     window.addEventListener("mousemove", this.onMouse);
     document.addEventListener("pointerlockchange", this.onLock);
     const kb = sc.input.keyboard;
@@ -233,6 +243,7 @@ export class FpSide {
     const sc = this.sc;
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
+    window.removeEventListener("keydown", this.onKey);
     this.specials?.destroy();
     this.sword?.destroy();
     window.removeEventListener("mousemove", this.onMouse);
@@ -285,7 +296,7 @@ export class FpSide {
     const grounded = !!body && (body.blocked.down || body.touching.down);
     if (grounded && moved > 0.4 && moved < 40) this.bob += moved * 0.05;
     // looking and turning
-    const busy = overlayOpen(sc.game);
+    const busy = overlayOpen(sc.game) || this.death.active;
     let flip = false;
     if (!busy) {
       if (this.pressed("A") || this.pressed("D") || this.pressed("LEFT") || this.pressed("RIGHT")) flip = true;
@@ -299,7 +310,7 @@ export class FpSide {
         if (!this.was.stick) flip = true;
         this.was.stick = true;
       } else this.was.stick = false;
-      if (document.pointerLockElement === sc.game.canvas) {
+      {
         this.pitch -= this.mouseLook * 0.2;
         // (a good sweep of the mouse either way is a turn round)
         this.turned += this.mouseTurn;
@@ -985,8 +996,21 @@ export class FpSide {
       h.drawImage(this.lo, 0, 0, VW, VH, -dir * s * SW, 0, SW, SH);
     } else h.drawImage(this.lo, 0, 0, VW, VH, 0, 0, SW, SH);
     this.specials.under(h);
-    if (!this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(h, this.bob);
-    if (this.sword && !this.specials.handsBusy) this.sword.draw(h);
+    // (dying: whatever you were holding drops out of the picture, and the view goes down with you)
+    const dead = this.death.active;
+    const sink = dead ? this.death.hand(this.sc.time.now) : 0;
+    if (sink < 500) {
+      if (sink) h.translate(0, sink);
+      if (!this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(h, this.bob);
+      if (this.sword && !this.specials.handsBusy) this.sword.draw(h);
+      if (sink) h.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    if (dead) {
+      this.specials.over(h);
+      this.death.warp(h, this.hi, this.sc.time.now);
+      this.death.over(h, this.sc.time.now);
+      return;
+    }
     this.style?.draw(h, this.sc.time.now);
     this.specials.over(h);
     h.strokeStyle = "rgba(255,255,255,0.85)";
@@ -1016,5 +1040,15 @@ export class FpSide {
       h.fillText("mouse aims up and down  ·  C drops through a platform  ·  P for side-on", SW / 2, 230);
       h.globalAlpha = 1;
     }
+  }
+
+  /** You've died: the view goes down with you (`land`: how long until the body hits the floor). */
+  die(gore: boolean, land: number) {
+    this.death.begin(this.sc, gore, land);
+  }
+
+  /** The words the 2D death slams up, shown in here too. */
+  dieSay(text: string, color: string, size: number, hold: number) {
+    this.death.say(this.sc.time.now, text, color, size, hold);
   }
 }

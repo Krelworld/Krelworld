@@ -399,16 +399,23 @@ export class ClubScene extends Phaser.Scene {
       });
     };
     if (fpWanted()) open();
-    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
-      const set = G.meta.settings;
-      set.firstPerson = !set.firstPerson;
-      G.saveMeta();
+    // the view follows the setting: its key flips it, and so does Settings (which is how a controller gets at it)
+    const sync = () => {
+      if (fpWanted() === !!this.pov) return;
       if (this.pov) {
         this.pov.destroy();
         this.pov = null;
       } else open();
+    };
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+      sync();
     });
+    this.events.on(Phaser.Scenes.Events.RESUME, sync);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, sync);
       this.pov?.destroy();
       this.pov = null;
     });

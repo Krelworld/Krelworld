@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { G } from "../G";
 import { isMobile } from "../mobile/flag";
-import { lockCursor, overlayOpen } from "../systems/mouseLock";
+import { lockCursor, overlayOpen, regrabLock } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
 import { FpGore } from "./fpGore";
 import { FpBodies, type BodyPose, type Victim } from "./fpBodies";
@@ -16,6 +16,7 @@ import { FpStyle } from "./fpStyle";
 import { FpHold } from "./fpHold";
 import { fpSound } from "./fpSounds";
 import { FpDoor } from "./fpDoor";
+import { FpDeath } from "./fpDeath";
 
 /**
  * First-person view of a top-down room (laptops only, off unless you switch it on with its key).
@@ -299,7 +300,13 @@ export class FirstPerson {
   private mouseLook = 0;
   private onMouse: (e: MouseEvent) => void;
   private onLock: () => void;
+  private onKey: (e: KeyboardEvent) => void;
   private grabbedAt = 0;
+  private death = new FpDeath();
+  /** How see-through each thing on the floor was when the floor was last photographed. */
+  private alphaAt = new WeakMap<object, number>();
+  /** How long a photograph of the floor has been taking on this machine (ms). */
+  private snapCost = 0;
   private keys: { l: Phaser.Input.Keyboard.Key; r: Phaser.Input.Keyboard.Key; u: Phaser.Input.Keyboard.Key; d: Phaser.Input.Keyboard.Key } | null = null;
   private bob = 0;
   private since = 0;
@@ -395,7 +402,9 @@ export class FirstPerson {
     }
     this.onMouse = (e) => {
       // (the first movement after the mouse is grabbed can be a jump from wherever it was: let it settle)
-      if (document.pointerLockElement !== sc.game.canvas || performance.now() < this.grabbedAt + 150) return;
+      const locked = document.pointerLockElement === sc.game.canvas;
+      // (not grabbed, say after Esc: the mouse still turns you while it's over the game)
+      if (locked ? performance.now() < this.grabbedAt + 150 : e.target !== sc.game.canvas) return;
       this.mouseTurn += Phaser.Math.Clamp(e.movementX || 0, -160, 160);
       this.mouseLook += Phaser.Math.Clamp(e.movementY || 0, -160, 160);
     };
@@ -404,7 +413,12 @@ export class FirstPerson {
       this.mouseTurn = 0;
       this.mouseLook = 0;
     };
+    // (the mouse let go by Esc or a pause comes back with the next key you press, not only the next click)
+    this.onKey = (e) => {
+      if (e.key !== "Escape" && !e.repeat && !this.gone && sc.scene.isActive() && !sc.scene.isPaused()) regrabLock(sc.game);
+    };
     window.addEventListener("mousemove", this.onMouse);
+    window.addEventListener("keydown", this.onKey);
     document.addEventListener("pointerlockchange", this.onLock);
     const kb = sc.input.keyboard;
     if (kb) this.keys = { l: kb.addKey("LEFT", true), r: kb.addKey("RIGHT", true), u: kb.addKey("UP", true), d: kb.addKey("DOWN", true) };
@@ -560,6 +574,7 @@ export class FirstPerson {
     const sc = this.sc;
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
+    window.removeEventListener("keydown", this.onKey);
     this.specials?.destroy();
     this.sword?.destroy();
     this.town3d?.destroy();
@@ -1093,6 +1108,7 @@ export class FirstPerson {
     const bars = new Set<unknown>();
     for (const e of this.world.enemies()) if (e.hpBar) bars.add(e.hpBar);
     let sig = 0;
+    let faded = false;
     for (const o of sc.children.list as Array<Obj & { texture?: { key: string }; commandBuffer?: number[]; frame?: { name: string | number } }>) {
       if (!o.visible || o === (this.img as unknown as Obj) || o.scrollFactorX !== 1) continue;
       if (isShadowLayer(o) || bars.has(o) || o.depth >= this.topmost) continue;
@@ -1104,7 +1120,10 @@ export class FirstPerson {
         flat.push(o);
         // (outdoors a blob shadow that wanders isn't worth a new photograph of the whole town)
         if (this.open && o.type === "Ellipse") continue;
-        sig = (sig * 31 + ((o.x * 7 + o.y * 13 + o.alpha * 101) | 0)) | 0;
+        sig = (sig * 31 + ((o.x * 7 + o.y * 13) | 0)) | 0;
+        // (a glow that breathes isn't worth a new photograph every time; one that's come or gone a good way is)
+        const was = this.alphaAt.get(o);
+        if (was === undefined || Math.abs(o.alpha - was) > 0.3) faded = true;
         const cb = o.commandBuffer;
         if (cb) {
           sig = (sig * 31 + cb.length) | 0;
@@ -1113,9 +1132,11 @@ export class FirstPerson {
       }
     }
     sig = (sig * 31 + flat.length) | 0;
-    if (this.snapOk && sig === this.sig && now - this.lastFull < (this.open ? 30000 : 900)) return;
+    if (this.snapOk && sig === this.sig && !faded && now - this.lastFull < (this.open ? 30000 : 900)) return;
     this.sig = sig;
     this.lastFull = now;
+    for (const o of flat) this.alphaAt.set(o, o.alpha);
+    const began = performance.now();
     flat.sort((a, b) => a.depth - b.depth);
     try {
       this.rt.clear();
@@ -1131,6 +1152,8 @@ export class FirstPerson {
         this.bytes.set(dt.context.getImageData(0, 0, this.sw, this.sh).data);
       } else return;
       this.snapOk = true;
+      const took = performance.now() - began;
+      this.snapCost = this.snapCost ? this.snapCost * 0.7 + took * 0.3 : took;
     } catch {
       /* keep the last picture */
     }
@@ -1152,14 +1175,16 @@ export class FirstPerson {
     if (this.walls && this.walls[0] && !this.keyed) this.key();
     this.px = body ? body.center.x : ps.x;
     this.py = body ? body.center.y : ps.y;
-    this.turn(dt);
+    if (!this.death.active) this.turn(dt);
+    else this.mouseTurn = this.mouseLook = 0;
     const c = this.world.controls();
     if (c?.fp) c.fp.yaw = this.yaw;
     // a little head bob while walking
     const moved = Math.hypot(this.px - ox, this.py - oy);
     if (moved > 0.4 && moved < 40) this.bob += moved * 0.045;
     // (the floor is looked at again a few times a second; less often in a very big room, where that costs more)
-    if (now - this.lastSnap > (this.ss < 1 ? 520 : 200)) {
+    // (and less often on a machine where each look is dear, so it can never take more than a sliver of the time)
+    if (now - this.lastSnap > Math.min(900, Math.max(this.ss < 1 ? 520 : 200, this.snapCost * 14))) {
       this.lastSnap = now;
       this.shoot(now);
     }
@@ -1231,10 +1256,14 @@ export class FirstPerson {
       this.yaw += this.mouseTurn * 0.0026;
       this.pitch -= this.mouseLook * 0.22;
     } else {
-      // mouse not grabbed: push it towards a side of the screen to turn that way
+      // mouse not grabbed (the setting's off, or Esc let it go): it turns you just the same while it's over the game...
+      this.yaw += this.mouseTurn * 0.0026;
+      this.pitch -= this.mouseLook * 0.22;
+      if (this.mouseLook) looked = true;
+      // ...and since a loose cursor runs out of screen, resting it near a side keeps you turning that way
       const p = sc.input.mousePointer;
       const nx = p ? (p.x - SW / 2) / (SW / 2) : 0;
-      if (p && Math.abs(nx) > 0.22 && Math.abs(nx) <= 1 && p.y >= 0 && p.y <= SH) rate += Math.sign(nx) * ((Math.abs(nx) - 0.22) / 0.78) * 2.6;
+      if (p && Math.abs(nx) > 0.8 && Math.abs(nx) <= 1 && p.y >= 0 && p.y <= SH) rate += Math.sign(nx) * ((Math.abs(nx) - 0.8) / 0.2) * 2.6;
       // (and left alone, the view settles)
       if (!looked && this.since - this.lookedAt > 1400) this.pitch = REST + (this.pitch - REST) * Math.pow(0.994, dt);
     }
@@ -1850,10 +1879,30 @@ export class FirstPerson {
     this.things(g, hy * 2, fx, fy, rx, ry, now);
     if (back > 0) this.backside(g, hy * 2, back);
     this.specials.under(g);
-    if (!this.world.unarmed && !this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(g, this.bob);
-    if (this.sword && !this.specials.handsBusy) this.sword.draw(g);
+    // (dying: whatever you were holding drops out of the picture)
+    const dead = this.death.active;
+    const drop = dead ? this.death.hand(now) : 0;
+    if (drop < 500) {
+      if (drop) g.translate(0, drop);
+      if (!this.world.unarmed && !this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(g, this.bob);
+      if (this.sword && !this.specials.handsBusy) this.sword.draw(g);
+      if (drop) g.setTransform(1, 0, 0, 1, 0, 0);
+    }
     this.specials.over(g);
-    this.overlay(g, now, fx, fy, rx, ry);
+    if (dead) {
+      this.death.warp(g, this.hi, now);
+      this.death.over(g, now);
+    } else this.overlay(g, now, fx, fy, rx, ry);
+  }
+
+  /** You've died: the view goes down with you (`land`: how long until the body hits the floor). */
+  die(gore: boolean, land: number) {
+    this.death.begin(this.sc, gore, land);
+  }
+
+  /** The words the 2D death slams up, shown in here too. */
+  dieSay(text: string, color: string, size: number, hold: number) {
+    this.death.say(this.sc.time.now, text, color, size, hold);
   }
 
   // ------------------------------------------------------------------ the things in the room

@@ -588,17 +588,24 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       });
     };
     if (fpWanted()) open();
-    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
-      const set = G.meta.settings;
-      set.firstPerson = !set.firstPerson;
-      G.saveMeta();
+    // the view follows the setting: its key flips it, and so does Settings (which is how a controller gets at it)
+    const sync = () => {
+      if (fpWanted() === !!this.fpView || this.dying) return;
       fpStyleReset();
       if (this.fpView) {
         this.fpView.destroy();
         this.fpView = null;
       } else open();
+    };
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+      sync();
     });
+    this.events.on("resume", sync);
     this.events.once("shutdown", () => {
+      this.events.off("resume", sync);
       this.fpView?.destroy();
       this.fpView = null;
     });
@@ -661,16 +668,22 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       });
     };
     if (fpWanted()) open();
-    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
-      const set = G.meta.settings;
-      set.firstPerson = !set.firstPerson;
-      G.saveMeta();
+    const sync = () => {
+      if (fpWanted() === !!this.fpSide || this.dying) return;
       if (this.fpSide) {
         this.fpSide.destroy();
         this.fpSide = null;
       } else open();
+    };
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+      sync();
     });
+    this.events.on("resume", sync);
     this.events.once("shutdown", () => {
+      this.events.off("resume", sync);
       this.fpSide?.destroy();
       this.fpSide = null;
     });
@@ -4638,6 +4651,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     };
     const feet = () => spr.getBounds().bottom - 4;
     const mid = () => spr.getBounds().centerY;
+    // (in first person the view goes down with you: gfx/fpDeath.ts)
+    const fp = this.fpView ?? this.fpSide;
     // push in on the body
     cam.zoomTo(Math.max(cam.zoom, 1) * 1.45, 380, "Cubic.easeOut", true);
     const END = 2250; // the menu arrives here: everything above stays inside it
@@ -4663,9 +4678,12 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         for (let i = 0; i < 3; i++) vfx(this, "vfx_blood", x + (Math.random() - 0.5) * 50, y + (Math.random() - 0.5) * 40, { scale: 1 + Math.random() * 0.6, depth: 961, speed: 0.6, delay: 60 + i * 90, flipX: Math.random() < 0.5 });
         Juice.debris(this, x, y, 16, { colors: [0xdc2626, 0x7f1d1d, 0xf87171, 0xfda4af], speed: 380, depth: 964, floor: feet() + 6, size: 7 });
         this.screenSplat(3);
-        Juice.slamText(this, ["SPLAT.", "BITS EVERYWHERE", "THAT'S A CLOSED CASKET", "MESSY.", "OOF. ALL OF HIM."][Math.floor(Math.random() * 5)], "#ef4444", 46, 190, 650);
+        const line = ["SPLAT.", "BITS EVERYWHERE", "THAT'S A CLOSED CASKET", "MESSY.", "OOF. ALL OF HIM."][Math.floor(Math.random() * 5)];
+        Juice.slamText(this, line, "#ef4444", 46, 190, 650);
+        fp?.dieSay(line, "#ef4444", 46, 650);
       });
       const down = collapse(260, 120);
+      fp?.die(true, Math.min(down, 1250));
       // the body hits the floor, a pool spreads, back to full speed
       this.time.delayedCall(Math.min(down, 1250), () => {
         if (!spr.active) return;
@@ -4697,6 +4715,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       });
       // 860: flop, puff
       const down = collapse(860, 90);
+      fp?.die(false, Math.min(down, 1450));
+      fp?.dieSay("BONK!", "#fde047", 34, 540);
       this.time.delayedCall(Math.min(down, 1450), () => {
         if (!spr.active) return;
         synth.play("bodies_land");
@@ -4706,6 +4726,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         const b = spr.getBounds();
         stars?.setPosition(b.centerX + (f === "west" ? -b.width * 0.25 : b.width * 0.25), b.top + 2);
         Juice.slamText(this, "K.O.", "#fde047", 64, 190, 500);
+        fp?.dieSay("K.O.", "#fde047", 64, 500);
       });
       this.time.delayedCall(1550, () => synth.play("trombone"));
     }

@@ -42,9 +42,25 @@ export const lockCursor: { hide: boolean; scene: string; busy: (() => boolean) |
 /** Is something open over the game (a conversation, a menu), or the game itself paused under one? */
 export const overlayOpen = (game: Phaser.Game) => OVER_SCENES.some((k) => game.scene.isActive(k)) || (!!lockCursor.scene && game.scene.isPaused(lockCursor.scene)) || !!lockCursor.busy?.();
 
+let installed = false;
+/**
+ * First person turns with the mouse, so it wants the mouse back: Esc (or a pause) lets it go, as browsers insist, and
+ * the next key you press in the game takes it again instead of waiting for a click. Nothing calls this anywhere else.
+ */
+export function regrabLock(game: Phaser.Game) {
+  if (!installed || !enabled() || document.pointerLockElement === game.canvas || overlayOpen(game) || !document.hasFocus()) return;
+  try {
+    const r = game.canvas.requestPointerLock() as unknown as Promise<void> | undefined;
+    r?.catch?.(() => {});
+  } catch {
+    /* the browser said no: a click still does it */
+  }
+}
+
 export function installMouseLock(game: Phaser.Game) {
   const touchy = typeof window !== "undefined" && (("ontouchstart" in window && navigator.maxTouchPoints > 0) || matchMedia?.("(pointer: coarse)").matches);
   if (touchy || !document.body.requestPointerLock) return;
+  installed = true;
   const im = game.input;
   const v = { x: 480, y: 270, live: false };
   // the drawn cursor: a classic arrow, its tip exactly on the hotspot

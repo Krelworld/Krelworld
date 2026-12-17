@@ -106,6 +106,8 @@ export const SFX_KEYS: string[] = [
   "select",
   "shell_casings",
   "shoot",
+  "shot_thump_1",
+  "shot_thump_2",
   "shriek",
   "shriek_1",
   "shriek_2",

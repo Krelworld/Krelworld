@@ -16,7 +16,7 @@
   {
    "key": "Hub",
    "status": "RUNNING",
-   "count": {"top":688,"all":689,"hidden":9,"interactive":0},
+   "count": {"top":690,"all":691,"hidden":9,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -38,7 +38,7 @@
    },
    "timers": 10,
    "tweens": 150,
-   "physics": {"bodies":1,"statics":97,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[0,0,2560,1792]},
+   "physics": {"bodies":1,"statics":98,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[0,0,2560,1792]},
    "objs": [
     {"t":"TileSprite","x":0,"y":0,"w":2560,"h":1792,"o":[0,0],"tex":"92b4b3db-df97-44c2-92ff-915437a1457e:__BASE","tile":[0,0]},
     {"t":"Graphics","x":0,"y":0,"gfx":{"n":4195,"h":"b9bc4c4d"}},
@@ -73,6 +73,7 @@
     {"t":"Rectangle","x":1100,"y":730,"w":36,"h":30,"fill":"#000000 0","body":{"w":36,"h":30,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
     {"t":"Rectangle","x":700,"y":1090,"w":36,"h":30,"fill":"#000000 0","body":{"w":36,"h":30,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
     {"t":"Rectangle","x":1500,"y":1460,"w":36,"h":30,"fill":"#000000 0","body":{"w":36,"h":30,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
+    {"t":"Rectangle","x":976,"y":1064,"w":74,"h":40,"fill":"#000000 0","body":{"w":74,"h":40,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
     {"t":"Rectangle","x":70,"y":102,"w":16,"h":12,"fill":"#000000 0","body":{"w":16,"h":12,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
     {"t":"Rectangle","x":331,"y":106,"w":16,"h":12,"fill":"#000000 0","body":{"w":16,"h":12,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
     {"t":"Rectangle","x":578,"y":101,"w":16,"h":12,"fill":"#000000 0","body":{"w":16,"h":12,"ox":0,"oy":0,"immovable":true,"noGravity":true}},
@@ -485,6 +486,7 @@
     {"t":"Image","x":1350,"y":1030,"w":88,"h":40,"o":[0.5,1],"d":1030,"tex":"hd_hedge:__BASE"},
     {"t":"Image","x":2160,"y":993,"w":59,"h":66,"d":1033,"tex":"hd_tree:__BASE"},
     {"t":"Image","x":2470,"y":1050,"w":153,"h":146,"o":[0.5,0.993],"d":1049,"tex":"bld3d_POLSON_ROAD:16"},
+    {"t":"Image","x":980,"y":1090,"w":120,"h":159,"o":[0.5,1],"s":[1.5,1.5],"d":1084,"tex":"town_swordstone:__BASE"},
     {"t":"Image","x":1650,"y":1100,"w":144.15,"h":378.2,"o":[0.5,1],"s":[1.55,1.55],"d":1100,"tex":"hd_kreltower:__BASE"},
     {"t":"Image","x":700,"y":1080,"w":42,"h":67,"d":1100,"tex":"hd_vending:__BASE"},
     {"t":"Text","x":1650,"y":1110,"w":125,"h":16,"o":[0.5,0],"d":1101,"text":"THE KRELTOWER (rebuilt)","font":"Krel Regular 10px","asked":"ui 11px","color":"#ffffff","bg":"#00000099","pad":[4,2,4,2]},
@@ -833,7 +835,7 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2666,
+  "textures": 2669,
   "anims": 48
  },
  "dom": {

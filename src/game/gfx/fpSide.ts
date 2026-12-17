@@ -2,7 +2,8 @@ import Phaser from "phaser";
 import { G } from "../G";
 import { lockCursor, overlayOpen } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
-import { bodyCell } from "./fpBodies";
+import { bodyBlood, bodyCell } from "./fpBodies";
+import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
 
 /**
@@ -106,6 +107,10 @@ export class FpSide {
   private bgW = 1;
   private bgH = 1;
   /** The floor's and the ceiling's colours, taken from the foot and the head of the room's backdrop. */
+  /** Drawn gore: here x runs down the room, y is how high (as the room has it) and z is across. */
+  private fx = new FpFx();
+  private hits = new WeakMap<object, { at: number; by: number; side: number }>();
+  private alive = new Map<Phaser.GameObjects.Sprite & { dead?: boolean; isBoss?: boolean }, { x: number; y: number; h: number; z: number; key: string }>();
   private floorCol = 0x4a4350;
   private ceilCol = 0x241f29;
 
@@ -120,6 +125,7 @@ export class FpSide {
     this.lo.width = VW;
     this.lo.height = VH;
     this.lx = this.lo.getContext("2d")!;
+    FpFx.warm();
     if (sc.textures.exists("fp:view")) sc.textures.remove("fp:view");
     this.tex = sc.textures.addCanvas("fp:view", this.hi)!;
     this.img = sc.add.image(0, 0, "fp:view").setOrigin(0).setScrollFactor(0).setDepth(5000);
@@ -201,6 +207,8 @@ export class FpSide {
     const sc = this.sc;
     const dt = Math.min(delta || 16, 50);
     this.since += dt;
+    this.fx.step(dt);
+    this.deaths();
     const p = this.world.player();
     const ps = p.spr;
     const body = ps.body as Phaser.Physics.Arcade.Body | null;
@@ -254,6 +262,49 @@ export class FpSide {
     this.hide();
     this.draw();
     this.tex.refresh();
+  }
+
+  /** A shot of yours has landed on this enemy: it rocks, and something comes off it. */
+  struck(e: Phaser.GameObjects.Sprite & { maxHp: number; dead?: boolean; isBoss?: boolean; bossId?: string }, sh: { spr: { x: number; y: number }; o: { damage?: number } }) {
+    if (e.dead) return;
+    const now = this.sc.time.now;
+    const z = this.lane(e, HW * 0.62);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const dmg = sh.o.damage ?? 1;
+    this.hits.set(e, { at: now, side, by: Math.min(1, 0.45 + (dmg / Math.max(1, e.maxHp)) * (e.isBoss ? 40 : 2.2)) });
+    const half = Math.abs(e.displayWidth) * 0.2;
+    const x = e.x - this.dir * 3;
+    const y = Phaser.Math.Clamp(sh.spr.y, e.y - Math.abs(e.displayHeight) * 0.4, e.y + Math.abs(e.displayHeight) * 0.3);
+    const zz = z + (Math.random() - 0.5) * half;
+    const big = e.isBoss ? 1.6 : 1;
+    if (e.isBoss && METAL_BOSSES.has(e.bossId ?? "")) this.fx.play("bloodhit", x, y, zz, (20 + Math.random() * 10) * big, { pal: SPARKS, rot: (Math.random() - 0.5) * 2 });
+    else if (G.meta?.settings?.gore !== false) this.fx.play("bloodhit", x, y, zz, (15 + Math.random() * 9) * big, { pal: e.isBoss ? null : bodyBlood(e.texture.key), rot: (Math.random() - 0.5) * 1.2 });
+  }
+
+  /** Whoever's died since last time goes with a burst. */
+  private deaths() {
+    const gore = G.meta?.settings?.gore !== false;
+    const live = new Set<object>();
+    for (const e of this.world.enemies() as Array<Phaser.GameObjects.Sprite & { dead?: boolean; isBoss?: boolean }>) {
+      if (e.dead || !e.active) continue;
+      live.add(e);
+      if (e.isBoss) continue;
+      const h = Math.abs(e.displayHeight);
+      const at = this.alive.get(e);
+      const z = this.lane(e, HW * 0.62);
+      if (at) {
+        at.x = e.x;
+        at.y = e.y;
+        at.h = h;
+        at.z = z;
+      } else this.alive.set(e, { x: e.x, y: e.y, h, z, key: e.texture.key });
+    }
+    for (const [e, at] of this.alive) {
+      if (live.has(e)) continue;
+      this.alive.delete(e);
+      const d = (at.x - this.ex) * this.dir;
+      if (gore && d > NEAR && d < FAR) this.fx.play("gibburst", at.x, at.y, at.z, Math.max(34, at.h * 1.5), { pal: bodyBlood(at.key) });
+    }
   }
 
   private hide() {
@@ -502,7 +553,13 @@ export class FpSide {
         },
       });
     }
-    const sprite = (o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, z: number, grow = 1) => {
+    // rocked by the shot that just landed on it (signed: which way)
+    const jolt = (o: object) => {
+      const hgot = this.hits.get(o);
+      const t = hgot ? now - hgot.at : 999;
+      return hgot && t >= 0 && t < 180 ? (1 - t / 180) * hgot.by * hgot.side : 0;
+    };
+    const sprite = (o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, z: number, grow = 1, rock = false) => {
       const d = depth(o.x);
       // (nothing is drawn right up against your face: a shot leaving the gun would fill the screen)
       if (d < 34 || d > FAR || !o.visible || !o.frame) return;
@@ -516,11 +573,16 @@ export class FpSide {
           const hh = Math.abs(o.displayHeight) * k * grow;
           const bottom = py(o.y + (1 - (o.originY ?? 0.5)) * Math.abs(o.displayHeight), d);
           g.globalAlpha = Math.min(1, o.alpha);
+          const j = rock ? jolt(o) : 0;
+          g.save();
+          g.translate(px(z, d), bottom);
+          if (j) g.rotate(j * 0.05);
           try {
-            g.drawImage(src, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, px(z, d) - ww / 2, bottom - hh, ww, hh);
+            g.drawImage(src, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, -ww / 2, -hh, ww, hh);
           } catch {
             /* not drawable */
           }
+          g.restore();
           g.globalAlpha = 1;
         },
       });
@@ -536,7 +598,7 @@ export class FpSide {
       const away = vx * dir > 30;
       const cell = bodyCell(e.texture.key, away ? 4 : 0, Math.abs(vx) > 12 ? Math.floor(now / 95) : 0);
       if (!cell) {
-        sprite(e, z);
+        sprite(e, z, 1, true);
         continue;
       }
       things.push({
@@ -552,7 +614,12 @@ export class FpSide {
           g.ellipse(x, py(gy, d), ww * 0.42, Math.max(1, ww * 0.1), 0, 0, Math.PI * 2);
           g.fill();
           g.imageSmoothingEnabled = k * (Math.abs(e.displayHeight) / cell.h) < 1;
-          g.drawImage(cell.img, cell.x, cell.y, cell.w, cell.h, x - ww / 2, bottom - hh, ww, hh);
+          const j = jolt(e);
+          g.save();
+          g.translate(x, bottom);
+          if (j) g.rotate(j * 0.1);
+          g.drawImage(cell.img, cell.x, cell.y, cell.w, cell.h, -ww / 2, -hh, ww, hh);
+          g.restore();
           g.imageSmoothingEnabled = false;
           if (e.hp < e.maxHp && e.hp > 0) {
             g.fillStyle = "#111";
@@ -565,6 +632,11 @@ export class FpSide {
     }
     for (const sh of w.shots()) sprite(sh.spr, sh.o.owner === "enemy" ? this.lane(sh.spr, HW * 0.2) : 14 * Math.max(0, 1 - depth(sh.spr.x) / 160), 1.5);
     for (const pk of w.pickups()) sprite(pk.spr, this.lane(pk.spr, HW * 0.5), 1.2);
+    for (const f of this.fx.list) {
+      const d = depth(f.x);
+      if (d < NEAR || d > FAR) continue;
+      things.push({ far: d - 2, draw: () => this.fx.draw(g, f, px(f.z, d), py(f.y, d), F / d, 0, 1) });
+    }
     const door = w.door();
     if (door) sprite(door, 0, 1.4);
     things.sort((a, b) => b.far - a.far);

@@ -4761,6 +4761,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
             sh.hit.add(e.uid);
             // (in first person, where the shot lands on it counts)
             const where = this.fpView ? this.fpView.struck(e, sh) : 1;
+            this.fpSide?.struck(e as unknown as Parameters<FpSide["struck"]>[0], sh);
             this.damageEnemy(e, sh.o.damage * where, { crit: sh.o.crit || where > 1.2, knock: sh.o.knock ?? 60, angle: Math.atan2(sh.vy, sh.vx), slow: sh.o.slow });
             sh.o.onHit?.(sh.spr.x, sh.spr.y);
             this.shotSpark(sh);

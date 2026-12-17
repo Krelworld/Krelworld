@@ -6,6 +6,10 @@
 
 export type Pal = [string, string, string];
 
+/** Bosses that are a machine: shot, they throw sparks, not blood. */
+export const METAL_BOSSES = new Set(["machine", "tank", "banhammer", "feedback"]);
+export const SPARKS: Pal = ["#a84a00", "#ffb020", "#fff2a8"];
+
 interface Def {
   /** Frames, one frame's size, and how long each shows. */
   n: number;

@@ -128,6 +128,11 @@ export function bodyCell(key: string, row: number, step: number): { img: HTMLIma
   return { img: sh.img, x: f * sh.s + b[0], y: row * sh.s + b[1], w: b[2] - b[0], h: b[3] - b[1] };
 }
 
+/** What this kind of enemy bleeds (null: red). */
+export function bodyBlood(key: string): [string, string, string] | null {
+  return BODIES[base(key)]?.blood ?? null;
+}
+
 function sheetFor(key: string): Sheet | null {
   const b = base(key);
   if (!BODIES[b]) return null;

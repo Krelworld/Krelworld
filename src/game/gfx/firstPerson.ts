@@ -5,7 +5,7 @@ import { lockCursor, overlayOpen } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
 import { FpGore } from "./fpGore";
 import { FpBodies, type BodyPose, type Victim } from "./fpBodies";
-import { FpFx } from "./fpFx";
+import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 
@@ -266,6 +266,7 @@ export class FirstPerson {
   private gore: FpGore;
   private bodies: FpBodies;
   private fx = new FpFx();
+  private bossHit = new WeakMap<object, { at: number; side: number; by: number }>();
   /** How steeply each of your shots was fired (up positive), by its picture. */
   private slopes = new WeakMap<object, number>();
   private hand: FpHand;
@@ -362,7 +363,7 @@ export class FirstPerson {
     this.buildCeiling();
     this.gore = new FpGore(this.w, this.h, this.cw, this.ch, this.wallH);
     this.bodies = new FpBodies(this.gore, this.fx);
-    if (G.meta?.settings?.gore !== false) FpFx.warm();
+    FpFx.warm();
     this.pitch = REST;
     this.doorOpen = world.exitOpen?.() ? 1 : 0;
     if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
@@ -394,6 +395,24 @@ export class FirstPerson {
     const ry = Math.cos(this.yaw);
     const half = Math.max(6, Math.abs(e.displayWidth) * 0.3);
     const off = ((sh.spr.x - e.x) * rx + (sh.spr.y - e.y) * ry) / half;
+    if (e.isBoss && !e.dead) {
+      // a boss doesn't come apart, but it does feel it: it rocks, and something comes off where the shot lands
+      const now = this.sc.time.now;
+      const dmg = sh.o.damage ?? 1;
+      this.bossHit.set(e, { at: now, side: off < 0 ? -1 : 1, by: Math.min(1, 0.4 + (dmg / Math.max(1, e.maxHp)) * 40) });
+      const metal = METAL_BOSSES.has((e as unknown as { bossId?: string }).bossId ?? "");
+      const zz = Phaser.Math.Clamp(z, 6, Math.max(12, Math.abs(e.displayHeight) * 0.9));
+      if (metal) this.fx.play("bloodhit", sh.spr.x, sh.spr.y, zz, 20 + Math.random() * 10, { pal: SPARKS, rot: (Math.random() - 0.5) * 2 });
+      else if (G.meta?.settings?.gore !== false) {
+        this.fx.play("bloodhit", sh.spr.x, sh.spr.y, zz, 24 + Math.random() * 14, { rot: (Math.random() - 0.5) * 1.2 });
+        for (let i = 0; i < 3; i++) {
+          const a2 = Math.random() * Math.PI * 2;
+          const sp = 20 + Math.random() * 90;
+          this.gore.drop(sh.spr.x, sh.spr.y, zz, Math.cos(a2) * sp, Math.sin(a2) * sp, 30 + Math.random() * 120, 1 + Math.random() * 1.4, 0);
+        }
+      }
+      return 1;
+    }
     return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false, sh.spr.x, sh.spr.y);
   }
 
@@ -1669,6 +1688,16 @@ export class FirstPerson {
       }
       g.translate(cxs, top + H / 2);
       if (it.kind === 0 && o.rotation && !turned) g.rotate(o.rotation);
+      if (it.foe?.isBoss) {
+        // rocked by the shot that just landed
+        const bh = this.bossHit.get(it.foe);
+        const bt = bh ? now - bh.at : 999;
+        if (bh && bt >= 0 && bt < 190) {
+          const j = (1 - bt / 190) * bh.by;
+          g.translate(bh.side * j * W * 0.03, -j * H * 0.012);
+          g.rotate(bh.side * j * 0.045);
+        }
+      }
       if (flip) g.scale(-1, 1);
       // (anything but an enemy thins out as it gets right in your face: effects at your feet, whoever's following you)
       // (and a burst going off at your feet would fill the screen: effects thin out sooner still; shots don't)

@@ -22,6 +22,17 @@ const PAINTED = new Set<string>([
   "polson_towers:3",
   "ministry:1",
   "ministry:2",
+  "citadel:0",
+  "citadel:4",
+  "arena_brand:0",
+  "arena_troll:0",
+  "arena_lukemind:0",
+  "arena_lukemind:1",
+  "arena_lukemind:2",
+  "arena_flatmate:0",
+  "arena_rival:0",
+  "pit_gauntlet:0",
+  "pit_range:0",
 ]);
 
 const keyOf = (dungeon: string, room: number) => `fl_${dungeon}_${room}`;

@@ -11,10 +11,34 @@ import type * as T3 from "three";
  * behind them as before. A pixel's alpha says whose it is (the building's number), 0 for nobody's.
  *
  * Until a building's model has arrived (or if the graphics card won't play), it stays the painted block it was.
+ *
+ * Props have models too (the tower, the fountain, trees, lamps, the big machines in rooms: the entries in info.json
+ * with `keys`, the 2D pictures they stand for). One model serves every prop that uses that picture; each stays its
+ * flat picture until its model is standing there.
  */
+
+/** Which model stands for which 2D picture (fetched once, the first time first person asks; small). */
+let propsAsked: Promise<Record<string, string>> | null = null;
+let propsNow: Record<string, string> | null = null;
+export function fpPropModels(): Record<string, string> | null {
+  if (!propsAsked) {
+    propsAsked = fetch("art/fp/3d/info.json")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((j: Record<string, { keys?: string[] }>) => {
+        const m: Record<string, string> = {};
+        for (const [id, v] of Object.entries(j)) for (const k of v.keys ?? []) m[k] = id;
+        return (propsNow = m);
+      })
+      .catch(() => (propsNow = {}));
+  }
+  return propsNow;
+}
+
 
 type Info = Record<string, { w: number; h: number; d: number }>;
 interface Slot {
+  /** Which model (several props can share one). */
+  model: string;
   code: number;
   obj: T3.Object3D | null;
   asked: boolean;
@@ -39,11 +63,15 @@ export class FpTown3d {
   private loader: { load: (url: string, ok: (g: { scene: T3.Object3D }) => void, prog?: unknown, bad?: (e: unknown) => void) => void } | null = null;
   private info: Info = {};
   private slots = new Map<string, Slot>();
+  /** Models that have arrived (null: on its way), and who's waiting for each. */
+  private models = new Map<string, T3.Object3D | null>();
+  private indoor: boolean;
   private bytes: Uint8Array;
   private dead = false;
   private shown = 0;
 
-  constructor(vw: number, vh: number, f: number, eye: number) {
+  constructor(vw: number, vh: number, f: number, eye: number, indoor = false) {
+    this.indoor = indoor;
     this.vw = vw;
     this.vh = vh;
     this.f = f;
@@ -64,8 +92,8 @@ export class FpTown3d {
       const scene = new THREE.Scene();
       // dusk: a soft light everywhere, and a stronger one from in front, to the left and above (so the fronts read
       // as their pictures do, one side is in shade, and the roofs catch it)
-      scene.add(new THREE.AmbientLight(0xffffff, Math.PI * 0.62));
-      const sun = new THREE.DirectionalLight(0xfff0e0, Math.PI * 0.7);
+      scene.add(new THREE.AmbientLight(0xffffff, Math.PI * (this.indoor ? 0.78 : 0.62)));
+      const sun = new THREE.DirectionalLight(0xfff0e0, Math.PI * (this.indoor ? 0.5 : 0.7));
       sun.position.set(-0.5, 0.8, 0.6);
       scene.add(sun);
       const camera = new THREE.PerspectiveCamera((Math.atan(this.vh / 2 / this.f) * 360) / Math.PI, this.vw / this.vh, 6, 9000);
@@ -86,12 +114,25 @@ export class FpTown3d {
     return !this.dead && (!this.three || !!this.info[id]);
   }
 
-  /** Where a building stands (its block in the 2D town, and how tall). Fetches its model the first time. */
-  place(id: string, x0: number, x1: number, y0: number, y1: number, h: number) {
+  /** Has the list of models arrived (and the card is playing)? */
+  get ready(): boolean {
+    return !this.dead && !!this.three;
+  }
+
+  /** A model's own size (its width, height and depth), once the list has arrived. */
+  dims(model: string): { w: number; h: number; d: number } | null {
+    return this.info[model] ?? null;
+  }
+
+  /**
+   * Where a building (or a prop) stands: its block in the 2D town, and how tall. Fetches its model the first time.
+   * `model` is whose model to use when `id` is one of several things sharing it.
+   */
+  place(id: string, x0: number, x1: number, y0: number, y1: number, h: number, model = id) {
     if (this.dead) return;
     let s = this.slots.get(id);
     if (!s) {
-      s = { code: this.slots.size + 1, obj: null, asked: false, x0, x1, y0, y1, h };
+      s = { model, code: this.slots.size + 1, obj: null, asked: false, x0, x1, y0, y1, h };
       if (s.code > 250) return;
       this.slots.set(id, s);
     }
@@ -106,24 +147,23 @@ export class FpTown3d {
 
   private ask(id: string, s: Slot) {
     const THREE = this.three;
-    if (!THREE || !this.loader || s.asked || !this.info[id]) return;
+    if (!THREE || !this.loader || s.asked || !this.info[s.model]) return;
     s.asked = true;
+    const have = this.models.get(s.model);
+    if (have) return this.stand(id, s, have);
+    if (have === null) return void (s.asked = false); // on its way: asked again next time it's placed
+    this.models.set(s.model, null);
     this.loader.load(
-      `art/fp/3d/${id}.glb`,
+      `art/fp/3d/${s.model}.glb`,
       (g) => {
         if (this.dead || !this.scene) return;
         g.scene.traverse((o) => {
           const m = o as T3.Mesh;
-          if (!m.isMesh) return;
-          const old = m.material as T3.MeshStandardMaterial;
-          if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-          // (no blending, and its alpha is its number: that's how the first-person picture knows whose pixel it is)
-          m.material = new THREE.MeshLambertMaterial({ map: old.map ?? null, side: THREE.DoubleSide, blending: THREE.NoBlending, opacity: s.code / 255 });
-          old.dispose?.();
+          if (m.isMesh && !m.geometry.attributes.normal) m.geometry.computeVertexNormals();
         });
-        s.obj = g.scene;
-        this.fit(id, s);
-        this.scene.add(g.scene);
+        this.models.set(s.model, g.scene);
+        // everything that was waiting for it
+        for (const [id2, s2] of this.slots) if (s2.model === s.model && !s2.obj) this.stand(id2, s2, g.scene);
       },
       undefined,
       () => {
@@ -132,8 +172,26 @@ export class FpTown3d {
     );
   }
 
-  private fit(id: string, s: Slot) {
-    const i = this.info[id];
+  /** Stand a copy of a model where this thing is: the shape and picture are shared, the material is its own. */
+  private stand(id: string, s: Slot, model: T3.Object3D) {
+    const THREE = this.three;
+    if (!THREE || !this.scene || s.obj) return;
+    const obj = model.clone(true);
+    obj.traverse((o) => {
+      const m = o as T3.Mesh;
+      if (!m.isMesh) return;
+      const old = m.material as T3.MeshStandardMaterial;
+      // (no blending, and its alpha is its number: that's how the first-person picture knows whose pixel it is)
+      m.material = new THREE.MeshLambertMaterial({ map: old.map ?? null, side: THREE.DoubleSide, blending: THREE.NoBlending, opacity: s.code / 255 });
+    });
+    s.asked = true;
+    s.obj = obj;
+    this.fit(id, s);
+    this.scene.add(obj);
+  }
+
+  private fit(_id: string, s: Slot) {
+    const i = this.info[s.model];
     if (!s.obj || !i) return;
     s.obj.position.set((s.x0 + s.x1) / 2, 0, (s.y0 + s.y1) / 2);
     s.obj.scale.set((s.x1 - s.x0) / i.w, s.h / i.h, (s.y1 - s.y0) / i.d);

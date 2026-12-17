@@ -11,7 +11,7 @@ import { KEY, WALLED, wallsFor, type WallPix } from "./fpWalls";
 import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
-import { FpTown3d } from "./fpTown3d";
+import { FpTown3d, fpPropModels } from "./fpTown3d";
 import { FpStyle } from "./fpStyle";
 import { fpSound } from "./fpSounds";
 import { FpDoor } from "./fpDoor";
@@ -881,12 +881,21 @@ export class FirstPerson {
       if (b && b.enable !== false && b.width > 8 && b.height > 4) solids.push(new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height));
     }
     this.findCrates();
+    // props with a 3D model of their own (wherever they are, solid or not)
+    const props = fpPropModels();
+    if (props) {
+      for (const o of this.sc.children.list as Array<Obj & Phaser.GameObjects.Sprite>) {
+        if ((o.type !== "Sprite" && o.type !== "Image") || !o.visible || o.depth < this.standing || o.depth >= this.topmost || o.scrollFactorX !== 1 || !o.frame) continue;
+        const model = props[o.texture?.key ?? ""];
+        if (model) this.propBox(o, model);
+      }
+    }
     if (!solids.length) return;
     const open = this.open;
     const blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number; id: string }> = [];
     for (const o of this.sc.children.list as Array<Obj & Phaser.GameObjects.Sprite>) {
       if ((o.type !== "Sprite" && o.type !== "Image") || !o.visible || o.depth < this.standing || o.depth >= this.topmost || o.scrollFactorX !== 1) continue;
-      if (o.displayHeight < 70 || o.displayWidth < 40 || !o.frame) continue;
+      if (o.displayHeight < 70 || o.displayWidth < 40 || !o.frame || this.boxed.has(o)) continue;
       const oy = o.originY ?? 0.5;
       const key = o.texture?.key ?? "";
       // (outdoors anything big and solid counts, wherever its picture is hung from; people and smoke never do)
@@ -923,6 +932,30 @@ export class FirstPerson {
       this.boxed.add(o);
     }
     if (blds.length) this.raise(blds);
+  }
+
+  /**
+   * A prop that has a 3D model: once the model is standing there it's that, the size its picture is tall, on the spot
+   * its picture stands on. Until then (and if the graphics card won't play) it stays its flat picture.
+   */
+  private propBox(o: Obj & Phaser.GameObjects.Sprite, model: string) {
+    if (!this.town3d) this.town3d = new FpTown3d(VW, VH, F, EYE, !this.open);
+    const t = this.town3d;
+    const d = t.ready ? (t.dims(model) as { w: number; h: number; d: number; stem?: boolean } | null) : null;
+    if (!d) return;
+    const base = o.y + (1 - (o.originY ?? 0.5)) * o.displayHeight;
+    const mid = o.x + (0.5 - (o.originX ?? 0.5)) * o.displayWidth;
+    const h = Math.min(this.open ? 1e9 : this.wallH - 2, o.displayHeight * 0.92);
+    const k = h / d.h;
+    const w = d.w * k;
+    const deep = d.d * k;
+    // (something on a stem, a tree or a lamp, stands on its middle; anything else on its front edge)
+    const y1 = d.stem ? base + deep / 2 : base;
+    const id = `${model}@${Math.round(mid)},${Math.round(base)}`;
+    t.place(id, mid - w / 2, mid + w / 2, y1 - deep, y1, h, model);
+    if (!t.code(id)) return;
+    this.boxes.push({ x0: mid - w / 2, x1: mid + w / 2, y0: y1 - deep, y1, h, spr: o, pic: null, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: true, obj: o, mesh: id });
+    this.boxed.add(o);
   }
 
   /**

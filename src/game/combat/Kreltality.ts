@@ -54,15 +54,17 @@ export async function kreltality(
   /** onStage: hide the real fighters (the show uses its own copies of you and them); onEnd: bring yours back */
   hooks?: { onStage?: () => void; onEnd?: () => void },
 ): Promise<boolean> {
-  const yes = await prompt(sc);
-  if (!yes) return false;
-  hooks?.onStage?.();
-  try {
-    await stage(sc, target, player, force ?? pick(target));
-  } finally {
-    hooks?.onEnd?.();
-  }
-  return true;
+  return flat(sc, async () => {
+    const yes = await ask(sc);
+    if (!yes) return false;
+    hooks?.onStage?.();
+    try {
+      await stage(sc, target, player, force ?? pick(target));
+    } finally {
+      hooks?.onEnd?.();
+    }
+    return true;
+  });
 }
 
 /**
@@ -117,12 +119,26 @@ export function pick(target?: { id?: string }): Finisher {
 
 /** No asking: it just happens (story Kreltalities, like Uncle Rik's). */
 export async function forcedKreltality(sc: Phaser.Scene, target: KrelTarget, player: { key: string; frame: string | number; scale: number }, which: Finisher): Promise<void> {
-  await stage(sc, target, player, which);
+  await flat(sc, () => stage(sc, target, player, which));
+}
+
+/** These are drawn in the top-down picture, so a first-person view steps aside while one plays (the dungeon listens; nothing happens anywhere else). */
+async function flat<T>(sc: Phaser.Scene, run: () => Promise<T>): Promise<T> {
+  sc.events.emit("fp-hold", true);
+  try {
+    return await run();
+  } finally {
+    sc.events.emit("fp-hold", false);
+  }
 }
 
 // ------------------------------------------------------------------ the prompt
 
 export function prompt(sc: Phaser.Scene): Promise<boolean> {
+  return flat(sc, () => ask(sc));
+}
+
+function ask(sc: Phaser.Scene): Promise<boolean> {
   return new Promise((resolve) => {
     const cam = sc.cameras.main;
     const objs: Phaser.GameObjects.GameObject[] = [];

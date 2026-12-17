@@ -47,15 +47,22 @@ const ROOMS: Record<string, { plain?: [number, number]; sky?: boolean; off?: boo
 };
 
 export const fpAllowed = (dungeon: string, room: number, side: boolean) => !isMobile() && !side && !ROOMS[`${dungeon}:${room}`]?.off;
-/** Side-on rooms that can be seen in first person too (gfx/fpSide.ts): a trial, one room so far. */
+/**
+ * First person is for top-down dungeon rooms and nowhere else. The side-on rooms, the town, the Strip, the raid's
+ * street and the club all have a working first-person view behind this switch, and it is off.
+ */
+const ELSEWHERE: boolean = false;
+/** Side-on rooms that can be seen in first person too (gfx/fpSide.ts). */
 /** Side-on rooms that stay side-on: none yet. (Rooms you climb, taller than they are long, always do.) */
 const SIDE_OFF = new Set<string>([]);
 /** Rooms you climb that have it all the same (the Citadel's two towers). */
 const SIDE_TALL = new Set<string>(["citadel:2", "citadel:5"]);
 export const fpSideAllowed = (dungeon: string, room: number, side: boolean, w = 2, h = 1) =>
-  !isMobile() && side && (w >= h * 1.5 || SIDE_TALL.has(`${dungeon}:${room}`)) && !SIDE_OFF.has(`${dungeon}:${room}`);
-/** The town has it too (laptops). */
-export const fpTownAllowed = () => !isMobile();
+  ELSEWHERE && !isMobile() && side && (w >= h * 1.5 || SIDE_TALL.has(`${dungeon}:${room}`)) && !SIDE_OFF.has(`${dungeon}:${room}`);
+/** The town and the streets like it (laptops). */
+export const fpTownAllowed = () => ELSEWHERE && !isMobile();
+/** The club. */
+export const fpClubAllowed = () => ELSEWHERE && !isMobile();
 export const fpWanted = () => !!G.meta?.settings?.firstPerson;
 
 const SW = 960;
@@ -1220,8 +1227,6 @@ export class FirstPerson {
     }
     this.hand.step(dt, moved, this.yaw, this.pitch);
     this.specials.step(dt);
-    // (a wonk that comes off spins you right round before it fires)
-    if (this.specials.turn) this.yaw = Phaser.Math.Angle.Wrap(this.yaw + this.specials.turn);
     this.back = this.eyeBack();
     if (this.sword) {
       this.sword.step(dt, c, moved, this.blade, this.specials.handsBusy || overlayOpen(this.sc.game));

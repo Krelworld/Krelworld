@@ -27,7 +27,7 @@ import { SANMIK_SONGS } from "./VenueScene";
 import { playCloseup } from "./club/ClubCloseup";
 import { ClubPov } from "./club/ClubPov";
 import { isMobile } from "../mobile/flag";
-import { FP_KEY, fpWanted } from "../gfx/firstPerson";
+import { FP_KEY, fpClubAllowed, fpWanted } from "../gfx/firstPerson";
 import { GLYPH, padLayer, padPrompt, padText } from "../systems/padNav";
 
 /**
@@ -387,7 +387,7 @@ export class ClubScene extends Phaser.Scene {
   private pov: ClubPov | null = null;
   private povSetup() {
     this.pov = null;
-    if (isMobile()) return;
+    if (!fpClubAllowed()) return;
     const open = () => {
       this.pov = new ClubPov(this, {
         dancer: () => (this.onBreak || this.dancerDown ? null : this.dancer),

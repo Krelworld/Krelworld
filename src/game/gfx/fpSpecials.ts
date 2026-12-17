@@ -17,9 +17,6 @@ const GOLD = "sepia(1) saturate(4.2) hue-rotate(-12deg) brightness(1.18)";
 const JAB = 300;
 const JAB_OUT = 70;
 const JAB_HOLD = 45;
-/** A wonk that comes off: a beat, then you spin right round, and the jet fires as you come back to the front. */
-const SPIN_WAIT = 330;
-const SPIN_MS = 540;
 
 const pics = new Map<string, HTMLImageElement>();
 function pic(name: string): HTMLImageElement | null {
@@ -81,10 +78,6 @@ export class FpSpecials {
   private wonkBeat = 0;
   private wonkEase = 0;
   private pump = 0;
-  /** A wonk that's come off spins you right round before it fires: how long ago that began (-1: it hasn't)... */
-  private spinT = -1;
-  /** ...and how far to turn this frame (radians). */
-  turn = 0;
   // a fart, seen from behind
   private cutAge = -1;
   private cutLife = 0;
@@ -158,8 +151,6 @@ export class FpSpecials {
         break;
       case "wonk-end":
         this.wonk = false;
-        // (it came off: round you go, and then it fires)
-        if (a === "krezz") this.spinT = 0;
         break;
       case "jet": {
         this.jetAge = 0;
@@ -211,7 +202,7 @@ export class FpSpecials {
   /** The hand with the gun is put away while one of these has your hands busy. */
   get handsBusy(): boolean {
     // (the gun stays down through the spin and the jet)
-    return this.wonk || this.wonkEase > 0.05 || this.spinT >= 0 || this.jetAge >= 0 || this.behind > 0.02 || this.cumeAge >= 0 || this.drinkAge >= 0 || this.gold > 0.02;
+    return this.wonk || this.wonkEase > 0.05 || this.jetAge >= 0 || this.behind > 0.02 || this.cumeAge >= 0 || this.drinkAge >= 0 || this.gold > 0.02;
   }
 
   /** A fart, seen from behind: how far out of your head the eye is (0..1; out quickly, held, back in). */
@@ -258,17 +249,6 @@ export class FpSpecials {
     this.wonkEase += ((this.wonk ? 1 : 0) - this.wonkEase) * Math.min(1, dt / 140);
     // (going like the clappers: faster the harder you tap)
     this.pump += s * (11 + 30 * this.wonkBeat);
-    this.turn = 0;
-    if (this.spinT >= 0) {
-      const at = (ms: number) => {
-        const k = Phaser.Math.Clamp((ms - SPIN_WAIT) / SPIN_MS, 0, 1);
-        return k * k * (3 - 2 * k);
-      };
-      const was = at(this.spinT);
-      this.spinT += dt;
-      this.turn = (at(this.spinT) - was) * Math.PI * 2;
-      if (this.spinT >= SPIN_WAIT + SPIN_MS) this.spinT = -1;
-    }
     if (this.cutAge >= 0) {
       this.cutAge += dt;
       if (this.cutAge < this.cutLife * 0.72 && this.rnd() < dt / (30 - this.gasLevel * 3)) {
@@ -341,7 +321,6 @@ export class FpSpecials {
     g.globalAlpha = 1;
     if (this.blasts.length && this.bum) this.blast(g);
     if (this.gasAge >= 0 || this.puffs.length) this.gas(g, t);
-    if (this.spinT >= SPIN_WAIT - 40) this.whirl(g);
     if (this.goldFlash >= 0) this.transform(g);
     if (this.drinkAge >= 0) {
       // it does you good
@@ -407,23 +386,6 @@ export class FpSpecials {
       g.restore();
     }
     g.globalAlpha = 1;
-  }
-
-  /** The spin: the room streaks past. */
-  private whirl(g: CanvasRenderingContext2D) {
-    const k = Phaser.Math.Clamp((this.spinT - SPIN_WAIT) / SPIN_MS, 0, 1);
-    const a = Math.sin(k * Math.PI);
-    if (a <= 0.02) return;
-    g.save();
-    g.globalAlpha = 0.5 * a;
-    g.fillStyle = "#ffffff";
-    for (let i = 0; i < 26; i++) {
-      const y = ((i * 97 + 31) % SH) | 0;
-      const len = 120 + ((i * 53) % 260);
-      const x = (((i * 211 + this.time * 3.1) % (SW + len)) - len) | 0;
-      g.fillRect(x, y, len, 2 + (i % 3));
-    }
-    g.restore();
   }
 
   private gas(g: CanvasRenderingContext2D, t: number) {

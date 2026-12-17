@@ -7,6 +7,7 @@ import { paintFloor, roomShade } from "../gfx/roomFloor";
 import { FirstPerson, fpSideAllowed, FP_KEY, fpAllowed, fpWanted } from "../gfx/firstPerson";
 import { fpSound } from "../gfx/fpSounds";
 import { fpStyleReset } from "../gfx/fpStyle";
+import { fpHint } from "../gfx/fpHint";
 import { overlayOpen } from "../systems/mouseLock";
 import { SWORD, hasSword, setSword, swordOut } from "../systems/sword";
 import { FpSide, type FpSlab } from "../gfx/fpSide";
@@ -150,6 +151,11 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   /** First-person view of this room, while it's switched on (gfx/firstPerson.ts). */
   private fpView: FirstPerson | null = null;
   private fpSide: FpSide | null = null;
+  /** How many top-down set pieces (a boss's last moments, a Kreltality) are asking first person to step aside... */
+  private fpHolds = 0;
+  /** ...which room they asked in, and how this room makes its view match the setting again. */
+  private fpRoom = 0;
+  private fpSync: (() => void) | null = null;
   private room!: RoomDef;
   private waveIdx = -1;
   private waveActive = false;
@@ -564,6 +570,9 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private fpSetup() {
     this.fpView = null;
     this.fpSide = null;
+    this.fpHolds = 0;
+    this.fpSync = null;
+    this.fpRoom++;
     if (fpSideAllowed(this.dungeon.id, this.roomIdx, this.side, this.room.w, this.room.h)) return this.fpSideSetup();
     if (!fpAllowed(this.dungeon.id, this.roomIdx, this.side)) return;
     const open = () => {
@@ -588,24 +597,35 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       });
     };
     if (fpWanted()) open();
-    // the view follows the setting: its key flips it, and so does Settings (which is how a controller gets at it)
+    // the view follows the setting: its key flips it, and so does Settings (which is how a controller gets at it).
+    // It steps aside while a top-down set piece plays, and comes back after.
     const sync = () => {
-      if (fpWanted() === !!this.fpView || this.dying) return;
+      if ((fpWanted() && !this.fpHolds) === !!this.fpView || this.dying) return;
       fpStyleReset();
       if (this.fpView) {
         this.fpView.destroy();
         this.fpView = null;
       } else open();
     };
+    // the first of these rooms in a sitting says which key it is
+    const mouse = typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches;
+    const pad = !!this.input.gamepad?.total;
+    const unhint = mouse || pad ? fpHint(this, fpWanted(), pad) : null;
+    const hold = (on: boolean) => this.fpHold(on);
+    this.fpSync = sync;
     this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
       const set = G.meta.settings;
       set.firstPerson = !set.firstPerson;
       G.saveMeta();
+      unhint?.();
       sync();
     });
     this.events.on("resume", sync);
+    this.events.on("fp-hold", hold);
     this.events.once("shutdown", () => {
       this.events.off("resume", sync);
+      this.events.off("fp-hold", hold);
+      this.fpSync = null;
       this.fpView?.destroy();
       this.fpView = null;
     });
@@ -669,12 +689,14 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     };
     if (fpWanted()) open();
     const sync = () => {
-      if (fpWanted() === !!this.fpSide || this.dying) return;
+      if ((fpWanted() && !this.fpHolds) === !!this.fpSide || this.dying) return;
       if (this.fpSide) {
         this.fpSide.destroy();
         this.fpSide = null;
       } else open();
     };
+    const hold = (on: boolean) => this.fpHold(on);
+    this.fpSync = sync;
     this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
       const set = G.meta.settings;
       set.firstPerson = !set.firstPerson;
@@ -682,8 +704,11 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       sync();
     });
     this.events.on("resume", sync);
+    this.events.on("fp-hold", hold);
     this.events.once("shutdown", () => {
       this.events.off("resume", sync);
+      this.events.off("fp-hold", hold);
+      this.fpSync = null;
       this.fpSide?.destroy();
       this.fpSide = null;
     });
@@ -3269,7 +3294,26 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     return done;
   }
 
+  /**
+   * A beaten boss's last moments (the kneel, the Kreltality offer, the finisher, what the story does next) are all
+   * drawn in the top-down picture: first person steps aside for them, and comes back when the room is yours again.
+   */
   private async onBossDefeated(b: Boss) {
+    const room = this.fpRoom;
+    this.fpHold(true);
+    try {
+      await this.bossDefeated(b);
+    } finally {
+      if (room === this.fpRoom) this.fpHold(false);
+    }
+  }
+
+  private fpHold(on: boolean) {
+    this.fpHolds = Math.max(0, this.fpHolds + (on ? 1 : -1));
+    this.fpSync?.();
+  }
+
+  private async bossDefeated(b: Boss) {
     this.player?.cheer(this.now(), 2600);
     if (G.rt.pit?.mode === "gauntlet" || G.rt.pit?.mode === "range") {
       this.pitBossDown(b);

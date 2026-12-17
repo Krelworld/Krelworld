@@ -34,7 +34,7 @@
     "enabled": true,
     "topOnly": true,
     "listeners": {"pointermove":1},
-    "keyboard": {"enabled":true,"keys":[9,27,69],"listeners":{"keydown-P":1}}
+    "keyboard": {"enabled":true,"keys":[9,27,69],"listeners":{"keydown-ONE":1,"keydown-P":1}}
    },
    "timers": 7,
    "tweens": 19,
@@ -241,7 +241,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2587,
+  "textures": 2590,
   "anims": 46
  },
  "dom": {

@@ -42,7 +42,7 @@
     "enabled": true,
     "topOnly": true,
     "listeners": {"pointerdown":1,"pointermove":1},
-    "keyboard": {"enabled":true,"keys":[9,27,37,38,39,40,65,68,69,83,87],"listeners":{}}
+    "keyboard": {"enabled":true,"keys":[9,27,37,38,39,40,65,68,69,83,87],"listeners":{"keydown-P":1}}
    },
    "timers": 7,
    "tweens": 8,
@@ -212,7 +212,7 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2576,
+  "textures": 2579,
   "anims": 50
  },
  "dom": {

@@ -37,7 +37,7 @@
     "keyboard": {
      "enabled": true,
      "keys": [9,16,27,32,37,38,39,40,65,66,67,68,69,70,71,74,75,76,81,82,83,84,87,88],
-     "listeners": {"keydown-P":1}
+     "listeners": {"keydown-ONE":1,"keydown-P":1}
     }
    },
    "timers": 6,
@@ -310,7 +310,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2597,
+  "textures": 2600,
   "anims": 46
  },
  "dom": {

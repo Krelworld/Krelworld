@@ -34,7 +34,7 @@
     "enabled": true,
     "topOnly": true,
     "listeners": {"pointermove":1},
-    "keyboard": {"enabled":true,"keys":[9,27,37,38,39,40,65,68,69,74,83,87,90],"listeners":{"keydown-P":1}}
+    "keyboard": {"enabled":true,"keys":[9,27,37,38,39,40,65,68,69,74,83,87,90],"listeners":{}}
    },
    "timers": 9,
    "tweens": 104,

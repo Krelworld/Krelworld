@@ -23,7 +23,7 @@
   {
    "key": "Dungeon",
    "status": "PAUSED",
-   "count": {"top":72,"all":85,"hidden":2,"interactive":0},
+   "count": {"top":73,"all":86,"hidden":2,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -43,8 +43,8 @@
     "listeners": {"pointermove":1},
     "keyboard": {"enabled":true,"keys":[9,27,69],"listeners":{"keydown-ONE":1,"keydown-P":1}}
    },
-   "timers": 1,
-   "tweens": 30,
+   "timers": 2,
+   "tweens": 31,
    "physics": {"bodies":2,"statics":5,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[24,24,1252,772]},
    "objs": [
     {"t":"Image","x":0,"y":0,"w":1300,"h":820,"o":[0,0],"s":[2.057,2.05],"d":-0.01,"tint":"#ffead5","tex":"fl_polson_towers_3:__BASE"},
@@ -132,6 +132,7 @@
     {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":880,"sf":[0,0],"n":1,"kids":[{"t":"Image","x":480,"y":270,"w":960,"h":540,"s":[2,2],"a":0.305,"tint":"#000000 fill","tex":"juice_vignette:__BASE"}]},
     {"t":"Text","x":650,"y":350,"w":246,"h":26,"d":950,"text":"THE LIVING ROOM","font":"Krel Bold 23px","asked":"ui 28px bold","color":"#ffffff","shadow":"3,3 #000 0"},
     {"t":"RenderTexture","x":74,"y":184,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"},
+    {"t":"Image","x":480,"y":132,"w":286,"h":40,"d":4900,"a":0,"sf":[0,0],"tex":"fp_hint:__BASE"},
     {"t":"Image","x":650,"y":150,"w":61.6,"h":68.2,"o":[0.5,1],"s":[2.2,2.2],"d":5000,"tex":"lounge_lamp:__BASE"}
    ]
   },
@@ -266,7 +267,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2619,
+  "textures": 2620,
   "anims": 53
  },
  "dom": {

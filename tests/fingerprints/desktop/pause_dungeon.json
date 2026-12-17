@@ -16,7 +16,7 @@
   {
    "key": "Dungeon",
    "status": "PAUSED",
-   "count": {"top":102,"all":111,"hidden":2,"interactive":0},
+   "count": {"top":103,"all":112,"hidden":2,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -40,7 +40,7 @@
      "listeners": {"keydown-ONE":1,"keydown-P":1}
     }
    },
-   "timers": 6,
+   "timers": 7,
    "tweens": 29,
    "physics": {"bodies":6,"statics":4,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[24,24,1152,672]},
    "objs": [
@@ -154,7 +154,8 @@
     {"t":"Text","x":706.5,"y":503.41,"w":140,"h":14,"d":1450,"text":"ELITE · ZOOMIES (very fast)","font":"Krel Regular 10px","asked":"ui 10px","color":"#ffffff","bg":"#22d3eecc","pad":[3,1,3,1]},
     {"t":"Text","x":702.72,"y":466.69,"w":19,"h":19,"d":1500,"a":0.105,"text":"-6","font":"Krel Regular 14px","asked":"ui 15px bold","color":"#ff4444","stroke":"#000000 3"},
     {"t":"Text","x":592.16,"y":481,"w":48,"h":15,"d":1500,"a":0.235,"text":"SIT DOWN!","font":"Krel Regular 10px","asked":"ui 11px bold","color":"#ffffff","stroke":"#000000 3"},
-    {"t":"RenderTexture","x":94,"y":84,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"}
+    {"t":"RenderTexture","x":94,"y":84,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"},
+    {"t":"Image","x":480,"y":132,"w":286,"h":40,"d":4900,"sf":[0,0],"tex":"fp_hint:__BASE"}
    ]
   },
   {
@@ -310,7 +311,7 @@
    "input": {"gameout":3,"gameover":3,"process":3},
    "textures": {}
   },
-  "textures": 2600,
+  "textures": 2601,
   "anims": 46
  },
  "dom": {

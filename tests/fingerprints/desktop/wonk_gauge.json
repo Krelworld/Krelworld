@@ -16,7 +16,7 @@
   {
    "key": "Dungeon",
    "status": "RUNNING",
-   "count": {"top":88,"all":142,"hidden":5,"interactive":1},
+   "count": {"top":89,"all":143,"hidden":5,"interactive":1},
    "cam": {
     "x": 0,
     "y": 0,
@@ -40,7 +40,7 @@
      "listeners": {"keydown-ONE":1,"keydown-P":1}
     }
    },
-   "timers": 12,
+   "timers": 13,
    "tweens": 20,
    "physics": {"bodies":6,"statics":4,"gravity":[0,0],"fps":60,"timeScale":1,"paused":true,"bounds":[24,24,1152,672]},
    "objs": [
@@ -184,7 +184,8 @@
      {"t":"Arc","x":578,"y":295,"w":19.85,"h":19.85,"s":[0.709,0.709],"a":0.357,"fill":"#86efac 0.9","r":14},
      {"t":"Text","x":578,"y":321,"w":39,"h":18,"text":"tap...","font":"Krel Bold 12px","asked":"impact 16px","color":"#86efac","stroke":"#000 4"},
      {"t":"Text","x":320,"y":470,"w":98,"h":24,"text":"WONK IT!","font":"Krel Bold 17px","asked":"impact 22px","color":"#ffffff","stroke":"#000 5"}
-    ]}
+    ]},
+    {"t":"Image","x":480,"y":132,"w":286,"h":40,"d":4900,"sf":[0,0],"tex":"fp_hint:__BASE"}
    ]
   },
   {
@@ -282,7 +283,7 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2596,
+  "textures": 2597,
   "anims": 46
  },
  "dom": {

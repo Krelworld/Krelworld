@@ -42,7 +42,7 @@
     "enabled": true,
     "topOnly": true,
     "listeners": {"pointerdown":1,"pointermove":1},
-    "keyboard": {"enabled":true,"keys":[9,27,37,38,39,40,65,68,69,83,87],"listeners":{"keydown-P":1}}
+    "keyboard": {"enabled":true,"keys":[9,27,37,38,39,40,65,68,69,83,87],"listeners":{}}
    },
    "timers": 7,
    "tweens": 8,

@@ -17,7 +17,7 @@
   {
    "key": "Dungeon",
    "status": "RUNNING",
-   "count": {"top":87,"all":96,"hidden":3,"interactive":0},
+   "count": {"top":88,"all":97,"hidden":3,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -41,7 +41,7 @@
      "listeners": {"keydown-ONE":1,"keydown-P":1}
     }
    },
-   "timers": 6,
+   "timers": 7,
    "tweens": 20,
    "physics": {"bodies":6,"statics":4,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[24,24,1152,672]},
    "objs": [
@@ -139,7 +139,8 @@
     {"t":"Text","x":600,"y":300,"w":275,"h":26,"d":950,"a":0.2,"text":"WILDERN CORRIDOR","font":"Krel Bold 23px","asked":"ui 28px bold","color":"#ffffff","shadow":"3,3 #000 0"},
     {"t":"Text","x":880.61,"y":359.61,"w":140,"h":14,"d":1450,"text":"ELITE · ZOOMIES (very fast)","font":"Krel Regular 10px","asked":"ui 10px","color":"#ffffff","bg":"#22d3eecc","pad":[3,1,3,1]},
     {"t":"Text","x":555.66,"y":310.99,"w":120,"h":15,"d":1500,"a":0.27,"text":"I'm only here till Friday!","font":"Krel Regular 10px","asked":"ui 11px bold","color":"#ffffff","stroke":"#000000 3"},
-    {"t":"RenderTexture","x":24,"y":84,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"}
+    {"t":"RenderTexture","x":24,"y":84,"w":1152,"h":732,"o":[0,0],"s":[2,2],"d":1901,"blend":1,"tex":":__BASE"},
+    {"t":"Image","x":480,"y":132,"w":286,"h":40,"d":4900,"sf":[0,0],"tex":"fp_hint:__BASE"}
    ]
   },
   {
@@ -237,7 +238,7 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2588,
+  "textures": 2589,
   "anims": 46
  },
  "dom": {

@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Enemy } from "./Enemy";
 import type { Player } from "./Player";
+import type { ShotFeel } from "../gfx/shotFeel";
 
 export interface HitOpts {
   crit?: boolean;
@@ -63,6 +64,8 @@ export interface CombatWorld {
   bounds: Phaser.Geom.Rectangle;
   now(): number;
   burst(x: number, y: number, color: number, n?: number): void;
+  /** A gun went off at the muzzle (x, y): the 2D view's camera kick, spent case and smoke. Looks only. */
+  shotFx?(x: number, y: number, aim: number, feel: ShotFeel): void;
   /** Side-scrolling room: gravity, jumping, platforms. */
   side?: boolean;
   groundY?: number;

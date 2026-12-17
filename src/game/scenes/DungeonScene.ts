@@ -78,6 +78,7 @@ import { floorFallbackTint, floorTile } from "./dressing/floors";
 import { beatenBosses, bossEscorts, bossWaveHp, breatherSec, gauntletBossFor, gauntletPool, gauntletScale, gauntletWave, GAUNTLET_KILL_COIN_MULT, heatScale, isBossWave, pitRecord, recordGauntlet, recordRematch, REMATCH_BY_ID, REMATCH_KILL_COIN_MULT, rematchPay, wavePay } from "../systems/pit";
 import type { PitResult } from "../G";
 import { isMobile } from "../mobile/flag";
+import { ShotFx, type ShotFeel } from "../gfx/shotFeel";
 import { phoneHooks } from "../mobile/boot";
 import { padPrompt, padSkip } from "../systems/padNav";
 
@@ -95,6 +96,10 @@ interface Pickup {
   kind: "coin" | "krezz" | "heal" | "crobley" | "quest" | "bottle" | "bongo" | "ammo";
   value: number;
   onCollect?: () => void;
+  /** ms it has been flying to you since the room was cleared (unset: lying where it fell) */
+  fly?: number;
+  /** put there when the room was built (a reward on a ledge, a rest stop): it stays put until you walk to it */
+  placed?: boolean;
 }
 
 interface Interactable {
@@ -255,6 +260,12 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.bits = [];
     this.shots = [];
     this.pickups = [];
+    this.shotFxKit = null;
+    this.lowEdge = null;
+    this.roomEndDone = false;
+    this.dropsFly = false;
+    this.live = false;
+    this.lastKillAt = -1e9;
     this.interactables = [];
     this.waveIdx = -1;
     this.pendingSpawns = 0;
@@ -1685,6 +1696,14 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     if (this.roomCleared) return;
     this.roomCleared = true;
     this.markCleared();
+    // rooms that end without a last wave (the side-on ones): the slow-motion beat if a kill ended it, and the drops fly
+    if (!this.roomEndDone && !G.rt.pit) {
+      if (!this.room.boss && this.now() - this.lastKillAt < 300) this.roomEndFx();
+      else {
+        this.roomEndDone = true;
+        this.dropsFly = true;
+      }
+    }
     synth.play("ding");
     this.player?.cheer(this.now(), 1300);
     for (let i = 0; i < 6; i++) this.dropPickup(this.player.x + (Math.random() - 0.5) * 140, this.player.y - 40 + (Math.random() - 0.5) * 80, "coin", 3);
@@ -3913,6 +3932,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private killEnemy(e: Enemy) {
     if (e.dead) return;
     const s = G.s;
+    this.lastKillAt = this.now();
     // its own drawn death (melting, flopping, exploding), unless the gore's on (then it gets dismembered as usual)
     const drawnDeath = !e.isBoss && !extraViolence(s) && e.hasDeathAnim;
     if (drawnDeath) e.dieAnimated();
@@ -4018,8 +4038,9 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     if (opts.unblockable) p.iframesUntil = 0;
     const took = p.takeHit(amount, now);
     if (!took) return;
-    // in the last dungeon and the finale: you visibly flinch (a squash, a red flash, a jolt away from the hit)
-    if (this.dungeon.id === "citadel" || this.dungeon.id === "krelford_finale") this.flinch(from);
+    // you visibly flinch (a squash, a red flash, a jolt away from the hit): in every dungeon in the 2D view
+    // (first person has its own; there it stays as it was, the last dungeon and the finale only)
+    if (this.dungeon.id === "citadel" || this.dungeon.id === "krelford_finale" || !(this.fpView || this.fpSide)) this.flinch(from);
     this.floatText(p.x, p.y - 30, opts.label ?? `-${Math.round(amount)}`, "#ff4444", 15);
     if (now - this.lastHurtSfx > 120) {
       synth.play("hurt");
@@ -4210,6 +4231,117 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.hitStopUntil = Math.max(this.hitStopUntil, this.now() + ms);
   }
 
+  // ---- how it feels in the 2D view (looks and sound only: no damage, timing or drop is changed by any of this)
+
+  /** The camera kick, spent cases and muzzle smoke: made on the room's first gunshot (gfx/shotFeel.ts). */
+  private shotFxKit: ShotFx | null = null;
+  /** A gun went off (combat/Player.ts fireGun). Nothing in first person, which has its own hand, shells and kick. */
+  shotFx(x: number, y: number, aim: number, feel: ShotFeel) {
+    if (this.fpView || this.fpSide) return;
+    if (!feel.cam && !feel.casing) return;
+    const kit = (this.shotFxKit ??= new ShotFx(this));
+    // (the kick is a screen shake: off with SETTINGS > Screen shake)
+    if (SHAKE()) kit.kick(aim, feel.cam);
+    if (!feel.casing) return;
+    const body = this.player.spr.body as Phaser.Physics.Arcade.Body;
+    const side = !!this.side;
+    kit.casing(x, y, aim, feel.casing, side, side ? (body.blocked.down || body.touching.down ? body.bottom - 2 : null) : null);
+    kit.smoke(x, y, aim, feel.casing === 2);
+  }
+
+  /** The red edge when you're nearly dead: made the first time your health is low, and never in first person. */
+  private lowEdge: Phaser.GameObjects.Image | null = null;
+  private lowHpEdge(time: number) {
+    const frac = G.s.hp / Math.max(1, maxHp(G.s));
+    const off = !!this.fpView || !!this.fpSide || this.dying || this.busy || this.transitioning;
+    // from 30% (where the health bar turns) and deepening to 10%
+    const want = off || frac >= 0.3 ? 0 : 0.35 + 0.65 * Phaser.Math.Clamp((0.3 - frac) / 0.2, 0, 1);
+    if (!this.lowEdge) {
+      if (want <= 0) return;
+      this.lowEdge = Juice.vignette(this, 0xff0000, 0, 4870);
+      this.tweens.killTweensOf(this.lowEdge);
+      // (a little over the screen, so a camera kick never shows its edge)
+      this.lowEdge.setDisplaySize(984, 556).setAlpha(0);
+    }
+    const v = this.lowEdge;
+    if (!v.active) {
+      this.lowEdge = null;
+      return;
+    }
+    // a slow heartbeat; steady and dimmer under "Reduce flashing"
+    const calm = Juice.calm();
+    const to = want * (calm ? 0.3 : 0.5) * (calm ? 1 : 0.82 + 0.18 * Math.sin(time / 190));
+    const a = v.alpha + (to - v.alpha) * 0.12;
+    v.setAlpha(a < 0.004 ? 0 : a).setVisible(a >= 0.004);
+  }
+
+  /** The room's last enemy has just gone down. */
+  private roomEndDone = false;
+  /** Everything worth having on the floor is on its way to you (set a beat after the room's last kill). */
+  private dropsFly = false;
+  /** Fight-clock time of the last kill. */
+  private lastKillAt = -1e9;
+  /** The room is being played (its first frame has run): what lands on the floor from here on is a drop. */
+  private live = false;
+  /**
+   * The last kill of a room: a beat of slow motion, then the drops come to you. The slow motion is the room's own
+   * (setSlowmo: timers, tweens, physics and the fight clock together), is put back by a real-time timer, and is put
+   * back at once if the room is left first. Off with SETTINGS > Screen shake (the game has no other motion switch).
+   */
+  private roomEndFx() {
+    if (this.roomEndDone) return;
+    this.roomEndDone = true;
+    const K = 0.35;
+    const clean = this.slowmo === 1 && this.time.timeScale === 1 && this.tweens.timeScale === 1 && this.physics.world.timeScale === 1;
+    if (!SHAKE() || !clean || this.picking || this.busy || this.dying || this.transitioning) {
+      this.dropsFly = true;
+      return;
+    }
+    this.setSlowmo(K);
+    let over = false;
+    const back = () => {
+      if (over) return;
+      over = true;
+      window.clearTimeout(timer);
+      this.events.off("shutdown", back);
+      this.dropsFly = true;
+      // (only if it's still ours: a weapon swap in the meantime has its own slow motion and puts it back itself)
+      if (this.slowmo !== K) return;
+      // (the death scene slows the tweens itself: if it has started meanwhile, those stay as it set them)
+      const tw = this.tweens.timeScale;
+      if (this.physics?.world) this.setSlowmo(1);
+      else {
+        // (leaving the room: its physics has already gone)
+        this.slowmo = 1;
+        this.time.timeScale = 1;
+        this.tweens.timeScale = 1;
+      }
+      if (tw !== K && this.dying) this.tweens.timeScale = tw;
+    };
+    const timer = window.setTimeout(back, 420);
+    this.events.once("shutdown", back);
+  }
+
+  /** Would picking this up now use all of it? (What flies to you after a room: never a heal you'd waste.) */
+  private flies(pk: Pickup): boolean {
+    const s = G.s;
+    if (pk.placed) return false;
+    switch (pk.kind) {
+      case "quest":
+        return false;
+      case "heal":
+        return s.hp + pk.value <= maxHp(s);
+      case "crobley":
+        return s.hp + 15 <= maxHp(s);
+      case "bottle":
+        return s.bottles < maxBottles(s) + 3;
+      case "ammo":
+        return ownedGuns(s).some((id) => (s.guns?.[id] ?? 0) < gunMax(GUNS[id], s));
+      default:
+        return true;
+    }
+  }
+
   private fartLevelUp(level: number) {
     synth.play("fart_ready");
     const names = ["", "FAIRY FART READY", "BAKED BEANS READY", "CABBAGE READY", "IBS ATTACK READY!!"];
@@ -4262,7 +4394,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     if (kind === "ammo") fitTo(spr, 26);
     if (this.side && !this.room.tower && y < this.groundY - 16) this.tweens.add({ targets: spr, y: this.groundY - 14, duration: 200 + (this.groundY - y) * 1.2, ease: "Bounce.out" });
     else this.tweens.add({ targets: spr, y: y - 8, yoyo: true, duration: 220 });
-    this.pickups.push({ spr, kind, value });
+    this.pickups.push({ spr, kind, value, placed: !this.live });
   }
 
   // ------------------------------------------------------------------ helpers
@@ -4637,7 +4769,9 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   update(time: number, delta: number) {
     delta *= this.slowmo;
     this.vClock += delta;
+    if (this.lowEdge || (this.player && G.s.hp < maxHp(G.s) * 0.3)) this.lowHpEdge(time);
     if (!this.player || this.transitioning || !this.player.spr.body) return;
+    this.live = true;
     if (G.s.flags.debug_mode) G.rt.fart = 100; // debug: IBS attack always ready
     if (this.controls.pause() && !this.busy && !this.dying) {
       this.scene.launch("Menu", { mode: "pause", caller: "Dungeon" });
@@ -4830,7 +4964,18 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     // pickups
     for (const pk of [...this.pickups]) {
       const d = Phaser.Math.Distance.Between(pk.spr.x, pk.spr.y, this.player.x, this.player.y);
-      if (pk.kind !== "quest" && d < 90) {
+      if (this.dropsFly && this.flies(pk)) {
+        // the room's done: it comes to you from wherever it fell, gathering speed
+        if (pk.fly === undefined) {
+          pk.fly = 0;
+          this.tweens.killTweensOf(pk.spr);
+        }
+        pk.fly += dt;
+        const step = Math.min(d, dt * Math.min(1.2, 0.3 + pk.fly * 0.0018));
+        const a = Math.atan2(this.player.y - pk.spr.y, this.player.x - pk.spr.x);
+        pk.spr.x += Math.cos(a) * step;
+        pk.spr.y += Math.sin(a) * step;
+      } else if (pk.kind !== "quest" && d < 90) {
         const a = Math.atan2(this.player.y - pk.spr.y, this.player.x - pk.spr.x);
         pk.spr.x += Math.cos(a) * dt * 0.4;
         pk.spr.y += Math.sin(a) * dt * 0.4;
@@ -4842,6 +4987,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     // wave progression
     if (this.waveActive && this.pendingSpawns === 0 && this.enemies.every((e) => e.dead || (e as Enemy & { dummy?: boolean }).dummy) && !this.busy) {
       this.waveActive = false;
+      // the room's last enemy (no waves left to come): slow motion for a beat, then the drops fly to you
+      if (this.waveIdx >= this.waves.length - 1 && !G.rt.pit && !this.room.boss) this.roomEndFx();
       this.time.delayedCall(600, () => this.nextWave());
     }
     if (!this.waveActive && !this.room.boss && !this.roomCleared && this.waves.length && this.waveIdx >= this.waves.length && this.enemies.every((e) => e.dead)) {

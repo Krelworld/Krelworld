@@ -24,6 +24,7 @@ import { isMobile } from "../mobile/flag";
 import { SWORD, swordOut } from "../systems/sword";
 import { swingSword, swordTick } from "./Sword";
 import { phoneHooks } from "../mobile/boot";
+import { shotFeel } from "../gfx/shotFeel";
 
 export interface Turret {
   spr: Phaser.GameObjects.Sprite;
@@ -430,10 +431,12 @@ export class Player {
     this.gunKick = Math.max(0, this.gunKick - dt * 0.05);
     const left = Math.cos(this.aim) < 0;
     const r = 14 - this.gunKick;
+    // (the muzzle climbs a little with the kick, and settles as it comes back)
+    const climb = this.gunKick * 0.018;
     this.gunSpr
       .setVisible(this.spr.visible && !this.isHidden())
       .setPosition(this.x + Math.cos(this.aim) * r, this.y + 4 + Math.sin(this.aim) * r)
-      .setRotation(this.aim)
+      .setRotation(this.aim + (left ? climb : -climb))
       .setFlipY(left)
       .setDepth(Math.sin(this.aim) < -0.3 ? 499 : 501);
   }
@@ -466,7 +469,8 @@ export class Player {
     if (s.guns[g.id] <= 0) this.world.sc.time.delayedCall(Math.min(400, g.cd), () => this.switchFromEmpty(g.id));
     this.attackCd = now + g.cd * (now < this.burstUntil ? 0.75 : 1) * (now < this.overdriveUntil ? 0.7 : 1) * (1 - 0.1 * (s.upgrades.pk_rof ?? 0));
     this.attackAnimUntil = now + 90;
-    this.gunKick = g.id === "rail" ? 16 : g.id === "rocket" || g.id === "shotgun" ? 10 : 5;
+    // the gun jumps back in your hand: a twitch for the fast ones, a proper kick for the big ones
+    this.gunKick = g.id === "rail" ? 16 : g.id === "sniper" || g.id === "bfk" ? 12 : g.id === "rocket" || g.id === "shotgun" || g.id === "roulette" ? 10 : g.id === "smg" || g.id === "gatling" || g.id === "kreddler" ? 3.5 : 5;
     const mx = this.x + Math.cos(this.aim) * 26;
     const my = this.y + 4 + Math.sin(this.aim) * 26;
     // (the drawn muzzle flash is added further down; this circle is only for when the art isn't loaded)
@@ -643,6 +647,11 @@ export class Player {
     // a drawn muzzle flash at the barrel (not for the chainsaw or the flamer, which are their own flash)
     if (g.id !== "chainsaw" && g.id !== "flamer") vfx(this.world.sc, "vfx_muzzle", mx, my, { angle: Phaser.Math.RadToDeg(this.aim), scale: g.id === "bfk" || g.id === "shotgun" || g.id === "rocket" ? 1.3 : 0.8, depth: 599, add: true });
     if (g.id === "shotgun" || g.id === "rocket") this.world.shake(70, 0.003);
+    // how the shot feels: a low thump under the gun's own sound (a touch of pitch either way so it never drones),
+    // and in the 2D view a camera kick, a spent case and a wisp of smoke (the room decides; first person has its own)
+    const feel = shotFeel(g.id);
+    if (feel.thump > 0 && synth.has("shot_thump")) synth.play("shot_thump", feel.thump, feel.pitch * (0.93 + Math.random() * 0.14));
+    this.world.shotFx?.(mx, my, this.aim, feel);
     if (s.guns[g.id] === 0) this.world.floatText(this.x, this.y - 44, "LAST ONE", "#ffd23f", 12);
     return true;
   }

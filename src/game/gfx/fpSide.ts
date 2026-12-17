@@ -8,6 +8,7 @@ import { FpHand } from "./fpHand";
 import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpSound } from "./fpSounds";
+import { FpDoor } from "./fpDoor";
 
 /**
  * First person in a side-on room (laptops only, off unless you switch it on with its key; a trial in one room).
@@ -109,6 +110,7 @@ export class FpSide {
   private img: Phaser.GameObjects.Image;
   private cam: Phaser.Cameras.Scene2D.Camera;
   private hand: FpHand;
+  private doorway: FpDoor;
   private sword: FpSword | null = null;
   private blade: SwordWorld = { strike: (r, _a, s, d) => this.slashAll(r, s, d), parry: (r) => this.parryAll(r) };
   private gone = false;
@@ -193,6 +195,7 @@ export class FpSide {
     this.dir = ps.flipX ? -1 : 1;
     this.aim();
     this.hand = new FpHand(sc);
+    this.doorway = new FpDoor(sc);
     this.sword = world.hurt ? new FpSword(sc) : null;
     this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => {
       const d = (x - this.ex) * this.dir;
@@ -201,6 +204,11 @@ export class FpSide {
     sc.events.on("postupdate", this.step, this);
     sc.events.once("shutdown", this.destroy, this);
     this.step(0, 16);
+  }
+
+  /** May you go through the way out yet? (Its leaves have swung clear.) */
+  doorReady(): boolean {
+    return this.doorway.ready();
   }
 
   destroy() {
@@ -298,6 +306,10 @@ export class FpSide {
     if (this.lastHp >= 0 && hp < this.lastHp) this.hurt = 1;
     this.lastHp = hp;
     this.hurt = Math.max(0, this.hurt - dt / 420);
+    {
+      const dr = this.world.door();
+      this.doorway.step(!!dr && this.world.exitOpen(), dr ? Math.abs(dr.x - this.ex) : 1e9);
+    }
     this.hand.watch(this.world.shots(), this.ex, this.ey, this.world.controls());
     this.hand.step(dt, grounded ? moved : 0);
     this.specials.step(dt);
@@ -828,6 +840,37 @@ export class FpSide {
     }
     const door = w.door();
     if (door) sprite(door, 0, 1.4);
+    const shut = door && w.exitOpen() && this.doorway.open < 1 ? this.doorway.frame() : null;
+    if (door && shut) {
+      // unlocked but not open yet: a shut door over the open one, its leaves swinging back as you come up to it
+      const d0 = depth(door.x);
+      if (d0 >= 34 && d0 <= FAR && door.visible)
+        things.push({
+          far: d0 - 0.5,
+          draw: () => {
+            const k = (F / d0) * 1.4;
+            const ww = Math.abs(door.displayWidth) * k;
+            const hh = Math.abs(door.displayHeight) * k;
+            const bottom = py(door.y + (1 - (door.originY ?? 0.5)) * Math.abs(door.displayHeight), d0);
+            const cx = px(0, d0);
+            const wide = (ww / 2) * this.doorway.width;
+            const im = shut.source.image as CanvasImageSource;
+            const hw = shut.cutWidth / 2;
+            try {
+              g.drawImage(im, shut.cutX, shut.cutY, hw, shut.cutHeight, cx - ww / 2, bottom - hh, wide, hh);
+              g.drawImage(im, shut.cutX + hw, shut.cutY, hw, shut.cutHeight, cx + ww / 2 - wide, bottom - hh, wide, hh);
+            } catch {
+              /* not drawable */
+            }
+            if (this.doorway.open > 0) {
+              // (they darken as they turn away)
+              g.fillStyle = `rgba(0,0,0,${0.45 * this.doorway.open})`;
+              g.fillRect(cx - ww / 2, bottom - hh, wide, hh);
+              g.fillRect(cx + ww / 2 - wide, bottom - hh, wide, hh);
+            }
+          },
+        });
+    }
     things.sort((a, b) => b.far - a.far);
     for (const t of things) t.draw();
     // up to the screen: doubled, then the hand, the sight and the rest at full size

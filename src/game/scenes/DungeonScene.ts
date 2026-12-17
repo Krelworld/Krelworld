@@ -4867,7 +4867,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       this.controls.interact();
     }
     // exit
-    if (this.exitOpen() && !this.busy && Phaser.Geom.Rectangle.Contains(this.doorZone, this.player.x, this.player.y - 10)) {
+    // (in first person the door swings open in front of you first: a beat, then through)
+    if (this.exitOpen() && !this.busy && Phaser.Geom.Rectangle.Contains(this.doorZone, this.player.x, this.player.y - 10) && (this.fpView?.doorReady() ?? true) && (this.fpSide?.doorReady() ?? true)) {
       this.goNextRoom();
     }
   }

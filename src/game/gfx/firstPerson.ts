@@ -12,6 +12,7 @@ import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 import { FpTown3d } from "./fpTown3d";
+import { FpDoor } from "./fpDoor";
 
 /**
  * First-person view of a top-down room (laptops only, off unless you switch it on with its key).
@@ -300,8 +301,8 @@ export class FirstPerson {
   private smooth = new Map<string, HTMLCanvasElement | null>();
   private faces = new Map<string, Pix>();
   /** The way out: 0 shut, 1 open; it slides up into the wall in between. */
-  private doorOpen = 0;
-  private doorAt = -1;
+  private doorway: FpDoor;
+  private leafOpen: Pix | null = null;
   private leaf: Pix | null = null;
 
   constructor(sc: Phaser.Scene, world: FpWorld) {
@@ -391,7 +392,7 @@ export class FirstPerson {
     this.bodies = new FpBodies(this.gore, this.fx);
     FpFx.warm();
     this.pitch = REST;
-    this.doorOpen = world.exitOpen?.() ? 1 : 0;
+    this.doorway = new FpDoor(sc);
     if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
     this.hand = new FpHand(sc);
     this.sword = world.hurt && !world.unarmed ? new FpSword(sc) : null;
@@ -505,6 +506,11 @@ export class FirstPerson {
       n++;
     }
     return n;
+  }
+
+  /** May you go through the way out yet? (Its leaves have swung clear.) */
+  doorReady(): boolean {
+    return this.doorway.ready();
   }
 
   destroy() {
@@ -1080,10 +1086,14 @@ export class FirstPerson {
       this.lastSnap = now;
       this.shoot(now);
     }
-    if (this.doorOpen < 1 && this.world.exitOpen?.()) {
-      // the way out has just opened: a beat, then it slides up
-      if (this.doorAt < 0) this.doorAt = now;
-      this.doorOpen = Phaser.Math.Clamp((now - this.doorAt - 260) / 950, 0, 1);
+    {
+      // the way out: unlocked once the room's beaten, but it only swings open as you come up to it
+      const dr = this.world.door?.();
+      this.doorway.step(!!dr && !!this.world.exitOpen?.(), dr ? Math.hypot(dr.x - this.px, dr.y - this.py) : 1e9);
+      if (!this.leafOpen) {
+        const fr = this.doorway.frame();
+        if (fr) this.leafOpen = this.pixels(fr);
+      }
     }
     if (now - this.lastBoxes > (this.open ? 2500 : 600)) {
       this.lastBoxes = now;
@@ -1393,14 +1403,17 @@ export class FirstPerson {
     const lowTop = this.lowTop;
     const ridge = this.ridge;
     lowZ.fill(1e9);
-    // the way out, while it's sliding open: its shut picture rides up over the open one
-    const door = this.doorOpen > 0 && this.doorOpen < 1 && this.leaf ? this.world.door?.() : null;
-    const leaf = this.leaf;
+    // the way out, unlocked but not yet open: a shut door (no chains) drawn over the open one, its two leaves swinging
+    // back from the middle as you come up to it
+    const leaf = this.leafOpen ?? this.leaf;
+    const door = this.doorway.open < 1 && leaf && this.world.exitOpen?.() ? this.world.door?.() : null;
     const dx0 = door ? door.x - door.displayWidth * door.originX : 0;
     const dW = door ? door.displayWidth : 1;
     const dy0 = door ? door.y - door.displayHeight * door.originY : 0;
     const dH = door ? door.displayHeight : 1;
-    const dUp = this.doorOpen;
+    const dUp = this.doorway.open;
+    const dWide = this.doorway.width;
+    const dDim = 256 - ((dUp * 120) | 0);
     for (let x = 0; x < VW; x++) {
       const k = (x + 0.5 - VW / 2) / F;
       const dx = fx + rx * k;
@@ -1490,7 +1503,16 @@ export class FirstPerson {
           sx = (plain0 + (q < plainW ? q : 2 * plainW - 1 - q)) | 0;
         }
         const scol = (sx * ss) | 0;
-        const lcol = door && leaf && wall === 0 && u >= dx0 && u < dx0 + dW ? (((u - dx0) / dW) * leaf.w) | 0 : -1;
+        let lcol = -1;
+        // (light through the crack between the leaves while it's still shut: this one opens)
+        let crack = false;
+        if (door && leaf && wall === 0 && u >= dx0 && u < dx0 + dW) {
+          const lt = (u - dx0) / dW;
+          const half = lt < 0.5 ? lt : 1 - lt;
+          // (each leaf is hinged at its outer edge: what's left of it is squeezed toward the hinge)
+          if (half < 0.5 * dWide) lcol = ((lt < 0.5 ? half / dWide : 1 - half / dWide) * leaf.w) | 0;
+          crack = dUp === 0 && half > 0.482;
+        }
         for (let y = y0; y < y1; y++) {
           const v = (y + 0.5 - top) / span;
           const fv = v0 + v * (1 - v0);
@@ -1511,15 +1533,14 @@ export class FirstPerson {
             }
           }
           if (lcol >= 0 && leaf) {
-            const lv = (fv * FACE - dy0) / dH + dUp;
+            const lv = (fv * FACE - dy0) / dH;
             if (lv >= 0 && lv < 1) {
               const lc = leaf.d[((lv * leaf.h) | 0) * leaf.w + lcol];
               if (lc >>> 24 >= 128) {
-                c = lc;
-                // (its bottom edge, in shadow)
-                if (lv > 0.955) mm = (m * 110) >> 8;
+                c = crack && lv > 0.08 ? 0xff7ad2ff : lc;
+                mm = crack ? 256 : (m * dDim) >> 8;
               }
-            } else if (lv >= 1 && lv < 1.12) mm = (m * (150 + (((lv - 1) / 0.12) * 106) | 0)) >> 8;
+            }
           }
           const d = dec[((v * whh) | 0) * decW + du];
           if (d) c = bloody(c, d);

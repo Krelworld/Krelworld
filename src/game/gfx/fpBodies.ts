@@ -75,16 +75,16 @@ export const BODIES: Record<string, BodyDef> = {
   en_gravy_lobber: { ...person(68), alts: 1 },
   en_trinket: { ...person(58), blood: GEMS, bone: false, hue: 70 },
   // the Crobley Factory's
-  en_gobstopper: { ...person(78), alts: 1 },
-  en_crobley_guard: { ...person(72), alts: 1 },
-  en_crobley_minion: { h: 34, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: SWEET, hue: 30 },
+  en_gobstopper: { ...person(78), alts: 2 },
+  en_crobley_guard: { ...person(72), alts: 2 },
+  en_crobley_minion: { h: 34, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: SWEET, hue: 30, alts: 1 },
   en_candy_drone: { h: 30, lift: 40, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: OIL, hue: 30 },
-  en_crobage: { h: 64, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT, hue: 16 },
-  en_leaping_crobage: { h: 56, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT, hue: 16 },
+  en_crobage: { h: 64, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT, hue: 16, alts: 1 },
+  en_leaping_crobage: { h: 56, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT, hue: 16, alts: 1 },
   en_jingle_turret: { h: 50, head: 0.55, legs: 1, arm: 0.2, cuts: "h", blood: OIL, hue: 40 },
   en_ai_pitbull: { h: 52, head: 0.44, legs: 0.66, arm: 0.24, cuts: "hl", bone: true, alts: 1, hue: 14 },
-  en_ai_pitbull_spider: { h: 60, head: 0.42, legs: 0.62, arm: 0.26, cuts: "hal", bone: true, hue: 14 },
-  en_ai_pitbull_twin: { h: 50, head: 0.44, legs: 0.64, arm: 0.24, cuts: "hl", bone: true, hue: 14 },
+  en_ai_pitbull_spider: { h: 60, head: 0.42, legs: 0.62, arm: 0.26, cuts: "hal", bone: true, hue: 14, alts: 1 },
+  en_ai_pitbull_twin: { h: 50, head: 0.44, legs: 0.64, arm: 0.24, cuts: "hl", bone: true, hue: 14, alts: 1 },
   en_cheese_mite: { h: 36, head: 0.4, legs: 0.76, arm: 0.22, cuts: "al", blood: CUSTARD, hue: 16 },
   en_custard_demon: { h: 74, head: 0.36, legs: 1, arm: 0.22, cuts: "ha", blood: CUSTARD, hue: 14 },
   en_leaping_plushie: { h: 50, head: 0.46, legs: 1, arm: 0.2, cuts: "h", blood: STUFFING, hue: 70 },
@@ -120,12 +120,22 @@ const sheets = new Map<string, Sheet | null>();
  * One picture of an enemy's body, for views that draw it themselves (first person in side-on rooms): which way it
  * faces (0 towards you, 4 away) and how far through its walk. Null until its pictures have arrived.
  */
-export function bodyCell(key: string, row: number, step: number): { img: HTMLImageElement; x: number; y: number; w: number; h: number } | null {
-  const sh = sheetFor(key);
+export function bodyCell(key: string, row: number, step: number, alt = 0): { img: HTMLImageElement; x: number; y: number; w: number; h: number } | null {
+  let sh = sheetFor(key);
   if (!sh || !sh.ok) return null;
+  if (alt > 0) {
+    // (one of the other people drawn for this kind, once that's arrived)
+    const other = load(`${base(key)}__${"abcdef"[alt]}`);
+    if (other && other.ok) sh = other;
+  }
   const b = sh.box[row] ?? sh.box[0];
   const f = ((step % sh.n) + sh.n) % sh.n;
   return { img: sh.img, x: f * sh.s + b[0], y: row * sh.s + b[1], w: b[2] - b[0], h: b[3] - b[1] };
+}
+
+/** How many other people are drawn for this kind. */
+export function bodyAlts(key: string): number {
+  return BODIES[base(key)]?.alts ?? 0;
 }
 
 /** What this kind of enemy bleeds (null: red). */

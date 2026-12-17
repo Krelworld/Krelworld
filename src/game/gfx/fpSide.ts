@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { G } from "../G";
 import { lockCursor, overlayOpen } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
-import { bodyBlood, bodyCell } from "./fpBodies";
+import { bodyAlts, bodyBlood, bodyCell } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
 
@@ -110,6 +110,8 @@ export class FpSide {
   /** Drawn gore: here x runs down the room, y is how high (as the room has it) and z is across. */
   private fx = new FpFx();
   private hits = new WeakMap<object, { at: number; by: number; side: number }>();
+  /** No two alike: which of its kind's people it is, how tall, and whether it's mirrored. */
+  private looks = new WeakMap<object, { alt: number; tall: number; flip: boolean }>();
   private alive = new Map<Phaser.GameObjects.Sprite & { dead?: boolean; isBoss?: boolean }, { x: number; y: number; h: number; z: number; key: string }>();
   private floorCol = 0x4a4350;
   private ceilCol = 0x241f29;
@@ -596,7 +598,13 @@ export class FpSide {
       const vx = eb ? eb.velocity.x : 0;
       // (coming at you unless it's plainly going the other way)
       const away = vx * dir > 30;
-      const cell = bodyCell(e.texture.key, away ? 4 : 0, Math.abs(vx) > 12 ? Math.floor(now / 95) : 0);
+      let lk = this.looks.get(e);
+      if (!lk) {
+        lk = { alt: (Math.random() * (bodyAlts(e.texture.key) + 1)) | 0, tall: 0.92 + Math.random() * 0.18, flip: Math.random() < 0.5 };
+        this.looks.set(e, lk);
+      }
+      const look = lk;
+      const cell = bodyCell(e.texture.key, away ? 4 : 0, Math.abs(vx) > 12 ? Math.floor(now / 95) : 0, look.alt);
       if (!cell) {
         sprite(e, z, 1, true);
         continue;
@@ -605,7 +613,7 @@ export class FpSide {
         far: d,
         draw: () => {
           const k = F / d;
-          const hh = Math.abs(e.displayHeight) * 0.95 * k;
+          const hh = Math.abs(e.displayHeight) * 0.95 * k * look.tall;
           const ww = (cell.w / cell.h) * hh;
           const bottom = py(e.y + (1 - (e.originY ?? 0.5)) * Math.abs(e.displayHeight), d);
           const x = px(z, d);
@@ -618,6 +626,7 @@ export class FpSide {
           g.save();
           g.translate(x, bottom);
           if (j) g.rotate(j * 0.1);
+          if (look.flip) g.scale(-1, 1);
           g.drawImage(cell.img, cell.x, cell.y, cell.w, cell.h, -ww / 2, -hh, ww, hh);
           g.restore();
           g.imageSmoothingEnabled = false;

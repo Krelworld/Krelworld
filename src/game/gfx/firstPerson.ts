@@ -12,6 +12,8 @@ import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 import { FpTown3d } from "./fpTown3d";
+import { FpStyle } from "./fpStyle";
+import { fpSound } from "./fpSounds";
 import { FpDoor } from "./fpDoor";
 
 /**
@@ -287,6 +289,12 @@ export class FirstPerson {
   private specials!: FpSpecials;
   /** The town's buildings as 3D models (outdoors only). */
   private town3d: FpTown3d | null = null;
+  /** The style meter (rooms you fight in). */
+  style: FpStyle | null = null;
+  private hpWas = 0;
+  /** The world held still for an instant as the blade goes through something: until when (real time), and what to put back. */
+  private heldUntil = 0;
+  private heldAnim = 1;
   /** A fart is seen from behind: how far back out of your head the eye is, this frame. */
   private back = 0;
   private hy2 = SH / 2;
@@ -390,6 +398,12 @@ export class FirstPerson {
     this.buildCeiling();
     this.gore = new FpGore(this.w, this.h, this.cw, this.ch, this.wallH);
     this.bodies = new FpBodies(this.gore, this.fx);
+    // rooms you fight in keep score of how you go about it
+    if (world.hurt) {
+      this.style = new FpStyle();
+      this.bodies.onEvent = (kind) => this.style?.add(kind, this.sword?.drawn ? "sword" : ((G.s?.gun as string | undefined) ?? "blaster"), this.sc.time.now);
+    }
+    this.hpWas = G.s?.hp ?? 0;
     FpFx.warm();
     this.pitch = REST;
     this.doorway = new FpDoor(sc);
@@ -456,6 +470,32 @@ export class FirstPerson {
     return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false, sh.spr.x, sh.spr.y);
   }
 
+  /**
+   * The blade's met something: everything in the room stops dead for an instant (enemies, blood in the air, the lot),
+   * which is what makes it feel like it went through something. Left alone if anything else is already playing
+   * with time.
+   */
+  private hold(ms: number) {
+    const sc = this.sc;
+    const w = sc.physics?.world;
+    if (!w || this.heldUntil || w.timeScale !== 1 || sc.tweens.timeScale !== 1 || sc.time.timeScale !== 1) return;
+    this.heldUntil = performance.now() + ms;
+    this.heldAnim = sc.anims.globalTimeScale;
+    w.timeScale = 40;
+    sc.tweens.timeScale = 0.025;
+    sc.anims.globalTimeScale = this.heldAnim * 0.025;
+    fpSound("fp_stop", 0.6, undefined, 60);
+  }
+
+  private release() {
+    if (!this.heldUntil) return;
+    this.heldUntil = 0;
+    const sc = this.sc;
+    if (sc.physics?.world) sc.physics.world.timeScale = 1;
+    sc.tweens.timeScale = 1;
+    sc.anims.globalTimeScale = this.heldAnim;
+  }
+
   /** Your sword goes through everything in reach in front of you: how many it met. */
   private slashAll(reach: number, arc: number, side: number, base: number): number {
     const now = this.sc.time.now;
@@ -489,6 +529,7 @@ export class FirstPerson {
       n++;
     }
     if (n && gore) this.gore.wet(1, 0.75);
+    if (n) this.hold(arc > 3 ? 110 : side === 0 ? 95 : 70);
     return n;
   }
 
@@ -503,6 +544,7 @@ export class FirstPerson {
       if (Math.hypot(dx, dy) > reach || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - this.yaw)) > arc) continue;
       this.fx.play("bloodhit", sh.spr.x, sh.spr.y, EYE - 8, 18, { pal: SPARKS, rot: n });
       this.world.parry(sh);
+      this.style?.add("parry", "sword", this.sc.time.now);
       n++;
     }
     return n;
@@ -523,6 +565,7 @@ export class FirstPerson {
     this.sword?.destroy();
     this.town3d?.destroy();
     this.town3d = null;
+    this.release();
     this.unkey();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
@@ -1064,7 +1107,7 @@ export class FirstPerson {
   private step(_time: number, delta: number) {
     if (this.gone) return;
     const sc = this.sc;
-    const dt = Math.min(delta || 16, 50);
+    let dt = Math.min(delta || 16, 50);
     const now = sc.time.now;
     this.since += dt;
     const ps = this.world.player().spr;
@@ -1104,7 +1147,18 @@ export class FirstPerson {
       // each new shot of yours goes where you were looking
       for (const sh of this.world.shots()) if (sh.o.owner !== "enemy" && !this.slopes.has(sh.spr)) this.slopes.set(sh.spr, this.pitch / F);
     }
-    this.hand.step(dt, moved);
+    // (held still by a blow: nothing in here moves on either, and it lets go on real time)
+    if (this.heldUntil) {
+      if (performance.now() >= this.heldUntil) this.release();
+      else dt = 0;
+    }
+    if (this.style) {
+      const hp = G.s?.hp ?? 0;
+      if (hp < this.hpWas - 0.5) this.style.hurt(now);
+      this.hpWas = hp;
+      this.style.step(dt, now);
+    }
+    this.hand.step(dt, moved, this.yaw, this.pitch);
     this.specials.step(dt);
     // (a wonk that comes off spins you right round before it fires)
     if (this.specials.turn) this.yaw = Phaser.Math.Angle.Wrap(this.yaw + this.specials.turn);
@@ -2167,6 +2221,21 @@ export class FirstPerson {
       g.scale(lean, lean);
       g.translate(-sx, -ground);
     }
+    // reeling from a hit: right back on its heels, and a moment before it's upright again
+    const reel = this.bodies.reel(p, now);
+    if (reel > 0) {
+      g.translate(sx, ground);
+      g.rotate(-p.st.reelSide * 0.2 * reel);
+      g.scale(1 + 0.05 * reel, 1 - 0.08 * reel);
+      g.translate(-sx, -ground);
+    }
+    // limping: it drops onto the bad leg every other step
+    const limp = this.bodies.limp(p);
+    if (limp > 0) {
+      g.translate(sx, ground);
+      g.rotate(0.07 * limp * (p.flip ? -1 : 1));
+      g.translate(-sx, -ground + 3.2 * limp * Math.min(3, k));
+    }
     // knocked by a shot: it rocks away from where it landed
     const jolt = this.bodies.jolt(p, now);
     if (jolt > 0) {
@@ -2418,6 +2487,7 @@ export class FirstPerson {
       g.fillStyle = `rgba(${fd.red},${fd.green},${fd.blue},${Phaser.Math.Clamp(fd.alpha, 0, 1)})`;
       g.fillRect(0, 0, SW, SH);
     }
+    this.style?.draw(g, this.sc.time.now);
     if (this.since < 9000) {
       g.globalAlpha = Phaser.Math.Clamp((9000 - this.since) / 800, 0, 1);
       g.font = "bold 13px monospace";

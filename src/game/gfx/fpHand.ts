@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { fpSound } from "./fpSounds";
 import { G } from "../G";
 import type { Controls } from "../combat/Controls";
 
@@ -86,9 +87,42 @@ interface Puff {
   col: string;
 }
 
+/**
+ * The guns again as sheets rendered from 3D models of them (art/fp/vm3_<gun>.png, listed in art/fp/vm3.json): the
+ * gun turned a little each way (7 across, 3 up and down: it lags behind you as you turn and tips as you look up and
+ * down), then a reload (10 frames) and a look-it-over (6). A gun without a sheet does the same moves as a flat drawing.
+ */
+interface Sheet3 {
+  fw: number;
+  fh: number;
+  ox: number;
+  oy: number;
+  /** Keep the hand-drawn picture when the gun is square on and still. */
+  restDrawing?: boolean;
+}
+let vm3: Record<string, Sheet3> | null = null;
+let vm3Asked = false;
+/** How many shots before it wants topping up, by how it fires. */
+const MAG: Record<string, number> = { shotgun: 6, rocket: 3, sniper: 4, rail: 5, bfk: 2, pistol: 10, blaster: 14, smg: 30, gatling: 60 };
+const RELOAD_MS = 780;
+const INSPECT_MS = 1700;
+
 export class FpHand {
   /** 1 the moment you fire, easing back to 0. */
   kick = 0;
+  /** Shots since the gun was last topped up, and how long since the last one. */
+  private shots = 0;
+  private quiet = 0;
+  /** How far through a reload (or looking the gun over) you are: -1 not doing it. */
+  private reload = -1;
+  private inspect = -1;
+  private looked = 0;
+  private clacked = false;
+  /** Which way the gun is lagging behind your turn (-1..1) and your look up and down. */
+  private lean = 0;
+  private nod = 0;
+  private yaw0: number | null = null;
+  private pitch0 = 0;
   private sc: Phaser.Scene;
   private seen = new WeakSet<object>();
   private asked = new Set<string>();
@@ -158,6 +192,10 @@ export class FpHand {
   }
 
   private fire(vm: Vm) {
+    this.shots++;
+    this.quiet = 0;
+    this.reload = -1;
+    this.inspect = -1;
     this.kick = 1;
     this.flash = 1;
     this.spin = this.rnd() * Math.PI;
@@ -193,8 +231,74 @@ export class FpHand {
     return this.back * 0.16;
   }
 
-  step(dt: number, moved: number) {
+  /** The 3D-rendered sheet for a gun, once it and the list have arrived (asked for the first time a gun is drawn). */
+  private sheet3(id: string): { img: HTMLImageElement; s: Sheet3 } | null {
+    if (!vm3Asked) {
+      vm3Asked = true;
+      fetch("art/fp/vm3.json")
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((j) => (vm3 = j as Record<string, Sheet3>))
+        .catch(() => (vm3 = {}));
+    }
+    const s3 = vm3?.[id];
+    if (!s3) return null;
+    const key = `fp_vm3_${id}`;
+    const sc = this.sc;
+    if (!sc.textures.exists(key)) {
+      if (!this.asked.has(key)) {
+        this.asked.add(key);
+        sc.load.image(key, `art/fp/vm3_${id}.png`);
+        sc.load.start();
+      }
+      return null;
+    }
+    const img = sc.textures.get(key).getSourceImage() as HTMLImageElement;
+    return img && img.width ? { img, s: s3 } : null;
+  }
+
+  step(dt: number, moved: number, yaw = 0, pitch = 0) {
     const s = dt / 1000;
+    // the gun lags behind a turn and catches up; it tips with your look up and down
+    if (this.yaw0 === null) this.yaw0 = yaw;
+    let dy = yaw - this.yaw0;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    this.yaw0 = yaw;
+    const dp = pitch - this.pitch0;
+    this.pitch0 = pitch;
+    if (dt > 0) {
+      const k = Math.min(1, dt / 90);
+      this.lean += (Math.max(-1, Math.min(1, (-dy / s) * 0.42)) - this.lean) * k;
+      this.nod += (Math.max(-1, Math.min(1, (dp / s) * 0.004)) - this.nod) * k;
+    }
+    this.quiet += dt;
+    const { id: gid, vm: gvm } = this.vm();
+    const mag = gvm.fire === "bang" || gvm.fire === "gas" ? MAG[gid] ?? 12 : 0;
+    if (this.reload < 0 && mag && this.shots >= mag && this.quiet > 850) {
+      // a lull after enough shots: it gets topped up (firing again cuts it short, so it never holds you up)
+      this.reload = 0;
+      this.inspect = -1;
+      this.clacked = false;
+    }
+    if (this.reload >= 0) {
+      this.reload += dt / RELOAD_MS;
+      if (!this.clacked && this.reload > 0.42) {
+        this.clacked = true;
+        fpSound("fp_reload", 0.7, gvm.kick > 1.2 ? 0.85 : 1.1);
+      }
+      if (this.reload >= 1) {
+        this.reload = -1;
+        this.shots = 0;
+      }
+    } else if (this.inspect >= 0) {
+      this.inspect += dt / INSPECT_MS;
+      if (this.inspect >= 1 || moved > 2) this.inspect = -1;
+    } else if (this.quiet > 9000 && moved < 0.4 && this.quiet - this.looked > 9000) {
+      // nothing doing for a while: you look the gun over
+      this.inspect = 0;
+      this.looked = this.quiet;
+    }
+    if (this.quiet < this.looked) this.looked = 0;
     this.kick = Math.max(0, this.kick - dt / 150);
     this.flash = Math.max(0, this.flash - dt / 70);
     // the gun on a spring: thrown back by the shot, pulled home, settling
@@ -305,16 +409,53 @@ export class FpHand {
       g.restore();
     }
     if (src) {
+      // which picture: the gun turned as far as it's lagging, or part-way through a reload or a look-over
+      const s3 = this.sheet3(this.gun);
+      const re = this.reload >= 0 ? Math.min(0.999, this.reload) : -1;
+      const ins = this.inspect >= 0 ? Math.min(0.999, this.inspect) : -1;
+      const col = Math.max(0, Math.min(6, Math.round(3 + this.lean * 3)));
+      const row = Math.max(0, Math.min(2, Math.round(1 - this.nod)));
+      const still = re < 0 && ins < 0 && col === 3 && row === 1;
+      const env = re >= 0 ? Math.sin(Math.PI * re) : 0;
+      const roll = ins >= 0 ? Math.sin(Math.PI * 2 * ins) : 0;
       g.save();
       g.translate(gx, gy);
-      g.rotate(tip);
+      let img: HTMLImageElement = src;
+      let sx = 0;
+      let sy = 0;
+      let sw = src.width;
+      let sh = src.height;
+      let dx = Math.round(x - gx);
+      let dy = Math.round(y - gy);
+      let dw = Math.round(W);
+      let dh = Math.round(H);
+      if (s3 && !(still && s3.s.restDrawing)) {
+        const c = re >= 0 ? (re * 10) | 0 : ins >= 0 ? (ins * 6) | 0 : col;
+        const r = re >= 0 ? 3 : ins >= 0 ? 4 : row;
+        img = s3.img;
+        sx = c * s3.s.fw;
+        sy = r * s3.s.fh;
+        sw = s3.s.fw;
+        sh = s3.s.fh;
+        dx = Math.round(x - gx - s3.s.ox * vm.z);
+        dy = Math.round(y - gy - s3.s.oy * vm.z);
+        dw = Math.round(s3.s.fw * vm.z);
+        dh = Math.round(s3.s.fh * vm.z);
+        // (the sheet turns the gun; it still dips out of the way to be topped up)
+        g.translate(0, env * 40);
+        g.rotate(tip);
+      } else {
+        // a flat drawing: it swings aside and tips for the same moves
+        g.translate(-this.lean * 16 - env * 70 + roll * 26, env * 86 + Math.abs(this.nod) * 6);
+        g.rotate(tip + this.lean * 0.035 - env * 0.5 + roll * 0.16);
+      }
       g.scale(grow, grow);
-      g.drawImage(src, Math.round(x - gx), Math.round(y - gy), Math.round(W), Math.round(H));
+      g.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
       if (this.flash > 0.25 && vm.fire !== "gas") {
         // the flash lights the gun and the hand too
         g.globalCompositeOperation = "lighter";
         g.globalAlpha = 0.28 * this.flash;
-        g.drawImage(src, Math.round(x - gx), Math.round(y - gy), Math.round(W), Math.round(H));
+        g.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
       }
       g.restore();
     }

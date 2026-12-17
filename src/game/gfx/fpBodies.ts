@@ -8,6 +8,9 @@ import { fpSound } from "./fpSounds";
  * here: enough in the head and it comes off, and so do arms and legs, each leaving a stump that pumps for a while.
  * What comes off flies, bounces and stays on the floor.
  *
+ * They feel it, too: hits that add up (or one big one) make an enemy reel back and stop for a moment, a wounded leg
+ * leaves it limping, and each of those (and every way of dying) is told to whoever is keeping score (`onEvent`).
+ *
  * No two of a kind are quite the same: each is a little taller or shorter, broader or slighter, a shade off in its
  * colours, faces the other way round as often as not, and some kinds have more than one person drawn for them.
  *
@@ -217,6 +220,7 @@ export interface Victim {
   state?: string;
   facing?: number;
   isBoss?: boolean;
+  stunUntil?: number;
 }
 
 interface State {
@@ -256,6 +260,14 @@ interface State {
   cut: number;
   cutAt: number;
   cutSide: number;
+  /** Hurt that hasn't made it reel yet (in shares of its health), and its last reel: when, how long, which way. */
+  hurt: number;
+  hits: number;
+  reelAt: number;
+  reelFor: number;
+  reelSide: number;
+  /** A leg's been hit hard enough that it limps. */
+  limp: boolean;
 }
 
 /** What a killing blow from a blade does: the head comes off clean, it's cut in two at the waist, or split down the middle. */
@@ -339,6 +351,8 @@ export class FpBodies {
   private cx2 = this.can2.getContext("2d")!;
   /** Every enemy that's ever had a body here (their 2D remains aren't drawn in this view). */
   known = new WeakSet<object>();
+  /** Told what happens to them: "reel", "limp", "limb", and a death as "kill", "kill_head", "kill_halved" or "kill_burst". */
+  onEvent: ((kind: string) => void) | null = null;
 
   constructor(gore: FpGore, fx: FpFx) {
     this.gore = gore;
@@ -428,6 +442,12 @@ export class FpBodies {
       cut: 0,
       cutAt: -1e9,
       cutSide: 0,
+      hurt: 0,
+      hits: 0,
+      reelAt: -1e9,
+      reelFor: 0,
+      reelSide: 1,
+      limp: false,
     };
     this.states.set(e, st);
     this.known.add(e);
@@ -476,6 +496,40 @@ export class FpBodies {
     return t >= 0 && t < 170 ? (1 - t / 170) * p.st.joltBy : 0;
   }
 
+  /** How far through reeling from a hit it is (0 steady, up to 1 at the furthest back, and down again). */
+  reel(p: BodyPose, now: number): number {
+    const t = (now - p.st.reelAt) / Math.max(1, p.st.reelFor);
+    return t >= 0 && t < 1 ? Math.sin(Math.PI * Math.pow(t, 0.6)) : 0;
+  }
+
+  /** How far into a limping step it is (0 between them). */
+  limp(p: BodyPose): number {
+    if (!p.st.limp || p.st.lost & LEGS) return 0;
+    const ph = ((p.st.walk % 2) + 2) % 2;
+    return ph < 1 ? Math.sin(ph * Math.PI) : 0;
+  }
+
+  /**
+   * It's been hurt this much (a share of its health): enough of that since it last reeled, or one big hit, and it
+   * reels back and can't do anything for a moment. It can't be kept reeling: there's a gap before the next one.
+   */
+  private pain(e: Victim, st: State, share: number, now: number, side: number, always = false) {
+    st.hurt += share;
+    st.hits++;
+    if (now - st.reelAt < 850 && !always) return;
+    // (enough hurt since the last time, one big hit, or simply the fourth hit running: a weak gun gets there too)
+    if (st.hurt < 0.14 && share < 0.1 && st.hits < 4 && !always) return;
+    st.hits = 0;
+    const hard = Math.min(1, Math.max(share, st.hurt) * 2.2);
+    st.hurt = 0;
+    st.reelAt = now;
+    st.reelFor = 300 + 260 * hard;
+    st.reelSide = side || 1;
+    if (typeof e.stunUntil === "number") e.stunUntil = Math.max(e.stunUntil, now + st.reelFor * 0.85);
+    fpSound(["fp_grunt_1", "fp_grunt_2", "fp_grunt_3"][(this.rnd() * 3) | 0], 0.5, 0.9 + this.rnd() * 0.3, 120);
+    this.onEvent?.("reel");
+  }
+
   /**
    * A shot of yours has landed on this enemy at height z, `off` to the side of its middle as you see it (in units
    * of its half-width, right positive). Says how much harder (or not) the shot hits for where it landed.
@@ -506,6 +560,13 @@ export class FpBodies {
     st.lastZone = part;
     st.lastAt = now;
     if (gore && st.marks.length < 9) st.marks.push({ u: Math.min(0.9, Math.max(-0.9, off)) * 0.4, v: 1 - v, r: 0.022 + this.rnd() * 0.02 });
+    if (dmg < e.hp) this.pain(e, st, dmg / Math.max(1, e.maxHp), now, off < 0 ? -1 : 1);
+    // a leg that's taken a fair bit (but is still on) and it limps from then on
+    if (!st.limp && !(st.lost & LEGS) && d.cuts.includes("l") && v < 1 - d.legs && st.zone[3] + dmg >= e.maxHp * 0.12 && dmg < e.hp) {
+      st.limp = true;
+      if (typeof e.speedMult === "number") e.speedMult *= 0.72;
+      this.onEvent?.("limp");
+    }
     if (!part) return 1;
     const i = part === HEAD ? 0 : part === ARM_R ? 1 : part === ARM_L ? 2 : 3;
     const mult = part === HEAD ? 1.5 : 1;
@@ -573,6 +634,7 @@ export class FpBodies {
     st.cut = !kills ? 0 : side === 0 ? CUT_SPLIT : part === HEAD ? CUT_HEAD : CUT_WAIST;
     st.cutAt = now;
     st.cutSide = side;
+    if (!kills) this.pain(e, st, 0.3, now, side || 1, true);
     if (!gore) return mult;
     if (!kills && part && part !== HEAD) this.sever(e, st, part, now);
     return mult;
@@ -653,6 +715,8 @@ export class FpBodies {
     if (part !== LEGS && part !== HEAD && typeof e.dmgMult === "number") e.dmgMult *= 0.75;
     st.pumps.push({ part, until: now + 5200, next: now + 520 });
     st.joltBy = 1.6;
+    this.onEvent?.("limb");
+    this.pain(e, st, 0.3, now, st.joltSide, true);
     fpSound("flesh_rip", 0.9, undefined, 60);
     fpSound("blood_spray", 0.55, undefined, 140);
     const [zx, zy, zz] = this.stump(e, st, part);
@@ -813,7 +877,7 @@ export class FpBodies {
       const st = this.state(e);
       if (!st) continue;
       const moved = Math.hypot(e.x - st.x, e.y - st.y);
-      if (moved < 40) st.walk += moved * (st.lost & LEGS ? 0.05 : 0.105);
+      if (moved < 40) st.walk += moved * (st.lost & LEGS ? 0.05 : st.limp ? 0.07 : 0.105);
       st.x = e.x;
       st.y = e.y;
       st.hp = e.hp;
@@ -929,6 +993,7 @@ export class FpBodies {
     const ly = st.lost & LEGS ? Math.round(b[1] + d.legs * H) : b[3];
     if (!gore) {
       // it just goes over
+      this.onEvent?.("kill");
       fpSound("bodies_land", 0.5, undefined, 160);
       this.fling(st.x, st.y, st, [b[0], b[1], W, ly - b[1], -1], 0, 0, 1);
       const l = this.limbs[this.limbs.length - 1];
@@ -936,13 +1001,17 @@ export class FpBodies {
       return;
     }
     const cut = now - st.cutAt < 340 ? st.cut : 0;
-    if (cut === CUT_SPLIT || cut === CUT_WAIST) return this.cleave(st, cut, px, py);
+    if (cut === CUT_SPLIT || cut === CUT_WAIST) {
+      this.onEvent?.("kill_halved");
+      return this.cleave(st, cut, px, py);
+    }
     const sliced = cut === CUT_HEAD && !(st.lost & HEAD) && d.cuts.includes("h");
     const headshot = sliced || (st.lastZone === HEAD && now - st.lastAt < 260 && !(st.lost & HEAD) && d.cuts.includes("h"));
     const pal = d.blood ?? null;
     const tall = d.h * st.big;
     const lift = d.lift ?? 0;
     if (headshot) {
+      this.onEvent?.("kill_head");
       const away = Math.atan2(st.y - py, st.x - px);
       const headZ = lift + tall * (1 - d.head / 2);
       if (!sliced && this.rnd() < 0.68) {
@@ -995,6 +1064,7 @@ export class FpBodies {
     }
     // otherwise it comes apart: head, what's left of the arms, the trunk, the legs
     const big = now - st.lastAt > 260 ? 1.5 : 1;
+    this.onEvent?.(big > 1 ? "kill_burst" : "kill");
     fpSound("splat", big > 1 ? 1 : 0.8, undefined, 70);
     fpSound("squelch", 0.6, undefined, 130);
     if (big > 1) fpSound("bonecrack", 0.45, 0.85, 160);

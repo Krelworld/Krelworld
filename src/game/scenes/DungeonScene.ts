@@ -6,6 +6,7 @@ import { attachSheen, noteFloor, sheenOn } from "../gfx/sheen";
 import { paintFloor, roomShade } from "../gfx/roomFloor";
 import { FirstPerson, fpSideAllowed, FP_KEY, fpAllowed, fpWanted } from "../gfx/firstPerson";
 import { fpSound } from "../gfx/fpSounds";
+import { fpStyleReset } from "../gfx/fpStyle";
 import { overlayOpen } from "../systems/mouseLock";
 import { SWORD, hasSword, setSword, swordOut } from "../systems/sword";
 import { FpSide, type FpSlab } from "../gfx/fpSide";
@@ -580,6 +581,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       const set = G.meta.settings;
       set.firstPerson = !set.firstPerson;
       G.saveMeta();
+      fpStyleReset();
       if (this.fpView) {
         this.fpView.destroy();
         this.fpView = null;

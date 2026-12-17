@@ -2,7 +2,7 @@ import { synth } from "../audio/Synth";
 
 /**
  * First person's own sounds: what a body makes coming apart, and the sword. The gore sounds are recordings the game
- * already has; the sword's and the door's are fetched the first time first person asks for a sound, and never otherwise.
+ * already has; the sword's, the door's and the rest are fetched the first time first person asks for a sound, and never otherwise.
  */
 const FILES: Record<string, string> = {
   fp_slash_1: "audio/sfx/fp/slash_1.mp3",
@@ -13,6 +13,12 @@ const FILES: Record<string, string> = {
   fp_clang: "audio/sfx/fp/clang.mp3",
   fp_cleave: "audio/sfx/fp/cleave.mp3",
   fp_door: "audio/sfx/fp/door.mp3",
+  fp_grunt_1: "audio/sfx/fp/grunt_1.mp3",
+  fp_grunt_2: "audio/sfx/fp/grunt_2.mp3",
+  fp_grunt_3: "audio/sfx/fp/grunt_3.mp3",
+  fp_reload: "audio/sfx/fp/reload.mp3",
+  fp_rankup: "audio/sfx/fp/rankup.mp3",
+  fp_stop: "audio/sfx/fp/stop.mp3",
 };
 
 /** Fetch the sword's sounds now, so the first swing isn't silent. */

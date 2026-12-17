@@ -80,6 +80,18 @@ interface Sheet {
 
 const sheets = new Map<string, Sheet | null>();
 
+/**
+ * One picture of an enemy's body, for views that draw it themselves (first person in side-on rooms): which way it
+ * faces (0 towards you, 4 away) and how far through its walk. Null until its pictures have arrived.
+ */
+export function bodyCell(key: string, row: number, step: number): { img: HTMLImageElement; x: number; y: number; w: number; h: number } | null {
+  const sh = sheetFor(key);
+  if (!sh || !sh.ok) return null;
+  const b = sh.box[row] ?? sh.box[0];
+  const f = ((step % sh.n) + sh.n) % sh.n;
+  return { img: sh.img, x: f * sh.s + b[0], y: row * sh.s + b[1], w: b[2] - b[0], h: b[3] - b[1] };
+}
+
 function sheetFor(key: string): Sheet | null {
   const b = base(key);
   if (!BODIES[b]) return null;

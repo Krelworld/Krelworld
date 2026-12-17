@@ -20,7 +20,9 @@ export class Controls {
   autoAimPoint: { x: number; y: number } | null = null;
   private lastMoveAngle = 0;
   /** First-person rooms (gfx/firstPerson.ts): while set you face `yaw`, move relative to it, and the arrow keys turn. */
-  fp: { yaw: number; point(): { x: number; y: number } } | null = null;
+  /** (`corridor`: first person in a side-on room, where there's only forward and back: `move` is which way that is,
+   * the space bar jumps, and W is forward not jump) */
+  fp: { yaw: number; point(): { x: number; y: number }; move?: number; corridor?: boolean } | null = null;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -82,10 +84,10 @@ export class Controls {
     if (fp) {
       // forward is where you're looking, sideways is across it
       if (this.invertX) x = -x;
-      const c = Math.cos(fp.yaw);
-      const s = Math.sin(fp.yaw);
+      const c = Math.cos(fp.move ?? fp.yaw);
+      const s = Math.sin(fp.move ?? fp.yaw);
       const ahead = -y;
-      const across = x;
+      const across = fp.corridor ? 0 : x;
       x = c * ahead - s * across;
       y = s * ahead + c * across;
     }
@@ -192,7 +194,7 @@ export class Controls {
   }
   dodge(): boolean {
     const p = this.pad();
-    return this.edge("dodge", this.down("dodge") || padHeld(p, "dodge"));
+    return this.edge("dodge", this.down("dodge", this.fp?.corridor ? "SPACE" : undefined) || padHeld(p, "dodge"));
   }
   bottle(): boolean {
     const p = this.pad();
@@ -233,6 +235,11 @@ export class Controls {
   jump(): boolean {
     const k = this.keys;
     const p = this.pad();
+    if (this.fp?.corridor) {
+      const kb = this.scene.input.keyboard;
+      if (kb && !this.keys.SPACE) this.keys.SPACE = kb.addKey("SPACE", true);
+      return this.edge("jump", !!this.keys.SPACE?.isDown || (this.aIsJump() && btnDown(p, 0)));
+    }
     const stickUp = (TOUCH.enabled && TOUCH.my < -0.6) || !!(p && p.leftStick.y < -0.6);
     return this.edge("jump", this.down("up") || stickUp || (this.aIsJump() && btnDown(p, 0)));
   }

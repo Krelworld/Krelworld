@@ -4,7 +4,8 @@ import { isTouchDevice } from "../ui/TouchControls";
 import { keysFor, prettyKey } from "../systems/keybinds";
 import { attachSheen, noteFloor, sheenOn } from "../gfx/sheen";
 import { paintFloor, roomShade } from "../gfx/roomFloor";
-import { FirstPerson, FP_KEY, fpAllowed, fpWanted } from "../gfx/firstPerson";
+import { FirstPerson, fpSideAllowed, FP_KEY, fpAllowed, fpWanted } from "../gfx/firstPerson";
+import { FpSide, type FpSlab } from "../gfx/fpSide";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
 import Phaser from "phaser";
@@ -139,6 +140,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private roomIdx = 0;
   /** First-person view of this room, while it's switched on (gfx/firstPerson.ts). */
   private fpView: FirstPerson | null = null;
+  private fpSide: FpSide | null = null;
   private room!: RoomDef;
   private waveIdx = -1;
   private waveActive = false;
@@ -536,6 +538,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   /** First person, in the rooms that have it: on if it was left on, and its key flips it (nothing at all elsewhere). */
   private fpSetup() {
     this.fpView = null;
+    this.fpSide = null;
+    if (fpSideAllowed(this.dungeon.id, this.roomIdx, this.side)) return this.fpSideSetup();
     if (!fpAllowed(this.dungeon.id, this.roomIdx, this.side)) return;
     const open = () => {
       this.fpView = new FirstPerson(this, {
@@ -566,6 +570,61 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.events.once("shutdown", () => {
       this.fpView?.destroy();
       this.fpView = null;
+    });
+  }
+
+  /** The same switch in a side-on room that has it (a trial): the room seen as a corridor, from the lad's eyes. */
+  private fpSideSetup() {
+    type Lvl = { gaps: [number, number][]; crushers: { x: number; w: number; block: { y: number }; shadow: { fillAlpha: number } }[]; vents: { x: number; period: number; offset: number }[] };
+    const lvl = () => this.sideLevel as unknown as Lvl | null;
+    const open = () => {
+      this.fpSide = new FpSide(this, {
+        player: () => this.player,
+        enemies: () => this.enemies,
+        shots: () => this.shots,
+        pickups: () => this.pickups,
+        controls: () => this.controls,
+        groundY: this.groundY,
+        w: this.room.w,
+        h: this.room.h,
+        gaps: () => lvl()?.gaps ?? [],
+        slabs: () => {
+          const out: FpSlab[] = [];
+          for (const o of this.platforms?.getChildren() ?? []) {
+            const b = (o as unknown as { body?: Phaser.Physics.Arcade.StaticBody }).body;
+            if (b && b.enable !== false) out.push({ x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height, kind: 0 });
+          }
+          for (const c of lvl()?.crushers ?? []) {
+            const foot = c.block.y + 30;
+            out.push({ x0: c.x - c.w / 2, x1: c.x + c.w / 2, y0: foot - 84, y1: foot, kind: 1, warn: c.shadow.fillAlpha > 0.1 });
+            out.push({ x0: c.x - 9, x1: c.x + 9, y0: -40, y1: foot - 84, kind: 2 });
+          }
+          return out;
+        },
+        vents: () =>
+          (lvl()?.vents ?? []).map((v) => {
+            const t = (this.time.now + v.offset) % v.period;
+            return { x: v.x, on: t >= v.period - 1100 ? 2 : t >= v.period - 1800 ? 1 : 0 };
+          }),
+        backdrop: this.room.backdrop ?? null,
+        pitColor: this.room.pitColor ?? 0x5b3416,
+        door: () => this.door ?? null,
+        exitOpen: () => !!this.door && this.exitOpen(),
+      });
+    };
+    if (fpWanted()) open();
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+      if (this.fpSide) {
+        this.fpSide.destroy();
+        this.fpSide = null;
+      } else open();
+    });
+    this.events.once("shutdown", () => {
+      this.fpSide?.destroy();
+      this.fpSide = null;
     });
   }
 

@@ -1,0 +1,554 @@
+import Phaser from "phaser";
+import { G } from "../G";
+import { lockCursor, overlayOpen } from "../systems/mouseLock";
+import type { Controls } from "../combat/Controls";
+import { bodyCell } from "./fpBodies";
+import { FpHand } from "./fpHand";
+
+/**
+ * First person in a side-on room (laptops only, off unless you switch it on with its key; a trial in one room).
+ *
+ * A side-on room is a line: everything in it has a place along the room and a height, and nothing else. Seen from the
+ * lad's eyes that line becomes a corridor running away from you. The floor, its pits, the platforms, the presses and
+ * the steam all lie across it where the 2D room has them; the room's backdrop is painted down both walls; enemies,
+ * shots and pickups are cut-outs standing in it. The 2D room carries on underneath with the same rules: you can only
+ * face up the room or back down it, and aiming up or down is the same aim the 2D room already has.
+ *
+ * Nothing in here uses Math.random.
+ */
+
+const SW = 960;
+const SH = 540;
+const VW = 480;
+const VH = 270;
+const CX = VW / 2;
+const F = 250;
+/** Half the corridor's width, in room units. */
+const HW = 150;
+const NEAR = 10;
+const FAR = 2600;
+const LOOK = 86;
+
+export interface FpSlab {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  /** 0 a platform, 1 a press, 2 its rod. */
+  kind: number;
+  warn?: boolean;
+}
+
+export interface FpSideWorld {
+  player: () => { spr: Phaser.GameObjects.Sprite; dropUntil?: number };
+  enemies: () => Array<Phaser.GameObjects.Sprite & { hp: number; maxHp: number; dead?: boolean }>;
+  shots: () => Array<{ spr: Phaser.GameObjects.Image; o: { owner?: string } }>;
+  pickups: () => Array<{ spr: Phaser.GameObjects.Image }>;
+  controls: () => Controls;
+  groundY: number;
+  w: number;
+  h: number;
+  gaps: () => Array<[number, number]>;
+  slabs: () => FpSlab[];
+  /** Steam vents: where, and 0 off, 1 about to blow, 2 blowing. */
+  vents: () => Array<{ x: number; on: number }>;
+  backdrop: string | null;
+  pitColor: number;
+  door: () => Phaser.GameObjects.Image | null;
+  exitOpen: () => boolean;
+}
+
+type Obj = Phaser.GameObjects.GameObject & { scrollFactorX: number; cameraFilter: number };
+
+interface Thing {
+  /** How far ahead its far end is (what it's sorted by). */
+  far: number;
+  draw: () => void;
+}
+
+const rgb = (c: number, m: number) => `rgb(${Math.min(255, (((c >> 16) & 255) * m) | 0)},${Math.min(255, (((c >> 8) & 255) * m) | 0)},${Math.min(255, ((c & 255) * m) | 0)})`;
+const fog = (d: number) => Math.max(0.16, 1 - d / 1500);
+
+export class FpSide {
+  private sc: Phaser.Scene;
+  private world: FpSideWorld;
+  private hi: HTMLCanvasElement;
+  private hx: CanvasRenderingContext2D;
+  private lo: HTMLCanvasElement;
+  private lx: CanvasRenderingContext2D;
+  private tex: Phaser.Textures.CanvasTexture;
+  private img: Phaser.GameObjects.Image;
+  private cam: Phaser.Cameras.Scene2D.Camera;
+  private hand: FpHand;
+  private gone = false;
+  /** Which way you face: 1 up the room, -1 back down it. */
+  private dir = 1;
+  /** A turn in progress: 1 just begun, 0 done. */
+  private spin = 0;
+  private pitch = 0;
+  private bob = 0;
+  private since = 0;
+  private hurt = 0;
+  private lastHp = -1;
+  private mouseTurn = 0;
+  private mouseLook = 0;
+  private turned = 0;
+  private grabbedAt = 0;
+  private onMouse: (e: MouseEvent) => void;
+  private onLock: () => void;
+  private keys: Record<string, Phaser.Input.Keyboard.Key> = {};
+  private was: Record<string, boolean> = {};
+  private lanes = new WeakMap<object, number>();
+  private laneN = 0;
+  private ex = 0;
+  private ey = 0;
+  private bg: CanvasImageSource | null = null;
+  private bgW = 1;
+  private bgH = 1;
+
+  constructor(sc: Phaser.Scene, world: FpSideWorld) {
+    this.sc = sc;
+    this.world = world;
+    this.hi = document.createElement("canvas");
+    this.hi.width = SW;
+    this.hi.height = SH;
+    this.hx = this.hi.getContext("2d")!;
+    this.lo = document.createElement("canvas");
+    this.lo.width = VW;
+    this.lo.height = VH;
+    this.lx = this.lo.getContext("2d")!;
+    if (sc.textures.exists("fp:view")) sc.textures.remove("fp:view");
+    this.tex = sc.textures.addCanvas("fp:view", this.hi)!;
+    this.img = sc.add.image(0, 0, "fp:view").setOrigin(0).setScrollFactor(0).setDepth(5000);
+    this.cam = sc.cameras.add(0, 0, SW, SH);
+    if (world.backdrop && sc.textures.exists(world.backdrop)) {
+      const src = sc.textures.get(world.backdrop).getSourceImage();
+      if (src instanceof HTMLImageElement || src instanceof HTMLCanvasElement) {
+        this.bg = src;
+        this.bgW = src.width;
+        this.bgH = src.height;
+      }
+    }
+    this.onMouse = (e) => {
+      if (document.pointerLockElement !== sc.game.canvas || performance.now() < this.grabbedAt + 150) return;
+      this.mouseTurn += Phaser.Math.Clamp(e.movementX || 0, -160, 160);
+      this.mouseLook += Phaser.Math.Clamp(e.movementY || 0, -160, 160);
+    };
+    this.onLock = () => {
+      this.grabbedAt = performance.now();
+      this.mouseTurn = 0;
+      this.mouseLook = 0;
+    };
+    window.addEventListener("mousemove", this.onMouse);
+    document.addEventListener("pointerlockchange", this.onLock);
+    const kb = sc.input.keyboard;
+    if (kb) for (const k of ["LEFT", "RIGHT", "UP", "DOWN", "A", "D", "C"]) this.keys[k] = kb.addKey(k, k.length > 1);
+    lockCursor.hide = true;
+    lockCursor.scene = sc.scene.key;
+    const ps = world.player().spr;
+    this.dir = ps.flipX ? -1 : 1;
+    this.aim();
+    this.hand = new FpHand(sc);
+    sc.events.on("postupdate", this.step, this);
+    sc.events.once("shutdown", this.destroy, this);
+    this.step(0, 16);
+  }
+
+  destroy() {
+    if (this.gone) return;
+    this.gone = true;
+    const sc = this.sc;
+    sc.events.off("postupdate", this.step, this);
+    sc.events.off("shutdown", this.destroy, this);
+    window.removeEventListener("mousemove", this.onMouse);
+    document.removeEventListener("pointerlockchange", this.onLock);
+    lockCursor.hide = false;
+    const c = this.world.controls();
+    if (c) c.fp = null;
+    const bit = this.cam.id;
+    for (const o of sc.children.list as Obj[]) o.cameraFilter &= ~bit;
+    if (sc.cameras.cameras.includes(this.cam)) sc.cameras.remove(this.cam);
+    this.img.destroy();
+    if (sc.textures.exists("fp:view")) sc.textures.remove("fp:view");
+  }
+
+  /** The aim the 2D room is given: along the room, tilted by how far up or down you're looking. */
+  private aim() {
+    const a = Math.atan2(-this.pitch / F, this.dir);
+    const c = this.world.controls();
+    if (!c) return;
+    c.fp = {
+      yaw: a,
+      move: this.dir > 0 ? 0 : Math.PI,
+      corridor: true,
+      point: () => ({ x: this.ex + Math.cos(a) * 220, y: this.ey + Math.sin(a) * 220 }),
+    };
+  }
+
+  private pressed(k: string) {
+    const d = !!this.keys[k]?.isDown;
+    const hit = d && !this.was[k];
+    this.was[k] = d;
+    return hit;
+  }
+
+  private step(_t: number, delta: number) {
+    if (this.gone) return;
+    const sc = this.sc;
+    const dt = Math.min(delta || 16, 50);
+    this.since += dt;
+    const p = this.world.player();
+    const ps = p.spr;
+    const body = ps.body as Phaser.Physics.Arcade.Body | null;
+    const ox = this.ex;
+    this.ex = body ? body.center.x : ps.x;
+    this.ey = (body ? body.center.y : ps.y) - 16;
+    const moved = Math.abs(this.ex - ox);
+    const grounded = !!body && (body.blocked.down || body.touching.down);
+    if (grounded && moved > 0.4 && moved < 40) this.bob += moved * 0.05;
+    // looking and turning
+    const busy = overlayOpen(sc.game);
+    let flip = false;
+    if (!busy) {
+      if (this.pressed("A") || this.pressed("D") || this.pressed("LEFT") || this.pressed("RIGHT")) flip = true;
+      const v = (this.keys.UP?.isDown ? 1 : 0) - (this.keys.DOWN?.isDown ? 1 : 0);
+      this.pitch += v * 0.16 * dt;
+      if (this.pressed("C")) p.dropUntil = sc.time.now + 220;
+      const pad = sc.input.gamepad && sc.input.gamepad.total ? sc.input.gamepad.getPad(0) : null;
+      if (pad && Math.abs(pad.rightStick.y) > 0.3) this.pitch -= pad.rightStick.y * 0.14 * dt;
+      if (pad && Math.abs(pad.rightStick.x) > 0.75) {
+        if (!this.was.stick) flip = true;
+        this.was.stick = true;
+      } else this.was.stick = false;
+      if (document.pointerLockElement === sc.game.canvas) {
+        this.pitch -= this.mouseLook * 0.2;
+        // (a good sweep of the mouse either way is a turn round)
+        this.turned += this.mouseTurn;
+        if (Math.abs(this.mouseTurn) < 0.5) this.turned *= Math.pow(0.992, dt);
+        if (Math.abs(this.turned) > 260) {
+          flip = true;
+          this.turned = 0;
+        }
+      }
+    }
+    this.mouseTurn = 0;
+    this.mouseLook = 0;
+    this.pitch = Phaser.Math.Clamp(this.pitch, -LOOK, LOOK);
+    if (flip && this.spin <= 0) {
+      this.dir = -this.dir;
+      this.spin = 1;
+    }
+    this.spin = Math.max(0, this.spin - dt / 170);
+    this.aim();
+    // being hit
+    const hp = (G.s as unknown as { hp?: number }).hp ?? -1;
+    if (this.lastHp >= 0 && hp < this.lastHp) this.hurt = 1;
+    this.lastHp = hp;
+    this.hurt = Math.max(0, this.hurt - dt / 420);
+    this.hand.watch(this.world.shots(), this.ex, this.ey, this.world.controls());
+    this.hand.step(dt, grounded ? moved : 0);
+    this.hide();
+    this.draw();
+    this.tex.refresh();
+  }
+
+  private hide() {
+    const bit = this.cam.id;
+    const me = this.img as unknown as Obj;
+    for (const o of this.sc.children.list as Obj[]) {
+      if (o === me) o.cameraFilter = this.sc.cameras.main.id;
+      else if (o.scrollFactorX !== 0 || (o as unknown as { depth: number }).depth < 0) o.cameraFilter |= bit;
+    }
+  }
+
+  private lane(o: object, spread: number) {
+    let n = this.lanes.get(o);
+    if (n === undefined) {
+      n = this.laneN++;
+      this.lanes.set(o, n);
+    }
+    return (((n * 0.6180339) % 1) - 0.5) * 2 * spread;
+  }
+
+  private draw() {
+    const g = this.lx;
+    const w = this.world;
+    const gy = w.groundY;
+    const ex = this.ex;
+    const ey = Math.min(this.ey, gy - 6);
+    const dir = this.dir;
+    const now = this.sc.time.now;
+    const hy = VH / 2 + this.pitch * 0.5 + Math.sin(this.bob) * 1.2 + this.hand.view();
+    const gaps = w.gaps();
+    const inGap = (x: number) => {
+      for (const [a, b] of gaps) if (x > a && x < b) return true;
+      return x < 0 || x > w.w ? false : false;
+    };
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.imageSmoothingEnabled = false;
+    // the far end of the room, lost in the gloom
+    g.fillStyle = "#0b0810";
+    g.fillRect(0, 0, VW, VH);
+    // the ceiling (the top of the 2D room) and its beams
+    const up = ey + 20;
+    for (let y = 0; y < hy && y < VH; y++) {
+      const d = (up * F) / (hy - y);
+      if (d > FAR) continue;
+      const X = ex + dir * d;
+      const beam = ((((X / 30) | 0) % 8) + 8) % 8 === 0;
+      g.fillStyle = rgb(beam ? 0x2c2630 : 0x1b171f, fog(d));
+      const hw = (HW * F) / d;
+      g.fillRect(CX - hw, y, hw * 2, 1);
+    }
+    // the floor, row by row: boards across the room, and the pits where the 2D room has them
+    const drop = gy - ey;
+    for (let y = Math.max(0, Math.ceil(hy) + 1); y < VH; y++) {
+      const d = (drop * F) / (y - hy);
+      if (d > FAR) continue;
+      const X = ex + dir * d;
+      const hw = (HW * F) / d;
+      const m = fog(d);
+      if (X < 0 || X > w.w) g.fillStyle = "#050406";
+      else if (inGap(X)) {
+        // down in the pit: whatever's in it lies a little lower, with the pit's own walls round it
+        const d2 = ((drop + 26) * F) / (y - hy);
+        const X2 = ex + dir * d2;
+        if (inGap(X2)) {
+          const rip = Math.sin(X2 * 0.09 + now / 260) * 0.12 + Math.sin(X2 * 0.31 - now / 170) * 0.06;
+          g.fillStyle = rgb(w.pitColor, Math.max(0.2, fog(d2) * (1.05 + rip)));
+        } else g.fillStyle = rgb(0x1a120c, m);
+      } else {
+        const board = ((((X / 40) | 0) % 2) + 2) % 2;
+        const edge = gaps.some(([a, b]) => Math.abs(X - a) < 5 || Math.abs(X - b) < 5);
+        g.fillStyle = edge ? rgb(0xf2c94c, m) : rgb(board ? 0x4a4350 : 0x3d3743, m);
+      }
+      g.fillRect(CX - hw, y, hw * 2, 1);
+    }
+    // the walls: the room's backdrop, painted down both sides
+    const bg = this.bg;
+    const part = Math.min(1, gy / w.h);
+    const scale = this.bgH / w.h;
+    for (let sx = 0; sx < VW; sx++) {
+      const off = Math.abs(sx + 0.5 - CX);
+      if (off < 6) continue;
+      const d = (HW * F) / off;
+      if (d > FAR) continue;
+      const X = ex + dir * d;
+      const top = hy - (up * F) / d;
+      const bot = hy + (drop * F) / d;
+      if (X < 0 || X > w.w) {
+        g.fillStyle = "#050406";
+        g.fillRect(sx, top, 1, bot - top);
+        continue;
+      }
+      if (bg) {
+        const u = (((X * scale) % this.bgW) + this.bgW) % this.bgW;
+        g.drawImage(bg, u | 0, 0, 1, this.bgH * part, sx, top, 1, bot - top);
+        const dark = 1 - fog(d) * 0.92;
+        g.fillStyle = `rgba(8,6,12,${dark.toFixed(3)})`;
+        g.fillRect(sx, top, 1, bot - top);
+      } else {
+        const stripe = ((((X / 120) | 0) % 2) + 2) % 2;
+        g.fillStyle = rgb(stripe ? 0x5a4a66 : 0x4c3e58, fog(d));
+        g.fillRect(sx, top, 1, bot - top);
+      }
+    }
+    // everything standing in the room, farthest first
+    const things: Thing[] = [];
+    const depth = (x: number) => (x - ex) * dir;
+    const px = (z: number, d: number) => CX + (z * F) / d;
+    const py = (y: number, d: number) => hy + ((y - ey) * F) / d;
+    const quad = (x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => {
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.lineTo(x3, y3);
+      g.closePath();
+      g.fill();
+    };
+    for (const s of w.slabs()) {
+      let near = dir > 0 ? s.x0 - ex : ex - s.x1;
+      const far = dir > 0 ? s.x1 - ex : ex - s.x0;
+      if (far < NEAR) continue;
+      const inside = near < NEAR;
+      if (inside) near = NEAR;
+      // (a platform is a catwalk down the middle, so you can see past it; a press fills most of the room)
+      const hw = s.kind === 2 ? 9 : s.kind === 1 ? HW * 0.82 : HW * 0.46;
+      things.push({
+        far,
+        draw: () => {
+          const top = s.kind === 1 ? 0x8a1c2b : s.kind === 2 ? 0x6b7280 : 0x6a5a3a;
+          const face = s.kind === 1 ? 0xb3243a : s.kind === 2 ? 0x9ca3af : 0x8a7448;
+          if (s.kind === 1 && s.warn) {
+            // where it's about to come down
+            g.fillStyle = `rgba(255,40,40,${(0.3 + 0.2 * Math.sin(now / 60)).toFixed(2)})`;
+            quad(px(-hw, near), py(gy, near), px(hw, near), py(gy, near), px(hw, far), py(gy, far), px(-hw, far), py(gy, far));
+          }
+          if (ey < s.y0) {
+            g.fillStyle = rgb(top, fog((near + far) / 2) * 1.15);
+            quad(px(-hw, near), py(s.y0, near), px(hw, near), py(s.y0, near), px(hw, far), py(s.y0, far), px(-hw, far), py(s.y0, far));
+          } else if (ey > s.y1) {
+            g.fillStyle = rgb(top, fog((near + far) / 2) * 0.55);
+            quad(px(-hw, near), py(s.y1, near), px(hw, near), py(s.y1, near), px(hw, far), py(s.y1, far), px(-hw, far), py(s.y1, far));
+          }
+          if (hw < HW) {
+            // its sides
+            g.fillStyle = rgb(face, fog(near) * 0.7);
+            for (const sd of [-1, 1]) quad(px(sd * hw, near), py(s.y0, near), px(sd * hw, far), py(s.y0, far), px(sd * hw, far), py(s.y1, far), px(sd * hw, near), py(s.y1, near));
+          }
+          if (!inside) {
+            const x0 = px(-hw, near);
+            const x1 = px(hw, near);
+            const y0 = py(s.y0, near);
+            const y1 = py(s.y1, near);
+            g.fillStyle = rgb(face, fog(near));
+            g.fillRect(x0, y0, x1 - x0, y1 - y0);
+            if (s.kind === 1) {
+              // hazard stripes along its foot
+              const n = 10;
+              const sw = (x1 - x0) / n;
+              const fh = Math.max(1, (y1 - y0) * 0.22);
+              for (let i = 0; i < n; i++) {
+                g.fillStyle = rgb(i % 2 ? 0x111111 : 0xf2c94c, fog(near));
+                g.fillRect(x0 + i * sw, y1 - fh, sw + 0.5, fh);
+              }
+            } else if (s.kind === 0) {
+              g.fillStyle = rgb(0xf2c94c, fog(near));
+              g.fillRect(x0, y0, x1 - x0, Math.max(1, (y1 - y0) * 0.2));
+            }
+          }
+        },
+      });
+    }
+    for (const v of w.vents()) {
+      const d = depth(v.x);
+      if (d < NEAR || !v.on) continue;
+      things.push({
+        far: d,
+        draw: () => {
+          const k = F / d;
+          const base = py(gy, d);
+          const n = v.on === 2 ? 9 : 3;
+          for (let i = 0; i < n; i++) {
+            const t = (now / (v.on === 2 ? 420 : 900) + i / n) % 1;
+            const r = (v.on === 2 ? 26 + t * 40 : 8 + t * 10) * k;
+            const y = base - t * (v.on === 2 ? gy - 30 : 60) * k;
+            const x = CX + Math.sin(i * 2.4 + now / 300) * (v.on === 2 ? 30 : 10) * k;
+            g.fillStyle = `rgba(241,245,249,${((v.on === 2 ? 0.5 : 0.3) * (1 - t)).toFixed(3)})`;
+            g.beginPath();
+            g.ellipse(x, y, r, r * 0.8, 0, 0, Math.PI * 2);
+            g.fill();
+          }
+        },
+      });
+    }
+    const sprite = (o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, z: number, grow = 1) => {
+      const d = depth(o.x);
+      if (d < NEAR || d > FAR || !o.visible || !o.frame) return;
+      things.push({
+        far: d,
+        draw: () => {
+          const k = F / d;
+          const fr = o.frame;
+          const src = fr.source.image as CanvasImageSource;
+          const ww = Math.abs(o.displayWidth) * k * grow;
+          const hh = Math.abs(o.displayHeight) * k * grow;
+          const bottom = py(o.y + (1 - (o.originY ?? 0.5)) * Math.abs(o.displayHeight), d);
+          g.globalAlpha = Math.min(1, o.alpha);
+          try {
+            g.drawImage(src, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, px(z, d) - ww / 2, bottom - hh, ww, hh);
+          } catch {
+            /* not drawable */
+          }
+          g.globalAlpha = 1;
+        },
+      });
+    };
+    for (const e of w.enemies()) {
+      if (e.dead || !e.visible) continue;
+      const d = depth(e.x);
+      if (d < NEAR || d > FAR) continue;
+      const z = this.lane(e, HW * 0.62);
+      const eb = e.body as Phaser.Physics.Arcade.Body | null;
+      const vx = eb ? eb.velocity.x : 0;
+      // (coming at you unless it's plainly going the other way)
+      const away = vx * dir > 30;
+      const cell = bodyCell(e.texture.key, away ? 4 : 0, Math.abs(vx) > 12 ? Math.floor(now / 95) : 0);
+      if (!cell) {
+        sprite(e, z);
+        continue;
+      }
+      things.push({
+        far: d,
+        draw: () => {
+          const k = F / d;
+          const hh = Math.abs(e.displayHeight) * 0.95 * k;
+          const ww = (cell.w / cell.h) * hh;
+          const bottom = py(e.y + (1 - (e.originY ?? 0.5)) * Math.abs(e.displayHeight), d);
+          const x = px(z, d);
+          g.fillStyle = "rgba(0,0,0,0.35)";
+          g.beginPath();
+          g.ellipse(x, py(gy, d), ww * 0.42, Math.max(1, ww * 0.1), 0, 0, Math.PI * 2);
+          g.fill();
+          g.imageSmoothingEnabled = k * (Math.abs(e.displayHeight) / cell.h) < 1;
+          g.drawImage(cell.img, cell.x, cell.y, cell.w, cell.h, x - ww / 2, bottom - hh, ww, hh);
+          g.imageSmoothingEnabled = false;
+          if (e.hp < e.maxHp && e.hp > 0) {
+            g.fillStyle = "#111";
+            g.fillRect(x - 14, bottom - hh - 5, 28, 3);
+            g.fillStyle = "#ef4444";
+            g.fillRect(x - 14, bottom - hh - 5, 28 * Math.max(0, e.hp / e.maxHp), 3);
+          }
+        },
+      });
+    }
+    for (const sh of w.shots()) sprite(sh.spr, sh.o.owner === "enemy" ? this.lane(sh.spr, HW * 0.2) : 14 * Math.max(0, 1 - depth(sh.spr.x) / 160), 1.5);
+    for (const pk of w.pickups()) sprite(pk.spr, this.lane(pk.spr, HW * 0.5), 1.2);
+    const door = w.door();
+    if (door) sprite(door, 0, 1.4);
+    things.sort((a, b) => b.far - a.far);
+    for (const t of things) t.draw();
+    // up to the screen: doubled, then the hand, the sight and the rest at full size
+    const h = this.hx;
+    h.setTransform(1, 0, 0, 1, 0, 0);
+    h.globalAlpha = 1;
+    h.imageSmoothingEnabled = false;
+    if (this.spin > 0) {
+      // turning round: the old view slides off one way as the new one comes in
+      const s = this.spin * this.spin;
+      h.fillStyle = "#0b0810";
+      h.fillRect(0, 0, SW, SH);
+      h.drawImage(this.lo, 0, 0, VW, VH, -dir * s * SW, 0, SW, SH);
+    } else h.drawImage(this.lo, 0, 0, VW, VH, 0, 0, SW, SH);
+    this.hand.draw(h, this.bob);
+    h.strokeStyle = "rgba(255,255,255,0.85)";
+    h.lineWidth = 2;
+    h.beginPath();
+    h.moveTo(SW / 2 - 9, SH / 2);
+    h.lineTo(SW / 2 - 3, SH / 2);
+    h.moveTo(SW / 2 + 3, SH / 2);
+    h.lineTo(SW / 2 + 9, SH / 2);
+    h.moveTo(SW / 2, SH / 2 - 9);
+    h.lineTo(SW / 2, SH / 2 - 3);
+    h.moveTo(SW / 2, SH / 2 + 3);
+    h.lineTo(SW / 2, SH / 2 + 9);
+    h.stroke();
+    if (this.hurt > 0) {
+      h.fillStyle = `rgba(200,0,0,${(this.hurt * 0.35).toFixed(3)})`;
+      h.fillRect(0, 0, SW, SH);
+    }
+    if (this.since < 9000) {
+      h.globalAlpha = Math.min(1, (9000 - this.since) / 800);
+      h.font = "12px monospace";
+      h.textAlign = "center";
+      h.fillStyle = "rgba(0,0,0,0.6)";
+      h.fillRect(SW / 2 - 250, 198, 500, 40);
+      h.fillStyle = "#fde68a";
+      h.fillText("FIRST PERSON (trial)  ·  W forward  S back  ·  Space jumps  ·  A or D turns round", SW / 2, 214);
+      h.fillText("mouse aims up and down  ·  C drops through a platform  ·  P for side-on", SW / 2, 230);
+      h.globalAlpha = 1;
+    }
+  }
+}

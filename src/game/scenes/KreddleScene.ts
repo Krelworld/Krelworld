@@ -220,7 +220,18 @@ export class KreddleScene extends Phaser.Scene {
     for (let x = 0; x < W; x += 46) g.lineStyle(1, 0x3b1d63, 1).strokeRect(x, 400, 46, 46);
     const g2 = this.add.graphics().setDepth(1.5);
     g2.lineStyle(3, 0xff4fd8, 0.55).lineBetween(0, 446, W, 446);
-    for (let x = 40; x < W; x += 160) g2.fillStyle(0xfacc15, 0.6).fillRect(x, 590, 70, 6);
+    // lane paint, worn: every dash chipped, a few nearly gone
+    const rnd = new Phaser.Math.RandomDataGenerator(["kreddle-road"]);
+    for (let x = 40; x < W; x += 160) {
+      const wear = rnd.frac();
+      for (let i = 0; i < 70; i += 5) {
+        if (rnd.frac() < 0.1 + wear * 0.34) continue;
+        g2.fillStyle(0xfacc15, 0.26 + rnd.frac() * 0.3).fillRect(x + i, 590 + rnd.between(-1, 1), 5, 4 + rnd.between(0, 2));
+      }
+    }
+    // the kerb: a lit lip where the tiles meet the wet road, and the gutter's shade under it
+    g2.fillStyle(0x000000, 0.35).fillRect(0, 448, W, 7);
+    g2.fillStyle(0xffffff, 0.1).fillRect(0, 444, W, 1);
     for (let i = 0; i < 26; i++) {
       const p = this.add.ellipse(80 + Math.random() * (W - 160), 470 + Math.random() * 200, 50 + Math.random() * 70, 10 + Math.random() * 8, NEON[i % NEON.length], 0.12).setDepth(2).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: p, alpha: 0.04, yoyo: true, repeat: -1, duration: 900 + Math.random() * 1400 });
@@ -241,6 +252,17 @@ export class KreddleScene extends Phaser.Scene {
     this.spots.push({ x: 60, y: 545, r: 70, label: () => "E: Cross the bridge back to Krelworld", use: () => void this.leave() });
   }
 
+  /** Whatever stands on the wet street shows in it: its picture upside down under its feet, fading with distance. */
+  private reflect(o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, y: number, strength = 0.3, squash = 0.5) {
+    if (this.sys.game.renderer.type !== Phaser.WEBGL) return;
+    const r = this.add.image(o.x, y, o.texture.key, o.frame.name).setOrigin(0.5, 1).setScale(o.scaleX, -o.scaleY * squash).setDepth(1.7).setBlendMode(Phaser.BlendModes.ADD);
+    if (o.isTinted) r.setTint(o.tintTopLeft);
+    // (bright at the feet, gone by the far end)
+    r.setAlpha(0, 0, strength, strength);
+    if (!calm()) this.tweens.add({ targets: r, scaleX: o.scaleX * 1.012, x: o.x + 1, yoyo: true, repeat: -1, duration: 1700 + Math.random() * 900, ease: "Sine.inOut" });
+    return r;
+  }
+
   private neonSign(x: number, y: number, text: string, color: string, size = 26, bad = false) {
     const t = this.add.text(x, y, text, { fontFamily: "Impact, sans-serif", fontSize: `${size}px`, color, stroke: "#12001f", strokeThickness: 6 }).setOrigin(0.5).setDepth(450);
     t.setShadow(0, 0, color, 16, true, true);
@@ -252,6 +274,9 @@ export class KreddleScene extends Phaser.Scene {
   private building(key: string, x: number, scale: number, sign: string, color: string, tint?: number, badTube = false) {
     const img = this.add.image(x, 404, key).setOrigin(0.5, 1).setScale(scale).setDepth(400);
     if (tint) img.setTint(tint);
+    // its foot in shadow on the tiles, and its lights in the wet road beyond them
+    this.add.rectangle(x, 409, img.displayWidth * 0.96, 12, 0x000000, 0.32).setDepth(399);
+    this.reflect(img, 448, 0.34, 0.42);
     this.neonSign(x, 404 - img.displayHeight - 18, sign, color, 26, badTube);
     // marquee bulbs along the front
     for (let i = 0; i < 9; i++) {
@@ -268,6 +293,7 @@ export class KreddleScene extends Phaser.Scene {
     const m = ((fps && loopProp(this, `${key}_anim`, x, y, fps)) || this.add.image(x, y, key)).setOrigin(0.5, 1).setScale(scale).setDepth(y);
     const glow = this.add.ellipse(x, y, m.displayWidth * 1.2, 18, 0xff4fd8, 0.25).setDepth(y - 1).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: glow, alpha: 0.08, yoyo: true, repeat: -1, duration: 700 + Math.random() * 500 });
+    this.reflect(m, y + 2, 0.26, 0.45);
     return m;
   }
 
@@ -281,6 +307,7 @@ export class KreddleScene extends Phaser.Scene {
       const kiosk = this.add.image(EX.x, EX.y, "kd_exchange").setOrigin(0.5, 1).setScale(1.3).setDepth(EX.y);
       const glow = this.add.ellipse(EX.x, EX.y, kiosk.displayWidth * 1.1, 20, 0xfacc15, 0.25).setDepth(EX.y - 1).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: glow, alpha: 0.08, yoyo: true, repeat: -1, duration: 900 });
+      this.reflect(kiosk, EX.y + 2, 0.26, 0.45);
       this.neonSign(EX.x, EX.y - kiosk.displayHeight - 14, "THE KREDDLE EXCHANGE", "#facc15", 16).setDepth(EX.y + 1);
     } else {
       const counter = this.add.rectangle(EX.x, EX.y - 45, 120, 84, 0x2e1065).setStrokeStyle(3, 0xfacc15).setDepth(EX.y);

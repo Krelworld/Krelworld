@@ -543,8 +543,12 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         enemies: () => this.enemies,
         shots: () => this.shots,
         pickups: () => this.pickups,
+        obstacles: () => this.obstacles.getChildren(),
+        door: () => this.door ?? null,
+        exitOpen: () => !!this.door && this.exitOpen(),
         controls: () => this.controls,
         id: `${this.dungeon.id}:${this.roomIdx}`,
+        theme: this.room.theme ?? "",
         w: this.room.w,
         h: this.room.h,
       });

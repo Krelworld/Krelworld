@@ -37,7 +37,10 @@ const CSS_CROSS = `url("data:image/svg+xml;utf8,${encodeURIComponent(CROSS)}") 1
 const enabled = () => G.meta?.settings?.mouseLock !== false;
 
 /** The first-person view draws its own crosshair in the middle of the screen: it sets this to hide the drawn cursor. */
-export const lockCursor = { hide: false };
+export const lockCursor = { hide: false, scene: "" };
+
+/** Is something open over the game (a conversation, a menu), or the game itself paused under one? */
+export const overlayOpen = (game: Phaser.Game) => OVER_SCENES.some((k) => game.scene.isActive(k)) || (!!lockCursor.scene && game.scene.isPaused(lockCursor.scene));
 
 export function installMouseLock(game: Phaser.Game) {
   const touchy = typeof window !== "undefined" && (("ontouchstart" in window && navigator.maxTouchPoints > 0) || matchMedia?.("(pointer: coarse)").matches);
@@ -62,7 +65,8 @@ export function installMouseLock(game: Phaser.Game) {
   const hot = () => (aimMode ? 16 : 1);
   const locked = () => !!im.mouse?.locked || document.pointerLockElement === game.canvas;
   const draw = () => {
-    if (!locked() || lockCursor.hide) {
+    // (first person hides it, but not while a menu or a conversation that needs it is up)
+    if (!locked() || (lockCursor.hide && !overlayOpen(game))) {
       cur.style.display = "none";
       return;
     }

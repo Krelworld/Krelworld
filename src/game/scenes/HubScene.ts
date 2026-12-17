@@ -11,6 +11,7 @@ import { playerKey } from "../gfx/sanmikForm";
 import { hasVfx, vfx } from "../gfx/Vfx";
 import { ensureCh6Art } from "../gfx/ch6Art";
 import * as Juice from "../gfx/Juice";
+import { FirstPerson, FP_KEY, fpTownAllowed, fpWanted } from "../gfx/firstPerson";
 import { playCine } from "../gfx/Cine";
 import { squeeze } from "../systems/squeeze";
 import { G } from "../G";
@@ -421,6 +422,7 @@ export class HubScene extends Phaser.Scene {
     this.events.once("shutdown", () => this.beatup?.destroy());
     this.prompt = this.add.text(0, 0, "", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(5000).setVisible(false);
     this.arrow = this.add.text(0, 0, "➤", { fontFamily: FONT, fontSize: "26px", color: "#ffd23f" }).setOrigin(0.5).setDepth(5000).setShadow(2, 2, "#000", 0);
+    this.fpSetup();
     this.spawnNpcs();
     this.setupInteractables();
     this.setupExploration();
@@ -461,6 +463,55 @@ export class HubScene extends Phaser.Scene {
   private uiHidden = false;
   /** Set once the scene is switching away: the curtain stays down. */
   private leaving = false;
+  private fpView: FirstPerson | null = null;
+
+  /**
+   * First person in town (laptops; off unless you switch it on with its key, the same switch as in dungeons). The
+   * town carries on as ever underneath. It steps aside whenever the camera leaves you (cutscenes, arrivals, fights).
+   */
+  private fpSetup() {
+    this.fpView = null;
+    if (!fpTownAllowed()) return;
+    const sync = () => {
+      const cam = this.cameras.main as unknown as { _follow?: unknown };
+      const want = fpWanted() && !!this.av && cam._follow === this.av && !this.cutscene && !this.riseCut && !this.curtain && !this.brawl?.running;
+      if (want === !!this.fpView) return;
+      if (this.fpView) {
+        this.fpView.destroy();
+        this.fpView = null;
+        return;
+      }
+      this.fpView = new FirstPerson(this, {
+        player: () => ({ spr: this.av }),
+        enemies: () => [],
+        shots: () => [],
+        pickups: () => [],
+        obstacles: () => this.colliders.getChildren(),
+        controls: () => this.controls,
+        open: true,
+        standing: 3,
+        unarmed: true,
+        skip: (o) => o === this.arrow || o === this.avShadow,
+        prompt: () => this.prompt,
+        guide: () => (this.arrow.visible ? this.arrow.rotation : null),
+        id: "town",
+        theme: "town",
+        w: WORLD_W,
+        h: WORLD_H,
+      });
+    };
+    this.events.on("update", sync);
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+    });
+    this.events.once("shutdown", () => {
+      this.events.off("update", sync);
+      this.fpView?.destroy();
+      this.fpView = null;
+    });
+  }
 
   /** Lift the arrival curtain (and bring the HUD back). Called as a cutscene starts, or when you get control. */
   private reveal(ms = 350) {

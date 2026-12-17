@@ -1,30 +1,39 @@
 import Phaser from "phaser";
 import { G } from "../G";
 import { isMobile } from "../mobile/flag";
-import { lockCursor } from "../systems/mouseLock";
+import { lockCursor, overlayOpen } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
+import { FpGore } from "./fpGore";
+import { FpHand } from "./fpHand";
+import { fpFoeArt, type FoeLook } from "./fpFoes";
 
 /**
- * First-person view of a top-down room (a sample: one room, laptops only, off unless you press the key).
+ * First-person view of a top-down room (laptops only, off unless you switch it on with its key).
  *
  * The room itself doesn't change: the same 2D room keeps running underneath with the same rules, enemies and shots.
  * This only draws it from the lad's eyes, the old way: a small software picture (floor and ceiling cast row by row,
- * the four walls column by column) scaled up, with everything standing in the room drawn over it as flat cut-outs
- * that face you. The floor and the back wall are photographed from the 2D room a few times a second, so blood,
- * litter, the door and anything else that lands on the floor shows up here too.
+ * the walls and the tall props column by column) scaled up, with everything else standing in the room drawn over it
+ * as cut-outs that face you. The floor and the back wall are photographed from the 2D room a few times a second, so
+ * blood, pools, litter, warnings on the ground and the door show up here too.
  *
  * Nothing in here uses Math.random.
  */
 
-/**
- * Rooms that can be played in first person. `plain` is a stretch of the room's back wall (2D room x, from and to) with
- * nothing one-off on it: the other three walls, which the 2D room only shows as thin strips, are papered with it.
- */
-const ROOMS: Record<string, { plain: [number, number] }> = { "wildern:0": { plain: [28, 196] } };
 /** The key that switches it on and off (not a bindable action; unused elsewhere). */
 export const FP_KEY = "P";
 
-export const fpAllowed = (dungeon: string, room: number, side: boolean) => !isMobile() && !side && !!ROOMS[`${dungeon}:${room}`];
+/**
+ * Per-room touches. `plain` is a stretch of the room's back wall (2D room x, from and to) with nothing one-off on it:
+ * the other three walls, which the 2D room only shows as thin strips, are papered with it (without one they get the
+ * room's plain wall tile). `sky` rooms are outdoors: no ceiling, low walls.
+ */
+const ROOMS: Record<string, { plain?: [number, number]; sky?: boolean; off?: boolean }> = {
+  "wildern:0": { plain: [28, 196] },
+};
+
+export const fpAllowed = (dungeon: string, room: number, side: boolean) => !isMobile() && !side && !ROOMS[`${dungeon}:${room}`]?.off;
+/** The town has it too (laptops). */
+export const fpTownAllowed = () => !isMobile();
 export const fpWanted = () => !!G.meta?.settings?.firstPerson;
 
 const SW = 960;
@@ -35,17 +44,21 @@ const VH = 270;
 /** Focal length in small-picture pixels (about a 77 degree view). */
 const F = 300;
 const F2 = F * 2;
-const EYE = 44;
+export const EYE = 56;
+/** Enemies keep their distance in the picture: one on top of you is drawn as if a couple of steps off, not as a wall. */
+const SPACE = 150;
 const WALL = 112;
 /** The back wall's face in the 2D room: the top rows of the room picture. */
 const FACE = 62;
 const NEAR = 30;
-/** The hand-and-blaster picture at the bottom of the screen. */
-const HAND = "fp_hand";
 /** Litter that lies flat: part of the floor here, not a cut-out. */
 const FLAT = /^ddk_paper/;
 /** Everything the 2D room draws below this depth lies on the floor or the wall (its props start here). */
 const STANDING = 6;
+/** ...and from this depth up it's markers and labels, not things in the room. */
+const TOPMOST = 862;
+/** Lying flat whatever its depth (the town's puddles). */
+const FLAT_ANY = /^hd_puddle/;
 /** ...except the shadow layers (gfx/sheen.ts), which move every frame: cut-outs get their own shadow here. */
 const isShadowLayer = (o: { type: string; depth: number }) => o.type === "Graphics" && (o.depth === 2.5 || o.depth === 2.6);
 
@@ -60,81 +73,180 @@ type Obj = Phaser.GameObjects.GameObject & {
   type: string;
 };
 type Spr = Phaser.GameObjects.Sprite & { _crop?: { cx: number; cy: number; cw: number; ch: number }; tintFill?: boolean };
-type Foe = Phaser.GameObjects.Sprite & { hp: number; maxHp: number; dead?: boolean; isBoss?: boolean };
+export type Foe = Phaser.GameObjects.Sprite & { hp: number; maxHp: number; dead?: boolean; isBoss?: boolean; hpBar?: Phaser.GameObjects.Graphics };
 
 export interface FpWorld {
   player: () => { spr: Phaser.GameObjects.Sprite };
   enemies: () => Foe[];
-  shots: () => Array<{ spr: Phaser.GameObjects.Image }>;
+  shots: () => Array<{ spr: Phaser.GameObjects.Image; o: { owner?: string } }>;
   pickups: () => Array<{ spr: Phaser.GameObjects.Image }>;
+  obstacles: () => Phaser.GameObjects.GameObject[];
   controls: () => Controls;
+  /** The room's way out, and whether it's open yet (it slides up when it opens). */
+  door?: () => Phaser.GameObjects.Image | null;
+  exitOpen?: () => boolean;
+  /** Outdoors (the town): a sky down to the horizon, no walls, and the ground carries on past the edges. */
+  open?: boolean;
+  /** Everything the 2D scene draws below this depth lies flat (rooms: 6). */
+  standing?: number;
+  /** No gun in hand. */
+  unarmed?: boolean;
+  /** Things this view leaves out (markers that only make sense from above). */
+  skip?: (o: object) => boolean;
+  /** The "press this" prompt: shown at the foot of the screen in here. */
+  prompt?: () => Phaser.GameObjects.Text | null;
+  /** Which way the objective is (an angle in the 2D world), when there is one. */
+  guide?: () => number | null;
   /** `dungeon:room`, as in ROOMS. */
   id: string;
+  theme: string;
   w: number;
   h: number;
 }
 
 interface Item {
-  o: Obj;
+  o: Obj | null;
   t: number;
   s: number;
-  kind: 0 | 1 | 2 | 3; // 0 standing sprite, 1 floating (shots, effects), 2 text, 3 shape
+  kind: 0 | 1 | 2 | 4; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk
   shadow: boolean;
   foe: Foe | null;
+  bit: number;
+}
+
+/**
+ * Something solid. A tall prop is a box with its 2D picture on the front (its footprint from its collision box);
+ * crates are cubes with their face on every side, barrels are round. Ones lower than your eyes have a top.
+ */
+interface Box {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  h: number;
+  spr: Phaser.GameObjects.Sprite | null;
+  pic: Pix | null;
+  round: boolean;
+  cx: number;
+  cy: number;
+  r: number;
+  top: number;
+  /** The same face on every side (a crate), not a picture with plain sides. */
+  cube: boolean;
+  obj: { active: boolean };
+}
+
+interface Pix {
+  w: number;
+  h: number;
+  d: Uint32Array;
 }
 
 const css = (c: number, a = 1) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
 
 export class FirstPerson {
   yaw = -Math.PI / 2;
+  /** Looking up and down: how far the horizon is moved, in small-picture pixels. */
+  pitch = 0;
+  px = 0;
+  py = 0;
   private sc: Phaser.Scene;
   private world: FpWorld;
   private w: number;
   private h: number;
+  private sky: boolean;
+  private open: boolean;
+  private standing: number;
+  private topmost: number;
+  /** The far skyline outdoors, all the way round: how high it stands, and whether a window is lit. */
+  private ridge = new Uint8Array(1024);
+  private wallH: number;
   private hi: HTMLCanvasElement;
   private hx: CanvasRenderingContext2D;
   private lo: HTMLCanvasElement;
   private lx: CanvasRenderingContext2D;
   private frame: ImageData;
   private buf: Uint32Array;
+  private zbuf = new Float32Array(VW);
+  /** The nearest low solid in each column (how far, and the row its top starts at): things behind it show above that. */
+  private lowZ = new Float32Array(VW);
+  private lowTop = new Int16Array(VW);
+  private hitL = new Float32Array(8);
+  private hitT = new Float32Array(8);
+  private hitI = new Int32Array(8);
+  private hitF = new Int32Array(8);
   private tex: Phaser.Textures.CanvasTexture;
   private img: Phaser.GameObjects.Image;
   private cam: Phaser.Cameras.Scene2D.Camera;
   private rt: Phaser.GameObjects.RenderTexture;
+  /** The room picture is taken at this scale (big rooms at half size). */
+  private ss = 1;
+  private sw: number;
+  private sh: number;
   private bytes: Uint8Array;
   private snap: Uint32Array;
   private snapOk = false;
-  private flip = false;
   private lastSnap = -1e9;
   private lastFull = -1e9;
   private sig = 0;
   private ceil!: Uint32Array;
+  private light!: Uint8Array;
   private cw = 0;
   private ch = 0;
   private tile!: Uint32Array;
   private tw = 1;
   private th = 1;
+  /** Tile pixels per step along a wall. */
+  private tu = 1;
   private scratch = document.createElement("canvas");
   private scx = this.scratch.getContext("2d")!;
+  private pix = new Map<string, Pix>();
+  private boxes: Box[] = [];
+  private boxed = new Set<Obj>();
+  private lastBoxes = -1e9;
   private items: Item[] = [];
   private mouseTurn = 0;
+  private mouseLook = 0;
   private onMouse: (e: MouseEvent) => void;
   private onLock: () => void;
   private grabbedAt = 0;
   private keys: { l: Phaser.Input.Keyboard.Key; r: Phaser.Input.Keyboard.Key } | null = null;
   private bob = 0;
-  private kick = 0;
-  private wasDown = false;
   private since = 0;
   private gone = false;
-  private px = 0;
-  private py = 0;
+  private gore: FpGore;
+  private hand: FpHand;
+  private flying = new WeakMap<object, number>();
+  private looks = new Map<string, FoeLook | null>();
+  private smooth = new Map<string, HTMLCanvasElement | null>();
+  private faces = new Map<string, Pix>();
+  /** The way out: 0 shut, 1 open; it slides up into the wall in between. */
+  private doorOpen = 0;
+  private doorAt = -1;
+  private leaf: Pix | null = null;
 
   constructor(sc: Phaser.Scene, world: FpWorld) {
     this.sc = sc;
     this.world = world;
     this.w = world.w;
     this.h = world.h;
+    this.open = !!world.open;
+    this.sky = this.open || !!ROOMS[world.id]?.sky;
+    this.standing = world.standing ?? STANDING;
+    this.topmost = this.open ? 3000 : TOPMOST;
+    this.wallH = this.sky ? 58 : WALL;
+    if (this.open) {
+      // rolling hills with a few far-off blocks, the same every time
+      let seed = 0x2f6e2b1;
+      const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
+      for (let i = 0; i < 1024; i++) this.ridge[i] = 9 + Math.sin(i * 0.0245) * 5 + Math.sin(i * 0.0859 + 1.3) * 3;
+      for (let n = 0; n < 46; n++) {
+        const at = (rnd() * 1024) | 0;
+        const wide = 5 + ((rnd() * 12) | 0);
+        const tall = 14 + ((rnd() * 22) | 0);
+        for (let i = 0; i < wide; i++) this.ridge[(at + i) & 1023] = Math.max(this.ridge[(at + i) & 1023], tall);
+      }
+    }
     this.hi = document.createElement("canvas");
     this.hi.width = SW;
     this.hi.height = SH;
@@ -150,40 +262,55 @@ export class FirstPerson {
     this.img = sc.add.image(0, 0, "fp:view").setOrigin(0).setScrollFactor(0).setDepth(5000);
     // its own camera on top: this picture and the scene's fixed overlays, nothing else (see hide())
     this.cam = sc.cameras.add(0, 0, SW, SH);
-    this.rt = sc.make.renderTexture({ x: 0, y: 0, width: this.w, height: this.h }, false);
-    this.bytes = new Uint8Array(this.w * this.h * 4);
+    // (a big room's picture is taken at half size, since it's retaken as things change; the town's hardly ever is)
+    this.ss = !this.open && this.w * this.h > 1_700_000 ? 0.5 : 1;
+    this.sw = Math.round(this.w * this.ss);
+    this.sh = Math.round(this.h * this.ss);
+    this.rt = sc.make.renderTexture({ x: 0, y: 0, width: this.sw, height: this.sh }, false);
+    if (this.ss !== 1) {
+      this.rt.camera.setZoom(this.ss);
+      this.rt.camera.setScroll((this.w * (1 - this.ss)) / 2, (this.h * (1 - this.ss)) / 2);
+    }
+    this.bytes = new Uint8Array(this.sw * this.sh * 4);
     this.snap = new Uint32Array(this.bytes.buffer);
-    // start out facing the way the lad was aiming, or up the room
+    // start out facing up the room, towards its door
     const ps = world.player().spr;
     const body = ps.body as Phaser.Physics.Arcade.Body | null;
     this.px = body ? body.center.x : ps.x;
     this.py = body ? body.center.y : ps.y;
     this.yaw = Math.atan2(FACE - this.py, this.w / 2 - this.px);
+    if (this.open) {
+      // outdoors: the way you were last walking
+      const a = (world.controls() as unknown as { lastMoveAngle?: number }).lastMoveAngle;
+      this.yaw = typeof a === "number" && isFinite(a) && a !== 0 ? a : -Math.PI / 2;
+    }
     this.onMouse = (e) => {
       // (the first movement after the mouse is grabbed can be a jump from wherever it was: let it settle)
       if (document.pointerLockElement !== sc.game.canvas || performance.now() < this.grabbedAt + 150) return;
       this.mouseTurn += Phaser.Math.Clamp(e.movementX || 0, -160, 160);
+      this.mouseLook += Phaser.Math.Clamp(e.movementY || 0, -160, 160);
     };
     this.onLock = () => {
       this.grabbedAt = performance.now();
       this.mouseTurn = 0;
+      this.mouseLook = 0;
     };
     window.addEventListener("mousemove", this.onMouse);
     document.addEventListener("pointerlockchange", this.onLock);
     const kb = sc.input.keyboard;
     if (kb) this.keys = { l: kb.addKey("LEFT", true), r: kb.addKey("RIGHT", true) };
     lockCursor.hide = true;
+    lockCursor.scene = sc.scene.key;
     world.controls().fp = {
       yaw: this.yaw,
       point: () => ({ x: this.px + Math.cos(this.yaw) * 200, y: this.py + Math.sin(this.yaw) * 200 }),
     };
     this.buildTile();
     this.buildCeiling();
-    // the lad's hand and blaster: fetched the first time first person is switched on, never otherwise
-    if (!sc.textures.exists(HAND)) {
-      sc.load.image(HAND, "art/fp/vm_blaster.png");
-      sc.load.start();
-    }
+    this.gore = new FpGore(this.w, this.h, this.cw, this.ch, this.wallH);
+    this.doorOpen = world.exitOpen?.() ? 1 : 0;
+    if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
+    this.hand = new FpHand(sc);
     sc.events.on("postupdate", this.step, this);
     sc.events.once("shutdown", this.destroy, this);
     this.step(0, 16);
@@ -220,11 +347,14 @@ export class FirstPerson {
 
   // ------------------------------------------------------------------ set-up
 
-  /** The wall tile, for the three walls the 2D room only shows as thin strips. */
+  /** The room's plain wall tile, for the walls the 2D room only shows as thin strips. */
   private buildTile() {
-    const ts = (this.sc.children.list as Obj[]).find((o) => o.type === "TileSprite" && o.x === 0 && o.y === 0 && (o as unknown as Phaser.GameObjects.TileSprite).width === this.w) as
-      | (Phaser.GameObjects.TileSprite & { displayFrame?: Phaser.Textures.Frame })
-      | undefined;
+    // (the back wall's own tile where the room has one; failing that, whatever the floor is tiled with)
+    const strips = (this.sc.children.list as Obj[]).filter((o) => o.type === "TileSprite" && o.x === 0 && o.y === 0 && (o as unknown as Phaser.GameObjects.TileSprite).width === this.w) as unknown as Array<
+      Phaser.GameObjects.TileSprite & { displayFrame?: Phaser.Textures.Frame }
+    >;
+    const back = strips.find((o) => o.height < 100);
+    const ts = back ?? strips[0];
     const fr = ts?.displayFrame;
     const src = fr?.source?.image as CanvasImageSource | undefined;
     const c = document.createElement("canvas");
@@ -251,10 +381,32 @@ export class FirstPerson {
     this.tw = c.width;
     this.th = c.height;
     this.tile = new Uint32Array(c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data.buffer);
+    if (back && ok) {
+      // a wall tile keeps its shape on the side walls (its height is the wall's), and its room's colour cast
+      this.tu = this.th / this.wallH;
+      const tint = back.isTinted ? back.tintTopLeft : 0xffffff;
+      if (tint !== 0xffffff) {
+        const r = (tint >> 16) & 255;
+        const g = (tint >> 8) & 255;
+        const b2 = tint & 255;
+        const d = this.tile;
+        for (let i = 0; i < d.length; i++) {
+          const v = d[i];
+          d[i] = (0xff000000 | ((((v >> 16) & 255) * b2) >> 8 << 16) | ((((v >> 8) & 255) * g) >> 8 << 8) | (((v & 255) * r) >> 8)) >>> 0;
+        }
+      }
+    }
   }
 
-  /** A ceiling to go with the room: panels in the wall's colour, with the room's strip lights on it. */
+  /** A ceiling to go with the room (or a night sky outdoors), and where its lights fall. */
   private buildCeiling() {
+    if (this.open) {
+      this.cw = this.w >> 1;
+      this.ch = this.h >> 1;
+      this.ceil = new Uint32Array(1);
+      this.light = new Uint8Array(this.cw * this.ch).fill(128);
+      return;
+    }
     let r = 0;
     let g = 0;
     let b = 0;
@@ -265,20 +417,29 @@ export class FirstPerson {
       b += (c >> 16) & 255;
     }
     const n = Math.max(1, this.tile.length);
-    const mix = (v: number) => Math.round((v / n) * 0.45 + 150 * 0.55);
+    const theme = this.world.theme;
+    // (a school gets pale panels; everywhere else something darker, with beams)
+    const pale = theme === "school";
+    const k = pale ? 0.45 : 0.5;
+    const base = pale ? 150 : 46;
+    const mix = (v: number) => Math.round((v / n) * k + base * (1 - k));
     const c = document.createElement("canvas");
     this.cw = c.width = this.w >> 1;
     this.ch = c.height = this.h >> 1;
     const x = c.getContext("2d")!;
     x.fillStyle = `rgb(${mix(r)},${mix(g)},${mix(b)})`;
     x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = "rgba(0,0,0,0.16)";
-    for (let i = 0; i < c.width; i += 24) x.fillRect(i, 0, 1, c.height);
-    for (let j = 0; j < c.height; j += 24) x.fillRect(0, j, c.width, 1);
+    const step = pale ? 24 : 48;
+    x.fillStyle = pale ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.34)";
+    for (let i = 0; i < c.width; i += step) x.fillRect(i, 0, pale ? 1 : 5, c.height);
+    for (let j = 0; j < c.height; j += step) x.fillRect(0, j, c.width, pale ? 1 : 2);
     x.fillStyle = "rgba(255,255,255,0.05)";
-    for (let i = 1; i < c.width; i += 24) x.fillRect(i, 0, 1, c.height);
+    for (let i = pale ? 1 : 5; i < c.width; i += step) x.fillRect(i, 0, 1, c.height);
+    this.light = new Uint8Array(this.cw * this.ch);
+    const tubes: Array<{ x: number; y: number; w: number }> = [];
     for (const o of this.sc.children.list as Array<Obj & { texture?: { key: string }; displayWidth?: number }>) {
       if (o.texture?.key !== "rf:tube") continue;
+      tubes.push({ x: o.x, y: o.y, w: o.displayWidth ?? 78 });
       const tw = (o.displayWidth ?? 78) / 2;
       x.fillStyle = "rgba(255,250,225,0.28)";
       x.fillRect(o.x / 2 - tw / 2 - 5, o.y / 2 - 7, tw + 10, 14);
@@ -288,6 +449,167 @@ export class FirstPerson {
       x.fillRect(o.x / 2 - tw / 2, o.y / 2 - 2, tw, 4);
     }
     this.ceil = new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer);
+    // light: an even glow, or pools under the room's strip lights with the gaps between left dimmer
+    if (!tubes.length) this.light.fill(128);
+    else {
+      const L = new Float32Array(this.cw * this.ch).fill(86);
+      const R = 150;
+      for (const t of tubes) {
+        const cx = t.x / 2;
+        const cy = t.y / 2;
+        for (let j = Math.max(0, (cy - R) | 0); j < Math.min(this.ch, cy + R); j++)
+          for (let i = Math.max(0, (cx - R - 20) | 0); i < Math.min(this.cw, cx + R + 20); i++) {
+            const dx = Math.max(0, Math.abs(i - cx) - t.w / 4);
+            const d = Math.hypot(dx, j - cy) / R;
+            if (d < 1) L[j * this.cw + i] += (1 - d) * (1 - d) * 78;
+          }
+      }
+      for (let i = 0; i < L.length; i++) this.light[i] = L[i] > 176 ? 176 : L[i];
+    }
+  }
+
+  /** A frame's pixels, kept. */
+  private pixels(fr: Phaser.Textures.Frame): Pix | null {
+    const id = `${fr.texture.key}|${fr.name}`;
+    const had = this.pix.get(id);
+    if (had) return had;
+    const src = fr.source.image as CanvasImageSource | undefined;
+    if (!src || !(src instanceof HTMLImageElement || src instanceof HTMLCanvasElement) || fr.cutWidth < 2 || fr.cutHeight < 2) return null;
+    try {
+      const c = document.createElement("canvas");
+      c.width = fr.cutWidth;
+      c.height = fr.cutHeight;
+      const x = c.getContext("2d", { willReadFrequently: true })!;
+      x.drawImage(src, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight);
+      const p = { w: c.width, h: c.height, d: new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer) };
+      this.pix.set(id, p);
+      return p;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Tall props (lockers, cabinets, pillars) become solid boxes: where one's picture stands over a collision box about
+   * its width, the box is its footprint and the picture goes on its front. Anything shorter stays a cut-out.
+   */
+  private findBoxes() {
+    this.boxes.length = 0;
+    this.boxed.clear();
+    const solids: Phaser.Geom.Rectangle[] = [];
+    for (const o of this.world.obstacles()) {
+      const b = (o as unknown as { body?: Phaser.Physics.Arcade.StaticBody }).body;
+      if (b && b.enable !== false && b.width > 8 && b.height > 4) solids.push(new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height));
+    }
+    this.findCrates();
+    if (!solids.length) return;
+    const open = this.open;
+    for (const o of this.sc.children.list as Array<Obj & Phaser.GameObjects.Sprite>) {
+      if ((o.type !== "Sprite" && o.type !== "Image") || !o.visible || o.depth < this.standing || o.depth >= this.topmost || o.scrollFactorX !== 1) continue;
+      if (o.displayHeight < 70 || o.displayWidth < 40 || !o.frame) continue;
+      const oy = o.originY ?? 0.5;
+      const key = o.texture?.key ?? "";
+      // (outdoors anything big and solid counts, wherever its picture is hung from; people and smoke never do)
+      if (open ? /^(spr_|vfx_|hd_flag)/.test(key) || this.world.skip?.(o) : oy < 0.8) continue;
+      const base = open ? o.y + (1 - oy) * o.displayHeight : o.y;
+      const mid = o.x + (0.5 - (o.originX ?? 0.5)) * o.displayWidth;
+      const up = open ? o.displayHeight * 0.5 : 44;
+      let best: Phaser.Geom.Rectangle | null = null;
+      for (const r of solids) {
+        if (Math.abs(r.centerX - mid) > o.displayWidth * 0.2 + 8) continue;
+        if (r.bottom < base - up || r.bottom > base + 14) continue;
+        if (r.width < o.displayWidth * (open ? 0.4 : 0.5) || r.width > o.displayWidth * 1.3) continue;
+        if (!best || r.width > best.width) best = r;
+      }
+      if (!best) continue;
+      let pic: Pix | null = null;
+      if (open && o.texture.frameTotal > 2) {
+        // a building that turns with the camera in the 2D town: here it's a block, with its square-on picture
+        const names = o.texture.getFrameNames();
+        const fr = names.length ? o.texture.get(names[(names.length - 1) >> 1]) : null;
+        pic = fr ? this.pixels(fr) : null;
+      }
+      const h = open ? o.displayHeight * 0.94 : Math.min(this.wallH - 4, o.displayHeight);
+      // (a building is as deep as it's drawn, even where only its doorstep stops you; boards and stalls stay thin)
+      const deep = open && best.height > 24 ? Math.max(best.height, best.width * 0.62) : best.height;
+      this.boxes.push({ x0: best.x, x1: best.right, y0: best.bottom - deep, y1: best.bottom, h, spr: o, pic, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: open && deep > 24, obj: o });
+      this.boxed.add(o);
+    }
+  }
+
+  /** Barrels and crates (the breakable ones) are solid too: a drum and a cube, with tops. */
+  private findCrates() {
+    for (const o of this.sc.children.list as Obj[]) {
+      if (o.type !== "Container" || !o.visible || !o.active || o.depth < this.standing || o.depth >= this.topmost || o.scrollFactorX !== 1) continue;
+      const kids = (o as unknown as Phaser.GameObjects.Container).list as Array<Obj & { texture?: { key: string }; frame?: Phaser.Textures.Frame }>;
+      const im = kids.find((k) => k.type === "Image" && (k.texture?.key === "sp_barrel" || k.texture?.key === "sp_crate"));
+      if (!im || !im.frame) continue;
+      const round = im.texture!.key === "sp_barrel";
+      const pic = this.face(kids, im.frame);
+      if (!pic) continue;
+      const r = round ? 15 : 18;
+      const y = o.y + 6;
+      this.boxes.push({ x0: o.x - r, x1: o.x + r, y0: y - r, y1: y + r, h: round ? 40 : 31, spr: null, pic, round, cx: o.x, cy: y, r, top: round ? 0xff161a5e : 0xff2a5a86, cube: !round, obj: o });
+      this.boxed.add(o);
+    }
+  }
+
+  /** A crate's or barrel's face: its picture with its label on it. */
+  private face(kids: Array<Obj & { texture?: { key: string } }>, fr: Phaser.Textures.Frame): Pix | null {
+    const label = kids.find((k) => k.type === "Text" && Math.abs(k.y) < 10) as unknown as Phaser.GameObjects.Text | undefined;
+    const id = `${fr.texture.key}|${label?.text ?? ""}`;
+    const had = this.faces.get(id);
+    if (had) return had;
+    const src = fr.source.image as CanvasImageSource | undefined;
+    if (!src || !(src instanceof HTMLImageElement || src instanceof HTMLCanvasElement)) return null;
+    try {
+      const c = document.createElement("canvas");
+      const W = (c.width = fr.cutWidth);
+      const H = (c.height = fr.cutHeight);
+      const x = c.getContext("2d", { willReadFrequently: true })!;
+      x.drawImage(src, fr.cutX, fr.cutY, W, H, 0, 0, W, H);
+      for (const k of kids) {
+        if (k.type === "Rectangle") {
+          const q = k as unknown as Phaser.GameObjects.Rectangle;
+          x.fillStyle = css(q.fillColor);
+          x.fillRect(W / 2 + q.x - q.width / 2, H / 2 + q.y - q.height / 2, q.width, q.height);
+        }
+      }
+      if (label?.canvas && label.canvas.width > 1) x.drawImage(label.canvas, W / 2 + label.x - label.displayWidth / 2, H / 2 + label.y - label.displayHeight / 2, label.displayWidth, label.displayHeight);
+      const d = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer);
+      // (no holes in a solid face)
+      for (let i = 0; i < d.length; i++) if (d[i] >>> 24 < 128) d[i] = 0xff10141c;
+      const p = { w: W, h: H, d };
+      this.faces.set(id, p);
+      return p;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * A small picture drawn four times the size with its staircase edges rounded off (EPX, twice), for things seen
+   * close up: a 30-pixel teacher filling the screen is otherwise a wall of squares.
+   */
+  private smoothed(fr: Phaser.Textures.Frame): HTMLCanvasElement | null {
+    const id = `${fr.texture.key}|${fr.name}`;
+    const had = this.smooth.get(id);
+    if (had !== undefined) return had;
+    let out: HTMLCanvasElement | null = null;
+    const p = fr.cutWidth <= 96 && fr.cutHeight <= 96 ? this.pixels(fr) : null;
+    if (p) {
+      const twice = epx(epx(p));
+      out = document.createElement("canvas");
+      out.width = twice.w;
+      out.height = twice.h;
+      const x = out.getContext("2d")!;
+      const im = x.createImageData(twice.w, twice.h);
+      new Uint32Array(im.data.buffer).set(twice.d);
+      x.putImageData(im, 0, 0);
+    }
+    if (this.smooth.size > 900) this.smooth.clear();
+    this.smooth.set(id, out);
+    return out;
   }
 
   /**
@@ -298,12 +620,20 @@ export class FirstPerson {
   private shoot(now: number) {
     const sc = this.sc;
     const flat: Obj[] = [];
+    const bars = new Set<unknown>();
+    for (const e of this.world.enemies()) if (e.hpBar) bars.add(e.hpBar);
     let sig = 0;
     for (const o of sc.children.list as Array<Obj & { texture?: { key: string }; commandBuffer?: number[]; frame?: { name: string | number } }>) {
       if (!o.visible || o === (this.img as unknown as Obj) || o.scrollFactorX !== 1) continue;
-      if (isShadowLayer(o)) continue;
-      if (o.depth < STANDING || (o.depth < 30 && o.texture && FLAT.test(o.texture.key))) {
+      if (isShadowLayer(o) || bars.has(o) || o.depth >= this.topmost) continue;
+      // (outdoors: not the shadows that walk about with people; they get their own here)
+      if (this.open && ((o.type === "Ellipse" && o.depth === 2) || this.world.skip?.(o))) continue;
+      // lying flat: the floor and wall layers, litter, and anything drawn with lines and shapes (warnings on the ground)
+      const shape = !this.open && (o.type === "Graphics" || o.type === "Rectangle" || o.type === "Arc" || o.type === "Ellipse");
+      if (o.depth < this.standing || shape || (o.texture && (FLAT_ANY.test(o.texture.key) || (o.depth < 30 && FLAT.test(o.texture.key))))) {
         flat.push(o);
+        // (outdoors a blob shadow that wanders isn't worth a new photograph of the whole town)
+        if (this.open && o.type === "Ellipse") continue;
         sig = (sig * 31 + ((o.x * 7 + o.y * 13 + o.alpha * 101) | 0)) | 0;
         const cb = o.commandBuffer;
         if (cb) {
@@ -313,7 +643,7 @@ export class FirstPerson {
       }
     }
     sig = (sig * 31 + flat.length) | 0;
-    if (this.snapOk && sig === this.sig && now - this.lastFull < 900) return;
+    if (this.snapOk && sig === this.sig && now - this.lastFull < (this.open ? 30000 : 900)) return;
     this.sig = sig;
     this.lastFull = now;
     flat.sort((a, b) => a.depth - b.depth);
@@ -325,12 +655,10 @@ export class FirstPerson {
       if (r.gl && dt.renderTarget) {
         const gl = r.gl;
         gl.bindFramebuffer(gl.FRAMEBUFFER, dt.renderTarget.framebuffer.webGLFramebuffer);
-        gl.readPixels(0, 0, this.w, this.h, gl.RGBA, gl.UNSIGNED_BYTE, this.bytes);
+        gl.readPixels(0, 0, this.sw, this.sh, gl.RGBA, gl.UNSIGNED_BYTE, this.bytes);
         gl.bindFramebuffer(gl.FRAMEBUFFER, r.currentFramebuffer ? r.currentFramebuffer.webGLFramebuffer : null);
-        this.flip = false;
       } else if (dt.context) {
-        this.bytes.set(dt.context.getImageData(0, 0, this.w, this.h).data);
-        this.flip = false;
+        this.bytes.set(dt.context.getImageData(0, 0, this.sw, this.sh).data);
       } else return;
       this.snapOk = true;
     } catch {
@@ -355,17 +683,26 @@ export class FirstPerson {
     this.turn(dt);
     const c = this.world.controls();
     if (c?.fp) c.fp.yaw = this.yaw;
-    // a little head bob while walking, and a kick when you fire
+    // a little head bob while walking
     const moved = Math.hypot(this.px - ox, this.py - oy);
-    if (moved > 0.4) this.bob += moved * 0.045;
-    const down = !!sc.input.activePointer.isDown;
-    if (down && !this.wasDown) this.kick = 1;
-    this.wasDown = down;
-    this.kick = Math.max(0, this.kick - dt / 140);
-    if (now - this.lastSnap > 200) {
+    if (moved > 0.4 && moved < 40) this.bob += moved * 0.045;
+    // (the floor is looked at again a few times a second; less often in a very big room, where that costs more)
+    if (now - this.lastSnap > (this.ss < 1 ? 520 : 200)) {
       this.lastSnap = now;
       this.shoot(now);
     }
+    if (this.doorOpen < 1 && this.world.exitOpen?.()) {
+      // the way out has just opened: a beat, then it slides up
+      if (this.doorAt < 0) this.doorAt = now;
+      this.doorOpen = Phaser.Math.Clamp((now - this.doorAt - 260) / 950, 0, 1);
+    }
+    if (now - this.lastBoxes > (this.open ? 2500 : 600)) {
+      this.lastBoxes = now;
+      this.findBoxes();
+    }
+    if (!this.world.unarmed) this.hand.watch(this.world.shots(), this.px, this.py, c);
+    this.hand.step(dt, moved);
+    this.gore.step(dt, this.world.enemies(), this.px, this.py, this.yaw, G.meta?.settings?.gore !== false, G.s?.hp ?? 0);
     this.hide();
     this.draw(now);
     this.tex.refresh();
@@ -377,16 +714,25 @@ export class FirstPerson {
     if (this.keys) rate += ((this.keys.r.isDown ? 1 : 0) - (this.keys.l.isDown ? 1 : 0)) * 2.5;
     const pad = sc.input.gamepad && sc.input.gamepad.total ? sc.input.gamepad.getPad(0) : null;
     if (pad && Math.abs(pad.rightStick.x) > 0.2) rate += pad.rightStick.x * 3;
+    if (pad && Math.abs(pad.rightStick.y) > 0.3) this.pitch -= pad.rightStick.y * 0.12 * dt;
     const locked = document.pointerLockElement === sc.game.canvas;
-    if (locked) {
+    if (overlayOpen(sc.game)) {
+      // (a conversation or a menu is up: the mouse is for that)
+      rate = 0;
+    } else if (locked) {
       this.yaw += this.mouseTurn * 0.0026;
+      this.pitch -= this.mouseLook * 0.22;
     } else {
       // mouse not grabbed: push it towards a side of the screen to turn that way
       const p = sc.input.mousePointer;
       const nx = p ? (p.x - SW / 2) / (SW / 2) : 0;
       if (p && Math.abs(nx) > 0.22 && Math.abs(nx) <= 1 && p.y >= 0 && p.y <= SH) rate += Math.sign(nx) * ((Math.abs(nx) - 0.22) / 0.78) * 2.6;
+      // (and with no way to look up or down, the view settles level)
+      this.pitch *= Math.pow(0.992, dt);
     }
     this.mouseTurn = 0;
+    this.mouseLook = 0;
+    this.pitch = Phaser.Math.Clamp(this.pitch, -64, 64);
     this.yaw = Phaser.Math.Angle.Wrap(this.yaw + (rate * dt) / 1000);
   }
 
@@ -413,8 +759,9 @@ export class FirstPerson {
     const main = this.sc.cameras.main as Phaser.Cameras.Scene2D.Camera & { shakeEffect: { isRunning: boolean; _offsetX?: number; _offsetY?: number } };
     const shY = main.shakeEffect.isRunning ? (main.shakeEffect._offsetY ?? 0) : 0;
     const shX = main.shakeEffect.isRunning ? (main.shakeEffect._offsetX ?? 0) : 0;
-    const hy = VH / 2 + Math.sin(this.bob) * 1.6 + shY * 0.5;
+    const hy = VH / 2 + this.pitch + this.hand.view() + Math.sin(this.bob) * 1.6 + shY * 0.5;
     const hyI = Math.floor(hy);
+    const wallH = this.wallH;
     // the room's walls sit just outside where bodies can go
     const xl = 10;
     const xr = w - 10;
@@ -422,28 +769,70 @@ export class FirstPerson {
     const yb = h - 10;
     const snap = this.snap;
     const ok = this.snapOk;
-    const flip = this.flip;
+    const ss = this.ss;
+    const sw = this.sw;
     const left = (0.5 - VW / 2) / F;
-    // ceiling
-    const ceil = this.ceil;
+    const open = this.open;
+    const light = this.light;
     const cw = this.cw;
     const chh = this.ch;
-    for (let y = 0; y < hyI && y < VH; y++) {
-      const dist = ((WALL - EYE) * F) / (hy - y);
-      const m = shade(dist);
-      let wx = cx + dist * (fx + rx * left);
-      let wy = cy + dist * (fy + ry * left);
-      const ax = (dist * rx) / F;
-      const ay = (dist * ry) / F;
-      let p = y * VW;
-      for (let x = 0; x < VW; x++, p++, wx += ax, wy += ay) {
-        const ix = wx >> 1;
-        const iy = wy >> 1;
-        if (ix < 0 || iy < 0 || ix >= cw || iy >= chh) {
-          buf[p] = 0xff000000;
-          continue;
+    const g0 = this.gore;
+    const fdec = g0.floor;
+    // the flash of your own gun lights what's near you
+    const flash = this.hand.light();
+    // ceiling (or sky)
+    const ceil = this.ceil;
+    if (this.sky) {
+      // dusk: near-black overhead, a plum glow along the horizon
+      for (let y = 0; y < hyI && y < VH; y++) {
+        const v = Phaser.Math.Clamp((hy - y) / 170, 0, 1);
+        const c = 0xff000000 | ((96 - v * 78) << 16) | ((34 - v * 31) << 8) | (78 - v * 70);
+        buf.fill(c >>> 0, y * VW, y * VW + VW);
+      }
+      // a few stars, fixed to the sky
+      for (let i = 0; i < 90; i++) {
+        const a = Phaser.Math.Angle.Wrap(i * 2.399 - this.yaw);
+        if (Math.abs(a) > 0.72) continue;
+        const sx = (VW / 2 + Math.tan(a) * F) | 0;
+        const sy = (hy - 30 - ((i * 53) % 150)) | 0;
+        if (sx >= 0 && sx < VW && sy >= 0 && sy < VH && sy < hyI) buf[sy * VW + sx] = i % 5 ? 0xffd8d0c8 : 0xffffffff;
+      }
+      // ...and the moon
+      const ma = Phaser.Math.Angle.Wrap(-2.1 - this.yaw);
+      if (Math.abs(ma) < 0.8) {
+        const mx = (VW / 2 + Math.tan(ma) * F) | 0;
+        const my = (hy - 96) | 0;
+        for (let j = -9; j <= 9; j++)
+          for (let i = -9; i <= 9; i++) {
+            const d = i * i + j * j;
+            const X = mx + i;
+            const Y = my + j;
+            if (d > 81 || X < 0 || X >= VW || Y < 0 || Y >= hyI || Y >= VH) continue;
+            // (a bite out of one side)
+            buf[Y * VW + X] = (i - 5) * (i - 5) + (j + 3) * (j + 3) < 60 ? 0xff5a2a4a : d > 64 ? 0xffc9d4e0 : 0xffeef4fa;
+          }
+      }
+    } else {
+      for (let y = 0; y < hyI && y < VH; y++) {
+        const dist = ((wallH - EYE) * F) / (hy - y);
+        const m = shade(dist);
+        let wx = cx + dist * (fx + rx * left);
+        let wy = cy + dist * (fy + ry * left);
+        const ax = (dist * rx) / F;
+        const ay = (dist * ry) / F;
+        let p = y * VW;
+        for (let x = 0; x < VW; x++, p++, wx += ax, wy += ay) {
+          const ix = wx >> 1;
+          const iy = wy >> 1;
+          if (ix < 0 || iy < 0 || ix >= cw || iy >= chh) {
+            buf[p] = 0xff000000;
+            continue;
+          }
+          const di = iy * cw + ix;
+          let mm = (m * light[di]) >> 7;
+          if (mm > 256) mm = 256;
+          buf[p] = lit(ceil[di], mm);
         }
-        buf[p] = lit(ceil[iy * cw + ix], m);
       }
     }
     // floor
@@ -451,7 +840,8 @@ export class FirstPerson {
     const fr = w - 25;
     for (let y = Math.max(0, hyI + 1); y < VH; y++) {
       const dist = (EYE * F) / (y - hy);
-      const m = shade(dist);
+      let m = open ? shadeOut(dist) : shade(dist);
+      if (flash > 0 && dist < 420) m += (flash * 110 * (1 - dist / 420)) | 0;
       let wx = cx + dist * (fx + rx * left);
       let wy = cy + dist * (fy + ry * left);
       const ax = (dist * rx) / F;
@@ -460,26 +850,62 @@ export class FirstPerson {
       for (let x = 0; x < VW; x++, p++, wx += ax, wy += ay) {
         let ix = wx | 0;
         let iy = wy | 0;
-        // (the strips under the 2D room's wall art: carry the floor on underneath them)
-        if (iy < FACE) iy = 2 * FACE - iy;
-        else if (iy > fb) iy = 2 * fb - iy;
-        if (ix < 24) ix = 48 - ix;
-        else if (ix > fr) ix = 2 * fr - ix;
+        if (open) {
+          // (past the edge of town: the same ground again, mirrored, off to the horizon)
+          if (ix < 0) ix = -ix;
+          else if (ix >= w) ix = 2 * w - 1 - ix;
+          if (iy < 0) iy = -iy;
+          else if (iy >= h) iy = 2 * h - 1 - iy;
+        } else {
+          // (the strips under the 2D room's wall art: carry the floor on underneath them)
+          if (iy < FACE) iy = 2 * FACE - iy;
+          else if (iy > fb) iy = 2 * fb - iy;
+          if (ix < 24) ix = 48 - ix;
+          else if (ix > fr) ix = 2 * fr - ix;
+        }
         if (!ok || ix < 0 || iy < 0 || ix >= w || iy >= h) {
-          buf[p] = 0xff101012;
+          buf[p] = open ? 0xff281a22 : 0xff101012;
           continue;
         }
-        buf[p] = lit(snap[(flip ? h - 1 - iy : iy) * w + ix], m);
+        const di = (iy >> 1) * cw + (ix >> 1);
+        let mm = (m * light[di]) >> 7;
+        if (mm > 256) mm = 256;
+        let c = ss === 1 ? snap[iy * sw + ix] : snap[((iy * ss) | 0) * sw + ((ix * ss) | 0)];
+        const d = fdec[di];
+        if (d) c = bloody(c, d);
+        buf[p] = lit(c, mm);
       }
     }
     if (hyI >= 0 && hyI < VH) buf.fill(0xff000000, hyI * VW, hyI * VW + VW);
-    // walls, a column at a time
+    // walls, then the tall props, a column at a time
     const tile = this.tile;
     const tw = this.tw;
     const th = this.th;
-    const plain = ROOMS[this.world.id]?.plain ?? [24, 120];
-    const plain0 = plain[0];
-    const plainW = Math.max(8, plain[1] - plain[0]);
+    const tu = this.tu;
+    const plain = ROOMS[this.world.id]?.plain;
+    const plain0 = plain ? plain[0] : 0;
+    const plainW = plain ? Math.max(8, plain[1] - plain[0]) : 0;
+    const faceRows = Math.max(1, (FACE * ss) | 0);
+    const zbuf = this.zbuf;
+    const boxes = this.boxes;
+    const wdec = g0.walls;
+    const whh = g0.wallRows;
+    const hitT = this.hitT;
+    const hitL = this.hitL;
+    const hitI = this.hitI;
+    const hitF = this.hitF;
+    const lowZ = this.lowZ;
+    const lowTop = this.lowTop;
+    const ridge = this.ridge;
+    lowZ.fill(1e9);
+    // the way out, while it's sliding open: its shut picture rides up over the open one
+    const door = this.doorOpen > 0 && this.doorOpen < 1 && this.leaf ? this.world.door?.() : null;
+    const leaf = this.leaf;
+    const dx0 = door ? door.x - door.displayWidth * door.originX : 0;
+    const dW = door ? door.displayWidth : 1;
+    const dy0 = door ? door.y - door.displayHeight * door.originY : 0;
+    const dH = door ? door.displayHeight : 1;
+    const dUp = this.doorOpen;
     for (let x = 0; x < VW; x++) {
       const k = (x + 0.5 - VW / 2) / F;
       const dx = fx + rx * k;
@@ -487,19 +913,22 @@ export class FirstPerson {
       let t = 1e9;
       let wall = 0;
       let u = 0;
+      let along = 0;
       if (dx > 1e-6) {
         const tt = (xr - cx) / dx;
         if (tt < t) {
           t = tt;
           wall = 1;
-          u = cy + dy * tt;
+          along = cy + dy * tt;
+          u = along;
         }
       } else if (dx < -1e-6) {
         const tt = (xl - cx) / dx;
         if (tt < t) {
           t = tt;
           wall = 3;
-          u = h - (cy + dy * tt);
+          along = cy + dy * tt;
+          u = h - along;
         }
       }
       if (dy > 1e-6) {
@@ -507,25 +936,44 @@ export class FirstPerson {
         if (tt < t) {
           t = tt;
           wall = 2;
-          u = w - (cx + dx * tt);
+          along = cx + dx * tt;
+          u = w - along;
         }
       } else if (dy < -1e-6) {
         const tt = (yt - cy) / dy;
         if (tt < t) {
           t = tt;
           wall = 0;
-          u = cx + dx * tt;
+          along = cx + dx * tt;
+          u = along;
         }
       }
       if (t < 1) t = 1;
-      const top = hy - ((WALL - EYE) * F) / t;
+      if (open) t = 1e9;
+      zbuf[x] = t;
+      const top = hy - ((wallH - EYE) * F) / t;
       const bot = hy + (EYE * F) / t;
       const y0 = Math.max(0, Math.ceil(top));
       const y1 = Math.min(VH, Math.ceil(bot));
       const span = bot - top;
-      let m = shade(t);
+      // light where the ray lands, a step in from the wall
+      const hx2 = open ? 0 : Phaser.Math.Clamp(cx + dx * t, 30, w - 30) >> 1;
+      const hy2 = open ? 0 : Phaser.Math.Clamp(cy + dy * t, 30, h - 30) >> 1;
+      let m = (shade(t) * light[hy2 * cw + hx2]) >> 7;
+      if (flash > 0 && t < 420) m += (flash * 110 * (1 - t / 420)) | 0;
       if (wall === 1 || wall === 3) m = (m * 218) >> 8;
-      if (ok) {
+      if (m > 256) m = 256;
+      const dec = wdec[wall];
+      const decW = wall === 0 || wall === 2 ? cw : chh;
+      const du = open ? 0 : Phaser.Math.Clamp(along >> 1, 0, decW - 1);
+      // (outdoors the low wall shows the foot of the wall's face, not the whole of it squashed)
+      const v0 = this.sky ? 0.45 : 0;
+      if (open) {
+        // no walls out here: the far skyline, hills and a few blocks with the odd window lit
+        const ri = ((Math.atan2(dy, dx) / (Math.PI * 2)) * 1024 + 2048) & 1023;
+        const rh = ridge[ri];
+        for (let y = Math.max(0, hyI - rh); y <= hyI && y < VH; y++) buf[y * VW + x] = rh > 13 && ((ri * 7 + y * 13) % 23 === 0) && y < hyI - 2 ? 0xff7fd2ff : 0xff24101c;
+      } else if (ok && (wall === 0 || plain)) {
         let sx: number;
         if (wall === 0) sx = u < 0 ? 0 : u >= w ? w - 1 : u | 0;
         else {
@@ -533,17 +981,178 @@ export class FirstPerson {
           const q = ((u % (2 * plainW)) + 2 * plainW) % (2 * plainW);
           sx = (plain0 + (q < plainW ? q : 2 * plainW - 1 - q)) | 0;
         }
+        const scol = (sx * ss) | 0;
+        const lcol = door && leaf && wall === 0 && u >= dx0 && u < dx0 + dW ? (((u - dx0) / dW) * leaf.w) | 0 : -1;
         for (let y = y0; y < y1; y++) {
-          const sy = (((y + 0.5 - top) / span) * FACE) | 0;
-          buf[y * VW + x] = lit(snap[(flip ? h - 1 - sy : sy) * w + sx], m);
+          const v = (y + 0.5 - top) / span;
+          const fv = v0 + v * (1 - v0);
+          const sy = (fv * faceRows) | 0;
+          let c = snap[sy * sw + scol];
+          let mm = m;
+          if (lcol >= 0 && leaf) {
+            const lv = (fv * FACE - dy0) / dH + dUp;
+            if (lv >= 0 && lv < 1) {
+              const lc = leaf.d[((lv * leaf.h) | 0) * leaf.w + lcol];
+              if (lc >>> 24 >= 128) {
+                c = lc;
+                // (its bottom edge, in shadow)
+                if (lv > 0.955) mm = (m * 110) >> 8;
+              }
+            } else if (lv >= 1 && lv < 1.12) mm = (m * (150 + (((lv - 1) / 0.12) * 106) | 0)) >> 8;
+          }
+          const d = dec[((v * whh) | 0) * decW + du];
+          if (d) c = bloody(c, d);
+          buf[y * VW + x] = lit(c, mm);
         }
       } else {
-        const tx = (((u | 0) % tw) + tw) % tw;
+        const tx = ((((u * tu) | 0) % tw) + tw) % tw;
         for (let y = y0; y < y1; y++) {
           const v = (y + 0.5 - top) / span;
           const ty = (v * th) | 0;
-          buf[y * VW + x] = lit(tile[(ty < th ? ty : th - 1) * tw + tx], v > 0.93 ? (m * 150) >> 8 : m);
+          let c = tile[(ty < th ? ty : th - 1) * tw + tx];
+          const d = dec[((v * whh) | 0) * decW + du];
+          if (d) c = bloody(c, d);
+          // a skirting board and a rail, so a plain wall isn't just a slab
+          buf[y * VW + x] = lit(c, v > 0.93 ? (m * 140) >> 8 : v > 0.56 && v < 0.585 ? (m * 190) >> 8 : m);
         }
+      }
+      // the boxes this ray meets, farthest first
+      let nh = 0;
+      for (let i = 0; i < boxes.length && nh < 8; i++) {
+        const b = boxes[i];
+        if (!b.obj.active) continue;
+        if (b.round) {
+          const ox = cx - b.cx;
+          const oy = cy - b.cy;
+          const qa = dx * dx + dy * dy;
+          const qb = ox * dx + oy * dy;
+          const disc = qb * qb - qa * (ox * ox + oy * oy - b.r * b.r);
+          if (disc <= 0) continue;
+          const sq = Math.sqrt(disc);
+          const te = (-qb - sq) / qa;
+          if (te < 2 || te >= t) continue;
+          let j = nh++;
+          while (j > 0 && hitT[j - 1] < te) {
+            hitT[j] = hitT[j - 1];
+            hitL[j] = hitL[j - 1];
+            hitI[j] = hitI[j - 1];
+            hitF[j] = hitF[j - 1];
+            j--;
+          }
+          hitT[j] = te;
+          hitL[j] = (-qb + sq) / qa;
+          hitI[j] = i;
+          hitF[j] = 4;
+          continue;
+        }
+        let t1 = -1e9;
+        let t2 = 1e9;
+        let t3 = -1e9;
+        let t4 = 1e9;
+        if (Math.abs(dx) < 1e-6) {
+          if (cx < b.x0 || cx > b.x1) continue;
+        } else {
+          t1 = (b.x0 - cx) / dx;
+          t2 = (b.x1 - cx) / dx;
+          if (t1 > t2) {
+            const q = t1;
+            t1 = t2;
+            t2 = q;
+          }
+        }
+        if (Math.abs(dy) < 1e-6) {
+          if (cy < b.y0 || cy > b.y1) continue;
+        } else {
+          t3 = (b.y0 - cy) / dy;
+          t4 = (b.y1 - cy) / dy;
+          if (t3 > t4) {
+            const q = t3;
+            t3 = t4;
+            t4 = q;
+          }
+        }
+        const te = t1 > t3 ? t1 : t3;
+        const tl = t2 < t4 ? t2 : t4;
+        if (tl < te || te < 2 || te >= t) continue;
+        // (which face: 0 its far side, 1 its right, 2 its near side, 3 its left, as the 2D room sees it)
+        const face = t1 > t3 ? (dx > 0 ? 3 : 1) : dy > 0 ? 0 : 2;
+        let j = nh++;
+        while (j > 0 && hitT[j - 1] < te) {
+          hitT[j] = hitT[j - 1];
+          hitL[j] = hitL[j - 1];
+          hitI[j] = hitI[j - 1];
+          hitF[j] = hitF[j - 1];
+          j--;
+        }
+        hitT[j] = te;
+        hitL[j] = tl;
+        hitI[j] = i;
+        hitF[j] = face;
+      }
+      for (let q = 0; q < nh; q++) {
+        const b = boxes[hitI[q]];
+        const pic = b.pic ?? (b.spr ? this.pixels(b.spr.frame) : null);
+        if (!pic) continue;
+        const te = hitT[q];
+        const face = hitF[q];
+        const low = b.h < EYE - 2;
+        const btop = hy - ((b.h - EYE) * F) / te;
+        const bbot = hy + (EYE * F) / te;
+        const by0 = Math.max(0, Math.ceil(btop));
+        const by1 = Math.min(VH, Math.ceil(bbot));
+        const bspan = bbot - btop;
+        let col: number;
+        let bm = open ? shadeOut(te) : (shade(te) * light[Phaser.Math.Clamp((cy + dy * te) >> 1, 0, chh - 1) * cw + Phaser.Math.Clamp((cx + dx * te) >> 1, 0, cw - 1)]) >> 7;
+        if (flash > 0 && te < 420) bm += (flash * 110 * (1 - te / 420)) | 0;
+        if (face === 4) {
+          // round: the picture wraps it, and it darkens as it turns away
+          const nx = (cx + dx * te - b.cx) / b.r;
+          const ny = (cy + dy * te - b.cy) / b.r;
+          const vl = Math.hypot(cx - b.cx, cy - b.cy) || 1;
+          const vx = (cx - b.cx) / vl;
+          const vy = (cy - b.cy) / vl;
+          col = ((0.5 + 0.5 * (nx * vy - ny * vx)) * pic.w) | 0;
+          bm = (bm * (120 + ((136 * Math.max(0, nx * vx + ny * vy)) | 0))) >> 8;
+        } else if (face === 0 || face === 2) {
+          let f = (cx + dx * te - b.x0) / (b.x1 - b.x0);
+          if (face === 0) f = 1 - f;
+          if (b.spr?.flipX) f = 1 - f;
+          col = (f * pic.w) | 0;
+        } else if (b.cube) {
+          // a cube: the same face on its sides, a shade darker
+          let f = (cy + dy * te - b.y0) / (b.y1 - b.y0);
+          if (face === 3) f = 1 - f;
+          col = (f * pic.w) | 0;
+          bm = (bm * (open ? 150 : 185)) >> 8;
+        } else {
+          // a side: the edge of the picture, in shadow
+          const f = (cy + dy * te - b.y0) / (b.y1 - b.y0);
+          col = face === 1 ? pic.w - 1 - ((f * pic.w * 0.08) | 0) : (f * pic.w * 0.08) | 0;
+          bm = (bm * 170) >> 8;
+        }
+        if (bm > 256) bm = 256;
+        if (col < 0) col = 0;
+        else if (col >= pic.w) col = pic.w - 1;
+        let solid = 0;
+        for (let y = by0; y < by1; y++) {
+          const row = (((y + 0.5 - btop) / bspan) * pic.h) | 0;
+          const c = pic.d[(row < pic.h ? row : pic.h - 1) * pic.w + col];
+          if (c >>> 24 < 128) continue;
+          buf[y * VW + x] = lit(c, bm);
+          solid++;
+        }
+        if (low) {
+          // its top, from its far edge to its near one
+          const ft = Math.max(0, Math.ceil(hy + ((EYE - b.h) * F) / hitL[q]));
+          let tm = (shade(te) * 300) >> 8;
+          if (tm > 256) tm = 256;
+          const tc = lit(b.top, tm);
+          for (let y = ft; y < by0; y++) buf[y * VW + x] = tc;
+          if (te < lowZ[x]) {
+            lowZ[x] = te;
+            lowTop[x] = ft;
+          }
+        } else if (solid > (by1 - by0) * 0.5 && te < zbuf[x]) zbuf[x] = te;
       }
     }
     this.lx.putImageData(this.frame, 0, 0);
@@ -554,41 +1163,22 @@ export class FirstPerson {
     g.imageSmoothingEnabled = false;
     g.drawImage(this.lo, 0, 0, VW, VH, Math.round(shX), 0, SW, SH);
     this.things(g, hy * 2, fx, fy, rx, ry, now);
-    this.hand(g);
+    if (!this.world.unarmed) this.hand.draw(g, this.bob);
     this.overlay(g, now, fx, fy, rx, ry);
   }
 
-  /** The lad's hand and blaster: sways as you walk, kicks and flashes when you fire. */
-  private hand(g: CanvasRenderingContext2D) {
-    const sc = this.sc;
-    if (!sc.textures.exists(HAND)) return;
-    const src = sc.textures.get(HAND).getSourceImage() as HTMLImageElement;
-    if (!src || !src.width) return;
-    const z = 2.4;
-    const W = src.width * z;
-    const H = src.height * z;
-    const kick = this.kick;
-    const x = SW - W - 96 + Math.cos(this.bob * 0.5) * 9 + kick * 10;
-    const y = SH - H + 46 + Math.abs(Math.sin(this.bob * 0.5)) * 9 + kick * 16;
-    if (kick > 0.45) {
-      // a flash at the muzzle
-      const mx = x + W * 0.13;
-      const my = y + H * 0.12;
-      const r = 26 + kick * 34;
-      const gr = g.createRadialGradient(mx, my, 2, mx, my, r);
-      gr.addColorStop(0, "rgba(240,255,170,0.95)");
-      gr.addColorStop(0.4, "rgba(150,230,60,0.55)");
-      gr.addColorStop(1, "rgba(90,200,40,0)");
-      g.globalCompositeOperation = "lighter";
-      g.fillStyle = gr;
-      g.fillRect(mx - r, my - r, r * 2, r * 2);
-      g.globalCompositeOperation = "source-over";
-    }
-    g.imageSmoothingEnabled = false;
-    g.drawImage(src, Math.round(x), Math.round(y), Math.round(W), Math.round(H));
-  }
-
   // ------------------------------------------------------------------ the things in the room
+
+  private look(e: Foe): FoeLook | null {
+    const key = e.texture.key;
+    let l = this.looks.get(key);
+    if (l === undefined) {
+      l = fpFoeArt(this.sc, key);
+      // (null while its pictures are on their way: ask again next time)
+      if (l !== null || !fpFoeArt.pending(key)) this.looks.set(key, l);
+    }
+    return l ?? null;
+  }
 
   private things(g: CanvasRenderingContext2D, hy: number, fx: number, fy: number, rx: number, ry: number, now: number) {
     const sc = this.sc;
@@ -600,15 +1190,18 @@ export class FirstPerson {
     const foes = new Set<Obj>(this.world.enemies() as unknown as Obj[]);
     const shots = new Set<Obj>(this.world.shots().map((s) => s.spr as unknown as Obj));
     const picks = new Set<Obj>(this.world.pickups().map((s) => s.spr as unknown as Obj));
-    const add = (o: Obj, wx: number, wy: number, kind: Item["kind"], shadow: boolean, foe: Foe | null) => {
+    const boxed = this.boxed;
+    const add = (o: Obj | null, wx: number, wy: number, kind: Item["kind"], shadow: boolean, foe: Foe | null, bit = -1) => {
       const dx = wx - cx;
       const dy = wy - cy;
       const t = dx * fx + dy * fy;
-      if (t < NEAR) return;
-      items.push({ o, t, s: dx * rx + dy * ry, kind, shadow, foe });
+      if (t < (kind === 4 ? 6 : NEAR)) return;
+      items.push({ o, t, s: dx * rx + dy * ry, kind, shadow, foe, bit });
     };
+    const promptObj = (this.world.prompt?.() ?? null) as unknown as Obj | null;
+    const skip = this.world.skip;
     const one = (o: Obj & { texture?: { key: string }; originY?: number }, box: Obj | null) => {
-      if (!o.visible || o.alpha < 0.02 || o === me || o === (this.img as unknown as Obj)) return;
+      if (!o.visible || o.alpha < 0.02 || o === me || o === (this.img as unknown as Obj) || skip?.(o)) return;
       if (box) {
         // a boxed-up prop (a barrel, a crate): its picture stands where the box is, its label floats over it
         if (o.type === "Text") add(o, box.x, box.y, 2, false, null);
@@ -618,61 +1211,123 @@ export class FirstPerson {
       const x = o.x;
       const y = o.y;
       if (o.type === "Text") {
-        if (o.depth >= STANDING) add(o, x, y + 34, 2, false, null);
+        if (o.depth >= this.standing && o !== promptObj) add(o, x, y + 34, 2, false, null);
         return;
       }
-      if (o.depth < STANDING || o.depth >= 862) return;
+      if (o.depth < this.standing || o.depth >= this.topmost || boxed.has(o)) return;
       if (o.type === "Sprite" || o.type === "Image") {
-        if (!o.texture || o.texture.key === "fp:view" || (o.depth < 30 && FLAT.test(o.texture.key))) return;
+        if (!o.texture || o.texture.key === "fp:view" || FLAT_ANY.test(o.texture.key) || (o.depth < 30 && FLAT.test(o.texture.key))) return;
         if (shots.has(o)) add(o, x, y, 1, false, null);
         else if (foes.has(o)) add(o, x, y, 0, true, o as unknown as Foe);
         else if (picks.has(o)) add(o, x, y, 0, true, null);
-        else if (o.depth >= 600) add(o, x, y, 1, false, null);
+        // (in a room, anything drawn that high up is an effect in the air; in town, depth is just how far south it is)
+        else if (o.depth >= 600 && !this.open) add(o, x, y, 1, false, null);
         // (things drawn from their base in the 2D room stand a little further up it than a body's middle would)
-        else add(o, x, (o.originY ?? 0.5) >= 0.8 ? y - 20 : y, 0, false, null);
+        else add(o, x, (o.originY ?? 0.5) >= 0.8 ? y - 20 : y, 0, this.open && o.texture.key.startsWith("spr_"), null);
       }
     };
     for (const o of sc.children.list as Obj[]) {
       if (o.scrollFactorX !== 1) continue;
       if (o.type === "Container") {
-        if (!o.visible || o.depth < STANDING || o.depth >= 862) continue;
+        if (!o.visible || o.depth < this.standing || o.depth >= this.topmost || boxed.has(o)) continue;
         for (const ch of (o as unknown as Phaser.GameObjects.Container).list as Obj[]) one(ch, o);
       } else one(o, null);
     }
+    const bits = this.gore.bits;
+    for (let i = 0; i < bits.length; i++) add(null, bits[i].x, bits[i].y, 4, false, null, i);
     items.sort((a, b) => b.t - a.t);
+    const zbuf = this.zbuf;
     for (const it of items) {
-      const k = F2 / it.t;
-      const sx = SW / 2 + it.s * k;
-      const o = it.o as unknown as Spr;
-      if (it.kind === 2) {
-        this.text(g, it.o as unknown as Phaser.GameObjects.Text, sx, hy, k);
-        continue;
-      }
-      if (it.kind === 3) {
-        const sh = it.o as unknown as Phaser.GameObjects.Rectangle;
-        if (!sh.isFilled) continue;
-        const sw2 = Math.max(2, sh.displayWidth * k);
-        const sh2 = Math.max(2, sh.displayHeight * k);
-        g.globalAlpha = Math.min(1, sh.fillAlpha * sh.alpha);
-        g.fillStyle = css(sh.fillColor);
-        g.fillRect(sx - sw2 / 2, hy + (EYE - 24) * k - sh2 / 2, sw2, sh2);
+      const sx = SW / 2 + (it.s * F2) / it.t;
+      const k = it.foe && it.t < SPACE ? F2 / (SPACE - (SPACE - it.t) * 0.4) : F2 / it.t;
+      if (it.kind === 4) {
+        const b = bits[it.bit];
+        const col = (sx / 2) | 0;
+        if (col < 0 || col >= VW || zbuf[col] < it.t) continue;
+        const r = Math.max(1.5, b.r * k);
+        const y = hy + (EYE - b.z) * k;
+        g.globalAlpha = Math.min(1, b.life / 300);
+        g.fillStyle = b.col;
+        if (b.kind === 0) {
+          g.beginPath();
+          g.ellipse(sx, y, r, r * 1.25, 0, 0, Math.PI * 2);
+          g.fill();
+        } else {
+          // a chunk: a lump with a dark underside and a wet highlight, turning as it flies
+          g.save();
+          g.translate(sx, y);
+          g.rotate(b.spin);
+          g.fillRect(-r, -r * 0.7, r * 2, r * 1.4);
+          g.fillStyle = "rgba(0,0,0,0.45)";
+          g.fillRect(-r, r * 0.2, r * 2, r * 0.5);
+          g.fillStyle = b.kind === 2 ? "rgba(255,255,255,0.5)" : "rgba(255,120,120,0.55)";
+          g.fillRect(-r * 0.5, -r * 0.6, r * 0.7, r * 0.3);
+          g.restore();
+        }
         g.globalAlpha = 1;
         continue;
       }
-      const fr = o.frame;
-      const src = fr?.source?.image as (CanvasImageSource & { width?: number }) | undefined;
-      if (!fr || !src || !(src instanceof HTMLImageElement || src instanceof HTMLCanvasElement)) continue;
+      const o = it.o as unknown as Spr;
+      if (it.kind === 2) {
+        if (this.open) {
+          // outdoors: only the signs near you, and not through a building
+          const col = Phaser.Math.Clamp((sx / 2) | 0, 0, VW - 1);
+          if (it.t > 560 || zbuf[col] < it.t - 90) continue;
+        }
+        this.text(g, it.o as unknown as Phaser.GameObjects.Text, sx, hy, k);
+        continue;
+      }
+      // an enemy with first-person pictures of its own shows those; everything else, its picture from the 2D room
+      const look = it.foe && !it.foe.dead ? this.look(it.foe) : null;
+      let fr = o.frame;
       const W = Math.abs(o.displayWidth) * k;
       const H = Math.abs(o.displayHeight) * k;
+      let flip = o.flipX;
+      // turned away from you: its side or its back, bobbing as it goes
+      let turned = false;
+      if (look && it.foe) {
+        const side = look.side(it.foe, this.px, this.py);
+        if (side >= 0) {
+          turned = true;
+          fr = sc.textures.getFrame(look.key, side) ?? fr;
+          flip = false;
+        }
+      }
+      const src = fr?.source?.image as (CanvasImageSource & { width?: number }) | undefined;
+      let sxr = fr ? fr.cutX : 0;
+      let syr = fr ? fr.cutY : 0;
+      let sw = fr ? fr.cutWidth : 0;
+      let sh = fr ? fr.cutHeight : 0;
+      if (!fr || !src || !(src instanceof HTMLImageElement || src instanceof HTMLCanvasElement)) continue;
       if (W < 1 || H < 1) continue;
       const cxs = sx + (0.5 - o.originX) * W;
       if (cxs + W < 0 || cxs - W > SW) continue;
+      // hidden behind a wall-high prop? Draw only the columns in front of it
+      const c0 = Math.max(0, ((cxs - W / 2) / 2) | 0);
+      const c1 = Math.min(VW - 1, ((cxs + W / 2) / 2) | 0);
+      let vis = 0;
+      let part = 0;
+      const lowZ = this.lowZ;
+      const lowTop = this.lowTop;
+      for (let c = c0; c <= c1; c++)
+        if (zbuf[c] >= it.t) {
+          vis++;
+          if (lowZ[c] < it.t - 4) part++;
+        }
+      if (c1 >= c0 && !vis) continue;
+      const clipped = c1 >= c0 && (vis < c1 - c0 + 1 || part > 0);
       // where the frame's top edge sits: standing things on the floor, floating things at chest height
       let top: number;
       const crop = o.isCropped ? o._crop : undefined;
       if (it.kind === 1) top = hy + (EYE - 26) * k - H / 2;
-      else if (crop) top = hy + EYE * k - ((crop.ch / fr.cutHeight) * H) / 2 - (o.originY * H);
-      else top = hy + EYE * k - H;
+      else if (crop) {
+        // a severed piece: it goes up and comes down as it flies
+        let t0 = this.flying.get(o);
+        if (t0 === undefined) this.flying.set(o, (t0 = now));
+        const tau = (now - t0) / 1000;
+        const lift = Math.max(0, 150 * tau - 260 * tau * tau);
+        top = hy + (EYE - lift) * k - ((crop.ch / fr.cutHeight) * H) / 2 - o.originY * H;
+      } else top = hy + EYE * k - H - (turned ? Math.abs(Math.sin(now / 95 + it.foe!.x * 0.05)) * 2.2 * k : 0);
       if (it.shadow) {
         const r = Math.max(3, W * 0.3);
         g.fillStyle = "rgba(0,0,0,0.38)";
@@ -680,10 +1335,6 @@ export class FirstPerson {
         g.ellipse(cxs, hy + EYE * k, r, Math.max(1.5, (r * EYE) / it.t), 0, 0, Math.PI * 2);
         g.fill();
       }
-      let sxr = fr.cutX;
-      let syr = fr.cutY;
-      let sw = fr.cutWidth;
-      let sh = fr.cutHeight;
       let dx = -W / 2;
       let dy = -H / 2;
       let dw = W;
@@ -700,33 +1351,71 @@ export class FirstPerson {
       }
       if (sw < 1 || sh < 1) continue;
       let pic: CanvasImageSource = src;
-      if (o.isTinted) {
+      let from: CanvasImageSource = src;
+      // seen close up, a small picture gets its edges rounded off
+      if (it.kind === 0 && dw / sw > 2.6) {
+        const sm = this.smoothed(fr);
+        if (sm) {
+          pic = from = sm;
+          sxr = (sxr - fr.cutX) * 4;
+          syr = (syr - fr.cutY) * 4;
+          sw *= 4;
+          sh *= 4;
+        }
+      }
+      // standing things take the light of where they stand
+      let dim = 256;
+      if (it.kind === 0 && !this.open) {
+        const li = this.light[Phaser.Math.Clamp(o.y >> 1, 0, this.ch - 1) * this.cw + Phaser.Math.Clamp(o.x >> 1, 0, this.cw - 1)];
+        dim = Math.min(256, ((shade(it.t) * li) >> 7) + ((this.hand.light() * 90 * Math.max(0, 1 - it.t / 420)) | 0));
+      }
+      if (o.isTinted || dim < 232) {
         // a tint: redraw the frame through a scrap canvas (a flash fills it, a colour multiplies it)
         const sc2 = this.scratch;
         const x2 = this.scx;
         if (sc2.width < sw) sc2.width = Math.ceil(sw);
         if (sc2.height < sh) sc2.height = Math.ceil(sh);
         x2.globalCompositeOperation = "copy";
-        x2.drawImage(src, sxr, syr, sw, sh, 0, 0, sw, sh);
-        x2.globalCompositeOperation = o.tintFill ? "source-in" : "multiply";
-        x2.fillStyle = css(o.tintTopLeft);
+        x2.drawImage(from, sxr, syr, sw, sh, 0, 0, sw, sh);
+        const fill = o.isTinted && !!o.tintFill;
+        x2.globalCompositeOperation = fill ? "source-in" : "multiply";
+        const tc = o.isTinted ? o.tintTopLeft : 0xffffff;
+        x2.fillStyle = fill || dim >= 256 ? css(tc) : `rgb(${(((tc >> 16) & 255) * dim) >> 8},${(((tc >> 8) & 255) * dim) >> 8},${((tc & 255) * dim) >> 8})`;
         x2.fillRect(0, 0, sw, sh);
-        if (!o.tintFill) {
+        if (!fill) {
           x2.globalCompositeOperation = "destination-in";
-          x2.drawImage(src, sxr, syr, sw, sh, 0, 0, sw, sh);
+          x2.drawImage(from, sxr, syr, sw, sh, 0, 0, sw, sh);
         }
         pic = sc2;
         sxr = 0;
         syr = 0;
       }
       g.save();
+      if (clipped) {
+        g.beginPath();
+        // (runs of columns that show down to the same row: all the way, or to the top of a crate in front)
+        let run = -1;
+        let runH = 0;
+        for (let c = c0; c <= c1 + 1; c++) {
+          const hh = c <= c1 && zbuf[c] >= it.t ? (lowZ[c] < it.t - 4 ? lowTop[c] * 2 : SH) : -1;
+          if (run >= 0 && hh !== runH) {
+            if (runH > 0) g.rect(run * 2, 0, (c - run) * 2, runH);
+            run = -1;
+          }
+          if (hh >= 0 && run < 0) {
+            run = c;
+            runH = hh;
+          }
+        }
+        g.clip();
+      }
       g.translate(cxs, top + H / 2);
-      if (it.kind === 0 && o.rotation) g.rotate(o.rotation);
-      if (o.flipX) g.scale(-1, 1);
+      if (it.kind === 0 && o.rotation && !turned) g.rotate(o.rotation);
+      if (flip) g.scale(-1, 1);
       // (anything but an enemy thins out as it gets right in your face: effects at your feet, whoever's following you)
       // (and a burst going off at your feet would fill the screen: effects thin out sooner still; shots don't)
-      const isShot = it.kind === 1 && shots.has(it.o);
-      g.globalAlpha = Math.min(1, o.alpha) * (it.foe ? 1 : it.kind === 1 && !isShot ? Phaser.Math.Clamp((it.t - 50) / 170, 0, 1) : Phaser.Math.Clamp((it.t - NEAR) / 60, 0, 1));
+      const isShot = it.kind === 1 && shots.has(it.o as Obj);
+      g.globalAlpha = (this.open && it.kind === 0 && o.alpha > 0.3 ? 1 : Math.min(1, o.alpha)) * (it.foe ? 1 : this.open && it.kind === 0 ? Phaser.Math.Clamp((it.t - NEAR) / 16, 0, 1) : it.kind === 1 && !isShot ? Phaser.Math.Clamp((it.t - 50) / 170, 0, 1) : Phaser.Math.Clamp((it.t - NEAR) / 60, 0, 1));
       if (o.blendMode === Phaser.BlendModes.ADD) g.globalCompositeOperation = "lighter";
       try {
         g.drawImage(pic, sxr, syr, sw, sh, dx, dy, dw, dh);
@@ -743,7 +1432,6 @@ export class FirstPerson {
         g.fillRect(cxs - bw / 2, top - 8, (bw * Math.max(0, foe.hp)) / foe.maxHp, 4);
       }
     }
-    void now;
   }
 
   private text(g: CanvasRenderingContext2D, t: Phaser.GameObjects.Text, sx: number, hy: number, k: number) {
@@ -766,6 +1454,8 @@ export class FirstPerson {
   // ------------------------------------------------------------------ over the top
 
   private overlay(g: CanvasRenderingContext2D, now: number, fx: number, fy: number, rx: number, ry: number) {
+    // blood on your face, and the red of being hit
+    this.gore.lens(g, SW, SH);
     // enemies you can't see: a red mark on the side they're on
     let nl = 0;
     let nr = 0;
@@ -798,10 +1488,15 @@ export class FirstPerson {
     };
     if (nl > 0) mark(true, nl);
     if (nr > 0) mark(false, nr);
-    // crosshair (the drawn mouse cursor is hidden in here)
+    if (this.world.unarmed) {
+      this.wayfinding(g, now);
+      return this.fades(g);
+    }
+    // crosshair (the drawn mouse cursor is hidden in here); it opens when you fire and crosses when you hit
+    const kick = this.hand.kick;
     const kx = SW / 2;
-    const ky = SH / 2 - this.kick * 5;
-    const gap = 5 + this.kick * 5;
+    const ky = SH / 2;
+    const gap = 5 + kick * 6;
     g.lineCap = "round";
     for (const [col, lw] of [
       ["#000", 5],
@@ -822,7 +1517,69 @@ export class FirstPerson {
     }
     g.fillStyle = "#fff";
     g.fillRect(kx - 1, ky - 1, 2, 2);
-    // the room camera's flashes and fades, which this view would otherwise cover
+    const hit = this.gore.hitMark;
+    if (hit > 0) {
+      g.globalAlpha = Math.min(1, hit * 1.4);
+      g.strokeStyle = "#ff3b3b";
+      g.lineWidth = 3;
+      g.beginPath();
+      for (const [ax, ay] of [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ]) {
+        g.moveTo(kx + ax * 9, ky + ay * 9);
+        g.lineTo(kx + ax * 17, ky + ay * 17);
+      }
+      g.stroke();
+      g.globalAlpha = 1;
+    }
+    this.fades(g);
+  }
+
+  /** Unarmed (the town): a dot to look along, the prompt for whatever you're next to, and which way to go. */
+  private wayfinding(g: CanvasRenderingContext2D, now: number) {
+    g.fillStyle = "rgba(0,0,0,0.6)";
+    g.fillRect(SW / 2 - 2, SH / 2 - 2, 4, 4);
+    g.fillStyle = "#ffd23f";
+    g.fillRect(SW / 2 - 1, SH / 2 - 1, 2, 2);
+    const pr = this.world.prompt?.();
+    if (pr && pr.visible && pr.canvas && pr.canvas.width > 2) {
+      const W = pr.displayWidth * 1.35;
+      const H = pr.displayHeight * 1.35;
+      g.imageSmoothingEnabled = true;
+      try {
+        g.drawImage(pr.canvas, SW / 2 - W / 2, SH - 118 - H / 2, W, H);
+      } catch {
+        /* nothing */
+      }
+      g.imageSmoothingEnabled = false;
+    }
+    const way = this.world.guide?.();
+    if (way !== null && way !== undefined) {
+      // an arrow at the top: straight up is dead ahead, and it swings to the side the objective is on
+      const rel = Phaser.Math.Angle.Wrap(way - this.yaw);
+      g.save();
+      g.translate(SW / 2 + Phaser.Math.Clamp(rel / 0.66, -1, 1) * 300, 84 + Math.sin(now / 240) * 2);
+      g.rotate(Phaser.Math.Clamp(rel, -2.6, 2.6));
+      g.beginPath();
+      g.moveTo(0, -17);
+      g.lineTo(12, 10);
+      g.lineTo(0, 4);
+      g.lineTo(-12, 10);
+      g.closePath();
+      g.lineWidth = 4;
+      g.strokeStyle = "#000";
+      g.stroke();
+      g.fillStyle = "#ffd23f";
+      g.fill();
+      g.restore();
+    }
+  }
+
+  /** The scene camera's flashes and fades, which this view would otherwise cover; and the how-to line at first. */
+  private fades(g: CanvasRenderingContext2D) {
     const main = this.sc.cameras.main as unknown as {
       flashEffect: { isRunning: boolean; red: number; green: number; blue: number; _alpha?: number; alpha: number };
       fadeEffect: { isRunning: boolean; isComplete: boolean; red: number; green: number; blue: number; alpha: number };
@@ -844,7 +1601,7 @@ export class FirstPerson {
       g.lineWidth = 4;
       g.strokeStyle = "#000";
       g.fillStyle = "#fde68a";
-      const msg = `FIRST PERSON (test)  ·  mouse or ←/→ turns  ·  W A S D moves  ·  ${FP_KEY} for top-down`;
+      const msg = `FIRST PERSON  ·  mouse looks (or ←/→ turn)  ·  W A S D moves  ·  ${FP_KEY} for top-down`;
       g.strokeText(msg, SW / 2, 104);
       g.fillText(msg, SW / 2, 104);
       g.globalAlpha = 1;
@@ -858,8 +1615,47 @@ function shade(d: number): number {
   return v >= 1 ? 256 : v <= 0.34 ? 87 : (v * 256) | 0;
 }
 
+/** ...and outdoors, where it only falls off a little, a long way away. */
+function shadeOut(d: number): number {
+  const v = 1.04 - d / 2300;
+  return v >= 1 ? 256 : v <= 0.5 ? 128 : (v * 256) | 0;
+}
+
 /** A picture pixel (ABGR) at a brightness. */
 function lit(c: number, m: number): number {
   if (m >= 256) return c | 0xff000000;
   return (0xff000000 | ((((c >> 16) & 255) * m) >> 8 << 16) | ((((c >> 8) & 255) * m) >> 8 << 8) | (((c & 255) * m) >> 8)) >>> 0;
+}
+
+/** A pixel with blood on it (how much, 0..255). */
+function bloody(c: number, a: number): number {
+  const r = c & 255;
+  const g = (c >> 8) & 255;
+  const b = (c >> 16) & 255;
+  return (0xff000000 | ((b + (((12 - b) * a) >> 8)) << 16) | ((g + (((8 - g) * a) >> 8)) << 8) | (r + (((128 - r) * a) >> 8))) >>> 0;
+}
+
+/** A picture at twice the size, its staircase edges rounded (EPX). */
+function epx(p: Pix): Pix {
+  const { w, h, d } = p;
+  const o = new Uint32Array(w * h * 4);
+  const at = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+    const c = d[y * w + x];
+    return c >>> 24 < 128 ? 0 : c;
+  };
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const P = at(x, y);
+      const A = at(x, y - 1);
+      const B = at(x + 1, y);
+      const C = at(x - 1, y);
+      const D = at(x, y + 1);
+      const i = y * 2 * (w * 2) + x * 2;
+      o[i] = C === A && C !== D && A !== B ? A : P;
+      o[i + 1] = A === B && A !== C && B !== D ? B : P;
+      o[i + w * 2] = D === C && D !== B && C !== A ? C : P;
+      o[i + w * 2 + 1] = B === D && B !== A && D !== C ? D : P;
+    }
+  return { w: w * 2, h: h * 2, d: o };
 }

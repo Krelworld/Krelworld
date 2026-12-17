@@ -259,7 +259,7 @@ export class KreddleScene extends Phaser.Scene {
     if (o.isTinted) r.setTint(o.tintTopLeft);
     // (bright at the feet, gone by the far end)
     r.setAlpha(0, 0, strength, strength);
-    if (!calm()) this.tweens.add({ targets: r, scaleX: o.scaleX * 1.012, x: o.x + 1, yoyo: true, repeat: -1, duration: 1700 + Math.random() * 900, ease: "Sine.inOut" });
+    if (!calm()) this.tweens.add({ targets: r, scaleX: o.scaleX * 1.012, x: o.x + 1, yoyo: true, repeat: -1, duration: 1700 + ((o.x * 37) % 900), ease: "Sine.inOut" });
     return r;
   }
 

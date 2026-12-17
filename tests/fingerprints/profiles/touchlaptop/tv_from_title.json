@@ -16,23 +16,41 @@
   {
    "key": "TV",
    "status": "RUNNING",
-   "count": {"top":16,"all":35,"hidden":2,"interactive":5},
+   "count": {"top":16,"all":52,"hidden":2,"interactive":5},
    "cam": {"x":0,"y":0,"w":960,"h":540,"scrollX":0,"scrollY":0,"zoom":[1,1],"bg":"0,0,0,0","roundPixels":true},
    "input": {"enabled":true,"topOnly":true,"listeners":{"wheel":1},"keyboard":{"enabled":true,"keys":[],"listeners":{}}},
-   "timers": 2,
-   "tweens": 0,
+   "timers": 5,
+   "tweens": 10,
    "physics": {"bodies":0,"statics":0,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[0,0,960,540]},
    "objs": [
     {"t":"Rectangle","x":0,"y":0,"w":960,"h":540,"o":[0,0],"fill":"#000000 1"},
     {"t":"Container","x":0,"y":0,"w":0,"h":0,"mask":true,"n":0},
     {"t":"Container","x":0,"y":0,"w":0,"h":0,"n":0},
-    {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":4,"mask":true,"n":3,"kids":[
-     {"t":"Rectangle","x":200,"y":50,"w":560,"h":420,"o":[0,0],"fill":"#000000 1"},
-     {"t":"Text","x":480,"y":260,"w":315,"h":24,"text":"Z E R O   Y E A R S   O L D","font":"Krel Bold 21px","asked":"ui 26px bold","color":"#ffffff"},
-     {"t":"Text","x":746,"y":456,"w":38,"h":12,"o":[1,1],"text":"BBK ONE","font":"Krel Regular 10px","asked":"ui 11px","color":"#777777"}
+    {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":4,"mask":true,"n":2,"kids":[
+     {"t":"Container","x":0,"y":0,"w":0,"h":0,"n":1,"kids":[{"t":"Rectangle","x":200,"y":50,"w":560,"h":420,"o":[0,0],"fill":"#000000 1"}]},
+     {"t":"Container","x":0,"y":0,"w":0,"h":0,"n":0}
     ]},
     {"t":"Zone","x":200,"y":50,"w":560,"h":420,"o":[0,0],"d":5,"hit":{"shape":"rect","x":0,"y":0,"w":560,"h":420}},
-    {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":5,"mask":true,"n":0},
+    {"t":"Container","x":0,"y":0,"w":0,"h":0,"d":6,"mask":true,"n":1,"kids":[
+     {"t":"Container","x":0,"y":0,"w":0,"h":0,"n":16,"kids":[
+      {"t":"Graphics","x":0,"y":0,"gfx":{"n":21,"h":"a327caa3"}},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":0.49,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":1.118,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":1.747,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":2.375,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":3.003,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":-2.652,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":-2.023,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":-1.395,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":-0.767,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Triangle","x":480,"y":260,"w":52,"h":420,"o":[0,0],"rot":-0.138,"blend":1,"fill":"#ffffff 0.05"},
+      {"t":"Graphics","x":480,"y":230,"gfx":{"n":1138,"h":"cfc6e1d8"}},
+      {"t":"Rectangle","x":480,"y":306,"w":784,"h":30,"rot":-0.105,"fill":"#c8102e 1"},
+      {"t":"Text","x":480,"y":304,"w":308,"h":40,"text":"KRUNCHE NEWS","font":"Krel Bold 33px","asked":"ui 40px bold","color":"#ffffff","stroke":"#000000 4"},
+      {"t":"Rectangle","x":820,"y":304,"w":40,"h":120,"rot":0.349,"blend":1,"fill":"#ffffff 0.55"},
+      {"t":"Text","x":480,"y":352,"w":169,"h":15,"text":"LIVE · KRELWORLD · ALWAYS","font":"Krel Regular 13px","asked":"ui 14px bold","color":"#fde68a"}
+     ]}
+    ]},
     {"t":"Image","x":0,"y":0,"w":960,"h":544,"o":[0,0],"s":[2,2],"d":40,"tex":"tv_set_frame:__BASE"},
     {"t":"Text","x":480,"y":260,"w":0,"h":24,"d":60,"text":"","font":"Krel Bold 21px","asked":"ui 26px bold","color":"#ffffff","align":"center","wrap":500,"shadow":"3,3 #000 0"},
     {"t":"Graphics","x":0,"y":0,"d":100,"gfx":{"n":710,"h":"9b5aa473"}},
@@ -60,7 +78,7 @@
      {"t":"Text","x":0,"y":14,"w":71,"h":15,"text":"SWITCH OFF","font":"Krel Regular 13px","asked":"ui 14px bold","color":"#ffffff"},
      {"t":"Text","x":0,"y":33,"w":17,"h":12,"text":"Esc","font":"Krel Regular 10px","asked":"ui 10px","color":"#a8a29e"}
     ]},
-    {"t":"Graphics","x":0,"y":0,"d":101,"gfx":{"n":203,"h":"1b005f33"}}
+    {"t":"Graphics","x":0,"y":0,"d":101,"gfx":{"n":203,"h":"ad1dc1fd"}}
    ]
   }
  ],
@@ -294,7 +312,7 @@
    "krelworld.meta": {
     "archiveUnlocked": [],
     "completedWith": [],
-    "heardMusic": ["title"],
+    "heardMusic": ["title","news"],
     "ngPlusUnlocked": false,
     "settings": {
      "autoAim": true,
@@ -315,7 +333,7 @@
    "krelworld.slots.v1": 1
   }
  },
- "audio": {"contexts":2,"elements":[" paused vol 0 rate 1"],"music":""},
+ "audio": {"contexts":2,"elements":[" paused vol 0 rate 1"],"music":"news"},
  "media": {
   "coarse": false,
   "fine": true,

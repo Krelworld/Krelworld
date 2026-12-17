@@ -102,14 +102,14 @@
   {
    "key": "Menu",
    "status": "RUNNING",
-   "count": {"top":1,"all":72,"hidden":0,"interactive":19},
+   "count": {"top":1,"all":80,"hidden":0,"interactive":21},
    "cam": {"x":0,"y":0,"w":960,"h":540,"scrollX":0,"scrollY":0,"zoom":[1,1],"bg":"0,0,0,0","roundPixels":true},
    "input": {"enabled":true,"topOnly":true,"listeners":{},"keyboard":{"enabled":true,"keys":[27],"listeners":{"keydown":1}}},
    "timers": 0,
    "tweens": 0,
    "physics": {"bodies":0,"statics":0,"gravity":[0,0],"fps":60,"timeScale":1,"paused":false,"bounds":[0,0,960,540]},
    "objs": [
-    {"t":"Container","x":0,"y":0,"w":0,"h":0,"n":35,"kids":[
+    {"t":"Container","x":0,"y":0,"w":0,"h":0,"n":39,"kids":[
      {"t":"Rectangle","x":0,"y":0,"w":960,"h":540,"o":[0,0],"fill":"#000000 0.7","hit":{"shape":"rect","x":0,"y":0,"w":960,"h":540}},
      {"t":"NineSlice","x":480,"y":270,"w":680,"h":460,"a":0.95,"tex":"ui_panel:__BASE"},
      {"t":"Text","x":480,"y":66,"w":141,"h":26,"text":"SETTINGS","font":"Krel Bold 23px","asked":"ui 28px bold","color":"#ffd23f","align":"center","shadow":"3,3 #000 0"},
@@ -191,6 +191,16 @@
       {"t":"NineSlice","x":0,"y":0,"w":40,"h":30,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":40,"h":30,"cursor":"pointer"}},
       {"t":"Text","x":0,"y":0,"w":9,"h":18,"text":"+","font":"Krel Regular 15px","asked":"ui 17px bold","color":"#ffffff","align":"center","wrap":28}
      ]},
+     {"t":"Text","x":200,"y":418,"w":144,"h":16,"o":[0,0.5],"text":"First person view (P)","font":"Krel Regular 14px","asked":"ui 16px","color":"#ffffff"},
+     {"t":"Text","x":620,"y":418,"w":24,"h":16,"text":"OFF","font":"Krel Regular 14px","asked":"ui 16px","color":"#ffd23f"},
+     {"t":"Container","x":545,"y":418,"w":40,"h":30,"n":2,"kids":[
+      {"t":"NineSlice","x":0,"y":0,"w":40,"h":30,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":40,"h":30,"cursor":"pointer"}},
+      {"t":"Text","x":0,"y":0,"w":9,"h":18,"text":"-","font":"Krel Regular 15px","asked":"ui 17px bold","color":"#ffffff","align":"center","wrap":28}
+     ]},
+     {"t":"Container","x":695,"y":418,"w":40,"h":30,"n":2,"kids":[
+      {"t":"NineSlice","x":0,"y":0,"w":40,"h":30,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":40,"h":30,"cursor":"pointer"}},
+      {"t":"Text","x":0,"y":0,"w":9,"h":18,"text":"+","font":"Krel Regular 15px","asked":"ui 17px bold","color":"#ffffff","align":"center","wrap":28}
+     ]},
      {"t":"Container","x":360,"y":478,"w":180,"h":40,"n":2,"kids":[
       {"t":"NineSlice","x":0,"y":0,"w":180,"h":40,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":180,"h":40,"cursor":"pointer"}},
       {"t":"Text","x":0,"y":0,"w":68,"h":18,"text":"CONTROLS","font":"Krel Regular 15px","asked":"ui 17px bold","color":"#ffffff","align":"center","wrap":168}
@@ -268,7 +278,7 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2608,
+  "textures": 2612,
   "anims": 45
  },
  "dom": {

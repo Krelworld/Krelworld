@@ -291,7 +291,8 @@ export class FpSide {
       if (this.pressed("A") || this.pressed("D") || this.pressed("LEFT") || this.pressed("RIGHT")) flip = true;
       const v = (this.keys.UP?.isDown ? 1 : 0) - (this.keys.DOWN?.isDown ? 1 : 0);
       this.pitch += v * 0.16 * dt;
-      if (this.pressed("C")) p.dropUntil = sc.time.now + 220;
+      // (on the room's own clock, which is what the platforms go by)
+      if (this.pressed("C")) p.dropUntil = ((sc as unknown as { now?: () => number }).now?.() ?? sc.time.now) + 220;
       const pad = sc.input.gamepad && sc.input.gamepad.total ? sc.input.gamepad.getPad(0) : null;
       if (pad && Math.abs(pad.rightStick.y) > 0.3) this.pitch -= pad.rightStick.y * 0.14 * dt;
       if (pad && Math.abs(pad.rightStick.x) > 0.75) {

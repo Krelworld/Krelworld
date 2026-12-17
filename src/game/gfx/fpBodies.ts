@@ -525,7 +525,12 @@ export class FpBodies {
     st.reelAt = now;
     st.reelFor = 300 + 260 * hard;
     st.reelSide = side || 1;
-    if (typeof e.stunUntil === "number") e.stunUntil = Math.max(e.stunUntil, now + st.reelFor * 0.85);
+    if (typeof e.stunUntil === "number") {
+      // (an enemy keeps its own time, the room's, which stops while the game's paused: `now` here is the scene's, and
+      // the two drift apart, so a stun set by the wrong one could last many seconds)
+      const clock = (e as unknown as { world?: { now?: () => number } }).world?.now?.() ?? now;
+      e.stunUntil = Math.max(e.stunUntil, clock + st.reelFor * 0.85);
+    }
     fpSound(["fp_grunt_1", "fp_grunt_2", "fp_grunt_3"][(this.rnd() * 3) | 0], 0.5, 0.9 + this.rnd() * 0.3, 120);
     this.onEvent?.("reel");
   }

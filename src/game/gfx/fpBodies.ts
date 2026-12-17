@@ -40,6 +40,9 @@ const OIL: [string, string, string] = ["#15181f", "#3b4456", "#8fa0bd"];
 const GLOW: [string, string, string] = ["#1c4fb8", "#3f8cff", "#bfe0ff"];
 const GEMS: [string, string, string] = ["#5b21b6", "#22d3ee", "#fde047"];
 
+const SWEET: [string, string, string] = ["#9d174d", "#ec4899", "#f9a8d4"];
+const MEAT: [string, string, string] = ["#5a2a0c", "#8a4a1c", "#c98a4a"];
+
 const person = (h: number): BodyDef => ({ h, head: 0.3, legs: 0.64, arm: 0.26, cuts: "hal", bone: true });
 
 /** Every enemy with a body, by its 2D picture name. */
@@ -50,6 +53,14 @@ export const BODIES: Record<string, BodyDef> = {
   en_dinner_lady: person(70),
   en_gravy_lobber: person(68),
   en_trinket: { ...person(58), blood: GEMS, bone: false },
+  // the Crobley Factory's
+  en_gobstopper: person(78),
+  en_crobley_guard: person(72),
+  en_crobley_minion: { h: 34, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: SWEET },
+  en_candy_drone: { h: 30, lift: 40, head: 0.5, legs: 1, arm: 0.2, cuts: "", blood: OIL },
+  en_crobage: { h: 64, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT },
+  en_leaping_crobage: { h: 56, head: 0.4, legs: 0.8, arm: 0.22, cuts: "hal", blood: MEAT },
+  en_jingle_turret: { h: 50, head: 0.55, legs: 1, arm: 0.2, cuts: "h", blood: OIL },
   en_ai_pitbull: { h: 52, head: 0.44, legs: 0.66, arm: 0.24, cuts: "hl", bone: true },
   en_ai_pitbull_spider: { h: 60, head: 0.42, legs: 0.62, arm: 0.26, cuts: "hal", bone: true },
   en_ai_pitbull_twin: { h: 50, head: 0.44, legs: 0.64, arm: 0.24, cuts: "hl", bone: true },

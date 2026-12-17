@@ -446,7 +446,8 @@ export class FpSide {
     }
     const sprite = (o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, z: number, grow = 1) => {
       const d = depth(o.x);
-      if (d < NEAR || d > FAR || !o.visible || !o.frame) return;
+      // (nothing is drawn right up against your face: a shot leaving the gun would fill the screen)
+      if (d < 34 || d > FAR || !o.visible || !o.frame) return;
       things.push({
         far: d,
         draw: () => {

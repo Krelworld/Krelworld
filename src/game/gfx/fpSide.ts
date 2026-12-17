@@ -105,6 +105,9 @@ export class FpSide {
   private bg: CanvasImageSource | null = null;
   private bgW = 1;
   private bgH = 1;
+  /** The floor's and the ceiling's colours, taken from the foot and the head of the room's backdrop. */
+  private floorCol = 0x4a4350;
+  private ceilCol = 0x241f29;
 
   constructor(sc: Phaser.Scene, world: FpSideWorld) {
     this.sc = sc;
@@ -127,6 +130,7 @@ export class FpSide {
         this.bg = src;
         this.bgW = src.width;
         this.bgH = src.height;
+        this.tones(src);
       }
     }
     this.onMouse = (e) => {
@@ -270,6 +274,45 @@ export class FpSide {
     return (((n * 0.6180339) % 1) - 0.5) * 2 * spread;
   }
 
+  /** The floor and ceiling take their colour from the room's own backdrop, so each room's corridor is its own. */
+  private tones(src: CanvasImageSource & { width: number; height: number }) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      if (!x) return;
+      x.drawImage(src, 0, 0, src.width, src.height, 0, 0, 64, 64);
+      const part = Math.min(1, this.world.groundY / this.world.h);
+      const avg = (y0: number, y1: number) => {
+        const d = x.getImageData(0, y0, 64, Math.max(1, y1 - y0)).data;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue;
+          r += d[i];
+          g += d[i + 1];
+          b += d[i + 2];
+          n++;
+        }
+        return n ? [r / n, g / n, b / n] : null;
+      };
+      const mix = (c3: number[] | null, grey: number, k: number, lift: number) => {
+        if (!c3) return null;
+        // (pulled towards a neutral so a loud wall doesn't make a loud floor, and kept light enough to see boards)
+        const v = c3.map((ch) => Math.min(255, Math.max(0, (ch * k + grey * (1 - k)) * lift)));
+        return ((v[0] | 0) << 16) | ((v[1] | 0) << 8) | (v[2] | 0);
+      };
+      const foot = (64 * part) | 0;
+      this.floorCol = mix(avg(Math.max(0, foot - 7), foot), 84, 0.62, 1.12) ?? this.floorCol;
+      this.ceilCol = mix(avg(0, 6), 40, 0.6, 0.72) ?? this.ceilCol;
+    } catch {
+      /* can't read it back: the plain colours stay */
+    }
+  }
+
   private draw() {
     const g = this.lx;
     const w = this.world;
@@ -297,9 +340,14 @@ export class FpSide {
       if (d > FAR) continue;
       const X = ex + dir * d;
       const beam = ((((X / 30) | 0) % 8) + 8) % 8 === 0;
-      g.fillStyle = rgb(beam ? 0x2c2630 : 0x1b171f, fog(d));
+      const panel = ((((X / 120) | 0) % 2) + 2) % 2;
+      const m = fog(d);
+      g.fillStyle = rgb(this.ceilCol, m * (beam ? 1.55 : panel ? 1 : 0.86));
       const hw = (HW * F) / d;
       g.fillRect(CX - hw, y, hw * 2, 1);
+      // a girder down each side and one along the middle
+      g.fillStyle = rgb(this.ceilCol, m * 0.55);
+      for (const lat of [-0.62, 0, 0.62]) g.fillRect((CX + lat * hw) | 0, y, Math.max(1, (hw / 46) | 0), 1);
     }
     // the floor, row by row: boards across the room, and the pits where the 2D room has them
     const drop = gy - ey;
@@ -309,6 +357,7 @@ export class FpSide {
       const X = ex + dir * d;
       const hw = (HW * F) / d;
       const m = fog(d);
+      let solid = false;
       if (X < 0 || X > w.w) g.fillStyle = "#050406";
       else if (inGap(X)) {
         // down in the pit: whatever's in it lies a little lower, with the pit's own walls round it
@@ -320,10 +369,19 @@ export class FpSide {
         } else g.fillStyle = rgb(0x1a120c, m);
       } else {
         const board = ((((X / 40) | 0) % 2) + 2) % 2;
+        const seam = (((X % 40) + 40) % 40) < 1.6 + d / 260;
         const edge = gaps.some(([a, b]) => Math.abs(X - a) < 5 || Math.abs(X - b) < 5);
-        g.fillStyle = edge ? rgb(0xf2c94c, m) : rgb(board ? 0x4a4350 : 0x3d3743, m);
+        g.fillStyle = edge ? rgb(0xf2c94c, m) : rgb(this.floorCol, m * (seam ? 0.62 : board ? 1 : 0.88));
+        solid = !edge;
       }
       g.fillRect(CX - hw, y, hw * 2, 1);
+      if (solid) {
+        // the joins that run the length of the room, and a worn, lighter strip down the middle where everyone walks
+        g.fillStyle = rgb(this.floorCol, m * 1.05);
+        g.fillRect((CX - hw * 0.16) | 0, y, Math.max(1, (hw * 0.32) | 0), 1);
+        g.fillStyle = rgb(this.floorCol, m * 0.6);
+        for (const lat of [-0.66, -0.33, 0.33, 0.66]) g.fillRect((CX + lat * hw) | 0, y, 1, 1);
+      }
     }
     // the walls: the room's backdrop, painted down both sides
     const bg = this.bg;

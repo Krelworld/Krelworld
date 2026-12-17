@@ -35,8 +35,9 @@ const ROOMS: Record<string, { plain?: [number, number]; sky?: boolean; off?: boo
 
 export const fpAllowed = (dungeon: string, room: number, side: boolean) => !isMobile() && !side && !ROOMS[`${dungeon}:${room}`]?.off;
 /** Side-on rooms that can be seen in first person too (gfx/fpSide.ts): a trial, one room so far. */
-const SIDE_ROOMS = new Set(["crobley_factory:0"]);
-export const fpSideAllowed = (dungeon: string, room: number, side: boolean) => !isMobile() && side && SIDE_ROOMS.has(`${dungeon}:${room}`);
+/** Side-on rooms that stay side-on: none yet. (Rooms you climb, taller than they are long, always do.) */
+const SIDE_OFF = new Set<string>([]);
+export const fpSideAllowed = (dungeon: string, room: number, side: boolean, w = 2, h = 1) => !isMobile() && side && w >= h * 1.5 && !SIDE_OFF.has(`${dungeon}:${room}`);
 /** The town has it too (laptops). */
 export const fpTownAllowed = () => !isMobile();
 export const fpWanted = () => !!G.meta?.settings?.firstPerson;

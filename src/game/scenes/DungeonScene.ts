@@ -539,7 +539,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   private fpSetup() {
     this.fpView = null;
     this.fpSide = null;
-    if (fpSideAllowed(this.dungeon.id, this.roomIdx, this.side)) return this.fpSideSetup();
+    if (fpSideAllowed(this.dungeon.id, this.roomIdx, this.side, this.room.w, this.room.h)) return this.fpSideSetup();
     if (!fpAllowed(this.dungeon.id, this.roomIdx, this.side)) return;
     const open = () => {
       this.fpView = new FirstPerson(this, {

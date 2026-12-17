@@ -3196,8 +3196,9 @@ You are required by law to sign the Sex Offenders Register.`, {
   /** KRELCALIBUR: a sword stuck in a lump of council concrete on the square. Pull it out and it's yours (systems/sword.ts). */
   private swordStone() {
     if (this.ruined) return;
-    const x = 1296;
-    const y = 946;
+    // (out in the west meadow, well clear of the Great Tap)
+    const x = 980;
+    const y = 1090;
     const key = () => (hasSword() ? "town_swordstone_empty" : "town_swordstone");
     if (!this.textures.exists(key())) return;
     const img = this.add.image(x, y, key()).setOrigin(0.5, 1).setScale(1.5).setDepth(y - 6);

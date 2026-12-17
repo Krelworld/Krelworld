@@ -25,7 +25,7 @@ export interface SideHost extends Phaser.Scene {
 }
 
 type Mover = { rect: Phaser.GameObjects.Rectangle; deco: Phaser.GameObjects.GameObject[]; bx: number; by: number; dx: number; dy: number; period: number; lastX: number; lastY: number };
-type Crusher = { x: number; w: number; period: number; offset: number; block: Phaser.GameObjects.Container; shadow: Phaser.GameObjects.Ellipse; state: string; hitAt: number; fxAt: number; dust: boolean };
+type Crusher = { x: number; w: number; period: number; offset: number; block: Phaser.GameObjects.Container; shadow: Phaser.GameObjects.Ellipse; state: string; hitAt: number; fxAt: number; dust: boolean; face?: Phaser.GameObjects.Image; label?: string };
 type Vent = { x: number; period: number; offset: number; jet: SteamJet; nextTick: number };
 type Belt = { x0: number; x1: number; dir: number; strip: Phaser.GameObjects.TileSprite };
 
@@ -125,6 +125,7 @@ export class SideLevel {
       if (hz.kind === "crusher") {
         const w = hz.w ?? 120;
         const block = sc.add.container(x, 70).setDepth(8);
+        let face: Phaser.GameObjects.Image | undefined;
         const art = r.crusherArt && sc.textures.exists(r.crusherArt) ? r.crusherArt : "side_crusher";
         // the press: a steel rod sliding in a housing bolted to the ceiling; a squeeze of its own (the colon's) hangs
         // from a rope of muscle (gfx/sideMachines.ts). With no press art at all, the plain stalk.
@@ -143,12 +144,14 @@ export class SideLevel {
             head.play({ key: anim, startFrame: Math.floor(Math.random() * n) });
           }
           block.add(head);
+          face = head;
           block.add(sc.add.text(0, -14, r.crusherLabel ?? "SQUEEZE", { fontFamily: "Impact, sans-serif", fontSize: "13px", color: "#fff", stroke: "#4c0519", strokeThickness: 4 }).setOrigin(0.5));
         } else if (sc.textures.exists("side_crusher")) {
           // PixelLab press head: riveted crimson steel, hazard-striped foot; its bottom edge is the block's (y + 30)
           const head = sc.add.image(0, 30, "side_crusher").setOrigin(0.5, 1);
           head.setScale(w / head.width);
           block.add(head);
+          face = head;
           block.add(sc.add.text(0, -4, r.crusherLabel ?? "PRESS", { fontFamily: "Impact, sans-serif", fontSize: "14px", color: "#fff", stroke: "#111827", strokeThickness: 4 }).setOrigin(0.5));
         } else {
           block.add(sc.add.rectangle(0, 0, w, 60, 0x9f1239).setStrokeStyle(4, 0x111827));
@@ -158,7 +161,7 @@ export class SideLevel {
           block.add(sc.add.text(0, -6, r.crusherLabel ?? "PRESS", { fontFamily: "Impact, sans-serif", fontSize: "14px", color: "#fff" }).setOrigin(0.5));
         }
         const shadow = sc.add.ellipse(x, gy - 2, w, 12, 0x000000, 0).setDepth(3);
-        this.crushers.push({ x, w, period: hz.period ?? 2600, offset: hz.offset ?? Math.random() * 2000, block, shadow, state: "up", hitAt: 0, fxAt: 0, dust: press });
+        this.crushers.push({ x, w, period: hz.period ?? 2600, offset: hz.offset ?? Math.random() * 2000, block, shadow, state: "up", hitAt: 0, fxAt: 0, dust: press, face, label: r.crusherLabel ?? (art === "side_crusher" ? "PRESS" : "SQUEEZE") });
       } else if (hz.kind === "steam") {
         // the steam itself: wisps while it warns, a column of puffs while it blasts (gfx/sideMachines.ts)
         const jet = new SteamJet(sc, x, gy, 280, 7);

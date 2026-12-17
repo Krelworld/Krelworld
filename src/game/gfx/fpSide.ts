@@ -28,6 +28,8 @@ const F = 250;
 /** Half the corridor's width, in room units. */
 const HW = 150;
 const NEAR = 10;
+/** Nothing alive is drawn nearer than this, however near it is. */
+const CLOSE = 92;
 const FAR = 2600;
 const LOOK = 86;
 
@@ -39,7 +41,22 @@ export interface FpSlab {
   /** 0 a platform, 1 a press, 2 its rod. */
   kind: number;
   warn?: boolean;
+  /** A press's own picture (whatever frame it's on), for the end of it you see coming. */
+  head?: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+  label?: string;
 }
+
+const PRESS = { top: 0xb3243a, face: 0x8a1c2b, trim: 0xf2c94c, slat: 24 };
+const ROD = { top: 0x9ca3af, face: 0x6b7280, trim: 0x9ca3af, slat: 40 };
+/** What the room's platforms are made of, by the kind of room. */
+const PLAT: Record<string, { top: number; face: number; trim: number; slat: number }> = {
+  "": { top: 0x7b8494, face: 0x4b5563, trim: 0xf2c94c, slat: 14 },
+  citadel: { top: 0x4a2f59, face: 0x2a1a33, trim: 0xd4a017, slat: 30 },
+  colon: { top: 0xc0627a, face: 0x8a3348, trim: 0xf2a7b5, slat: 24 },
+  plane: { top: 0x64748b, face: 0x1f2937, trim: 0xef4444, slat: 18 },
+  trip: { top: 0xf472b6, face: 0xa78bfa, trim: 0xfacc15, slat: 24 },
+  wood: { top: 0x9a7b4a, face: 0x6a5a3a, trim: 0xffd23f, slat: 20 },
+};
 
 export interface FpSideWorld {
   player: () => { spr: Phaser.GameObjects.Sprite; dropUntil?: number };
@@ -55,6 +72,10 @@ export interface FpSideWorld {
   /** Steam vents: where, and 0 off, 1 about to blow, 2 blowing. */
   vents: () => Array<{ x: number; on: number }>;
   backdrop: string | null;
+  /** What the platforms are made of (a key of PLAT). */
+  style?: string;
+  /** What shows through holes in the wall picture (a plane's windows). */
+  sky?: number;
   pitColor: number;
   door: () => Phaser.GameObjects.Image | null;
   exitOpen: () => boolean;
@@ -465,6 +486,10 @@ export class FpSide {
       }
       if (bg) {
         const u = (((X * scale) % this.bgW) + this.bgW) % this.bgW;
+        if (w.sky !== undefined) {
+          g.fillStyle = rgb(w.sky, 1);
+          g.fillRect(sx, top, 1, bot - top);
+        }
         g.drawImage(bg, u | 0, 0, 1, this.bgH * part, sx, top, 1, bot - top);
         const dark = 1 - fog(d) * 0.92;
         g.fillStyle = `rgba(8,6,12,${dark.toFixed(3)})`;
@@ -489,6 +514,7 @@ export class FpSide {
       g.closePath();
       g.fill();
     };
+    const plat = PLAT[w.style ?? ""] ?? PLAT[""];
     for (const s of w.slabs()) {
       let near = dir > 0 ? s.x0 - ex : ex - s.x1;
       const far = dir > 0 ? s.x1 - ex : ex - s.x0;
@@ -500,44 +526,126 @@ export class FpSide {
       things.push({
         far,
         draw: () => {
-          const top = s.kind === 1 ? 0x8a1c2b : s.kind === 2 ? 0x6b7280 : 0x6a5a3a;
-          const face = s.kind === 1 ? 0xb3243a : s.kind === 2 ? 0x9ca3af : 0x8a7448;
+          const pal = s.kind === 1 ? PRESS : s.kind === 2 ? ROD : plat;
+          // a flat face of it (its top, or the underside you walk beneath), row by row so its slats stay put as you move
+          const deck = (yw: number, under: boolean) => {
+            const ya = py(yw, near);
+            const yb = py(yw, far);
+            const y0 = Math.max(0, Math.ceil(Math.min(ya, yb)));
+            const y1 = Math.min(VH - 1, Math.floor(Math.max(ya, yb)));
+            for (let y = y0; y <= y1; y++) {
+              if (Math.abs(y - hy) < 0.5) continue;
+              const d = ((yw - ey) * F) / (y - hy);
+              if (d < near - 1 || d > far + 1) continue;
+              const X = ex + dir * d;
+              const m = fog(d) * (under ? 0.62 : 1.12);
+              const w2 = (hw * F) / d;
+              // (far off the slats are finer than a row: one even shade, not a shimmer)
+              const fine = (d * d) / (Math.abs(yw - ey) * F) > pal.slat * 0.5;
+              const local = ((X % pal.slat) + pal.slat) % pal.slat;
+              const beam = !fine && local < Math.max(2, pal.slat * 0.2);
+              if (s.kind === 1) {
+                // the press's foot: black and yellow, so you know not to stand under it
+                const n = 8;
+                for (let i = 0; i < n; i++) {
+                  g.fillStyle = rgb((i + ((X / 24) | 0)) % 2 ? 0x111111 : 0xf2c94c, m * 1.3);
+                  g.fillRect(CX - w2 + (i * w2 * 2) / n, y, (w2 * 2) / n + 0.5, 1);
+                }
+                continue;
+              }
+              g.fillStyle = rgb(under ? pal.face : pal.top, m * (fine ? 0.95 : beam ? (under ? 1.5 : 0.62) : 1));
+              g.fillRect(CX - w2, y, w2 * 2, 1);
+              if (s.kind !== 0) continue;
+              // its edges picked out, and underneath the girder it hangs on
+              const e = Math.max(1, w2 * 0.07);
+              g.fillStyle = rgb(pal.trim, m * (under ? 0.7 : 1));
+              g.fillRect(CX - w2, y, e, 1);
+              g.fillRect(CX + w2 - e, y, e, 1);
+              if (under) {
+                g.fillStyle = rgb(pal.face, m * 0.45);
+                g.fillRect(CX - w2 * 0.1, y, w2 * 0.2, 1);
+              } else if (!fine && !beam) {
+                // grating: light through the gaps
+                g.fillStyle = rgb(pal.top, m * 0.8);
+                for (const lat of [-0.5, 0, 0.5]) g.fillRect((CX + lat * w2) | 0, y, 1, 1);
+              }
+            }
+          };
           if (s.kind === 1 && s.warn) {
             // where it's about to come down
             g.fillStyle = `rgba(255,40,40,${(0.3 + 0.2 * Math.sin(now / 60)).toFixed(2)})`;
             quad(px(-hw, near), py(gy, near), px(hw, near), py(gy, near), px(hw, far), py(gy, far), px(-hw, far), py(gy, far));
           }
-          if (ey < s.y0) {
-            g.fillStyle = rgb(top, fog((near + far) / 2) * 1.15);
-            quad(px(-hw, near), py(s.y0, near), px(hw, near), py(s.y0, near), px(hw, far), py(s.y0, far), px(-hw, far), py(s.y0, far));
-          } else if (ey > s.y1) {
-            g.fillStyle = rgb(top, fog((near + far) / 2) * 0.55);
-            quad(px(-hw, near), py(s.y1, near), px(hw, near), py(s.y1, near), px(hw, far), py(s.y1, far), px(-hw, far), py(s.y1, far));
-          }
-          if (hw < HW) {
-            // its sides
-            g.fillStyle = rgb(face, fog(near) * 0.7);
-            for (const sd of [-1, 1]) quad(px(sd * hw, near), py(s.y0, near), px(sd * hw, far), py(s.y0, far), px(sd * hw, far), py(s.y1, far), px(sd * hw, near), py(s.y1, near));
-          }
-          if (!inside) {
-            const x0 = px(-hw, near);
-            const x1 = px(hw, near);
-            const y0 = py(s.y0, near);
-            const y1 = py(s.y1, near);
-            g.fillStyle = rgb(face, fog(near));
+          if (ey < s.y0) deck(s.y0, false);
+          else if (ey > s.y1) deck(s.y1, true);
+          if (inside) return;
+          const x0 = px(-hw, near);
+          const x1 = px(hw, near);
+          const y0 = py(s.y0, near);
+          const y1 = py(s.y1, near);
+          const m = fog(near);
+          const fr = s.head?.frame;
+          if (s.kind === 1 && fr) {
+            // the press itself, end on
+            try {
+              g.drawImage(fr.source.image as CanvasImageSource, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, x0, y0, x1 - x0, y1 - y0);
+            } catch {
+              g.fillStyle = rgb(pal.top, m);
+              g.fillRect(x0, y0, x1 - x0, y1 - y0);
+            }
+            if (s.label) {
+              const fs = Math.max(6, Math.min(40, (y1 - y0) * 0.13)) | 0;
+              g.font = `${fs}px Impact, sans-serif`;
+              g.textAlign = "center";
+              g.textBaseline = "middle";
+              g.lineWidth = Math.max(1, fs / 5);
+              g.strokeStyle = "#111827";
+              g.strokeText(s.label, (x0 + x1) / 2, y0 + (y1 - y0) * 0.72);
+              g.fillStyle = "#fff";
+              g.fillText(s.label, (x0 + x1) / 2, y0 + (y1 - y0) * 0.72);
+            }
+            if (m < 0.98) {
+              g.fillStyle = `rgba(8,6,12,${(1 - m).toFixed(3)})`;
+              g.fillRect(x0, y0, x1 - x0, y1 - y0);
+            }
+          } else if (s.kind === 1) {
+            g.fillStyle = rgb(pal.top, m);
             g.fillRect(x0, y0, x1 - x0, y1 - y0);
-            if (s.kind === 1) {
-              // hazard stripes along its foot
-              const n = 10;
-              const sw = (x1 - x0) / n;
-              const fh = Math.max(1, (y1 - y0) * 0.22);
-              for (let i = 0; i < n; i++) {
-                g.fillStyle = rgb(i % 2 ? 0x111111 : 0xf2c94c, fog(near));
-                g.fillRect(x0 + i * sw, y1 - fh, sw + 0.5, fh);
-              }
-            } else if (s.kind === 0) {
-              g.fillStyle = rgb(0xf2c94c, fog(near));
-              g.fillRect(x0, y0, x1 - x0, Math.max(1, (y1 - y0) * 0.2));
+            const n = 10;
+            const sw = (x1 - x0) / n;
+            const fh = Math.max(1, (y1 - y0) * 0.22);
+            for (let i = 0; i < n; i++) {
+              g.fillStyle = rgb(i % 2 ? 0x111111 : 0xf2c94c, m);
+              g.fillRect(x0 + i * sw, y1 - fh, sw + 0.5, fh);
+            }
+          } else if (s.kind === 2) {
+            // the rod: a round steel bar, with a collar where it meets the press
+            const ww = x1 - x0;
+            g.fillStyle = rgb(pal.face, m);
+            g.fillRect(x0, y0, ww, y1 - y0);
+            g.fillStyle = rgb(pal.top, m * 1.25);
+            g.fillRect(x0 + ww * 0.28, y0, Math.max(1, ww * 0.22), y1 - y0);
+            g.fillStyle = rgb(pal.face, m * 0.55);
+            g.fillRect(x0 + ww * 0.82, y0, Math.max(1, ww * 0.18), y1 - y0);
+            const ch = Math.max(2, ww * 0.9);
+            g.fillStyle = rgb(0x374151, m);
+            g.fillRect(x0 - ww * 0.5, y1 - ch, ww * 2, ch);
+            g.fillStyle = rgb(0x9ca3af, m);
+            g.fillRect(x0 - ww * 0.5, y1 - ch, ww * 2, Math.max(1, ch * 0.3));
+          } else {
+            // the end of a platform: a lipped beam with its bolts
+            const hh = Math.max(2, y1 - y0);
+            g.fillStyle = rgb(pal.face, m);
+            g.fillRect(x0, y0, x1 - x0, hh);
+            g.fillStyle = rgb(pal.trim, m);
+            g.fillRect(x0, y0, x1 - x0, Math.max(1, hh * 0.24));
+            g.fillStyle = rgb(pal.face, m * 0.5);
+            g.fillRect(x0, y0 + hh * 0.8, x1 - x0, Math.max(1, hh * 0.2));
+            if (hh > 5) {
+              g.fillStyle = rgb(pal.top, m * 1.3);
+              const n = 5;
+              const r = Math.max(1, hh * 0.12);
+              for (let i = 0; i < n; i++) g.fillRect(x0 + ((i + 0.5) * (x1 - x0)) / n - r, y0 + hh * 0.52 - r, r * 2, r * 2);
             }
           }
         },
@@ -571,20 +679,24 @@ export class FpSide {
       const t = hgot ? now - hgot.at : 999;
       return hgot && t >= 0 && t < 180 ? (1 - t / 180) * hgot.by * hgot.side : 0;
     };
-    const sprite = (o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, z: number, grow = 1, rock = false) => {
-      const d = depth(o.x);
+    const sprite = (o: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, z: number, grow = 1, rock = false, cap = 0, hold = 0) => {
+      const d0 = depth(o.x);
       // (nothing is drawn right up against your face: a shot leaving the gun would fill the screen)
-      if (d < 34 || d > FAR || !o.visible || !o.frame) return;
+      if (d0 < (hold ? NEAR : 34) || d0 > FAR || !o.visible || !o.frame) return;
+      // (and whatever's on top of you is held at arm's length, or it's a screen of six pixels)
+      const d = Math.max(d0, hold);
       things.push({
-        far: d,
+        far: d0,
         draw: () => {
           const k = F / d;
           const fr = o.frame;
           const src = fr.source.image as CanvasImageSource;
-          const ww = Math.abs(o.displayWidth) * k * grow;
-          const hh = Math.abs(o.displayHeight) * k * grow;
-          const bottom = py(o.y + (1 - (o.originY ?? 0.5)) * Math.abs(o.displayHeight), d);
-          g.globalAlpha = Math.min(1, o.alpha);
+          // (a shot is small however near it is: uncapped, one about to land is a wall of four pixels)
+          const kk = cap ? Math.min(k * grow, cap) : k * grow;
+          const ww = Math.abs(o.displayWidth) * kk;
+          const hh = Math.abs(o.displayHeight) * kk;
+          const bottom = py(o.y + (1 - (o.originY ?? 0.5)) * Math.abs(o.displayHeight), d) + (cap ? (hh - Math.abs(o.displayHeight) * k * grow) / 2 : 0);
+          g.globalAlpha = Math.min(1, o.alpha) * (cap ? Math.max(0.5, Math.min(1, (d - 34) / 60)) : 1);
           const j = rock ? jolt(o) : 0;
           g.save();
           g.translate(px(z, d), bottom);
@@ -616,20 +728,21 @@ export class FpSide {
       const look = lk;
       const cell = bodyCell(e.texture.key, away ? 4 : 0, Math.abs(vx) > 12 ? Math.floor(now / 95) : 0, look.alt);
       if (!cell) {
-        sprite(e, z, 1, true);
+        sprite(e, z, 1, true, 0, CLOSE);
         continue;
       }
       things.push({
         far: d,
         draw: () => {
-          const k = F / d;
+          const dv = Math.max(d, CLOSE);
+          const k = F / dv;
           const hh = Math.abs(e.displayHeight) * 0.95 * k * look.tall;
           const ww = (cell.w / cell.h) * hh;
-          const bottom = py(e.y + (1 - (e.originY ?? 0.5)) * Math.abs(e.displayHeight), d);
-          const x = px(z, d);
+          const bottom = py(e.y + (1 - (e.originY ?? 0.5)) * Math.abs(e.displayHeight), dv);
+          const x = px(z, dv);
           g.fillStyle = "rgba(0,0,0,0.35)";
           g.beginPath();
-          g.ellipse(x, py(gy, d), ww * 0.42, Math.max(1, ww * 0.1), 0, 0, Math.PI * 2);
+          g.ellipse(x, py(gy, dv), ww * 0.42, Math.max(1, ww * 0.1), 0, 0, Math.PI * 2);
           g.fill();
           g.imageSmoothingEnabled = k * (Math.abs(e.displayHeight) / cell.h) < 1;
           const j = jolt(e);
@@ -649,7 +762,7 @@ export class FpSide {
         },
       });
     }
-    for (const sh of w.shots()) sprite(sh.spr, sh.o.owner === "enemy" ? this.lane(sh.spr, HW * 0.2) : 14 * Math.max(0, 1 - depth(sh.spr.x) / 160), 1.5);
+    for (const sh of w.shots()) sprite(sh.spr, sh.o.owner === "enemy" ? this.lane(sh.spr, HW * 0.2) : 14 * Math.max(0, 1 - depth(sh.spr.x) / 160), 1.5, false, 3);
     for (const pk of w.pickups()) sprite(pk.spr, this.lane(pk.spr, HW * 0.5), 1.2);
     for (const f of this.fx.list) {
       const d = depth(f.x);

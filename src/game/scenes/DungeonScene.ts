@@ -575,7 +575,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
 
   /** The same switch in a side-on room that has it (a trial): the room seen as a corridor, from the lad's eyes. */
   private fpSideSetup() {
-    type Lvl = { gaps: [number, number][]; crushers: { x: number; w: number; block: { y: number }; shadow: { fillAlpha: number } }[]; vents: { x: number; period: number; offset: number }[] };
+    type Lvl = { gaps: [number, number][]; crushers: { x: number; w: number; block: { y: number }; shadow: { fillAlpha: number }; face?: Phaser.GameObjects.Image; label?: string }[]; vents: { x: number; period: number; offset: number }[] };
     const lvl = () => this.sideLevel as unknown as Lvl | null;
     const open = () => {
       this.fpSide = new FpSide(this, {
@@ -595,9 +595,11 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
             if (b && b.enable !== false) out.push({ x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height, kind: 0 });
           }
           for (const c of lvl()?.crushers ?? []) {
-            const foot = c.block.y + 30;
-            out.push({ x0: c.x - c.w / 2, x1: c.x + c.w / 2, y0: foot - 84, y1: foot, kind: 1, warn: c.shadow.fillAlpha > 0.1 });
-            out.push({ x0: c.x - 9, x1: c.x + 9, y0: -40, y1: foot - 84, kind: 2 });
+            // (as tall as its picture: the press's own art, end on)
+            const foot = c.block.y + (c.face ? c.face.y : 30);
+            const tall = c.face ? Math.min(170, Math.abs(c.face.displayHeight)) : 84;
+            out.push({ x0: c.x - c.w / 2, x1: c.x + c.w / 2, y0: foot - tall, y1: foot, kind: 1, warn: c.shadow.fillAlpha > 0.1, head: c.face, label: c.label });
+            out.push({ x0: c.x - 9, x1: c.x + 9, y0: -40, y1: foot - tall, kind: 2 });
           }
           return out;
         },
@@ -606,7 +608,10 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
             const t = (this.time.now + v.offset) % v.period;
             return { x: v.x, on: t >= v.period - 1100 ? 2 : t >= v.period - 1800 ? 1 : 0 };
           }),
-        backdrop: this.room.backdrop ?? null,
+        // (the plane has no backdrop of its own: its cabin wall, with the sky through the windows)
+        backdrop: this.room.backdrop ?? (this.plane && this.textures.exists("pl_wall_econ") ? "pl_wall_econ" : null),
+        sky: this.plane ? 0x8fd0f5 : undefined,
+        style: this.plane ? "plane" : this.citadel ? "citadel" : this.colonTube ? "colon" : this.room.trip ? "trip" : this.room.backdrop?.startsWith("cf_") ? "" : "wood",
         pitColor: this.room.pitColor ?? 0x5b3416,
         door: () => this.door ?? null,
         exitOpen: () => !!this.door && this.exitOpen(),

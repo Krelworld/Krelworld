@@ -3,6 +3,7 @@ import { G } from "../G";
 import type { GameState } from "../../data/types";
 import { FART_BLASTER, GUNS, GUN_ORDER, GUN_POWER, type GunDef } from "../../data/guns";
 import { firstLoaded, gunMaxFor, gunUsable, nextLoaded, orderedGuns } from "../systems/armoury";
+import { SWORD, hasSword } from "../systems/sword";
 
 export { FART_BLASTER, GUNS, GUN_ORDER, GUN_POWER, type GunDef };
 
@@ -53,6 +54,14 @@ export function nextLoadedGun(s: GameState = G.s, from?: string): string | null 
 export function cycleGun(s: GameState = G.s): string {
   const list: (string | null)[] = [...orderedGuns(s).filter((id) => (s.guns![id] ?? 0) > 0), null];
   const i = list.indexOf(s.gun ?? null);
+  // Krelcalibur, once you've pulled it: after the Fart Blaster, before the first gun again
+  if (hasSword(s) && s === G.s) {
+    if (G.rt.sword) G.rt.sword = false;
+    else if (i === list.length - 1) {
+      G.rt.sword = true;
+      return SWORD.name;
+    }
+  }
   s.gun = list[(i + 1) % list.length] ?? undefined;
   // swapping to the Fart Blaster on purpose is respected (until you leave the room); otherwise it never sticks
   G.rt.fartByChoice = !s.gun;

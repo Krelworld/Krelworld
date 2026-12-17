@@ -9,6 +9,7 @@ import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
 import { KEY, WALLED, wallsFor, type WallPix } from "./fpWalls";
 import { FpSpecials } from "./fpSpecials";
+import { FpSword, type SwordWorld } from "./fpSword";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 
 /**
@@ -113,6 +114,10 @@ export interface FpWorld {
   guide?: () => number | null;
   /** Outdoors: ground that buildings mustn't grow over (roads, squares, where people stand). */
   keepClear?: () => Array<{ x: number; y: number; w: number; h: number }>;
+  /** Hurt an enemy (rooms you fight in): with this, there's a sword. */
+  hurt?: (e: Foe, amount: number, opts: { crit?: boolean; knock?: number; angle?: number; source?: string }) => void;
+  /** Knock an enemy's shot out of the air. */
+  parry?: (sh: { spr: Phaser.GameObjects.Image }) => void;
   /** `dungeon:room`, as in ROOMS. */
   id: string;
   theme: string;
@@ -281,6 +286,8 @@ export class FirstPerson {
   /** How steeply each of your shots was fired (up positive), by its picture. */
   private slopes = new WeakMap<object, number>();
   private hand: FpHand;
+  private sword: FpSword | null = null;
+  private blade: SwordWorld = { strike: (r, a, s, d) => this.slashAll(r, a, s, d), parry: (r, a) => this.parryAll(r, a) };
   private flying = new WeakMap<object, number>();
   private looks = new Map<string, FoeLook | null>();
   private smooth = new Map<string, HTMLCanvasElement | null>();
@@ -380,6 +387,7 @@ export class FirstPerson {
     this.doorOpen = world.exitOpen?.() ? 1 : 0;
     if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
     this.hand = new FpHand(sc);
+    this.sword = world.hurt && !world.unarmed ? new FpSword(sc) : null;
     this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => this.project(x, y));
     sc.events.on("postupdate", this.step, this);
     sc.events.once("shutdown", this.destroy, this);
@@ -439,6 +447,58 @@ export class FirstPerson {
     return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false, sh.spr.x, sh.spr.y);
   }
 
+  /** Your sword goes through everything in reach in front of you: how many it met. */
+  private slashAll(reach: number, arc: number, side: number, base: number): number {
+    const now = this.sc.time.now;
+    const gore = G.meta?.settings?.gore !== false;
+    const pl = this.world.player() as unknown as { dmg?: (b: number, now: number) => number };
+    let n = 0;
+    for (const e of [...this.world.enemies()]) {
+      if (e.dead || !e.active) continue;
+      const dx = e.x - this.px;
+      const dy = e.y - this.py;
+      const d = Math.hypot(dx, dy);
+      const rad = (e as unknown as { radius?: number }).radius ?? 14;
+      if (d > reach + rad) continue;
+      // (right on top of you, it's in the way whichever way you're facing)
+      if (d > rad + 22 && Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - this.yaw)) > arc) continue;
+      let dmg = pl.dmg ? pl.dmg(base, now) : base;
+      const z = EYE + (this.pitch / F) * d;
+      let mult = 1;
+      if (e.isBoss) {
+        this.bossHit.set(e, { at: now, side: side || 1, by: 1 });
+        const zz = Phaser.Math.Clamp(z, 6, Math.max(12, Math.abs(e.displayHeight) * 0.9));
+        const metal = METAL_BOSSES.has((e as unknown as { bossId?: string }).bossId ?? "");
+        if (metal) this.fx.play("bloodhit", e.x, e.y, zz, 34, { pal: SPARKS, rot: side });
+        else if (gore) this.fx.play("bloodhit", e.x, e.y, zz, 40, { rot: side });
+      } else {
+        // (it always takes a fair bite out of whatever it meets, however far into the game that is)
+        dmg = Math.max(dmg, e.maxHp * 0.3 * (base / 26));
+        mult = this.bodies.slash(e as unknown as Victim, z, dmg, now, gore, side, this.px, this.py);
+      }
+      this.world.hurt?.(e, dmg * mult, { crit: mult > 1.2 || side === 0, knock: side === 0 ? 50 : 150, angle: Math.atan2(dy, dx) + side * 0.5, source: "sword" });
+      n++;
+    }
+    if (n && gore) this.gore.wet(1, 0.75);
+    return n;
+  }
+
+  /** Enemy shots in the way of the blade are knocked out of the air. */
+  private parryAll(reach: number, arc: number): number {
+    if (!this.world.parry) return 0;
+    let n = 0;
+    for (const sh of [...this.world.shots()]) {
+      if (sh.o.owner !== "enemy") continue;
+      const dx = sh.spr.x - this.px;
+      const dy = sh.spr.y - this.py;
+      if (Math.hypot(dx, dy) > reach || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - this.yaw)) > arc) continue;
+      this.fx.play("bloodhit", sh.spr.x, sh.spr.y, EYE - 8, 18, { pal: SPARKS, rot: n });
+      this.world.parry(sh);
+      n++;
+    }
+    return n;
+  }
+
   destroy() {
     if (this.gone) return;
     this.gone = true;
@@ -446,6 +506,7 @@ export class FirstPerson {
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
     this.specials?.destroy();
+    this.sword?.destroy();
     this.unkey();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
@@ -1023,6 +1084,11 @@ export class FirstPerson {
     }
     this.hand.step(dt, moved);
     this.specials.step(dt);
+    if (this.sword) {
+      this.sword.step(dt, c, moved, this.blade, this.specials.handsBusy || overlayOpen(this.sc.game));
+      // (its spin takes you right round)
+      if (this.sword.turn) this.yaw = Phaser.Math.Angle.Wrap(this.yaw + this.sword.turn);
+    }
     const goreOn = G.meta?.settings?.gore !== false;
     this.gore.step(dt, this.world.enemies(), this.px, this.py, this.yaw, goreOn, G.s?.hp ?? 0);
     this.bodies.step(dt, this.world.enemies() as unknown as Victim[], this.px, this.py, now, goreOn, this.w, this.h);
@@ -1092,7 +1158,7 @@ export class FirstPerson {
     const main = this.sc.cameras.main as Phaser.Cameras.Scene2D.Camera & { shakeEffect: { isRunning: boolean; _offsetX?: number; _offsetY?: number } };
     const shY = main.shakeEffect.isRunning ? (main.shakeEffect._offsetY ?? 0) : 0;
     const shX = main.shakeEffect.isRunning ? (main.shakeEffect._offsetX ?? 0) : 0;
-    const hy = VH / 2 + this.pitch + this.hand.view() + Math.sin(this.bob) * 1.6 + shY * 0.5 - this.specials.lookDown * 62;
+    const hy = VH / 2 + this.pitch + this.hand.view() + (this.sword?.view() ?? 0) + Math.sin(this.bob) * 1.6 + shY * 0.5 - this.specials.lookDown * 62;
     this.hy2 = hy * 2;
     const hyI = Math.floor(hy);
     const wallH = this.wallH;
@@ -1534,7 +1600,8 @@ export class FirstPerson {
     g.drawImage(this.lo, 0, 0, VW, VH, Math.round(shX), 0, SW, SH);
     this.things(g, hy * 2, fx, fy, rx, ry, now);
     this.specials.under(g);
-    if (!this.world.unarmed && !this.specials.handsBusy) this.hand.draw(g, this.bob);
+    if (!this.world.unarmed && !this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(g, this.bob);
+    if (this.sword && !this.specials.handsBusy) this.sword.draw(g);
     this.specials.over(g);
     this.overlay(g, now, fx, fy, rx, ry);
   }
@@ -2050,7 +2117,7 @@ export class FirstPerson {
       return this.fades(g);
     }
     // crosshair (the drawn mouse cursor is hidden in here); it opens when you fire and crosses when you hit
-    const kick = this.hand.kick;
+    const kick = this.sword?.drawn ? this.sword.kick : this.hand.kick;
     const kx = SW / 2;
     const ky = SH / 2;
     const gap = 5 + kick * 6;

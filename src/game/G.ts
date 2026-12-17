@@ -75,6 +75,8 @@ class GameContext {
     fairyUsed: false,
     /** How many guns were topped up walking into this dungeon (for the toast). */
     restocked: 0,
+    /** Krelcalibur is in your hand (see systems/sword.ts), not a gun. */
+    sword: false,
     /** A practice run in THE KRUNCH PIT is on (null: the story). */
     pit: null as PitRun | null,
   };

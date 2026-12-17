@@ -21,6 +21,8 @@ import { releaseFart } from "./Farts";
 import { hasVfx, vfx } from "../gfx/Vfx";
 import { startWonk } from "./Wonk";
 import { isMobile } from "../mobile/flag";
+import { SWORD, swordOut } from "../systems/sword";
+import { swingSword, swordTick } from "./Sword";
 import { phoneHooks } from "../mobile/boot";
 
 export interface Turret {
@@ -113,6 +115,13 @@ export class Player {
   label: Phaser.GameObjects.Text;
   /** The gun drawn in the player's hand (hidden when using fists). */
   gunSpr: Phaser.GameObjects.Image | null = null;
+  /** Krelcalibur (Sword.ts): how far round its swing is from your aim, the combo, and how long it's been charging. */
+  swordSwing = 0;
+  swordStep = 0;
+  swordLastAt = -1e9;
+  swordCharge = 0;
+  swordHeld = false;
+  swordGlow: Phaser.GameObjects.Arc | null = null;
   private gunKick = 0;
 
   constructor(world: CombatWorld, x: number, y: number) {
@@ -359,7 +368,8 @@ export class Player {
       }
       this.swapDownAt = 0;
     }
-    if (c.attackHeld()) {
+    if (swordOut() && !c.fp && now >= this.superUntil && !this.headbuttMode) swordTick(this, now, dt, c.attackHeld());
+    else if (c.attackHeld()) {
       this.attackHeldTime += dt;
       this.tryAttack(now, moving);
     } else this.attackHeldTime = 0;
@@ -391,6 +401,21 @@ export class Player {
   }
 
   private updateGunSprite(dt: number) {
+    if (swordOut() && this.world.sc.textures.exists(SWORD.tex)) {
+      // Krelcalibur in hand: held out along your aim, swung by Sword.ts
+      if (!this.gunSpr) this.gunSpr = this.world.sc.add.image(this.x, this.y, SWORD.tex).setDepth(501);
+      if (this.gunSpr.texture.key !== SWORD.tex) this.gunSpr.setTexture(SWORD.tex);
+      const f = this.gunSpr.frame;
+      this.gunSpr.setDisplaySize((f.width / f.height) * 44, 44).setOrigin(0.5, 0.86).clearTint().setFlipY(false);
+      const a = this.aim + this.swordSwing;
+      this.gunSpr
+        .setVisible(this.spr.visible && !this.isHidden() && !this.world.sc.registry.get("fpHideGun"))
+        .setPosition(this.x + Math.cos(a) * 9, this.y + 4 + Math.sin(a) * 9)
+        .setRotation(a + Math.PI / 2)
+        .setDepth(Math.sin(a) < -0.3 ? 499 : 501);
+      return;
+    }
+    if (this.gunSpr && this.gunSpr.texture.key === SWORD.tex) this.gunSpr.setOrigin(0.5, 0.5);
     const g = currentGun();
     if (!g || !this.world.sc.textures.exists(g.tex)) {
       this.gunSpr?.setVisible(false);

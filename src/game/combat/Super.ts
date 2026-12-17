@@ -277,7 +277,7 @@ function afterimage(p: Player, n: number, tint: number) {
 }
 
 /** The crescent of the strike: thick at the leading edge, tapering behind, gone in a blink. */
-function swoosh(p: Player, a: number, R: number, arc: number, step: number) {
+export function swoosh(p: Player, a: number, R: number, arc: number, step: number) {
   const sc = p.world.sc;
   const g = sc.add.graphics().setDepth(601).setBlendMode(Phaser.BlendModes.ADD);
   const side = step === 1 ? -1 : 1;

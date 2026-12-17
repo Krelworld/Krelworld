@@ -9904,6 +9904,15 @@
   },
   "sf_cf_destruction": {
    "file": "backdrops/sf_cf_destruction.png"
+  },
+  "p_wpn_sword": {
+   "file": "props/p_wpn_sword.png"
+  },
+  "town_swordstone": {
+   "file": "props/town_swordstone.png"
+  },
+  "town_swordstone_empty": {
+   "file": "props/town_swordstone_empty.png"
   }
  },
  "sheets": {

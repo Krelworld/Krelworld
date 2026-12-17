@@ -31,6 +31,7 @@ import { bump, maxBottles, maxHp } from "../systems/stats";
 import { activeMods } from "../../data/historicalRevisions";
 import { canTurnIn, completePersonal, pickupsInHub, collectPickup, ministryQuestFor, ministryQuestState, acceptMinistry, completeMinistry, ministryProgress } from "../systems/quests";
 import { dir, ping, say } from "../../content/dsl";
+import { SWORD, hasSword, setSword } from "../systems/sword";
 import { narrativeActor } from "../systems/narrative";
 import { activeTrail, clueAt, clueFlag, clueTex, takeClue } from "../systems/trails";
 import { shinyColours, shinyPickup, trailPropScale } from "../gfx/shiny";
@@ -1009,6 +1010,7 @@ export class HubScene extends Phaser.Scene {
       this.colliders.add(this.add.rectangle(x, y + 10, 36, 30, 0, 0));
       this.interactables.push({ x, y: y + 44, r: 46, label: () => this.vendingLabel(), use: () => this.vend(x, y) });
     }
+    this.swordStone();
     // gates
     for (const gt of GATES) {
       if (gt.id === "KREDDLE_BRIDGE") {
@@ -3189,6 +3191,60 @@ You are required by law to sign the Sex Offenders Register.`, {
     if (!c) return false;
     const i = c.arc.steps.indexOf(c.step);
     return i > 0 && c.arc.steps[i - 1].at === at;
+  }
+
+  /** KRELCALIBUR: a sword stuck in a lump of council concrete on the square. Pull it out and it's yours (systems/sword.ts). */
+  private swordStone() {
+    if (this.ruined) return;
+    const x = 1296;
+    const y = 946;
+    const key = () => (hasSword() ? "town_swordstone_empty" : "town_swordstone");
+    if (!this.textures.exists(key())) return;
+    const img = this.add.image(x, y, key()).setOrigin(0.5, 1).setScale(1.5).setDepth(y - 6);
+    this.colliders.add(this.add.rectangle(x - 4, y - 26, 74, 40, 0, 0));
+    this.interactables.push({ x, y: y + 8, r: 62, label: () => (hasSword() ? "Read the plaque" : "Pull the sword out"), use: () => this.pullSword(img, x, y) });
+  }
+
+  private async pullSword(img: Phaser.GameObjects.Image, x: number, y: number) {
+    if (hasSword()) {
+      await this.talk([dir("A lump of council concrete with a slot in the top. The plaque reads: 'WHOSO PULLETH OUT THIS SWORD IS LIABLE FOR THE CONCRETE.' There is a parking ticket on it.")]);
+      return;
+    }
+    await this.talk([dir("A sword, stuck in a lump of council concrete. The plaque reads: 'KRELCALIBUR. WHOSO PULLETH OUT THIS SWORD IS LIABLE FOR THE CONCRETE.'")]);
+    // the pull: it shudders, it gives, and up it comes
+    this.cameras.main.shake(900, 0.004);
+    synth.play("swing", 0.7, 0.6);
+    await new Promise<void>((done) => this.tweens.add({ targets: img, x: { from: x - 2, to: x + 2 }, duration: 60, yoyo: true, repeat: 7, onComplete: () => done() }));
+    img.setX(x).setTexture("town_swordstone_empty");
+    G.s.flags[SWORD.flag] = true;
+    setSword(true);
+    G.save();
+    synth.play("crit", 0.8, 0.8);
+    synth.play("rs_levelup", 0.8);
+    this.cameras.main.flash(260, 255, 255, 255);
+    const rays = this.add.graphics().setDepth(4000);
+    const blade = this.add.image(x, y - 70, SWORD.tex).setDepth(4001).setScale(0.4);
+    const st = { t: 0 };
+    this.tweens.add({ targets: blade, y: y - 150, scale: 1.6, duration: 620, ease: "Back.out" });
+    this.tweens.add({
+      targets: st,
+      t: 1,
+      duration: 2300,
+      onUpdate: () => {
+        rays.clear();
+        const a0 = st.t * 2.4;
+        for (let i = 0; i < 12; i++) {
+          const a = a0 + (i / 12) * Math.PI * 2;
+          rays.fillStyle(i % 2 ? 0xfff3b0 : 0xffd23f, 0.34 * Math.sin(Math.PI * Math.min(1, st.t * 1.1)));
+          rays.slice(blade.x, blade.y, 150, a, a + 0.2).fillPath();
+        }
+      },
+      onComplete: () => {
+        rays.destroy();
+        this.tweens.add({ targets: blade, alpha: 0, y: blade.y - 20, duration: 240, onComplete: () => blade.destroy() });
+      },
+    });
+    G.emit("toast", { title: "KRELCALIBUR", text: "It's yours. It's in your weapon swap after the Fart Blaster (or press 1). Tap attack to swing. Hold attack and let go to spin. It never runs out." });
   }
 
   private async kreltowerPlaque() {

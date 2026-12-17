@@ -338,6 +338,30 @@ export class Synth {
     for (const [ch, w] of Object.entries(this.loopWant)) if (w.id) this.loopOn(ch, w.id, w.vol);
   }
 
+  /** Sounds only one corner of the game uses (first person): fetched when that corner first asks, never at start-up. */
+  private lazyAsked = new Set<string>();
+  lazy(files: Record<string, string>) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    for (const [id, url] of Object.entries(files)) {
+      if (this.lazyAsked.has(id)) continue;
+      this.lazyAsked.add(id);
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
+        .then((au) => {
+          if (au) this.files[id] = au;
+        })
+        .catch(() => undefined);
+    }
+  }
+  /** Is there a recording of this sound (or a take of it) ready to play? */
+  has(id: string): boolean {
+    if (this.files[id]) return true;
+    for (let i = 1; i <= 5; i++) if (this.files[`${id}_${i}`]) return true;
+    return false;
+  }
+
   // ------------------------------------------------------------ ambience: a quiet looping bed under the music
 
   private loops: Record<string, { id: string; src: AudioBufferSourceNode; gain: GainNode } | null> = {};

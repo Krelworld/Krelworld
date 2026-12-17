@@ -261,6 +261,11 @@ export class FpGore {
     if (this.rnd() < 0.5 && u0 >= 0 && u0 < W && this.drips.length < 160) this.drips.push({ wall, u: u0, row: Math.min(this.wallRows - 1, v0 + rr), life: 6 + ((this.rnd() * 22) | 0), wait: 200 + this.rnd() * 600 });
   }
 
+  /** Something wet has just come off a blade right in front of you. */
+  wet(n = 1, size = 1) {
+    this.splat(n, size);
+  }
+
   /** Blood on your face. */
   private splat(n: number, size = 1) {
     for (let i = 0; i < n && this.splats.length < 5; i++) {

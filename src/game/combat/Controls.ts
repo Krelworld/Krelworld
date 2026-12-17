@@ -22,7 +22,7 @@ export class Controls {
   /** First-person rooms (gfx/firstPerson.ts): while set you face `yaw`, move relative to it, and the arrow keys turn. */
   /** (`corridor`: first person in a side-on room, where there's only forward and back: `move` is which way that is,
    * the space bar jumps, and W is forward not jump) */
-  fp: { yaw: number; point(): { x: number; y: number }; move?: number; corridor?: boolean } | null = null;
+  fp: { yaw: number; point(): { x: number; y: number }; move?: number; corridor?: boolean; /** A sword is drawn: fire swings it, and the gun stays quiet. */ blade?: boolean } | null = null;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -153,6 +153,13 @@ export class Controls {
   }
 
   attackHeld(): boolean {
+    // (first person with the sword out: the trigger is the sword's, see attackRaw)
+    if (this.fp?.blade) return false;
+    return this.attackRaw();
+  }
+
+  /** The attack button itself, whatever it's swinging. */
+  attackRaw(): boolean {
     const ptr = this.scene.input.activePointer;
     const p0 = this.pad();
     // (A jumps in a side-scrolling room: it doesn't also swing)

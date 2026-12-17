@@ -1,5 +1,6 @@
 import type { FpGore } from "./fpGore";
 import type { FpFx } from "./fpFx";
+import { fpSound } from "./fpSounds";
 
 /**
  * First person: enemies with a body of their own (art/fp/bodies). Each has a sheet drawn for this view, at eye level:
@@ -251,7 +252,16 @@ interface State {
   joltAt: number;
   joltSide: number;
   joltBy: number;
+  /** The last thing a blade did to it (0 nothing, or one of the CUT_ kinds), when, and which way the blade was going. */
+  cut: number;
+  cutAt: number;
+  cutSide: number;
 }
+
+/** What a killing blow from a blade does: the head comes off clean, it's cut in two at the waist, or split down the middle. */
+export const CUT_HEAD = 1;
+export const CUT_WAIST = 2;
+export const CUT_SPLIT = 3;
 
 /** One enemy's own look: which person, how tall and broad next to the usual, mirrored or not, and its colours. */
 interface Look {
@@ -296,6 +306,8 @@ export interface Limb {
   twitch: number;
   /** An arm or a leg (they twitch). */
   limb: boolean;
+  /** Half of a body split down the middle: which way (as you see it) it falls when it stops standing. */
+  split?: number;
 }
 
 /** What the view needs to draw one enemy's body. */
@@ -413,6 +425,9 @@ export class FpBodies {
       joltAt: -1e9,
       joltSide: 1,
       joltBy: 0,
+      cut: 0,
+      cutAt: -1e9,
+      cutSide: 0,
     };
     this.states.set(e, st);
     this.known.add(e);
@@ -497,12 +512,135 @@ export class FpBodies {
     st.zone[i] += dmg * mult;
     if (!gore) return mult;
     if (part === HEAD) {
+      fpSound("bonecrack", 0.3, 1.25, 140);
       // enough in the head and it's coming off whatever's left in the rest of it
       if (st.zone[0] >= e.maxHp * 0.5 && dmg * mult < e.hp) return (e.hp + 1) / Math.max(0.01, dmg);
       return mult;
     }
     if (st.zone[i] >= e.maxHp * (part === LEGS ? 0.34 : 0.28)) this.sever(e, st, part, now);
     return mult;
+  }
+
+  /**
+   * A blade of yours has gone through this enemy at height z: `side` is which way the blade was travelling as you see
+   * it (-1 leftwards, 1 rightwards, 0 straight down). Across, it takes off what it meets: the head if that's where
+   * you were looking, the legs if you were looking low, otherwise the arm it reaches first. Says how many times
+   * harder the blow lands for that, and remembers the cut, so a killing blow leaves the right pieces.
+   */
+  slash(e: Victim, z: number, dmg: number, now: number, gore: boolean, side: number, px: number, py: number): number {
+    if (e.isBoss || e.dead) return 1;
+    const st = this.state(e);
+    if (!st) return 1;
+    const d = st.def;
+    st.joltAt = now;
+    st.joltSide = side || 1;
+    st.joltBy = 1.5;
+    const tall = d.h * st.big * (1 - st.sunk * (1 - d.legs));
+    const lift = d.lift ?? 0;
+    const zz = Math.min(lift + tall * 0.96, Math.max(lift + 3, z));
+    const v = Math.min(1, Math.max(0, (zz - lift) / tall));
+    if (gore) {
+      this.fx.play("bloodhit", e.x, e.y, zz, 34, { pal: d.blood ?? null, rot: side * 0.9 });
+      // (what the blade carries off goes the way it was going)
+      const a0 = Math.atan2(e.y - py, e.x - px) + Math.PI / 2;
+      for (let i = 0; i < 14; i++) {
+        const a = side ? a0 + (side > 0 ? 0 : Math.PI) + (this.rnd() - 0.5) * 1.2 : this.rnd() * Math.PI * 2;
+        const sp = 60 + this.rnd() * 230;
+        this.gore.drop(e.x, e.y, zz, Math.cos(a) * sp, Math.sin(a) * sp, 40 + this.rnd() * 220, 1.2 + this.rnd() * 2, 0, d.blood?.[1]);
+      }
+      if (st.marks.length < 9) st.marks.push({ u: (this.rnd() - 0.5) * 0.3, v: 1 - v, r: 0.03 + this.rnd() * 0.02 });
+    }
+    let part = 0;
+    if (side === 0) {
+      // straight down: through the top of it
+      part = d.cuts.includes("h") && !(st.lost & HEAD) ? HEAD : 0;
+    } else if (v > 1 - d.head - 0.04 && d.cuts.includes("h")) part = HEAD;
+    else if (v < 1 - d.legs + 0.04 && d.cuts.includes("l") && !(st.lost & LEGS)) part = LEGS;
+    else if (d.cuts.includes("a")) {
+      // the arm on the side the blade comes in from, or the other one if that's gone already
+      const front = st.dir === 0 || st.dir === 1 || st.dir === 7;
+      const from = (st.look.flip ? -side : side) < 0 ? 1 : -1;
+      const first = front ? (from < 0 ? ARM_R : ARM_L) : from < 0 ? ARM_L : ARM_R;
+      const other = first === ARM_R ? ARM_L : ARM_R;
+      part = !(st.lost & first) ? first : !(st.lost & other) ? other : 0;
+    }
+    st.lastZone = part;
+    st.lastAt = now;
+    let mult = part === HEAD ? 2 : 1;
+    // through the neck, and it isn't getting up from that unless it's a very big one
+    if (part === HEAD && e.hp <= dmg * 3.2) mult = (e.hp + 1) / Math.max(0.01, dmg);
+    const kills = dmg * mult >= e.hp;
+    st.cut = !kills ? 0 : side === 0 ? CUT_SPLIT : part === HEAD ? CUT_HEAD : CUT_WAIST;
+    st.cutAt = now;
+    st.cutSide = side;
+    if (!gore) return mult;
+    if (!kills && part && part !== HEAD) this.sever(e, st, part, now);
+    return mult;
+  }
+
+  /** Cut in two by a blade: at the waist (the top slides off; the legs stand there a moment), or down the middle. */
+  private cleave(st: State, cut: number, px: number, py: number) {
+    const sh = st.sheet;
+    const b = sh.box[st.dir] ?? sh.box[0];
+    const d = st.def;
+    const W = b[2] - b[0];
+    const H = b[3] - b[1];
+    const pal = d.blood ?? null;
+    const tall = d.h * st.big;
+    const lift = d.lift ?? 0;
+    const away = Math.atan2(st.y - py, st.x - px);
+    // (to your right, across the room)
+    const rx = -Math.sin(away);
+    const ry = Math.cos(away);
+    const u = tall / Math.max(1, H);
+    const blood = (z: number, n: number, up: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = this.rnd() * Math.PI * 2;
+        const sp = 40 + this.rnd() * 240;
+        this.gore.drop(st.x, st.y, z, Math.cos(a) * sp, Math.sin(a) * sp, up + this.rnd() * 260, 1.4 + this.rnd() * 2.2, d.bone && i % 5 === 0 ? 2 : 1, d.bone && i % 5 === 0 ? undefined : (d.blood?.[0] ?? undefined));
+      }
+    };
+    fpSound("fp_cleave", 1, undefined, 80);
+    fpSound("splat", 0.8, undefined, 70);
+    if (cut === CUT_SPLIT) {
+      // two halves, falling away from each other
+      const hw = W >> 1;
+      const flip = st.look.flip ? -1 : 1;
+      this.fx.play("gibburst", st.x, st.y, lift + tall * 0.55, tall * 1.25, { pal });
+      for (const k of [-1, 1]) {
+        this.fling(st.x, st.y, st, k < 0 ? [b[0], b[1], hw, H, 3] : [b[0] + hw, b[1], W - hw, H, 2], 0, 0, 240);
+        const half = this.limbs[this.limbs.length - 1];
+        const out = k * flip;
+        half.x += rx * out * hw * 0.5 * u;
+        half.y += ry * out * hw * 0.5 * u;
+        half.vx = rx * out * 26;
+        half.vy = ry * out * 26;
+        half.split = out;
+      }
+      blood(lift + tall * 0.7, 30, 120);
+      blood(lift + tall * 0.3, 16, 40);
+      return;
+    }
+    // at the waist: the top half slides off the way the blade went, the legs stand there pumping, then go over
+    const wy = Math.round(b[1] + Math.min(d.legs, 0.62) * H);
+    const lostLegs = !!(st.lost & LEGS);
+    const waistZ = lift + (b[3] - wy) * u;
+    this.fx.play("bloodhit", st.x, st.y, waistZ, 52, { pal });
+    this.fling(st.x, st.y, st, [b[0], b[1], W, wy - b[1], 1], 0, 0.5);
+    const top = this.limbs[this.limbs.length - 1];
+    const go = away + (st.cutSide || 1) * (Math.PI / 2) * 0.85;
+    top.vx = Math.cos(go) * 70;
+    top.vy = Math.sin(go) * 70;
+    top.vz = 60;
+    top.vr = (st.cutSide || 1) * 3.4;
+    if (!lostLegs && wy < b[3]) {
+      this.fling(st.x, st.y, st, [b[0], wy, W, b[3] - wy, 0], 0, 0, 1100);
+      const legs = this.limbs[this.limbs.length - 1];
+      const z = legs.z + (legs.sh * legs.u) / 2 - 1;
+      this.fx.play("neckfountain", st.x, st.y, z, tall * 0.7, { pal, life: 1300, follow: () => (legs.stand > 0 ? [legs.x, legs.y, z] : null) });
+      fpSound("blood_spray", 0.7, undefined, 140);
+    }
+    blood(waistZ, 30, 80);
   }
 
   /** Off it comes. */
@@ -515,6 +653,8 @@ export class FpBodies {
     if (part !== LEGS && part !== HEAD && typeof e.dmgMult === "number") e.dmgMult *= 0.75;
     st.pumps.push({ part, until: now + 5200, next: now + 520 });
     st.joltBy = 1.6;
+    fpSound("flesh_rip", 0.9, undefined, 60);
+    fpSound("blood_spray", 0.55, undefined, 140);
     const [zx, zy, zz] = this.stump(e, st, part);
     // the joint goes with a burst, and the stump lets fly
     this.fx.play("bloodhit", zx, zy, zz, 34, { pal: st.def.blood ?? null });
@@ -690,7 +830,10 @@ export class FpBodies {
         const [zx, zy, zz] = this.stump(e, st, p.part);
         const out = p.part === LEGS ? this.rnd() * Math.PI * 2 : this.outOf(st, p.part) + (this.rnd() - 0.5);
         const left = (p.until - now) / 5200;
-        if (gore && this.rnd() < 0.55) this.spurt(e, st, p.part, 18 + 22 * left);
+        if (gore && this.rnd() < 0.55) {
+          this.spurt(e, st, p.part, 18 + 22 * left);
+          fpSound("blood_spray", 0.14 + 0.1 * left, 1.25, 700);
+        }
         for (let n = 0; n < 3; n++) {
           const sp = (40 + this.rnd() * 110) * (0.4 + left);
           this.gore.drop(zx, zy, zz, Math.cos(out) * sp, Math.sin(out) * sp, (p.part === LEGS ? 30 : 90) + this.rnd() * 120 * left, 1 + this.rnd() * 1.4, 0, st.def.blood?.[1]);
@@ -722,8 +865,12 @@ export class FpBodies {
           this.gore.drop(l.x, l.y, l.z + (l.sh * l.u) / 2, Math.cos(a) * sp, Math.sin(a) * sp, 190 + this.rnd() * 170, 1.2 + this.rnd() * 1.6, 0, l.blood[1]);
         }
         if (l.stand <= 0) {
-          l.vr = (this.rnd() < 0.5 ? -1 : 1) * 5.2;
+          l.vr = (l.split ? (l.split > 0 ? 1 : -1) : this.rnd() < 0.5 ? -1 : 1) * 5.2;
           l.vz = 30;
+          if (l.split) {
+            l.vx *= 3;
+            l.vy *= 3;
+          }
         }
         continue;
       }
@@ -763,6 +910,8 @@ export class FpBodies {
           // down: it lies on its side
           l.z = rest;
           l.landed = true;
+          if (l.sh * l.u > 22) fpSound("bodies_land", 0.5, undefined, 160);
+          else if (gore && !l.whole) fpSound("squelch", 0.22, 1.3, 220);
           if (l.limb && gore) l.twitch = 1500 + this.rnd() * 900;
           l.rot = l.sh > l.sw * 1.15 ? (l.vr < 0 ? -1 : 1) * (Math.PI / 2) : Math.round(l.rot / Math.PI) * Math.PI;
         }
@@ -780,20 +929,26 @@ export class FpBodies {
     const ly = st.lost & LEGS ? Math.round(b[1] + d.legs * H) : b[3];
     if (!gore) {
       // it just goes over
+      fpSound("bodies_land", 0.5, undefined, 160);
       this.fling(st.x, st.y, st, [b[0], b[1], W, ly - b[1], -1], 0, 0, 1);
       const l = this.limbs[this.limbs.length - 1];
       l.whole = true;
       return;
     }
-    const headshot = st.lastZone === HEAD && now - st.lastAt < 260 && !(st.lost & HEAD) && d.cuts.includes("h");
+    const cut = now - st.cutAt < 340 ? st.cut : 0;
+    if (cut === CUT_SPLIT || cut === CUT_WAIST) return this.cleave(st, cut, px, py);
+    const sliced = cut === CUT_HEAD && !(st.lost & HEAD) && d.cuts.includes("h");
+    const headshot = sliced || (st.lastZone === HEAD && now - st.lastAt < 260 && !(st.lost & HEAD) && d.cuts.includes("h"));
     const pal = d.blood ?? null;
     const tall = d.h * st.big;
     const lift = d.lift ?? 0;
     if (headshot) {
       const away = Math.atan2(st.y - py, st.x - px);
       const headZ = lift + tall * (1 - d.head / 2);
-      if (this.rnd() < 0.68) {
+      if (!sliced && this.rnd() < 0.68) {
         // the head bursts: what's left of it goes everywhere
+        fpSound("splat", 1, undefined, 60);
+        fpSound("bonecrack", 0.8, undefined, 90);
         this.fx.play("headburst", st.x, st.y, headZ, tall * d.head * 3.4, { pal });
         const hw = W >> 1;
         const hh = (hy - b[1]) >> 1;
@@ -814,14 +969,19 @@ export class FpBodies {
           this.gore.drop(st.x, st.y, headZ, Math.cos(a) * sp, Math.sin(a) * sp, 90 + this.rnd() * 300, 1.6 + this.rnd() * 2.2, d.bone && i % 3 === 0 ? 2 : 1, d.bone && i % 3 === 0 ? undefined : (d.blood?.[0] ?? undefined));
         }
       } else {
-        // or it comes off whole, and goes one way
+        // or it comes off whole, and goes one way (a blade sends it the way the blade was going)
+        fpSound("flesh_rip", 0.9, undefined, 60);
         this.fx.play("bloodhit", st.x, st.y, lift + tall * (1 - d.head), 40, { pal });
         this.fling(st.x, st.y, st, [b[0], b[1], W, hy - b[1], 1], HEAD, 1.25);
         const head = this.limbs[this.limbs.length - 1];
-        head.vx = Math.cos(away) * 90 + (this.rnd() - 0.5) * 120;
-        head.vy = Math.sin(away) * 90 + (this.rnd() - 0.5) * 120;
-        head.vr = (this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);
+        const go = sliced ? away + st.cutSide * (Math.PI / 2) * 0.8 : away;
+        const push = sliced ? 170 : 90;
+        head.vx = Math.cos(go) * push + (this.rnd() - 0.5) * 120;
+        head.vy = Math.sin(go) * push + (this.rnd() - 0.5) * 120;
+        head.vr = (sliced ? st.cutSide || 1 : this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);
       }
+      fpSound("blood_spray", 0.7, undefined, 140);
+      fpSound("gurgle", 0.5, undefined, 500);
       // the rest stands there a moment, the neck going like a fountain, then over it goes
       this.fling(st.x, st.y, st, [b[0], hy, W, ly - hy, 0], 0, 0, 980);
       const trunk = this.limbs[this.limbs.length - 1];
@@ -835,6 +995,9 @@ export class FpBodies {
     }
     // otherwise it comes apart: head, what's left of the arms, the trunk, the legs
     const big = now - st.lastAt > 260 ? 1.5 : 1;
+    fpSound("splat", big > 1 ? 1 : 0.8, undefined, 70);
+    fpSound("squelch", 0.6, undefined, 130);
+    if (big > 1) fpSound("bonecrack", 0.45, 0.85, 160);
     this.fx.play("gibburst", st.x, st.y, lift + tall * 0.5, tall * (big > 1 ? 1.8 : 1.4), { pal });
     if (!(st.lost & HEAD) && d.cuts.includes("h")) this.fling(st.x, st.y, st, [b[0], b[1], W, hy - b[1], 1], HEAD, big);
     const top = d.cuts.includes("h") ? hy : b[1];

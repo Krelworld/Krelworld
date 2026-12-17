@@ -5,6 +5,7 @@ import { padOn } from "../systems/padNav";
 import { actionGlyph } from "../ui/padGlyphs";
 import { specialCost, specialCooling, specialFill, specialWanted, specialWord } from "../combat/specialRules";
 import { currentGun, ownedGuns, gunMax } from "../combat/Guns";
+import { SWORD, swordOut } from "../systems/sword";
 import { superMs } from "../combat/Super";
 import { fartLevel, fartMeter } from "../combat/Farts";
 import Phaser from "phaser";
@@ -665,13 +666,14 @@ export class UIScene extends Phaser.Scene {
       this.lastLv = lv;
       this.placePop(dun, time, pulse);
       // ---- WEAPON: bottom right, big enough to read mid-fight
-      const gun = currentGun(s);
+      const blade = swordOut(s);
+      const gun = blade ? null : currentGun(s);
       const sk = kname("swap", "X");
       if (!this.gunT || !this.gunT.scene) this.gunT = this.add.text(940, 520, "", { fontFamily: FONT, fontSize: "15px", color: "#ffffff", fontStyle: "bold", align: "right", backgroundColor: "#0b0614cc", padding: { x: 8, y: 5 } }).setOrigin(1, 1).setShadow(1, 1, "#000", 0);
       const ammo = gun ? s.guns![s.gun!] : 0;
       const out = gun && ammo <= 0;
       this.gunT
-        .setText(gun ? `🔫 ${gun.name}\n${out ? "OUT OF AMMO" : `${ammo} / ${gunMax(gun, s)}`}${touch ? "" : `   [${sk}] swap`}` : `💨 Fart Blaster  ∞${ownedGuns(s).length && !touch ? `\n[${sk}] swap gun` : ""}`)
+        .setText(blade ? `🗡 ${SWORD.name}  ∞${touch ? "" : `\n[${sk}] swap   [1] away`}` : gun ? `🔫 ${gun.name}\n${out ? "OUT OF AMMO" : `${ammo} / ${gunMax(gun, s)}`}${touch ? "" : `   [${sk}] swap`}` : `💨 Fart Blaster  ∞${ownedGuns(s).length && !touch ? `\n[${sk}] swap gun` : ""}`)
         .setColor(out ? "#ff6b6b" : gun && ammo < gunMax(gun, s) * 0.2 ? "#facc15" : "#ffffff")
         .setVisible(!phone && (!this.boss || !touch));
     }

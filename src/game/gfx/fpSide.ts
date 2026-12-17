@@ -6,6 +6,8 @@ import { bodyAlts, bodyBlood, bodyCell } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
 import { FpSpecials } from "./fpSpecials";
+import { FpSword, type SwordWorld } from "./fpSword";
+import { fpSound } from "./fpSounds";
 
 /**
  * First person in a side-on room (laptops only, off unless you switch it on with its key; a trial in one room).
@@ -64,6 +66,10 @@ export interface FpSideWorld {
   shots: () => Array<{ spr: Phaser.GameObjects.Image; o: { owner?: string } }>;
   pickups: () => Array<{ spr: Phaser.GameObjects.Image }>;
   controls: () => Controls;
+  /** Hurt an enemy: with this, there's a sword. */
+  hurt?: (e: Phaser.GameObjects.Sprite, amount: number, opts: { crit?: boolean; knock?: number; angle?: number; source?: string }) => void;
+  /** Knock an enemy's shot out of the air. */
+  parry?: (sh: { spr: Phaser.GameObjects.Image }) => void;
   groundY: number;
   w: number;
   h: number;
@@ -103,6 +109,8 @@ export class FpSide {
   private img: Phaser.GameObjects.Image;
   private cam: Phaser.Cameras.Scene2D.Camera;
   private hand: FpHand;
+  private sword: FpSword | null = null;
+  private blade: SwordWorld = { strike: (r, _a, s, d) => this.slashAll(r, s, d), parry: (r) => this.parryAll(r) };
   private gone = false;
   /** Which way you face: 1 up the room, -1 back down it. */
   private dir = 1;
@@ -185,6 +193,7 @@ export class FpSide {
     this.dir = ps.flipX ? -1 : 1;
     this.aim();
     this.hand = new FpHand(sc);
+    this.sword = world.hurt ? new FpSword(sc) : null;
     this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => {
       const d = (x - this.ex) * this.dir;
       return d < NEAR ? null : { sx: SW / 2, sy: this.hy2 + ((y - this.ey) * F * 2) / d };
@@ -201,6 +210,7 @@ export class FpSide {
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
     this.specials?.destroy();
+    this.sword?.destroy();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
     lockCursor.hide = false;
@@ -291,6 +301,7 @@ export class FpSide {
     this.hand.watch(this.world.shots(), this.ex, this.ey, this.world.controls());
     this.hand.step(dt, grounded ? moved : 0);
     this.specials.step(dt);
+    this.sword?.step(dt, this.world.controls(), grounded ? moved : 0, this.blade, this.specials.handsBusy || busy);
     this.hide();
     this.draw();
     this.tex.refresh();
@@ -311,6 +322,47 @@ export class FpSide {
     const big = e.isBoss ? 1.6 : 1;
     if (e.isBoss && METAL_BOSSES.has(e.bossId ?? "")) this.fx.play("bloodhit", x, y, zz, (20 + Math.random() * 10) * big, { pal: SPARKS, rot: (Math.random() - 0.5) * 2 });
     else if (G.meta?.settings?.gore !== false) this.fx.play("bloodhit", x, y, zz, (15 + Math.random() * 9) * big, { pal: e.isBoss ? null : bodyBlood(e.texture.key), rot: (Math.random() - 0.5) * 1.2 });
+  }
+
+  /** Your sword goes through everything in reach along the room: how many it met. */
+  private slashAll(reach: number, side: number, base: number): number {
+    const now = this.sc.time.now;
+    const pl = this.world.player() as unknown as { dmg?: (b: number, now: number) => number };
+    const gore = G.meta?.settings?.gore !== false;
+    let n = 0;
+    for (const e of [...this.world.enemies()] as Array<Phaser.GameObjects.Sprite & { hp: number; maxHp: number; dead?: boolean; isBoss?: boolean; bossId?: string; radius?: number }>) {
+      if (e.dead || !e.active) continue;
+      const rad = e.radius ?? 14;
+      const d = (e.x - this.ex) * this.dir;
+      if (d < -rad - 8 || d > reach + rad) continue;
+      if (Math.abs(e.y - this.ey) > 64 + Math.abs(e.displayHeight) / 2) continue;
+      let dmg = pl.dmg ? pl.dmg(base, now) : base;
+      if (!e.isBoss) dmg = Math.max(dmg, e.maxHp * 0.3 * (base / 26));
+      this.struck(e, { spr: { x: e.x, y: this.ey + this.pitch * 0.2 }, o: { damage: dmg * 3 } });
+      if (gore && !(e.isBoss && METAL_BOSSES.has(e.bossId ?? ""))) {
+        const z = this.lane(e, HW * 0.62);
+        for (let i = 0; i < 2; i++) this.fx.play("bloodhit", e.x - this.dir * 3, e.y - Math.abs(e.displayHeight) * (0.1 + 0.2 * i), z + (side || 1) * (6 + i * 8), 26 + i * 10, { pal: e.isBoss ? null : bodyBlood(e.texture.key), rot: side * 0.9 });
+        fpSound("blood_spray", 0.4, undefined, 160);
+      }
+      this.world.hurt?.(e, dmg, { crit: side === 0, knock: side === 0 ? 50 : 150, angle: this.dir > 0 ? 0 : Math.PI, source: "sword" });
+      n++;
+    }
+    return n;
+  }
+
+  /** Enemy shots in the way of the blade are knocked out of the air. */
+  private parryAll(reach: number): number {
+    if (!this.world.parry) return 0;
+    let n = 0;
+    for (const sh of [...this.world.shots()]) {
+      if (sh.o.owner !== "enemy") continue;
+      const d = (sh.spr.x - this.ex) * this.dir;
+      if (d < -6 || d > reach || Math.abs(sh.spr.y - this.ey) > 60) continue;
+      this.fx.play("bloodhit", sh.spr.x, sh.spr.y, 0, 18, { pal: SPARKS, rot: n });
+      this.world.parry(sh);
+      n++;
+    }
+    return n;
   }
 
   /** Whoever's died since last time goes with a burst. */
@@ -335,7 +387,12 @@ export class FpSide {
       if (live.has(e)) continue;
       this.alive.delete(e);
       const d = (at.x - this.ex) * this.dir;
-      if (gore && d > NEAR && d < FAR) this.fx.play("gibburst", at.x, at.y, at.z, Math.max(34, at.h * 1.5), { pal: bodyBlood(at.key) });
+      if (gore && d > NEAR && d < FAR) {
+        this.fx.play("gibburst", at.x, at.y, at.z, Math.max(34, at.h * 1.5), { pal: bodyBlood(at.key) });
+        const near = Math.max(0.3, 1 - d / 900);
+        fpSound("splat", 0.9 * near, undefined, 70);
+        fpSound("squelch", 0.5 * near, undefined, 130);
+      }
     }
   }
 
@@ -404,7 +461,7 @@ export class FpSide {
     const ey = Math.min(this.ey, gy - 6);
     const dir = this.dir;
     const now = this.sc.time.now;
-    const hy = VH / 2 + this.pitch * 0.5 + Math.sin(this.bob) * 1.2 + this.hand.view() - this.specials.lookDown * 44;
+    const hy = VH / 2 + this.pitch * 0.5 + Math.sin(this.bob) * 1.2 + this.hand.view() + (this.sword?.view() ?? 0) - this.specials.lookDown * 44;
     this.hy2 = hy * 2;
     const gaps = w.gaps();
     const inGap = (x: number) => {
@@ -786,7 +843,8 @@ export class FpSide {
       h.drawImage(this.lo, 0, 0, VW, VH, -dir * s * SW, 0, SW, SH);
     } else h.drawImage(this.lo, 0, 0, VW, VH, 0, 0, SW, SH);
     this.specials.under(h);
-    if (!this.specials.handsBusy) this.hand.draw(h, this.bob);
+    if (!this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(h, this.bob);
+    if (this.sword && !this.specials.handsBusy) this.sword.draw(h);
     this.specials.over(h);
     h.strokeStyle = "rgba(255,255,255,0.85)";
     h.lineWidth = 2;

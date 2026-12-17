@@ -5,6 +5,9 @@ import { keysFor, prettyKey } from "../systems/keybinds";
 import { attachSheen, noteFloor, sheenOn } from "../gfx/sheen";
 import { paintFloor, roomShade } from "../gfx/roomFloor";
 import { FirstPerson, fpSideAllowed, FP_KEY, fpAllowed, fpWanted } from "../gfx/firstPerson";
+import { fpSound } from "../gfx/fpSounds";
+import { overlayOpen } from "../systems/mouseLock";
+import { SWORD, hasSword, setSword, swordOut } from "../systems/sword";
 import { FpSide, type FpSlab } from "../gfx/fpSide";
 import { carriesCrystal, crystalCount, CRYSTALS_NEEDED, CRYSTAL_BOSSES } from "../systems/crystals";
 import { preview, squeeze } from "../systems/squeeze";
@@ -533,6 +536,16 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     this.startRoom();
     G.save();
     this.fpSetup();
+    // 1: Krelcalibur in and out of your hand, once you've pulled it (systems/sword.ts)
+    this.input.keyboard?.on("keydown-ONE", () => {
+      if (!hasSword() || overlayOpen(this.game) || this.player.dead) return;
+      setSword(!swordOut());
+      if (!this.fpView && !this.fpSide) {
+        fpSound(swordOut() ? "fp_draw" : "swing", 0.7);
+        this.floatText(this.player.x, this.player.y - 44, swordOut() ? SWORD.name.toUpperCase() : "PUT AWAY", "#67e8f9", 13);
+      }
+      G.emit("weaponCard", {});
+    });
   }
 
   /** First person, in the rooms that have it: on if it was left on, and its key flips it (nothing at all elsewhere). */
@@ -551,6 +564,11 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         door: () => this.door ?? null,
         exitOpen: () => !!this.door && this.exitOpen(),
         controls: () => this.controls,
+        hurt: (e, a, o) => this.damageEnemy(e as unknown as Enemy, a, o),
+        parry: (sh) => {
+          const shot = this.shots.find((q) => q.spr === sh.spr);
+          if (shot) this.killShot(shot);
+        },
         id: `${this.dungeon.id}:${this.roomIdx}`,
         theme: this.room.theme ?? "",
         w: this.room.w,
@@ -584,6 +602,11 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         shots: () => this.shots,
         pickups: () => this.pickups,
         controls: () => this.controls,
+        hurt: (e, a, o) => this.damageEnemy(e as unknown as Enemy, a, o),
+        parry: (sh) => {
+          const shot = this.shots.find((q) => q.spr === sh.spr);
+          if (shot) this.killShot(shot);
+        },
         groundY: this.groundY,
         w: this.room.w,
         h: this.room.h,

@@ -30,6 +30,7 @@ import { calm, loopProp } from "../gfx/ambient";
 import { clueAt, clueTex, takeClue } from "../systems/trails";
 import { shinyColours, shinyPickup, trailPropScale } from "../gfx/shiny";
 import { GLYPH, padLayer, padOn, padPrompt, padText, tapKey } from "../systems/padNav";
+import { fpStrip } from "../gfx/fpStrip";
 
 /**
  * KREDDLE: the casino/arcade universe over the bridge. Always night. Always neon.
@@ -88,6 +89,8 @@ export class KreddleScene extends Phaser.Scene {
   private rout: KreddleRout | null = null;
   /** Your bike (ridden over the bridge from town, or got on here: it's yours wherever you are outdoors). */
   private bike: BikeRider | null = null;
+  /** The run over the bridge is playing (it has the camera). */
+  private crossing = false;
   private bikeV = { x: 0, y: 0 };
 
   constructor() {
@@ -151,6 +154,22 @@ export class KreddleScene extends Phaser.Scene {
     this.prompt = this.add.text(0, 0, "", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#1a0b24dd", padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(3000).setVisible(false);
     this.coinText = this.add.text(950, 10, "", { fontFamily: FONT, fontSize: "15px", color: "#ffd23f", fontStyle: "bold", stroke: "#000", strokeThickness: 4 }).setOrigin(1, 0).setScrollFactor(0).setDepth(4000);
     this.controls = new Controls(this);
+    // first person (laptops, off unless switched on): the Strip from the lad's eyes
+    this.crossing = !G.s.flags.kreddle_seen;
+    fpStrip(this, {
+      me: () => this.me,
+      controls: () => this.controls,
+      prompt: () => this.prompt,
+      can: () => !this.crossing,
+      busy: () => !!this.panelRoot || this.prizeUp,
+      // (the casinos are as deep as a building; a machine is a cabinet)
+      solid: (key) => (key.startsWith("kd_bld_") ? 150 : key === "kd_exchange" ? 46 : key.startsWith("kd_m_") ? 22 : 0),
+      skyline: "bg_kreddle_sky",
+      groundTop: 402,
+      id: "kreddle",
+      w: W,
+      h: H,
+    });
     // a controller in the machines and counters: A = SPACE (spin, drop, deal, collect) or presses the highlighted button,
     // B / Start = Esc, the d-pad = the arrows where the machine uses them (else it moves the highlight),
     // X = bank (Kards), LB / RB = the shop's tabs
@@ -277,7 +296,7 @@ export class KreddleScene extends Phaser.Scene {
     // its foot in shadow on the tiles, and its lights in the wet road beyond them
     this.add.rectangle(x, 409, img.displayWidth * 0.96, 12, 0x000000, 0.32).setDepth(399);
     this.reflect(img, 448, 0.34, 0.42);
-    this.neonSign(x, 404 - img.displayHeight - 18, sign, color, 26, badTube);
+    this.neonSign(x, 404 - img.displayHeight - 18, sign, color, 26, badTube).setData("fpBase", 404);
     // marquee bulbs along the front
     for (let i = 0; i < 9; i++) {
       const bx = x - img.displayWidth / 2 + 10 + (i * (img.displayWidth - 20)) / 8;
@@ -308,7 +327,7 @@ export class KreddleScene extends Phaser.Scene {
       const glow = this.add.ellipse(EX.x, EX.y, kiosk.displayWidth * 1.1, 20, 0xfacc15, 0.25).setDepth(EX.y - 1).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: glow, alpha: 0.08, yoyo: true, repeat: -1, duration: 900 });
       this.reflect(kiosk, EX.y + 2, 0.26, 0.45);
-      this.neonSign(EX.x, EX.y - kiosk.displayHeight - 14, "THE KREDDLE EXCHANGE", "#facc15", 16).setDepth(EX.y + 1);
+      this.neonSign(EX.x, EX.y - kiosk.displayHeight - 14, "THE KREDDLE EXCHANGE", "#facc15", 16).setDepth(EX.y + 1).setData("fpBase", EX.y);
     } else {
       const counter = this.add.rectangle(EX.x, EX.y - 45, 120, 84, 0x2e1065).setStrokeStyle(3, 0xfacc15).setDepth(EX.y);
       this.add.text(counter.x, counter.y, "🏆\nTHE KREDDLE\nEXCHANGE\n🎟 · 💰", { fontFamily: FONT, fontSize: "11px", color: "#facc15", align: "center", fontStyle: "bold" }).setOrigin(0.5).setDepth(EX.y + 1);
@@ -324,7 +343,7 @@ export class KreddleScene extends Phaser.Scene {
     this.spots.push({ x: 980, y: 525, r: 140, label: () => "E: THE KLAW (claw machine) · 200 Krezzcoin a go", use: () => this.claw() });
     // THE WHEEL
     this.machine("kd_m_wheel", 1300, 540, 1.7);
-    this.neonSign(1300, 335, "WHEEL OF KREDDLE", "#a855f7", 22).setDepth(560);
+    this.neonSign(1300, 335, "WHEEL OF KREDDLE", "#a855f7", 22).setDepth(560).setData("fpBase", 540);
     this.spots.push({ x: 1300, y: 560, r: 110, label: () => "E: WHEEL OF KREDDLE · 300 Krezzcoin a spin", use: () => this.wheel() });
     // WHACK-A-DRONGUS: the arcade's newest cabinet, in the gap between the Wheel and the Klerble Grand
     this.whackCabinet(1462, 522);
@@ -332,7 +351,7 @@ export class KreddleScene extends Phaser.Scene {
     this.building("kd_bld_hotel", 1620, 1.6, "THE KLERBLE GRAND", "#facc15", undefined, true);
     // KREDDLE KARDS
     this.machine("kd_m_cards", 1950, 600, 1.5);
-    this.neonSign(1950, 470, "KREDDLE KARDS", "#4ade80", 20).setDepth(470);
+    this.neonSign(1950, 470, "KREDDLE KARDS", "#4ade80", 20).setDepth(470).setData("fpBase", 600);
     this.spots.push({ x: 1950, y: 620, r: 110, label: () => "E: KREDDLE KARDS (higher or lower) · 150 Krezzcoin a deal", use: () => this.cards() });
     // KRUNCHER HQ
     this.building("kd_bld_arcade", 2300, 1.6, "KREDDLE KRUNCHERS HQ", "#ff4fd8", 0x9be7ff);
@@ -349,7 +368,7 @@ export class KreddleScene extends Phaser.Scene {
     }
     const glow = this.add.ellipse(x, y, cab.displayWidth * 1.25, 18, 0x4ade80, 0.3).setDepth(y - 1).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: glow, alpha: 0.08, yoyo: true, repeat: -1, duration: 600 });
-    this.neonSign(x, y - cab.displayHeight - 14, "WHACK-A-DRONGUS", "#4ade80", 17).setDepth(y + 1);
+    this.neonSign(x, y - cab.displayHeight - 14, "WHACK-A-DRONGUS", "#4ade80", 17).setDepth(y + 1).setData("fpBase", y);
     this.spots.push({ x, y: y + 22, r: 78, label: () => `E: WHACK-A-DRONGUS · ${WHACK_COST} Krezzcoin a go (high score ${(G.s.flags.whack_hi as number) ?? 0})`, use: () => this.whack() });
   }
 
@@ -409,6 +428,7 @@ export class KreddleScene extends Phaser.Scene {
     const off = () => (gone = true);
     this.events.once("shutdown", off);
     await kreddleCrossing(this);
+    this.crossing = false;
     this.events.off("shutdown", off);
     if (gone) return;
     const t = this.add.text(480, 200, "WELCOME TO\nKREDDLE", { fontFamily: "Impact, sans-serif", fontSize: "64px", color: "#ff4fd8", align: "center", stroke: "#12001f", strokeThickness: 10 }).setOrigin(0.5).setScrollFactor(0).setDepth(5000).setScale(0.2);

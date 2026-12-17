@@ -121,6 +121,12 @@ export interface FpWorld {
   keepClear?: () => Array<{ x: number; y: number; w: number; h: number }>;
   /** Hurt an enemy (rooms you fight in): with this, there's a sword. */
   hurt?: (e: Foe, amount: number, opts: { crit?: boolean; knock?: number; angle?: number; source?: string }) => void;
+  /** Outdoors: the ground only starts this far down the 2D picture (above it is the scene's backdrop): it carries on north from there. */
+  groundTop?: number;
+  /** A picture of the far skyline, wrapped round the horizon (outdoors). */
+  skyline?: string;
+  /** Something of the scene's own is up over the view (a machine's panel): the mouse and keys are for that. */
+  busy?: () => boolean;
   /** Knock an enemy's shot out of the air. */
   parry?: (sh: { spr: Phaser.GameObjects.Image }) => void;
   /** `dungeon:room`, as in ROOMS. */
@@ -138,6 +144,8 @@ interface Item {
   shadow: boolean;
   foe: Foe | null;
   bit: number;
+  /** A sign: how far up off the ground it hangs. */
+  up?: number;
 }
 
 /**
@@ -226,6 +234,8 @@ export class FirstPerson {
   private topmost: number;
   /** The far skyline outdoors, all the way round: how high it stands, and whether a window is lit. */
   private ridge = new Uint8Array(1024);
+  private skyPic: Pix | null = null;
+  private readable = false;
   private wallH: number;
   /** The room's own painted walls (gfx/fpWalls.ts), where it has them: back, right, behind, left. */
   private walls: Array<WallPix | null> | null = null;
@@ -391,6 +401,9 @@ export class FirstPerson {
     if (kb) this.keys = { l: kb.addKey("LEFT", true), r: kb.addKey("RIGHT", true), u: kb.addKey("UP", true), d: kb.addKey("DOWN", true) };
     lockCursor.hide = true;
     lockCursor.scene = sc.scene.key;
+    lockCursor.busy = world.busy ?? null;
+    this.readable = !!world.groundTop;
+    if (world.skyline && sc.textures.exists(world.skyline)) this.skyPic = this.pixels(sc.textures.getFrame(world.skyline));
     world.controls().fp = {
       yaw: this.yaw,
       point: () => ({ x: this.px + Math.cos(this.yaw) * 200, y: this.py + Math.sin(this.yaw) * 200 }),
@@ -547,6 +560,7 @@ export class FirstPerson {
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
     lockCursor.hide = false;
+    lockCursor.busy = null;
     const c = this.world.controls();
     if (c) c.fp = null;
     const bit = this.cam.id;
@@ -1400,6 +1414,7 @@ export class FirstPerson {
       }
     }
     // floor
+    const gTop = this.world.groundTop ?? 0;
     const fb = h - 25;
     const fr = w - 25;
     for (let y = Math.max(0, hyI + 1); y < VH; y++) {
@@ -1418,8 +1433,13 @@ export class FirstPerson {
           // (past the edge of town: the same ground again, mirrored, off to the horizon)
           if (ix < 0) ix = -ix;
           else if (ix >= w) ix = 2 * w - 1 - ix;
-          if (iy < 0) iy = -iy;
-          else if (iy >= h) iy = 2 * h - 1 - iy;
+          if (iy < gTop) {
+            iy = 2 * gTop - iy;
+            if (iy >= h) iy = h - 1;
+          } else if (iy >= h) {
+            iy = 2 * h - 1 - iy;
+            if (iy < gTop) iy = gTop;
+          }
         } else {
           // (the strips under the 2D room's wall art: carry the floor on underneath them)
           if (iy < FACE) iy = 2 * FACE - iy;
@@ -1541,7 +1561,27 @@ export class FirstPerson {
         // no walls out here: the far skyline, hills and a few blocks with the odd window lit
         const ri = ((Math.atan2(dy, dx) / (Math.PI * 2)) * 1024 + 2048) & 1023;
         const rh = ridge[ri];
-        for (let y = Math.max(0, hyI - rh); y <= hyI && y < VH; y++) buf[y * VW + x] = rh > 13 && ((ri * 7 + y * 13) % 23 === 0) && y < hyI - 2 ? 0xff7fd2ff : 0xff24101c;
+        const sp = this.skyPic;
+        if (sp) {
+          // a skyline of its own: the picture four times round, every other one turned over so the ends meet
+          let su = ((Math.atan2(dy, dx) / (Math.PI * 2) + 1) * 4 * sp.w) % (2 * sp.w);
+          if (su >= sp.w) su = 2 * sp.w - 1 - su;
+          const ui = su | 0;
+          const tall = 132;
+          const top = hyI - tall;
+          for (let y = Math.max(0, top); y <= hyI && y < VH; y++) {
+            const v = (y - top) / tall;
+            const c = sp.d[Math.min(sp.h - 1, (v * sp.h) | 0) * sp.w + ui];
+            const p2 = y * VW + x;
+            if (v >= 0.3) buf[p2] = c | 0xff000000;
+            else {
+              // (its top melts into the sky)
+              const k2 = ((v / 0.3) * 256) | 0;
+              const a = buf[p2];
+              buf[p2] = (0xff000000 | ((((a >> 16) & 255) * (256 - k2) + ((c >> 16) & 255) * k2) >> 8 << 16) | ((((a >> 8) & 255) * (256 - k2) + ((c >> 8) & 255) * k2) >> 8 << 8) | (((a & 255) * (256 - k2) + (c & 255) * k2) >> 8)) >>> 0;
+            }
+          }
+        } else for (let y = Math.max(0, hyI - rh); y <= hyI && y < VH; y++) buf[y * VW + x] = rh > 13 && ((ri * 7 + y * 13) % 23 === 0) && y < hyI - 2 ? 0xff7fd2ff : 0xff24101c;
       } else if (wall !== 0 && walls && walls[wall]) {
         // a wall with a picture of its own (gfx/fpWalls.ts), as long as the wall is
         const wp = walls[wall]!;
@@ -1755,7 +1795,8 @@ export class FirstPerson {
         } else if (b.cube) {
           // a cube: the same face on its sides, a shade darker
           let f = (cy + dy * te - b.y0) / (b.y1 - b.y0);
-          if (face === 3) f = 1 - f;
+          // (a crate's face wraps round its corners; a building's side reads the right way round, like its front)
+          if ((face === 3) !== this.readable) f = 1 - f;
           col = (f * pic.w) | 0;
           bm = (bm * (open ? 150 : 185)) >> 8;
         } else {
@@ -1829,12 +1870,12 @@ export class FirstPerson {
     const shots = new Set<Obj>(this.world.shots().map((s) => s.spr as unknown as Obj));
     const picks = new Set<Obj>(this.world.pickups().map((s) => s.spr as unknown as Obj));
     const boxed = this.boxed;
-    const add = (o: Obj | null, wx: number, wy: number, kind: Item["kind"], shadow: boolean, foe: Foe | null, bit = -1) => {
+    const add = (o: Obj | null, wx: number, wy: number, kind: Item["kind"], shadow: boolean, foe: Foe | null, bit = -1, up = 0) => {
       const dx = wx - cx;
       const dy = wy - cy;
       const t = dx * fx + dy * fy;
       if (t < (kind === 4 ? 10 : kind === 5 ? 22 : kind === 6 ? 16 : NEAR)) return;
-      items.push({ o, t, s: dx * rx + dy * ry, kind, shadow, foe, bit });
+      items.push({ o, t, s: dx * rx + dy * ry, kind, shadow, foe, bit, up });
     };
     const promptObj = (this.world.prompt?.() ?? null) as unknown as Obj | null;
     const skip = this.world.skip;
@@ -1849,7 +1890,10 @@ export class FirstPerson {
       const x = o.x;
       const y = o.y;
       if (o.type === "Text") {
-        if (o.depth >= this.standing && o !== promptObj) add(o, x, y + 34, 2, false, null);
+        // (a sign hung over something says where that something stands: it goes up there, not out on the ground)
+        const base = (o as unknown as { data?: { get(k: string): unknown } | null }).data?.get("fpBase");
+        if (typeof base === "number") add(o, x, base, 2, false, null, -1, Math.max(1, base - y));
+        else if (o.depth >= this.standing && o !== promptObj) add(o, x, y + 34, 2, false, null);
         return;
       }
       if (o.depth < this.standing || o.depth >= this.topmost || boxed.has(o)) return;
@@ -1969,11 +2013,11 @@ export class FirstPerson {
       const o = it.o as unknown as Spr;
       if (it.kind === 2) {
         if (this.open) {
-          // outdoors: only the signs near you, and not through a building
+          // outdoors: only the signs near you (a big one hung up high shows from further), and not through a building
           const col = Phaser.Math.Clamp((sx / 2) | 0, 0, VW - 1);
-          if (it.t > 560 || zbuf[col] < it.t - 90) continue;
+          if (it.t > (it.up ? 1500 : 560) || zbuf[col] < it.t - 90) continue;
         }
-        this.text(g, it.o as unknown as Phaser.GameObjects.Text, sx, hy, k);
+        this.text(g, it.o as unknown as Phaser.GameObjects.Text, sx, hy, k, it.up ?? 0);
         continue;
       }
       if (it.foe && !it.foe.dead) {
@@ -2272,16 +2316,17 @@ export class FirstPerson {
     }
   }
 
-  private text(g: CanvasRenderingContext2D, t: Phaser.GameObjects.Text, sx: number, hy: number, k: number) {
+  private text(g: CanvasRenderingContext2D, t: Phaser.GameObjects.Text, sx: number, hy: number, k: number, up = 0) {
     const cv = t.canvas;
     if (!cv || cv.width < 2 || cv.height < 2) return;
-    const z = Phaser.Math.Clamp(k, 0.75, 1.5);
+    // (a hung sign is part of the street: it's the size it is, near or far)
+    const z = up ? Phaser.Math.Clamp(k, 0.3, 2.2) : Phaser.Math.Clamp(k, 0.75, 1.5);
     const W = t.displayWidth * z;
     const H = t.displayHeight * z;
     g.globalAlpha = Math.min(1, t.alpha);
     g.imageSmoothingEnabled = true;
     try {
-      g.drawImage(cv, sx - W / 2, hy + (EYE - 66) * k - H / 2, W, H);
+      g.drawImage(cv, sx - W / 2, hy + (EYE - (up || 66)) * k - H / 2, W, H);
     } catch {
       /* nothing */
     }

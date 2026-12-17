@@ -5,6 +5,7 @@ import type { Controls } from "../combat/Controls";
 import { bodyAlts, bodyBlood, bodyCell } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
+import { FpSpecials } from "./fpSpecials";
 
 /**
  * First person in a side-on room (laptops only, off unless you switch it on with its key; a trial in one room).
@@ -113,6 +114,8 @@ export class FpSide {
   /** No two alike: which of its kind's people it is, how tall, and whether it's mirrored. */
   private looks = new WeakMap<object, { alt: number; tall: number; flip: boolean }>();
   private alive = new Map<Phaser.GameObjects.Sprite & { dead?: boolean; isBoss?: boolean }, { x: number; y: number; h: number; z: number; key: string }>();
+  private specials!: FpSpecials;
+  private hy2 = SH / 2;
   private floorCol = 0x4a4350;
   private ceilCol = 0x241f29;
 
@@ -161,6 +164,10 @@ export class FpSide {
     this.dir = ps.flipX ? -1 : 1;
     this.aim();
     this.hand = new FpHand(sc);
+    this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => {
+      const d = (x - this.ex) * this.dir;
+      return d < NEAR ? null : { sx: SW / 2, sy: this.hy2 + ((y - this.ey) * F * 2) / d };
+    });
     sc.events.on("postupdate", this.step, this);
     sc.events.once("shutdown", this.destroy, this);
     this.step(0, 16);
@@ -172,6 +179,7 @@ export class FpSide {
     const sc = this.sc;
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
+    this.specials?.destroy();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
     lockCursor.hide = false;
@@ -261,6 +269,7 @@ export class FpSide {
     this.hurt = Math.max(0, this.hurt - dt / 420);
     this.hand.watch(this.world.shots(), this.ex, this.ey, this.world.controls());
     this.hand.step(dt, grounded ? moved : 0);
+    this.specials.step(dt);
     this.hide();
     this.draw();
     this.tex.refresh();
@@ -374,7 +383,8 @@ export class FpSide {
     const ey = Math.min(this.ey, gy - 6);
     const dir = this.dir;
     const now = this.sc.time.now;
-    const hy = VH / 2 + this.pitch * 0.5 + Math.sin(this.bob) * 1.2 + this.hand.view();
+    const hy = VH / 2 + this.pitch * 0.5 + Math.sin(this.bob) * 1.2 + this.hand.view() - this.specials.lookDown * 44;
+    this.hy2 = hy * 2;
     const gaps = w.gaps();
     const inGap = (x: number) => {
       for (const [a, b] of gaps) if (x > a && x < b) return true;
@@ -662,7 +672,9 @@ export class FpSide {
       h.fillRect(0, 0, SW, SH);
       h.drawImage(this.lo, 0, 0, VW, VH, -dir * s * SW, 0, SW, SH);
     } else h.drawImage(this.lo, 0, 0, VW, VH, 0, 0, SW, SH);
-    this.hand.draw(h, this.bob);
+    this.specials.under(h);
+    if (!this.specials.handsBusy) this.hand.draw(h, this.bob);
+    this.specials.over(h);
     h.strokeStyle = "rgba(255,255,255,0.85)";
     h.lineWidth = 2;
     h.beginPath();

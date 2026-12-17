@@ -50,7 +50,7 @@ const GAS2 = (sc: Phaser.Scene) => (sc.textures.exists("fx_gas2") ? "fx_gas2" : 
 
 /** A green gas cloud that swells and fades. Returns the image. */
 function cloud(sc: Phaser.Scene, x: number, y: number, size: number, life: number, tex = GAS(sc), tint?: number) {
-  const img = sc.add.image(x, y, tex).setDepth(520).setAlpha(0.85).setRotation(Math.random() * Math.PI * 2);
+  const img = sc.add.image(x, y, tex).setDepth(520).setAlpha(0.85).setRotation(Math.random() * Math.PI * 2).setName("nofp");
   const f = img.frame;
   img.setDisplaySize(size * 0.4, size * 0.4 * (f.height / f.width));
   if (tint !== undefined) img.setTint(tint);
@@ -64,7 +64,7 @@ function cloud(sc: Phaser.Scene, x: number, y: number, size: number, life: numbe
 /** Stink lines drifting up off a cloud. */
 function stinkLines(sc: Phaser.Scene, x: number, y: number, n: number) {
   for (let i = 0; i < n; i++) {
-    const t = sc.add.text(x + (Math.random() - 0.5) * 60, y, "~", { fontFamily: "monospace", fontSize: "22px", color: "#9ccc65", fontStyle: "bold" }).setOrigin(0.5).setDepth(530).setAngle(90);
+    const t = sc.add.text(x + (Math.random() - 0.5) * 60, y, "~", { fontFamily: "monospace", fontSize: "22px", color: "#9ccc65", fontStyle: "bold" }).setOrigin(0.5).setDepth(530).setAngle(90).setName("nofp");
     sc.tweens.add({ targets: t, y: y - 50 - Math.random() * 30, x: t.x + (Math.random() - 0.5) * 20, alpha: 0, delay: i * 90, duration: 900, onComplete: () => t.destroy() });
   }
 }
@@ -94,6 +94,8 @@ export function releaseFart(p: Player, now: number) {
     return;
   }
   G.rt.fart = 0;
+  // (first person draws its own gas: gfx/fpSpecials.ts)
+  p.world.sc.events.emit("fp", "fart", level);
   if (level === 4) return ibsAttack(p, now);
   const L = FART_LEVELS[level];
   const sc = w.sc;

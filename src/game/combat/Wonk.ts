@@ -62,15 +62,22 @@ export function startWonk(p: Player, now: number) {
   let nextMoan = 0;
 
   // ---- the "cutscene"
-  const ui = sc.add.container(0, 0).setScrollFactor(0).setDepth(3500);
+  // (in first person it happens through your own eyes: gfx/fpSpecials.ts draws your arm and the bar; the gauge
+  // goes over that picture, and the lad, his spotlight and his bar stay out of it)
+  const fp = !!(sc as unknown as { fpView?: unknown; fpSide?: unknown }).fpView || !!(sc as unknown as { fpSide?: unknown }).fpSide;
+  const ui = sc.add.container(0, 0).setScrollFactor(0).setDepth(fp ? 5600 : 3500);
+  sc.events.emit("fp", "wonk-start");
   const dim = sc.add.rectangle(480, 270, 960, 540, 0x16001f, 0).setInteractive();
   ui.add(dim);
-  sc.tweens.add({ targets: dim, fillAlpha: 0.82, duration: 200 });
+  sc.tweens.add({ targets: dim, fillAlpha: fp ? 0.42 : 0.82, duration: 200 });
   // pink spotlight and speed lines
-  ui.add(sc.add.circle(320, 300, 170, 0xff4fa3, 0.18));
+  const stage: Phaser.GameObjects.GameObject[] = [sc.add.circle(320, 300, 170, 0xff4fa3, 0.18)];
+  ui.add(stage[0]);
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2;
-    ui.add(sc.add.rectangle(320 + Math.cos(a) * 230, 300 + Math.sin(a) * 230, 60, 3, 0xff9ad5, 0.35).setRotation(a));
+    const ray = sc.add.rectangle(320 + Math.cos(a) * 230, 300 + Math.sin(a) * 230, 60, 3, 0xff9ad5, 0.35).setRotation(a);
+    stage.push(ray);
+    ui.add(ray);
   }
   // a SUPER_ sheet has no wonk row: wonk in his normal sheet instead (the real arm beats a stand-in wrist)
   const own = p.spr.texture.key;
@@ -90,6 +97,10 @@ export function startWonk(p: Player, now: number) {
   // keep it decent: the censor bar over the business end (and his hand), following him as he jiggles
   const bar = addCensorBar(sc, hero, { pad: 1 });
   ui.add(bar.obj);
+  if (fp) {
+    for (const o of [...stage, hero, wrist.obj]) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(false);
+    bar.obj.setAlpha(0);
+  }
   const sweat: Phaser.GameObjects.Text[] = [];
   // (phones: a little right of centre, clear of the HUD's KREZZ / WONK lines beside the bars; src/game/mobile)
   const title = sc.add.text(isMobile() ? 548 : 480, 52, "WONK YOUR THANG", { fontFamily: "Impact, sans-serif", fontSize: "46px", color: "#ff9ad5", stroke: "#2a0030", strokeThickness: 8 }).setOrigin(0.5).setScale(0.2);
@@ -157,6 +168,7 @@ export function startWonk(p: Player, now: number) {
     if (done) return;
     flap(fl);
     wrist.kick();
+    sc.events.emit("fp", "wonk-press");
     presses.push(t);
     synth.wonkTick(gauge);
     hero.setY(300 + (Math.random() - 0.5) * 6);
@@ -253,6 +265,7 @@ export function startWonk(p: Player, now: number) {
     if (done) return;
     done = true;
     tick.remove();
+    sc.events.emit("fp", "wonk-end", result);
     window.removeEventListener("keydown", onKey);
     const perfect = result === "krezz" && grade === "PERFECT";
     const label = result === "krezz" ? WONK_LABEL[grade] : { over: "OVER-WONKED YOUR THANG", under: "UNDER-WONKED YOUR THANG" }[result];
@@ -311,6 +324,7 @@ function underWonk(p: Player, now: number) {
   burstEffect(p, now, 180);
   w.floatText(p.x, p.y - 60, "UNDER-WONKED YOUR THANG", "#f9a8d4", 18);
   w.floatText(p.x, p.y - 40, "*dribble*", "#ffffff", 12);
+  w.sc.events.emit("fp", "dribble");
   const d = p.world.sc.add.circle(p.x + Math.cos(p.aim) * 14, p.y + 10, 5, 0xf5f5f0).setDepth(520);
   p.world.sc.tweens.add({ targets: d, y: d.y + 18, alpha: 0, duration: 700, onComplete: () => d.destroy() });
   w.aoe(p.x, p.y, 100, p.dmg(14, now) * 2.5, { knock: 160, noWonk: true, color: 0xffffff });
@@ -369,6 +383,7 @@ export function jetStream(p: Player, now: number, power = WONK_POWER.PERFECT) {
   sc.tweens.add({ targets: st, len: LEN, duration: 220, ease: "Quad.out" });
   // Kreddle EXTENDED KREZZ: half a second more per level
   const beamMs = 1300 + 500 * kd(G.s, "kd_krezzlong");
+  sc.events.emit("fp", "jet", beamMs, tgt ?? null);
   sc.tweens.add({ targets: st, life: 0, delay: beamMs, duration: 300 });
   const hit = new Map<unknown, number>();
   let ticks = 0;

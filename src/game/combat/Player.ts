@@ -906,6 +906,7 @@ export class Player {
     if (!this.spendKrezz(Math.max(0, cost))) return;
     this.specialCd = now + sig.cooldown;
     this.world.sc.events.emit("player-special");
+    this.world.sc.events.emit("fp", "special", sig.id);
     this.bark(true);
     synth.play("wonk");
     const d = this.dmg(this.def.damage ?? 10, now);
@@ -1091,6 +1092,7 @@ export class Player {
       return;
     }
     s.bottles--;
+    this.world.sc.events.emit("fp", "drink");
     s.hp = Math.min(maxHp(s), s.hp + 45);
     s.intoxication = Math.max(0, s.intoxication - 10);
     synth.play("gulp");
@@ -1115,6 +1117,7 @@ export class Player {
       return;
     }
     s.bongos--;
+    this.world.sc.events.emit("fp", "drink");
     s.intoxication = Math.min(100, s.intoxication + 18);
     this.bongoUntil = now + 30000;
     const heal = activeMods(s).beerHeal + (s.flags.bongos_food ? 4 : 0);

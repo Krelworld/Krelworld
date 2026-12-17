@@ -41,6 +41,7 @@ export function goSuper(p: Player, now: number) {
   // the first time ever: the drawn transformation shot plays in the middle of it (the world stays frozen for it)
   const first = !G.s.flags.c15_golden_cine;
   const CUT = CUTSCENE_MS + (first ? GOLDEN_CINE_MS : 0);
+  sc.events.emit("fp", "golden");
   p.superUntil = now + CUT + superMs();
   p.iframesUntil = now + CUT + 1200;
   // freeze the room while it happens
@@ -192,6 +193,7 @@ export function megaMelee(p: Player, now: number) {
   p.meleeLastAt = now;
   const m = COMBO[step];
   const finisher = step === COMBO.length - 1;
+  sc.events.emit("fp", "punch", step, finisher);
   p.attackCd = now + m.cd;
   p.attackAnimUntil = now + m.dur;
   // magnet: snap to the nearest enemy roughly where you're aiming, so swings connect
@@ -353,6 +355,7 @@ export function cumehameha(p: Player, now: number) {
   }
   p.cumeCd = now + 5000;
   const CHARGE = 750;
+  sc.events.emit("fp", "cume", CHARGE, 1060);
   p.chargingUntil = now + CHARGE + 900;
   const orb = sc.add.circle(p.x, p.y, 4, 0xffffff, 1).setBlendMode(Phaser.BlendModes.ADD).setDepth(603);
   const halo = sc.add.circle(p.x, p.y, 8, 0x93c5fd, 0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(602);

@@ -7,6 +7,7 @@ import { FpGore } from "./fpGore";
 import { FpBodies, type BodyPose, type Victim } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
+import { FpSpecials } from "./fpSpecials";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 
 /**
@@ -266,6 +267,8 @@ export class FirstPerson {
   private gore: FpGore;
   private bodies: FpBodies;
   private fx = new FpFx();
+  private specials!: FpSpecials;
+  private hy2 = SH / 2;
   private bossHit = new WeakMap<object, { at: number; side: number; by: number }>();
   /** How steeply each of your shots was fired (up positive), by its picture. */
   private slopes = new WeakMap<object, number>();
@@ -368,9 +371,20 @@ export class FirstPerson {
     this.doorOpen = world.exitOpen?.() ? 1 : 0;
     if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
     this.hand = new FpHand(sc);
+    this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => this.project(x, y));
     sc.events.on("postupdate", this.step, this);
     sc.events.once("shutdown", this.destroy, this);
     this.step(0, 16);
+  }
+
+  /** Where a spot on the room's floor is on the screen (null: behind you). */
+  private project(x: number, y: number): { sx: number; sy: number } | null {
+    const dx = x - this.px;
+    const dy = y - this.py;
+    const t = dx * Math.cos(this.yaw) + dy * Math.sin(this.yaw);
+    if (t < NEAR) return null;
+    const s = -dx * Math.sin(this.yaw) + dy * Math.cos(this.yaw);
+    return { sx: SW / 2 + (s * F2) / t, sy: this.hy2 + ((EYE - 30) * F2) / t };
   }
 
   /** The Auto-Aim upgrade in first person: it only pulls your shot onto an enemy that's already near the crosshair. */
@@ -422,6 +436,7 @@ export class FirstPerson {
     const sc = this.sc;
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
+    this.specials?.destroy();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
     lockCursor.hide = false;
@@ -887,6 +902,7 @@ export class FirstPerson {
       for (const sh of this.world.shots()) if (sh.o.owner !== "enemy" && !this.slopes.has(sh.spr)) this.slopes.set(sh.spr, this.pitch / F);
     }
     this.hand.step(dt, moved);
+    this.specials.step(dt);
     const goreOn = G.meta?.settings?.gore !== false;
     this.gore.step(dt, this.world.enemies(), this.px, this.py, this.yaw, goreOn, G.s?.hp ?? 0);
     this.bodies.step(dt, this.world.enemies() as unknown as Victim[], this.px, this.py, now, goreOn, this.w, this.h);
@@ -956,7 +972,8 @@ export class FirstPerson {
     const main = this.sc.cameras.main as Phaser.Cameras.Scene2D.Camera & { shakeEffect: { isRunning: boolean; _offsetX?: number; _offsetY?: number } };
     const shY = main.shakeEffect.isRunning ? (main.shakeEffect._offsetY ?? 0) : 0;
     const shX = main.shakeEffect.isRunning ? (main.shakeEffect._offsetX ?? 0) : 0;
-    const hy = VH / 2 + this.pitch + this.hand.view() + Math.sin(this.bob) * 1.6 + shY * 0.5;
+    const hy = VH / 2 + this.pitch + this.hand.view() + Math.sin(this.bob) * 1.6 + shY * 0.5 - this.specials.lookDown * 62;
+    this.hy2 = hy * 2;
     const hyI = Math.floor(hy);
     const wallH = this.wallH;
     // the room's walls sit just outside where bodies can go
@@ -1368,7 +1385,9 @@ export class FirstPerson {
     g.imageSmoothingEnabled = false;
     g.drawImage(this.lo, 0, 0, VW, VH, Math.round(shX), 0, SW, SH);
     this.things(g, hy * 2, fx, fy, rx, ry, now);
-    if (!this.world.unarmed) this.hand.draw(g, this.bob);
+    this.specials.under(g);
+    if (!this.world.unarmed && !this.specials.handsBusy) this.hand.draw(g, this.bob);
+    this.specials.over(g);
     this.overlay(g, now, fx, fy, rx, ry);
   }
 
@@ -1406,7 +1425,7 @@ export class FirstPerson {
     const promptObj = (this.world.prompt?.() ?? null) as unknown as Obj | null;
     const skip = this.world.skip;
     const one = (o: Obj & { texture?: { key: string }; originY?: number }, box: Obj | null) => {
-      if (!o.visible || o.alpha < 0.02 || o === me || o === (this.img as unknown as Obj) || skip?.(o)) return;
+      if (!o.visible || o.alpha < 0.02 || o === me || o === (this.img as unknown as Obj) || o.name === "nofp" || skip?.(o)) return;
       if (box) {
         // a boxed-up prop (a barrel, a crate): its picture stands where the box is, its label floats over it
         if (o.type === "Text") add(o, box.x, box.y, 2, false, null);

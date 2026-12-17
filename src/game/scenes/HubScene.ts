@@ -494,6 +494,12 @@ export class HubScene extends Phaser.Scene {
         skip: (o) => o === this.arrow || o === this.avShadow,
         prompt: () => this.prompt,
         guide: () => (this.arrow.visible ? this.arrow.rotation : null),
+        keepClear: () => [
+          ...ROADS.map(([x, y, w, h]) => ({ x, y, w, h })),
+          { x: PLAZA[0], y: PLAZA[1], w: PLAZA[2], h: PLAZA[3] },
+          ...this.npcs.map((n) => ({ x: n.home.x - 50, y: n.home.y - 50, w: 100, h: 100 })),
+          ...this.interactables.map((i) => ({ x: i.x - 14, y: i.y - 14, w: 28, h: 28 })),
+        ],
         id: "town",
         theme: "town",
         w: WORLD_W,

@@ -102,6 +102,8 @@ export interface FpWorld {
   prompt?: () => Phaser.GameObjects.Text | null;
   /** Which way the objective is (an angle in the 2D world), when there is one. */
   guide?: () => number | null;
+  /** Outdoors: ground that buildings mustn't grow over (roads, squares, where people stand). */
+  keepClear?: () => Array<{ x: number; y: number; w: number; h: number }>;
   /** `dungeon:room`, as in ROOMS. */
   id: string;
   theme: string;
@@ -139,6 +141,8 @@ interface Box {
   /** The same face on every side (a crate), not a picture with plain sides. */
   cube: boolean;
   obj: { active: boolean };
+  /** A building's own right, back and left walls (art/fp/bld), where it has them. */
+  sides?: Array<Pix | null>;
 }
 
 interface Pix {
@@ -146,6 +150,40 @@ interface Pix {
   h: number;
   d: Uint32Array;
 }
+
+/**
+ * A building's other three walls (right, back, left as the town sees it), drawn from its model and coloured to match
+ * its picture. Fetched the first time the building is seen in first person; until then its sides are its picture again.
+ */
+const SIDES = new Map<string, Array<Pix | null>>();
+function sidesFor(id: string): Array<Pix | null> {
+  let had = SIDES.get(id);
+  if (!had) {
+    const made: Array<Pix | null> = [null, null, null];
+    had = made;
+    SIDES.set(id, made);
+    ["r", "b", "l"].forEach((n, i) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = img.width;
+          c.height = img.height;
+          const x = c.getContext("2d", { willReadFrequently: true })!;
+          x.drawImage(img, 0, 0);
+          made[i] = { w: c.width, h: c.height, d: new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer) };
+        } catch {
+          /* stays its picture */
+        }
+      };
+      img.src = `art/fp/bld/${id}_${n}.png`;
+    });
+  }
+  return had;
+}
+/** How much bigger a building stands in first person than its 2D picture, where there's room for it. */
+const BLD_GROW = 1.6;
+const BLD_KEY = /^bld(?:3dp?)?_([A-Z_]+)$/;
 
 const css = (c: number, a = 1) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
 
@@ -516,6 +554,41 @@ export class FirstPerson {
   }
 
   /**
+   * A building is bigger in here than the ground it blocks in 2D, so its walls stop you themselves: anyone inside one
+   * is put back at the nearest wall.
+   */
+  private fend(ps: Phaser.GameObjects.Sprite) {
+    const body = ps.body as Phaser.Physics.Arcade.Body | null;
+    const x = body ? body.center.x : ps.x;
+    const y = body ? body.center.y : ps.y;
+    const m = 12;
+    for (const b of this.boxes) {
+      if (!b.sides || !b.obj.active) continue;
+      if (x <= b.x0 - m || x >= b.x1 + m || y <= b.y0 - m || y >= b.y1 + m) continue;
+      const l = x - (b.x0 - m);
+      const r = b.x1 + m - x;
+      const u = y - (b.y0 - m);
+      const d = b.y1 + m - y;
+      const least = Math.min(l, r, u, d);
+      let nx = 0;
+      let ny = 0;
+      if (least === d) ny = d;
+      else if (least === l) nx = -l;
+      else if (least === r) nx = r;
+      else ny = -u;
+      ps.x += nx;
+      ps.y += ny;
+      if (body) {
+        body.x += nx;
+        body.y += ny;
+        if (nx) body.velocity.x = 0;
+        if (ny) body.velocity.y = 0;
+      }
+      return;
+    }
+  }
+
+  /**
    * Tall props (lockers, cabinets, pillars) become solid boxes: where one's picture stands over a collision box about
    * its width, the box is its footprint and the picture goes on its front. Anything shorter stays a cut-out.
    */
@@ -530,6 +603,7 @@ export class FirstPerson {
     this.findCrates();
     if (!solids.length) return;
     const open = this.open;
+    const blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number }> = [];
     for (const o of this.sc.children.list as Array<Obj & Phaser.GameObjects.Sprite>) {
       if ((o.type !== "Sprite" && o.type !== "Image") || !o.visible || o.depth < this.standing || o.depth >= this.topmost || o.scrollFactorX !== 1) continue;
       if (o.displayHeight < 70 || o.displayWidth < 40 || !o.frame) continue;
@@ -549,11 +623,18 @@ export class FirstPerson {
       }
       if (!best) continue;
       let pic: Pix | null = null;
+      if (open && BLD_KEY.test(key) && o.texture.frameTotal <= 2) pic = this.pixels(o.frame);
       if (open && o.texture.frameTotal > 2) {
         // a building that turns with the camera in the 2D town: here it's a block, with its square-on picture
         const names = o.texture.getFrameNames();
         const fr = names.length ? o.texture.get(names[(names.length - 1) >> 1]) : null;
         pic = fr ? this.pixels(fr) : null;
+      }
+      const bld = open ? BLD_KEY.exec(key) : null;
+      if (bld && pic) {
+        blds.push({ o, pic, mid, y1: best.bottom, sides: sidesFor(bld[1]), cw: best.width, ch: best.height });
+        this.boxed.add(o);
+        continue;
       }
       const h = open ? o.displayHeight * 0.94 : Math.min(this.wallH - 4, o.displayHeight);
       // (a building is as deep as it's drawn, even where only its doorstep stops you; boards and stalls stay thin)
@@ -561,6 +642,53 @@ export class FirstPerson {
       this.boxes.push({ x0: best.x, x1: best.right, y0: best.bottom - deep, y1: best.bottom, h, spr: o, pic, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: open && deep > 24, obj: o });
       this.boxed.add(o);
     }
+    if (blds.length) this.raise(blds);
+  }
+
+  /**
+   * Buildings stand bigger in first person than they're drawn in 2D (which is a map as much as a picture): each grows
+   * about the middle of its front step, as far as it can without covering a road, a square, a prop, somebody's spot or
+   * its neighbour. It gets its own side and back walls, and is as deep as those are.
+   */
+  private raise(blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number }>) {
+    type R = { x0: number; x1: number; y0: number; y1: number };
+    const hits = (a: R, b: R) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    const keep: R[] = (this.world.keepClear?.() ?? []).map((r) => ({ x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h }));
+    for (const b of this.boxes) keep.push({ x0: b.x0 - 6, x1: b.x1 + 6, y0: b.y0 - 6, y1: b.y1 + 6 });
+    const at = (b: (typeof blds)[number], g: number): R & { h: number } => {
+      const w = b.o.displayWidth * g;
+      const h = b.o.displayHeight * 0.94 * g;
+      const side = b.sides[0] ?? b.sides[2];
+      // (as deep as its side wall is wide; never less than the ground it blocks, never so deep it's a warehouse)
+      const deep = Phaser.Math.Clamp(side ? (side.w / side.h) * h : Math.max(b.ch, b.cw * 0.62) * g, b.ch, Math.max(b.ch, w * 0.8));
+      return { x0: b.mid - w / 2, x1: b.mid + w / 2, y0: b.y1 - deep, y1: b.y1, h };
+    };
+    const grow = blds.map((b) => {
+      const was = { x0: b.mid - b.cw / 2, x1: b.mid + b.cw / 2, y0: b.y1 - b.ch, y1: b.y1 };
+      // (what it already stands on doesn't count against it)
+      const mine = keep.filter((k) => !hits(k, was));
+      let g = BLD_GROW;
+      while (g > 1.001 && mine.some((k) => hits(k, at(b, g)))) g -= 0.05;
+      return Math.max(1, g);
+    });
+    for (let pass = 0; pass < 14; pass++) {
+      let clash = false;
+      for (let i = 0; i < blds.length; i++)
+        for (let j = i + 1; j < blds.length; j++) {
+          const a = at(blds[i], grow[i]);
+          const c = at(blds[j], grow[j]);
+          if (!hits({ x0: a.x0 - 8, x1: a.x1 + 8, y0: a.y0 - 8, y1: a.y1 + 8 }, c)) continue;
+          const k = grow[i] >= grow[j] ? i : j;
+          if (grow[k] <= 1) continue;
+          grow[k] = Math.max(1, grow[k] - 0.05);
+          clash = true;
+        }
+      if (!clash) break;
+    }
+    blds.forEach((b, i) => {
+      const r = at(b, grow[i]);
+      this.boxes.push({ x0: r.x0, x1: r.x1, y0: r.y0, y1: r.y1, h: r.h, spr: b.o, pic: b.pic, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: true, obj: b.o, sides: b.sides });
+    });
   }
 
   /** Barrels and crates (the breakable ones) are solid too: a drum and a cube, with tops. */
@@ -704,6 +832,7 @@ export class FirstPerson {
     const body = ps.body as Phaser.Physics.Arcade.Body | null;
     const ox = this.px;
     const oy = this.py;
+    if (this.open) this.fend(ps);
     this.px = body ? body.center.x : ps.x;
     this.py = body ? body.center.y : ps.y;
     this.turn(dt);
@@ -1132,10 +1261,12 @@ export class FirstPerson {
       }
       for (let q = 0; q < nh; q++) {
         const b = boxes[hitI[q]];
-        const pic = b.pic ?? (b.spr ? this.pixels(b.spr.frame) : null);
-        if (!pic) continue;
         const te = hitT[q];
         const face = hitF[q];
+        // (a building's own wall on that side, where it has one: 1 right, 0 back, 3 left)
+        const own = b.sides && face !== 2 && face !== 4 ? b.sides[face === 1 ? 0 : face === 0 ? 1 : 2] : null;
+        const pic = own ?? b.pic ?? (b.spr ? this.pixels(b.spr.frame) : null);
+        if (!pic) continue;
         const low = b.h < EYE - 2;
         const btop = hy - ((b.h - EYE) * F) / te;
         const bbot = hy + (EYE * F) / te;
@@ -1157,8 +1288,14 @@ export class FirstPerson {
         } else if (face === 0 || face === 2) {
           let f = (cx + dx * te - b.x0) / (b.x1 - b.x0);
           if (face === 0) f = 1 - f;
-          if (b.spr?.flipX) f = 1 - f;
+          if (b.spr?.flipX && !own) f = 1 - f;
           col = (f * pic.w) | 0;
+          if (own) bm = (bm * 185) >> 8;
+        } else if (own) {
+          // its own side wall: the front of the building is at the picture's left on its right side, at its right on its left
+          const f = (cy + dy * te - b.y0) / (b.y1 - b.y0);
+          col = ((face === 1 ? 1 - f : f) * pic.w) | 0;
+          bm = (bm * (face === 1 ? 205 : 170)) >> 8;
         } else if (b.cube) {
           // a cube: the same face on its sides, a shade darker
           let f = (cy + dy * te - b.y0) / (b.y1 - b.y0);

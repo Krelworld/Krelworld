@@ -28,6 +28,14 @@ export function fpStrip(
     /** A fight on the street: your gun's in your hand, and these are the shots in the air. */
     shots?: () => Array<{ spr: Phaser.GameObjects.Image; o: { owner?: string } }>;
     skip?: (o: object) => boolean;
+    /** How high up the scene's layers things still stand in the street (default: under 3000). */
+    topmost?: number;
+    /** Rings, lanes and bars drawn with shapes show too. */
+    marks?: boolean;
+    /** Things in the air at chest height that aren't shots. */
+    floats?: () => object[];
+    /** Called just before the view goes up (show whatever the 2D scene had hidden off-screen). */
+    prepare?: () => void;
     id: string;
     w: number;
     h: number;
@@ -55,6 +63,7 @@ export function fpStrip(
       view = null;
       return;
     }
+    o.prepare?.();
     const blocks = solids();
     view = new FirstPerson(sc, {
       player: () => ({ spr: o.me()! }),
@@ -68,6 +77,9 @@ export function fpStrip(
       standing: 4,
       unarmed: !o.shots,
       skip: o.skip,
+      topmost: o.topmost,
+      marks: o.marks,
+      floats: o.floats,
       prompt: o.prompt,
       busy: o.busy,
       skyline: o.skyline,

@@ -123,6 +123,12 @@ export interface FpWorld {
   hurt?: (e: Foe, amount: number, opts: { crit?: boolean; knock?: number; angle?: number; source?: string }) => void;
   /** Outdoors: the ground only starts this far down the 2D picture (above it is the scene's backdrop): it carries on north from there. */
   groundTop?: number;
+  /** Outdoors: how high up the 2D scene's layers the things standing in it go (a street with a night laid over it). */
+  topmost?: number;
+  /** A street fight: warning rings and bars drawn with shapes show too (on the ground, or hung where they're drawn). */
+  marks?: boolean;
+  /** Things in the air at chest height that aren't shots (a jet of fire). */
+  floats?: () => object[];
   /** A picture of the far skyline, wrapped round the horizon (outdoors). */
   skyline?: string;
   /** Something of the scene's own is up over the view (a machine's panel): the mouse and keys are for that. */
@@ -140,7 +146,7 @@ interface Item {
   o: Obj | null;
   t: number;
   s: number;
-  kind: 0 | 1 | 2 | 4 | 5 | 6; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk, 5 something shot off, 6 a gore animation
+  kind: 0 | 1 | 2 | 4 | 5 | 6 | 7; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk, 5 something shot off, 6 a gore animation, 7 a shape
   shadow: boolean;
   foe: Foe | null;
   bit: number;
@@ -333,7 +339,7 @@ export class FirstPerson {
     this.open = !!world.open;
     this.sky = this.open || !!ROOMS[world.id]?.sky;
     this.standing = world.standing ?? STANDING;
-    this.topmost = this.open ? 3000 : TOPMOST;
+    this.topmost = world.topmost ?? (this.open ? 3000 : TOPMOST);
     this.wallH = this.sky ? 58 : WALL;
     if (this.open) {
       // rolling hills with a few far-off blocks, the same every time
@@ -363,7 +369,7 @@ export class FirstPerson {
     // its own camera on top: this picture and the scene's fixed overlays, nothing else (see hide())
     this.cam = sc.cameras.add(0, 0, SW, SH);
     // (a big room's picture is taken at half size, since it's retaken as things change; the town's hardly ever is)
-    this.ss = !this.open && this.w * this.h > 1_700_000 ? 0.5 : 1;
+    this.ss = this.w * this.h > (this.open ? 4_000_000 : 1_700_000) ? 0.5 : 1;
     this.sw = Math.round(this.w * this.ss);
     this.sh = Math.round(this.h * this.ss);
     this.rt = sc.make.renderTexture({ x: 0, y: 0, width: this.sw, height: this.sh }, false);
@@ -1880,20 +1886,42 @@ export class FirstPerson {
     };
     const promptObj = (this.world.prompt?.() ?? null) as unknown as Obj | null;
     const skip = this.world.skip;
+    // (a street: anything drawn above where the street starts is up in the air over its near edge)
+    const gTop = this.world.groundTop ?? 0;
+    const marks = !!this.world.marks;
+    const floats = this.world.floats ? new Set<object>(this.world.floats()) : null;
     const one = (o: Obj & { texture?: { key: string }; originY?: number }, box: Obj | null) => {
       if (!o.visible || o.alpha < 0.02 || o === me || o === (this.img as unknown as Obj) || o.name === "nofp" || skip?.(o)) return;
       if (box) {
         // a boxed-up prop (a barrel, a crate): its picture stands where the box is, its label floats over it
         if (o.type === "Text") add(o, box.x, box.y, 2, false, null);
-        else if ((o.type === "Sprite" || o.type === "Image") && o.texture) add(o, box.x, box.y, 0, true, null);
+        else if ((o.type === "Sprite" || o.type === "Image") && o.texture) {
+          if (gTop) {
+            // (on a street, something built of parts: each part where it's put, a turret up on its tank)
+            const im = o as unknown as Phaser.GameObjects.Image;
+            const base = box.y + im.y + (1 - (im.originY ?? 0.5)) * im.displayHeight;
+            const row = Math.max(box.y, gTop + 6);
+            add(o, box.x + im.x, row, 0, row === box.y && im.y === 0, null, -1, Math.max(0, row - base));
+          } else add(o, box.x, box.y, 0, true, null);
+        }
         return;
       }
       const x = o.x;
       const y = o.y;
+      if (marks && (o.type === "Rectangle" || o.type === "Ellipse" || o.type === "Arc")) {
+        if (o.depth < this.standing || o.depth >= this.topmost) return;
+        const base = (o as unknown as { data?: { get(k: string): unknown } | null }).data?.get("fpBase");
+        const hung = (o as unknown as { data?: { get(k: string): unknown } | null }).data?.get("fpUp");
+        if (typeof base === "number") add(o, x, base, 7, false, null, -1, typeof hung === "number" ? hung : Math.max(1, base - y));
+        else if (y < gTop) add(o, x, gTop + 6, 7, false, null, -1, gTop - y);
+        else add(o, x, y, 7, false, null, -1, 0);
+        return;
+      }
       if (o.type === "Text") {
         // (a sign hung over something says where that something stands: it goes up there, not out on the ground)
         const base = (o as unknown as { data?: { get(k: string): unknown } | null }).data?.get("fpBase");
-        if (typeof base === "number") add(o, x, base, 2, false, null, -1, Math.max(1, base - y));
+        const hung = (o as unknown as { data?: { get(k: string): unknown } | null }).data?.get("fpUp");
+        if (typeof base === "number") add(o, x, base, 2, false, null, -1, typeof hung === "number" ? hung : Math.max(1, base - y));
         else if (o.depth >= this.standing && o !== promptObj) add(o, x, y + 34, 2, false, null);
         return;
       }
@@ -1902,7 +1930,9 @@ export class FirstPerson {
       if (this.bodies.known.has(o) ? !foes.has(o) || (o as unknown as Foe).dead : !foes.has(o) && !!o.texture && FpBodies.ready(o.texture.key)) return;
       if (o.type === "Sprite" || o.type === "Image") {
         if (!o.texture || o.texture.key === "fp:view" || FLAT_ANY.test(o.texture.key) || (o.depth < 30 && FLAT.test(o.texture.key))) return;
-        if (shots.has(o)) add(o, x, y, 1, false, null);
+        if (shots.has(o) || floats?.has(o)) add(o, x, y, 1, false, null);
+        else if (gTop && y + (1 - (o.originY ?? 0.5)) * (o as unknown as Phaser.GameObjects.Image).displayHeight < gTop - 4)
+          add(o, x, gTop + 6, 0, false, null, -1, gTop - (y + (1 - (o.originY ?? 0.5)) * (o as unknown as Phaser.GameObjects.Image).displayHeight));
         else if (foes.has(o)) add(o, x, y, 0, true, o as unknown as Foe);
         else if (picks.has(o)) add(o, x, y, 0, true, null);
         // (in a room, anything drawn that high up is an effect in the air; in town, depth is just how far south it is)
@@ -2021,6 +2051,10 @@ export class FirstPerson {
         this.text(g, it.o as unknown as Phaser.GameObjects.Text, sx, hy, k, it.up ?? 0);
         continue;
       }
+      if (it.kind === 7) {
+        this.shape(g, it, sx, hy, k, fx, fy, rx, ry);
+        continue;
+      }
       if (it.foe && !it.foe.dead) {
         const pose = this.bodies.pose(it.foe as unknown as Victim, this.px, this.py);
         if (pose) {
@@ -2082,7 +2116,7 @@ export class FirstPerson {
         const tau = (now - t0) / 1000;
         const lift = Math.max(0, 150 * tau - 260 * tau * tau);
         top = hy + (EYE - lift) * k - ((crop.ch / fr.cutHeight) * H) / 2 - o.originY * H;
-      } else top = hy + EYE * k - H - (turned ? Math.abs(Math.sin(now / 95 + it.foe!.x * 0.05)) * 2.2 * k : 0);
+      } else top = hy + (EYE - (it.up ?? 0)) * k - H - (turned ? Math.abs(Math.sin(now / 95 + it.foe!.x * 0.05)) * 2.2 * k : 0);
       if (it.shadow) {
         const r = Math.max(3, W * 0.3);
         g.fillStyle = "rgba(0,0,0,0.38)";
@@ -2180,7 +2214,7 @@ export class FirstPerson {
       // (anything but an enemy thins out as it gets right in your face: effects at your feet, whoever's following you)
       // (and a burst going off at your feet would fill the screen: effects thin out sooner still; shots don't)
       const isShot = it.kind === 1 && shots.has(it.o as Obj);
-      g.globalAlpha = (this.open && it.kind === 0 && o.alpha > 0.3 ? 1 : Math.min(1, o.alpha)) * (it.foe ? 1 : this.open && it.kind === 0 ? Phaser.Math.Clamp((it.t - NEAR) / 16, 0, 1) : it.kind === 1 && !isShot ? Phaser.Math.Clamp((it.t - 50) / 170, 0, 1) : Phaser.Math.Clamp((it.t - NEAR) / 60, 0, 1));
+      g.globalAlpha = (this.open && it.kind === 0 && o.alpha > 0.3 ? 1 : Math.min(1, o.alpha)) * (it.foe ? 1 : this.open && it.kind === 0 ? Phaser.Math.Clamp((it.t - NEAR) / 16, 0, 1) : it.kind === 1 && !isShot ? Phaser.Math.Clamp((it.t - 50) / 170, 0, 1) * (floats?.has(it.o as object) ? 0.42 : 1) : Phaser.Math.Clamp((it.t - NEAR) / 60, 0, 1));
       if (o.blendMode === Phaser.BlendModes.ADD) g.globalCompositeOperation = "lighter";
       try {
         g.drawImage(pic, sxr, syr, sw, sh, dx, dy, dw, dh);
@@ -2315,6 +2349,84 @@ export class FirstPerson {
       g.fillStyle = "#ef4444";
       g.fillRect(sx - bw / 2, by - 10, (bw * Math.max(0, e.hp)) / e.maxHp, 4);
     }
+  }
+
+  /**
+   * Something drawn with a shape on a street: a warning ring or lane lies on the ground where it's drawn; a bar or a
+   * lamp that's hung up (drawn above the street, or told where it stands) faces you up there.
+   */
+  private shape(g: CanvasRenderingContext2D, it: Item, sx: number, hy: number, k: number, fx: number, fy: number, rx: number, ry: number) {
+    const o = it.o as unknown as Phaser.GameObjects.Rectangle & { radius?: number };
+    const col = Phaser.Math.Clamp((sx / 2) | 0, 0, VW - 1);
+    if (this.zbuf[col] < it.t - 30) return;
+    const w = Math.abs(o.displayWidth);
+    const h = Math.abs(o.displayHeight);
+    const round = o.type !== "Rectangle";
+    const fill = o.isFilled ? css(o.fillColor, Math.min(1, o.fillAlpha * o.alpha)) : null;
+    const stroke = o.isStroked ? css(o.strokeColor, Math.min(1, o.strokeAlpha * o.alpha)) : null;
+    if (!fill && !stroke) return;
+    g.save();
+    if (o.blendMode === Phaser.BlendModes.ADD) g.globalCompositeOperation = "lighter";
+    g.beginPath();
+    if (it.up) {
+      // (hung up: it's the size it is, near or far, like a sign)
+      const z = Math.min(k, 2.4);
+      const W = w * z;
+      const H = h * z;
+      const x0 = sx - o.originX * W;
+      const y0 = hy + (EYE - it.up) * k - o.originY * H;
+      if (round) g.ellipse(x0 + W / 2, y0 + H / 2, W / 2, H / 2, 0, 0, Math.PI * 2);
+      else g.rect(x0, y0, W, H);
+    } else {
+      // flat on the ground: its outline, point by point
+      const cx = o.x + (0.5 - o.originX) * w;
+      const cy = o.y + (0.5 - o.originY) * h;
+      const n = round ? 14 : 4;
+      const rot = round ? 0 : o.rotation;
+      const cr = Math.cos(rot);
+      const sr = Math.sin(rot);
+      let any = false;
+      for (let i = 0; i < n; i++) {
+        let lx: number;
+        let ly: number;
+        if (round) {
+          lx = (Math.cos((i / n) * Math.PI * 2) * w) / 2;
+          ly = (Math.sin((i / n) * Math.PI * 2) * h) / 2;
+        } else {
+          lx = (i === 0 || i === 3 ? -w : w) / 2;
+          ly = (i < 2 ? -h : h) / 2;
+        }
+        const dx = cx + lx * cr - ly * sr - this.px;
+        const dy = cy + lx * sr + ly * cr - this.py;
+        let t = dx * fx + dy * fy;
+        if (t >= NEAR) any = true;
+        // (a small mark half behind you isn't drawn at all; a long lane is cut short)
+        else if (round || w < 200) {
+          any = false;
+          break;
+        }
+        t = Math.max(t, 12);
+        const px2 = SW / 2 + ((dx * rx + dy * ry) * F2) / t;
+        const py2 = hy + (EYE * F2) / t;
+        if (i) g.lineTo(px2, py2);
+        else g.moveTo(px2, py2);
+      }
+      if (!any) {
+        g.restore();
+        return;
+      }
+      g.closePath();
+    }
+    if (fill) {
+      g.fillStyle = fill;
+      g.fill();
+    }
+    if (stroke) {
+      g.strokeStyle = stroke;
+      g.lineWidth = Math.max(1.5, Math.min(6, (o.lineWidth || 2) * k));
+      g.stroke();
+    }
+    g.restore();
   }
 
   private text(g: CanvasRenderingContext2D, t: Phaser.GameObjects.Text, sx: number, hy: number, k: number, up = 0) {

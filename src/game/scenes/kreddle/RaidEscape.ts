@@ -342,8 +342,13 @@ export class EscapeGauntlet {
       const show = f.hp < f.max;
       f.barBg.setVisible(show).setPosition(b.x, top);
       f.bar.setVisible(show).setPosition(b.x - 30, top);
+      // (in first person the bar hangs over the thing it belongs to)
+      if (show) {
+        f.barBg.setData("fpBase", Math.max(b.y, 408));
+        f.bar.setData("fpBase", Math.max(b.y, 408));
+      }
       f.bar.width = Math.max(1, 60 * (f.hp / f.max));
-      if (f.siren) f.siren.setPosition(b.x + 8, b.y - 54).setFillStyle(Math.floor(time / 160) % 2 ? 0xff2020 : 0x2060ff).setAlpha(0.85);
+      if (f.siren) f.siren.setPosition(b.x + 8, b.y - 54).setFillStyle(Math.floor(time / 160) % 2 ? 0xff2020 : 0x2060ff).setAlpha(0.85).setData("fpBase", Math.max(b.y, 408));
       f.fires.forEach((fire, j) => fire.active && fire.setPosition(b.x + (j - 1) * 26, b.y - (f.kind === "heli" ? 0 : 30)));
       if (f.kind !== "heli") b.setDepth(b.y);
       void d;

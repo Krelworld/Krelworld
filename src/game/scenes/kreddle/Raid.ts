@@ -13,6 +13,8 @@ import * as Juice from "../../gfx/Juice";
 import { krunchBurn } from "./KrunchBurn";
 import { EscapeGauntlet } from "./RaidEscape";
 import { animateWalker, playPerf } from "../../gfx/HD";
+import { fpStrip } from "../../gfx/fpStrip";
+import { fpTownAllowed, fpWanted } from "../../gfx/firstPerson";
 import { PLAYABLE_IDS, type Line } from "../../../data/types";
 import { KRUNCHERS } from "../../../content/kreddle";
 import {
@@ -234,6 +236,10 @@ export class KreddleRaid {
   /** The escape gauntlet (Kreddle's security forces between you and the bridge), once the nuke's planted. */
   private esc: EscapeGauntlet | null = null;
 
+  private rain: Phaser.GameObjects.Sprite[] = [];
+  private fpUp = false;
+  private ladsDim = false;
+
   constructor(scene: Phaser.Scene) {
     this.sc = scene;
   }
@@ -279,6 +285,24 @@ export class KreddleRaid {
     this.drawWeather();
     this.drawHud();
     this.controls = new Controls(sc);
+    // first person, if it's switched on (laptops): the march, the Krunchers and the run home
+    fpStrip(sc, {
+      me: () => this.me,
+      controls: () => this.controls,
+      prompt: () => null,
+      can: () => this.phase === "march" || this.phase === "krunchers" || this.phase === "escape",
+      busy: () => false,
+      solid: (key) => (key.startsWith("kd_bld_") ? 150 : key === "p_copcar" ? 40 : 0),
+      skyline: "bg_kreddle_sky",
+      groundTop: 402,
+      topmost: D_RAIN - 2,
+      marks: true,
+      floats: () => this.puffs.filter((q) => q.live).map((q) => q.spr),
+      prepare: () => this.cull(),
+      id: "kreddle_raid",
+      w: RW,
+      h: H,
+    });
     this.box = new DialogueBox(sc, 6000, 0.2);
     Juice.pinDialogue(sc, this.box);
     if (!sc.scene.isActive("UI")) sc.scene.launch("UI", { mode: "hub" });
@@ -456,7 +480,7 @@ export class KreddleRaid {
       parts.push(c);
     }
     const name = RAID_BARRICADES[k]?.name ?? "BARRICADE";
-    const label = sc.add.text(x, 418, `⛔ ${name} ⛔`, { fontFamily: "Impact, sans-serif", fontSize: "16px", color: "#ffffff", backgroundColor: "#7f1d1d", padding: { x: 6, y: 2 } }).setOrigin(0.5, 1).setDepth(D_LIGHT - 3);
+    const label = sc.add.text(x, 418, `⛔ ${name} ⛔`, { fontFamily: "Impact, sans-serif", fontSize: "16px", color: "#ffffff", backgroundColor: "#7f1d1d", padding: { x: 6, y: 2 } }).setOrigin(0.5, 1).setDepth(D_LIGHT - 3).setData("fpBase", 566).setData("fpUp", 104);
     deco.push(label);
     const bl = sc.add.ellipse(x, 430, 60, 30, 0xff0000, 0.6).setDepth(D_LIGHT - 2).setBlendMode(Phaser.BlendModes.ADD);
     sc.tweens.add({ targets: bl, alpha: 0.1, yoyo: true, repeat: -1, duration: 300 });
@@ -521,6 +545,7 @@ export class KreddleRaid {
           for (let gy = 0; gy < 3; gy++) {
             const sp = vfx(sc, "vfx_rain", 160 + gx * 320 + l * 90, 100 + gy * 200 + l * 60, { fixed: true, scale: 2 + l * 0.4, depth: D_RAIN + l, alpha: 0.7, speed: 1.5, angle: 12 });
             sp?.anims.setProgress(Math.random());
+            if (sp) this.rain.push(sp);
           }
     }
   }
@@ -1199,6 +1224,12 @@ export class KreddleRaid {
       if (left <= 0 && this.phase === "escape") this.leave();
     }
     this.updateHud();
+    // (in first person it rains on that view too)
+    const fp = !!this.controls.fp;
+    if (fp !== this.fpUp) {
+      this.fpUp = fp;
+      for (const r of this.rain) r.setDepth(fp ? 5010 : D_RAIN);
+    }
     this.updatePuffs(dt);
     this.updateNpcs(time, dt);
     this.updateLads(time, dt);
@@ -1615,9 +1646,9 @@ export class KreddleRaid {
   private barMeter(b: Barricade) {
     const sc = this.sc;
     if (!b.meter) {
-      const bg = sc.add.rectangle(b.x, 392, 124, 12, 0x000000, 0.8).setStrokeStyle(2, 0xffffff).setDepth(D_LIGHT + 12);
+      const bg = sc.add.rectangle(b.x, 392, 124, 12, 0x000000, 0.8).setStrokeStyle(2, 0xffffff).setDepth(D_LIGHT + 12).setData("fpBase", 560).setData("fpUp", 84);
       b.deco.push(bg);
-      b.meter = sc.add.rectangle(b.x - 60, 392, 1, 8, GREEN).setOrigin(0, 0.5).setDepth(D_LIGHT + 13);
+      b.meter = sc.add.rectangle(b.x - 60, 392, 1, 8, GREEN).setOrigin(0, 0.5).setDepth(D_LIGHT + 13).setData("fpBase", 561).setData("fpUp", 84);
       b.deco.push(b.meter);
     }
     b.meter.width = Math.max(1, 120 * Math.min(1, b.heat / b.need));
@@ -1875,6 +1906,11 @@ export class KreddleRaid {
 
   private updateLads(time: number, dt: number) {
     if (!this.me) return;
+    // (in first person a lad right in your face is seen through)
+    if (this.fpUp || this.ladsDim) {
+      for (const l of this.lads) l.spr.setAlpha(this.fpUp && Math.hypot(l.spr.x - this.me.x, l.spr.y - this.me.y) < 150 ? 0.26 : 1);
+      this.ladsDim = this.fpUp;
+    }
     const escape = this.phase === "escape";
     const celebrating = this.phase === "cutscene" && this.krunchersDone && !this.palaceDone;
     for (const l of this.lads) {
@@ -2198,7 +2234,9 @@ export class KreddleRaid {
 
   private cull() {
     const cx = this.sc.cameras.main.midPoint.x;
-    const near = (x: number, r = 700) => Math.abs(x - cx) < r;
+    // (in first person you see right down the Strip)
+    const far = fpWanted() && fpTownAllowed() ? 2600 : 0;
+    const near = (x: number, r = 700) => Math.abs(x - cx) < r + far;
     for (const f of this.fires) {
       const v = near(f.spr.x);
       if (v !== f.spr.visible) {

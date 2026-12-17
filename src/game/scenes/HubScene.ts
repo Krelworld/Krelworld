@@ -1026,8 +1026,8 @@ export class HubScene extends Phaser.Scene {
     const rnd = new Phaser.Math.RandomDataGenerator(["krelford"]);
     // trees in loose rows (a planted look, not a scatter): a grid with a little jitter, alternate rows offset
     const treeSpots: [number, number][] = [];
-    for (let gy = 90, row = 0; gy < WORLD_H - 120; gy += 230, row++)
-      for (let gx = 70 + (row % 2) * 130; gx < WORLD_W - 40; gx += 260) treeSpots.push([gx + rnd.between(-14, 14), gy + rnd.between(-10, 10)]);
+    for (let gy = 90, row = 0; gy < WORLD_H - 120; gy += 290, row++)
+      for (let gx = 70 + (row % 2) * 170; gx < WORLD_W - 40; gx += 340) treeSpots.push([gx + rnd.between(-14, 14), gy + rnd.between(-10, 10)]);
     for (let i = 0; i < treeSpots.length; i++) {
       const [x, y] = treeSpots[i];
       if (this.nearBuilding(x, y, 70) || (Math.abs(x - 1280) < 90) || (y > 760 && y < 900) || (y > 1480 && y < 1590)) continue;
@@ -1069,8 +1069,9 @@ export class HubScene extends Phaser.Scene {
     const bench = this.textures.exists("hd_bench");
     // lamps along the main roads
     if (lamp)
-      for (let x = 160; x < WORLD_W - 100; x += 240) {
-        for (const y of [770, 880]) {
+      for (let x = 160, i = 0; x < WORLD_W - 100; x += 240, i++) {
+        // (one side of the road at a time, turn about: half the lamps there were)
+        for (const y of [i % 2 ? 880 : 770]) {
           if (Math.abs(x - 1280) < 120) continue;
           this.add.image(x, y - 30, "hd_lamp").setDepth(y + 10);
           const halo = this.add.circle(x, y - 62, 26, 0xffe98a, 0.18).setBlendMode(Phaser.BlendModes.ADD).setDepth(4100);
@@ -1088,7 +1089,7 @@ export class HubScene extends Phaser.Scene {
       ])
         this.add.image(x, y, "hd_bench").setDepth(y + 10);
     // drifting sun-motes
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 30; i++) {
       const m = this.add
         .circle(Math.random() * WORLD_W, Math.random() * WORLD_H, 1.5 + Math.random() * 1.5, [0xffe98a, 0xff6bb0, 0x6fe8d6][i % 3], 0.6)
         .setBlendMode(Phaser.BlendModes.ADD)
@@ -1135,23 +1136,24 @@ export class HubScene extends Phaser.Scene {
       return true;
     };
     // frame each building's front
-    const front = ["d_pot", "d_flowerbed", "d_crates", "d_pot", "d_fence", "d_hedge"];
+    // (one planter by each front door: no more crates and fences stacked against the walls)
+    const front = ["d_pot", "d_flowerbed", "d_hedge"];
     BUILDINGS.forEach((b, i) => {
       if (!b.door) return;
       const yb = b.y + b.h / 2 + 18;
-      for (const side of [-1, 1]) {
+      for (const side of [i % 2 ? 1 : -1]) {
         const x = b.x + side * (b.w / 2 - 26);
-        const k = front[(i * 2 + (side > 0 ? 1 : 0)) % front.length];
+        const k = front[i % front.length];
         if (Math.abs(x - b.door.x) > 50 && !onRoad(x, yb, 0) && free(x, yb, 24)) place(`hd_${k.slice(2)}`, x, yb, k !== "d_pot" && k !== "d_flowerbed", 24);
       }
     });
     // parked cars and scooters along the main road kerbs
-    for (let x = 260; x < WORLD_W - 200; x += 330) {
+    for (let x = 260; x < WORLD_W - 200; x += 660) {
       const y = rnd.frac() < 0.5 ? 806 : 872;
       if (Math.abs(x - 1280) < 260) continue;
       place(rnd.frac() < 0.6 ? "hd_car" : "hd_scooter", x + rnd.between(-40, 40), y, true, 50);
     }
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 2; i++) {
       const [x0, y0, x1, y1] = ROADS[i % 3];
       place("hd_puddle", rnd.between(x0 + 40, Math.min(x1, WORLD_W) - 40), rnd.between(y0 + 10, y1 - 10), false, 10);
     }
@@ -1172,7 +1174,6 @@ export class HubScene extends Phaser.Scene {
       ["hd_newsstand", 2, true],
       ["hd_bin", 6, false],
       ["hd_pigeon", 8, false],
-      ["hd_fence", 6, true],
     ];
     // street furniture lines the kerbs (on a regular spacing) rather than being dotted across the grass
     const kerbs: { x0: number; y0: number; x1: number; y1: number }[] = [];
@@ -1183,8 +1184,8 @@ export class HubScene extends Phaser.Scene {
     }
     for (const [k, n0, solid] of lawn) {
       if (!has(k)) continue;
-      // about half as much clutter as before
-      let left = Math.max(1, Math.ceil(n0 / 2));
+      // a quarter of what the lists ask for: a town you can see across
+      let left = Math.max(1, Math.ceil(n0 / 4));
       for (let tries = 0; left > 0 && tries < 400; tries++) {
         const kb = kerbs[rnd.between(0, kerbs.length - 1)];
         const horiz = kb.y0 === kb.y1;

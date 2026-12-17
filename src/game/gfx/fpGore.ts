@@ -176,7 +176,7 @@ export class FpGore {
     void yaw;
   }
 
-  private drop(x: number, y: number, z: number, vx: number, vy: number, vz: number, r: number, kind: 0 | 1 | 2) {
+  drop(x: number, y: number, z: number, vx: number, vy: number, vz: number, r: number, kind: 0 | 1 | 2, col?: string) {
     if (this.bits.length > 520) return;
     this.bits.push({
       x,
@@ -188,7 +188,7 @@ export class FpGore {
       r,
       kind,
       life: 2600,
-      col: kind === 2 ? "#e9e2d0" : kind === 1 ? "#8c1016" : DROPS[(this.rnd() * DROPS.length) | 0],
+      col: col ?? (kind === 2 ? "#e9e2d0" : kind === 1 ? "#8c1016" : DROPS[(this.rnd() * DROPS.length) | 0]),
       spin: this.rnd() * 6,
       vs: (this.rnd() - 0.5) * 14,
     });

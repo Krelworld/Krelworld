@@ -31,9 +31,20 @@ const SETS: Record<string, { side?: boolean }> = {
   en_tray_turret: {},
   en_trinket: {},
   en_wisp: {},
+  // bosses: their own pictures facing you (they've plenty), these from the other sides
+  boss_krandall: {},
+  boss_hoard: {},
+  boss_cronster: {},
+  boss_drongus: {},
+  boss_drongus2: {},
+  boss_brand: {},
+  boss_troll: {},
+  boss_pudding_demon: {},
+  boss_flatmate: {},
+  boss_rival: {},
 };
 
-const base = (key: string) => key.replace(/_(walk|atk|hurt|hit|die|idle)$/, "");
+const base = (key: string) => key.replace(/^bossanim_/, "boss_").replace(/_(walk|atk|hurt|hit|die|idle)$/, "");
 const asked = new Set<string>();
 const heading = new WeakMap<object, { x: number; y: number; a: number }>();
 

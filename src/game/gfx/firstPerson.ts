@@ -4,6 +4,7 @@ import { isMobile } from "../mobile/flag";
 import { lockCursor, overlayOpen } from "../systems/mouseLock";
 import type { Controls } from "../combat/Controls";
 import { FpGore } from "./fpGore";
+import { FpBodies, type BodyPose, type Victim } from "./fpBodies";
 import { FpHand } from "./fpHand";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 
@@ -52,6 +53,10 @@ const WALL = 112;
 const FACE = 62;
 const NEAR = 30;
 /** Litter that lies flat: part of the floor here, not a cut-out. */
+/** Left alone, the view settles looking a little down (a level shot would be at head height). */
+const REST = -20;
+/** How far up or down you can look, in small-picture rows. */
+const LOOK = 104;
 const FLAT = /^ddk_paper/;
 /** Everything the 2D room draws below this depth lies on the floor or the wall (its props start here). */
 const STANDING = 6;
@@ -108,7 +113,7 @@ interface Item {
   o: Obj | null;
   t: number;
   s: number;
-  kind: 0 | 1 | 2 | 4; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk
+  kind: 0 | 1 | 2 | 4 | 5; // 0 standing sprite, 1 floating (shots, effects), 2 text, 4 a drop or chunk, 5 something shot off
   shadow: boolean;
   foe: Foe | null;
   bit: number;
@@ -210,11 +215,15 @@ export class FirstPerson {
   private onMouse: (e: MouseEvent) => void;
   private onLock: () => void;
   private grabbedAt = 0;
-  private keys: { l: Phaser.Input.Keyboard.Key; r: Phaser.Input.Keyboard.Key } | null = null;
+  private keys: { l: Phaser.Input.Keyboard.Key; r: Phaser.Input.Keyboard.Key; u: Phaser.Input.Keyboard.Key; d: Phaser.Input.Keyboard.Key } | null = null;
   private bob = 0;
   private since = 0;
+  private lookedAt = -1e9;
   private gone = false;
   private gore: FpGore;
+  private bodies: FpBodies;
+  /** How steeply each of your shots was fired (up positive), by its picture. */
+  private slopes = new WeakMap<object, number>();
   private hand: FpHand;
   private flying = new WeakMap<object, number>();
   private looks = new Map<string, FoeLook | null>();
@@ -298,7 +307,7 @@ export class FirstPerson {
     window.addEventListener("mousemove", this.onMouse);
     document.addEventListener("pointerlockchange", this.onLock);
     const kb = sc.input.keyboard;
-    if (kb) this.keys = { l: kb.addKey("LEFT", true), r: kb.addKey("RIGHT", true) };
+    if (kb) this.keys = { l: kb.addKey("LEFT", true), r: kb.addKey("RIGHT", true), u: kb.addKey("UP", true), d: kb.addKey("DOWN", true) };
     lockCursor.hide = true;
     lockCursor.scene = sc.scene.key;
     world.controls().fp = {
@@ -308,6 +317,8 @@ export class FirstPerson {
     this.buildTile();
     this.buildCeiling();
     this.gore = new FpGore(this.w, this.h, this.cw, this.ch, this.wallH);
+    this.bodies = new FpBodies(this.gore);
+    this.pitch = REST;
     this.doorOpen = world.exitOpen?.() ? 1 : 0;
     if (sc.textures.exists("p_door_locked")) this.leaf = this.pixels(sc.textures.getFrame("p_door_locked"));
     this.hand = new FpHand(sc);
@@ -324,6 +335,21 @@ export class FirstPerson {
       c.autoAim = null;
       c.autoAimPoint = null;
     }
+  }
+
+  /**
+   * A shot of yours has just landed on an enemy: where on it (from how high you were aiming and which side of it the
+   * shot came in) decides what it does. Says how many times harder it hits (a head counts for more).
+   */
+  struck(e: Foe, sh: { spr: { x: number; y: number }; o: { damage?: number } }): number {
+    const d = Math.hypot(e.x - this.px, e.y - this.py);
+    const slope = this.slopes.get(sh.spr) ?? this.pitch / F;
+    const z = EYE + slope * d;
+    const rx = -Math.sin(this.yaw);
+    const ry = Math.cos(this.yaw);
+    const half = Math.max(6, Math.abs(e.displayWidth) * 0.3);
+    const off = ((sh.spr.x - e.x) * rx + (sh.spr.y - e.y) * ry) / half;
+    return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false);
   }
 
   destroy() {
@@ -700,9 +726,15 @@ export class FirstPerson {
       this.lastBoxes = now;
       this.findBoxes();
     }
-    if (!this.world.unarmed) this.hand.watch(this.world.shots(), this.px, this.py, c);
+    if (!this.world.unarmed) {
+      this.hand.watch(this.world.shots(), this.px, this.py, c);
+      // each new shot of yours goes where you were looking
+      for (const sh of this.world.shots()) if (sh.o.owner !== "enemy" && !this.slopes.has(sh.spr)) this.slopes.set(sh.spr, this.pitch / F);
+    }
     this.hand.step(dt, moved);
-    this.gore.step(dt, this.world.enemies(), this.px, this.py, this.yaw, G.meta?.settings?.gore !== false, G.s?.hp ?? 0);
+    const goreOn = G.meta?.settings?.gore !== false;
+    this.gore.step(dt, this.world.enemies(), this.px, this.py, this.yaw, goreOn, G.s?.hp ?? 0);
+    this.bodies.step(dt, this.world.enemies() as unknown as Victim[], this.px, this.py, now, goreOn, this.w, this.h);
     this.hide();
     this.draw(now);
     this.tex.refresh();
@@ -714,7 +746,15 @@ export class FirstPerson {
     if (this.keys) rate += ((this.keys.r.isDown ? 1 : 0) - (this.keys.l.isDown ? 1 : 0)) * 2.5;
     const pad = sc.input.gamepad && sc.input.gamepad.total ? sc.input.gamepad.getPad(0) : null;
     if (pad && Math.abs(pad.rightStick.x) > 0.2) rate += pad.rightStick.x * 3;
-    if (pad && Math.abs(pad.rightStick.y) > 0.3) this.pitch -= pad.rightStick.y * 0.12 * dt;
+    if (pad && Math.abs(pad.rightStick.y) > 0.3) this.pitch -= pad.rightStick.y * 0.16 * dt;
+    let looked = !!pad && Math.abs(pad.rightStick.y) > 0.3;
+    if (this.keys && !overlayOpen(sc.game)) {
+      const v = (this.keys.u.isDown ? 1 : 0) - (this.keys.d.isDown ? 1 : 0);
+      if (v) {
+        this.pitch += v * 0.17 * dt;
+        looked = true;
+      }
+    }
     const locked = document.pointerLockElement === sc.game.canvas;
     if (overlayOpen(sc.game)) {
       // (a conversation or a menu is up: the mouse is for that)
@@ -727,12 +767,13 @@ export class FirstPerson {
       const p = sc.input.mousePointer;
       const nx = p ? (p.x - SW / 2) / (SW / 2) : 0;
       if (p && Math.abs(nx) > 0.22 && Math.abs(nx) <= 1 && p.y >= 0 && p.y <= SH) rate += Math.sign(nx) * ((Math.abs(nx) - 0.22) / 0.78) * 2.6;
-      // (and with no way to look up or down, the view settles level)
-      this.pitch *= Math.pow(0.992, dt);
+      // (and left alone, the view settles)
+      if (!looked && this.since - this.lookedAt > 1400) this.pitch = REST + (this.pitch - REST) * Math.pow(0.994, dt);
     }
+    if (looked) this.lookedAt = this.since;
     this.mouseTurn = 0;
     this.mouseLook = 0;
-    this.pitch = Phaser.Math.Clamp(this.pitch, -64, 64);
+    this.pitch = Phaser.Math.Clamp(this.pitch, -LOOK, LOOK);
     this.yaw = Phaser.Math.Angle.Wrap(this.yaw + (rate * dt) / 1000);
   }
 
@@ -1195,7 +1236,7 @@ export class FirstPerson {
       const dx = wx - cx;
       const dy = wy - cy;
       const t = dx * fx + dy * fy;
-      if (t < (kind === 4 ? 6 : NEAR)) return;
+      if (t < (kind === 4 ? 10 : kind === 5 ? 22 : NEAR)) return;
       items.push({ o, t, s: dx * rx + dy * ry, kind, shadow, foe, bit });
     };
     const promptObj = (this.world.prompt?.() ?? null) as unknown as Obj | null;
@@ -1215,6 +1256,8 @@ export class FirstPerson {
         return;
       }
       if (o.depth < this.standing || o.depth >= this.topmost || boxed.has(o)) return;
+      // (an enemy with a body of its own in here: its 2D remains aren't shown, what's left of the body is)
+      if (this.bodies.known.has(o) ? !foes.has(o) || (o as unknown as Foe).dead : !foes.has(o) && !!o.texture && FpBodies.ready(o.texture.key)) return;
       if (o.type === "Sprite" || o.type === "Image") {
         if (!o.texture || o.texture.key === "fp:view" || FLAT_ANY.test(o.texture.key) || (o.depth < 30 && FLAT.test(o.texture.key))) return;
         if (shots.has(o)) add(o, x, y, 1, false, null);
@@ -1235,6 +1278,8 @@ export class FirstPerson {
     }
     const bits = this.gore.bits;
     for (let i = 0; i < bits.length; i++) add(null, bits[i].x, bits[i].y, 4, false, null, i);
+    const limbs = this.bodies.limbs;
+    for (let i = 0; i < limbs.length; i++) add(null, limbs[i].x, limbs[i].y, 5, false, null, i);
     items.sort((a, b) => b.t - a.t);
     const zbuf = this.zbuf;
     for (const it of items) {
@@ -1244,9 +1289,10 @@ export class FirstPerson {
         const b = bits[it.bit];
         const col = (sx / 2) | 0;
         if (col < 0 || col >= VW || zbuf[col] < it.t) continue;
-        const r = Math.max(1.5, b.r * k);
+        // (one that flies right past your face is a fleck, not a wall of red)
+        const r = Math.min(18, Math.max(1.5, b.r * k));
         const y = hy + (EYE - b.z) * k;
-        g.globalAlpha = Math.min(1, b.life / 300);
+        g.globalAlpha = Math.min(1, b.life / 300) * Math.min(1, it.t / 40);
         g.fillStyle = b.col;
         if (b.kind === 0) {
           g.beginPath();
@@ -1267,6 +1313,51 @@ export class FirstPerson {
         g.globalAlpha = 1;
         continue;
       }
+      if (it.kind === 5) {
+        const l = limbs[it.bit];
+        const col = (sx / 2) | 0;
+        if (col < 0 || col >= VW || zbuf[col] < it.t) continue;
+        const lw = l.sw * l.u * k;
+        const lh = l.sh * l.u * k;
+        if (lw < 1 || lh < 1) continue;
+        g.save();
+        g.translate(sx, hy + (EYE - l.z) * k);
+        // (lying on the floor it's seen at a slant)
+        if (l.landed) g.scale(1, 0.62);
+        g.rotate(l.rot);
+        g.globalAlpha = l.whole ? Math.min(1, l.life / 9000) : Math.min(1, l.life / 1500);
+        g.imageSmoothingEnabled = l.u * k < 1;
+        try {
+          g.drawImage(l.sheet.img, l.sx, l.sy, l.sw, l.sh, -lw / 2, -lh / 2, lw, lh);
+        } catch {
+          /* not drawable: leave it out */
+        }
+        g.imageSmoothingEnabled = false;
+        if (l.cut >= 0) {
+          // the wet end
+          const ex = l.cut === 2 ? -lw / 2 : l.cut === 3 ? lw / 2 : 0;
+          const ey = l.cut === 0 ? -lh / 2 : l.cut === 1 ? lh / 2 : 0;
+          const across = l.cut < 2;
+          const ew = across ? lw * 0.26 : Math.max(2, lw * 0.1);
+          const eh = across ? Math.max(2, lh * 0.1) : lh * 0.2;
+          g.fillStyle = l.blood[0];
+          g.beginPath();
+          g.ellipse(ex, ey, ew, eh, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = l.blood[1];
+          g.beginPath();
+          g.ellipse(ex, ey, ew * 0.6, eh * 0.6, 0, 0, Math.PI * 2);
+          g.fill();
+          if (l.bone) {
+            g.fillStyle = "#efe7d2";
+            g.beginPath();
+            g.ellipse(ex, ey, Math.max(1, ew * 0.2), Math.max(1, eh * 0.3), 0, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        g.restore();
+        continue;
+      }
       const o = it.o as unknown as Spr;
       if (it.kind === 2) {
         if (this.open) {
@@ -1276,6 +1367,13 @@ export class FirstPerson {
         }
         this.text(g, it.o as unknown as Phaser.GameObjects.Text, sx, hy, k);
         continue;
+      }
+      if (it.foe && !it.foe.dead) {
+        const pose = this.bodies.pose(it.foe as unknown as Victim, this.px, this.py);
+        if (pose) {
+          this.body(g, it, pose, sx, k, hy, now);
+          continue;
+        }
       }
       // an enemy with first-person pictures of its own shows those; everything else, its picture from the 2D room
       const look = it.foe && !it.foe.dead ? this.look(it.foe) : null;
@@ -1319,7 +1417,11 @@ export class FirstPerson {
       // where the frame's top edge sits: standing things on the floor, floating things at chest height
       let top: number;
       const crop = o.isCropped ? o._crop : undefined;
-      if (it.kind === 1) top = hy + (EYE - 26) * k - H / 2;
+      if (it.kind === 1) {
+        const slope = this.slopes.get(it.o as object);
+        const zz = slope === undefined ? 26 : Phaser.Math.Clamp(EYE - 14 + slope * it.t, 5, this.wallH - 6);
+        top = hy + (EYE - zz) * k - H / 2;
+      }
       else if (crop) {
         // a severed piece: it goes up and comes down as it flies
         let t0 = this.flying.get(o);
@@ -1431,6 +1533,98 @@ export class FirstPerson {
         g.fillStyle = "#ef4444";
         g.fillRect(cxs - bw / 2, top - 8, (bw * Math.max(0, foe.hp)) / foe.maxHp, 4);
       }
+    }
+  }
+
+  /** An enemy with a body of its own: its picture for the side you see it from, walking, with what's been done to it. */
+  private body(g: CanvasRenderingContext2D, it: Item, p: BodyPose, sx: number, k: number, hy: number, now: number) {
+    const e = it.foe!;
+    const o = e as unknown as Spr & { state?: string };
+    const sh = p.sheet;
+    const def = p.def;
+    const b = sh.box[p.dir] ?? sh.box[0];
+    const b0 = sh.box[0];
+    // (sized by how tall it stands facing you, so it doesn't grow and shrink as it turns)
+    const scale = ((def.h * p.big) / Math.max(1, b0[3] - b0[1])) * k;
+    const S = sh.s;
+    const W = S * scale;
+    const floats = (def.lift ?? 0) > 0;
+    const lift = floats ? (def.lift! + Math.sin(now / 320 + e.x * 0.05) * 3) * k : 0;
+    const ground = hy + EYE * k;
+    const H0 = b[3] - b[1];
+    const sunk = p.st.sunk * (b[3] - (b[1] + def.legs * H0)) * scale;
+    const top = ground - lift - b[3] * scale + sunk;
+    const left = sx - ((b[0] + b[2]) / 2) * scale;
+    const bl = left + b[0] * scale;
+    const br = left + b[2] * scale;
+    if (br < 0 || bl > SW) return;
+    const zbuf = this.zbuf;
+    const lowZ = this.lowZ;
+    const lowTop = this.lowTop;
+    const c0 = Math.max(0, (bl / 2) | 0);
+    const c1 = Math.min(VW - 1, (br / 2) | 0);
+    let vis = 0;
+    let part = 0;
+    for (let c = c0; c <= c1; c++)
+      if (zbuf[c] >= it.t) {
+        vis++;
+        if (lowZ[c] < it.t - 4) part++;
+      }
+    if (c1 >= c0 && !vis) return;
+    const clipped = c1 >= c0 && (vis < c1 - c0 + 1 || part > 0);
+    // its shadow
+    const r = Math.max(3, (br - bl) * 0.42);
+    g.fillStyle = `rgba(0,0,0,${floats ? 0.26 : 0.4})`;
+    g.beginPath();
+    g.ellipse(sx, ground, r, Math.max(1.5, (r * EYE) / it.t), 0, 0, Math.PI * 2);
+    g.fill();
+    let dim = 256;
+    if (!this.open) {
+      const li = this.light[Phaser.Math.Clamp(e.y >> 1, 0, this.ch - 1) * this.cw + Phaser.Math.Clamp(e.x >> 1, 0, this.cw - 1)];
+      dim = Math.min(256, ((shade(it.t) * li) >> 7) + ((this.hand.light() * 90 * Math.max(0, 1 - it.t / 420)) | 0));
+    }
+    const pic = this.bodies.paint(p, o.isTinted ? o.tintTopLeft : null, o.isTinted && !!o.tintFill, dim);
+    g.save();
+    if (clipped) {
+      g.beginPath();
+      let run = -1;
+      let runH = 0;
+      for (let c = c0; c <= c1 + 1; c++) {
+        const hh = c <= c1 && zbuf[c] >= it.t ? (lowZ[c] < it.t - 4 ? lowTop[c] * 2 : SH) : -1;
+        if (run >= 0 && hh !== runH) {
+          if (runH > 0) g.rect(run * 2, 0, (c - run) * 2, runH);
+          run = -1;
+        }
+        if (hh >= 0 && run < 0) {
+          run = c;
+          runH = hh;
+        }
+      }
+      g.clip();
+    }
+    // winding up to hit you: it rears back, then comes forward
+    if (o.state === "windup" || o.state === "dash") {
+      g.translate(sx, ground);
+      const lean = o.state === "dash" ? 1.1 : 1 + Math.sin(now / 45) * 0.03;
+      g.scale(lean, lean);
+      g.translate(-sx, -ground);
+    }
+    g.globalAlpha = Math.min(1, o.alpha);
+    g.imageSmoothingEnabled = scale < 0.9;
+    try {
+      g.drawImage(pic, 0, 0, S, S, left, top, W, W);
+    } catch {
+      /* not drawable: leave it out */
+    }
+    g.imageSmoothingEnabled = false;
+    g.restore();
+    if (e.hp < e.maxHp && e.maxHp > 0) {
+      const bw = Phaser.Math.Clamp((br - bl) * 0.8, 18, 130);
+      const by = top + (p.st.lost & 1 ? b[1] + def.head * H0 : b[1]) * scale;
+      g.fillStyle = "rgba(0,0,0,0.7)";
+      g.fillRect(sx - bw / 2 - 1, by - 11, bw + 2, 6);
+      g.fillStyle = "#ef4444";
+      g.fillRect(sx - bw / 2, by - 10, (bw * Math.max(0, e.hp)) / e.maxHp, 4);
     }
   }
 

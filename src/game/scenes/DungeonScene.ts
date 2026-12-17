@@ -4700,7 +4700,9 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
           if (e.dead || sh.hit.has(e.uid)) continue;
           if (Phaser.Math.Distance.Between(e.x, e.y, sh.spr.x, sh.spr.y) < e.radius + 6) {
             sh.hit.add(e.uid);
-            this.damageEnemy(e, sh.o.damage, { crit: sh.o.crit, knock: sh.o.knock ?? 60, angle: Math.atan2(sh.vy, sh.vx), slow: sh.o.slow });
+            // (in first person, where the shot lands on it counts)
+            const where = this.fpView ? this.fpView.struck(e, sh) : 1;
+            this.damageEnemy(e, sh.o.damage * where, { crit: sh.o.crit || where > 1.2, knock: sh.o.knock ?? 60, angle: Math.atan2(sh.vy, sh.vx), slow: sh.o.slow });
             sh.o.onHit?.(sh.spr.x, sh.spr.y);
             this.shotSpark(sh);
             if ((sh.o.ricochet ?? 0) > 0) {

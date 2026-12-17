@@ -7,6 +7,7 @@ import { FpGore } from "./fpGore";
 import { FpBodies, type BodyPose, type Victim } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
+import { KEY, WALLED, wallsFor, type WallPix } from "./fpWalls";
 import { FpSpecials } from "./fpSpecials";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 
@@ -57,6 +58,8 @@ const SPACE = 150;
 const WALL = 112;
 /** The back wall's face in the 2D room: the top rows of the room picture. */
 const FACE = 62;
+/** A painted wall fills the part of the wall the back strip's tile does (56 of those rows); below it, the wall's foot. */
+const KEYV = FACE / 56;
 const NEAR = 30;
 /** Litter that lies flat: part of the floor here, not a cut-out. */
 /** Left alone, the view settles looking a little down (a level shot would be at head height). */
@@ -210,6 +213,11 @@ export class FirstPerson {
   /** The far skyline outdoors, all the way round: how high it stands, and whether a window is lit. */
   private ridge = new Uint8Array(1024);
   private wallH: number;
+  /** The room's own painted walls (gfx/fpWalls.ts), where it has them: back, right, behind, left. */
+  private walls: Array<WallPix | null> | null = null;
+  /** The 2D room's back-wall strip, and what it looked like before it was swapped for the key colour. */
+  private backStrip: Phaser.GameObjects.TileSprite | null = null;
+  private keyed: { key: string; sx: number; sy: number; tint: number | null } | null = null;
   private hi: HTMLCanvasElement;
   private hx: CanvasRenderingContext2D;
   private lo: HTMLCanvasElement;
@@ -363,6 +371,7 @@ export class FirstPerson {
       point: () => ({ x: this.px + Math.cos(this.yaw) * 200, y: this.py + Math.sin(this.yaw) * 200 }),
     };
     this.buildTile();
+    this.walls = this.open ? null : wallsFor(world.id);
     this.buildCeiling();
     this.gore = new FpGore(this.w, this.h, this.cw, this.ch, this.wallH);
     this.bodies = new FpBodies(this.gore, this.fx);
@@ -437,6 +446,7 @@ export class FirstPerson {
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
     this.specials?.destroy();
+    this.unkey();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
     lockCursor.hide = false;
@@ -452,6 +462,41 @@ export class FirstPerson {
 
   // ------------------------------------------------------------------ set-up
 
+  /**
+   * The back wall's painted picture has arrived: the 2D room's own strip (out of sight under this view) becomes one
+   * flat colour nothing else is, so the photograph of the room shows where the bare wall is and where the room has
+   * hung or stood something against it. The painted wall is drawn in the first; the room's own things in the second.
+   */
+  private key() {
+    const back = this.backStrip;
+    if (this.keyed || !back || !back.active) return;
+    const sc = this.sc;
+    if (!sc.textures.exists("fp:key")) {
+      const c = sc.textures.createCanvas("fp:key", 8, 8);
+      if (!c) return;
+      c.context.fillStyle = `#${KEY.toString(16).padStart(6, "0")}`;
+      c.context.fillRect(0, 0, 8, 8);
+      c.refresh();
+    }
+    // (a tile sprite's own texture is its scratch canvas: the picture it tiles is its displayTexture)
+    const shown = (back as unknown as { displayTexture?: Phaser.Textures.Texture }).displayTexture;
+    if (!shown) return;
+    this.keyed = { key: shown.key, sx: back.tileScaleX, sy: back.tileScaleY, tint: back.isTinted ? back.tintTopLeft : null };
+    back.setTexture("fp:key").setTileScale(1).clearTint();
+    this.sig = -1;
+    this.lastFull = 0;
+  }
+
+  /** And back as it was, for the 2D room. */
+  private unkey() {
+    const k = this.keyed;
+    const back = this.backStrip;
+    this.keyed = null;
+    if (!k || !back || !back.active || !this.sc.textures.exists(k.key)) return;
+    back.setTexture(k.key).setTileScale(k.sx, k.sy);
+    if (k.tint !== null) back.setTint(k.tint);
+  }
+
   /** The room's plain wall tile, for the walls the 2D room only shows as thin strips. */
   private buildTile() {
     // (the back wall's own tile where the room has one; failing that, whatever the floor is tiled with)
@@ -459,6 +504,7 @@ export class FirstPerson {
       Phaser.GameObjects.TileSprite & { displayFrame?: Phaser.Textures.Frame }
     >;
     const back = strips.find((o) => o.height < 100);
+    this.backStrip = back ?? null;
     const ts = back ?? strips[0];
     const fr = ts?.displayFrame;
     const src = fr?.source?.image as CanvasImageSource | undefined;
@@ -523,8 +569,9 @@ export class FirstPerson {
     }
     const n = Math.max(1, this.tile.length);
     const theme = this.world.theme;
-    // (a school gets pale panels; everywhere else something darker, with beams)
-    const pale = theme === "school";
+    // (a school gets pale panels; everywhere else something darker, with beams; a painted room says what it has)
+    const style = WALLED[this.world.id]?.ceil ?? (theme === "school" ? "panels" : "beams");
+    const pale = style === "panels";
     const k = pale ? 0.45 : 0.5;
     const base = pale ? 150 : 46;
     const mix = (v: number) => Math.round((v / n) * k + base * (1 - k));
@@ -540,6 +587,42 @@ export class FirstPerson {
     for (let j = 0; j < c.height; j += step) x.fillRect(0, j, c.width, pale ? 1 : 2);
     x.fillStyle = "rgba(255,255,255,0.05)";
     for (let i = pale ? 1 : 5; i < c.width; i += step) x.fillRect(i, 0, 1, c.height);
+    if (style === "plaster") {
+      // a house's ceiling: plaster, with coving round the edge
+      x.fillStyle = "#d8d1c2";
+      x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = "rgba(0,0,0,0.05)";
+      for (let i = 0; i < c.width; i += 90) x.fillRect(i, 0, 1, c.height);
+      x.strokeStyle = "rgba(0,0,0,0.2)";
+      x.lineWidth = 8;
+      x.strokeRect(4, 4, c.width - 8, c.height - 8);
+      x.strokeStyle = "rgba(255,255,255,0.4)";
+      x.lineWidth = 2;
+      x.strokeRect(10, 10, c.width - 20, c.height - 20);
+    } else if (style === "concrete") {
+      // a cellar's: bare concrete with the marks of its shuttering, and the pipes that run across it
+      x.fillStyle = "#4d4b4e";
+      x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = "rgba(0,0,0,0.22)";
+      for (let i = 0; i < c.width; i += 64) x.fillRect(i, 0, 2, c.height);
+      for (let j = 0; j < c.height; j += 96) x.fillRect(0, j, c.width, 1);
+      for (const [fy, col, fat] of [
+        [0.2, "#8a5a34", 7],
+        [0.27, "#70767e", 5],
+        [0.72, "#70767e", 9],
+        [0.8, "#8a5a34", 5],
+      ] as Array<[number, string, number]>) {
+        const y = (c.height * fy) | 0;
+        x.fillStyle = "rgba(0,0,0,0.35)";
+        x.fillRect(0, y + 2, c.width, fat);
+        x.fillStyle = col;
+        x.fillRect(0, y, c.width, fat);
+        x.fillStyle = "rgba(255,255,255,0.22)";
+        x.fillRect(0, y + 1, c.width, 1);
+        x.fillStyle = "rgba(0,0,0,0.4)";
+        for (let i = 30; i < c.width; i += 84) x.fillRect(i, y - 1, 4, fat + 2);
+      }
+    }
     this.light = new Uint8Array(this.cw * this.ch);
     const tubes: Array<{ x: number; y: number; w: number }> = [];
     for (const o of this.sc.children.list as Array<Obj & { texture?: { key: string }; displayWidth?: number }>) {
@@ -552,6 +635,42 @@ export class FirstPerson {
       x.fillRect(o.x / 2 - tw / 2 - 2, o.y / 2 - 4, tw + 4, 8);
       x.fillStyle = "#fffbe6";
       x.fillRect(o.x / 2 - tw / 2, o.y / 2 - 2, tw, 4);
+    }
+    if (!tubes.length && (style === "plaster" || style === "concrete")) {
+      // no strip lights: a house hangs lamps from ceiling roses, a cellar bare bulbs
+      const spots: Array<[number, number]> = this.w > this.h * 1.3 ? [[0.22, 0.5], [0.5, 0.5], [0.78, 0.5]] : [[0.5, 0.3], [0.5, 0.7]];
+      for (const [fx, fy] of spots) {
+        const lx = this.w * fx;
+        const ly = this.h * fy;
+        tubes.push({ x: lx, y: ly, w: 10 });
+        const px = lx / 2;
+        const py = ly / 2;
+        if (style === "plaster") {
+          x.fillStyle = "rgba(0,0,0,0.14)";
+          x.beginPath();
+          x.arc(px, py, 15, 0, Math.PI * 2);
+          x.fill();
+          x.fillStyle = "#e6dfd0";
+          x.beginPath();
+          x.arc(px, py, 12, 0, Math.PI * 2);
+          x.fill();
+          x.strokeStyle = "rgba(0,0,0,0.18)";
+          x.lineWidth = 1;
+          for (const r of [5, 9]) {
+            x.beginPath();
+            x.arc(px, py, r, 0, Math.PI * 2);
+            x.stroke();
+          }
+        }
+        x.fillStyle = "rgba(255,236,170,0.4)";
+        x.beginPath();
+        x.arc(px, py, style === "plaster" ? 7 : 6, 0, Math.PI * 2);
+        x.fill();
+        x.fillStyle = "#fff6d0";
+        x.beginPath();
+        x.arc(px, py, 3, 0, Math.PI * 2);
+        x.fill();
+      }
     }
     this.ceil = new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer);
     // light: an even glow, or pools under the room's strip lights with the gaps between left dimmer
@@ -874,6 +993,7 @@ export class FirstPerson {
     const ox = this.px;
     const oy = this.py;
     if (this.open) this.fend(ps);
+    if (this.walls && this.walls[0] && !this.keyed) this.key();
     this.px = body ? body.center.x : ps.x;
     this.py = body ? body.center.y : ps.y;
     this.turn(dt);
@@ -1096,6 +1216,8 @@ export class FirstPerson {
     const tw = this.tw;
     const th = this.th;
     const tu = this.tu;
+    const walls = this.walls;
+    const w0 = this.keyed && walls ? walls[0] : null;
     const plain = ROOMS[this.world.id]?.plain;
     const plain0 = plain ? plain[0] : 0;
     const plainW = plain ? Math.max(8, plain[1] - plain[0]) : 0;
@@ -1187,6 +1309,19 @@ export class FirstPerson {
         const ri = ((Math.atan2(dy, dx) / (Math.PI * 2)) * 1024 + 2048) & 1023;
         const rh = ridge[ri];
         for (let y = Math.max(0, hyI - rh); y <= hyI && y < VH; y++) buf[y * VW + x] = rh > 13 && ((ri * 7 + y * 13) % 23 === 0) && y < hyI - 2 ? 0xff7fd2ff : 0xff24101c;
+      } else if (wall !== 0 && walls && walls[wall]) {
+        // a wall with a picture of its own (gfx/fpWalls.ts), as long as the wall is
+        const wp = walls[wall]!;
+        const ux = u < 0 ? 0 : u >= wp.w ? wp.w - 1 : u | 0;
+        for (let y = y0; y < y1; y++) {
+          const v = (y + 0.5 - top) / span;
+          const wv = v * KEYV;
+          let c = wp.d[(wv < 1 ? (wv * wp.h) | 0 : wp.h - 1) * wp.w + ux];
+          const d = dec[((v * whh) | 0) * decW + du];
+          if (d) c = bloody(c, d);
+          // (the foot of it in shadow, like the back wall's)
+          buf[y * VW + x] = lit(c, wv >= 1 ? (m * 96) >> 8 : m);
+        }
       } else if (ok && (wall === 0 || plain)) {
         let sx: number;
         if (wall === 0) sx = u < 0 ? 0 : u >= w ? w - 1 : u | 0;
@@ -1203,6 +1338,19 @@ export class FirstPerson {
           const sy = (fv * faceRows) | 0;
           let c = snap[sy * sw + scol];
           let mm = m;
+          if (w0 && wall === 0) {
+            // the key colour, or something of the room's blended into it at an edge: the painted wall shows there
+            // (darker where the room has laid a shadow over it)
+            const kr = c & 255;
+            const kg = (c >> 8) & 255;
+            const kb = (c >> 16) & 255;
+            if ((kr < kb ? kr : kb) - kg > 36 && (kr > kb ? kr - kb : kb - kr) < 30) {
+              const wv = v * KEYV;
+              const wu = u < 0 ? 0 : u >= w0.w ? w0.w - 1 : u | 0;
+              c = w0.d[(wv < 1 ? (wv * w0.h) | 0 : w0.h - 1) * w0.w + wu];
+              if (kg < 40 && kr < 246) mm = (m * kr) >> 8;
+            }
+          }
           if (lcol >= 0 && leaf) {
             const lv = (fv * FACE - dy0) / dH + dUp;
             if (lv >= 0 && lv < 1) {

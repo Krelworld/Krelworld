@@ -25,6 +25,9 @@ import { CHARACTERS, LADS } from "../../data/characters";
 import { TOUCH } from "../ui/TouchControls";
 import { SANMIK_SONGS } from "./VenueScene";
 import { playCloseup } from "./club/ClubCloseup";
+import { ClubPov } from "./club/ClubPov";
+import { isMobile } from "../mobile/flag";
+import { FP_KEY, fpWanted } from "../gfx/firstPerson";
 import { GLYPH, padLayer, padPrompt, padText } from "../systems/padNav";
 
 /**
@@ -257,6 +260,7 @@ export class ClubScene extends Phaser.Scene {
     this.closeBtn = this.add.text(770, 392, "👀 UP\nCLOSE", { fontFamily: FONT, fontSize: "13px", color: "#ffffff", backgroundColor: "#c2185bcc", padding: { x: 8, y: 6 }, align: "center" }).setOrigin(0.5).setDepth(1000).setVisible(false).setInteractive();
     this.closeBtn.on("pointerdown", () => void this.closeup());
     this.controls = new Controls(this);
+    this.povSetup();
     this.box = new DialogueBox(this, 2000, 0.2);
     if (!this.scene.isActive("UI")) this.scene.launch("UI", { mode: "hub" });
     else this.scene.get("UI").events.emit("mode", "hub");
@@ -377,6 +381,37 @@ export class ClubScene extends Phaser.Scene {
     extra("club_waitress", 330, 292, 1.45, 5, 4)?.setFlipX(true);
     // Big Derek, on the door
     this.doorman = this.textures.exists("club_bouncer") ? this.add.sprite(916, 500, "club_bouncer", 0).setScale(1.6).setDepth(500) : null;
+  }
+
+  /** First person in here (laptops; P, as everywhere): the same room from your seat in the front row (club/ClubPov.ts). */
+  private pov: ClubPov | null = null;
+  private povSetup() {
+    this.pov = null;
+    if (isMobile()) return;
+    const open = () => {
+      this.pov = new ClubPov(this, {
+        dancer: () => (this.onBreak || this.dancerDown ? null : this.dancer),
+        poleX: POLE_X,
+        row: () => this.patrons.filter((p) => !this.ko.has(p.spr)).map((p) => p.spr),
+        ally: () => this.ally,
+        prompt: () => this.prompt,
+        hidden: () => this.privateOn,
+      });
+    };
+    if (fpWanted()) open();
+    this.input.keyboard?.on(`keydown-${FP_KEY}`, () => {
+      const set = G.meta.settings;
+      set.firstPerson = !set.firstPerson;
+      G.saveMeta();
+      if (this.pov) {
+        this.pov.destroy();
+        this.pov = null;
+      } else open();
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.pov?.destroy();
+      this.pov = null;
+    });
   }
 
   /** The censor bar box for this frame of the doll routine (null: she's still got something on). */

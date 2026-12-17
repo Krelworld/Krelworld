@@ -210,7 +210,12 @@ export class FpTown3d {
     const cam = this.camera;
     if (this.dead || !r || !cam || !this.scene) return false;
     let any = false;
-    for (const s of this.slots.values()) if (s.obj) any = true;
+    for (const s of this.slots.values()) {
+      if (!s.obj) continue;
+      any = true;
+      // (one you're standing in isn't drawn: cut open by the camera, it would only get in the way of the others)
+      s.obj.visible = !(cx > s.x0 - 8 && cx < s.x1 + 8 && cy > s.y0 - 8 && cy < s.y1 + 8);
+    }
     if (!any) return false;
     try {
       cam.position.set(cx, this.eye, cy);

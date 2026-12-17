@@ -834,7 +834,8 @@ export class FirstPerson {
     const y = body ? body.center.y : ps.y;
     const m = 12;
     for (const b of this.boxes) {
-      if (!b.sides || !b.obj.active) continue;
+      // (buildings, and outdoors anything that stands as a model: a car, a fountain, a lamp)
+      if (!(b.sides || b.prop) || !b.obj.active) continue;
       if (x <= b.x0 - m || x >= b.x1 + m || y <= b.y0 - m || y >= b.y1 + m) continue;
       const l = x - (b.x0 - m);
       const r = b.x1 + m - x;

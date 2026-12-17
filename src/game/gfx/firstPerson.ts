@@ -13,6 +13,7 @@ import { FpSword, type SwordWorld } from "./fpSword";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
 import { FpTown3d, fpPropModels } from "./fpTown3d";
 import { FpStyle } from "./fpStyle";
+import { FpHold } from "./fpHold";
 import { fpSound } from "./fpSounds";
 import { FpDoor } from "./fpDoor";
 
@@ -292,9 +293,8 @@ export class FirstPerson {
   /** The style meter (rooms you fight in). */
   style: FpStyle | null = null;
   private hpWas = 0;
-  /** The world held still for an instant as the blade goes through something: until when (real time), and what to put back. */
-  private heldUntil = 0;
-  private heldAnim = 1;
+  /** The room held still for an instant as the blade goes through something. */
+  private holder: FpHold;
   /** A fart is seen from behind: how far back out of your head the eye is, this frame. */
   private back = 0;
   private hy2 = SH / 2;
@@ -404,6 +404,7 @@ export class FirstPerson {
       this.bodies.onEvent = (kind) => this.style?.add(kind, this.sword?.drawn ? "sword" : ((G.s?.gun as string | undefined) ?? "blaster"), this.sc.time.now);
     }
     this.hpWas = G.s?.hp ?? 0;
+    this.holder = new FpHold(sc);
     FpFx.warm();
     this.pitch = REST;
     this.doorway = new FpDoor(sc);
@@ -470,32 +471,6 @@ export class FirstPerson {
     return this.bodies.struck(e as unknown as Victim, z, off, sh.o.damage ?? 1, this.sc.time.now, G.meta?.settings?.gore !== false, sh.spr.x, sh.spr.y);
   }
 
-  /**
-   * The blade's met something: everything in the room stops dead for an instant (enemies, blood in the air, the lot),
-   * which is what makes it feel like it went through something. Left alone if anything else is already playing
-   * with time.
-   */
-  private hold(ms: number) {
-    const sc = this.sc;
-    const w = sc.physics?.world;
-    if (!w || this.heldUntil || w.timeScale !== 1 || sc.tweens.timeScale !== 1 || sc.time.timeScale !== 1) return;
-    this.heldUntil = performance.now() + ms;
-    this.heldAnim = sc.anims.globalTimeScale;
-    w.timeScale = 40;
-    sc.tweens.timeScale = 0.025;
-    sc.anims.globalTimeScale = this.heldAnim * 0.025;
-    fpSound("fp_stop", 0.6, undefined, 60);
-  }
-
-  private release() {
-    if (!this.heldUntil) return;
-    this.heldUntil = 0;
-    const sc = this.sc;
-    if (sc.physics?.world) sc.physics.world.timeScale = 1;
-    sc.tweens.timeScale = 1;
-    sc.anims.globalTimeScale = this.heldAnim;
-  }
-
   /** Your sword goes through everything in reach in front of you: how many it met. */
   private slashAll(reach: number, arc: number, side: number, base: number): number {
     const now = this.sc.time.now;
@@ -529,7 +504,7 @@ export class FirstPerson {
       n++;
     }
     if (n && gore) this.gore.wet(1, 0.75);
-    if (n) this.hold(arc > 3 ? 110 : side === 0 ? 95 : 70);
+    if (n) this.holder.hold(arc > 3 ? 110 : side === 0 ? 95 : 70);
     return n;
   }
 
@@ -565,7 +540,7 @@ export class FirstPerson {
     this.sword?.destroy();
     this.town3d?.destroy();
     this.town3d = null;
-    this.release();
+    this.holder.release();
     this.unkey();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
@@ -1181,10 +1156,7 @@ export class FirstPerson {
       for (const sh of this.world.shots()) if (sh.o.owner !== "enemy" && !this.slopes.has(sh.spr)) this.slopes.set(sh.spr, this.pitch / F);
     }
     // (held still by a blow: nothing in here moves on either, and it lets go on real time)
-    if (this.heldUntil) {
-      if (performance.now() >= this.heldUntil) this.release();
-      else dt = 0;
-    }
+    if (this.holder.step()) dt = 0;
     if (this.style) {
       const hp = G.s?.hp ?? 0;
       if (hp < this.hpWas - 0.5) this.style.hurt(now);

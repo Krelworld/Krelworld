@@ -5,6 +5,8 @@ import type { Controls } from "../combat/Controls";
 import { bodyAlts, bodyBlood, bodyCell } from "./fpBodies";
 import { FpFx, METAL_BOSSES, SPARKS } from "./fpFx";
 import { FpHand } from "./fpHand";
+import { FpStyle } from "./fpStyle";
+import { FpHold } from "./fpHold";
 import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpSound } from "./fpSounds";
@@ -112,6 +114,10 @@ export class FpSide {
   private hand: FpHand;
   private doorway: FpDoor;
   private sword: FpSword | null = null;
+  /** The style meter, who it's seen alive, and the instant the room stops for the blade (as in gfx/firstPerson.ts). */
+  private style: FpStyle | null = null;
+  private living = new Set<object>();
+  private holder: FpHold;
   private blade: SwordWorld = { strike: (r, _a, s, d) => this.slashAll(r, s, d), parry: (r) => this.parryAll(r) };
   private gone = false;
   /** Which way you face: 1 up the room, -1 back down it. */
@@ -197,6 +203,8 @@ export class FpSide {
     this.hand = new FpHand(sc);
     this.doorway = new FpDoor(sc);
     this.sword = world.hurt ? new FpSword(sc) : null;
+    if (world.hurt) this.style = new FpStyle();
+    this.holder = new FpHold(sc);
     this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => {
       const d = (x - this.ex) * this.dir;
       return d < NEAR ? null : { sx: SW / 2, sy: this.hy2 + ((y - this.ey) * F * 2) / d };
@@ -214,6 +222,7 @@ export class FpSide {
   destroy() {
     if (this.gone) return;
     this.gone = true;
+    this.holder.release();
     const sc = this.sc;
     sc.events.off("postupdate", this.step, this);
     sc.events.off("shutdown", this.destroy, this);
@@ -254,7 +263,8 @@ export class FpSide {
   private step(_t: number, delta: number) {
     if (this.gone) return;
     const sc = this.sc;
-    const dt = Math.min(delta || 16, 50);
+    let dt = Math.min(delta || 16, 50);
+    if (this.holder.step()) dt = 0;
     this.since += dt;
     this.fx.step(dt);
     this.deaths();
@@ -303,7 +313,23 @@ export class FpSide {
     this.aim();
     // being hit
     const hp = (G.s as unknown as { hp?: number }).hp ?? -1;
-    if (this.lastHp >= 0 && hp < this.lastHp) this.hurt = 1;
+    if (this.lastHp >= 0 && hp < this.lastHp) {
+      this.hurt = 1;
+      this.style?.hurt(this.sc.time.now);
+    }
+    if (this.style) {
+      // whoever was alive and isn't: a kill, with whatever's in your hand
+      const now = this.sc.time.now;
+      const foes = this.world.enemies() as Array<{ dead?: boolean; active: boolean }>;
+      for (const e of foes) if (!e.dead && e.active) this.living.add(e);
+      for (const e of this.living) {
+        const f = e as { dead?: boolean; active: boolean };
+        if (!f.dead && f.active) continue;
+        this.living.delete(e);
+        if (f.dead) this.style.add("kill", this.sword?.drawn ? "sword" : ((G.s?.gun as string | undefined) ?? "blaster"), now);
+      }
+      this.style.step(dt, now);
+    }
     this.lastHp = hp;
     this.hurt = Math.max(0, this.hurt - dt / 420);
     {
@@ -359,6 +385,7 @@ export class FpSide {
       this.world.hurt?.(e, dmg, { crit: side === 0, knock: side === 0 ? 50 : 150, angle: this.dir > 0 ? 0 : Math.PI, source: "sword" });
       n++;
     }
+    if (n) this.holder.hold(side === 0 ? 95 : 70);
     return n;
   }
 
@@ -888,6 +915,7 @@ export class FpSide {
     this.specials.under(h);
     if (!this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(h, this.bob);
     if (this.sword && !this.specials.handsBusy) this.sword.draw(h);
+    this.style?.draw(h, this.sc.time.now);
     this.specials.over(h);
     h.strokeStyle = "rgba(255,255,255,0.85)";
     h.lineWidth = 2;

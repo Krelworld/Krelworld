@@ -86,6 +86,8 @@ export interface FpSideWorld {
   /** What shows through holes in the wall picture (a plane's windows). */
   sky?: number;
   pitColor: number;
+  /** A room you climb: the picture its walls are tiled with all the way up (asked for once the room's built). */
+  tower?: () => { key: string; scale: number } | null;
   door: () => Phaser.GameObjects.Image | null;
   exitOpen: () => boolean;
 }
@@ -144,6 +146,11 @@ export class FpSide {
   private bg: CanvasImageSource | null = null;
   private bgW = 1;
   private bgH = 1;
+  /** A tower's wall tile, and how many room pixels each of its pixels covers. */
+  private tile: CanvasImageSource | null = null;
+  private tileW = 1;
+  private tileH = 1;
+  private tileS = 1;
   /** The floor's and the ceiling's colours, taken from the foot and the head of the room's backdrop. */
   /** Drawn gore: here x runs down the room, y is how high (as the room has it) and z is across. */
   private fx = new FpFx();
@@ -304,7 +311,9 @@ export class FpSide {
     }
     this.mouseTurn = 0;
     this.mouseLook = 0;
-    this.pitch = Phaser.Math.Clamp(this.pitch, -LOOK, LOOK);
+    // (in a tower you look a good way up and down: that's where you're going)
+    const look = this.world.tower ? LOOK * 2.1 : LOOK;
+    this.pitch = Phaser.Math.Clamp(this.pitch, -look, look);
     if (flip && this.spin <= 0) {
       this.dir = -this.dir;
       this.spin = 1;
@@ -564,23 +573,85 @@ export class FpSide {
       }
     }
     // the walls: the room's backdrop, painted down both sides
+    if (!this.tile && w.tower) {
+      const t = w.tower();
+      const src = t && this.sc.textures.exists(t.key) ? this.sc.textures.get(t.key).getSourceImage() : null;
+      if (t && (src instanceof HTMLImageElement || src instanceof HTMLCanvasElement) && src.width > 1) {
+        this.tile = src;
+        this.tileW = src.width;
+        this.tileH = src.height;
+        this.tileS = t.scale || 1;
+        this.tones(src);
+        // (the 2D tower is seen from across the room in the dark; close to, its stone is lit by you)
+        try {
+          const c = document.createElement("canvas");
+          c.width = src.width;
+          c.height = src.height;
+          const x = c.getContext("2d", { willReadFrequently: true });
+          if (x && src.width * src.height <= 1 << 20) {
+            x.drawImage(src, 0, 0);
+            const im = x.getImageData(0, 0, c.width, c.height);
+            const d = im.data;
+            for (let i = 0; i < d.length; i += 4) {
+              d[i] = Math.min(255, d[i] * 1.9 + 8);
+              d[i + 1] = Math.min(255, d[i + 1] * 1.9 + 6);
+              d[i + 2] = Math.min(255, d[i + 2] * 1.9 + 10);
+            }
+            x.putImageData(im, 0, 0);
+            this.tile = c;
+          }
+        } catch {
+          /* can't read it back: the wall stays as dark as it's drawn */
+        }
+      }
+    }
+    const tile = this.tile;
+    const tw = this.tileW;
+    const th = this.tileH;
+    const ts = this.tileS;
+    // (one screen column of a tiled wall `d` away, whose picture column is `u`)
+    const tiled = (sx: number, d: number, u: number, y0: number, y1: number, dim: number) => {
+      let y = Math.max(0, y0);
+      const yb = Math.min(VH, y1);
+      const per = (ts * F) / d;
+      while (y < yb) {
+        const Y = ey + ((y - hy) * d) / F;
+        const v = (((Y / ts) % th) + th) % th;
+        const seg = Math.max(0.5, Math.min(yb - y, (th - v) * per));
+        g.drawImage(tile!, u | 0, v, 1, Math.max(0.01, seg / per), sx, y, 1, seg + 0.5);
+        y += seg;
+      }
+      g.fillStyle = `rgba(8,6,12,${dim.toFixed(3)})`;
+      g.fillRect(sx, Math.max(0, y0), 1, yb - Math.max(0, y0));
+    };
+    // (nose to the end wall, it still stands a step off: stone, not four huge squares)
+    const endD = Math.max(70, dir > 0 ? w.w - ex : ex);
     const bg = this.bg;
     const part = Math.min(1, gy / w.h);
     const scale = this.bgH / w.h;
     for (let sx = 0; sx < VW; sx++) {
       const off = Math.abs(sx + 0.5 - CX);
-      if (off < 6) continue;
+      // (a tower has an end wall to fill the middle with; a long room's far end is lost in the gloom)
+      if (off < 6 && !tile) continue;
       const d = (HW * F) / off;
-      if (d > FAR) continue;
+      if (d > FAR && !tile) continue;
       const X = ex + dir * d;
       const top = hy - (up * F) / d;
       const bot = hy + (drop * F) / d;
       if (X < 0 || X > w.w) {
+        if (tile) {
+          // the tower's end wall, square on
+          const z = ((sx + 0.5 - CX) * endD) / F;
+          tiled(sx, endD, ((((z + HW) / ts) % tw) + tw) % tw, hy - (up * F) / endD, hy + (drop * F) / endD, 1 - fog(endD) * 0.62);
+          continue;
+        }
         g.fillStyle = "#050406";
         g.fillRect(sx, top, 1, bot - top);
         continue;
       }
-      if (bg) {
+      if (tile) {
+        tiled(sx, d, (((X / ts) % tw) + tw) % tw, top, bot, 1 - fog(d) * 0.9);
+      } else if (bg) {
         const u = (((X * scale) % this.bgW) + this.bgW) % this.bgW;
         if (w.sky !== undefined) {
           g.fillStyle = rgb(w.sky, 1);

@@ -45,7 +45,10 @@ export const fpAllowed = (dungeon: string, room: number, side: boolean) => !isMo
 /** Side-on rooms that can be seen in first person too (gfx/fpSide.ts): a trial, one room so far. */
 /** Side-on rooms that stay side-on: none yet. (Rooms you climb, taller than they are long, always do.) */
 const SIDE_OFF = new Set<string>([]);
-export const fpSideAllowed = (dungeon: string, room: number, side: boolean, w = 2, h = 1) => !isMobile() && side && w >= h * 1.5 && !SIDE_OFF.has(`${dungeon}:${room}`);
+/** Rooms you climb that have it all the same (the Citadel's two towers). */
+const SIDE_TALL = new Set<string>(["citadel:2", "citadel:5"]);
+export const fpSideAllowed = (dungeon: string, room: number, side: boolean, w = 2, h = 1) =>
+  !isMobile() && side && (w >= h * 1.5 || SIDE_TALL.has(`${dungeon}:${room}`)) && !SIDE_OFF.has(`${dungeon}:${room}`);
 /** The town has it too (laptops). */
 export const fpTownAllowed = () => !isMobile();
 export const fpWanted = () => !!G.meta?.settings?.firstPerson;

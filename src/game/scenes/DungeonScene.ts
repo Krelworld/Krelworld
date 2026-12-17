@@ -649,6 +649,13 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
         sky: this.plane ? 0x8fd0f5 : undefined,
         style: this.plane ? "plane" : this.citadel ? "citadel" : this.colonTube ? "colon" : this.room.trip ? "trip" : this.room.backdrop?.startsWith("cf_") ? "" : "wood",
         pitColor: this.room.pitColor ?? 0x5b3416,
+        // (a tile sprite's own texture is its scratch canvas: the picture it tiles is its display texture)
+        tower: this.room.tower
+          ? () => {
+              const t = this.towerBg as unknown as { displayTexture?: Phaser.Textures.Texture; tileScaleX: number } | null;
+              return t?.displayTexture ? { key: t.displayTexture.key, scale: t.tileScaleX || 1 } : null;
+            }
+          : undefined,
         door: () => this.door ?? null,
         exitOpen: () => !!this.door && this.exitOpen(),
       });

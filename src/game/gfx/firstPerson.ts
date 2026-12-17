@@ -164,6 +164,8 @@ interface Box {
   sides?: Array<Pix | null>;
   /** A building with a 3D model of its own (gfx/fpTown3d.ts): which. */
   mesh?: string;
+  /** A prop with a model (you can walk into some of these: from inside one it isn't drawn at all). */
+  prop?: boolean;
 }
 
 interface Pix {
@@ -929,7 +931,7 @@ export class FirstPerson {
     const id = `${model}@${Math.round(mid)},${Math.round(base)}`;
     t.place(id, mid - w / 2, mid + w / 2, y1 - deep, y1, h, model);
     if (!t.code(id)) return;
-    this.boxes.push({ x0: mid - w / 2, x1: mid + w / 2, y0: y1 - deep, y1, h, spr: o, pic: null, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: true, obj: o, mesh: id });
+    this.boxes.push({ x0: mid - w / 2, x1: mid + w / 2, y0: y1 - deep, y1, h, spr: o, pic: null, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: true, obj: o, mesh: id, prop: true });
     this.boxed.add(o);
   }
 
@@ -1694,6 +1696,7 @@ export class FirstPerson {
         const b = boxes[hitI[q]];
         const te = hitT[q];
         const face = hitF[q];
+        if (b.prop && cx > b.x0 - 8 && cx < b.x1 + 8 && cy > b.y0 - 8 && cy < b.y1 + 8) continue;
         const code = t3pix && b.mesh ? t3!.code(b.mesh) : 0;
         if (code) {
           // a building with a model: its pixels from that picture go in here, at this block's place in the order

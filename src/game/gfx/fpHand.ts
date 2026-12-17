@@ -414,7 +414,8 @@ export class FpHand {
       const re = this.reload >= 0 ? Math.min(0.999, this.reload) : -1;
       const ins = this.inspect >= 0 ? Math.min(0.999, this.inspect) : -1;
       const col = Math.max(0, Math.min(6, Math.round(3 + this.lean * 3)));
-      const row = Math.max(0, Math.min(2, Math.round(1 - this.nod)));
+      // (it trails your look: glance up and the muzzle is still on its way)
+      const row = Math.max(0, Math.min(2, Math.round(1 + this.nod)));
       const still = re < 0 && ins < 0 && col === 3 && row === 1;
       const env = re >= 0 ? Math.sin(Math.PI * re) : 0;
       const roll = ins >= 0 ? Math.sin(Math.PI * 2 * ins) : 0;
@@ -442,7 +443,7 @@ export class FpHand {
         dw = Math.round(s3.s.fw * vm.z);
         dh = Math.round(s3.s.fh * vm.z);
         // (the sheet turns the gun; it still dips out of the way to be topped up)
-        g.translate(0, env * 40);
+        g.translate(0, env * 12);
         g.rotate(tip);
       } else {
         // a flat drawing: it swings aside and tips for the same moves

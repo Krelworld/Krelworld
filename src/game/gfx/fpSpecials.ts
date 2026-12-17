@@ -13,6 +13,10 @@ const SW = 960;
 const SH = 540;
 const CAN_FILTER = typeof CanvasRenderingContext2D !== "undefined" && "filter" in CanvasRenderingContext2D.prototype;
 const GOLD = "sepia(1) saturate(4.2) hue-rotate(-12deg) brightness(1.18)";
+/** A golden jab: how long it lasts in all, how long going out, how long held at full stretch (ms). */
+const JAB = 300;
+const JAB_OUT = 70;
+const JAB_HOLD = 45;
 /** A wonk that comes off: a beat, then you spin right round, and the jet fires as you come back to the front. */
 const SPIN_WAIT = 330;
 const SPIN_MS = 540;
@@ -94,9 +98,8 @@ export class FpSpecials {
   private drops: Drop[] = [];
   // golden
   private goldFlash = -1;
-  private punchAge = -1;
-  private punchSide = 1;
-  private punchBig = false;
+  /** Each hand's own jab: how far into it (ms; -1 at rest) and whether it's the big one. [right, left] */
+  private jab: Array<{ age: number; big: boolean }> = [{ age: -1, big: false }, { age: -1, big: false }];
   private gold = 0;
   // CUMEHAMEHA
   private cumeAge = -1;
@@ -171,9 +174,7 @@ export class FpSpecials {
         this.goldFlash = 0;
         break;
       case "punch":
-        this.punchAge = 0;
-        this.punchSide = Number(a) % 2 ? -1 : 1;
-        this.punchBig = !!b;
+        this.jab[Number(a) % 2 ? 1 : 0] = { age: 0, big: !!b };
         break;
       case "cume":
         this.cumeAge = 0;
@@ -296,7 +297,7 @@ export class FpSpecials {
       if (d.life <= 0) this.drops.splice(i, 1);
     }
     if (this.goldFlash >= 0 && (this.goldFlash += dt) > 1900) this.goldFlash = -1;
-    if (this.punchAge >= 0 && (this.punchAge += dt) > 300) this.punchAge = -1;
+    for (const j of this.jab) if (j.age >= 0 && (j.age += dt) > JAB) j.age = -1;
     if (this.cumeAge >= 0 && (this.cumeAge += dt) > this.cumeCharge + this.cumeBeam + 250) this.cumeAge = -1;
     if (this.castAge >= 0 && (this.castAge += dt) > 900) this.castAge = -1;
     if (this.drinkAge >= 0 && (this.drinkAge += dt) > 1150) this.drinkAge = -1;
@@ -595,7 +596,7 @@ export class FpSpecials {
     g.globalCompositeOperation = "lighter";
     // gold light coming up off you
     const grd = g.createLinearGradient(0, SH, 0, SH * 0.35);
-    grd.addColorStop(0, `rgba(255,190,40,${(0.34 * a).toFixed(3)})`);
+    grd.addColorStop(0, `rgba(255,190,40,${(0.24 * a).toFixed(3)})`);
     grd.addColorStop(1, "rgba(255,190,40,0)");
     g.fillStyle = grd;
     g.fillRect(0, 0, SW, SH);
@@ -619,10 +620,13 @@ export class FpSpecials {
         tongue(x, SH + 6, 80, (70 + (i % 3) * 30) * flick * a, `rgba(255,170,20,${(0.5 * a).toFixed(3)})`);
         tongue(x + 8, SH + 6, 40, (46 + (i % 3) * 20) * flick * a, `rgba(255,240,150,${(0.6 * a).toFixed(3)})`);
       } else {
-        const x = edge ? SW - 22 - (j % 3) * 22 : 22 + (j % 3) * 22;
-        const base = SH - j * 44;
-        tongue(x, base, 70, (130 + (i % 4) * 34) * flick * a, `rgba(255,170,20,${(0.42 * a).toFixed(3)})`);
-        tongue(x, base, 32, (84 + (i % 4) * 22) * flick * a, `rgba(255,240,150,${(0.5 * a).toFixed(3)})`);
+        // (up the sides only as far as your elbows, thinning as they climb: the room stays in view)
+        if (j > 5) continue;
+        const thin = 1 - j * 0.13;
+        const x = edge ? SW - 16 - (j % 3) * 16 : 16 + (j % 3) * 16;
+        const base = SH - j * 40;
+        tongue(x, base, 56 * thin, (104 + (i % 4) * 26) * flick * a * thin, `rgba(255,170,20,${(0.34 * a * thin).toFixed(3)})`);
+        tongue(x, base, 26 * thin, (66 + (i % 4) * 18) * flick * a * thin, `rgba(255,240,150,${(0.42 * a * thin).toFixed(3)})`);
       }
     }
     g.restore();
@@ -632,50 +636,97 @@ export class FpSpecials {
     const im = pic("vm_fist");
     if (!im) return;
     const a = this.gold;
-    const z = 2.7;
-    const w = im.width * z;
-    const h = im.height * z;
-    // how far through a punch (0 at rest .. 1 at full stretch)
-    const pa = this.punchAge;
-    const ext = pa < 0 ? 0 : pa < 90 ? pa / 90 : Math.max(0, 1 - (pa - 90) / 210);
-    if (CAN_FILTER) g.filter = GOLD;
-    for (const side of [1, -1]) {
-      const mine = pa >= 0 && side === this.punchSide;
-      const e = mine ? ext : 0;
-      const grow = 1 + e * (this.punchBig ? 0.75 : 0.5);
-      const bob = Math.sin(t / 260 + (side > 0 ? 0 : 1.7)) * 7;
-      // (at rest: low in its corner; thrown: up and in to the middle of the screen)
-      const cx = SW / 2 + side * (300 - e * 235);
-      const cy = SH - 70 + bob + (1 - a) * 260 - e * 150;
+    const z = 2;
+    // (in the picture the fist is the top part, its middle about here; the sleeve runs off below it)
+    const FX = 40;
+    const FY = 30;
+    /** how far out a jab is: out in a snap, a beat at full stretch, back more gently */
+    const reach = (age: number) => {
+      if (age < 0) return 0;
+      if (age < JAB_OUT) {
+        const u = age / JAB_OUT;
+        return 1 - (1 - u) * (1 - u);
+      }
+      if (age < JAB_OUT + JAB_HOLD) return 1;
+      const u = (age - JAB_OUT - JAB_HOLD) / (JAB - JAB_OUT - JAB_HOLD);
+      return Math.max(0, 1 - u * u * (3 - 2 * u));
+    };
+    const ext = [reach(this.jab[0].age), reach(this.jab[1].age)];
+    const one = (hand: number, e: number, alpha: number) => {
+      const side = hand ? -1 : 1;
+      const big = this.jab[hand].big;
+      // (as one goes out the other comes back to guard)
+      const guard = ext[1 - hand] * (1 - e);
+      const bob = Math.sin(t / 260 + (side > 0 ? 0 : 1.7)) * 5;
+      // at rest: low in its corner, knuckles just up over the bottom of the screen. Thrown: in and up to just under
+      // the sight, to one side of it, so what you're hitting stays in view
+      const rx = SW / 2 + side * 255;
+      const ry = SH - 46 + bob + (1 - a) * 260 + guard * 30;
+      const tx = SW / 2 + side * (big ? 50 : 66);
+      const ty = SH / 2 + (big ? 92 : 108);
+      const cx = rx + (tx - rx) * e;
+      const cy = ry + (ty - ry) * e;
+      // going away from you it gets smaller, not bigger
+      const k = z * (1 - e * (big ? 0.24 : 0.32));
+      // the arm runs back from the fist to your shoulder, off the bottom corner
+      const shx = SW / 2 + side * 380;
+      const shy = SH + 240;
+      const ang = Math.atan2(shy - cy, shx - cx) - Math.PI / 2;
+      const len = Math.hypot(shx - cx, shy - cy);
       g.save();
+      g.globalAlpha = alpha;
       g.translate(Math.round(cx), Math.round(cy));
+      g.rotate(ang);
       if (side < 0) g.scale(-1, 1);
-      g.rotate(-0.12 + e * 0.1);
-      g.drawImage(im, Math.round((-w * grow) / 2), Math.round((-h * grow) / 2), Math.round(w * grow), Math.round(h * grow));
+      // the sleeve, drawn out as far as the shoulder, then the fist over it
+      const cuff = 8;
+      const from = (im.height - cuff - FY) * k;
+      if (len > from) g.drawImage(im, 0, im.height - cuff, im.width, cuff, Math.round(-FX * k), Math.round(from), Math.round(im.width * k), Math.round(len - from));
+      g.drawImage(im, Math.round(-FX * k), Math.round(-FY * k), Math.round(im.width * k), Math.round(im.height * k));
       g.restore();
+    };
+    if (CAN_FILTER) g.filter = GOLD;
+    for (const hand of [0, 1]) {
+      const age = this.jab[hand].age;
+      // a smear behind it on the way out
+      if (age >= 0 && age < JAB_OUT + 30) {
+        one(hand, reach(Math.max(0, age - 34)) * 0.8, 0.22);
+        one(hand, reach(Math.max(0, age - 17)) * 0.92, 0.38);
+      }
+      one(hand, ext[hand], 1);
     }
     if (CAN_FILTER) g.filter = "none";
-    if (pa >= 60 && pa < 200) {
-      // it lands: a gold star where your knuckles are
-      const k = (pa - 60) / 140;
-      const cx = SW / 2 + this.punchSide * 40;
-      const cy = SH / 2 + 10;
-      const r = (this.punchBig ? 130 : 84) * (0.5 + k * 0.7);
+    g.globalAlpha = 1;
+    for (const hand of [0, 1]) {
+      const { age, big } = this.jab[hand];
+      if (age < JAB_OUT - 15 || age > JAB_OUT + 120) continue;
+      // it lands: a gold star off your knuckles, small enough to see past
+      const side = hand ? -1 : 1;
+      const k = (age - (JAB_OUT - 15)) / 135;
+      const cx = SW / 2 + side * (big ? 30 : 44);
+      const cy = SH / 2 + (big ? 34 : 50);
+      const r = (big ? 78 : 50) * (0.45 + k * 0.75);
       g.save();
       g.globalCompositeOperation = "lighter";
-      g.fillStyle = `rgba(255,225,120,${(0.85 * (1 - k)).toFixed(3)})`;
+      g.fillStyle = `rgba(255,225,120,${(0.8 * (1 - k)).toFixed(3)})`;
       g.translate(cx, cy);
       g.beginPath();
       for (let i = 0; i < 16; i++) {
-        const rr = i % 2 ? r * 0.42 : r;
-        const an = (i / 16) * Math.PI * 2 + 0.2;
+        const rr = i % 2 ? r * 0.4 : r;
+        const an = (i / 16) * Math.PI * 2 + 0.2 + side * 0.3;
         if (i) g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
         else g.moveTo(Math.cos(an) * rr, Math.sin(an) * rr);
       }
       g.fill();
+      // (and a ring going out from it)
+      g.strokeStyle = `rgba(255,240,170,${(0.55 * (1 - k)).toFixed(3)})`;
+      g.lineWidth = big ? 7 : 5;
+      g.beginPath();
+      g.arc(0, 0, r * (0.9 + k * 0.9), 0, Math.PI * 2);
+      g.stroke();
       g.restore();
-      if (this.punchBig && pa < 120) {
-        g.fillStyle = "rgba(255,240,180,0.35)";
+      if (big && age < JAB_OUT + 40) {
+        g.fillStyle = "rgba(255,240,180,0.12)";
         g.fillRect(0, 0, SW, SH);
       }
     }

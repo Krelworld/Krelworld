@@ -13,6 +13,9 @@ const SW = 960;
 const SH = 540;
 const CAN_FILTER = typeof CanvasRenderingContext2D !== "undefined" && "filter" in CanvasRenderingContext2D.prototype;
 const GOLD = "sepia(1) saturate(4.2) hue-rotate(-12deg) brightness(1.18)";
+/** A wonk that comes off: a beat, then you spin right round, and the jet fires as you come back to the front. */
+const SPIN_WAIT = 330;
+const SPIN_MS = 540;
 
 const pics = new Map<string, HTMLImageElement>();
 function pic(name: string): HTMLImageElement | null {
@@ -73,6 +76,17 @@ export class FpSpecials {
   private wonkKick = 0;
   private wonkBeat = 0;
   private wonkEase = 0;
+  private pump = 0;
+  /** A wonk that's come off spins you right round before it fires: how long ago that began (-1: it hasn't)... */
+  private spinT = -1;
+  /** ...and how far to turn this frame (radians). */
+  turn = 0;
+  // a fart, seen from behind
+  private cutAge = -1;
+  private cutLife = 0;
+  private blasts: Array<{ age: number; life: number; ang: number; sp: number; r: number; rot: number }> = [];
+  /** Where your backside is on the screen while the eye is out behind you (gfx/firstPerson.ts says), and how big you are. */
+  bum: { x: number; y: number; k: number } | null = null;
   // the jet after it
   private jetAge = -1;
   private jetLife = 0;
@@ -125,6 +139,10 @@ export class FpSpecials {
         this.gasLife = level >= 4 ? 4200 : 1300 + level * 500;
         const n = 10 + level * 7;
         for (let i = 0; i < n; i++) this.puff(i / n);
+        // (seen from behind, for a moment)
+        this.cutAge = 0;
+        this.cutLife = level >= 4 ? 1700 : 1000 + level * 130;
+        this.blasts.length = 0;
         break;
       }
       case "wonk-start":
@@ -137,6 +155,8 @@ export class FpSpecials {
         break;
       case "wonk-end":
         this.wonk = false;
+        // (it came off: round you go, and then it fires)
+        if (a === "krezz") this.spinT = 0;
         break;
       case "jet": {
         this.jetAge = 0;
@@ -189,7 +209,24 @@ export class FpSpecials {
 
   /** The hand with the gun is put away while one of these has your hands busy. */
   get handsBusy(): boolean {
-    return this.wonk || this.wonkEase > 0.05 || this.cumeAge >= 0 || this.drinkAge >= 0 || this.gold > 0.02;
+    // (the gun stays down through the spin and the jet)
+    return this.wonk || this.wonkEase > 0.05 || this.spinT >= 0 || this.jetAge >= 0 || this.behind > 0.02 || this.cumeAge >= 0 || this.drinkAge >= 0 || this.gold > 0.02;
+  }
+
+  /** A fart, seen from behind: how far out of your head the eye is (0..1; out quickly, held, back in). */
+  get behind(): number {
+    if (this.cutAge < 0) return 0;
+    const sm = (v: number) => {
+      const k = Phaser.Math.Clamp(v, 0, 1);
+      return k * k * (3 - 2 * k);
+    };
+    return sm(this.cutAge / 190) * sm((this.cutLife - this.cutAge) / 260);
+  }
+
+  /** No room behind you to see it from: the eye stays in your head. */
+  stayIn() {
+    this.cutAge = -1;
+    this.bum = null;
   }
 
   /** How far your eyes drop to what you're doing (0..1): a wonk has you looking down. */
@@ -218,6 +255,27 @@ export class FpSpecials {
       if (p.age > p.life) this.puffs.splice(i, 1);
     }
     this.wonkEase += ((this.wonk ? 1 : 0) - this.wonkEase) * Math.min(1, dt / 140);
+    // (going like the clappers: faster the harder you tap)
+    this.pump += s * (11 + 30 * this.wonkBeat);
+    this.turn = 0;
+    if (this.spinT >= 0) {
+      const at = (ms: number) => {
+        const k = Phaser.Math.Clamp((ms - SPIN_WAIT) / SPIN_MS, 0, 1);
+        return k * k * (3 - 2 * k);
+      };
+      const was = at(this.spinT);
+      this.spinT += dt;
+      this.turn = (at(this.spinT) - was) * Math.PI * 2;
+      if (this.spinT >= SPIN_WAIT + SPIN_MS) this.spinT = -1;
+    }
+    if (this.cutAge >= 0) {
+      this.cutAge += dt;
+      if (this.cutAge < this.cutLife * 0.72 && this.rnd() < dt / (30 - this.gasLevel * 3)) {
+        this.blasts.push({ age: 0, life: 620 + this.rnd() * 520, ang: Math.PI / 2 + (this.rnd() - 0.5) * 2.5, sp: 60 + this.rnd() * 210, r: 16 + this.rnd() * 22, rot: this.rnd() * 6.28 });
+      }
+      if (this.cutAge >= this.cutLife) this.cutAge = -1;
+    }
+    for (let i = this.blasts.length - 1; i >= 0; i--) if ((this.blasts[i].age += dt) > this.blasts[i].life) this.blasts.splice(i, 1);
     this.wonkKick = Math.max(0, this.wonkKick - dt / 150);
     this.wonkBeat = Math.max(0, this.wonkBeat - dt / 900);
     if (this.jetAge >= 0) {
@@ -280,7 +338,9 @@ export class FpSpecials {
       g.fillRect(Math.round(d.x - d.r), Math.round(d.y - d.r), Math.round(d.r * 2), Math.round(d.r * 2));
     }
     g.globalAlpha = 1;
+    if (this.blasts.length && this.bum) this.blast(g);
     if (this.gasAge >= 0 || this.puffs.length) this.gas(g, t);
+    if (this.spinT >= SPIN_WAIT - 40) this.whirl(g);
     if (this.goldFlash >= 0) this.transform(g);
     if (this.drinkAge >= 0) {
       // it does you good
@@ -328,9 +388,47 @@ export class FpSpecials {
     return c;
   }
 
+  /** Seen from behind: it comes out of you in clouds that swell as they roll at the eye. */
+  private blast(g: CanvasRenderingContext2D) {
+    const b = this.bum!;
+    const tex = this.gasTex();
+    const z = b.k / 5.8;
+    g.imageSmoothingEnabled = false;
+    for (const p of this.blasts) {
+      const k = p.age / p.life;
+      const d = (p.sp * p.age) / 1000;
+      const r = (p.r + k * 150) * z;
+      g.save();
+      g.globalAlpha = Math.min(1, p.age / 70) * (1 - k * k) * 0.85;
+      g.translate(Math.round(b.x + Math.cos(p.ang) * d * z), Math.round(b.y + Math.sin(p.ang) * d * z * 0.8 + k * 30));
+      g.rotate(Math.round(p.rot * 4) / 4);
+      g.drawImage(tex, -r, -r, r * 2, r * 2);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  /** The spin: the room streaks past. */
+  private whirl(g: CanvasRenderingContext2D) {
+    const k = Phaser.Math.Clamp((this.spinT - SPIN_WAIT) / SPIN_MS, 0, 1);
+    const a = Math.sin(k * Math.PI);
+    if (a <= 0.02) return;
+    g.save();
+    g.globalAlpha = 0.5 * a;
+    g.fillStyle = "#ffffff";
+    for (let i = 0; i < 26; i++) {
+      const y = ((i * 97 + 31) % SH) | 0;
+      const len = 120 + ((i * 53) % 260);
+      const x = (((i * 211 + this.time * 3.1) % (SW + len)) - len) | 0;
+      g.fillRect(x, y, len, 2 + (i % 3));
+    }
+    g.restore();
+  }
+
   private gas(g: CanvasRenderingContext2D, t: number) {
     const life = this.gasLife;
-    const a = this.gasAge < 0 ? 0 : this.gasAge < 160 ? this.gasAge / 160 : Math.max(0, 1 - Math.max(0, this.gasAge - life) / 900);
+    // (while you're being looked at from behind, the air round the eye is still clear: it thickens as the eye comes back)
+    const a = (this.gasAge < 0 ? 0 : this.gasAge < 160 ? this.gasAge / 160 : Math.max(0, 1 - Math.max(0, this.gasAge - life) / 900)) * (1 - this.behind * 0.75);
     if (a > 0) {
       // the air goes green, thickest at the edges
       g.fillStyle = `rgba(110,160,40,${(0.16 * a).toFixed(3)})`;
@@ -348,7 +446,7 @@ export class FpSpecials {
       const k = p.age / p.life;
       const r = p.r * (0.5 + k * 0.9);
       g.save();
-      g.globalAlpha = Math.min(1, p.age / 120) * (1 - k) * 0.62;
+      g.globalAlpha = Math.min(1, p.age / 120) * (1 - k) * 0.62 * (1 - this.behind * 0.8);
       g.translate(Math.round(p.x), Math.round(p.y));
       g.rotate(Math.round(p.rot * 4) / 4);
       g.drawImage(tex, -r, -r, r * 2, r * 2);
@@ -380,24 +478,63 @@ export class FpSpecials {
   private arm(g: CanvasRenderingContext2D, t: number) {
     const e = this.wonkEase;
     const im = pic("vm_arm");
-    // where it all happens: low on the screen, left of the gauge
-    const cx = 330;
-    const cy = SH - 170 + (1 - e) * 300;
-    // up and down with every tap, and a tremble that builds with the pace
-    const stroke = -Math.sin(this.wonkKick * Math.PI) * 26 + Math.sin(t / 34) * 5 * this.wonkBeat;
+    const beat = this.wonkBeat;
+    // where it all happens: low on the screen, left of the gauge, your forearm coming up from the bottom left corner
+    const fx = 372;
+    const fy = SH - 196 + (1 - e) * 340;
+    // going like the clappers: further and faster the harder you tap, with a jolt on every press
+    const amp = 14 + 32 * beat;
+    const at = (ph: number) => Math.sin(ph) * amp - Math.sin(this.wonkKick * Math.PI) * 16;
+    g.save();
+    g.imageSmoothingEnabled = false;
     if (im) {
-      const z = 3;
+      const z = 4;
       const w = im.width * z;
       const h = im.height * z;
-      // (its fist is at the top left of the picture: put that under the bar, the forearm running off down and right)
-      g.drawImage(im, Math.round(cx - w * 0.1), Math.round(cy - h * 0.12 + stroke), Math.round(w), Math.round(h));
+      // (the picture's fist is at its top left, the forearm running off down and right: turned round, so the arm
+      // comes in from the left and stays clear of the gauge)
+      const put = (dy: number, a: number) => {
+        g.globalAlpha = a;
+        g.save();
+        g.translate(Math.round(fx + w * 0.25), Math.round(fy - h * 0.23 + dy));
+        g.scale(-1, 1);
+        g.drawImage(im, 0, 0, Math.round(w), Math.round(h));
+        g.restore();
+      };
+      // a blur of where it's just been
+      for (let i = 3; i >= 1; i--) put(at(this.pump - i * 0.55), 0.1 + 0.14 * beat);
+      put(at(this.pump), 1);
+      g.globalAlpha = 1;
     }
+    // the effort of it: speed lines off the elbow, and sweat
+    g.strokeStyle = `rgba(255,255,255,${(0.25 + 0.5 * beat).toFixed(3)})`;
+    g.lineWidth = 3;
+    for (let i = 0; i < 7; i++) {
+      const ph = (t / 90 + i * 0.37) % 1;
+      const x = 40 + i * 44 + Math.sin(i * 7.1) * 14;
+      const y = fy + 70 + ((i * 53) % 90) - ph * 46;
+      g.globalAlpha = (1 - ph) * (0.3 + 0.7 * beat);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x - 5, y - 20 - 18 * beat);
+      g.stroke();
+    }
+    g.fillStyle = "#bfe6ff";
+    for (let i = 0; i < 6; i++) {
+      const ph = (t / 420 + i * 0.173) % 1;
+      const a = -2.2 + i * 0.55;
+      const d = 60 + ph * (90 + 80 * beat);
+      g.globalAlpha = (1 - ph) * Math.min(1, beat * 1.6);
+      g.fillRect(Math.round(fx + Math.cos(a) * d * 1.3), Math.round(fy - 20 + Math.sin(a) * d + ph * ph * 60), 5, 8);
+    }
+    g.globalAlpha = 1;
+    g.restore();
     // keep it decent
-    const bw = 280;
-    const bh = 150;
+    const bw = 250;
+    const bh = 128;
     g.save();
-    g.translate(cx + 30, cy + 34);
-    g.rotate(Math.sin(t / 50) * 0.012 * this.wonkBeat);
+    g.translate(fx + 4, fy + 6);
+    g.rotate(Math.sin(t / 50) * 0.014 * beat);
     g.fillStyle = "#000";
     g.fillRect(-bw / 2, -bh / 2, bw, bh);
     g.fillStyle = "#fff";

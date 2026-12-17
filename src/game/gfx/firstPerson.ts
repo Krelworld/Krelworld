@@ -11,6 +11,7 @@ import { KEY, WALLED, wallsFor, type WallPix } from "./fpWalls";
 import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
 import { fpFoeArt, type FoeLook } from "./fpFoes";
+import { FpTown3d } from "./fpTown3d";
 
 /**
  * First-person view of a top-down room (laptops only, off unless you switch it on with its key).
@@ -157,6 +158,8 @@ interface Box {
   obj: { active: boolean };
   /** A building's own right, back and left walls (art/fp/bld), where it has them. */
   sides?: Array<Pix | null>;
+  /** A building with a 3D model of its own (gfx/fpTown3d.ts): which. */
+  mesh?: string;
 }
 
 interface Pix {
@@ -281,6 +284,10 @@ export class FirstPerson {
   private bodies: FpBodies;
   private fx = new FpFx();
   private specials!: FpSpecials;
+  /** The town's buildings as 3D models (outdoors only). */
+  private town3d: FpTown3d | null = null;
+  /** A fart is seen from behind: how far back out of your head the eye is, this frame. */
+  private back = 0;
   private hy2 = SH / 2;
   private bossHit = new WeakMap<object, { at: number; side: number; by: number }>();
   /** How steeply each of your shots was fired (up positive), by its picture. */
@@ -389,6 +396,7 @@ export class FirstPerson {
     this.hand = new FpHand(sc);
     this.sword = world.hurt && !world.unarmed ? new FpSword(sc) : null;
     this.specials = new FpSpecials(sc, () => world.player() as unknown as { superUntil?: number }, (x, y) => this.project(x, y));
+    if (this.open) this.town3d = new FpTown3d(VW, VH, F, EYE);
     sc.events.on("postupdate", this.step, this);
     sc.events.once("shutdown", this.destroy, this);
     this.step(0, 16);
@@ -507,6 +515,8 @@ export class FirstPerson {
     sc.events.off("shutdown", this.destroy, this);
     this.specials?.destroy();
     this.sword?.destroy();
+    this.town3d?.destroy();
+    this.town3d = null;
     this.unkey();
     window.removeEventListener("mousemove", this.onMouse);
     document.removeEventListener("pointerlockchange", this.onLock);
@@ -824,7 +834,7 @@ export class FirstPerson {
     this.findCrates();
     if (!solids.length) return;
     const open = this.open;
-    const blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number }> = [];
+    const blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number; id: string }> = [];
     for (const o of this.sc.children.list as Array<Obj & Phaser.GameObjects.Sprite>) {
       if ((o.type !== "Sprite" && o.type !== "Image") || !o.visible || o.depth < this.standing || o.depth >= this.topmost || o.scrollFactorX !== 1) continue;
       if (o.displayHeight < 70 || o.displayWidth < 40 || !o.frame) continue;
@@ -853,7 +863,7 @@ export class FirstPerson {
       }
       const bld = open ? BLD_KEY.exec(key) : null;
       if (bld && pic) {
-        blds.push({ o, pic, mid, y1: best.bottom, sides: sidesFor(bld[1]), cw: best.width, ch: best.height });
+        blds.push({ o, pic, mid, y1: best.bottom, sides: sidesFor(bld[1]), cw: best.width, ch: best.height, id: bld[1] });
         this.boxed.add(o);
         continue;
       }
@@ -871,7 +881,7 @@ export class FirstPerson {
    * about the middle of its front step, as far as it can without covering a road, a square, a prop, somebody's spot or
    * its neighbour. It gets its own side and back walls, and is as deep as those are.
    */
-  private raise(blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number }>) {
+  private raise(blds: Array<{ o: Phaser.GameObjects.Sprite; pic: Pix; mid: number; y1: number; sides: Array<Pix | null>; cw: number; ch: number; id: string }>) {
     type R = { x0: number; x1: number; y0: number; y1: number };
     const hits = (a: R, b: R) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
     const keep: R[] = (this.world.keepClear?.() ?? []).map((r) => ({ x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h }));
@@ -908,7 +918,9 @@ export class FirstPerson {
     }
     blds.forEach((b, i) => {
       const r = at(b, grow[i]);
-      this.boxes.push({ x0: r.x0, x1: r.x1, y0: r.y0, y1: r.y1, h: r.h, spr: b.o, pic: b.pic, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: true, obj: b.o, sides: b.sides });
+      const mesh = this.town3d?.has(b.id) ? b.id : undefined;
+      if (mesh) this.town3d!.place(mesh, r.x0, r.x1, r.y0, r.y1, r.h);
+      this.boxes.push({ x0: r.x0, x1: r.x1, y0: r.y0, y1: r.y1, h: r.h, spr: b.o, pic: b.pic, round: false, cx: 0, cy: 0, r: 0, top: 0, cube: true, obj: b.o, sides: b.sides, mesh });
     });
   }
 
@@ -1084,6 +1096,9 @@ export class FirstPerson {
     }
     this.hand.step(dt, moved);
     this.specials.step(dt);
+    // (a wonk that comes off spins you right round before it fires)
+    if (this.specials.turn) this.yaw = Phaser.Math.Angle.Wrap(this.yaw + this.specials.turn);
+    this.back = this.eyeBack();
     if (this.sword) {
       this.sword.step(dt, c, moved, this.blade, this.specials.handsBusy || overlayOpen(this.sc.game));
       // (its spin takes you right round)
@@ -1145,7 +1160,80 @@ export class FirstPerson {
     }
   }
 
+  /**
+   * A fart is seen from behind: for a moment the eye goes back out of your head (never through a wall; if there's no
+   * room behind you it stays where it is, and the gas is all you get).
+   */
+  private eyeBack(): number {
+    const k = this.specials.behind;
+    if (k <= 0.02) return 0;
+    let room = 104;
+    if (!this.open) {
+      const fx = Math.cos(this.yaw);
+      const fy = Math.sin(this.yaw);
+      const m = 18;
+      if (fx > 1e-3) room = Math.min(room, (this.px - m) / fx);
+      else if (fx < -1e-3) room = Math.min(room, (this.w - m - this.px) / -fx);
+      if (fy > 1e-3) room = Math.min(room, (this.py - m) / fy);
+      else if (fy < -1e-3) room = Math.min(room, (this.h - m - this.py) / -fy);
+    }
+    if (room < 58) {
+      this.specials.stayIn();
+      return 0;
+    }
+    return room * k;
+  }
+
   private draw(now: number) {
+    const back = this.back;
+    if (back <= 0) {
+      this.specials.bum = null;
+      return this.paint(now, 0);
+    }
+    const ox = this.px;
+    const oy = this.py;
+    this.px -= Math.cos(this.yaw) * back;
+    this.py -= Math.sin(this.yaw) * back;
+    try {
+      this.paint(now, back);
+    } finally {
+      this.px = ox;
+      this.py = oy;
+    }
+  }
+
+  /** You, from behind (the lad's own back view), standing where you are, with the eye `back` behind you. */
+  private backside(g: CanvasRenderingContext2D, hy2: number, back: number) {
+    const me = this.world.player().spr;
+    const tex = me.texture;
+    const north = (tex.customData as { char?: { idle?: Record<string, number> } } | undefined)?.char?.idle?.north;
+    const fr = north !== undefined && tex.has(String(north)) ? tex.get(north) : me.frame;
+    const src = fr?.source?.image as CanvasImageSource | undefined;
+    if (!fr || !src) return;
+    const k = F2 / Math.max(40, back);
+    const h = Math.abs(me.displayHeight) * k;
+    const w = Math.abs(me.displayWidth) * k;
+    const feet = hy2 + EYE * k;
+    const x = SW / 2;
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.globalAlpha = Phaser.Math.Clamp(this.specials.behind * 2.2, 0, 1);
+    g.fillStyle = "rgba(0,0,0,0.35)";
+    g.beginPath();
+    g.ellipse(x, feet - h * 0.05, w * 0.26, w * 0.07, 0, 0, Math.PI * 2);
+    g.fill();
+    // (he clenches: a little shudder)
+    const sh = Math.sin(this.sc.time.now / 28) * 2.5;
+    try {
+      g.drawImage(src, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, Math.round(x - w / 2 + sh), Math.round(feet - h), Math.round(w), Math.round(h));
+    } catch {
+      /* nothing */
+    }
+    g.restore();
+    this.specials.bum = { x, y: feet - h * 0.36, k };
+  }
+
+  private paint(now: number, back: number) {
     const w = this.w;
     const h = this.h;
     const buf = this.buf;
@@ -1158,7 +1246,9 @@ export class FirstPerson {
     const main = this.sc.cameras.main as Phaser.Cameras.Scene2D.Camera & { shakeEffect: { isRunning: boolean; _offsetX?: number; _offsetY?: number } };
     const shY = main.shakeEffect.isRunning ? (main.shakeEffect._offsetY ?? 0) : 0;
     const shX = main.shakeEffect.isRunning ? (main.shakeEffect._offsetX ?? 0) : 0;
-    const hy = VH / 2 + this.pitch + this.hand.view() + (this.sword?.view() ?? 0) + Math.sin(this.bob) * 1.6 + shY * 0.5 - this.specials.lookDown * 62;
+    const hy0 = VH / 2 + this.pitch + this.hand.view() + (this.sword?.view() ?? 0) + Math.sin(this.bob) * 1.6 + shY * 0.5 - this.specials.lookDown * 62;
+    // (from behind, the eye looks a little down at you whichever way you were looking)
+    const hy = back > 0 ? hy0 + (82 - hy0) * this.specials.behind : hy0;
     this.hy2 = hy * 2;
     const hyI = Math.floor(hy);
     const wallH = this.wallH;
@@ -1180,6 +1270,9 @@ export class FirstPerson {
     const fdec = g0.floor;
     // the flash of your own gun lights what's near you
     const flash = this.hand.light();
+    // the buildings' models, drawn by the graphics card from this same eye (outdoors, once they've arrived)
+    const t3 = this.town3d;
+    const t3pix = t3 && t3.render(cx, cy, fx, fy, hy) ? t3.pix : null;
     // ceiling (or sky)
     const ceil = this.ceil;
     if (this.sky) {
@@ -1521,6 +1614,25 @@ export class FirstPerson {
         const b = boxes[hitI[q]];
         const te = hitT[q];
         const face = hitF[q];
+        const code = t3pix && b.mesh ? t3!.code(b.mesh) : 0;
+        if (code) {
+          // a building with a model: its pixels from that picture go in here, at this block's place in the order
+          let m3 = shadeOut(te);
+          if (flash > 0 && te < 420) m3 += (flash * 110 * (1 - te / 420)) | 0;
+          if (m3 > 256) m3 = 256;
+          const foot = Math.min(VH, Math.ceil(hy + (EYE * F) / te) + 2);
+          const from = hyI < 0 ? 0 : hyI;
+          let solid3 = 0;
+          for (let y = 0; y < foot; y++) {
+            const c = t3pix![(VH - 1 - y) * VW + x];
+            if (c >>> 24 !== code) continue;
+            buf[y * VW + x] = lit(c, m3);
+            if (y >= from) solid3++;
+          }
+          // (it hides whoever is behind it where it stands across the column from eye level down)
+          if (solid3 > (foot - from) * 0.5 && te < zbuf[x]) zbuf[x] = te;
+          continue;
+        }
         // (a building's own wall on that side, where it has one: 1 right, 0 back, 3 left)
         const own = b.sides && face !== 2 && face !== 4 ? b.sides[face === 1 ? 0 : face === 0 ? 1 : 2] : null;
         const pic = own ?? b.pic ?? (b.spr ? this.pixels(b.spr.frame) : null);
@@ -1599,6 +1711,7 @@ export class FirstPerson {
     g.imageSmoothingEnabled = false;
     g.drawImage(this.lo, 0, 0, VW, VH, Math.round(shX), 0, SW, SH);
     this.things(g, hy * 2, fx, fy, rx, ry, now);
+    if (back > 0) this.backside(g, hy * 2, back);
     this.specials.under(g);
     if (!this.world.unarmed && !this.specials.handsBusy && !this.sword?.drawn) this.hand.draw(g, this.bob);
     if (this.sword && !this.specials.handsBusy) this.sword.draw(g);
@@ -2182,22 +2295,85 @@ export class FirstPerson {
     }
     const way = this.world.guide?.();
     if (way !== null && way !== undefined) {
-      // an arrow at the top: straight up is dead ahead, and it swings to the side the objective is on
+      // a solid arrow hanging in the air in the middle of the view, lying flat like a compass needle and seen from a
+      // little above: it turns to point at the objective (away from you: dead ahead; towards you: it's behind you)
       const rel = Phaser.Math.Angle.Wrap(way - this.yaw);
+      const ca = Math.cos(rel);
+      const sa = Math.sin(rel);
+      const ox = SW / 2;
+      const oy = 136 + Math.sin(now / 260) * 4;
+      const D = 250;
+      const st = 0.62;
+      const ct = 0.785;
+      const Z = 1.3;
+      const T = 8 * Z;
+      const shape: Array<[number, number]> = [
+        [0, 40],
+        [27, -3],
+        [10, -3],
+        [10, -36],
+        [-10, -36],
+        [-10, -3],
+        [-27, -3],
+      ];
+      const pt = (x: number, z: number, y: number): [number, number, number] => {
+        const X = (x * ca + z * sa) * Z;
+        const Zd = (-x * sa + z * ca) * Z;
+        const d = D + Zd * ct - y * st;
+        return [ox + (X * D) / d, oy - ((Zd * st + y * ct) * D) / d, d];
+      };
+      const top = shape.map(([x, z]) => pt(x, z, T));
+      const bot = shape.map(([x, z]) => pt(x, z, -T));
       g.save();
-      g.translate(SW / 2 + Phaser.Math.Clamp(rel / 0.66, -1, 1) * 300, 84 + Math.sin(now / 240) * 2);
-      g.rotate(Phaser.Math.Clamp(rel, -2.6, 2.6));
+      g.lineJoin = "round";
+      // its shadow on nothing in particular, a little below it
+      g.fillStyle = "rgba(0,0,0,0.28)";
       g.beginPath();
-      g.moveTo(0, -17);
-      g.lineTo(12, 10);
-      g.lineTo(0, 4);
-      g.lineTo(-12, 10);
+      shape.forEach(([x, z], i) => {
+        const p = pt(x, z, -T * 4.2);
+        if (i) g.lineTo(p[0], p[1]);
+        else g.moveTo(p[0], p[1]);
+      });
       g.closePath();
-      g.lineWidth = 4;
+      g.fill();
+      // its sides, the far ones first
+      const n = shape.length;
+      const sides = shape.map((_, i) => i).sort((a, b) => top[b][2] + top[(b + 1) % n][2] - (top[a][2] + top[(a + 1) % n][2]));
+      for (const i of sides) {
+        const j = (i + 1) % n;
+        // (lit from the left)
+        const ex = (shape[j][0] - shape[i][0]) * ca + (shape[j][1] - shape[i][1]) * sa;
+        const lit3 = 0.5 + 0.5 * Phaser.Math.Clamp(-ex / 40, -1, 1);
+        g.beginPath();
+        g.moveTo(top[i][0], top[i][1]);
+        g.lineTo(top[j][0], top[j][1]);
+        g.lineTo(bot[j][0], bot[j][1]);
+        g.lineTo(bot[i][0], bot[i][1]);
+        g.closePath();
+        g.lineWidth = 3;
+        g.strokeStyle = "#000";
+        g.stroke();
+        g.fillStyle = `rgb(${(120 + 80 * lit3) | 0},${(78 + 60 * lit3) | 0},${(8 + 14 * lit3) | 0})`;
+        g.fill();
+      }
+      // ...and its top
+      g.beginPath();
+      top.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+      g.closePath();
+      g.lineWidth = 3;
       g.strokeStyle = "#000";
       g.stroke();
       g.fillStyle = "#ffd23f";
       g.fill();
+      // (a glint along its spine)
+      const a0 = pt(0, 30, T);
+      const a1 = pt(0, -30, T);
+      g.strokeStyle = "rgba(255,255,255,0.55)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(a0[0], a0[1]);
+      g.lineTo(a1[0], a1[1]);
+      g.stroke();
       g.restore();
     }
   }

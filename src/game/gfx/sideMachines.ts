@@ -49,6 +49,7 @@ function rodTex(sc: Phaser.Scene) {
   });
 }
 
+const DRIVE = "side_crusher_drive";
 const MOUNT_W = 84;
 const MOUNT_H = 30;
 
@@ -100,6 +101,18 @@ export function crusherRig(sc: Phaser.Scene, block: Phaser.GameObjects.Container
   block.addAt(rod, 0);
   // behind the block: the head tucks up over it when the press is raised
   const mount = sc.add.image(x, 0, mountTex(sc)).setOrigin(0.5, 0).setDepth(block.depth - 0.1);
+  // its drive, either side of the housing: meshing gears that never stop (rendered from a 3D model, 12 frames to a loop)
+  if (sc.textures.exists(DRIVE)) {
+    const ak = `${DRIVE}:turn`;
+    if (!sc.anims.exists(ak)) sc.anims.create({ key: ak, frames: sc.anims.generateFrameNumbers(DRIVE, { start: 0, end: 11 }), frameRate: 14, repeat: -1 });
+    for (const s of [-1, 1])
+      sc.add
+        .sprite(x + s * (MOUNT_W / 2 + 30), 0, DRIVE, 0)
+        .setOrigin(0.5, 0)
+        .setFlipX(s > 0)
+        .setDepth(block.depth - 0.2)
+        .play({ key: ak, startFrame: s > 0 ? 6 : 0 });
+  }
   return { rod, mount };
 }
 

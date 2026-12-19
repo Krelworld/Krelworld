@@ -67,6 +67,7 @@ import { FONT } from "../ui/theme";
 import { CHARACTERS } from "../../data/characters";
 import { evalCond } from "../systems/conditions";
 import { addKrokens, extraViolence, kd } from "../systems/kreddle";
+import { bossBleed, bossBleedOut } from "../gfx/bossWounds";
 import { forcedKreltality, kreltality, pick, prompt as krelPrompt, type KrelTarget } from "../combat/Kreltality";
 import { KREX_KREL_OUTRO, krexKreltality } from "../combat/KrexFinisher";
 import { HeroPassenger, HeroSquad, createHero, krelAllPrompt, chainCard, multiBanner, type HeroId } from "../combat/HeroPassengers";
@@ -3182,6 +3183,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     down.setScale(k);
     b.setVisible(false);
     this.downSpr = down;
+    bossBleedOut(this, down.x, down.y, down.depth, b.bossId);
     // these strips: a long dazed wobble, then the drop in the last few frames
     this.downSplit = BOSSDIE_SPLIT[key] ?? Math.max(2, n - 4);
     if (!this.anims.exists(`${key}_kneel`)) {
@@ -3320,6 +3322,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       return;
     }
     this.busy = true;
+    // one that turns to face comes round to the front: everything from here is drawn that way
+    await b.turnToFront();
     if (EPIC_BOSSES[b.bossId]) await this.epicKillingBlow(b);
     // the mini-bosses' money shots: Krex going up, Elon's rocket spiralling out
     const deathStill = ({ krex: "fe_still_krex_boom", elon: "fe_still_elon_crash" } as Record<string, string>)[b.bossId];
@@ -3329,7 +3333,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     }
     {
       const hd = (b.texture?.customData as { hd?: number } | undefined)?.hd ?? 1;
-      this.krelTarget = b.texture ? { key: b.texture.key, frame: b.frontFrame, x: b.x, y: b.y, scale: b.scaleX / hd, flip: b.flipX, name: BOSS_TEXT[b.bossId]?.name ?? "THE BOSS", id: b.bossId } : null;
+      const ff = b.texture ? b.front() : null;
+      this.krelTarget = ff ? { key: ff.key, frame: ff.frame, x: b.x, y: b.y, scale: b.scaleX / hd, flip: b.flipX, name: BOSS_TEXT[b.bossId]?.name ?? "THE BOSS", id: b.bossId } : null;
     }
     this.downSpr?.destroy();
     this.downSpr = null;
@@ -3947,6 +3952,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     e.hp -= a;
     e.flashUntil = now + 70;
     e.flinchAt = now;
+    if (e instanceof Boss && a > 0 && !(e as Enemy & { dummy?: boolean }).dummy) bossBleed(this, e, hpBefore, { floor: this.side ? this.groundY : undefined, quiet: extraViolence(G.s) });
     if (e instanceof Boss && EPIC_BOSSES[e.bossId] && !OWN_PHASE_BREAKS.has(e.bossId) && e.hp > 0 && hpBefore > e.maxHp * 0.5 && e.hp <= e.maxHp * 0.5) this.epicPhasePulse(e);
     if (extraViolence(G.s) && a > 0 && now - this.lastSplat > 45) {
       this.lastSplat = now;

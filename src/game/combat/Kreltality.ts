@@ -46,19 +46,35 @@ const NAMES: Record<Finisher, string> = {
 const D = 2000; // above everything in the room
 
 /**
- * Bosses with a baked break-apart (krelboom_<id>): their 3D model cut into its body parts at the joints, thrown, and
- * left where physics put them, rendered back to sprites. 24 frames of 320x192, the body standing in the middle of the
- * first one (feet 26 up from the bottom) at the same size as its fighting sprite.
+ * Bosses with a baked break-apart (krelboom_<sheet>): their 3D model cut into its body parts at the joints, thrown, and
+ * left where physics put them, rendered back to sprites at the same size as the fighting sprite. 24 frames, the body
+ * standing in the middle of the first one. Per sheet: [frame width, frame height, how far up from the bottom of the
+ * frame its feet are, how far up from the bottom of a fighting frame its feet are].
  */
-const BOOM = new Set(["krandall"]);
-const BOOM_W = 320;
-const BOOM_H = 192;
+const BOOM: Record<string, [number, number, number, number]> = {
+  krandall: [320, 192, 26, 2],
+  rival: [440, 264, 35, 11],
+  troll: [540, 324, 44, 1],
+  brand: [554, 332, 45, 1],
+  flatmate: [566, 340, 46, 1],
+  krozno: [508, 304, 41, 2],
+  cronster: [374, 224, 30, 13],
+  drongus: [442, 266, 36, 6],
+  drongus2: [414, 248, 33, 3],
+  pudding_demon: [226, 136, 18, 1],
+  reinhardt: [428, 258, 35, 4],
+  lantern: [346, 208, 28, 4],
+  fruity: [406, 244, 33, 4],
+};
 const BOOM_FPS = 16;
-function boomKey(sc: Phaser.Scene, id: string | undefined): string | null {
-  if (!id || !BOOM.has(id)) return null;
-  const key = `krelboom_${id}`;
+/** The break-apart sheet for the picture a boss is showing (bossanim_drongus -> drongus), if it has one. */
+const boomId = (key: string) => key.replace(/^boss(anim|down)?_/, "");
+function boomKey(sc: Phaser.Scene, sheet: string): string | null {
+  const b = BOOM[boomId(sheet)];
+  if (!b) return null;
+  const key = `krelboom_${boomId(sheet)}`;
   if (!sc.textures.exists(key) && !sc.load.isLoading()) {
-    sc.load.spritesheet(key, `art/combat/${key}.png`, { frameWidth: BOOM_W, frameHeight: BOOM_H });
+    sc.load.spritesheet(key, `art/combat/${key}.png`, { frameWidth: b[0], frameHeight: b[1] });
     sc.load.start();
   }
   return key;
@@ -240,7 +256,7 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
   synth.play("boom");
   const gore = G.meta?.settings?.gore !== false;
   // (its baked break-apart, fetched while you walk over)
-  const boom = gore && which === "explode" ? boomKey(sc, tg.id) : null;
+  const boom = gore && which === "explode" ? boomKey(sc, tg.key) : null;
   const calm = !!G.meta?.settings?.calmFlash;
   const flash = () => {
     if (!calm) cam.flash(120, 255, 230, 230);
@@ -631,7 +647,8 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
         const ak = `${boom}:go`;
         if (!sc.anims.exists(ak)) sc.anims.create({ key: ak, frames: sc.anims.generateFrameNumbers(boom, { start: 1, end: sc.textures.get(boom).frameTotal - 2 }), frameRate: BOOM_FPS, repeat: 0 });
         // (their feet in the sheet sit where the body's feet were)
-        const bits = keep(sc.add.sprite(tg.x, tg.y + (fh * 0.465 - (BOOM_H / 2 - 26)) * px, boom, 1).setScale(px).setDepth(D + 4));
+        const [, bh, footUp, bodyFoot] = BOOM[boomId(tg.key)];
+        const bits = keep(sc.add.sprite(tg.x, tg.y + (fh / 2 - bodyFoot - (bh / 2 - footUp)) * px, boom, 1).setScale(px).setDepth(D + 4));
         bits.play(ak);
       }
       for (let cx = 0; cx < 2 && !baked; cx++)

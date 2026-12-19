@@ -48,17 +48,59 @@ export const BOSSDIE_SPLIT: Record<string, number> = Object.fromEntries(
 );
 
 /**
- * A sheet rendered from a 3D model has all its rows again from eight sides, one block under another: the first block is
- * the boss facing you (down the screen), then each an eighth of a turn on, its face going to screen right first. So a
- * frame seen from side `d` is `d * block + frame`, and its animations are the usual names with `@d` on the end.
+ * Bosses rendered from a 3D model turn to face. Their usual sheets (bossanim_<id>, bossdown_<id>) are the boss facing
+ * you, down the screen; the other sides are in `<sheet>_sides`, fetched when the boss turns up and dropped when the
+ * room goes: one block of the same rows per side, each an eighth of a turn on, its face going to screen right first.
+ * A sheet with all eight has seven blocks; one with five has four (sides 1 to 4) and shows the other three mirrored.
  */
 export const BOSS_SIDES = 8;
 const ANIM_BLOCK = 40;
 const DOWN_BLOCK = 18;
-/** How many sides a boss sheet has: 1 (drawn by hand, facing you) or 8. */
-export function bossSides(scene: Phaser.Scene, key: string, down = false): number {
-  if (!scene.textures.exists(key)) return 1;
-  return scene.textures.get(key).frameTotal - 1 >= BOSS_SIDES * (down ? DOWN_BLOCK : ANIM_BLOCK) ? BOSS_SIDES : 1;
+const SIDED: Record<string, 5 | 8> = {
+  bossanim_krandall: 8,
+};
+/** The block of a `_sides` sheet that shows side `d` (1 to 7), and whether it is mirrored. */
+function sideBlock(n: number, d: number): { b: number; flip: boolean } {
+  return n === 8 || d <= 4 ? { b: d, flip: false } : { b: 8 - d, flip: true };
+}
+/** How many bosses on screen are using each `_sides` sheet (it goes when the last one does). */
+const sidesInUse = new Map<string, number>();
+const sidesOf = (key: string) => `${key}_sides`;
+const blockOf = (key: string) => (key.startsWith("bossdown_") ? DOWN_BLOCK : ANIM_BLOCK);
+
+/** The animations of a `_sides` sheet: the usual names with `@block` on the end. False if the sheet is short. */
+function sideAnims(scene: Phaser.Scene, base: string, n: 5 | 8): boolean {
+  const key = sidesOf(base);
+  const block = blockOf(base);
+  const blocks = n === 8 ? 7 : 4;
+  if (scene.textures.get(key).frameTotal - 1 < blocks * block) return false;
+  const make = (ak: string, start: number, end: number, frameRate: number, repeat: number) => {
+    if (!scene.anims.exists(ak)) scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start, end }), frameRate, repeat });
+  };
+  for (let b = 1; b <= blocks; b++) {
+    const o = (b - 1) * block;
+    if (block === DOWN_BLOCK) {
+      for (const [row, [start, count]] of Object.entries(DOWN_ROWS)) make(`${base}:${row}@${b}`, o + start, o + start + count - 1, DOWN_RATE[row], row === "daze" ? -1 : 0);
+      const [start, count] = DOWN_ROWS.stagger;
+      make(`${base}:getup@${b}`, o + start + count - 1, o + start, DOWN_RATE.getup, 0);
+    } else {
+      for (const [row, [start, count]] of Object.entries(ANIM_ROWS)) make(`${base}:${row}@${b}`, o + start, o + start + count - 1, ANIM_RATE[row], row === "idle" || row === "move" ? -1 : 0);
+    }
+  }
+  return true;
+}
+
+/** A boss is done with a `_sides` sheet: when the last one is, the sheet and its animations go. */
+function releaseSides(scene: Phaser.Scene, base: string) {
+  const key = sidesOf(base);
+  const left = (sidesInUse.get(key) ?? 1) - 1;
+  if (left > 0) {
+    sidesInUse.set(key, left);
+    return;
+  }
+  sidesInUse.delete(key);
+  for (let b = 1; b < BOSS_SIDES; b++) for (const row of [...Object.keys(ANIM_ROWS), ...Object.keys(DOWN_ROWS), "getup"]) scene.anims.remove(`${base}:${row}@${b}`);
+  if (scene.textures.exists(key)) scene.textures.remove(key);
 }
 
 /** Everything playAnim() takes. */
@@ -74,22 +116,14 @@ export function bossDownAnims(scene: Phaser.Scene, key: string): Set<string> {
     have.add(row);
     const ak = `${key}:${row}`;
     if (scene.anims.exists(ak)) continue;
-    const sides = bossSides(scene, key, true);
-    for (let d = 0; d < sides; d++) {
-      const o = d * DOWN_BLOCK;
-      scene.anims.create({ key: d ? `${ak}@${d}` : ak, frames: scene.anims.generateFrameNumbers(key, { start: o + start, end: o + start + count - 1 }), frameRate: DOWN_RATE[row], repeat: row === "daze" ? -1 : 0, yoyo: row === "daze" });
-    }
+    scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start, end: start + count - 1 }), frameRate: DOWN_RATE[row], repeat: row === "daze" ? -1 : 0, yoyo: row === "daze" });
   }
   if (have.has("stagger")) {
     have.add("getup");
     const ak = `${key}:getup`;
     const [start, count] = DOWN_ROWS.stagger;
     if (!scene.anims.exists(ak)) {
-      const sides = bossSides(scene, key, true);
-      for (let d = 0; d < sides; d++) {
-        const o = d * DOWN_BLOCK;
-        scene.anims.create({ key: d ? `${ak}@${d}` : ak, frames: scene.anims.generateFrameNumbers(key, { start: o + start + count - 1, end: o + start }), frameRate: DOWN_RATE.getup, repeat: 0 });
-      }
+      scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start: start + count - 1, end: start }), frameRate: DOWN_RATE.getup, repeat: 0 });
     }
   }
   return have;
@@ -104,11 +138,7 @@ export function bossAnims(scene: Phaser.Scene, key: string): Set<string> {
     have.add(row);
     const ak = `${key}:${row}`;
     if (scene.anims.exists(ak)) continue;
-    const sides = bossSides(scene, key);
-    for (let d = 0; d < sides; d++) {
-      const o = d * ANIM_BLOCK;
-      scene.anims.create({ key: d ? `${ak}@${d}` : ak, frames: scene.anims.generateFrameNumbers(key, { start: o + start, end: o + start + count - 1 }), frameRate: ANIM_RATE[row], repeat: row === "idle" || row === "move" ? -1 : 0 });
-    }
+    scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start, end: start + count - 1 }), frameRate: ANIM_RATE[row], repeat: row === "idle" || row === "move" ? -1 : 0 });
   }
   return have;
 }
@@ -137,9 +167,14 @@ export abstract class Boss extends Enemy {
   private downKeepsPattern = false;
   /** No down sheet: a drawn-on wobble stands in for the stagger. */
   private wobble: Phaser.Tweens.Tween | null = null;
-  /** Sheets with eight sides: how many (1 = drawn facing you only), and which one is showing (0 = facing down the screen). */
+  /**
+   * Rendered from a model: 8 once its other sides have arrived (1 until then, and for a boss drawn facing you only),
+   * and the side it is showing (0 = facing down the screen).
+   */
   sides = 1;
   side = 0;
+  /** How many of those sides its sheets really hold (5: the rest are mirrored). */
+  private sidesHeld: 5 | 8 = 8;
   private walkMark = { x: 0, y: 0, t: 0, a: 0, until: 0 };
   private lastAttackAnim = -1e9;
   private lastHurtAnim = -1e9;
@@ -175,13 +210,13 @@ export abstract class Boss extends Enemy {
     this.animRows = bossAnims(sc, ak);
     if (!this.animRows.has("idle")) return;
     this.animKey = ak;
-    this.sides = bossSides(sc, ak);
     const sx = this.scaleX;
     const sy = this.scaleY;
     this.setTexture(ak, 0);
     this.setScale(sx, sy);
     this.play(`${ak}:idle`);
     this.findDownSheet();
+    this.fetchSides();
     this.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (a: Phaser.Animations.Animation) => {
       // staggered: the drop to the knees runs straight into the dazed loop
       if (this.downed) {
@@ -297,9 +332,9 @@ export abstract class Boss extends Enemy {
     const sy = this.scaleY;
     this.animKey = ak;
     this.animRows = rows;
-    this.sides = bossSides(this.scene, ak);
-    if (this.sides < 2) this.side = 0;
+    this.frontOnly();
     this.findDownSheet();
+    this.fetchSides();
     if (this.downed) {
       // down on its knees: the new look shows when it gets up
       super.setTexture(ak, 0);
@@ -321,30 +356,115 @@ export abstract class Boss extends Enemy {
     if (this.animKey && k !== this.animKey) {
       this.anims?.stop();
       this.animKey = null;
-      this.sides = 1;
-      this.side = 0;
+      this.frontOnly();
     }
     return super.setTexture(key, frame);
   }
 
-  /** The frame it's on as seen from the front, whichever side is showing (finishers are staged with it facing out). */
-  get frontFrame(): string | number {
-    const block = (this.texture.frameTotal - 1) / BOSS_SIDES;
-    return this.sides > 1 && (block === ANIM_BLOCK || block === DOWN_BLOCK) ? Number(this.frame.name) % block : this.frame.name;
+  /** Fetch the other sides of its sheets, if it was rendered from a model: it turns to face once they are in. */
+  private fetchSides() {
+    const ak = this.animKey;
+    const n = ak ? SIDED[ak] : undefined;
+    if (!ak || !n) return;
+    const sc = this.scene;
+    const bases = this.downKey ? [ak, this.downKey] : [ak];
+    let left = bases.length;
+    let ok = true;
+    const got = (base: string) => {
+      const key = sidesOf(base);
+      if (!sidesInUse.has(key)) {
+        // (everyone who wanted it has gone)
+        if (sc.textures.exists(key)) sc.textures.remove(key);
+        return;
+      }
+      if (!sc.textures.exists(key)) return;
+      const t = sc.textures.get(key);
+      t.customData = { ...(sc.textures.get(base).customData as object), ...(t.customData as object) };
+      ok = sideAnims(sc, base, n) && ok;
+      if (--left > 0 || !ok || !this.active || this.dead || this.animKey !== ak) return;
+      this.sidesHeld = n;
+      this.sides = BOSS_SIDES;
+      super.setFlipX(false);
+    };
+    for (const base of bases) {
+      const key = sidesOf(base);
+      sidesInUse.set(key, (sidesInUse.get(key) ?? 0) + 1);
+      sc.events.once(Phaser.Scenes.Events.SHUTDOWN, () => releaseSides(sc, base));
+      if (sc.textures.exists(key)) {
+        got(base);
+        continue;
+      }
+      const f = sc.textures.get(base).get(0);
+      sc.load.spritesheet(key, `art/combat/${key}.png`, { frameWidth: f.cutWidth, frameHeight: f.cutHeight });
+      sc.load.once(`filecomplete-spritesheet-${key}`, () => got(base));
+      sc.load.start();
+    }
   }
 
-  /** Every animation goes through here: on a sheet with eight sides, the one for the side it's showing. */
+  /** Back to the one side (its sheet changed, or a scripted look took over). */
+  private frontOnly() {
+    if (this.sides > 1) super.setFlipX(false);
+    this.sides = 1;
+    this.side = 0;
+  }
+
+  /** The picture it's showing as seen from the front, whichever side it has turned (finishers are staged facing out). */
+  front(): { key: string; frame: string | number } {
+    const key = this.texture.key;
+    if (!key.endsWith("_sides")) return { key, frame: this.frame.name };
+    const base = key.slice(0, -6);
+    return { key: base, frame: Number(this.frame.name) % blockOf(base) };
+  }
+
+  /** The frame it's on as seen from side `d` (first person draws it from where you stand). Null: it has one side. */
+  sideFrame(d: number): { frame: Phaser.Textures.Frame; flip: boolean } | null {
+    if (this.sides < 2) return null;
+    const f = this.front();
+    if (f.key !== this.animKey && f.key !== this.downKey) return null;
+    const m = d ? sideBlock(this.sidesHeld, d) : null;
+    const frame = m ? this.scene.textures.getFrame(sidesOf(f.key), (m.b - 1) * blockOf(f.key) + Number(f.frame)) : this.scene.textures.getFrame(f.key, f.frame);
+    return frame ? { frame, flip: !!m?.flip } : null;
+  }
+
+  /** Hold the frame it's on, seen from side `d`. */
+  private showFrom(d: number) {
+    const f = this.front();
+    this.side = d;
+    if (f.key !== this.animKey && f.key !== this.downKey) return;
+    const m = d ? sideBlock(this.sidesHeld, d) : null;
+    this.anims.stop();
+    if (m) super.setTexture(sidesOf(f.key), (m.b - 1) * blockOf(f.key) + Number(f.frame));
+    else super.setTexture(f.key, f.frame);
+    super.setFlipX(!!m?.flip);
+  }
+
+  /** Beaten: turn round to face out, the short way, before the kneel and whatever comes after (all drawn from the front). */
+  async turnToFront(): Promise<void> {
+    if (this.sides < 2) return;
+    while (this.side && this.active) {
+      this.showFrom(this.side > 4 ? (this.side + 1) % BOSS_SIDES : this.side - 1);
+      await new Promise<void>((r) => this.scene.time.delayedCall(70, () => r()));
+    }
+    if (this.active) this.showFrom(0);
+    this.frontOnly();
+  }
+
+  /** Every animation goes through here: one rendered from a model plays the one for the side it's showing. */
   play(key: string | Phaser.Animations.Animation | Phaser.Types.Animations.PlayAnimationConfig, ignoreIfPlaying?: boolean) {
-    if (typeof key === "string" && this.side) {
-      const k = `${key}@${this.side}`;
-      if (this.scene.anims.exists(k)) key = k;
+    if (typeof key === "string" && this.sides > 1) {
+      const base = key.replace(/@\d$/, "");
+      const m = this.side ? sideBlock(this.sidesHeld, this.side) : null;
+      const k = m ? `${base}@${m.b}` : base;
+      const sided = !!m && this.scene.anims.exists(k);
+      key = sided ? k : base;
+      super.setFlipX(sided && m!.flip);
     }
     return super.play(key, ignoreIfPlaying);
   }
 
-  /** A sheet with eight sides turns to face; it is never mirrored. */
+  /** One that turns to face is never mirrored from outside. */
   setFlipX(v: boolean) {
-    return super.setFlipX(this.sides > 1 ? false : v);
+    return this.sides > 1 ? this : super.setFlipX(v);
   }
 
   /** Which of the eight sides shows something facing along `a` (0 = down the screen, 2 = to the right). */

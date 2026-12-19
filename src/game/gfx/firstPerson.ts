@@ -2132,12 +2132,11 @@ export class FirstPerson {
       // turned away from you: its side or its back, bobbing as it goes
       let turned = false;
       // a boss whose sheet has it from every side (rendered from a model): the frame it's on, from the side you see
-      const sides = it.foe && !it.foe.dead ? ((it.foe as unknown as { sides?: number }).sides ?? 1) : 1;
-      const block = sides > 1 && fr ? (fr.texture.frameTotal - 1) / sides : 0;
-      if (block >= 1 && Number.isInteger(block) && it.foe) {
-        const d = fpSide(it.foe as unknown as Phaser.GameObjects.Sprite, this.px, this.py);
-        fr = sc.textures.getFrame(fr.texture.key, d * block + (Number(fr.name) % block)) ?? fr;
-        flip = false;
+      const boss = it.foe && !it.foe.dead ? (it.foe as unknown as { sideFrame?: (d: number) => { frame: Phaser.Textures.Frame; flip: boolean } | null }) : null;
+      const sf = boss?.sideFrame ? boss.sideFrame(fpSide(it.foe as unknown as Phaser.GameObjects.Sprite, this.px, this.py)) : null;
+      if (sf) {
+        fr = sf.frame;
+        flip = sf.flip;
       } else if (look && it.foe) {
         const side = look.side(it.foe, this.px, this.py);
         if (side >= 0) {

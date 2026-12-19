@@ -220,7 +220,7 @@ export const MUSIC_FILES: Record<string, string> = {
   ending_prompt: "audio/ending_prompt.mp3",
   // Chapter 7: the morning after, in the rubble outside the Town Hall (ElevenLabs Music)
   ch7_morning: "audio/ch7_morning.mp3",
-  // the Robbo and Chad Deltoid vignettes, after their fights (ElevenLabs Music)
+  // the Robbo and Sam Cole vignettes, after their fights (ElevenLabs Music)
   vig_awkward: "audio/vig_awkward.mp3",
   ...Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`ggg${i + 1}`, `audio/ggg${i + 1}.mp3`])),
 };

@@ -63,8 +63,8 @@ export const JUKEBOX: JukeboxTrack[] = [
   { ids: ["ending_prompt"], title: "Before The End", where: "The final choice" },
   { ids: ["ending"], title: "The End?", where: "The ending" },
   // ---------------------------------------------------------------- bosses
-  { ids: ["boss", "boss_rival"], title: "Boss Fight", where: "Bosses (and Chad Deltoid)" },
-  { ids: ["vig_awkward"], title: "Well, That Happened", where: "After Robbo and Chad Deltoid" },
+  { ids: ["boss", "boss_rival"], title: "Boss Fight", where: "Bosses (and Sam Cole)" },
+  { ids: ["vig_awkward"], title: "Well, That Happened", where: "After Robbo and Sam Cole" },
   { ids: ["boss_troll"], title: "Alistair Swamp", where: "Boss: Alistair Swamp" },
   { ids: ["boss_flatmate", "boss_arena"], title: "Robbo / The Arena", where: "Boss: Robbo, and the arena fights" },
   { ids: ["boss_krandall"], title: "Kranky Krandall", where: "Boss: Kranky Krandall" },

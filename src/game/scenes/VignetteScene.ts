@@ -1326,7 +1326,7 @@ export class VignetteScene extends Phaser.Scene {
     return isDir ? dir(t) : say("NARRATOR", t);
   }
 
-  // ---------------------------------------------------------------- CHAD DELTOID
+  // ---------------------------------------------------------------- SAM COLE
 
   private async rival() {
     synth.music("vig_awkward");
@@ -1335,9 +1335,9 @@ export class VignetteScene extends Phaser.Scene {
     const bar = this.add.image(480, 300, "p_barbell").setScale(3).setDepth(11);
     this.add.sprite(200, 380, "spr_KREZWONK", 0).setScale(4).setDepth(10);
     await this.talk([
-      say("CHAD DELTOID", "You think you beat me? I'll show you. FIVE HUNDRED. Overhead. Right now."),
+      say("SAM COLE", "You think you beat me? I'll show you. FIVE HUNDRED. Overhead. Right now."),
       say("KREZWONK", "Let me help you load the bar."),
-      dir("You add a plate. Then another. Then you keep adding plates. Chad is too proud to stop you."),
+      dir("You add a plate. Then another. Then you keep adding plates. Sam is too proud to stop you."),
     ]);
     for (let i = 0; i < 6; i++) {
       const plate = this.add.rectangle(i % 2 ? 610 + Math.floor(i / 2) * 12 : 350 - Math.floor(i / 2) * 12, 300, 10, 60, 0x111111).setDepth(12);
@@ -1347,7 +1347,7 @@ export class VignetteScene extends Phaser.Scene {
     this.caption("700KG", "#ffd23f", 30);
     await this.wait(700);
     await this.tween({ targets: bar, y: 250, duration: 900, ease: "Sine.out" });
-    await this.talk([say("CHAD DELTOID", "EASY. EASY. I'M NOT EVEN—"), say("KREZWONK", "I foresee you dropping it.", { cineAfter: "freeze|700 KG." })]);
+    await this.talk([say("SAM COLE", "EASY. EASY. I'M NOT EVEN—"), say("KREZWONK", "I foresee you dropping it.", { cineAfter: "freeze|700 KG." })]);
     synth.play("banhammer");
     this.cameras.main.shake(800, 0.03);
     await this.tween({ targets: bar, y: 370, duration: 250, ease: "Quad.in" });
@@ -1355,7 +1355,7 @@ export class VignetteScene extends Phaser.Scene {
     this.caption("RE-RACKED. PERMANENTLY.", "#ff4d4d", 30);
     await this.wait(1500);
     await this.talk([
-      dir("Chad Deltoid has been flattened into a perfect, gym-floor-shaped pancake. Cartoon birds circle where his head used to be.", { cine: "impact;still|ss_still_rival|2600" }),
+      dir("Sam Cole has been flattened into a perfect, gym-floor-shaped pancake. Cartoon birds circle where his head used to be.", { cine: "impact;still|ss_still_rival|2600" }),
       say("KREZWONK", "I foresaw this. I elected not to prevent it.", { cineAfter: "sting|biglaugh" }),
       dir("The gym erupts in applause. For the first time in Krunch Gym's history, every weight is re-racked."),
     ]);
@@ -1651,7 +1651,7 @@ export class VignetteScene extends Phaser.Scene {
     await this.talk([
       dir("The bench snaps cleanly in half. Polson has not touched a weight.", { cine: "impact;sting|ss_sting_reveal;still|ss_still_bench|2600" }),
       say("POLSON", "PERSONAL BEST!! 😅", { cine: "cut|ss_cut_polson_grin|left|0xffd23f|1000" }),
-      say("CHAD DELTOID", "(from the squat rack) Mate, that's a £900 bench.", { cineAfter: "freeze|WEIGHT LIFTED: 0 KG. BENCHES: -1" }),
+      say("SAM COLE", "(from the squat rack) Mate, that's a £900 bench.", { cineAfter: "freeze|WEIGHT LIFTED: 0 KG. BENCHES: -1" }),
       say("POLSON", "That's the session!! Post-workout window. I've got to get the protein in within thirty seconds or the gains evaporate. Make no mistake"),
       say("POLSON", "Restaurant!! Quick!! QUICK!!"),
     ]);

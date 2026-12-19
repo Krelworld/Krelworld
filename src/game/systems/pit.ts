@@ -173,7 +173,7 @@ export const GAUNTLET_BOSSES: { id: string; flag: string; name: string }[] = [
   { id: "cronster", flag: "ch3_clear", name: "THE CUDDLE CRONSTER" },
   { id: "brand", flag: "arc_fl_brand", name: "R. BRAND" },
   { id: "flatmate", flag: "arc_gr_flatmate", name: "THE FLATMATE" },
-  { id: "rival", flag: "arc_kw_rival", name: "CHAD DELTOID" },
+  { id: "rival", flag: "arc_kw_rival", name: "SAM COLE" },
 ];
 
 export function beatenBosses(s: Pick<GameState, "flags">): string[] {

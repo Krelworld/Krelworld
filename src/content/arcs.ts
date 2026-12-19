@@ -484,7 +484,7 @@ export const ARCS: Arc[] = [
     id: "arc_krezwonk",
     player: "KREZWONK",
     title: "Mass Gainer",
-    blurb: "Get on HGH. Beat your deadlift record. Juggle three girlfriends without any of them finding out. Then deal with your rival, Chad Deltoid.",
+    blurb: "Get on HGH. Beat your deadlift record. Juggle three girlfriends without any of them finding out. Then deal with your rival, Sam Cole.",
     reward: { coins: 420, desc: "+15 max HP and +8% damage (the gains are real)." },
     steps: [
       {
@@ -518,9 +518,9 @@ export const ARCS: Arc[] = [
       },
       {
         id: "rival",
-        text: "Settle things with Chad Deltoid (Krunch Gym).",
+        text: "Settle things with Sam Cole (Krunch Gym).",
         at: "GYM",
-        step: { kind: "arena", dungeon: "arena_rival", intro: [say("CHAD DELTOID", "(from the squat rack, where he is doing curls) Oi. Lurker. You think you're big now?")] },
+        step: { kind: "arena", dungeon: "arena_rival", intro: [say("SAM COLE", "(from the squat rack, where he is doing curls) Oi. Lurker. You think you're big now?")] },
       },
     ],
   },

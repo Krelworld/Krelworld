@@ -500,17 +500,17 @@ export const BOSS_TEXT: Record<string, BossText> = {
   },
   rival: {
     id: "rival",
-    name: "CHAD DELTOID",
+    name: "SAM COLE",
     title: "Rival Bodybuilder · Sociopath · Racist · Never Re-Racks His Weights",
     intro: [
-      dir("Krunch Gym. Chad Deltoid is doing bicep curls in the squat rack. Nobody has ever stopped him. Several people have tried."),
-      say("CHAD DELTOID", "Krezwonk. Still pulling three hundred? Cute. I pull four. Before breakfast. Breakfast is also four hundred."),
+      dir("Krunch Gym. Sam Cole is doing bicep curls in the squat rack. Nobody has ever stopped him. Several people have tried."),
+      say("SAM COLE", "Krezwonk. Still pulling three hundred? Cute. I pull four. Before breakfast. Breakfast is also four hundred."),
       say("KREZWONK", "So what can we say…"),
-      say("CHAD DELTOID", "You can say nothing, because you're a lurker. And I've got opinions about everyone in this gym that would get me banned from three continents."),
+      say("SAM COLE", "You can say nothing, because you're a lurker. And I've got opinions about everyone in this gym that would get me banned from three continents."),
       say("KREZWONK", "I foresee you being re-racked. Permanently."),
     ],
     outro: [
-      say("CHAD DELTOID", "Impossible… I… never… re-rack…"),
+      say("SAM COLE", "Impossible… I… never… re-rack…"),
       dir("You re-rack him."),
     ],
     taunts: ["DO YOU EVEN LIFT?!", "SQUAT RACK IS FOR CURLS!", "ROID RAGE!", "I'M NOT RE-RACKING THAT!", "FOUR HUNDRED!"],

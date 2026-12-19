@@ -387,7 +387,7 @@ const SPEAKER_SPRITES: Record<string, string> = {
   "LUKE WATKINS": "boss_pudding_demon",
   "ALISTAIR SWAMP": "boss_troll",
   "ROBBO": "boss_flatmate",
-  "CHAD DELTOID": "boss_rival",
+  "SAM COLE": "boss_rival",
   "THE CUDDLE CRONSTER": "boss_cronster",
   "THE SALMON SOVEREIGN": "boss_salmon",
   "KRANKY KRANDALL": "boss_krandall",

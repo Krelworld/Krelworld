@@ -203,7 +203,8 @@ export function chunkSpeech(text: string, max = 160): string[] {
 }
 
 /** SanMik is Mikey in a wig: each has his own voice now, but if one has no recording of a line the other's will do. */
-const SAME_VOICE: Record<string, string> = { SANMIK: "MIKEY", MIKEY: "SANMIK" };
+// Sam Cole's lines were recorded under his old name, CHAD DELTOID: same character, same designed voice.
+const SAME_VOICE: Record<string, string> = { SANMIK: "MIKEY", MIKEY: "SANMIK", "SAM COLE": "CHAD DELTOID" };
 
 /** The recording of a line said by `speaker` (index entry), if there is one. */
 export function recordingFor(speaker: string, text: string): RecEntry | undefined {

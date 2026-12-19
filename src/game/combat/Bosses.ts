@@ -1582,7 +1582,7 @@ export class FlatmateBoss extends Boss {
   }
 }
 
-// ----------------------------------------------------------------- CHAD DELTOID (Krezwonk arena)
+// ----------------------------------------------------------------- SAM COLE (Krezwonk arena)
 
 export class RivalBoss extends Boss {
   chargeUntil = 0;

@@ -101,8 +101,10 @@ export function crusherRig(sc: Phaser.Scene, block: Phaser.GameObjects.Container
   block.addAt(rod, 0);
   // behind the block: the head tucks up over it when the press is raised
   const mount = sc.add.image(x, 0, mountTex(sc)).setOrigin(0.5, 0).setDepth(block.depth - 0.1);
-  // its drive, either side of the housing: meshing gears that never stop (rendered from a 3D model, 12 frames to a loop)
-  if (sc.textures.exists(DRIVE)) {
+  // its drive, either side of the housing: meshing gears that never stop (rendered from a 3D model, 12 frames to a
+  // loop). Fetched the first time a room has a press in it.
+  const drive = () => {
+    if (!sc.sys.isActive() || !block.active || !sc.textures.exists(DRIVE)) return;
     const ak = `${DRIVE}:turn`;
     if (!sc.anims.exists(ak)) sc.anims.create({ key: ak, frames: sc.anims.generateFrameNumbers(DRIVE, { start: 0, end: 11 }), frameRate: 14, repeat: -1 });
     for (const s of [-1, 1])
@@ -112,6 +114,12 @@ export function crusherRig(sc: Phaser.Scene, block: Phaser.GameObjects.Container
         .setFlipX(s > 0)
         .setDepth(block.depth - 0.2)
         .play({ key: ak, startFrame: s > 0 ? 6 : 0 });
+  };
+  if (sc.textures.exists(DRIVE)) drive();
+  else {
+    sc.load.once(`filecomplete-spritesheet-${DRIVE}`, drive);
+    sc.load.spritesheet(DRIVE, `art/props/${DRIVE}.png`, { frameWidth: 64, frameHeight: 44 });
+    sc.load.start();
   }
   return { rod, mount };
 }

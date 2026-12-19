@@ -9916,11 +9916,6 @@
   }
  },
  "sheets": {
-  "side_crusher_drive": {
-   "file": "props/side_crusher_drive.png",
-   "frameWidth": 64,
-   "frameHeight": 44
-  },
   "burpee_KREBLIS": {
    "file": "krel/burpee_KREBLIS.png",
    "frameWidth": 96,

@@ -69,7 +69,7 @@
     ]},
     {"t":"Container","x":480,"y":84,"w":296,"h":35,"n":2,"kids":[
      {"t":"NineSlice","x":0,"y":0,"w":296,"h":35,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":296,"h":35,"cursor":"pointer"}},
-     {"t":"Text","x":0,"y":0,"w":95,"h":12,"text":"Ch 1 · CHAD DELTOID","font":"Krel Regular 10px","asked":"ui 11px bold","color":"#ffffff","align":"center","wrap":284}
+     {"t":"Text","x":0,"y":0,"w":75,"h":12,"text":"Ch 1 · SAM COLE","font":"Krel Regular 10px","asked":"ui 11px bold","color":"#ffffff","align":"center","wrap":284}
     ]},
     {"t":"Container","x":480,"y":124,"w":296,"h":35,"n":2,"kids":[
      {"t":"NineSlice","x":0,"y":0,"w":296,"h":35,"tex":"ui_button:__BASE","hit":{"shape":"rect","x":0,"y":0,"w":296,"h":35,"cursor":"pointer"}},

@@ -47,6 +47,20 @@ export const BOSSDIE_SPLIT: Record<string, number> = Object.fromEntries(
   ["brand", "troll", "flatmate", "rival", "jam", "flirt", "lantern", "fruity", "tank", "pudding_demon", "elon", "drongus2"].map((id) => [`bossdie_${id}`, 10]),
 );
 
+/**
+ * A sheet rendered from a 3D model has all its rows again from eight sides, one block under another: the first block is
+ * the boss facing you (down the screen), then each an eighth of a turn on, its face going to screen right first. So a
+ * frame seen from side `d` is `d * block + frame`, and its animations are the usual names with `@d` on the end.
+ */
+export const BOSS_SIDES = 8;
+const ANIM_BLOCK = 40;
+const DOWN_BLOCK = 18;
+/** How many sides a boss sheet has: 1 (drawn by hand, facing you) or 8. */
+export function bossSides(scene: Phaser.Scene, key: string, down = false): number {
+  if (!scene.textures.exists(key)) return 1;
+  return scene.textures.get(key).frameTotal - 1 >= BOSS_SIDES * (down ? DOWN_BLOCK : ANIM_BLOCK) ? BOSS_SIDES : 1;
+}
+
 /** Everything playAnim() takes. */
 export type BossAnimState = "idle" | "move" | "attack" | "hurt" | "special" | "stagger" | "daze" | "getup";
 
@@ -60,13 +74,23 @@ export function bossDownAnims(scene: Phaser.Scene, key: string): Set<string> {
     have.add(row);
     const ak = `${key}:${row}`;
     if (scene.anims.exists(ak)) continue;
-    scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start, end: start + count - 1 }), frameRate: DOWN_RATE[row], repeat: row === "daze" ? -1 : 0, yoyo: row === "daze" });
+    const sides = bossSides(scene, key, true);
+    for (let d = 0; d < sides; d++) {
+      const o = d * DOWN_BLOCK;
+      scene.anims.create({ key: d ? `${ak}@${d}` : ak, frames: scene.anims.generateFrameNumbers(key, { start: o + start, end: o + start + count - 1 }), frameRate: DOWN_RATE[row], repeat: row === "daze" ? -1 : 0, yoyo: row === "daze" });
+    }
   }
   if (have.has("stagger")) {
     have.add("getup");
     const ak = `${key}:getup`;
     const [start, count] = DOWN_ROWS.stagger;
-    if (!scene.anims.exists(ak)) scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start: start + count - 1, end: start }), frameRate: DOWN_RATE.getup, repeat: 0 });
+    if (!scene.anims.exists(ak)) {
+      const sides = bossSides(scene, key, true);
+      for (let d = 0; d < sides; d++) {
+        const o = d * DOWN_BLOCK;
+        scene.anims.create({ key: d ? `${ak}@${d}` : ak, frames: scene.anims.generateFrameNumbers(key, { start: o + start + count - 1, end: o + start }), frameRate: DOWN_RATE.getup, repeat: 0 });
+      }
+    }
   }
   return have;
 }
@@ -80,7 +104,11 @@ export function bossAnims(scene: Phaser.Scene, key: string): Set<string> {
     have.add(row);
     const ak = `${key}:${row}`;
     if (scene.anims.exists(ak)) continue;
-    scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(key, { start, end: start + count - 1 }), frameRate: ANIM_RATE[row], repeat: row === "idle" || row === "move" ? -1 : 0 });
+    const sides = bossSides(scene, key);
+    for (let d = 0; d < sides; d++) {
+      const o = d * ANIM_BLOCK;
+      scene.anims.create({ key: d ? `${ak}@${d}` : ak, frames: scene.anims.generateFrameNumbers(key, { start: o + start, end: o + start + count - 1 }), frameRate: ANIM_RATE[row], repeat: row === "idle" || row === "move" ? -1 : 0 });
+    }
   }
   return have;
 }
@@ -109,6 +137,10 @@ export abstract class Boss extends Enemy {
   private downKeepsPattern = false;
   /** No down sheet: a drawn-on wobble stands in for the stagger. */
   private wobble: Phaser.Tweens.Tween | null = null;
+  /** Sheets with eight sides: how many (1 = drawn facing you only), and which one is showing (0 = facing down the screen). */
+  sides = 1;
+  side = 0;
+  private walkMark = { x: 0, y: 0, t: 0, a: 0, until: 0 };
   private lastAttackAnim = -1e9;
   private lastHurtAnim = -1e9;
   private nextLeap = 0;
@@ -143,6 +175,7 @@ export abstract class Boss extends Enemy {
     this.animRows = bossAnims(sc, ak);
     if (!this.animRows.has("idle")) return;
     this.animKey = ak;
+    this.sides = bossSides(sc, ak);
     const sx = this.scaleX;
     const sy = this.scaleY;
     this.setTexture(ak, 0);
@@ -152,7 +185,7 @@ export abstract class Boss extends Enemy {
     this.on(Phaser.Animations.Events.ANIMATION_COMPLETE, (a: Phaser.Animations.Animation) => {
       // staggered: the drop to the knees runs straight into the dazed loop
       if (this.downed) {
-        if (this.downKey && a.key === `${this.downKey}:stagger` && this.downRows.has("daze")) this.play(`${this.downKey}:daze`);
+        if (this.downKey && a.key.startsWith(`${this.downKey}:stagger`) && this.downRows.has("daze")) this.play(`${this.downKey}:daze`);
         return;
       }
       this.animUntil = 0;
@@ -264,6 +297,8 @@ export abstract class Boss extends Enemy {
     const sy = this.scaleY;
     this.animKey = ak;
     this.animRows = rows;
+    this.sides = bossSides(this.scene, ak);
+    if (this.sides < 2) this.side = 0;
     this.findDownSheet();
     if (this.downed) {
       // down on its knees: the new look shows when it gets up
@@ -286,14 +321,83 @@ export abstract class Boss extends Enemy {
     if (this.animKey && k !== this.animKey) {
       this.anims?.stop();
       this.animKey = null;
+      this.sides = 1;
+      this.side = 0;
     }
     return super.setTexture(key, frame);
+  }
+
+  /** Every animation goes through here: on a sheet with eight sides, the one for the side it's showing. */
+  play(key: string | Phaser.Animations.Animation | Phaser.Types.Animations.PlayAnimationConfig, ignoreIfPlaying?: boolean) {
+    if (typeof key === "string" && this.side) {
+      const k = `${key}@${this.side}`;
+      if (this.scene.anims.exists(k)) key = k;
+    }
+    return super.play(key, ignoreIfPlaying);
+  }
+
+  /** A sheet with eight sides turns to face; it is never mirrored. */
+  setFlipX(v: boolean) {
+    return super.setFlipX(this.sides > 1 ? false : v);
+  }
+
+  /** Which of the eight sides shows something facing along `a` (0 = down the screen, 2 = to the right). */
+  private sideFor(a: number): number {
+    const t = (Math.PI / 2 - a) / (Math.PI / 4);
+    // (stick with the side it's on until it has plainly turned past it)
+    let off = t - this.side;
+    off -= Math.round(off / BOSS_SIDES) * BOSS_SIDES;
+    if (Math.abs(off) < 0.68) return this.side;
+    return ((Math.round(t) % BOSS_SIDES) + BOSS_SIDES) % BOSS_SIDES;
+  }
+
+  /** Turn to face along `a`, carrying a looping animation over to the new side at the frame it was on. */
+  private faceAlong(a: number) {
+    this.facing = a;
+    const d = this.sideFor(a);
+    if (d === this.side) return;
+    this.side = d;
+    const cur = this.anims.currentAnim;
+    if (!cur || !this.anims.isPlaying || cur.repeat !== -1) return;
+    const at = this.anims.currentFrame?.index ?? 1;
+    const fwd = this.anims.forward;
+    this.play(cur.key.replace(/@\d$/, ""));
+    const now = this.anims.currentAnim;
+    const f = now?.frames[Math.min(at, now.frames.length) - 1];
+    if (f) {
+      this.anims.setCurrentFrame(f);
+      this.anims.forward = fwd;
+    }
+  }
+
+  /** The way it's walking; standing still (or swinging), at you. Shuffling on the spot doesn't count as walking. */
+  private turn(swing = false) {
+    if (this.sides < 2 || this.dead) return;
+    const now = this.world.now();
+    const m = this.walkMark;
+    const dx = this.x - m.x;
+    const dy = this.y - m.y;
+    if (dx * dx + dy * dy > 144) {
+      m.a = Math.atan2(dy, dx);
+      m.until = now + 320;
+      m.x = this.x;
+      m.y = this.y;
+      m.t = now;
+    } else if (now - m.t > 320) {
+      m.x = this.x;
+      m.y = this.y;
+      m.t = now;
+    }
+    const p = this.world.player;
+    if (!swing && now < m.until) this.faceAlong(m.a);
+    else if (p && (swing || Math.hypot(p.x - this.x, p.y - this.y) > 30)) this.faceAlong(Math.atan2(p.y - this.y, p.x - this.x));
   }
 
   /** Play a one-shot row (attack, hurt, special). */
   protected oneShot(row: string): boolean {
     if (!this.animKey || !this.animRows.has(row) || this.dead || this.downed) return false;
     const [, count] = ANIM_ROWS[row];
+    if (row !== "hurt") this.turn(true);
     this.play(`${this.animKey}:${row}`);
     this.animUntil = this.world.now() + (count / ANIM_RATE[row]) * 1000 + 50;
     return true;
@@ -324,6 +428,7 @@ export abstract class Boss extends Enemy {
       if (this.oneShot("hurt")) return;
     }
     if (now < this.animUntil) return;
+    this.turn();
     const b = this.body as Phaser.Physics.Arcade.Body | null;
     const moving = !!b && Math.hypot(b.velocity.x, b.velocity.y) > 25 && this.animRows.has("move");
     this.play(`${this.animKey}:${moving ? "move" : "idle"}`, true);

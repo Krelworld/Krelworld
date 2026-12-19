@@ -10,7 +10,7 @@ import { FpHand } from "./fpHand";
 import { KEY, WALLED, wallsFor, type WallPix } from "./fpWalls";
 import { FpSpecials } from "./fpSpecials";
 import { FpSword, type SwordWorld } from "./fpSword";
-import { fpFoeArt, type FoeLook } from "./fpFoes";
+import { fpFoeArt, fpSide, type FoeLook } from "./fpFoes";
 import { FpTown3d, fpPropModels } from "./fpTown3d";
 import { FpStyle } from "./fpStyle";
 import { FpHold } from "./fpHold";
@@ -2131,7 +2131,14 @@ export class FirstPerson {
       let flip = o.flipX;
       // turned away from you: its side or its back, bobbing as it goes
       let turned = false;
-      if (look && it.foe) {
+      // a boss whose sheet has it from every side (rendered from a model): the frame it's on, from the side you see
+      const sides = it.foe && !it.foe.dead ? ((it.foe as unknown as { sides?: number }).sides ?? 1) : 1;
+      const block = sides > 1 && fr ? (fr.texture.frameTotal - 1) / sides : 0;
+      if (block >= 1 && Number.isInteger(block) && it.foe) {
+        const d = fpSide(it.foe as unknown as Phaser.GameObjects.Sprite, this.px, this.py);
+        fr = sc.textures.getFrame(fr.texture.key, d * block + (Number(fr.name) % block)) ?? fr;
+        flip = false;
+      } else if (look && it.foe) {
         const side = look.side(it.foe, this.px, this.py);
         if (side >= 0) {
           turned = true;

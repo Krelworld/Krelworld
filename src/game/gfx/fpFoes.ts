@@ -55,6 +55,33 @@ export interface FoeLook {
   side(e: Phaser.GameObjects.Sprite, px: number, py: number): number;
 }
 
+/** Which of eight sides of this enemy you're looking at from (px, py): 0 its front, 2 its face to your right, 4 its back. */
+export function fpSide(e: Phaser.GameObjects.Sprite, px: number, py: number): number {
+  // which way it's facing: where it says it is, or else the way it last moved
+  let a = (e as unknown as { facing?: number }).facing;
+  if (typeof a !== "number" || !isFinite(a)) {
+    let h = heading.get(e);
+    if (!h) heading.set(e, (h = { x: e.x, y: e.y, a: Math.atan2(py - e.y, px - e.x) }));
+    const mx = e.x - h.x;
+    const my = e.y - h.y;
+    if (mx * mx + my * my > 9) {
+      h.a = Math.atan2(my, mx);
+      h.x = e.x;
+      h.y = e.y;
+    }
+    a = h.a;
+  }
+  // towards you is 0; towards your right is a quarter turn clockwise
+  const tx = px - e.x;
+  const ty = py - e.y;
+  const tl = Math.hypot(tx, ty) || 1;
+  const hx = Math.cos(a);
+  const hy = Math.sin(a);
+  const fwd = (hx * tx + hy * ty) / tl;
+  const right = (hx * ty - hy * tx) / tl;
+  return ((Math.round(Math.atan2(right, fwd) / (Math.PI / 4)) % 8) + 8) % 8;
+}
+
 export function fpFoeArt(sc: Phaser.Scene, key: string): FoeLook | null {
   const b = base(key);
   const set = SETS[b];
@@ -73,29 +100,7 @@ export function fpFoeArt(sc: Phaser.Scene, key: string): FoeLook | null {
   return {
     key: tk,
     side(e, px, py) {
-      // which way it's facing: where it says it is, or else the way it last moved
-      let a = (e as unknown as { facing?: number }).facing;
-      if (typeof a !== "number" || !isFinite(a)) {
-        let h = heading.get(e);
-        if (!h) heading.set(e, (h = { x: e.x, y: e.y, a: Math.atan2(py - e.y, px - e.x) }));
-        const mx = e.x - h.x;
-        const my = e.y - h.y;
-        if (mx * mx + my * my > 9) {
-          h.a = Math.atan2(my, mx);
-          h.x = e.x;
-          h.y = e.y;
-        }
-        a = h.a;
-      }
-      // towards you is 0; towards your right is a quarter turn clockwise
-      const tx = px - e.x;
-      const ty = py - e.y;
-      const tl = Math.hypot(tx, ty) || 1;
-      const hx = Math.cos(a);
-      const hy = Math.sin(a);
-      const fwd = (hx * tx + hy * ty) / tl;
-      const right = (hx * ty - hy * tx) / tl;
-      const d = ((Math.round(Math.atan2(right, fwd) / (Math.PI / 4)) % 8) + 8) % 8;
+      const d = fpSide(e, px, py);
       if (set.side) return (d + 7) % 8;
       return d === 0 ? -1 : d;
     },

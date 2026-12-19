@@ -3329,7 +3329,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     }
     {
       const hd = (b.texture?.customData as { hd?: number } | undefined)?.hd ?? 1;
-      this.krelTarget = b.texture ? { key: b.texture.key, frame: b.frame.name, x: b.x, y: b.y, scale: b.scaleX / hd, flip: b.flipX, name: BOSS_TEXT[b.bossId]?.name ?? "THE BOSS", id: b.bossId } : null;
+      this.krelTarget = b.texture ? { key: b.texture.key, frame: b.frontFrame, x: b.x, y: b.y, scale: b.scaleX / hd, flip: b.flipX, name: BOSS_TEXT[b.bossId]?.name ?? "THE BOSS", id: b.bossId } : null;
     }
     this.downSpr?.destroy();
     this.downSpr = null;

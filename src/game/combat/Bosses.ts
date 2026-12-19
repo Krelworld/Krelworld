@@ -327,6 +327,12 @@ export abstract class Boss extends Enemy {
     return super.setTexture(key, frame);
   }
 
+  /** The frame it's on as seen from the front, whichever side is showing (finishers are staged with it facing out). */
+  get frontFrame(): string | number {
+    const block = (this.texture.frameTotal - 1) / BOSS_SIDES;
+    return this.sides > 1 && (block === ANIM_BLOCK || block === DOWN_BLOCK) ? Number(this.frame.name) % block : this.frame.name;
+  }
+
   /** Every animation goes through here: on a sheet with eight sides, the one for the side it's showing. */
   play(key: string | Phaser.Animations.Animation | Phaser.Types.Animations.PlayAnimationConfig, ignoreIfPlaying?: boolean) {
     if (typeof key === "string" && this.side) {

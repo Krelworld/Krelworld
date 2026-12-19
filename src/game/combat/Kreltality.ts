@@ -45,6 +45,25 @@ const NAMES: Record<Finisher, string> = {
 
 const D = 2000; // above everything in the room
 
+/**
+ * Bosses with a baked break-apart (krelboom_<id>): their 3D model cut into its body parts at the joints, thrown, and
+ * left where physics put them, rendered back to sprites. 24 frames of 320x192, the body standing in the middle of the
+ * first one (feet 26 up from the bottom) at the same size as its fighting sprite.
+ */
+const BOOM = new Set(["krandall"]);
+const BOOM_W = 320;
+const BOOM_H = 192;
+const BOOM_FPS = 16;
+function boomKey(sc: Phaser.Scene, id: string | undefined): string | null {
+  if (!id || !BOOM.has(id)) return null;
+  const key = `krelboom_${id}`;
+  if (!sc.textures.exists(key) && !sc.load.isLoading()) {
+    sc.load.spritesheet(key, `art/combat/${key}.png`, { frameWidth: BOOM_W, frameHeight: BOOM_H });
+    sc.load.start();
+  }
+  return key;
+}
+
 /** Ask. Resolves true if they said yes (and the finisher has played). */
 export async function kreltality(
   sc: Phaser.Scene,
@@ -220,6 +239,8 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
   cam.zoomTo(1.6, 500);
   synth.play("boom");
   const gore = G.meta?.settings?.gore !== false;
+  // (its baked break-apart, fetched while you walk over)
+  const boom = gore && which === "explode" ? boomKey(sc, tg.id) : null;
   const calm = !!G.meta?.settings?.calmFlash;
   const flash = () => {
     if (!calm) cam.flash(120, 255, 230, 230);
@@ -603,7 +624,17 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
       synth.play("boom");
       cam.shake(500, 0.03);
       body.setVisible(false);
-      for (let cx = 0; cx < 2; cx++)
+      const baked = !!boom && sc.textures.exists(boom);
+      if (baked && boom) {
+        // every part of them, off on its own: thrown, spinning, bouncing, and lying where it landed
+        const px = H / fh;
+        const ak = `${boom}:go`;
+        if (!sc.anims.exists(ak)) sc.anims.create({ key: ak, frames: sc.anims.generateFrameNumbers(boom, { start: 1, end: sc.textures.get(boom).frameTotal - 2 }), frameRate: BOOM_FPS, repeat: 0 });
+        // (their feet in the sheet sit where the body's feet were)
+        const bits = keep(sc.add.sprite(tg.x, tg.y + (fh * 0.465 - (BOOM_H / 2 - 26)) * px, boom, 1).setScale(px).setDepth(D + 4));
+        bits.play(ak);
+      }
+      for (let cx = 0; cx < 2 && !baked; cx++)
         for (let cy = 0; cy < 2; cy++) {
           // each chunk is a quarter of them, cut from its own middle so its raw edges are drawn where it tore
           const ch = keep(sc.add.image(tg.x, tg.y, tg.key, tg.frame).setScale(tg.scale).setFlipX(tg.flip).setDepth(D + 4).setCrop((fw / 2) * cx, (fh / 2) * cy, fw / 2, fh / 2).setTint(0xffb4b4));

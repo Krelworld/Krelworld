@@ -50,16 +50,16 @@ const pools: Phaser.GameObjects.Sprite[] = [];
 
 const goreOn = () => G.meta?.settings?.gore !== false;
 
-/** Three little gashes, drawn once: dark in the middle, raw at the edges. */
+/** Three gashes, drawn once: dark in the middle, raw at the edges, and what has run down from each. */
 function woundArt(sc: Phaser.Scene) {
   if (sc.textures.exists(WOUND)) return;
-  const t = sc.textures.createCanvas(WOUND, 30, 6);
+  const t = sc.textures.createCanvas(WOUND, 36, 14);
   if (!t) return;
   const g = t.getContext();
   const rows = [
-    ["..xxxxx...", ".xXXXXXxx.", "xXDDDDDXXx", ".xXDDDXXx.", "..xxXXx...", "....x....."],
-    [".xx.......", "xXXxx.....", ".xDDXXxx..", "..xXDDDXx.", "....xxXXXx", ".......xx."],
-    ["...xxx....", "..xXXXx...", ".xXDDDXx..", "xXDDDDDXx.", ".xXXDXXx..", "..xx.x...."],
+    ["...xxxxxx...", "..xXXXXXXxx.", ".xXDDDDDDXXx", "..xXDDDDXXx.", "...xxXXXx...", "....x.X.x...", "....x.X.....", "......X.....", "......X.....", "......x.....", "............", "......x.....", "............", "............"],
+    [".xxx........", "xXXXxx......", ".xDDXXXxx...", "..xXDDDDXx..", "....xxXDDXx.", "......xXXXXx", "...x....xXx.", "...X.....X..", "...X.....X..", "...x.....x..", ".........x..", "............", ".........x..", "............"],
+    ["....xxxx....", "...xXXXXx...", "..xXDDDDXx..", ".xXDDDDDDXx.", "..xXXDDXXx..", "...xXXXXx...", "....X..X....", "....X..X....", "....x..X....", ".......X....", ".......x....", "............", ".......x....", "............"],
   ];
   const ink: Record<string, string> = { x: "#7d0f1c", X: "#b5182a", D: "#3d050c" };
   rows.forEach((r, k) =>
@@ -67,12 +67,12 @@ function woundArt(sc: Phaser.Scene) {
       [...line].forEach((c, x) => {
         if (!ink[c]) return;
         g.fillStyle = ink[c];
-        g.fillRect(k * 10 + x, y, 1, 1);
+        g.fillRect(k * 12 + x, y, 1, 1);
       }),
     ),
   );
   t.refresh();
-  for (let k = 0; k < 3; k++) t.add(k, 0, k * 10, 0, 10, 6);
+  for (let k = 0; k < 3; k++) t.add(k, 0, k * 12, 0, 12, 14);
 }
 
 /** Somewhere solid on the boss's picture near (fx, fy) (shares of the frame from its middle), in frame pixels. */
@@ -203,7 +203,7 @@ export function bossBleed(sc: Phaser.Scene, b: Hurt, hpBefore: number, o: { floo
     const wx = b.x + (spot ? spot[0] : 0) * k * (b.flipX ? -1 : 1);
     const wy = b.y + (spot ? spot[1] : -b.frame.height * 0.06) * k;
     if (spot && sc.textures.exists(WOUND)) {
-      const spr = sc.add.image(wx, wy, WOUND, n % 3).setScale(k).setDepth(b.depth + 0.5);
+      const spr = sc.add.image(wx, wy, WOUND, n % 3).setOrigin(0.5, 0.2).setScale(k).setDepth(b.depth + 0.5);
       st.gashes.push({ spr, ox: spot[0], oy: spot[1], nextDrip: now + 500 });
     }
     // it opens with a gush

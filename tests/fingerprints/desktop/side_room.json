@@ -23,7 +23,7 @@
   {
    "key": "Dungeon",
    "status": "RUNNING",
-   "count": {"top":243,"all":271,"hidden":21,"interactive":0},
+   "count": {"top":249,"all":277,"hidden":21,"interactive":0},
    "cam": {
     "x": 0,
     "y": 0,
@@ -259,6 +259,12 @@
     {"t":"Image","x":2805.39,"y":473.09,"w":14.66,"h":14.66,"s":[0.564,0.564],"d":7,"a":0.357,"tint":"#f1f5f9","flip":"x","tex":"sm:puff:__BASE"},
     {"t":"Image","x":2811.29,"y":457.76,"w":19.86,"h":19.86,"s":[0.764,0.764],"d":7,"a":0.224,"tint":"#f1f5f9","tex":"sm:puff:__BASE"},
     {"t":"Image","x":2808.9,"y":442.43,"w":25.06,"h":25.06,"s":[0.964,0.964],"d":7,"a":0.091,"tint":"#f1f5f9","flip":"x","tex":"sm:puff:__BASE"},
+    {"t":"Sprite","x":900,"y":0,"w":64,"h":44,"o":[0.5,0],"d":7.8,"tex":"side_crusher_drive:0","anim":"side_crusher_drive:turn"},
+    {"t":"Sprite","x":1044,"y":0,"w":64,"h":44,"o":[0.5,0],"d":7.8,"flip":"x","tex":"side_crusher_drive:6","anim":"side_crusher_drive:turn"},
+    {"t":"Sprite","x":2088,"y":0,"w":64,"h":44,"o":[0.5,0],"d":7.8,"tex":"side_crusher_drive:0","anim":"side_crusher_drive:turn"},
+    {"t":"Sprite","x":2232,"y":0,"w":64,"h":44,"o":[0.5,0],"d":7.8,"flip":"x","tex":"side_crusher_drive:6","anim":"side_crusher_drive:turn"},
+    {"t":"Sprite","x":3024,"y":0,"w":64,"h":44,"o":[0.5,0],"d":7.8,"tex":"side_crusher_drive:0","anim":"side_crusher_drive:turn"},
+    {"t":"Sprite","x":3168,"y":0,"w":64,"h":44,"o":[0.5,0],"d":7.8,"flip":"x","tex":"side_crusher_drive:6","anim":"side_crusher_drive:turn"},
     {"t":"Image","x":972,"y":0,"w":84,"h":30,"o":[0.5,0],"d":7.9,"tex":"sm:mount:__BASE"},
     {"t":"Image","x":2160,"y":0,"w":84,"h":30,"o":[0.5,0],"d":7.9,"tex":"sm:mount:__BASE"},
     {"t":"Image","x":3096,"y":0,"w":84,"h":30,"o":[0.5,0],"d":7.9,"tex":"sm:mount:__BASE"},
@@ -413,8 +419,8 @@
    "input": {"gameout":2,"gameover":2,"process":2},
    "textures": {}
   },
-  "textures": 2606,
-  "anims": 45
+  "textures": 2607,
+  "anims": 46
  },
  "dom": {
   "window": [1280,720],

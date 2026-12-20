@@ -79,6 +79,11 @@ class GameContext {
     sword: false,
     /** A practice run in THE KRUNCH PIT is on (null: the story). */
     pit: null as PitRun | null,
+    /**
+     * The Pit was walked into from the title screen (TitleScene), not from town: leaving it goes back to the title.
+     * `ended`: the run it was loaded from has finished the game, and stays finished however it's saved meanwhile.
+     */
+    pitFromTitle: null as { ended: boolean } | null,
   };
 
   constructor() {
@@ -96,6 +101,7 @@ class GameContext {
 
   newRun(player: PlayableId, ngPlus = 0, difficulty?: number, banter?: BanterLevel) {
     this.rt.pit = null;
+    this.rt.pitFromTitle = null;
     this._state = newGameState(player, ngPlus, this.meta, difficulty, banter);
     // (a fresh game plays the explore-before-the-dungeon trails: see settleOldTrails)
     this._state.flags.trails_v1 = true;
@@ -120,6 +126,7 @@ class GameContext {
     // from now on autosaves carry this run, and CONTINUE comes back to it
     if (slot !== "auto") this.saves.save(st, "auto");
     this.rt.pit = null;
+    this.rt.pitFromTitle = null;
     this._state = st;
     settleOldTrails(st);
     if (this._state.hp > maxHp(this._state)) this._state.hp = maxHp(this._state);
@@ -134,7 +141,11 @@ class GameContext {
     if (this._state) {
       const st = this.rt.pit ? settlePractice(this.rt.pit.snap, this._state, this.rt.pit.mode) : this._state;
       this.stamp(st);
+      // (a finished run visiting the Pit from the title is still a finished run on disk)
+      const was = st.phase;
+      if (this.rt.pitFromTitle?.ended) st.phase = "ended";
       this.saves.save(st);
+      st.phase = was;
     }
     this.saves.saveMeta(this.meta);
   }

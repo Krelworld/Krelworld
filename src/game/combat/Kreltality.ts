@@ -5,6 +5,7 @@ import { hasVfx, vfx } from "../gfx/Vfx";
 import { G } from "../G";
 import { ELEGANT, ELEGANT_NAMES, TAME_NAMES, runElegant, type Elegant, type KrelCtx } from "./KrelFinishers";
 import { krelCinema } from "./KrelCinema";
+import { HANDS, HANDS_NAMES, HANDS_PICK, runHands, type Hands } from "./KrelHands";
 import { Actor, Victim, bit, cutEdge, prop, stick, MEATY, type Bit } from "./KrelArt";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
@@ -27,12 +28,13 @@ export interface KrelTarget {
   id?: string;
 }
 
-export type Finisher = "spine" | "explode" | "halved" | "headboot" | "slit" | "flatten" | "vice" | "bellybomb" | Elegant;
+export type Finisher = "spine" | "explode" | "halved" | "headboot" | "slit" | "flatten" | "vice" | "bellybomb" | Elegant | Hands;
 const CLASSIC: Finisher[] = ["spine", "explode", "halved", "headboot", "slit", "flatten", "vice"];
 /** The random pool: the old ones and the choreographed ones (KrelFinishers.ts). */
 export const FINISHERS: Finisher[] = [...CLASSIC, ...ELEGANT];
 const NAMES: Record<Finisher, string> = {
   ...ELEGANT_NAMES,
+  ...HANDS_NAMES,
   spine: "SPINE RIP!",
   explode: "KREZZPLOSION!",
   halved: "HALVED!",
@@ -92,9 +94,11 @@ export async function kreltality(
   return flat(sc, async () => {
     const yes = await ask(sc);
     if (!yes) return false;
+    // yours to do by hand, if you like (gore on): the blaster, the blade or the boot. Or leave it to chance.
+    const own = !force && G.meta?.settings?.gore !== false ? await choose(sc) : null;
     hooks?.onStage?.();
     try {
-      await stage(sc, target, player, force ?? pick(target));
+      await stage(sc, target, player, force ?? own ?? pick(target));
     } finally {
       hooks?.onEnd?.();
     }
@@ -234,10 +238,111 @@ function ask(sc: Phaser.Scene): Promise<boolean> {
   });
 }
 
+/**
+ * HOW? Straight after KRELTALITY: leave it to chance (one of the twenty, as ever), or do it yourself, a press a blow
+ * (KrelHands.ts). Left / right (or 1-4) and K / Enter / Ⓐ, or click one; it goes to chance on its own after a few
+ * seconds. Resolves null for chance.
+ */
+function choose(sc: Phaser.Scene): Promise<Hands | null> {
+  return new Promise((resolve) => {
+    const cam = sc.cameras.main;
+    const objs: Phaser.GameObjects.GameObject[] = [];
+    const pin = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
+      (o as unknown as { setScrollFactor: (x: number, y?: number) => void }).setScrollFactor(0, 0);
+      objs.push(o);
+      return o;
+    };
+    const k = 1 / cam.zoom;
+    const cx = 480;
+    const cy = 270;
+    pin(sc.add.rectangle(cx, cy, 4000, 4000, 0x2a0000, 0.6).setDepth(D + 50).setInteractive());
+    pin(sc.add.text(cx, cy - 104 * k, "HOW?", { fontFamily: "Impact, sans-serif", fontSize: "50px", color: "#ef4444", stroke: "#000", strokeThickness: 9 }).setOrigin(0.5).setDepth(D + 51).setScale(k));
+    const opts: { id: Hands | null; top: string; sub: string }[] = [
+      { id: null, top: "SURPRISE ME", sub: "one of the twenty" },
+      ...HANDS.map((h) => ({ id: h as Hands | null, top: HANDS_PICK[h].label, sub: "by hand: a press a blow" })),
+    ];
+    const gap = 208;
+    let sel = 0;
+    const cards = opts.map((o, i) => {
+      const x = cx + (i - (opts.length - 1) / 2) * gap * k;
+      const bg = pin(sc.add.rectangle(x, cy, 192 * k, 104 * k, 0x1f2937).setStrokeStyle(3 * k, 0x000000).setDepth(D + 51).setInteractive({ useHandCursor: true }));
+      const t = pin(sc.add.text(x, cy - 14 * k, o.top, { fontFamily: "Impact, sans-serif", fontSize: "27px", color: "#ffffff", stroke: "#000", strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 52).setScale(k));
+      const s2 = pin(sc.add.text(x, cy + 22 * k, isMobile() ? o.sub : `${i + 1} · ${o.sub}`, { fontFamily: FONT, fontSize: "12px", color: "#fca5a5", fontStyle: "bold" }).setOrigin(0.5).setDepth(D + 52).setScale(k));
+      bg.on("pointerover", () => show(i));
+      bg.on("pointerdown", () => done(i));
+      return { bg, t, s2 };
+    });
+    const show = (i: number) => {
+      sel = (i + opts.length) % opts.length;
+      cards.forEach((c2, j) => c2.bg.setFillStyle(j === sel ? 0x991b1b : 0x1f2937).setStrokeStyle((j === sel ? 4 : 3) * k, j === sel ? 0xfde047 : 0x000000));
+    };
+    show(0);
+    synth.play("select");
+    const bar = pin(sc.add.rectangle(cx - 200 * k, cy + 84 * k, 400 * k, 6 * k, 0xef4444).setOrigin(0, 0.5).setDepth(D + 52));
+    sc.tweens.add({ targets: bar, scaleX: 0, duration: 6000, onComplete: () => done(0) });
+    const t0 = performance.now();
+    const kb = sc.input.keyboard;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") show(sel - 1);
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") show(sel + 1);
+      else if (["1", "2", "3", "4"].includes(e.key)) done(Number(e.key) - 1);
+      // (a moment's grace: the K that said yes can't also choose)
+      else if (["k", "K", "Enter", " "].includes(e.key) && performance.now() - t0 > 350) done(sel);
+      else if (e.key === "Escape") done(0);
+      if (["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].includes(e.key)) synth.play("tap");
+    };
+    kb?.on("keydown", onKey);
+    const gp = sc.input.gamepad;
+    const onPad = (_pad: Phaser.Input.Gamepad.Gamepad, btn: Phaser.Input.Gamepad.Button) => {
+      if (btn.index === 14) show(sel - 1);
+      else if (btn.index === 15) show(sel + 1);
+      else if (btn.index === 0 && performance.now() - t0 > 350) done(sel);
+      else if (btn.index === 1) done(0);
+    };
+    gp?.on("down", onPad);
+    // (a stick: one step a push)
+    let stickWas = 0;
+    const poll = sc.time.addEvent({ delay: 60, loop: true, callback: () => {
+      const ax = gp?.getPad(0)?.axes?.[0]?.getValue?.() ?? 0;
+      const dir = ax > 0.55 ? 1 : ax < -0.55 ? -1 : 0;
+      if (dir && dir !== stickWas) show(sel + dir);
+      stickWas = dir;
+    } });
+    let fin = false;
+    function done(i: number) {
+      if (fin) return;
+      fin = true;
+      kb?.off("keydown", onKey);
+      gp?.off("down", onPad);
+      poll.remove();
+      for (const o of objs) {
+        sc.tweens.killTweensOf(o);
+        o.destroy();
+      }
+      synth.play(opts[i].id ? "crit" : "select");
+      resolve(opts[i].id);
+    }
+  });
+}
+
 // ------------------------------------------------------------------ the show
 
 async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame: string | number; scale: number }, which: Finisher) {
+  // the HUD (bars, slots, hints) steps aside for the show, and is back after it whatever happens
+  const hud = sc.scene.isActive("UI") && sc.scene.isVisible("UI");
+  if (hud) sc.scene.setVisible(false, "UI");
+  try {
+    await show(sc, tg, pl, which);
+  } finally {
+    if (hud && sc.scene.manager.getScene("UI")) sc.scene.setVisible(true, "UI");
+  }
+}
+
+async function show(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame: string | number; scale: number }, which: Finisher) {
   const cam = sc.cameras.main;
+  /** a hands-on one (KrelHands.ts): every blow is a press, so a press is not a skip, and there's no drawn close-up */
+  const hands = (HANDS as readonly Finisher[]).includes(which);
   const wait = (ms: number) => new Promise<void>((r) => sc.time.delayedCall(ms, () => r()));
   const tw = (cfg: Phaser.Types.Tweens.TweenBuilderConfig) => new Promise<void>((r) => sc.tweens.add({ ...cfg, onComplete: () => r() }));
   const junk: Phaser.GameObjects.GameObject[] = [];
@@ -491,9 +596,11 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
     return t;
   };
   const neckY = tg.y - H * 0.5 + H * 0.3;
+  const labels: Phaser.GameObjects.Text[] = [];
   const label = (t: string) => {
     const x = keep(sc.add.text(tg.x, tg.y - H * 0.7, t, { fontFamily: "Impact, sans-serif", fontSize: "34px", color: "#fde047", stroke: "#000", strokeThickness: 7 }).setOrigin(0.5).setDepth(D + 10).setScale(0.3 / cam.zoom));
     sc.tweens.add({ targets: x, scale: 1 / cam.zoom, duration: 250, ease: "Back.out" });
+    labels.push(x);
     return x;
   };
 
@@ -548,19 +655,23 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
   // (on the stage only a deliberate press skips: a skip key, a click, a pad button; not a held movement key's repeats)
   const t0Skip = performance.now();
   const skipKey = (e: KeyboardEvent) => {
-    if (e.repeat || performance.now() - t0Skip < 450 || !["Escape", " ", "Enter", "Tab"].includes(e.key)) return;
+    if (e.repeat || performance.now() - t0Skip < 450 || !(hands ? ["Escape", "Tab"] : ["Escape", " ", "Enter", "Tab"]).includes(e.key)) return;
     skipAll();
   };
   const skipTap = () => {
-    if (performance.now() - t0Skip >= 450) skipAll();
+    if (!hands && performance.now() - t0Skip >= 450) skipAll();
+  };
+  // (a hands-on one: Ⓑ skips, every other button is a blow)
+  const skipPad = (_pad: Phaser.Input.Gamepad.Gamepad, btn: Phaser.Input.Gamepad.Button) => {
+    if (performance.now() - t0Skip >= 450 && (!hands || btn.index === 1)) skipAll();
   };
   sc.input.keyboard?.on("keydown", skipKey);
   sc.input.on("pointerdown", skipTap);
-  sc.input.gamepad?.on("down", skipTap);
+  sc.input.gamepad?.on("down", skipPad);
   const offStageSkip = () => {
     sc.input.keyboard?.off("keydown", skipKey);
     sc.input.off("pointerdown", skipTap);
-    sc.input.gamepad?.off("down", skipTap);
+    sc.input.gamepad?.off("down", skipPad);
   };
   sc.events.once("shutdown", offStageSkip);
   const strike = async () => {
@@ -575,7 +686,7 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
   };
 
   // ---- the finishers
-  if ((ELEGANT as Finisher[]).includes(which)) {
+  if ((ELEGANT as Finisher[]).includes(which) || hands) {
     // the opaque part of the frame (sprites have empty margins round them)
     const fig = { u0: 0, v0: 0, u1: 1, v1: 1 };
     try {
@@ -598,11 +709,17 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
     }
     const ctx: KrelCtx = { sc, cam, tg, body, me, act, vic, organs, ps: pl.scale, W, H, fw, fh, floor, fig, D, gore, calm, wait, tw, keep, fx: (k, x, y, s, e) => fx(k, x, y, s, e), blood, fountain, guts, bones, flash, slow, strike };
     try {
-      await runElegant(ctx, which as Elegant);
+      if (hands) {
+        // (no close-up: the stage plays straight through)
+        cut = true;
+        await runHands(ctx, which as Hands, { skipping: () => skipping, skip: skipAll });
+      } else await runElegant(ctx, which as Elegant);
     } finally {
       slow(1);
     }
   }
+  // the old ones are played close in (the choreographed ones move the camera themselves)
+  if (CLASSIC.includes(which) || which === "bellybomb") cam.zoomTo(2, 260);
   switch (which) {
     case "spine": {
       // his hand goes in at the neck… and comes out with the lot
@@ -984,6 +1101,8 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
     if (sfxWas !== null && synth.sfxGain) synth.sfxGain.gain.value = sfxWas;
     (cover as Phaser.GameObjects.Rectangle | null)?.destroy();
   }
+  // (the finisher's own name makes way for the banner)
+  for (const l of labels) if (l.active) sc.tweens.add({ targets: l, alpha: 0, duration: 160 });
   // ---- KRELTALITY (and you, celebrating: his own victory row)
   if (me.active && me.visible && me.scrollFactorX === 1) act.cheer();
   const kz = 1 / cam.zoom;

@@ -6,6 +6,7 @@ import { G } from "../G";
 import { button, FONT, title, label, panel } from "../ui/theme";
 import { synth } from "../audio/Synth";
 import { continueRun, switchTo, fadeThen } from "../Flow";
+import { beatenBosses, PIT_NAME } from "../systems/pit";
 import { formatPlaytime, slotLabel } from "../systems/saveSlots";
 import { LADS } from "../../data/characters";
 import { isMobile } from "../mobile/flag";
@@ -100,6 +101,14 @@ export class TitleScene extends Phaser.Scene {
     const items: [string, () => void, boolean?][] = [];
     if (latest && sv) items.push([`CONTINUE · ${slotLabel(latest)} · CH ${sv.chapter} · ⏱ ${formatPlaytime(sv.playtimeMs)} · DIFF ${clampDifficulty(sv.difficulty)}/${MAX_DIFFICULTY}`, () => continueRun(this, latest) || undefined]);
     if (latest) items.push(["LOAD GAME", () => this.scene.launch("Slots", { mode: "load", caller: "Title" })]);
+    // THE KRUNCH PIT straight from here, once that run has put a boss down (they're who the gauntlet sends back at you)
+    if (latest && sv && beatenBosses(sv).length)
+      items.push([`${PIT_NAME} · ENDLESS GAUNTLET`, () => {
+        const ended = sv.phase === "ended";
+        if (!G.loadRun(latest)) return;
+        G.rt.pitFromTitle = { ended };
+        fadeThen(this, 200, () => switchTo(this, "Pit", {}));
+      }]);
     // a new game takes over the AUTO slot (manual slots are never touched): say so if there's a run in it
     const auto = G.saves.load("auto");
     const fresh = (ngPlus: number) => () => {
@@ -116,8 +125,8 @@ export class TitleScene extends Phaser.Scene {
     // any KrelTV episode you've watched on any run, plus the ones that are always on (on-demand, no gifts)
     items.push(["WATCH TV", () => fadeThen(this, 200, () => switchTo(this, "TV", { fromTitle: true }))]);
     items.push(["SETTINGS", () => this.scene.launch("Menu", { mode: "settings", caller: "Title" })]);
-    const gap = items.length > 6 ? 41 : 46;
-    const menu = items.map(([t, fn], i) => button(this, W / 2, 218 + i * gap, t, fn, { w: i === 0 && latest ? 460 : 320, h: items.length > 6 ? 36 : 40, size: i === 0 && latest ? 15 : 17 }));
+    const gap = items.length > 7 ? 37 : items.length > 6 ? 41 : 46;
+    const menu = items.map(([t, fn], i) => button(this, W / 2, 218 + i * gap, t, fn, { w: i === 0 && latest ? 460 : 320, h: items.length > 7 ? 32 : items.length > 6 ? 36 : 40, size: i === 0 && latest ? 15 : items.length > 7 ? 16 : 17 }));
     // the debug menu: hidden from players. Shown on the dev server, or with ?debug on the end of the link.
     const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || new URLSearchParams(location.search).has("debug");
     if (dev) button(this, 90, 24, "🛠 DEBUG", () => switchTo(this, "DebugSkip"), { w: 140, h: 30, size: 13 });

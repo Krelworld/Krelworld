@@ -156,7 +156,7 @@ export class PitScene extends Phaser.Scene {
         run: () => void this.start("range"),
       },
       { title: "CHAT TO KEV", sub: "He'll tell you how it works. At length.", color: 0xfde68a, run: () => void this.chat() },
-      { title: "LEAVE", sub: "Back up the stairs into Krelford.", color: 0x9ca3af, run: () => this.leave() },
+      { title: "LEAVE", sub: G.rt.pitFromTitle ? "Back to the title screen." : "Back up the stairs into Krelford.", color: 0x9ca3af, run: () => this.leave() },
     ];
     this.sel = Math.min(this.sel, this.rows.length - 1);
     this.scroll = 0;
@@ -361,7 +361,9 @@ export class PitScene extends Phaser.Scene {
     synth.play("door");
     G.save();
     this.cameras.main.fadeOut(250);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => switchTo(this, "Hub", { at: PIT_ID, from: "pit" }));
+    // (walked in from the title screen: that's where the stairs go back to)
+    const title = !!G.rt.pitFromTitle;
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (title ? switchTo(this, "Title") : switchTo(this, "Hub", { at: PIT_ID, from: "pit" })));
   }
 
   /** The results card: what happened, what it paid, and Kev's take on it. */

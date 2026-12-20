@@ -2147,7 +2147,7 @@ export async function runElegant(c: KrelCtx, which: Elegant) {
       const barY = top - 34;
       await c.tw({ targets: c.me, x: lx - 34, duration: 300 });
       cam.pan(tg.x, tg.y - H * 0.1, 600, "Sine.easeInOut");
-      cam.zoomTo(1.6, 600);
+      cam.zoomTo(2.2, 600);
       // drawn (PixelLab): two laser emitter posts up out of the floor, a third along the top as the bar
       const postArt = sc.textures.exists("kp_emitter");
       const posts = [lx, rx].map((x, i) => (postArt ? img("kp_emitter", x, floor + 4, { w: 16, h: floor + 4 - barY, oy: 1, depth: D + 5, flip: i === 1 }) : null) ?? keep(sc.add.rectangle(x, floor + 4, 14, floor + 4 - barY, 0x111827).setOrigin(0.5, 1).setStrokeStyle(2, 0x374151).setDepth(D + 5)));
@@ -2165,17 +2165,34 @@ export async function runElegant(c: KrelCtx, which: Elegant) {
         const led = bitk("bomblight", x1, y1, 9, D + 6) ?? keep(sc.add.circle(x1, y1, 3, 0xef4444).setDepth(D + 6));
         sc.tweens.add({ targets: led, alpha: 0.2, yoyo: true, repeat: 2, duration: 70 });
         await c.wait(240);
-        const g = keep(sc.add.graphics().setDepth(D + 6));
+        // a proper beam: a soft red glow in layers round a white-hot core, a flare at the lens and a hot point at its tip
+        const g = keep(sc.add.graphics().setDepth(D + 6).setBlendMode(Phaser.BlendModes.ADD));
+        const core = keep(sc.add.graphics().setDepth(D + 6.1));
+        const draw = (k: number, w = 1) => {
+          const ex = x1 + (x2 - x1) * k;
+          const ey = y1 + (y2 - y1) * k;
+          g.clear();
+          for (const [th, a] of [[10, 0.12], [6.5, 0.2], [3.6, 0.42]]) g.lineStyle(th * w, 0xff2a2a, a).lineBetween(x1, y1, ex, ey);
+          g.fillStyle(0xff5050, 0.55).fillCircle(x1, y1, 4 * w).fillCircle(ex, ey, 3.4 * w);
+          core.clear().lineStyle(1.4 * w, 0xfff1f1, 1).lineBetween(x1, y1, ex, ey);
+          core.fillStyle(0xffffff, 1).fillCircle(ex, ey, 1.6 * w).fillCircle(x1, y1, 1.8 * w);
+        };
         const p = { t: 0 };
         synth.play("zap");
-        await c.tw({ targets: p, t: 1, duration: 160, onUpdate: () => {
-          const ex = x1 + (x2 - x1) * p.t;
-          const ey = y1 + (y2 - y1) * p.t;
-          g.clear().lineStyle(8, 0xef4444, 0.35).lineBetween(x1, y1, ex, ey).lineStyle(2, 0xfee2e2, 1).lineBetween(x1, y1, ex, ey);
-        } });
-        c.fx("vfx_sparks", (x1 + x2) / 2 - W * 0.3, (y1 + y2) / 2, 0.35, { add: true, tint: 0xff6060 });
-        await c.tw({ targets: g, alpha: 0, duration: 260 });
+        await c.tw({ targets: p, t: 1, duration: 200, ease: "Quad.in", onUpdate: () => draw(p.t) });
+        // it burns through: held a moment, flickering, with sparks and smoke off the cut
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const along = Math.abs(x2 - x1) > Math.abs(y2 - y1);
+        c.fx("vfx_sparks", mx - (along ? W * 0.25 : 0), my - (along ? 0 : H * 0.2), 0.4, { add: true, tint: 0xff6060 });
+        c.fx("vfx_sparks", mx + (along ? W * 0.25 : 0), my + (along ? 0 : H * 0.2), 0.36, { add: true, tint: 0xff6060, flipX: true, delay: 70 });
+        c.fx("vfx_smoke", mx, my - 3, 0.32, { depth: D + 5.5, alpha: 0.6 });
+        if (!c.calm) cam.shake(110, 0.004);
+        const fl = { t: 0 };
+        await c.tw({ targets: fl, t: 1, duration: 230, onUpdate: () => draw(1, c.calm ? 1 : 0.8 + Math.random() * 0.5) });
+        await c.tw({ targets: [g, core], alpha: 0, duration: 200 });
         g.destroy();
+        core.destroy();
         led.destroy();
       };
       await c.strike();

@@ -212,10 +212,32 @@ export class KrelCineScene extends Phaser.Scene {
       img.setCrop(0, y0, fr.realWidth, hh);
       img.setY(H / 2 - (y0 + hh / 2 - fr.realHeight / 2) * k);
       if (gore) img.setTint(0xffd0d0);
-      const edge = [-1, 1].map((s) => this.add.rectangle(W / 2, H / 2 + (s * hh * k) / 2, W, 3, gore ? 0xdc2626 : 0xfde047));
+      // the strip is cut on a slant, with a proper edge to it (a dark line, the colour, a bright core): it slides in,
+      // and the look pushes in on you while it holds
+      const tilt = -5;
+      const rad = Phaser.Math.DegToRad(tilt);
+      const col = gore ? 0xdc2626 : 0xfde047;
+      const edge = [-1, 1].flatMap((s) => {
+        const d = (s * hh * k) / 2;
+        const ex = W / 2 - Math.sin(rad) * d;
+        const ey = H / 2 + Math.cos(rad) * d;
+        return [
+          // (what's outside the strip, covered: the slant leaves a sliver of picture past a straight crop)
+          this.add.rectangle(ex - Math.sin(rad) * s * 40, ey + Math.cos(rad) * s * 40, W * 1.4, 80, 0x000000).setAngle(tilt),
+          this.add.rectangle(ex, ey, W * 1.4, 9, 0x000000).setAngle(tilt),
+          this.add.rectangle(ex, ey, W * 1.4, 5, col).setAngle(tilt),
+          this.add.rectangle(ex, ey, W * 1.4, 1.5, 0xffffff, 0.85).setAngle(tilt),
+        ];
+      });
+      // (cropped a little taller than the strip, so the slanted edges have picture under them)
+      const pad = Math.ceil((Math.abs(Math.sin(rad)) * W * 0.6) / k) + 1;
+      img.setCrop(0, Math.max(0, y0 - pad), fr.realWidth, hh + pad * 2);
+      img.setAngle(tilt);
       const strip = [img, ...edge];
       for (const o of strip) o.x -= 120;
       this.tweens.add({ targets: strip, x: "+=120", duration: 420, ease: "Cubic.out" });
+      if (!calm) this.cameras.main.zoomTo(1.07, 430, "Sine.easeOut");
+      later(440, () => this.cameras.main.setZoom(1));
       synth.play("krel_cine");
       t0 = 440;
       later(t0, () => strip.forEach((o) => o.destroy()));

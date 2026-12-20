@@ -239,11 +239,21 @@ function ask(sc: Phaser.Scene): Promise<boolean> {
   });
 }
 
-/** The tool a MANUAL one is done with: any of the three, never the one you had last time. */
+/** Which MANUAL one: they all come round before any comes again, and never the same one twice running. */
 let lastManual: Hands | null = null;
+let manualBag: Hands[] = [];
 function manual(): Hands {
-  const pool = HANDS.filter((h) => h !== lastManual);
-  lastManual = pool[Math.floor(Math.random() * pool.length)];
+  if (!manualBag.length) {
+    manualBag = [...HANDS];
+    for (let i = manualBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [manualBag[i], manualBag[j]] = [manualBag[j], manualBag[i]];
+    }
+    // (the next one out is the last in the list)
+    const n = manualBag.length - 1;
+    if (n > 0 && manualBag[n] === lastManual) [manualBag[0], manualBag[n]] = [manualBag[n], manualBag[0]];
+  }
+  lastManual = manualBag.pop() as Hands;
   return lastManual;
 }
 

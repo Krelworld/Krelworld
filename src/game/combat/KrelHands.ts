@@ -6,26 +6,37 @@ import { bit, cutEdge, prop, stick, type Bit } from "./KrelArt";
 import type { KrelCtx } from "./KrelFinishers";
 
 /**
- * The HANDS-ON Kreltalities: you choose the tool (Kreltality.ts asks: the blaster, the blade or the boot) and every
- * blow is yours. Each one is five presses: K, Space, Enter, a click, a tap, or Ⓐ on a pad. Nothing happens until you
- * press (after a few seconds it goes without you, so the show never stalls), and each press takes a piece off: the
- * victim's own sprite is cut into head, torso, arms and legs where it stands, so it's them coming apart, whoever they are.
+ * The MANUAL Kreltalities: pick MANUAL (Kreltality.ts asks) and one of these comes up at random, and every blow is
+ * yours. Each one is five presses (K, Space, Enter, a click, a tap, or Ⓐ on a pad), or a few rounds of mashing.
+ * Nothing happens until you press (after a few seconds it goes without you, so the show never stalls). The victim's
+ * own sprite is cut into head, torso, arms and legs where it stands, so it's them coming apart, whoever they are; and
+ * the ones done to a face have that boss's own face drawn through every stage of it, in a panel beside the action.
  *
  * Gore only: there is no tame version of these, so they are never offered with the gore off. They have no drawn
  * close-up either (the close-ups are one blow each; these are five), so the stage plays straight through.
  */
-export const HANDS = ["gunned", "carved", "stomped"] as const;
+export const HANDS = ["gunned", "carved", "stomped", "screwed", "megastab", "boned", "throttled", "curbed"] as const;
 export type Hands = (typeof HANDS)[number];
 export const HANDS_NAMES: Record<Hands, string> = {
   gunned: "FIRING SQUAD OF ONE!",
   carved: "CARVED UP!",
-  stomped: "CURB STOMPED!",
+  stomped: "STOMPED FLAT!",
+  screwed: "SCREWDRIVER!",
+  megastab: "MEGA STAB!",
+  boned: "BONE BREAKER!",
+  throttled: "THROTTLED!",
+  curbed: "CURB STOMP!",
 };
 /** What the chooser calls them, and the word on the press prompt. */
 export const HANDS_PICK: Record<Hands, { label: string; verb: string }> = {
   gunned: { label: "BLASTER", verb: "SHOOT" },
   carved: { label: "BLADE", verb: "SLASH" },
   stomped: { label: "BOOT", verb: "STOMP" },
+  screwed: { label: "SCREWDRIVER", verb: "STAB" },
+  megastab: { label: "KNIFE", verb: "STAB" },
+  boned: { label: "BARE HANDS", verb: "SNAP" },
+  throttled: { label: "BARE HANDS", verb: "SQUEEZE" },
+  curbed: { label: "KERB", verb: "STOMP" },
 };
 const BLOWS = 5;
 /**
@@ -48,7 +59,18 @@ const HFX: Record<string, [number, number, number, number, number, number]> = {
  * blow. Rendered from models (the blaster's is the first-person one; the blade and the boot were built for this):
  * 256 x 72 a picture, 8 of them, one above the next.
  */
-const CUT: Record<Hands, string> = { gunned: "krel_cut_gun", carved: "krel_cut_blade", stomped: "krel_cut_boot" };
+const CUT: Partial<Record<Hands, string>> = { gunned: "krel_cut_gun", carved: "krel_cut_blade", stomped: "krel_cut_boot", screwed: "krel_cut_blade", megastab: "krel_cut_blade", curbed: "krel_cut_boot" };
+/**
+ * A boss's own face through what's done to it (PixelLab, drawn from their VS portrait): eleven 128px pictures in a
+ * row, fetched when one of these starts on that boss. Anyone not listed simply has no panel.
+ */
+const MAN_FACES = new Set(["krozno", "krandall", "hoard", "cronster", "drongus1", "drongus2", "troll", "pudding_demon", "flatmate", "rival", "jam", "rik", "flirt", "lantern", "fruity", "tank", "reinhardt"]);
+/** as they were; a screwdriver in one eye, both eyes gone, the face caved in; a knife through it, the hole it left; throttled red, blue, eyes out; the jaw broken, the head in two */
+const MF = { base: 0, s1: 1, s2: 2, s3: 3, m1: 4, m2: 5, t1: 6, t2: 7, t3: 8, c1: 9, c2: 10 } as const;
+const mix = (a: number, b: number, k: number) => {
+  const ch = (sh: number) => Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
 const CUT_W = 256;
 const CUT_H = 72;
 const CUT_N = 8;
@@ -77,6 +99,8 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
   const X = (u: number) => left + u * W;
   const Y = (v: number) => top + v * H;
   const shakeK = c.calm ? 0.4 : 1;
+  const vid = T.id ?? T.key.replace(/^(bossanim_|boss_|p_|krelvic_)/, "");
+  const faceKey = MAN_FACES.has(vid) ? `krelman_${vid}` : null;
   // their drawn effects: asked for now, in by the first blow (one that isn't simply isn't drawn)
   if (!sc.load.isLoading()) {
     let any = false;
@@ -85,8 +109,13 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
       sc.load.spritesheet(key, `art/vfx/${key}.png`, { frameWidth: d[0], frameHeight: d[1] });
       any = true;
     }
-    if (!sc.textures.exists(CUT[which])) {
-      sc.load.spritesheet(CUT[which], `art/vfx/${CUT[which]}.png`, { frameWidth: CUT_W, frameHeight: CUT_H });
+    const cut = CUT[which];
+    if (cut && !sc.textures.exists(cut)) {
+      sc.load.spritesheet(cut, `art/vfx/${cut}.png`, { frameWidth: CUT_W, frameHeight: CUT_H });
+      any = true;
+    }
+    if (faceKey && which !== "gunned" && which !== "carved" && which !== "stomped" && !sc.textures.exists(faceKey)) {
+      sc.load.spritesheet(faceKey, `art/krel/man/${vid}.png`, { frameWidth: 128, frameHeight: 128 });
       any = true;
     }
     if (any) sc.load.start();
@@ -94,7 +123,7 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
   /** The strip: it slides in on a slant, the tool swings through it, and it's gone on a white frame. Nothing at all if you're skipping. */
   const cutIn = async () => {
     const key = CUT[which];
-    if (io.skipping() || !sc.textures.exists(key)) return;
+    if (!key || io.skipping() || !sc.textures.exists(key)) return;
     sc.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     const kz = 1 / cam.zoom;
     const S = 3.75;
@@ -400,6 +429,190 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
       cam.shake(180, 0.008 * shakeK);
     });
   };
+  // ------------------------------------------------------------------ for the newer ones
+  /** Turn pieces about a joint (world x, y) by `deg`, together: a forearm about its elbow, a whole top half about the waist. */
+  const hinge = (ps: Obj[], jx: number, jy: number, deg: number, ms = 110, ease = "Quad.out") => {
+    const st = ps.filter((o) => o.active).map((o) => ({ o, dx: o.x - jx, dy: o.y - jy, a: o.angle }));
+    const k = { t: 0 };
+    return c.tw({ targets: k, t: 1, duration: ms, ease, onUpdate: () => {
+      const th = Phaser.Math.DegToRad(deg * k.t);
+      const co = Math.cos(th);
+      const si = Math.sin(th);
+      for (const q of st) {
+        q.o.setPosition(jx + q.dx * co - q.dy * si, jy + q.dx * si + q.dy * co);
+        q.o.setAngle(q.a + deg * k.t);
+      }
+    } } as Phaser.Types.Tweens.TweenBuilderConfig);
+  };
+  /** A wound that stays on the piece it's in: a dark slit with a raw rim. */
+  const wound = (on: Part, x: number, y: number, w: number, h: number, angle = 0) => {
+    const e = sc.add.ellipse(x, y, w, h, 0x450a0a).setStrokeStyle(0.6, 0xdc2626).setAngle(angle).setDepth(D + 3.2);
+    return keep(stick(sc, e, on));
+  };
+  /** A word knocked out of them: SNAP!, CRACK! */
+  const pop = (word: string, x: number, y: number, col = "#ffffff") => {
+    const t = keep(sc.add.text(x, y, word, { fontFamily: "Impact, sans-serif", fontSize: "22px", color: col, stroke: "#000", strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 9).setScale(0.2 / cam.zoom).setAngle((Math.random() - 0.5) * 28));
+    sc.tweens.add({ targets: t, scale: 1 / cam.zoom, duration: 120, ease: "Back.out" });
+    sc.tweens.add({ targets: t, y: y - 10, alpha: 0, delay: 420, duration: 260, onComplete: () => t.destroy() });
+  };
+  /** A screwdriver, tip at (x, y), handle out towards you. */
+  const screwdriver = (x: number, y: number, len: number) => {
+    const box = keep(sc.add.container(x, y).setDepth(D + 3.3));
+    box.add(sc.add.rectangle(-len * 0.3, 0, len * 0.6, 1.2, 0xd1d5db).setStrokeStyle(0.4, 0x111111));
+    box.add(sc.add.rectangle(-len * 0.8, 0, len * 0.42, 3.4, 0xfacc15).setStrokeStyle(0.6, 0x111111));
+    box.add(sc.add.rectangle(-len * 0.8, 0, len * 0.42, 0.8, 0xa16207));
+    return box.setAngle(-8);
+  };
+  /**
+   * Their face, in a panel at the side, as it is after this blow (`frame`: MF). The first call slides it in; each
+   * later one knocks it. Nothing if this boss has no pictures (or they aren't in yet), or under a skip.
+   */
+  let faceBox: Phaser.GameObjects.Container | null = null;
+  let faceImg: Phaser.GameObjects.Image | null = null;
+  let faceHit: Phaser.GameObjects.Rectangle | null = null;
+  /** (things fixed to the screen still take the camera's zoom: laid out for the zoom these are played at) */
+  const FKZ = 1 / 2.7;
+  const face = (frame: number, side: 1 | -1 = 1) => {
+    if (!faceKey || !sc.textures.exists(faceKey) || io.skipping()) return;
+    if (!faceBox || !faceImg) {
+      sc.textures.get(faceKey).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      const S = 1.6;
+      const px = 128 * S;
+      const x = 480 + side * 338 * FKZ;
+      const g = sc.add.graphics();
+      g.fillStyle(0x000000, 0.5).fillRect(-px / 2 - 2, -px / 2 + 4, px + 18, px + 42);
+      g.fillStyle(0x09090b, 1).fillRect(-px / 2 - 8, -px / 2 - 8, px + 16, px + 46);
+      g.fillStyle(0x450a0a, 1).fillRect(-px / 2, -px / 2, px, px);
+      // rays behind them, out to the frame
+      g.fillStyle(0x7f1d1d, 1);
+      const edge = (a: number) => {
+        const k = px / 2 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+        return { x: Math.cos(a) * k, y: Math.sin(a) * k };
+      };
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const p0 = edge(a);
+        const p1 = edge(a + 0.2);
+        g.fillTriangle(0, 0, p0.x, p0.y, p1.x, p1.y);
+      }
+      faceImg = sc.add.image(0, 0, faceKey, frame).setScale(S);
+      faceHit = sc.add.rectangle(0, 0, px, px, 0xffffff, 0);
+      const rim = sc.add.rectangle(0, 0, px, px).setStrokeStyle(4, 0xdc2626);
+      const nm = sc.add.text(0, px / 2 + 16, T.name.toUpperCase(), { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#fca5a5" }).setOrigin(0.5);
+      if (nm.width > px) nm.setScale(px / nm.width);
+      faceBox = keep(sc.add.container(x + side * 280 * FKZ, 270 - 6 * FKZ, [g, faceImg, faceHit, rim, nm]).setScrollFactor(0).setDepth(D + 10.5).setScale(FKZ).setAngle(side * 3));
+      sc.tweens.add({ targets: faceBox, x, duration: 220, ease: "Back.out" });
+      cardBits.push(faceBox);
+      return;
+    }
+    if (String(faceImg.frame.name) === String(frame)) return;
+    faceImg.setFrame(frame);
+    if (faceHit) {
+      faceHit.setAlpha(0.85);
+      sc.tweens.add({ targets: faceHit, alpha: 0, duration: 220 });
+    }
+    faceBox.setScale(FKZ * 1.16);
+    sc.tweens.add({ targets: faceBox, scale: FKZ, duration: 170, ease: "Quad.out" });
+    sc.tweens.add({ targets: faceBox, angle: faceBox.angle + (Math.random() < 0.5 ? -4 : 4), duration: 55, yoyo: true });
+  };
+  /** (it rattles while you're at them) */
+  const faceShake = (k = 1) => {
+    if (faceImg) sc.tweens.add({ targets: faceImg, x: (Math.random() - 0.5) * 7 * k, y: (Math.random() - 0.5) * 5 * k, duration: 40, yoyo: true });
+  };
+  /**
+   * MASH: a bar to fill. Every press is a notch (`need` of them fill it); left alone it fills itself in `ms`, so the
+   * show never stalls. `step` hears how full it is, and whether that was you.
+   */
+  const mash = (verb: string, step: (v: number, yours: boolean) => void, o: { need?: number; ms?: number; last?: boolean } = {}) =>
+    new Promise<void>((res) => {
+      blow++;
+      if (io.skipping()) {
+        step(1, false);
+        return res();
+      }
+      const need = o.need ?? 9;
+      const ms = o.ms ?? 4600;
+      const kz = 1 / cam.zoom;
+      const key = isMobile() ? "TAP" : sc.input.gamepad?.total ? "K / Ⓐ" : "K";
+      const y = 270 + 196 * kz;
+      const t = sc.add.text(480, y, `[ MASH ${key} ]  ${verb}!`, { fontFamily: "Impact, sans-serif", fontSize: o.last ? "36px" : "30px", color: o.last ? "#ef4444" : "#fde047", stroke: "#000", strokeThickness: 7 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 58).setScale(kz);
+      const back = sc.add.rectangle(480, y + 32 * kz, 226 * kz, 14 * kz, 0x18181b).setStrokeStyle(2 * kz, 0x000000).setScrollFactor(0).setDepth(D + 58);
+      const bar = sc.add.rectangle(480 - 110 * kz, y + 32 * kz, 220 * kz, 8 * kz, 0xdc2626).setOrigin(0, 0.5).setScrollFactor(0).setDepth(D + 59).setScale(0.001, 1);
+      const t0 = performance.now();
+      let v = 0;
+      let last = 0;
+      let done = false;
+      const fin = () => {
+        if (done) return;
+        done = true;
+        sc.input.keyboard?.off("keydown", onKey);
+        sc.input.off("pointerdown", go);
+        sc.input.gamepad?.off("down", onPad);
+        auto.remove();
+        for (const q of [t, back, bar]) q.destroy();
+        res();
+      };
+      const set = (nv: number, yours: boolean) => {
+        if (done) return;
+        v = Math.min(1, nv);
+        bar.setScale(Math.max(0.001, v), 1);
+        step(v, yours);
+        if (v >= 1) fin();
+      };
+      const go = () => {
+        const now = performance.now();
+        if (done || now - t0 < 110 || now - last < 45) return;
+        last = now;
+        t.setScale(kz * 1.14);
+        sc.tweens.add({ targets: t, scale: kz, duration: 80 });
+        set(v + 1 / need, true);
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (!e.repeat && ["k", "K", " ", "Enter"].includes(e.key)) go();
+      };
+      const onPad = (_p: Phaser.Input.Gamepad.Gamepad, btn: Phaser.Input.Gamepad.Button) => {
+        if (btn.index !== 1) go();
+      };
+      sc.input.keyboard?.on("keydown", onKey);
+      sc.input.on("pointerdown", go);
+      sc.input.gamepad?.on("down", onPad);
+      const auto = sc.time.addEvent({ delay: 120, loop: true, callback: () => (io.skipping() ? fin() : set(v + 120 / ms, false)) });
+    });
+  /** A blade through the air and through them: the drawn cut if it's in, and what comes off it. */
+  const swipe = (x: number, y: number, len: number, upright: boolean, big = false) => {
+    synth.play("swing3", 0.9);
+    synth.play("flesh_rip", 0.9);
+    hfx("krel_slash", x, y, (len / 60) * (big ? 1.15 : 1), { angle: upright ? 0 : -72 });
+    c.blood(x, y, big ? 50 : 24, big ? 1.6 : 1.2, true);
+    punch(big ? 0.03 : 0.018);
+  };
+  /** A boot in the chest, and over they go: flat on their back along the floor, feet where they stood, head at the far end. */
+  const floorThem = async () => {
+    await c.tw({ targets: me, x: left - 18, duration: 240 });
+    void act.play("kick", { fps: 24 });
+    await c.wait(430);
+    synth.play("punch_big");
+    punch(0.02);
+    c.fx("vfx_impact", cx, Y(0.42), 1, { depth: D + 7 });
+    const b = split();
+    const all = [b.legF, b.legN, b.armF, b.torso, b.armN, b.head];
+    const st = all.map((q) => ({ q, dx: q.x - cx, dy: q.y - floor }));
+    const k = { t: 0 };
+    await c.tw({ targets: k, t: 1, duration: 360, ease: "Quad.in", onUpdate: () => {
+      const th = (Math.PI / 2) * k.t;
+      const co = Math.cos(th);
+      const si = Math.sin(th);
+      for (const q of st) {
+        q.q.setPosition(cx + q.dx * co - q.dy * si, floor + q.dx * si + q.dy * co - W * 0.5 * k.t);
+        q.q.setAngle(90 * k.t);
+      }
+    } } as Phaser.Types.Tweens.TweenBuilderConfig);
+    synth.play("bodies_land");
+    c.fx("vfx_dust", cx + H * 0.5, floor, 1.4);
+    cam.shake(200, 0.01 * shakeK);
+    return { b, hx: cx + H * (1 - NECK * 0.5), hy: floor - W * 0.5, neckX: cx + H * (1 - NECK) };
+  };
+
   // the camera comes right in: this one's about them
   cam.pan(cx - W * 0.35, top + H * 0.52, 450, "Sine.easeInOut");
   cam.zoomTo(2.7, 450);
@@ -704,6 +917,627 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
           for (const p of [b.torso, b.armN, b.armF, b.legN, b.legF]) sc.tweens.add({ targets: p, y: p.y - 2, duration: 50, yoyo: true });
         } });
       });
+      await c.wait(500);
+      break;
+    }
+
+    // ------------------------------------------------------------ the screwdriver: the eyes, the face, then the knife
+    case "screwed": {
+      await c.tw({ targets: me, x: left - 13, duration: 260 });
+      await c.wait(140);
+      const b = split();
+      const all = [b.legF, b.legN, b.armF, b.torso, b.armN, b.head];
+      const ey = Y(NECK * 0.45);
+      const eyes = [X(0.4), X(0.6)];
+      const L = W * 0.5;
+      face(MF.base);
+      /** One jab: his arm, the wet of it, their head knocked back. Resolves as it lands. */
+      const jab = async (x: number, y: number, deep = false) => {
+        void act.play("punch", { fps: deep ? 20 : 30 });
+        synth.play("swing2", 0.7);
+        await c.wait(deep ? 170 : 110);
+        synth.play("squelch");
+        synth.play("flesh_rip", 0.6);
+        c.blood(x, y, deep ? 40 : 20, deep ? 1.5 : 1.1, true);
+        c.fx("vfx_impact", x, y, 0.6, { depth: D + 7 });
+        punch(deep ? 0.028 : 0.016);
+        faceShake(2);
+        sc.tweens.add({ targets: b.head, x: b.head.x + 3, duration: 50, yoyo: true });
+      };
+      // 1: one eye, and it stays in
+      await press();
+      await jab(eyes[0], ey, true);
+      let drv: Phaser.GameObjects.Container | null = stick(sc, screwdriver(eyes[0], ey, L), b.head);
+      face(MF.s1);
+      c.organs(eyes[0], ey, 1, ["eyeball"], 0.7);
+      wound(b.head, eyes[0], ey, W * 0.1, W * 0.12);
+      await c.wait(280);
+      // 2: out, and into the other
+      await press();
+      drv?.destroy();
+      synth.play("flesh_rip", 0.7);
+      c.blood(eyes[0], ey, 26, 1.3, true);
+      await c.wait(90);
+      await jab(eyes[1], ey, true);
+      drv = stick(sc, screwdriver(eyes[1], ey, L), b.head);
+      face(MF.s2);
+      c.organs(eyes[1], ey, 2, ["eyeball2", "shred"], 0.8);
+      wound(b.head, eyes[1], ey, W * 0.1, W * 0.12);
+      await c.wait(280);
+      // 3: and again, and again, until there's no face to put it in
+      await press();
+      drv?.destroy();
+      drv = null;
+      for (let i = 0; i < 6 && !io.skipping(); i++) {
+        const x = X(0.34 + Math.random() * 0.32);
+        const y = Y(NECK * (0.3 + Math.random() * 0.5));
+        await jab(x, y);
+        wound(b.head, x, y, W * 0.09, W * 0.07, Math.random() * 180);
+        if (i % 2) headBits(x, y, 1, 0.6);
+      }
+      face(MF.s3);
+      synth.play("bonecrack");
+      b.head.setTint(0xd98a8a);
+      wound(b.head, X(0.5), Y(NECK * 0.5), W * 0.34, NECK * H * 0.5);
+      headBits(X(0.5), ey, 5, 0.9);
+      c.bones(X(0.5), ey, 2);
+      c.blood(X(0.5), ey, 50, 1.6, true);
+      punch(0.03);
+      await c.wait(320);
+      // 4: the knife, from the collar to the belt
+      await press();
+      void act.play("katana", { fps: 24 });
+      synth.play("swing2");
+      await c.wait(160);
+      swipe(cx, Y((NECK + HIP) / 2), H * 0.5, true);
+      {
+        const line = sc.add.rectangle(cx, Y((NECK + HIP) / 2), 1.6, H * (HIP - NECK) * 0.92, 0x450a0a).setStrokeStyle(0.5, 0xdc2626).setDepth(D + 3.2);
+        keep(stick(sc, line, b.torso));
+      }
+      for (let i = 0; i < 4; i++) sc.time.delayedCall(i * 90, () => c.blood(cx, Y(NECK + (HIP - NECK) * (0.15 + i * 0.25)), 10, 0.9));
+      await c.wait(300);
+      // 5: and everything that was in there comes out
+      await press(true);
+      await cutIn();
+      c.slow(0.4);
+      void act.play("rip", { fps: 16 });
+      await c.wait(230);
+      synth.play("flesh_rip");
+      synth.play("squelch");
+      synth.play("splat");
+      c.flash();
+      punch(0.04);
+      {
+        const gy = Y(0.46);
+        const cav = prop(sc, "kp_cavity", cx, gy, { w: W * 0.56, depth: D + 3.25 });
+        if (cav) keep(stick(sc, cav, b.torso));
+        for (let i = 0; i < 7; i++) c.guts(cx - 3, gy + H * 0.05, Math.PI + (i - 3) * 0.3, 70 + Math.random() * 90);
+        c.organs(cx, gy, 12, ["heart", "lungs", "liver", "kidney", "gutrope", "guts", "heart2", "meat", "shred", "gutrope", "kidney", "guts"], 1.2);
+        const pile = prop(sc, "kp_gutpile", left - W * 0.1, floor + 2, { w: W * 0.95, oy: 1, depth: D + 3.3 });
+        if (pile) {
+          keep(pile).setAlpha(0);
+          sc.tweens.add({ targets: pile, alpha: 1, duration: 260 });
+        }
+        c.blood(cx, gy, 90, 2, true);
+        c.fountain(cx, gy - H * 0.06, 1400);
+        label("GUTTED!");
+        await c.wait(560);
+        c.slow(1);
+        await overkill((n) => {
+          void act.play("rip", { fps: 30 });
+          synth.play(n % 2 ? "squelch" : "flesh_rip", 0.8);
+          punch(0.015);
+          c.guts(cx - 3, gy, Math.PI + (Math.random() - 0.5), 70 + Math.random() * 60);
+          c.organs(cx, gy, 2, ["gutrope", "guts", "liver", "meat", "shred", "kidney"], 0.9);
+          sc.tweens.add({ targets: [b.torso, b.head], x: "-=2", duration: 45, yoyo: true });
+        });
+      }
+      await keel(all);
+      await c.wait(700);
+      break;
+    }
+
+    // ------------------------------------------------------------ the knife: through the face first, then everywhere else
+    case "megastab": {
+      await c.tw({ targets: me, x: left - 13, duration: 260 });
+      await c.wait(140);
+      const b = split();
+      const all = [b.legF, b.legN, b.armF, b.torso, b.armN, b.head];
+      const fx0 = X(0.48);
+      const fy0 = Y(NECK * 0.5);
+      const holes: { x: number; y: number }[] = [];
+      face(MF.base);
+      /** One stab: in to the hilt and out the back. `stay` leaves the knife in (and hands it back). */
+      const stab = async (on: Part, x: number, y: number, o: { stay?: boolean; big?: boolean } = {}) => {
+        void act.play("punch", { fps: o.big ? 18 : 32 });
+        synth.play("swing3", 0.7);
+        await c.wait(o.big ? 180 : 90);
+        synth.play("flesh_rip", 0.9);
+        synth.play(o.big ? "squelch" : "splat", 0.8);
+        c.blood(x, y, o.big ? 46 : 18, o.big ? 1.6 : 1.1, true);
+        if (!hfx("krel_exit", x + W * 0.16, y, o.big ? 0.9 : 0.55)) c.fx("vfx_bloodspray", x + 8, y, 0.7, { depth: D + 6, angle: 90 });
+        punch(o.big ? 0.03 : 0.015);
+        faceShake(o.big ? 2.5 : 1);
+        sc.tweens.add({ targets: on, x: on.x + 2.5, duration: 40, yoyo: true });
+        wound(on, x, y, W * 0.05, W * 0.13);
+        holes.push({ x, y });
+        const kn = prop(sc, "kp_knife", x + W * 0.14, y, { w: W * 0.8, ox: 1, depth: D + 3.3 });
+        if (!kn) return null;
+        keep(kn);
+        if (o.stay) return stick(sc, kn, on);
+        sc.tweens.add({ targets: kn, x: kn.x - W * 0.55, alpha: 0, delay: 70, duration: 110, onComplete: () => kn.destroy() });
+        return null;
+      };
+      // 1: straight through the face, and left there
+      await press();
+      const kn = await stab(b.head, fx0, fy0, { stay: true, big: true });
+      face(MF.m1);
+      c.flash();
+      await c.wait(320);
+      // 2: and dragged out of it
+      await press();
+      void act.play("pull", { fps: 22 });
+      await c.wait(150);
+      synth.play("flesh_rip");
+      synth.play("squelch");
+      kn?.destroy();
+      face(MF.m2);
+      wound(b.head, fx0, fy0, W * 0.12, NECK * H * 0.72);
+      b.head.setTint(0xe3a3a3);
+      c.blood(fx0, fy0, 60, 1.8, true);
+      c.fountain(fx0, fy0, 1000);
+      headBits(fx0, fy0, 3, 0.8);
+      punch(0.026);
+      await c.wait(300);
+      // 3: the chest, three times
+      await press();
+      for (let i = 0; i < 3 && !io.skipping(); i++) await stab(b.torso, cx + (i - 1) * W * 0.1, Y(0.33 + i * 0.045));
+      await c.wait(200);
+      // 4: the gut, to the hilt, and up
+      await press();
+      await stab(b.torso, cx, Y(0.54), { big: true });
+      {
+        const hole = prop(sc, "kp_wound_belly", cx, Y(0.52), { w: W * 0.34, depth: D + 3.2 });
+        if (hole) keep(stick(sc, hole, b.torso));
+        for (let i = 0; i < 4; i++) c.guts(cx - 3, Y(0.54), Math.PI + (i - 1.5) * 0.4, 70 + Math.random() * 70);
+        c.organs(cx, Y(0.54), 5, ["gutrope", "guts", "liver", "kidney", "shred"], 0.8);
+      }
+      await c.wait(280);
+      // 5: everywhere
+      await press(true);
+      await cutIn();
+      for (let i = 0; i < 9 && !io.skipping(); i++) {
+        const on = i % 3 === 2 ? b.head : b.torso;
+        await stab(on, cx + (Math.random() - 0.5) * W * 0.36, on === b.head ? Y(NECK * (0.25 + Math.random() * 0.5)) : Y(0.32 + Math.random() * 0.28));
+        if (i % 3 === 1) c.organs(cx, Y(0.45), 1, ["shred", "meat", "finger"], 0.7);
+      }
+      c.slow(0.4);
+      // the last one down through the top of the skull
+      void act.play("punch", { fps: 13 });
+      await c.wait(240);
+      synth.play("bonecrack");
+      synth.play("squelch");
+      c.flash();
+      punch(0.04);
+      {
+        const tk = prop(sc, "kp_knife", X(0.5), Y(NECK * 0.62), { w: W * 0.8, ox: 1, depth: D + 3.3 });
+        if (tk) keep(stick(sc, tk.setAngle(90), b.head));
+      }
+      headBits(X(0.5), Y(0.04), 8, 1.1);
+      c.bones(X(0.5), Y(0.04), 2);
+      c.blood(X(0.5), Y(0.04), 80, 2, true);
+      c.fountain(X(0.5), Y(0.02), 1300);
+      label("PIN CUSHION!");
+      await c.wait(560);
+      c.slow(1);
+      await overkill(() => {
+        void stab(b.torso, cx + (Math.random() - 0.5) * W * 0.36, Y(0.32 + Math.random() * 0.28));
+        if (Math.random() < 0.5) c.organs(cx, Y(0.45), 2, ["shred", "meat", "gutrope", "guts"], 0.8);
+      });
+      // they stand there a second, leaking from all of it
+      for (let i = 0; i < 8; i++) {
+        const h = holes[Math.floor(Math.random() * holes.length)];
+        sc.time.delayedCall(i * 70, () => c.blood(h.x, h.y, 8, 0.9));
+      }
+      await c.wait(560);
+      await keel(all);
+      await c.wait(700);
+      break;
+    }
+
+    // ------------------------------------------------------------ bare hands: every big bone they've got
+    case "boned": {
+      await c.tw({ targets: me, x: left - 12, duration: 260 });
+      await c.wait(140);
+      c.vic.release();
+      sc.tweens.killTweensOf(body);
+      body.setVisible(false);
+      // arms cut at the elbow, legs at the knee, the trunk at the waist: everything that can be bent the wrong way
+      const ELB = NECK + (HIP - NECK) * 0.52;
+      const WST = NECK + (HIP - NECK) * 0.55;
+      const KNEE = HIP + (1 - HIP) * 0.5;
+      const q = {
+        shinF: part(0.5, KNEE, 1, 1, D + 2.88),
+        thighF: part(0.5, HIP, 1, KNEE, D + 2.9),
+        shinN: part(0, KNEE, 0.5, 1, D + 2.88),
+        thighN: part(0, HIP, 0.5, KNEE, D + 2.9),
+        foreF: part(1 - ARM, ELB, 1, HIP, D + 2.94),
+        upF: part(1 - ARM, NECK, 1, ELB, D + 2.95),
+        belly: part(ARM, WST, 1 - ARM, HIP, D + 2.99),
+        chest: part(ARM, NECK, 1 - ARM, WST, D + 3),
+        foreN: part(0, ELB, ARM, HIP, D + 3.04),
+        upN: part(0, NECK, ARM, ELB, D + 3.05),
+        head: part(0, 0, 1, NECK, D + 3.1),
+      };
+      const everything = Object.values(q);
+      const WORDS = ["SNAP!", "CRACK!", "CRUNCH!", "POP!"];
+      let nSnap = 0;
+      /** A bone going: the noise, the word, the end of it coming through the skin. */
+      const snap = (on: Part, x: number, y: number, big = false) => {
+        synth.play("bonecrack");
+        if (big) synth.play("punch_big", 0.8);
+        c.fx("vfx_impact", x, y, big ? 1 : 0.7, { depth: D + 7 });
+        c.blood(x, y, big ? 26 : 12, big ? 1.3 : 0.9);
+        c.bones(x, y, big ? 3 : 1);
+        punch(big ? 0.032 : 0.02);
+        pop(WORDS[nSnap++ % WORDS.length], x + (Math.random() - 0.5) * W * 0.3, y - H * 0.1);
+        const sh = bitk("bonebroken", x, y, Math.max(7, W * 0.2), D + 3.15);
+        if (sh) stick(sc, sh.setAngle(Math.random() * 360), on);
+        faceShake(big ? 3 : 2);
+        for (const o of [q.head, q.chest]) sc.tweens.add({ targets: o, x: "+=2", duration: 40, yoyo: true });
+      };
+      /** (it hangs there and swings) */
+      const dangle = (o: Part, jx: number, jy: number) => void hinge([o], jx, jy, 16, 160, "Sine.inOut").then(() => hinge([o], jx, jy, -16, 200, "Sine.inOut"));
+      face(MF.base);
+      // 1: the near arm, at the elbow, the way it doesn't go
+      await press();
+      void act.play("pull", { fps: 26 });
+      await c.wait(170);
+      {
+        const jx = X(ARM * 0.5);
+        const jy = Y(ELB);
+        await hinge([q.foreN], jx, jy, 150, 80);
+        snap(q.foreN, jx, jy);
+        dangle(q.foreN, jx, jy);
+      }
+      await c.wait(300);
+      // 2: the far one: out of the shoulder, then the elbow
+      await press();
+      void act.play("rip", { fps: 26 });
+      await c.wait(170);
+      {
+        const sx = X(1 - ARM * 0.5);
+        const sy = Y(NECK + 0.03);
+        await hinge([q.upF, q.foreF], sx, sy, -70, 80);
+        snap(q.upF, sx, sy);
+        await c.wait(140);
+        // (where its elbow is now)
+        const th = Phaser.Math.DegToRad(-70);
+        const dy = Y(ELB) - sy;
+        const ex = sx - dy * Math.sin(th);
+        const ey = sy + dy * Math.cos(th);
+        await hinge([q.foreF], ex, ey, -120, 80);
+        snap(q.foreF, ex, ey);
+        dangle(q.foreF, ex, ey);
+      }
+      await c.wait(300);
+      // 3: both knees, and down they go on what's left of them
+      await press();
+      void act.play("kick", { fps: 26 });
+      await c.wait(230);
+      const drop = H * (1 - KNEE) * 0.9;
+      {
+        await hinge([q.shinN], X(0.25), Y(KNEE), -80, 70);
+        snap(q.shinN, X(0.25), Y(KNEE));
+        await c.wait(150);
+        void act.play("kick", { fps: 30 });
+        await c.wait(170);
+        await hinge([q.shinF], X(0.75), Y(KNEE), 85, 70);
+        snap(q.shinF, X(0.75), Y(KNEE), true);
+        const up = everything.filter((o) => o !== q.shinN && o !== q.shinF);
+        for (const o of up) sc.tweens.add({ targets: o, y: o.y + drop, duration: 240, ease: "Bounce.out" });
+        // the shins end up flat on the floor, pointing wherever
+        sc.tweens.add({ targets: q.shinN, y: floor - W * 0.1, x: q.shinN.x - W * 0.1, angle: -92, duration: 200, ease: "Quad.in" });
+        sc.tweens.add({ targets: q.shinF, y: floor - W * 0.1, x: q.shinF.x + W * 0.1, angle: 96, duration: 200, ease: "Quad.in" });
+        await c.wait(280);
+        synth.play("bodies_land", 0.6);
+      }
+      await c.wait(240);
+      // 4: the back: folded over the wrong way at the waist
+      await press();
+      void act.play("rip", { fps: 20 });
+      await c.wait(230);
+      {
+        const wx = cx;
+        const wy = Y(WST) + drop;
+        const top3 = [q.chest, q.upN, q.foreN, q.upF, q.foreF, q.head];
+        await hinge(top3, wx, wy, 112, 110, "Quad.in");
+        snap(q.belly, wx, wy, true);
+        c.organs(wx, wy, 3, ["vertebra", "bonebroken", "vertebra"], 0.8);
+        pop("CRRRACK!", wx, wy - H * 0.2, "#fde047");
+        // 5: and the neck, all the way round
+        await c.wait(420);
+        await press(true);
+        c.slow(0.4);
+        void act.play("rip", { fps: 16 });
+        await c.wait(220);
+        face(MF.c1);
+        // (the neck is the middle of the head's bottom edge, wherever the head has got to)
+        const hh = (NECK * H) / 2;
+        const neck = () => {
+          const a = Phaser.Math.DegToRad(q.head.angle);
+          return { x: q.head.x - Math.sin(a) * hh, y: q.head.y + Math.cos(a) * hh };
+        };
+        for (let i = 0; i < 3; i++) {
+          q.head.setFlipX(!q.head.flipX);
+          synth.play("bonecrack", 0.8);
+          await c.wait(70);
+        }
+        const n0 = neck();
+        await hinge([q.head], n0.x, n0.y, 170, 100);
+        snap(q.head, n0.x, n0.y, true);
+        c.flash();
+        c.blood(n0.x, n0.y, 40, 1.4, true);
+        label("WARPED!");
+        await c.wait(620);
+        c.slow(1);
+        // what's left folds up into a heap
+        const heapX = cx + W * 0.25;
+        for (const o of everything) {
+          sc.tweens.add({ targets: o, x: heapX + (Math.random() - 0.5) * W * 0.9, y: floor - W * (0.08 + Math.random() * 0.22), angle: o.angle + (Math.random() - 0.5) * 160, duration: 380, ease: "Quad.in" });
+        }
+        await c.wait(400);
+        synth.play("bodies_land");
+        c.fx("vfx_dust", heapX, floor, 1.3);
+        cam.shake(180, 0.008 * shakeK);
+        await overkill((n) => {
+          void act.play("stomp", { fps: 30 });
+          synth.play("bonecrack", 0.9);
+          synth.play("punch_big", 0.6);
+          punch(0.018);
+          c.bones(heapX + (Math.random() - 0.5) * W * 0.6, floor - 5, 2);
+          c.blood(heapX, floor - 4, 12, 1);
+          pop(WORDS[n % WORDS.length], heapX + (Math.random() - 0.5) * W * 0.8, floor - H * 0.3);
+          for (const o of everything) sc.tweens.add({ targets: o, y: "-=2", angle: `+=${(Math.random() - 0.5) * 30}`, duration: 55, yoyo: true });
+        });
+      }
+      await c.wait(700);
+      break;
+    }
+
+    // ------------------------------------------------------------ bare hands again: round the throat, and don't let go
+    case "throttled": {
+      await c.tw({ targets: me, x: left - 5, duration: 260 });
+      // (his arm straight out, and held there)
+      void act.play("pull", { frames: [0, 3], hold: true });
+      await c.wait(220);
+      const b = split();
+      const all = [b.legF, b.legN, b.armF, b.torso, b.armN, b.head];
+      face(MF.base);
+      // up off their heels by the neck
+      for (const o of all) sc.tweens.add({ targets: o, y: o.y - H * 0.05, duration: 200, ease: "Quad.out" });
+      await c.wait(220);
+      const ey = Y(NECK * 0.45) - H * 0.05;
+      const hs = b.head.scaleX;
+      /** how it looks to be on the end of it: everything rattles, the legs go */
+      const judder = (k: number) => {
+        for (const o of [b.torso, b.head, b.armN, b.armF]) sc.tweens.add({ targets: o, x: o.x + (Math.random() < 0.5 ? -1 : 1) * (1 + k), duration: 40, yoyo: true });
+        for (const [o, s] of [[b.legN, -1], [b.legF, 1]] as [Part, number][]) sc.tweens.add({ targets: o, angle: s * (8 + Math.random() * 16) * (0.5 + k), duration: 80, yoyo: true });
+        faceShake(1 + k * 2);
+      };
+      // (something with no neck to speak of goes that colour all over)
+      const flushed = W > H * 0.8 ? [b.head, b.torso, b.armN, b.armF] : [b.head];
+      const grip = (v: number, yours: boolean, from: number, to: number) => {
+        for (const o of flushed) o.setTint(mix(from, to, v));
+        if (!yours) return;
+        judder(v);
+        synth.play("gurgle", 0.35 + v * 0.3);
+        sc.tweens.add({ targets: me, x: me.x + 1.5, duration: 40, yoyo: true });
+      };
+      // 1: red
+      await mash("SQUEEZE", (v, yours) => grip(v, yours, 0xffffff, 0xff6b6b));
+      face(MF.t1);
+      punch(0.016);
+      await c.wait(260);
+      // 2: blue. The arms stop fighting.
+      await mash("HARDER", (v, yours) => {
+        grip(v, yours, 0xff6b6b, 0x7c8cff);
+        b.armN.setAngle(-14 * v);
+        b.armF.setAngle(14 * v);
+      });
+      face(MF.t2);
+      punch(0.016);
+      await c.wait(260);
+      // 3: and then something has to give
+      await mash("FINISH THEM", (v, yours) => {
+        grip(v, yours, 0x7c8cff, 0x9a5cf0);
+        b.head.setScale(hs * (1 + v * 0.14), Math.abs(b.head.scaleY));
+      }, { need: 11, last: true });
+      c.slow(0.4);
+      c.flash();
+      face(MF.t3);
+      synth.play("pop");
+      synth.play("splat");
+      synth.play("squelch", 0.8);
+      punch(0.04);
+      for (const [x, vx] of [[X(0.4), -150], [X(0.6), -70]] as [number, number][]) {
+        const eye = bitk("eyeball", x, ey, Math.max(7, W * 0.17), D + 5);
+        if (eye) toss(eye, vx - Math.random() * 40, -230 - Math.random() * 60, floor - 3, 500, lands(eye));
+        wound(b.head, x, ey, W * 0.1, W * 0.11);
+        c.blood(x, ey, 30, 1.5, true);
+        c.fountain(x, ey, 900);
+      }
+      label("POP!");
+      await c.wait(620);
+      c.slow(1);
+      let burst = false;
+      await overkill((n) => {
+        judder(1);
+        synth.play("squelch", 0.8);
+        punch(0.015);
+        c.blood(X(0.5), ey, 20, 1.4, true);
+        if (n < 6 || burst) return;
+        // keep at it long enough and the whole head goes
+        burst = true;
+        b.head.setVisible(false);
+        synth.play("splat");
+        c.flash();
+        c.fx("vfx_gore", X(0.5), ey, 1.3, { depth: D + 7 });
+        hfx("krel_headpop", X(0.5), ey, 1.7, { depth: D + 7.1 });
+        headBits(X(0.5), ey, 9, 1.1);
+        c.blood(X(0.5), ey, 80, 2, true);
+        const stp = prop(sc, "kp_neckstump", X(0.5), Y(NECK) - H * 0.05, { w: W * 0.4, oy: 0.28, depth: D + 3.15 });
+        if (stp) keep(stick(sc, stp, b.torso));
+        c.fountain(X(0.5), Y(NECK) - H * 0.05, 1300);
+      }, 2600, 8);
+      // and let go
+      act.idle();
+      for (const o of all) sc.tweens.add({ targets: o, y: o.y + H * 0.05, duration: 120, ease: "Quad.in" });
+      await c.wait(140);
+      await keel(all);
+      await c.wait(700);
+      break;
+    }
+
+    // ------------------------------------------------------------ the kerb: teeth on the edge of it, and the boot
+    case "curbed": {
+      const { b, hx, hy, neckX } = await floorThem();
+      face(MF.base, -1);
+      cam.pan(hx - W * 0.5, floor - H * 0.3, 360, "Sine.easeInOut");
+      act.walk();
+      await c.tw({ targets: me, x: hx - 4, y: floor - 30 - W * 0.2, duration: 420 });
+      act.idle();
+      me.setDepth(D + 4);
+      const meY = me.y;
+      // 1: the kerb goes down, and their teeth go on the edge of it
+      await press();
+      // (a kerb the size of a head, however wide the rest of them is)
+      const bw = Math.min(W * 0.95, H * 0.4);
+      const bh = bw * 0.6;
+      const blk = prop(sc, "kp_block", hx + W * 0.12, floor - 40, { w: bw, h: bh, oy: 1, depth: D + 2.8 }) ?? sc.add.rectangle(hx + W * 0.12, floor - 40, bw, bh, 0x9ca3af).setOrigin(0.5, 1).setStrokeStyle(1, 0x111111).setDepth(D + 2.8);
+      keep(blk);
+      // (the head comes up off the floor as it lands, and is set down on it)
+      const lift = bh * 0.62;
+      void act.play("slam", { fps: 22 });
+      sc.tweens.add({ targets: b.head, y: hy - lift - 6, angle: 74, duration: 150, ease: "Quad.out" });
+      await c.tw({ targets: blk, y: floor + 1, duration: 170, ease: "Quad.in" });
+      synth.play("smash", 0.7);
+      c.fx("vfx_dust", hx, floor, 1);
+      cam.shake(120, 0.006 * shakeK);
+      await c.tw({ targets: b.head, y: hy - lift, angle: 80, duration: 110, ease: "Bounce.out" });
+      synth.play("tap");
+      pop("BITE DOWN.", hx, hy - lift - H * 0.22, "#fde047");
+      const headY = hy - lift;
+      await c.wait(320);
+      const squash = (k: number) => {
+        b.head.setScale(T.scale * k, T.scale * (1 + (1 - k) * 0.4));
+        b.head.y = headY + (W * (1 - k)) / 2;
+      };
+      const teeth = (n: number) => {
+        for (let i = 0; i < n; i++) {
+          const t = bitk("tooth", hx + W * 0.2, headY + W * 0.2, Math.max(4, W * 0.08), D + 5);
+          if (t) toss(t, 60 + Math.random() * 200, -120 - Math.random() * 220, floor - 2, 300 + Math.random() * 600);
+        }
+      };
+      const stomp = async (n: number, lastOne = false) => {
+        void act.play("stomp", { fps: lastOne ? 18 : 26 });
+        await c.tw({ targets: me, y: meY - lift - (lastOne ? 34 : 20), duration: lastOne ? 170 : 100, ease: "Quad.out" });
+        await c.tw({ targets: me, y: meY - lift * 0.5, duration: lastOne ? 90 : 70, ease: "Quad.in" });
+        synth.play("punch_big");
+        synth.play("bonecrack", 0.9);
+        synth.play(n % 2 ? "squelch" : "splat");
+        punch(lastOne ? 0.04 : 0.024 + n * 0.003);
+        faceShake(3);
+        c.fx("vfx_impact", hx, headY, 0.9 + n * 0.1, { depth: D + 7 });
+        hfx("krel_stomp", hx, floor - 1, 0.9 + n * 0.14, { depth: D + 6.9 });
+        c.blood(hx + W * 0.2, headY + W * 0.2, 20 + n * 10, 1 + n * 0.2);
+        for (const o of [b.legN, b.legF]) sc.tweens.add({ targets: o, angle: 90 - 12 - n * 2, y: o.y - 3, duration: 70, yoyo: true });
+        for (const o of [b.torso, b.armN, b.armF]) sc.tweens.add({ targets: o, y: o.y - 2, duration: 60, yoyo: true });
+      };
+      // 2: the teeth
+      await press();
+      await stomp(0);
+      teeth(8);
+      face(MF.c1, -1);
+      squash(0.9);
+      pop("CRUNCH!", hx + W * 0.3, headY - H * 0.16);
+      await c.wait(200);
+      // 3: the jaw
+      await press();
+      await stomp(1);
+      teeth(5);
+      squash(0.8);
+      {
+        const jaw = bitk("jaw", hx + W * 0.2, headY + W * 0.25, Math.max(8, W * 0.3), D + 5);
+        if (jaw) toss(jaw, 110, -200, floor - 3, 420, lands(jaw));
+        wound(b.head, hx, headY + W * 0.22, W * 0.3, W * 0.14, 80);
+        pop("CRACK!", hx + W * 0.3, headY - H * 0.16);
+      }
+      await c.wait(200);
+      // 4: the skull starts to go
+      await press();
+      await stomp(2);
+      squash(0.68);
+      b.head.setTint(0xd98a8a);
+      {
+        const crack = sc.add.rectangle(hx, headY, W * 0.5, 1.4, 0x450a0a).setStrokeStyle(0.5, 0xdc2626).setDepth(D + 3.2);
+        keep(stick(sc, crack, b.head));
+        headBits(hx, headY, 3, 0.7);
+        c.bones(hx, headY, 2);
+        // (and the kerb's wet now)
+        const wet = sc.add.ellipse(hx + W * 0.12, floor - bh + 2, bw * 0.8, 4, 0x7f1d1d, 0.9).setDepth(D + 2.85);
+        keep(wet);
+      }
+      await c.wait(200);
+      // 5: and it comes apart down the middle
+      await press(true);
+      await cutIn();
+      c.slow(0.4);
+      await stomp(4, true);
+      c.flash();
+      face(MF.c2, -1);
+      {
+        // the head, in its two halves, lying where it lay: the crown and the jaw
+        const hh = NECK * H;
+        const halves: Part[] = [];
+        for (const [v0, v1, d] of [[0, NECK / 2, -hh / 4], [NECK / 2, NECK, hh / 4]] as [number, number, number][]) {
+          const a = Phaser.Math.DegToRad(b.head.angle);
+          const pc = part(0, v0, 1, v1, D + 3.1).setPosition(b.head.x - Math.sin(a) * d, b.head.y + Math.cos(a) * d).setAngle(b.head.angle).setTint(0xd98a8a);
+          halves.push(pc);
+        }
+        b.head.setVisible(false);
+        const [crown, jawHalf] = halves;
+        toss(crown, 150, -260, floor - hh * 0.25, 420, lands(crown));
+        toss(jawHalf, -30, -150, floor - hh * 0.25, -260, lands(jawHalf));
+        const e1 = cutEdge(sc, crown, crown.x, crown.y, W * 0.4, { angle: b.head.angle + 180, depth: D + 3.2 });
+        if (e1) keep(e1);
+        const mush = prop(sc, "kp_splat_mush", hx + W * 0.1, floor - bh + 4, { w: W * 1.3, oy: 0.8, depth: D + 2.86 });
+        if (mush) keep(mush);
+        c.fx("vfx_gore", hx, headY, 1.4, { depth: D + 7 });
+        hfx("krel_headpop", hx, headY, 1.8, { depth: D + 7.1 });
+        headBits(hx, headY, 10, 1.3);
+        teeth(6);
+        c.bones(hx, headY, 4);
+        c.blood(hx, headY, 90, 2, true);
+        const nk = prop(sc, "kp_neckstump", neckX, hy, { w: W * 0.4, oy: 0.28, depth: D + 3.15 });
+        if (nk) keep(nk).setAngle(90);
+        c.fountain(neckX + 4, hy, 1500);
+        label("SPLIT!");
+        await c.wait(580);
+        c.slow(1);
+        await overkill((n) => {
+          void act.play("stomp", { fps: 30 });
+          sc.tweens.add({ targets: me, y: me.y - 14, duration: 70, yoyo: true, ease: "Quad.out", onComplete: () => {
+            synth.play("punch_big", 0.8);
+            synth.play(n % 2 ? "squelch" : "splat");
+            punch(0.02);
+            hfx("krel_stomp", hx, floor - 1, 1.2, { depth: D + 6.9 });
+            c.blood(hx, floor - bh, 26, 1.3);
+            c.organs(hx, floor - bh, 2, ["shred", "meat", "tooth", "bonebroken", "brain"], 0.7);
+            for (const o of [b.torso, b.armN, b.armF, b.legN, b.legF]) sc.tweens.add({ targets: o, y: o.y - 2, duration: 50, yoyo: true });
+          } });
+        });
+      }
       await c.wait(500);
       break;
     }

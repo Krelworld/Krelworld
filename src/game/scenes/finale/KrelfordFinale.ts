@@ -19,6 +19,7 @@ import { bottleKey, finaleReady, headroom, logsKey, ssjSwap, syringeKey, youCutK
 import * as Juice from "../../gfx/Juice";
 import { KiMode } from "./KiMode";
 import { isMobile } from "../../mobile/flag";
+import { restZoom, setRestZoom } from "../../gfx/restZoom";
 
 /**
  * THE CONCEPT OF PAEDOPHILIA, the fight (DungeonScene, dungeon "krelford_finale"). A big top-down arena that is
@@ -176,6 +177,8 @@ export class KrelfordFinale {
     h.player.spr.setPosition(W / 2, 1180);
     // pulled back a bit: it's enormous (a phone stays at 1: zoomed out, everything on its small screen is too small)
     h.cameras.main.setZoom(isMobile() ? 1 : 0.8);
+    // (and that is where every shot and special in this fight comes back to)
+    setRestZoom(sc, isMobile() ? 1 : 0.8);
     if (cp === "ssj") {
       // back in, already changed
       this.heals = 3;
@@ -750,7 +753,8 @@ export class KrelfordFinale {
         if (this.gone) return;
         sc.scene.resume();
         sc.scene.setVisible(true, "UI");
-        cam.zoomTo(isMobile() ? 1 : 0.8, 10);
+        cam.zoomEffect.reset();
+        cam.setZoom(restZoom(sc));
         cam.startFollow(h.player.spr, true, 0.12, 0.12);
         h.busy = false;
         G.s.flags.finale_brawl = 2;
@@ -778,7 +782,7 @@ export class KrelfordFinale {
     for (const e of [...h.enemies]) if (!e.dead && !e.isBoss) h.damageEnemy(e, 99999, { noWonk: true, label: "" });
     const finalFact = FB.conceptHealFact();
     const cam0 = h.cameras.main;
-    const z0 = cam0.zoom;
+    const z0 = restZoom(sc);
     h.busy = true;
     cam0.stopFollow();
     cam0.pan(b.x, b.y + 40, 500, "Sine.easeInOut", true);
@@ -955,7 +959,7 @@ export class KrelfordFinale {
     const cam = h.cameras.main;
     h.busy = true;
     const close = Juice.letterbox(h.sc, 54, 500);
-    const z0 = cam.zoom;
+    const z0 = restZoom(h.sc);
     cam.stopFollow();
     cam.pan(b.x, b.y + 40, 1300, "Sine.easeInOut", true);
     cam.zoomTo(1.05, 1500, "Sine.easeInOut", true);
@@ -994,7 +998,8 @@ export class KrelfordFinale {
     const h = this.h;
     const b = this.boss;
     const cam = h.cameras.main;
-    const z0 = cam.zoom;
+    // (the fight's resting zoom, not "wherever the camera is": a fart or a transformation may have it pushed in right now)
+    const z0 = restZoom(h.sc);
     // the camera's off you: the fight holds still meanwhile (nothing in the air, nothing can hit you)
     const wasBusy = h.busy;
     h.busy = true;

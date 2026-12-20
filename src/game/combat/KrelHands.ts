@@ -4,6 +4,7 @@ import { hasVfx } from "../gfx/Vfx";
 import { isMobile } from "../mobile/flag";
 import { bit, cutEdge, prop, stick, type Bit } from "./KrelArt";
 import type { KrelCtx } from "./KrelFinishers";
+import { kickZoom } from "../gfx/restZoom";
 
 /**
  * The HANDS-ON Kreltalities: you choose the tool (Kreltality.ts asks: the blaster, the blade or the boot) and every
@@ -322,8 +323,7 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
   const punch = (k = 0.02, ms = 170) => {
     cam.shake(ms, k * shakeK);
     if (c.calm) return;
-    const z = cam.zoom;
-    sc.tweens.add({ targets: cam, zoom: z * 1.05, duration: 55, yoyo: true, ease: "Quad.out" });
+    kickZoom(sc, 1.05, 55);
   };
 
   /**

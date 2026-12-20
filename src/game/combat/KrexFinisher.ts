@@ -6,6 +6,7 @@ import { G } from "../G";
 import { Actor } from "./KrelArt";
 import type { Line } from "../../data/types";
 import { dir, say } from "../../content/dsl";
+import { restZoom } from "../gfx/restZoom";
 
 /**
  * METAL GEAR KREX's own Kreltality. He's forty tonnes of nuclear walking tank, and you take him apart with your hands:
@@ -443,7 +444,7 @@ export async function krexKreltality(
     sc.tweens.killTweensOf(o);
     o.destroy();
   }
-  cam.zoomTo(1, 400);
+  cam.zoomTo(restZoom(sc), 400, "Linear", true);
   await wait(400);
 }
 

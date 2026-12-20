@@ -9,6 +9,7 @@ import { HANDS, HANDS_NAMES, runHands, type Hands } from "./KrelHands";
 import { Actor, Victim, bit, cutEdge, prop, stick, MEATY, type Bit } from "./KrelArt";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
+import { restZoom } from "../gfx/restZoom";
 
 /**
  * KRELTALITY. After a boss goes down: "FUCKING KILL THEM!!" — press it (or don't) for an over-the-top,
@@ -345,6 +346,12 @@ async function stage(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame:
     await show(sc, tg, pl, which);
   } finally {
     if (hud && sc.scene.manager.getScene("UI")) sc.scene.setVisible(true, "UI");
+    // the camera is back at rest whatever happened in the show (a finisher that fell over must not leave it pushed in)
+    if (sc.sys.isActive()) {
+      const cam = sc.cameras.main;
+      cam.zoomEffect.reset();
+      cam.setZoom(restZoom(sc)).setRotation(0);
+    }
   }
 }
 
@@ -1143,6 +1150,7 @@ async function show(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame: 
     sc.tweens.killTweensOf(o);
     o.destroy();
   }
-  cam.zoomTo(1, 400);
+  // (forced: a push-in still running, e.g. after a skip, must not swallow the way back out)
+  cam.zoomTo(restZoom(sc), 400, "Linear", true);
   await wait(400);
 }

@@ -18,6 +18,7 @@ import { can3d } from "../../gfx/Pseudo3D";
 import { sanctumSwing, towerShot } from "./citadel3d";
 import { dressFoyer, foyerArt, isFoyer } from "./foyer";
 import { padLayer } from "../../systems/padNav";
+import { restZoom } from "../../gfx/restZoom";
 
 /**
  * DA DRONGUS DUNGEON (Chapter 7): the gothic-cyber look (stone, stained glass, server racks, cables, red and purple
@@ -873,8 +874,8 @@ export class Citadel {
     Juice.subDrop(1, 1.4);
     cam.flash(250, 255, 255, 255);
     cam.shake(900, 0.02);
-    const z0 = cam.zoom;
-    sc.tweens.addCounter({ from: z0, to: 1.6, duration: 260, ease: "Cubic.out", onUpdate: (t) => cam.setZoom(t.getValue() ?? 1) });
+    const z0 = restZoom(sc);
+    sc.tweens.addCounter({ from: cam.zoom, to: 1.6, duration: 260, ease: "Cubic.out", onUpdate: (t) => cam.setZoom(t.getValue() ?? 1) });
     cam.pan(p.x, p.y - 20, 260, "Cubic.easeOut");
     // speed lines, redrawn every few frames so they crackle
     const lines = sc.add.graphics().setScrollFactor(0).setDepth(1980);

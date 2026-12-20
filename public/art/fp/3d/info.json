@@ -446,5 +446,15 @@
 "keys": [
 "p_wonking"
 ]
+},
+"DEC_CITADEL_0": {
+"w": 1.0939,
+"h": 1.8899,
+"d": 0.5685,
+"tris": 1483,
+"kb": 76,
+"keys": [
+"dec_citadel_0"
+]
 }
 }

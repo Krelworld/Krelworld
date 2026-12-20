@@ -119,6 +119,12 @@ const SHAKE = () => G.meta.settings.shake;
  *  slow-mo killing blow. (Kept to these so the earlier chapters play exactly as before.) */
 /** Bosses that stage their own phase breaks (epic-phase events) instead of the generic half-health pulse. */
 const OWN_PHASE_BREAKS = new Set(["drongus1", "drongus2"]);
+/**
+ * Enemies whose bits are their real body parts (art/gore/parts/<picture>.png, rendered from their models: head, torso,
+ * arms, legs, a frame each, each where it sits on the body). Fetched when the first of them walks in with the gore on.
+ */
+const BODY_PARTS = new Set(["en_dinner_lady", "en_supply_teacher", "en_crobley_guard", "en_jobcentre", "en_crobage", "en_loved_up", "en_bone_lobber", "en_hijacker", "en_klerble_goon", "en_nonce_fat", "en_nonce_tall"]);
+const partsBase = (key: string) => key.replace(/_(walk|atk|hurt|hit|die|idle)$/, "");
 /** Close-up cut-ins (PixelLab stills) for a boss's phase breaks. */
 /** Anime eye shots, before an epic boss's title card. */
 const BOSS_EYES: Record<string, string> = { drongus1: "fe_eyes_drongus1", drongus2: "fe_eyes_drongus2" };
@@ -2041,7 +2047,23 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     return box;
   }
 
-  /** Kreddle EXTRA VIOLENCE: the enemy comes apart (people lose their heads; everything else goes in quarters) and the bits lie where they land. */
+  /** Ask for an enemy's body-part pictures (BODY_PARTS), once: it comes apart in quarters until they're in. */
+  private wantParts(e: Enemy) {
+    const b = partsBase(e.texture.key);
+    const pk = `parts_${b}`;
+    if (!BODY_PARTS.has(b) || this.partsAsked.has(pk) || this.textures.exists(pk) || !extraViolence(G.s)) return;
+    this.partsAsked.add(pk);
+    this.load.spritesheet(pk, `art/gore/parts/${b}.png`, { frameWidth: e.frame.width, frameHeight: e.frame.height });
+    // (drawn at the same size as the enemy's own picture)
+    this.load.once(`filecomplete-spritesheet-${pk}`, () => (this.textures.get(pk).customData = { ...(e.texture.customData as object) }));
+    this.load.start();
+  }
+  private partsAsked = new Set<string>();
+
+  /**
+   * Kreddle EXTRA VIOLENCE: the enemy comes apart and the bits lie where they land. One with body-part pictures loses
+   * its actual head, arms and legs; other people lose their heads; everything else goes in quarters.
+   */
   private dismember(e: Enemy) {
     const key = e.texture.key;
     const fr = e.frame;
@@ -2051,8 +2073,23 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     const person = e.def.shape === "humanoid" || e.def.shape === "brute";
     // [x, y, w, h] in frame pixels, and which way each goes (dx: -1 left, 1 right; up: how high it's thrown)
     const mx = b.x + b.w / 2;
-    const cuts: { x: number; y: number; w: number; h: number; dx: number; dy: number; up: number }[] = [];
-    if (person) {
+    const cuts: { x: number; y: number; w: number; h: number; dx: number; dy: number; up: number; key?: string; frame?: number }[] = [];
+    const pk = `parts_${partsBase(key)}`;
+    const parts = this.textures.exists(pk) && this.textures.get(pk).frameTotal > 6 && this.textures.get(pk).get(0).width === w ? pk : null;
+    if (parts) {
+      // head, torso, two arms, two legs: each starts where it was and goes its own way
+      const how = [{ dy: -0.9, up: 46, out: 0.6 }, { dy: 0.15, up: 14, out: 0.25 }, { dy: -0.15, up: 26, out: 1 }, { dy: -0.15, up: 26, out: 1 }, { dy: 0.8, up: 12, out: 0.6 }, { dy: 0.8, up: 12, out: 0.6 }];
+      how.forEach((hw, i) => {
+        const pb = this.drawnBox(this.textures.getFrame(pk, i));
+        if (pb.w < 2 || pb.h < 2 || pb.w >= w) return;
+        const side = pb.x + pb.w / 2 < mx - 1 ? -1 : pb.x + pb.w / 2 > mx + 1 ? 1 : Math.random() < 0.5 ? -1 : 1;
+        cuts.push({ x: pb.x, y: pb.y, w: pb.w, h: pb.h, dx: side * hw.out * (0.7 + Math.random() * 0.6), dy: hw.dy, up: hw.up, key: pk, frame: i });
+      });
+    }
+    if (cuts.length >= 4) {
+      // (its own parts)
+    } else if (person) {
+      cuts.length = 0;
       const neck = b.y + Math.round(b.h * 0.4);
       const hips = b.y + Math.round(b.h * 0.72);
       cuts.push({ x: b.x, y: b.y, w: b.w, h: neck - b.y, dx: (Math.random() - 0.5) * 1.2, dy: -0.9, up: 46 });
@@ -2061,6 +2098,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       cuts.push({ x: b.x, y: hips, w: mx - b.x, h: b.y + b.h - hips, dx: -0.6, dy: 0.8, up: 12 });
       cuts.push({ x: mx, y: hips, w: b.x + b.w - mx, h: b.y + b.h - hips, dx: 0.6, dy: 0.8, up: 12 });
     } else {
+      cuts.length = 0;
       const my = b.y + b.h / 2;
       for (let cx = 0; cx < 2; cx++)
         for (let cy = 0; cy < 2; cy++) cuts.push({ x: cx ? mx : b.x, y: cy ? my : b.y, w: b.w / 2, h: b.h / 2, dx: cx ? 1 : -1, dy: cy ? 0.7 : -0.7, up: 24 });
@@ -2081,15 +2119,18 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       const oy = (c.y + c.h / 2) / h;
       const sx = e.x + (ox - 0.5) * dw * flip;
       const sy = e.y + (oy - 0.5) * dh;
-      const piece = this.add.image(sx, sy, key, fr.name).setFlipX(e.flipX).setDepth(e.depth + 1).setCrop(c.x, c.y, c.w, c.h).setOrigin(e.flipX ? 1 - ox : ox, oy).setTint(0xffc4c4);
+      const piece = this.add.image(sx, sy, c.key ?? key, c.frame ?? fr.name).setFlipX(e.flipX).setDepth(e.depth + 1).setCrop(c.x, c.y, c.w, c.h).setOrigin(e.flipX ? 1 - ox : ox, oy).setTint(0xffc4c4);
       // (scale reads are real but writes go through the art factor.) A touch larger than life, so you can tell what it was
-      const k = (hdFactor(piece) || 1) / 1.2;
+      // (seen from the side its own parts are big enough already, and come to rest lying along the floor, well apart)
+      const lie = floor !== null && c.frame !== undefined;
+      const k = (hdFactor(piece) || 1) / (lie ? 1 : 1.2);
       piece.setScale(e.scaleX / k, e.scaleY / k);
       const a = Math.atan2(c.dy, c.dx * flip) + (Math.random() - 0.5) * 0.7;
-      const d = 34 + Math.random() * 50;
+      const d = lie ? dw * (0.3 + Math.random() * 0.9) : 34 + Math.random() * 50;
       const tx = Phaser.Math.Clamp(sx + Math.cos(a) * d, this.bounds.left + 10, this.bounds.right - 10);
-      const ty = floor ?? Phaser.Math.Clamp(sy + Math.sin(a) * d * 0.7 + (1 - oy) * dh * 0.5, this.bounds.top + 10, this.bounds.bottom - 6);
-      const spin = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 400);
+      const thick = (c.frame === 0 ? Math.min(c.w, c.h) : c.w) * Math.abs(piece.scaleX);
+      const ty = lie ? this.groundY - thick / 2 + 1 : floor ?? Phaser.Math.Clamp(sy + Math.sin(a) * d * 0.7 + (1 - oy) * dh * 0.5, this.bounds.top + 10, this.bounds.bottom - 6);
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (lie && c.frame !== 0 ? (Math.random() < 0.5 ? 270 : 450) : 200 + Math.random() * 400);
       const up = c.up * (0.8 + Math.random() * 0.5);
       let dripAt = 0;
       this.bits.push(piece);
@@ -3855,6 +3896,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     const e = new Enemy(this, type, Phaser.Math.Clamp(x, this.bounds.left + 20, this.bounds.right - 20), Phaser.Math.Clamp(y, this.bounds.top + 20, this.bounds.bottom - 20), enemyHpMult(s) * dd.enemyHp);
     e.noDrops = !!opts.noDrops;
     e.minion = !!opts.minion;
+    this.wantParts(e);
     e.dmgMult = enemyDamageMult(s);
     e.speedMult = activeMods(s).enemySpeedMult * (s.ngPlus ? 1.1 : 1) * dd.enemySpeed;
     e.aggression = dd.aggression;

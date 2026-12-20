@@ -43,6 +43,16 @@ const HFX: Record<string, [number, number, number, number, number, number]> = {
   krel_exit: [126, 89, 10, 16, 0.032, 0.247],
 };
 
+/**
+ * The last thing they see: the tool itself, turning through a real arc across a strip of the screen before the final
+ * blow. Rendered from models (the blaster's is the first-person one; the blade and the boot were built for this):
+ * 256 x 72 a picture, 8 of them, one above the next.
+ */
+const CUT: Record<Hands, string> = { gunned: "krel_cut_gun", carved: "krel_cut_blade", stomped: "krel_cut_boot" };
+const CUT_W = 256;
+const CUT_H = 72;
+const CUT_N = 8;
+
 type Part = Phaser.GameObjects.Image;
 type Obj = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform;
 
@@ -75,8 +85,65 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
       sc.load.spritesheet(key, `art/vfx/${key}.png`, { frameWidth: d[0], frameHeight: d[1] });
       any = true;
     }
+    if (!sc.textures.exists(CUT[which])) {
+      sc.load.spritesheet(CUT[which], `art/vfx/${CUT[which]}.png`, { frameWidth: CUT_W, frameHeight: CUT_H });
+      any = true;
+    }
     if (any) sc.load.start();
   }
+  /** The strip: it slides in on a slant, the tool swings through it, and it's gone on a white frame. Nothing at all if you're skipping. */
+  const cutIn = async () => {
+    const key = CUT[which];
+    if (io.skipping() || !sc.textures.exists(key)) return;
+    sc.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    const kz = 1 / cam.zoom;
+    const S = 3.75;
+    const tilt = -5;
+    const rad = Phaser.Math.DegToRad(tilt);
+    const bh = CUT_H * S;
+    const all: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite)[] = [];
+    /** (things fixed to the screen still take the camera's zoom, about its middle: so everything is laid out there and shrunk back) */
+    const fix = <T extends Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite>(o: T, dx: number, dy: number, depth: number) => {
+      o.setPosition(480 + dx * kz, 270 + dy * kz).setScale(o.scaleX * kz, o.scaleY * kz).setScrollFactor(0).setDepth(D + depth).setAngle(tilt);
+      keep(o);
+      all.push(o);
+      return o;
+    };
+    fix(sc.add.rectangle(0, 0, 1400, bh, 0x07070b), 0, 0, 11);
+    // speed along it
+    const lines = Array.from({ length: 9 }, (_, i) => {
+      const y = ((i + 0.5) / 9 - 0.5) * bh * 0.9;
+      const l = fix(sc.add.rectangle(0, 0, 180 + Math.random() * 260, i % 3 ? 2 : 4, 0xffffff, 0.1 + Math.random() * 0.16), -700 - Math.random() * 500 - Math.sin(rad) * y, y, 11.1);
+      sc.tweens.add({ targets: l, x: l.x + 2200 * kz, y: l.y + 2200 * kz * Math.tan(rad), duration: 300 + Math.random() * 160, repeat: 1 });
+      return l;
+    });
+    const pic = fix(sc.add.sprite(0, 0, key, 0).setScale(S), 0, 0, 11.2);
+    for (const s of [-1, 1]) {
+      const d = (s * bh) / 2;
+      const ex = -Math.sin(rad) * d;
+      const ey = Math.cos(rad) * d;
+      fix(sc.add.rectangle(0, 0, 1400, 9, 0x000000), ex, ey, 11.3);
+      fix(sc.add.rectangle(0, 0, 1400, 5, 0xdc2626), ex, ey, 11.4);
+      fix(sc.add.rectangle(0, 0, 1400, 1.5, 0xffffff, 0.85), ex, ey, 11.5);
+    }
+    const still = all.filter((o) => !lines.includes(o as Phaser.GameObjects.Rectangle));
+    for (const o of still) o.x -= 150 * kz;
+    sc.tweens.add({ targets: still, x: `+=${150 * kz}`, duration: 110, ease: "Cubic.out" });
+    synth.play("krel_cine", 0.7);
+    for (let i = 0; i < CUT_N && !io.skipping(); i++) {
+      pic.setFrame(i);
+      await c.wait(i < CUT_N - 2 ? 46 : 70);
+    }
+    if (!io.skipping()) {
+      sc.tweens.add({ targets: pic, scaleX: pic.scaleX * 1.12, scaleY: pic.scaleY * 1.12, duration: 110, ease: "Quad.out" });
+      await c.wait(110);
+      c.flash();
+    }
+    for (const o of all) {
+      sc.tweens.killTweensOf(o);
+      o.destroy();
+    }
+  };
   /** One of them, played once at (x, y) and gone. Null until its sheet is in. */
   const hfx = (key: keyof typeof HFX & string, x: number, y: number, scale: number, o: { angle?: number; flipX?: boolean; depth?: number; fps?: number } = {}) => {
     if (!sc.textures.exists(key)) return null;
@@ -412,6 +479,7 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
         await c.wait(280);
         // 5: the head
         await press(true);
+        await cutIn();
         c.slow(0.4);
         const hy = Y(NECK * 0.5) + drop;
         shot(cx, hy, true);
@@ -508,6 +576,7 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
         await c.wait(260);
         // 5: and the head
         await press(true);
+        await cutIn();
         c.slow(0.4);
         await slash(tx, Y(NECK) + drop, 0, true);
         c.flash();
@@ -603,6 +672,7 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
         await c.wait(150);
       }
       await press(true);
+      await cutIn();
       c.slow(0.4);
       await stomp(4, true);
       c.flash();

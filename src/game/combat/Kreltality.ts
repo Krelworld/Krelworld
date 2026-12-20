@@ -5,7 +5,7 @@ import { hasVfx, vfx } from "../gfx/Vfx";
 import { G } from "../G";
 import { ELEGANT, ELEGANT_NAMES, TAME_NAMES, runElegant, type Elegant, type KrelCtx } from "./KrelFinishers";
 import { krelCinema } from "./KrelCinema";
-import { HANDS, HANDS_NAMES, HANDS_PICK, runHands, type Hands } from "./KrelHands";
+import { HANDS, HANDS_NAMES, runHands, type Hands } from "./KrelHands";
 import { Actor, Victim, bit, cutEdge, prop, stick, MEATY, type Bit } from "./KrelArt";
 import { isMobile } from "../mobile/flag";
 import { phoneHooks } from "../mobile/boot";
@@ -94,8 +94,9 @@ export async function kreltality(
   return flat(sc, async () => {
     const yes = await ask(sc);
     if (!yes) return false;
-    // yours to do by hand, if you like (gore on): the blaster, the blade or the boot. Or leave it to chance.
-    const own = !force && G.meta?.settings?.gore !== false ? await choose(sc) : null;
+    // two kinds (gore on): ELEGANT, a scene that plays out (one of the twenty), or MANUAL, yours to do a press a blow,
+    // with whichever tool comes to hand (the blaster, the blade or the boot)
+    const own = !force && G.meta?.settings?.gore !== false && (await choose(sc)) ? manual() : null;
     hooks?.onStage?.();
     try {
       await stage(sc, target, player, force ?? own ?? pick(target));
@@ -238,12 +239,20 @@ function ask(sc: Phaser.Scene): Promise<boolean> {
   });
 }
 
+/** The tool a MANUAL one is done with: any of the three, never the one you had last time. */
+let lastManual: Hands | null = null;
+function manual(): Hands {
+  const pool = HANDS.filter((h) => h !== lastManual);
+  lastManual = pool[Math.floor(Math.random() * pool.length)];
+  return lastManual;
+}
+
 /**
- * HOW? Straight after KRELTALITY: leave it to chance (one of the twenty, as ever), or do it yourself, a press a blow
- * (KrelHands.ts). Left / right (or 1-4) and K / Enter / Ⓐ, or click one; it goes to chance on its own after a few
- * seconds. Resolves null for chance.
+ * HOW? Straight after KRELTALITY, the two kinds: ELEGANT (a scene plays out: one of the twenty, as ever) or MANUAL
+ * (you do it yourself, a press a blow: KrelHands.ts; which tool is luck). Left / right (or 1-2) and K / Enter / Ⓐ, or
+ * click one; it goes to ELEGANT on its own after a few seconds. Resolves true for MANUAL.
  */
-function choose(sc: Phaser.Scene): Promise<Hands | null> {
+function choose(sc: Phaser.Scene): Promise<boolean> {
   return new Promise((resolve) => {
     const cam = sc.cameras.main;
     const objs: Phaser.GameObjects.GameObject[] = [];
@@ -257,15 +266,15 @@ function choose(sc: Phaser.Scene): Promise<Hands | null> {
     const cy = 270;
     pin(sc.add.rectangle(cx, cy, 4000, 4000, 0x2a0000, 0.6).setDepth(D + 50).setInteractive());
     pin(sc.add.text(cx, cy - 104 * k, "HOW?", { fontFamily: "Impact, sans-serif", fontSize: "50px", color: "#ef4444", stroke: "#000", strokeThickness: 9 }).setOrigin(0.5).setDepth(D + 51).setScale(k));
-    const opts: { id: Hands | null; top: string; sub: string }[] = [
-      { id: null, top: "SURPRISE ME", sub: "one of the twenty" },
-      ...HANDS.map((h) => ({ id: h as Hands | null, top: HANDS_PICK[h].label, sub: "by hand: a press a blow" })),
+    const opts: { id: boolean; top: string; sub: string }[] = [
+      { id: false, top: "ELEGANT KRELTALITY", sub: "a scene plays out" },
+      { id: true, top: "MANUAL KRELTALITY", sub: "you press every blow" },
     ];
-    const gap = 208;
+    const gap = 316;
     let sel = 0;
     const cards = opts.map((o, i) => {
       const x = cx + (i - (opts.length - 1) / 2) * gap * k;
-      const bg = pin(sc.add.rectangle(x, cy, 192 * k, 104 * k, 0x1f2937).setStrokeStyle(3 * k, 0x000000).setDepth(D + 51).setInteractive({ useHandCursor: true }));
+      const bg = pin(sc.add.rectangle(x, cy, 296 * k, 104 * k, 0x1f2937).setStrokeStyle(3 * k, 0x000000).setDepth(D + 51).setInteractive({ useHandCursor: true }));
       const t = pin(sc.add.text(x, cy - 14 * k, o.top, { fontFamily: "Impact, sans-serif", fontSize: "27px", color: "#ffffff", stroke: "#000", strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 52).setScale(k));
       const s2 = pin(sc.add.text(x, cy + 22 * k, isMobile() ? o.sub : `${i + 1} · ${o.sub}`, { fontFamily: FONT, fontSize: "12px", color: "#fca5a5", fontStyle: "bold" }).setOrigin(0.5).setDepth(D + 52).setScale(k));
       bg.on("pointerover", () => show(i));
@@ -286,7 +295,7 @@ function choose(sc: Phaser.Scene): Promise<Hands | null> {
       if (e.repeat) return;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") show(sel - 1);
       else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") show(sel + 1);
-      else if (["1", "2", "3", "4"].includes(e.key)) done(Number(e.key) - 1);
+      else if (["1", "2"].includes(e.key)) done(Number(e.key) - 1);
       // (a moment's grace: the K that said yes can't also choose)
       else if (["k", "K", "Enter", " "].includes(e.key) && performance.now() - t0 > 350) done(sel);
       else if (e.key === "Escape") done(0);

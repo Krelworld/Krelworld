@@ -512,6 +512,8 @@ export class TownMeetingScene extends Phaser.Scene {
       this.time.delayedCall(3300, () => {
         cloud.destroy();
         lads.forEach((s) => this.tweens.add({ targets: s.sprite, x: s.x, y: s.y, duration: 420, ease: "Quad.inOut" }));
+        // (skip through these lines quickly and he has already crawled out and been removed by now: nothing left to floor)
+        if (!r.active) return;
         r.stop();
         r.setFrame(0);
         this.tweens.add({ targets: r, angle: 84, y: r.y + 18, duration: 260, ease: "Quad.in" });
@@ -521,7 +523,7 @@ export class TownMeetingScene extends Phaser.Scene {
     }
     if (id === "robbo_leave") {
       // he crawls out the way he came, on his belly
-      this.tweens.add({ targets: r, x: W + 90, duration: 2600, delay: 600, ease: "Sine.in", onComplete: () => r.destroy() });
+      this.tweens.add({ targets: r, x: W + 90, duration: 2600, delay: 600, ease: "Sine.in", onComplete: () => (r.destroy(), (this.robbo = null)) });
       this.tweens.add({ targets: r, y: r.y - 3, yoyo: true, repeat: 10, duration: 120, delay: 600 });
       this.time.delayedCall(3100, () => synth.play("door"));
     }

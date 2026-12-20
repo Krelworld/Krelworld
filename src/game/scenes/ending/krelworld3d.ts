@@ -264,7 +264,9 @@ class Actor {
     this.pose = p;
     this.poseT = 0;
     if (!this.mixer) return;
-    const name = p === "talk" ? "idle" : p === "drink" ? (this.clips.drink ? "drink" : "idle") : p;
+    // talking uses the lad's own talk clip (he faces whoever he's talking to); the idle is a look-around,
+    // which in a close-up turns the back of his head to the camera
+    const name = p === "talk" ? (this.clips.talk ? "talk" : "idle") : p === "drink" ? (this.clips.drink ? "drink" : "idle") : p;
     const clip = this.clips[name] ?? (p === "lie" ? this.clips.fall : undefined) ?? (p === "walk" ? this.clips.run : undefined) ?? (p === "run" ? this.clips.walk : undefined) ?? this.clips.idle;
     if (!clip) return;
     const a = this.mixer.clipAction(clip);
@@ -1457,6 +1459,8 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
   synth.stopMusic();
   synth.ambience(null);
   const kh = kz.headPos();
+  // this close, frame his eyes, not the crown of his head
+  kh.y -= kz.height * 0.06;
   cut([kh.x, kh.y, kh.z + 1.1], [kh.x, kh.y - 0.02, kh.z]);
   await camTo([kh.x, kh.y - 0.02, kh.z + 0.62], [kh.x, kh.y - 0.04, kh.z], 1100);
   await speak(K3_KREZMAR[0]);
@@ -1499,6 +1503,8 @@ export async function krelworld3d(scene: Phaser.Scene): Promise<void> {
   await wait(500);
   bar.remove();
   s3.remove(tab);
+  // facing the camera again for the last line (the idle would have him looking over his shoulder)
+  kz.play("talk");
   await camTo([kh.x, kh.y - 0.02, kh.z + 0.58], [kh.x, kh.y - 0.04, kh.z], 700);
   await speak(K3_KREZMAR[1], 1400);
 

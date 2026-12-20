@@ -5,6 +5,7 @@ import { G } from "../G";
 import { synth } from "../audio/Synth";
 import { kd } from "../systems/kreddle";
 import { playCine } from "../gfx/Cine";
+import { kickZoom, restZoom } from "../gfx/restZoom";
 
 /**
  * GOLDEN JUICE TRANSFORMATION (T). Once per dungeon, if you've had a fresh squeeze beforehand.
@@ -47,7 +48,8 @@ export function goSuper(p: Player, now: number) {
   // freeze the room while it happens
   w.hitStop(CUT);
   const cam = sc.cameras.main;
-  const z0 = cam.zoom;
+  // (back to the room's resting zoom after, whatever else had the camera when this started)
+  const z0 = restZoom(sc);
   sc.tweens.add({ targets: cam, zoom: z0 * 1.7, duration: 320, ease: "Quad.out" });
   const dark = sc.add.rectangle(480, 270, 960, 540, 0x000000, 0).setScrollFactor(0).setDepth(590);
   sc.tweens.add({ targets: dark, fillAlpha: 0.6, duration: 260 });
@@ -241,9 +243,7 @@ export function megaMelee(p: Player, now: number) {
       synth.play(finisher ? "bonecrack" : "punch");
       if (finisher) {
         synth.play("boom");
-        const cam = sc.cameras.main;
-        const z = cam.zoom;
-        sc.tweens.add({ targets: cam, zoom: z * 1.06, duration: 70, yoyo: true, ease: "Quad.out" });
+        kickZoom(sc, 1.06, 70);
         w.floatText(p.x, p.y - 70, ["KRELL-SMASH!", "GOLDEN FIST!", "HRAAAAH!", "SIT DOWN!", "WONK THIS!"][Math.floor(Math.random() * 5)], "#fde047", 22);
       }
     } else if (finisher) w.shake(90, 0.006);

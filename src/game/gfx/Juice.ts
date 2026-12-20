@@ -113,7 +113,8 @@ export function letterbox(sc: Phaser.Scene, h = 54, ms = 450, depth = 4990) {
 /** A quick zoom punch (in, then eased back to `rest`). */
 export function punchZoom(sc: Phaser.Scene, amount = 0.12, ms = 380, rest?: number) {
   const cam = sc.cameras.main;
-  const base = rest ?? cam.zoom;
+  // (mid-way through another zoom, "where it is now" is not where it rests: come back to where that zoom was going)
+  const base = rest ?? (cam.zoomEffect.isRunning ? cam.zoomEffect.destination : cam.zoom);
   cam.zoomTo(base + amount, ms * 0.25, "Quad.easeOut", true, (_c: unknown, p: number) => {
     if (p >= 1 && alive(sc)) cam.zoomTo(base, ms * 0.75, "Cubic.easeOut", true);
   });

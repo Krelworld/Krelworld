@@ -83,6 +83,7 @@ import { isMobile } from "../mobile/flag";
 import { ShotFx, type ShotFeel } from "../gfx/shotFeel";
 import { phoneHooks } from "../mobile/boot";
 import { padPrompt, padSkip } from "../systems/padNav";
+import { restZoom, setRestZoom } from "../gfx/restZoom";
 
 interface Shot {
   spr: Phaser.GameObjects.Image;
@@ -366,6 +367,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     }
     // a previous room's trip doesn't carry over
     this.cameras.main.setRotation(0).setZoom(1);
+    setRestZoom(this, 1);
     (this.cameras.main as any).postFX?.clear?.();
     this.side = (r.view ?? this.dungeon.view) === "side";
     this.groundY = r.h - 56;
@@ -1218,6 +1220,37 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
   }
 
   private mindSpinUntil = 0;
+
+  private zoomOffSince = 0;
+
+  /**
+   * A safety net under the camera: if nothing has it (no cutscene, no freeze, no zoom or camera tween running, the
+   * HUD up, you in control) and it has still sat away from the room's resting zoom for three seconds, something left
+   * it there. Ease it back, rather than leave you fighting in close-up until the next room.
+   */
+  private zoomNet(time: number) {
+    const cam = this.cameras.main;
+    const held =
+      this.busy ||
+      this.side ||
+      !!this.fpView ||
+      !!this.fpSide ||
+      this.room?.theme === "mind" || // (that one breathes, on purpose)
+      this.now() < this.hitStopUntil ||
+      cam.zoomEffect.isRunning ||
+      this.tweens.isTweening(cam) ||
+      !this.scene.isVisible("UI");
+    if (held || Math.abs(cam.zoom - restZoom(this)) < 0.01) {
+      this.zoomOffSince = 0;
+      return;
+    }
+    if (!this.zoomOffSince) this.zoomOffSince = time;
+    else if (time - this.zoomOffSince > 3000) {
+      this.zoomOffSince = 0;
+      this.events.emit("zoom-net", cam.zoom);
+      cam.zoomTo(restZoom(this), 500, "Sine.easeInOut", true);
+    }
+  }
 
   /** Arriving in Lulon's mind (after the opening lines): you spin out of the trip into the custard. */
   private mindArrive() {
@@ -2578,7 +2611,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     cam.shake(200, 0.01);
     spray.remove();
     await wait(500);
-    cam.zoomTo(1, 500);
+    cam.zoomTo(restZoom(this), 500, "Linear", true);
     cam.startFollow(this.player.spr, true, 0.12, 0.12);
     await wait(500);
   }
@@ -2691,7 +2724,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, () => r()));
     await wait(1500);
     this.tweens.add({ targets: giant, alpha: 0, duration: 800 });
-    cam.zoomTo(1, 500);
+    cam.zoomTo(restZoom(this), 500, "Linear", true);
     cam.startFollow(this.player.spr, true, 0.12, 0.12);
     await wait(600);
   }
@@ -2813,7 +2846,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
       // the VS card is their title card (name and epithet), at the end of the entrance
       if (b.active) await vsSplash(this, { bossId: id, art: { key: b.texture.key, frame: 0 }, color: Phaser.Display.Color.HexStringToColor(epic).color });
       closeBars?.(350);
-      this.cameras.main.zoomTo(1, 350, "Cubic.easeOut", true);
+      this.cameras.main.zoomTo(restZoom(this), 350, "Cubic.easeOut", true);
     }
     // everyone else: the VS card once their intro's said (Dark Drongus has had his at the end of the roof cutscene)
     if (!epic && b.active && !(id === "dark_drongus" && vsSeen(id))) await vsSplash(this, { bossId: id, art: { key: b.texture.key, frame: 0 } });
@@ -2940,7 +2973,8 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     for (const sh of [...this.shots]) if (sh.o.owner === "enemy") this.killShot(sh);
     this.hitStop(140);
     const close = Juice.letterbox(this, 48, 220);
-    const z0 = cam.zoom;
+    // (the room's resting zoom, not "wherever the camera is": a fart or a transformation may have it pushed in right now)
+    const z0 = restZoom(this);
     cam.stopFollow();
     cam.pan(b.x, b.y - 10, 260, "Cubic.easeOut", true);
     cam.zoomTo(Math.max(z0, 1) * 1.28, 300, "Cubic.easeOut", true);
@@ -3004,7 +3038,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     if (!this.sys.settings.active) return;
     if (!this.picking && token === this.epicSlowToken) this.setSlowmo(1);
     b.active && b.clearTint();
-    cam.zoomTo(1, 700, "Cubic.easeInOut", true);
+    cam.zoomTo(restZoom(this), 700, "Cubic.easeInOut", true);
     cam.startFollow(this.player.spr, true, 0.12, 0.12);
     synth.play("boom");
     Juice.debris(this, b.x, b.y, 18, { depth: 1450, speed: 420, size: 8 });
@@ -3174,7 +3208,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     if (!this.heroAlive()) return;
     sq.destroy();
     this.heroSquad = null;
-    this.cameras.main.zoomTo(1, 300);
+    this.cameras.main.zoomTo(restZoom(this), 300, "Linear", true);
     // a mini-boss: the room carries on (the screen unlocks, the room's music comes back), and the cockpit door opens
     this.roomCleared = true;
     this.markCleared();
@@ -3732,7 +3766,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     const DUR = 2600;
     this.hitStop(DUR);
     const cam = this.cameras.main;
-    const z0 = cam.zoom;
+    const z0 = restZoom(this);
     cam.zoomTo(z0 * 1.5, 300, "Cubic.easeOut", true);
     synth.play("wonk");
     // the arm gets to work: wet, rhythmic, relentless
@@ -4900,6 +4934,7 @@ export class DungeonScene extends Phaser.Scene implements CombatWorld {
     }
     if (this.paused || this.dying) return;
     const now = this.now();
+    this.zoomNet(time);
     if (!this.busy) this.companion?.update(now);
     if (!this.busy) this.spice?.update(now, Math.min(delta, 50));
     if (this.dress && this.player) this.dress.update(now, delta, [this.player.spr, ...this.enemies]);

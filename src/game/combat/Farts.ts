@@ -6,6 +6,7 @@ import type { CombatWorld } from "./types";
 import { CHARACTERS } from "../../data/characters";
 import { kd } from "../systems/kreddle";
 import { hasVfx, vfx } from "../gfx/Vfx";
+import { restZoom } from "../gfx/restZoom";
 
 /**
  * Fart attacks. A meter fills from landing hits; release it any time (G / 💨 / D-pad down).
@@ -167,7 +168,8 @@ function ibsAttack(p: Player, now: number) {
   // darken, zoom in, banner
   const dim = sc.add.rectangle(480, 270, 960, 540, 0x0b1a05, 0).setScrollFactor(0).setDepth(2900);
   sc.tweens.add({ targets: dim, fillAlpha: 0.65, duration: 250 });
-  const z0 = cam.zoom;
+  // (back to the room's resting zoom after, whatever else had the camera when this started)
+  const z0 = restZoom(sc);
   sc.tweens.add({ targets: cam, zoom: z0 * 1.7, duration: 350, ease: "Quad.out" });
   const banner = sc.add.container(-700, 300).setScrollFactor(0).setDepth(3000);
   banner.add(sc.add.rectangle(0, 0, 1300, 120, 0x3d6b12, 0.95).setStrokeStyle(4, 0xd4ff3a));

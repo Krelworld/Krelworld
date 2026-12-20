@@ -1422,6 +1422,13 @@ export async function runElegant(c: KrelCtx, which: Elegant) {
     // ------------------------------------------------------------ GET WELL SOON (asbestos; a week; six months; a chainsaw)
     case "asbestos": {
       const NECK = 0.26;
+      // (the rest of the patient, for the ward: under the blanket, an arm out on top. Only this scene has it, so it's
+      // fetched now and is in long before the bed is)
+      if (!sc.textures.exists("kp_bedbody")) {
+        sc.load.image("kp_bedbody", "art/krel/kp_bedbody.png");
+        sc.load.image("kp_bedarm", "art/krel/kp_bedarm.png");
+        if (!sc.load.isLoading()) sc.load.start();
+      }
       /** frame-pixel eyes (darkest spots left and right in the middle band of the face) in the top `v1` of the figure */
       const fx0 = Math.round(fu(0) * c.fw);
       const fy0 = Math.round(fv(0) * c.fh);
@@ -1659,9 +1666,48 @@ export async function runElegant(c: KrelCtx, which: Elegant) {
       const pale = 0xd8d6c4;
       const gown = fix(keep(sc.add.graphics().setDepth(Z + 2)));
       const face = fix(keep(sc.add.graphics().setDepth(Z + 2)));
+      /** the portrait is a bust: these are the covers over the rest of the patient, and the hands on them */
+      const bedBody: Phaser.GameObjects.Image[] = [];
       if (hasArt) {
         pHead = fix(keep(sc.add.image(bedX - V.w * 0.15, bedY + 4, artKey).setOrigin(0.5, 1).setDepth(Z + 1)));
         sizeTo(pHead, V.h * 0.36);
+        if (bedArt) {
+          // the covers pulled up under the chin, the body's shape running down the bed, and two hands on top: both
+          // layers were drawn over this bed (a little wider than it, and ending at the frame), so they go on by its size
+          const u = bedArt.displayWidth / 480;
+          for (const k of ["kp_bedbody", "kp_bedarm"]) {
+            const o = prop(sc, k, bedArt.x + 8 * u, bedArt.y - 72 * u, { w: 512 * u, oy: 1, depth: Z + 1.2 });
+            if (o) bedBody.push(fix(keep(o)));
+          }
+          // the hands are drawn in greys and take the patient's own skin: the commonest mid-tone in the middle of the
+          // face (not the dark of a socket or a beard, not the white of a pillow, not the blue of a tube)
+          const src = sc.textures.get(artKey).getSourceImage() as HTMLImageElement;
+          const seen = new Map<number, { n: number; r: number; g: number; b: number }>();
+          for (let y = Math.floor(src.height * 0.38); y < src.height * 0.62; y += 2) {
+            for (let x = Math.floor(src.width * 0.38); x < src.width * 0.62; x += 2) {
+              const p = sc.textures.getPixel(x, y, artKey);
+              if (!p || p.alpha < 200) continue;
+              const l = p.red * 0.3 + p.green * 0.59 + p.blue * 0.11;
+              if (l < 95 || l > 215 || p.blue > p.red + 6) continue;
+              const key = ((p.red >> 4) << 8) | ((p.green >> 4) << 4) | (p.blue >> 4);
+              const e = seen.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+              e.n++;
+              e.r += p.red;
+              e.g += p.green;
+              e.b += p.blue;
+              seen.set(key, e);
+            }
+          }
+          let best = { n: 1, r: 203, g: 193, b: 178 };
+          let most = 0;
+          for (const e of seen.values()) {
+            if (e.n > most) {
+              most = e.n;
+              best = e;
+            }
+          }
+          bedBody[1]?.setTint(Phaser.Display.Color.GetColor(Math.round(best.r / best.n), Math.round(best.g / best.n), Math.round(best.b / best.n)));
+        }
         // the blanket over the rest of them (the drawn bed has its own)
         if (!bedArt) {
           gown.fillStyle(0xe0f2fe).fillRoundedRect(bedX - V.w * 0.05, bedY - 18, V.w * 0.26, 22, 8);
@@ -1827,6 +1873,7 @@ export async function runElegant(c: KrelCtx, which: Elegant) {
       gown.clear();
       face.clear();
       lids.clear();
+      for (const o of bedBody) o.destroy();
       // (the shared blood helpers draw in the world: these go on the screen layer with everything else)
       const spray = (x: number, y: number) => {
         synth.play("blood_spray");

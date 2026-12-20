@@ -15,7 +15,7 @@ import type { KrelCtx } from "./KrelFinishers";
  * Gore only: there is no tame version of these, so they are never offered with the gore off. They have no drawn
  * close-up either (the close-ups are one blow each; these are five), so the stage plays straight through.
  */
-export const HANDS = ["gunned", "carved", "stomped", "screwed", "megastab", "boned", "throttled", "curbed"] as const;
+export const HANDS = ["gunned", "carved", "stomped", "screwed", "megastab", "boned", "throttled", "curbed", "peeled"] as const;
 export type Hands = (typeof HANDS)[number];
 export const HANDS_NAMES: Record<Hands, string> = {
   gunned: "FIRING SQUAD OF ONE!",
@@ -26,6 +26,7 @@ export const HANDS_NAMES: Record<Hands, string> = {
   boned: "BONE BREAKER!",
   throttled: "THROTTLED!",
   curbed: "CURB STOMP!",
+  peeled: "PEELED!",
 };
 /** What the chooser calls them, and the word on the press prompt. */
 export const HANDS_PICK: Record<Hands, { label: string; verb: string }> = {
@@ -37,6 +38,7 @@ export const HANDS_PICK: Record<Hands, { label: string; verb: string }> = {
   boned: { label: "BARE HANDS", verb: "SNAP" },
   throttled: { label: "BARE HANDS", verb: "SQUEEZE" },
   curbed: { label: "KERB", verb: "STOMP" },
+  peeled: { label: "POTATO PEELER", verb: "PEEL" },
 };
 const BLOWS = 5;
 /**
@@ -61,12 +63,12 @@ const HFX: Record<string, [number, number, number, number, number, number]> = {
  */
 const CUT: Partial<Record<Hands, string>> = { gunned: "krel_cut_gun", carved: "krel_cut_blade", stomped: "krel_cut_boot", screwed: "krel_cut_blade", megastab: "krel_cut_blade", curbed: "krel_cut_boot" };
 /**
- * A boss's own face through what's done to it (PixelLab, drawn from their VS portrait): eleven 128px pictures in a
+ * A boss's own face through what's done to it (PixelLab, drawn from their VS portrait): thirteen 128px pictures in a
  * row, fetched when one of these starts on that boss. Anyone not listed simply has no panel.
  */
 const MAN_FACES = new Set(["krozno", "krandall", "hoard", "cronster", "drongus1", "drongus2", "troll", "pudding_demon", "flatmate", "rival", "jam", "rik", "flirt", "lantern", "fruity", "tank", "reinhardt"]);
-/** as they were; a screwdriver in one eye, both eyes gone, the face caved in; a knife through it, the hole it left; throttled red, blue, eyes out; the jaw broken, the head in two */
-const MF = { base: 0, s1: 1, s2: 2, s3: 3, m1: 4, m2: 5, t1: 6, t2: 7, t3: 8, c1: 9, c2: 10 } as const;
+/** as they were; a screwdriver in one eye, both eyes gone, the face caved in; a knife through it, the hole it left; throttled red, blue, eyes out; the jaw broken, the head in two; skinned, and the skull that was under it */
+const MF = { base: 0, s1: 1, s2: 2, s3: 3, m1: 4, m2: 5, t1: 6, t2: 7, t3: 8, c1: 9, c2: 10, p1: 11, p2: 12 } as const;
 const mix = (a: number, b: number, k: number) => {
   const ch = (sh: number) => Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * k);
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
@@ -117,6 +119,13 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
     if (faceKey && which !== "gunned" && which !== "carved" && which !== "stomped" && !sc.textures.exists(faceKey)) {
       sc.load.spritesheet(faceKey, `art/krel/man/${vid}.png`, { frameWidth: 128, frameHeight: 128 });
       any = true;
+    }
+    if (which === "peeled") {
+      for (const k of ["kp_peeler", "kp_peelings"]) {
+        if (sc.textures.exists(k)) continue;
+        sc.load.image(k, `art/krel/${k}.png`);
+        any = true;
+      }
     }
     if (any) sc.load.start();
   }
@@ -191,9 +200,10 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
 
   // ------------------------------------------------------------------ pieces
   /** A rectangle of the victim (figure fractions, as seen on screen) as its own image, exactly where it sits. */
-  const part = (u0: number, v0: number, u1: number, v1: number, depth = D + 3): Part => {
-    const tex = sc.textures.get(T.key);
-    const base = tex.get(T.frame);
+  const part = (u0: number, v0: number, u1: number, v1: number, depth = D + 3, alt?: string): Part => {
+    const tex = sc.textures.get(alt ?? T.key);
+    // (an `alt` texture is that one frame and nothing else, so its pieces are cut from its corner)
+    const base = alt ? { sourceIndex: 0, cutX: 0, cutY: 0 } : tex.get(T.frame);
     // screen fractions -> frame pixels (shared edges round the same way, so neighbours meet with no gap)
     const fu = (u: number) => f.u0 + (T.flip ? 1 - u : u) * (f.u1 - f.u0);
     const pxU = (u: number) => Math.round(fu(u) * c.fw);
@@ -208,7 +218,82 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
     if (!tex.has(nm)) tex.add(nm, base.sourceIndex, base.cutX + xa, base.cutY + ya, w, h);
     const px = T.flip ? bx + Wf / 2 - (xa + w / 2) * sA : bx - Wf / 2 + (xa + w / 2) * sA;
     const py = by - Hf / 2 + (ya + h / 2) * sA;
-    return keep(sc.add.image(px, py, T.key, nm).setScale(T.scale).setFlipX(T.flip).setDepth(depth));
+    return keep(sc.add.image(px, py, alt ?? T.key, nm).setScale(T.scale).setFlipX(T.flip).setDepth(depth));
+  };
+  /**
+   * Them with the skin off: the frame they're standing in redrawn as raw muscle (dark reds down the fibres, pale
+   * sinew between), as a texture of its own, so whoever they are it's their own shape under there. Null if the
+   * frame can't be read.
+   */
+  const flayed = (): string | null => {
+    const nm = `krelflay:${T.key}:${String(T.frame)}`;
+    if (sc.textures.exists(nm)) return nm;
+    try {
+      const src = sc.textures.get(T.key);
+      const fr = src.get(T.frame);
+      const w = c.fw;
+      const h = c.fh;
+      const ct = sc.textures.createCanvas(nm, w, h);
+      if (!ct) return null;
+      const g = ct.getContext();
+      g.drawImage(fr.source.image as CanvasImageSource, fr.cutX, fr.cutY, w, h, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h);
+      const px = d.data;
+      // a fibre is a pixel or so of the art across, whatever size it's drawn at
+      const fb = Math.max(1, Math.round(((f.u1 - f.u0) * w) / 40));
+      const lum = (i: number) => (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255;
+      const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] >= 40;
+      // their own light and shade, stretched to the full range (a dark coat still has a shape under it)
+      let lo = 1;
+      let hi = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i + 3] < 40) continue;
+        const l = lum(i);
+        lo = Math.min(lo, l);
+        hi = Math.max(hi, l);
+      }
+      const span = Math.max(0.08, hi - lo);
+      const out = new Uint8ClampedArray(px.length);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (px[i + 3] < 40) continue;
+          out[i + 3] = 255;
+          // the edge of them stays a dark line
+          if (!solid(x - fb, y) || !solid(x + fb, y) || !solid(x, y - fb) || !solid(x, y + fb)) {
+            out[i] = 64;
+            out[i + 1] = 6;
+            out[i + 2] = 12;
+            continue;
+          }
+          const l = Math.pow((lum(i) - lo) / span, 0.8);
+          // the fibres run down them, bowing
+          const u = Math.floor((x + Math.sin(y / (fb * 9)) * fb * 2.2) / fb);
+          const v = Math.floor(y / (fb * 5));
+          const m = u % 2 ? 1 : 0.84;
+          let r = (92 + 150 * l) * m;
+          let gr = (10 + 50 * l) * m;
+          let bl = (16 + 42 * l) * m;
+          if (u % 5 === 0 && (v + u * 3) % 4 !== 0 && l > 0.3) {
+            // sinew, between the bundles
+            r += (255 - r) * 0.5;
+            gr += (196 - gr) * 0.5;
+            bl += (176 - bl) * 0.5;
+          }
+          out[i] = r;
+          out[i + 1] = gr;
+          out[i + 2] = bl;
+        }
+      px.set(out);
+      g.putImageData(d, 0, 0);
+      ct.refresh();
+      const hd = (src.customData as { hd?: number } | undefined)?.hd;
+      if (hd) (ct.customData as { hd?: number }).hd = hd;
+      ct.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      return nm;
+    } catch {
+      return null;
+    }
   };
   // where a person's joints are, near enough (anything else just comes apart in six)
   const NECK = 0.27;
@@ -1539,6 +1624,226 @@ export async function runHands(c: KrelCtx, which: Hands, io: { skipping(): boole
         });
       }
       await c.wait(500);
+      break;
+    }
+
+    // ------------------------------------------------------------ a potato peeler: down to the muscle, then that comes off by hand
+    case "peeled": {
+      await c.tw({ targets: me, x: left - 13, duration: 260 });
+      await c.wait(140);
+      const b = split();
+      const flay = flayed();
+      type K = keyof Body;
+      const SPEC: [K, number, number, number, number][] = [["legF", 0.5, HIP, 1, 1], ["legN", 0, HIP, 0.5, 1], ["armF", 1 - ARM, NECK, 1, HIP], ["torso", ARM, NECK, 1 - ARM, HIP], ["armN", 0, NECK, ARM, HIP], ["head", 0, 0, 1, NECK]];
+      // the same six with the skin off, each under its own piece of skin; and the bones under those, for later
+      const raw = {} as Record<K, Part>;
+      const bone = {} as Record<K, Phaser.GameObjects.Image | null>;
+      for (const [k, u0, v0, u1, v1] of SPEC) {
+        raw[k] = flay ? part(u0, v0, u1, v1, b[k].depth - 0.02, flay) : b[k];
+        const sk = prop(sc, "kp_skeleton", cx, top, { w: W, h: H, oy: 0, depth: D + 2.8 });
+        if (sk) {
+          const kw = sk.frame.width;
+          const kh = sk.frame.height;
+          sk.setCrop(Math.round(u0 * kw), Math.round(v0 * kh), Math.round((u1 - u0) * kw), Math.round((v1 - v0) * kh)).setVisible(false);
+          keep(sk);
+        }
+        bone[k] = sk;
+      }
+      face(MF.base);
+      /** the peeler, blade at (x, y), handle back towards you */
+      const peeler = (x: number, y: number) => {
+        const L = Math.max(16, W * 0.42);
+        const im = prop(sc, "kp_peeler", x, y, { w: L, ox: 0.92, depth: D + 3.6 });
+        if (im) return keep(im).setAngle(-12);
+        const box = keep(sc.add.container(x, y).setDepth(D + 3.6));
+        box.add(sc.add.rectangle(-L * 0.68, 0, L * 0.6, 3.2, 0xf97316).setStrokeStyle(0.6, 0x111111));
+        box.add(sc.add.rectangle(-L * 0.2, 0, L * 0.4, 1, 0xd1d5db).setStrokeStyle(0.4, 0x111111));
+        box.add(sc.add.rectangle(-L * 0.04, 0, 1.4, 5, 0xe5e7eb).setStrokeStyle(0.4, 0x111111));
+        return box.setAngle(-12);
+      };
+      // what comes off lands in a heap at your feet
+      const pileX = left - W * 0.3;
+      // (a wide one's peelings would bury you)
+      const pileW = Math.min(W, H * 0.5);
+      let pile: Phaser.GameObjects.Image | null = null;
+      let peels = 0;
+      const heap = () => {
+        peels++;
+        if (!pile) {
+          pile = prop(sc, "kp_peelings", pileX, floor + 2, { w: pileW * 0.4, oy: 1, depth: D + 2.85 });
+          if (pile) keep(pile);
+        }
+        if (pile) {
+          const w = pileW * (0.4 + 0.07 * Math.min(7, peels));
+          pile.setDisplaySize(w, (w * pile.frame.height) / pile.frame.width);
+        }
+      };
+      /** A ribbon of them off the blade: the same piece of skin, narrow, curling away, into the heap. */
+      const ribbon = (sk: Part) => {
+        const r = keep(sc.add.image(sk.x - sk.displayWidth * 0.5 - 2, sk.y, sk.texture.key, sk.frame.name).setScale(T.scale).setFlipX(T.flip).setDepth(D + 3.5));
+        r.scaleX *= 0.3;
+        r.setTint(0xffd9c9);
+        toss(r, -30 - Math.random() * 50, -90 - Math.random() * 60, floor - 3, -260 + Math.random() * 120, () => {
+          r.destroy();
+          heap();
+          synth.play("splat", 0.35);
+        });
+      };
+      /** One stroke down a piece of them: the skin gone from the top down as the blade passes, the muscle left. */
+      const peel = async (k: K, ms = 300) => {
+        const sk = b[k];
+        const kw = sk.frame.width;
+        const kh = sk.frame.height;
+        const y0 = sk.y - sk.displayHeight / 2;
+        const tool = peeler(sk.x - sk.displayWidth * 0.22, y0);
+        void act.play("katana", { fps: 26 });
+        synth.play("flesh_rip", 0.55);
+        const st = { t: 0 };
+        let dripped = 0;
+        if (!io.skipping())
+          await c.tw({ targets: st, t: 1, duration: ms, ease: "Sine.in", onUpdate: () => {
+            if (flay) sk.setCrop(0, kh * st.t, kw, kh * (1 - st.t));
+            tool.setY(y0 + sk.displayHeight * st.t);
+            if (st.t - dripped > 0.2) {
+              dripped = st.t;
+              c.blood(tool.x, tool.y, 6, 0.7);
+            }
+          } } as Phaser.Types.Tweens.TweenBuilderConfig);
+        tool.destroy();
+        if (flay) {
+          sk.setCrop();
+          ribbon(sk);
+          sk.setVisible(false);
+        } else {
+          ribbon(sk);
+          sk.setTint(0xc0392b);
+        }
+        synth.play("squelch", 0.7);
+        c.blood(sk.x, sk.y, 16, 1, true);
+        punch(0.014);
+        faceShake(2);
+        sc.tweens.add({ targets: [raw.head, b.head], x: "+=2", duration: 45, yoyo: true });
+      };
+      // 1: the near arm, shoulder to wrist
+      await press();
+      await peel("armN", 340);
+      synth.voice("oh", 0.8, 1.8);
+      await c.wait(240);
+      // 2: the other one, and both legs
+      await press();
+      await peel("armF", 220);
+      await peel("legN", 220);
+      await peel("legF", 220);
+      await c.wait(200);
+      // 3: the body, a strip at a time: as fast as you can go
+      {
+        const sk = b.torso;
+        const kw = sk.frame.width;
+        const kh = sk.frame.height;
+        const x0 = sk.x - sk.displayWidth / 2;
+        const y0 = sk.y - sk.displayHeight / 2;
+        let done = 0;
+        await mash("PEEL", (v, yours) => {
+          const to = Math.floor(v * 6 + 0.001) / 6;
+          if (to <= done) return;
+          // a strip the height of them, the next one along
+          const strip = keep(sc.add.image(sk.x, sk.y, sk.texture.key, sk.frame.name).setScale(T.scale).setFlipX(T.flip).setDepth(D + 3.5));
+          strip.setCrop(T.flip ? kw * (1 - to) : kw * done, 0, kw * (to - done), kh).setTint(0xffd9c9);
+          toss(strip, -60 - Math.random() * 60, -110 - Math.random() * 50, floor - 3, -300, () => {
+            strip.destroy();
+            heap();
+          });
+          if (flay) sk.setCrop(T.flip ? 0 : kw * to, 0, kw * (1 - to), kh);
+          const tool = peeler(x0 + sk.displayWidth * to, y0 + sk.displayHeight * 0.1);
+          sc.tweens.add({ targets: tool, y: y0 + sk.displayHeight, duration: 110, onComplete: () => tool.destroy() });
+          done = to;
+          if (yours) void act.play("katana", { fps: 34 });
+          synth.play("flesh_rip", 0.5);
+          c.blood(x0 + sk.displayWidth * to, sk.y, 10, 0.9, true);
+          punch(0.012);
+          faceShake(1.5);
+        }, { need: 12, ms: 4200 });
+        if (flay) sk.setVisible(false);
+        else sk.setTint(0xc0392b);
+        synth.play("squelch");
+      }
+      await c.wait(220);
+      // 4: and the face, hairline to chin, in one
+      await press();
+      await peel("head", 460);
+      face(MF.p1);
+      c.organs(X(0.5), Y(NECK * 0.5), 3, ["ear", "shred", "ear"], 0.7);
+      c.blood(X(0.5), Y(NECK * 0.5), 40, 1.4, true);
+      synth.voice("oh", 0.9, 2.1);
+      label("PEELED!");
+      // (raw all over: it drips)
+      const drip = sc.time.addEvent({ delay: 170, loop: true, callback: () => c.blood(X(0.15 + Math.random() * 0.7), Y(0.2 + Math.random() * 0.6), 3, 0.5) });
+      await c.wait(760);
+      // 5: now the meat, off the bone, by the handful
+      await press(true);
+      c.slow(0.55);
+      {
+        const order: K[] = ["armN", "legN", "armF", "legF", "torso", "head"];
+        let off = 0;
+        const rip = (k: K) => {
+          const m = raw[k];
+          void act.play("rip", { fps: 26 });
+          synth.play("flesh_rip");
+          synth.play(off % 2 ? "squelch" : "splat", 0.8);
+          bone[k]?.setVisible(true);
+          c.organs(m.x, m.y, k === "torso" ? 8 : 3, k === "torso" ? ["heart", "lungs", "liver", "gutrope", "guts", "kidney", "meat", "shred"] : ["meat", "shred", "meat", "gutrope"], 1);
+          c.blood(m.x, m.y, k === "torso" ? 60 : 26, 1.4, true);
+          punch(k === "torso" || k === "head" ? 0.03 : 0.018);
+          faceShake(2.5);
+          if (m.active) {
+            m.setDepth(D + 3.7).setVisible(true);
+            toss(m, -90 - Math.random() * 110, -170 - Math.random() * 90, floor - 3, -340 + Math.random() * 200, lands(m));
+          }
+          if (k === "head") {
+            face(MF.p2);
+            c.organs(m.x, m.y, 2, ["eyeball", "tongue"], 0.6);
+          }
+        };
+        await mash("RIP", (v) => {
+          const to = Math.min(order.length, Math.floor(v * order.length + 0.001));
+          while (off < to) rip(order[off++]);
+        }, { need: 12, ms: 4400, last: true });
+        while (off < order.length) rip(order[off++]);
+      }
+      drip.remove();
+      c.flash();
+      label("TO THE BONE!");
+      synth.play("bonecrack", 0.7);
+      await c.wait(620);
+      c.slow(1);
+      const bones = SPEC.map(([k]) => bone[k]).filter((o): o is Phaser.GameObjects.Image => !!o);
+      await overkill((n) => {
+        void act.play("punch", { fps: 30 });
+        synth.play("bonecrack", 0.9);
+        synth.play("punch_big", 0.5);
+        punch(0.016);
+        c.bones(cx + (Math.random() - 0.5) * W * 0.5, Y(0.2 + Math.random() * 0.5), 2);
+        pop(["CLACK!", "RATTLE!", "CRACK!", "CLONK!"][n % 4], cx + (Math.random() - 0.5) * W, Y(0.1 + Math.random() * 0.3));
+        for (const o of bones) sc.tweens.add({ targets: o, x: "+=2", duration: 40, yoyo: true });
+      });
+      // and what's left stands a moment, and falls in a heap
+      await c.wait(260);
+      synth.play("bonecrack");
+      // (each is the whole skeleton cropped to its piece: down by however far that piece is off the floor)
+      for (const [k, , v0, , v1] of SPEC) {
+        const o = bone[k];
+        if (o) sc.tweens.add({ targets: o, y: o.y + H * (1 - (v0 + v1) / 2) - 3 - Math.random() * H * 0.05, x: o.x + (Math.random() - 0.5) * W * 0.5, duration: 420, ease: "Bounce.out" });
+      }
+      c.bones(cx, floor - H * 0.3, 8);
+      {
+        const sk = bitk("bloodyskull", cx, Y(NECK * 0.5), Math.max(10, W * 0.34), D + 4);
+        if (sk) toss(sk, -40, -120, floor - 4, -200);
+      }
+      await c.wait(460);
+      synth.play("bodies_land");
+      c.fx("vfx_dust", cx, floor, 1.2);
+      cam.shake(160, 0.008 * shakeK);
+      await c.wait(700);
       break;
     }
   }

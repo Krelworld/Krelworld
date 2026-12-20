@@ -94,7 +94,7 @@ export async function kreltality(
   return flat(sc, async () => {
     const yes = await ask(sc);
     if (!yes) return false;
-    // two kinds (gore on): ELEGANT, a scene that plays out (one of the twenty), or MANUAL, yours to do a press a blow,
+    // two kinds (gore on): ELEGANT, a scene that plays out (one of the twenty-one), or MANUAL, yours to do a press a blow,
     // with whichever tool comes to hand (the blaster, the blade or the boot)
     const own = !force && G.meta?.settings?.gore !== false && (await choose(sc)) ? manual() : null;
     hooks?.onStage?.();
@@ -258,7 +258,7 @@ function manual(): Hands {
 }
 
 /**
- * HOW? Straight after KRELTALITY, the two kinds: ELEGANT (a scene plays out: one of the twenty, as ever) or MANUAL
+ * HOW? Straight after KRELTALITY, the two kinds: ELEGANT (a scene plays out: one of the twenty-one, as ever) or MANUAL
  * (you do it yourself, a press a blow: KrelHands.ts; which tool is luck). Left / right (or 1-2) and K / Enter / Ⓐ, or
  * click one; it goes to ELEGANT on its own after a few seconds. Resolves true for MANUAL.
  */
@@ -732,7 +732,11 @@ async function show(sc: Phaser.Scene, tg: KrelTarget, pl: { key: string; frame: 
         // (no close-up: the stage plays straight through)
         cut = true;
         await runHands(ctx, which as Hands, { skipping: () => skipping, skip: skipAll });
-      } else await runElegant(ctx, which as Elegant);
+      } else {
+        // (MINCED's close-up is its own: your face, at the end of it)
+        if (which === "grinder") cut = true;
+        await runElegant(ctx, which as Elegant);
+      }
     } finally {
       slow(1);
     }

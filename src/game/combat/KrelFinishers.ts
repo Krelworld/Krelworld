@@ -10,9 +10,9 @@ import { bit, cutEdge, prop, type Actor, type Bit, type Victim } from "./KrelArt
  * (no blood, nothing comes off: they just get a fright and keel over with stars round their head).
  */
 
-export type Elegant = "jawtrap" | "pendulum" | "ribcage" | "freeze" | "kebab" | "lasergrid" | "xray" | "decap" | "pump" | "cinder" | "piranha" | "asbestos";
+export type Elegant = "jawtrap" | "pendulum" | "ribcage" | "freeze" | "kebab" | "lasergrid" | "xray" | "decap" | "pump" | "cinder" | "piranha" | "asbestos" | "grinder";
 /** Finishers only for bosses (and only with gore on): GET WELL SOON has a cancer-ward sprite per boss. */
-export const ELEGANT: Elegant[] = ["jawtrap", "pendulum", "ribcage", "freeze", "kebab", "lasergrid", "xray", "decap", "pump", "cinder", "piranha", "asbestos"];
+export const ELEGANT: Elegant[] = ["jawtrap", "pendulum", "ribcage", "freeze", "kebab", "lasergrid", "xray", "decap", "pump", "cinder", "piranha", "asbestos", "grinder"];
 export const ELEGANT_NAMES: Record<Elegant, string> = {
   jawtrap: "REVERSE BEAR TRAP!",
   pendulum: "THE PENDULUM!",
@@ -26,6 +26,7 @@ export const ELEGANT_NAMES: Record<Elegant, string> = {
   cinder: "CINDER BLOCK'D!",
   piranha: "PIRANHA POOL!",
   asbestos: "GET WELL SOON!",
+  grinder: "MINCED!",
 };
 export const TAME_NAMES: Record<Elegant, string> = {
   jawtrap: "SPRUNG!",
@@ -40,7 +41,11 @@ export const TAME_NAMES: Record<Elegant, string> = {
   cinder: "BONKED!",
   piranha: "NIBBLED!",
   asbestos: "GET WELL SOON!",
+  grinder: "JAMMED!",
 };
+
+/** The lads with a feast drawn (MINCED: three pictures of each, eating it; art/krel/feast). */
+const FEAST_LADS = new Set(["CRONGUS", "FLENKY", "GRONNY", "KREBLIS", "KREBON", "KREZMAR", "KREZWONK", "MIKEY", "SCROMBUS"]);
 
 type Obj = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform;
 
@@ -2184,6 +2189,346 @@ export async function runElegant(c: KrelCtx, which: Elegant) {
         await tameKO();
         await c.wait(1000);
       }
+      break;
+    }
+
+    // ------------------------------------------------------------ MINCED (kicked up, a grinder under them, in feet first; and then you eat it)
+    case "grinder": {
+      const lad = act.lad;
+      const feastKey = `krelfeast_${lad}`;
+      // (only this one has them, so they're fetched now: the machine is a second or two away)
+      {
+        let any = false;
+        for (const k of ["kp_grinder", "kp_shredwheel", "kp_mince", "kp_minceworms"]) {
+          if (sc.textures.exists(k)) continue;
+          sc.load.image(k, `art/krel/${k}.png`);
+          any = true;
+        }
+        if (c.gore && FEAST_LADS.has(lad) && !sc.textures.exists(feastKey)) {
+          sc.load.spritesheet(feastKey, `art/krel/feast/${lad}.png`, { frameWidth: 128, frameHeight: 128 });
+          any = true;
+        }
+        if (any && !sc.load.isLoading()) sc.load.start();
+      }
+      // the machine: a steel housing (its spout out to your side) with a glass hopper stood on it
+      const BW = Math.max(W * 1.7, H * 0.72, 60);
+      const BH = BW * (84 / 116);
+      const baseY = floor + 6;
+      const mx = tg.x + (0.5 - 0.54) * BW;
+      const rimY = baseY - BH * 0.93;
+      const TW = BW * 0.66;
+      const TH = Math.max(H * 0.5, 30);
+      const tankTop = rimY - TH;
+      /** below this there's nothing left of them */
+      const bladeY = rimY + BH * 0.05;
+      const spoutX = mx - BW * 0.44;
+      const spoutY = baseY - BH * 0.61;
+      const pileX = spoutX - BW * 0.02;
+      const PW = BW * 0.46;
+      const zoom = Phaser.Math.Clamp(460 / (BH + TH + H * 0.8), 0.45, 2);
+      cam.pan(tg.x - BW * 0.2, baseY - (BH + TH + H * 0.55) / 2, 600, "Sine.easeInOut");
+      cam.zoomTo(zoom, 600);
+      c.vic.react("terror", { loop: true });
+      act.walk();
+      await c.tw({ targets: c.me, x: tg.x - W * 0.5 - 18, duration: 340 });
+      act.idle();
+      const me0 = { x: c.me.x, y: c.me.y };
+      let p = say(c.gore ? "Hungry." : "In you get.", "#ffffff", "me");
+      await c.wait(700);
+      p.destroy();
+      // up they go
+      void act.play("kick", { fps: 20 });
+      await c.wait(330);
+      synth.play("punch_big");
+      c.fx("vfx_hit", tg.x - W * 0.2, tg.y + H * 0.2, Math.max(0.7, W / 60), { depth: D + 7 });
+      cam.shake(160, 0.012);
+      c.vic.release();
+      synth.voice("oh", 0.8, 1.7);
+      sc.tweens.killTweensOf(body);
+      const upY = Math.min(tankTop - H * 1.6, cam.worldView.y - Hf);
+      void c.tw({ targets: body, y: upY, duration: 420, ease: "Quad.out" });
+      // (and you get out from under it)
+      const backX = spoutX - PW - c.me.displayWidth * 0.3;
+      act.walk();
+      c.me.setFlipX(true);
+      await c.tw({ targets: c.me, x: Math.min(c.me.x, backX), duration: 380 });
+      c.me.setFlipX(false);
+      act.idle();
+      for (let i = 0; i < 30 && !sc.textures.exists("kp_grinder") && sc.load.isLoading(); i++) await c.wait(80);
+      // …and down it comes
+      const drop = 620;
+      const mBack = keep(sc.add.container(0, -drop).setDepth(D + 1.2));
+      const mFront = keep(sc.add.container(0, -drop).setDepth(D + 2.4));
+      mBack.add(sc.add.rectangle(tg.x, rimY, TW, TH, 0x0b1220, 0.5).setOrigin(0.5, 1));
+      const wheels: Phaser.GameObjects.Image[] = [];
+      const WD = TW * 0.56;
+      for (const s of [-1, 1]) {
+        const w = prop(sc, "kp_shredwheel", tg.x + s * TW * 0.24, bladeY - WD * 0.08, { w: WD });
+        if (w) {
+          wheels.push(w);
+          mFront.add(w);
+        } else mFront.add(sc.add.star(tg.x + s * TW * 0.24, bladeY - WD * 0.08, 10, WD * 0.34, WD * 0.5, 0x9ca3af).setStrokeStyle(1, 0x111111));
+      }
+      // what collects in the bottom of the glass
+      const level = sc.add.rectangle(tg.x, rimY, TW * 0.94, 1, 0x7f1d1d, 0.82).setOrigin(0.5, 1).setVisible(false);
+      mFront.add(level);
+      const onGlass = sc.add.container(0, 0);
+      mFront.add(onGlass);
+      // the glass: a pane you can see through, its frame, the light on it
+      const glass = sc.add.graphics();
+      glass.fillStyle(0xbae6fd, 0.14).fillRect(tg.x - TW / 2, tankTop, TW, TH);
+      glass.fillStyle(0xffffff, 0.24).fillRect(tg.x - TW * 0.4, tankTop + TH * 0.06, TW * 0.07, TH * 0.82);
+      glass.fillStyle(0xffffff, 0.13).fillRect(tg.x - TW * 0.29, tankTop + TH * 0.06, TW * 0.03, TH * 0.82);
+      const fr = Math.max(2, TW * 0.035);
+      glass.fillStyle(0x52525b, 1).fillRect(tg.x - TW / 2 - fr, tankTop - fr, TW + fr * 2, fr * 1.6);
+      glass.fillStyle(0xa1a1aa, 1).fillRect(tg.x - TW / 2 - fr, tankTop - fr, TW + fr * 2, fr * 0.5);
+      for (const s of [-1, 1]) {
+        glass.fillStyle(0x52525b, 1).fillRect(tg.x + s * (TW / 2) - (s < 0 ? fr : 0), tankTop, fr, TH);
+        glass.fillStyle(0xa1a1aa, 1).fillRect(tg.x + s * (TW / 2) - (s < 0 ? fr : 0), tankTop, fr * 0.35, TH);
+      }
+      glass.lineStyle(Math.max(0.6, fr * 0.2), 0x111111, 1).strokeRect(tg.x - TW / 2 - fr, tankTop - fr, TW + fr * 2, TH + fr);
+      mFront.add(glass);
+      const base = prop(sc, "kp_grinder", mx, baseY, { w: BW, oy: 1 });
+      if (base) mFront.add(base);
+      else mFront.add(sc.add.rectangle(tg.x, baseY, TW * 1.2, BH, 0x52525b).setOrigin(0.5, 1).setStrokeStyle(2, 0x111111));
+      synth.play("lob");
+      await c.tw({ targets: [mBack, mFront], y: 0, duration: 300, ease: "Quad.in" });
+      synth.play("smash");
+      synth.play("bodies_land");
+      cam.shake(320, 0.02);
+      c.fx("vfx_dust", tg.x - BW * 0.3, floor, Math.max(1, BW / 70));
+      c.fx("vfx_dust", tg.x + BW * 0.3, floor, Math.max(1, BW / 70));
+      sc.tweens.add({ targets: c.me, y: me0.y - 8, duration: 90, yoyo: true });
+      await c.wait(520);
+      // and down they come, feet first, into the top of it
+      const inY = T.y - (floor - bladeY);
+      /** only what's above the blades is left to see */
+      const grind = () => {
+        const rows = (bladeY - (body.y - Hf / 2)) / sA;
+        if (rows <= 0) body.setVisible(false);
+        else body.setCrop(0, 0, c.fw, Math.min(c.fh, rows));
+      };
+      body.setX(T.x);
+      await c.tw({ targets: body, y: inY, duration: 360, ease: "Quad.in" });
+      synth.play("tap");
+      synth.play("punch");
+      cam.shake(140, 0.008);
+      sc.tweens.add({ targets: [mBack, mFront], y: 3, duration: 60, yoyo: true });
+      p = say("…is this GLASS?", "#bae6fd");
+      await c.wait(900);
+      p.destroy();
+      const headTop = () => body.y - Hf / 2 + f.v0 * Hf;
+      /** you, stood on their head (or on the rim, once the head's below it) */
+      const ride = () => c.me.setY(me0.y - (floor - Math.min(headTop(), tankTop + 2)));
+      const hop = async (x: number, y: number, ms = 340, up = H * 0.3) => {
+        const x0 = c.me.x;
+        const y0 = c.me.y;
+        const k = { t: 0 };
+        await c.tw({ targets: k, t: 1, duration: ms, onUpdate: () => c.me.setPosition(x0 + (x - x0) * k.t, y0 + (y - y0) * k.t - Math.sin(Math.PI * k.t) * up) } as Phaser.Types.Tweens.TweenBuilderConfig);
+      };
+      c.me.setDepth(D + 3.2);
+      await hop(tg.x - W * 0.04, me0.y - (floor - Math.min(headTop(), tankTop + 2)), 380, H * 0.35);
+      synth.play("punch");
+      const spin = wheels.map((w, i) => sc.tweens.add({ targets: w, angle: i ? -360 : 360, repeat: -1, duration: 420 }));
+      synth.play("gun_chainsaw", 0.5);
+      if (!c.gore) {
+        // one shove, and it jams
+        void act.play("stomp", { fps: 22 });
+        await c.wait(300);
+        synth.play("punch_big");
+        await c.tw({ targets: body, y: inY + H * 0.12, duration: 140, onUpdate: ride });
+        synth.play("plate_smash");
+        synth.play("zap", 0.6);
+        c.fx("vfx_sparks", tg.x, bladeY - 4, Math.max(0.8, TW / 50), { depth: D + 6 });
+        for (const t of spin) t.stop();
+        sc.tweens.add({ targets: [mBack, mFront], x: { from: -2, to: 2 }, yoyo: true, repeat: 9, duration: 45 });
+        c.fx("vfx_smoke", tg.x, rimY, Math.max(0.8, TW / 50), { depth: D + 6 });
+        p = say("…it's jammed.", "#ffffff", "me");
+        await c.wait(1100);
+        p.destroy();
+        await hop(backX, me0.y, 380, H * 0.3);
+        act.idle();
+        // and it coughs them back out
+        synth.play("pfft");
+        const k = { t: 0 };
+        const x0 = body.x;
+        const y0 = body.y;
+        const x1 = tg.x + BW * 0.85;
+        await c.tw({ targets: k, t: 1, duration: 520, onUpdate: () => {
+          body.setPosition(x0 + (x1 - x0) * k.t, y0 + (T.y - y0) * k.t - Math.sin(Math.PI * k.t) * H * 0.8);
+          body.setAngle(360 * k.t);
+        } } as Phaser.Types.Tweens.TweenBuilderConfig);
+        body.setAngle(0);
+        card();
+        await tameKO();
+        await c.wait(1000);
+        break;
+      }
+      // five shoves, and each one is a fifth of them
+      const worms = prop(sc, "kp_minceworms", spoutX, spoutY + BH * 0.16, { w: BW * 0.14, h: BH * 0.5, oy: 0, depth: D + 2.5 });
+      if (worms) keep(worms).setCrop(0, 0, worms.frame.width, 0);
+      const pile = prop(sc, "kp_mince", pileX, baseY, { w: PW * 0.3, oy: 1, depth: D + 2.6 });
+      if (pile) keep(pile).setVisible(false);
+      const SHOVES = 5;
+      const sink = (H + 6) / SHOVES;
+      const cries = ["MY LEGS!", "", "I CAN SEE MY OWN MINCE!", "", ""];
+      for (let i = 0; i < SHOVES; i++) {
+        void act.play("stomp", { fps: 24 });
+        await c.wait(260);
+        synth.play("punch_big", 0.9);
+        synth.play("gun_chainsaw", 0.55);
+        synth.play(i % 2 ? "bonecrack" : "squelch");
+        synth.play("flesh_rip", 0.7);
+        if (i % 2 === 0) synth.play(i === 2 ? "scream_woman" : "scream_man", 0.8);
+        cam.shake(240, 0.013);
+        sc.tweens.add({ targets: [mBack, mFront], x: { from: -1.5, to: 1.5 }, yoyo: true, repeat: 5, duration: 40 });
+        void c.tw({ targets: body, y: inY + sink * (i + 1), duration: 300, ease: "Quad.out", onUpdate: () => {
+          grind();
+          ride();
+        } });
+        // up the inside of the glass, and out of the top
+        c.blood(tg.x, tankTop + 4, 26 + i * 8, 1.3, true);
+        for (let n = 0; n < 2; n++) {
+          const sp = prop(sc, "kp_splat_mush", tg.x + (Math.random() - 0.5) * TW * 0.6, rimY - TH * (0.12 + Math.random() * 0.7), { w: TW * (0.3 + Math.random() * 0.22) });
+          if (!sp) break;
+          sp.setAlpha(0.9).setAngle(Math.random() * 360).setTint(0xdc2626);
+          onGlass.add(sp);
+          sc.tweens.add({ targets: sp, y: sp.y + TH * 0.1, scaleY: sp.scaleY * 1.25, duration: 1800, ease: "Sine.out" });
+        }
+        level.setVisible(true);
+        sc.tweens.add({ targets: level, scaleY: TH * 0.11 * (i + 1), duration: 300 });
+        // and out of the spout it comes
+        if (worms) {
+          const k = { t: i / SHOVES };
+          sc.tweens.add({ targets: k, t: (i + 1) / SHOVES, duration: 300, onUpdate: () => worms.setCrop(0, 0, worms.frame.width, worms.frame.height * Math.min(1, k.t * 1.6)) });
+          sc.tweens.add({ targets: worms, x: { from: spoutX - 0.6, to: spoutX + 0.6 }, yoyo: true, repeat: 3, duration: 60 });
+        }
+        if (pile) {
+          const w = PW * (0.3 + 0.7 * ((i + 1) / SHOVES));
+          pile.setVisible(true);
+          sc.tweens.add({ targets: pile, displayWidth: w, displayHeight: (w * pile.frame.height) / pile.frame.width, delay: 160, duration: 260, ease: "Back.out" });
+        }
+        c.blood(spoutX, spoutY + BH * 0.2, 8, 0.6);
+        if (cries[i]) {
+          const s = say(cries[i], "#fecaca");
+          s.setPosition(tg.x + TW * 0.5 + 4, Math.max(headTop(), tankTop) - 4);
+          sc.time.delayedCall(820, () => s.destroy());
+        }
+        await c.wait(i === SHOVES - 1 ? 380 : 620);
+      }
+      // gone: what was the head goes round once more
+      body.setVisible(false);
+      synth.play("splat");
+      synth.play("squelch");
+      c.flash();
+      cam.shake(260, 0.016);
+      c.organs(tg.x, tankTop, 5, ["tooth", "shred", "finger", "ear", "tooth"], 0.9);
+      c.fountain(tg.x, tankTop + 4, 900);
+      {
+        const eye = bit(sc, "eyeball", tg.x + TW * 0.14, tankTop + TH * 0.3, Math.max(7, TW * 0.16));
+        if (eye) {
+          onGlass.add(eye);
+          sc.tweens.add({ targets: eye, y: rimY - TH * 0.5, duration: 2600, ease: "Sine.in" });
+        }
+      }
+      await c.wait(500);
+      for (const t of spin) t.stop();
+      for (const w of wheels) sc.tweens.add({ targets: w, angle: w.angle + 200, duration: 900, ease: "Quad.out" });
+      // and down you get, to the tray
+      const eatX = pileX - PW * 0.5 - c.me.displayWidth * 0.18;
+      await hop(eatX, me0.y, 420, H * 0.25);
+      c.me.setDepth(D + 3);
+      act.idle();
+      synth.play("bodies_land", 0.5);
+      const fz = Math.min(2.6, zoom * 1.9);
+      cam.pan(pileX - PW * 0.2, floor - c.me.displayHeight * 0.42, 520, "Sine.easeInOut");
+      cam.zoomTo(fz, 520);
+      await c.wait(560);
+      card();
+      p = say("Still warm.", "#ffffff", "me");
+      await c.wait(900);
+      p.destroy();
+      // your face, in a panel, through it
+      const kz = 1 / cam.zoom;
+      let shot: Phaser.GameObjects.Image | null = null;
+      let panel: Phaser.GameObjects.Container | null = null;
+      if (sc.textures.exists(feastKey)) {
+        sc.textures.get(feastKey).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        const S = 1.6;
+        const px = 128 * S;
+        const g = sc.add.graphics();
+        g.fillStyle(0x000000, 0.5).fillRect(-px / 2 - 2, -px / 2 + 4, px + 18, px + 42);
+        g.fillStyle(0x09090b, 1).fillRect(-px / 2 - 8, -px / 2 - 8, px + 16, px + 46);
+        g.fillStyle(0x450a0a, 1).fillRect(-px / 2, -px / 2, px, px);
+        shot = sc.add.image(0, 0, feastKey, 0).setScale(S);
+        const rim = sc.add.rectangle(0, 0, px, px).setStrokeStyle(4, 0xdc2626);
+        const nm = sc.add.text(0, px / 2 + 16, lad, { fontFamily: "Impact, sans-serif", fontSize: "30px", color: "#fca5a5" }).setOrigin(0.5);
+        const x = 480 + 300 * kz;
+        panel = keep(sc.add.container(x + 300 * kz, 270 + 14 * kz, [g, shot, rim, nm]).setScrollFactor(0).setDepth(D + 12).setScale(kz).setAngle(3));
+        sc.tweens.add({ targets: panel, x, duration: 240, ease: "Back.out" });
+        cardBits.push(panel);
+      }
+      const toFrame = (n: number) => {
+        if (!shot || !panel) return;
+        shot.setFrame(n);
+        panel.setScale(kz * 1.14);
+        sc.tweens.add({ targets: panel, scale: kz, duration: 170, ease: "Quad.out" });
+      };
+      // both hands, as fast as they'll go
+      const mouth = () => ({ x: c.me.x + c.me.displayWidth * 0.1, y: c.me.y - c.me.displayHeight * (act.sheet ? 0.09 : 0.04) });
+      const smear = prop(sc, "kp_splat_mush", 0, 0, { w: c.me.displayWidth * 0.2, depth: D + 3.1 });
+      const rope = bit(sc, "gutrope", 0, 0, Math.max(6, c.me.displayWidth * 0.16), D + 3.15);
+      if (smear) keep(smear).setTint(0xdc2626).setVisible(false);
+      if (rope) keep(rope).setOrigin(0.5, 0).setVisible(false);
+      const stuck = sc.time.addEvent({ delay: 16, loop: true, callback: () => {
+        const m = mouth();
+        smear?.setPosition(m.x, m.y + 1);
+        rope?.setPosition(m.x + 1, m.y + 1).setAngle(Math.sin(sc.time.now / 90) * 22);
+      } });
+      const BITES = 12;
+      const WORDS = ["NOM!", "MMF!", "GLORP!", "SCHLUP!", "NOM!", "MMMM!"];
+      for (let i = 0; i < BITES; i++) {
+        void act.play("rip", { frames: [0, 4], fps: 30 });
+        sc.tweens.add({ targets: c.me, y: me0.y + 3, duration: 70, yoyo: true });
+        const m = mouth();
+        for (let n = 0; n < 2; n++) {
+          const b = bit(sc, (["meat", "gutrope", "shred", "guts", "meat", "liver"] as Bit[])[(i + n) % 6], pileX + (Math.random() - 0.5) * PW * 0.5, baseY - PW * 0.12, Math.max(5, c.me.displayWidth * 0.14), D + 3.3);
+          if (b) sc.tweens.add({ targets: b, x: m.x, y: m.y, angle: 200, delay: n * 60, duration: 130, ease: "Quad.in", onComplete: () => b.destroy() });
+        }
+        await c.wait(150);
+        synth.play(i % 3 === 0 ? "slurp" : i % 3 === 1 ? "chew" : "squelch", 0.8);
+        if (i % 4 === 1) synth.voice("mmm", 0.5, 0.8 + Math.random() * 0.2);
+        c.blood(m.x, m.y, 7, 0.7);
+        if (i % 2 === 0) c.organs(m.x, m.y, 1, ["shred", "meat", "tooth"], 0.5);
+        if (panel) sc.tweens.add({ targets: panel, angle: 3 + (Math.random() < 0.5 ? -3 : 3), duration: 50, yoyo: true });
+        if (i === 1) {
+          smear?.setVisible(true);
+          rope?.setVisible(true);
+        }
+        if (i === 4) toFrame(1);
+        if (i % 3 === 0) {
+          const w = keep(sc.add.text(m.x + (Math.random() - 0.3) * 30 * kz, m.y - (22 + Math.random() * 14) * kz, WORDS[(i / 3) % WORDS.length | 0], { fontFamily: "Impact, sans-serif", fontSize: "20px", color: "#fde047", stroke: "#000", strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 10).setScale(kz).setAngle((Math.random() - 0.5) * 20));
+          sc.tweens.add({ targets: w, y: w.y - 10 * kz, alpha: 0, delay: 260, duration: 260, onComplete: () => w.destroy() });
+        }
+        if (pile) {
+          const w = PW * (1 - 0.055 * (i + 1));
+          pile.setDisplaySize(w, (w * pile.frame.height) / pile.frame.width);
+        }
+        await c.wait(140);
+      }
+      synth.play("gulp");
+      await c.wait(420);
+      toFrame(2);
+      // (your face in the panel says it from here: what's stuck to the little you comes off before he moves)
+      stuck.remove();
+      smear?.setVisible(false);
+      rope?.setVisible(false);
+      synth.play("burp");
+      cam.shake(160, 0.006);
+      void act.cheer();
+      p = say("Compliments to the chef.", "#ffffff", "me");
+      await c.wait(2100);
+      p.destroy();
       break;
     }
 

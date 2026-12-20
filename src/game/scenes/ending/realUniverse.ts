@@ -307,7 +307,7 @@ export async function realUniverse(scene: Phaser.Scene): Promise<void> {
   tumbler.setScale(base * 0.5);
   const tumble = scene.tweens.add({ targets: tumbler, angle: 360, duration: 700, repeat: -1 });
   const wobble = { a: 0 };
-  scene.tweens.add({ targets: wobble, a: 1, duration: 5600, onUpdate: () => cam.setRotation(Math.sin(wobble.a * 18) * 0.25 * wobble.a) });
+  const wobbling = scene.tweens.add({ targets: wobble, a: 1, duration: 5600, onUpdate: () => cam.setRotation(Math.sin(wobble.a * 18) * 0.25 * wobble.a) });
   const flashes = scene.time.addEvent({ delay: 650, loop: true, callback: () => {
     const c = Phaser.Display.Color.HSVToRGB(Math.random(), 1, 1) as Phaser.Types.Display.ColorObject;
     cam.flash(160, c.r, c.g, c.b);
@@ -316,6 +316,9 @@ export async function realUniverse(scene: Phaser.Scene): Promise<void> {
   tunnel.remove();
   flashes.remove();
   tumble.remove();
+  // (stopped before the camera is levelled: the wobble starts a frame after the wait does, so its last turn could land
+  // after this and leave the camera, and so the credits, ten degrees off level)
+  wobbling.remove();
   cam.setRotation(0);
   // white out: the 3D epilogue (krelworld3d.ts) fades in from white
   cam.fadeOut(700, 255, 255, 255);

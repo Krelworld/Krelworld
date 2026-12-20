@@ -134,7 +134,9 @@ export class EndingScene extends Phaser.Scene {
     await realUniverse(this);
     // …and out of the wormhole into Krelworld, in 3D
     await krelworld3d(this);
+    // the credits are read level and at full size, whatever the wormhole left the camera doing
     this.cameras.main.resetFX();
+    this.cameras.main.setRotation(0).setZoom(1).setScroll(0, 0);
     await this.credits();
   }
 

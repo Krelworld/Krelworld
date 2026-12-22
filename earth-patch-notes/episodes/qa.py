@@ -1,4 +1,4 @@
-"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa | 03-beavers | 04-brainrot | 05-drum | 06-santa
+"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa | 03-beavers | 04-brainrot | 05-drum | 06-santa | 07-huss
 Reads the exported MP4, not the project files, wherever that is possible."""
 import difflib, json, math, re, subprocess, sys
 from pathlib import Path
@@ -18,7 +18,7 @@ say('no black or frozen stretch', 'black_start' not in r and 'freeze_start' not 
 m = score.measure(mp4); say('loudness', abs(float(m['input_i']) + 14) < .7 and float(m['input_tp']) <= -1, f"{m['input_i']} LUFS, {m['input_tp']} dBTP")
 heard = eleven.transcribe(mp4); script = re.sub(r'\[.*?\]', '', (E / 'voice.txt').read_text())
 if F.S.cast: script = ' '.join(re.sub(r'\[.*?\]', '', __import__('cast').CAST[n][2]) if isinstance(n, str) else script.strip().split('\n\n')[n] for _, n in sorted([(p[0], i) for i, p in enumerate(F.S.par)] + [(p[0], n) for n, p in F.S.cast.items()]))
-num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok', '76': 'seventy six', '2,000': 'two thousand', '2000': 'two thousand', 'brainrot': 'brain rot', 'suhoor': 'sahur', 'neighbors': 'neighbours', 'ai': 'ai'}
+num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok', '76': 'seventy six', '2,000': 'two thousand', '2000': 'two thousand', 'brainrot': 'brain rot', 'suhoor': 'sahur', 'neighbors': 'neighbours', 'ai': 'ai', 'hus': 'huss', '116': 'a hundred and sixteen', '12': 'twelve', '620,000': 'six hundred and twenty thousand', '620000': 'six hundred and twenty thousand'}
 norm = lambda s: ' '.join(num.get(w.strip('.,?!'), re.sub(r"[^a-z0-9']", '', w)) for w in s.lower().replace('-', ' ').split()).split()
 x, y = norm(script), norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text'])); q = difflib.SequenceMatcher(None, x, y).ratio(); say('speech intelligible in the final mix', q > .96, f'{q:.3f} word match on the finished MP4')
 if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y).get_opcodes() if o != 'equal'])

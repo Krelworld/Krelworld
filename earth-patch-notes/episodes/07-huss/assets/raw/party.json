@@ -1,0 +1,20 @@
+{
+ "key": "51a623857a03",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A cheerful town square party at night, no people anywhere. In the centre foreground at mid height, a long table with a round glass fishbowl containing one small orange goldfish wearing a tiny pointed party hat, a big birthday cake with lit candles, pizza boxes and streamers. Behind it strings of coloured bulbs, balloons, a small town hall, dark starry sky above. Bare table edge and paving below.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "f75700a8-6e66-4580-9b08-546165c86d52"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "ef0d845acbc7",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. One full-body cartoon character, a teenage boy with messy brown hair, orange sweatband, plain purple t-shirt, grey shorts, white trainers, three-quarter view facing right, knees bent, very serious determined expression, cheeks puffed, right arm stretched forward at waist height with flat palm facing down, as if dribbling, but no ball. Whole body visible head to shoes.",
+  "image_size": {
+   "width": 128,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08050212706459893
+ },
+ "job": "65cd771a-be26-46af-b0cd-e8a562ebce30"
+}

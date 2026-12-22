@@ -1,0 +1,20 @@
+{
+ "key": "59a6326cf1fd",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A huge professional basketball arena seen from the court floor, dramatic spotlights, one hoop in the distance at upper middle, polished wooden court filling the lower half, completely empty court, no players, the stands a dark crowd of tiny silhouettes with camera flashes.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "33b245cc-294a-432c-bc9d-4b13bd498fed"
+}

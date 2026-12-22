@@ -58,7 +58,11 @@ def santa():
     F = film('06-santa'); im = bright(F.witness(1.0), 1.25).crop((86, 178, 278, 519)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
     big(hud, 180, 46, 'SANTA', 'l', 3, CORAL); big(hud, 180, 120, 'VS BRAINROT', 'l', 2, CREAM)
     return shade(im.resize((2160, 3836), 0).resize((2160, 3840), 0), 300, 1300, .7), hud
+def huss():
+    F = film('07-huss'); im = F.home(1.0, boy=False); F.player(im, 226, 590, 1.75, .25, 3); im = bright(im, 1.15).crop((118, 232, 334, 616)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 50, 'HUSS HUSS', 'l', 2, AMBER); big(hud, 180, 118, 'WHAT?', 'l', 3, CREAM)
+    return shade(im.resize((2160, 3840), 0), 300, 1300, .6), hud
 if __name__ == '__main__':
-    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa)):
+    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa), ('07-huss', huss)):
         if sys.argv[1:] and n not in sys.argv[1:]: continue
         bg, hud = f(); hud = hud.resize((2160, 3840), 0); bg.paste(hud, (0, 0), hud); out = HERE / n / 'exports' / f"{n[3:]}-thumbnail.png"; bg.quantize(256, dither=0).convert('RGB').save(out, optimize=True); print(out, bg.size, '%.1f MB' % (out.stat().st_size / 1e6))

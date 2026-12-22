@@ -1,6 +1,6 @@
 # Earth Patch Notes (working title)
 
-Short documentaries about real, strange moments. Six finished episodes and the small toolkit that made them.
+Short documentaries about real, strange moments. Seven finished episodes and the small toolkit that made them.
 
 | | Film | Captions |
 |---|---|---|
@@ -10,6 +10,7 @@ Short documentaries about real, strange moments. Six finished episodes and the s
 | 4 | `episodes/04-brainrot/exports/brainrot-final.mp4` | `brainrot.srt` |
 | 5 | `episodes/05-drum/exports/drum-final.mp4` | `drum.srt` |
 | 6 | `episodes/06-santa/exports/santa-final.mp4` | `santa.srt` |
+| 7 | `episodes/07-huss/exports/huss-final.mp4` | `huss.srt` |
 
 ## Making the next episode
 

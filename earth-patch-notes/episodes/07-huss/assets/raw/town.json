@@ -1,0 +1,18 @@
+{
+ "key": "3b71cf92f7a4",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate full-body cartoon characters in a row with wide empty gaps, all facing right, knees bent, each with one arm stretched forward at waist height palm facing down as if dribbling a ball, but no balls. Left: a cheerful young man in a green hoodie. Middle: a portly town mayor with a top hat, black suit and gold chain of office. Right: a tiny grey-haired grandmother in round glasses, pink cardigan and slippers. Whole bodies visible head to shoes.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08039159104559157
+ },
+ "job": "3005d006-ec1c-49e6-8111-b9e0d41a8e86"
+}

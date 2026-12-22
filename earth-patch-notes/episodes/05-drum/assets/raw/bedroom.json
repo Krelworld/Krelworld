@@ -1,0 +1,20 @@
+{
+ "key": "4f4ff3fc02e6",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A small simple bedroom in a Javanese village house at night, woven mat walls, one person asleep under a patterned blanket in a low bed at lower middle, only a tuft of hair visible, moonlight from a shuttered window, wooden door slightly open at the right with darkness beyond, a large plain empty wall above the bed. Quiet, slightly spooky.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "39fc72d5-f5dd-426f-9a3b-31eb8f623030"
+}

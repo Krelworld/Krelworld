@@ -1,0 +1,20 @@
+{
+ "key": "bca2e2e80a64",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A small dark bedroom desk at night, an open laptop at mid height seen straight on with a large completely blank glowing pale screen, a glass of tea, tangled cables, a small window behind with palm trees and stars. Nobody there.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "a7d469f0-b697-4c74-b164-20b9601d4df3"
+}

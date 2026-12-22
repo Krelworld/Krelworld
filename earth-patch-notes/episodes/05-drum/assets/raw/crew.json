@@ -1,0 +1,18 @@
+{
+ "key": "08955dc7ee49",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate cheerful Indonesian villagers walking in a row, side view facing right, wide empty gaps between them. Left: a woman in a headscarf banging a metal pan with a spoon. Middle: a teenage boy in a sarong and cap drumming on a big empty blue plastic water jug. Right: an older man in a sarong and black cap striking a hollow wooden log slit drum held in his arm with a stick.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08035885304874844
+ },
+ "job": "9300c793-b491-4c5d-9f63-1b87656c4cea"
+}

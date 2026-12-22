@@ -1,0 +1,20 @@
+{
+ "key": "9f07fb45f0bb",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A small open wooden night watch post in a Javanese village at dusk, tiled roof, at mid height a hollow wooden log slit drum with one long vertical slot hangs from the beam on a rope, a wooden beater beside it. Rice terraces, palm trees and a few village houses behind, big violet and orange evening sky. No people, no faces.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "002c6494-7f46-4c9a-a8fb-0bc72127eb9b"
+}

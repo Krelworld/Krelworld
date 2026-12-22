@@ -1,0 +1,20 @@
+{
+ "key": "643ae3e52217",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Snowy rooftops of a small town on Christmas night under a huge starry blue sky. On the ridge of a roof at mid height Santa Claus sits beside a brick chimney, a sack of presents next to him, hunched over a glowing smartphone that lights his face pale blue. Warm lit windows far below.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "a6adace0-6ca0-42e4-99ba-9cc6a5c6949f"
+}

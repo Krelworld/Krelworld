@@ -1,0 +1,18 @@
+{
+ "key": "89b5af48f902",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate framed pictures side by side with a wide empty gap. Left: a very simple flat two-dimensional cartoon drawing of Santa Claus on plain white paper, three colours, like a child would draw, thin black frame. Right: a detailed realistic oil painting portrait of Santa Claus with a big white beard, dark background, ornate gold frame.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08032015789879693
+ },
+ "job": "967082f0-7bef-4875-bc5b-2e87851b4ce0"
+}

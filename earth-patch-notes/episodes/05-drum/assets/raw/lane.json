@@ -1,0 +1,20 @@
+{
+ "key": "e84575b63ee6",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A narrow lane in an Indonesian kampung before dawn, small tiled-roof houses close on both sides with dark unlit windows, palm trees and electric wires against a deep blue starry sky, a crescent moon, empty pale road down the middle in the lower half, one weak street lamp. Nobody there.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "9b19c959-a6c8-483d-b4da-5d0271337e53"
+}

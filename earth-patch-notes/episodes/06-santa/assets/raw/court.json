@@ -1,0 +1,20 @@
+{
+ "key": "79288393643c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. The same kind of wood-panelled courtroom at dusk, empty of people. In the centre foreground a long wooden evidence table with a completely bare top at mid height, lit by one warm lamp from above. Behind it the empty judge bench with a tall chair and a wooden gavel, snow falling in tall windows. Dark empty ceiling above.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "034e4768-1b4b-480d-9691-bd3bcf228d25"
+}

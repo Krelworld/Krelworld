@@ -1,0 +1,20 @@
+{
+ "key": "080fcc49189d",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A dark arcade at night, a long row of glowing game cabinets receding in perspective on both sides of a central aisle, every screen a plain bright empty colour, teal, magenta, amber, reflections on the polished floor, nobody there.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "b4b6ce7c-8163-4f6e-9a54-007057834a0c"
+}

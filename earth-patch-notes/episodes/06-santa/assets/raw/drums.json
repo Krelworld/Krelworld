@@ -1,0 +1,18 @@
+{
+ "key": "0ca167944fdc",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate objects in a row with wide empty gaps, no faces, no eyes. Left: a very tall thin hollow bamboo-shaped wooden log drum with one long vertical slot, standing upright. Middle: an ordinary Indonesian kentongan, a hollow wooden log drum with one long vertical slot and a carved knob on top, standing upright. Right: a very short fat wooden log drum with one slot, dark orange brown, with a pair of red boxing gloves hung on its sides.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08029990858501858
+ },
+ "job": "f8f021c5-b210-4b51-8094-de4413049918"
+}

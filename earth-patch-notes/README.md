@@ -1,6 +1,6 @@
 # Earth Patch Notes (working title)
 
-Short documentaries about real, strange moments. Four finished episodes and the small toolkit that made them.
+Short documentaries about real, strange moments. Six finished episodes and the small toolkit that made them.
 
 | | Film | Captions |
 |---|---|---|
@@ -8,6 +8,8 @@ Short documentaries about real, strange moments. Four finished episodes and the 
 | 2 | `episodes/02-samoa/exports/samoa-final.mp4` | `samoa.srt` |
 | 3 | `episodes/03-beavers/exports/beavers-final.mp4` | `beavers.srt` |
 | 4 | `episodes/04-brainrot/exports/brainrot-final.mp4` | `brainrot.srt` |
+| 5 | `episodes/05-drum/exports/drum-final.mp4` | `drum.srt` |
+| 6 | `episodes/06-santa/exports/santa-final.mp4` | `santa.srt` |
 
 ## Making the next episode
 
@@ -33,7 +35,7 @@ Keys are never stored here. Locally, set `PIXELLAB_API_KEY` and `ELEVENLABS_API_
 
 ## Layout
 
-    epn/        stage (picture), score (music and mix), voice, eleven, pixel, carto, net
+    epn/        stage (picture), silly (brainrot gags and overlays), score (music and mix), voice, eleven, pixel, carto, net
     episodes/   one folder per film
     fonts/      open-licence lettering
     starter/    the supplied pilot, untouched

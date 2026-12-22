@@ -1,0 +1,20 @@
+{
+ "key": "5c67816b2508",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Inside a grand wood-panelled American courtroom at dusk, seen from the front. In the centre at mid height, Santa Claus in full red suit and huge white beard sits upright in the wooden witness stand, hands folded, deadpan and slightly tired. A brass microphone in front of him, tall windows with falling snow behind him. Dark polished wood below, empty dark ceiling above.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "884369d4-0c08-4ff2-aaf5-fe96fc334ebb"
+}

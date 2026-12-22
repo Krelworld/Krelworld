@@ -50,7 +50,15 @@ def brainrot():
     F = film('04-brainrot'); im = F.back('toilet_open') if False else F.sing(2.31, 1.).crop((80, 262, 280, 618)); im = bright(im, 1.2).resize((2160, 3845), 0).crop((0, 0, 2160, 3840)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
     big(hud, 178, 60, 'BRAINROT', 'l', 3, '#ff4fa8'); big(hud, 180, 128, 'SINCE 370 BC', 'l', 2, CREAM)
     return shade(im, 300, 1300, .6), hud
+def drum():
+    F = film('05-drum'); im = F.lane(1.0, 99); F.crew(im, 1.62, -20, 596, (2,), 2.6, 1.); im = bright(im, 1.2).crop((58, 190, 298, 617)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 50, 'THE REAL', 'l', 2, CREAM); big(hud, 180, 118, 'TUNG', 'l', 3, AMBER)
+    return shade(im.resize((2160, 3843), 0).crop((0, 0, 2160, 3840)), 300, 1300, .7), hud
+def santa():
+    F = film('06-santa'); im = bright(F.witness(1.0), 1.25).crop((86, 178, 278, 519)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 46, 'SANTA', 'l', 3, CORAL); big(hud, 180, 120, 'VS BRAINROT', 'l', 2, CREAM)
+    return shade(im.resize((2160, 3836), 0).resize((2160, 3840), 0), 300, 1300, .7), hud
 if __name__ == '__main__':
-    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot)):
+    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa)):
         if sys.argv[1:] and n not in sys.argv[1:]: continue
         bg, hud = f(); hud = hud.resize((2160, 3840), 0); bg.paste(hud, (0, 0), hud); out = HERE / n / 'exports' / f"{n[3:]}-thumbnail.png"; bg.quantize(256, dither=0).convert('RGB').save(out, optimize=True); print(out, bg.size, '%.1f MB' % (out.stat().st_size / 1e6))

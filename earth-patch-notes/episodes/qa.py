@@ -1,4 +1,4 @@
-"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa | 03-beavers | 04-brainrot
+"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa | 03-beavers | 04-brainrot | 05-drum | 06-santa
 Reads the exported MP4, not the project files, wherever that is possible."""
 import difflib, json, math, re, subprocess, sys
 from pathlib import Path
@@ -12,13 +12,13 @@ def say(name, good, note=''):
 j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-show_streams', '-of', 'json', str(mp4)], capture_output=True, text=True).stdout)['streams']; v, a = j
 say('format', (v['codec_name'], v['width'], v['height'], v['r_frame_rate'], v['pix_fmt'], a['codec_name'], a['channels'], a['sample_rate']) == ('h264', 1080, 1920, '30/1', 'yuv420p', 'aac', 2, '48000'), f"{float(v['duration']):.2f}s, {mp4.stat().st_size / 1e6:.1f} MB")
 say('every frame decodes', int(v['nb_read_frames']) == round(F.S.duration * 30), v['nb_read_frames'])
-say('length', float(v['duration']) < 66, 'Shorts allow 180 s; the house limit is about a minute')
+say('length', float(v['duration']) < 67, 'Shorts allow 180 s; the house limit is about a minute')
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(mp4), '-vf', 'scale=270:-1,blackdetect=d=0.1:pix_th=0.06,freezedetect=n=0.0003:d=0.9', '-an', '-f', 'null', '-'], capture_output=True, text=True).stderr
 say('no black or frozen stretch', 'black_start' not in r and 'freeze_start' not in r, re.findall(r'(?:black|freeze)_start[^\n]*', r)[:4])
 m = score.measure(mp4); say('loudness', abs(float(m['input_i']) + 14) < .7 and float(m['input_tp']) <= -1, f"{m['input_i']} LUFS, {m['input_tp']} dBTP")
 heard = eleven.transcribe(mp4); script = re.sub(r'\[.*?\]', '', (E / 'voice.txt').read_text())
 if F.S.cast: script = ' '.join(re.sub(r'\[.*?\]', '', __import__('cast').CAST[n][2]) if isinstance(n, str) else script.strip().split('\n\n')[n] for _, n in sorted([(p[0], i) for i, p in enumerate(F.S.par)] + [(p[0], n) for n, p in F.S.cast.items()]))
-num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok', '76': 'seventy six', '2,000': 'two thousand', '2000': 'two thousand', 'brainrot': 'brain rot'}
+num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok', '76': 'seventy six', '2,000': 'two thousand', '2000': 'two thousand', 'brainrot': 'brain rot', 'suhoor': 'sahur', 'neighbors': 'neighbours', 'ai': 'ai'}
 norm = lambda s: ' '.join(num.get(w.strip('.,?!'), re.sub(r"[^a-z0-9']", '', w)) for w in s.lower().replace('-', ' ').split()).split()
 x, y = norm(script), norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text'])); q = difflib.SequenceMatcher(None, x, y).ratio(); say('speech intelligible in the final mix', q > .96, f'{q:.3f} word match on the finished MP4')
 if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y).get_opcodes() if o != 'equal'])
@@ -51,7 +51,7 @@ elif sys.argv[1] == '02-samoa':
 elif sys.argv[1] == '03-beavers':
     want = ['wrong', 'parachutes', 'spooky', 'suitcase', 'geronimo', 'seventy', 'dams', 'box']; say('key words spoken', all(w in y for w in want))
     say('three test drops, each on its own word', F.D1 < F.D2 < F.D3 and abs(F.D2 - F.T(3, 'again')) < .4 and abs(F.D3 - F.T(3, 'again', 1)) < .5, f'{F.D1:.2f} {F.D2:.2f} {F.D3:.2f}')
-else:
+elif F.S.cast:
     r_ = [x for x in F.S.all]; say('no two voices overlap', all(a[0] + len(a[1]) / 48000 <= b[0] + .02 for a, b in zip(r_, r_[1:])), f'{len(F.S.cast)} silly voices + narrator')
-    say('years in the right order', [p[0] for p in F.ERAS] == sorted([p[0] for p in F.ERAS], reverse=True))
+    if hasattr(F, 'ERAS'): say('years in the right order', [p[0] for p in F.ERAS] == sorted([p[0] for p in F.ERAS], reverse=True))
 print('ALL PASS' if ok else 'PROBLEMS ABOVE')

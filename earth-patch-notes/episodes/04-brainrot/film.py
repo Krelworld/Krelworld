@@ -193,7 +193,7 @@ def scene(t):
         if t > DOSE: meter(h, .01 if t < T(9, 'small') else .02 if t < en + .7 else .03, t)
         if t < DOSE and t > T(8, 'gossip') - .05: tag(h, 62, 'GOSSIP')
         if t > en + .7: i = icon('heart', 2); b = round(10 * math.exp(-(t - en - .7) * 8)); h.alpha_composite(i, (150, 90 + b))
-    if plain: caption(h, CAPS, t, cap_y, PINK if any(talk(t, n) for n in S.cast) else AMBER)
+    if plain and not SNAP <= t < T(7) - .06: caption(h, CAPS, t, cap_y, PINK if any(talk(t, n) for n in S.cast) else AMBER)
     return im, cam, h
 def blend_top(full, sp, g):
     """Slide from the full picture to the squeezed top half."""

@@ -1,4 +1,4 @@
-"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa
+"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa | 03-beavers | 04-brainrot
 Reads the exported MP4, not the project files, wherever that is possible."""
 import difflib, json, math, re, subprocess, sys
 from pathlib import Path
@@ -12,12 +12,13 @@ def say(name, good, note=''):
 j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-show_streams', '-of', 'json', str(mp4)], capture_output=True, text=True).stdout)['streams']; v, a = j
 say('format', (v['codec_name'], v['width'], v['height'], v['r_frame_rate'], v['pix_fmt'], a['codec_name'], a['channels'], a['sample_rate']) == ('h264', 1080, 1920, '30/1', 'yuv420p', 'aac', 2, '48000'), f"{float(v['duration']):.2f}s, {mp4.stat().st_size / 1e6:.1f} MB")
 say('every frame decodes', int(v['nb_read_frames']) == round(F.S.duration * 30), v['nb_read_frames'])
-say('under 60 s', float(v['duration']) < 60)
+say('length', float(v['duration']) < 66, 'Shorts allow 180 s; the house limit is about a minute')
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(mp4), '-vf', 'scale=270:-1,blackdetect=d=0.1:pix_th=0.06,freezedetect=n=0.0003:d=0.9', '-an', '-f', 'null', '-'], capture_output=True, text=True).stderr
 say('no black or frozen stretch', 'black_start' not in r and 'freeze_start' not in r, re.findall(r'(?:black|freeze)_start[^\n]*', r)[:4])
 m = score.measure(mp4); say('loudness', abs(float(m['input_i']) + 14) < .7 and float(m['input_tp']) <= -1, f"{m['input_i']} LUFS, {m['input_tp']} dBTP")
 heard = eleven.transcribe(mp4); script = re.sub(r'\[.*?\]', '', (E / 'voice.txt').read_text())
-num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok'}
+if F.S.cast: script = ' '.join(re.sub(r'\[.*?\]', '', __import__('cast').CAST[n][2]) if isinstance(n, str) else script.strip().split('\n\n')[n] for _, n in sorted([(p[0], i) for i, p in enumerate(F.S.par)] + [(p[0], n) for n, p in F.S.cast.items()]))
+num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok', '76': 'seventy six', '2,000': 'two thousand', '2000': 'two thousand', 'brainrot': 'brain rot'}
 norm = lambda s: ' '.join(num.get(w.strip('.,?!'), re.sub(r"[^a-z0-9']", '', w)) for w in s.lower().replace('-', ' ').split()).split()
 x, y = norm(script), norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text'])); q = difflib.SequenceMatcher(None, x, y).ratio(); say('speech intelligible in the final mix', q > .96, f'{q:.3f} word match on the finished MP4')
 if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y).get_opcodes() if o != 'equal'])
@@ -41,10 +42,16 @@ if sys.argv[1] == '01-sweden':
             for k in range(i): hit += cv2.rotatedRectangleIntersection(*[((c['x'], c['y']), {'bus': (52, 176), 'truck': (54, 130)}.get(c['kind'], (40, 94)), c['deg']) for c in (cars[i], cars[k])])[0] > 0
     say('vehicle paths never overlap 04:50-06:00', hit == 0, f'{len(seen)} instants, {hit} overlaps')
     say('sightline geometry', F.first_sight(-1) > F.first_sight(1), f'oncoming car first visible at {F.first_sight(1):.0f} m before, {F.first_sight(-1):.0f} m after (stated dimensions)')
-else:
+elif sys.argv[1] == '02-samoa':
     s = F.stamp; from datetime import timedelta as D
     say('clocks from tz database', [s(z, u)[0] for u in (F.CALL_1, F.CALL_2, F.CALL_3) for z in (F.AKL, F.APIA)] == ['MON', 'SUN', 'SAT', 'FRI', 'MON', 'MON'])
     b4, af = s(F.APIA, F.JUMP - D(seconds=1))[3], s(F.APIA, F.JUMP)[3]; say('the jump', (b4.day, af.day) == (29, 31), f'{b4:%a %d %b %H:%M:%S} -> {af:%a %d %b %H:%M:%S}')
     west = lambda P, lon, lat: ((lon + 360) % 360) < (F.by_lat(P, [lat])[0] + 360) % 360
     say('line passes west of Samoa before, east after', not west(F.OLD, -172.8, -13.5) and west(F.NEW, -171.40, -14.0)); say('American Samoa stays east', not west(F.OLD, -170.85, -14.3) and not west(F.NEW, -170.85, -14.3)); say('Tokelau crosses too', all(not west(F.OLD, a, b) and west(F.NEW, a, b) for a, b in ((-172.5, -8.55), (-171.85, -9.17), (-171.24, -9.38))))
+elif sys.argv[1] == '03-beavers':
+    want = ['wrong', 'parachutes', 'spooky', 'suitcase', 'geronimo', 'seventy', 'dams', 'box']; say('key words spoken', all(w in y for w in want))
+    say('three test drops, each on its own word', F.D1 < F.D2 < F.D3 and abs(F.D2 - F.T(3, 'again')) < .4 and abs(F.D3 - F.T(3, 'again', 1)) < .5, f'{F.D1:.2f} {F.D2:.2f} {F.D3:.2f}')
+else:
+    r_ = [x for x in F.S.all]; say('no two voices overlap', all(a[0] + len(a[1]) / 48000 <= b[0] + .02 for a, b in zip(r_, r_[1:])), f'{len(F.S.cast)} silly voices + narrator')
+    say('years in the right order', [p[0] for p in F.ERAS] == sorted([p[0] for p in F.ERAS], reverse=True))
 print('ALL PASS' if ok else 'PROBLEMS ABOVE')

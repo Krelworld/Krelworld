@@ -11,3 +11,5 @@ episodes/*/ledger.jsonl
 __pycache__/
 *.parts/
 .venv/
+brand/
+*.pending

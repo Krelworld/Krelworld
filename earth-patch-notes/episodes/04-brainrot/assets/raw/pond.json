@@ -1,0 +1,20 @@
+{
+ "key": "5df7d81ee4fa",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Dawn at a still New England pond in 1846, wide view. A tiny plain wooden cabin with one lit window stands among pines on the left bank, mist on the glassy water reflecting an amber sky. A bearded man in a brown coat and hat sits on the doorstep, small, writing in a notebook. A footpath leads away to the right towards a distant white village church spire.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "17de9e0c-c014-4079-b2a5-d2a6202f2293"
+}

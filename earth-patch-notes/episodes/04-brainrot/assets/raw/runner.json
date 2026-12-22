@@ -1,0 +1,18 @@
+{
+ "key": "4cbaa4bfc2de",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Sprite sheet of the same small character, two separate poses side by side with a wide empty gap: a bearded 1840s American man with a neck beard, brown frock coat and straw hat, seen from behind, running away from the viewer. Left pose: left leg forward. Right pose: right leg forward, coat tails flying.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08038026716974046
+ },
+ "job": "73f03971-a147-4d0e-983d-91d707be3157"
+}

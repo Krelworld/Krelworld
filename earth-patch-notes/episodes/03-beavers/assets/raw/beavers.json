@@ -1,0 +1,18 @@
+{
+ "key": "20fbb616f8f5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Sprite sheet of the same cartoon-realistic old brown beaver with a grey muzzle and big orange front teeth, four separate poses in a two by two grid with wide empty gaps. Top left: walking on all fours, side view facing right, flat scaly tail behind. Top right: sitting upright facing the viewer, paws on belly, deadpan unimpressed face. Bottom left: standing upright on hind legs, side view facing right, looking up. Bottom right: head and shoulders only, facing the viewer, half-closed weary eyes.",
+  "image_size": {
+   "width": 256,
+   "height": 256
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08025612733099195
+ },
+ "job": "8c46c57a-9983-44c4-a84a-554c7c6e4d45"
+}

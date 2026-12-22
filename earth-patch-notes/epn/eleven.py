@@ -23,7 +23,7 @@ def speak(folder, name, text, voice, model='eleven_v3', settings=None, seed=1967
     r = net.request('POST', f'{API}/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128', body)
     mp3 = folder / f'{name}.mp3'; mp3.write_bytes(base64.b64decode(r['audio_base64']))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(mp3), '-ar', '48000', '-ac', '1', str(folder / f'{name}.wav')], check=True)
-    mp3.unlink()
+    mp3.unlink(); (folder / f'{name}.words.json').unlink(missing_ok=True)                  # timings belong to the old recording
     meta.write_text(json.dumps({'key': net.key(sig), **sig, 'alignment': r['alignment']}))
     net.ledger(ep or folder, {'service': 'elevenlabs', 'what': f'voice {name}', 'chars': used() - a})
     return folder / f'{name}.wav'

@@ -1,0 +1,20 @@
+{
+ "key": "aaf6bf02783f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame, side-on view. A small Idaho apple orchard in warm evening light, 1948. In the lower third a straight irrigation ditch full of water, blocked by a messy pile of sticks so that the water has flooded the grass. Several apple trees have been gnawed through and toppled, pale pointed stumps with chips. A white wooden farmhouse with a lit porch in the distance, mountains behind, large amber sky. No people, no animals.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "3c0230c6-5f47-47c9-b973-9ed67d3347a3"
+}

@@ -108,21 +108,27 @@ def flag(img, x, y, kind):
 # ---------- narration clock ----------
 class Script:
     """Places narration paragraphs on the timeline and answers 'when is this word said?'"""
-    def __init__(s, ep, seed, gaps, lead=.25, tail=1., subs=(), maxgap=.42):
-        s.ep = Path(ep); s.par = []; t = lead
-        for i, (x, ws) in enumerate(voice.paragraphs(ep, seed)):
+    def __init__(s, ep, seed, gaps, lead=.25, tail=1., subs=(), maxgap=.42, cast=None):
+        """cast = {paragraph number: [(take name, gap after)]}: other voices that speak just before that paragraph."""
+        s.ep = Path(ep); s.par = []; s.cast = {}; t = lead; ps = voice.paragraphs(ep, seed); level = np.sqrt(np.mean(np.concatenate([x for x, _ in ps]) ** 2))
+        for i, (x, ws) in enumerate(ps + [(None, None)]):
+            for name, gap in (cast or {}).get(i, ()):
+                cx, cw = tighten(*voice.paragraphs(ep, name)[0], maxgap); cx = np.clip(cx * min(6, 1.1 * level / np.sqrt(np.mean(cx ** 2))), -.98, .98); s.cast[name] = (t, cx, cw); s.end = t + len(cx) / 48000; t = s.end + gap
+            if x is None: break
             x, ws = tighten(x, ws, maxgap)
             s.par.append((t, x, ws)); s.end = t + len(x) / 48000; t = s.end + (gaps[i] if i < len(gaps) else .35)
         s.duration = math.ceil((s.end + tail) * FPS) / FPS; s.subs = subs
+    @property
+    def all(s): return sorted(s.par + list(s.cast.values()), key=lambda p: p[0])
     def at(s, p, word=None, k=0, end=False):
-        t, x, ws = s.par[p]
+        t, x, ws = s.cast[p] if isinstance(p, str) else s.par[p]
         if word is None: return t + (len(x) / 48000 if end else 0)
         hit = [w for w in ws if w[0].strip('.,?!—:;').lower() == word.lower()]
         return t + hit[k][2 if end else 1]
     def captions(s, limit=36):
         """Phrases of a few words, broken at punctuation, timed to the recording."""
         out = []
-        for t, x, ws in s.par:
+        for t, x, ws in s.all:
             ws = [list(w) for w in ws]; i = 0
             while i < len(ws):
                 for a, b in s.subs:
@@ -154,7 +160,7 @@ class Script:
         Path(path).write_text('\n'.join(L))
     def track(s):
         y = np.zeros(int(s.duration * 48000) + 1, np.float32)
-        for t, x, _ in s.par: i = int(t * 48000); n = min(len(x), len(y) - i); y[i:i + n] += x[:n]
+        for t, x, _ in s.all: i = int(t * 48000); n = min(len(x), len(y) - i); y[i:i + n] += x[:n]
         return y
 
 def tighten(x, ws, maxgap):
@@ -177,6 +183,7 @@ def caption(img, caps, t, y=436, hot=AMBER):
             words = [w for w, _, _ in ph]; full = ' '.join(words); lines = [list(range(len(words)))]
             if width(full, 'm') > 262:
                 best = min(range(1, len(words)), key=lambda k: abs(width(' '.join(words[:k]), 'm') - width(' '.join(words[k:]), 'm'))); lines = [list(range(best)), list(range(best, len(words)))]
+            y = min(y, 499 - 27) if len(lines) > 1 else y                                    # two lines still clear the Shorts controls
             for r, ln in enumerate(lines):
                 tot = width(' '.join(words[j] for j in ln), 'm'); x = 170 - tot / 2; yy = y + (r - (len(lines) - 1) / 2) * 25
                 for pass_ in (0, 1):

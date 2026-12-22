@@ -1,0 +1,20 @@
+{
+ "key": "92fb07fc9e57",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A candlelit English drawing room around 1800, straight-on view. Three people in Regency clothes sit on a sofa side by side, each slumped and utterly absorbed in a small novel held close to the face, eyes wide. The fire has gone out, tea is going cold, a cat is ignored on the rug, piles of books everywhere. Dark tall wall with a blank mirror above.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "c1ecc413-691a-49fc-8a0d-fe742d353502"
+}

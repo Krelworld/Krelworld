@@ -1,0 +1,20 @@
+{
+ "key": "5b76eacc6ff0",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame, side-on eye level view of a quiet grass flying field in Idaho, 1948, bright morning. Flat short grass fills the bottom third, empty. Behind it at the left edge, a small wooden hangar and a windsock. Low forested hills on the horizon. The top 60 percent is open pale blue sky, empty. No people, no aircraft, no animals.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "4053fa83-16a3-4c1a-b3ef-49e5a024268b"
+}

@@ -1,11 +1,13 @@
 # Earth Patch Notes (working title)
 
-Short documentaries about real days when a rule of the world changed. Two finished episodes and the small toolkit that made them.
+Short documentaries about real, strange moments. Four finished episodes and the small toolkit that made them.
 
 | | Film | Captions |
 |---|---|---|
 | 1 | `episodes/01-sweden/exports/sweden-final.mp4` | `sweden.srt` |
 | 2 | `episodes/02-samoa/exports/samoa-final.mp4` | `samoa.srt` |
+| 3 | `episodes/03-beavers/exports/beavers-final.mp4` | `beavers.srt` |
+| 4 | `episodes/04-brainrot/exports/brainrot-final.mp4` | `brainrot.srt` |
 
 ## Making the next episode
 
@@ -14,6 +16,7 @@ Short documentaries about real days when a rule of the world changed. Two finish
 1. **Research.** Copy the `sources.md` table. Every line of narration and every number on screen gets a row.
 2. **Script.** Write `voice.txt`. Blank lines are the edit points. Tags such as `[dry]` steer the reading.
 3. **Record.** `python3 -m epn.voice episodes/03-name 1 2` makes two takes and prints what a transcriber hears.
+   Other voices go in `cast.py` and are placed with `Script(cast=...)`; see episode 4.
 4. **Art.** List prompts in `art.py`, run it, then look at everything with `python3 -m epn.contact out.png files...`
 5. **Film.** In `film.py`, cut on words, not seconds: `T(4, 'stop')` is the moment "stop" is said in paragraph 4. Change the take and the film re-cuts itself. `python3 film.py stills sheet.png` checks frames in seconds; `draft` and `final` render.
 6. **Sound.** `sounds.py` lists effects. `mix.py` writes the score on the same cues.

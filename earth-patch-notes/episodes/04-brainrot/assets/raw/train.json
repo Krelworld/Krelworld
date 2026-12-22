@@ -1,0 +1,20 @@
+{
+ "key": "e2a1cd18acbb",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Inside a crowded 1924 American commuter railway carriage at evening, straight-on view. A row of passengers in hats and coats on a bench seat all hunch over folded newspapers with pencils, frowning in identical concentration, faces visible. Empty black and white square puzzle grids on the papers. Dark window with city lights behind, warm ceiling lamps.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "55218b87-15f9-4331-b28f-cf0a7a045c95"
+}

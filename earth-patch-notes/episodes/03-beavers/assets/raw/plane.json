@@ -1,0 +1,18 @@
+{
+ "key": "2f84ccf43dd2",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. One 1920s single-engine high-wing cabin monoplane, dark navy blue body, one long wing on top of the cabin with diagonal struts, round radial engine at the nose, two fixed wheels, rounded tail, open cabin door in the side, exact side view facing right, in flight.",
+  "image_size": {
+   "width": 200,
+   "height": 96
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08017780611250136
+ },
+ "job": "427ce0be-fc55-4116-8497-eb503ffd6560"
+}

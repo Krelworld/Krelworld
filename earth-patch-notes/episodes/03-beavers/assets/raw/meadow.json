@@ -1,0 +1,20 @@
+{
+ "key": "696a75e913f8",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame, side-on eye level view of a remote mountain meadow at golden hour. A shallow clear stream curves across the lower middle, long grass and wildflowers in the foreground, dark conifers on both sides, blue mountains behind, glowing amber sky on top. Completely empty: no animals, no people, no buildings.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "febfb4eb-638a-48ca-b84a-ca38f2a3bb73"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "0aa447f2decb",
+ "endpoint": "edit-images-v2",
+ "params": {
+  "method": "edit_with_text",
+  "description": "A year later: a long neat beaver dam of sticks and mud now crosses the stream in the lower middle, holding back a wide calm pond that reflects the amber sky, with one large dome shaped beaver lodge of sticks standing in the water. Keep the mountains, trees, sky, flowers, light and camera identical. No animals.",
+  "image_size": {
+   "width": 360,
+   "height": 512
+  }
+ },
+ "images": {
+  "edit_images": "03868feaf653"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "1a35a3f6-1efe-4178-ab89-ce006af9d582"
+}

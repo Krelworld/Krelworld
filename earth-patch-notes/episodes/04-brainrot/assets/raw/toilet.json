@@ -1,0 +1,20 @@
+{
+ "key": "582f4d922c5b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A small tiled bathroom at night, straight-on symmetrical view. One ordinary white toilet with the lid closed stands dead centre in the lower half, an eerie pink and green glow leaking out from under the lid and lighting the tiles. Bath mat, toilet roll. Large dark tiled wall above. No people.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "24fedad8-5b5b-45b7-8a09-312b0e86bdc1"
+}

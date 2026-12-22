@@ -1,0 +1,20 @@
+{
+ "key": "b7e550f7ca05",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Ancient Egypt, a painted palace hall with lotus columns at dusk. A stern Egyptian king on a throne on the right holds up one hand in refusal. In front of him on the left an eager scribe proudly offers an open papyrus scroll covered in simple marks. Warm oil lamps, long shadows. Both figures in the middle of the frame, large empty dark ceiling above.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "3c619d0c-fe66-4206-8000-c7f8e5bd340a"
+}

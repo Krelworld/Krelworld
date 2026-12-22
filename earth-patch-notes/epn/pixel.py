@@ -52,9 +52,12 @@ def make(ep, name, endpoint, params, images=None):
         else:
             body[k] = b64(im)
     body.pop('_use', None)
-    r = net.request('POST', f'{API}/{endpoint}', body)
-    job = r.get('background_job_id')
-    if job: r = wait(job)
+    pend = raw / f'{name}.pending'; old_job = json.loads(pend.read_text()) if pend.exists() else {}
+    if old_job.get('key') == net.key(sig): job = old_job['job']; r = wait(job)                 # paid for already: collect it
+    else:
+        r = net.request('POST', f'{API}/{endpoint}', body); job = r.get('background_job_id')
+        if job: pend.write_text(json.dumps({'key': net.key(sig), 'job': job})); r = wait(job)
+    pend.unlink(missing_ok=True)
     if r.get('status') in ('failed', 'cancelled'):
         print(name, 'FAILED', json.dumps(r)[:600]); return []
     out = r.get('last_response') or r

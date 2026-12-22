@@ -36,6 +36,21 @@ def samoa():
     big(hud, 180, 62, 'WHERE IS', 'l', 2, CREAM); big(hud, 180, 132, 'FRIDAY?', 'l', 3, AMBER)
     card(hud, 62, 258, 'THU', '29', '#3a5fa8'); card(hud, 298, 258, 'SAT', '31', '#3a5fa8'); card(hud, 180, 252, 'FRI', '30', CORAL, 6, True)
     return shade(bg, 400, 2100, .45), hud
+def film(ep):
+    import importlib.util as u
+    sp = u.spec_from_file_location('film_' + ep[:2], HERE / ep / 'film.py'); m = u.module_from_spec(sp); sp.loader.exec_module(m); return m
+def bright(im, k=1.25): b = np.asarray(im).astype(np.float32); return Image.fromarray(np.clip((b - 20) * k + 20, 0, 255).astype(np.uint8))
+def beavers():
+    F = film('03-beavers'); c = F.back('valley_00.png').convert('RGB') if True else None; im = bright(c, 1.18); s = 1.9; bx, by = 180, 428
+    can = F.canopy(0, 1.9); im.paste(can, (180 - can.width // 2, by - 28 - can.height), can)
+    F.openbox(im, bx, by, [(F.beaver('sit', size=s), 14 * s, -24 * s)], size=s); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 44, 'IDAHO 1948', 'm', 2, MINT); big(hud, 180, 108, 'FLYING', 'l', 3, CREAM); big(hud, 180, 182, 'BEAVERS', 'l', 3, AMBER)
+    return shade(im.resize((2160, 3840), 0), 500, 1500, .6), hud
+def brainrot():
+    F = film('04-brainrot'); im = F.back('toilet_open') if False else F.sing(2.31, 1.).crop((80, 262, 280, 618)); im = bright(im, 1.2).resize((2160, 3845), 0).crop((0, 0, 2160, 3840)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 178, 60, 'BRAINROT', 'l', 3, '#ff4fa8'); big(hud, 180, 128, 'SINCE 370 BC', 'l', 2, CREAM)
+    return shade(im, 300, 1300, .6), hud
 if __name__ == '__main__':
-    for n, f in (('01-sweden', sweden), ('02-samoa', samoa)):
+    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot)):
+        if sys.argv[1:] and n not in sys.argv[1:]: continue
         bg, hud = f(); hud = hud.resize((2160, 3840), 0); bg.paste(hud, (0, 0), hud); out = HERE / n / 'exports' / f"{n[3:]}-thumbnail.png"; bg.quantize(256, dither=0).convert('RGB').save(out, optimize=True); print(out, bg.size, '%.1f MB' % (out.stat().st_size / 1e6))

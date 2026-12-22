@@ -1,0 +1,20 @@
+{
+ "key": "577c4eaf3b45",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. View from high in the air over the Idaho wilderness, late summer morning, 1948. The top 60 percent is deep clear blue sky with a few small soft clouds, empty. Below, layered forested mountain ridges in blue haze, and at the bottom a grassy valley with a winding silver stream and conifers seen from above. No buildings, no roads, no aircraft.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "d5f2482f-5dda-4d1a-b087-ae6d671b8f9a"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "f82a8af3a467",
+ "endpoint": "edit-images-v2",
+ "params": {
+  "method": "edit_with_text",
+  "description": "The toilet lid is now open and upright. A white marble bust of a bearded ancient Greek philosopher rises out of the toilet bowl, head and neck only, mouth wide open singing dramatically like an opera singer, eyes closed, lit from below by strong pink and green light. Keep the room, tiles, pipes, mat, bin and camera identical.",
+  "image_size": {
+   "width": 360,
+   "height": 512
+  }
+ },
+ "images": {
+  "edit_images": "8b6187f7c454"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "2ffb32a0-1371-4953-8a1d-ee68c314cdf8"
+}

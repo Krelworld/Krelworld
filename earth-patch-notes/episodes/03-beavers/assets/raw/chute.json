@@ -1,0 +1,18 @@
+{
+ "key": "9e0d633820d3",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. One round white rayon parachute canopy, open and full of air, scalloped lower edge, cream and pale gold panels with soft shading, seen from the side and slightly below, thin white cords converging to one point at the bottom centre. Nothing hanging from it.",
+  "image_size": {
+   "width": 160,
+   "height": 160
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.1155730381541782
+ },
+ "job": "49bb3344-e94d-481a-aaba-e521673aa45c"
+}

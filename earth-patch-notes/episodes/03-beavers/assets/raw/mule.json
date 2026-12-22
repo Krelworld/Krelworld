@@ -1,0 +1,20 @@
+{
+ "key": "27f4dc7ec1bb",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame, side-on view on a narrow rocky mountain trail with conifers and blue peaks, 1948. One brown pack mule stands large in the middle of the frame, facing right, stiff legged, ears flat back, eyes wide and rolling with alarm, looking back over its shoulder at two pale slatted wooden crates strapped to its pack saddle. No people. Big amber evening sky above.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "1b6ca0fa-12d4-4081-b51f-f2598b5c441e"
+}

@@ -1,0 +1,41 @@
+"""Thumbnails at YouTube's recommended Shorts size (2160 x 3840, 9:16):  python3 episodes/thumbs.py"""
+import sys; from pathlib import Path
+HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent))
+import numpy as np
+from PIL import Image, ImageDraw
+from epn.stage import text, rgb, face, CREAM, AMBER, CORAL, MINT, INK
+Z = 6                                                                                 # everything sits on one 360 x 640 pixel grid
+def big(im, x, y, s, k, z, c, tilt=0):
+    """Chunky lettering: drawn small, enlarged by whole pixels, with a hard drop shadow."""
+    w = int(face(k).getlength(s)) + 16; t = Image.new('RGBA', (w, 60), (0, 0, 0, 0)); text(t, w // 2, 30, s, k, c, outline=1); t = t.crop(t.getbbox())
+    t = t.resize((t.width * z, t.height * z), 0); sh = Image.new('RGBA', t.size, rgb(INK) + (0,)); sh.putalpha(t.getchannel('A'))
+    if tilt: t = t.rotate(tilt, expand=True); sh = sh.rotate(tilt, expand=True)
+    p = (round(x - t.width / 2), round(y - t.height / 2)); im.paste(sh, (p[0] + 4, p[1] + 5), sh); im.paste(t, p, t); return t.width, t.height
+def shade(im, y0, y1, a):
+    """Darken the area behind the lettering."""
+    b = np.asarray(im).astype(np.float32); u = np.clip((y1 - np.arange(b.shape[0])) / (y1 - y0), 0, 1)[:, None, None] * a; return Image.fromarray((b * (1 - u) + np.array(rgb(INK)) * u).astype(np.uint8))
+def card(im, x, y, top, num, hot, tilt=0, cross=False):
+    c = Image.new('RGBA', (92, 104), rgb(INK) + (255,)); d = ImageDraw.Draw(c); d.rectangle((3, 3, 88, 100), fill='#f3e6c4'); d.rectangle((3, 3, 88, 29), fill=hot)
+    big(c, 46, 17, top, 'm', 1, CREAM); t = Image.new('RGBA', (92, 40), (0, 0, 0, 0)); text(t, 46, 20, num, 'l', INK, outline=0); t = t.crop(t.getbbox()); t = t.resize((round(t.width * 72 / 42) if t.width > 42 else t.width * 2, 48), 0) if t.width * 2 > 76 else t.resize((t.width * 2, t.height * 2), 0)
+    c.paste(t, ((92 - t.width) // 2, 30 + (71 - t.height) // 2), t)
+    if cross:
+        d.line((8, 92, 84, 40), fill='#f3e6c4', width=12); d.line((8, 92, 84, 40), fill=CORAL, width=7)
+    c = c.rotate(tilt, expand=True); im.paste(c, (round(x - c.width / 2), round(y - c.height / 2)), c)
+def sweden():
+    a = Image.open(HERE / '01-sweden/assets/raw/thumb_00.png').convert('RGB').crop((88, 246, 288, 602)); b = np.asarray(a).astype(np.float32)
+    a = Image.fromarray(np.clip((b - 20) * 1.38 + 20, 0, 255).astype(np.uint8)); bg = a.resize((2160, 3845), 0).crop((0, 0, 2160, 3840)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 44, 'SWEDEN 1967', 'm', 2, MINT); big(hud, 180, 108, 'SWITCH', 'l', 3, CREAM); big(hud, 180, 186, 'SIDES!', 'l', 3, AMBER)
+    d = ImageDraw.Draw(hud)
+    for y, q, c in ((482, 1, MINT), (536, -1, CORAL)):                               # two lanes, trading places
+        pts = [(-68, -10), (22, -10), (22, -26), (68, 0), (22, 26), (22, 10), (-68, 10)]
+        for off, col in (((4, 5), INK), ((0, 0), c)):
+            P = [(196 + q * a + off[0], y + b + off[1]) for a, b in pts]; d.polygon(P, fill=col); d.line(P + P[:1], fill=INK, width=3)
+    return shade(bg, 700, 1750, .82), hud
+def samoa():
+    bg = Image.open(HERE / '02-samoa/assets/raw/thumb_00.png').convert('RGB').resize((2160, 3840), 0); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 62, 'WHERE IS', 'l', 2, CREAM); big(hud, 180, 132, 'FRIDAY?', 'l', 3, AMBER)
+    card(hud, 62, 258, 'THU', '29', '#3a5fa8'); card(hud, 298, 258, 'SAT', '31', '#3a5fa8'); card(hud, 180, 252, 'FRI', '30', CORAL, 6, True)
+    return shade(bg, 400, 2100, .45), hud
+if __name__ == '__main__':
+    for n, f in (('01-sweden', sweden), ('02-samoa', samoa)):
+        bg, hud = f(); hud = hud.resize((2160, 3840), 0); bg.paste(hud, (0, 0), hud); out = HERE / n / 'exports' / f"{n[3:]}-thumbnail.png"; bg.quantize(256, dither=0).convert('RGB').save(out, optimize=True); print(out, bg.size, '%.1f MB' % (out.stat().st_size / 1e6))

@@ -7,7 +7,7 @@ from epn.stage import *
 from epn.carto import Map
 import random
 R = str(EP / 'assets/raw') + '/'
-TAKE = 5
+TAKE = 103
 S = Script(EP, TAKE, gaps=[.55, .5, 1.4, 1.7, 1.05, 1.1, .7], lead=.2, tail=1.7,
            subs=[('four fifty', '4:50'), ('ten minutes', '10 minutes')])
 CAPS = S.captions(); T = S.at

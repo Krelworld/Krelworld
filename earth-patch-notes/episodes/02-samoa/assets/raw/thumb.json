@@ -1,0 +1,20 @@
+{
+ "key": "9c276cd897a9",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, bold readable shapes, no text, no lettering, no UI. Vertical frame, close view of one Samoan adult with dark curly ruffled hair in a plain white t-shirt, just woken up, head and shoulders large in the lower half, wide shocked eyes and open mouth, both hands on the head, facing the viewer. Bright tropical morning light from a louvre window with palms at the side, wooden wall behind. The top half of the frame is plain empty dark wooden wall.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "e05167ee-1f32-4b06-a3ae-08685091d332"
+}

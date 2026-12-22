@@ -4,7 +4,7 @@ import difflib, json, re, sys, wave
 import numpy as np
 from pathlib import Path
 from . import eleven
-VOICE = {'id': 'kOVqQImaJYcrUxZmjqgl', 'name': 'Harry - Clear, Even, and Stoic (ElevenLabs Voice Library)'}
+VOICE = {'id': 'pTl0g5oyOXfsBwP8Cf9I', 'name': 'Luke, eleven_v3'}
 
 def record(ep, seed):
     ep = Path(ep)

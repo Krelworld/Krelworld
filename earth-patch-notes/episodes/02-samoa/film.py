@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 import random
 R = str(EP / 'assets/raw') + '/'
-TAKE = 5
+TAKE = 101
 S = Script(EP, TAKE, gaps=[.4, .6, .5, .5, .5, .6, .55, .6], lead=.15, tail=1.35, maxgap=.26, subs=[('december twenty-ninth', 'December 29th')])
 CAPS = S.captions(); T = S.at
 APIA, AKL = ZoneInfo('Pacific/Apia'), ZoneInfo('Pacific/Auckland')

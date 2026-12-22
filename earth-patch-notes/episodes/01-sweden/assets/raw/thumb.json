@@ -1,0 +1,20 @@
+{
+ "key": "df8b8a95782c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, bold readable shapes, no text, no lettering, no UI. Vertical frame, dramatic high three-quarter view of a dark city street before dawn, 1967. One glossy red 1960s saloon car is large in the centre of the frame, steering diagonally across the dashed yellow centre line from the left lane to the right lane, headlights blazing towards the viewer. One mint green 1960s taxi further back crosses the opposite way. Long warm light beams on dark blue asphalt, brick town houses either side. The top third of the frame is plain dark empty night sky.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "590a3c9ddf93"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "48b5e793-445f-4e5b-a14e-8365874e8e04"
+}

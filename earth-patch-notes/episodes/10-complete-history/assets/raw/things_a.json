@@ -1,0 +1,18 @@
+{
+ "key": "84c4fa2a916b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each a museum exhibit seen from the front: an ancient partly unrolled papyrus scroll; a small old leather-bound novel standing upright; a folded 1920s newspaper with an empty crossword grid and a pencil; a colourful vintage pinball machine on four legs.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08036605848206414
+ },
+ "job": "eabf8ad9-24a1-4c18-9916-ed7f607295a4"
+}

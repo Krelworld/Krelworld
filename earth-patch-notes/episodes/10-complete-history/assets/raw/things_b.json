@@ -1,0 +1,18 @@
+{
+ "key": "28f7772a7360",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each a museum exhibit seen from the front: a 1960s wooden television set with rabbit-ear aerial and grey screen; a plain white toilet with the lid up; a shiny foil packet of trading cards with no lettering; a modern black smartphone standing upright with a glowing blank blue screen.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08014617204666138
+ },
+ "job": "ad5dc76c-fc49-46bb-ab94-8a6eb7441659"
+}

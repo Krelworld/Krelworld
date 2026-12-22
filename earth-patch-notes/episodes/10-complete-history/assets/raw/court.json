@@ -1,0 +1,20 @@
+{
+ "key": "7e2ff2bd7ded",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A grand empty American federal courtroom, dark wood panels, a high judge's bench at centre back, green lamps, two easels standing in front of the bench holding large blank white boards, warm light from tall windows. No people, no flags, no lettering.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "ce17ed6e-e5a0-4a50-8318-63fd02939d3b"
+}

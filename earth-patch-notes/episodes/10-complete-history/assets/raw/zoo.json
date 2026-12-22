@@ -1,0 +1,20 @@
+{
+ "key": "d969757d9448",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. The office of London Zoo in 1925: an exhausted zookeeper in a cap and waistcoat sits at a desk buried under an avalanche of letters, a candlestick telephone, a tall ostrich looks over his shoulder at the letters, a white swan stands on a filing cabinet, a small monkey holds a pencil. Warm lamp light.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "74b7085b-4c68-4ec0-88e5-d8f9ffaf6e21"
+}

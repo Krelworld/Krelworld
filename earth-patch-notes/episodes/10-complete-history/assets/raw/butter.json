@@ -1,0 +1,20 @@
+{
+ "key": "6e8217986b3a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A 1640s Dutch scholar's study at night. A huge roaring fireplace on the far left. On the far right, as far from the fire as possible, a nervous plump scholar in black robes and a white ruff presses himself against the cold wall under a window, clutching a book, staring at the flames in dread. Wide empty floor between them.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "14529109-055c-4d09-9e01-d838fce66f3c"
+}

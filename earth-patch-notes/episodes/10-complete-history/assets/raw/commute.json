@@ -1,0 +1,20 @@
+{
+ "key": "69134c6fa57e",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Interior of a 1920s commuter train carriage in warm evening light, two long rows of seated passengers in hats and coats facing each other, every single one frowning at a folded newspaper with a pencil in hand. City lights pass outside the windows.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "10e4925e-c32c-490c-9cb7-ee65d2e1fa09"
+}

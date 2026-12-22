@@ -1,0 +1,20 @@
+{
+ "key": "0121fcb0d8fc",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. An 1890s park avenue in autumn light, five men and women in Victorian clothes riding bicycles towards the viewer in a row, every one with a hilariously grim, strained, clenched, wide-eyed expression. A doctor in a top hat watches from the pavement, taking notes.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "120843e2-c52a-47c5-b14e-1c322c83824b"
+}

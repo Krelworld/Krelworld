@@ -1,0 +1,20 @@
+{
+ "key": "fb97b68a6d9a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A candlelit 1790s German drawing room, seven people in period clothes, bonnets and wigs, all sitting apart, every one completely absorbed in reading a small novel and ignoring everything else. A roast dinner is burning and smoking in the fireplace behind them, a dog looks at the smoke.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "44b10792-6292-472c-b794-8b2960418349"
+}

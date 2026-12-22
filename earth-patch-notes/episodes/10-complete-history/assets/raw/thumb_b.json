@@ -1,0 +1,20 @@
+{
+ "key": "b88b359f4014",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Bold simple dramatic composition for a poster, very bright and high contrast. In the centre, huge: a cute small cartoon pink brain character: round wrinkly pink brain body, two big expressive eyes, tiny mouth, thin little legs with brown shoes and thin arms, no hat, standing on a museum plinth under a bright spotlight, horrified, hands on its cheeks, slightly melting into pink drips. Behind it, smaller, pointing at it in outrage: on the left an Egyptian pharaoh, on the right a 1940s mayor in a black hat holding a sledgehammer. Dark museum background. The top quarter of the image is empty and dark.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "90abfb476f72"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "9b597bee-f61f-4903-822c-034cbca351f1"
+}

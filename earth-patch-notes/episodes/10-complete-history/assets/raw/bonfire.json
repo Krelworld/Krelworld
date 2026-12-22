@@ -1,0 +1,20 @@
+{
+ "key": "fbba1b00f988",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. An American school yard in autumn 1948 at dusk. A big bonfire of colourful comic books burns in the centre. A crowd of schoolchildren in 1940s clothes stand in neat rows behind it. On the left a proud fire chief in uniform and helmet lectures them, pointing at a small bucket of water.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "0b3d2601-5873-42f8-a833-4d1fee61b891"
+}

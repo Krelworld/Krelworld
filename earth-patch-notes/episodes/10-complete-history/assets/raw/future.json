@@ -1,0 +1,20 @@
+{
+ "key": "a6c056002ac6",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. The same grand old museum hall far in the future at night, tall arches, glass roof showing stars and a large moon, sleek floating glass display cases with soft mint and amber lights, one empty plinth in the centre foreground under a bright spotlight. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "5f38acd4-75e7-4ed3-b383-1e55f3e422aa"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "173c1fddba2c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate white marble classical bearded philosopher heads with necks, no shoulders, facing front, side by side with a wide empty gap. Left: mouth closed, bored expression. Right: exactly the same head with mouth wide open, singing.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08030333659383986
+ },
+ "job": "50dd28b4-862f-4a59-824d-059fc35592c1"
+}

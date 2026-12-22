@@ -1,0 +1,18 @@
+{
+ "key": "a1b34bdcc651",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon pink brain character: round wrinkly pink brain body, two big expressive eyes, tiny mouth, thin little legs with brown shoes and thin arms, no hat. First: standing and looking up curiously. Second: walking to the right. Third: startled with hands on cheeks. Fourth: standing proud and calm with hands on hips.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08034594909350078
+ },
+ "job": "969b9144-b905-4e02-a271-d1f1f919bb99"
+}

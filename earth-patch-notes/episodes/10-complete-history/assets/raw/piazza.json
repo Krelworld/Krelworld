@@ -1,0 +1,20 @@
+{
+ "key": "e959acff1793",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A small Italian town square on a sunny late afternoon, an old green newspaper kiosk in the centre with magazines and packets hanging, a long queue of excited present-day children in bright hoodies, trainers and school backpacks stretching across the square to it, an astonished elderly newsagent with a moustache leaning out, ochre buildings, pigeons, a church tower, one parked modern scooter. The kiosk sign board is completely blank.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "b26b85ec-cf51-4877-98b2-2ebd24ac9f18"
+}

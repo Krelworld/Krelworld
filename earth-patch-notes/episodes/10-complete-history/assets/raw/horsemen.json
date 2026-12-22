@@ -1,0 +1,18 @@
+{
+ "key": "ee68b0252b5e",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Seven separate tiny angry medieval cavalry horsemen on galloping horses, waving swords, each in a different colour, facing different directions, arranged in two rows with clear empty gaps between them.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08027739315562778
+ },
+ "job": "b339c400-bd48-4ccf-82b1-3f70ea755375"
+}

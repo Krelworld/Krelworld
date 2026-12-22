@@ -1,0 +1,20 @@
+{
+ "key": "d12e550ca129",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A 1961 living room at night, seen from behind a sofa on which a family of four sit as dark silhouettes, all facing a small glowing television set in a wooden cabinet, pale blue light flooding the room, patterned wallpaper, floor lamp.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "cac7d39a-ca76-4806-a4bb-a7ecfbf0a7da"
+}

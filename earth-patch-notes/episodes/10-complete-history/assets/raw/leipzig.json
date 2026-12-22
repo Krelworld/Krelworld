@@ -1,0 +1,20 @@
+{
+ "key": "99adc21bb41e",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A German town square in 1775 on a bright cold morning. Nine young men walk about, all dressed identically in bright blue jackets and yellow trousers, all looking melancholy. In front a stern town constable in a tricorn hat holds up a pair of empty yellow trousers as evidence. A shop window displays porcelain and perfume bottles.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "bc4ada24-a178-4ea9-a101-2a7495213f0a"
+}

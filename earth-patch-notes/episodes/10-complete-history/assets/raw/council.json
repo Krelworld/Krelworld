@@ -1,0 +1,20 @@
+{
+ "key": "50eb05094d96",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A grand New York City council chamber in 1976, wooden benches full of sceptical officials in brown suits and wide ties, all leaning forward to stare at one brightly lit colourful pinball machine standing alone in the centre of the floor, with empty space in front of it.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "81d13926-f759-4bae-8c41-c3176219a05e"
+}

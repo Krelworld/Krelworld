@@ -1,0 +1,20 @@
+{
+ "key": "ce7a3d1559e2",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon pink brain character: round wrinkly pink brain body, two big expressive eyes, tiny mouth, thin little legs with brown shoes and thin arms, no hat. First: wearing a bright blue 18th century jacket and yellow trousers, posing sadly with the back of one hand on its forehead. Second: riding a tiny old bicycle with a hilariously strained grim face. Third: running fast to the right carrying a big yellow wheel of cheese over its head, grinning. Fourth: wearing a nightcap and holding a lit candle, sleepy.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "2fbf79be65a5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08025777202182346
+ },
+ "job": "4f6373fb-c8c8-4cdb-a33a-e2b9c41f9dee"
+}

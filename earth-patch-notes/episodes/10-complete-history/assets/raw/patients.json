@@ -1,0 +1,18 @@
+{
+ "key": "2d10483aa5bd",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate worried 18th century gentlemen in a row with wide empty gaps, whole bodies, facing front. First: standing perfectly stiff with arms by his sides, glowing warm yellow like a lantern, wearing a brass lantern lid as a hat. Second: hugging his round belly in pain, looking down at it. Third: bald, holding his fallen-off beard in one hand, astonished.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08022091364860535
+ },
+ "job": "373b101a-f349-47d0-97c6-3576ab77f7a0"
+}

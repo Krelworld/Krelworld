@@ -1,0 +1,20 @@
+{
+ "key": "46eacef1d5a1",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Bold simple dramatic composition for a poster, very bright and high contrast, large subjects. On the right half, huge, close up: a cute small cartoon pink brain character: round wrinkly pink brain body, two big expressive eyes, tiny mouth, thin little legs with brown shoes and thin arms, no hat, hypnotised, wide shining eyes, grinning slightly, clutching a glowing blank smartphone that lights its face bright cyan. On the left half, large, waist up: an ancient Egyptian pharaoh in a striped gold and blue headdress, furious, shouting and pointing an accusing finger at the brain. Dark plain background, warm torchlight on the pharaoh. The top quarter of the image is empty and dark.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "a42033bf5110"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "42208f50-4495-4bcf-9b0a-94183e3d1755"
+}

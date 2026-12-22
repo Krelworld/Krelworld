@@ -14,9 +14,9 @@ def cut(p, box=None, size=1., fill=None):
 def motes(im, t, n, col, y0, y1, up=9, sway=9):
     d = ImageDraw.Draw(im)
     for k in range(n):
-        r = random.Random(k); x = (r.random() * 380 + sway * math.sin(t * .7 + k)) % 360; y = y1 - (r.random() * (y1 - y0) + t * up * (.5 + r.random())) % (y1 - y0)
+        r = random.Random(k); x = (r.random() * (W + 20) + sway * math.sin(t * .7 + k)) % W; y = y1 - (r.random() * (y1 - y0) + t * up * (.5 + r.random())) % (y1 - y0)
         if math.sin(t * 2 + k) > -.4: d.point((x, y), fill=col)
-def snow(im, t, n=70, box=(0, 0, 360, 640), v=26, big=.3):
+def snow(im, t, n=70, box=(0, 0, W, H), v=26, big=.3):
     d = ImageDraw.Draw(im); x0, y0, x1, y1 = box
     for k in range(n):
         r = random.Random(k * 3 + 5); x = x0 + (r.random() * (x1 - x0) + 7 * math.sin(t * .9 + k)) % (x1 - x0); y = y0 + (r.random() * (y1 - y0) + t * v * (.6 + r.random())) % (y1 - y0); d.rectangle((x, y, x + (r.random() < big), y + (r.random() < big)), fill='#dfe9ff')
@@ -44,19 +44,19 @@ def chunky(h, caps, t, y):
         if a - .04 <= t < min(nx - .04, b + .5):
             c = (AMBER, LIME, PINK, SKY)[i % 4]; q = clamp((t - a + .04) / .12); s = w.upper().strip('.,'); tw = int(width(s, 'big')) + 16; L = Image.new('RGBA', (tw, 56), (0, 0, 0, 0)); text(L, tw / 2, 28, s, 'big', c, outline=3); z = 1.35 - .35 * smooth(q); L = L.resize((round(tw * z), round(56 * z)), 0).rotate((-1) ** i * 4, resample=0, expand=True)
             if L.width > 296: L = L.resize((296, round(L.height * 296 / L.width)), 0)
-            h.alpha_composite(L, (round(clamp(170 - L.width / 2, 12, 308 - L.width)), round(y - L.height / 2))); return
-def tag(h, y, a, b=None, c=AMBER, x=170):
+            h.alpha_composite(L, (round(MID - L.width / 2 if WIDE else clamp(170 - L.width / 2, 12, 308 - L.width)), round(y - L.height / 2))); return
+def tag(h, y, a, b=None, c=AMBER, x=MID):
     """A label: big line a, small line b above it."""
     w = round(max(width(a, 'm'), width(b or '', 's')) + 26) // 2; y = round(y); x = round(x); plate(h, x - w, y, x + w, y + (46 if b else 28), c)
     if b: text(h, x, y + 12, b, 's', CREAM, outline=0); text(h, x, y + 31, a, 'm', c, outline=0)
     else: text(h, x, y + 14, a, 'm', c, outline=0)
-def note(h, y, s, c=CREAM, x=170):
+def note(h, y, s, c=CREAM, x=MID):
     w = round(width(s, 's') + 18) // 2; plate(h, round(x) - w, round(y), round(x) + w, round(y) + 20, '#3a4a7c'); text(h, x, y + 10, s, 's', c, outline=0)
 def stamp(h, x, y, s, c, t, a, rot=-5, k='l'):
     """A verdict, delivered with force."""
     if t < a: return
     w = int(width(s, k)) + 22; L = Image.new('RGBA', (w, 44), (0, 0, 0, 0)); d = ImageDraw.Draw(L); d.rectangle((0, 0, w - 1, 43), fill=rgb(INK) + (225,)); d.rectangle((2, 2, w - 3, 41), outline=c, width=2); text(L, w / 2, 22, s, k, c, outline=0); z = min(1 + .5 * (1 - ease(t, a, a + .12)), 288 / w); L = L.resize((round(w * z), round(44 * z)), 0).rotate(rot, expand=True, resample=0)
-    h.alpha_composite(L, (max(0, round(clamp(x - L.width / 2, 10, 311 - L.width))), round(y - L.height / 2)))
+    h.alpha_composite(L, (max(0, round(x - L.width / 2 if WIDE else clamp(x - L.width / 2, 10, 311 - L.width))), round(y - L.height / 2)))
 def checklist(h, y, title, rows, t):
     """rows: [(text, time it is ticked)]"""
     plate(h, 58, y, 282, y + 26 + 20 * len(rows), AMBER); text(h, 170, y + 12, title, 's', CREAM, outline=0); d = ImageDraw.Draw(h)

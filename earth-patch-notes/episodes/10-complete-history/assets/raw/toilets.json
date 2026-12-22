@@ -1,0 +1,20 @@
+{
+ "key": "d4872a958f53",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A vast surreal grand marble bathroom hall like a palace, two long symmetrical rows of identical white toilets receding into the distance, lids closed, cold moonlight and warm lamps, polished floor. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "e4add046-304a-4e23-8d82-10d2a7d4a36e"
+}

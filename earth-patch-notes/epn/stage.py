@@ -12,7 +12,9 @@ from PIL import Image, ImageDraw, ImageFont
 from . import voice
 cv2.setNumThreads(1)
 ROOT = Path(__file__).resolve().parent.parent
-W, H, FPS = 360, 640, 30
+WIDE = os.environ.get('EPN_WIDE') == '1'                                           # landscape for long films: set before importing
+W, H, FPS = (640, 360, 30) if WIDE else (360, 640, 30)
+OW, OH, MID, WRAP = W * 3, H * 3, 320 if WIDE else 170, 470 if WIDE else 262
 INK, CREAM, AMBER, MINT, CORAL, BLUE = '#101729', '#fff5d9', '#ffc857', '#61f8c2', '#ff7153', '#7fb4ff'
 clamp = lambda x, a=0., b=1.: min(b, max(a, x))
 def smooth(x): x = clamp(x); return x * x * (3 - 2 * x)
@@ -181,11 +183,11 @@ def caption(img, caps, t, y=436, hot=AMBER):
         nxt = caps[i + 1][0][1] if i + 1 < len(caps) else 1e9
         if ph[0][1] - .06 <= t < min(ph[-1][2] + .55, nxt - .06):
             words = [w for w, _, _ in ph]; full = ' '.join(words); lines = [list(range(len(words)))]
-            if width(full, 'm') > 262:
+            if width(full, 'm') > WRAP:
                 best = min(range(1, len(words)), key=lambda k: abs(width(' '.join(words[:k]), 'm') - width(' '.join(words[k:]), 'm'))); lines = [list(range(best)), list(range(best, len(words)))]
-            y = min(y, 499 - 27) if len(lines) > 1 else y                                    # two lines still clear the Shorts controls
+            y = min(y, 499 - 27) if len(lines) > 1 and not WIDE else y                                    # two lines still clear the Shorts controls
             for r, ln in enumerate(lines):
-                tot = width(' '.join(words[j] for j in ln), 'm'); x = 170 - tot / 2; yy = y + (r - (len(lines) - 1) / 2) * 25
+                tot = width(' '.join(words[j] for j in ln), 'm'); x = MID - tot / 2; yy = y + (r - (len(lines) - 1) / 2) * 25
                 for pass_ in (0, 1):
                     xx = x
                     for j in ln:
@@ -195,23 +197,23 @@ def caption(img, caps, t, y=436, hot=AMBER):
 
 # ---------- camera and render ----------
 def shoot(img, zoom=1., cx=W / 2, cy=H / 2):
-    """Crop a sub-pixel window from the pixel canvas and enlarge it to 1080x1920."""
+    """Crop a sub-pixel window from the pixel canvas and enlarge it to the output size."""
     vw, vh = img.width and W / zoom, H / zoom
     x0 = clamp(cx - vw / 2, 0, img.width - vw); y0 = clamp(cy - vh / 2, 0, img.height - vh); a = np.asarray(img)
     if zoom == 1 and x0 == int(x0) and y0 == int(y0):
-        return cv2.resize(a[int(y0):int(y0) + H, int(x0):int(x0) + W], (1080, 1920), interpolation=cv2.INTER_NEAREST)
+        return cv2.resize(a[int(y0):int(y0) + H, int(x0):int(x0) + W], (OW, OH), interpolation=cv2.INTER_NEAREST)
     X, Y, X1, Y1 = int(x0), int(y0), min(img.width, math.ceil(x0 + vw) + 1), min(img.height, math.ceil(y0 + vh) + 1)
     k = 6 if zoom < 2 else 8; b = cv2.resize(a[Y:Y1, X:X1], None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)
-    s = 1080 / (vw * k); M = np.array([[s, 0, -(x0 - X) * k * s], [0, s, -(y0 - Y) * k * s]], np.float32)
+    s = OW / (vw * k); M = np.array([[s, 0, -(x0 - X) * k * s], [0, s, -(y0 - Y) * k * s]], np.float32)
     # area-average a 2x2 supersample so edges stay crisp but never shimmer
-    M2 = M * 2; big = cv2.warpAffine(b, M2, (2160, 3840), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
-    return cv2.resize(big, (1080, 1920), interpolation=cv2.INTER_AREA)
-_v = 1 - .30 * np.clip(np.hypot((np.linspace(-1, 1, 1080)[None] * .8), np.linspace(-1, 1, 1920)[:, None]) - .55, 0, 1) ** 1.5
+    M2 = M * 2; big = cv2.warpAffine(b, M2, (OW * 2, OH * 2), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.resize(big, (OW, OH), interpolation=cv2.INTER_AREA)
+_v = 1 - .30 * np.clip(np.hypot((np.linspace(-1, 1, OW)[None] * (1 if WIDE else .8)), np.linspace(-1, 1, OH)[:, None] * (.8 if WIDE else 1)) - .55, 0, 1) ** 1.5
 VIG = (_v * 256).astype(np.uint16)[..., None]
 def finish(big, hud=None):
     big = (big.astype(np.uint16) * VIG >> 8).astype(np.uint8)
     if hud is not None:
-        h = np.asarray(hud); a = cv2.resize(h, (1080, 1920), interpolation=cv2.INTER_NEAREST); al = a[..., 3:].astype(np.uint16)
+        h = np.asarray(hud); a = cv2.resize(h, (OW, OH), interpolation=cv2.INTER_NEAREST); al = a[..., 3:].astype(np.uint16)
         big = ((big * (255 - al) + a[..., :3].astype(np.uint16) * al) // 255).astype(np.uint8)
     return big
 def hud(): return Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -221,12 +223,12 @@ def _chunk(a):
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % size, '-r', str(FPS), '-i', '-', '-c:v', 'libx264rgb', '-qp', '0', '-preset', 'ultrafast', '-threads', '1', path], stdin=subprocess.PIPE)
     for i in range(i0, i1):
         f = fn(i / FPS)
-        if size != (1080, 1920): f = cv2.resize(f, size, interpolation=cv2.INTER_AREA)
+        if size != (OW, OH): f = cv2.resize(f, size, interpolation=cv2.INTER_AREA)
         p.stdin.write(f.tobytes())
-    p.stdin.close(); assert p.wait() == 0
+    p.stdin.close(); assert p.wait() == 0; Path(path).with_suffix('.ok').touch()
 def render(fn, duration, wav, out, draft=False):
-    n = round(duration * FPS); size = (540, 960) if draft else (1080, 1920); tmp = Path(out).with_suffix('.parts'); tmp.mkdir(exist_ok=True)
-    edges = [round(n * k / 16) for k in range(17)]; jobs = [(fn, edges[k], edges[k + 1], str(tmp / f'{k:02d}.mkv'), size) for k in range(16)]
+    n = round(duration * FPS); size = (OW // 2, OH // 2) if draft else (OW, OH); tmp = Path(out).with_suffix('.parts'); tmp.mkdir(exist_ok=True)
+    edges = [round(n * k / 16) for k in range(17)]; jobs = [(fn, edges[k], edges[k + 1], str(tmp / f'{k:02d}.mkv'), size) for k in range(16) if not (tmp / f'{k:02d}.ok').exists()]   # an interrupted render resumes; delete a part's .ok file to redo it
     with Pool(os.cpu_count()) as p: list(p.imap_unordered(_chunk, jobs))
     (tmp / 'l.txt').write_text(''.join(f"file '{k:02d}.mkv'\n" for k in range(16)))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', str(tmp / 'l.txt'), '-i', str(wav), '-c:v', 'libx264', '-preset', 'ultrafast' if draft else 'medium', '-crf', '24' if draft else '18', '-tune', 'animation', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-ac', '2', '-t', f'{duration:.3f}', '-movflags', '+faststart', str(out)], check=True)
@@ -234,7 +236,7 @@ def render(fn, duration, wav, out, draft=False):
     tmp.rmdir()
 def stills(fn, times, out, cols=6, w=300):
     with Pool(os.cpu_count()) as p: fs = p.map(fn, times)
-    h = w * 16 // 9; rows = -(-len(fs) // cols); c = np.zeros((rows * (h + 16), cols * w, 3), np.uint8)
+    h = w * OH // OW; rows = -(-len(fs) // cols); c = np.zeros((rows * (h + 16), cols * w, 3), np.uint8)
     for i, f in enumerate(fs):
         y, x = i // cols * (h + 16), i % cols * w; c[y:y + h, x:x + w] = cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA)
         cv2.putText(c, '%.2f' % times[i], (x + 4, y + h + 12), 0, .4, (255, 255, 255))

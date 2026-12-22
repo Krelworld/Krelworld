@@ -1,0 +1,18 @@
+{
+ "key": "fe774d9c5923",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate absurd cartoon creatures in a row with wide empty gaps, whole bodies, dead serious expressions. First: an old metal stovetop moka coffee pot with the legs of a pigeon. Second: a lobster whose body is an accordion, standing upright. Third: a big wheel of cheese with muscular human arms, wearing roller skates.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08041180904706319
+ },
+ "job": "4a78ff67-1a27-42d0-9860-289e599e901c"
+}

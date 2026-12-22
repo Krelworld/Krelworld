@@ -1,0 +1,20 @@
+{
+ "key": "e048d6cc46d2",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon pink brain character: round wrinkly pink brain body, two big expressive eyes, tiny mouth, thin little legs with brown shoes and thin arms, no hat. First: standing hunched looking down at a glowing smartphone held in both hands, face lit pale blue. Second: jumping for joy with arms up. Third: seen from behind, walking away. Fourth: writing on a small paper scroll with a feather quill, concentrating.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "2fbf79be65a5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08066155505180359
+ },
+ "job": "c620f235-bb6a-4772-a0ae-f29fb74a4ad6"
+}

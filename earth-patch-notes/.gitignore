@@ -13,3 +13,6 @@ __pycache__/
 .venv/
 brand/
 *.pending
+research/
+episodes/*/c*/audio/
+episodes/*/c*/ledger.jsonl

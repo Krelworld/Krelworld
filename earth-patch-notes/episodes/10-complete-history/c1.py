@@ -35,7 +35,7 @@ def scene(t):
         if t > T(2, 'two') - .2: k = ease(t, T(2, 'two') - .2, T(2, 'years')); tag(h, 26, f'{count(2400 * k)} YEARS', 'ROTTING FOR', CORAL)
     elif t < END:
         th = {k: s for k, s, a in (('l', NOVEL, 'novels'), ('r', GRID, 'crosswords'), ('l2', PINBALL, 'pinball'), ('r2', LOO, 'toilet')) if t > T(3, a) - .1}; im = hall(t, th); cam = drift(t, OPENL, END, (1.0, 320, 180), (1.32, 320, 215)); brain(im, 'behind', 320, 330 - 20 * ease(t, OPENL, END), 1.25 - .25 * ease(t, OPENL, END), t)
-        if t < T(3, 'novels') - .3: k = ease(t, OPENL + .15, OPENL + .5); big(h, mix(10, 44, k), 'THE COMPLETE', CREAM, 'big'); big(h, mix(40, 100, k), 'HISTORY OF BRAINROT', AMBER, 'huge')
+        if t < T(3, 'novels') - .3: k = ease(t, OPENL + .15, OPENL + .5); big(h, mix(56, 44, k), 'THE COMPLETE', CREAM, 'big'); big(h, mix(118, 100, k), 'HISTORY OF BRAINROT', AMBER, 'huge')
         else:
             for a, s, x, y in (('novels', 'NOVELS', 170, 120), ('crosswords', 'CROSSWORDS', 470, 120), ('pinball', 'PINBALL', 232, 92), ('toilet', 'A TOILET', 408, 92)): tag(h, y, s, None, AMBER, x) if T(3, a) - .1 < t < T(3, a) + 1.5 else None
     elif t < X1:

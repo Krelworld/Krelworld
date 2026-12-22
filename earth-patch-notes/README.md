@@ -39,7 +39,7 @@ Keys are never stored here. Locally, set `PIXELLAB_API_KEY` and `ELEVENLABS_API_
 
 ## Making a long, landscape film
 
-Copy `episodes/10-complete-history`. Setting `EPN_WIDE=1` before importing `epn.stage` gives a 640 x 360 world and a 1920 x 1080 film. Each chapter is a folder with its own `voice.txt` and takes, plus a module (`c1.py`...) with its own cuts; `film.py` joins them, `mix.py` scores them room by room, and `common.py` holds the shared set pieces. `python3 film.py chapter 3 sheet.png` checks one chapter in seconds. Run `python3 mix.py` before `python3 film.py final`.
+Copy `episodes/10-complete-history`. Setting `EPN_WIDE=1` before importing `epn.stage` gives a 640 x 360 world and a 1920 x 1080 film. Each chapter is a folder with its own `voice.txt` and takes, plus a module (`c1.py`...) with its own cuts; `film.py` joins them, `mix.py` scores them room by room, and `common.py` holds the shared set pieces. `python3 film.py chapter 3 sheet.png` checks one chapter in seconds. Run `python3 mix.py` before `python3 film.py final`. An interrupted render picks up where it stopped. To fix a few seconds of a finished film, `python3 -m epn.patch episodes/10-complete-history 334 337` re-renders only that stretch.
 
 ## Layout
 

@@ -28,7 +28,7 @@ def scene(t):
     elif t < OURS:
         im = cathedral(t); cam = drift(t, HEAD, OURS, (2.2, 520, 250), (2.7, 540, 250)); d = ImageDraw.Draw(im); a = T(0, 'sings') - .1
         if t > a: [text(im, 556 + 16 * math.sin(t * 3 + k) + 18 * (k - 1), 252 - 60 * (((t - a) * .7 + k * .3) % 1), '♪' if 0 else 'LA', 's', PINK) for k in range(3)]
-    elif t < EPS: im = ours(t, ease(t, T(1, 'own') - .2, T(1, 'own') + .25)); cam = drift(t, OURS, EPS, (1.0, 320, 180), (1.18, 325, 185)); stamp(h, 320, 40, 'NOT IT', CORAL, t, T(1, "isn't") + .1, -4, 'big') if t < T(1, 'belongs') - .4 else tag(h, 20, 'OUR OWN TOILET', None, MINT) if t > T(1, 'own') - .1 else None
+    elif t < EPS: im = ours(t, ease(t, T(1, 'own') - .2, T(1, 'own') + .25)); cam = drift(t, OURS, EPS, (1.0, 320, 180), (1.18, 325, 185)); stamp(h, 320, 54, 'NOT IT', CORAL, t, T(1, "isn't") + .1, -4, 'big') if t < T(1, 'belongs') - .4 else tag(h, 20, 'OUR OWN TOILET', None, MINT) if t > T(1, 'own') - .1 else None
     elif t < WAR: im = cathedral(t); cam = drift(t, EPS, WAR, (1.0, 320, 180), (1.6, 320, 220)); tag(h, 26, f"{round(83 * ease(t, EPS + .2, T(2, 'episodes')))} EPISODES", 'AND COUNTING', AMBER)
     elif t < SKI:
         im = frost(cathedral(t), .6); k = clamp((t - WAR) / (SKI - WAR))

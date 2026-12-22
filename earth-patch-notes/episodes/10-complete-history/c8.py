@@ -18,15 +18,15 @@ def scene(t):
     elif t < WHICH:
         im = frost(lab(t), .3); d = ImageDraw.Draw(im); x0, y0, x1, y1 = 170, 62, 470, 262; d.rectangle((x0, y0, x1, y1), fill='#0d1230'); d.line((x0, y0, x0, y1, x1, y1), fill='#8d9bcb', width=2); k = clamp((t - WORSE - .2) / 2.4)
         for i, (x, y) in enumerate(DOTS): i / 170 < k and abs(y) < 2.8 and abs(x) < 2.9 and d.rectangle((320 + x * 50 - 1, 162 - y * 34 - 1, 320 + x * 50 + 2, 162 - y * 34 + 2), fill=SKY)
-        q = ease(t, T(1, 'worse') - .2, T(1, 'worse') + .8); q and d.line((190, 162 - 34 * .38 * 2.6, mix(190, 450, q), 162 - 34 * .38 * 2.6 + 34 * .38 * 5.2 * q), fill=CORAL, width=4); text(im, 320, 278, 'MORE SHORT VIDEOS >', 's', CREAM, outline=1); text(im, 160, 80, 'BETTER', 's', MINT, 'rm', 1); text(im, 160, 246, 'WORSE', 's', CORAL, 'rm', 1); cam = (1.0, 320, 180); note(h, 26, 'ATTENTION SCORES. ILLUSTRATION, NOT THE REAL POINTS')
+        q = ease(t, T(1, 'worse') - .2, T(1, 'worse') + .8); q and d.line((190, 162 - 34 * .38 * 2.6, mix(190, 450, q), 162 - 34 * .38 * 2.6 + 34 * .38 * 5.2 * q), fill=CORAL, width=4); text(im, 320, 278, 'MORE SHORT VIDEOS >', 's', CREAM, outline=1); text(im, 160, 80, 'BETTER', 's', MINT, 'rm', 1); text(im, 160, 246, 'WORSE', 's', CORAL, 'rm', 1); cam = drift(t, WORSE, WHICH, (1.0, 320, 180), (1.14, 320, 176)); note(h, 26, 'ATTENTION SCORES. ILLUSTRATION, NOT THE REAL POINTS')
     elif t < STOPS:
-        im = frost(lab(t), .4); k = T(2, 'or') - .15; cam = (1.0, 320, 180); d = ImageDraw.Draw(im); stand(im, MOBILE, 190, 232, 1.7); brain(im, 'phone' if t < k else 'look', 450, 236, 1.25, t); y = 170; on = T(2, 'videos') - .3
+        im = frost(lab(t), .4); k = T(2, 'or') - .15; cam = drift(t, WHICH, STOPS, (1.0, 320, 180), (1.12, 320, 185)); d = ImageDraw.Draw(im); stand(im, MOBILE, 190, 232, 1.7); brain(im, 'phone' if t < k else 'look', 450, 236, 1.25, t); y = 170; on = T(2, 'videos') - .3
         if t > on:
             f = 1 if t < k else -1; w = 5 * math.sin(t * 7); a, b = (262, 378) if f > 0 else (378, 262); d.line((a + w, y, b - 18 * f + w, y), fill=CORAL if f > 0 else SKY, width=9); d.polygon([(b + w, y), (b - 22 * f + w, y - 17), (b - 22 * f + w, y + 17)], fill=CORAL if f > 0 else SKY)
         tag(h, 26, 'VIDEOS WEAR OUT ATTENTION?', 'MAYBE', CORAL) if on < t < k else tag(h, 26, 'POOR ATTENTION FINDS VIDEOS?', 'OR MAYBE', SKY) if t > k else tag(h, 26, 'WHICH CAME FIRST?', None, AMBER)
     elif t < NOB: im = lab(t); brain(im, 'hypno', 348, 268, .95, t, shadow=None); L = Light((.8, .85, 1.)); L.pool(348, 240, 80, '#8ad8ff', .5 + .15 * math.sin(t * 9)); im = L.apply(im); cam = drift(t, STOPS, NOB, (1.7, 348, 210), (2.3, 348, 220)); tag(h, 26, 'FINDING IT HARD TO STOP', 'MOSTLY ABOUT PEOPLE', AMBER) if t > T(2, 'mostly') - .1 else None
     elif t < HEADL:
-        im = frost(lab(t), .35); cam = (1.0, 320, 180); d = ImageDraw.Draw(h)
+        im = frost(lab(t), .35); cam = drift(t, NOB, HEADL, (1.0, 320, 180), (1.25, 330, 190)); d = ImageDraw.Draw(h)
         for i, (s, a) in enumerate((('BRAINS ROT', T(3, 'rot')), ('NOTHING TO WORRY ABOUT', T(3, 'nothing')))):
             y = 90 + 84 * i; on = t > a - .1; card(h, 70, y, 570, y + 58, None, CORAL if on else '#3a4a7c'); text(h, 90, y + 29, s, 'l', CREAM if on else '#46548c', 'lm', 0); on and stamp(h, 512, y + 29, 'NOT SHOWN', CORAL, t, a + .35, -5, 'm')
     elif t < PLIN:

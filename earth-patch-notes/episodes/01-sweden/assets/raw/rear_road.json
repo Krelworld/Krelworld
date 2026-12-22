@@ -1,0 +1,20 @@
+{
+ "key": "61b5079e855f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Low camera at road level close behind a coral red 1960s rounded saloon car with cream roof stopped on an empty Stockholm street before dawn, vertical frame. The rear of the car is large and centred in the lower half, straight-on rear view, chrome bumper, two round tail lights unlit dark red, blank number plate. Beyond it an empty street with tall old apartment buildings receding on both sides, few amber windows, street lamps, deep blue sky with first coral light at the end of the street. No people, no other cars.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "322be7fd-b4fa-4165-91bb-2fb542964372"
+}

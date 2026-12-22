@@ -1,0 +1,20 @@
+{
+ "key": "cbe33f7e7e29",
+ "endpoint": "edit-images-v2",
+ "params": {
+  "method": "edit_with_text",
+  "description": "Change night to bright early morning: warm golden sunlight streaming through the louvre windows, blue sky and turquoise sea outside, lamp off. The person is now sitting up in bed, awake, looking confused, hair ruffled. Keep the room, furniture and camera identical.",
+  "image_size": {
+   "width": 360,
+   "height": 512
+  }
+ },
+ "images": {
+  "edit_images": "42c5611bdeaa"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "b674f079-c8d3-4495-a5b8-7e45877063e5"
+}

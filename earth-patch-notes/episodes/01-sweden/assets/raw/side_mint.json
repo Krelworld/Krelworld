@@ -1,0 +1,18 @@
+{
+ "key": "ff29695fe64b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A mint green 1960s Swedish delivery van with cream roof and chrome trim, exact side view facing left, wheels on the ground, whole vehicle visible",
+  "image_size": {
+   "width": 168,
+   "height": 100
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.11562239840295581
+ },
+ "job": "773a5714-c5c0-4f3e-8bd5-6c6cea3bf5e0"
+}

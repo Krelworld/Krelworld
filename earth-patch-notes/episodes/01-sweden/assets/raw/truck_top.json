@@ -1,0 +1,18 @@
+{
+ "key": "614d4f681364",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A single 1960s Swedish lorry with mint green cab and a tan canvas covered cargo bed, seen from directly above, exact top-down orthographic overhead view, front of the lorry pointing straight up, perfectly vertical and symmetrical, cab at the top, long canvas load with ribs below",
+  "image_size": {
+   "width": 80,
+   "height": 168
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08123712232377794
+ },
+ "job": "eaa8c78f-0ef7-4038-b786-c1da13a51658"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "798c75889569",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A small business office in Auckland, New Zealand, 2011, straight-on front view, clear cool morning light. A New Zealand office worker in a coral cardigan sits facing the viewer behind a grey desk, holding a telephone handset to the ear, looking puzzled. On the desk: a black push-button desk telephone, papers, a computer monitor. Behind, a wide window shows a harbour city skyline with yachts and a tall slim observation tower. Plain empty wall on the upper left.",
+  "image_size": {
+   "width": 360,
+   "height": 320
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "e32df476-5452-494e-aae0-e2792f873737"
+}

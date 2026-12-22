@@ -1,0 +1,20 @@
+{
+ "key": "8bb6217fc892",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A 1960s Swedish taxi, a rounded mint green estate saloon with cream roof and a small amber roof light, chrome bumpers, seen from directly above, exact top-down orthographic overhead view, front of the car pointing straight up, perfectly vertical and symmetrical, two headlights at the top edge, tail lights at the bottom edge",
+  "image_size": {
+   "width": 64,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "b07cb22228a8"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08057775990168253
+ },
+ "job": "10198902-c950-4610-bf30-8f19c5c77074"
+}

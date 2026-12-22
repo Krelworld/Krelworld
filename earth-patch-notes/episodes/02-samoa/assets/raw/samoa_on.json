@@ -1,0 +1,20 @@
+{
+ "key": "007e4bb19a42",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A small business office in Apia, Samoa, 2011, straight-on front view, bright tropical morning. A Samoan office worker in a navy floral shirt sits facing the viewer behind a wooden desk, holding a telephone handset to the ear and smiling. On the desk: a beige push-button desk telephone, papers, a computer monitor. Behind, wide louvre windows show palm trees, turquoise harbour and a white church. Plain empty wall on the upper left.",
+  "image_size": {
+   "width": 360,
+   "height": 320
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "cac7bc42-35da-4953-91d3-ab38fed3e5e3"
+}

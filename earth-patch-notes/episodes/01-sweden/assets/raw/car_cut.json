@@ -1,0 +1,20 @@
+{
+ "key": "95b65fcd381d",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. The same coral red 1960s saloon car seen from directly above with its roof removed like a cutaway diagram, showing the cream leather interior: two front seats and a rear bench, a driver with brown hair and a dark coat sitting in the LEFT front seat, hands on a black steering wheel on the LEFT side, right front seat empty. Exact top-down orthographic overhead view, front of car pointing straight up, same size and body shape as the reference",
+  "image_size": {
+   "width": 64,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "b07cb22228a8"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08088212797376845
+ },
+ "job": "83343157-1aa6-4ed9-a5af-2cedad0fe641"
+}

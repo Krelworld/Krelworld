@@ -1,0 +1,20 @@
+{
+ "key": "63bfabc31b4b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Exact top-down orthographic overhead view, camera looking straight down, of a straight Stockholm city street in blue pre-dawn light, 1967. A wide smooth empty dark asphalt road runs vertically up the exact centre of the frame, occupying the middle 40 percent of the width, perfectly plain with no road markings. Stone kerbs, granite paved pavements on both sides with small round linden trees seen from above, park benches, a newspaper kiosk, parked bicycles, cellar grates. Along the far left and right edges the roofs of apartment buildings seen from directly above: red clay tile and dark sheet metal, chimneys, skylights glowing amber. No street lamps. No cars, no people. Pattern repeats seamlessly from top to bottom.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "e59854831977"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "f5e074c5-00aa-4808-9bb8-0664442459ff"
+}

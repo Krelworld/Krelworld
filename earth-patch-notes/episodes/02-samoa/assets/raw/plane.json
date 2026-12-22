@@ -1,0 +1,18 @@
+{
+ "key": "d24046465e5c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A small twin-propeller island passenger aeroplane, white with a coral stripe, exact side view facing right, in flight, wheels up",
+  "image_size": {
+   "width": 128,
+   "height": 64
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08077812933921814
+ },
+ "job": "977f3154-ab7d-4a4c-9359-371730d04b3a"
+}

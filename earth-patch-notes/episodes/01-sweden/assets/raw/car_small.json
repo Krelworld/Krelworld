@@ -1,0 +1,20 @@
+{
+ "key": "b30757033ead",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A tiny rounded 1960s economy car in butter yellow, seen from directly above, exact top-down orthographic overhead view, front of the car pointing straight up, perfectly vertical and symmetrical",
+  "image_size": {
+   "width": 64,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "b07cb22228a8"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.0804467757542928
+ },
+ "job": "8c3050c6-dc8b-40eb-ac6e-a1800daebe84"
+}

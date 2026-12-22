@@ -1,0 +1,18 @@
+{
+ "key": "49bef1473e47",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. An old brass and dark wood mechanical desk calendar, exact front view, symmetrical. A heavy wooden base with two round brass knobs at the sides and a tall frame holding one very large completely blank cream coloured flap card with a thin horizontal split across its middle, and a narrow blank cream strip above it. Nothing printed on the cards.",
+  "image_size": {
+   "width": 240,
+   "height": 240
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08032819027370877
+ },
+ "job": "0f249b9d-5087-4cc7-8bce-a7f4829ff14c"
+}

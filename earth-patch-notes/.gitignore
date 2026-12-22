@@ -1,0 +1,12 @@
+# This repository is public. Unreleased films, licensed audio and private planning stay out of it.
+episodes/*/exports/
+episodes/*/audio/
+episodes/*/publish.md
+starter/
+budget.json
+RIGHTS.md
+COSTS.md
+episodes/*/ledger.jsonl
+__pycache__/
+*.parts/
+.venv/

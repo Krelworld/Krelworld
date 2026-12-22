@@ -1,0 +1,18 @@
+{
+ "key": "14919cff6a3c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A 1960s yellow saloon car seen exactly straight on from the front at road level, flat symmetrical, round headlights switched on glowing warm white, chrome grille and bumper",
+  "image_size": {
+   "width": 160,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.11548065039846633
+ },
+ "job": "0b0cd32f-db5e-4e04-8ab5-13f8d6f5b5e7"
+}

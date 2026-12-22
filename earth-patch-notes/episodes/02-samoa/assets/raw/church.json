@@ -1,0 +1,20 @@
+{
+ "key": "e7e444759cb9",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Sunday morning in Samoa: a tall white twin-towered coastal church under a bright turquoise morning sky with soft clouds, families in white clothes walking up the path towards the open doors, seen from behind, coconut palms, lagoon at the side, vertical frame.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "aacd2748-0500-4caf-8e65-e3355a02390b"
+}

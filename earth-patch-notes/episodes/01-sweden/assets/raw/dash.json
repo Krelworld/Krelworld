@@ -1,0 +1,18 @@
+{
+ "key": "1165e0f5e504",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. First-person view from inside a 1960s Swedish saloon car, seen from the driver seat on the LEFT: a coral red painted metal dashboard with chrome round dials glowing amber along the bottom of the frame, a large thin black two-spoke steering wheel at the LEFT with two gloved hands holding it, dark windscreen pillars at both sides, thin dark roof edge and a small rear-view mirror at the top. Everything outside the windscreen is one flat pure magenta colour (#ff00ff), completely empty.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "e36cfafd-5959-41d8-a9f1-f847d3819904"
+}

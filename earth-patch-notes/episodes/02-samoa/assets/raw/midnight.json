@@ -1,0 +1,20 @@
+{
+ "key": "418b08f7dffc",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Midnight in Apia, Samoa, 2011: a white three-tier concrete town clock tower standing at the centre of a roundabout, large round blank white clock face glowing near the top of the tower, facing the viewer. Around its base a cheering crowd seen from behind, cars with headlights circling, palm trees with string lights, dark harbour behind, deep midnight blue starry sky filling the top 45 percent of the frame, empty for fireworks, vertical frame.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "39290250-2445-4c8c-9bf6-42f420c45993"
+}

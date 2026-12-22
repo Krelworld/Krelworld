@@ -1,0 +1,37 @@
+# Earth Patch Notes (working title)
+
+Short documentaries about real days when a rule of the world changed. Two finished episodes and the small toolkit that made them.
+
+| | Film | Captions |
+|---|---|---|
+| 1 | `episodes/01-sweden/exports/sweden-final.mp4` | `sweden.srt` |
+| 2 | `episodes/02-samoa/exports/samoa-final.mp4` | `samoa.srt` |
+
+## Making the next episode
+
+    pip install numpy pillow scipy opencv-python-headless      # plus ffmpeg on PATH
+
+1. **Research.** Copy the `sources.md` table. Every line of narration and every number on screen gets a row.
+2. **Script.** Write `voice.txt`. Blank lines are the edit points. Tags such as `[dry]` steer the reading.
+3. **Record.** `python3 -m epn.voice episodes/03-name 1 2` makes two takes and prints what a transcriber hears.
+4. **Art.** List prompts in `art.py`, run it, then look at everything with `python3 -m epn.contact out.png files...`
+5. **Film.** In `film.py`, cut on words, not seconds: `T(4, 'stop')` is the moment "stop" is said in paragraph 4. Change the take and the film re-cuts itself. `python3 film.py stills sheet.png` checks frames in seconds; `draft` and `final` render.
+6. **Sound.** `sounds.py` lists effects. `mix.py` writes the score on the same cues.
+7. **Check.** `python3 episodes/qa.py 03-name` tests the exported MP4: format, loudness, whether speech survives the mix, caption timing, safe area, and that episode's own facts.
+
+Generations are cached by their exact settings, so rerunning is free. Every purchase is written to the episode's `ledger.jsonl`. `budget.json` holds the spending limits and the clients stop when they are reached.
+
+`budget.json` looks like this: `{"pixellab_usd_floor": 5.00, "elevenlabs_chars_ceiling": 20000}`. PixelLab stops when the balance falls to the floor; ElevenLabs stops when usage reaches the ceiling.
+
+The films, audio, starter pilot, rights notes, costs and publishing drafts are deliberately not in this public repository. They are in the full project zip.
+
+Keys are never stored here. Locally, set `PIXELLAB_API_KEY` and `ELEVENLABS_API_KEY` in your shell.
+
+## Layout
+
+    epn/        stage (picture), score (music and mix), voice, eleven, pixel, carto, net
+    episodes/   one folder per film
+    fonts/      open-licence lettering
+    starter/    the supplied pilot, untouched
+
+See `RIGHTS.md` before publishing anything.

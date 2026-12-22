@@ -1,0 +1,20 @@
+{
+ "key": "3be5e415ad96",
+ "endpoint": "edit-images-v2",
+ "params": {
+  "method": "edit_with_text",
+  "description": "Remove the person completely. The office is empty: the chair is empty, the telephone handset rests on the telephone. Keep everything else, the room, desk, window and light, identical.",
+  "image_size": {
+   "width": 360,
+   "height": 320
+  }
+ },
+ "images": {
+  "edit_images": "65084c13dfa2"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "9a2215be-facd-4dd4-9b60-d5a5370dd676"
+}

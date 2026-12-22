@@ -1,0 +1,20 @@
+{
+ "key": "93f5611dbc64",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Inside a small 1960s Stockholm apartment kitchen before dawn, straight-on front view, vertical frame. A big window in the centre looks out on dark blue rooftops and an empty street far below. On the table under the window: a wooden valve radio with a glowing amber dial, a steaming cup of coffee, a set of car keys lying unused. A round wall clock, patterned curtains, a hanging lamp giving a pool of amber light, teal cupboards. Nobody in the room. Quiet, slightly eerie.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "54c9d1d2-061f-48ec-81e6-de678c2120df"
+}

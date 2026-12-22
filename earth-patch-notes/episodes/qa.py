@@ -1,0 +1,50 @@
+"""Checks on the finished films:  python3 episodes/qa.py 01-sweden | 02-samoa
+Reads the exported MP4, not the project files, wherever that is possible."""
+import difflib, json, math, re, subprocess, sys
+from pathlib import Path
+import numpy as np
+E = Path(__file__).resolve().parent / sys.argv[1]; sys.path[:0] = [str(E.parent.parent), str(E)]
+import film as F
+from epn import eleven, score
+mp4 = next(E.glob('exports/*-final.mp4')); ok = True
+def say(name, good, note=''):
+    global ok; ok &= bool(good); print(('PASS  ' if good else 'FAIL  ') + name, note)
+j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-show_streams', '-of', 'json', str(mp4)], capture_output=True, text=True).stdout)['streams']; v, a = j
+say('format', (v['codec_name'], v['width'], v['height'], v['r_frame_rate'], v['pix_fmt'], a['codec_name'], a['channels'], a['sample_rate']) == ('h264', 1080, 1920, '30/1', 'yuv420p', 'aac', 2, '48000'), f"{float(v['duration']):.2f}s, {mp4.stat().st_size / 1e6:.1f} MB")
+say('every frame decodes', int(v['nb_read_frames']) == round(F.S.duration * 30), v['nb_read_frames'])
+say('under 60 s', float(v['duration']) < 60)
+r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(mp4), '-vf', 'scale=270:-1,blackdetect=d=0.1:pix_th=0.06,freezedetect=n=0.0003:d=0.9', '-an', '-f', 'null', '-'], capture_output=True, text=True).stderr
+say('no black or frozen stretch', 'black_start' not in r and 'freeze_start' not in r, re.findall(r'(?:black|freeze)_start[^\n]*', r)[:4])
+m = score.measure(mp4); say('loudness', abs(float(m['input_i']) + 14) < .7 and float(m['input_tp']) <= -1, f"{m['input_i']} LUFS, {m['input_tp']} dBTP")
+heard = eleven.transcribe(mp4); script = re.sub(r'\[.*?\]', '', (E / 'voice.txt').read_text())
+num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok'}
+norm = lambda s: ' '.join(num.get(w.strip('.,?!'), re.sub(r"[^a-z0-9']", '', w)) for w in s.lower().replace('-', ' ').split()).split()
+x, y = norm(script), norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text'])); q = difflib.SequenceMatcher(None, x, y).ratio(); say('speech intelligible in the final mix', q > .96, f'{q:.3f} word match on the finished MP4')
+if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y).get_opcodes() if o != 'equal'])
+hw = [w for w in heard['words'] if w['type'] == 'word']; mine = [w for c in F.CAPS for w in c]; fw = lambda s: re.sub(r"[^a-z']", '', s.lower()); pairs = [(w[1], h['start']) for w in mine for h in hw if fw(w[0]) == fw(h['text']) and len(fw(w[0])) > 4 and abs(w[1] - h['start']) < .8]; d = np.array([p - q for p, q in pairs])
+say('caption sync', np.median(np.abs(d)) < .12, f'median {np.median(np.abs(d)) * 1000:.0f} ms from independent transcript over {len(d)} words, bias {np.median(d) * 1000:+.0f} ms')
+gaps = [b[0][1] - a[-1][2] for a, b in zip(F.CAPS, F.CAPS[1:])]; dur = [c[-1][2] - c[0][1] for c in F.CAPS]; cps = [len(' '.join(w[0] for w in c)) / (c[-1][2] - c[0][1] + .3) for c in F.CAPS]; say('caption reading speed', max(cps) < 26, f'max {max(cps):.0f} characters/s')
+boxes = []
+for t in np.arange(.1, F.S.duration, .35):
+    h = F.scene(float(t))[2]; b = h.getbbox(); b and boxes.append(b)
+x0, y0, x1, y1 = min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes); say('text clear of Shorts controls', x0 * 3 >= 24 and x1 * 3 <= 940 and y0 * 3 >= 150 and y1 * 3 <= 1500, f'text occupies x {x0 * 3}-{x1 * 3}, y {y0 * 3}-{y1 * 3}')
+if sys.argv[1] == '01-sweden':
+    import cv2
+    def poly(c): 
+        w, l = {'bus': (52, 176), 'truck': (54, 130)}.get(c['kind'], (40, 94)); return cv2.boxPoints(((c['x'], c['y']), (w, l), c['deg'])).astype(np.float32)
+    hit = 0; near = 1e9; box = F.street; seen = []
+    F.street = lambda cars, *a, **k: (seen.append([dict(c) for c in cars]), box([], *a, **k))[1]
+    for t in np.arange(F.CROSS, F.SIX, 1 / 15): F.scene(float(t))
+    F.street = box
+    for cars in seen:
+        for i in range(len(cars)):
+            for k in range(i): hit += cv2.rotatedRectangleIntersection(*[((c['x'], c['y']), {'bus': (52, 176), 'truck': (54, 130)}.get(c['kind'], (40, 94)), c['deg']) for c in (cars[i], cars[k])])[0] > 0
+    say('vehicle paths never overlap 04:50-06:00', hit == 0, f'{len(seen)} instants, {hit} overlaps')
+    say('sightline geometry', F.first_sight(-1) > F.first_sight(1), f'oncoming car first visible at {F.first_sight(1):.0f} m before, {F.first_sight(-1):.0f} m after (stated dimensions)')
+else:
+    s = F.stamp; from datetime import timedelta as D
+    say('clocks from tz database', [s(z, u)[0] for u in (F.CALL_1, F.CALL_2, F.CALL_3) for z in (F.AKL, F.APIA)] == ['MON', 'SUN', 'SAT', 'FRI', 'MON', 'MON'])
+    b4, af = s(F.APIA, F.JUMP - D(seconds=1))[3], s(F.APIA, F.JUMP)[3]; say('the jump', (b4.day, af.day) == (29, 31), f'{b4:%a %d %b %H:%M:%S} -> {af:%a %d %b %H:%M:%S}')
+    west = lambda P, lon, lat: ((lon + 360) % 360) < (F.by_lat(P, [lat])[0] + 360) % 360
+    say('line passes west of Samoa before, east after', not west(F.OLD, -172.8, -13.5) and west(F.NEW, -171.40, -14.0)); say('American Samoa stays east', not west(F.OLD, -170.85, -14.3) and not west(F.NEW, -170.85, -14.3)); say('Tokelau crosses too', all(not west(F.OLD, a, b) and west(F.NEW, a, b) for a, b in ((-172.5, -8.55), (-171.85, -9.17), (-171.24, -9.38))))
+print('ALL PASS' if ok else 'PROBLEMS ABOVE')

@@ -1,0 +1,18 @@
+{
+ "key": "9ee334c605fa",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. The rear end of a 1960s lorry with a tan canvas covered cargo bed, seen exactly straight on from directly behind at road level, flat symmetrical, canvas laced shut with rope, wooden tailgate, mint green mudguards, two small red tail lights, dark rear tyres",
+  "image_size": {
+   "width": 168,
+   "height": 196
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08022984796100192
+ },
+ "job": "bd4b2751-53b4-4989-85df-a9548461400a"
+}

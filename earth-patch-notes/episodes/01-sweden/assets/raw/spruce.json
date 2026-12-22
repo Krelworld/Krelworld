@@ -1,0 +1,18 @@
+{
+ "key": "a1ef08a582f5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A single tall dark Scandinavian spruce tree, side view, trunk base at the bottom edge, deep blue-green with faint amber rim light on one side",
+  "image_size": {
+   "width": 80,
+   "height": 160
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08111669013235304
+ },
+ "job": "539a21e4-c918-49fb-953a-5f462378bafb"
+}

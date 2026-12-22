@@ -1,0 +1,20 @@
+{
+ "key": "9b48cd7c29ed",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical landscape, Swedish countryside at daybreak: the upper half is a sky from midnight blue to coral and amber with thin clouds, the horizon exactly at the middle of the frame with low distant forested hills, a far away red wooden farmhouse and a lake; the lower half is plain flat dark green-blue meadow with no road, no trees near the viewer. No people, no vehicles.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "d9da631518e5"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "3121e8b9-e5be-441e-960f-4de9e7f59d4c"
+}

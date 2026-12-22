@@ -1,0 +1,18 @@
+{
+ "key": "d986be449e00",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A coral red 1960s Swedish rounded family saloon car with cream roof and chrome trim, exact side view facing right, wheels on the ground, whole car visible",
+  "image_size": {
+   "width": 168,
+   "height": 84
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08061163120799594
+ },
+ "job": "24fe8c83-79c6-4c02-8f3e-897b342a9907"
+}

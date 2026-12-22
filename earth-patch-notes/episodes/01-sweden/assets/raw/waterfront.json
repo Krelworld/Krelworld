@@ -1,0 +1,20 @@
+{
+ "key": "df52554eb9db",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical wide view of Stockholm old town waterfront just before dawn, 1967. Dark blue starry sky filling the top third fading to coral and amber at the horizon, low sun glow behind church spires and a row of tall narrow ochre and rust coloured old town facades with a few glowing amber windows, calm water with light reflections, a small white ferry moored, stone quay with iron railing and old street lamps, and in the lower quarter a wide empty two-lane asphalt quay road seen exactly from the side, running horizontally across the whole frame. No cars, no people.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "ba70679be458"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "076866db-d5d6-4b3a-a3f0-f7fa15e6415d"
+}

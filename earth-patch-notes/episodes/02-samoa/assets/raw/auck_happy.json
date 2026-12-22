@@ -1,0 +1,20 @@
+{
+ "key": "468cfefdd5ab",
+ "endpoint": "edit-images-v2",
+ "params": {
+  "method": "edit_with_text",
+  "description": "Change only the face of the person: she is now smiling warmly, relaxed, in conversation. Keep pose, handset, clothing, room and everything else identical.",
+  "image_size": {
+   "width": 360,
+   "height": 320
+  }
+ },
+ "images": {
+  "edit_images": "65084c13dfa2"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "1941a713-a05a-49ea-b1f6-1b9169bb72b8"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "6f5fafa62990",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. A bedroom in a wooden house in Apia, Samoa, 2011, at night, straight-on front view, vertical frame. An adult asleep under a light patterned cotton sheet in a wide bed in the lower half, seen from the foot of the bed. Louvred windows open onto coconut palms, a calm sea and a big moon. Bedside table with a small lamp and a glass of water. On the plain wall above the bed, a completely blank empty area. Peaceful, slightly eerie, moonlight.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "780268788e6d"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "dd859766-0294-4928-925b-f801bcc80c7c"
+}

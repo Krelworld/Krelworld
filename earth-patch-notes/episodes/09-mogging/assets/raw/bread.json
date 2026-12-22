@@ -1,0 +1,18 @@
+{
+ "key": "d6b4be454e56",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate loaves of bread with a wide empty gap. Left: a magnificent huge golden round sourdough loaf with a beautiful leaf pattern scored in its crust, glowing. Right: a small sad flat grey collapsed misshapen loaf. No faces.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08020437320073445
+ },
+ "job": "ce0c1206-ede7-4ab1-ac0b-7c11e47dd70c"
+}

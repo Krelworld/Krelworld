@@ -1,0 +1,20 @@
+{
+ "key": "96ad6787727a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. An old brick bodybuilding gym at night, warm hanging lamps, iron weights on racks along both walls, a big empty mirror at the back, bare rubber floor filling the lower half. Completely empty, no people.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "e3560d6c-7661-4bb7-ad3e-c9636efaf51a"
+}

@@ -1,6 +1,6 @@
 # Earth Patch Notes (working title)
 
-Short documentaries about real, strange moments. Seven finished episodes and the small toolkit that made them.
+Short documentaries about real, strange moments. Nine finished episodes and the small toolkit that made them.
 
 | | Film | Captions |
 |---|---|---|
@@ -11,6 +11,8 @@ Short documentaries about real, strange moments. Seven finished episodes and the
 | 5 | `episodes/05-drum/exports/drum-final.mp4` | `drum.srt` |
 | 6 | `episodes/06-santa/exports/santa-final.mp4` | `santa.srt` |
 | 7 | `episodes/07-huss/exports/huss-final.mp4` | `huss.srt` |
+| 8 | `episodes/08-jupiter/exports/jupiter-final.mp4` | `jupiter.srt` |
+| 9 | `episodes/09-mogging/exports/mogging-final.mp4` | `mogging.srt` |
 
 ## Making the next episode
 

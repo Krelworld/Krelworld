@@ -62,7 +62,18 @@ def huss():
     F = film('07-huss'); im = F.home(1.0, boy=False); F.player(im, 226, 590, 1.75, .25, 3); im = bright(im, 1.15).crop((118, 232, 334, 616)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
     big(hud, 180, 50, 'HUSS HUSS', 'l', 2, AMBER); big(hud, 180, 118, 'WHAT?', 'l', 3, CREAM)
     return shade(im.resize((2160, 3840), 0), 300, 1300, .6), hud
+PINK = '#ff4fa8'
+def jupiter():
+    F = film('08-jupiter'); im = F.cockpit(2.35, 0, False, 1.); F.spin(im, F.CREW[1], 176, 452, 1.5, 8)
+    for k, x, y, z, r in ((0, 74, 352, .95, 40), (1, 286, 366, .95, -38), (2, 196, 330, .8, 170), (1, 70, 520, .9, 100), (0, 292, 520, .9, -100)): F.spin(im, F.KEYS[k], x, y, z, r)
+    im = bright(im, 1.2).crop((36, 116, 324, 628)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 50, 'ATTACKED', 'l', 2, CREAM); big(hud, 180, 116, 'BY KEYS', 'l', 3, AMBER)
+    return shade(im.resize((2160, 3840), 0), 300, 1300, .6), hud
+def mogging():
+    F = film('09-mogging'); im = bright(F.sofa(1.0, 1.), 1.15).crop((74, 226, 262, 560)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    big(hud, 180, 50, 'YOU GOT', 'l', 2, CREAM); big(hud, 180, 112, 'MOGGED', 'l', 2, PINK)
+    return shade(im.resize((2160, 3840), 0), 300, 1300, .7), hud
 if __name__ == '__main__':
-    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa), ('07-huss', huss)):
+    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa), ('07-huss', huss), ('08-jupiter', jupiter), ('09-mogging', mogging)):
         if sys.argv[1:] and n not in sys.argv[1:]: continue
         bg, hud = f(); hud = hud.resize((2160, 3840), 0); bg.paste(hud, (0, 0), hud); out = HERE / n / 'exports' / f"{n[3:]}-thumbnail.png"; bg.quantize(256, dither=0).convert('RGB').save(out, optimize=True); print(out, bg.size, '%.1f MB' % (out.stat().st_size / 1e6))

@@ -1,0 +1,18 @@
+{
+ "key": "db7367a61e95",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. One NASA-like deep space probe seen from slightly above: a small hexagonal body wrapped in gold foil with a white round dish antenna on top, and three very long blue solar panel arms spread out evenly in a Y shape. Whole object visible.",
+  "image_size": {
+   "width": 128,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.0806661564509074
+ },
+ "job": "cab1fd13-b4c3-4c20-8b7b-c3c8b818833c"
+}

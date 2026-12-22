@@ -1,0 +1,20 @@
+{
+ "key": "ef863440ae64",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A tall plain white rocket standing on a Florida launch pad in warm morning light, seen from low down across flat wetland water and grass, one gantry tower beside it, big pale blue sky with a few clouds. The rocket is centred. No markings, no people.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "ccc9b18b-8e20-4ff1-a9cb-88a9895994a2"
+}

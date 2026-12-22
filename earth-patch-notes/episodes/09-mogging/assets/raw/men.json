@@ -1,0 +1,18 @@
+{
+ "key": "c5d2952e7aa2",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate full-body cartoon men with a wide empty gap, facing front. Left: an absolutely enormous cheerful bodybuilder in a plain red vest, tiny head, gigantic shoulders, hands on hips, very tall. Right: a small thin ordinary man in glasses and a grey tracksuit, arms hanging, looking sideways up at him, unimpressed, half the height.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08022666631804573
+ },
+ "job": "f39dd4d3-f566-477c-8ecc-df1c005a76c8"
+}

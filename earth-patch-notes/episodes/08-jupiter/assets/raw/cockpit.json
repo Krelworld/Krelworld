@@ -1,0 +1,20 @@
+{
+ "key": "b17939daf7e3",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Inside a cramped retro spaceship cockpit during an emergency, seen from behind three empty seats, red alarm lights, sparks, control panels with blank screens and hundreds of small lights, one huge front window at upper middle showing the swirling orange and cream storm bands of Jupiter very close. No people.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "cbaf9073-e203-4732-8bd5-d06bd4e34bbc"
+}

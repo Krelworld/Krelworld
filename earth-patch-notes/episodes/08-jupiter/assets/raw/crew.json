@@ -1,0 +1,18 @@
+{
+ "key": "3615f6e1a820",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate full-body cartoon astronauts in a row with wide empty gaps, white space suits, round helmets with completely opaque dark mirrored visors, wearing chunky gaming headsets over the helmets, arms raised in panic, floating. No faces visible.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08021667469872369
+ },
+ "job": "d189fb5f-0e55-49a8-94a5-52e6250f93d6"
+}

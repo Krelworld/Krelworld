@@ -1,0 +1,20 @@
+{
+ "key": "462596be835f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A cosy kitchen at night, a wide wooden table running across the frame at mid height with a completely bare empty top dusted with flour, a glowing oven behind, hanging copper pans, a window with a dark blue sky. No bread, no people.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7c1db851-4ed5-44d1-bf2f-076ea2418807"
+}

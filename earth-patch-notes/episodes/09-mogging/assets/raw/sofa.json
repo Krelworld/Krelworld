@@ -1,0 +1,20 @@
+{
+ "key": "ee62d768a03e",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. A small living room at night lit by one warm lamp. At mid height one enormous smug fluffy ginger cat lies in the exact centre of a green sofa like royalty, chest out, half-closed eyes looking down at the viewer, taking up the whole sofa. Rug and bare floor below, dark wall and blank picture frames above.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "2986828f-f059-4790-9ef2-ad4ad787c499"
+}

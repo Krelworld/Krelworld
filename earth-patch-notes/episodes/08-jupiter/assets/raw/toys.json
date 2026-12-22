@@ -1,0 +1,18 @@
+{
+ "key": "bf81af3ba173",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate tiny children's building-block toy people made of plain shiny silver metal, in a row with wide empty gaps, facing front, very blocky: cylinder heads with simple smiling dot faces, square bodies, stubby rectangular legs, claw hands. Left: with a beard, holding a little telescope. Middle: with a crown, holding a lightning bolt. Right: with long hair, holding up a round magnifying glass. All entirely silver grey metal.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08030153881178961
+ },
+ "job": "387dc6a6-e9fa-4b3f-88e8-fd64d638c08d"
+}

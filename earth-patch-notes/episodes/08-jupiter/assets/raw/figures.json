@@ -1,0 +1,18 @@
+{
+ "key": "a7a3fa90f2ab",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate small toy figurines made of plain polished silver metal, in a row with wide empty gaps, simple blocky toy bodies, standing facing front. Left: a bearded Renaissance astronomer in a robe holding a little telescope and a globe. Middle: a crowned bearded Roman god in a toga holding a lightning bolt. Right: a Roman goddess with a crown and long dress holding up a round magnifying glass. All entirely silver grey metal.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08035813336902195
+ },
+ "job": "e461b7d2-02b3-4bf1-a3c6-c322939f7b1f"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "94c7005d6988",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. One full-body cartoon Victorian man from 1850 in a brown coat, waistcoat and flat cap, side view facing right, walking slowly mid-step with a stick, whole body visible head to boots.",
+  "image_size": {
+   "width": 128,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08063001041942172
+ },
+ "job": "b3b8e959-6f07-41b4-81b5-149277ae793d"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "77a932199457",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Extreme close-up of the outside of a spacecraft in space: a flat empty shelf covered in crinkled shiny gold foil runs across the frame at mid height, bolts and wires below it, black starry sky and a small glowing sun above. The shelf is completely empty.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "5b90a338-a6a0-452e-823c-92fde962ee0e"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "08173c0d3503",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Vertical frame. Deep space. The gigantic planet Jupiter fills the lower part of the frame as a huge curved horizon, detailed cream, orange and rust cloud bands with the Great Red Spot, and above it a large empty black starry sky with two tiny distant moons. No spacecraft.",
+  "image_size": {
+   "width": 360,
+   "height": 640
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "22e36ab3-9f00-4c1f-849b-3fbad0ae605d"
+}

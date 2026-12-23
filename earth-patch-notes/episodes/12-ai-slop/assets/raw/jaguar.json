@@ -1,0 +1,20 @@
+{
+ "key": "44f4013d3bbd",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A zoo path in daylight during a training drill: in the centre a serious middle-aged zookeeper in khaki shorts creeps on tiptoe like a big cat, holding up a large framed picture of a jaguar face in front of his chest. Behind bushes on the left, colleagues with nets crouch very seriously; on the right a policeman with a radio takes notes.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "38fdf574-f93c-4265-bdd8-08853f5251b8"
+}

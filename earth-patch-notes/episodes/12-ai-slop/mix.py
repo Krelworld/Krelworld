@@ -1,0 +1,58 @@
+"""The sound of the film: a slouching bass line for the bucket, and a band for each period."""
+import sys; from pathlib import Path
+EP = Path(__file__).resolve().parent; sys.path[:0] = [str(EP), str(EP.parent.parent)]
+import film as F
+from epn.band import *
+c1, c2, c3, c4, c5, c6, c7, c8, c9 = F.CH
+sfx = library(EP / 'audio/sfx', *[EP.parent / e / 'audio/sfx' for e in ('11-famous-kids', '10-complete-history', '09-mogging', '08-jupiter', '07-huss', '05-drum', '06-santa', '04-brainrot', '03-beavers', '02-samoa', '01-sweden')])
+def m1(d):
+    c = c1; T = c.T; d.play('lounge', 0, c.LIST, .8); d.hit('page', .15, .2); d.play('slop', c.LIST, c.SAY - .1, .8); a, b = T(0, 'ten') - .1, T(0, 'exist', end=True); [d.hit('pop', a + (b - a) * i / 10, .16) for i in range(10)]; d.boom(T(0, 'exist'), .4)
+    d.hit('page', c.SAY + .05, .2); d.drone(c.SAY, c.FREE, (38, 45, 53), .06); [d.hit('stamp', t, .26) for t in (T('author', 'not') - .1, T('author', 'be') - .1)]; d.play('lounge', c.FREE, c.TABLE, .6, lead=False); d.hit('overflow', c.TABLE + .5, .26); d.play('slop', c.TABLE, c.WORD, .8); d.play('minuet', c.WORD, T(3, '2025') - .2, .5, drums=False); d.play('pop', T(3, '2025') - .1, c.BKTS - .1, .7); [d.hit('stamp', T(3, 'word', 1) - .1 + .5 * i, .28) for i in (0, 1)]
+    d.play('slop', c.BKTS, c.DATE - .1, 1.1); d.hit('slop', T(4, 'fuller') - .3, .34); d.amb('engine', c.DATE, c.S.duration, -31); d.boom(T(5, '1726') - .1, .5); d.hit('stamp', T(5, 'joking') - .1, .3); d.play('minuet', T(5, '1726') + .6, c.S.duration - .1, .7)
+def m2(d):
+    c = c2; T = c.T; d.amb('fire', 0, c.MACH, -33); d.play('minuet', 0, c.MACH, .8); d.hit('sheep', T(0, 'sheep', end=True) - .02, .36); d.boom(c.MACH, .4); d.play('minuet', c.MACH, c.TURN, .5, lead=False); d.amb('engine', c.TURN, c.PROF, -25); [d.hit('blocks', t - .05, .16) for t in c.TURNS]; d.play('minuet', c.TURN, c.PROF, .8); d.amb('fire', c.PROF, c.SIX, -34); d.drone(c.PROF, c.SIX, (43, 50, 55), .05); d.boom(T('prof', 'theology') - .05, .45)
+    d.amb('engine', c.SIX, c.BROKE, -25); d.play('minuet', c.SIX, c.CALM, .8); [d.hit('blocks', c.BROKE + x, .18) for x in (.25, 1.25)]; d.hit('ding', T(2, 'broken') - .1, .16); d.play('minuet', c.CALM, c.FIVE, .6); a = T(3, 'five') - .1; [d.hit('pop', a + .035 * i, .09) for i in range(40)]; d.rise(a + 1.4, 1.2, .1); d.boom(a + 1.4, .4); d.play('lounge', c.TECH, c.GUL, .9); d.hit('till', T(4, 'feels') - .1, .16); d.play('minuet', c.GUL, c.JOKE, .6, drums=False); d.play('slop', c.JOKE, c.S.duration - .3, .9); d.hit('slosh', c.JOKE + .4, .12)
+def m3(d):
+    c = c3; T = c.T; d.hit('modem', .1, .2); d.play('pop', 0, c.HERE, .75); d.hit('dotmatrix', T(0, 'first') - .1, .15); d.hit('stamp', T(0, 'unedited') - .1, .3); d.play('lounge', c.HERE, c.ROB - .1, .8); d.hit('plates', T(0, 'dinner') - .1, .12); d.drone(c.ROB, c.YEARS, (38, 45, 53), .06); d.hit('dotmatrix', T('racter', 'i') - .2, .08)
+    d.hit('page', c.YEARS + .1, .2); d.play('slop', c.YEARS, c.SO, .7); d.hit('gasp', T(1, 'people') + .2, .14); d.play('slop', c.SO, c.FAST, 1.); d.hit('ding', T(2, 'next') - .1, .16); d.amb('conveyor', c.FAST, c.ONE, -27); d.play('pop', c.FAST, c.ONE, .8); [d.hit('pop', c.AMAZ + .2 + .09 * i, .1) for i in range(20)]; d.hit('fanfare', T(3, 'wood') - .1, .14); d.play('lounge', c.ONE, c.WAIT, .8); d.hit('till', T(4, 'seven') - .1, .26); d.play('slop', c.WAIT, c.S.duration - .5, .8); d.hit('page', c.WAIT + .2, .18)
+def m4(d):
+    c = c4; T = c.T; d.play('slop', 0, c.HERE, .9); d.amb('typingpool', c.HERE, c.SEARCH, -26); d.play('organ', c.HERE, c.SEARCH, .6); a = T(1, 'four') - .1; [d.hit('pop', a + .06 * i, .08) for i in range(18)]; d.hit('typing', c.SEARCH + .3, .18, cut=1.8); d.play('organ', c.SEARCH, c.PAID, .5, lead=False); b = T(1, 'which') + .3; [d.hit('ding', b + .16 * i, .1) for i in range(4)]; d.amb('typingpool', c.PAID, c.COL, -26); d.play('organ', c.PAID, c.COL, .6); d.hit('stamp', T(1, 'fifteen') - .1, .28)
+    d.play('lounge', c.COL, c.POINT, .7); [d.hit('till', t, .16) for t in (c.COL + .2, T(2, 'two') - .1)]; d.hit('coin', T(2, 'maybe') - .1, .16); d.play('slop', c.POINT, c.REC, .7); q = T(3, 'adverts') - 1.1; [d.hit('pop', q + .2 * i, .22) for i in range(5)]; d.play('slop', c.REC, c.SAVE, .9); [d.hit('ding', t, .12) for t in (T(4, 'cheap') - .3, T(4, 'lot') - .3, T(4, "don't") - .1)]; d.amb('typingpool', c.SAVE, T(5, 'fifteen'), -26); d.hit('switch', T(5, 'fifteen') + .3, .34); d.boom(T(5, 'fifteen') + .4, .5); d.hit('slop', T(5, 'fifteen') + .1, .26); d.drone(T(5, 'fifteen') + .4, c.S.duration, (38, 45, 50), .08)
+def m5(d):
+    c = c5; T = c.T; d.hit('typing', .5, .16, cut=2.2); d.play('pop', 0, c.ROO, .6); r = T(0, 'rooster') - .15; d.rise(r, .9, .1); d.hit('rooster', T(0, 'rooster', end=True) - .05, .3); d.play('swing', r, c.STUDY, .8); d.play('pop', c.STUDY, c.SYM, .85); d.amb('conveyor', c.STUDY, c.KIT, -40); [d.hit('pop', T(1, 'forty') - .2 + .05 * i, .08) for i in range(22)]; d.hit('bonk', T(1, 'wrong') - .1, .26)
+    d.play('calm', c.SYM, c.CARV, 1.1); d.drone(c.CARV, c.CAPT, (41, 48, 53), .06); d.hit('fanfare', T('carver', 'own') - .1, .08); d.amb('fire', c.CAPT, c.WHY, -30); d.play('tarantella', c.CAPT, c.CAKE, .5); d.play('tarantella', c.CAKE, c.WHY, .5, lead=False); d.play('pop', c.WHY, c.TIP, .85); a = T(4, 'facebook'); [d.hit('coin', a + .14 * i, .1) for i in range(12)]; d.hit('till', T(4, 'hundred') - .1, .24); d.play('swing', c.TIP, c.MYST, .6, lead=False); d.play('slop', c.MYST, T(5, 'get') - .1, .9); g = T(5, 'get') - .1; [d.hit('pop', g + .07 * i, .16) for i in range(15)]; d.hit('rooster', T(5, 'roosters', end=True) - .15, .3)
+def m6(d):
+    c = c6; T = c.T; d.hit('overflow', .1, .3); d.play('slop', 0, c.GLA - .05, 1.); d.hit('bells', c.GLA, .1); d.play('piggy', c.GLA, c.WARE - .1, 1.); d.boom(c.WARE, .5); d.amb('museum', c.WARE, c.ACT, -34); d.hit('bounce', T(1, 'bouncy') - .1, .24); [d.hit('pop', T(1, 'jelly') - .1 + .1 * i, .2) for i in range(3)]; d.hit('glub', T(1, 'half') - .1, .22); d.drone(c.WARE, c.ACT, (38, 45, 50), .05); d.play('slop', c.ACT, c.SCR, .7); d.hit('page', c.ACT + .4, .16)
+    d.hit('applause', T('script', 'applauds', end=True) + .02, .05, cut=.9); d.amb('museum', c.REAL, c.COPS, -32); d.hit('cough', T(3, 'applaud', end=True), .12); d.amb('alarm', c.COPS, c.TAS - .1, -33); d.boom(c.COPS, .4); d.play('calm', c.TAS, c.NEV, 1.1); d.hit('scratch', c.NEV - .05, .12); d.amb('river', c.NEV, c.PUB, -27); d.hit('stamp', T(4, 'never') - .1, .28); d.amb('museum', c.PUB, c.TOUR, -38); d.play('lounge', c.PUB, c.TOUR, .8); d.hit('beer', c.PUB + .2, .24); d.amb('river', c.TOUR, T(5, 'so') - .1, -30); d.play('slop', c.TOUR, T(5, 'so') - .1, .8)
+    d.play('lounge', T(5, 'so') - .1, c.GONE, .6, lead=False); d.hit('beer', T('pub', 'beers', end=True) + .02, .22); d.amb('wind', c.GONE, T(6, 'the') - .1, -30); d.amb('river', T(6, 'the') - .1, c.STILL, -30); d.drone(c.BOSS, c.STILL, (38, 45, 50), .06); d.play('lounge', c.STILL, c.S.duration - .5, .9); d.hit('beer', T(7, 'still') - .1, .16)
+def m7(d):
+    c = c7; T = c.T; d.amb('salon', 0, c.LION, -44); d.play('calm', 0, c.PRAC, 1.1); d.play('slop', c.PRAC, c.NOTH, .7); d.hit('lionyawn', c.NOTH - .55, .22); d.hit('stamp', T(1, 'got') - .1, .28); d.drone(c.LION, c.MADE, (38, 45, 53), .07); d.boom(T(1, 'lion') - .1, .5); d.hit('stamp', c.MADE + .3, .3); d.play('slop', c.MADE, c.ZOO - .8, .7); d.hit('zoochime', c.ZOO - .85, .24); d.hit('lionyawn', T('zoo', 'habitat', end=True) + .02, .22)
+    d.play('pop', c.MOD, T(2, 'except') - .2, .7); d.hit('scratch', T(2, 'except') - .2, .12); d.play('organ', T(2, 'except') - .1, c.ONL, .7); d.hit('radio', c.MIS + .1, .16); [d.hit('ding', c.ONL + .15 + (c.NOAI - c.ONL - .8) * k / 4, .14) for k in range(4)]; d.play('pop', c.ONL, c.NOAI, .6); [d.hit('bonk', t, .14) for t in (T(3, 'ai') - .3, T(3, 'jaguar', 1) - .2)]; d.play('tarantella', c.PART, c.HAND, .75); d.hit('steps', c.PART + .3, .12); d.boom(T(4, 'picture') - .1, .45); d.play('slop', c.HAND, c.S.duration - .4, .9); d.hit('stamp', T(5, 'hand') - .1, .28)
+def m8(d):
+    c = c8; T = c.T; d.hit('overflow', .1, .32); d.play('slop', 0, c.AMZ, 1.); d.amb('conveyor', c.AMZ, c.FEED, -28); d.play('lounge', c.AMZ, c.FEED, .8); a = T(1, 'three') - .15; [d.hit('pop', a + .16 * i, .22) for i in range(3)]; d.boom(T(1, 'day') - .15, .45); d.play('pop', c.FEED, c.GANG - .1, .9); d.hit('ding', c.POP + .4, .18); d.drone(c.GANG, c.DEEZ, (38, 45, 50), .07); d.amb('robots', c.DEEZ, c.S.duration, -31); d.play('pop', c.DEEZ, c.NOB, .8); d.rise(T(3, 'half') + .5, .9, .08); d.hit('emptied', c.NOB + .4, .16)
+    d.play('pop', c.NOB, c.MOST, .5, lead=False); d.play('slop', c.MOST, c.BOTS, .8); d.boom(T(4, 'eighty-five') + .6, .4); d.play('slop', c.BOTS, c.SO, .8); [d.hit('coin', T(4, 'royalties') - .3 + .1 * i, .1) for i in range(8)]; d.play('pop', c.SO, c.NOBH - .1, .7); d.hit('switch', c.NOBH, .24); d.play('calm', c.NOBH, c.S.duration - .3, .8)
+def m9(d):
+    c = c9; T = c.T; d.drone(0, c.ISNT, (38, 45, 50), .07); d.play('slop', c.ISNT, c.WRIT, .7); d.hit('page', c.WRIT + .05, .2); d.play('calm', c.WRIT, c.COMP, 1.); d.hit('rooster', c.COMP + .4, .08); d.play('slop', c.COMP, c.BACK, .8); d.hit('till', T(1, 'fifteen') - .1, .18); d.hit('coin', T(1, 'plus') - .1, .16); d.rise(T(2, '1726') + .1, 1., .1); d.boom(T(2, '1726') + .1, .5); d.play('minuet', c.LEFT, c.STOP, .5, drums=False); d.hit('blocks', c.STOP + .45, .2)
+    d.amb('reading', c.READERS, c.END, -34, .6); d.play('minuet', c.READERS, c.RID, .55, drums=False); d.hit('ding', T(3, 'sense') - .5, .18); d.play('minuet', c.RID, c.CHECK, .7); d.play('calm', c.CHECK, c.END - .1, 1.); d.hit('stamp', T(4, 'checking') - .1, .32); d.hit('page', c.OURS + .1, .16)
+    e = c.END; d.boom(e, .35); d.play('slop', e, c.S.duration - .5, 1.); d.amb('reading', e, c.S.duration, -38); [d.hit('page', e + x, .1) for x in (2.6, 5.4, 9.)]; d.hit('slop', e + 7.5, .1)
+SILLY = ((0, 'author', .2), (1, 'prof', .35), (2, 'racter', .3), (4, 'carver', .3), (4, 'cake', .2), (4, 'tutor', .15), (5, 'script', .4), (5, 'pub', .15), (5, 'boss', .2), (6, 'zoo', .5), (7, 'gang', .1))
+def mixdown(voice=True, out='mix.wav'):
+    D = F.DUR; B, P, X = Bus(D), Bus(D), Bus(D)
+    for m, mod, o in zip((m1, m2, m3, m4, m5, m6, m7, m8, m9), F.CH, F.OFF): m(Desk(mod, o, B, P, X, sfx))
+    band = room(B.x, .18) + room(P.x, .4, 2.); band *= curve(D, [(0, .9), (D - 2.5, .9), (D - .05, 0)])
+    if voice:
+        raw = np.zeros(B.n, np.float32)
+        for mod, o in zip(F.CH, F.OFF): t = np.asarray(mod.S.track(), np.float32); t = t if t.ndim == 1 else t[:, 0]; i = int(round(o * SR)); n = min(len(t), B.n - i); raw[i:i + n] += t[:n]
+        v = polish(raw, EP / 'audio/_v.wav'); v = np.pad(v, ((0, max(0, B.n - len(v))), (0, 0)))[:B.n]
+        for k, n, w in SILLY:
+            T = F.CH[k].T; a, b = int((F.OFF[k] + T(n) - .02) * SR), min(B.n, int((F.OFF[k] + T(n, end=True) + .4) * SR)); v[a:b] = room(v[a:b], w, 1.8)
+        dk = duck(v, -8); bed = band * .5 * dk + X.x * dk ** .6; y = v + bed
+        lv = lambda q: 20 * np.log10(max(1e-6, float(np.sqrt((q ** 2).mean()))))
+        for mod, o, n in zip(F.CH, F.OFF, F.NAMES):                                    # how far the voices sit above everything else, while speaking
+            on = np.zeros(B.n, bool)
+            for ph in mod.CAPS:
+                for w, a, b in ph: on[int((o + a) * SR):int((o + b) * SR)] = True
+            print(n, 'voice over bed %.1f dB' % (lv(v[on]) - lv(bed[on])))
+    else: y = band + X.x
+    y[-int(.15 * SR):] *= np.linspace(1, 0, int(.15 * SR))[:, None]; p = EP / 'audio' / out; m = master(y, p); print(out, 'LUFS', m['input_i'], 'TP', m['input_tp'], 'LRA', m['input_lra']); return p
+if __name__ == '__main__': mixdown()

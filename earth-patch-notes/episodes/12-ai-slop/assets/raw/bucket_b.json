@@ -1,0 +1,20 @@
+{
+ "key": "7e65a4a0bd37",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon wooden bucket character: a round old oak pail with two iron hoops, a rope handle, two big expressive eyes on the front, tiny legs. First: asleep, eyes closed. Second: wearing small round reading glasses and reading an open book. Third: wearing big headphones, bored. Fourth: clean, empty and happy, jumping.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "fb42de73dfaf"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08013480366600885
+ },
+ "job": "bb6b582e-a2cc-4ef3-aaed-a74d9f020aad"
+}

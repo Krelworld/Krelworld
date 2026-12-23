@@ -1,0 +1,18 @@
+{
+ "key": "40d696a1854c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon wooden bucket character: a round old oak pail with two iron hoops, a rope handle, two big expressive eyes on the front, tiny legs. First: empty, looking up hopefully. Second: half full of glossy green slime, looking uneasy. Third: walking to the right, full to the brim with glossy green slime. Fourth: overflowing, green slime pouring down its sides, horrified.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08084066658549839
+ },
+ "job": "1c99b42c-aef9-4708-bd4f-4cd047609fb0"
+}

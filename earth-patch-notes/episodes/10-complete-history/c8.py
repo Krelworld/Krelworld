@@ -47,6 +47,6 @@ def scene(t):
         if k > .5:
             d = ImageDraw.Draw(h)
             for x0 in (40, 372): d.rectangle((x0 - 4, 66, x0 + 232, 201), fill='#0a0c20', outline='#c9963e', width=3); d.rectangle((x0 + 2, 72, x0 + 226, 195), outline='#5a3a14')
-            text(h, 154, 54, 'NEXT EXHIBIT', 's', AMBER); text(h, 486, 54, 'ANOTHER ONE', 's', AMBER); text(h, 320, 24, 'THE MUSEUM IS NOW CLOSING', 'm', CREAM); text(h, 320, 340, 'PICTURES AND VOICES MADE WITH AI.  SOURCES IN THE DESCRIPTION.', 's', '#b8c4ea')
+            text(h, 154, 54, 'NEXT EXHIBIT', 's', AMBER); text(h, 486, 54, 'ANOTHER ONE', 's', AMBER); text(h, 320, 24, 'THE MUSEUM IS NOW CLOSING', 'm', CREAM); text(h, 320, 340, 'SOURCES IN THE DESCRIPTION.', 's', '#b8c4ea')
     if show: caption(h, CAPS, t, CAPY, hot)
     return im, cam, h

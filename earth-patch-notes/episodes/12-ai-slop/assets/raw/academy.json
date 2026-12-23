@@ -1,0 +1,20 @@
+{
+ "key": "c0a2bd958b21",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A huge eccentric inventors hall in 1726, wood beams, candles and strange machinery. One inventor in a powdered wig rests his head on a marble pillow, another proudly holds up a completely bald pink sheep, others stir bubbling flasks. A tall astonished traveller in a blue coat stands on the left.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "636fc3fe-12b4-45ee-abf5-71b46a1ea4c2"
+}

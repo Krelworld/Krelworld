@@ -1,0 +1,20 @@
+{
+ "key": "e444a2f28222",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A sunny 1990s style kitchen breakfast table seen from the front: a large open newspaper lying flat with blank grey blocks instead of words, a mug of coffee, toast, a boiled egg, sunglasses and a beach hat. Warm morning window light. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "f7302ffa-99b6-4fe3-afa7-f080d655dd2d"
+}

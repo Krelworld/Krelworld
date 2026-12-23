@@ -1,0 +1,20 @@
+{
+ "key": "dd1b7993dfa6",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A small old wooden country pub with a veranda at dusk in a misty Tasmanian valley, warm windows, a long outdoor wooden bar in front with a perfect row of twelve full untouched glasses of beer, an empty road leading away into the forest. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "8d9b7eb0-50c0-4b70-8ab7-fc864a644f88"
+}

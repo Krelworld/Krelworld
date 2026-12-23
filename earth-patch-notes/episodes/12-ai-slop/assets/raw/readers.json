@@ -1,0 +1,20 @@
+{
+ "key": "850295d6e7f8",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A candlelit stone hall in 1726 seen from the front: four long rows of students in white shirts and waistcoats sit close together, each leaning forward carefully reading a sheet of paper with total concentration, a candle for each. Behind them the giant dark wooden frame machine. Quiet, warm, dignified.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "8310d21f-f60c-4139-a1a1-cf2ef476682a"
+}

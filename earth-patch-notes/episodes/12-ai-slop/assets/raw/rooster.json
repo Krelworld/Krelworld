@@ -1,0 +1,20 @@
+{
+ "key": "332276ddd768",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A quiet suburban hillside street at golden dusk with absurd full-size houses: in the centre a big family house shaped exactly like a giant rooster with windows, a door and a red comb roof; on the left a tall house shaped like a giraffe; on the right a house shaped like a giant red mushroom. Mowed lawns, letterboxes. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "2a06d7ad-f47b-4f38-8bf1-c81849ea15e3"
+}

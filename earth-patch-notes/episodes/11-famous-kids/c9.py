@@ -20,6 +20,6 @@ def scene(t):
         if ease(u, .8, 1.4) > .5:
             d = ImageDraw.Draw(h)
             for x0 in (40, 372): d.rectangle((x0 - 4, 66, x0 + 232, 201), fill='#0a0c20', outline='#c9963e', width=3); d.rectangle((x0 + 2, 72, x0 + 226, 195), outline='#5a3a14')
-            text(h, 154, 54, 'NOW SHOWING', 's', AMBER); text(h, 486, 54, 'ALSO SHOWING', 's', AMBER); text(h, 320, 24, 'THE THEATRE IS NOW CLOSING.  MIND THE CAT.', 'm', CREAM); text(h, 320, 342, 'PICTURES AND VOICES MADE WITH AI.  SOURCES IN THE DESCRIPTION.', 's', '#b8c4ea')
+            text(h, 154, 54, 'NOW SHOWING', 's', AMBER); text(h, 486, 54, 'ALSO SHOWING', 's', AMBER); text(h, 320, 24, 'THE THEATRE IS NOW CLOSING.  MIND THE CAT.', 'm', CREAM); text(h, 320, 342, 'SOURCES IN THE DESCRIPTION.', 's', '#b8c4ea')
         return im, cam, h
     caption(h, CAPS, t, CAPY, hot); return im, cam, h

@@ -1,0 +1,20 @@
+{
+ "key": "cb5b402886a5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Bold simple dramatic composition for a poster, very bright and high contrast, large subjects. On the left a giant old wooden machine from 1726 with iron handles and hundreds of small wooden blocks, pouring a thick glowing bright green river of slime out of a big spout. On the right, huge, close up: a cute small cartoon wooden bucket character: a round old oak pail with two iron hoops, a rope handle, two big expressive eyes on the front, tiny legs, completely horrified, overflowing with the green slime. Dark background, the top quarter is plain dark and empty.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "713d3989-d793-45d5-a11e-0f9123839742"
+}

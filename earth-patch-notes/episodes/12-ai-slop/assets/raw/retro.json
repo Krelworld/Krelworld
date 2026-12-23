@@ -1,0 +1,20 @@
+{
+ "key": "b59a5ef40e3c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A dark 1984 study at night, one bulky old home computer with a glowing green blank screen sitting at a dining table as if it were a guest, with a napkin, knife and fork, and a plate of lettuce and roast lamb in front of it. One candle. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "9d4171a0-ae07-4f65-85e7-f5a938d461f7"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "2032233a73e6",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Six separate objects in a row with wide empty gaps: a polished wooden toilet seat; a fat old leather book; a metal street litter bin; a plastic cup half full of lemonade; a full pint glass of beer with a foamy head; a small framed picture of a jaguar face.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.0806421397527059
+ },
+ "job": "d831f1c9-489e-4493-8678-52509096da2f"
+}

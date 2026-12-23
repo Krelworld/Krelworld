@@ -1,0 +1,20 @@
+{
+ "key": "bd1658cbbac9",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A grassy zoo lion habitat at night seen from the front: four lions lounging completely relaxed on a big flat rock, one asleep on its back, one yawning, a stout fence behind them, moonlight, warm lamp on the path. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7054b66f-3f37-4c01-810c-dfe50e8815c1"
+}

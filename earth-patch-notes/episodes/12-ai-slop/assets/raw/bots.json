@@ -1,0 +1,20 @@
+{
+ "key": "28ed8b7d2e03",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A gigantic dark server hall filled with thousands of identical tiny square robots sitting in rows, every one wearing headphones and staring ahead blankly, small green lights, seen from the front, stretching to the horizon, an empty concert stage with one microphone in front of them.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "f5923967-017e-4ed6-83bb-173dc525c4f2"
+}

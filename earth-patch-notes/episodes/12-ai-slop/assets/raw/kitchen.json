@@ -1,0 +1,20 @@
+{
+ "key": "ebd306fe774f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A ridiculously perfect glossy dream kitchen, white cupboards, copper pans, flowers, sun rays, in the centre a large cooker seen straight on with a row of many big round knobs of different sizes, some melted and some in the wrong place. Slightly wrong cabinet handles. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "3ea24eda-2249-4257-8ac8-4a1965c898a0"
+}

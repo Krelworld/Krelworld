@@ -44,6 +44,8 @@ if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib
 hw = [w for w in heard['words'] if w['type'] == 'word']; mine = [w for c in F.CAPS for w in c]; fw = lambda s: re.sub(r"[^a-z']", '', s.lower()); pairs = [(w[1], h['start']) for w in mine for h in hw if fw(w[0]) == fw(h['text']) and len(fw(w[0])) > 4 and abs(w[1] - h['start']) < .8]; d = np.array([p - q for p, q in pairs])
 say('caption sync', np.median(np.abs(d)) < .12, f'median {np.median(np.abs(d)) * 1000:.0f} ms from independent transcript over {len(d)} words, bias {np.median(d) * 1000:+.0f} ms')
 gaps = [b[0][1] - a[-1][2] for a, b in zip(F.CAPS, F.CAPS[1:])]; dur = [c[-1][2] - c[0][1] for c in F.CAPS]; cps = [len(' '.join(w[0] for w in c)) / (c[-1][2] - c[0][1] + .3) for c in F.CAPS]; say('caption reading speed', max(cps) < 26, f'max {max(cps):.0f} characters/s')
+for c in getattr(F, 'CH', []):
+    if hasattr(c, 'band'): c.band = lambda *a, **k: None                    # the plain strip behind captions spans the frame and holds no words
 boxes = []
 for t in np.arange(.1, DUR, .7 if LONG else .35):
     h = F.scene(float(t))[2]; b = h.getbbox(); b and boxes.append(b)

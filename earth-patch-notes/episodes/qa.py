@@ -24,7 +24,22 @@ def said(S, sub):
 if LONG or F.S.cast: script = ' '.join(said(*x) for x in SS)
 num = {'4:50': 'four fifty', '5:00': 'five', '6:00': 'six', '10': 'ten', '29th': 'twenty ninth', 'twentyninth': 'twenty ninth', 'okay': 'ok', '76': 'seventy six', '2,000': 'two thousand', '2000': 'two thousand', 'brainrot': 'brain rot', 'suhoor': 'sahur', 'neighbors': 'neighbours', 'ai': 'ai', 'hus': 'huss', '2011': 'two thousand and eleven', '1800s': 'eighteen hundreds', '116': 'a hundred and sixteen', '12': 'twelve', '620,000': 'six hundred and twenty thousand', '620000': 'six hundred and twenty thousand'}
 norm = lambda s: ' '.join(num.get(w.strip('.,?!'), re.sub(r"[^a-z0-9']", '', w)) for w in s.lower().replace('-', ' ').split()).split()
-x, y = norm(script), norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text'])); q = difflib.SequenceMatcher(None, x, y).ratio(); say('speech intelligible in the final mix', q > .96, f'{q:.3f} word match on the finished MP4')
+UNIT = {w: i for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split())}; TENS = {w: 10 * i for i, w in enumerate('- - twenty thirty forty fifty sixty seventy eighty ninety'.split()) if i > 1}
+US = dict(favourite='favorite', theatre='theater', theatres='theaters', rumour='rumor', moisturiser='moisturizer', adviser='advisor', buonaparte='bonaparte', hmmm='hmm', thirties='30s')
+def same(ws):
+    """A transcript may write 'two hundred and sixty' as 260 and 'theatre' as theater. Put both sides in one form, so that only misheard words count."""
+    ws = ' '.join(ws).replace('grown ups', 'grownups').replace('any more', 'anymore').replace(' per cent', '').replace('eighteen thirties', '1830s').replace('a hundred', 'one hundred').split(); out = []; n = None; k = 0
+    for i, w in enumerate(ws + ['']):
+        v = UNIT.get(w, TENS.get(w))
+        if v is not None and (n is None or (n % 10 == 0 and v < 10 and n % 100) or n % 100 == 0): n = (n or 0) + v
+        elif w in ('hundred', 'thousand') and n is not None: n *= 100 if w == 'hundred' else 1000
+        elif w == 'and' and n is not None and n % 100 == 0 and i + 1 < len(ws) and (ws[i + 1] in UNIT or ws[i + 1] in TENS): pass
+        else:
+            if n is not None: out.append(str(n)); n = None
+            if v is not None: n = v
+            elif w: out.append(US.get(w, w))
+    return out
+x, y = same(norm(script)), same(norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text']))); q = difflib.SequenceMatcher(None, x, y).ratio(); say('speech intelligible in the final mix', q > .96, f'{q:.3f} word match on the finished MP4')
 if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y).get_opcodes() if o != 'equal'])
 hw = [w for w in heard['words'] if w['type'] == 'word']; mine = [w for c in F.CAPS for w in c]; fw = lambda s: re.sub(r"[^a-z']", '', s.lower()); pairs = [(w[1], h['start']) for w in mine for h in hw if fw(w[0]) == fw(h['text']) and len(fw(w[0])) > 4 and abs(w[1] - h['start']) < .8]; d = np.array([p - q for p, q in pairs])
 say('caption sync', np.median(np.abs(d)) < .12, f'median {np.median(np.abs(d)) * 1000:.0f} ms from independent transcript over {len(d)} words, bias {np.median(d) * 1000:+.0f} ms')

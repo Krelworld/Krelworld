@@ -13,7 +13,7 @@ def scene(t):
     elif t < KNOWS: im = lord(t); im = shake(im, t, (396, 150, 446, 200), 1); cam = drift(t, HOW, KNOWS, (2.3, 420, 165), (2.9, 420, 160))
     elif t < LOSES: im = void(t); phone(im, 'beam', 320, 292, 1.7, t); cam = drift(t, KNOWS, LOSES, (1.3, 320, 198), (1.4, 320, 200))
     elif t < DONT: im = c7.king(t); cam = drift(t, LOSES, DONT, (2.0, 140, 175), (2.6, 140, 155)); stamp(h, 460, 70, '1399', CORAL, t, T(1, '1399') - .1, 5, 'xl')
-    elif t < LAW: im = lord(t); you(im, 'shush', 235, 330, 1.35, t); cam = drift(t, DONT, LAW, (2.4, 235, 230), (2.6, 235, 228)); stamp(h, 520, 70, 'DO NOT ANSWER', CORAL, t, DONT + .1, -4, 'l')
+    elif t < LAW: im = lord(t); you(im, 'shush', 235, 330, 1.35, t); cam = drift(t, DONT, LAW, (2.4, 235, 230), (2.6, 235, 228)); stamp(h, 498, 70, 'DO NOT ANSWER', CORAL, t, DONT + .1, -4, 'l')
     elif t < DAYS_:
         im = sheet(100, 14, 540, 420); text(im, 130, 78, 'TREASON', 'big', '#7a1f1f', 'lm', 0); lines(im, t, 130, 230, 510, 8, 13); a, b = T(2, 'compass') - .1, T(2, 'imagine') - .1; t > a and text(im, 130, 128, 'TO "COMPASS OR', 'xl', '#3a2a1c', 'lm', 0); t > b and text(im, 130, 162, 'IMAGINE" IT', 'xl', '#3a2a1c', 'lm', 0); cam = drift(t, LAW, DAYS_, (1.0, 320, 180), (1.1, 320, 170)); rec(h, 'THE LAW', 1351, 420); band(h)
     elif t < ARG: im = void(t); phone(im, 'hmm', 320, 292, 1.7, t); cam = drift(t, DAYS_, ARG, (1.2, 320, 195), (1.35, 320, 200)); stamp(h, 320, 60, 'IMAGINE = PLOT', AMBER, t, T(2, 'plot') - .1, -3, 'l')

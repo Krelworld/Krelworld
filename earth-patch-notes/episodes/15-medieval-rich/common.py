@@ -71,10 +71,11 @@ def steam(im, t, x, y, w=70, h=130, n=12, a=.55):
 def score(h, t, a, name, speed, money, trouble, x=20, y=16):
     """The film's running joke: every idea marked out of five, three ways. The marks are ours and the captions say what they rest on."""
     if t < a: return
-    k = ease(t, a, a + .25); x = round(mix(-260, x, k)); plate(h, x, y, x + 236, y + 112, AMBER); text(h, x + 14, y + 19, name, 'm', AMBER, 'lm', 1); d = ImageDraw.Draw(h)
+    k = ease(t, a, a + .25); base, h = h, Image.new('RGBA', h.size, (0, 0, 0, 0)); plate(h, x, y, x + 236, y + 112, AMBER); text(h, x + 14, y + 19, name, 'm', AMBER, 'lm', 1); d = ImageDraw.Draw(h)
     for r, (lab, n, col) in enumerate((('SPEED', speed, MINT), ('MONEY', money, AMBER), ('PILLORY', trouble, CORAL))):
         yy = y + 46 + r * 23; text(h, x + 14, yy, lab, 's', CREAM, 'lm', 1)
         for i in range(5):
             on = i < n and t > a + .35 + .28 * r + .07 * i; x0 = x + 108 + i * 24; d.rectangle((x0, yy - 7, x0 + 18, yy + 7), fill=col if on else '#1c2540', outline='#46527a')
+    base.alpha_composite(h.crop((x, y, x + 237, y + 1 + round(112 * k))), (x, y))                    # opens downwards where it stands
 def cat(im, pose, x, foot, z=1., t=0., flip=False):
     s = dict(sit=CSIT, walk=CWALK, nap=CNAP)[pose]; br = 1 + .02 * math.sin(t * 2.4); stand(im, s, x, foot - (abs(1.5 * z * math.sin(t * 8)) if pose == 'walk' else 0), z, 1, br if pose != 'walk' else 1, flip)

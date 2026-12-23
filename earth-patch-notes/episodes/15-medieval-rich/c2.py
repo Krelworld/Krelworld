@@ -11,7 +11,7 @@ def scene(t):
     if t < GUN: im = void(t); phone(im, 'crown', 320, 292, 1.7, t); cam = drift(t, 0, GUN, (1.15, 320, 195), (1.35, 320, 198)); tag(h, 26, 'THE CLEVER IDEAS', None, AMBER)
     elif t < LATE: im = void(t, '#ff7a4a'); phone(im, 'talk', 320, 292, 1.7, t); cam = drift(t, GUN, LATE, (1.3, 320, 200), (1.5, 320, 200)); stamp(h, 320, 66, 'GUNPOWDER', CORAL, t, GUN + .1, -4, 'xl')
     elif t < LIST_: im = guns(t); cam = drift(t, LATE, LIST_, (1.0, 320, 180), (1.15, 280, 190)); stamp(h, 320, 66, 'YOU ARE LATE', CORAL, t, LATE + .1, -4, 'xl')
-    elif t < SIX: im = sheet(110, 16, 530, 420); text(im, 140, 84, "THE CITY'S WEAPONS", 'xl', '#3a2a1c', 'lm', 0); lines(im, t, 140, 118, 500, round(18 * ease(t, LIST_, LIST_ + 2.4)), 13); cam = drift(t, LIST_, SIX, (1.0, 320, 180), (1.1, 320, 172)); rec(h, 'THE GUILDHALL', 1339) if t > T(1, '1339') else None; band(h)
+    elif t < SIX: im = sheet(110, 16, 530, 420); text(im, 140, 108, "THE CITY'S WEAPONS", 'xl', '#3a2a1c', 'lm', 0); lines(im, t, 140, 142, 500, round(16 * ease(t, LIST_, LIST_ + 2.4)), 13); cam = drift(t, LIST_, SIX, (1.0, 320, 180), (1.1, 320, 172)); rec(h, 'THE GUILDHALL', 1339) if t > T(1, '1339') else None; band(h)
     elif t < AGO: im = guns(t); cam = drift(t, SIX, AGO, (1.5, 230, 200), (1.25, 300, 195)); a, b = T(1, 'six') - .1, T(1, 'thirty-two') - .1; tag(h, 26, '32 POUNDS OF POWDER' if t > b else '6 GUNS', None, AMBER) if t > a else None
     elif t < STEAM: im = guns(t, .8); you(im, 'shrug', 470, 346, 1.1, t); cam = drift(t, AGO, STEAM, (1.3, 400, 215), (1.5, 430, 230)); score(h, t, AGO + .1, 'GUNPOWDER', 1, 1, 2)
     elif t < CYL: im = smith(t, True, 'hello'); cam = drift(t, STEAM, CYL, (1.0, 320, 180), (1.4, 290, 180)); tag(h, 26, 'THE STEAM ENGINE', None, MINT)

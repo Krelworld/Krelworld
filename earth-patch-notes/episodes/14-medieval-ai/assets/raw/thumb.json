@@ -1,0 +1,20 @@
+{
+ "key": "a68057d09cd5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Bold simple dramatic composition for a poster, very bright and high contrast, large subjects. On the right, huge, close up: a cute small cartoon smartphone character: a rounded dark slab phone whose glowing turquoise screen is a big cheerful smiling face with two large eyes, tiny legs and tiny arms, beaming with total confidence, glowing brightly. On the left a crowd of astonished medieval townsfolk with open mouths, their faces lit turquoise. Dark night street behind, the top quarter is plain dark and empty.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "c0947de1-7567-4f7e-9446-86fb29fd30e3"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "d997dab7e12c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Seven separate medieval objects in a row with wide empty gaps: a loaf of bread; a wedge of yellow cheese; a folded letter with a red wax seal; a wooden drinking bowl with a silver rim; a polished silver dish; a round glass flask half full of yellow liquid; a brass trumpet.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08024177135361565
+ },
+ "job": "1628cd43-35b6-4085-8e5a-cb844ac0bd70"
+}

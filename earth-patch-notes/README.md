@@ -16,6 +16,7 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 10 | `episodes/10-complete-history/exports/complete-history-of-brainrot-final.mp4` (9 minutes, landscape) | `complete-history-of-brainrot.srt` |
 | 11 | `episodes/11-famous-kids/exports/famous-kids-final.mp4` (9 minutes, landscape) | `famous-kids.srt` |
 | 12 | `episodes/12-ai-slop/exports/ai-slop-final.mp4` (8 minutes, landscape) | `ai-slop.srt` |
+| 14 | `episodes/14-medieval-ai/exports/medieval-ai-final.mp4` (8 minutes, landscape) | `medieval-ai.srt` |
 
 ## Making the next episode
 

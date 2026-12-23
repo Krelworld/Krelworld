@@ -1,0 +1,20 @@
+{
+ "key": "084a5c411ee3",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A vaulted dark stone chamber in the year 1000. On a pedestal in the centre a huge hollow bronze head of a bearded statue with glowing amber eyes and an open mouth. On the left, seen from behind, a pope in a white and gold robe and a tall white hat leans towards it anxiously. Star charts, candles.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "fce99f2d-d2d2-4931-ae77-b401d7154b75"
+}

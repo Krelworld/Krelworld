@@ -1,0 +1,18 @@
+{
+ "key": "c055fda50a6b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon smartphone character: a rounded dark slab phone whose glowing turquoise screen is a big cheerful smiling face with two large eyes, tiny legs and tiny arms. First: beaming proudly, arms wide open. Second: talking excitedly, one arm raised, mouth open. Third: walking to the right, smug. Fourth: thinking hard, one hand on chin, sweating slightly.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08024234101507399
+ },
+ "job": "a02f4f0e-6a98-4f95-aec8-28fb426928ae"
+}

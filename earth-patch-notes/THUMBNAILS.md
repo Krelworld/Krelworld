@@ -68,5 +68,6 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 11 Famous kids | 2 Split Reality | Caps Banner, "Who gets the money?" | **"1765 / 2026"**: one pig, two centuries |
 | 12 AI slop | 3 Before / After | Caps Banner, "This was a joke" | **"The ad / Real life"**: the sweet land and the warehouse |
 | 13 Like Nastya Short | 14 Giant Number | "275 billion views" with a shocked pig | Not needed |
+| 14 AI in 1390 | 3 Before / After | Caps Banner, "Not a demon" | **"Useful / Wrong"**: the throne room and the pillory |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.

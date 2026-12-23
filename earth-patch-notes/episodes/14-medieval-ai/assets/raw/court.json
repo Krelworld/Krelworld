@@ -1,0 +1,20 @@
+{
+ "key": "4751201b140c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A grand medieval guildhall chamber seen from the front: a stern mayor in a red fur robe with a gold chain sits in the centre behind a long table, with six old aldermen in dark green robes on both sides, all leaning forward frowning at one tiny scrap of blank parchment on the table. Tall windows.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "6c6c1f5b-c369-400f-af06-d678725f3de8"
+}

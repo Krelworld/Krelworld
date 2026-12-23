@@ -1,0 +1,20 @@
+{
+ "key": "f53e521a5ca5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. London in the year 1390, narrow timber-framed houses, medieval clothes. Night. An open inn doorway glowing with warm light, a suspicious innkeeper in an apron stands on the right holding up a lantern, looking to the left at an empty patch of dark cobbled street. Stars, cold blue shadows.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "45e8f3d1-685c-4185-b78b-c368979e9eba"
+}

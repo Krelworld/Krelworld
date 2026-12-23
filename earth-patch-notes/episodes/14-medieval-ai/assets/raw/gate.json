@@ -1,0 +1,20 @@
+{
+ "key": "eba44ac5351a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. London in the year 1390, narrow timber-framed houses, medieval clothes. Dawn, seen from outside the city walls: a huge stone city gate with two towers, open; a long empty muddy road leads from it towards the viewer through misty fields. Golden light behind the rooftops and the tall cathedral spire. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "f710cd66-1171-43fe-89e5-461f69369b67"
+}

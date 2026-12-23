@@ -1,0 +1,20 @@
+{
+ "key": "15c61f4e31ff",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A medieval bedroom. A pale woman lies in a big wooden bed under blankets on the right, eyes half closed, with a small roll of shining gold cloth on a string around her neck. On the left a confident man in a cheap brown gown points proudly at it. Candlelight.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7b516fae-afa0-4fbf-8681-b10d0a10becb"
+}

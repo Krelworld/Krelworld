@@ -1,0 +1,20 @@
+{
+ "key": "c7e99b0ee328",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A rich medieval dining room in a dukes house: a tall dark wood cupboard with shelves of shining silver plates, and in the very middle of the middle shelf an obvious gap where two dishes are missing. Tapestries, candles, a long table. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "4c116fbc-bbc1-458c-80e3-2d3be6e1090f"
+}

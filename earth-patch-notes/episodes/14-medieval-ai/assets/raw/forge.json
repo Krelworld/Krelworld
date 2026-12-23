@@ -1,0 +1,20 @@
+{
+ "key": "86aebdfb1e77",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A medieval scholars workshop at night. On the right a big unfinished head made of shining brass plates on a workbench, bursting apart, springs and smoke, sparks flying. On the left a tired old scholar in a dark robe has fallen asleep on a stool with his chin on his chest. Hourglass, books, furnace glow.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "5c9f91e9-f8cf-4438-a555-8ac61321c5c0"
+}

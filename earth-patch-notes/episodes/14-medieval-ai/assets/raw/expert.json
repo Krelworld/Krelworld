@@ -1,0 +1,20 @@
+{
+ "key": "4c55e6095275",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A rich medieval council chamber: on the left four worried councillors in furs around a table; on the right a mysterious confident man in a dark star-patterned hooded cloak stands with one arm stretched out, pointing out of the picture to the left with total certainty. Candles, dramatic shadows.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "a849b5bd-28a3-4ff4-b6f0-b4c60d017d5e"
+}

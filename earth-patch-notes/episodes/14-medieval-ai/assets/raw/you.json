@@ -1,0 +1,18 @@
+{
+ "key": "cd35889205cf",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a young traveller with short messy hair, a bright yellow raincoat, blue jeans, white trainers and a small red backpack. First: standing, waving hello nervously. Second: holding a small glowing turquoise phone up high in one hand. Third: walking to the right, worried. Fourth: shrugging with both palms up.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08030071502261692
+ },
+ "job": "f720f223-4b11-437e-b15b-0de88ee29c8c"
+}

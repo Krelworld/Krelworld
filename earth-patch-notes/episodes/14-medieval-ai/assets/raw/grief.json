@@ -1,0 +1,20 @@
+{
+ "key": "40c8e322022e",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A medieval house interior at night, one candle. A pale terrified woman in a green dress and white headscarf sits on a wooden bed holding her face, looking at a water bucket on the floor in front of her. Moonlight through a small window, rain outside.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "61acfa0f-d541-417c-add3-aca1d3034d50"
+}

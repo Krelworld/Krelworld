@@ -1,0 +1,20 @@
+{
+ "key": "cf011d284701",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A magnificent medieval throne room at night: a young king with fair hair and a crown sits on a gold throne in the centre, on the left a bishop and two monks, on the right three clerks with quills and ink stains and a duke in blue, all leaning in and pointing greedily at one small empty wooden stool in the middle of the red carpet in the foreground.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "88823bf2-d297-4cfc-b052-adbbec5ce980"
+}

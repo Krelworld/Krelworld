@@ -1,0 +1,20 @@
+{
+ "key": "16e77124e40a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A London street outside a grand theatre in winter 1804 at dusk, an enormous jostling crowd in top hats and bonnets filling the whole square, eight soldiers in red coats and tall hats in a line struggling to hold them back from the doors, lamps glowing, a carriage stuck in the middle.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "67c22787-86bb-4232-ba5b-0800d5c2bfe9"
+}

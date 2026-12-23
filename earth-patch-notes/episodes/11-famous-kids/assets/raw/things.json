@@ -1,0 +1,18 @@
+{
+ "key": "8e725ba8f5cb",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Five separate objects in a row with wide empty gaps: a small tin pail of peanut butter with a plain blank label; a tin whistle; a simple old cloth doll wearing a big flat cap; an old brass padlock; a tall plain white moisturiser pump bottle with a blank label.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08023655570877923
+ },
+ "job": "52084282-bebf-4d56-a4e0-333899beed71"
+}

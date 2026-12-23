@@ -1,0 +1,20 @@
+{
+ "key": "b95bd902767b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon piggy bank character: round glossy pink china pig body with a coin slot on top, two big expressive eyes, small snout, tiny legs. First: lying upside down on its back, empty, sad, legs in the air. Second: jumping for joy with gold coins flying around it. Third: wearing big studio headphones. Fourth: asleep, eyes closed, curled up.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "747ebf2d4d24"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.0802180548508962
+ },
+ "job": "315b49fa-911e-41f5-8a0a-e44bbff5c092"
+}

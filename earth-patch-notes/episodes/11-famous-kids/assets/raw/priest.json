@@ -1,0 +1,20 @@
+{
+ "key": "5830d4a3373f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A 1930s Hollywood dressing room corridor. A small round elderly priest in a black cassock and round spectacles leans forward, peering through a big magnifying glass towards the viewer with great suspicion, a notebook under his arm. Behind him a white door with a plain gold star.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "5adea6b5-d6be-4113-a024-fa7965721d30"
+}

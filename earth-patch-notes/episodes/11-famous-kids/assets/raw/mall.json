@@ -1,0 +1,20 @@
+{
+ "key": "883cac233600",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A gigantic modern multi-storey shopping mall atrium packed on every floor with thousands and thousands of tiny people, crowds on all balconies and escalators, all facing one single enormous plain white moisturiser pump bottle standing on a small stage in the centre under spotlights. No lettering.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "3b6cc862-29db-40fd-8f0e-427c678602ac"
+}

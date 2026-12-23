@@ -1,0 +1,20 @@
+{
+ "key": "654835f79b08",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a grand old empty theatre at night, seen from the stalls: a wide wooden stage with tall red velvet curtains drawn open, one warm spotlight on the empty centre of the stage, gilded boxes on both sides, rows of dark empty seats at the bottom. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "78ac987e-a1f7-4917-b21f-2724a4005028"
+}

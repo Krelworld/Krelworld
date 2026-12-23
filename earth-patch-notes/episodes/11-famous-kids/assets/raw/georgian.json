@@ -1,0 +1,20 @@
+{
+ "key": "2147f3165787",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A candlelit London drawing room in 1765. On the right a small boy in a powdered wig and red embroidered coat sits playing a harpsichord. On the left a thin suspicious gentleman in a grey wig and dark coat leans forward holding a notebook and quill, narrowing his eyes. Wide empty wooden floor between them, a half open door at the back.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "6658ebf8-ad51-44c2-abec-42d867324603"
+}

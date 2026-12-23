@@ -1,0 +1,20 @@
+{
+ "key": "95e8dc755b9b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A 1930s Hollywood sound stage: a brightly lit painted storybook street set with a giant lollipop and candy trees, big black film cameras and lights in the foreground, an empty small canvas director chair in the middle under the light. No people.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "41a40fdb-5da6-4b79-b30d-d6fee71b7600"
+}

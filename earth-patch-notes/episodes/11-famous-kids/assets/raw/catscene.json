@@ -1,0 +1,20 @@
+{
+ "key": "c6206153df9f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. The same candlelit London drawing room in 1765. The harpsichord stands abandoned with its stool knocked over. In the centre on the floor a small boy in a powdered wig and red coat lies on his stomach, delighted, face to face with a tabby cat. On the left a thin gentleman in a grey wig watches, astonished, writing in a notebook.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "a3bc89fb-9bb7-4744-88d4-c33ede5f50d9"
+}

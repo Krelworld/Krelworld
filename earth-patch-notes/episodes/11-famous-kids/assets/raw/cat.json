@@ -1,0 +1,18 @@
+{
+ "key": "ccf129b18ffe",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate poses of the same tabby cat in a row with wide empty gaps, whole bodies: sitting upright facing front looking smug; walking to the right with tail up; rolling on its back playfully.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08028265025880602
+ },
+ "job": "fa0cda6d-3d1f-4472-9c18-4bbd9cfb90de"
+}

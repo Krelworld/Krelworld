@@ -1,0 +1,20 @@
+{
+ "key": "cb964db36b24",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A bare stone palace room in Salzburg at night, a heavy locked wooden door with a big iron lock, one small desk with one candle and an enormous mountain of music paper covered in notes piling to the ceiling, a small boy in a powdered wig and red coat just visible writing behind the pile.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7dbff97f-cba3-463d-8c8d-369abed583d5"
+}

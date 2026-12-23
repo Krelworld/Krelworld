@@ -1,0 +1,20 @@
+{
+ "key": "d53637d81c77",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A shabby Victorian theatre dressing room in 1838, a stout beaming theatre manager in a top hat and checked trousers gestures proudly with both hands towards a small empty wooden podium in a pool of light on the right. Playbills with no lettering, costumes, candles, a birthday cake with ten candles on a barrel.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "22f89532-8a28-4240-8b73-0501b2784d15"
+}

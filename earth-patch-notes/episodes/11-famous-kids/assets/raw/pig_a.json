@@ -1,0 +1,18 @@
+{
+ "key": "f23657cef92b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a cute small cartoon piggy bank character: round glossy pink china pig body with a coin slot on top, two big expressive eyes, small snout, tiny legs. First: standing and looking up hopefully. Second: walking to the right. Third: shocked, eyes wide. Fourth: standing proudly with a small brass padlock hanging on its belly.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08042507343822056
+ },
+ "job": "68dde5da-a7d6-487f-bcad-5b9c2e796e49"
+}

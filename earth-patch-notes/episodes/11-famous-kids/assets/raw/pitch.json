@@ -1,0 +1,20 @@
+{
+ "key": "53a04f0c65a4",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A sleek modern corporate meeting room at night high above a city, a grinning salesman in a shiny suit stands on the left presenting with wide open arms beside a huge glowing blank screen on the right, five executives seen from behind at a long table with toys on it.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "c125b479-bec6-472e-a168-14196e8fd9d2"
+}

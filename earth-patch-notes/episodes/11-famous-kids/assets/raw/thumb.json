@@ -1,0 +1,20 @@
+{
+ "key": "cd78aeaba2d2",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Bold simple dramatic composition for a poster, very bright and high contrast, large subjects. On the left, huge, close up: a cute small cartoon piggy bank character: round glossy pink china pig body with a coin slot on top, two big expressive eyes, small snout, tiny legs, completely shocked, mouth open, being rained on by hundreds of gold coins. On the right a towering stack of many glowing old and new television screens of different sizes, each showing a different plain bright colour with a white play triangle. Dark background, the top quarter is plain dark and empty.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "12f1e98d-bb2e-4b2f-b7d8-8f0d9be22846"
+}

@@ -14,6 +14,7 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 8 | `episodes/08-jupiter/exports/jupiter-final.mp4` | `jupiter.srt` |
 | 9 | `episodes/09-mogging/exports/mogging-final.mp4` | `mogging.srt` |
 | 10 | `episodes/10-complete-history/exports/complete-history-of-brainrot-final.mp4` (9 minutes, landscape) | `complete-history-of-brainrot.srt` |
+| 11 | `episodes/11-famous-kids/exports/famous-kids-final.mp4` (9 minutes, landscape) | `famous-kids.srt` |
 
 ## Making the next episode
 
@@ -39,7 +40,7 @@ Keys are never stored here. Locally, set `PIXELLAB_API_KEY` and `ELEVENLABS_API_
 
 ## Making a long, landscape film
 
-Copy `episodes/10-complete-history`. Setting `EPN_WIDE=1` before importing `epn.stage` gives a 640 x 360 world and a 1920 x 1080 film. Each chapter is a folder with its own `voice.txt` and takes, plus a module (`c1.py`...) with its own cuts; `film.py` joins them, `mix.py` scores them room by room, and `common.py` holds the shared set pieces. `python3 film.py chapter 3 sheet.png` checks one chapter in seconds. Run `python3 mix.py` before `python3 film.py final`. An interrupted render picks up where it stopped. To fix a few seconds of a finished film, `python3 -m epn.patch episodes/10-complete-history 334 337` re-renders only that stretch.
+Copy `episodes/11-famous-kids`. Its shared parts now live in `epn/wide.py` (set pieces) and `epn/band.py` (mixing desk and period bands). Setting `EPN_WIDE=1` before importing `epn.stage` gives a 640 x 360 world and a 1920 x 1080 film. Each chapter is a folder with its own `voice.txt` and takes, plus a module (`c1.py`...) with its own cuts; `film.py` joins them, `mix.py` scores them room by room, and `common.py` holds the shared set pieces. `python3 film.py chapter 3 sheet.png` checks one chapter in seconds. Run `python3 mix.py` before `python3 film.py final`. An interrupted render picks up where it stopped. To fix a few seconds of a finished film, `python3 -m epn.patch episodes/10-complete-history 334 337` re-renders only that stretch.
 
 ## Layout
 
@@ -49,3 +50,9 @@ Copy `episodes/10-complete-history`. Setting `EPN_WIDE=1` before importing `epn.
     starter/    the supplied pilot, untouched
 
 See `RIGHTS.md` before publishing anything.
+
+## Words on thumbnails
+- YouTube's grid shows only the middle of a Shorts thumbnail (about 2:3), so the top and bottom are lost, and a three-dot menu covers the top right. `head()` in `episodes/thumbs.py` keeps the words inside the part that shows, and running it writes `thumbs-as-youtube-crops-them.png` to check.
+- On landscape thumbnails, keep the bottom right clear: the running time is printed there.
+- Two to four words, as large as they will go. They should add to the title, which is printed right underneath, and never repeat it.
+- Don't cover a face.

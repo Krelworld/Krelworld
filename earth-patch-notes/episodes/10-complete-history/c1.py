@@ -1,5 +1,5 @@
 from common import *
-S = Script(EP / 'c1', TAKE, gaps=[.35, .7, .5, .5, .9, .55, .45, .45, .4], lead=.35, tail=.55, maxgap=.2, cast={8: [('king', .6)]}); T = S.at; V = Talk(S); CAPS = S.captions(46)
+S = Script(EP / 'c1', TAKE, gaps=[.35, .7, .5, .5, .9, .35, .22, .45, .4], keep=[('about', '370')], lead=.35, tail=.55, maxgap=.2, cast={8: [('king', .6)]}); T = S.at; V = Talk(S); CAPS = S.captions(46)
 A = lambda i: T(i) - .16
 BUTTER, FIRE, BR, OPENL, END, X1, EG, KING, SRC, ALL = T(0, 'butter') - .12, A(1), A(2), A(3), A(4), A(5), A(6), A(7), A(8), A(9); TIRE = T('king')
 CUTS = [0, BUTTER, FIRE, BR, OPENL, END, X1, EG, KING, TIRE, SRC, ALL]

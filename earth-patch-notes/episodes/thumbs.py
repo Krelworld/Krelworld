@@ -88,9 +88,13 @@ def mogging():
     F = film('09-mogging'); im = bright(F.sofa(1.0, 1.), 1.15).crop((62, 146, 270, 516)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
     head(hud, ('YOU GOT', CREAM), ('MOGGED', PINK))
     return shade(im.resize((2160, 3840), 0), 900, 2000, 0.72), hud
+def nastya():                                                                         # giant number and a worried face (format 14)
+    a = Image.open(HERE / '11-famous-kids/assets/raw/thumb_00.png').convert('RGB').crop((44, 0, 246, 359)); hud = Image.new('RGBA', (360, 640), (0, 0, 0, 0))
+    y = head(hud, ('275', AMBER), ('BILLION', AMBER)); big(hud, 180, y + 10, 'VIEWS', 'l', 1, CREAM)
+    return shade(bright(a, 1.2).resize((2160, 3840), 0), 700, 2100, 0.75), hud
 if __name__ == '__main__':
     sheet = []
-    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa), ('07-huss', huss), ('08-jupiter', jupiter), ('09-mogging', mogging)):
+    for n, f in (('01-sweden', sweden), ('02-samoa', samoa), ('03-beavers', beavers), ('04-brainrot', brainrot), ('05-drum', drum), ('06-santa', santa), ('07-huss', huss), ('08-jupiter', jupiter), ('09-mogging', mogging), ('13-nastya', nastya)):
         if sys.argv[1:] and n not in sys.argv[1:]: continue
         bg, hud = f(); hud = hud.resize((2160, 3840), 0); bg.paste(hud, (0, 0), hud); out = HERE / n / 'exports' / f"{n[3:]}-thumbnail.png"; bg.quantize(256, dither=0).convert('RGB').save(out, optimize=True); sheet.append(bg.resize((360, 640), Image.LANCZOS)); print(out, bg.size, '%.1f MB' % (out.stat().st_size / 1e6))
     o = Image.new('RGB', (380 * min(5, len(sheet)), 600 * ((len(sheet) + 4) // 5)), '#0f0f0f')                # what YouTube's grid will show, menu dots and all

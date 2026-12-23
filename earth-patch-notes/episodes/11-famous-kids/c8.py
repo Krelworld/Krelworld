@@ -1,6 +1,6 @@
 from common import *
 from c3 import crush
-S = Script(EP / 'c8', TAKE, gaps=[.5, .5, .4, .6, .6], lead=.4, tail=1., maxgap=.2, cast={4: [('mall', .6)]}); T = S.at; V = Talk(S); CAPS = S.captions(46); A = lambda i, w=None, k=0: T(i, w, k) - .16
+S = Script(EP / 'c8', TAKE, gaps=[.5, .5, .4, .6, .43], keep=[('about', 'eighty-seven')], lead=.4, tail=1., maxgap=.2, cast={4: [('mall', .6)]}); T = S.at; V = Talk(S); CAPS = S.captions(46); A = lambda i, w=None, k=0: T(i, w, k) - .16
 MOIST, BRAND, EXP, FULL, GONE, POL, PUT, MALLV, NOB, HIGH, STAD, OLD, NOW, THINK = T(0, 'moisturiser') - .15, A(1), A(1, 'her'), A(2), A(2, 'moisturiser') - .15, A(2, 'her') , A(3), T('mall') - .1, A(4), A(4, 'another'), A(4, 'difference') - .15, A(5), A(5, 'in', 1), A(5, "we've")
 CUTS = [0, MOIST, BRAND, EXP, FULL, GONE, POL, PUT, MALLV, NOB, HIGH, STAD, OLD, NOW, THINK]
 def mall(t, a=1.): im = bob(B('mall'), t, (60, 200, 580, 356), 26, 2, 11); im = lit(im, (a, a, 1.02 * a), (318, 220, 90, '#9adcff', .35 + .08 * math.sin(t * 4))); return flashes(im, t, (20, 60, 620, 330), 9)

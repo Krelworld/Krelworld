@@ -29,7 +29,7 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 5. **Film.** In `film.py`, cut on words, not seconds: `T(4, 'stop')` is the moment "stop" is said in paragraph 4. Change the take and the film re-cuts itself. `python3 film.py stills sheet.png` checks frames in seconds; `draft` and `final` render.
 6. **Sound.** `sounds.py` lists effects. `mix.py` writes the score on the same cues.
 7. **Thumbnail.** Key art in `episodes/thumb_art.py`, lettering in `episodes/thumbs.py`. Choose the format with [`THUMBNAILS.md`](THUMBNAILS.md) first.
-8. **Check.** `python3 episodes/qa.py 03-name` tests the exported MP4: format, loudness, whether speech survives the mix, caption timing, safe area, and that episode's own facts.
+8. **Check.** `python3 episodes/qa.py 03-name` tests the exported MP4: format, loudness, whether speech survives the mix, caption timing, safe area, and that episode's own facts. It also fails if shortening a breath cut out spoken words, which can happen before a number. The fix is `keep=[('than', 'two')]` in that film's `Script`.
 
 Generations are cached by their exact settings, so rerunning is free. Every purchase is written to the episode's `ledger.jsonl`. `budget.json` holds the spending limits and the clients stop when they are reached.
 
@@ -42,6 +42,10 @@ Keys are never stored here. Locally, set `PIXELLAB_API_KEY` and `ELEVENLABS_API_
 ## Making a long, landscape film
 
 Copy `episodes/11-famous-kids`. Its shared parts now live in `epn/wide.py` (set pieces) and `epn/band.py` (mixing desk and period bands). Setting `EPN_WIDE=1` before importing `epn.stage` gives a 640 x 360 world and a 1920 x 1080 film. Each chapter is a folder with its own `voice.txt` and takes, plus a module (`c1.py`...) with its own cuts; `film.py` joins them, `mix.py` scores them room by room, and `common.py` holds the shared set pieces. `python3 film.py chapter 3 sheet.png` checks one chapter in seconds. Run `python3 mix.py` before `python3 film.py final`. An interrupted render picks up where it stopped. To fix a few seconds of a finished film, `python3 -m epn.patch episodes/10-complete-history 334 337` re-renders only that stretch.
+
+## Cutting a Short from a long film
+
+Copy `episodes/13-nastya`. `epn/splice.py` finds each line of `voice.txt` in the long film's finished takes and joins them, so nothing is recorded or paid for twice. `crop()` in its `film.py` turns the landscape paintings into portrait at exactly twice the size.
 
 ## Layout
 

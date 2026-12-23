@@ -1,6 +1,6 @@
 from common import *
 import c1
-S = Script(EP / 'c7', TAKE, gaps=[.5, .55, .45, .6, .5, .6, .6, .75], lead=.4, tail=.9, maxgap=.2, cast={3: [('es', .3), ('de', .3), ('id', .55)]}); T = S.at; V = Talk(S); CAPS = S.captions(46); A = lambda i, w=None, k=0: T(i, w, k) - .16
+S = Script(EP / 'c7', TAKE, gaps=[.5, .55, .45, .6, .5, .4, .35, .75], keep=[('than', 'two')], lead=.4, tail=.9, maxgap=.2, cast={3: [('es', .3), ('de', .3), ('id', .55)]}); T = S.at; V = Talk(S); CAPS = S.captions(46); A = lambda i, w=None, k=0: T(i, w, k) - .16
 FIRST, MOST, DUB, NINE, ONCE, ADV, HERE, ES, DE, ID, FOUR, FORB, SOLD, NEWR, ROCK, SCH, YEAR, BILL, YOURS, PROMO, ILL = A(0, 'first') - .15, A(1), A(1, 'this'), A(1, 'by'), A(1, 'you'), A(2), A(2, 'so'), T('es') - .1, T('de') - .1, T('id') - .1, A(3), A(4), A(5), A(5, 'new') - .15, A(5, 'rock'), A(5, 'she'), A(6), A(6, 'videos') - .15, A(7), A(8), A(8, 'illinois') - .5
 CUTS = [0, FIRST, MOST, DUB, NINE, ONCE, ADV, HERE, ES, DE, ID, FOUR, FORB, SOLD, NEWR, ROCK, SCH, YEAR, BILL, YOURS, PROMO, ILL]
 BOX = [(76, 95, 162, 250), (182, 95, 262, 250), (288, 95, 368, 250), (392, 95, 474, 250), (494, 95, 578, 250)]

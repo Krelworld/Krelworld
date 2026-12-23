@@ -110,14 +110,15 @@ def flag(img, x, y, kind):
 # ---------- narration clock ----------
 class Script:
     """Places narration paragraphs on the timeline and answers 'when is this word said?'"""
-    def __init__(s, ep, seed, gaps, lead=.25, tail=1., subs=(), maxgap=.42, cast=None):
-        """cast = {paragraph number: [(take name, gap after)]}: other voices that speak just before that paragraph."""
+    def __init__(s, ep, seed, gaps, lead=.25, tail=1., subs=(), maxgap=.42, cast=None, keep=()):
+        """cast = {paragraph number: [(take name, gap after)]}: other voices that speak just before that paragraph.
+        keep = [(word, next word)]: gaps that must not be shortened, because there is speech in them. qa.py finds these."""
         s.ep = Path(ep); s.par = []; s.cast = {}; t = lead; ps = voice.paragraphs(ep, seed); level = np.sqrt(np.mean(np.concatenate([x for x, _ in ps]) ** 2))
         for i, (x, ws) in enumerate(ps + [(None, None)]):
             for name, gap in (cast or {}).get(i, ()):
-                cx, cw = tighten(*voice.paragraphs(ep, name)[0], maxgap); cx = np.clip(cx * min(6, 1.1 * level / np.sqrt(np.mean(cx ** 2))), -.98, .98); s.cast[name] = (t, cx, cw); s.end = t + len(cx) / 48000; t = s.end + gap
+                cx, cw = tighten(*voice.paragraphs(ep, name)[0], maxgap, keep); cx = np.clip(cx * min(6, 1.1 * level / np.sqrt(np.mean(cx ** 2))), -.98, .98); s.cast[name] = (t, cx, cw); s.end = t + len(cx) / 48000; t = s.end + gap
             if x is None: break
-            x, ws = tighten(x, ws, maxgap)
+            x, ws = tighten(x, ws, maxgap, keep)
             s.par.append((t, x, ws)); s.end = t + len(x) / 48000; t = s.end + (gaps[i] if i < len(gaps) else .35)
         s.duration = math.ceil((s.end + tail) * FPS) / FPS; s.subs = subs
     @property
@@ -165,16 +166,20 @@ class Script:
         for t, x, _ in s.all: i = int(t * 48000); n = min(len(x), len(y) - i); y[i:i + n] += x[:n]
         return y
 
-def tighten(x, ws, maxgap):
-    """Shorten over-long breaths inside a paragraph; shift word times to match."""
-    ws = list(ws); shift = 0; keep = []; pos = 0; out = [ws[0]]
+LOUD = []                                                                              # speech-like sound that tighten() threw away: (before, after, milliseconds)
+bare = lambda w: w.strip('.,?!—:;')
+def tighten(x, ws, maxgap, keep=()):
+    """Shorten over-long breaths inside a paragraph; shift word times to match.
+    The transcriber sometimes times a number such as 275 from its last words, so 'two hundred and' looks like a breath. List those in keep."""
+    ws = list(ws); shift = 0; kept = []; pos = 0; out = [ws[0]]
     for a, b in zip(ws, ws[1:]):
         gap = b[1] - a[2]
-        if gap > maxgap:
-            c0 = int((a[2] + maxgap * .6) * 48000); c1 = int((b[1] - maxgap * .4) * 48000); keep.append(x[pos:c0]); pos = c1; shift += (c1 - c0) / 48000
+        if gap > maxgap and (bare(a[0]), bare(b[0])) in keep: b = (b[0], a[2] + .1, b[2])
+        elif gap > maxgap:
+            c0 = int((a[2] + maxgap * .6) * 48000); c1 = int((b[1] - maxgap * .4) * 48000); kept.append(x[pos:c0]); n = (c1 - c0) // 960; ref = np.sqrt(np.mean(x ** 2)) / 4; loud = 20 * int((np.sqrt(np.mean(x[c0:c0 + n * 960].reshape(n, 960) ** 2, axis=1)) > ref).sum()) if n else 0; LOUD.append((a[0], b[0], loud)); pos = c1; shift += (c1 - c0) / 48000
         out.append((b[0], b[1] - shift, b[2] - shift))
-    keep.append(x[pos:]); y = keep[0]
-    for k in keep[1:]:
+    kept.append(x[pos:]); y = kept[0]
+    for k in kept[1:]:
         n = min(480, len(y), len(k)); r = np.linspace(0, 1, n); y = np.concatenate([y[:-n], y[-n:] * (1 - r) + k[:n] * r, k[n:]])
     return y, out
 

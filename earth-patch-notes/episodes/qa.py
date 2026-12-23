@@ -43,6 +43,7 @@ x, y = same(norm(script)), same(norm(re.sub(r'\(.*?\)|\[.*?\]', '', heard['text'
 if q < 1: print('      differs:', [(x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y).get_opcodes() if o != 'equal'])
 hw = [w for w in heard['words'] if w['type'] == 'word']; mine = [w for c in F.CAPS for w in c]; fw = lambda s: re.sub(r"[^a-z']", '', s.lower()); pairs = [(w[1], h['start']) for w in mine for h in hw if fw(w[0]) == fw(h['text']) and len(fw(w[0])) > 4 and abs(w[1] - h['start']) < .8]; d = np.array([p - q for p, q in pairs])
 say('caption sync', np.median(np.abs(d)) < .12, f'median {np.median(np.abs(d)) * 1000:.0f} ms from independent transcript over {len(d)} words, bias {np.median(d) * 1000:+.0f} ms')
+from epn import stage; big = [l for l in stage.LOUD if l[2] >= 280]; say('no spoken words lost when breaths were shortened', not big, big or f'worth a listen: {[l for l in stage.LOUD if l[2] >= 130]}')
 gaps = [b[0][1] - a[-1][2] for a, b in zip(F.CAPS, F.CAPS[1:])]; dur = [c[-1][2] - c[0][1] for c in F.CAPS]; cps = [len(' '.join(w[0] for w in c)) / (c[-1][2] - c[0][1] + .3) for c in F.CAPS]; say('caption reading speed', max(cps) < 26, f'max {max(cps):.0f} characters/s')
 for c in getattr(F, 'CH', []):
     if hasattr(c, 'band'): c.band = lambda *a, **k: None                    # the plain strip behind captions spans the frame and holds no words

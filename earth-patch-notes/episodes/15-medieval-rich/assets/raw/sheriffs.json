@@ -1,0 +1,20 @@
+{
+ "key": "ad4d49f410d0",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Cutaway view of three separate small stone prison cells side by side, thick walls between them: in each cell sits one indignant rich medieval official in a fur-trimmed red robe and gold chain on a straw bed. Moonlight through tiny bars.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7a53e5d1-7c96-4f36-9ea2-90d135dd98f9"
+}

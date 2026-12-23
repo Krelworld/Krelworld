@@ -1,0 +1,20 @@
+{
+ "key": "bc902fb12f9a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A stone storage chamber in a medieval guildhall: six small old brass cannons in a neat row on wooden stands, small wooden barrels, piles of round lead pellets, bows and shields on the wall, dust, cobwebs, one torch. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "d97fa750-ea9f-4b14-a8f2-83b6d4c3bbf3"
+}

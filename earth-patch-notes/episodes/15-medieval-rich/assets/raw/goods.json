@@ -1,0 +1,18 @@
+{
+ "key": "64216dcc330a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Seven separate medieval objects in a row with wide empty gaps: a whole golden roast pig on a wooden plate; a small basket of ten white eggs; a small pile of silver pennies; a thick roll of crimson velvet cloth partly unrolled; a strange pink leather tongue with a shiny silver edge; a small brown leather purse bulging with coins; an open old calendar book with a red and gold drawing of an eclipsed sun.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.0802328561147054
+ },
+ "job": "d78fae17-bc73-49e2-9487-fb54717208af"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "b0c49f280997",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. London in the year 1390, narrow timber-framed houses, medieval clothes. Daylight street: two sturdy shabby men stand in the middle with their mouths wide open, roaring dramatically, one holding up iron pincers and a hook, the other holding up a small pink leather tongue on a string. Around them suspicious townsfolk give them coins.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "bac7b12e-2af3-4d98-96d7-0fbf5970ec98"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "846bedeb9df6",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A magnificent Italian harbour city in the year 1372, tall striped stone houses climbing a steep hill, many trading ships with coloured sails, bright turquoise sea, golden morning light, merchants on the quay with bales and chests.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "a433ce2d-e726-4fda-8e9f-869ac2420607"
+}

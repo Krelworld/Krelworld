@@ -1,0 +1,20 @@
+{
+ "key": "ac74f5572b3d",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Bold simple dramatic composition for a poster, very bright and high contrast, large subjects. A gigantic glittering pile of medieval gold coins and golden cups fills the lower half, glowing; behind it a dark medieval London street at night with astonished townsfolk on the far left and far right. The middle just above the gold is empty and dark. The top quarter is plain dark and empty.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "327707a5-50f2-4046-8bac-92c4afef6084"
+}

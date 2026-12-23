@@ -1,0 +1,18 @@
+{
+ "key": "9f83e1d58322",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate objects with a wide empty gap between them and wide empty margins at every edge, both complete and fully visible: on the left a whole golden roast pig on a wooden plate; on the right an open old calendar book seen from the front, both pages visible, with a red and gold drawing of an eclipsed sun.",
+  "image_size": {
+   "width": 192,
+   "height": 96
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.0801333810488383
+ },
+ "job": "4bb4f2bc-5960-454f-a7b1-c561263dfb2d"
+}

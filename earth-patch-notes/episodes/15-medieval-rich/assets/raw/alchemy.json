@@ -1,0 +1,20 @@
+{
+ "key": "002f55d76d66",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A medieval alchemists cellar full of smoke: glass flasks, a cracked pot over a furnace, scattered books. In the middle an exhausted ragged assistant with a soot-black and lead-grey face, singed hair, holding bellows, staring at the viewer in despair. Green and orange glow.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "20d31b28-560f-4e67-aafc-3f7f50243f50"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "af3865723c70",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Three separate poses of the same small black and white cat in a row with wide empty gaps: first sitting proudly, second walking to the right with tail up, third curled up asleep.",
+  "image_size": {
+   "width": 192,
+   "height": 96
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08024207814534505
+ },
+ "job": "f30cc816-ac52-435b-ad28-921bc3bd12dd"
+}

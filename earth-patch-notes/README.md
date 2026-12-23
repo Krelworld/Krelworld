@@ -17,6 +17,7 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 11 | `episodes/11-famous-kids/exports/famous-kids-final.mp4` (9 minutes, landscape) | `famous-kids.srt` |
 | 12 | `episodes/12-ai-slop/exports/ai-slop-final.mp4` (8 minutes, landscape) | `ai-slop.srt` |
 | 14 | `episodes/14-medieval-ai/exports/medieval-ai-final.mp4` (8 minutes, landscape) | `medieval-ai.srt` |
+| 15 | `episodes/15-medieval-rich/exports/medieval-rich-final.mp4` (8 minutes, landscape) | `medieval-rich.srt` |
 
 ## Making the next episode
 

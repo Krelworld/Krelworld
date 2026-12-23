@@ -1,0 +1,20 @@
+{
+ "key": "3f97ef7c6826",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. London in the year 1390, narrow timber-framed houses, medieval clothes. A cookshop open to the street at dusk seen from the front: a cheerful cook behind a long counter with whole golden roast pigs, geese, pies and a basket of eggs, a row of spits over a blazing fire behind, warm light.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7c09dbad-7fe9-4c33-b1b4-ebb475f47498"
+}

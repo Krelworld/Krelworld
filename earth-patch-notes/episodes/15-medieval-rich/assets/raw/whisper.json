@@ -1,0 +1,20 @@
+{
+ "key": "a42c684f8c7f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A dark corner of a medieval palace corridor: a powerful sinister lord in black fur and a heavy gold chain leans down out of the shadows on the right, whispering with a hand beside his mouth towards an empty lit patch of floor on the left. Tapestries, one torch.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "6bd2bac5-588b-4b7a-bab8-d174d28cc75d"
+}

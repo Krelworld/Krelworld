@@ -1,0 +1,18 @@
+{
+ "key": "2e50bc90430c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a young traveller with short messy hair, now wearing a plain long brown medieval gown and a small brown cap, with bright white modern trainers still showing underneath. First: standing politely, hands folded. Second: reading an open letter held in both hands, smiling. Third: walking to the right, carrying a roll of blue velvet cloth on one shoulder. Fourth: one finger on closed lips, saying shush, eyes looking sideways.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08056869406170315
+ },
+ "job": "46e59540-99e7-4daa-aaab-674fcbb0a9de"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "8377d6bf6425",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. London in the year 1390, narrow timber-framed houses, medieval clothes. A riverside warehouse with big open doors to the Thames: three richly dressed Italian merchants in red and dark blue robes and round caps stand around a table with scales, account books and coins, huge sacks of wool piled behind, one of them gesturing in confusion at a paper.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "257a3920-d922-4a77-9fb6-fa107023174a"
+}

@@ -19,7 +19,7 @@ def scene(t):
     elif t < VEIL: im = shop(t); cam = drift(t, HERE, VEIL, (1.0, 320, 180), (1.1, 330, 180)); rec(h, 'THE COBBLER', 1382)
     elif t < COB: im = shop(t); cam = drift(t, VEIL, COB, (2.0, 235, 170), (2.3, 240, 165)); tag(h, 26, 'ALICE', None, AMBER) if t > T(2, 'alice') - .1 else None
     elif t < BOTH: im = shop(t); cam = drift(t, COB, BOTH, (1.4, 340, 180), (1.7, 330, 175)); tag(h, 26, 'WILLIAM, COBBLER', None, AMBER) if T(2, 'cobbler') - .1 < t < PRIV + .6 else None; tag(h, 26, 'PRIVATE THINGS', None, CORAL) if t > T(2, 'private') - .1 else None
-    elif t < ROUND: im = two(t, 0, 0, 0); cam = (1., 320, 180); tag(h, 40, 'ALICE', None, AMBER, 184); tag(h, 40, 'ALSO ALICE', None, MINT, 456); band(h)
+    elif t < ROUND: im = two(t, 0, 0, 0); cam = drift(t, BOTH, ROUND, (1.0, 320, 180), (1.07, 320, 176)); tag(h, 40, 'ALICE', None, AMBER, 184); tag(h, 40, 'ALSO ALICE', None, MINT, 456); band(h)
     elif t < AMAZ: im = room(t); cam = drift(t, ROUND, AMAZ, (1.0, 320, 180), (1.3, 270, 180)); tag(h, 26, 'THE SECOND ALICE', None, MINT)
     elif t < FRIEND: im = shop(t); cam = drift(t, AMAZ, FRIEND, (2.0, 440, 190), (2.4, 440, 175)); tag(h, 26, 'KNOWS EVERYTHING', 'APPARENTLY', MINT) if t > T(3, 'anything') - .4 else None
     elif t < DROWN: im = shop(t); cam = drift(t, FRIEND, DROWN, (2.4, 440, 175), (2.2, 440, 175)); stamp(h, 320, 66, 'NOT MY FRIEND', AMBER, t, T(3, 'friend') - .2, -3, 'l')

@@ -1,5 +1,5 @@
 from common import *
-S = Script(EP / 'c2', TAKE, gaps=[.45, .45, .6, .5, .5], lead=.35, tail=.8, maxgap=.2, cast={2: [('poet', .35)]}); T = S.at; V = Talk(S); CAPS = S.captions(46); A = lambda i, w=None, k=0: T(i, w, k) - .16
+S = Script(EP / 'c2', TAKE, gaps=[.45, .45, .6, .5, .5], lead=.35, tail=.8, maxgap=.2, cast={2: [('poet', .35)]}); T = S.at; V = Talk(S); CAPS = S.captions(46); w, p, q = CAPS[-1][-1]; CAPS[-1][-1] = (w, p, q + .3); A = lambda i, w=None, k=0: T(i, w, k) - .16
 ITS, HELLO_, CHAU, POET, MET, FOR, NINE, BREAD_, LAW, STOCK, PHON, ORDER, NIGHT, WORTH, SHOW = A(0, "it's"), A(1), A(1, 'geoffrey'), T('poet') - .1, A(2), A(3), A(3, 'nine'), A(3, 'one'), A(4), A(4, 'they'), A(4, 'you', 0), A(5), A(5, 'after'), A(5, 'so'), A(5, "you'd")
 CUTS = [0, ITS, HELLO_, CHAU, POET, MET, FOR, NINE, BREAD_, LAW, STOCK, PHON, ORDER, NIGHT, WORTH, SHOW]
 from c1 import street

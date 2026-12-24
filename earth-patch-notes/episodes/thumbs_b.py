@@ -43,6 +43,12 @@ def kids(out):                                                                  
     warm, cold = grade(lay, '#ffb45a', 1.25, .35), grade(lay, '#6a9fff', 1.15, .5); warm.paste(cold.crop((960, 0, 1920, 1080)), (960, 0)); im.paste(warm, (0, 0), A)
     d = ImageDraw.Draw(im); m = np.asarray(A)[:, 960] < 40; [d.line((953, y, 967, y), fill=CREAM) for y in np.flatnonzero(m)]
     word(im, 400, 60, '1765', 640, tall=220); word(im, 1520, 60, '2026', 640, tall=220); save(im, '11-famous-kids', 'famous-kids', out)
+def kids_number():                                                                    # giant number for the long film, widescreen: the Short's picture gets cropped at 16:9
+    im = Image.new('RGB', (1920, 1080), INK); y = np.linspace(0, 1, 1080)[:, None, None]; x = np.linspace(-1, 1, 1920)[None, :, None]; g = np.exp(-((x + .5) ** 2) * 2.2) * (1 - y * .35); im = Image.fromarray((np.array(rgb('#0c1230'), np.float32) + np.array([70, 48, 24], np.float32) * g).clip(0, 255).astype(np.uint8))
+    p = sprite('11-famous-kids/pig_a_00.png', 2); q = np.array(p); q[(q[:, :, :3].max(2) < 60) & (np.arange(q.shape[0])[:, None] > q.shape[0] * .86)] = 0; p = Image.fromarray(q); p = p.crop(p.getbbox()); put(im, p, 500, 1050, 860 / p.width, 10)
+    d = ImageDraw.Draw(im); r = np.random.default_rng(4)
+    for _ in range(26): cx, cy = r.uniform(60, 900), r.uniform(10, 330); k = r.uniform(14, 24); w = k * r.uniform(.4, 1); d.ellipse((cx - w - 5, cy - k - 5, cx + w + 5, cy + k + 5), fill='#05060f'); d.ellipse((cx - w, cy - k, cx + w, cy + k), fill=AMBER); d.ellipse((cx - w * .5, cy - k * .6, cx + w * .1, cy + k * .2), fill='#fff0b0')
+    word(im, 1420, 90, '275', 860, AMBER, tall=400); word(im, 1420, 520, 'BILLION', 880, AMBER, tall=260); word(im, 1420, 770, 'VIEWS', 560, tall=150); f = HERE / '11-famous-kids/exports/famous-kids-thumbnail-C.png'; im.save(f, optimize=True); print(f.name, round(f.stat().st_size / 1e6, 2), 'MB'); return im
 def slop(out):                                                                        # before and after: the advert and the warehouse
     im = Image.new('RGB', (1920, 1080), INK); im.paste(fill(grade(raw('12-ai-slop/dream_00.png', (300, 0, 620, 360)), '#ff5ad0', 1.35, .15), 960, 1080), (0, 0)); im.paste(fill(grade(raw('12-ai-slop/warehouse_00.png', (345, 90, 575, 349)), '#6f8fb0', 1.9, .45), 960, 1080), (960, 0))
     ImageDraw.Draw(im).rectangle((952, 0, 968, 1080), fill=CREAM); word(im, 480, 60, 'THE AD', 760, tall=200); word(im, 1440, 60, 'REAL LIFE', 840, tall=200); save(im, '12-ai-slop', 'ai-slop', out)

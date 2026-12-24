@@ -65,10 +65,12 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 8 Jupiter | 9 Marker Arrow | Caps Banner, "It never happened" | **"Crew: 3"**: an arrow to a tiny probe, on a real photo |
 | 9 Mogging | 5 Face-Off | Caps Banner, "You got mogged" | **"Mogger / Mogged"**: two loaves |
 | 10 Complete History of Brainrot | 4 Triptych | Caps Banner, "2,400 years of panic" | **"Books / Bikes / TV"**: one frightened brain |
-| 11 Famous kids | 2 Split Reality | Caps Banner, "Who gets the money?" | **"1765 / 2026"**: one pig, two centuries |
+| 11 Famous kids | 2 Split Reality | Caps Banner, "Who gets the money?" | **"1765 / 2026"**: one pig, two centuries. C: Giant Number, "275 billion views" |
 | 12 AI slop | 3 Before / After | Caps Banner, "This was a joke" | **"The ad / Real life"**: the sweet land and the warehouse |
 | 13 Like Nastya Short | 14 Giant Number | "275 billion views" with a shocked pig | Not needed |
 | 14 AI in 1390 | 3 Before / After | Caps Banner, "Not a demon" | **"Useful / Wrong"**: the throne room and the pillory |
 | 15 Get rich in 1390 | 3 Before / After | Caps Banner, "Tell nobody" | **"Day 1 / Year 9"**: the raincoat and the velvet |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.
+
+A Short's vertical picture gets cropped at 16:9 on a long film, so each long film that shares a Short's idea needs its own widescreen version.

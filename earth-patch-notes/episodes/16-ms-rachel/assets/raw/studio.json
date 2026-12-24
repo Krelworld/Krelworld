@@ -1,0 +1,20 @@
+{
+ "key": "1d03ff7b66aa",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A one bedroom city apartment turned into a tiny film studio: a bright green cloth backdrop hung on a frame right in front of a double bed, two softbox lights on stands, a camera on a tripod, a small electric keyboard, a basket of soft toys and a toy farm on the floor, a laundry rack pushed into the corner, cables everywhere. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "1ce4231b-11bf-4bfb-925b-672e652770ce"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "31b686897ae1",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A modern family living room very early in the morning, seen from behind a soft sofa: bright plastic toys, building blocks and a baby bouncer scattered over the rug, a large flat television on the far wall whose screen is a plain glowing soft pink rectangle, a forgotten mug on a side table, grey dawn in the window. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "9a0adffd-56b6-47c9-90e0-2cd15ca39e12"
+}

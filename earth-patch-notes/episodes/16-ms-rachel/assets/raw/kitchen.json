@@ -1,0 +1,20 @@
+{
+ "key": "583d3e40ab05",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A small quiet apartment kitchen in soft early morning light: a wooden table with a childs wooden highchair pulled up to it, an empty bowl and a small spoon on the tray, two cold mugs, a window with pale blue light, a fridge covered in plain coloured magnets. Nobody there. Still and gentle.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "1d443edc-fbdc-4ef4-adda-376ad190b2b6"
+}

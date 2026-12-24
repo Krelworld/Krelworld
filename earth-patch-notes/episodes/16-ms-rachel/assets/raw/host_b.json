@@ -1,0 +1,20 @@
+{
+ "key": "0de0b914403f",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a round glossy pink ceramic piggy bank with a coin slot on its back, big expressive cartoon eyes and short legs, wearing a bright pink fabric headband across the top of its head. First: singing with its mouth wide open and eyes closed, small music notes beside it. Second: wearing small round reading glasses and a black square graduation cap, looking clever. Third: asleep, eyes closed, curled up. Fourth: jumping for joy with its trotters in the air.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "2dc92c6b4ccb"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.080193161116706
+ },
+ "job": "e306ce3d-e669-4b1a-a03b-7a031139b2ac"
+}

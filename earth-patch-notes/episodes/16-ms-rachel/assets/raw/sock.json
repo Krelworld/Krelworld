@@ -1,0 +1,18 @@
+{
+ "key": "b8620e9c7607",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate poses of the same object with a wide empty gap between them, both complete: a grey woollen sock worn on a hand as a sock puppet with two mismatched button eyes. First: mouth closed. Second: mouth wide open, as if talking.",
+  "image_size": {
+   "width": 192,
+   "height": 96
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "generations",
+  "generations": 10.0
+ },
+ "job": "f79107db-38aa-410f-9a29-42c7965991af"
+}

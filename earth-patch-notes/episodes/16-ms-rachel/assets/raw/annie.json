@@ -1,0 +1,20 @@
+{
+ "key": "9a0a196f05a4",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a small town community theatre: a little wooden stage with a hand painted backdrop of a 1930s city at night and a row of small iron beds, footlights glowing, a spotlight on the empty middle of the stage, a few rows of folding chairs in front, a rail of tiny costumes at the side. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "a86c264e-a509-46b4-958b-06555b836b4f"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "2d4b82780a82",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each complete: a silver flute; a bright pink fabric headband; a rolled paper diploma tied with a red ribbon; a small plain golden trophy cup.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08039186541239421
+ },
+ "job": "895e64ec-cf1c-4e24-abe8-2de90071e7ff"
+}

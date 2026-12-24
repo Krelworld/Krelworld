@@ -1,0 +1,20 @@
+{
+ "key": "af6c0d534c1e",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A small snowy New England mill town at dusk in the 1980s: a long red brick mill with a tall chimney beside a frozen river, a white wooden church steeple, little clapboard houses with lit windows, pine trees, an old car parked under a streetlamp. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "66cc19ae-cb02-4938-8e75-65a5e0263435"
+}

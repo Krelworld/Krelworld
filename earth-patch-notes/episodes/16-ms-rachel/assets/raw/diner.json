@@ -1,0 +1,20 @@
+{
+ "key": "6614798a4fa9",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A late night city diner booth seen from the front: red leather seats, a table with two tall milkshakes, two coffee cups and a plate of fries, neon glow in the rainy window behind, chrome napkin holder. Both seats are empty. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "11e83029-bf82-4eba-b871-1d31a1c68853"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "5bcf3a98ff53",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A tiny cramped apartment in a big city at night: an electric keyboard on a stand with sheet music, an acoustic guitar leaning on the wall, a mattress on the floor, a bare bulb, piles of notebooks, a window with a fire escape and the glittering skyline beyond. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "62900838-4969-42c9-9d88-b627d8729220"
+}

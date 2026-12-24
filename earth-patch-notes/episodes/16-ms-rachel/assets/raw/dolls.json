@@ -1,0 +1,18 @@
+{
+ "key": "6f3920c55be4",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate soft toys in a row with wide empty gaps, each complete, standing upright: four cheap rag dolls with wool hair and stitched smiles in plain blue dungarees. The first is neat and well made. The second has one eye much bigger than the other. The third has green hair and its head on crooked. The fourth has three eyes and one long arm.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08048267136679756
+ },
+ "job": "7242d2cc-a5a5-409b-95e3-eeaf380c6aed"
+}

@@ -70,6 +70,8 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 13 Like Nastya Short | 14 Giant Number | "275 billion views" with a shocked pig | Not needed |
 | 14 AI in 1390 | 3 Before / After | Caps Banner, "Not a demon" | **"Useful / Wrong"**: the throne room and the pillory |
 | 15 Get rich in 1390 | 3 Before / After | Caps Banner, "Tell nobody" | **"Day 1 / Year 9"**: the raincoat and the velvet |
+| 16 Ms Rachel | 9 Marker Arrow | **"Not a costume"**: an arrow at the pig's headband | Sticker Callout, "The studio: 1 bedroom" |
+| 17 Ms Rachel Short | 9 Marker Arrow | "Why the headband?" | Not needed |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.
 

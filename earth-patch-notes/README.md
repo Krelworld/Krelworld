@@ -20,6 +20,10 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 15 | `episodes/15-medieval-rich/exports/medieval-rich-final.mp4` (8 minutes, landscape) | `medieval-rich.srt` |
 | 16 | `episodes/16-ms-rachel/exports/ms-rachel-final.mp4` (9 minutes, landscape) | `ms-rachel.srt` |
 | 17 | `episodes/17-ms-rachel-short/exports/ms-rachel-short-final.mp4` (50 seconds, a Short cut from 16) | `ms-rachel-short.srt` |
+| 18 | `episodes/18-danny-go/exports/danny-go-final.mp4` (8 and a half minutes, landscape) | `danny-go.srt` |
+| 19 | `episodes/19-danny-go-short/exports/danny-go-short-final.mp4` (50 seconds, a Short cut from 18) | `danny-go-short.srt` |
+| 20 | `episodes/20-ms-rachel-santa/exports/ms-rachel-santa-final.mp4` (42 seconds, a Short cut from 16) | `ms-rachel-santa.srt` |
+| 21 | `episodes/21-ms-rachel-musical/exports/ms-rachel-musical-final.mp4` (48 seconds, a Short cut from 16) | `ms-rachel-musical.srt` |
 
 ## Making the next episode
 
@@ -34,6 +38,8 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 6. **Sound.** `sounds.py` lists effects. `mix.py` writes the score on the same cues.
 7. **Thumbnail.** Key art in `episodes/thumb_art.py`, lettering in `episodes/thumbs.py`. Choose the format with [`THUMBNAILS.md`](THUMBNAILS.md) first.
 8. **Check.** `python3 episodes/qa.py 03-name` tests the exported MP4: format, loudness, whether speech survives the mix, caption timing, safe area, and that episode's own facts. It also fails if shortening a breath cut out spoken words, which can happen before a number. The fix is `keep=[('than', 'two')]` in that film's `Script`.
+
+**Shorts cut from a long film** cost nothing: `epn.splice.Splice` reuses the long film's recordings and art (see episodes 17 and 19 to 21). In Shorts about real creators, don't spend lines or labels on saying that the person isn't shown. Just don't show them.
 
 Generations are cached by their exact settings, so rerunning is free. Every purchase is written to the episode's `ledger.jsonl`. `budget.json` holds the spending limits and the clients stop when they are reached.
 

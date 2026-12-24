@@ -1,0 +1,18 @@
+{
+ "key": "b3f03ed273db",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each complete: a small plain white business card; a chunky black video camera on a short tripod; a paint roller with teal paint on it; a pair of wooden drumsticks crossed.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.0803190064960056
+ },
+ "job": "03ad744e-f0a9-4901-8e66-a3feb40291fd"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "18099c5fdf94",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a round glossy pink ceramic piggy bank with a coin slot on its back, big expressive cartoon eyes and short legs, wearing a bright yellow towelling sports sweatband around its head. First: doing a star jump with all four legs spread wide, grinning. Second: exhausted and out of breath, slumped, tongue out, drops of sweat. Third: sitting down flat on its bottom, tired but content. Fourth: wearing small round reading glasses, looking clever and thoughtful.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "e919a21db220"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08034208806355794
+ },
+ "job": "ef9b3b6e-4312-481b-8ebc-058ce9f70e28"
+}

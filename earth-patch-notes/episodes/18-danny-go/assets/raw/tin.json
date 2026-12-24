@@ -1,0 +1,18 @@
+{
+ "key": "484b58077731",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Two separate poses of the same object with a wide empty gap between them, both complete: a dented metal tin of teal paint with a wire handle and two round friendly cartoon eyes on its side. First: lid firmly on. Second: lid lifted up like an open mouth, as if grunting.",
+  "image_size": {
+   "width": 192,
+   "height": 96
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08016002469592624
+ },
+ "job": "74e4a7dd-64e8-411f-9e72-65330c2d31da"
+}

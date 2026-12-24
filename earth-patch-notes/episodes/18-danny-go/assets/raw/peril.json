@@ -1,0 +1,20 @@
+{
+ "key": "7a846fcee681",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A bright cartoon adventure island as a child would imagine it: a small volcano with a river of glowing orange lava, stepping stones across the lava, palm trees, a rope bridge, and a row of pink flamingos standing guard on the beach looking stern, turquoise sea. Playful, not frightening. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "2b93b4e4-7cfd-4219-880c-2a884bef4321"
+}

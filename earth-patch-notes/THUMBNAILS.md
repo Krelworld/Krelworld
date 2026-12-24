@@ -72,6 +72,10 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 15 Get rich in 1390 | 3 Before / After | Caps Banner, "Tell nobody" | **"Day 1 / Year 9"**: the raincoat and the velvet |
 | 16 Ms Rachel | 9 Marker Arrow | **"Not a costume"**: an arrow at the pig's headband | Sticker Callout, "The studio: 1 bedroom" |
 | 17 Ms Rachel Short | 9 Marker Arrow | "Why the headband?" | Not needed |
+| 18 Danny Go | 13 Sticker Callout | **"It began with paint"**: the dancing pig in the paint shop | Caps Banner, "Mild imaginary peril", on the island |
+| 19 Danny Go Short | 11 Caps Banner | "He mixed paint" | Not needed |
+| 20 Ms Rachel's Santa | 13 Sticker Callout | "Her Santa also played Jafar", on a painted Santa | Not needed |
+| 21 Ms Rachel's musical | 11 Caps Banner | "Her musical: not for toddlers", the pig alone on a stage | Not needed |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.
 

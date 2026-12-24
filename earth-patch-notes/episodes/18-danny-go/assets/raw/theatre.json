@@ -1,0 +1,20 @@
+{
+ "key": "1d060e63fe63",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A grand old theatre seen from the back of the stalls just before a childrens show: rows of red seats, a big stage lit with bright teal, orange and pink lights, giant coloured balloons and streamers on the stage, a glitter ball, confetti in the air. The seats are empty. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "b77eee9d-70a9-45ad-9fd1-11fe160c8c13"
+}

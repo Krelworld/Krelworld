@@ -1,0 +1,20 @@
+{
+ "key": "da9e3c7f05a2",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. The back of a two storey suburban family house at night seen from the garden: a big pitched tiled roof with a chimney, warm lit windows, a back door, a lawn with a picnic table, paper lanterns and bunting strung up for a childrens birthday party, a few balloons tied to the fence, starry sky. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "8cac7bd2-7fa4-4993-b889-d5e6825f8f70"
+}

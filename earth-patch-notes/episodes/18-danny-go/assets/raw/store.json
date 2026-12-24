@@ -1,0 +1,20 @@
+{
+ "key": "332241ae609b",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a big home improvement warehouse shop at the paint counter: a long counter with a paint mixing machine and a tin of paint under it, a tall wall of small coloured paint sample cards behind, shelves stacked with paint tins, brushes and rollers on hooks, a wide concrete aisle. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "76c45f9c-cfe7-4d53-bb99-4aa4f8b13de2"
+}

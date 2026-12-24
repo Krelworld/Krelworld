@@ -1,0 +1,30 @@
+from common import *
+S = Script(EP / 'c3', TAKE, gaps=[.45, .5, .55, .45, .55, .5], lead=.35, tail=.9, maxgap=.2); T = S.at; CAPS = S.captions(46); A = lambda i, w=None, k=0: T(i, w, k) - .16
+CAMP, DRUMS, WORDS, ONE, NOTTHAT, GOODW, FRIEND, ANOTHER, CLIMB, FIVE, DIDNT, WIFE, TEXT_, SIX, AFTER, OPEN = A(0, 'campbell'), A(0, 'daniel'), A(0, 'in', 1), A(1), A(1, 'so'), A(2), A(2, 'one', 1), A(2, 'another'), A(2, 'climbed'), A(3), A(3, 'he'), A(3, 'his', 1), A(4), A(5), A(5, 'afterwards'), A(6)
+CUTS = [0, CAMP, DRUMS, WORDS, ONE, NOTTHAT, GOODW, FRIEND, ANOTHER, CLIMB, FIVE, DIDNT, WIFE, TEXT_, SIX, AFTER, OPEN]
+def roof(t, rain=0.):
+    """A house at night, from the garden. Balloons optional, and drawn by us."""
+    im = lit(B('house'), (1., 1., 1.), (320, 250, 200, '#ffd98a', .12 + flick(t) * .3)); d = ImageDraw.Draw(im)
+    for k in range(int(30 * rain)):
+        g = random.Random(k * 7 + 1); q = (t * (.22 + .2 * g.random()) + g.random()) % 1; x = 60 + g.random() * 520 + 10 * math.sin(t * 2 + k); y = 40 + 300 * q; d.ellipse((x - 9, y - 11, x + 9, y + 11), fill='#8dff4a', outline='#05060f'); d.ellipse((x - 5, y - 7, x - 1, y - 2), fill='#d8ffb0'); d.line((x, y + 11, x + 2 * math.sin(t * 5 + k), y + 24), fill='#d8e0d0')
+    return im
+def scene(t):
+    h = hud(); hot = AMBER
+    if t < CAMP: im = garage(t); cam = drift(t, 0, CAMP, (1.0, 320, 180), (1.15, 330, 190)); fact(h, t, 4, T(0) - .1, 'THE BAND')
+    elif t < DRUMS: im = garage(t); cam = drift(t, CAMP, DRUMS, (1.15, 330, 190), (1.4, 300, 215)); fact(h, t, 4, 0, 'THE BAND'); lab(h, 'CAMPBELL THE BAND', None, AMBER) if t < T(0, 'they') - .1 else lab(h, 'CAMPBELL THE BAND', 'HIGH SCHOOL. A GARAGE.', AMBER)
+    elif t < WORDS: im = garage(t, 1., .5); q = math.sin(t * 16); item(im, STICKS, 345, 232 - 4 * abs(q), 1.0, 14 * q); notes(im, t, 345, 200, 5, '#fff2b0', 70, 90, .5); cam = drift(t, DRUMS, WORDS, (2.0, 342, 240), (2.3, 342, 236)); fact(h, t, 4, 0, 'THE BAND'); lab(h, 'DRUMS: DANIEL', None, AMBER)
+    elif t < ONE: im = lit(B('theatre'), (.5, .52, .7), (321, 136, 110, '#ffe2a8', .25)); cam = drift(t, WORDS, ONE, (1.3, 320, 250), (1.6, 320, 280)); fact(h, t, 4, 0, 'THE BAND'); said(h); lab(h, 'LITTLE TOURS', None, AMBER, 450, 50) if t < T(0, 'playing') - .1 else lab(h, 'PLAYING FOR NOBODY', 'LITTLE TOURS', AMBER, 450, 50)
+    elif t < NOTTHAT: im = lit(B('church'), (1., 1., 1.), (120, 200, 130, '#ffd9a0', .2 + flick(t))); cam = drift(t, ONE, NOTTHAT, (1.0, 320, 180), (1.25, 300, 195)); fact(h, t, 4, 0, 'THE BAND'); said(h, "A BANDMATE'S WORDS"); lab(h, 'VERY CHRISTIAN', None, AMBER, 450, 50) if t < T(1, 'and') - .1 else lab(h, 'VERY WELL BEHAVED', 'VERY CHRISTIAN, AND', AMBER, 450, 50)
+    elif t < GOODW: im = garage(t); cam = drift(t, NOTTHAT, GOODW, (1.2, 330, 200), (1.3, 330, 205)); fact(h, t, 4, 0, 'THE BAND'); stamp(h, 320, 150, 'NOT THAT SORT OF BAND', CORAL, t, T(1, 'not') - .05, -4, 'xl')
+    elif t < FRIEND: im = school(t); cam = drift(t, GOODW, FRIEND, (1.0, 320, 180), (1.2, 320, 210)); lab(h, 'GOOD WITH CHILDREN', 'DANIEL', AMBER, 320)
+    elif t < ANOTHER: im = frost(school(t), .45); cam = drift(t, FRIEND, ANOTHER, (1.2, 320, 210), (1.3, 320, 215)); said(h, "A FRIEND'S WORDS"); lines(h, 120, [(T(2, 'i') - .1, "I DIDN'T KNOW WHAT TO SAY TO KIDS."), (T(2, 'dan') - .1, 'DAN ALWAYS KNEW.')], t, CREAM, 'l', 44)
+    elif t < CLIMB: im = roof(t); cam = drift(t, ANOTHER, CLIMB, (1.0, 320, 180), (1.2, 380, 190)); said(h, 'AS A FRIEND TELLS IT'); lab(h, 'A BIRTHDAY PARTY', None, AMBER, 320, 50) if t < T(2, 'dressed') - .1 else lab(h, 'DRESSED AS: THE CLAW', 'A BIRTHDAY PARTY', AMBER, 320, 50)
+    elif t < FIVE: a = T(2, 'rained') - .1; im = roof(t, ease(t, a, a + .8)); cam = drift(t, CLIMB, FIVE, (1.9, 400, 95), (1.0, 320, 180)); said(h, 'AS A FRIEND TELLS IT'); lab(h, 'HIS OWN ROOF', None, AMBER, 320, 50) if t < a else lab(h, 'GREEN BALLOONS', 'ON THE GUESTS', MINT, 320, 50)
+    elif t < DIDNT: im = lounge(t, 1.1, '#cfd8ff'); cam = drift(t, FIVE, DIDNT, (1.0, 320, 180), (1.25, 380, 160)); fact(h, t, 5, T(3) - .1, 'THE TEXT'); lab(h, '2019', None, AMBER) if t < T(3, 'matthew') - .15 else lab(h, 'MATTHEW PADGETT', 'BANDMATE. FATHER OF THREE.', AMBER)
+    elif t < WIFE: im = lounge(t, .9, '#b9bccc'); d = screen(im, '#8c8f9c'); [d.point((TV[0] + (37 * i + int(t * 9) * 5) % 126, TV[1] + (53 * i + int(t * 9) * 3) % 80), fill='#c9ccd8') for i in range(40)]; cam = drift(t, DIDNT, WIFE, (1.6, 440, 120), (1.8, 450, 110)); fact(h, t, 5, 0, 'THE TEXT'); lab(h, 'NOT IMPRESSED', None, CORAL, 320, 240)
+    elif t < TEXT_: im = frost(lounge(t, .9, '#b9bccc'), .45); cam = drift(t, WIFE, TEXT_, (1.2, 320, 185), (1.3, 320, 190)); fact(h, t, 5, 0, 'THE TEXT'); said(h, 'HIS WIFE, AS HE TELLS IT'); lines(h, 120, [(T(3, "don't") - .1, "DON'T YOU THINK DAN COULD DO THIS?"), (T(3, 'but') - .1, 'BUT SO MUCH BETTER?')], t, CREAM, 'l', 44)
+    elif t < SIX: im = void(t, '#9fd8ff'); phone(im, 320, 180, ['Have you ever', 'thought about making', "kids' content?"], t, T(4, 'have') - .1); cam = drift(t, TEXT_, SIX, (1.0, 320, 180), (1.25, 320, 185)); fact(h, t, 5, 0, 'THE TEXT'); said(h, 'HIS TEXT, AS REPORTED')
+    elif t < AFTER: im = garage(t, .8, .5); cam = drift(t, SIX, AFTER, (1.0, 320, 180), (1.25, 340, 200)); fact(h, t, 6, T(5) - .1, 'THE MEETING'); lab(h, 'THREE OLD FRIENDS', None, AMBER) if t < T(5, 'one') - .1 else lab(h, 'ONE SUMMER NIGHT', '2019', AMBER)
+    elif t < OPEN: im = void(t, '#a8ffcf'); phone(im, 320, 180, ['This is going to be', 'so much fun,', 'even if it sucks.'], t, T(5, 'this') - .1, '#22b45a'); cam = drift(t, AFTER, OPEN, (1.0, 320, 180), (1.25, 320, 185)); fact(h, t, 6, 0, 'THE MEETING'); said(h, "DANIEL'S TEXT, AS REPORTED")
+    else: im = lounge(t, 1.3); d = screen(im, '#14323a'); cx, cy = (TV[0] + TV[2]) // 2, (TV[1] + TV[3]) // 2; d.polygon([(cx - 9, cy - 13), (cx - 9, cy + 13), (cx + 13, cy)], fill=GO); cam = drift(t, OPEN, S.duration, (1.2, 380, 160), (1.5, 430, 130)); fact(h, t, 6, 0, 'THE MEETING'); lab(h, '31 JULY 2019', 'THE CHANNEL OPENS', GO, 320, 236) if t > T(6, 'thirty-first') - .2 else None
+    caption(h, CAPS, t, CAPY, hot); return im, cam, h

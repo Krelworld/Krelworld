@@ -1,0 +1,20 @@
+{
+ "key": "62b91222ca15",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a converted wooden horse barn used as a music and film studio: a drum kit, a vibraphone, a pair of big copper kettle drums, synthesizer keyboards on stands, a tall bookshelf with books and a small doll on it, a rail of bright costumes, a large green screen wall with studio lights, wooden beams overhead. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "7bcc8e3f-d4eb-4a5e-b3e5-464fb27c53fe"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "40c924a12980",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A small quiet creek in tall woods at dusk: a little newly built wooden footbridge over the water and a simple wooden bench beside it, ferns, mossy stones, very tall trees, soft golden light through the leaves, and one small bird of prey gliding high in the pale sky. Nobody there. Peaceful.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "0f3bf81e-3a8f-4a91-972e-1b6eb691cb85"
+}

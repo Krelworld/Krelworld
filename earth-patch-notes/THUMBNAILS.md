@@ -76,6 +76,10 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 19 Danny Go Short | 11 Caps Banner | "He mixed paint" | Not needed |
 | 20 Ms Rachel's Santa | 13 Sticker Callout | "Her Santa also played Jafar", on a painted Santa | Not needed |
 | 21 Ms Rachel's musical | 11 Caps Banner | "Her musical: not for toddlers", the pig alone on a stage | Not needed |
+| 22 Salish and the mall | 14 Giant Number | "30,000 turned up", over a shocked pig in a packed mall | Not needed |
+| 23 Ms Rachel on Netflix | 7 Two-Word Contrast | "4 episodes / 53 million views", two colours and nothing else | Not needed |
+| 24 Danny Go and the teachers | 6 Serif Statement | "Teachers did this." with the pig dancing in a classroom | Not needed |
+| 25 A hole through the Earth | 9 Marker Arrow | "Stuck here", an arrow at the pig in the middle of the Earth | Not needed |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.
 

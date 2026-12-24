@@ -24,6 +24,10 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 19 | `episodes/19-danny-go-short/exports/danny-go-short-final.mp4` (50 seconds, a Short cut from 18) | `danny-go-short.srt` |
 | 20 | `episodes/20-ms-rachel-santa/exports/ms-rachel-santa-final.mp4` (42 seconds, a Short cut from 16) | `ms-rachel-santa.srt` |
 | 21 | `episodes/21-ms-rachel-musical/exports/ms-rachel-musical-final.mp4` (48 seconds, a Short cut from 16) | `ms-rachel-musical.srt` |
+| 22 | `episodes/22-salish-mall/exports/salish-mall-final.mp4` (39 seconds, a Short cut from 11) | `salish-mall.srt` |
+| 23 | `episodes/23-ms-rachel-netflix/exports/ms-rachel-netflix-final.mp4` (34 seconds, a Short cut from 16) | `ms-rachel-netflix.srt` |
+| 24 | `episodes/24-danny-go-teachers/exports/danny-go-teachers-final.mp4` (43 seconds, a Short cut from 18) | `danny-go-teachers.srt` |
+| 25 | `episodes/25-hole/exports/hole-final.mp4` (46 seconds, a stand-alone Short) | `hole.srt` |
 
 ## Making the next episode
 

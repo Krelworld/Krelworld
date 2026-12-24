@@ -1,0 +1,20 @@
+{
+ "key": "0f89bf6cc5d7",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A vast flat polar ice sheet at blue twilight under a starry sky: in the middle of the ice a huge perfectly round dark shaft going straight down, ringed with a low steel collar and small orange warning lamps, a little scaffold tower with a ladder beside it, one red flag on a pole, snow drifts and a few supply crates. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "2e54916c-7575-49dd-bf1c-148b7ed3961e"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "35b88405f5e5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a ruined abandoned concrete drilling station in the far north: broken roof with snow drifting in, rusted machinery and pipes, peeling walls, rubble on the floor, and in the middle of the concrete floor one small rusty round metal cap welded shut with bolts, lit by a shaft of cold daylight. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "e7f80eb0-a42a-4fdd-8496-c502abe4be2c"
+}

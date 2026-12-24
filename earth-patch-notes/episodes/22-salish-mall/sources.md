@@ -1,0 +1,3 @@
+# Sources: 30,000 People and a Moisturiser
+
+Every line is cut from episode 11, chapter 8, and its sources are in `../11-famous-kids/sources.md`. The ones used here: the launch in September 2025, her age, a few thousand expected, full by 7 a.m. and sold out within an hour (Tubefilter, Modern Retail, BeautyMatter); the state police and the stage show, attributed to her father (Parade); the mall's statement, a verbatim extract read by a voice actor (northjersey.com); and the two crowd figures, both given and neither chosen (Parade; Tubefilter). The comparison with a football stadium is ours: the gap is about 57,000. Salish Matter is under 18. She is named as the reports name her, and is never drawn or imitated.

@@ -1,0 +1,18 @@
+{
+ "key": "09d0f9bc7449",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each complete: a big steel drill bit with three toothed cones; a rusty round metal cap bolted to a concrete slab, about the size of a dinner plate; a glass thermometer with red liquid at the very top; a small spinning globe of the Earth on a stand.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08013203114933438
+ },
+ "job": "1b41b097-e103-43d8-8434-c6f6ead45834"
+}

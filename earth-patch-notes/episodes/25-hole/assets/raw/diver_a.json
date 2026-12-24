@@ -1,0 +1,20 @@
+{
+ "key": "4483bdfaf450",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a round glossy pink ceramic piggy bank with a coin slot on its back, big expressive cartoon eyes and short legs, wearing a yellow construction hard hat and round safety goggles. First: standing at attention, looking straight ahead, determined. Second: falling through the air face down like a skydiver, all four legs spread wide, cheeks flapping. Third: shocked, eyes wide, mouth open. Fourth: seen from above, hanging on desperately by its two front trotters, back legs dangling.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "747ebf2d4d24"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08020453259680006
+ },
+ "job": "beab11e2-c0f9-4941-8cb6-7bdfa5d69f0b"
+}

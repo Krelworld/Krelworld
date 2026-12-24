@@ -88,7 +88,7 @@ def scene(t):
         if t > ARR + .5: item(im, FALLS, 360 - HX, y + 30 * z, z, 180)
         cam = drift(t, ARR, GRAB, (1.05, 180, 330), (1.3, 180, 340)); tag(h, 58, 'THE SOUTH POLE', '38 MIN 11 SEC LATER:', AMBER); t > T(5, 'not') - .1 and (big(h, 150, '0 MPH', MINT, 'huge'), None)
     elif t < OTHER: im = ice(t, True, 1.); item(im, HANG, 360 - HX, 452 + 2 * math.sin(t * 14), 1.8, 3 * math.sin(t * 6)); cam = drift(t, GRAB, OTHER, (1.3, 180, 360), (1.5, 180, 380)); stamp(h, 180, 170, 'GRAB THE EDGE', AMBER, t, T(6, 'grab') - .1, -5, 'xl')
-    elif t < END: q = clamp((t - OTHER) / 3.2); im = earth(t, 1., 1 - drop(q * .5), False, True); cam = drift(t, OTHER, END, (1.02, 180, 300), (1.06, 180, 300)); stamp(h, 180, 92, 'GOING BACK', CORAL, t, T(6, 'going') - .1, -4, 'xl')
+    elif t < END: q = clamp((t - OTHER) / 3.2); im = earth(t, 1., 1 - drop(q * .5), False, False); cam = drift(t, OTHER, END, (1.02, 180, 290), (1.06, 180, 290)); stamp(h, 180, 92, 'GOING BACK', CORAL, t, T(6, 'going') - .1, -4, 'xl')
     else: im = ice(t, True, 1.); cam = drift(t, END, S.duration, (1.3, 180, 350), (1.05, 180, 330)); tag(h, 58, 'BACK IN 38 MINUTES', None, AMBER); note(h, 440, 'SOURCES IN THE DESCRIPTION')
     caption(h, CAPS, t, 484, hot); return im, cam, h
 def frame(t): im, cam, h = scene(t); return finish(shoot(im, *cam), h)

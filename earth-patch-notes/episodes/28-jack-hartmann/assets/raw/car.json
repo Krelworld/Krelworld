@@ -1,0 +1,20 @@
+{
+ "key": "3f778d58c517",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. View from the drivers seat of a car driving along a sunny Florida road: hands are not visible, an empty steering wheel and dashboard in the foreground with a spiral notepad and a pencil on the dashboard, through the windscreen a straight road lined with palm trees and a low yellow school building with a flagpole in the distance, blue sky. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "1390b5c5-f6d6-4908-8547-691f02b3c1dc"
+}

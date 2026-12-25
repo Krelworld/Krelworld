@@ -30,6 +30,8 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 25 | `episodes/25-hole/exports/hole-final.mp4` (46 seconds, a stand-alone Short) | `hole.srt` |
 | 26 | `episodes/26-salish/exports/salish-final.mp4` (8 min 34 s, 16:9, the fourth creator film: 20 things about Salish Matter) | `salish.srt` |
 | 27 | `episodes/27-salish-sundays/exports/salish-sundays-final.mp4` (28 seconds, a Short cut from 26) | `salish-sundays.srt` |
+| 28 | `episodes/28-jack-hartmann/exports/jack-hartmann-final.mp4` (8 min 9 s, 16:9, the fifth creator film: 20 things about Jack Hartmann) | `jack-hartmann.srt` |
+| 29 | `episodes/29-jack-hartmann-plan/exports/jack-hartmann-plan-final.mp4` (37 seconds, a Short cut from 28) | `jack-hartmann-plan.srt` |
 
 ## Making the next episode
 

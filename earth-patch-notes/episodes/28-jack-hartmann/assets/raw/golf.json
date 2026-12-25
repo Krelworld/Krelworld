@@ -1,0 +1,20 @@
+{
+ "key": "ff82717d4057",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A sunny Florida university golf course in the 1960s seen from the first tee: a neat green fairway curving away between tall palm trees, a white flag on a distant green, a sand bunker, a leather golf bag full of clubs standing on the tee, a small pond with a heron, puffy clouds in a bright blue sky. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "612c1a13-87b5-43e5-9722-4524493542cf"
+}

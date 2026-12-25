@@ -1,0 +1,20 @@
+{
+ "key": "7cc21d0268c4",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a round glossy pink ceramic piggy bank with a coin slot on its back, big expressive cartoon eyes and short legs, wearing a big bushy dark brown fake moustache under its snout. First: doing a star jump in mid air, all four legs spread wide, very energetic. Second: strumming a small acoustic guitar and singing happily. Third: sitting down flat on its bottom, tired but content. Fourth: standing with a grumpy frown and half closed unimpressed eyes.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "5e2e69fea2a4"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08045456875695123
+ },
+ "job": "b1e56e00-7f52-41de-9188-fa48a7a5166e"
+}

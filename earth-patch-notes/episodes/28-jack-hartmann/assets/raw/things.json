@@ -1,0 +1,18 @@
+{
+ "key": "073758eaad9a",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each complete: a wooden acoustic guitar; a golf club lying next to a white golf ball on a tee; a red rubber toilet plunger with a wooden handle; a big bushy dark brown fake moustache on a thin wooden stick.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08035519030359056
+ },
+ "job": "96918673-8d17-4da5-8af0-bbd616d061f0"
+}

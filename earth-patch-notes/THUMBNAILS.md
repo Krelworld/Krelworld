@@ -82,6 +82,8 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 25 A hole through the Earth | 9 Marker Arrow | "Stuck here", an arrow at the pig in the middle of the Earth | Not needed |
 | 26 Salish Matter: 20 things | 11 Caps Banner | "Filming: Sundays only", the shop at night | 14 Giant Number: "1 video a week" |
 | 27 Salish Matter's Sunday rule | 13 Sticker Callout | "Sundays only", the pig with a camera in the aisle | Not needed |
+| 28 Jack Hartmann: 20 things | 7 Two-Word Contrast | "Plan A / Plan B": a golf club and a guitar | 13 Sticker Callout: "Can't fix a toilet", the pig in the studio |
+| 29 Jack Hartmann's plan | 11 Caps Banner | "The plan: marry a pop star", the pig in the bedroom | Not needed |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.
 

@@ -1,0 +1,20 @@
+{
+ "key": "a2ecbe518df0",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a small dim neighbourhood bar at night in the 1970s: a tiny corner stage with a wooden stool, a microphone on a stand and an acoustic guitar leaning on the stool under one warm spotlight, a few empty round tables with candles, a long bar with bottles and glowing coloured lights behind it, cigarette haze. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "d597f127-8231-49b6-8b68-06181be0da7a"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "68bc1e58bc4c",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a small video production studio for a childrens music show: a big bright green screen backdrop on the left, a video camera on a tripod and two soft box lights pointing at it, on the right a long clothes rail packed with colourful costumes and sparkly jackets, shelves crammed with props such as hats, giant foam letters and numbers, toy instruments, a guitar on a stand. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "395e134d-ee8e-42b2-85a0-51f35af2c144"
+}

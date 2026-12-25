@@ -1,0 +1,20 @@
+{
+ "key": "ce48226e7ee0",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate poses of the same character in a row with wide empty gaps, whole bodies: a round glossy pink ceramic piggy bank with a coin slot on its back, big expressive cartoon eyes and short legs, with a small black photo camera hanging on a strap around its neck. First: leaping through the air in a graceful split jump like a dancer, all four legs stretched out. Second: holding the camera up to one eye and taking a photograph, a small white flash. Third: sitting down flat on its bottom, tired but content. Fourth: looking very shy, peeking out sideways with blushing cheeks.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {
+  "style_image": "e1d4d5f2c4ea"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.08013455647892423
+ },
+ "job": "775fda78-4f6a-4506-b609-21232ddefe91"
+}

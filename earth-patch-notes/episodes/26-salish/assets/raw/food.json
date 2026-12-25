@@ -1,0 +1,18 @@
+{
+ "key": "a2b535eb0f77",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each complete: a folded cheese quesadilla on a paper tray; a small paper bag of tortilla chips; a small carton of chocolate milk with a straw; a small round cuddly plush toy bear with a keyring loop.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08026649104224311
+ },
+ "job": "3b02d917-c252-41d9-84fe-572e2ec6c65e"
+}

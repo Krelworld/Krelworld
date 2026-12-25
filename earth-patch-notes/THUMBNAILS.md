@@ -80,6 +80,8 @@ Use one from time to time, when the real thing is stranger than a drawing of it:
 | 23 Ms Rachel on Netflix | 7 Two-Word Contrast | "4 episodes / 53 million views", two colours and nothing else | Not needed |
 | 24 Danny Go and the teachers | 6 Serif Statement | "Teachers did this." with the pig dancing in a classroom | Not needed |
 | 25 A hole through the Earth | 9 Marker Arrow | "Stuck here", an arrow at the pig in the middle of the Earth | Not needed |
+| 26 Salish Matter: 20 things | 11 Caps Banner | "Filming: Sundays only", the shop at night | 14 Giant Number: "1 video a week" |
+| 27 Salish Matter's Sunday rule | 13 Sticker Callout | "Sundays only", the pig with a camera in the aisle | Not needed |
 
 `python3 episodes/thumbs_b.py preview.png` makes all six second versions.
 

@@ -28,6 +28,8 @@ Short documentaries about real, strange moments. Ten finished episodes and the s
 | 23 | `episodes/23-ms-rachel-netflix/exports/ms-rachel-netflix-final.mp4` (34 seconds, a Short cut from 16) | `ms-rachel-netflix.srt` |
 | 24 | `episodes/24-danny-go-teachers/exports/danny-go-teachers-final.mp4` (43 seconds, a Short cut from 18) | `danny-go-teachers.srt` |
 | 25 | `episodes/25-hole/exports/hole-final.mp4` (46 seconds, a stand-alone Short) | `hole.srt` |
+| 26 | `episodes/26-salish/exports/salish-final.mp4` (8 min 34 s, 16:9, the fourth creator film: 20 things about Salish Matter) | `salish.srt` |
+| 27 | `episodes/27-salish-sundays/exports/salish-sundays-final.mp4` (28 seconds, a Short cut from 26) | `salish-sundays.srt` |
 
 ## Making the next episode
 

@@ -1,0 +1,18 @@
+{
+ "key": "aeea436c5a43",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Four separate objects in a row with wide empty gaps, each complete: a white pump bottle of moisturiser with a plain blank label; a folded grey sweatshirt; a plain gold trophy cup on a small base; a wrapped foil blind bag packet with a big question mark on it.",
+  "image_size": {
+   "width": 256,
+   "height": 128
+  },
+  "no_background": true
+ },
+ "images": {},
+ "usage": {
+  "type": "usd",
+  "usd": 0.08027639076444838
+ },
+ "job": "038c9f02-4ffb-42d1-8041-3e2cdb4bef98"
+}

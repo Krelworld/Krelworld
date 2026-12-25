@@ -1,0 +1,20 @@
+{
+ "key": "aa17f5098d07",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a cosy log cabin living room at Christmas at night: a big decorated Christmas tree with a pile of wrapped presents, a stone fireplace with stockings and a fire burning, a long wooden table laid out with board games and playing cards, eight empty chairs around it, snow falling outside the windows. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "04ed6763-2334-4a52-a8e9-5c1bf4f87622"
+}

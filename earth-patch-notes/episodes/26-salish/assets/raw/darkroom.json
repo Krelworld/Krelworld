@@ -1,0 +1,20 @@
+{
+ "key": "6352595ba6b5",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. A photographers darkroom lit only by a deep red safelight: a wooden bench with three developing trays of liquid, a tall photographic enlarger, bottles of chemicals on shelves, black and white prints pegged up to dry on a string across the room, a big sink, an old film camera on a tripod in the corner. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "f0fba7d9-d841-4df5-9137-969b3cfe4fff"
+}

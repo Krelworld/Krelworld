@@ -1,0 +1,20 @@
+{
+ "key": "4773f0517c85",
+ "endpoint": "generate-image-v2",
+ "params": {
+  "description": "Late-1990s strategy game pixel art, rich hand-placed detail, midnight blue shadows, warm amber light, no text, no lettering, no UI. Wide landscape frame. Inside a small friendly town public library in daylight: tall wooden bookshelves in rows, a reading table with green lamps, a spiral of colourful childrens books on a low shelf, a wooden ladder on rails, a big arched window with sun coming in, a camera on a tripod standing between the shelves. Nobody there.",
+  "image_size": {
+   "width": 640,
+   "height": 360
+  },
+  "no_background": false
+ },
+ "images": {
+  "style_image": "9d864b8c8922"
+ },
+ "usage": {
+  "type": "usd",
+  "usd": 0.15
+ },
+ "job": "865475cf-a36e-4595-abb4-50c04da9eb7d"
+}

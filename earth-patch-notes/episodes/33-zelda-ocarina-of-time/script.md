@@ -367,11 +367,11 @@ for the top third of the picture. See measured.md in this folder.]
 Start with the scene everybody names, the last fight. Measured across the playable part of the battle, the
 Nintendo 64 picture sits at about 15 on a scale of 100. The 3DS picture sits at about 21. So the claim holds:
 it is brighter. But look at where. The ground Link stands on is the same in both, about 15. The difference is
-the top third of the screen. On the Nintendo 64 the horizon is as dark as the floor. On the 3DS it is a band
+the top third of the screen. On the Nintendo 64 the ring of fire is a dim orange line, and the top of the picture is no brighter than the floor. On the 3DS it is a band
 of fire and sky more than twice as bright, and Ganon, who was a shape in the murk, now stands against it.
 
 So the critic who called it extremely bright overstated it, and the critics who said the fight lost something
-were pointing at a real thing. The 1998 arena has no bright part at all. You find the boss by the glint of his
+were pointing at a real thing. The 1998 arena has almost no bright part at all. You find the boss by the glint of his
 eyes and by the lightning. The 2011 arena gives you a backdrop to see him against. One caution belongs on
 screen: these recordings were not captured in the same way, and the Nintendo 64 file shows black as dark grey,
 which makes it look brighter than it was. The true gap is probably wider than these numbers.

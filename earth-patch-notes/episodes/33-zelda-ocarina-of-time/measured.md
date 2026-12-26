@@ -30,8 +30,8 @@ What this shows:
   level is corrected for, the N64 figure falls to about 8, and the gap is larger. So somewhere between a third
   brighter and more than twice as bright. An exact figure needs a like-for-like capture.
 - **The difference is almost all in the top of the picture.** On the 3DS the horizon is a lit band of fire and
-  sky, about twice as bright as on the N64. The ground is about the same. The N64 arena is a flat murk with no
-  bright part and, in this file, no true black. The 3DS arena has both: nearly half the picture is black and
+  sky, about twice as bright as on the N64. The ground is about the same. The N64 arena is a flat murk: its ring of fire
+  is a dim orange line, and in this file there is no true black. The 3DS arena has both: nearly half the picture is black and
   the horizon glows. It is a higher-contrast scene more than a uniformly brighter one.
 - **"Extremely bright", as one critic put it, is too strong for these numbers. "Brighter, with a lit horizon and
   a boss you can see against it" is what was measured.**

@@ -5,7 +5,7 @@ Run with `episodes/zelda_measure.py` on the owner's two recordings. First pass: 
 ## The recordings
 | | picture | frames per second in the file | note |
 |---|---|---|---|
-| SNES | 640 x 480 | 29.97 | Low bit rate. A small blue logo sits in the bottom right corner of every frame. |
+| SNES | 640 x 480 | 29.97 | Low bit rate. A small blue logo sits in the bottom right corner of every frame; the owner says the recording is theirs and to crop it. |
 | GBA | 1080 x 720 (the handheld's 3:2 shape) | 60 | No overlay seen. Brightness setting in the game's file menu not known. |
 
 Because the SNES file holds 30 pictures a second, it cannot show whether the game ran at 60. That test needs a

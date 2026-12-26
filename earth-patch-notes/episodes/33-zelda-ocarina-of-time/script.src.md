@@ -1,6 +1,6 @@
 # Ocarina of Time, Three Times
 
-Working title. Draft 1 of the narration, 26 December 2026. About 45 minutes.
+Working title. Draft 2 of the narration, 26 December 2026. About 70 minutes read aloud; not yet timed.
 
 How to read this file: narration is plain text. Lines in [square brackets] are picture and sound directions.
 Quotations were inserted by a script from the research file, so they are exact as published; the code after each
@@ -25,12 +25,24 @@ decisions about what the game actually is.
 
 [Title card: OCARINA OF TIME, THREE TIMES]
 
-This film goes through all three. First, what the 1998 original was trying to do, in the words of the people who
-made it, recorded that same winter. Second, what it invented, and what its own producer already disliked about it
-within a year. Third, the 2011 version, which set out to change as little as possible and changed more than it
-meant to. Fourth, the 2026 remake, which rebuilt everything and then, more than once, put things back. And last,
-the question underneath all of it: when you modernise a game, which of its flaws were flaws, and which were the
-game?
+This film makes an argument about them, so here it is at the start, where you can disagree with it.
+
+Everything a remake changes falls into one of two piles. The first pile is friction: anything that stands
+between what you have decided to do and the game letting you do it. A menu you must open to change your boots. A
+camera that will not turn. The second pile is uncertainty: anything the game does not show you or does not tell
+you, so that you have to supply it yourself. Fog where a wall should be. A room with no hint. A field you cross
+without knowing what is in it.
+
+The claim is that these are different things, that old games mix them together so thoroughly that their own
+makers could not always tell which was which, and that you can grade a remake by one test: did it remove the
+friction and leave the uncertainty alone? The 2011 version mostly passes, and fails in a way nobody on the team
+seems to have noticed. The 2026 version fails more often, and is the first to catch itself doing it.
+
+If that is wrong, there are three ways to show it. The fog and the dark might be nothing but hardware limits that
+players have learned to be sentimental about. The makers might have wanted all of it gone from the start. Or the
+difference might not be visible at all when you put the versions side by side and measure. The film takes each of
+those seriously. Its makers speak first: what they were after in 1998, what they invented, and what they already
+disliked. Then 2011. Then 2026. Then the verdict.
 
 ---
 
@@ -69,7 +81,7 @@ world. Miyanaga used it as weather.
 
 [N64: the same spot at four times of day, cut together.]
 
-And he kept adjusting it after it was finished. {B21}
+And the adjusting went on after it was finished. {B21}
 
 Miyamoto, in 1999, on how this differed from the Mario game the same team had just made: {B1}
 
@@ -88,7 +100,18 @@ Dread and pressure, as design goals, in a game sold to ten-year-olds.
 One complication, and it is a useful one. We remember the Nintendo 64 as a foggy machine, and this game as dark
 and murky. That is not how it looked in 1998. IGN's review, that November: {E15} By the standards of its console,
 this was the clear one. The murk we remember is partly the machine, partly the television, and partly twenty-eight
-years. Keep that in mind when we get to the people who had to rebuild it.
+years.
+
+That is the first objection to this film's argument, and it should be stated at full strength. Nobody chose a
+short draw distance. Nobody chose a blurry picture. If the game looks moody, perhaps that is an accident we have
+dressed up as intention, and a remake that clears it away is only finishing the job.
+
+The answer is in what Miyanaga describes doing. Every Nintendo 64 game had the fog. This is something else:
+setting its colour and thickness by time of day, room by room, and going back to retune it after the game was
+done. The limit was given. What was done inside it was authored. So the right question about any one patch of
+fog is not whether the machine forced it. The machine forced all of it. The question is whether somebody then
+built a scene on top of it that stops working when it is gone. Later in this film there is a room where that
+experiment was run by accident.
 
 ---
 
@@ -108,6 +131,21 @@ watched a staged sword fight, one hero against a crowd. Yoshiaki Koizumi noticed
 
 Hold a button, the camera commits to one enemy, and the others take turns. In 2026 the remake's producer,
 Hidemaro Fujibayashi, could still say that {C34}
+
+[N64: one locked-on fight, uncut, with a stopwatch overlay: seconds spent attacking against seconds spent
+circling with the shield up. COUNT from the footage.]
+
+It is worth being exact about what this solved and what it cost, because the cost is the most famous complaint
+about the game. Lock-on does not make three-dimensional fighting easier to do. It makes it easier to read. It
+turns a brawl in open space into a queue of duels, each one seen from a fixed angle. For that to work, the enemy
+you are facing has to be legible: it has to announce what it is about to do, and leave a gap afterwards. And the
+others have to hold back, or the duel is a lie.
+
+Now add the machine. At twenty frames a second, each picture stays on screen for a twentieth of a second. A
+warning that lasts three pictures is gone in a seventh of a second. So the warnings in this game are long, the
+openings are long, and between them the correct thing to do is stand behind your shield. That is the waiting.
+It is not a mistake bolted on to a good system. It is what the system is made of: readable enemies, at that
+frame rate, taking turns.
 
 [N64: Navi flies to an enemy and turns yellow.]
 
@@ -184,6 +222,12 @@ And there was the Water Temple, where the puzzle is to keep a three-storey build
 and lowering its water, and where putting on a pair of boots means stopping the game. Aonuma built it. He has been
 apologising for it, on and off, ever since.
 
+This is the cleanest place to see the two piles from the start of the film, because the temple has both, stacked
+on top of each other. Holding the building in your head is uncertainty. You do not know which rooms the water now
+reaches, and working it out is the puzzle. Opening a menu to change boots is friction. You know exactly what you
+want to do, and the game makes you stop to do it. Players hated this dungeon for a generation and mostly blamed
+the first thing. Watch what each remake blames.
+
 The character designer Yoshiki Haruhana, looking back: {C8}
 
 [N64: Hyrule Field, a long run across it with nothing happening. Do not cut.]
@@ -196,7 +240,8 @@ community pages: {V3.5} Hold on to that. The 2026 team will have something to sa
 
 So by 1999 we have a list. An atmosphere built out of fog, shadow and limited sight. A set of inventions. A hint
 system its own producer wanted to remove. Sword fighting he was not satisfied with. A low frame rate, a painted
-town, a menu you open two hundred times. The question for anyone remaking it is which of those belong together.
+town, a menu you open two hundred times. Some of that list is friction. Some of it is uncertainty. And some of
+it, like the frame rate and the fog, is both at once, which is where remakes get into trouble.
 
 ---
 
@@ -231,10 +276,23 @@ Smoother was not free either. Takaaki Tonooka: {C38} Checking for hits half as o
 game is. They had to retune it to feel the same. Even the music drifted when the frame rate changed and had to be
 pulled back into time.
 
+Set that beside chapter 2. Frame rate looks like pure friction: a blurry sword swing is nobody's idea of a
+feature. But the fights were built out of long warnings sized for twenty pictures a second. Play the same
+warnings back at thirty and they are easier to see and easier to punish. At sixty, in 2026, more so. A smoother
+game is an easier game unless someone goes back through the enemies one by one. So even the most obvious upgrade
+on the list reaches into the design. Hold the 2026 version to that when we get there: CHECK how long a Stalfos
+telegraphs its swing in each version, in frames and in seconds.
+
 [3DS: Water Temple. Tap the boots on the touch screen. Counter of menu openings stays at zero.]
 
 Then the fixes that were simply fixes. Aonuma, on his temple: {C11} The boots became an item on the lower screen.
 Coloured markings were added to show where the water level changes. CHECK against footage.
+
+Apply the test. The boots on the touch screen remove friction and nothing else. You still have to know where you
+are going; you just no longer have to stop to go there. That is a remake doing exactly its job. The coloured
+markings are different. They tell you something the 1998 temple made you find out. They are a small step across
+the line, from making the puzzle easier to perform to making it easier to solve, and it is worth noticing that
+the team took it in the same breath, as if it were the same kind of fix.
 
 [3DS: a Sheikah Stone hint movie.]
 
@@ -272,7 +330,7 @@ Gaming Respawn in 2021: {V1.7~2}
 [A web page, shown as a page: the texture pack's own description.]
 
 The best evidence that players meant it is that one of them did something about it. Henriko Magnifico makes a
-high-resolution texture pack for the 3DS version. His own description of what it changes: {V1.8} That is a mod
+high-resolution texture pack for the 3DS version. The pack's own description of what it changes: {V1.8} That is a mod
 whose stated purpose is to put the darkness back. And the people who rebuild the old game treat the two looks as
 different things. Reonu, a modder remaking the original's painted backgrounds in three dimensions for the
 Nintendo 64, as quoted by Nintendo Wire in 2026: {V1.15}
@@ -284,13 +342,13 @@ before release: {E16} Eurogamer's review, which gave the game ten out of ten, me
 [Nintendo Life's paired screenshots are theirs. Do not show them. Recreate the comparison from the owner's
 footage: Lake Hylia at sunrise, N64 and 3DS.]
 
-One editor did show his working. Gavin Lane of Nintendo Life, in 2021, set screenshots of Lake Hylia side by
-side and wrote under them: {V1.17} His argument: {V1.14}
+One editor did show the working. Gavin Lane of Nintendo Life, in 2021, set screenshots of Lake Hylia side by
+side and wrote under them: {V1.17} And the argument: {V1.14}
 
 [SBS: the floor of the central room, Bottom of the Well. N64 left, 3DS right. Hold. CHECK.]
 
 And here is the trouble with taking anyone's word. Take one floor: the central room at the Bottom of the Well.
-The fan-edited Zelda Wiki, on the 3DS version: {V1.11} Still there, then. The modder says his pack restores it.
+The fan-edited Zelda Wiki, on the 3DS version: {V1.11} Still there, then. The modder says the pack restores it.
 Gone, then. And an essayist we will meet in 2026 writes that later versions took the stains away. Three careful
 sources, and they do not agree on what is on the floor of one room.
 
@@ -310,7 +368,15 @@ not survive a test. State how each recording was captured.]
 
 [N64, alone: the Dead Hand room. Native audio. Hold.]
 
-[If the measurements bear the claim out:] None of this is a scandal. Sharper textures on a small bright screen
+[If the measurements bear the claim out:] There is a plain cause available, and the companion film to this one
+measured it in a different game. When A Link to the Past went to the Game Boy Advance in 2002, its opening night
+scene went from 7 to 44 on a brightness scale of 100, and the likely reason is that the handheld's screen had no
+light behind it. Nine years later Ocarina of
+Time went to a handheld too. A small screen held in daylight punishes a dark picture, and a designer who wants
+the player to see the boss will turn the lights up. That is a reasonable decision. It is also a decision about
+the second pile made as though it belonged to the first.
+
+None of this is a scandal. Sharper textures on a small bright screen
 reveal what a blurry picture on a cathode-ray tube concealed, and somebody decided that what was revealed should
 be less upsetting. But go back to
 what Miyamoto said he was pursuing in 1999: {B5} You cannot find the line where "minus" ends and "dread" begins,
@@ -365,7 +431,7 @@ The art director, Aya Shida, describes the target in two phrases.
 [Quote card, Shida]
 {C48}
 
-A puppet show. Practical effects. Solid things lit by real light, not a painting of a memory. And she names the
+A puppet show. Practical effects. Solid things lit by real light, not a painting of a memory. And Shida names the
 mood directly: Hyrule {C28}
 
 That is the first time in this story a developer has said the word. The program director, Hiroki Taguchi, says
@@ -387,9 +453,9 @@ did not have.
 [Quote cards. Name, outlet, date on each.]
 
 The longer pieces written after launch are more useful than the scores. Chris Person at Aftermath had just
-replayed the Nintendo 64 game. His summary: {V2.1} On the look: {V2.8} Josh Cotts, an editor at Game Rant, had
+replayed the Nintendo 64 game. The summary: {V2.1} On the look: {V2.8} Josh Cotts, an editor at Game Rant, had
 predicted before release that the frightening places would be worse in a modern engine. After playing: {V2.10}
-The essayist Lawrence Lichfield, who writes as Scanlines: {V2.16} He makes a specific claim about one room.
+The essayist Lawrence Lichfield, who writes as Scanlines: {V2.16} Then a specific claim about one room.
 {V2.17} CHECK that against the footage: the hands, and the bones.
 
 [A forum page, shown as a page, with the poster's handle. Label: forum post.]
@@ -419,6 +485,21 @@ mechanic changed. The players did.
 Not all of them. The critic James Stephanie Sterling, in a written review that is broadly in favour: {V2.12}
 The last clause is the point. The ledges were built for a jump the player did not make.
 
+[SBS: three gaps of different widths, N64 and Switch 2. On the N64, Link clears each one the same way. On the
+Switch 2, show a short press, a late press and a clean one. CHECK all three in footage before narrating.]
+
+Think about what the automatic jump did to the level designers. If Link always jumps the same distance from the
+same kind of edge, then the width of a gap is a complete statement. This one you can cross. That one you cannot.
+The player's only decision is whether to run at it, and the answer is written in the floor. The world is the
+control scheme.
+
+Give the player a button and every one of those statements becomes a question. A gap that was a clear yes can
+now be failed by pressing late. A gap that was a clear no can perhaps be beaten from an angle nobody planned.
+The remake's designers then have two choices for every ledge in a game that has thousands: rebuild it for the
+new jump, or leave it and accept that it no longer says what it used to say. This is friction and uncertainty
+tangled together again, the other way round. In 1998 the game jumping for you removed a difficulty of execution.
+In 2026 the button adds one, and calls it freedom.
+
 [Switch 2: free camera orbiting Link in Hyrule Field. Then N64: camera snapping behind on Z.]
 
 The camera is fully under your thumb. Aonuma: {C55} The lock-on, as Fujibayashi said, is untouched.
@@ -436,8 +517,27 @@ adventure has it. Then they played it. Aonuma:
 And so: {C26}
 
 Not everybody thinks the field deserved it. Thomas Mahler, who directed Ori and the Blind Forest, criticised the
-remake within days of release. His own words were not obtained; in Power Up Gaming's report, {V2.29} That is
+remake within days of release. Mahler's own words were not obtained; in Power Up Gaming's report, {V2.29} That is
 Vandenberg's complaint from chapter 3, twenty-eight years on, from a working designer.
+
+Both things can be true, and the makers knew it. This is the field they patched hole by hole because it was
+empty. So what was it for?
+
+[N64: the crossing from Kokiri Forest to the Market on foot, uncut, with a clock. Then the count: events per
+minute. Then the same crossing at dusk, when the music stops and the first skeleton comes out of the ground.
+MEASURE the crossing time on foot and on horseback in each version.]
+
+Count what happens on a crossing and the critics are right: almost nothing. But look at what the crossing does.
+It is the only place where the day turns to night, so it is where the game's clock is felt. It is where the
+music stops. It puts minutes between one dungeon and the next, so that each arrives after a silence and not
+straight after the last. And it is where you choose: every destination is visible as a gap in the far wall, and
+you have to pick one and commit to the walk.
+
+There is a detail the usual version of this argument leaves out. The 1998 game already has fast travel. Late in
+the adult half you learn songs that put you down on a temple's doorstep. CHECK in the footage, and CHECK whether
+the remake keeps them. So the original's answer was never that walking is sacred. It was that the short cut is
+something you are given once the field has done its work. Putting warp points on the map from the start gives
+away the ending of that sentence.
 
 A team with every modern convenience available added one, watched what it removed, and took it out. The field
 that its own designer called terribly uninteresting, the one filled in hole by hole, turns out to be load-bearing. The remake also keeps the
@@ -450,6 +550,13 @@ The Water Temple gets its second repair. Aonuma: {C31} He explains the real faul
 {C49} The trouble was never the boots. It was that every trip to the menu made you lose your bearings. So the 2026
 temple has boots on one button, and some of its solid walls are now grilles you can see through. His verdict:
 {C35}
+
+Run the test on that, because Aonuma's diagnosis and his cure are not the same kind of thing. The diagnosis is
+about friction: the menu broke your sense of direction. One button for the boots answers it completely. The
+grilles answer a different complaint. If you can see through the wall, you no longer have to hold the next room
+in your head. That is the puzzle itself, the uncertainty, made smaller. It may well be a better dungeon. It is
+not the same dungeon with the annoyance removed, which is what the 2011 version was. CHECK which walls, and show
+the same sightline in all three versions.
 
 [Switch 2: the quest log. Then a puzzle room with a visible cue. CHECK which room.]
 
@@ -535,6 +642,21 @@ Three teams looked at the same game and each drew a line through it. On one side
 things to keep. The lines are in different places, and you can read each era's idea of a good game off where it
 put them.
 
+The opening of this film promised a test and three ways it could fail. Take those first.
+
+Is the atmosphere only a hardware limit that players are sentimental about? The limit was real. But a designer
+tuned that fog by hand, a room was shown to collapse when an emulator dropped it, and a modder has spent their own
+time putting the darkness back into the version that lost it. Sentiment does not explain the Dark Link room.
+
+Did the makers want it all gone anyway? Some of it, yes, and they said so in 1999: the hints, the sword
+fighting. But the same producer told the 2011 team that a game with nothing to get stuck on does not stay with
+you, and the 2026 team removed their own fast travel. Their record is of people changing their minds in the
+direction of this argument.
+
+Can you see it when you measure? [RESULT from chapter 4 and chapter 6. If the numbers did not show it, say so
+here, plainly, and say that the case then rests on the design changes alone: the markings, the grilles, the
+jump, the spotlight on the Floormaster.]
+
 In 2011 the line was drawn by people who had made the original and by a studio in awe of it. They fixed what was
 plainly an accident: the boots, the frame rate, the blurry town. They kept the slowdown in the last fight because
 somebody in the room understood why it worked. And the dark corners changed, by how much the measurements say, without, as
@@ -563,6 +685,17 @@ Miyanaga tuned that fog by hand until it felt like morning, and Miyamoto said he
 mazes. The limits were real, and they were also used.
 
 [SBS triple: the title sequence again, as at the start.]
+
+So, the grades. The 2011 version removed friction with great care, kept a slowdown because someone understood
+what it was doing, and let the dark rooms change without a recorded word. It is the better restoration and the
+less self-aware one. The 2026 version crossed the line more often and on purpose: a spotlight on the hand that
+grabs you, walls you can see through, a jump that has to be performed. It is also the only one whose makers talk
+about the darkness as something to keep, and the only one that tried a convenience and withdrew it.
+
+The honest weakness of this argument is the last objection, the one no measurement answers. A ten-year-old in
+2026 will not play the 1998 game. For that player the choice is not between fog and no fog. It is between this
+remake and nothing. Aonuma's reason for making it was to teach his own staff how the old games worked, and on
+that evidence he thinks the lesson is still worth teaching.
 
 A remake cannot keep a limit. It can only imitate one, as Grezzo did with a deliberate slowdown, or decide to
 live without it. What the 2026 team seems to have understood, late and not everywhere, is that some of the
@@ -596,7 +729,7 @@ Kawagoe, who directed its cut scenes, described what that was like: {C6}
   card. Forum posters and wiki editors are evidence that a view is common, not authorities; label them "forum
   post" or "fan wiki". No video essay was watched: if the owner wants Sequelitis, Nerrel, Matthewmatosis or Boss
   Keys quoted, someone must watch the video and take the words and the timestamp from it.
-- Thomas Mahler's words are not quoted; only a reporter's sentence about them is. Keep it that way unless his
+- Thomas Mahler's words are not quoted; only a reporter's sentence about them is. Keep it that way unless the
   original post is found.
 - Ganon's blood: one source says its colour already changed in a later Nintendo 64 cartridge. Note which
   cartridge revision or re-release the owner's N64 recording comes from before comparing blood or stains.

@@ -1,6 +1,6 @@
 # A Link to the Past, Three Times
 
-Working title. Draft 1 of the narration, 26 December 2026. About 45 minutes.
+Working title. Draft 2 of the narration, 26 December 2026. About 70 minutes read aloud; not yet timed.
 
 How to read this file: narration is plain text. Lines in [square brackets] are picture and sound directions.
 Quotations were inserted by a script from the research file, so they are exact as published; the code after each
@@ -27,11 +27,19 @@ that set out to take its rules apart.
 
 [Title card: A LINK TO THE PAST, THREE TIMES]
 
-This film covers all three. First, what the 1991 game was after, in the words of the people who made it. Second,
-where its famous structure came from, which is not where you would think. Third, its combat, and what that combat
-could not do. Fourth, what it started for the series. Then the 2002 port, the 2013 return, and what the series has
-since left behind. And at the end, the same question as the Ocarina of Time film: when a game is modernised, which
-of its limits were faults, and which were the game?
+This film argues one thing about it, and it is not the usual thing. The usual story is that A Link to the Past
+perfected a formula. The argument here is that its most admired features were workarounds. The fixed order of
+its dungeons was a way round a shortage of memory. Its thin sword fighting was a way round what an overhead view
+can show. Its refusal to help you was tested and chosen. Each one was a limit doing a job.
+
+That gives a way to judge the two returns. When you lift a limit, something else has to take over its job, or
+the job stops being done. The 2002 port lifted nothing on purpose and changed the game anyway, in ways we can
+measure. The 2013 game lifted the biggest limit of all, deliberately, and you can go down the list of jobs and
+see which were reassigned and which were dropped.
+
+There are fair objections. A workaround can simply be a compromise, with nothing clever about it. The makers
+themselves regretted some of this. And the combat may just be dated. Each gets its turn. First 1991, in its
+makers' words. Then the structure, the combat, and what the game started. Then 2002, 2013, and the verdict.
 
 ---
 
@@ -126,6 +134,27 @@ formula, was a way of making sure the villagers said the right lines.
 Critics canonised it anyway. IGN, reviewing a re-release in 2007: "The Legend of Zelda: A Link to the Past is the only Zelda game ever made. It firmly established a formula of adventure game design that balanced out overworld exploration, item acquisition and storyline progression, a formula still followed today." (E15) One reviewer in 2003 praised it for
 exactly the property its producer regretted: "A flawless masterpiece, Link to the Past drastically improved upon its predecessors by introducing a more linear framework for the player to explore (rather than the vast open-endedness of the two previous games)" (E14)
 
+[Diagram: a table that builds one row at a time. Left column, "What the fixed order did". Right column, left
+blank for now, headed "2013".]
+
+Before deciding who is right, the reviewers or the producer, be exact about what the fixed order was doing. It
+had four jobs, and only the first was the one it was hired for.
+
+One. It kept the story straight. Every villager could assume where you had been. That is Miyamoto's reason, and
+it is purely a matter of memory.
+
+Two. It let the designers build on what you carried. If the fourth dungeon is always fourth, its rooms can
+demand the hammer, the hookshot and the flippers together. Puzzles can compound.
+
+Three. It made a curve. Later dungeons could be harder, because later was a fact.
+
+Four. It made an item an event. You went down into a dungeon without a thing and came up with it, and the world
+outside was now a different size.
+
+Miyamoto regretted the order and the critics loved it, and they are both right, because they are talking about
+different rows. He is talking about row one. They are talking about rows two, three and four, which nobody
+planned. Keep this table. In 2013 a team removes the order, and we can go down it.
+
 [Diagram: the Dark World dungeons with the item locks between them. Draw only the locks the sources name. CHECK
 against the footage before showing a count.]
 
@@ -150,7 +179,7 @@ They tested it with hints, and it was boring. They took the hints back out. Bein
 slipped through. It was measured, and chosen.
 
 Not everyone has thanked them. A retro-game blogger who writes as A Black Falcon published a long essay in 2017
-arguing that the game is overrated. Sixth on his list: "6) Required Hidden Items: LttP has a lot of required items hidden in random corners of the world with minimal or no hints about where they are." (V4.5)
+arguing that the game is overrated. Sixth on the list: "6) Required Hidden Items: LttP has a lot of required items hidden in random corners of the world with minimal or no hints about where they are." (V4.5)
 
 ---
 
@@ -210,6 +239,27 @@ no way to defend except not being there. There is no block, no dodge, no lock-on
 question of where you stand and which way you face, not of what you do. With one enemy it is trivial. With five it
 becomes traffic.
 
+[SNES: one room with four or five enemies, uncut. Overlay: a shaded square around each enemy showing where
+standing costs you a heart, and Link's four attack lines. Let the shapes move. CHECK: build the overlay from the
+footage, not from memory.]
+
+Here is the argument for it. If touching an enemy hurts, then every enemy is a moving patch of floor you may not
+stand on, and the different enemies are different rules about floor. A soldier is a patch that walks at you. An
+archer is a line you may not cross. A thing that bounces off walls is a patch whose path you have to predict.
+The sword is not really a weapon in this scheme. It is the tool that clears a patch, and it works only if you
+have first arranged to be on the correct side of it. The overhead view shows position perfectly and shows
+almost nothing else, so the game puts all of its fighting into position. That is a limit used well.
+
+It also explains the items, which is the part the complaint about thin combat misses. In a game with one verb,
+every new verb is enormous. The boomerang freezes a patch. The hookshot crosses one. The bow reaches along a
+line the sword cannot. A richer sword would have made each of them matter less. By Miyamoto's own account there was no
+challenge left in swords and magic, and the design agrees with him: the sword is the dullest thing you carry, on
+purpose or not, and the game is better for what it leaves the other tools to do.
+
+And the objection, at full strength. The blogger quoted above is not wrong about how it feels when it goes
+badly. Reach that changes with the way you face is not a rule a player can see. A shield that works without
+being raised is not a decision. When this system fails, it fails because position is taken out of your hands.
+
 [SNES: a soldier turns toward the noise of a fight in the next room.]
 
 The cleverness went into the enemies instead. Miyamoto, 1991: "Even if the soldiers in this game can’t see the player over a wall, they’ll come running when they hear noise. So, if you hide motionlessly they won’t come after you, but they’ll approach if they hear you fighting with another soldier." (B51)
@@ -228,7 +278,7 @@ it. There had been a plan to loosen it. Tezuka, 2017: "At the start of developme
 [SNES: the Tower of Hera. Moldorm knocks Link off. Climb back. The boss's health is full. Do it three times,
 counter on screen.]
 
-When this combat fails, it fails like this. The boss at the top of the Tower of Hera pushes you off its platform.
+The clearest case is a boss. The one at the top of the Tower of Hera pushes you off its platform.
 You fall a floor, climb back, and find that it has healed completely. Nothing about the fight is hard to
 understand. It is the short reach, the knockback and the contact damage, pointed at you. Keep this room in mind.
 The man who later became the series producer was stuck in it.
@@ -337,6 +387,21 @@ nothing about the design and several things about the experience: a smaller wind
 who will not stop shouting. In 2002 that was the entire idea of a remake. Carry the game to where the players are,
 and touch as little as possible.
 
+The port is the best evidence in this film for a simple point: there is no such thing as touching nothing. A
+game reaches you through three channels, what you can see, what you can hear and how the picture is lit, and the
+port narrowed, thinned or raised every one of them without altering a single room.
+
+Take them in turn against chapter 3. The combat is about position, so the size of the window is not cosmetic.
+A third of the screen gone is a third less warning of what is walking towards you. The sword is your only verb,
+so a sound attached to the sword is attached to nearly everything you do. And the game's mood, by its makers'
+account, was made of very little: rain, a lamp, a dark room. We measured the dark room. On the handheld it is
+not dark.
+
+None of those was a design decision in the sense the 1991 team would have recognised. They were consequences of
+a smaller, dimmer machine with a weaker sound chip. That is the uncomfortable part. The 1991 game was shaped by
+its machine and so was the 2002 one, but only the first had its designers in the room deciding what to make of
+it.
+
 One reviewer that year said something about the original that is worth keeping for later. "Unlike its sequels, which are built in a way that the experience lasts 30-40 hours, Zelda: Link to the Past is constructed in a manner that is almost pure game." (E13)
 
 ---
@@ -385,6 +450,12 @@ memory. Twenty-one years later a team used his map to build it.
 
 [SBS: the dash through grass. SNES, then 3DS. Frame counters: 60 and 60.]
 
+Stop on what just happened, because it turns the usual account of this game upside down. For twenty years
+critics had praised A Link to the Past for its structure. The team that went back to it threw the structure out
+without much argument. What they defended, against their own producer's first reaction, was something no review
+in 1992 thought to mention: how fast it runs and how it feels to dash through grass. Asked what the game was,
+the people who had to rebuild it answered with a frame rate.
+
 The combat from chapter 3 comes back almost intact, and what changed around it is telling.
 
 The team wanted sixty frames a second. Aonuma's first reaction: "Huh? But 30 frames per second is plenty for The Legend of Zelda!" (B25) The design leader, Koji Takahashi: "With so many frames per second, the movement is smooth when Link swings his sword, and when you beat an enemy, it's very refined." (B26)
@@ -409,6 +480,14 @@ Now set that against Miyamoto in 1991. "At first, when we hardly put in any hint
 fun, and took the hints out. Another remembered being angry, and took the anger out. Both are describing the same
 game.
 
+They are not contradicting each other, though, and the difference is worth having. Ask of any frustration: when
+I fail, do I learn something? Lost in the Dark World with no hint, every wrong turn tells you a little more
+about the map. That is the struggle the testers remembered as fun. Knocked off the tower by a boss you already
+understand, you learn nothing on the climb back. You knew what to do. The game is only making you do it again.
+Miyamoto was defending the first kind and Aonuma was removing the second. The trouble starts when a later
+designer cannot tell them apart and removes both, and Mark Brown's review, a little further on, suggests the
+2013 game did some of that as well.
+
 ### What 2013 gained and lost
 
 [3DS: Lorule. SBS with the SNES Dark World at the same coordinates.]
@@ -421,16 +500,33 @@ a dungeon with rented gear: "there's just something a little deflating about a h
 [Quote card: Mark Brown, Pocket Gamer, November 2013.]
 
 The sharpest version at the time came from a reviewer at Pocket Gamer named Mark Brown, who later made the
-Boss Keys series analysing every Zelda dungeon. "By letting you play the last seven dungeons in any order you desire, A Link Between Worlds doesn't have a difficulty curve as much as a difficulty plateau." (V6.1) On difficulty: "The game is, in general, very easy. I never died once." (V6.2) And his forecast: "A Link Between Worlds will be remembered for its radical sequence-breaking shift to the formula. But its unremarkable dungeons, overly familiar world, and straightforward design will make this more of a footnote in the Zelda saga." (V6.4)
+Boss Keys series analysing every Zelda dungeon. "By letting you play the last seven dungeons in any order you desire, A Link Between Worlds doesn't have a difficulty curve as much as a difficulty plateau." (V6.1) On difficulty: "The game is, in general, very easy. I never died once." (V6.2) And the forecast: "A Link Between Worlds will be remembered for its radical sequence-breaking shift to the formula. But its unremarkable dungeons, overly familiar world, and straightforward design will make this more of a footnote in the Zelda saga." (V6.4)
 
 The footnote did not happen. Inverse, nine years later: "In a way, this foreshadows the absolutely freedom provided by Breath of the Wild, but A Link Between Worlds layers in another brilliant system by having you rent items." (V6.7) When Brown came
-back to these dungeons in his own series, by Game Informer's summary of the video: "In his latest Boss Keys video, Youtubber Mark Brown breaks down how this change in formula made dungeons a bit simpler, since you didn't have to implement multiple times in your solutions. However, most of the dungeons had a few interesting ideas up their sleeves, which meant they were still fun to navigate." (V6.6) And RPGFan's
+back to these dungeons in the Boss Keys series, by Game Informer's summary of the video: "In his latest Boss Keys video, Youtubber Mark Brown breaks down how this change in formula made dungeons a bit simpler, since you didn't have to implement multiple times in your solutions. However, most of the dungeons had a few interesting ideas up their sleeves, which meant they were still fun to navigate." (V6.6) And RPGFan's
 retrospective, on the reused map: "However, the familiar world can sometimes make A Link Between Worlds feel more like a remake than a new game." (V6.10)
 
 [3DS: a dungeon chest opening to reveal rupees.]
 
-That last point deserves weight. An order is also a difficulty curve. And an item you found at the bottom of a
-dungeon is a different object from one you picked off a shelf, even if it does the same thing.
+[Diagram: the table from chapter 2 returns. The right-hand column fills in, row by row.]
+
+Now go down the table from chapter 2.
+
+Row one, keeping the story straight. Solved. Memory stopped being a problem long ago, and nobody in 2013 was
+confused by a villager.
+
+Row two, building on what you carry. Dropped. If a dungeon can be anyone's first, it can assume only the one
+item it is built around. That is the simplification Game Informer's summary describes, and it is not a failure
+of nerve. It follows from the rule.
+
+Row three, the curve. Dropped, and Brown named what replaced it: a plateau.
+
+Row four, the item as an event. Changed into something else. You do not come up out of the ground with the
+hookshot. You pick it off a shelf in your own house, and the dungeon chest that used to hold it holds money.
+
+One job done, two dropped, one swapped for a shop. That is not a verdict against the 2013 game. It bought the
+thing Miyamoto wanted in 1992, and it bought it honestly. But it shows that the old order was never just a
+restriction. It was doing three jobs nobody had assigned it, and when it went, nobody was assigned them.
 
 [SBS: Kakariko Village music, SNES and 3DS, waveforms.]
 
@@ -497,6 +593,14 @@ that climbs.
 
 [SNES: the opening rain once more. Native audio.]
 
+The opening raised three objections. A workaround can be just a compromise. That is true of the order's first
+job and false of its other three, which is why losing it cost something. The makers regretted some of it. They
+did: Miyamoto the structure, Tezuka the sword you cannot put down. But the people who rebuilt the game in 2013
+kept the parts no critic had praised and dropped the part every critic had, which suggests the makers and the
+critics were never admiring the same game. And the combat may simply be dated. Partly. Where it takes position
+out of your hands it is a fault and always was. Where it makes every fight a question of where to stand, it is
+the reason the hookshot feels like a gift.
+
 The honest conclusion is that the limits were of two kinds, and only one kind was a fault.
 
 Some were costs that bought nothing. The shout on every swing. A purse you cannot empty. Arrows that give away the
@@ -538,8 +642,8 @@ with the feeling is the question each of these games answers differently.
 - First measurements are in measured.md in this folder (SNES against GBA, opening ten minutes). The brightness and
   lightning figures in chapter 5 come from there. State on screen that they describe these two recordings, and
   check the GBA recording's brightness setting before recording the line.
-- The SNES recording carries a small logo in the bottom right corner of every frame. If it is not the owner's
-  own mark, that recording cannot be used in the film; ask.
+- The SNES recording carries a small logo in the bottom right corner of every frame. The owner says the recording
+  is theirs, from one of their playthrough channels, and to crop the logo out. Crop it in every shot.
 - Measure before asserting: episodes/zelda_measure.md lists the tests (the rain's sound, the frame rate of the
   dash, sword swings per ten minutes, the Tower of Hera boss) and the tool that runs them.
 - The Game Boy Advance chapter has no developer commentary; none was found. Its list of rule changes comes largely

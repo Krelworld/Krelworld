@@ -126,6 +126,15 @@ formula, was a way of making sure the villagers said the right lines.
 Critics canonised it anyway. IGN, reviewing a re-release in 2007: {E15} One reviewer in 2003 praised it for
 exactly the property its producer regretted: {E14}
 
+[Diagram: the Dark World dungeons with the item locks between them. Draw only the locks the sources name. CHECK
+against the footage before showing a count.]
+
+How fixed was it in practice? Less than its reputation, and the people who know are the ones who play it out of
+order for sport. The fan blogger TourianTourist, in 2013: {V4.10} A 2026 guide by a writer who goes by Mythras,
+drawing on the speedrunning community, gives a slightly different account: {V4.11} The two do not match in every
+detail, and the film should test them. But they agree on the shape. A few hard locks, and slack everywhere else.
+The line was drawn tighter in players' memories than in the cartridge.
+
 Miyamoto, in 1991, already had a doubt about where it had ended up. {B4}
 
 ### Getting stuck
@@ -139,6 +148,9 @@ One more design decision belongs here, because the rest of this film is about wh
 
 They tested it with hints, and it was boring. They took the hints back out. Being stuck was not a defect that
 slipped through. It was measured, and chosen.
+
+Not everyone has thanked them. A retro-game blogger who writes as A Black Falcon published a long essay in 2017
+arguing that the game is overrated. Sixth on his list: {V4.5}
 
 ---
 
@@ -172,11 +184,26 @@ later a different team will refuse to give it up.
 [SNES: Link walks into an enemy and loses half a heart. Then a soldier's sword blocks Link's swing. Then an arrow
 bounces off the shield with no button pressed. Label each. CHECK each in footage.]
 
-Now the limits. These next points are not from the developers; they are a designer's close observations of the
-game, published at Game Developer, and what the footage shows. Enemies hurt you by touching you. Your reach is
-about one square. Whatever you strike is knocked back, which is how you buy room. A soldier's held-out sword will
-stop a swing made head-on. And your shield is passive: it blocks some projectiles if you happen to be facing them,
-with no button and no timing.
+Now the limits. These next points are not from the developers. They come from people who have taken the game
+apart, and from what the footage shows.
+
+The game designer Nathan Savant analysed the first fight in the game, room by room, for Game Developer's
+community pages in 2015. On the first soldier: {V4.6} On being hit: {V4.7~1} Knockback is how you buy room, and
+the first room is built to teach you its length.
+
+The blogger A Black Falcon, in that 2017 essay, on reach: {V4.1} And on defence: {V4.3}
+
+[Diagram: Link's square, with the spin attack's hit area drawn from the published values. CHECK the reading of
+the numbers against the source page before drawing. Then the same from footage: a spin that hits below and to the
+right at a distance where it misses above and to the left, if that can be shown.]
+
+Then there is the spin, the thing that was supposed to cover every direction. A reverse-engineer who goes by
+spannerisms has published the game's own numbers for it. {V4.9} It is a rectangle, the same rectangle whichever
+way you face, and by those figures it is not centred on Link.
+
+So: enemies hurt you by touching you. Your reach is short and, by that account, shorter up and down than side to side. CHECK in footage. A soldier's
+held-out sword will stop a swing made head-on. And your shield is passive: it blocks some projectiles if you
+happen to be facing them, with no button and no timing.
 
 Put that together. You have one attack with a short reach in four directions, a slow attack in all directions, and
 no way to defend except not being there. There is no block, no dodge, no lock-on. Every fight is therefore a
@@ -206,7 +233,8 @@ You fall a floor, climb back, and find that it has healed completely. Nothing ab
 understand. It is the short reach, the knockback and the contact damage, pointed at you. Keep this room in mind.
 The man who later became the series producer was stuck in it.
 
-In 1992 none of this read as a weakness. GamePro: {E4} By the standards of an overhead game it was fluent. The
+In 1992 none of this read as a weakness. GamePro: {E4} By the standards of an overhead game it was fluent. And
+there is a case that thin combat was the right amount. Matthew Byrd, Den of Geek, 2022: {V4.14} The
 limits show only from the far side of what came next: a third dimension, and a button that locks on.
 
 ---
@@ -254,9 +282,16 @@ the early 1990s: {C10} That plan turned into Link's Awakening instead.
 
 The first change is the frame. The Super Nintendo picture is 256 pixels by 224. The Game Boy Advance screen is
 240 by 160, and the world was not shrunk to fit. In the game's own squares that is 150 where there were 224: you
-see two thirds of what you saw. IGN's reviewer thought this harmless: {E7} A later fan comparison says enemies
-can now fire from off screen. Those cannot both be right everywhere. CHECK: find a ranged enemy in both versions
-and show what the player can see.
+see two thirds of what you saw. IGN's reviewer thought this harmless: {E7} Nintendo World Report's, in 2003, went further: {V5.8}
+The guide writer Mythras, comparing the two versions in 2026, disagrees: {V5.1} Those cannot all be right. CHECK:
+find an archer in a long room in both versions and show what the player can see when the first arrow is loosed.
+
+[GBA: the file menu's brightness setting, if present. SBS: one screen on SNES, GBA default, GBA "Dark". MEASURED
+with zelda_measure.py. CHECK.]
+
+The colours changed too, by one account, and for a reason that had nothing to do with taste. The fan-edited
+Zelda Wiki: {V5.6} The first Game Boy Advance had no light behind its screen. If that is right, the port is
+brighter because the machine was dimmer, and it can be measured.
 
 [SBS: ten sword swings, SNES then GBA. Native audio. No narration.]
 
@@ -264,8 +299,8 @@ The second change is the one everybody heard. Link has a voice, borrowed from th
 swing. IGN: {E8} Nintendo World Report, before release: {E10} Eurogamer: {E11}
 
 Think about the last chapter. This is a game in which you swing the sword more often than you do anything else,
-because the sword is your only verb. A sound that is fine once a minute in three dimensions arrives here several
-times a second.
+because the sword is your only verb. Mythras: {V5.2~2} COUNT: sword swings in ten minutes of ordinary play, on
+screen.
 
 [SBS: the opening rain, SNES and GBA, native audio, eyes closed for five seconds.]
 
@@ -277,7 +312,8 @@ and show it. If it does not, cut this paragraph and say the report was wrong.
 
 What the port added is mostly kindness and extras. By a fan-compiled list that should be checked against the
 footage: a file can resume where it was saved, even inside a dungeon; dungeon names appear on entry; a few
-exploits were closed. There is a new sword technique earned through a riddle quest, and a new dungeon, the Palace
+exploits were closed. One is named: a block puzzle in the Ice Palace was rearranged, which one guide says was to
+stop players fetching a late item early and a fan wiki says made it slightly easier. CHECK what was moved. There is a new sword technique earned through a riddle quest, and a new dungeon, the Palace
 of the Four Sword, for players who finish both games on the cartridge. CHECK each.
 
 Two reviewers looking at the same cartridge. IGN: {E6} Eurogamer: {E12} Both are describing a port that changed
@@ -365,6 +401,15 @@ The reviews divide along exactly that line. IGN: {E16} And: {E19} Nintendo World
 
 Against that, Eurogamer: {E21} {E22} On the look: {E23} IGN, in an otherwise glowing review: {E17} On walking into
 a dungeon with rented gear: {E24} And the one six out of ten, from CGMagazine, makes the structural case. {E25}
+
+[Quote card: Mark Brown, Pocket Gamer, November 2013.]
+
+The sharpest version at the time came from a reviewer at Pocket Gamer named Mark Brown, who later made the
+Boss Keys series analysing every Zelda dungeon. {V6.1} On difficulty: {V6.2~2} And his forecast: {V6.4}
+
+The footnote did not happen. Inverse, nine years later: {V6.7} When Brown came
+back to these dungeons in his own series, by Game Informer's summary of the video: {V6.6} And RPGFan's
+retrospective, on the reused map: {V6.10}
 
 [3DS: a dungeon chest opening to reveal rupees.]
 
@@ -468,6 +513,12 @@ with the feeling is the question each of these games answers differently.
 - Items marked "paraphrase" come from Japanese-language Famitsu interviews. The English wording here is a
   paraphrase by the researcher, not a published translation. Do not put it on screen in quotation marks, and have
   a Japanese reader check it before recording.
+- Outside voices (codes beginning V) come from research/zelda-voices.md. Put name, outlet and year on every
+  card. Pseudonymous bloggers, guide writers and wiki editors are named as such. No video essay was watched:
+  Boss Keys appears only through a magazine's summary. To quote it, someone must watch it and take the words and
+  the timestamp.
+- The spin attack's hit area and the dungeon-order counts are other people's findings. Check each against the
+  footage, and draw nothing the footage contradicts.
 - Measure before asserting: episodes/zelda_measure.md lists the tests (the rain's sound, the frame rate of the
   dash, sword swings per ten minutes, the Tower of Hera boss) and the tool that runs them.
 - The Game Boy Advance chapter has no developer commentary; none was found. Its list of rule changes comes largely

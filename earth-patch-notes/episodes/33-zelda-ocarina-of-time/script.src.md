@@ -186,6 +186,14 @@ apologising for it, on and off, ever since.
 
 The character designer Yoshiki Haruhana, looking back: {C8}
 
+[N64: Hyrule Field, a long run across it with nothing happening. Do not cut.]
+
+Outside the building the list got longer, and the complaint that stuck is about emptiness. In 2014 the animator
+Arin Hanson posted a video essay, Sequelitis, comparing this game with A Link to the Past. Its description asks:
+{V3.1} The video itself was not consulted for this film, so its arguments are not quoted here. The complaint about
+the field has been made in print. Moses Vandenberg, in a twentieth-anniversary retrospective on Game Developer's
+community pages: {V3.5} Hold on to that. The 2026 team will have something to say about it.
+
 So by 1999 we have a list. An atmosphere built out of fog, shadow and limited sight. A set of inventions. A hint
 system its own producer wanted to remove. Sword fighting he was not satisfied with. A low frame rate, a painted
 town, a menu you open two hundred times. The question for anyone remaking it is which of those belong together.
@@ -255,11 +263,36 @@ helps: {C19} Nobody in five volumes of interviews says the game got brighter, or
 
 Players said it almost at once, and have gone on saying it.
 
-[VOICES: two or three exact quotations from essayists, critics and fans, from research/zelda-voices.md, chosen for
-specific claims about specific rooms. Then the counter-view, that the 3DS version is the better-looking one.]
+[Quote cards in sequence. Each card names the writer, the outlet and the year.]
 
-GamesRadar noticed one change before release: {E16} Eurogamer's review, which gave the game ten out of ten,
-mentioned another in brackets: {E4}
+Steven Richtmyer, Screen Rant, 2020: {V1.2} Note the word infamous. By 2020 this was an old complaint. Renan
+Fontes at TheGamer, a year earlier, was exact about where: {V1.3} Kyle Moffat, replaying the 3DS version for
+Gaming Respawn in 2021: {V1.7~2}
+
+[A web page, shown as a page: the texture pack's own description.]
+
+The best evidence that players meant it is that one of them did something about it. Henriko Magnifico makes a
+high-resolution texture pack for the 3DS version. His own description of what it changes: {V1.8} That is a mod
+whose stated purpose is to put the darkness back. And the people who rebuild the old game treat the two looks as
+different things. Reonu, a modder remaking the original's painted backgrounds in three dimensions for the
+Nintendo 64, as quoted by Nintendo Wire in 2026: {V1.15}
+
+Now the other side, because it is often the same people. Moffat again, same article: {V9.1~2} Richtmyer, same
+article: {V9.4} And at the time, less fog was reported as a plain improvement. GamesRadar, comparing screenshots
+before release: {E16} Eurogamer's review, which gave the game ten out of ten, mentioned a change in brackets: {E4}
+
+[Nintendo Life's paired screenshots are theirs. Do not show them. Recreate the comparison from the owner's
+footage: Lake Hylia at sunrise, N64 and 3DS.]
+
+One editor did show his working. Gavin Lane of Nintendo Life, in 2021, set screenshots of Lake Hylia side by
+side and wrote under them: {V1.17} His argument: {V1.14}
+
+[SBS: the floor of the central room, Bottom of the Well. N64 left, 3DS right. Hold. CHECK.]
+
+And here is the trouble with taking anyone's word. Take one floor: the central room at the Bottom of the Well.
+The fan-edited Zelda Wiki, on the 3DS version: {V1.11} Still there, then. The modder says his pack restores it.
+Gone, then. And an essayist we will meet in 2026 writes that later versions took the stains away. Three careful
+sources, and they do not agree on what is on the floor of one room.
 
 So this film does not take anyone's word for it, in either direction. These are the same rooms, from the same
 positions, in all three versions, with the picture measured.
@@ -349,7 +382,29 @@ then the limit. {C54}
 
 Critics split exactly here. The Guardian: {E6} Slant: {E7} Eurogamer, on the room from the last chapter: {E10}
 And against that, reports of Digital Foundry's analysis say the remake brings back a creepiness the 3DS version
-did not have. The film should show the three versions of the same rooms and let the viewer judge. CHECK.
+did not have.
+
+[Quote cards. Name, outlet, date on each.]
+
+The longer pieces written after launch are more useful than the scores. Chris Person at Aftermath had just
+replayed the Nintendo 64 game. His summary: {V2.1} On the look: {V2.8} Josh Cotts, an editor at Game Rant, had
+predicted before release that the frightening places would be worse in a modern engine. After playing: {V2.10}
+The essayist Lawrence Lichfield, who writes as Scanlines: {V2.16} He makes a specific claim about one room.
+{V2.17} CHECK that against the footage: the hands, and the bones.
+
+[A forum page, shown as a page, with the poster's handle. Label: forum post.]
+
+Fan reaction ran in two directions at once, which is worth showing. When the first trailer appeared, some
+complained that the new version was too foggy and too grey. One poster on the ResetEra forum, defending it:
+{V1.16} Another, on the rain: {V2.26} And a newsletter writer, Nick Fire, on the first dungeon: {V2.24} Too much
+fog, and too much light, said of the same game in the same week.
+
+Person, who is not uncritical, gives the remake its due: {V9.6}
+
+[MEASURED: the same rows as chapter 4, third column. Narrate only what the numbers show.]
+
+So the same test applies. The rooms from chapter 4, now with the third version beside them, and the numbers
+underneath.
 
 ### The hands
 
@@ -360,6 +415,9 @@ The controls are where the remake breaks most plainly with 1998. Miyamoto's Mond
 
 In 1998 the game deciding for you was a kindness. In 2026 it reads as the game refusing you. Nothing about the
 mechanic changed. The players did.
+
+Not all of them. The critic James Stephanie Sterling, in a written review that is broadly in favour: {V2.12}
+The last clause is the point. The ledges were built for a jump the player did not make.
 
 [Switch 2: free camera orbiting Link in Hyrule Field. Then N64: camera snapping behind on Z.]
 
@@ -376,6 +434,10 @@ adventure has it. Then they played it. Aonuma:
 {C45}
 
 And so: {C26}
+
+Not everybody thinks the field deserved it. Thomas Mahler, who directed Ori and the Blind Forest, criticised the
+remake within days of release. His own words were not obtained; in Power Up Gaming's report, {V2.29} That is
+Vandenberg's complaint from chapter 3, twenty-eight years on, from a working designer.
 
 A team with every modern convenience available added one, watched what it removed, and took it out. The field
 that its own designer called terribly uninteresting, the one filled in hole by hole, turns out to be load-bearing. The remake also keeps the
@@ -394,6 +456,10 @@ temple has boots on one button, and some of its solid walls are now grilles you 
 And hints. Fujibayashi: {C33} The remake is designed so you never need one. Which brings back Miyamoto's
 complaint from 2011. IGN's review: {E17} {E12} Nintendo Life: {E13} NPR: {E14}
 
+[Switch 2: a Floormaster's warning light, then the grab. SBS with the N64 room: shadow only. CHECK.]
+
+Sometimes the hint is built into the monster. Person, on the hands that drop from the ceiling: {V2.5}
+
 ### The music
 
 [SBS: Hyrule Field at nightfall in all three. Let the music stop and the birds start. No narration for six
@@ -407,6 +473,11 @@ learned by taking it apart. {C50} And Fujibayashi compares it with the games he 
 
 In the open-world games the music stays out of the way. In this one it is a narrator. The remake kept the
 narrator.
+
+[Switch 2: a voiced cut scene, then the same characters in ordinary play, silent with text.]
+
+It also added a second one. Some cut scenes are now voiced; ordinary conversation is not. Gavin Lane, in Nintendo
+Life's review: {V2.22} Sterling goes further: {V2.13} And one thing was left out altogether. Nintendo Life: {V2.21}
 
 ---
 
@@ -440,6 +511,13 @@ Nintendo broadcast, Aonuma put it plainly. {H3} By 2016 he was describing the al
 There is a last detail worth having. The seamless world that replaced this structure was not a reaction against
 Ocarina of Time. Aonuma says he wanted it while making Ocarina of Time. {H9}
 
+[Diagram: the adult temples, with the orders that work drawn as paths. Build from the owner's footage and the
+fan's count; CHECK the count before showing a number.]
+
+One correction to the usual story. The order was never as fixed as its reputation. A long-running fan blogger,
+TourianTourist, went through the games one by one in 2013: {V3.7} What was fixed was the pattern inside each
+temple, not always the sequence between them.
+
 So the list of what has dated is short and specific. The fixed order of dungeons. One item, one lock. The
 companion who interrupts. The menu as a place you visit. The game jumping for you. The frame rate. Every one of
 them has been addressed, either by the series moving on or by one of these two remakes.
@@ -459,8 +537,8 @@ put them.
 
 In 2011 the line was drawn by people who had made the original and by a studio in awe of it. They fixed what was
 plainly an accident: the boots, the frame rate, the blurry town. They kept the slowdown in the last fight because
-somebody in the room understood why it worked. And they brightened the dark corners without, as far as the record
-shows, anyone discussing it as a loss.
+somebody in the room understood why it worked. And the dark corners changed, by how much the measurements say, without, as
+far as the record shows, anyone on the team discussing it as a loss.
 
 In 2026 the line was drawn by people who had spent a decade building the games that replaced this one. They
 changed far more: the camera, the jump, the whole picture. But they are also the first to talk about darkness as
@@ -477,7 +555,8 @@ They were something in the way of experiencing it.
 
 The losses are all of another kind. They are places where the original did not show you something, or did not
 tell you something, and left you to supply it. Fog where a wall should be. A fight in the dark. A field with
-nothing in it. A room with no hint. Taguchi again: {C32}
+nothing in it. A room with no hint. Taguchi again: {C32} A critic said the same thing from the other side of the
+screen. Cotts, at Game Rant: {V2.11}
 
 Those gaps were partly forced. The machine could not draw the wall; the cartridge could not hold the hint. But
 Miyanaga tuned that fog by hand until it felt like morning, and Miyamoto said he wanted dread before he wanted
@@ -513,5 +592,14 @@ Kawagoe, who directed its cut scenes, described what that was like: {C6}
   say "as reported".
 - The 60 frames per second figure and "restores creepiness" are Digital Foundry's findings as summarised by other
   sites; the video itself was not consulted.
+- Outside voices (codes beginning V) come from research/zelda-voices.md. Put name, outlet and year on every
+  card. Forum posters and wiki editors are evidence that a view is common, not authorities; label them "forum
+  post" or "fan wiki". No video essay was watched: if the owner wants Sequelitis, Nerrel, Matthewmatosis or Boss
+  Keys quoted, someone must watch the video and take the words and the timestamp from it.
+- Thomas Mahler's words are not quoted; only a reporter's sentence about them is. Keep it that way unless his
+  original post is found.
+- Ganon's blood: one source says its colour already changed in a later Nintendo 64 cartridge. Note which
+  cartridge revision or re-release the owner's N64 recording comes from before comparing blood or stains.
+- Do not show other sites' comparison screenshots. Recreate each comparison from the owner's footage.
 - Confirm which Switch 2 version the owner recorded: the 2026 remake, not the emulated N64 game in the Nintendo
   Classics app. Both exist on the console.

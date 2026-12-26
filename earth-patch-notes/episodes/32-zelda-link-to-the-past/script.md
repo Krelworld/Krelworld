@@ -126,6 +126,15 @@ formula, was a way of making sure the villagers said the right lines.
 Critics canonised it anyway. IGN, reviewing a re-release in 2007: "The Legend of Zelda: A Link to the Past is the only Zelda game ever made. It firmly established a formula of adventure game design that balanced out overworld exploration, item acquisition and storyline progression, a formula still followed today." (E15) One reviewer in 2003 praised it for
 exactly the property its producer regretted: "A flawless masterpiece, Link to the Past drastically improved upon its predecessors by introducing a more linear framework for the player to explore (rather than the vast open-endedness of the two previous games)" (E14)
 
+[Diagram: the Dark World dungeons with the item locks between them. Draw only the locks the sources name. CHECK
+against the footage before showing a count.]
+
+How fixed was it in practice? Less than its reputation, and the people who know are the ones who play it out of
+order for sport. The fan blogger TourianTourist, in 2013: "A Link to the Past is somewhat more linear, but the restrictions here are very simple. You need the Hammer from the Dark Palace to get to any other part of the Dark World. And you need the Titan's Mitts to enter Ice Palace, Misery Mire and Turtle Rock. Turtle Rock additionally needs the Fire Rod and the Cane of Somaria. That's it, which results in 66 different orders" (V4.10) A 2026 guide by a writer who goes by Mythras,
+drawing on the speedrunning community, gives a slightly different account: "Partly. Palace of Darkness and Swamp Palace are locked to the front, and Turtle Rock is locked to the back because it needs both the Quake Medallion and the Cane of Somaria from Misery Mire. Skull Woods, Thieves Town, Ice Palace, and Misery Mire have real flexibility, though Thieves Town should come before Ice Palace since the Titan Mitt opens the Ice Palace portal." (V4.11) The two do not match in every
+detail, and the film should test them. But they agree on the shape. A few hard locks, and slack everywhere else.
+The line was drawn tighter in players' memories than in the cartridge.
+
 Miyamoto, in 1991, already had a doubt about where it had ended up. "But maximum priority was put on the adventure. A puzzle game is an adventure everyone can understand. The game eventually became more and more puzzle-oriented, to the extent that there were times when I wondered if it wasn’t an adventure at all anymore." (B4)
 
 ### Getting stuck
@@ -139,6 +148,9 @@ One more design decision belongs here, because the rest of this film is about wh
 
 They tested it with hints, and it was boring. They took the hints back out. Being stuck was not a defect that
 slipped through. It was measured, and chosen.
+
+Not everyone has thanked them. A retro-game blogger who writes as A Black Falcon published a long essay in 2017
+arguing that the game is overrated. Sixth on his list: "6) Required Hidden Items: LttP has a lot of required items hidden in random corners of the world with minimal or no hints about where they are." (V4.5)
 
 ---
 
@@ -172,11 +184,26 @@ later a different team will refuse to give it up.
 [SNES: Link walks into an enemy and loses half a heart. Then a soldier's sword blocks Link's swing. Then an arrow
 bounces off the shield with no button pressed. Label each. CHECK each in footage.]
 
-Now the limits. These next points are not from the developers; they are a designer's close observations of the
-game, published at Game Developer, and what the footage shows. Enemies hurt you by touching you. Your reach is
-about one square. Whatever you strike is knocked back, which is how you buy room. A soldier's held-out sword will
-stop a swing made head-on. And your shield is passive: it blocks some projectiles if you happen to be facing them,
-with no button and no timing.
+Now the limits. These next points are not from the developers. They come from people who have taken the game
+apart, and from what the footage shows.
+
+The game designer Nathan Savant analysed the first fight in the game, room by room, for Game Developer's
+community pages in 2015. On the first soldier: "This sword also doubles as a passive shield, in that if you attempt to attack the Knight from head-on your attack will often collide with the sword in its hand." (V4.6) On being hit: "Upon being attacked, entities in LttP are knocked back, away from the attack." (V4.7) Knockback is how you buy room, and
+the first room is built to teach you its length.
+
+The blogger A Black Falcon, in that 2017 essay, on reach: "First, your sword’s range is limited, and your range varies depending on which way you are facing. You have good range to the left or right of the screen, but up and down range is a bit less. And worse, your diagonal range is very limited." (V4.1) And on defence: "And second, like in the first game for the NES, while you have a shield, it is nearly useless. In this game, unlike almost any newer newer Zelda game, the shield is only for blocking projectile attacks such as arrows and has no function outside of that." (V4.3)
+
+[Diagram: Link's square, with the spin attack's hit area drawn from the published values. CHECK the reading of
+the numbers against the source page before drawing. Then the same from footage: a spin that hits below and to the
+right at a distance where it misses above and to the left, if that can be shown.]
+
+Then there is the spin, the thing that was supposed to cover every direction. A reverse-engineer who goes by
+spannerisms has published the game's own numbers for it. "Link's direction is completely irrelevant for the spin hitbox. This hitbox will always be 14 pixels up, 10 pixels left, and extend 44 pixels right and 45 pixels down." (V4.9) It is a rectangle, the same rectangle whichever
+way you face, and by those figures it is not centred on Link.
+
+So: enemies hurt you by touching you. Your reach is short and, by that account, shorter up and down than side to side. CHECK in footage. A soldier's
+held-out sword will stop a swing made head-on. And your shield is passive: it blocks some projectiles if you
+happen to be facing them, with no button and no timing.
 
 Put that together. You have one attack with a short reach in four directions, a slow attack in all directions, and
 no way to defend except not being there. There is no block, no dodge, no lock-on. Every fight is therefore a
@@ -206,7 +233,8 @@ You fall a floor, climb back, and find that it has healed completely. Nothing ab
 understand. It is the short reach, the knockback and the contact damage, pointed at you. Keep this room in mind.
 The man who later became the series producer was stuck in it.
 
-In 1992 none of this read as a weakness. GamePro: "However, this Link’s nimbler on his feet, deadlier with his sword, and more skilled in the spell-casting arts." (E4) By the standards of an overhead game it was fluent. The
+In 1992 none of this read as a weakness. GamePro: "However, this Link’s nimbler on his feet, deadlier with his sword, and more skilled in the spell-casting arts." (E4) By the standards of an overhead game it was fluent. And
+there is a case that thin combat was the right amount. Matthew Byrd, Den of Geek, 2022: "With A Link to the Past, the Zelda team finally realized the best way to incorporate puzzles and combat was to not only find a balance between the two concepts but to blend the best parts of those ideas together whenever possible." (V4.14) The
 limits show only from the far side of what came next: a third dimension, and a button that locks on.
 
 ---
@@ -254,9 +282,16 @@ the early 1990s: "But at the time, we still had the idea of simply transplanting
 
 The first change is the frame. The Super Nintendo picture is 256 pixels by 224. The Game Boy Advance screen is
 240 by 160, and the world was not shrunk to fit. In the game's own squares that is 150 where there were 224: you
-see two thirds of what you saw. IGN's reviewer thought this harmless: "And, of course, the screen resolution means that the GBA has to scroll a bit more than the Super NES version did, but the original SNES game didn't require any real long-distance action, so this "cropping" does not hinder gameplay at all." (E7) A later fan comparison says enemies
-can now fire from off screen. Those cannot both be right everywhere. CHECK: find a ranged enemy in both versions
-and show what the player can see.
+see two thirds of what you saw. IGN's reviewer thought this harmless: "And, of course, the screen resolution means that the GBA has to scroll a bit more than the Super NES version did, but the original SNES game didn't require any real long-distance action, so this "cropping" does not hinder gameplay at all." (E7) Nintendo World Report's, in 2003, went further: "A picture-perfect port of the SNES game that actually looks better on the GBA." (V5.8)
+The guide writer Mythras, comparing the two versions in 2026, disagrees: "Nintendo did not squash the world to compensate. The camera is pulled in tighter and the view is cropped, so you are looking at less of every room than an SNES player is. In practice that means archers and Wizzrobes are already firing before they scroll on, and big rooms — Ice Palace, Ganon's Tower, anything with a long sightline — feel more claustrophobic than they were designed to." (V5.1) Those cannot all be right. CHECK:
+find an archer in a long room in both versions and show what the player can see when the first arrow is loosed.
+
+[GBA: the file menu's brightness setting, if present. SBS: one screen on SNES, GBA default, GBA "Dark". MEASURED
+with zelda_measure.py. CHECK.]
+
+The colours changed too, by one account, and for a reason that had nothing to do with taste. The fan-edited
+Zelda Wiki: "The game has a lighter color palette to compensate for the lack of backlight on the Game Boy Advance. However, the player can adjust the brightness on a file, and switching to "Dark" sets the colors closer to the original release." (V5.6) The first Game Boy Advance had no light behind its screen. If that is right, the port is
+brighter because the machine was dimmer, and it can be measured.
 
 [SBS: ten sword swings, SNES then GBA. Native audio. No narration.]
 
@@ -264,8 +299,8 @@ The second change is the one everybody heard. Link has a voice, borrowed from th
 swing. IGN: "it gets annoying when every slash of the sword results in an audible grunt from Link. Every single one." (E8) Nintendo World Report, before release: "While they may work in the 3D games, 2D Zeldas have a LOT more sword swinging, and “Ha-ha-ha-hyah-ha-ayah-ha-hai-heeyah” can get old REALLY fast." (E10) Eurogamer: "The worst is probably the audio update - faced with a slightly tinnier output, the developer has inexplicably made Link yelp every time he does something like swing his sword." (E11)
 
 Think about the last chapter. This is a game in which you swing the sword more often than you do anything else,
-because the sword is your only verb. A sound that is fine once a minute in three dimensions arrives here several
-times a second.
+because the sword is your only verb. Mythras: "He yells on every sword swing, grunts when he takes a hit, and screams on the way down a pit. Reception was, charitably, split." (V5.2) COUNT: sword swings in ten minutes of ordinary play, on
+screen.
 
 [SBS: the opening rain, SNES and GBA, native audio, eyes closed for five seconds.]
 
@@ -277,7 +312,8 @@ and show it. If it does not, cut this paragraph and say the report was wrong.
 
 What the port added is mostly kindness and extras. By a fan-compiled list that should be checked against the
 footage: a file can resume where it was saved, even inside a dungeon; dungeon names appear on entry; a few
-exploits were closed. There is a new sword technique earned through a riddle quest, and a new dungeon, the Palace
+exploits were closed. One is named: a block puzzle in the Ice Palace was rearranged, which one guide says was to
+stop players fetching a late item early and a fan wiki says made it slightly easier. CHECK what was moved. There is a new sword technique earned through a riddle quest, and a new dungeon, the Palace
 of the Four Sword, for players who finish both games on the cartridge. CHECK each.
 
 Two reviewers looking at the same cartridge. IGN: "The Game Boy Advance game is a 100% accurate port of the Super NES game, right down to the pixel." (E6) Eurogamer: "Unless you plan to go back and play the SNES version instead (which will always be fundamentally superior)" (E12) Both are describing a port that changed
@@ -365,6 +401,15 @@ The reviews divide along exactly that line. IGN: "It’s a small change that has
 
 Against that, Eurogamer: "The thrills of genuine discovery, however, are replaced with the quieter pleasures of re discovery." (E21) "Lorule feels a lot smaller than its Link to the Past equivalent, and less riddled with mysteries." (E22) On the look: "(It's a lot uglier, too, which is just bewildering, really: the 3D approach taken here is surprisingly naff, with murky, lumpy textures and only a few moments - ice looks pretty good - of even faint prettiness.)" (E23) IGN, in an otherwise glowing review: "and this Hyrule - rewarding as it is to explore - lacks the personality of other Zelda worlds." (E17) On walking into
 a dungeon with rented gear: "there's just something a little deflating about a hero waddling into battle after what amounts to a trip to Cash Converters." (E24) And the one six out of ten, from CGMagazine, makes the structural case. "You see, the reason Zelda is played in a linear fashion is the ramping difficulty. As you pass through each new dungeon, the stakes are higher, the bosses are harder, and you are better at the game. With A Link Between Worlds , the creators seem to have made each dungeon easier, in order for them to be played in any order." (E25)
+
+[Quote card: Mark Brown, Pocket Gamer, November 2013.]
+
+The sharpest version at the time came from a reviewer at Pocket Gamer named Mark Brown, who later made the
+Boss Keys series analysing every Zelda dungeon. "By letting you play the last seven dungeons in any order you desire, A Link Between Worlds doesn't have a difficulty curve as much as a difficulty plateau." (V6.1) On difficulty: "The game is, in general, very easy. I never died once." (V6.2) And his forecast: "A Link Between Worlds will be remembered for its radical sequence-breaking shift to the formula. But its unremarkable dungeons, overly familiar world, and straightforward design will make this more of a footnote in the Zelda saga." (V6.4)
+
+The footnote did not happen. Inverse, nine years later: "In a way, this foreshadows the absolutely freedom provided by Breath of the Wild, but A Link Between Worlds layers in another brilliant system by having you rent items." (V6.7) When Brown came
+back to these dungeons in his own series, by Game Informer's summary of the video: "In his latest Boss Keys video, Youtubber Mark Brown breaks down how this change in formula made dungeons a bit simpler, since you didn't have to implement multiple times in your solutions. However, most of the dungeons had a few interesting ideas up their sleeves, which meant they were still fun to navigate." (V6.6) And RPGFan's
+retrospective, on the reused map: "However, the familiar world can sometimes make A Link Between Worlds feel more like a remake than a new game." (V6.10)
 
 [3DS: a dungeon chest opening to reveal rupees.]
 
@@ -468,6 +513,12 @@ with the feeling is the question each of these games answers differently.
 - Items marked "paraphrase" come from Japanese-language Famitsu interviews. The English wording here is a
   paraphrase by the researcher, not a published translation. Do not put it on screen in quotation marks, and have
   a Japanese reader check it before recording.
+- Outside voices (codes beginning V) come from research/zelda-voices.md. Put name, outlet and year on every
+  card. Pseudonymous bloggers, guide writers and wiki editors are named as such. No video essay was watched:
+  Boss Keys appears only through a magazine's summary. To quote it, someone must watch it and take the words and
+  the timestamp.
+- The spin attack's hit area and the dungeon-order counts are other people's findings. Check each against the
+  footage, and draw nothing the footage contradicts.
 - Measure before asserting: episodes/zelda_measure.md lists the tests (the rain's sound, the frame rate of the
   dash, sword swings per ten minutes, the Tower of Hera boss) and the tool that runs them.
 - The Game Boy Advance chapter has no developer commentary; none was found. Its list of rule changes comes largely

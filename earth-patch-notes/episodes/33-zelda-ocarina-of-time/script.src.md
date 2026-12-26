@@ -361,10 +361,24 @@ Scenes: Gohma's room floor; the Bottom of the Well floor; the Dead Hand room; th
 Bongo's chamber; the Dark Link room; the final battle, in darkness and on a flash; and, as controls, Kokiri Forest
 in the morning and Hyrule Field at dusk, where nobody claims a loss.]
 
-[RESULT, to be written from the measurements. If the dark rooms measure brighter on 3DS and the control scenes do
-not, say that the change is specific to the frightening places. If everything measures brighter, say it is a
-general lift and may be the capture. If nothing measures differently, say so and report that the common claim did
-not survive a test. State how each recording was captured.]
+[MEASURED, first result: the final battle. Three panels with a brightness figure under each and a second figure
+for the top third of the picture. See measured.md in this folder.]
+
+Start with the scene everybody names, the last fight. Measured across the playable part of the battle, the
+Nintendo 64 picture sits at about 15 on a scale of 100. The 3DS picture sits at about 21. So the claim holds:
+it is brighter. But look at where. The ground Link stands on is the same in both, about 15. The difference is
+the top third of the screen. On the Nintendo 64 the horizon is as dark as the floor. On the 3DS it is a band
+of fire and sky more than twice as bright, and Ganon, who was a shape in the murk, now stands against it.
+
+So the critic who called it extremely bright overstated it, and the critics who said the fight lost something
+were pointing at a real thing. The 1998 arena has no bright part at all. You find the boss by the glint of his
+eyes and by the lightning. The 2011 arena gives you a backdrop to see him against. One caution belongs on
+screen: these recordings were not captured in the same way, and the Nintendo 64 file shows black as dark grey,
+which makes it look brighter than it was. The true gap is probably wider than these numbers.
+
+[RESULT for the remaining rooms, to be written from the measurements: the well, the Dead Hand room, the Shadow
+Temple, Gohma's room, the Dark Link room, and the two control scenes. If the control scenes are also brighter,
+say it is a general lift. If a room measures no different, say so. State how each recording was captured.]
 
 [N64, alone: the Dead Hand room. Native audio. Hold.]
 
@@ -653,9 +667,10 @@ fighting. But the same producer told the 2011 team that a game with nothing to g
 you, and the 2026 team removed their own fast travel. Their record is of people changing their minds in the
 direction of this argument.
 
-Can you see it when you measure? [RESULT from chapter 4 and chapter 6. If the numbers did not show it, say so
-here, plainly, and say that the case then rests on the design changes alone: the markings, the grilles, the
-jump, the spotlight on the Floormaster.]
+Can you see it when you measure? In the one scene measured so far, yes, and more precisely than the complaint
+had it. The last fight is brighter on the 3DS, and the whole of the difference is a horizon that lets you see
+what you are fighting. That is the second pile exactly: not a room made prettier, but a thing the game used to
+withhold, now shown. [Extend or correct from the remaining rooms. If they do not show it, say so here.]
 
 In 2011 the line was drawn by people who had made the original and by a studio in awe of it. They fixed what was
 plainly an accident: the boots, the frame rate, the blurry town. They kept the slowdown in the last fight because
@@ -718,6 +733,10 @@ Kawagoe, who directed its cut scenes, described what that was like: {C6}
 - Every 1998 and 1999 quotation is a fan translation (GlitterBerri or shmuplations). Say so on each card.
 - The 2011 and 2026 quotations are Nintendo's official English, except those marked Game Informer (via
   interpreter), Den Faminico Gamer (the outlet's own English) and GamesBeat (second-hand report of a broadcast).
+- First measurements are in measured.md in this folder (the final battle in all three versions). The N64
+  recording shows black as dark grey and is stretched wide; say on screen that the captures differ.
+- The 2026 remake measures about as bright as the 3DS version in that fight but evenly, with no lit horizon.
+  Use that in chapter 6 once the other rooms are measured.
 - Chapter 4, "What 2011 lost", is built on our own measurements of the owner's footage (see
   episodes/zelda_measure.md), with essayists, critics and fans supplying the claims to test. No developer has
   spoken about it. Write the RESULT paragraph only from the measured table.

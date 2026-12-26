@@ -304,9 +304,25 @@ screen.
 
 [SBS: the opening rain, SNES and GBA, native audio, eyes closed for five seconds.]
 
-And the opening. One previewer, on an unfinished build, reported this: {E9} No second source confirms it.
-CHECK: the owner's Game Boy Advance footage settles it. If music does play over the rain on the handheld, say so
-and show it. If it does not, cut this paragraph and say the report was wrong.
+And the opening. One previewer, on an unfinished build, reported this: {E9} So we tested it. In these two
+recordings the rain is alone in both versions while Zelda speaks, and music comes in at the same moment in both,
+when the lamp is lit. The finished game did not do what the preview described. (Measured; see measured.md. A
+person should listen to the Game Boy Advance stretch once before this line is recorded.)
+
+[MEASURED, SBS: Link's house while Zelda speaks. SNES left, GBA right. Brightness figure under each: 7 and 44.
+Then the storm outside, with a brightness trace running under each picture, so the lightning shows as spikes on
+the left and as plateaus on the right.]
+
+What did change in the opening is something no reviewer mentioned, and it is the first thing you see. On the
+Super Nintendo, the room is navy and nearly black: by our measurement, five sixths of the picture is close to
+black. On the handheld the same room is lilac, and brighter than the Super Nintendo's daytime interior. Outside,
+the storm is different too. On the Super Nintendo a lightning strike is a flicker, one frame and then four. On
+the handheld each strike holds for half a second, and they come in pairs. The first screen is lit for about four
+per cent of the storm. The second is lit for nearly a third of it.
+
+The reason is not mysterious. The first Game Boy Advance had no light behind its screen; a faithful night would
+have been unreadable on a bus. But the game this film opened with, the one made of rain and a lamp and very
+little else, is not quite the game on the handheld. Its night was turned up so that you could see it.
 
 [GBA: saving inside a dungeon and resuming there; the dungeon name on entry; the Palace of the Four Sword.]
 
@@ -519,6 +535,11 @@ with the feeling is the question each of these games answers differently.
   the timestamp.
 - The spin attack's hit area and the dungeon-order counts are other people's findings. Check each against the
   footage, and draw nothing the footage contradicts.
+- First measurements are in measured.md in this folder (SNES against GBA, opening ten minutes). The brightness and
+  lightning figures in chapter 5 come from there. State on screen that they describe these two recordings, and
+  check the GBA recording's brightness setting before recording the line.
+- The SNES recording carries a small logo in the bottom right corner of every frame. If it is not the owner's
+  own mark, that recording cannot be used in the film; ask.
 - Measure before asserting: episodes/zelda_measure.md lists the tests (the rain's sound, the frame rate of the
   dash, sword swings per ten minutes, the Tower of Hera boss) and the tool that runs them.
 - The Game Boy Advance chapter has no developer commentary; none was found. Its list of rule changes comes largely

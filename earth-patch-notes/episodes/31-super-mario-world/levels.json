@@ -1,0 +1,1173 @@
+[
+ {
+  "level": "Yoshi's House (level)",
+  "world": "Yoshi's Island",
+  "exits": [
+   [
+    "Yoshi's Island 1",
+    "normal"
+   ],
+   [
+    "Yoshi's Island 2",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 8090
+ },
+ {
+  "level": "Yoshi's Island 1",
+  "world": "Yoshi's Island",
+  "exits": [
+   [
+    "Yellow Switch Palace",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 9135
+ },
+ {
+  "level": "Yellow Switch Palace",
+  "world": "Yoshi's Island",
+  "exits": [],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 7253
+ },
+ {
+  "level": "Yoshi's Island 2",
+  "world": "Yoshi's Island",
+  "exits": [
+   [
+    "Yoshi's Island 3",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 11370
+ },
+ {
+  "level": "Yoshi's Island 3",
+  "world": "Yoshi's Island",
+  "exits": [
+   [
+    "Yoshi's Island 4",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 7921
+ },
+ {
+  "level": "Yoshi's Island 4",
+  "world": "Yoshi's Island",
+  "exits": [
+   [
+    "1 Iggy's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 7443
+ },
+ {
+  "level": "1 Iggy's Castle",
+  "world": "Yoshi's Island",
+  "exits": [
+   [
+    "Donut Plains 1",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 9177
+ },
+ {
+  "level": "Donut Plains 1",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Plains 2",
+    "normal"
+   ],
+   [
+    "Donut Secret 1",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green",
+   "yellow"
+  ],
+  "mentions_palace": [
+   "green"
+  ],
+  "n": 9345
+ },
+ {
+  "level": "Donut Secret 1",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Ghost House",
+    "normal"
+   ],
+   [
+    "Donut Secret House",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7953
+ },
+ {
+  "level": "Donut Secret House",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Secret 2",
+    "secret"
+   ],
+   [
+    "Star World 1",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 8348
+ },
+ {
+  "level": "Donut Plains 2",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Ghost House",
+    "normal"
+   ],
+   [
+    "Green Switch Palace",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [
+   "green"
+  ],
+  "n": 8982
+ },
+ {
+  "level": "Green Switch Palace",
+  "world": "Donut Plains",
+  "exits": [],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [
+   "green"
+  ],
+  "n": 7404
+ },
+ {
+  "level": "Donut Ghost House",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Plains 3",
+    "normal"
+   ],
+   [
+    "Top Secret Area",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7794
+ },
+ {
+  "level": "Top Secret Area",
+  "world": "Donut Plains",
+  "exits": [],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 5709
+ },
+ {
+  "level": "Donut Secret 2",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Plains 3",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6990
+ },
+ {
+  "level": "Donut Plains 3",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Donut Plains 4",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6561
+ },
+ {
+  "level": "Donut Plains 4",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "2 Morton's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6944
+ },
+ {
+  "level": "2 Morton's Castle",
+  "world": "Donut Plains",
+  "exits": [
+   [
+    "Vanilla Dome 1",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [],
+  "n": 8087
+ },
+ {
+  "level": "Vanilla Dome 1",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Dome 2",
+    "normal"
+   ],
+   [
+    "Vanilla Secret 1",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green",
+   "red",
+   "yellow"
+  ],
+  "mentions_palace": [
+   "green",
+   "red"
+  ],
+  "n": 8751
+ },
+ {
+  "level": "Vanilla Secret 1",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Secret 2",
+    "secret"
+   ],
+   [
+    "Star World 2",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "blue"
+  ],
+  "mentions_palace": [
+   "blue"
+  ],
+  "n": 6706
+ },
+ {
+  "level": "Vanilla Dome 2",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Ghost House",
+    "normal"
+   ],
+   [
+    "Red Switch Palace",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [
+   "red"
+  ],
+  "n": 8181
+ },
+ {
+  "level": "Red Switch Palace",
+  "world": "Vanilla Dome",
+  "exits": [],
+  "switch_blocks": [
+   "red"
+  ],
+  "mentions_palace": [
+   "red"
+  ],
+  "n": 7397
+ },
+ {
+  "level": "Vanilla Ghost House",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Dome 3",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7226
+ },
+ {
+  "level": "Vanilla Dome 3",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Dome 4",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7369
+ },
+ {
+  "level": "Vanilla Dome 4",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "3 Lemmy's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 8722
+ },
+ {
+  "level": "Vanilla Secret 2",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Secret 3",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [],
+  "n": 7154
+ },
+ {
+  "level": "Vanilla Secret 3",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Vanilla Fortress",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 5330
+ },
+ {
+  "level": "Vanilla Fortress",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Butter Bridge 1",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 5822
+ },
+ {
+  "level": "3 Lemmy's Castle",
+  "world": "Vanilla Dome",
+  "exits": [
+   [
+    "Cheese Bridge Area",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7246
+ },
+ {
+  "level": "Cheese Bridge Area",
+  "world": "Twin Bridges",
+  "exits": [
+   [
+    "Cookie Mountain",
+    "normal"
+   ],
+   [
+    "Soda Lake",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 8945
+ },
+ {
+  "level": "Soda Lake",
+  "world": "Twin Bridges",
+  "exits": [
+   [
+    "Star World 3",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7669
+ },
+ {
+  "level": "Cookie Mountain",
+  "world": "Twin Bridges",
+  "exits": [
+   [
+    "4 Ludwig's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [
+   "green",
+   "red"
+  ],
+  "n": 9284
+ },
+ {
+  "level": "Butter Bridge 1",
+  "world": "Twin Bridges",
+  "exits": [
+   [
+    "Butter Bridge 2",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "red"
+  ],
+  "mentions_palace": [
+   "red"
+  ],
+  "n": 6393
+ },
+ {
+  "level": "Butter Bridge 2",
+  "world": "Twin Bridges",
+  "exits": [
+   [
+    "4 Ludwig's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [],
+  "n": 6998
+ },
+ {
+  "level": "4 Ludwig's Castle",
+  "world": "Twin Bridges",
+  "exits": [
+   [
+    "Forest of Illusion 1",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7378
+ },
+ {
+  "level": "Forest of Illusion 1",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Forest of Illusion 2",
+    "normal"
+   ],
+   [
+    "Forest Ghost House",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7841
+ },
+ {
+  "level": "Forest of Illusion 2",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Forest of Illusion 3",
+    "normal"
+   ],
+   [
+    "Blue Switch Palace",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green",
+   "yellow"
+  ],
+  "mentions_palace": [
+   "blue"
+  ],
+  "n": 8893
+ },
+ {
+  "level": "Blue Switch Palace",
+  "world": "Forest of Illusion",
+  "exits": [],
+  "switch_blocks": [
+   "blue"
+  ],
+  "mentions_palace": [
+   "blue"
+  ],
+  "n": 6471
+ },
+ {
+  "level": "Forest of Illusion 3",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Forest Ghost House",
+    "normal"
+   ],
+   [
+    "5 Roy's Castle",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 9383
+ },
+ {
+  "level": "Forest Ghost House",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Forest of Illusion 4",
+    "normal"
+   ],
+   [
+    "Forest of Illusion 1",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6539
+ },
+ {
+  "level": "Forest of Illusion 4",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Forest of Illusion 2",
+    "normal"
+   ],
+   [
+    "Forest Secret Area",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7830
+ },
+ {
+  "level": "Forest Secret Area",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Forest Fortress",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6533
+ },
+ {
+  "level": "Forest Fortress",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Star World 4",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "red"
+  ],
+  "mentions_palace": [],
+  "n": 7277
+ },
+ {
+  "level": "5 Roy's Castle",
+  "world": "Forest of Illusion",
+  "exits": [
+   [
+    "Chocolate Island 1",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [
+   "green"
+  ],
+  "n": 8881
+ },
+ {
+  "level": "Chocolate Island 1",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Choco-Ghost House",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "blue",
+   "red",
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 10346
+ },
+ {
+  "level": "Choco-Ghost House",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Chocolate Island 2",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6063
+ },
+ {
+  "level": "Chocolate Island 2",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Chocolate Island 3",
+    "normal"
+   ],
+   [
+    "Chocolate Secret",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "blue"
+  ],
+  "mentions_palace": [],
+  "n": 12008
+ },
+ {
+  "level": "Chocolate Secret",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "6 Wendy's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7296
+ },
+ {
+  "level": "Chocolate Island 3",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Chocolate Fortress",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [],
+  "n": 6595
+ },
+ {
+  "level": "Chocolate Fortress",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Chocolate Island 4",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green"
+  ],
+  "mentions_palace": [],
+  "n": 5601
+ },
+ {
+  "level": "Chocolate Island 4",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Chocolate Island 5",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "blue",
+   "red",
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 8606
+ },
+ {
+  "level": "Chocolate Island 5",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "6 Wendy's Castle",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [
+   "yellow"
+  ],
+  "n": 8433
+ },
+ {
+  "level": "6 Wendy's Castle",
+  "world": "Chocolate Island",
+  "exits": [
+   [
+    "Sunken Ghost Ship",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green",
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 7418
+ },
+ {
+  "level": "Sunken Ghost Ship",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Valley of Bowser 1",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 11657
+ },
+ {
+  "level": "Valley of Bowser 1",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Valley of Bowser 2",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "blue",
+   "green",
+   "red",
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 7156
+ },
+ {
+  "level": "Valley of Bowser 2",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Valley Ghost House",
+    "normal"
+   ],
+   [
+    "Valley Fortress",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6967
+ },
+ {
+  "level": "Valley Fortress",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Back Door",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "green",
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 5955
+ },
+ {
+  "level": "Valley Ghost House",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Valley of Bowser 3",
+    "normal"
+   ],
+   [
+    "7 Larry's Castle",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6426
+ },
+ {
+  "level": "Valley of Bowser 3",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Valley of Bowser 4",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [
+   "red"
+  ],
+  "n": 7578
+ },
+ {
+  "level": "Valley of Bowser 4",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "7 Larry's Castle",
+    "normal"
+   ],
+   [
+    "Front Door",
+    "secret"
+   ],
+   [
+    "Star World 5",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "blue"
+  ],
+  "mentions_palace": [],
+  "n": 6497
+ },
+ {
+  "level": "7 Larry's Castle",
+  "world": "Valley of Bowser",
+  "exits": [
+   [
+    "Front Door",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [
+   "red"
+  ],
+  "mentions_palace": [],
+  "n": 7817
+ },
+ {
+  "level": "Front Door",
+  "world": "Valley of Bowser",
+  "exits": [],
+  "switch_blocks": [
+   "yellow"
+  ],
+  "mentions_palace": [],
+  "n": 10354
+ },
+ {
+  "level": "Back Door",
+  "world": "Valley of Bowser",
+  "exits": [],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 5735
+ },
+ {
+  "level": "Star World 1",
+  "world": "Star World",
+  "exits": [
+   [
+    "Star World 2",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 8229
+ },
+ {
+  "level": "Star World 2",
+  "world": "Star World",
+  "exits": [
+   [
+    "Star World 3",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6433
+ },
+ {
+  "level": "Star World 3",
+  "world": "Star World",
+  "exits": [
+   [
+    "Star World 4",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6663
+ },
+ {
+  "level": "Star World 4",
+  "world": "Star World",
+  "exits": [
+   [
+    "Front Door",
+    "secret"
+   ],
+   [
+    "Star World 5",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "green",
+   "red"
+  ],
+  "mentions_palace": [
+   "green",
+   "red"
+  ],
+  "n": 6906
+ },
+ {
+  "level": "Star World 5",
+  "world": "Star World",
+  "exits": [
+   [
+    "Star World 1",
+    "normal"
+   ],
+   [
+    "Gnarly",
+    "secret"
+   ]
+  ],
+  "switch_blocks": [
+   "red",
+   "yellow"
+  ],
+  "mentions_palace": [
+   "blue",
+   "green",
+   "red",
+   "yellow"
+  ],
+  "n": 8125
+ },
+ {
+  "level": "Gnarly",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Tubular",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6735
+ },
+ {
+  "level": "Tubular",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Way Cool",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6455
+ },
+ {
+  "level": "Way Cool",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Awesome",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 5472
+ },
+ {
+  "level": "Awesome",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Groovy",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 7516
+ },
+ {
+  "level": "Groovy",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Mondo",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 6165
+ },
+ {
+  "level": "Mondo",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Outrageous",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 5913
+ },
+ {
+  "level": "Outrageous",
+  "world": "Special Zone",
+  "exits": [
+   [
+    "Funky (level)",
+    "normal"
+   ]
+  ],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 5683
+ },
+ {
+  "level": "Funky (level)",
+  "world": "Special Zone",
+  "exits": [],
+  "switch_blocks": [],
+  "mentions_palace": [],
+  "n": 9239
+ }
+]

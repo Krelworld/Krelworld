@@ -1,8 +1,8 @@
 # Treatment: Super Mario World and the 2D Mario games that followed
 
-Written 26 December 2026. A design for a long video essay, about 35 to 40 minutes. Nothing here is scripted or
-sourced yet. Facts marked [V] were checked today against the page named; everything else is from memory and must be
-confirmed against a primary source before a word is recorded.
+Written 26 December 2026. A design for a long video essay, about 35 to 40 minutes. The research that followed this treatment is in a separate research file (kept private) and in
+`levels.json` beside this file (every level, its exits, and the switch-block colours its wiki page mentions).
+Where this treatment and the research file differ, the research file is right.
 
 ## Working titles
 - Super Mario World Is One Machine
@@ -24,8 +24,11 @@ so, and should count: how many levels actually contain switch blocks, how many e
 are small, the claim is about feeling and design intent, and the script must present it that way.
 
 ## Structure (ten chapters)
-1. **Cold open: one yellow switch.** Press the first switch palace. Cut to four later levels where blocks have
-   appeared. One action, the whole island changed. Title.
+1. **Introduction (owner's instruction: the film opens this way).** First a short scene from the game itself: the
+   Yellow Switch Palace. Press the switch; cut to later levels where blocks have appeared. Then, before anything
+   else, a plain summary of what the film will cover, in order: how the machine works; how it was built, in its
+   makers' words; every 2D Mario since and where each put the thing this game kept in its map; and why players are
+   still taking it apart. Title after the summary.
 2. **Before the island (1981 to 1988).** Donkey Kong and Mario Bros. as literal single-screen dioramas. Super Mario
    Bros.: a straight line with warp zones, the first hidden wiring. Super Mario Bros. 3: the map arrives, but as
    eight separate boards, with the game staged as a theatre set (curtain, bolted scenery).
@@ -64,11 +67,16 @@ Original art only, in a 16-bit style: a small island diorama on a workbench that
 piece (a switch, a bridge, a star), used to illustrate ideas between footage. No Nintendo characters, sprites,
 logos or copied level layouts are drawn or generated. The real games appear only in the owner's own footage.
 
+## Sound (owner's instruction)
+The games' own audio, from the footage, plays quietly underneath the narration throughout. The one exception is the
+Super Mario Maker footage: it comes from an earlier recording with spoken commentary on it, so its audio is muted
+entirely.
+
 ## Footage rules
 Nintendo's guidelines [V: nintendo.co.jp/networkservice_guideline/en] allow gameplay footage in monetised videos that
 add "creative input and commentary", and state that you may not upload "a copy of content created by someone else".
-So every clip must be recorded by the owner. Walkthroughs downloaded from other channels cannot be used. Do not imply
-any affiliation with Nintendo. Whether game music may be used was not checked; plan for original music.
+So every clip must be recorded by the owner, who has confirmed that all the game footage is their own. Do not imply
+any affiliation with Nintendo.
 
 ## Research checklist (for Fable)
 - Super Mario World: release dates, team size, director and producer, sales, exit count, development interviews

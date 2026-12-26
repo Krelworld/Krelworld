@@ -116,7 +116,7 @@ name. "I called it the Fairy Navigation System" (C42) That is Navi. She began as
 
 [N64: Link runs off a ledge and jumps without a button press. Then the same ledge, slow motion.]
 
-The second invention was removing a button. Miyamoto, in 2011: "I gathered everyone on Monday morning and said, "We're gonna do something called autojump!"" (C17) In 1999 he had explained how it worked. "In Ocarina of Time, you no longer have to press a jump button to cross ledges, for instance. We wrote data for each terrain location, and that data determines what kind of jump Link will perform." (B6)
+The second invention was removing a button. Miyamoto, in 2011: "I gathered everyone on Monday morning and said, "We're gonna do something called autojump!" (C17) In 1999 he had explained how it worked. "In Ocarina of Time, you no longer have to press a jump button to cross ledges, for instance. We wrote data for each terrain location, and that data determines what kind of jump Link will perform." (B6)
 The game decides when you jump. In 1998 that was a way of making three dimensions manageable. Remember it; it does
 not survive to 2026.
 
@@ -128,8 +128,8 @@ by the game's own puppets on the game's own stages. Miyamoto: "In this way, we'r
 
 [N64: Hyrule Field from the Kokiri exit. Wide.]
 
-Then the field. Miyanaga: "People were like, "You can't make it that big!"" (C7) They made it that big for the horse, and for a long time it was a problem. "For a long time Hyrule Field had nothing, it was terribly uninteresting." (B13)
-The fix was manual. "We'd be like, "This area's a bit empty, so I'll make a hole and put something in it."" (C24) And the horse was chosen for a reason that has nothing to do with speed. Miyamoto:
+Then the field. Miyanaga: "People were like, "You can't make it that big!" (C7) They made it that big for the horse, and for a long time it was a problem. "For a long time Hyrule Field had nothing, it was terribly uninteresting." (B13)
+The fix was manual. "We'd be like, "This area's a bit empty, so I'll make a hole and put something in it." (C24) And the horse was chosen for a reason that has nothing to do with speed. Miyamoto:
 "The reason we chose a horse is because we wanted the vehicle, or mode of transportation, to be something that brought you into contact with others." (B9)
 
 [N64: young Link at the Temple of Time pedestal; cut to adult Link in the same room.]
@@ -225,7 +225,7 @@ pulled back into time.
 
 [3DS: Water Temple. Tap the boots on the touch screen. Counter of menu openings stays at zero.]
 
-Then the fixes that were simply fixes. Aonuma, on his temple: "So this time, if we used the Nintendo 3DS system's two screens, I thought, "Link can put on and take off his Iron Boots in a flash!"" (C11) The boots became an item on the lower screen.
+Then the fixes that were simply fixes. Aonuma, on his temple: "So this time, if we used the Nintendo 3DS system's two screens, I thought, "Link can put on and take off his Iron Boots in a flash!" (C11) The boots became an item on the lower screen.
 Coloured markings were added to show where the water level changes. CHECK against footage.
 
 [3DS: a Sheikah Stone hint movie.]
@@ -305,7 +305,7 @@ reported in the press, at sixty frames a second: three times the original.
 Why make it? Aonuma's answer is not about the audience.
 
 [Quote card, Aonuma, Ask the Developer, November 2026]
-"Many of the team members who work alongside me on Legend of Zelda games today have only experienced developing the more recent titles. That led me to wonder, “Do they truly understand just how significant The Legend of Zelda: Ocarina of Time was to the series as a whole?”" (C44)
+"Many of the team members who work alongside me on Legend of Zelda games today have only experienced developing the more recent titles. That led me to wonder, “Do they truly understand just how significant The Legend of Zelda: Ocarina of Time was to the series as a whole?" (C44)
 
 The people now making Zelda have only made the open-world ones. The remake was, in part, a school.
 
@@ -346,7 +346,7 @@ did not have. The film should show the three versions of the same rooms and let 
 [SBS: the same ledge. N64 Link jumps by himself. Switch 2 Link stops at the edge; the player presses jump.]
 
 The controls are where the remake breaks most plainly with 1998. Miyamoto's Monday-morning invention is gone. Ng:
-"Speaking of jarring, that’s also one of the reasons we removed auto-jump." (C46) "However, players who are used to more recent games may wonder, “Why is it that Link could jump over there, but not here?”" (C47)
+"Speaking of jarring, that’s also one of the reasons we removed auto-jump." (C46) "However, players who are used to more recent games may wonder, “Why is it that Link could jump over there, but not here?" (C47)
 
 In 1998 the game deciding for you was a kindness. In 2026 it reads as the game refusing you. Nothing about the
 mechanic changed. The players did.
@@ -363,7 +363,7 @@ Now the most revealing thing in the 2026 interviews. The team added fast travel.
 adventure has it. Then they played it. Aonuma:
 
 [Quote card, Aonuma]
-"But when we actually tried playing the game with those warp points, we realized that we were missing out on the moments of discovery that came from stopping along the way and wondering, “Wait, what’s this?”" (C45)
+"But when we actually tried playing the game with those warp points, we realized that we were missing out on the moments of discovery that came from stopping along the way and wondering, “Wait, what’s this?" (C45)
 
 And so: "I got the team to take them all back out again." (C26)
 

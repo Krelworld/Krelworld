@@ -248,28 +248,38 @@ reaction: "I mean, if you changed the sound like that, it wouldn't be Ocarina of
 
 ### What 2011 lost
 
-[SBS, full screen, slow: the final battle arena. N64 dark, 3DS bright. CHECK.]
+[SBS, full screen, slow: the final battle arena. N64 left, 3DS right.]
 
 Now the part the interviews do not cover. Miyamoto says of the 3DS version: "We also redid a lot of the textures." (C40) He says the stereoscopic screen
-helps: "Now that it is in stereoscopic 3D, I think we were able to convey the atmosphere even better" (C19) Nobody in five volumes of interviews says the game got brighter.
+helps: "Now that it is in stereoscopic 3D, I think we were able to convey the atmosphere even better" (C19) Nobody in five volumes of interviews says the game got brighter, or gentler.
 
-It did. Here the film has to rely on its own eyes, because no developer has said this on the record and the
-written sources are thin: a fan-compiled list of changes, one aside in a review, one caption.
+Players said it almost at once, and have gone on saying it.
 
-[SBS sequence, each held four seconds, labelled: Gohma's lair floor mist; the Bottom of the Well floor; Dead Hand;
-Bongo Bongo's chamber walls; the final battle. CHECK each against footage before narrating it.]
+[VOICES: two or three exact quotations from essayists, critics and fans, from research/zelda-voices.md, chosen for
+specific claims about specific rooms. Then the counter-view, that the 3DS version is the better-looking one.]
 
-The mist on the floor of the first boss room is thinner. GamesRadar noticed before release: "3DS: Ghoma in 2011, with sharper colors, a more defined "lair" and less misty fog along the floor." (E16) The stains on
-the floor of the well are fainter. The creature that lives there has been recoloured. The final battle, which on
-the Nintendo 64 takes place in near darkness with the villain appearing out of it, is lit well enough that you
-can see him the whole time.
+GamesRadar noticed one change before release: "3DS: Ghoma in 2011, with sharper colors, a more defined "lair" and less misty fog along the floor." (E16) Eurogamer's review, which gave the game ten out of ten,
+mentioned another in brackets: "(Indeed, it looks so much clearer that one or two of the game's scariest creatures appear to have been slightly redesigned so that they look less disturbing in this higher resolution.)" (E4)
 
-Eurogamer's review, which gave the game ten out of ten, mentioned it in brackets: "(Indeed, it looks so much clearer that one or two of the game's scariest creatures appear to have been slightly redesigned so that they look less disturbing in this higher resolution.)" (E4)
+So this film does not take anyone's word for it, in either direction. These are the same rooms, from the same
+positions, in all three versions, with the picture measured.
+
+[MEASURED: for each scene below, show the three frames with their numbers from zelda_measure.py: average
+brightness, share of near-black picture, black floor, contrast. Narrate only what the numbers show.
+Scenes: Gohma's room floor; the Bottom of the Well floor; the Dead Hand room; the Shadow Temple entrance; Bongo
+Bongo's chamber; the Dark Link room; the final battle, in darkness and on a flash; and, as controls, Kokiri Forest
+in the morning and Hyrule Field at dusk, where nobody claims a loss.]
+
+[RESULT, to be written from the measurements. If the dark rooms measure brighter on 3DS and the control scenes do
+not, say that the change is specific to the frightening places. If everything measures brighter, say it is a
+general lift and may be the capture. If nothing measures differently, say so and report that the common claim did
+not survive a test. State how each recording was captured.]
 
 [N64, alone: the Dead Hand room. Native audio. Hold.]
 
-None of this is a scandal. Sharper textures on a brighter, smaller screen reveal what a blurry picture on a
-cathode-ray tube concealed, and somebody decided that what was revealed should be less upsetting. But go back to
+[If the measurements bear the claim out:] None of this is a scandal. Sharper textures on a small bright screen
+reveal what a blurry picture on a cathode-ray tube concealed, and somebody decided that what was revealed should
+be less upsetting. But go back to
 what Miyamoto said he was pursuing in 1999: "Instead of mapping your way through a maze, I think what's more important is a sense of dread, a sense of pressure, and of course an opportunity for finding secrets and solving puzzles—we should be pursuing an emotional immediacy, the sense that you are really there." (B5) You cannot find the line where "minus" ends and "dread" begins,
 because in 1998 they were made of the same material. The fog that hid the far wall was the far wall.
 
@@ -496,8 +506,9 @@ Kawagoe, who directed its cut scenes, described what that was like: "it's like w
 - Every 1998 and 1999 quotation is a fan translation (GlitterBerri or shmuplations). Say so on each card.
 - The 2011 and 2026 quotations are Nintendo's official English, except those marked Game Informer (via
   interpreter), Den Faminico Gamer (the outlet's own English) and GamesBeat (second-hand report of a broadcast).
-- Chapter 4, "What 2011 lost", rests on a fan wiki's change list plus two press asides. Do not narrate any item in
-  it until the side-by-side footage confirms it.
+- Chapter 4, "What 2011 lost", is built on our own measurements of the owner's footage (see
+  episodes/zelda_measure.md), with essayists, critics and fans supplying the claims to test. No developer has
+  spoken about it. Write the RESULT paragraph only from the measured table.
 - Chapter 5 rests on news reports. If the owner has no capture of the 2021 emulated version, use a diagram and
   say "as reported".
 - The 60 frames per second figure and "restores creepiness" are Digital Foundry's findings as summarised by other

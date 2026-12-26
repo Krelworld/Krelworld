@@ -252,8 +252,9 @@ the early 1990s: {C10} That plan turned into Link's Awakening instead.
 
 [SBS: SNES 256 by 224 frame; GBA 240 by 160 frame. Count the tiles visible in each.]
 
-The first change is the frame. The Game Boy Advance screen shows fewer pixels, and the world was not shrunk to
-fit. You see less of it at once. IGN's reviewer thought this harmless: {E7} A later fan comparison says enemies
+The first change is the frame. The Super Nintendo picture is 256 pixels by 224. The Game Boy Advance screen is
+240 by 160, and the world was not shrunk to fit. In the game's own squares that is 150 where there were 224: you
+see two thirds of what you saw. IGN's reviewer thought this harmless: {E7} A later fan comparison says enemies
 can now fire from off screen. Those cannot both be right everywhere. CHECK: find a ranged enemy in both versions
 and show what the player can see.
 
@@ -467,6 +468,8 @@ with the feeling is the question each of these games answers differently.
 - Items marked "paraphrase" come from Japanese-language Famitsu interviews. The English wording here is a
   paraphrase by the researcher, not a published translation. Do not put it on screen in quotation marks, and have
   a Japanese reader check it before recording.
+- Measure before asserting: episodes/zelda_measure.md lists the tests (the rain's sound, the frame rate of the
+  dash, sword swings per ten minutes, the Tower of Hera boss) and the tool that runs them.
 - The Game Boy Advance chapter has no developer commentary; none was found. Its list of rule changes comes largely
   from one fan blog, because the fan wikis refused automated reading. Confirm every item against the footage.
 - The claim that the Game Boy Advance version plays music over the opening rain rests on one pre-release preview.

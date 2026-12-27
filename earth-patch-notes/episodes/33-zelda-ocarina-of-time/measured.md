@@ -1,5 +1,13 @@
 # Measured from the owner's footage: Ocarina of Time, the final battle in three versions (26 December 2026)
 
+> **Added 27 December: two of the Ocarina recordings are not what they seem.** `oot 3d.mp4` was played with a
+> **fan-made texture pack** (its last screen, at 10:07:15, says "Thanks for using my texture pack!"). Do not use it to
+> show or measure how the 3DS version looks: textures, colours, blood, brightness. Camera, layout, dialogue, timing and
+> sound are fine. `oot.mp4` is the 1998 game on Nintendo's **Wii U Virtual Console**, which washes the picture out;
+> correct it with (value - 23) / 191 x 255, and cut around the console menu at 4:46:00. Details:
+> `research_notes/Ocarina of Time three versions series/footage_findings.md`.
+
+
 First pass. One scene only: the fight with Ganon in the castle ruins, the scene most often named by people who
 say the 3DS version is too bright. Playable stretches only, cut scenes left out. The middle of the picture was
 measured so that the hearts, buttons and prompts do not count.
@@ -43,3 +51,8 @@ The Bottom of the Well, the Dead Hand room, the Shadow Temple, Gohma's room, the
 control scenes (Kokiri Forest in the morning, Hyrule Field at dusk); whether the well's floor stains are present
 in each version; frame-rate checks need recordings at 60 frames a second. Note which N64 release the recording
 is from (an inventory screen shows an item labelled "MP2", so it may not be the 1998 cartridge's first version).
+
+
+## Correction, 27 December
+With the emulator's washed-out range removed, the N64 final battle's typical brightness is **about 8.5** (15.4 as recorded).
+Switch 2 stays at 20.0. **The 3DS column above is withdrawn** until it is measured on an unmodified recording.

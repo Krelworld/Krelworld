@@ -924,6 +924,18 @@ export class NewsDirector {
     return this.started;
   }
 
+  static brandNames() {
+    return Object.values(BRANDS).map((b) => b.name.toUpperCase());
+  }
+
+  /** On air without the opening titles (the clean feed): the bug and the ticker are simply there. */
+  onAir() {
+    if (this.started) return;
+    this.started = true;
+    this.chrome.bug();
+    this.chrome.ticker(this.cfg.ticker);
+  }
+
   // ------------------------------------------------------------------ news stories (krews3.ts): the story kinds
   // field (a location with one or two people), vox (one person off-centre), rally, keynote and full-screen graphics.
   // See tvnews/krews3Shows.ts for the shows that use them.

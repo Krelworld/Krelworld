@@ -15443,6 +15443,66 @@
    "file": "buildings/WILDERN_3dp.png",
    "frameWidth": 218,
    "frameHeight": 178
+  },
+  "tva_ben_brow": {
+   "file": "tv/action/ben_brow.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_ben_chest": {
+   "file": "tv/action/ben_chest.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_ben_drool": {
+   "file": "tv/action/ben_drool.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_han_clap": {
+   "file": "tv/action/han_clap.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_han_earpiece": {
+   "file": "tv/action/han_earpiece.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_journalist_faint": {
+   "file": "tv/action/journalist_faint.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_marge_sacks": {
+   "file": "tv/action/marge_sacks.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_mary_panic": {
+   "file": "tv/action/mary_panic.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_pm_tie": {
+   "file": "tv/action/pm_tie.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_pm_wave": {
+   "file": "tv/action/pm_wave.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_trump_flab": {
+   "file": "tv/action/trump_flab.png",
+   "frameWidth": 128,
+   "frameHeight": 128
+  },
+  "tva_trump_papers": {
+   "file": "tv/action/trump_papers.png",
+   "frameWidth": 128,
+   "frameHeight": 128
   }
  },
  "vfx": {

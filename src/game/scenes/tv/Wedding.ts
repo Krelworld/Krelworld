@@ -16,11 +16,11 @@ import { synth } from "../../audio/Synth";
  */
 
 const FACES: Record<string, { key: string; base: number; lip: boolean; gest: [number, number][] }> = {
-  FLENKY: { key: "tvface_BM_JENKO", base: 7, lip: false, gest: [[16, 8], [24, 8]] },
+  FLENKY: { key: "tvface_BM_JENKO", base: 7, lip: true, gest: [[16, 8], [24, 8]] },
   GRONNY: { key: "tvface_BM_RORY", base: 7, lip: true, gest: [[16, 8], [24, 8]] },
-  RUTH: { key: "tvface_BM_RUTH", base: 7, lip: false, gest: [] },
-  "MOLE PERSON": { key: "tvface_BM_MOLE", base: 3, lip: false, gest: [] },
-  "WEDDING GUEST": { key: "tvface_BM_GUEST", base: 6, lip: false, gest: [] },
+  RUTH: { key: "tvface_BM_RUTH", base: 7, lip: true, gest: [] },
+  "MOLE PERSON": { key: "tvface_BM_MOLE", base: 3, lip: true, gest: [] },
+  "WEDDING GUEST": { key: "tvface_BM_GUEST", base: 6, lip: true, gest: [] },
 };
 /** Jenko's phone animation (the second in his sheet; the first, a collar tug, isn't used: he laughs in it). */
 const PHONE = 1;

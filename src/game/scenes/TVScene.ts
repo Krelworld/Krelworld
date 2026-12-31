@@ -1,9 +1,9 @@
 import Phaser from "phaser";
 import { charMeta } from "../gfx/HD";
-import { voice } from "../audio/Voice";
+import { recordingFor, shoutPlan, speechRate, voice } from "../audio/Voice";
 import { displayText } from "../audio/voiceKey";
 import { ALL_EPISODES, CHANNELS, setKeyFor, STORY_EPISODES } from "../../content/television/channels";
-import { beatDuration, type TVBeat, type TVEpisode } from "../systems/tv";
+import { beatDuration, cleanFeed, type TVBeat, type TVEpisode } from "../systems/tv";
 import { G } from "../G";
 import { synth } from "../audio/Synth";
 import { FONT } from "../ui/theme";
@@ -98,6 +98,7 @@ export class TVScene extends Phaser.Scene {
   private caption!: Phaser.GameObjects.Text;
   private card!: Phaser.GameObjects.Text;
   private ep: TVEpisode | null = null;
+  private clean = false;
   private beat = 0;
   private beatTimer: Phaser.Time.TimerEvent | null = null;
   private pausedPlay = false;
@@ -126,8 +127,10 @@ export class TVScene extends Phaser.Scene {
   /** Played from a cutscene: close as soon as the episode ends. */
   private once = false;
 
-  create(data: { overlay?: boolean; caller?: string; fromTitle?: boolean; episode?: string; once?: boolean }) {
+  create(data: { overlay?: boolean; caller?: string; fromTitle?: boolean; episode?: string; once?: boolean; clean?: boolean }) {
     this.once = !!data?.once;
+    // the clean feed (for making a video of a show): just the programme, see cleanFeed()
+    this.clean = !!data?.clean;
     this.overlay = !!data?.overlay;
     // over whatever launched it, whatever order the scene list has ended up in
     this.scene.bringToTop();
@@ -162,8 +165,12 @@ export class TVScene extends Phaser.Scene {
     this.subs = this.add.text(SX + SW / 2, SY + SH - 16, "", { fontFamily: FONT, fontSize: "15px", color: "#ffffff", backgroundColor: "#000000cc", padding: { x: 6, y: 3 }, wordWrap: { width: SW - 40 }, align: "center" }).setOrigin(0.5, 1).setDepth(50);
     this.caption = this.add.text(SX + 12, SY + 10, "", { fontFamily: FONT, fontSize: "12px", color: "#ffd23f", backgroundColor: "#000000aa", padding: { x: 4, y: 2 } }).setDepth(50);
     this.card = this.add.text(SX + SW / 2, SY + SH / 2, "", { fontFamily: FONT, fontSize: "26px", color: "#ffffff", fontStyle: "bold", align: "center", wordWrap: { width: SW - 60 } }).setOrigin(0.5).setDepth(60).setShadow(3, 3, "#000", 0);
-    if (G.meta.settings.crt) this.drawCRT();
+    if (G.meta.settings.crt && !this.clean) this.drawCRT();
     this.drawControls();
+    if (this.clean) {
+      this.playBtns.forEach((c) => c.setVisible(false));
+      this.tapZone?.disableInteractive();
+    }
     // the mouse wheel scrolls the on-demand guide
     this.input.on("wheel", (_p: unknown, _o: unknown, _dx: number, dy: number) => this.mode === "episodes" && this.moveGuide(dy > 0 ? 1 : -1));
     this.keyHandler = (e) => this.onKey(e);
@@ -489,6 +496,7 @@ export class TVScene extends Phaser.Scene {
     this.props = {};
     this.setKey = "";
     this.mode = "playing";
+    if (this.clean) e = cleanFeed(e, NewsDirector.wants(e) ? NewsDirector.brandNames() : []);
     this.ep = e;
     // Chapter 2 opens with a night in: starting any episode counts (skipping is fine once it's on)
     if (!this.fromTitle && G.s.chapter === 2) G.s.flags.ch2_tv_watched = true;
@@ -496,6 +504,8 @@ export class TVScene extends Phaser.Scene {
     const host = { setTexture: () => this.setTexture(), spriteFor: (n: string) => this.actorTex(n.toUpperCase()) };
     this.news?.destroy();
     this.news = e.style !== "pov" && NewsDirector.wants(e) ? new NewsDirector(this, { SX, SY, SW, SH }, e) : null;
+    // no ident on the clean feed: the bulletin is simply on air
+    if (this.clean) this.news?.onAir();
     this.newsOutro = false;
     // genre presentations (sitcom, soap, documentary...) live in ./tv
     this.pov = e.style === "pov" ? new PovDirector(this, { SX, SY, SW, SH }, e.beats, host) : this.news ? null : makeShowDirector(this, { SX, SY, SW, SH }, e, host);
@@ -504,7 +514,7 @@ export class TVScene extends Phaser.Scene {
     this.pausedPlay = false;
     synth.stopMusic();
     if (e.id === "tcc_ep7") G.drongus("tv_tcc");
-    if (e.contentNote) {
+    if (e.contentNote && !this.clean) {
       this.card.setText(`CONTENT NOTE\n${e.contentNote}`).setFontSize(16);
       this.beatTimer = this.time.delayedCall(2600, () => {
         this.card.setFontSize(26).setText("");
@@ -528,13 +538,26 @@ export class TVScene extends Phaser.Scene {
     }
     const b = this.ep.beats[this.beat];
     this.applyBeat(b);
-    const dur = Math.max(beatDuration(b) * 1000, this.beatHold);
+    let dur = Math.max(beatDuration(b) * 1000, this.beatHold);
+    // A line with a recording sets its own pace: the next beat follows a breath after the voice stops, instead of
+    // waiting out a guess from the length of the text (which left a second of dead air after every short line).
+    const rec = b.type === "speaker" && voice.enabled() && !shoutPlan(b.character, b.text) ? recordingFor(b.character, b.text) : undefined;
+    const clipMs = rec ? (((rec[2] * 8) / 32000) * 1000) / speechRate() : 0;
+    if (rec) dur = Math.max(this.beatHold, 200);
+    // an interrupted or trailing-off line is picked up at once; otherwise a short breath
+    const breath = !rec || b.type !== "speaker" ? 0 : /(—|-|\.\.\.|…)["')\]]?\s*$/.test(b.text) ? 60 : 220;
+    let breathed = false;
     const started = this.time.now;
     const next = () => {
       if (this.pausedPlay) return;
       // don't cut the reader off mid-passage: wait for the speech to finish (capped so a stuck engine can't hang the show)
-      if (b.type === "speaker" && voice.busy() && this.time.now - started < dur + 30000) {
-        this.beatTimer = this.time.delayedCall(150, next);
+      if (b.type === "speaker" && voice.busy() && this.time.now - started < (rec ? clipMs + 4000 : dur + 30000)) {
+        this.beatTimer = this.time.delayedCall(rec ? 40 : 150, next);
+        return;
+      }
+      if (breath && !breathed) {
+        breathed = true;
+        this.beatTimer = this.time.delayedCall(breath, next);
         return;
       }
       this.beat++;

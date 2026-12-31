@@ -276,6 +276,10 @@ export class EnsembleDirector extends ShowDirector {
     return 0;
   }
 
+  protected onExtraShot() {
+    this.kind = "single";
+  }
+
   protected onDirection(a: string): number {
     const act = this.action(a);
     if (act >= 0) return act;

@@ -6,7 +6,8 @@ import { synth } from "../audio/Synth";
 import { vfx } from "../gfx/Vfx";
 import { G } from "../G";
 import { FONT } from "../ui/theme";
-import { FACE_ALIAS } from "./tv/faceMeta";
+import { FACE_ALIAS, FACE_META } from "./tv/faceMeta";
+import { LIP, LIP_AT, visemePlan } from "./tv/ShowDirector";
 import { playClip } from "./tv/action";
 
 /**
@@ -282,8 +283,44 @@ export class PovDirector {
     this.face.spr.setFrame(this.face.base);
   }
 
+  /** Real mouth shapes, letter by letter, over the length of the recording (a face sheet with shapes at LIP_AT). */
+  private lipSync(spr: Phaser.GameObjects.Sprite, text: string, name: string) {
+    let total = beatDuration({ type: "speaker", character: "", text }) * 820;
+    void voice.clipMs(name, text).then((ms) => {
+      if (ms && voice.enabled()) total = ms;
+    });
+    const plan = visemePlan(text);
+    const units = plan.reduce((a, m) => a + m.units, 0) || 1;
+    const started = this.sc.time.now;
+    let i = 0;
+    let at = 0;
+    const shape = (v: number) => {
+      const base = this.face!.base;
+      // alarmed: the expression stays, and the jaw works under it
+      if (base !== FACE_NEUTRAL) spr.setFrame(v < 0 || v === LIP.CLOSED ? base : FACE_TALK);
+      else spr.setFrame(v < 0 ? base : LIP_AT + v);
+    };
+    const step = () => {
+      if (!spr.active || this.face?.spr !== spr) return;
+      if (i >= plan.length) {
+        // the recording runs long: keep talking until it stops
+        if (voice.busy() && this.sc.time.now - started < 30000) {
+          shape([LIP.MEDIUM, LIP.SMALL, LIP.WIDE, LIP.CLOSED, LIP.ROUND][Math.floor(Math.random() * 5)]);
+          this.later(90 + Math.random() * 60, step);
+        } else shape(-1);
+        return;
+      }
+      const m = plan[i++];
+      shape(m.v);
+      at += m.units * (total / units);
+      this.later(Math.max(35, started + at - this.sc.time.now), step);
+    };
+    step();
+  }
+
   /** Mouth flaps and a head that moves with the words, for as long as the line is being said. */
-  private talk(spr: Phaser.GameObjects.Sprite, text: string) {
+  private talk(spr: Phaser.GameObjects.Sprite, text: string, name = "") {
+    if (FACE_META[spr.texture.key.slice(7)]?.lip) return this.lipSync(spr, text, name);
     const until = this.sc.time.now + beatDuration({ type: "speaker", character: "", text }) * 850;
     const started = this.sc.time.now;
     const flap = () => {
@@ -426,7 +463,7 @@ export class PovDirector {
     const alarmed = /\?!|!$/.test(text) && text.length < 70;
     const spr = this.closeUp(name, alarmed ? "alarm" : "neutral");
     if (emotion.toUpperCase().includes("PHONE")) this.callBar(name);
-    this.talk(spr, text);
+    this.talk(spr, text, name);
     // whoever the narrator listens to is who his thoughts look at
     if (name !== this.narrator) this.looking = name;
     else if (!this.looking) this.looking = this.lastOther(name);

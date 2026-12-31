@@ -179,19 +179,45 @@ export function validateEpisode(ep: TVEpisode): ValidationResult {
 export function beatDuration(b: TVBeat): number {
   switch (b.type) {
     case "speaker":
-      return Math.min(9, 1.4 + b.text.length * 0.045);
+      // (a line with a recording runs for as long as the recording does: see TVScene.runBeat. This is for the rest.)
+      return Math.min(9, 1.0 + b.text.length * 0.045);
     case "direction":
-      return Math.min(6, 1.2 + b.action.length * 0.03);
+      // long enough to read, no longer: a director that stages the action asks for the time it needs (its hold)
+      return Math.min(4.5, 0.9 + b.action.length * 0.026);
     case "titleCard":
-      return 3.2;
+      return 2.4;
     case "shot":
-      return b.duration ?? 0.6;
+      return b.duration ?? 0.4;
     case "audience":
-      // let the canned laughter breathe before the next line, like a real sitcom
-      return b.cue === "biglaugh" ? 4.2 : b.cue === "laugh" ? 2.4 : 1.6;
+      // let the canned laughter breathe before the next line, like a real sitcom (the tail runs under the next line)
+      return b.cue === "biglaugh" ? 3.2 : b.cue === "laugh" ? 1.7 : 1.2;
     case "transition":
-      return b.mode === "smashCut" ? 0.15 : 0.7;
+      return b.mode === "smashCut" ? 0.15 : 0.45;
     default:
       return 0.05;
   }
+}
+
+/**
+ * The clean feed of an episode, for making a video of it: the programme without the channel's front matter. The
+ * show's title cards and its theme (the music that starts before the first shot and fades once we're in) go; a
+ * bulletin's headline banner stays, after the studio comes up, because it is part of the story.
+ */
+export function cleanFeed(e: TVEpisode, brandNames: string[] = []): TVEpisode {
+  const first = e.beats.findIndex((b) => b.type === "shot");
+  if (first <= 0) return e;
+  const pre = e.beats.slice(0, first);
+  const rest = e.beats.slice(first);
+  const isBrand = (t: string) => brandNames.includes(t.trim().toUpperCase());
+  const titles = pre.filter((b): b is Extract<TVBeat, { type: "titleCard" }> => b.type === "titleCard");
+  const keep = brandNames.length ? titles.filter((t) => !isBrand(t.text)) : [];
+  const start = pre.find((b) => b.type === "music" && b.mode === "start");
+  let theme = pre.some((b) => b.type === "music" && b.mode !== "start");
+  const j = rest.slice(0, 3).findIndex((b) => b.type === "music" && b.mode !== "start");
+  if (start && j >= 0) {
+    theme = true;
+    rest.splice(j, 1);
+  }
+  const others = pre.filter((b) => b.type !== "titleCard" && b.type !== "music");
+  return { ...e, beats: [...(start && !theme ? [start] : []), ...others, rest[0], ...keep, ...rest.slice(1)] };
 }

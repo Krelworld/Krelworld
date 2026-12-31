@@ -9,6 +9,7 @@ import { hdFactor } from "../../gfx/HD";
 import { FACE_ALIAS, FACE_META } from "./faceMeta";
 import { bang, clipSprite, fling, impact, playClip, type ClipOpts, type FlingOpts } from "./action";
 import { CUTAWAYS, type CutKit } from "./cutaways";
+import { ACTION_EXTRAS } from "./actionExtras";
 
 /**
  * KrelTV genre presentation: the shared camera crew.
@@ -228,9 +229,11 @@ export abstract class ShowDirector {
         }
         return ms;
       }
-      case "direction":
+      case "direction": {
         this.insertHold = 0;
-        return this.onDirection(b.action);
+        const ms = this.onDirection(b.action);
+        return Math.max(ms, this.extraAction(b.action));
+      }
       case "titleCard":
         this.insertHold = 0;
         return this.onTitle(b.text);
@@ -253,6 +256,35 @@ export abstract class ShowDirector {
 
   protected abstract onShot(set: string, framing: string, fresh: boolean): number;
   protected abstract onSpeak(name: string, text: string, emotion: string): number;
+  /** A reaction clip for this stage direction, if the episode has one (actionExtras.ts). Returns its length. */
+  private extraAction(a: string): number {
+    const x = (ACTION_EXTRAS[this.ep.id] ?? []).find((e) => e.match.test(a));
+    if (!x || !this.tex(`tva_${x.clip}`) || !this.hasFace(x.who)) return 0;
+    const p = this.single(x.who, { recut: true, blur: 1.5, zoom: 1.5 });
+    if (!p) return 0;
+    this.onExtraShot();
+    const fps = x.fps ?? 7;
+    const n = this.sc.textures.get(`tva_${x.clip}`).frameTotal - 1;
+    const clipMs = 350 + (n / fps) * 1000;
+    // the pose holds for as long as the direction is on screen, then they're themselves again for their next line
+    const total = Math.max(beatDuration({ type: "direction", action: a }) * 1000, clipMs + 900);
+    const s = this.clipOver(p, x.clip, { fps, delay: 350, keep: true });
+    const back = x.back === "gone" ? -1 : x.back ?? F.NEUTRAL;
+    if (s && back >= 0)
+      this.later(total - 120, () => {
+        if (!s.active || !p.spr.active) return;
+        s.destroy();
+        p.gesturing = false;
+        p.spr.setVisible(true).setFrame(Math.min(back, Math.max(0, p.frames - 1)));
+      });
+    if (x.sfx) this.sfx(x.sfx);
+    this.push(1.06, total, p.spr.x, this.r.SY + 170);
+    return total;
+  }
+
+  /** The picture is now a single that the director didn't cut to itself (it may track what's on screen). */
+  protected onExtraShot() {}
+
   protected onDirection(_a: string): number {
     return 0;
   }
